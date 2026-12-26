@@ -1,0 +1,123 @@
+warning: method `maybe_rewind` is never used
+    --> research/integration_candidate/src/m1/tokens.rs:1575:8
+     |
+1565 | impl RingLinear {
+     | --------------- method in this implementation
+...
+1575 |     fn maybe_rewind(&mut self) {
+     |        ^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `upigz_integration_candidate` (lib) generated 1 warning
+warning: unused imports: `find_stored_block` and `lut_find_block_nibble`
+  --> research/w5_candidate/src/lowthread/split_direct_2t.rs:27:47
+   |
+27 | use upigz_integration_candidate::lut_finder::{find_stored_block, lut_find_block_nibble, Lut16Nibble};
+   |                                               ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `a_out_len`, `b_out_len`, and `b_extinct` are never read
+   --> research/w5_candidate/src/lowthread/split_direct_2t.rs:163:5
+    |
+158 | struct C1Pass1Out {
+    |        ---------- fields in this struct
+...
+163 |     a_out_len: usize,
+    |     ^^^^^^^^^
+164 |     b_out_len: usize,
+    |     ^^^^^^^^^
+165 |     a_extinct: bool,
+166 |     b_extinct: bool,
+    |     ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `force_split_bp` is never read
+   --> research/w5_candidate/src/lowthread/split_direct_2t.rs:494:5
+    |
+489 | struct Pass1Job {
+    |        -------- field in this struct
+...
+494 |     force_split_bp: Option<u64>,
+    |     ^^^^^^^^^^^^^^
+
+warning: field `win_s1_back` is never read
+   --> research/w5_candidate/src/lowthread/split_direct_2t.rs:511:9
+    |
+509 |     ReturnBufs {
+    |     ---------- field in this variant
+510 |         tok_a_back: Option<TokenStream>,
+511 |         win_s1_back: Option<Box<[u8; WINDOW]>>,
+    |         ^^^^^^^^^^^
+
+warning: variant `ResolveMid` is never constructed
+   --> research/w5_candidate/src/lowthread/split_direct_2t.rs:516:5
+    |
+497 | enum SafeReq {
+    |      ------- variant in this enum
+...
+516 |     ResolveMid {
+    |     ^^^^^^^^^^
+
+warning: field `a_extinct` is never read
+   --> research/w5_candidate/src/lowthread/split_direct_2t.rs:529:9
+    |
+524 |     Pass1Done {
+    |     --------- field in this variant
+...
+529 |         a_extinct: bool,
+    |         ^^^^^^^^^
+
+warning: fields `win_s1`, `win_mid`, and `hist_mid` are never read
+   --> research/w5_candidate/src/lowthread/split_direct_2t.rs:532:9
+    |
+531 |     MidResolved {
+    |     ----------- fields in this variant
+532 |         win_s1: Box<[u8; WINDOW]>,
+    |         ^^^^^^
+533 |         win_mid: Box<[u8; WINDOW]>,
+    |         ^^^^^^^
+534 |         hist_mid: usize,
+    |         ^^^^^^^^
+
+warning: `upigz_w5_candidate` (lib) generated 7 warnings (run `cargo fix --lib -p upigz_w5_candidate` to apply 1 suggestion)
+   Compiling upigz_w5_review v0.1.0 (research/w5_review)
+    Finished `release` profile [optimized + debuginfo] target(s) in 34.41s
+     Running unittests src/lib.rs (/tmp/w5-targets/adversarial-review/release/deps/upigz_w5_review-70ff2e325a3c1a94)
+
+running 9 tests
+STRESS_OK crc_combine_and_isize_wraparound
+test tests::stress_crc_combine_and_isize_wraparound ... ok
+SEMANTIC_TWIN_SUMMARY direct_after_death=10000 split_direct=5500 l2_copy=19384 zero_pad_lits=5000 total=39884
+test tests::lean_semantic_twins_ge_25000_checks ... ok
+F1_DOUBLE_REFILL_PROBE panics=0 errs=252
+test tests::stress_finding_f1_double_refill_probe ... ok
+STRESS_OK extinction_6a_invariants
+test tests::stress_extinction_6a_invariants ... ok
+FAKE_HDR_FINDING stored_bounded_by_candidate=true dyn_bounded_by_candidate=true
+test tests::stress_fake_gzip_headers_in_large_payloads ... ok
+STRESS_OK overlapping_copies_all_boundaries
+test tests::stress_overlapping_copies_all_boundaries ... ok
+RFC1951_INCOMPLETE_LIT_LEN2 miniz_ok=false w5_panics=0 w5_ok=18 w5_err=0
+RFC1951_INCOMPLETE_2SYM miniz_ok=false arm=w5_candidate t=4 res=Err
+RFC1951_INCOMPLETE_2SYM miniz_ok=false arm=w5_direct_1t t=1 res=Err
+RFC1951_INCOMPLETE_2SYM miniz_ok=false arm=w5_split_direct_2t t=2 res=Err
+RFC1951_INCOMPLETE_2SYM miniz_ok=false arm=w5_decoupled_spsc_2t t=2 res=Ok
+RFC1951_INCOMPLETE_2SYM miniz_ok=false arm=w5_highthread t=4 res=Ok
+STRESS_OK short_zero_lit_and_limit_322
+test tests::stress_short_zero_lit_and_limit_322 ... ok
+STRESS_OK multimember_and_malformed_parity checks=1031
+test tests::stress_multimember_and_malformed_parity ... ok
+ENV_CORPORA_SMOKE verified=4
+test tests::stress_env_corpora_smoke ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+   Doc-tests upigz_w5_review
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
