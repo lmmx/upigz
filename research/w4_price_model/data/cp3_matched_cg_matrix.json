@@ -1,0 +1,1136 @@
+{
+  "cg_wd-16": {
+    "base": {
+      "Ir": 614681,
+      "Dr": 159114,
+      "Dw": 109271,
+      "D1mr": 40253,
+      "D1mw": 38564,
+      "DLmr": 39580,
+      "DLmw": 38471,
+      "Bc": 71964,
+      "Bcm": 6265
+    },
+    "direct_u8": {
+      "fresh": {
+        "cg": {
+          "Ir": 100624086,
+          "Dr": 15396088,
+          "Dw": 7657952,
+          "D1mr": 409808,
+          "D1mw": 277616,
+          "DLmr": 19,
+          "DLmw": 261340,
+          "Bc": 12674281,
+          "Bcm": 974870
+        },
+        "meta": {
+          "mode": "fresh",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 16706190,
+          "crc": 435165210
+        }
+      },
+      "stream": {
+        "cg": {
+          "Ir": 106818840,
+          "Dr": 21670295,
+          "Dw": 13932654,
+          "D1mr": 475090,
+          "D1mw": 399730,
+          "DLmr": 19,
+          "DLmw": 2789,
+          "Bc": 18939273,
+          "Bcm": 973543
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 16706190,
+          "crc": 435165210
+        }
+      }
+    },
+    "m3a_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 213139431,
+          "Dr": 55966137,
+          "Dw": 49850476,
+          "D1mr": 956361,
+          "D1mw": 1410407,
+          "DLmr": 24678,
+          "DLmw": 326656,
+          "Bc": 60163502,
+          "Bcm": 1541788
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m3a_lin_composed",
+          "threads": 1,
+          "out_bytes": 16706190,
+          "crc": 435165210
+        }
+      }
+    },
+    "m1_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 278531533,
+          "Dr": 51847998,
+          "Dw": 52818958,
+          "D1mr": 995043,
+          "D1mw": 1395175,
+          "DLmr": 35,
+          "DLmw": 285798,
+          "Bc": 73625551,
+          "Bcm": 2051395
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m1_lin_composed",
+          "threads": 1,
+          "out_bytes": 16706190,
+          "crc": 435165210
+        }
+      }
+    },
+    "m0_branchless_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 286573552,
+          "Dr": 33336132,
+          "Dw": 95118442,
+          "D1mr": 1064520,
+          "D1mw": 2021217,
+          "DLmr": 534608,
+          "DLmw": 1219178,
+          "Bc": 109785850,
+          "Bcm": 1433128
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m0_branchless_composed",
+          "threads": 1,
+          "out_bytes": 16706190,
+          "crc": 435165210
+        }
+      }
+    }
+  },
+  "cg_source-8": {
+    "base": {
+      "Ir": 497401,
+      "Dr": 125802,
+      "Dw": 75959,
+      "D1mr": 23596,
+      "D1mw": 21908,
+      "DLmr": 22923,
+      "DLmw": 21815,
+      "Bc": 67666,
+      "Bcm": 6135
+    },
+    "direct_u8": {
+      "fresh": {
+        "cg": {
+          "Ir": 56576674,
+          "Dr": 9033933,
+          "Dw": 4578942,
+          "D1mr": 215538,
+          "D1mw": 133220,
+          "DLmr": 18,
+          "DLmw": 131378,
+          "Bc": 6956494,
+          "Bcm": 421821
+        },
+        "meta": {
+          "mode": "fresh",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 2957519295
+        }
+      },
+      "stream": {
+        "cg": {
+          "Ir": 60433066,
+          "Dr": 12895677,
+          "Dw": 8440341,
+          "D1mr": 273159,
+          "D1mw": 193521,
+          "DLmr": 20,
+          "DLmw": 2858,
+          "Bc": 10816329,
+          "Bcm": 422001
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 2957519295
+        }
+      }
+    },
+    "m3a_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 221336587,
+          "Dr": 50828655,
+          "Dw": 24449121,
+          "D1mr": 672699,
+          "D1mw": 666018,
+          "DLmr": 2088,
+          "DLmw": 77298,
+          "Bc": 38487156,
+          "Bcm": 2601138
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m3a_lin_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 2957519295
+        }
+      }
+    },
+    "m1_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 250443074,
+          "Dr": 50888099,
+          "Dw": 29304399,
+          "D1mr": 747582,
+          "D1mw": 687404,
+          "DLmr": 38,
+          "DLmw": 69146,
+          "Bc": 47524854,
+          "Bcm": 2782245
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m1_lin_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 2957519295
+        }
+      }
+    },
+    "m0_branchless_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 266561722,
+          "Dr": 38815153,
+          "Dw": 62718578,
+          "D1mr": 730445,
+          "D1mw": 1247800,
+          "DLmr": 8217,
+          "DLmw": 234022,
+          "Bc": 74687045,
+          "Bcm": 2566972
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m0_branchless_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 2957519295
+        }
+      }
+    }
+  },
+  "cg_binary-8": {
+    "base": {
+      "Ir": 735789,
+      "Dr": 193556,
+      "Dw": 143703,
+      "D1mr": 57468,
+      "D1mw": 55779,
+      "DLmr": 56795,
+      "DLmw": 55686,
+      "Bc": 76392,
+      "Bcm": 6401
+    },
+    "direct_u8": {
+      "fresh": {
+        "cg": {
+          "Ir": 126571563,
+          "Dr": 19533004,
+          "Dw": 10290933,
+          "D1mr": 293565,
+          "D1mw": 137705,
+          "DLmr": 16,
+          "DLmw": 131378,
+          "Bc": 15625461,
+          "Bcm": 1094993
+        },
+        "meta": {
+          "mode": "fresh",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 426322778
+        }
+      },
+      "stream": {
+        "cg": {
+          "Ir": 129732708,
+          "Dr": 22737142,
+          "Dw": 13496460,
+          "D1mr": 334730,
+          "D1mw": 193023,
+          "DLmr": 18,
+          "DLmw": 2810,
+          "Bc": 18822353,
+          "Bcm": 1094807
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 426322778
+        }
+      }
+    },
+    "m3a_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 284970652,
+          "Dr": 67225791,
+          "Dw": 33778774,
+          "D1mr": 758389,
+          "D1mw": 706551,
+          "DLmr": 14374,
+          "DLmw": 100967,
+          "Bc": 49711774,
+          "Bcm": 2068524
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m3a_lin_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 426322778
+        }
+      }
+    },
+    "m1_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 332637145,
+          "Dr": 60360700,
+          "Dw": 37599105,
+          "D1mr": 844617,
+          "D1mw": 679251,
+          "DLmr": 36,
+          "DLmw": 78380,
+          "Bc": 62581552,
+          "Bcm": 2837236
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m1_lin_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 426322778
+        }
+      }
+    },
+    "m0_branchless_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 269539894,
+          "Dr": 33858449,
+          "Dw": 77539407,
+          "D1mr": 728423,
+          "D1mw": 1416645,
+          "DLmr": 38,
+          "DLmw": 263404,
+          "Bc": 88297861,
+          "Bcm": 1903681
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m0_branchless_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 426322778
+        }
+      }
+    }
+  },
+  "cg_heldout-docs-8": {
+    "base": {
+      "Ir": 732781,
+      "Dr": 192713,
+      "Dw": 142847,
+      "D1mr": 57041,
+      "D1mw": 55354,
+      "DLmr": 56368,
+      "DLmw": 55258,
+      "Bc": 76297,
+      "Bcm": 6390
+    },
+    "direct_u8": {
+      "fresh": {
+        "cg": {
+          "Ir": 79672726,
+          "Dr": 12111410,
+          "Dw": 6147794,
+          "D1mr": 237242,
+          "D1mw": 138802,
+          "DLmr": 16,
+          "DLmw": 131378,
+          "Bc": 10055931,
+          "Bcm": 385272
+        },
+        "meta": {
+          "mode": "fresh",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 3236228163
+        }
+      },
+      "stream": {
+        "cg": {
+          "Ir": 82956617,
+          "Dr": 15445360,
+          "Dw": 9482976,
+          "D1mr": 279271,
+          "D1mw": 196150,
+          "DLmr": 18,
+          "DLmw": 2830,
+          "Bc": 13380595,
+          "Bcm": 385115
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 3236228163
+        }
+      }
+    },
+    "m3a_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 200561121,
+          "Dr": 51565950,
+          "Dw": 29735588,
+          "D1mr": 629428,
+          "D1mw": 723565,
+          "DLmr": 10046,
+          "DLmw": 125801,
+          "Bc": 39443831,
+          "Bcm": 1378915
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m3a_lin_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 3236228163
+        }
+      }
+    },
+    "m1_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 248184763,
+          "Dr": 48355327,
+          "Dw": 30781247,
+          "D1mr": 684294,
+          "D1mw": 726744,
+          "DLmr": 35,
+          "DLmw": 104050,
+          "Bc": 50270467,
+          "Bcm": 1602837
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m1_lin_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 3236228163
+        }
+      }
+    },
+    "m0_branchless_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 226123911,
+          "Dr": 25419517,
+          "Dw": 78941666,
+          "D1mr": 645059,
+          "D1mw": 1517461,
+          "DLmr": 39566,
+          "DLmw": 349909,
+          "Bc": 88357233,
+          "Bcm": 1310226
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m0_branchless_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 3236228163
+        }
+      }
+    }
+  },
+  "cg_heldout-elf-l9-8": {
+    "base": {
+      "Ir": 627894,
+      "Dr": 162885,
+      "Dw": 113015,
+      "D1mr": 42127,
+      "D1mw": 40440,
+      "DLmr": 41454,
+      "DLmw": 40344,
+      "Bc": 72474,
+      "Bcm": 6281
+    },
+    "direct_u8": {
+      "fresh": {
+        "cg": {
+          "Ir": 88989000,
+          "Dr": 13457780,
+          "Dw": 6916776,
+          "D1mr": 253207,
+          "D1mw": 139607,
+          "DLmr": 15,
+          "DLmw": 131378,
+          "Bc": 11194830,
+          "Bcm": 614571
+        },
+        "meta": {
+          "mode": "fresh",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 2419525209
+        }
+      },
+      "stream": {
+        "cg": {
+          "Ir": 92093565,
+          "Dr": 16625931,
+          "Dw": 10086230,
+          "D1mr": 294686,
+          "D1mw": 197073,
+          "DLmr": 17,
+          "DLmw": 2841,
+          "Bc": 14352950,
+          "Bcm": 614161
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 2419525209
+        }
+      }
+    },
+    "m3a_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 195556446,
+          "Dr": 48870611,
+          "Dw": 28837391,
+          "D1mr": 627225,
+          "D1mw": 693914,
+          "DLmr": 36,
+          "DLmw": 132020,
+          "Bc": 39308151,
+          "Bcm": 1145267
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m3a_lin_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 2419525209
+        }
+      }
+    },
+    "m1_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 237155928,
+          "Dr": 44216258,
+          "Dw": 30953817,
+          "D1mr": 681509,
+          "D1mw": 678804,
+          "DLmr": 35,
+          "DLmw": 115635,
+          "Bc": 49196858,
+          "Bcm": 1536867
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m1_lin_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 2419525209
+        }
+      }
+    },
+    "m0_branchless_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 205070634,
+          "Dr": 23283701,
+          "Dw": 70409709,
+          "D1mr": 643164,
+          "D1mw": 1363561,
+          "DLmr": 104482,
+          "DLmw": 486431,
+          "Bc": 78171294,
+          "Bcm": 1041847
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m0_branchless_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 2419525209
+        }
+      }
+    }
+  },
+  "cg_heldout-logs-l1-8": {
+    "base": {
+      "Ir": 582463,
+      "Dr": 149949,
+      "Dw": 100075,
+      "D1mr": 35654,
+      "D1mw": 33968,
+      "DLmr": 34981,
+      "DLmw": 33872,
+      "Bc": 70828,
+      "Bcm": 6231
+    },
+    "direct_u8": {
+      "fresh": {
+        "cg": {
+          "Ir": 94714687,
+          "Dr": 15438794,
+          "Dw": 7960430,
+          "D1mr": 358894,
+          "D1mw": 134254,
+          "DLmr": 17,
+          "DLmw": 131378,
+          "Bc": 11755539,
+          "Bcm": 316382
+        },
+        "meta": {
+          "mode": "fresh",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 1502531155
+        }
+      },
+      "stream": {
+        "cg": {
+          "Ir": 97904907,
+          "Dr": 18644898,
+          "Dw": 11166623,
+          "D1mr": 407371,
+          "D1mw": 184160,
+          "DLmr": 19,
+          "DLmw": 2793,
+          "Bc": 14958811,
+          "Bcm": 316425
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 1502531155
+        }
+      }
+    },
+    "m3a_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 205892410,
+          "Dr": 46696055,
+          "Dw": 31522331,
+          "D1mr": 879452,
+          "D1mw": 730746,
+          "DLmr": 32803,
+          "DLmw": 184108,
+          "Bc": 43344964,
+          "Bcm": 699494
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m3a_lin_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 1502531155
+        }
+      }
+    },
+    "m1_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 240746727,
+          "Dr": 41368908,
+          "Dw": 34906839,
+          "D1mr": 1052593,
+          "D1mw": 687072,
+          "DLmr": 34,
+          "DLmw": 151218,
+          "Bc": 52487092,
+          "Bcm": 906402
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m1_lin_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 1502531155
+        }
+      }
+    },
+    "m0_branchless_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 209103341,
+          "Dr": 26598189,
+          "Dw": 56871766,
+          "D1mr": 839611,
+          "D1mw": 1079279,
+          "DLmr": 90,
+          "DLmw": 678266,
+          "Bc": 67427502,
+          "Bcm": 729724
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m0_branchless_composed",
+          "threads": 1,
+          "out_bytes": 8388608,
+          "crc": 1502531155
+        }
+      }
+    }
+  },
+  "heldout-small-1m": {
+    "base": {
+      "Ir": 636630,
+      "Dr": 370091,
+      "Dw": 320230,
+      "D1mr": 7234,
+      "D1mw": 5551,
+      "DLmr": 6562,
+      "DLmw": 5453,
+      "Bc": 348226,
+      "Bcm": 5951
+    },
+    "direct_u8": {
+      "fresh": {
+        "cg": {
+          "Ir": 9182156,
+          "Dr": 1386152,
+          "Dw": 693881,
+          "D1mr": 28251,
+          "D1mw": 17530,
+          "DLmr": 18,
+          "DLmw": 16690,
+          "Bc": 1130432,
+          "Bcm": 59843
+        },
+        "meta": {
+          "mode": "fresh",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 1048576,
+          "crc": 353525396
+        }
+      },
+      "stream": {
+        "cg": {
+          "Ir": 9537059,
+          "Dr": 1745709,
+          "Dw": 1053514,
+          "D1mr": 32599,
+          "D1mw": 23759,
+          "DLmr": 20,
+          "DLmw": 2764,
+          "Bc": 1489306,
+          "Bcm": 59789
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 1048576,
+          "crc": 353525396
+        }
+      }
+    },
+    "m3a_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 27343320,
+          "Dr": 6271160,
+          "Dw": 4216850,
+          "D1mr": 83789,
+          "D1mw": 104465,
+          "DLmr": 37,
+          "DLmw": 35008,
+          "Bc": 5662843,
+          "Bcm": 208720
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m3a_lin_composed",
+          "threads": 1,
+          "out_bytes": 1048576,
+          "crc": 353525396
+        }
+      }
+    },
+    "m1_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 32967620,
+          "Dr": 6779645,
+          "Dw": 5435524,
+          "D1mr": 100643,
+          "D1mw": 118992,
+          "DLmr": 36,
+          "DLmw": 38975,
+          "Bc": 7734984,
+          "Bcm": 238188
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m1_lin_composed",
+          "threads": 1,
+          "out_bytes": 1048576,
+          "crc": 353525396
+        }
+      }
+    },
+    "m0_branchless_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 47217026,
+          "Dr": 4193337,
+          "Dw": 24451547,
+          "D1mr": 91686,
+          "D1mw": 416594,
+          "DLmr": 38,
+          "DLmw": 224006,
+          "Bc": 25749628,
+          "Bcm": 204134
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m0_branchless_composed",
+          "threads": 1,
+          "out_bytes": 1048576,
+          "crc": 353525396
+        }
+      }
+    }
+  },
+  "heldout-multimember": {
+    "base": {
+      "Ir": 1133195,
+      "Dr": 866670,
+      "Dw": 816819,
+      "D1mr": 14993,
+      "D1mw": 13311,
+      "DLmr": 14321,
+      "DLmw": 13213,
+      "Bc": 844810,
+      "Bcm": 5952
+    },
+    "direct_u8": {
+      "fresh": {
+        "cg": {
+          "Ir": 29272780,
+          "Dr": 7091658,
+          "Dw": 5291530,
+          "D1mr": 112660,
+          "D1mw": 87350,
+          "DLmr": 1533,
+          "DLmw": 39473,
+          "Bc": 6451323,
+          "Bcm": 203503
+        },
+        "meta": {
+          "mode": "fresh",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 2097154,
+          "crc": 3051020152
+        }
+      },
+      "stream": {
+        "cg": {
+          "Ir": 26675216,
+          "Dr": 4633569,
+          "Dw": 2714761,
+          "D1mr": 73710,
+          "D1mw": 46800,
+          "DLmr": 22,
+          "DLmw": 2602,
+          "Bc": 3871614,
+          "Bcm": 203239
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 2097154,
+          "crc": 3051020152
+        }
+      }
+    },
+    "m3a_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 293680043,
+          "Dr": 62832388,
+          "Dw": 20768818,
+          "D1mr": 546357,
+          "D1mw": 379207,
+          "DLmr": 37,
+          "DLmw": 32930,
+          "Bc": 39254250,
+          "Bcm": 4221324
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m3a_lin_composed",
+          "threads": 1,
+          "out_bytes": 2097154,
+          "crc": 3051020152
+        }
+      }
+    },
+    "m1_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 304661769,
+          "Dr": 60435808,
+          "Dw": 22654511,
+          "D1mr": 588146,
+          "D1mw": 402229,
+          "DLmr": 36,
+          "DLmw": 30844,
+          "Bc": 45107664,
+          "Bcm": 4322699
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m1_lin_composed",
+          "threads": 1,
+          "out_bytes": 2097154,
+          "crc": 3051020152
+        }
+      }
+    },
+    "m0_branchless_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 399823963,
+          "Dr": 51048240,
+          "Dw": 133795189,
+          "D1mr": 498360,
+          "D1mw": 2112885,
+          "DLmr": 2329,
+          "DLmw": 242494,
+          "Bc": 152902029,
+          "Bcm": 4147806
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m0_branchless_composed",
+          "threads": 1,
+          "out_bytes": 2097154,
+          "crc": 3051020152
+        }
+      }
+    }
+  },
+  "heldout-stored": {
+    "base": {
+      "Ir": 812010,
+      "Dr": 215226,
+      "Dw": 165383,
+      "D1mr": 68307,
+      "D1mw": 66619,
+      "DLmr": 67634,
+      "DLmw": 66526,
+      "Bc": 79172,
+      "Bcm": 6477
+    },
+    "direct_u8": {
+      "fresh": {
+        "cg": {
+          "Ir": 5462164,
+          "Dr": 4466896,
+          "Dw": 4203326,
+          "D1mr": 131979,
+          "D1mw": 66093,
+          "DLmr": 11,
+          "DLmw": 65842,
+          "Bc": 4236918,
+          "Bcm": 361
+        },
+        "meta": {
+          "mode": "fresh",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 4194304,
+          "crc": 1974129242
+        }
+      },
+      "stream": {
+        "cg": {
+          "Ir": 6507374,
+          "Dr": 5512645,
+          "Dw": 5249249,
+          "D1mr": 148304,
+          "D1mw": 82507,
+          "DLmr": 13,
+          "DLmw": 2862,
+          "Bc": 5282840,
+          "Bcm": 466
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "none",
+          "arm": "direct_u8",
+          "threads": 1,
+          "out_bytes": 4194304,
+          "crc": 1974129242
+        }
+      }
+    },
+    "m3a_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 633647469,
+          "Dr": 127642481,
+          "Dw": 30952290,
+          "D1mr": 1052260,
+          "D1mw": 334001,
+          "DLmr": 20513,
+          "DLmw": 60922,
+          "Bc": 75650893,
+          "Bcm": 11509958
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m3a_lin_composed",
+          "threads": 1,
+          "out_bytes": 4194304,
+          "crc": 1974129242
+        }
+      }
+    },
+    "m1_lin_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 630829723,
+          "Dr": 125061628,
+          "Dw": 28523043,
+          "D1mr": 1009227,
+          "D1mw": 328747,
+          "DLmr": 35,
+          "DLmw": 59590,
+          "Bc": 72972514,
+          "Bcm": 11510100
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m1_lin_composed",
+          "threads": 1,
+          "out_bytes": 4194304,
+          "crc": 1974129242
+        }
+      }
+    },
+    "m0_branchless_composed": {
+      "stream": {
+        "cg": {
+          "Ir": 650108209,
+          "Dr": 119769996,
+          "Dw": 35807273,
+          "D1mr": 1058902,
+          "D1mw": 519363,
+          "DLmr": 43044,
+          "DLmw": 107012,
+          "Bc": 81032036,
+          "Bcm": 11510109
+        },
+        "meta": {
+          "mode": "stream",
+          "sched": "barrier",
+          "arm": "m0_branchless_composed",
+          "threads": 1,
+          "out_bytes": 4194304,
+          "crc": 1974129242
+        }
+      }
+    }
+  }
+}
