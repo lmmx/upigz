@@ -1,0 +1,78 @@
+# The i9 qualification screen: M3a against the repaired M0 (registration, 2026-12-26)
+
+Registered before any i9 run of this candidate. This is Phase 1 of
+[`research/QUALIFICATION-PLAN.md`](../../research/QUALIFICATION-PLAN.md), whose rules it applies
+unchanged. The rule below does not move once data exists (RULES C2).
+
+- **Candidate:** `ce34024c93dd55e741837eebf7268f596785c3df`, independently reviewed at
+  `ab5c701e1296ea447db6efc0212c2a7a3efa6791` (PASS, no blockers).
+- **Recipe:** `just submit bench-i9-qual-screen` (`.just/i9-qual.just`). It refuses to run if any
+  source or harness file differs from the candidate, or if the recipe or this page differs from
+  the digest in `bench/i9-qual.frozen`.
+- **Attempts:** one. An INVALID result is recorded as it is; it is not re-run to pass.
+
+## The decision it settles
+
+Whether `m3a_lin_composed` earns the full adoption run (Phase 2 of the plan). The screen adopts
+nothing and changes no default, whatever it shows.
+
+| outcome | what follows |
+|---|---|
+| valid, and Track B passes | Phase 2 is registered on its own, with its own time justification |
+| valid, and Track B does not pass | no adoption run; the counters say where the time went |
+| INVALID | nothing is concluded about speed; the cause is found before anything else is proposed |
+
+## What runs
+
+`research/qualification/run_screen.sh`, unchanged, with the plan's settings:
+
+- **Corpora and chunks:** `wd-256` and `wd-64` (1024 KiB), `binary` (256 KiB), `source` (64 KiB),
+  at the plan's compressed and raw SHA-256 digests.
+- **Threads:** 1, 4, 10 and 20. **Rounds:** 12, shuffled; round 0 is dropped, 11 are timed.
+- **Arms:** `m3a_lin_composed` with its two A/A copies, `m1_lin_composed`,
+  `m0_branchless_composed` (the control) and `m0_master`.
+- **Track B, streaming:** bounded memory, `call_ms`.
+- **Track A, fresh output:** `call_ms` and `drop_inc_ms`, each judged alone, under `calloc_4k`,
+  `madv_hugepage`, and `map_hugetlb` if the machine has huge pages reserved. If it has none, that
+  mode is recorded as skipped; the recipe reserves nothing.
+- **Before timing:** the 545 adversarial checks, and byte-exact output by SHA-256.
+
+The two tracks have separate files, summaries and verdicts. Nothing averages them.
+
+## The rule
+
+1. **Validity.** Every A/A pair's 95% interval, in every cell of both tracks, lies inside
+   [0.95, 1.05]; every decode is exact; no cell is missing. Otherwise the run is INVALID.
+2. **Each track's verdict** is `analyze_qual.py`'s, candidate over control, by the plan's section 5
+   (the two Wikidata slices are primary, `source` and `binary` secondary).
+3. **Track B passes** if its verdict is `VALID_PASS` and at least one Wikidata cell at 4, 10 or 20
+   threads is a gain beyond noise (the plan's stop rule).
+4. **Track A** is reported by page backing. `madv_hugepage` is unsuitable as a default if a cell's
+   slowest timed round is over 1.5 times its fastest.
+5. **Budget.** 1800 s for everything together. At the limit the run stops, and is INVALID.
+
+## What was corrected for this machine
+
+The reviewed plan's commands could not run on the i9 as written. The harness itself is untouched.
+
+- **Paths.** The plan has placeholders, and the files were made under `/home/antigravity`. All
+  inputs and results are now under the checkout's `target/i9-qual/`.
+- **The two Wikidata slices.** The plan never builds them. `wd-256` comes from
+  `bench/ci_corpus.py`, and `wd-64` is its first 64 MiB cut at the last newline. Both were rebuilt
+  that way with gzip 1.12 and gave the pinned digests exactly.
+- **`source` and `binary`.** No script makes them and no branch holds them. They must be copied to
+  `target/i9-qual/corpus/`. The recipe checks their digests before it builds anything.
+- **The large corpora.** The plan's commands also fetch the 1.34 GB and 10.77 GB corpora. The
+  screen does not read them, so they are left to Phase 2.
+- **Tools.** The harness's preflight asks for `rapidgzip`, `igzip` and `libdeflate-gunzip`, which
+  the screen never runs. The recipe uses the harness's own `SKIP_TOOLS` switch, and checks `perf`
+  itself. The plan's separate table of command-line decoders is not part of this run.
+- **The budget is stricter.** The reviewed 1800 s began at the harness's first step. Here it begins
+  at the recipe's, so builds and corpora count.
+
+## A known risk
+
+The gate needs every A/A interval to hold: 80 of them, or 112 with huge pages. `source` decodes in
+a few milliseconds, where scheduling noise is large against 5%. One noisy cell there makes the
+whole run INVALID. The gate stays as registered; this is written down so that such a result is
+read as noise in the measurement, and not as evidence about the decoder.
