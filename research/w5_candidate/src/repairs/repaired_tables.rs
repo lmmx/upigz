@@ -77,100 +77,10 @@ pub fn dist_entry(sym: usize, l: u32) -> u32 {
     }
 }
 
-fn build_slow<F: Fn(usize, u32) -> u32>(
-    table: &mut [u32],
-    lens: &[u8],
-    bits: u32,
-    entry: F,
-) -> Result<(), Err> {
-    let mut count = [0u16; 16];
-    for &l in lens {
-        if l as usize >= 16 {
-            return Err("bad code length");
-        }
-        count[l as usize] += 1;
-    }
-    count[0] = 0;
-    let mut left: i32 = 1;
-    let mut nz = 0u32;
-    for c in &count[1..] {
-        nz += *c as u32;
-        left = (left << 1) - *c as i32;
-        if left < 0 {
-            return Err("over-subscribed code");
-        }
-    }
-    if left > 0 && !(nz == 0 || (nz == 1 && count[1] == 1)) {
-        return Err("incomplete code");
-    }
-    let mut next = [0u32; 16];
-    let mut code = 0u32;
-    for l in 1..16 {
-        code = (code + count[l - 1] as u32) << 1;
-        next[l] = code;
-    }
-    let main = 1usize << bits;
-    if main > table.len() {
-        return Err("table overflow");
-    }
-    table[..main].fill(INVALID);
-    let mut rev = [0u32; 288];
-    let mut prefix_max = [0u8; 1 << LB];
-    for (s, &l) in lens.iter().enumerate() {
-        if l == 0 {
-            continue;
-        }
-        let c = next[l as usize];
-        next[l as usize] += 1;
-        let r = c.reverse_bits() >> (32 - l as u32);
-        rev[s] = r;
-        if l as u32 > bits {
-            let p = (r as usize) & (main - 1);
-            prefix_max[p] = prefix_max[p].max(l);
-        }
-    }
-    let mut end = main;
-    for p in 0..main {
-        if prefix_max[p] != 0 {
-            let sb = prefix_max[p] as u32 - bits;
-            if end + (1 << sb) > table.len() {
-                return Err("table overflow");
-            }
-            table[end..end + (1 << sb)].fill(INVALID);
-            table[p] = EXC | SUB | ((end as u32) << 16) | (sb << 8) | bits;
-            end += 1 << sb;
-        }
-    }
-    for (s, &l) in lens.iter().enumerate() {
-        if l == 0 {
-            continue;
-        }
-        let (l, r) = (l as u32, rev[s]);
-        if l <= bits {
-            let e = entry(s, l);
-            let mut i = r as usize;
-            while i < main {
-                table[i] = e;
-                i += 1 << l;
-            }
-        } else {
-            let e = entry(s, l - bits);
-            let p = table[(r as usize) & (main - 1)];
-            let (off, sb) = ((p >> 16) as usize & 0x7fff, (p >> 8) & 0xf);
-            let mut i = (r >> bits) as usize;
-            while i < (1 << sb) {
-                table[off + i] = e;
-                i += 1 << (l - bits);
-            }
-        }
-    }
-    Ok(())
-}
-
 /// Single-pass inline subtable builder handling ALL valid complete Huffman trees
 /// (`max_len > bits` AND even hypothetical `min_len > bits`) with zero `build_slow` hits.
 /// Keeps strict Kraft completeness checks (`left < 0` -> `Err("over-subscribed code")`;
-/// incomplete `left != 0` or empty tree -> `build_slow` filling `INVALID`).
+/// incomplete `left != 0` rejected; empty tree allowed only when `allow_empty`).
 #[inline(always)]
 pub fn build_opt_inline<F: Fn(usize, u32) -> u32 + Copy>(
     table: &mut [u32],
@@ -178,10 +88,23 @@ pub fn build_opt_inline<F: Fn(usize, u32) -> u32 + Copy>(
     bits: u32,
     entry: F,
 ) -> Result<(), Err> {
-    build_opt_inline_inner(table, lens, bits, entry, None)
+    build_opt_inline_inner(table, lens, bits, entry, None, true)
 }
 
-/// Same as `build_opt_inline`, additionally incrementing `slow_hits` whenever `build_slow` runs.
+/// Strict RFC 1951 §3.2.7 inline builder with explicit `allow_empty` (`true` for dist,
+/// `false` for precode & litlen) and zero `build_slow` delegation.
+#[inline(always)]
+pub fn build_opt_inline_rfc<F: Fn(usize, u32) -> u32 + Copy>(
+    table: &mut [u32],
+    lens: &[u8],
+    bits: u32,
+    entry: F,
+    allow_empty: bool,
+) -> Result<(), Err> {
+    build_opt_inline_inner(table, lens, bits, entry, None, allow_empty)
+}
+
+/// Same as `build_opt_inline`, additionally incrementing `slow_hits` whenever fallback runs.
 #[inline]
 pub fn build_opt_inline_counted<F: Fn(usize, u32) -> u32 + Copy>(
     table: &mut [u32],
@@ -190,7 +113,7 @@ pub fn build_opt_inline_counted<F: Fn(usize, u32) -> u32 + Copy>(
     entry: F,
     slow_hits: &mut u64,
 ) -> Result<(), Err> {
-    build_opt_inline_inner(table, lens, bits, entry, Some(slow_hits))
+    build_opt_inline_inner(table, lens, bits, entry, Some(slow_hits), true)
 }
 
 #[inline(always)]
@@ -200,17 +123,24 @@ fn build_opt_inline_inner<F: Fn(usize, u32) -> u32 + Copy>(
     bits: u32,
     entry: F,
     slow_hits: Option<&mut u64>,
+    allow_empty: bool,
 ) -> Result<(), Err> {
     let mut count = [0u16; 16];
     let mut max_len = 0usize;
     let mut min_len = 16usize;
-    for &l in lens {
+    let mut first_nz_sym = 0usize;
+    let mut nz = 0u32;
+    for (sym, &l) in lens.iter().enumerate() {
         let lu = l as usize;
         if lu >= 16 {
             return Err("bad code length");
         }
         count[lu] += 1;
         if lu != 0 {
+            if nz == 0 {
+                first_nz_sym = sym;
+            }
+            nz += 1;
             if lu > max_len {
                 max_len = lu;
             }
@@ -220,11 +150,17 @@ fn build_opt_inline_inner<F: Fn(usize, u32) -> u32 + Copy>(
         }
     }
     count[0] = 0;
-    if max_len == 0 {
-        if let Some(h) = slow_hits {
-            *h += 1;
+    let main = 1usize << bits;
+    if main > table.len() {
+        return Err("table overflow");
+    }
+    if nz == 0 {
+        if !allow_empty {
+            return Err("incomplete code");
         }
-        return build_slow(table, lens, bits, entry);
+        let _ = slow_hits;
+        table[..main].fill(INVALID);
+        return Ok(());
     }
     let mut left: i32 = 1;
     for &c in &count[1..=max_len] {
@@ -234,10 +170,18 @@ fn build_opt_inline_inner<F: Fn(usize, u32) -> u32 + Copy>(
         }
     }
     if left != 0 {
-        if let Some(h) = slow_hits {
-            *h += 1;
+        if nz == 1 && count[1] == 1 {
+            let _ = slow_hits;
+            table[..main].fill(INVALID);
+            let e = entry(first_nz_sym, 1);
+            let mut i = 0usize;
+            while i < main {
+                table[i] = e;
+                i += 2;
+            }
+            return Ok(());
         }
-        return build_slow(table, lens, bits, entry);
+        return Err("incomplete code");
     }
 
     let mut offs = [0u16; 16];

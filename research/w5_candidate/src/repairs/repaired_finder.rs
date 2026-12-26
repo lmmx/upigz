@@ -135,6 +135,125 @@ fn precode_complete(inp: &[u8], bitpos: u64) -> bool {
     left == 0
 }
 
+/// Bounded fixed-Huffman prefix check (RFC 1951 §3.2.6) strictly within `padded[body..data_len-8]`.
+/// Decodes up to 16 symbols starting at bit offset 3 (past BFINAL/BTYPE). Returns `true` if EOB
+/// is reached cleanly (incl. empty/tiny valid blocks) or 16 symbols decode with zero invalid codes
+/// (`lit 286..=287`, `dist 30..=31`) and zero `dist > out_len`.
+fn fixed_huff_prefix_ok(padded: &[u8], body: usize, data_len: usize) -> bool {
+    let body_end = data_len.saturating_sub(8);
+    if body >= body_end || body >= padded.len() {
+        return false;
+    }
+    const LEN_EXTRA: [u8; 29] = [
+        0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0,
+    ];
+    const DIST_BASE: [u16; 30] = [
+        1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537,
+        2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577,
+    ];
+    const DIST_EXTRA: [u8; 30] = [
+        0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12,
+        13, 13,
+    ];
+    const LEN_BASE: [u16; 29] = [
+        3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115,
+        131, 163, 195, 227, 258,
+    ];
+    let raw = &padded[..body_end.min(padded.len())];
+    let mut pos = body;
+    let mut bb = 0u64;
+    let mut bc = 0u32;
+    let refill = |pos: &mut usize, bb: &mut u64, bc: &mut u32| {
+        while *bc < 56 && *pos < raw.len() {
+            *bb |= (raw[*pos] as u64) << *bc;
+            *pos += 1;
+            *bc += 8;
+        }
+    };
+    refill(&mut pos, &mut bb, &mut bc);
+    if bc < 3 {
+        return false;
+    }
+    bb >>= 3;
+    bc -= 3;
+    let mut out_len = 0usize;
+    for _ in 0..16 {
+        refill(&mut pos, &mut bb, &mut bc);
+        if bc < 7 {
+            return false;
+        }
+        // RFC 1951 §3.2.6 fixed Huffman codes (LSB-first bit-reversed):
+        //   7 bits: 256..=279 (codes 0b0000000..=0b0010111)
+        //   8 bits: 0..=143   (codes 0b00110000..=0b10111111)
+        //   8 bits: 280..=287 (codes 0b11000000..=0b11000111)
+        //   9 bits: 144..=255 (codes 0b110010000..=0b111111111)
+        let r7 = ((bb & 0x7f) as u8).reverse_bits() >> 1;
+        let sym = if r7 <= 0b001_0111 {
+            bb >>= 7;
+            bc -= 7;
+            256 + r7 as usize
+        } else {
+            if bc < 8 {
+                return false;
+            }
+            let r8 = ((bb & 0xff) as u8).reverse_bits();
+            if r8 >= 0b0011_0000 && r8 <= 0b1011_1111 {
+                bb >>= 8;
+                bc -= 8;
+                (r8 - 0b0011_0000) as usize
+            } else if r8 >= 0b1100_0000 && r8 <= 0b1100_0111 {
+                bb >>= 8;
+                bc -= 8;
+                280 + (r8 - 0b1100_0000) as usize
+            } else {
+                if bc < 9 {
+                    return false;
+                }
+                let r9 = ((bb & 0x1ff) as u16).reverse_bits() >> 7;
+                bb >>= 9;
+                bc -= 9;
+                144 + (r9 - 0b1_1001_0000) as usize
+            }
+        };
+        if sym < 256 {
+            out_len += 1;
+        } else if sym == 256 {
+            return true;
+        } else if sym <= 285 {
+            let li = sym - 257;
+            let lex = LEN_EXTRA[li] as u32;
+            refill(&mut pos, &mut bb, &mut bc);
+            if bc < lex + 5 {
+                return false;
+            }
+            let lval = LEN_BASE[li] as usize + (bb & ((1u64 << lex) - 1)) as usize;
+            bb >>= lex;
+            bc -= lex;
+            let dsym = (((bb & 0x1f) as u8).reverse_bits() >> 3) as usize;
+            bb >>= 5;
+            bc -= 5;
+            if dsym >= 30 {
+                return false;
+            }
+            let dex = DIST_EXTRA[dsym] as u32;
+            refill(&mut pos, &mut bb, &mut bc);
+            if bc < dex {
+                return false;
+            }
+            let dist = DIST_BASE[dsym] as usize + (bb & ((1u64 << dex) - 1)) as usize;
+            bb >>= dex;
+            bc -= dex;
+            if dist == 0 || dist > out_len {
+                return false;
+            }
+            out_len += lval;
+        } else {
+            return false; // 286 or 287 invalid
+        }
+    }
+    true
+}
+
 #[inline(always)]
 fn valid_member_body_start(dec: &mut Decoder, padded: &[u8], body: usize, data_len: usize) -> bool {
     if body >= data_len.saturating_sub(8) || body >= padded.len() {
@@ -152,10 +271,7 @@ fn valid_member_body_start(dec: &mut Decoder, padded: &[u8], body: usize, data_l
             let nlen = u16::from_le_bytes([padded[body + 3], padded[body + 4]]);
             (len ^ nlen) == 0xffff
         }
-        1 => {
-            // Fixed Huffman: valid block start (check at least 1 byte + trailer).
-            body + 1 <= data_len.saturating_sub(8)
-        }
+        1 => fixed_huff_prefix_ok(padded, body, data_len),
         2 => {
             // Dynamic Huffman: validate HLIT/HDIST, precode completeness, and full header_ok.
             let bp = body as u64 * 8;
@@ -452,6 +568,50 @@ pub fn find_chunks_repaired(
     threads: usize,
     cfg: FinderConfig,
 ) -> ChunkPlan {
+    find_chunks_repaired_impl(
+        padded,
+        body,
+        body.saturating_add(8),
+        data_len,
+        chunk_bytes,
+        threads,
+        cfg,
+    )
+}
+
+/// Resume chunk discovery starting past a disproved fake member header candidate.
+/// Searches chunk windows starting at `resume_byte + chunk_bytes`, and scans for the next
+/// member-header candidate strictly at byte offsets `>= max(window_start, skip_cand_upto)`
+/// so a disproved fake header at `cand` is never re-hit.
+pub fn find_chunks_repaired_after(
+    padded: &[u8],
+    resume_byte: usize,
+    skip_cand_upto: usize,
+    data_len: usize,
+    chunk_bytes: usize,
+    threads: usize,
+    cfg: FinderConfig,
+) -> ChunkPlan {
+    find_chunks_repaired_impl(
+        padded,
+        resume_byte,
+        skip_cand_upto,
+        data_len,
+        chunk_bytes,
+        threads,
+        cfg,
+    )
+}
+
+fn find_chunks_repaired_impl(
+    padded: &[u8],
+    body: usize,
+    skip_cand_upto: usize,
+    data_len: usize,
+    chunk_bytes: usize,
+    threads: usize,
+    cfg: FinderConfig,
+) -> ChunkPlan {
     let body_end = data_len.saturating_sub(8);
     if body_end <= body || chunk_bytes == 0 || data_len > padded.len() {
         return ChunkPlan {
@@ -467,21 +627,24 @@ pub fn find_chunks_repaired(
     let mut bounded_by_candidate = false;
     let mut next_header_candidate = None;
 
-    // Member-boundary check: scan from `body + 8` only up to `min(data_len, body + max_member_scan)`.
+    // Member-boundary check: scan from `max(body + 8, skip_cand_upto)` up to `min(data_len, body + 8 + chunk_bytes)`.
     // For small concatenated members (e.g. heldout-multimember), this catches the next `1f 8b 08`
     // immediately and avoids scanning/emitting cross-member FP chunks.
     if cfg.member_aware {
+        let first_scan_from = body.saturating_add(8).max(skip_cand_upto);
         let first_scan_end = body.saturating_add(8).saturating_add(chunk_bytes).min(data_len);
-        if let Some(cand) = scan_next_member_header(
-            &mut dec0,
-            padded,
-            data_len,
-            body.saturating_add(8),
-            first_scan_end,
-        ) {
-            provisional_body_end = cand.saturating_sub(8);
-            bounded_by_candidate = true;
-            next_header_candidate = Some(cand);
+        if first_scan_from < first_scan_end {
+            if let Some(cand) = scan_next_member_header(
+                &mut dec0,
+                padded,
+                data_len,
+                first_scan_from,
+                first_scan_end,
+            ) {
+                provisional_body_end = cand.saturating_sub(8);
+                bounded_by_candidate = true;
+                next_header_candidate = Some(cand);
+            }
         }
     }
 
@@ -509,27 +672,32 @@ pub fn find_chunks_repaired(
             let mut win_end = (body + (k + 1) * chunk_bytes).min(effective_end);
             // Lazy member-boundary check inside this window (only when member_aware).
             if cfg.member_aware && !bounded_by_candidate {
+                let scan_from = win_start.max(skip_cand_upto);
                 let scan_end = win_end.saturating_add(8).min(data_len);
-                if let Some(cand) = scan_next_member_header(&mut dec0, padded, data_len, win_start, scan_end) {
-                    provisional_body_end = cand.saturating_sub(8);
-                    bounded_by_candidate = true;
-                    next_header_candidate = Some(cand);
-                    win_end = win_end.min(provisional_body_end);
-                    if win_start >= win_end {
+                if scan_from < scan_end {
+                    if let Some(cand) =
+                        scan_next_member_header(&mut dec0, padded, data_len, scan_from, scan_end)
+                    {
+                        provisional_body_end = cand.saturating_sub(8);
+                        bounded_by_candidate = true;
+                        next_header_candidate = Some(cand);
+                        win_end = win_end.min(provisional_body_end);
+                        if win_start >= win_end {
+                            break;
+                        }
+                        if let Some(bp) = find_block_repaired(
+                            lut,
+                            &mut dec0,
+                            raw,
+                            win_start as u64 * 8,
+                            win_end as u64 * 8,
+                            provisional_body_end,
+                            cfg,
+                        ) {
+                            s.push(bp);
+                        }
                         break;
                     }
-                    if let Some(bp) = find_block_repaired(
-                        lut,
-                        &mut dec0,
-                        raw,
-                        win_start as u64 * 8,
-                        win_end as u64 * 8,
-                        provisional_body_end,
-                        cfg,
-                    ) {
-                        s.push(bp);
-                    }
-                    break;
                 }
             }
             if let Some(bp) = find_block_repaired(
@@ -557,12 +725,16 @@ pub fn find_chunks_repaired(
     // fast 8-byte SWAR (<< 1% cost) to tighten `provisional_body_end` before spawning threads.
     let mut final_end = effective_end;
     if cfg.member_aware && !bounded_by_candidate {
-        let scan_from = body.saturating_add(chunk_bytes);
-        if let Some(cand) = scan_next_member_header(&mut dec0, padded, data_len, scan_from, data_len) {
-            provisional_body_end = cand.saturating_sub(8);
-            final_end = provisional_body_end;
-            bounded_by_candidate = true;
-            next_header_candidate = Some(cand);
+        let scan_from = body.saturating_add(chunk_bytes).max(skip_cand_upto);
+        if scan_from < data_len {
+            if let Some(cand) =
+                scan_next_member_header(&mut dec0, padded, data_len, scan_from, data_len)
+            {
+                provisional_body_end = cand.saturating_sub(8);
+                final_end = provisional_body_end;
+                bounded_by_candidate = true;
+                next_header_candidate = Some(cand);
+            }
         }
     }
     let n_eff = ((final_end.saturating_sub(body)) + chunk_bytes - 1) / chunk_bytes;

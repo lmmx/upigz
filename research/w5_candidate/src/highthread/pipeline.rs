@@ -8,7 +8,7 @@ use std::io::Write;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Condvar, Mutex};
 
-use crate::repairs::repaired_finder::{find_chunks_repaired, FinderConfig};
+use crate::repairs::repaired_finder::{find_chunks_repaired, find_chunks_repaired_after, ChunkPlan, FinderConfig};
 use upigz_integration_candidate::m3a::finder::IN_PAD;
 use crate::repairs::repaired_gzip::{parse_header_bounded, verify_deflate_end_bounded, verify_trailer_bounded};
 
@@ -136,6 +136,12 @@ struct WriteJob {
 }
 
 struct StreamState {
+    starts: Vec<u64>,
+    provisional_body_end: usize,
+    bounded_by_candidate: bool,
+    next_header_candidate: Option<usize>,
+    chunks_found: usize,
+    extending_plan: bool,
     next_p1_idx: usize,
     member_done_dispatch: bool,
     commit_queue: VecDeque<PendingCommit>,
@@ -169,14 +175,61 @@ struct StreamState {
 enum PipeItem {
     Write(WriteJob),
     ContinueFront(TokenSlot, u64),
+    ExtendPlan(usize, usize),
     Replay(ReplayJob, Vec<u8>),
     StartP1(u64, u64, bool, TokenSlot),
     Done,
 }
 
+enum DrainAction {
+    None,
+    ContinueFront(TokenSlot, u64),
+    ExtendPlan(usize, usize),
+}
+
+#[inline(always)]
+fn chunk_stop_bp(starts: &[u64], idx: usize, provisional_body_end: usize, bounded_by_candidate: bool) -> u64 {
+    let n = starts.len() - 1;
+    if idx + 1 < n {
+        starts[idx + 1]
+    } else if bounded_by_candidate {
+        (provisional_body_end as u64) * 8
+    } else {
+        u64::MAX
+    }
+}
+
+fn append_chunk_plan(
+    starts: &mut Vec<u64>,
+    provisional_body_end: &mut usize,
+    bounded_by_candidate: &mut bool,
+    next_header_candidate: &mut Option<usize>,
+    next_plan: ChunkPlan,
+) -> usize {
+    let sentinel = starts.pop();
+    debug_assert_eq!(sentinel, Some(u64::MAX));
+    let last_existing = starts.last().copied().unwrap_or(0);
+    let mut added = 0usize;
+    for &bp in next_plan.starts.iter().skip(1) {
+        if bp == u64::MAX {
+            break;
+        }
+        if bp > last_existing && bp > starts.last().copied().unwrap_or(0) {
+            starts.push(bp);
+            added += 1;
+        }
+    }
+    starts.push(u64::MAX);
+    *provisional_body_end = next_plan.provisional_body_end;
+    *bounded_by_candidate = next_plan.bounded_by_candidate;
+    *next_header_candidate = next_plan.next_header_candidate;
+    added
+}
+
 #[inline(always)]
 fn pipe_all_done(st: &StreamState, cap: usize) -> bool {
     st.member_finished
+        && !st.extending_plan
         && st.commit_queue.is_empty()
         && st.replay_queue.is_empty()
         && st.write_map.is_empty()
@@ -188,11 +241,9 @@ fn pipe_all_done(st: &StreamState, cap: usize) -> bool {
 
 fn drain_commits<const EXT: bool, const DIRECT_C0: bool>(
     st: &mut StreamState,
-    s: &[u64],
-    n: usize,
-) -> Option<(TokenSlot, u64)> {
+) -> DrainAction {
     while let Some(front) = st.commit_queue.front() {
-        if st.continuing_front || front.done.is_none() {
+        if st.continuing_front || st.extending_plan || front.done.is_none() {
             break;
         }
         let mut entry = st.commit_queue.pop_front().unwrap();
@@ -200,7 +251,7 @@ fn drain_commits<const EXT: bool, const DIRECT_C0: bool>(
             Ok(sl) => sl,
             Err(e) => {
                 st.fatal = Some(e);
-                return None;
+                return DrainAction::None;
             }
         };
         let end_bp = slot.tok.end_bitpos;
@@ -278,17 +329,31 @@ fn drain_commits<const EXT: bool, const DIRECT_C0: bool>(
                 break;
             }
         }
-        while st.next_p1_idx < n && s[st.next_p1_idx] < end_bp {
+        let n = st.starts.len() - 1;
+        while st.next_p1_idx < n && st.starts[st.next_p1_idx] < end_bp {
             st.next_p1_idx += 1;
             st.fp_recoveries += 1;
         }
         let next_bp = if let Some(next_q) = st.commit_queue.front() {
             next_q.start_bp
         } else if st.next_p1_idx < n {
-            s[st.next_p1_idx]
+            st.starts[st.next_p1_idx]
         } else {
             u64::MAX
         };
+        if next_bp == u64::MAX && st.bounded_by_candidate {
+            // Disproved fake header candidate: keep slot in commit_queue and extend plan outside lock.
+            let resume_byte = st.provisional_body_end.max((end_bp / 8) as usize);
+            let skip_cand_upto = st
+                .next_header_candidate
+                .map(|c| c.saturating_add(1))
+                .unwrap_or(0)
+                .max(resume_byte.saturating_add(8));
+            entry.done = Some(Ok(slot));
+            st.commit_queue.push_front(entry);
+            st.extending_plan = true;
+            return DrainAction::ExtendPlan(resume_byte, skip_cand_upto);
+        }
         if end_bp == next_bp {
             if DIRECT_C0 && entry.is_direct_c0 {
                 let tl = slot.tok.tail_len;
@@ -371,10 +436,10 @@ fn drain_commits<const EXT: bool, const DIRECT_C0: bool>(
             entry.done = None;
             st.commit_queue.push_front(entry);
             st.continuing_front = true;
-            return Some((slot, next_bp));
+            return DrainAction::ContinueFront(slot, next_bp);
         }
     }
-    None
+    DrainAction::None
 }
 
 fn execute_pipe_item<
@@ -385,13 +450,45 @@ fn execute_pipe_item<
 >(
     item: PipeItem,
     padded: &[u8],
+    data_len: usize,
     body_end: usize,
+    chunk_bytes: usize,
+    threads: usize,
     shared: &Mutex<StreamState>,
     cv: &Condvar,
 ) -> bool {
     match item {
         PipeItem::Done => return false,
         PipeItem::Write(_) => unreachable!("Write handled on calling thread"),
+        PipeItem::ExtendPlan(resume_byte, skip_cand_upto) => {
+            let next_plan = find_chunks_repaired_after(
+                padded,
+                resume_byte,
+                skip_cand_upto,
+                data_len,
+                chunk_bytes,
+                threads,
+                FinderConfig::default(),
+            );
+            let mut st = shared.lock().unwrap();
+            if st.fatal.is_none() {
+                let st_ref = &mut *st;
+                let added = append_chunk_plan(
+                    &mut st_ref.starts,
+                    &mut st_ref.provisional_body_end,
+                    &mut st_ref.bounded_by_candidate,
+                    &mut st_ref.next_header_candidate,
+                    next_plan,
+                );
+                st.chunks_found += added;
+                let n = st.starts.len() - 1;
+                if !st.member_finished && st.next_p1_idx < n {
+                    st.member_done_dispatch = false;
+                }
+            }
+            st.extending_plan = false;
+            cv.notify_all();
+        }
         PipeItem::ContinueFront(mut slot, stop_bp) => {
             let prev_bp = slot.tok.end_bitpos;
             let r = slot.dec.run_continue::<EXT, L2, L983_FIX>(
@@ -578,11 +675,16 @@ pub fn decode_stream_pipelined_w5<
             return Err("truncated gzip trailer");
         }
         let body_end = data_len - 8;
-        let s = find_chunks_repaired(padded, body, data_len, chunk_bytes, threads, FinderConfig::default()).starts;
-        let n = s.len() - 1;
-        stats.chunks_found += n;
+        let plan = find_chunks_repaired(padded, body, data_len, chunk_bytes, threads, FinderConfig::default());
+        let n_init = plan.starts.len() - 1;
 
         let shared = Mutex::new(StreamState {
+            starts: plan.starts,
+            provisional_body_end: plan.provisional_body_end,
+            bounded_by_candidate: plan.bounded_by_candidate,
+            next_header_candidate: plan.next_header_candidate,
+            chunks_found: n_init,
+            extending_plan: false,
             next_p1_idx: 0,
             member_done_dispatch: false,
             commit_queue: VecDeque::with_capacity(cap),
@@ -626,11 +728,16 @@ pub fn decode_stream_pipelined_w5<
                                 break PipeItem::Done;
                             }
                             let q_before = (st.next_seq, st.member_finished, st.fatal.is_some());
-                            if let Some((slot, stop_bp)) =
-                                drain_commits::<EXT, DIRECT_C0>(&mut st, &s, n)
-                            {
-                                cv.notify_all();
-                                break PipeItem::ContinueFront(slot, stop_bp);
+                            match drain_commits::<EXT, DIRECT_C0>(&mut st) {
+                                DrainAction::ContinueFront(slot, stop_bp) => {
+                                    cv.notify_all();
+                                    break PipeItem::ContinueFront(slot, stop_bp);
+                                }
+                                DrainAction::ExtendPlan(resume_byte, skip_cand_upto) => {
+                                    cv.notify_all();
+                                    break PipeItem::ExtendPlan(resume_byte, skip_cand_upto);
+                                }
+                                DrainAction::None => {}
                             }
                             if q_before != (st.next_seq, st.member_finished, st.fatal.is_some()) {
                                 cv.notify_all();
@@ -647,7 +754,8 @@ pub fn decode_stream_pipelined_w5<
                                     }
                                 }
                             }
-                            if !st.member_done_dispatch && st.next_p1_idx < n {
+                            let n_cur = st.starts.len() - 1;
+                            if !st.member_done_dispatch && st.next_p1_idx < n_cur {
                                 if let Some(mut slot) = st.free_tok_pool.pop() {
                                     let idx = st.next_p1_idx;
                                     st.next_p1_idx += 1;
@@ -657,9 +765,14 @@ pub fn decode_stream_pipelined_w5<
                                             slot.tok.tail_buf = tb;
                                         }
                                     }
-                                    let start_bp = s[idx];
-                                    let stop_bp = s[idx + 1];
-                                    if st.next_p1_idx >= n {
+                                    let start_bp = st.starts[idx];
+                                    let stop_bp = chunk_stop_bp(
+                                        &st.starts,
+                                        idx,
+                                        st.provisional_body_end,
+                                        st.bounded_by_candidate,
+                                    );
+                                    if st.next_p1_idx >= n_cur {
                                         st.member_done_dispatch = true;
                                     }
                                     st.commit_queue.push_back(PendingCommit {
@@ -678,7 +791,7 @@ pub fn decode_stream_pipelined_w5<
                         }
                     };
                     if !execute_pipe_item::<EXT, L2, L983_FIX, PAD_LITS>(
-                        item, padded, body_end, &shared, &cv,
+                        item, padded, data_len, body_end, chunk_bytes, threads, &shared, &cv,
                     ) {
                         break;
                     }
@@ -694,11 +807,16 @@ pub fn decode_stream_pipelined_w5<
                             break PipeItem::Done;
                         }
                         let q_before = (st.next_seq, st.member_finished, st.fatal.is_some());
-                        if let Some((slot, stop_bp)) =
-                            drain_commits::<EXT, DIRECT_C0>(&mut st, &s, n)
-                        {
-                            cv.notify_all();
-                            break PipeItem::ContinueFront(slot, stop_bp);
+                        match drain_commits::<EXT, DIRECT_C0>(&mut st) {
+                            DrainAction::ContinueFront(slot, stop_bp) => {
+                                cv.notify_all();
+                                break PipeItem::ContinueFront(slot, stop_bp);
+                            }
+                            DrainAction::ExtendPlan(resume_byte, skip_cand_upto) => {
+                                cv.notify_all();
+                                break PipeItem::ExtendPlan(resume_byte, skip_cand_upto);
+                            }
+                            DrainAction::None => {}
                         }
                         if q_before != (st.next_seq, st.member_finished, st.fatal.is_some()) {
                             cv.notify_all();
@@ -722,7 +840,8 @@ pub fn decode_stream_pipelined_w5<
                                 }
                             }
                         }
-                        if !st.member_done_dispatch && st.next_p1_idx < n {
+                        let n_cur = st.starts.len() - 1;
+                        if !st.member_done_dispatch && st.next_p1_idx < n_cur {
                             if let Some(mut slot) = st.free_tok_pool.pop() {
                                 let idx = st.next_p1_idx;
                                 st.next_p1_idx += 1;
@@ -732,9 +851,14 @@ pub fn decode_stream_pipelined_w5<
                                         slot.tok.tail_buf = tb;
                                     }
                                 }
-                                let start_bp = s[idx];
-                                let stop_bp = s[idx + 1];
-                                if st.next_p1_idx >= n {
+                                let start_bp = st.starts[idx];
+                                let stop_bp = chunk_stop_bp(
+                                    &st.starts,
+                                    idx,
+                                    st.provisional_body_end,
+                                    st.bounded_by_candidate,
+                                );
+                                if st.next_p1_idx >= n_cur {
                                     st.member_done_dispatch = true;
                                 }
                                 st.commit_queue.push_back(PendingCommit {
@@ -786,7 +910,7 @@ pub fn decode_stream_pipelined_w5<
                     }
                     other => {
                         if !execute_pipe_item::<EXT, L2, L983_FIX, PAD_LITS>(
-                            other, padded, body_end, &shared, &cv,
+                            other, padded, data_len, body_end, chunk_bytes, threads, &shared, &cv,
                         ) {
                             break;
                         }
@@ -805,6 +929,7 @@ pub fn decode_stream_pipelined_w5<
         pos = verify_trailer_bounded(raw, end_byte, data_len, got_crc, st.member_out_bytes as u32)?;
 
         stats.members += 1;
+        stats.chunks_found += st.chunks_found;
         stats.chunks_kept += st.chunks_kept;
         stats.fp_recoveries += st.fp_recoveries;
         stats.extinct_chunks += st.extinct_chunks;
@@ -879,8 +1004,12 @@ pub fn decode_stream_barrier_w5<
             return Err("truncated gzip trailer");
         }
         let body_end = data_len - 8;
-        let s = find_chunks_repaired(padded, body, data_len, chunk_bytes, threads, FinderConfig::default()).starts;
-        let n = s.len() - 1;
+        let plan = find_chunks_repaired(padded, body, data_len, chunk_bytes, threads, FinderConfig::default());
+        let mut s = plan.starts;
+        let mut provisional_body_end = plan.provisional_body_end;
+        let mut bounded_by_candidate = plan.bounded_by_candidate;
+        let mut next_header_candidate = plan.next_header_candidate;
+        let mut n = s.len() - 1;
         stats.members += 1;
         stats.chunks_found += n;
 
@@ -905,6 +1034,7 @@ pub fn decode_stream_barrier_w5<
                     results.iter_mut().map(Mutex::new).collect();
                 par_for_strict(threads, batch_n, |bi| {
                     let idx = k + bi;
+                    let stop_bp = chunk_stop_bp(&s, idx, provisional_body_end, bounded_by_candidate);
                     let mut sl = slot_m[bi].lock().unwrap();
                     let sl = &mut *sl;
                     let r = if DIRECT_C0 && idx == 0 {
@@ -912,7 +1042,7 @@ pub fn decode_stream_barrier_w5<
                             padded,
                             body_end,
                             s[idx],
-                            s[idx + 1],
+                            stop_bp,
                             &mut sl.tok,
                             &mut sl.ring,
                             &mut sl.phi,
@@ -922,7 +1052,7 @@ pub fn decode_stream_barrier_w5<
                             padded,
                             body_end,
                             s[idx],
-                            s[idx + 1],
+                            stop_bp,
                             &mut sl.tok,
                             &mut sl.ring,
                             &mut sl.phi,
@@ -954,6 +1084,62 @@ pub fn decode_stream_barrier_w5<
                         while next_idx < n && s[next_idx] < end_bp {
                             next_idx += 1;
                             stats.fp_recoveries += 1;
+                        }
+                        if next_idx >= n && bounded_by_candidate {
+                            let resume_byte = provisional_body_end.max((end_bp / 8) as usize);
+                            let skip_cand_upto = next_header_candidate
+                                .map(|c| c.saturating_add(1))
+                                .unwrap_or(0)
+                                .max(resume_byte.saturating_add(8));
+                            let next_plan = find_chunks_repaired_after(
+                                padded,
+                                resume_byte,
+                                skip_cand_upto,
+                                data_len,
+                                chunk_bytes,
+                                threads,
+                                FinderConfig::default(),
+                            );
+                            let added = append_chunk_plan(
+                                &mut s,
+                                &mut provisional_body_end,
+                                &mut bounded_by_candidate,
+                                &mut next_header_candidate,
+                                next_plan,
+                            );
+                            stats.chunks_found += added;
+                            n = s.len() - 1;
+                            if added > 0 {
+                                // Stop current batch here so the next batch dispatches newly discovered chunks in parallel.
+                                while next_idx < n && s[next_idx] < end_bp {
+                                    next_idx += 1;
+                                    stats.fp_recoveries += 1;
+                                }
+                                if next_idx < n {
+                                    if end_bp == s[next_idx] {
+                                        break;
+                                    }
+                                    let prev_bp = end_bp;
+                                    let sl = &mut scratch.free_tok_pool[bi];
+                                    sl.dec.run_continue::<EXT, L2, L983_FIX>(
+                                        padded,
+                                        body_end,
+                                        s[next_idx],
+                                        &mut sl.tok,
+                                        &mut sl.ring,
+                                        &mut sl.phi,
+                                    )?;
+                                    end_bp = sl.tok.end_bitpos;
+                                    fin = sl.tok.finished;
+                                    if !fin && end_bp <= prev_bp {
+                                        return Err("chunk chaining made no progress");
+                                    }
+                                    continue;
+                                }
+                            }
+                            if bounded_by_candidate {
+                                continue;
+                            }
                         }
                         let stop_bp = if next_idx < n { s[next_idx] } else { u64::MAX };
                         if end_bp == stop_bp {
@@ -1121,7 +1307,14 @@ pub fn decode_stream_barrier_w5<
     Ok(stats)
 }
 
-/// Contiguous `fresh` decoder (single contiguous `Vec<u8>` output, reusable `TokenSlot` pool).
+/// Contiguous `fresh` decoder (single contiguous `Vec<u8>` output, worker-local Pass 1).
+struct FreshChunk {
+    tok: TokenStream,
+    phi: Box<[u16; WINDOW]>,
+    fp_ring: Option<RingLinear>,
+    is_c0: bool,
+}
+
 pub fn decode_fresh_w5<
     const EXT: bool,
     const L2: bool,
@@ -1145,8 +1338,7 @@ pub fn decode_fresh_w5<
     let threads = threads.max(1);
     let chunk_bytes = chunk_bytes.max(1);
     let mut stats = RunStats::default();
-    let mut out = Vec::with_capacity(data_len.saturating_mul(3));
-    let mut pool: Vec<TokenSlot> = Vec::new();
+    let mut out = Vec::new();
     let mut pos = 0usize;
 
     while pos < data_len {
@@ -1155,83 +1347,178 @@ pub fn decode_fresh_w5<
             return Err("truncated gzip trailer");
         }
         let body_end = data_len - 8;
-        let s = find_chunks_repaired(padded, body, data_len, chunk_bytes, threads, FinderConfig::default()).starts;
-        let n = s.len() - 1;
+        let plan = find_chunks_repaired(
+            padded,
+            body,
+            data_len,
+            chunk_bytes,
+            threads,
+            FinderConfig::default(),
+        );
+        let mut s = plan.starts;
+        let mut provisional_body_end = plan.provisional_body_end;
+        let mut bounded_by_candidate = plan.bounded_by_candidate;
+        let mut next_header_candidate = plan.next_header_candidate;
+        let mut n = s.len() - 1;
         stats.members += 1;
         stats.chunks_found += n;
 
-        while pool.len() < n {
-            pool.push(TokenSlot::new(rewind));
-        }
-        let mut results: Vec<Result<(), Err>> = vec![Ok(()); n];
-        {
-            let slots_m: Vec<Mutex<&mut TokenSlot>> =
-                pool[..n].iter_mut().map(Mutex::new).collect();
-            let res_m: Vec<Mutex<&mut Result<(), Err>>> =
-                results.iter_mut().map(Mutex::new).collect();
-            par_for_strict(threads, n, |i| {
-                let mut sl = slots_m[i].lock().unwrap();
-                let sl = &mut *sl;
-                let r = if DIRECT_C0 && i == 0 {
-                    sl.dec.run_direct_c0::<L2, L983_FIX>(
-                        padded,
-                        body_end,
-                        s[i],
-                        s[i + 1],
-                        &mut sl.tok,
-                        &mut sl.ring,
-                        &mut sl.phi,
-                    )
-                } else {
-                    sl.dec.run_start::<EXT, L2, L983_FIX>(
-                        padded,
-                        body_end,
-                        s[i],
-                        s[i + 1],
-                        &mut sl.tok,
-                        &mut sl.ring,
-                        &mut sl.phi,
-                    )
-                };
-                **res_m[i].lock().unwrap() = r;
-            });
-        }
+        let mut p1_results: Vec<Option<Result<FreshChunk, Err>>> = (0..n).map(|_| None).collect();
+        let run_range = |start_idx: usize, end_idx: usize, s_ref: &[u64], prov_end: usize, bbc: bool, dst: &mut [Option<Result<FreshChunk, Err>>]| {
+            let count = end_idx - start_idx;
+            if count == 0 {
+                return;
+            }
+            if threads <= 1 || count == 1 {
+                let mut dec = TokenDecoder::default();
+                let mut ring = RingLinear::new(rewind);
+                for off in 0..count {
+                    let i = start_idx + off;
+                    let stop_bp = chunk_stop_bp(s_ref, i, prov_end, bbc);
+                    let is_c0 = DIRECT_C0 && i == 0;
+                    let mut tok = TokenStream::default();
+                    let mut phi: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
+                    let r = if is_c0 {
+                        dec.run_direct_c0::<L2, L983_FIX>(padded, body_end, s_ref[i], stop_bp, &mut tok, &mut ring, &mut phi)
+                    } else {
+                        dec.run_start::<EXT, L2, L983_FIX>(padded, body_end, s_ref[i], stop_bp, &mut tok, &mut ring, &mut phi)
+                    };
+                    let keep_ring = r.is_ok()
+                        && !tok.finished
+                        && (tok.end_bitpos != stop_bp || (i + 1 == s_ref.len() - 1 && bbc));
+                    dst[off] = Some(r.map(|()| {
+                        let fp_ring = if keep_ring {
+                            Some(std::mem::replace(&mut ring, RingLinear::new(rewind)))
+                        } else {
+                            None
+                        };
+                        FreshChunk { tok, phi, fp_ring, is_c0 }
+                    }));
+                }
+            } else {
+                let next = AtomicUsize::new(0);
+                let slots_m: Vec<Mutex<&mut Option<Result<FreshChunk, Err>>>> =
+                    dst.iter_mut().map(Mutex::new).collect();
+                let worker_count = threads.min(count);
+                std::thread::scope(|sc| {
+                    for _ in 0..worker_count {
+                        sc.spawn(|| {
+                            let mut dec = TokenDecoder::default();
+                            let mut ring = RingLinear::new(rewind);
+                            loop {
+                                let off = next.fetch_add(1, Ordering::Relaxed);
+                                if off >= count {
+                                    break;
+                                }
+                                let i = start_idx + off;
+                                let stop_bp = chunk_stop_bp(s_ref, i, prov_end, bbc);
+                                let is_c0 = DIRECT_C0 && i == 0;
+                                let mut tok = TokenStream::default();
+                                let mut phi: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
+                                let r = if is_c0 {
+                                    dec.run_direct_c0::<L2, L983_FIX>(padded, body_end, s_ref[i], stop_bp, &mut tok, &mut ring, &mut phi)
+                                } else {
+                                    dec.run_start::<EXT, L2, L983_FIX>(padded, body_end, s_ref[i], stop_bp, &mut tok, &mut ring, &mut phi)
+                                };
+                                let keep_ring = r.is_ok()
+                                    && !tok.finished
+                                    && (tok.end_bitpos != stop_bp || (i + 1 == s_ref.len() - 1 && bbc));
+                                let res = r.map(|()| {
+                                    let fp_ring = if keep_ring {
+                                        Some(std::mem::replace(&mut ring, RingLinear::new(rewind)))
+                                    } else {
+                                        None
+                                    };
+                                    FreshChunk { tok, phi, fp_ring, is_c0 }
+                                });
+                                **slots_m[off].lock().unwrap() = Some(res);
+                            }
+                        });
+                    }
+                });
+            }
+        };
 
-        let mut active: Vec<usize> = Vec::new();
+        run_range(0, n, &s, provisional_body_end, bounded_by_candidate, &mut p1_results[..n]);
+
+        let mut active: Vec<FreshChunk> = Vec::with_capacity(n);
+        let mut fp_dec: Option<TokenDecoder> = None;
         let mut i = 0usize;
         let mut last_end_bp = 0u64;
         let mut finished = false;
         while i < n {
-            results[i]?;
-            let mut end_bp = pool[i].tok.end_bitpos;
-            let mut fin = pool[i].tok.finished;
+            let mut cur = p1_results[i].take().unwrap()?;
             let mut next_idx = i + 1;
-            while !fin {
-                while next_idx < n && s[next_idx] < end_bp {
+            while !cur.tok.finished {
+                while next_idx < n && s[next_idx] < cur.tok.end_bitpos {
+                    let _ = p1_results[next_idx].take();
                     next_idx += 1;
                     stats.fp_recoveries += 1;
                 }
+                if next_idx >= n && bounded_by_candidate {
+                    let old_n = n;
+                    let resume_byte = provisional_body_end.max((cur.tok.end_bitpos / 8) as usize);
+                    let skip_cand_upto = next_header_candidate
+                        .map(|c| c.saturating_add(1))
+                        .unwrap_or(0)
+                        .max(resume_byte.saturating_add(8));
+                    let next_plan = find_chunks_repaired_after(
+                        padded,
+                        resume_byte,
+                        skip_cand_upto,
+                        data_len,
+                        chunk_bytes,
+                        threads,
+                        FinderConfig::default(),
+                    );
+                    let added = append_chunk_plan(
+                        &mut s,
+                        &mut provisional_body_end,
+                        &mut bounded_by_candidate,
+                        &mut next_header_candidate,
+                        next_plan,
+                    );
+                    stats.chunks_found += added;
+                    n = s.len() - 1;
+                    if added > 0 {
+                        p1_results.resize_with(n, || None);
+                        run_range(
+                            old_n,
+                            n,
+                            &s,
+                            provisional_body_end,
+                            bounded_by_candidate,
+                            &mut p1_results[old_n..n],
+                        );
+                        continue;
+                    }
+                    if bounded_by_candidate {
+                        continue;
+                    }
+                }
                 let stop_bp = if next_idx < n { s[next_idx] } else { u64::MAX };
-                if end_bp == stop_bp {
+                if cur.tok.end_bitpos == stop_bp {
                     break;
                 }
-                let prev_bp = end_bp;
-                let sl = &mut pool[i];
-                sl.dec.run_continue::<EXT, L2, L983_FIX>(
+                let prev_bp = cur.tok.end_bitpos;
+                let dec = fp_dec.get_or_insert_with(TokenDecoder::default);
+                let ring = cur.fp_ring.get_or_insert_with(|| RingLinear::new(rewind));
+                dec.run_continue::<EXT, L2, L983_FIX>(
                     padded,
                     body_end,
                     stop_bp,
-                    &mut sl.tok,
-                    &mut sl.ring,
-                    &mut sl.phi,
+                    &mut cur.tok,
+                    ring,
+                    &mut cur.phi,
                 )?;
-                end_bp = sl.tok.end_bitpos;
-                fin = sl.tok.finished;
-                if !fin && end_bp <= prev_bp {
+                if !cur.tok.finished && cur.tok.end_bitpos <= prev_bp {
                     return Err("chunk chaining made no progress");
                 }
             }
-            active.push(i);
+            cur.fp_ring = None;
+            let fin = cur.tok.finished;
+            let end_bp = cur.tok.end_bitpos;
+            active.push(cur);
             if fin {
                 last_end_bp = end_bp;
                 finished = true;
@@ -1251,49 +1538,47 @@ pub fn decode_fresh_w5<
         let mut cur_hist = 0usize;
         let mut total_member_len = 0usize;
 
-        for (m, &idx) in active.iter().enumerate() {
-            let sl = &mut pool[idx];
-            let is_c0 = DIRECT_C0 && idx == 0;
-            if !sl.tok.extinct {
-                sl.tok.finalize_cmds();
+        for (m, ch) in active.iter_mut().enumerate() {
+            if !ch.tok.extinct {
+                ch.tok.finalize_cmds();
             } else {
                 stats.extinct_chunks += 1;
-                if sl.tok.extinct_by_stored {
+                if ch.tok.extinct_by_stored {
                     stats.extinct_by_stored += 1;
                 }
-                if is_c0 {
+                if ch.is_c0 {
                     stats.direct_c0_chunks += 1;
                 }
             }
-            stats.tok_bytes += sl.tok.tok_bytes() as u64;
-            stats.prefix_bytes += sl.tok.prefix_len as u64;
-            stats.tail_bytes += sl.tok.tail_len as u64;
+            stats.tok_bytes += ch.tok.tok_bytes() as u64;
+            stats.prefix_bytes += ch.tok.prefix_len as u64;
+            stats.tail_bytes += ch.tok.tail_len as u64;
             stats.chunks_kept += 1;
-            total_member_len += sl.tok.out_len;
+            total_member_len += ch.tok.out_len;
             windows.push(prev_win.clone());
             hist_lens.push(cur_hist);
             if m + 1 < num_active {
-                if is_c0 {
-                    let tl = sl.tok.tail_len;
+                if ch.is_c0 {
+                    let tl = ch.tok.tail_len;
                     let copy_len = tl.min(WINDOW);
                     if copy_len > 0 {
                         let se = WINDOW + tl;
                         next_win[WINDOW - copy_len..WINDOW]
-                            .copy_from_slice(&sl.tok.tail_buf[se - copy_len..se]);
+                            .copy_from_slice(&ch.tok.tail_buf[se - copy_len..se]);
                         std::mem::swap(&mut prev_win, &mut next_win);
                     }
                     cur_hist = copy_len;
-                } else if EXT && sl.tok.extinct {
-                    let end = WINDOW + sl.tok.tail_len;
-                    next_win.copy_from_slice(&sl.tok.tail_buf[end - WINDOW..end]);
+                } else if EXT && ch.tok.extinct {
+                    let end = WINDOW + ch.tok.tail_len;
+                    next_win.copy_from_slice(&ch.tok.tail_buf[end - WINDOW..end]);
                     std::mem::swap(&mut prev_win, &mut next_win);
-                    cur_hist = (cur_hist + sl.tok.out_len).min(WINDOW);
+                    cur_hist = (cur_hist + ch.tok.out_len).min(WINDOW);
                 } else {
                     cur_hist = resolve_phi_valid(
-                        &sl.phi,
+                        &ch.phi,
                         &prev_win,
                         cur_hist,
-                        sl.tok.out_len,
+                        ch.tok.out_len,
                         &mut next_win,
                     );
                     std::mem::swap(&mut prev_win, &mut next_win);
@@ -1310,46 +1595,47 @@ pub fn decode_fresh_w5<
         }
         let mut rem = &mut out[base..base + total_member_len];
         let mut out_slices: Vec<&mut [u8]> = Vec::with_capacity(num_active);
-        for &idx in &active {
-            let (head, tail) = rem.split_at_mut(pool[idx].tok.out_len);
+        for ch in &active {
+            let (head, tail) = rem.split_at_mut(ch.tok.out_len);
             out_slices.push(head);
             rem = tail;
         }
         let mut crcs = vec![0u32; num_active];
         {
-            let slots_m: Vec<Mutex<&mut TokenSlot>> =
-                pool[..n].iter_mut().map(Mutex::new).collect();
             let slice_m: Vec<Mutex<&mut [u8]>> =
                 out_slices.into_iter().map(Mutex::new).collect();
             let crc_m: Vec<Mutex<&mut u32>> = crcs.iter_mut().map(Mutex::new).collect();
             let err: Mutex<Result<(), Err>> = Mutex::new(Ok(()));
             par_for_strict(threads, num_active, |m| {
-                let idx = active[m];
-                let is_c0 = DIRECT_C0 && idx == 0;
-                let mut sl = slots_m[idx].lock().unwrap();
+                let ch = &active[m];
                 let mut dst = slice_m[m].lock().unwrap();
-                let r = if is_c0 {
-                    let tl = sl.tok.tail_len;
+                let r = if ch.is_c0 {
+                    let tl = ch.tok.tail_len;
                     if tl > 0 {
-                        dst[..tl].copy_from_slice(&sl.tok.tail_buf[WINDOW..WINDOW + tl]);
+                        dst[..tl].copy_from_slice(&ch.tok.tail_buf[WINDOW..WINDOW + tl]);
                     }
-                    Ok(sl.tok.finalize_tail_crc())
+                    let mut h = crc32fast::Hasher::new();
+                    if tl > 0 {
+                        h.update(&ch.tok.tail_buf[WINDOW..WINDOW + tl]);
+                    }
+                    Ok(h.finalize())
                 } else {
                     replay_prefix_bce_crc_stripe::<L2, PAD_LITS>(
-                        &sl.tok,
+                        &ch.tok,
                         &windows[m],
                         hist_lens[m],
-                        &mut dst[..sl.tok.prefix_len],
+                        &mut dst[..ch.tok.prefix_len],
                     )
                     .map(|pcrc| {
-                        if EXT && sl.tok.extinct {
-                            let tl = sl.tok.tail_len;
+                        if EXT && ch.tok.extinct {
+                            let tl = ch.tok.tail_len;
+                            let mut h = crc32fast::Hasher::new();
                             if tl > 0 {
-                                dst[sl.tok.prefix_len..sl.tok.prefix_len + tl]
-                                    .copy_from_slice(&sl.tok.tail_buf[WINDOW..WINDOW + tl]);
+                                dst[ch.tok.prefix_len..ch.tok.prefix_len + tl]
+                                    .copy_from_slice(&ch.tok.tail_buf[WINDOW..WINDOW + tl]);
+                                h.update(&ch.tok.tail_buf[WINDOW..WINDOW + tl]);
                             }
-                            let tcrc = sl.tok.finalize_tail_crc();
-                            combine_prefix_tail_crc(pcrc, sl.tok.prefix_len, tcrc, tl)
+                            combine_prefix_tail_crc(pcrc, ch.tok.prefix_len, h.finalize(), tl)
                         } else {
                             pcrc
                         }
@@ -1364,8 +1650,8 @@ pub fn decode_fresh_w5<
         }
 
         let mut member_crc = crc32fast::Hasher::new();
-        for (m, &idx) in active.iter().enumerate() {
-            let chunk_len = pool[idx].tok.out_len as u64;
+        for (m, ch) in active.iter().enumerate() {
+            let chunk_len = ch.tok.out_len as u64;
             let rhs = crc32fast::Hasher::new_with_initial_len(crcs[m], chunk_len);
             member_crc.combine(&rhs);
         }

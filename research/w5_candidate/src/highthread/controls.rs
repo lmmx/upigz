@@ -16,7 +16,7 @@ use upigz_integration_candidate::m1::tokens::{
     RingLinear as M1RingLinear, TokenDecoder as M1TokenDec,
 };
 use upigz_integration_candidate::m3a::finder::IN_PAD;
-use upigz_integration_candidate::m3a::gzip::{parse_header, verify_trailer};
+use crate::repairs::repaired_gzip::{parse_header_bounded, verify_deflate_end_bounded, verify_trailer_bounded};
 use upigz_integration_candidate::m3a::tokens::{
     replay_u8_fast_bce_direct_crc_stripe, resolve_phi_valid, RewindSize as W3RewindSize,
     RingLinear as W3RingLinear, TokenDecoder as W3TokenDecoder, TokenStream as W3TokenStream,
@@ -644,7 +644,7 @@ pub fn decode_ctrl_stream_pipelined<A: CtrlArm>(
     let mut pos = 0usize;
 
     while pos < data_len {
-        let body = parse_header(raw, pos)?;
+        let body = parse_header_bounded(raw, pos, data_len)?;
         if body + 8 > data_len {
             return Err("truncated gzip trailer");
         }
@@ -819,12 +819,9 @@ pub fn decode_ctrl_stream_pipelined<A: CtrlArm>(
             return Err(e);
         }
         let end_bp = st.member_end_bitpos.ok_or("unexpected EOF")?;
-        let end_byte = (end_bp / 8) as usize;
-        if end_byte < body || end_byte > body_end {
-            return Err("truncated gzip trailer");
-        }
+        let end_byte = verify_deflate_end_bounded(end_bp, body, data_len)?;
         let got_crc = st.member_crc.finalize();
-        pos = verify_trailer(raw, end_byte, got_crc, st.member_out_bytes as u32)?;
+        pos = verify_trailer_bounded(raw, end_byte, data_len, got_crc, st.member_out_bytes as u32)?;
         stats.out_bytes += st.member_out_bytes;
         stats.chunks_kept += st.chunks_kept;
         stats.fp_recoveries += st.fp_recoveries;
@@ -855,7 +852,7 @@ pub fn decode_ctrl_fresh<A: CtrlArm>(
     let mut out = Vec::with_capacity(data_len.saturating_mul(3));
     let mut pos = 0usize;
     while pos < data_len {
-        let body = parse_header(raw, pos)?;
+        let body = parse_header_bounded(raw, pos, data_len)?;
         if body + 8 > data_len {
             return Err("truncated gzip trailer");
         }
@@ -952,12 +949,9 @@ pub fn decode_ctrl_fresh<A: CtrlArm>(
             let rhs = Hasher::new_with_initial_len(crcs[ai], A::slot_meta(&slots[idx]).0 as u64);
             mcrc.combine(&rhs);
         }
-        let end_byte = (last_end / 8) as usize;
-        if end_byte < body || end_byte > body_end {
-            return Err("truncated gzip trailer");
-        }
+        let end_byte = verify_deflate_end_bounded(last_end, body, data_len)?;
         let got_crc = mcrc.finalize();
-        pos = verify_trailer(raw, end_byte, got_crc, total_len as u32)?;
+        pos = verify_trailer_bounded(raw, end_byte, data_len, got_crc, total_len as u32)?;
         stats.out_bytes += total_len as u64;
         stats.crc32_last = got_crc;
     }

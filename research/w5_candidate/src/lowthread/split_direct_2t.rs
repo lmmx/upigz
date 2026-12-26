@@ -25,7 +25,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Condvar, Mutex};
 use upigz_integration_candidate::fast_bce;
 use upigz_integration_candidate::m3a::fast::Err;
-use upigz_integration_candidate::m3a::gzip::{parse_header, verify_trailer};
+use crate::repairs::repaired_gzip::{parse_header_bounded, verify_deflate_end_bounded, verify_trailer_bounded};
 
 /// Frozen default split fraction (empirically swept in CP3 across {0.48..0.67}).
 pub const F_DEFAULT: f64 = 0.57;
@@ -83,6 +83,7 @@ pub struct SplitStats {
     pub members: usize,
     pub super_chunks: usize,
     pub split_hits: usize,
+    pub barrier_syncs: usize,
     pub fp_retries: usize,
     pub fp_fallbacks: usize,
     pub c1_fallbacks: usize,
@@ -157,9 +158,13 @@ struct C1Pass1Out {
     s1: u64,
     fp_retries: usize,
     eof_reached: bool,
+    #[allow(dead_code)]
     a_out_len: usize,
+    #[allow(dead_code)]
     b_out_len: usize,
+    #[allow(dead_code)]
     a_extinct: bool,
+    #[allow(dead_code)]
     b_extinct: bool,
     tok_bytes: usize,
 }
@@ -240,6 +245,12 @@ fn run_core1_pass1<const EXT: bool>(
         }
 
         let mid_bp = cand_bp + (stop_bp - cand_bp) / 2;
+        // Publish `s_1` immediately after finder validates `header_ok` / `valid_stored_chain`
+        // so Core 0 sees `cand_bp` before crossing it even under fair-scheduled Valgrind.
+        // If `tok_a` later fails, `published_s1` is rolled back to `S1_PENDING` (or `S1_NONE`).
+        if cfg.force_split_bp.is_none() {
+            published_s1.store(cand_bp, Ordering::Release);
+        }
         let ok_a = tdec.run_start_abort::<EXT>(
             padded,
             cand_bp,
@@ -265,7 +276,11 @@ fn run_core1_pass1<const EXT: bool>(
                 };
             }
             Err(_) => {
-                // False positive: advance past `cand_bp` and retry.
+                // False positive (possibly after block 1 published `cand_bp`): reset to S1_PENDING
+                // before retrying the next candidate.
+                if cfg.force_split_bp.is_none() {
+                    published_s1.store(S1_PENDING, Ordering::Release);
+                }
                 scan_from_byte = (cand_bp / 8) as usize + 1;
                 if scan_from_byte >= stop_byte {
                     break;
@@ -275,18 +290,14 @@ fn run_core1_pass1<const EXT: bool>(
             Ok(true) => {}
         }
 
-        // Publish `s_1` immediately after `tok_a` validates (giving Core 0 >2× margin).
+        // Ensure `s_1` is published if `tok_a` finished cleanly before returning.
         if cfg.force_split_bp.is_none() {
             published_s1.store(cand_bp, Ordering::Release);
         }
 
         if tok_a.finished {
             tok_b.clear();
-            if tok_a.extinct {
-                tok_a.finalize_cmds();
-            } else {
-                tok_a.finalize_cmds();
-            }
+            tok_a.finalize_cmds();
             return C1Pass1Out {
                 hit: true,
                 s1: cand_bp,
@@ -342,7 +353,16 @@ fn run_core1_pass1<const EXT: bool>(
             }
             Err(_) => {
                 // `tok_a` succeeded but `tok_b` hit an error -> could be a rare FP that survived
-                // `tok_a`. If Core 0 hasn't committed `cand_bp`, abort cleanly so Core 0 finishes.
+                // `tok_a`. Retry the next candidate if budget remains and Core 0 hasn't aborted.
+                if cfg.force_split_bp.is_none()
+                    && fp_retries + 1 < max_retries
+                    && !abort_c1.load(Ordering::Acquire)
+                {
+                    fp_retries += 1;
+                    scan_from_byte = ((cand_bp / 8) as usize).saturating_add(1);
+                    published_s1.store(S1_PENDING, Ordering::Release);
+                    continue;
+                }
                 if cfg.force_split_bp.is_none() {
                     published_s1.store(S1_NONE, Ordering::Release);
                 }
@@ -406,50 +426,6 @@ fn replay_token_stream_crc(
     }
 }
 
-/// Compute `W(mid)` into `win_mid`, skipping `resolve_phi_valid` completely when
-/// `tok_a.extinct == true`!
-#[inline]
-fn resolve_mid_window(
-    tok_a: &TokenStream,
-    phi_mid: &[u16; WINDOW],
-    win_s1: &[u8; WINDOW],
-    hist_s1: usize,
-    win_mid: &mut [u8; WINDOW],
-) -> usize {
-    if tok_a.extinct {
-        tok_a.capture_extinct_window(win_mid);
-        (hist_s1 + tok_a.out_len).min(WINDOW)
-    } else {
-        resolve_phi_valid(phi_mid, win_s1, hist_s1, tok_a.out_len, win_mid)
-    }
-}
-
-/// Compute `W(next)` after a super-chunk completes, skipping `resolve_phi_valid` for any
-/// extinct half!
-#[inline]
-fn resolve_end_window(
-    tok_a: &TokenStream,
-    tok_b: &TokenStream,
-    phi_end: &[u16; WINDOW],
-    win_mid: &[u8; WINDOW],
-    hist_mid: usize,
-    win_next: &mut [u8; WINDOW],
-) -> usize {
-    if tok_b.out_len == 0 {
-        if tok_a.extinct {
-            tok_a.capture_extinct_window(win_next);
-        } else {
-            win_next.copy_from_slice(win_mid);
-        }
-        hist_mid
-    } else if tok_b.extinct {
-        tok_b.capture_extinct_window(win_next);
-        (hist_mid + tok_b.out_len).min(WINDOW)
-    } else {
-        resolve_phi_valid(phi_end, win_mid, hist_mid, tok_b.out_len, win_next)
-    }
-}
-
 /// Minimal safe slot-channel for keeping Core 1 alive across super-chunks & members.
 struct SyncChan<T> {
     mu: Mutex<Option<T>>,
@@ -496,14 +472,15 @@ enum SafeReq {
         hist_s1: usize,
         win_s1: Box<[u8; WINDOW]>,
         need_resolve_mid: bool,
+        a_out_len: usize,
+        a_end_bp: u64,
         hist_mid_if_pre: usize,
         win_mid_if_pre: Option<Box<[u8; WINDOW]>>,
-        /// Return `tok_a` back to Core 1 for zero-alloc reuse on next super-chunk.
-        tok_a_back: Option<TokenStream>,
     },
     /// Return `tok_a` + `win_s1` back without running Phase B (on fallback / abort).
     ReturnBufs {
         tok_a_back: Option<TokenStream>,
+        #[allow(dead_code)]
         win_s1_back: Option<Box<[u8; WINDOW]>>,
         out_b_back: Option<Vec<u8>>,
         win_mid_back: Option<Box<[u8; WINDOW]>>,
@@ -512,6 +489,7 @@ enum SafeReq {
     ResolveMid {
         hist_s1: usize,
         win_s1: Box<[u8; WINDOW]>,
+        a_out_len: usize,
     },
     Shutdown,
 }
@@ -522,6 +500,7 @@ enum SafeResp {
         /// Moved to Core 0 so Core 0 replays `tok_a` concurrently with Core 1 replaying `tok_b`.
         tok_a: Option<TokenStream>,
         /// Copy of `phi_mid` sent only if `Barrier` resolves serially — otherwise Core 1 keeps it!
+        #[allow(dead_code)]
         a_extinct: bool,
     },
     MidResolved {
@@ -547,9 +526,7 @@ enum SafeResp {
     Returned,
 }
 
-/// Silence unused warning for sketch enum above — clean private type removed immediately.
-#[allow(dead_code)]
-fn _drop_marker() {}
+
 
 /// Run `Split-Direct 2T` in `stream` mode with a SINGLE persistent Core 1 worker thread
 /// across ALL super-chunks and members, zero per-super-chunk `Box` allocations, `L2` copy,
@@ -566,15 +543,15 @@ pub fn decode_stream_padded_with_scratch<W: Write>(
     }
     let raw = &padded[..data_len];
     if cfg.threads <= 1 {
-        let (n, crc) = crate::lowthread::direct_1t::decode_stream_l4_ring::<false, _>(
+        let (n, members, crc) = crate::lowthread::direct_1t::decode_stream_l4_ring_stats::<false, _>(
             padded,
             data_len,
             L4_RING_192K,
             writer,
         )?;
         return Ok(SplitStats {
-            members: 1,
-            direct_1t_members: 1,
+            members,
+            direct_1t_members: members,
             out_bytes: n,
             prefix_bytes: n,
             crc32_last: crc,
@@ -588,15 +565,12 @@ pub fn decode_stream_padded_with_scratch<W: Write>(
         let mut stats = SplitStats::default();
         let mut pos = 0usize;
         while pos < data_len {
-            let body = parse_header(raw, pos)?;
+            let body = parse_header_bounded(raw, pos, data_len)?;
             let (end_byte, mlen, crc) = scratch
                 .ddec
                 .decode_member_l4_ring::<false, _>(padded, body, data_len, L4_RING_192K, writer)?;
-            if end_byte + 8 > data_len {
-                return Err("truncated gzip trailer");
-            }
-            verify_trailer(raw, end_byte, crc, mlen as u32)?;
-            pos = end_byte + 8;
+            let _ = verify_deflate_end_bounded((end_byte as u64) * 8, body, data_len)?;
+            pos = verify_trailer_bounded(raw, end_byte, data_len, crc, mlen as u32)?;
             stats.members += 1;
             stats.direct_1t_members += 1;
             stats.out_bytes += mlen;
@@ -640,12 +614,15 @@ pub fn decode_stream_padded_with_scratch<W: Write>(
         vec![0u8; WINDOW].into_boxed_slice().try_into().unwrap(),
     );
 
+    let _ = shared_lut();
     let res: Result<(), Err> = std::thread::scope(|sc| {
         let worker = sc.spawn(|| {
             loop {
                 match req_ch.recv() {
                     SafeReq::Shutdown => break,
                     SafeReq::Pass1(job) => {
+                        let mut jcfg = cfg;
+                        jcfg.force_split_bp = job.force_split_bp;
                         let out = if cfg.use_6a {
                             run_core1_pass1::<true>(
                                 padded,
@@ -653,7 +630,7 @@ pub fn decode_stream_padded_with_scratch<W: Write>(
                                 job.scan_start_bp,
                                 job.stop_bp,
                                 job.is_last,
-                                cfg,
+                                jcfg,
                                 &published_s1,
                                 &abort_c1,
                                 &c1_failed,
@@ -672,7 +649,7 @@ pub fn decode_stream_padded_with_scratch<W: Write>(
                                 job.scan_start_bp,
                                 job.stop_bp,
                                 job.is_last,
-                                cfg,
+                                jcfg,
                                 &published_s1,
                                 &abort_c1,
                                 &c1_failed,
@@ -697,8 +674,8 @@ pub fn decode_stream_padded_with_scratch<W: Write>(
                             a_extinct: a_ext,
                         });
                     }
-                    SafeReq::ResolveMid { hist_s1, win_s1 } => {
-                        let hm = resolve_phi_valid(&w_phi_mid, &win_s1, hist_s1, 0, &mut w_win_mid);
+                    SafeReq::ResolveMid { hist_s1, win_s1, a_out_len } => {
+                        let hm = resolve_phi_valid(&w_phi_mid, &win_s1, hist_s1, a_out_len, &mut w_win_mid);
                         let wm_send = std::mem::replace(
                             &mut w_win_mid,
                             vec![0u8; WINDOW].into_boxed_slice().try_into().unwrap(),
@@ -713,22 +690,20 @@ pub fn decode_stream_padded_with_scratch<W: Write>(
                         hist_s1,
                         win_s1,
                         need_resolve_mid,
+                        a_out_len,
+                        a_end_bp,
                         hist_mid_if_pre,
                         win_mid_if_pre,
-                        tok_a_back,
                     } => {
-                        if let Some(ta) = tok_a_back {
-                            w_tok_a = ta;
-                        }
                         if let Some(wm) = win_mid_if_pre {
                             w_win_mid = wm;
                         }
                         let hist_mid = if need_resolve_mid {
-                            resolve_mid_window(
-                                &w_tok_a,
+                            resolve_phi_valid(
                                 &w_phi_mid,
                                 &win_s1,
                                 hist_s1,
+                                a_out_len,
                                 &mut w_win_mid,
                             )
                         } else {
@@ -748,18 +723,25 @@ pub fn decode_stream_padded_with_scratch<W: Write>(
                                 &mut w_out_b,
                             )
                         };
-                        let hist_next = resolve_end_window(
-                            &w_tok_a,
-                            &w_tok_b,
-                            &w_phi_end,
-                            &w_win_mid,
-                            hist_mid,
-                            &mut w_win_next,
-                        );
+                        let hist_next = if w_tok_b.out_len == 0 {
+                            w_win_next.copy_from_slice(&*w_win_mid);
+                            hist_mid
+                        } else if w_tok_b.extinct {
+                            w_tok_b.capture_extinct_window(&mut w_win_next);
+                            (hist_mid + w_tok_b.out_len).min(WINDOW)
+                        } else {
+                            resolve_phi_valid(
+                                &w_phi_end,
+                                &w_win_mid,
+                                hist_mid,
+                                w_tok_b.out_len,
+                                &mut w_win_next,
+                            )
+                        };
                         let chunk_end_bp = if w_tok_b.out_len > 0 || w_tok_b.end_bitpos > 0 {
                             w_tok_b.end_bitpos
                         } else {
-                            w_tok_a.end_bitpos
+                            a_end_bp
                         };
                         let (crc_b, bp_len, bt_len) = match crc_res {
                             Ok((c, pl, tl)) => (Ok(c), pl, tl),
@@ -817,7 +799,7 @@ pub fn decode_stream_padded_with_scratch<W: Write>(
         let main_res: Result<(), Err> = (|| {
             let mut pos = 0usize;
             while pos < data_len {
-                let body = parse_header(raw, pos)?;
+                let body = parse_header_bounded(raw, pos, data_len)?;
                 let body_end = data_len.saturating_sub(8);
                 let member_gz_len = body_end.saturating_sub(body);
 
@@ -829,11 +811,8 @@ pub fn decode_stream_padded_with_scratch<W: Write>(
                         L4_RING_192K,
                         writer,
                     )?;
-                    if end_byte + 8 > data_len {
-                        return Err("truncated gzip trailer");
-                    }
-                    verify_trailer(raw, end_byte, crc, mlen as u32)?;
-                    pos = end_byte + 8;
+                    let _ = verify_deflate_end_bounded((end_byte as u64) * 8, body, data_len)?;
+                    pos = verify_trailer_bounded(raw, end_byte, data_len, crc, mlen as u32)?;
                     stats.members += 1;
                     stats.direct_1t_members += 1;
                     stats.out_bytes += mlen;
@@ -986,41 +965,80 @@ pub fn decode_stream_padded_with_scratch<W: Write>(
                             };
                             let hist_mid_pre = (hist_s1 + tok_a.out_len).min(WINDOW);
 
-                            let (need_resolve_mid, wm_opt, hm_val) = match cfg.exec_mode {
+                            let (need_resolve_mid, wm_opt, hm_val, win_s1_box) = match cfg.exec_mode {
                                 ExecMode::Pipelined => {
                                     if let Some(wm) = win_mid_pre.take() {
-                                        (false, Some(wm), hist_mid_pre)
+                                        (false, Some(wm), hist_mid_pre, win_s1_box)
                                     } else {
-                                        (true, None, 0)
+                                        (true, None, 0, win_s1_box)
                                     }
                                 }
                                 ExecMode::Barrier => {
+                                    // Genuine barrier ablation: serially resolve W(mid) and wait
+                                    // for MidResolved BEFORE Core 0 replays tok_a or Core 1 replays tok_b!
+                                    stats.barrier_syncs += 1;
                                     if let Some(wm) = win_mid_pre.take() {
-                                        (false, Some(wm), hist_mid_pre)
+                                        (false, Some(wm), hist_mid_pre, win_s1_box)
                                     } else {
-                                        (true, None, 0)
+                                        req_ch.send(SafeReq::ResolveMid {
+                                            hist_s1,
+                                            win_s1: win_s1_box,
+                                            a_out_len: tok_a.out_len,
+                                        });
+                                        match resp_ch.recv() {
+                                            SafeResp::MidResolved {
+                                                win_s1: ws1_ret,
+                                                win_mid: wm_ret,
+                                                hist_mid: hm_ret,
+                                            } => (false, Some(wm_ret), hm_ret, ws1_ret),
+                                            _ => unreachable!(),
+                                        }
                                     }
                                 }
                             };
 
-                            // Launch Core 1 Phase B concurrently with Core 0 `tok_a` replay.
-                            // (In `Barrier` mode we wait for `ResolveMid` first? Keep it simple:
-                            // `Barrier` runs `tok_a` replay after `ResolveMid` returns.)
-                            req_ch.send(SafeReq::PhaseB {
-                                hist_s1,
-                                win_s1: win_s1_for_c1,
-                                need_resolve_mid,
-                                hist_mid_if_pre: hm_val,
-                                win_mid_if_pre: wm_opt,
-                                tok_a_back: None,
-                            });
-
-                            let (crc_a, a_pl, a_tl) = replay_token_stream_crc(
-                                &mut tok_a,
-                                &win_s1_box,
-                                hist_s1,
-                                &mut scratch.out_a,
-                            )?;
+                            let a_out_len = tok_a.out_len;
+                            let a_end_bp = tok_a.end_bitpos;
+                            let (crc_a, a_pl, a_tl) = match cfg.exec_mode {
+                                ExecMode::Pipelined => {
+                                    // Overlap Core 1 Phase B concurrently with Core 0 `tok_a` replay.
+                                    req_ch.send(SafeReq::PhaseB {
+                                        hist_s1,
+                                        win_s1: win_s1_for_c1,
+                                        need_resolve_mid,
+                                        a_out_len,
+                                        a_end_bp,
+                                        hist_mid_if_pre: hm_val,
+                                        win_mid_if_pre: wm_opt,
+                                    });
+                                    replay_token_stream_crc(
+                                        &mut tok_a,
+                                        &win_s1_box,
+                                        hist_s1,
+                                        &mut scratch.out_a,
+                                    )?
+                                }
+                                ExecMode::Barrier => {
+                                    // Genuine barrier ablation: W(mid) is already resolved above;
+                                    // serialize Core 0 `tok_a` replay to completion BEFORE sending PhaseB.
+                                    let res_a = replay_token_stream_crc(
+                                        &mut tok_a,
+                                        &win_s1_box,
+                                        hist_s1,
+                                        &mut scratch.out_a,
+                                    )?;
+                                    req_ch.send(SafeReq::PhaseB {
+                                        hist_s1,
+                                        win_s1: win_s1_for_c1,
+                                        need_resolve_mid,
+                                        a_out_len,
+                                        a_end_bp,
+                                        hist_mid_if_pre: hm_val,
+                                        win_mid_if_pre: wm_opt,
+                                    });
+                                    res_a
+                                }
+                            };
                             scratch.win_s1 = win_s1_box;
                             if a_tl > 0 {
                                 stats.extinct_hits_a += 1;
@@ -1144,13 +1162,9 @@ pub fn decode_stream_padded_with_scratch<W: Write>(
                     }
                 }
 
-                let next_pos = ((final_end_bp + 7) / 8) as usize;
-                if next_pos + 8 > data_len {
-                    return Err("truncated gzip trailer");
-                }
+                let next_pos = verify_deflate_end_bounded(final_end_bp, body, data_len)?;
                 let final_crc = member_crc.finalize();
-                verify_trailer(raw, next_pos, final_crc, member_out as u32)?;
-                pos = next_pos + 8;
+                pos = verify_trailer_bounded(raw, next_pos, data_len, final_crc, member_out as u32)?;
                 stats.members += 1;
                 stats.out_bytes += member_out;
                 stats.crc32_last = final_crc;
@@ -1194,13 +1208,13 @@ pub fn decode_fresh_padded_with_stats(
     }
     let raw = &padded[..data_len];
     if cfg.threads <= 1 || (!cfg.force_split && data_len < cfg.small_fallback_gz) {
-        let (out, crc) = crate::lowthread::direct_1t::decode_fresh_prealloc::<false>(padded, data_len)?;
+        let (out, members, crc) = crate::lowthread::direct_1t::decode_fresh_prealloc_stats::<false>(padded, data_len)?;
         let n = out.len() as u64;
         return Ok((
             out,
             SplitStats {
-                members: 1,
-                direct_1t_members: 1,
+                members,
+                direct_1t_members: members,
                 out_bytes: n,
                 prefix_bytes: n,
                 crc32_last: crc,
@@ -1212,7 +1226,7 @@ pub fn decode_fresh_padded_with_stats(
     // For `fresh` mode on a single large member, decode prefix directly into `out[..]`
     // and replay `tok_a`/`tok_b` directly into `out[s1..]` and `out[mid..]` in parallel!
     // Multi-member falls back seamlessly to `decode_stream_padded_with_scratch` into a pre-sized Vec.
-    let body0 = parse_header(raw, 0)?;
+    let body0 = parse_header_bounded(raw, 0, data_len)?;
     let body_end = data_len.saturating_sub(8);
     let cap = bomb_safe_prealloc_cap(raw, body_end);
     let mut out = Vec::with_capacity(cap + OUT_MARGIN);
@@ -1240,6 +1254,7 @@ pub fn decode_fresh_padded_with_stats(
 
     out.resize(cap + OUT_MARGIN, 0);
 
+    let _ = shared_lut();
     let (c0_res, c1_out) = std::thread::scope(|sc| {
         let h1 = sc.spawn(|| {
             if cfg.use_6a {
@@ -1307,11 +1322,8 @@ pub fn decode_fresh_padded_with_stats(
             crc32,
             fp_crossed,
         } => {
-            let next_pos = ((eof_bp + 7) / 8) as usize;
-            if next_pos + 8 > data_len {
-                return Err("truncated gzip trailer");
-            }
-            verify_trailer(raw, next_pos, crc32, out_len as u32)?;
+            let next_pos = verify_deflate_end_bounded(eof_bp, body0, data_len)?;
+            let after_pos = verify_trailer_bounded(raw, next_pos, data_len, crc32, out_len as u32)?;
             out.truncate(out_len);
             if fp_crossed {
                 stats.fp_fallbacks += 1;
@@ -1324,20 +1336,33 @@ pub fn decode_fresh_padded_with_stats(
             stats.prefix_bytes = out_len as u64;
             stats.crc32_last = crc32;
             // Trailing member(s)?
-            if next_pos + 8 < data_len {
+            if after_pos < data_len {
                 let mut sc_buf = SplitStreamScratch::new();
-                let mut tail_stats = decode_stream_padded_with_scratch(
-                    &padded[next_pos + 8..],
-                    data_len - (next_pos + 8),
-                    cfg,
+                let mut tail_cfg = cfg;
+                tail_cfg.force_split_bp = None;
+                let tail_stats = decode_stream_padded_with_scratch(
+                    &padded[after_pos..],
+                    data_len - after_pos,
+                    tail_cfg,
                     &mut out,
                     &mut sc_buf,
                 )?;
                 stats.members += tail_stats.members;
+                stats.super_chunks += tail_stats.super_chunks;
+                stats.split_hits += tail_stats.split_hits;
+                stats.barrier_syncs += tail_stats.barrier_syncs;
+                stats.fp_retries += tail_stats.fp_retries;
+                stats.fp_fallbacks += tail_stats.fp_fallbacks;
+                stats.c1_fallbacks += tail_stats.c1_fallbacks;
+                stats.direct_1t_members += tail_stats.direct_1t_members;
+                stats.extinct_hits_a += tail_stats.extinct_hits_a;
+                stats.extinct_hits_b += tail_stats.extinct_hits_b;
                 stats.out_bytes += tail_stats.out_bytes;
                 stats.prefix_bytes += tail_stats.prefix_bytes;
+                stats.suffix_a_bytes += tail_stats.suffix_a_bytes;
+                stats.suffix_b_bytes += tail_stats.suffix_b_bytes;
+                stats.tok_bytes += tail_stats.tok_bytes;
                 stats.crc32_last = tail_stats.crc32_last;
-                let _ = &mut tail_stats;
             }
             Ok((out, stats))
         }
@@ -1364,6 +1389,9 @@ pub fn decode_fresh_padded_with_stats(
 
             let (out_ab_a, out_ab_b) = out[out_s1..total_len].split_at_mut(a_len);
             let (ra, rb) = if b_len == 0 {
+                if cfg.exec_mode == ExecMode::Barrier {
+                    stats.barrier_syncs += 1;
+                }
                 let ra = replay_token_stream_crc(&mut tok_a, &win_s1, hist_s1, out_ab_a).map(
                     |(c, pl, tl)| {
                         if tl > 0 {
@@ -1374,42 +1402,71 @@ pub fn decode_fresh_padded_with_stats(
                 );
                 (ra, Ok((0u32, 0usize)))
             } else {
-                std::thread::scope(|sc| {
-                    let pre_mid_ext = tok_a.extinct;
-                    let wm_ref = &mut *win_mid;
-                    let ws1_ref = &*win_s1;
-                    let pm_ref = &*phi_mid;
-                    let tb_ref = &mut tok_b;
-                    let ta_ref = &tok_a;
-                    // For `fresh` mode with `tok_a.extinct`, resolve `win_mid` first (just 32 KiB copy).
-                    let hm_opt = if pre_mid_ext {
-                        ta_ref.capture_extinct_window(wm_ref);
-                        Some((hist_s1 + a_len).min(WINDOW))
-                    } else {
-                        None
-                    };
-                    let hb = sc.spawn(move || -> Result<(u32, usize), Err> {
-                        let hm = match hm_opt {
-                            Some(h) => h,
-                            None => resolve_phi_valid(pm_ref, ws1_ref, hist_s1, a_len, wm_ref),
+                match cfg.exec_mode {
+                    ExecMode::Barrier => {
+                        // Genuine Barrier ablation: resolve W(mid) serially, replay `tok_a` to
+                        // completion, and only THEN replay `tok_b` (zero Phase B overlap).
+                        stats.barrier_syncs += 1;
+                        let hm = if tok_a.extinct {
+                            tok_a.capture_extinct_window(&mut win_mid);
+                            (hist_s1 + a_len).min(WINDOW)
+                        } else {
+                            resolve_phi_valid(&phi_mid, &win_s1, hist_s1, a_len, &mut win_mid)
                         };
-                        let (cb, pl, tl) = replay_token_stream_crc(tb_ref, wm_ref, hm, out_ab_b)?;
-                        if tl > 0 {
-                            out_ab_b[pl..pl + tl].copy_from_slice(tb_ref.tail_bytes());
-                        }
-                        Ok((cb, tl))
-                    });
-                    let ra = replay_token_stream_crc(&mut tok_a, ws1_ref, hist_s1, out_ab_a).map(
-                        |(c, pl, tl)| {
-                            if tl > 0 {
-                                out_ab_a[pl..pl + tl].copy_from_slice(tok_a.tail_bytes());
-                            }
-                            (c, tl)
-                        },
-                    );
-                    let rb = hb.join().expect("phase b fresh panic");
-                    (ra, rb)
-                })
+                        let ra = replay_token_stream_crc(&mut tok_a, &win_s1, hist_s1, out_ab_a).map(
+                            |(c, pl, tl)| {
+                                if tl > 0 {
+                                    out_ab_a[pl..pl + tl].copy_from_slice(tok_a.tail_bytes());
+                                }
+                                (c, tl)
+                            },
+                        );
+                        let rb = replay_token_stream_crc(&mut tok_b, &win_mid, hm, out_ab_b).map(
+                            |(cb, pl, tl)| {
+                                if tl > 0 {
+                                    out_ab_b[pl..pl + tl].copy_from_slice(tok_b.tail_bytes());
+                                }
+                                (cb, tl)
+                            },
+                        );
+                        (ra, rb)
+                    }
+                    ExecMode::Pipelined => {
+                        let hm_opt = if tok_a.extinct {
+                            tok_a.capture_extinct_window(&mut win_mid);
+                            Some((hist_s1 + a_len).min(WINDOW))
+                        } else {
+                            None
+                        };
+                        std::thread::scope(|sc| {
+                            let wm_ref = &mut *win_mid;
+                            let ws1_ref = &*win_s1;
+                            let pm_ref = &*phi_mid;
+                            let tb_ref = &mut tok_b;
+                            let hb = sc.spawn(move || -> Result<(u32, usize), Err> {
+                                let hm = match hm_opt {
+                                    Some(h) => h,
+                                    None => resolve_phi_valid(pm_ref, ws1_ref, hist_s1, a_len, wm_ref),
+                                };
+                                let (cb, pl, tl) =
+                                    replay_token_stream_crc(tb_ref, wm_ref, hm, out_ab_b)?;
+                                if tl > 0 {
+                                    out_ab_b[pl..pl + tl].copy_from_slice(tb_ref.tail_bytes());
+                                }
+                                Ok((cb, tl))
+                            });
+                            let ra = replay_token_stream_crc(&mut tok_a, ws1_ref, hist_s1, out_ab_a)
+                                .map(|(c, pl, tl)| {
+                                    if tl > 0 {
+                                        out_ab_a[pl..pl + tl].copy_from_slice(tok_a.tail_bytes());
+                                    }
+                                    (c, tl)
+                                });
+                            let rb = hb.join().expect("phase b fresh panic");
+                            (ra, rb)
+                        })
+                    }
+                }
             };
 
             let (crc_a, a_tl) = ra?;
@@ -1429,11 +1486,8 @@ pub fn decode_fresh_padded_with_stats(
             } else {
                 tok_a.end_bitpos
             };
-            let next_pos = ((final_end_bp + 7) / 8) as usize;
-            if next_pos + 8 > data_len {
-                return Err("truncated gzip trailer");
-            }
-            verify_trailer(raw, next_pos, final_crc, total_len as u32)?;
+            let next_pos = verify_deflate_end_bounded(final_end_bp, body0, data_len)?;
+            let after_pos = verify_trailer_bounded(raw, next_pos, data_len, final_crc, total_len as u32)?;
             out.truncate(total_len);
             stats.members = 1;
             stats.super_chunks = 1;
@@ -1445,17 +1499,32 @@ pub fn decode_fresh_padded_with_stats(
             stats.tok_bytes = c1_out.tok_bytes as u64;
             stats.crc32_last = final_crc;
 
-            if next_pos + 8 < data_len {
+            if after_pos < data_len {
                 let mut sc_buf = SplitStreamScratch::new();
+                let mut tail_cfg = cfg;
+                tail_cfg.force_split_bp = None;
                 let tail_stats = decode_stream_padded_with_scratch(
-                    &padded[next_pos + 8..],
-                    data_len - (next_pos + 8),
-                    cfg,
+                    &padded[after_pos..],
+                    data_len - after_pos,
+                    tail_cfg,
                     &mut out,
                     &mut sc_buf,
                 )?;
                 stats.members += tail_stats.members;
+                stats.super_chunks += tail_stats.super_chunks;
+                stats.split_hits += tail_stats.split_hits;
+                stats.barrier_syncs += tail_stats.barrier_syncs;
+                stats.fp_retries += tail_stats.fp_retries;
+                stats.fp_fallbacks += tail_stats.fp_fallbacks;
+                stats.c1_fallbacks += tail_stats.c1_fallbacks;
+                stats.direct_1t_members += tail_stats.direct_1t_members;
+                stats.extinct_hits_a += tail_stats.extinct_hits_a;
+                stats.extinct_hits_b += tail_stats.extinct_hits_b;
                 stats.out_bytes += tail_stats.out_bytes;
+                stats.prefix_bytes += tail_stats.prefix_bytes;
+                stats.suffix_a_bytes += tail_stats.suffix_a_bytes;
+                stats.suffix_b_bytes += tail_stats.suffix_b_bytes;
+                stats.tok_bytes += tail_stats.tok_bytes;
                 stats.crc32_last = tail_stats.crc32_last;
             }
             Ok((out, stats))

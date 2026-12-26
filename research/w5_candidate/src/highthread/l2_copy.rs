@@ -98,22 +98,16 @@ fn copy_long_ge32_u8_l2(
     len: usize,
 ) {
     if dst >= len {
-        let mut off = 32usize;
-        while off + 32 <= len {
-            if let (Some(sc), Some(dc)) = (
-                hist.get(s + off..).and_then(|h| h.first_chunk::<32>()),
-                dest.get_mut(off..).and_then(|d| d.first_chunk_mut::<32>()),
-            ) {
+        if let (Some(src), Some(dst_sl)) = (hist.get(s..s + len), dest.get_mut(..len)) {
+            let (s_chunks, _) = src[32..].as_chunks::<32>();
+            let (d_chunks, _) = dst_sl[32..].as_chunks_mut::<32>();
+            for (dc, sc) in d_chunks.iter_mut().zip(s_chunks.iter()) {
                 *dc = *sc;
             }
-            off += 32;
-        }
-        if off < len {
-            if let (Some(sc), Some(dc)) = (
-                hist.get(s + len - 32..).and_then(|h| h.first_chunk::<32>()),
-                dest.get_mut(len - 32..).and_then(|d| d.first_chunk_mut::<32>()),
-            ) {
-                *dc = *sc;
+            if (len - 32) & 31 != 0 {
+                if let (Some(sc), Some(dc)) = (src.last_chunk::<32>(), dst_sl.last_chunk_mut::<32>()) {
+                    *dc = *sc;
+                }
             }
         }
     } else {
@@ -242,22 +236,16 @@ fn copy_long_ge16_u16_l2(
     len: usize,
 ) {
     if dst >= len {
-        let mut off = 16usize;
-        while off + 16 <= len {
-            if let (Some(sc), Some(dc)) = (
-                hist.get(s + off..).and_then(|h| h.first_chunk::<16>()),
-                dest.get_mut(off..).and_then(|d| d.first_chunk_mut::<16>()),
-            ) {
+        if let (Some(src), Some(dst_sl)) = (hist.get(s..s + len), dest.get_mut(..len)) {
+            let (s_chunks, _) = src[16..].as_chunks::<16>();
+            let (d_chunks, _) = dst_sl[16..].as_chunks_mut::<16>();
+            for (dc, sc) in d_chunks.iter_mut().zip(s_chunks.iter()) {
                 *dc = *sc;
             }
-            off += 16;
-        }
-        if off < len {
-            if let (Some(sc), Some(dc)) = (
-                hist.get(s + len - 16..).and_then(|h| h.first_chunk::<16>()),
-                dest.get_mut(len - 16..).and_then(|d| d.first_chunk_mut::<16>()),
-            ) {
-                *dc = *sc;
+            if (len - 16) & 15 != 0 {
+                if let (Some(sc), Some(dc)) = (src.last_chunk::<16>(), dst_sl.last_chunk_mut::<16>()) {
+                    *dc = *sc;
+                }
             }
         }
     } else {
