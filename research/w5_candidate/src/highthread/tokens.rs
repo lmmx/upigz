@@ -1,0 +1,1671 @@
+//! Composed safe-Rust M3a-lin token producer, 6A Direct-After-Death decoder,
+//! L2 two-tier match copy integration, 3-step-preserving L983 refill cleanup,
+//! and 8-byte zero-padded `TokenStream.lits` replay (`lp <= lits_len`).
+//! Zero `unsafe`.
+
+use crate::highthread::fast_tables::{
+    build_opt, dist_entry, lit_entry, Err, DB, DIST_ENOUGH, EOB, EXC, INVALID, LB, LIT, LIT_ENOUGH,
+    SUB,
+};
+use crate::highthread::l2_copy::{match_copy_u16_l2, match_copy_u8_l2, COPY_WIN_U16, COPY_WIN_U8};
+
+pub const WINDOW: usize = 32768;
+pub const SYM_BASE: u16 = 0x8000;
+pub const LIN_OUT_MARGIN: usize = 322;
+pub const MAX_LIT_RUN: u32 = 510;
+pub const LIT_ONLY_TAG: u32 = 0xFF80_0000;
+pub const MAX_LIT_ONLY: u32 = 0x007F_FFFF;
+pub const STRIPE: usize = 65536;
+
+/// Poolable linear ring buffer size (default `R192K`, matching W3/W4 winners).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RewindSize {
+    R192K,
+}
+
+impl Default for RewindSize {
+    fn default() -> Self {
+        RewindSize::R192K
+    }
+}
+
+impl RewindSize {
+    #[inline(always)]
+    pub const fn rewind_at(self) -> usize {
+        196_608 - LIN_OUT_MARGIN
+    }
+
+    #[inline(always)]
+    pub const fn buf_bytes(self) -> usize {
+        196_608 * 2
+    }
+}
+
+/// Early-exit vectorized bitwise-OR concreteness check over a 32 KiB `u16` window.
+/// Returns `true` iff every slot `< SYM_BASE` (no symbolic back-references remain).
+#[inline(never)]
+pub fn window_is_concrete_early_exit(win: &[u16]) -> bool {
+    debug_assert_eq!(win.len(), WINDOW);
+    const CHUNK: usize = 64;
+    let mut chunks = win.chunks_exact(CHUNK);
+    for ch in &mut chunks {
+        let mut acc = [0u16; 16];
+        for lane in 0..16 {
+            acc[lane] = ch[lane] | ch[lane + 16] | ch[lane + 32] | ch[lane + 48];
+        }
+        let mut or_all = 0u16;
+        for lane in 0..16 {
+            or_all |= acc[lane];
+        }
+        if or_all & SYM_BASE != 0 {
+            return false;
+        }
+    }
+    let mut rem = 0u16;
+    for &x in chunks.remainder() {
+        rem |= x;
+    }
+    rem & SYM_BASE == 0
+}
+
+#[derive(Clone)]
+pub struct TokenStream {
+    pub lits: Vec<u8>,
+    /// Exact unpadded literal count. When `finalize_cmds()` runs, 8 trailing zero bytes are
+    /// appended to `lits` so Pass 2's AVX2 loop never falls into the scalar tail on
+    /// literal-depleted chunks (`lit_run == 0, lp == lits_len`).
+    pub lits_len: usize,
+    pub cmds: Vec<u32>,
+    pub prefix_len: usize,
+    pub out_len: usize,
+    pub end_bitpos: u64,
+    pub finished: bool,
+    pub blocks: u64,
+    pub pending_lit_run: u32,
+    pub finalized: bool,
+    // --- Mechanism 6A (Direct-After-Death) state ---
+    pub extinct: bool,
+    pub extinct_by_stored: bool,
+    /// When `true`, chunk started directly as Chunk 0 (no prior history window).
+    pub direct_c0: bool,
+    /// Reusable buffer:
+    /// - `tail_buf[..WINDOW]` holds the 32 KiB concrete window at `prefix_len`
+    ///   (unused when `direct_c0 == true` or `extinct_by_stored == true`).
+    /// - `tail_buf[WINDOW..WINDOW + tail_len]` holds concrete tail bytes.
+    pub tail_buf: Vec<u8>,
+    pub tail_len: usize,
+    pub tail_hashed: usize,
+    pub tail_crc: crc32fast::Hasher,
+}
+
+impl Default for TokenStream {
+    fn default() -> Self {
+        Self {
+            lits: Vec::new(),
+            lits_len: 0,
+            cmds: Vec::new(),
+            prefix_len: 0,
+            out_len: 0,
+            end_bitpos: 0,
+            finished: false,
+            blocks: 0,
+            pending_lit_run: 0,
+            finalized: false,
+            extinct: false,
+            extinct_by_stored: false,
+            direct_c0: false,
+            tail_buf: Vec::new(),
+            tail_len: 0,
+            tail_hashed: 0,
+            tail_crc: crc32fast::Hasher::new(),
+        }
+    }
+}
+
+impl TokenStream {
+    #[inline(always)]
+    pub fn clear(&mut self) {
+        self.lits.clear();
+        self.lits_len = 0;
+        self.cmds.clear();
+        self.prefix_len = 0;
+        self.out_len = 0;
+        self.end_bitpos = 0;
+        self.finished = false;
+        self.blocks = 0;
+        self.pending_lit_run = 0;
+        self.finalized = false;
+        self.extinct = false;
+        self.extinct_by_stored = false;
+        self.direct_c0 = false;
+        // Preserve `self.tail_buf` allocation/capacity without zero-refilling!
+        self.tail_len = 0;
+        self.tail_hashed = 0;
+        self.tail_crc = crc32fast::Hasher::new();
+    }
+
+    #[inline(always)]
+    pub fn tok_bytes(&self) -> usize {
+        self.lits_len + self.cmds.len() * 4
+    }
+
+    #[inline(always)]
+    pub fn tail_bytes(&self) -> &[u8] {
+        &self.tail_buf[WINDOW..WINDOW + self.tail_len]
+    }
+
+    /// Flush pending literal run into `cmds`, record exact `lits_len`, and append
+    /// 8 trailing zero pad bytes onto `lits` so Pass 2's AVX2 loop stays hot even
+    /// when `lp == lits_len` (`lit_run == 0`).
+    #[inline(always)]
+    pub fn finalize_cmds(&mut self) {
+        if self.finalized {
+            return;
+        }
+        let mut r = self.pending_lit_run;
+        while r > 0 {
+            let chunk = r.min(MAX_LIT_ONLY);
+            self.cmds.push(LIT_ONLY_TAG | chunk);
+            r -= chunk;
+        }
+        self.pending_lit_run = 0;
+        self.lits_len = self.lits.len();
+        self.lits.extend_from_slice(&[0u8; 8]);
+        self.finalized = true;
+    }
+
+    /// Finalize incremental CRC-32 covering `tail_buf[WINDOW..WINDOW + tail_len]`.
+    #[inline(always)]
+    pub fn finalize_tail_crc(&mut self) -> u32 {
+        if self.tail_hashed < self.tail_len {
+            let start = WINDOW + self.tail_hashed;
+            let end = WINDOW + self.tail_len;
+            self.tail_crc.update(&self.tail_buf[start..end]);
+            self.tail_hashed = self.tail_len;
+        }
+        self.tail_crc.clone().finalize()
+    }
+}
+
+#[inline(always)]
+fn flush_lits(cmds: &mut Vec<u32>, mut lit_run: u32) -> u32 {
+    while lit_run > MAX_LIT_RUN {
+        let chunk = lit_run.min(MAX_LIT_ONLY);
+        cmds.push(LIT_ONLY_TAG | chunk);
+        lit_run -= chunk;
+    }
+    lit_run
+}
+
+#[inline(always)]
+fn ensure_tail_cap(buf: &mut Vec<u8>, need: usize) {
+    if buf.len() < need {
+        let next = (buf.len().saturating_mul(2)).max(need).max(262_144);
+        buf.resize(next, 0);
+    }
+}
+
+#[derive(Clone)]
+pub struct RingLinear {
+    pub buf: Vec<u16>,
+    pub o: usize,
+    pub total_out: usize,
+    pub rewind_at: usize,
+}
+
+impl RingLinear {
+    pub fn new(rewind: RewindSize) -> Self {
+        let rewind_at = rewind.rewind_at();
+        let mut buf = vec![0u16; rewind_at + LIN_OUT_MARGIN + 4096];
+        for i in 0..WINDOW {
+            buf[i] = SYM_BASE | i as u16;
+        }
+        Self {
+            buf,
+            o: WINDOW,
+            total_out: 0,
+            rewind_at,
+        }
+    }
+
+    #[inline(always)]
+    pub fn reset(&mut self) {
+        for i in 0..WINDOW {
+            self.buf[i] = SYM_BASE | i as u16;
+        }
+        self.o = WINDOW;
+        self.total_out = 0;
+    }
+
+    #[inline(always)]
+    pub fn push_stored(&mut self, src: &[u8]) {
+        let mut rem = src;
+        while !rem.is_empty() {
+            if self.o >= self.rewind_at {
+                self.buf.copy_within(self.o - WINDOW..self.o, 0);
+                self.o = WINDOW;
+            }
+            let space = (self.rewind_at - self.o).max(1);
+            let n = rem.len().min(space);
+            for (dst, &b) in self.buf[self.o..self.o + n].iter_mut().zip(&rem[..n]) {
+                *dst = b as u16;
+            }
+            self.o += n;
+            self.total_out += n;
+            rem = &rem[n..];
+        }
+    }
+
+    #[inline(always)]
+    pub fn len(&self) -> usize {
+        self.total_out
+    }
+
+    #[inline(always)]
+    pub fn is_empty(&self) -> bool {
+        self.total_out == 0
+    }
+
+    #[inline(always)]
+    pub fn finish(&self, phi: &mut [u16; WINDOW]) {
+        phi.copy_from_slice(&self.buf[self.o - WINDOW..self.o]);
+    }
+}
+
+#[inline(always)]
+fn copy_window_u16_to_u8(src: &[u16], dst: &mut [u8]) {
+    debug_assert_eq!(src.len(), WINDOW);
+    debug_assert_eq!(dst.len(), WINDOW);
+    for (d, &s) in dst.iter_mut().zip(src.iter()) {
+        *d = s as u8;
+    }
+}
+
+#[inline(always)]
+fn copy_match_u16_w5(buf: &mut [u16], o: usize, len: usize, dist: usize) {
+    let mut s = o - dist;
+    let mut t = o;
+    let end = o + len;
+    if dist >= 4 {
+        macro_rules! w5 {
+            () => {
+                let w: [u16; 4] = buf[s..s + 4].try_into().unwrap();
+                buf[t..t + 4].copy_from_slice(&w);
+                let w: [u16; 4] = buf[s + 4..s + 8].try_into().unwrap();
+                buf[t + 4..t + 8].copy_from_slice(&w);
+                let w: [u16; 4] = buf[s + 8..s + 12].try_into().unwrap();
+                buf[t + 8..t + 12].copy_from_slice(&w);
+                let w: [u16; 4] = buf[s + 12..s + 16].try_into().unwrap();
+                buf[t + 12..t + 16].copy_from_slice(&w);
+                let w: [u16; 4] = buf[s + 16..s + 20].try_into().unwrap();
+                buf[t + 16..t + 20].copy_from_slice(&w);
+                s += 20;
+                t += 20;
+            };
+        }
+        w5!();
+        while t < end {
+            w5!();
+        }
+    } else if dist == 1 {
+        let v = [buf[s]; 4];
+        buf[t..t + 4].copy_from_slice(&v);
+        buf[t + 4..t + 8].copy_from_slice(&v);
+        buf[t + 8..t + 12].copy_from_slice(&v);
+        buf[t + 12..t + 16].copy_from_slice(&v);
+        t += 16;
+        while t < end {
+            buf[t..t + 4].copy_from_slice(&v);
+            t += 4;
+        }
+    } else {
+        while t < end {
+            buf[t] = buf[s];
+            s += 1;
+            t += 1;
+        }
+    }
+}
+
+#[inline(always)]
+fn copy_match_u8_base(out: &mut [u8], o: usize, len: usize, dist: usize) {
+    let s = o - dist;
+    if dist >= len {
+        out.copy_within(s..s + len, o);
+    } else {
+        for i in 0..len {
+            out[o + i] = out[s + i];
+        }
+    }
+}
+
+#[inline(always)]
+fn copy_match_u8_4way_base(out: &mut [u8], o: usize, dst: usize, len: usize) {
+    let s = o - dst;
+    let (hist, tail) = out.split_at_mut(o);
+    if let Some(dest) = tail
+        .get_mut(..COPY_WIN_U8)
+        .and_then(|sl| <&mut [u8; COPY_WIN_U8]>::try_from(sl).ok())
+    {
+        if dst >= 32 {
+            let s0: &[u8; 32] = hist[s..s + 32].try_into().unwrap();
+            let d0: &mut [u8; 32] = (&mut dest[..32]).try_into().unwrap();
+            *d0 = *s0;
+            if len > 32 {
+                let rounded = (len + 31) & !31;
+                if dst >= rounded {
+                    for (sc, dc) in hist[s + 32..s + rounded]
+                        .chunks_exact(32)
+                        .zip(dest[32..rounded].chunks_exact_mut(32))
+                    {
+                        let sa: &[u8; 32] = sc.try_into().unwrap();
+                        let da: &mut [u8; 32] = dc.try_into().unwrap();
+                        *da = *sa;
+                    }
+                } else {
+                    let mut filled = 32usize;
+                    while filled < len {
+                        let step = 32.min(len - filled);
+                        if filled + 32 <= dst {
+                            let sa: &[u8; 32] =
+                                hist[s + filled..s + filled + 32].try_into().unwrap();
+                            let da: &mut [u8; 32] =
+                                (&mut dest[filled..filled + 32]).try_into().unwrap();
+                            *da = *sa;
+                        } else if filled >= dst {
+                            let (l, r) = dest.split_at_mut(filled);
+                            let sa: &[u8; 32] =
+                                l[filled - dst..filled - dst + 32].try_into().unwrap();
+                            let da: &mut [u8; 32] = (&mut r[..32]).try_into().unwrap();
+                            *da = *sa;
+                        } else {
+                            let h_n = (dst - filled).min(step);
+                            dest[filled..filled + h_n]
+                                .copy_from_slice(&hist[s + filled..s + filled + h_n]);
+                            if step > h_n {
+                                let rem = step - h_n;
+                                let (l, r) = dest.split_at_mut(filled + h_n);
+                                r[..rem].copy_from_slice(&l[..rem]);
+                            }
+                        }
+                        filled += 32;
+                    }
+                }
+            }
+        } else if dst >= 8 {
+            let s0: &[u8; 8] = hist[s..s + 8].try_into().unwrap();
+            let d0: &mut [u8; 8] = (&mut dest[..8]).try_into().unwrap();
+            *d0 = *s0;
+            let mut filled = 8usize;
+            while filled < len {
+                let step = 8.min(len - filled);
+                if filled + 8 <= dst {
+                    let sa: &[u8; 8] = hist[s + filled..s + filled + 8].try_into().unwrap();
+                    let da: &mut [u8; 8] = (&mut dest[filled..filled + 8]).try_into().unwrap();
+                    *da = *sa;
+                } else if filled >= dst {
+                    let (l, r) = dest.split_at_mut(filled);
+                    let sa: &[u8; 8] = l[filled - dst..filled - dst + 8].try_into().unwrap();
+                    let da: &mut [u8; 8] = (&mut r[..8]).try_into().unwrap();
+                    *da = *sa;
+                } else {
+                    let h_n = (dst - filled).min(step);
+                    dest[filled..filled + h_n].copy_from_slice(&hist[s + filled..s + filled + h_n]);
+                    if step > h_n {
+                        let rem = step - h_n;
+                        let (l, r) = dest.split_at_mut(filled + h_n);
+                        r[..rem].copy_from_slice(&l[..rem]);
+                    }
+                }
+                filled += 8;
+            }
+        } else if dst == 1 {
+            let pat = [hist[s]; 32];
+            let d0: &mut [u8; 32] = (&mut dest[..32]).try_into().unwrap();
+            *d0 = pat;
+            if len > 32 {
+                let rounded = (len + 31) & !31;
+                for dc in dest[32..rounded].chunks_exact_mut(32) {
+                    let da: &mut [u8; 32] = dc.try_into().unwrap();
+                    *da = pat;
+                }
+            }
+        } else {
+            let d_init = dst.min(len);
+            dest[..d_init].copy_from_slice(&hist[s..s + d_init]);
+            let mut filled = d_init;
+            while filled < len {
+                let step = filled.min(len - filled);
+                let (l, r) = dest.split_at_mut(filled);
+                r[..step].copy_from_slice(&l[..step]);
+                filled += step;
+            }
+        }
+    } else {
+        copy_match_u8_base(out, o, len, dst);
+    }
+}
+
+#[inline(always)]
+fn copy_match_u16_4way_base(buf: &mut [u16], o: usize, dst: usize, len: usize) {
+    let s = o - dst;
+    let (hist, tail) = buf.split_at_mut(o);
+    if let Some(dest) = tail
+        .get_mut(..COPY_WIN_U16)
+        .and_then(|sl| <&mut [u16; COPY_WIN_U16]>::try_from(sl).ok())
+    {
+        if dst >= 16 {
+            if len <= 16 {
+                let sa: &[u16; 16] = hist[s..s + 16].try_into().unwrap();
+                let da: &mut [u16; 16] = (&mut dest[..16]).try_into().unwrap();
+                *da = *sa;
+            } else {
+                let rounded = (len + 15) & !15;
+                if dst >= rounded {
+                    for (sc, dc) in hist[s..s + rounded]
+                        .chunks_exact(16)
+                        .zip(dest[..rounded].chunks_exact_mut(16))
+                    {
+                        let sa: &[u16; 16] = sc.try_into().unwrap();
+                        let da: &mut [u16; 16] = dc.try_into().unwrap();
+                        *da = *sa;
+                    }
+                } else {
+                    let sa0: &[u16; 16] = hist[s..s + 16].try_into().unwrap();
+                    let da0: &mut [u16; 16] = (&mut dest[..16]).try_into().unwrap();
+                    *da0 = *sa0;
+                    let mut filled = 16usize;
+                    while filled < len {
+                        let step = 16.min(len - filled);
+                        if filled + 16 <= dst {
+                            let sa: &[u16; 16] =
+                                hist[s + filled..s + filled + 16].try_into().unwrap();
+                            let da: &mut [u16; 16] =
+                                (&mut dest[filled..filled + 16]).try_into().unwrap();
+                            *da = *sa;
+                        } else if filled >= dst {
+                            let (l, r) = dest.split_at_mut(filled);
+                            let sa: &[u16; 16] =
+                                l[filled - dst..filled - dst + 16].try_into().unwrap();
+                            let da: &mut [u16; 16] = (&mut r[..16]).try_into().unwrap();
+                            *da = *sa;
+                        } else {
+                            let h_n = (dst - filled).min(step);
+                            dest[filled..filled + h_n]
+                                .copy_from_slice(&hist[s + filled..s + filled + h_n]);
+                            if step > h_n {
+                                let rem = step - h_n;
+                                let (l, r) = dest.split_at_mut(filled + h_n);
+                                r[..rem].copy_from_slice(&l[..rem]);
+                            }
+                        }
+                        filled += 16;
+                    }
+                }
+            }
+        } else if dst == 1 {
+            let pat = [hist[s]; 16];
+            let d0: &mut [u16; 16] = (&mut dest[..16]).try_into().unwrap();
+            *d0 = pat;
+            if len > 16 {
+                let rounded = (len + 15) & !15;
+                for dc in dest[16..rounded].chunks_exact_mut(16) {
+                    let da: &mut [u16; 16] = dc.try_into().unwrap();
+                    *da = pat;
+                }
+            }
+        } else {
+            let d_init = dst.min(len);
+            dest[..d_init].copy_from_slice(&hist[s..s + d_init]);
+            let mut filled = d_init;
+            while filled < len {
+                let step = filled.min(len - filled);
+                let (l, r) = dest.split_at_mut(filled);
+                r[..step].copy_from_slice(&l[..step]);
+                filled += step;
+            }
+        }
+    } else {
+        copy_match_u16_w5(buf, o, len, dst);
+    }
+}
+
+struct Bits<'a> {
+    inp: &'a [u8],
+    pos: usize,
+    bb: u64,
+    bc: u32,
+}
+
+impl<'a> Bits<'a> {
+    fn at(inp: &'a [u8], bitpos: u64) -> Result<Self, Err> {
+        let pos = (bitpos / 8) as usize;
+        let rem = (bitpos % 8) as u32;
+        if pos >= inp.len() {
+            return Err("input overrun");
+        }
+        let mut b = Bits {
+            inp,
+            pos,
+            bb: 0,
+            bc: 0,
+        };
+        b.refill()?;
+        if rem > 0 {
+            if b.bc < rem {
+                return Err("input overrun");
+            }
+            b.bb >>= rem;
+            b.bc -= rem;
+        }
+        Ok(b)
+    }
+
+    #[inline(always)]
+    fn bitpos(&self) -> u64 {
+        self.pos as u64 * 8 - self.bc as u64
+    }
+
+    #[inline(always)]
+    fn refill(&mut self) -> Result<(), Err> {
+        while self.bc <= 56 && self.pos < self.inp.len() {
+            self.bb |= (self.inp[self.pos] as u64) << self.bc;
+            self.pos += 1;
+            self.bc += 8;
+        }
+        Ok(())
+    }
+
+    #[inline(always)]
+    fn take(&mut self, n: u32) -> Result<u64, Err> {
+        if self.bc < n {
+            self.refill()?;
+            if self.bc < n {
+                return Err("input overrun");
+            }
+        }
+        let v = self.bb & ((1u64 << n) - 1);
+        self.bb >>= n;
+        self.bc -= n;
+        Ok(v)
+    }
+
+    #[inline(always)]
+    fn align(&mut self) {
+        let drop = self.bc & 7;
+        self.bb >>= drop;
+        self.bc -= drop;
+    }
+}
+
+#[inline(always)]
+fn extra_fast(saved: u64, e: u32) -> usize {
+    let l = (e >> 8) & 0x3f;
+    let t = e & 0x3f;
+    let x = t - l;
+    ((saved >> l) & ((1u64 << x) - 1)) as usize
+}
+
+#[inline(always)]
+fn extra(saved: u64, e: u32) -> usize {
+    let l = (e >> 8) & 0x3f;
+    let t = e & 0x3f;
+    let x = t - l;
+    if x == 0 {
+        0
+    } else {
+        ((saved >> l) & ((1u64 << x) - 1)) as usize
+    }
+}
+
+#[derive(Clone)]
+pub struct TokenDecoder {
+    lit: [u32; LIT_ENOUGH],
+    dist: [u32; DIST_ENOUGH],
+}
+
+impl Default for TokenDecoder {
+    fn default() -> Self {
+        Self {
+            lit: [INVALID; LIT_ENOUGH],
+            dist: [INVALID; DIST_ENOUGH],
+        }
+    }
+}
+
+impl TokenDecoder {
+    fn read_stored<'a>(&self, b: &mut Bits<'a>, raw_end: usize) -> Result<&'a [u8], Err> {
+        b.align();
+        let len = b.take(16)? as u16;
+        let nlen = b.take(16)? as u16;
+        if len != !nlen {
+            return Err("stored length mismatch");
+        }
+        let n = len as usize;
+        let start = (b.bitpos() / 8) as usize;
+        let end = start.checked_add(n).ok_or("input overrun")?;
+        if end > raw_end || end > b.inp.len() {
+            return Err("input overrun");
+        }
+        let src = &b.inp[start..end];
+        b.pos = end;
+        b.bb = 0;
+        b.bc = 0;
+        Ok(src)
+    }
+
+    fn tables_opt(&mut self, b: &mut Bits<'_>, t: u64) -> Result<(), Err> {
+        match t {
+            1 => {
+                let mut l = [0u8; 288];
+                l[..144].fill(8);
+                l[144..256].fill(9);
+                l[256..280].fill(7);
+                l[280..].fill(8);
+                let d = [5u8; 32];
+                build_opt(&mut self.lit[..], &l, LB, lit_entry)?;
+                build_opt(&mut self.dist[..], &d, DB, dist_entry)?;
+                Ok(())
+            }
+            2 => self.dynamic_header_opt(b),
+            _ => Err("invalid block type"),
+        }
+    }
+
+    fn dynamic_header_opt(&mut self, b: &mut Bits<'_>) -> Result<(), Err> {
+        const ORDER: [usize; 19] = [
+            16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,
+        ];
+        let hlit = b.take(5)? as usize + 257;
+        let hdist = b.take(5)? as usize + 1;
+        let hclen = b.take(4)? as usize + 4;
+        if hlit > 286 || hdist > 30 {
+            return Err("invalid dynamic header counts");
+        }
+        let mut pl = [0u8; 19];
+        for i in 0..hclen {
+            pl[ORDER[i]] = b.take(3)? as u8;
+        }
+        let mut pt = [INVALID; 128];
+        build_opt(&mut pt, &pl, 7, |s, l| ((s as u32) << 16) | l)?;
+
+        let total = hlit + hdist;
+        let mut l = [0u8; 316];
+        let mut i = 0usize;
+        while i < total {
+            b.refill()?;
+            let e = pt[(b.bb & 127) as usize];
+            if e & EXC != 0 {
+                return Err("invalid precode");
+            }
+            let cl = e & 0xff;
+            if b.bc < cl {
+                return Err("input overrun");
+            }
+            b.bb >>= cl;
+            b.bc -= cl;
+            let sym = (e >> 16) as usize;
+            if sym < 16 {
+                l[i] = sym as u8;
+                i += 1;
+            } else {
+                let (val, rep) = match sym {
+                    16 => {
+                        if i == 0 {
+                            return Err("repeat with no previous length");
+                        }
+                        (l[i - 1], 3 + b.take(2)? as usize)
+                    }
+                    17 => (0u8, 3 + b.take(3)? as usize),
+                    18 => (0u8, 11 + b.take(7)? as usize),
+                    _ => return Err("invalid precode symbol"),
+                };
+                if i + rep > total {
+                    return Err("code length overflow");
+                }
+                l[i..i + rep].fill(val);
+                i += rep;
+            }
+        }
+        if l[256] == 0 {
+            return Err("missing end-of-block symbol");
+        }
+        build_opt(&mut self.lit[..], &l[..hlit], LB, lit_entry)?;
+        build_opt(&mut self.dist[..], &l[hlit..total], DB, dist_entry)?;
+        Ok(())
+    }
+
+    pub fn run_start<const EXT: bool, const L2: bool, const L983_FIX: bool>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        bitpos: u64,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        phi: &mut [u16; WINDOW],
+    ) -> Result<(), Err> {
+        tok.clear();
+        ring.reset();
+        self.run_inner::<EXT, L2, L983_FIX, false>(inp, raw_end, bitpos, stop_bitpos, tok, ring, phi)
+    }
+
+    pub fn run_continue<const EXT: bool, const L2: bool, const L983_FIX: bool>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        phi: &mut [u16; WINDOW],
+    ) -> Result<(), Err> {
+        let bp = tok.end_bitpos;
+        if tok.direct_c0 {
+            self.run_inner::<true, L2, L983_FIX, true>(inp, raw_end, bp, stop_bitpos, tok, ring, phi)
+        } else {
+            self.run_inner::<EXT, L2, L983_FIX, false>(inp, raw_end, bp, stop_bitpos, tok, ring, phi)
+        }
+    }
+
+    /// Start Chunk 0 directly in 1-pass `u8` mode (zero `u16` ring, zero tokens, zero Pass 2).
+    pub fn run_direct_c0<const L2: bool, const L983_FIX: bool>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        bitpos: u64,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        phi: &mut [u16; WINDOW],
+    ) -> Result<(), Err> {
+        tok.clear();
+        tok.extinct = true;
+        tok.direct_c0 = true;
+        tok.tail_len = 0;
+        tok.tail_hashed = 0;
+        tok.tail_crc = crc32fast::Hasher::new();
+        tok.finalized = true;
+        self.run_inner::<true, L2, L983_FIX, true>(inp, raw_end, bitpos, stop_bitpos, tok, ring, phi)
+    }
+
+    #[inline(always)]
+    fn append_stored_direct(&self, tok: &mut TokenStream, src: &[u8]) {
+        let dst_start = WINDOW + tok.tail_len;
+        let dst_end = dst_start + src.len();
+        ensure_tail_cap(&mut tok.tail_buf, dst_end + LIN_OUT_MARGIN);
+        tok.tail_buf[dst_start..dst_end].copy_from_slice(src);
+        tok.tail_len += src.len();
+        if tok.tail_len - tok.tail_hashed >= STRIPE {
+            let h0 = WINDOW + tok.tail_hashed;
+            let h1 = WINDOW + tok.tail_len;
+            tok.tail_crc.update(&tok.tail_buf[h0..h1]);
+            tok.tail_hashed = tok.tail_len;
+        }
+    }
+
+    fn run_inner<const EXT: bool, const L2: bool, const L983_FIX: bool, const C0_GUARD: bool>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        bitpos: u64,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        phi: &mut [u16; WINDOW],
+    ) -> Result<(), Err> {
+        let mut b = Bits::at(inp, bitpos)?;
+        let mut lit_run: u32 = tok.pending_lit_run;
+        loop {
+            let bp = b.bitpos();
+            if bp >= stop_bitpos {
+                if tok.extinct {
+                    tok.out_len = tok.prefix_len + tok.tail_len;
+                } else {
+                    tok.pending_lit_run = lit_run;
+                    tok.prefix_len = ring.len();
+                    tok.out_len = tok.prefix_len;
+                    ring.finish(phi);
+                }
+                tok.end_bitpos = bp;
+                tok.finished = false;
+                return Ok(());
+            }
+            tok.blocks += 1;
+            let last = b.take(1)? == 1;
+            let t = b.take(2)?;
+            if t == 0 {
+                let src = self.read_stored(&mut b, raw_end)?;
+                if EXT && tok.extinct {
+                    self.append_stored_direct(tok, src);
+                } else if EXT && src.len() >= WINDOW {
+                    // O(1) extinction trigger: stored block >= 32 KiB overwrites the entire window.
+                    tok.prefix_len = ring.len();
+                    tok.pending_lit_run = lit_run;
+                    tok.finalize_cmds();
+                    lit_run = 0;
+                    tok.extinct = true;
+                    tok.extinct_by_stored = true;
+                    tok.tail_len = 0;
+                    tok.tail_hashed = 0;
+                    tok.tail_crc = crc32fast::Hasher::new();
+                    self.append_stored_direct(tok, src);
+                } else {
+                    tok.lits.extend_from_slice(src);
+                    ring.push_stored(src);
+                    lit_run = lit_run.saturating_add(src.len() as u32);
+                    while lit_run > MAX_LIT_ONLY {
+                        tok.cmds.push(LIT_ONLY_TAG | MAX_LIT_ONLY);
+                        lit_run -= MAX_LIT_ONLY;
+                    }
+                }
+            } else {
+                self.tables_opt(&mut b, t)?;
+                if EXT && tok.extinct {
+                    self.body_direct_u8::<L2, L983_FIX, C0_GUARD>(&mut b, tok)?;
+                } else {
+                    lit_run =
+                        self.body_tokens::<EXT, L2, L983_FIX>(&mut b, tok, ring, lit_run)?;
+                }
+            }
+            if last {
+                b.align();
+                if tok.extinct {
+                    tok.out_len = tok.prefix_len + tok.tail_len;
+                } else {
+                    tok.pending_lit_run = lit_run;
+                    tok.prefix_len = ring.len();
+                    tok.out_len = tok.prefix_len;
+                    ring.finish(phi);
+                }
+                tok.end_bitpos = b.bitpos();
+                tok.finished = true;
+                return Ok(());
+            }
+        }
+    }
+
+    /// 1-pass direct `u8` decoder with optional L2 2-tier match copy, 3-step-preserving
+    /// L983 single-refill cleanup, and Chunk-0 empty-history guard (`C0_GUARD`).
+    #[inline(never)]
+    fn body_direct_u8<const L2: bool, const L983_FIX: bool, const C0_GUARD: bool>(
+        &self,
+        b: &mut Bits<'_>,
+        tok: &mut TokenStream,
+    ) -> Result<(), Err> {
+        let lit: &[u32; LIT_ENOUGH] = &self.lit;
+        let dist: &[u32; DIST_ENOUGH] = &self.dist;
+        let inp = b.inp;
+        let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
+        let in_end = inp.len().saturating_sub(8);
+        const LM: u64 = (1 << LB) - 1;
+        const DM: u64 = (1 << DB) - 1;
+        let hist_base: usize = if C0_GUARD { WINDOW } else { 0 };
+
+        let mut o = WINDOW + tok.tail_len;
+        ensure_tail_cap(&mut tok.tail_buf, o + STRIPE + LIN_OUT_MARGIN);
+        let mut out_safe = tok.tail_buf.len() - LIN_OUT_MARGIN;
+        let mut tail_hashed = tok.tail_hashed;
+        let tail_crc = &mut tok.tail_crc;
+
+        macro_rules! refill {
+            () => {{
+                let w: [u8; 8] = inp[pos..pos + 8].try_into().unwrap();
+                bb |= u64::from_le_bytes(w).wrapping_shl(bc);
+                pos += (7 - ((bc >> 3) & 7)) as usize;
+                bc |= 56;
+            }};
+        }
+        macro_rules! consume {
+            ($x:expr) => {{
+                bb = bb.wrapping_shr($x);
+                bc = bc.wrapping_sub($x);
+            }};
+        }
+
+        let ended = if pos > in_end {
+            false
+        } else {
+            if (bc & 0xff) < 56 {
+                refill!();
+            }
+            let mut e = lit[(bb & LM) as usize];
+            'fast: loop {
+                if pos > in_end {
+                    break false;
+                }
+                if o >= out_safe {
+                    let cur_tail = o - WINDOW;
+                    if cur_tail - tail_hashed >= STRIPE {
+                        tail_crc.update(&tok.tail_buf[WINDOW + tail_hashed..o]);
+                        tail_hashed = cur_tail;
+                    }
+                    ensure_tail_cap(&mut tok.tail_buf, o + STRIPE + LIN_OUT_MARGIN);
+                    out_safe = tok.tail_buf.len() - LIN_OUT_MARGIN;
+                }
+                let out = if L2 {
+                    &mut tok.tail_buf[..out_safe + LIN_OUT_MARGIN]
+                } else {
+                    &mut tok.tail_buf[..]
+                };
+                let mut saved = bb;
+                consume!(e);
+                if e & LIT != 0 {
+                    let l = (e >> 16) as u8;
+                    e = lit[(bb & LM) as usize];
+                    saved = bb;
+                    consume!(e);
+                    out[o] = l;
+                    o += 1;
+                    if e & LIT != 0 {
+                        let l = (e >> 16) as u8;
+                        e = lit[(bb & LM) as usize];
+                        saved = bb;
+                        consume!(e);
+                        out[o] = l;
+                        o += 1;
+                        if e & LIT != 0 {
+                            let l = (e >> 16) as u8;
+                            e = lit[(bb & LM) as usize];
+                            refill!();
+                            out[o] = l;
+                            o += 1;
+                            continue;
+                        }
+                    }
+                }
+                if e & EXC != 0 {
+                    if e & SUB == 0 {
+                        if e & EOB != 0 {
+                            break true;
+                        }
+                        return Err("invalid literal/length code");
+                    }
+                    let sub_idx = ((e >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                    e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
+                    saved = bb;
+                    consume!(e);
+                    if e & LIT != 0 {
+                        let l = (e >> 16) as u8;
+                        e = lit[(bb & LM) as usize];
+                        refill!();
+                        out[o] = l;
+                        o += 1;
+                        continue;
+                    }
+                    if e & EXC != 0 {
+                        if e & EOB != 0 {
+                            break true;
+                        }
+                        return Err("invalid literal/length code");
+                    }
+                }
+                let len = ((e >> 16) as usize + extra_fast(saved, e)).min(258);
+                if L983_FIX {
+                    // 3-step-preserving branchless refill before distance decode:
+                    // guarantees `bc >= 56` without the mispredicting `bc < 39` branch.
+                    refill!();
+                }
+                let mut d = dist[(bb & DM) as usize];
+                if d & EXC != 0 {
+                    if d & SUB == 0 {
+                        return Err("invalid distance code");
+                    }
+                    if !L983_FIX && (bc & 0xff) < 28 + 11 {
+                        refill!();
+                    }
+                    consume!(DB);
+                    let sub_idx = ((d >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
+                    d = *dist.get(sub_idx).ok_or("invalid distance code")?;
+                    if d & EXC != 0 {
+                        return Err("invalid distance code");
+                    }
+                } else if !L983_FIX && (bc & 0xff) < 28 + 11 {
+                    refill!();
+                }
+                let saved = bb;
+                consume!(d);
+                let dst = (d >> 16) as usize + extra_fast(saved, d);
+                if dst == 0 || dst > o - hist_base {
+                    return Err("distance too far back");
+                }
+                if L2 {
+                    if !match_copy_u8_l2(out, o, dst, len) {
+                        copy_match_u8_base(out, o, len, dst);
+                    }
+                } else {
+                    copy_match_u8_4way_base(out, o, dst, len);
+                }
+                o += len;
+                let cur_tail = o - WINDOW;
+                if cur_tail - tail_hashed >= STRIPE {
+                    tail_crc.update(&out[WINDOW + tail_hashed..o]);
+                    tail_hashed = cur_tail;
+                }
+                if L983_FIX {
+                    if pos > in_end {
+                        break false;
+                    }
+                    refill!();
+                    e = lit[(bb & LM) as usize];
+                } else {
+                    e = lit[(bb & LM) as usize];
+                    refill!();
+                }
+                continue 'fast;
+            }
+        };
+        bc &= 0xff;
+        if !ended {
+            loop {
+                if o >= out_safe {
+                    let cur_tail = o - WINDOW;
+                    if cur_tail - tail_hashed >= STRIPE {
+                        tail_crc.update(&tok.tail_buf[WINDOW + tail_hashed..o]);
+                        tail_hashed = cur_tail;
+                    }
+                    ensure_tail_cap(&mut tok.tail_buf, o + STRIPE + LIN_OUT_MARGIN);
+                    out_safe = tok.tail_buf.len() - LIN_OUT_MARGIN;
+                }
+                if bc < 56 {
+                    let w = inp.get(pos..pos + 8).ok_or("input overrun")?;
+                    bb |= u64::from_le_bytes(w.try_into().unwrap()) << bc;
+                    pos += (7 - ((bc >> 3) & 7)) as usize;
+                    bc |= 56;
+                }
+                let mut e = lit[(bb & LM) as usize];
+                if e & SUB != 0 {
+                    bb >>= e & 0x3f;
+                    bc -= e & 0xff;
+                    let sub_idx = ((e >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                    e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
+                }
+                if e & LIT != 0 {
+                    bb >>= e & 0x3f;
+                    bc -= e & 0xff;
+                    tok.tail_buf[o] = (e >> 16) as u8;
+                    o += 1;
+                    continue;
+                }
+                if e & EXC != 0 {
+                    if e & EOB != 0 {
+                        bb >>= e & 0x3f;
+                        bc -= e & 0xff;
+                        break;
+                    }
+                    return Err("invalid literal/length code");
+                }
+                let saved = bb;
+                bb >>= e & 0x3f;
+                bc -= e & 0xff;
+                let len = (e >> 16) as usize + extra(saved, e);
+                let mut d = dist[(bb & DM) as usize];
+                if d & SUB != 0 {
+                    bb >>= d & 0x3f;
+                    bc -= d & 0xff;
+                    let sub_idx = ((d >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
+                    d = *dist.get(sub_idx).ok_or("invalid distance code")?;
+                }
+                if d & EXC != 0 {
+                    return Err("invalid distance code");
+                }
+                let saved = bb;
+                bb >>= d & 0x3f;
+                bc -= d & 0xff;
+                let dst = (d >> 16) as usize + extra(saved, d);
+                if dst == 0 || dst > o - hist_base {
+                    return Err("distance too far back");
+                }
+                copy_match_u8_base(&mut tok.tail_buf, o, len, dst);
+                o += len;
+                let cur_tail = o - WINDOW;
+                if cur_tail - tail_hashed >= STRIPE {
+                    tail_crc.update(&tok.tail_buf[WINDOW + tail_hashed..o]);
+                    tail_hashed = cur_tail;
+                }
+            }
+        }
+        tok.tail_len = o - WINDOW;
+        tok.tail_hashed = tail_hashed;
+        b.pos = pos;
+        b.bb = bb;
+        b.bc = bc;
+        Ok(())
+    }
+
+    #[inline(never)]
+    fn body_tokens<const EXT: bool, const L2: bool, const L983_FIX: bool>(
+        &self,
+        b: &mut Bits<'_>,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        mut lit_run: u32,
+    ) -> Result<u32, Err> {
+        let lit: &[u32; LIT_ENOUGH] = &self.lit;
+        let dist: &[u32; DIST_ENOUGH] = &self.dist;
+        let inp = b.inp;
+        let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
+        let in_end = inp.len().saturating_sub(8);
+        const LM: u64 = (1 << LB) - 1;
+        const DM: u64 = (1 << DB) - 1;
+        let rewind_at = ring.rewind_at;
+        let mut o = ring.o;
+        let base_total = ring.total_out;
+        let mut written = 0usize;
+        let buf = &mut ring.buf;
+        let lits = &mut tok.lits;
+        let cmds = &mut tok.cmds;
+
+        macro_rules! refill {
+            () => {{
+                let w: [u8; 8] = inp[pos..pos + 8].try_into().unwrap();
+                bb |= u64::from_le_bytes(w).wrapping_shl(bc);
+                pos += (7 - ((bc >> 3) & 7)) as usize;
+                bc |= 56;
+            }};
+        }
+        macro_rules! consume {
+            ($x:expr) => {{
+                bb = bb.wrapping_shr($x);
+                bc = bc.wrapping_sub($x);
+            }};
+        }
+
+        let mut switched_extinct = false;
+        let ended = if pos > in_end {
+            false
+        } else {
+            if (bc & 0xff) < 56 {
+                refill!();
+            }
+            let mut e = lit[(bb & LM) as usize];
+            'fast: loop {
+                if pos > in_end {
+                    break false;
+                }
+                if o >= rewind_at {
+                    if EXT && window_is_concrete_early_exit(&buf[o - WINDOW..o]) {
+                        switched_extinct = true;
+                        break false;
+                    }
+                    buf.copy_within(o - WINDOW..o, 0);
+                    o = WINDOW;
+                }
+                let mut saved = bb;
+                consume!(e);
+                if e & LIT != 0 {
+                    let l = (e >> 16) as u8;
+                    e = lit[(bb & LM) as usize];
+                    saved = bb;
+                    consume!(e);
+                    lits.push(l);
+                    buf[o] = l as u16;
+                    o += 1;
+                    written += 1;
+                    lit_run += 1;
+                    if e & LIT != 0 {
+                        let l = (e >> 16) as u8;
+                        e = lit[(bb & LM) as usize];
+                        saved = bb;
+                        consume!(e);
+                        lits.push(l);
+                        buf[o] = l as u16;
+                        o += 1;
+                        written += 1;
+                        lit_run += 1;
+                        if e & LIT != 0 {
+                            let l = (e >> 16) as u8;
+                            e = lit[(bb & LM) as usize];
+                            refill!();
+                            lits.push(l);
+                            buf[o] = l as u16;
+                            o += 1;
+                            written += 1;
+                            lit_run += 1;
+                            continue;
+                        }
+                    }
+                }
+                if e & EXC != 0 {
+                    if e & SUB == 0 {
+                        if e & EOB != 0 {
+                            break true;
+                        }
+                        return Err("invalid literal/length code");
+                    }
+                    let sub_idx = ((e >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                    e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
+                    saved = bb;
+                    consume!(e);
+                    if e & LIT != 0 {
+                        let l = (e >> 16) as u8;
+                        e = lit[(bb & LM) as usize];
+                        refill!();
+                        lits.push(l);
+                        buf[o] = l as u16;
+                        o += 1;
+                        written += 1;
+                        lit_run += 1;
+                        continue;
+                    }
+                    if e & EXC != 0 {
+                        if e & EOB != 0 {
+                            break true;
+                        }
+                        return Err("invalid literal/length code");
+                    }
+                }
+                let len = ((e >> 16) as usize + extra_fast(saved, e)).min(258);
+                if L983_FIX {
+                    refill!();
+                }
+                let mut d = dist[(bb & DM) as usize];
+                if d & EXC != 0 {
+                    if d & SUB == 0 {
+                        return Err("invalid distance code");
+                    }
+                    if !L983_FIX && (bc & 0xff) < 28 + 11 {
+                        refill!();
+                    }
+                    consume!(DB);
+                    let sub_idx = ((d >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
+                    d = *dist.get(sub_idx).ok_or("invalid distance code")?;
+                    if d & EXC != 0 {
+                        return Err("invalid distance code");
+                    }
+                } else if !L983_FIX && (bc & 0xff) < 28 + 11 {
+                    refill!();
+                }
+                let saved = bb;
+                consume!(d);
+                let dst = (d >> 16) as usize + extra_fast(saved, d);
+                if dst == 0 || dst > o {
+                    return Err("distance too far back");
+                }
+                if L2 {
+                    if !match_copy_u16_l2(buf, o, dst, len) {
+                        copy_match_u16_w5(buf, o, len, dst);
+                    }
+                } else {
+                    copy_match_u16_4way_base(buf, o, dst, len);
+                }
+                o += len;
+                written += len;
+                if lit_run > MAX_LIT_RUN {
+                    lit_run = flush_lits(cmds, lit_run);
+                }
+                cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
+                lit_run = 0;
+                if L983_FIX {
+                    if pos > in_end {
+                        break false;
+                    }
+                    refill!();
+                    e = lit[(bb & LM) as usize];
+                } else {
+                    e = lit[(bb & LM) as usize];
+                    refill!();
+                }
+                continue 'fast;
+            }
+        };
+
+        bc &= 0xff;
+        if EXT && switched_extinct {
+            ensure_tail_cap(&mut tok.tail_buf, WINDOW + STRIPE + LIN_OUT_MARGIN);
+            copy_window_u16_to_u8(&buf[o - WINDOW..o], &mut tok.tail_buf[..WINDOW]);
+            ring.o = o;
+            ring.total_out = base_total + written;
+            tok.prefix_len = base_total + written;
+            tok.pending_lit_run = lit_run;
+            tok.finalize_cmds();
+            tok.extinct = true;
+            tok.extinct_by_stored = false;
+            tok.tail_len = 0;
+            tok.tail_hashed = 0;
+            tok.tail_crc = crc32fast::Hasher::new();
+            b.pos = pos;
+            b.bb = bb;
+            b.bc = bc;
+            self.body_direct_u8::<L2, L983_FIX, false>(b, tok)?;
+            return Ok(0);
+        }
+
+        if ended {
+            ring.o = o;
+            ring.total_out = base_total + written;
+            b.pos = pos;
+            b.bb = bb;
+            b.bc = bc;
+            return Ok(lit_run);
+        }
+
+        loop {
+            if o >= rewind_at {
+                if EXT && window_is_concrete_early_exit(&buf[o - WINDOW..o]) {
+                    ensure_tail_cap(&mut tok.tail_buf, WINDOW + STRIPE + LIN_OUT_MARGIN);
+                    copy_window_u16_to_u8(&buf[o - WINDOW..o], &mut tok.tail_buf[..WINDOW]);
+                    ring.o = o;
+                    ring.total_out = base_total + written;
+                    tok.prefix_len = base_total + written;
+                    tok.pending_lit_run = lit_run;
+                    tok.finalize_cmds();
+                    tok.extinct = true;
+                    tok.extinct_by_stored = false;
+                    tok.tail_len = 0;
+                    tok.tail_hashed = 0;
+                    tok.tail_crc = crc32fast::Hasher::new();
+                    b.pos = pos;
+                    b.bb = bb;
+                    b.bc = bc;
+                    self.body_direct_u8::<L2, L983_FIX, false>(b, tok)?;
+                    return Ok(0);
+                }
+                buf.copy_within(o - WINDOW..o, 0);
+                o = WINDOW;
+            }
+            if bc < 56 {
+                let w = inp.get(pos..pos + 8).ok_or("input overrun")?;
+                bb |= u64::from_le_bytes(w.try_into().unwrap()) << bc;
+                pos += (7 - ((bc >> 3) & 7)) as usize;
+                bc |= 56;
+            }
+            let mut e = lit[(bb & LM) as usize];
+            if e & SUB != 0 {
+                bb >>= e & 0x3f;
+                bc -= e & 0xff;
+                let sub_idx = ((e >> 16) & 0x7fff) as usize
+                    + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
+            }
+            if e & LIT != 0 {
+                let l = (e >> 16) as u8;
+                bb >>= e & 0x3f;
+                bc -= e & 0xff;
+                lits.push(l);
+                buf[o] = l as u16;
+                o += 1;
+                written += 1;
+                lit_run += 1;
+                continue;
+            }
+            if e & EXC != 0 {
+                if e & EOB != 0 {
+                    bb >>= e & 0x3f;
+                    bc -= e & 0xff;
+                    break;
+                }
+                return Err("invalid literal/length code");
+            }
+            let saved = bb;
+            bb >>= e & 0x3f;
+            bc -= e & 0xff;
+            let len = (e >> 16) as usize + extra(saved, e);
+            let mut d = dist[(bb & DM) as usize];
+            if d & SUB != 0 {
+                bb >>= d & 0x3f;
+                bc -= d & 0xff;
+                let sub_idx = ((d >> 16) & 0x7fff) as usize
+                    + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
+                d = *dist.get(sub_idx).ok_or("invalid distance code")?;
+            }
+            if d & EXC != 0 {
+                return Err("invalid distance code");
+            }
+            let saved = bb;
+            bb >>= d & 0x3f;
+            bc -= d & 0xff;
+            let dst = (d >> 16) as usize + extra(saved, d);
+            if dst == 0 || dst > o {
+                return Err("distance too far back");
+            }
+            copy_match_u16_w5(buf, o, len, dst);
+            o += len;
+            written += len;
+            if lit_run > MAX_LIT_RUN {
+                lit_run = flush_lits(cmds, lit_run);
+            }
+            cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
+            lit_run = 0;
+        }
+        ring.o = o;
+        ring.total_out = base_total + written;
+        b.pos = pos;
+        b.bb = bb;
+        b.bc = bc;
+        Ok(lit_run)
+    }
+}
+
+/// Resolve symbolic `u16` window against concrete previous window (zero branches inside loop).
+#[inline(never)]
+pub fn resolve_phi_valid(
+    phi: &[u16; WINDOW],
+    prev_win: &[u8; WINDOW],
+    hist_len: usize,
+    chunk_len: usize,
+    out_win: &mut [u8; WINDOW],
+) -> usize {
+    let new_hist = (hist_len + chunk_len).min(WINDOW);
+    let start = WINDOW - new_hist;
+    for i in start..WINDOW {
+        let v = phi[i];
+        out_win[i] = if v & SYM_BASE == 0 {
+            v as u8
+        } else {
+            prev_win[(v & 0x7FFF) as usize]
+        };
+    }
+    new_hist
+}
+
+#[inline(never)]
+fn copy_match_with_window(
+    window: &[u8; WINDOW],
+    hist_len: usize,
+    out: &mut [u8],
+    o: usize,
+    len: usize,
+    dist: usize,
+) -> Result<(), Err> {
+    if dist == 0 || dist > o + hist_len {
+        return Err("distance too far back");
+    }
+    if dist <= o {
+        copy_match_u8_base(out, o, len, dist);
+        return Ok(());
+    }
+    let from_win = (dist - o).min(len);
+    let win_start = WINDOW - (dist - o);
+    out[o..o + from_win].copy_from_slice(&window[win_start..win_start + from_win]);
+    if from_win < len {
+        let rem = len - from_win;
+        for i in 0..rem {
+            out[o + from_win + i] = out[i];
+        }
+    }
+    Ok(())
+}
+
+/// Replay `tok.lits` / `tok.cmds` for `out[0..tok.prefix_len]` with stripe-fused CRC-32.
+/// Supports `const L2: bool` (two-tier match copy) and `const PAD_LITS: bool` (uses the
+/// 8-byte zero pad appended by `finalize_cmds` so literal-depleted chunks stay fast!).
+#[inline(never)]
+pub fn replay_prefix_bce_crc_stripe<const L2: bool, const PAD_LITS: bool>(
+    tok: &TokenStream,
+    window: &[u8; WINDOW],
+    hist_len: usize,
+    out: &mut [u8],
+) -> Result<u32, Err> {
+    let out_len = tok.prefix_len;
+    let lits_len = if tok.finalized {
+        tok.lits_len
+    } else {
+        tok.lits.len()
+    };
+    if out_len == 0 {
+        if lits_len != 0 || !tok.cmds.is_empty() {
+            return Err("token stream length mismatch");
+        }
+        return Ok(0);
+    }
+    if out.len() < out_len {
+        return Err("output overrun");
+    }
+    let out = &mut out[..out_len];
+    let mut o = 0usize;
+    let mut hashed = 0usize;
+    let mut lp = 0usize;
+    let lits = &tok.lits;
+    let cmds = &tok.cmds;
+    let mut ci = 0usize;
+    let mut h = crc32fast::Hasher::new();
+
+    while ci < cmds.len() && o < WINDOW {
+        let cmd = cmds[ci];
+        ci += 1;
+        if cmd >= LIT_ONLY_TAG {
+            let n = (cmd & MAX_LIT_ONLY) as usize;
+            if lp + n > lits_len || o + n > out_len {
+                return Err("token stream length mismatch");
+            }
+            out[o..o + n].copy_from_slice(&lits[lp..lp + n]);
+            lp += n;
+            o += n;
+        } else {
+            let lit_run = (cmd >> 23) as usize;
+            let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
+            let dist = ((cmd & 0x7FFF) + 1) as usize;
+            if lit_run > 0 {
+                if lp + lit_run > lits_len || o + lit_run > out_len {
+                    return Err("token stream length mismatch");
+                }
+                out[o..o + lit_run].copy_from_slice(&lits[lp..lp + lit_run]);
+                lp += lit_run;
+                o += lit_run;
+            }
+            if o + len > out_len {
+                return Err("token stream length mismatch");
+            }
+            copy_match_with_window(window, hist_len, out, o, len, dist)?;
+            o += len;
+        }
+        if o - hashed >= STRIPE {
+            h.update(&out[hashed..o]);
+            hashed = o;
+        }
+    }
+
+    let pad_ok = PAD_LITS && lits.len() >= lits_len + 8;
+    if out_len > LIN_OUT_MARGIN && (pad_ok || lits_len >= 8) {
+        let out_safe = out_len - LIN_OUT_MARGIN;
+        let lits_safe = if pad_ok { lits_len } else { lits_len - 8 };
+        while ci < cmds.len() && o <= out_safe && lp <= lits_safe {
+            let cmd = cmds[ci];
+            ci += 1;
+            if cmd < LIT_ONLY_TAG {
+                let lit_run = (cmd >> 23) as usize;
+                let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
+                let dist = ((cmd & 0x7FFF) + 1) as usize;
+                if lit_run <= 8 {
+                    if PAD_LITS && lp + lit_run > lits_len {
+                        return Err("token stream length mismatch");
+                    }
+                    let lw: &[u8; 8] = lits[lp..lp + 8].try_into().unwrap();
+                    let dw: &mut [u8; 8] = (&mut out[o..o + 8]).try_into().unwrap();
+                    *dw = *lw;
+                } else {
+                    if o + lit_run > out_safe || lp + lit_run > lits_len {
+                        ci -= 1;
+                        break;
+                    }
+                    out[o..o + lit_run].copy_from_slice(&lits[lp..lp + lit_run]);
+                }
+                lp += lit_run;
+                o += lit_run;
+                if L2 {
+                    if !match_copy_u8_l2(out, o, dist, len) {
+                        copy_match_u8_base(out, o, len, dist);
+                    }
+                } else {
+                    copy_match_u8_4way_base(out, o, dist, len);
+                }
+                o += len;
+                if o - hashed >= STRIPE {
+                    h.update(&out[hashed..o]);
+                    hashed = o;
+                }
+            } else {
+                let n = (cmd & MAX_LIT_ONLY) as usize;
+                if lp + n > lits_len || o + n > out_len {
+                    return Err("token stream length mismatch");
+                }
+                out[o..o + n].copy_from_slice(&lits[lp..lp + n]);
+                lp += n;
+                o += n;
+                if o - hashed >= STRIPE {
+                    h.update(&out[hashed..o]);
+                    hashed = o;
+                }
+                if o > out_safe {
+                    break;
+                }
+            }
+        }
+    }
+
+    while ci < cmds.len() {
+        let cmd = cmds[ci];
+        ci += 1;
+        if cmd >= LIT_ONLY_TAG {
+            let n = (cmd & MAX_LIT_ONLY) as usize;
+            if lp + n > lits_len || o + n > out_len {
+                return Err("token stream length mismatch");
+            }
+            out[o..o + n].copy_from_slice(&lits[lp..lp + n]);
+            lp += n;
+            o += n;
+        } else {
+            let lit_run = (cmd >> 23) as usize;
+            let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
+            let dist = ((cmd & 0x7FFF) + 1) as usize;
+            if lit_run > 0 {
+                if lp + lit_run > lits_len || o + lit_run > out_len {
+                    return Err("token stream length mismatch");
+                }
+                out[o..o + lit_run].copy_from_slice(&lits[lp..lp + lit_run]);
+                lp += lit_run;
+                o += lit_run;
+            }
+            if o + len > out_len {
+                return Err("token stream length mismatch");
+            }
+            if o < WINDOW {
+                copy_match_with_window(window, hist_len, out, o, len, dist)?;
+            } else {
+                if dist == 0 || dist > o {
+                    return Err("distance too far back");
+                }
+                copy_match_u8_base(out, o, len, dist);
+            }
+            o += len;
+        }
+        if o - hashed >= STRIPE {
+            h.update(&out[hashed..o]);
+            hashed = o;
+        }
+    }
+
+    if lp != lits_len || o != out_len {
+        return Err("token stream length mismatch");
+    }
+    if hashed < out_len {
+        h.update(&out[hashed..out_len]);
+    }
+    Ok(h.finalize())
+}
