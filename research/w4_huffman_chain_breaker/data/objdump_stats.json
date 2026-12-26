@@ -1,0 +1,182 @@
+{
+  "w4_huffman_chain_breaker::v5a::build_slow::<w4_huffman_chain_breaker::v5a::build_precode::{closure#0}>": {
+    "insns": 370,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "w4_huffman_chain_breaker::v5a::build_slow::<w4_huffman_chain_breaker::v5a::dist_entry>": {
+    "insns": 444,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "w4_huffman_chain_breaker::v5a::build_slow::<w4_huffman_chain_breaker::v5a::lit1_entry>": {
+    "insns": 439,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "<w4_huffman_chain_breaker::v5a::DecoderV5a<true>>::body": {
+    "insns": 1122,
+    "panics": 27,
+    "vmovdqu": 20,
+    "bzhi": 8,
+    "shrx": 15,
+    "cmov": 16,
+    "test_js": 10
+  },
+  "<upigz_integration_candidate::fast_bce::Decoder>::body::<u8>": {
+    "insns": 1099,
+    "panics": 23,
+    "vmovdqu": 20,
+    "bzhi": 8,
+    "shrx": 15,
+    "cmov": 16,
+    "test_js": 12
+  },
+  "upigz_integration_candidate::m3a::fast::build_slow::<upigz_integration_candidate::m3a::fast::lit_entry>": {
+    "insns": 458,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "upigz_integration_candidate::m3a::fast::build_slow::<<upigz_integration_candidate::m3a::fast::Decoder>::dynamic_header::{closure#0}>": {
+    "insns": 370,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "upigz_integration_candidate::m3a::fast::build_slow::<upigz_integration_candidate::m3a::fast::dist_entry>": {
+    "insns": 443,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "upigz_integration_candidate::fast_bce::build_slow::<upigz_integration_candidate::fast_bce::lit_entry>": {
+    "insns": 458,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "upigz_integration_candidate::fast_bce::build_slow::<<upigz_integration_candidate::fast_bce::Decoder>::dynamic_header::{closure#0}>": {
+    "insns": 370,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "upigz_integration_candidate::fast_bce::build_slow::<upigz_integration_candidate::fast_bce::dist_entry>": {
+    "insns": 443,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "upigz_integration_candidate::fast_bce::build_slow::<<upigz_integration_candidate::fast_bce::Decoder>::dynamic_header_strict::{closure#0}>": {
+    "insns": 376,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "upigz_integration_candidate::m3a::fast::build_slow::<<upigz_integration_candidate::m3a::fast::Decoder>::dynamic_header_strict::{closure#0}>": {
+    "insns": 376,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "w4_huffman_chain_breaker::v5b::build_slow::<w4_huffman_chain_breaker::v5b::lit_entry>": {
+    "insns": 458,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "w4_huffman_chain_breaker::v5b::build_slow::<<w4_huffman_chain_breaker::v5b::DecoderV5b>::dynamic_header::{closure#0}>": {
+    "insns": 370,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "w4_huffman_chain_breaker::v5b::build_slow::<w4_huffman_chain_breaker::v5b::dist_entry>": {
+    "insns": 443,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "<w4_huffman_chain_breaker::v5b::DecoderV5b>::body": {
+    "insns": 1043,
+    "panics": 23,
+    "vmovdqu": 20,
+    "bzhi": 8,
+    "shrx": 14,
+    "cmov": 16,
+    "test_js": 9
+  },
+  "w4_huffman_chain_breaker::v5c::build_slow::<w4_huffman_chain_breaker::v5c::lit_entry>": {
+    "insns": 456,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "w4_huffman_chain_breaker::v5c::build_slow::<w4_huffman_chain_breaker::v5c::dist_entry>": {
+    "insns": 444,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "test_js": 0
+  },
+  "<w4_huffman_chain_breaker::v5c::DecoderV5c>::body": {
+    "insns": 1125,
+    "panics": 25,
+    "vmovdqu": 20,
+    "bzhi": 8,
+    "shrx": 15,
+    "cmov": 16,
+    "test_js": 10
+  }
+}
