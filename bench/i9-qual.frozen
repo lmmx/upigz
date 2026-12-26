@@ -2,4 +2,4 @@
 # candidate: the reviewed commit whose source and harness HEAD must match;
 # recipe: SHA-256 of .just/i9-qual.just, bench/i9_qual_verdict.py and the registration, in that order, as reviewed.
 candidate ce34024c93dd55e741837eebf7268f596785c3df
-recipe 51e31bd5b90f35c13bd354198d758a8f86170909a940efbcbb9ac56692d295e8
+recipe bb417b151592392a255d7d0c0832b858d5ee0ea1f7b93ad7361ce85bf170fbb1

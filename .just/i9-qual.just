@@ -71,7 +71,7 @@ bench-i9-qual-screen DRY="":
     # 2. the machine: what is missing is said before anything is built
     for t in python3 gzip timeout cargo; do command -v "$t" >/dev/null || fail "$t is not installed"; done
     events=cycles,instructions,cache-misses,dTLB-load-misses,page-faults
-    if ! perf stat -d -e "$events" -o "$W/perf-check.txt" -- true || grep -q "<not supported>\|<not counted>" <(grep -E 'cycles|instructions' "$W/perf-check.txt"); then
+    if ! perf stat -d -e "$events" -o "$W/perf-check.txt" -- python3 -c 'sum(range(10**7))' || grep -q "<not supported>\|<not counted>" <(grep -E 'cycles|instructions' "$W/perf-check.txt"); then
       [ -n "$dry" ] || fail "perf can't count cycles and instructions here (perf-check.txt)"
       perf=0; echo "bench-i9-qual-screen: no counters on this machine (dry run only)"
     fi
