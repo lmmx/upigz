@@ -1,0 +1,20 @@
+cargo test --release: 5 passed; 0 failed; 0 ignored
+  - tests::limit_le_322_zero_panic ... ok
+  - tests::invalid_incomplete_and_oversubscribed_huffman ... ok
+  - tests::strict_rfc1952_invalid_stream_parity ... ok
+  - tests::multimember_and_stored_and_overlaps ... ok
+  - tests::adversarial_suite_545_zero_gaps ... ok (total=545 pass=545 fail=0 panic=0 known_gap=0)
+SPECTEST_SUMMARY streams=1000 short_lt32k=600 multi_member=100 checks=5000 failures=0
+VERIFY_OK wd-64                raw=  67098931 members= 1 slabs= 152 stored=  0 sha256=f01838cbc75502c0
+VERIFY_OK wd-256               raw= 268385295 members= 1 slabs= 591 stored=  0 sha256=5de4eebf486518c1
+VERIFY_OK source-small         raw=    849920 members= 1 slabs=   6 stored=  0 sha256=5427964489fc9e52
+VERIFY_OK source-32            raw=  35891200 members= 1 slabs= 137 stored=  0 sha256=0cdb8cf36a022aa6
+VERIFY_OK binary-32            raw=  33730560 members= 1 slabs= 226 stored=  1 sha256=39f344e8196dc3b4
+VERIFY_OK heldout-wd-tail      raw=  67088724 members= 1 slabs= 147 stored=  0 sha256=46b2513374f03c77
+VERIFY_OK heldout-docs         raw=  33720320 members= 1 slabs= 333 stored=161 sha256=fdd2141a8e840c65
+VERIFY_OK heldout-elf-l9       raw=  25538560 members= 1 slabs= 133 stored=  0 sha256=05ee8d520b8ab635
+VERIFY_OK heldout-logs-l1      raw=  33554432 members= 1 slabs= 207 stored=  0 sha256=1e958f678d6cdcd1
+VERIFY_OK heldout-small-1m     raw=   1048576 members= 1 slabs=   4 stored=  0 sha256=3d9ebfdafa184b17
+VERIFY_OK heldout-multimember  raw=   2097154 members=10 slabs=  16 stored=  0 sha256=c8e0ee0362b209ef
+VERIFY_OK heldout-stored       raw=   4194304 members= 1 slabs=  66 stored= 66 sha256=84905207df40dfdf
+CORPUS_VERIFY_SUMMARY corpora=12 checks=96 status=PASS

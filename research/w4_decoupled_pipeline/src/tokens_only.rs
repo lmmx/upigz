@@ -2,17 +2,15 @@
 //!
 //! 100% safe Rust (`#![forbid(unsafe_code)]` in crate root).
 //! Zero `RingLinear`, zero `u16` markers, zero match copying in producer, zero block finder.
-//!
-//! Token encoding matches `upigz_integration_candidate::m3a::tokens`:
-//! - `cmd < LIT_ONLY_TAG`: emit `lit_run = cmd >> 23` literals from `lits`, then copy match
-//!   `len = ((cmd >> 15) & 0xFF) + 3`, `dist = (cmd & 0x7FFF) + 1`.
-//! - `cmd >= LIT_ONLY_TAG`: emit `lit_run = cmd & MAX_LIT_ONLY` literals from `lits`.
 
 pub type Err = &'static str;
 
 pub const WINDOW: usize = 32768;
 pub const COPY_WIN: usize = 288;
 pub const OUT_MARGIN: usize = 258 + 64; // 322
+
+pub const DEFAULT_CMDS_CAP: usize = 16384; // 64 KiB cmds
+pub const DEFAULT_LITS_CAP: usize = 65536; // 64 KiB lits (fits max RFC 1951 stored block 65,535 B!)
 
 pub const LB: u32 = 11;
 pub const DB: u32 = 8;
@@ -351,7 +349,8 @@ fn flush_lits_vec(cmds: &mut Vec<u32>, mut lit_run: u32) -> u32 {
     lit_run
 }
 
-/// Pre-sized token slab emitted by Producer (Core 0) and consumed by Replay+CRC (Core 1).
+/// Pre-sized L2-resident token slab emitted by Producer (Core 0) and consumed by Replay+CRC (Core 1).
+/// Default size: 16K `cmds` (`64 KiB`) + `64 KiB` `lits` = `128 KiB` total (fits in 256 KiB L2).
 pub struct TokenSlab {
     pub lits: Vec<u8>,
     pub cmds: Vec<u32>,
@@ -359,6 +358,9 @@ pub struct TokenSlab {
     pub cmds_len: usize,
     pub out_len: usize,
     pub is_stored: bool,
+    pub member_end: bool,
+    pub expect_crc: u32,
+    pub expect_isize: u32,
 }
 
 impl TokenSlab {
@@ -370,6 +372,9 @@ impl TokenSlab {
             cmds_len: 0,
             out_len: 0,
             is_stored: false,
+            member_end: false,
+            expect_crc: 0,
+            expect_isize: 0,
         }
     }
 
@@ -379,6 +384,9 @@ impl TokenSlab {
         self.cmds_len = 0;
         self.out_len = 0;
         self.is_stored = false;
+        self.member_end = false;
+        self.expect_crc = 0;
+        self.expect_isize = 0;
     }
 }
 
@@ -740,8 +748,9 @@ impl TokensOnlyParser {
         Ok((lit_run, total_out))
     }
 
-    /// Variant B: pre-sized slice-backed tokens-only producer (zero `Vec::push`, single headroom
-    /// check per iteration, batch 3-byte literal writes, zero `RingLinear`, zero `u16`).
+    /// Variant B (BCE-hardened): pre-sized slice-backed tokens-only producer using `get_mut`
+    /// fixed-window proof so LLVM eliminates hot-loop slice-index panics completely.
+    /// Zero `Vec::push`, zero `RingLinear`, zero `u16`, zero `unsafe`.
     #[inline(never)]
     pub fn body_tokens_only_slab(
         &self,
@@ -765,10 +774,16 @@ impl TokensOnlyParser {
 
         macro_rules! refill {
             () => {{
-                let w: [u8; 8] = inp[pos..pos + 8].try_into().unwrap();
-                bb |= u64::from_le_bytes(w).wrapping_shl(bc);
-                pos += (7 - ((bc >> 3) & 7)) as usize;
-                bc |= 56;
+                let Some(w) = inp.get(pos..pos + 8) else {
+                    break None;
+                };
+                if let Ok(arr) = <[u8; 8]>::try_from(w) {
+                    bb |= u64::from_le_bytes(arr).wrapping_shl(bc);
+                    pos += (7 - ((bc >> 3) & 7)) as usize;
+                    bc |= 56;
+                } else {
+                    break None;
+                }
             }};
         }
         macro_rules! consume {
@@ -782,19 +797,28 @@ impl TokensOnlyParser {
             None
         } else {
             if (bc & 0xff) < 56 {
-                refill!();
+                let w: [u8; 8] = inp[pos..pos + 8].try_into().unwrap();
+                bb |= u64::from_le_bytes(w).wrapping_shl(bc);
+                pos += (7 - ((bc >> 3) & 7)) as usize;
+                bc |= 56;
             }
             let mut e = lit[(bb & LM) as usize];
             'fast: loop {
-                if lp >= lits_safe || cp >= cmds_safe {
-                    // `e` was already peeked from `bb` and NOT consumed — rewind nothing!
-                    break Some(false);
-                }
                 if pos > in_end {
                     break None;
                 }
+                let (Some(ls), Some(cs)) = (
+                    lits.get_mut(lp..lp + 4)
+                        .and_then(|s| <&mut [u8; 4]>::try_from(s).ok()),
+                    cmds.get_mut(cp..cp + 4)
+                        .and_then(|s| <&mut [u32; 4]>::try_from(s).ok()),
+                ) else {
+                    // `e` was peeked from `bb` and NOT consumed; resume cleanly on next slab.
+                    break Some(false);
+                };
                 let mut saved = bb;
                 consume!(e);
+                let mut li = 0usize;
                 if e & LIT != 0 {
                     let l0 = (e >> 16) as u8;
                     e = lit[(bb & LM) as usize];
@@ -809,20 +833,23 @@ impl TokensOnlyParser {
                             let l2 = (e >> 16) as u8;
                             e = lit[(bb & LM) as usize];
                             refill!();
-                            let d3: &mut [u8; 3] = (&mut lits[lp..lp + 3]).try_into().unwrap();
-                            *d3 = [l0, l1, l2];
+                            ls[0] = l0;
+                            ls[1] = l1;
+                            ls[2] = l2;
                             lp += 3;
                             lit_run += 3;
                             total_out += 3;
                             continue 'fast;
                         }
-                        let d2: &mut [u8; 2] = (&mut lits[lp..lp + 2]).try_into().unwrap();
-                        *d2 = [l0, l1];
+                        ls[0] = l0;
+                        ls[1] = l1;
+                        li = 2;
                         lp += 2;
                         lit_run += 2;
                         total_out += 2;
                     } else {
-                        lits[lp] = l0;
+                        ls[0] = l0;
+                        li = 1;
                         lp += 1;
                         lit_run += 1;
                         total_out += 1;
@@ -844,7 +871,7 @@ impl TokensOnlyParser {
                         let l = (e >> 16) as u8;
                         e = lit[(bb & LM) as usize];
                         refill!();
-                        lits[lp] = l;
+                        ls[li] = l;
                         lp += 1;
                         lit_run += 1;
                         total_out += 1;
@@ -887,18 +914,22 @@ impl TokensOnlyParser {
                 total_out += len;
                 if lit_run > MAX_LIT_RUN {
                     let n = lit_run.min(MAX_LIT_ONLY);
-                    cmds[cp] = LIT_ONLY_TAG | n;
-                    cp += 1;
+                    cs[0] = LIT_ONLY_TAG | n;
                     lit_run -= n;
                     if lit_run > MAX_LIT_RUN {
-                        // Rare huge literal run; flush on consumer boundary.
-                        cmds[cp] = LIT_ONLY_TAG | lit_run;
-                        cp += 1;
-                        lit_run = 0;
+                        let n2 = lit_run.min(MAX_LIT_ONLY);
+                        cs[1] = LIT_ONLY_TAG | n2;
+                        lit_run -= n2;
+                        cs[2] = (lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32);
+                        cp += 3;
+                    } else {
+                        cs[1] = (lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32);
+                        cp += 2;
                     }
+                } else {
+                    cs[0] = (lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32);
+                    cp += 1;
                 }
-                cmds[cp] = (lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32);
-                cp += 1;
                 lit_run = 0;
                 continue 'fast;
             }
@@ -998,6 +1029,12 @@ impl TokensOnlyParser {
                 cmds[cp] = LIT_ONLY_TAG | n;
                 cp += 1;
                 lit_run -= n;
+                if lit_run > MAX_LIT_RUN {
+                    let n2 = lit_run.min(MAX_LIT_ONLY);
+                    cmds[cp] = LIT_ONLY_TAG | n2;
+                    cp += 1;
+                    lit_run -= n2;
+                }
             }
             cmds[cp] = (lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32);
             cp += 1;
@@ -1084,14 +1121,14 @@ impl TokensOnlyParser {
                             lp,
                             cp,
                         } => {
-                            let mut rem = lr;
                             let mut cp_end = cp;
-                            if rem > 0 {
-                                cur.cmds[cp_end] = LIT_ONLY_TAG | rem;
+                            let mut rem = lr;
+                            while rem > 0 {
+                                let n = rem.min(MAX_LIT_ONLY);
+                                cur.cmds[cp_end] = LIT_ONLY_TAG | n;
                                 cp_end += 1;
-                                rem = 0;
+                                rem -= n;
                             }
-                            let _ = rem;
                             cur.lits_len = lp;
                             cur.cmds_len = cp_end;
                             cur.out_len += out_len - slab_start_out;
@@ -1105,9 +1142,12 @@ impl TokensOnlyParser {
                             cp,
                         } => {
                             let mut cp_end = cp;
-                            if lr > 0 {
-                                cur.cmds[cp_end] = LIT_ONLY_TAG | lr;
+                            let mut rem = lr;
+                            while rem > 0 {
+                                let n = rem.min(MAX_LIT_ONLY);
+                                cur.cmds[cp_end] = LIT_ONLY_TAG | n;
                                 cp_end += 1;
+                                rem -= n;
                             }
                             cur.lits_len = lp;
                             cur.cmds_len = cp_end;
@@ -1171,7 +1211,7 @@ impl TokensOnlyParser {
         }
     }
 
-    /// Producer-only pass reusing a single slab (simulates steady-state Core 0 L2 residency!).
+    /// Producer-only pass reusing a single slab (for CP1 steady-state L2 residency probe).
     #[inline(never)]
     pub fn parse_stream_reuse_slab(
         &mut self,
@@ -1309,7 +1349,7 @@ impl TokensOnlyParser {
     }
 }
 
-/// Rolling L2-resident `u8` replay window + stripe-fused CRC-32 (Core 1 consumer).
+/// Rolling L2-resident `u8` replay window + stripe-fused CRC-32 + optional `Write` sink (Core 1).
 pub struct ReplayWindow {
     buf: Vec<u8>,
     rewind_at: usize,
@@ -1336,7 +1376,27 @@ impl ReplayWindow {
     }
 
     #[inline(always)]
-    fn flush_hash(&mut self) {
+    pub fn reset_member(&mut self) {
+        self.o = WINDOW;
+        self.hashed = WINDOW;
+        self.hist_len = 0;
+        self.total_out = 0;
+        self.hasher = crc32fast::Hasher::new();
+    }
+
+    #[inline(always)]
+    pub fn flush_sink<W: std::io::Write>(&mut self, sink: &mut W) -> Result<(), Err> {
+        if self.o > self.hashed {
+            let stripe = &self.buf[self.hashed..self.o];
+            self.hasher.update(stripe);
+            sink.write_all(stripe).map_err(|_| "sink write failed")?;
+            self.hashed = self.o;
+        }
+        Ok(())
+    }
+
+    #[inline(always)]
+    pub fn flush_hash(&mut self) {
         if self.o > self.hashed {
             self.hasher.update(&self.buf[self.hashed..self.o]);
             self.hashed = self.o;
@@ -1344,22 +1404,49 @@ impl ReplayWindow {
     }
 
     #[inline(always)]
-    fn rewind_if_needed(&mut self) {
+    fn rewind_sink<W: std::io::Write>(&mut self, sink: &mut W) -> Result<(), Err> {
         if self.o >= self.rewind_at {
-            self.flush_hash();
+            self.flush_sink(sink)?;
             self.buf.copy_within(self.o - WINDOW..self.o, 0);
             self.o = WINDOW;
             self.hashed = WINDOW;
         }
+        Ok(())
     }
 
     #[inline(never)]
     pub fn replay_slab_bce_crc(&mut self, slab: &TokenSlab) -> Result<(), Err> {
+        let mut sink = std::io::sink();
+        self.replay_slab_bce_crc_sink_inner::<false, _>(slab, &mut sink)
+    }
+
+    #[inline(never)]
+    pub fn replay_slab_bce_crc_sink<W: std::io::Write>(
+        &mut self,
+        slab: &TokenSlab,
+        sink: &mut W,
+    ) -> Result<(), Err> {
+        self.replay_slab_bce_crc_sink_inner::<true, _>(slab, sink)
+    }
+
+    #[inline(always)]
+    fn replay_slab_bce_crc_sink_inner<const DO_SINK: bool, W: std::io::Write>(
+        &mut self,
+        slab: &TokenSlab,
+        sink: &mut W,
+    ) -> Result<(), Err> {
         if slab.is_stored {
             let src = &slab.lits[..slab.lits_len];
             let mut rem = src;
             while !rem.is_empty() {
-                self.rewind_if_needed();
+                if DO_SINK {
+                    self.rewind_sink(sink)?;
+                } else if self.o >= self.rewind_at {
+                    self.flush_hash();
+                    self.buf.copy_within(self.o - WINDOW..self.o, 0);
+                    self.o = WINDOW;
+                    self.hashed = WINDOW;
+                }
                 let room = self.rewind_at - self.o;
                 let n = rem.len().min(room);
                 self.buf[self.o..self.o + n].copy_from_slice(&rem[..n]);
@@ -1373,33 +1460,41 @@ impl ReplayWindow {
         let lits = &slab.lits[..slab.lits_len];
         let cmds = &slab.cmds[..slab.cmds_len];
         let lits_len = lits.len();
-        let lits_safe = lits_len.saturating_sub(8);
         let mut lp = 0usize;
         let mut ci = 0usize;
         let rewind_at = self.rewind_at;
         let mut o = self.o;
         let mut hist_len = self.hist_len;
-        let buf = &mut self.buf;
+        let mut hashed = self.hashed;
+
+        macro_rules! maybe_rewind {
+            () => {{
+                if o >= rewind_at {
+                    if o > hashed {
+                        let stripe = &self.buf[hashed..o];
+                        self.hasher.update(stripe);
+                        if DO_SINK {
+                            sink.write_all(stripe).map_err(|_| "sink write failed")?;
+                        }
+                    }
+                    self.buf.copy_within(o - WINDOW..o, 0);
+                    o = WINDOW;
+                    hashed = WINDOW;
+                }
+            }};
+        }
 
         while ci < cmds.len() {
-            if o >= rewind_at {
-                if o > self.hashed {
-                    self.hasher.update(&buf[self.hashed..o]);
-                    self.hashed = o;
-                }
-                buf.copy_within(o - WINDOW..o, 0);
-                o = WINDOW;
-                self.hashed = WINDOW;
-            }
+            maybe_rewind!();
             let cmd = cmds[ci];
             ci += 1;
             if cmd < LIT_ONLY_TAG {
                 let lit_run = (cmd >> 23) as usize;
                 let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
                 let dist = ((cmd & 0x7FFF) + 1) as usize;
-                if lit_run <= 8 && lp <= lits_safe && o + lit_run < rewind_at {
+                if lit_run <= 8 && lp + 8 <= lits_len && o + lit_run < rewind_at {
                     let lw: &[u8; 8] = lits[lp..lp + 8].try_into().unwrap();
-                    let dw: &mut [u8; 8] = (&mut buf[o..o + 8]).try_into().unwrap();
+                    let dw: &mut [u8; 8] = (&mut self.buf[o..o + 8]).try_into().unwrap();
                     *dw = *lw;
                     lp += lit_run;
                     o += lit_run;
@@ -1411,135 +1506,22 @@ impl ReplayWindow {
                     let mut rem = &lits[lp..lp + lit_run];
                     lp += lit_run;
                     while !rem.is_empty() {
-                        if o >= rewind_at {
-                            if o > self.hashed {
-                                self.hasher.update(&buf[self.hashed..o]);
-                                self.hashed = o;
-                            }
-                            buf.copy_within(o - WINDOW..o, 0);
-                            o = WINDOW;
-                            self.hashed = WINDOW;
-                        }
+                        maybe_rewind!();
                         let n = rem.len().min(rewind_at - o);
-                        buf[o..o + n].copy_from_slice(&rem[..n]);
+                        self.buf[o..o + n].copy_from_slice(&rem[..n]);
                         o += n;
                         hist_len = (hist_len + n).min(WINDOW);
                         rem = &rem[n..];
                     }
                 }
-                if o >= rewind_at {
-                    if o > self.hashed {
-                        self.hasher.update(&buf[self.hashed..o]);
-                        self.hashed = o;
-                    }
-                    buf.copy_within(o - WINDOW..o, 0);
-                    o = WINDOW;
-                    self.hashed = WINDOW;
-                }
+                maybe_rewind!();
                 if dist > hist_len {
                     return Err("distance too far back");
                 }
                 let s = o - dist;
-                let (hist, tail) = buf.split_at_mut(o);
+                let (hist, tail) = self.buf.split_at_mut(o);
                 let dest: &mut [u8; COPY_WIN] = (&mut tail[..COPY_WIN]).try_into().unwrap();
-                if dist >= 32 {
-                    let s0: &[u8; 32] = hist[s..s + 32].try_into().unwrap();
-                    let d0: &mut [u8; 32] = (&mut dest[..32]).try_into().unwrap();
-                    *d0 = *s0;
-                    if len > 32 {
-                        let rounded = (len + 31) & !31;
-                        if dist >= rounded {
-                            for (sc, dc) in hist[s + 32..s + rounded]
-                                .chunks_exact(32)
-                                .zip(dest[32..rounded].chunks_exact_mut(32))
-                            {
-                                let sa: &[u8; 32] = sc.try_into().unwrap();
-                                let da: &mut [u8; 32] = dc.try_into().unwrap();
-                                *da = *sa;
-                            }
-                        } else {
-                            let mut filled = 32usize;
-                            while filled < len {
-                                let step = 32.min(len - filled);
-                                if filled + 32 <= dist {
-                                    let sa: &[u8; 32] =
-                                        hist[s + filled..s + filled + 32].try_into().unwrap();
-                                    let da: &mut [u8; 32] =
-                                        (&mut dest[filled..filled + 32]).try_into().unwrap();
-                                    *da = *sa;
-                                } else if filled >= dist {
-                                    let (l, r) = dest.split_at_mut(filled);
-                                    let sa: &[u8; 32] =
-                                        l[filled - dist..filled - dist + 32].try_into().unwrap();
-                                    let da: &mut [u8; 32] = (&mut r[..32]).try_into().unwrap();
-                                    *da = *sa;
-                                } else {
-                                    let h_n = (dist - filled).min(step);
-                                    dest[filled..filled + h_n]
-                                        .copy_from_slice(&hist[s + filled..s + filled + h_n]);
-                                    if step > h_n {
-                                        let rem = step - h_n;
-                                        let (l, r) = dest.split_at_mut(filled + h_n);
-                                        r[..rem].copy_from_slice(&l[..rem]);
-                                    }
-                                }
-                                filled += 32;
-                            }
-                        }
-                    }
-                } else if dist >= 8 {
-                    let s0: &[u8; 8] = hist[s..s + 8].try_into().unwrap();
-                    let d0: &mut [u8; 8] = (&mut dest[..8]).try_into().unwrap();
-                    *d0 = *s0;
-                    let mut filled = 8usize;
-                    while filled < len {
-                        let step = 8.min(len - filled);
-                        if filled + 8 <= dist {
-                            let sa: &[u8; 8] =
-                                hist[s + filled..s + filled + 8].try_into().unwrap();
-                            let da: &mut [u8; 8] =
-                                (&mut dest[filled..filled + 8]).try_into().unwrap();
-                            *da = *sa;
-                        } else if filled >= dist {
-                            let (l, r) = dest.split_at_mut(filled);
-                            let sa: &[u8; 8] =
-                                l[filled - dist..filled - dist + 8].try_into().unwrap();
-                            let da: &mut [u8; 8] = (&mut r[..8]).try_into().unwrap();
-                            *da = *sa;
-                        } else {
-                            let h_n = (dist - filled).min(step);
-                            dest[filled..filled + h_n]
-                                .copy_from_slice(&hist[s + filled..s + filled + h_n]);
-                            if step > h_n {
-                                let rem = step - h_n;
-                                let (l, r) = dest.split_at_mut(filled + h_n);
-                                r[..rem].copy_from_slice(&l[..rem]);
-                            }
-                        }
-                        filled += 8;
-                    }
-                } else if dist == 1 {
-                    let pat = [hist[s]; 32];
-                    let d0: &mut [u8; 32] = (&mut dest[..32]).try_into().unwrap();
-                    *d0 = pat;
-                    if len > 32 {
-                        let rounded = (len + 31) & !31;
-                        for dc in dest[32..rounded].chunks_exact_mut(32) {
-                            let da: &mut [u8; 32] = dc.try_into().unwrap();
-                            *da = pat;
-                        }
-                    }
-                } else {
-                    let d_init = dist.min(len);
-                    dest[..d_init].copy_from_slice(&hist[s..s + d_init]);
-                    let mut filled = d_init;
-                    while filled < len {
-                        let step = filled.min(len - filled);
-                        let (l, r) = dest.split_at_mut(filled);
-                        r[..step].copy_from_slice(&l[..step]);
-                        filled += step;
-                    }
-                }
+                copy_match_bce(hist, s, dist, dest, len);
                 o += len;
                 hist_len = (hist_len + len).min(WINDOW);
             } else {
@@ -1550,17 +1532,9 @@ impl ReplayWindow {
                 let mut rem = &lits[lp..lp + n];
                 lp += n;
                 while !rem.is_empty() {
-                    if o >= rewind_at {
-                        if o > self.hashed {
-                            self.hasher.update(&buf[self.hashed..o]);
-                            self.hashed = o;
-                        }
-                        buf.copy_within(o - WINDOW..o, 0);
-                        o = WINDOW;
-                        self.hashed = WINDOW;
-                    }
+                    maybe_rewind!();
                     let take = rem.len().min(rewind_at - o);
-                    buf[o..o + take].copy_from_slice(&rem[..take]);
+                    self.buf[o..o + take].copy_from_slice(&rem[..take]);
                     o += take;
                     hist_len = (hist_len + take).min(WINDOW);
                     rem = &rem[take..];
@@ -1572,12 +1546,207 @@ impl ReplayWindow {
         }
         self.total_out += slab.out_len;
         self.o = o;
+        self.hashed = hashed;
         self.hist_len = hist_len;
         Ok(())
+    }
+
+    pub fn finish_member_sink<W: std::io::Write>(
+        &mut self,
+        sink: &mut W,
+    ) -> Result<(u32, usize), Err> {
+        self.flush_sink(sink)?;
+        let crc = self.hasher.clone().finalize();
+        let len = self.total_out;
+        self.reset_member();
+        Ok((crc, len))
     }
 
     pub fn finalize(mut self) -> (u32, usize) {
         self.flush_hash();
         (self.hasher.finalize(), self.total_out)
     }
+}
+
+/// Safe 32-byte AVX2 `vmovdqu` match copy kernel (shared by `ReplayWindow` and `fresh` replay).
+#[inline(always)]
+pub fn copy_match_bce(hist: &[u8], s: usize, dist: usize, dest: &mut [u8; COPY_WIN], len: usize) {
+    if dist >= 32 {
+        let s0: &[u8; 32] = hist[s..s + 32].try_into().unwrap();
+        let d0: &mut [u8; 32] = (&mut dest[..32]).try_into().unwrap();
+        *d0 = *s0;
+        if len > 32 {
+            let rounded = (len + 31) & !31;
+            if dist >= rounded {
+                for (sc, dc) in hist[s + 32..s + rounded]
+                    .chunks_exact(32)
+                    .zip(dest[32..rounded].chunks_exact_mut(32))
+                {
+                    let sa: &[u8; 32] = sc.try_into().unwrap();
+                    let da: &mut [u8; 32] = dc.try_into().unwrap();
+                    *da = *sa;
+                }
+            } else {
+                let mut filled = 32usize;
+                while filled < len {
+                    let step = 32.min(len - filled);
+                    if filled + 32 <= dist {
+                        let sa: &[u8; 32] = hist[s + filled..s + filled + 32].try_into().unwrap();
+                        let da: &mut [u8; 32] =
+                            (&mut dest[filled..filled + 32]).try_into().unwrap();
+                        *da = *sa;
+                    } else if filled >= dist {
+                        let (l, r) = dest.split_at_mut(filled);
+                        let sa: &[u8; 32] = l[filled - dist..filled - dist + 32].try_into().unwrap();
+                        let da: &mut [u8; 32] = (&mut r[..32]).try_into().unwrap();
+                        *da = *sa;
+                    } else {
+                        let h_n = (dist - filled).min(step);
+                        dest[filled..filled + h_n]
+                            .copy_from_slice(&hist[s + filled..s + filled + h_n]);
+                        if step > h_n {
+                            let rem = step - h_n;
+                            let (l, r) = dest.split_at_mut(filled + h_n);
+                            r[..rem].copy_from_slice(&l[..rem]);
+                        }
+                    }
+                    filled += 32;
+                }
+            }
+        }
+    } else if dist >= 8 {
+        let s0: &[u8; 8] = hist[s..s + 8].try_into().unwrap();
+        let d0: &mut [u8; 8] = (&mut dest[..8]).try_into().unwrap();
+        *d0 = *s0;
+        let mut filled = 8usize;
+        while filled < len {
+            let step = 8.min(len - filled);
+            if filled + 8 <= dist {
+                let sa: &[u8; 8] = hist[s + filled..s + filled + 8].try_into().unwrap();
+                let da: &mut [u8; 8] = (&mut dest[filled..filled + 8]).try_into().unwrap();
+                *da = *sa;
+            } else if filled >= dist {
+                let (l, r) = dest.split_at_mut(filled);
+                let sa: &[u8; 8] = l[filled - dist..filled - dist + 8].try_into().unwrap();
+                let da: &mut [u8; 8] = (&mut r[..8]).try_into().unwrap();
+                *da = *sa;
+            } else {
+                let h_n = (dst_rem(dist, filled)).min(step);
+                dest[filled..filled + h_n].copy_from_slice(&hist[s + filled..s + filled + h_n]);
+                if step > h_n {
+                    let rem = step - h_n;
+                    let (l, r) = dest.split_at_mut(filled + h_n);
+                    r[..rem].copy_from_slice(&l[..rem]);
+                }
+            }
+            filled += 8;
+        }
+    } else if dist == 1 {
+        let pat = [hist[s]; 32];
+        let d0: &mut [u8; 32] = (&mut dest[..32]).try_into().unwrap();
+        *d0 = pat;
+        if len > 32 {
+            let rounded = (len + 31) & !31;
+            for dc in dest[32..rounded].chunks_exact_mut(32) {
+                let da: &mut [u8; 32] = dc.try_into().unwrap();
+                *da = pat;
+            }
+        }
+    } else {
+        let d_init = dist.min(len);
+        dest[..d_init].copy_from_slice(&hist[s..s + d_init]);
+        let mut filled = d_init;
+        while filled < len {
+            let step = filled.min(len - filled);
+            let (l, r) = dest.split_at_mut(filled);
+            r[..step].copy_from_slice(&l[..step]);
+            filled += step;
+        }
+    }
+}
+
+#[inline(always)]
+fn dst_rem(dist: usize, filled: usize) -> usize {
+    dist - filled
+}
+
+/// Replay a slab directly into a growing `Vec<u8>` (for `fresh` mode — zero extra copy!).
+#[inline(never)]
+pub fn replay_slab_into_vec(
+    slab: &TokenSlab,
+    out: &mut Vec<u8>,
+    member_start: usize,
+    hasher: &mut crc32fast::Hasher,
+    hashed: &mut usize,
+) -> Result<(), Err> {
+    if slab.is_stored {
+        let src = &slab.lits[..slab.lits_len];
+        out.extend_from_slice(src);
+        if out.len() - *hashed >= 65536 {
+            hasher.update(&out[*hashed..]);
+            *hashed = out.len();
+        }
+        return Ok(());
+    }
+    let need = out.len() + slab.out_len + OUT_MARGIN;
+    if out.capacity() < need {
+        out.reserve(need.saturating_sub(out.len()).max(out.len()));
+    }
+    let start_len = out.len();
+    out.resize(start_len + slab.out_len + OUT_MARGIN, 0);
+    let mut o = start_len;
+    let lits = &slab.lits[..slab.lits_len];
+    let cmds = &slab.cmds[..slab.cmds_len];
+    let lits_len = lits.len();
+    let mut lp = 0usize;
+    let end_limit = start_len + slab.out_len;
+
+    for &cmd in cmds {
+        if cmd < LIT_ONLY_TAG {
+            let lit_run = (cmd >> 23) as usize;
+            let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
+            let dist = ((cmd & 0x7FFF) + 1) as usize;
+            if lit_run <= 8 && lp + 8 <= lits_len {
+                let lw: &[u8; 8] = lits[lp..lp + 8].try_into().unwrap();
+                let dw: &mut [u8; 8] = (&mut out[o..o + 8]).try_into().unwrap();
+                *dw = *lw;
+            } else if lit_run > 0 {
+                if lp + lit_run > lits_len || o + lit_run > end_limit {
+                    out.truncate(start_len);
+                    return Err("token lits overrun");
+                }
+                out[o..o + lit_run].copy_from_slice(&lits[lp..lp + lit_run]);
+            }
+            lp += lit_run;
+            o += lit_run;
+            if dist > o - member_start || o + len > end_limit {
+                out.truncate(start_len);
+                return Err("distance too far back");
+            }
+            let s = o - dist;
+            let (hist, tail) = out.split_at_mut(o);
+            let dest: &mut [u8; COPY_WIN] = (&mut tail[..COPY_WIN]).try_into().unwrap();
+            copy_match_bce(hist, s, dist, dest, len);
+            o += len;
+        } else {
+            let n = (cmd & MAX_LIT_ONLY) as usize;
+            if lp + n > lits_len || o + n > end_limit {
+                out.truncate(start_len);
+                return Err("token lits overrun");
+            }
+            out[o..o + n].copy_from_slice(&lits[lp..lp + n]);
+            lp += n;
+            o += n;
+        }
+        if o - *hashed >= 65536 {
+            hasher.update(&out[*hashed..o]);
+            *hashed = o;
+        }
+    }
+    if lp != lits_len || o != end_limit {
+        out.truncate(start_len);
+        return Err("token slab length mismatch");
+    }
+    out.truncate(end_limit);
+    Ok(())
 }
