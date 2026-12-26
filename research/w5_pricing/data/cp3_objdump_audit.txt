@@ -1,0 +1,25 @@
+Symbol                                                                          Bytes  Insns Calls Panics
+upigz_w5_candidate::highthread::tokens::replay_prefix_bce_crc_stripe::<true, t   4921   1184    54      8
+upigz_w5_candidate::lowthread::tokens_6a::replay_prefix_bce_crc_stripe           4785   1145    50      8
+upigz_w5_candidate::repairs::repaired_finder::find_chunks_repaired               5279   1116    82     16
+upigz_integration_candidate::lut_finder::find_chunks_parallel_nibble             4118    849    77     18
+upigz_w5_candidate::lowthread::direct_1t::build_opt_inline::<upigz_w5_candidat   2924    634    14     16
+upigz_w5_candidate::lowthread::direct_1t::build_opt_inline::<upigz_w5_candidat   2839    618    15     16
+upigz_w5_candidate::highthread::fast_tables::build_slow::<upigz_w5_candidate::   1860    409     5      6
+upigz_w5_candidate::lowthread::fast_tables::build_slow::<upigz_w5_candidate::l   1860    409     5      6
+upigz_w5_candidate::lowthread::tokens_only::build_slow::<upigz_w5_candidate::l   1860    409     5      6
+upigz_w5_candidate::lowthread::fast_tables::build_slow::<upigz_w5_candidate::l   1861    404     5      6
+upigz_w5_candidate::highthread::fast_tables::build_slow::<upigz_w5_candidate::   1818    386     5      6
+upigz_w5_candidate::lowthread::fast_tables::build_slow::<upigz_w5_candidate::l   1818    386     5      6
+upigz_w5_candidate::lowthread::tokens_only::build_slow::<upigz_w5_candidate::l   1818    386     5      6
+upigz_w5_candidate::lowthread::fast_tables::build_slow::<upigz_w5_candidate::l   1810    384     5      6
+upigz_w5_candidate::lowthread::fast_tables::build_slow::<upigz_w5_candidate::l   1534    347     5      6
+upigz_w5_candidate::highthread::fast_tables::build_slow::<<upigz_w5_candidate:   1516    342     5      6
+upigz_w5_candidate::lowthread::fast_tables::build_slow::<<upigz_w5_candidate::   1516    342     5      6
+upigz_w5_candidate::lowthread::tokens_only::build_slow::<<upigz_w5_candidate::   1516    342     5      6
+std::sys::backtrace::__rust_begin_short_backtrace::<upigz_integration_candidat    659    173    15     12
+std::sys::backtrace::__rust_begin_short_backtrace::<upigz_w5_candidate::repair    643    164    14     12
+<std::thread::lifecycle::spawn_unchecked<upigz_integration_candidate::lut_find    445    100     9      5
+<std::thread::lifecycle::spawn_unchecked<upigz_w5_candidate::repairs::repaired    421     96     9      5
+upigz_w5_candidate::highthread::l2_copy::copy_overlap_u8_l2                       363     95     2      0
+upigz_w5_candidate::highthread::l2_copy::copy_overlap_u16_l2                      259     78     2      0
