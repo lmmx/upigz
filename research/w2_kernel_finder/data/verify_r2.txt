@@ -1,0 +1,41 @@
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `w2_kernel_finder` (bin "w2_kernel_finder") generated 1 warning (run `cargo fix --bin "w2_kernel_finder" -p w2_kernel_finder` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 14.16s
+--- 1. Adversarial suite (545 checks) on fast_bce ---
+  KNOWN_GAP: short_chunk_par_0 par::decompress F4 gap confirmed: Err("first chunk shorter than a window: not handled yet")
+  KNOWN_GAP: short_chunk_par_1 par::decompress F4 gap confirmed: Err("first chunk shorter than a window: not handled yet")
+  KNOWN_GAP: short_chunk_par_100 par::decompress F4 gap confirmed: Err("first chunk shorter than a window: not handled yet")
+  KNOWN_GAP: short_chunk_par_32767 par::decompress F4 gap confirmed: Err("first chunk shorter than a window: not handled yet")
+  KNOWN_GAP: concat_2byte_leading_member/fast_u8 control single-member model F4 gap: stopped after member 1 (2 B vs 48002 B total)
+  KNOWN_GAP: concat_empty_plus_member/fast_u8 control single-member model F4 gap: stopped after empty member 1 (0 B vs 48000 B)
+  KNOWN_GAP: malformed_dist_gt_hist_u8/fast_u16 fast::run::<u16> unexpectedly accepted (3 B out); expected: distance too far back
+  KNOWN_GAP: malformed_dist_gt_hist_u8/spec spec::Spec::run unexpectedly accepted (3 B out); expected: distance too far back
+  KNOWN_GAP: finder_false_positive_par_recover par::decompress F4 gap confirmed: Err("stored length mismatch")
+ADVERSARIAL_FAST_BCE total=545 pass=536 fail=0 panic=0 known_gap=9
+
+--- 2. Explicit limit <= 322 regression test ---
+LIMIT_LE_322_REGRESSION PASS (15 lengths, 0/16 slack, tight-limit Err checks)
+
+--- 3. Exactness across wd-64, source, binary (all kernels + MultiLitStats) ---
+  wd-64: fast_bce/optbuild/multilit EXACT (67098931 B) | blocks=1876 promoted=1875 skipped=1 avg_slots=726.6 lit2_hits=1826302 lit1_hits=1957324 lit2_byte_frac=65.1% sub_hits=23374 match_hits=2477997
+  wd-64: chunks=9 M0/u16_bce/u16_ml/m3_ctor/replay EXACT
+  source: fast_bce/optbuild/multilit EXACT (1423360 B) | blocks=8 promoted=2 skipped=6 avg_slots=108.0 lit2_hits=2440 lit1_hits=83591 lit2_byte_frac=5.5% sub_hits=896 match_hits=132278
+  source: chunks=4 M0/u16_bce/u16_ml/m3_ctor/replay EXACT
+  binary: fast_bce/optbuild/multilit EXACT (17428480 B) | blocks=428 promoted=252 skipped=176 avg_slots=59.2 lit2_hits=46921 lit1_hits=2280692 lit2_byte_frac=4.0% sub_hits=8175 match_hits=1195324
+  binary: chunks=18 M0/u16_bce/u16_ml/m3_ctor/replay EXACT
+RESOLVE_M0_STRICT_OOB_CHECK PASS
+
+--- 4. LUT Finder Exactness (dynamic + stored-only fallback) ---
+  wd-256: spans=38 hits=38 0 false-accepts, 0 missed chunks
+  binary: spans=18 hits=18 0 false-accepts, 0 missed chunks
+  source: spans=5 hits=4 0 false-accepts, 0 missed chunks
+  stored_4m: chunks=16 ALL chained & byte-exact (4,194,304 B)
+spectest: 500 streams, 1300 block starts checked (fast_bce, fast_multilit, resolve_m0_8x/strict, m3_bce+replay), 622 with history < 32 KiB; NO COUNTEREXAMPLE
+=== bench_m0 | wd-64 (59274221 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+resolve_m0_old                   75.787      0.782
+resolve_m0_1x                    77.292      0.767
+resolve_m0_8x                    73.052      0.811
+resolve_m0_8x_gp                 53.683      1.104
+resolve_m0_fastskip_8x           59.926      0.989

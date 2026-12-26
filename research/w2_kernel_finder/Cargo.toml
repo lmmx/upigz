@@ -1,0 +1,19 @@
+[package]
+name = "w2_kernel_finder"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+crc32fast = "1"
+miniz_oxide = "0"
+
+[features]
+# Research-only diagnostic reference (matches src/fast.rs unchecked feature)
+unchecked = []
+census = []
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"

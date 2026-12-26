@@ -1,0 +1,336 @@
+=== bench_bce_u8_safe | wd-64 (67098931 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+u8_ctrl                          62.999      1.065
+u8_bce                           59.996      1.118
+--- paired ratios (num / den, GM [95% CI]) ---
+  u8_bce                   / u8_ctrl             : 0.9570 [0.9339, 0.9807]
+CSV,bench_bce_u8_safe,wd-64,0,u8_ctrl,62.170047,67098931
+CSV,bench_bce_u8_safe,wd-64,0,u8_bce,61.474229,67098931
+CSV,bench_bce_u8_safe,wd-64,1,u8_ctrl,59.176947,67098931
+CSV,bench_bce_u8_safe,wd-64,1,u8_bce,59.174341,67098931
+CSV,bench_bce_u8_safe,wd-64,2,u8_ctrl,67.745887,67098931
+CSV,bench_bce_u8_safe,wd-64,2,u8_bce,62.859499,67098931
+CSV,bench_bce_u8_safe,wd-64,3,u8_ctrl,66.623618,67098931
+CSV,bench_bce_u8_safe,wd-64,3,u8_bce,64.763406,67098931
+CSV,bench_bce_u8_safe,wd-64,4,u8_ctrl,67.156505,67098931
+CSV,bench_bce_u8_safe,wd-64,4,u8_bce,61.068742,67098931
+CSV,bench_bce_u8_safe,wd-64,5,u8_ctrl,61.445540,67098931
+CSV,bench_bce_u8_safe,wd-64,5,u8_bce,58.743247,67098931
+CSV,bench_bce_u8_safe,wd-64,6,u8_ctrl,60.263505,67098931
+CSV,bench_bce_u8_safe,wd-64,6,u8_bce,58.766520,67098931
+CSV,bench_bce_u8_safe,wd-64,7,u8_ctrl,60.210827,67098931
+CSV,bench_bce_u8_safe,wd-64,7,u8_bce,59.995943,67098931
+CSV,bench_bce_u8_safe,wd-64,8,u8_ctrl,62.999165,67098931
+CSV,bench_bce_u8_safe,wd-64,8,u8_bce,60.834157,67098931
+CSV,bench_bce_u8_safe,wd-64,9,u8_ctrl,63.253537,67098931
+CSV,bench_bce_u8_safe,wd-64,9,u8_bce,59.784997,67098931
+CSV,bench_bce_u8_safe,wd-64,10,u8_ctrl,64.590414,67098931
+CSV,bench_bce_u8_safe,wd-64,10,u8_bce,57.932236,67098931
+=== bench_bce_u16_safe | wd-64 (59274221 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+u16_ctrl                         64.598      0.918
+u16_bce                          62.608      0.947
+--- paired ratios (num / den, GM [95% CI]) ---
+  u16_bce                  / u16_ctrl            : 0.9694 [0.9642, 0.9746]
+CSV,bench_bce_u16_safe,wd-64,0,u16_ctrl,64.086521,59274221
+CSV,bench_bce_u16_safe,wd-64,0,u16_bce,62.907733,59274221
+CSV,bench_bce_u16_safe,wd-64,1,u16_ctrl,64.427958,59274221
+CSV,bench_bce_u16_safe,wd-64,1,u16_bce,62.592182,59274221
+CSV,bench_bce_u16_safe,wd-64,2,u16_ctrl,65.057600,59274221
+CSV,bench_bce_u16_safe,wd-64,2,u16_bce,62.786324,59274221
+CSV,bench_bce_u16_safe,wd-64,3,u16_ctrl,65.051742,59274221
+CSV,bench_bce_u16_safe,wd-64,3,u16_bce,62.995853,59274221
+CSV,bench_bce_u16_safe,wd-64,4,u16_ctrl,64.241595,59274221
+CSV,bench_bce_u16_safe,wd-64,4,u16_bce,62.133925,59274221
+CSV,bench_bce_u16_safe,wd-64,5,u16_ctrl,65.280840,59274221
+CSV,bench_bce_u16_safe,wd-64,5,u16_bce,62.607931,59274221
+CSV,bench_bce_u16_safe,wd-64,6,u16_ctrl,64.863959,59274221
+CSV,bench_bce_u16_safe,wd-64,6,u16_bce,62.329445,59274221
+CSV,bench_bce_u16_safe,wd-64,7,u16_ctrl,64.385838,59274221
+CSV,bench_bce_u16_safe,wd-64,7,u16_bce,62.535737,59274221
+CSV,bench_bce_u16_safe,wd-64,8,u16_ctrl,64.257203,59274221
+CSV,bench_bce_u16_safe,wd-64,8,u16_bce,63.063543,59274221
+CSV,bench_bce_u16_safe,wd-64,9,u16_ctrl,64.598469,59274221
+CSV,bench_bce_u16_safe,wd-64,9,u16_bce,63.027392,59274221
+CSV,bench_bce_u16_safe,wd-64,10,u16_ctrl,64.815600,59274221
+CSV,bench_bce_u16_safe,wd-64,10,u16_bce,62.310797,59274221
+=== bench_bce_m3ctor_safe | wd-64 (59274221 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+m3_ctor_old                      42.684      1.389
+m3_ctor_bce                      43.201      1.372
+--- paired ratios (num / den, GM [95% CI]) ---
+  m3_ctor_bce              / m3_ctor_old         : 1.0001 [0.9620, 1.0396]
+CSV,bench_bce_m3ctor_safe,wd-64,0,m3_ctor_old,42.957003,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,0,m3_ctor_bce,43.200636,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,1,m3_ctor_old,42.452043,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,1,m3_ctor_bce,44.096792,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,2,m3_ctor_old,42.412835,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,2,m3_ctor_bce,42.843784,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,3,m3_ctor_old,42.683570,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,3,m3_ctor_bce,43.698926,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,4,m3_ctor_old,42.793067,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,4,m3_ctor_bce,43.225592,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,5,m3_ctor_old,42.794708,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,5,m3_ctor_bce,42.979230,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,6,m3_ctor_old,42.311907,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,6,m3_ctor_bce,42.953112,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,7,m3_ctor_old,42.321933,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,7,m3_ctor_bce,43.429108,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,8,m3_ctor_old,42.396920,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,8,m3_ctor_bce,43.655510,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,9,m3_ctor_old,51.166569,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,9,m3_ctor_bce,43.131055,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,10,m3_ctor_old,42.707340,59274221
+CSV,bench_bce_m3ctor_safe,wd-64,10,m3_ctor_bce,43.123466,59274221
+=== bench_bce_replay_safe | wd-64 (59274221 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+replay_old                       21.617      2.742
+replay_bce                       20.851      2.843
+--- paired ratios (num / den, GM [95% CI]) ---
+  replay_bce               / replay_old          : 0.9664 [0.9564, 0.9765]
+CSV,bench_bce_replay_safe,wd-64,0,replay_old,21.815447,59274221
+CSV,bench_bce_replay_safe,wd-64,0,replay_bce,20.622691,59274221
+CSV,bench_bce_replay_safe,wd-64,1,replay_old,21.321455,59274221
+CSV,bench_bce_replay_safe,wd-64,1,replay_bce,20.549127,59274221
+CSV,bench_bce_replay_safe,wd-64,2,replay_old,21.208090,59274221
+CSV,bench_bce_replay_safe,wd-64,2,replay_bce,20.560553,59274221
+CSV,bench_bce_replay_safe,wd-64,3,replay_old,21.721893,59274221
+CSV,bench_bce_replay_safe,wd-64,3,replay_bce,20.466028,59274221
+CSV,bench_bce_replay_safe,wd-64,4,replay_old,21.544131,59274221
+CSV,bench_bce_replay_safe,wd-64,4,replay_bce,21.106921,59274221
+CSV,bench_bce_replay_safe,wd-64,5,replay_old,21.666482,59274221
+CSV,bench_bce_replay_safe,wd-64,5,replay_bce,21.223415,59274221
+CSV,bench_bce_replay_safe,wd-64,6,replay_old,21.797535,59274221
+CSV,bench_bce_replay_safe,wd-64,6,replay_bce,20.713300,59274221
+CSV,bench_bce_replay_safe,wd-64,7,replay_old,21.495403,59274221
+CSV,bench_bce_replay_safe,wd-64,7,replay_bce,20.850784,59274221
+CSV,bench_bce_replay_safe,wd-64,8,replay_old,21.595821,59274221
+CSV,bench_bce_replay_safe,wd-64,8,replay_bce,21.176198,59274221
+CSV,bench_bce_replay_safe,wd-64,9,replay_old,21.616540,59274221
+CSV,bench_bce_replay_safe,wd-64,9,replay_bce,20.872098,59274221
+CSV,bench_bce_replay_safe,wd-64,10,replay_old,21.670791,59274221
+CSV,bench_bce_replay_safe,wd-64,10,replay_bce,21.343413,59274221
+=== bench_bce_u8_safe | source (1423360 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+u8_ctrl                           1.783      0.798
+u8_bce                            1.684      0.845
+--- paired ratios (num / den, GM [95% CI]) ---
+  u8_bce                   / u8_ctrl             : 0.9348 [0.9094, 0.9609]
+CSV,bench_bce_u8_safe,source,0,u8_ctrl,1.849328,1423360
+CSV,bench_bce_u8_safe,source,0,u8_bce,1.736357,1423360
+CSV,bench_bce_u8_safe,source,1,u8_ctrl,1.783403,1423360
+CSV,bench_bce_u8_safe,source,1,u8_bce,1.641604,1423360
+CSV,bench_bce_u8_safe,source,2,u8_ctrl,1.924206,1423360
+CSV,bench_bce_u8_safe,source,2,u8_bce,1.655968,1423360
+CSV,bench_bce_u8_safe,source,3,u8_ctrl,1.812113,1423360
+CSV,bench_bce_u8_safe,source,3,u8_bce,1.674866,1423360
+CSV,bench_bce_u8_safe,source,4,u8_ctrl,1.768830,1423360
+CSV,bench_bce_u8_safe,source,4,u8_bce,1.693607,1423360
+CSV,bench_bce_u8_safe,source,5,u8_ctrl,1.819139,1423360
+CSV,bench_bce_u8_safe,source,5,u8_bce,1.624270,1423360
+CSV,bench_bce_u8_safe,source,6,u8_ctrl,1.752421,1423360
+CSV,bench_bce_u8_safe,source,6,u8_bce,1.763437,1423360
+CSV,bench_bce_u8_safe,source,7,u8_ctrl,1.816627,1423360
+CSV,bench_bce_u8_safe,source,7,u8_bce,1.682092,1423360
+CSV,bench_bce_u8_safe,source,8,u8_ctrl,1.781006,1423360
+CSV,bench_bce_u8_safe,source,8,u8_bce,1.689611,1423360
+CSV,bench_bce_u8_safe,source,9,u8_ctrl,1.773399,1423360
+CSV,bench_bce_u8_safe,source,9,u8_bce,1.692347,1423360
+CSV,bench_bce_u8_safe,source,10,u8_ctrl,1.753319,1423360
+CSV,bench_bce_u8_safe,source,10,u8_bce,1.684055,1423360
+=== bench_bce_u16_safe | source (1028522 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+u16_ctrl                          1.309      0.786
+u16_bce                           1.226      0.839
+--- paired ratios (num / den, GM [95% CI]) ---
+  u16_bce                  / u16_ctrl            : 0.9374 [0.9125, 0.9630]
+CSV,bench_bce_u16_safe,source,0,u16_ctrl,1.289963,1028522
+CSV,bench_bce_u16_safe,source,0,u16_bce,1.260790,1028522
+CSV,bench_bce_u16_safe,source,1,u16_ctrl,1.333143,1028522
+CSV,bench_bce_u16_safe,source,1,u16_bce,1.207332,1028522
+CSV,bench_bce_u16_safe,source,2,u16_ctrl,1.281864,1028522
+CSV,bench_bce_u16_safe,source,2,u16_bce,1.215891,1028522
+CSV,bench_bce_u16_safe,source,3,u16_ctrl,1.331550,1028522
+CSV,bench_bce_u16_safe,source,3,u16_bce,1.214815,1028522
+CSV,bench_bce_u16_safe,source,4,u16_ctrl,1.285738,1028522
+CSV,bench_bce_u16_safe,source,4,u16_bce,1.238968,1028522
+CSV,bench_bce_u16_safe,source,5,u16_ctrl,1.303071,1028522
+CSV,bench_bce_u16_safe,source,5,u16_bce,1.222545,1028522
+CSV,bench_bce_u16_safe,source,6,u16_ctrl,1.286163,1028522
+CSV,bench_bce_u16_safe,source,6,u16_bce,1.246142,1028522
+CSV,bench_bce_u16_safe,source,7,u16_ctrl,1.405337,1028522
+CSV,bench_bce_u16_safe,source,7,u16_bce,1.232762,1028522
+CSV,bench_bce_u16_safe,source,8,u16_ctrl,1.324412,1028522
+CSV,bench_bce_u16_safe,source,8,u16_bce,1.325529,1028522
+CSV,bench_bce_u16_safe,source,9,u16_ctrl,1.360374,1028522
+CSV,bench_bce_u16_safe,source,9,u16_bce,1.226423,1028522
+CSV,bench_bce_u16_safe,source,10,u16_ctrl,1.309164,1028522
+CSV,bench_bce_u16_safe,source,10,u16_bce,1.211098,1028522
+=== bench_bce_m3ctor_safe | source (1028522 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+m3_ctor_old                       1.007      1.022
+m3_ctor_bce                       1.031      0.997
+--- paired ratios (num / den, GM [95% CI]) ---
+  m3_ctor_bce              / m3_ctor_old         : 1.0222 [1.0002, 1.0446]
+CSV,bench_bce_m3ctor_safe,source,0,m3_ctor_old,1.063952,1028522
+CSV,bench_bce_m3ctor_safe,source,0,m3_ctor_bce,1.024742,1028522
+CSV,bench_bce_m3ctor_safe,source,1,m3_ctor_old,1.006798,1028522
+CSV,bench_bce_m3ctor_safe,source,1,m3_ctor_bce,1.023632,1028522
+CSV,bench_bce_m3ctor_safe,source,2,m3_ctor_old,1.004723,1028522
+CSV,bench_bce_m3ctor_safe,source,2,m3_ctor_bce,1.062294,1028522
+CSV,bench_bce_m3ctor_safe,source,3,m3_ctor_old,0.992868,1028522
+CSV,bench_bce_m3ctor_safe,source,3,m3_ctor_bce,1.034540,1028522
+CSV,bench_bce_m3ctor_safe,source,4,m3_ctor_old,0.998460,1028522
+CSV,bench_bce_m3ctor_safe,source,4,m3_ctor_bce,1.059319,1028522
+CSV,bench_bce_m3ctor_safe,source,5,m3_ctor_old,1.009772,1028522
+CSV,bench_bce_m3ctor_safe,source,5,m3_ctor_bce,1.028187,1028522
+CSV,bench_bce_m3ctor_safe,source,6,m3_ctor_old,1.040846,1028522
+CSV,bench_bce_m3ctor_safe,source,6,m3_ctor_bce,1.031299,1028522
+CSV,bench_bce_m3ctor_safe,source,7,m3_ctor_old,1.007666,1028522
+CSV,bench_bce_m3ctor_safe,source,7,m3_ctor_bce,1.022597,1028522
+CSV,bench_bce_m3ctor_safe,source,8,m3_ctor_old,1.040860,1028522
+CSV,bench_bce_m3ctor_safe,source,8,m3_ctor_bce,1.032329,1028522
+CSV,bench_bce_m3ctor_safe,source,9,m3_ctor_old,1.002492,1028522
+CSV,bench_bce_m3ctor_safe,source,9,m3_ctor_bce,1.026867,1028522
+CSV,bench_bce_m3ctor_safe,source,10,m3_ctor_old,0.984182,1028522
+CSV,bench_bce_m3ctor_safe,source,10,m3_ctor_bce,1.052357,1028522
+=== bench_bce_replay_safe | source (1028522 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+replay_old                        0.447      2.302
+replay_bce                        0.392      2.625
+--- paired ratios (num / den, GM [95% CI]) ---
+  replay_bce               / replay_old          : 0.8740 [0.8525, 0.8961]
+CSV,bench_bce_replay_safe,source,0,replay_old,0.442909,1028522
+CSV,bench_bce_replay_safe,source,0,replay_bce,0.404386,1028522
+CSV,bench_bce_replay_safe,source,1,replay_old,0.446809,1028522
+CSV,bench_bce_replay_safe,source,1,replay_bce,0.396231,1028522
+CSV,bench_bce_replay_safe,source,2,replay_old,0.462571,1028522
+CSV,bench_bce_replay_safe,source,2,replay_bce,0.413058,1028522
+CSV,bench_bce_replay_safe,source,3,replay_old,0.452453,1028522
+CSV,bench_bce_replay_safe,source,3,replay_bce,0.373883,1028522
+CSV,bench_bce_replay_safe,source,4,replay_old,0.441074,1028522
+CSV,bench_bce_replay_safe,source,4,replay_bce,0.391744,1028522
+CSV,bench_bce_replay_safe,source,5,replay_old,0.441760,1028522
+CSV,bench_bce_replay_safe,source,5,replay_bce,0.392725,1028522
+CSV,bench_bce_replay_safe,source,6,replay_old,0.440213,1028522
+CSV,bench_bce_replay_safe,source,6,replay_bce,0.376044,1028522
+CSV,bench_bce_replay_safe,source,7,replay_old,0.467139,1028522
+CSV,bench_bce_replay_safe,source,7,replay_bce,0.391137,1028522
+CSV,bench_bce_replay_safe,source,8,replay_old,0.438519,1028522
+CSV,bench_bce_replay_safe,source,8,replay_bce,0.391475,1028522
+CSV,bench_bce_replay_safe,source,9,replay_old,0.447916,1028522
+CSV,bench_bce_replay_safe,source,9,replay_bce,0.370895,1028522
+CSV,bench_bce_replay_safe,source,10,replay_old,0.450358,1028522
+CSV,bench_bce_replay_safe,source,10,replay_bce,0.410668,1028522
+=== bench_bce_u8_safe | binary (17428480 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+u8_ctrl                          23.596      0.739
+u8_bce                           24.114      0.723
+--- paired ratios (num / den, GM [95% CI]) ---
+  u8_bce                   / u8_ctrl             : 1.0180 [0.9706, 1.0677]
+CSV,bench_bce_u8_safe,binary,0,u8_ctrl,23.177443,17428480
+CSV,bench_bce_u8_safe,binary,0,u8_bce,24.038999,17428480
+CSV,bench_bce_u8_safe,binary,1,u8_ctrl,23.885089,17428480
+CSV,bench_bce_u8_safe,binary,1,u8_bce,23.960546,17428480
+CSV,bench_bce_u8_safe,binary,2,u8_ctrl,23.210445,17428480
+CSV,bench_bce_u8_safe,binary,2,u8_bce,24.114461,17428480
+CSV,bench_bce_u8_safe,binary,3,u8_ctrl,23.488123,17428480
+CSV,bench_bce_u8_safe,binary,3,u8_bce,24.478952,17428480
+CSV,bench_bce_u8_safe,binary,4,u8_ctrl,23.440124,17428480
+CSV,bench_bce_u8_safe,binary,4,u8_bce,23.690155,17428480
+CSV,bench_bce_u8_safe,binary,5,u8_ctrl,24.255758,17428480
+CSV,bench_bce_u8_safe,binary,5,u8_bce,24.070944,17428480
+CSV,bench_bce_u8_safe,binary,6,u8_ctrl,23.716985,17428480
+CSV,bench_bce_u8_safe,binary,6,u8_bce,24.794283,17428480
+CSV,bench_bce_u8_safe,binary,7,u8_ctrl,23.595577,17428480
+CSV,bench_bce_u8_safe,binary,7,u8_bce,27.985986,17428480
+CSV,bench_bce_u8_safe,binary,8,u8_ctrl,22.957008,17428480
+CSV,bench_bce_u8_safe,binary,8,u8_bce,23.757350,17428480
+CSV,bench_bce_u8_safe,binary,9,u8_ctrl,28.396506,17428480
+CSV,bench_bce_u8_safe,binary,9,u8_bce,26.734297,17428480
+CSV,bench_bce_u8_safe,binary,10,u8_ctrl,27.104614,17428480
+CSV,bench_bce_u8_safe,binary,10,u8_bce,24.153711,17428480
+=== bench_bce_u16_safe | binary (16625115 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+u16_ctrl                         22.408      0.742
+u16_bce                          22.246      0.747
+--- paired ratios (num / den, GM [95% CI]) ---
+  u16_bce                  / u16_ctrl            : 0.9874 [0.9640, 1.0113]
+CSV,bench_bce_u16_safe,binary,0,u16_ctrl,22.248398,16625115
+CSV,bench_bce_u16_safe,binary,0,u16_bce,23.015289,16625115
+CSV,bench_bce_u16_safe,binary,1,u16_ctrl,22.685606,16625115
+CSV,bench_bce_u16_safe,binary,1,u16_bce,22.056052,16625115
+CSV,bench_bce_u16_safe,binary,2,u16_ctrl,22.656601,16625115
+CSV,bench_bce_u16_safe,binary,2,u16_bce,22.245593,16625115
+CSV,bench_bce_u16_safe,binary,3,u16_ctrl,22.407732,16625115
+CSV,bench_bce_u16_safe,binary,3,u16_bce,22.847646,16625115
+CSV,bench_bce_u16_safe,binary,4,u16_ctrl,22.136397,16625115
+CSV,bench_bce_u16_safe,binary,4,u16_bce,22.539884,16625115
+CSV,bench_bce_u16_safe,binary,5,u16_ctrl,22.353385,16625115
+CSV,bench_bce_u16_safe,binary,5,u16_bce,22.289156,16625115
+CSV,bench_bce_u16_safe,binary,6,u16_ctrl,29.086992,16625115
+CSV,bench_bce_u16_safe,binary,6,u16_bce,28.073696,16625115
+CSV,bench_bce_u16_safe,binary,7,u16_ctrl,22.511283,16625115
+CSV,bench_bce_u16_safe,binary,7,u16_bce,22.174116,16625115
+CSV,bench_bce_u16_safe,binary,8,u16_ctrl,22.200538,16625115
+CSV,bench_bce_u16_safe,binary,8,u16_bce,22.093209,16625115
+CSV,bench_bce_u16_safe,binary,9,u16_ctrl,22.249236,16625115
+CSV,bench_bce_u16_safe,binary,9,u16_bce,22.096203,16625115
+CSV,bench_bce_u16_safe,binary,10,u16_ctrl,24.548141,16625115
+CSV,bench_bce_u16_safe,binary,10,u16_bce,22.217453,16625115
+=== bench_bce_m3ctor_safe | binary (16625115 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+m3_ctor_old                      18.080      0.920
+m3_ctor_bce                      18.565      0.896
+--- paired ratios (num / den, GM [95% CI]) ---
+  m3_ctor_bce              / m3_ctor_old         : 1.0146 [0.9995, 1.0299]
+CSV,bench_bce_m3ctor_safe,binary,0,m3_ctor_old,19.974299,16625115
+CSV,bench_bce_m3ctor_safe,binary,0,m3_ctor_bce,19.150570,16625115
+CSV,bench_bce_m3ctor_safe,binary,1,m3_ctor_old,18.645794,16625115
+CSV,bench_bce_m3ctor_safe,binary,1,m3_ctor_bce,18.723973,16625115
+CSV,bench_bce_m3ctor_safe,binary,2,m3_ctor_old,18.008184,16625115
+CSV,bench_bce_m3ctor_safe,binary,2,m3_ctor_bce,18.413853,16625115
+CSV,bench_bce_m3ctor_safe,binary,3,m3_ctor_old,17.987171,16625115
+CSV,bench_bce_m3ctor_safe,binary,3,m3_ctor_bce,18.776110,16625115
+CSV,bench_bce_m3ctor_safe,binary,4,m3_ctor_old,18.218982,16625115
+CSV,bench_bce_m3ctor_safe,binary,4,m3_ctor_bce,18.472850,16625115
+CSV,bench_bce_m3ctor_safe,binary,5,m3_ctor_old,18.326561,16625115
+CSV,bench_bce_m3ctor_safe,binary,5,m3_ctor_bce,18.353074,16625115
+CSV,bench_bce_m3ctor_safe,binary,6,m3_ctor_old,18.080434,16625115
+CSV,bench_bce_m3ctor_safe,binary,6,m3_ctor_bce,18.684049,16625115
+CSV,bench_bce_m3ctor_safe,binary,7,m3_ctor_old,17.887027,16625115
+CSV,bench_bce_m3ctor_safe,binary,7,m3_ctor_bce,18.287761,16625115
+CSV,bench_bce_m3ctor_safe,binary,8,m3_ctor_old,18.036850,16625115
+CSV,bench_bce_m3ctor_safe,binary,8,m3_ctor_bce,18.565162,16625115
+CSV,bench_bce_m3ctor_safe,binary,9,m3_ctor_old,18.280277,16625115
+CSV,bench_bce_m3ctor_safe,binary,9,m3_ctor_bce,18.564948,16625115
+CSV,bench_bce_m3ctor_safe,binary,10,m3_ctor_old,17.981518,16625115
+CSV,bench_bce_m3ctor_safe,binary,10,m3_ctor_bce,18.302050,16625115
+=== bench_bce_replay_safe | binary (16625115 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+replay_old                        8.025      2.072
+replay_bce                        8.106      2.051
+--- paired ratios (num / den, GM [95% CI]) ---
+  replay_bce               / replay_old          : 1.0289 [0.9924, 1.0667]
+CSV,bench_bce_replay_safe,binary,0,replay_old,8.107955,16625115
+CSV,bench_bce_replay_safe,binary,0,replay_bce,8.132251,16625115
+CSV,bench_bce_replay_safe,binary,1,replay_old,8.025294,16625115
+CSV,bench_bce_replay_safe,binary,1,replay_bce,8.065903,16625115
+CSV,bench_bce_replay_safe,binary,2,replay_old,8.015024,16625115
+CSV,bench_bce_replay_safe,binary,2,replay_bce,8.031909,16625115
+CSV,bench_bce_replay_safe,binary,3,replay_old,8.039559,16625115
+CSV,bench_bce_replay_safe,binary,3,replay_bce,8.687445,16625115
+CSV,bench_bce_replay_safe,binary,4,replay_old,7.994897,16625115
+CSV,bench_bce_replay_safe,binary,4,replay_bce,8.094406,16625115
+CSV,bench_bce_replay_safe,binary,5,replay_old,8.153377,16625115
+CSV,bench_bce_replay_safe,binary,5,replay_bce,8.069344,16625115
+CSV,bench_bce_replay_safe,binary,6,replay_old,8.045351,16625115
+CSV,bench_bce_replay_safe,binary,6,replay_bce,8.106360,16625115
+CSV,bench_bce_replay_safe,binary,7,replay_old,8.266471,16625115
+CSV,bench_bce_replay_safe,binary,7,replay_bce,8.376292,16625115
+CSV,bench_bce_replay_safe,binary,8,replay_old,7.985997,16625115
+CSV,bench_bce_replay_safe,binary,8,replay_bce,8.155877,16625115
+CSV,bench_bce_replay_safe,binary,9,replay_old,8.007331,16625115
+CSV,bench_bce_replay_safe,binary,9,replay_bce,9.541559,16625115
+CSV,bench_bce_replay_safe,binary,10,replay_old,8.021491,16625115
+CSV,bench_bce_replay_safe,binary,10,replay_bce,8.072114,16625115

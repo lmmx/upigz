@@ -1,0 +1,503 @@
+=== bench_finder_1t | wd-256 (39047047 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+scalar_1t                         4.645      8.406
+lut16_64k_1t                      3.725     10.481
+lut16_32k_nib_1t                  3.695     10.566
+lut16_fallback_1t                 3.715     10.512
+--- paired ratios (num / den, GM [95% CI]) ---
+  lut16_64k_1t             / scalar_1t           : 0.8342 [0.7839, 0.8877]
+  lut16_32k_nib_1t         / scalar_1t           : 0.7969 [0.7882, 0.8057]
+  lut16_fallback_1t        / scalar_1t           : 0.7987 [0.7896, 0.8080]
+CSV,bench_finder_1t,wd-256,0,scalar_1t,4.621415,39047047
+CSV,bench_finder_1t,wd-256,0,lut16_64k_1t,3.797328,39047047
+CSV,bench_finder_1t,wd-256,0,lut16_32k_nib_1t,3.682353,39047047
+CSV,bench_finder_1t,wd-256,0,lut16_fallback_1t,3.714045,39047047
+CSV,bench_finder_1t,wd-256,1,scalar_1t,4.645306,39047047
+CSV,bench_finder_1t,wd-256,1,lut16_64k_1t,4.098697,39047047
+CSV,bench_finder_1t,wd-256,1,lut16_32k_nib_1t,3.653468,39047047
+CSV,bench_finder_1t,wd-256,1,lut16_fallback_1t,3.714648,39047047
+CSV,bench_finder_1t,wd-256,2,scalar_1t,4.634905,39047047
+CSV,bench_finder_1t,wd-256,2,lut16_64k_1t,3.685275,39047047
+CSV,bench_finder_1t,wd-256,2,lut16_32k_nib_1t,3.592044,39047047
+CSV,bench_finder_1t,wd-256,2,lut16_fallback_1t,3.630572,39047047
+CSV,bench_finder_1t,wd-256,3,scalar_1t,4.502655,39047047
+CSV,bench_finder_1t,wd-256,3,lut16_64k_1t,3.711765,39047047
+CSV,bench_finder_1t,wd-256,3,lut16_32k_nib_1t,3.589580,39047047
+CSV,bench_finder_1t,wd-256,3,lut16_fallback_1t,3.624566,39047047
+CSV,bench_finder_1t,wd-256,4,scalar_1t,4.668935,39047047
+CSV,bench_finder_1t,wd-256,4,lut16_64k_1t,3.659062,39047047
+CSV,bench_finder_1t,wd-256,4,lut16_32k_nib_1t,3.826366,39047047
+CSV,bench_finder_1t,wd-256,4,lut16_fallback_1t,3.600537,39047047
+CSV,bench_finder_1t,wd-256,5,scalar_1t,4.667459,39047047
+CSV,bench_finder_1t,wd-256,5,lut16_64k_1t,3.795844,39047047
+CSV,bench_finder_1t,wd-256,5,lut16_32k_nib_1t,3.691670,39047047
+CSV,bench_finder_1t,wd-256,5,lut16_fallback_1t,3.768089,39047047
+CSV,bench_finder_1t,wd-256,6,scalar_1t,4.600289,39047047
+CSV,bench_finder_1t,wd-256,6,lut16_64k_1t,3.723048,39047047
+CSV,bench_finder_1t,wd-256,6,lut16_32k_nib_1t,3.695378,39047047
+CSV,bench_finder_1t,wd-256,6,lut16_fallback_1t,3.766579,39047047
+CSV,bench_finder_1t,wd-256,7,scalar_1t,4.612368,39047047
+CSV,bench_finder_1t,wd-256,7,lut16_64k_1t,3.725445,39047047
+CSV,bench_finder_1t,wd-256,7,lut16_32k_nib_1t,3.707102,39047047
+CSV,bench_finder_1t,wd-256,7,lut16_fallback_1t,3.707446,39047047
+CSV,bench_finder_1t,wd-256,8,scalar_1t,4.649281,39047047
+CSV,bench_finder_1t,wd-256,8,lut16_64k_1t,3.682461,39047047
+CSV,bench_finder_1t,wd-256,8,lut16_32k_nib_1t,3.736374,39047047
+CSV,bench_finder_1t,wd-256,8,lut16_fallback_1t,3.735846,39047047
+CSV,bench_finder_1t,wd-256,9,scalar_1t,4.753402,39047047
+CSV,bench_finder_1t,wd-256,9,lut16_64k_1t,3.802848,39047047
+CSV,bench_finder_1t,wd-256,9,lut16_32k_nib_1t,3.711399,39047047
+CSV,bench_finder_1t,wd-256,9,lut16_fallback_1t,3.728589,39047047
+CSV,bench_finder_1t,wd-256,10,scalar_1t,4.646855,39047047
+CSV,bench_finder_1t,wd-256,10,lut16_64k_1t,5.040589,39047047
+CSV,bench_finder_1t,wd-256,10,lut16_32k_nib_1t,3.761773,39047047
+CSV,bench_finder_1t,wd-256,10,lut16_fallback_1t,3.747384,39047047
+=== bench_finder_4t | wd-256 (39047047 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+scalar_4t                         2.571     15.185
+lut16_64k_4t                      2.399     16.274
+lut16_32k_nib_4t                  2.275     17.162
+--- paired ratios (num / den, GM [95% CI]) ---
+  lut16_64k_4t             / scalar_4t           : 0.9764 [0.8568, 1.1127]
+  lut16_32k_nib_4t         / scalar_4t           : 1.0349 [0.8313, 1.2882]
+CSV,bench_finder_4t,wd-256,0,scalar_4t,2.793855,39047047
+CSV,bench_finder_4t,wd-256,0,lut16_64k_4t,3.020897,39047047
+CSV,bench_finder_4t,wd-256,0,lut16_32k_nib_4t,2.090562,39047047
+CSV,bench_finder_4t,wd-256,1,scalar_4t,2.461466,39047047
+CSV,bench_finder_4t,wd-256,1,lut16_64k_4t,3.813619,39047047
+CSV,bench_finder_4t,wd-256,1,lut16_32k_nib_4t,3.592475,39047047
+CSV,bench_finder_4t,wd-256,2,scalar_4t,2.619165,39047047
+CSV,bench_finder_4t,wd-256,2,lut16_64k_4t,2.706919,39047047
+CSV,bench_finder_4t,wd-256,2,lut16_32k_nib_4t,4.034777,39047047
+CSV,bench_finder_4t,wd-256,3,scalar_4t,2.496235,39047047
+CSV,bench_finder_4t,wd-256,3,lut16_64k_4t,2.611756,39047047
+CSV,bench_finder_4t,wd-256,3,lut16_32k_nib_4t,2.223036,39047047
+CSV,bench_finder_4t,wd-256,4,scalar_4t,2.477610,39047047
+CSV,bench_finder_4t,wd-256,4,lut16_64k_4t,2.168652,39047047
+CSV,bench_finder_4t,wd-256,4,lut16_32k_nib_4t,2.275213,39047047
+CSV,bench_finder_4t,wd-256,5,scalar_4t,2.727063,39047047
+CSV,bench_finder_4t,wd-256,5,lut16_64k_4t,2.238630,39047047
+CSV,bench_finder_4t,wd-256,5,lut16_32k_nib_4t,4.155874,39047047
+CSV,bench_finder_4t,wd-256,6,scalar_4t,2.515247,39047047
+CSV,bench_finder_4t,wd-256,6,lut16_64k_4t,2.768527,39047047
+CSV,bench_finder_4t,wd-256,6,lut16_32k_nib_4t,4.153926,39047047
+CSV,bench_finder_4t,wd-256,7,scalar_4t,2.862961,39047047
+CSV,bench_finder_4t,wd-256,7,lut16_64k_4t,2.376411,39047047
+CSV,bench_finder_4t,wd-256,7,lut16_32k_nib_4t,2.227842,39047047
+CSV,bench_finder_4t,wd-256,8,scalar_4t,2.889352,39047047
+CSV,bench_finder_4t,wd-256,8,lut16_64k_4t,2.232800,39047047
+CSV,bench_finder_4t,wd-256,8,lut16_32k_nib_4t,2.100484,39047047
+CSV,bench_finder_4t,wd-256,9,scalar_4t,2.569914,39047047
+CSV,bench_finder_4t,wd-256,9,lut16_64k_4t,2.305476,39047047
+CSV,bench_finder_4t,wd-256,9,lut16_32k_nib_4t,2.312856,39047047
+CSV,bench_finder_4t,wd-256,10,scalar_4t,2.571422,39047047
+CSV,bench_finder_4t,wd-256,10,lut16_64k_4t,2.399393,39047047
+CSV,bench_finder_4t,wd-256,10,lut16_32k_nib_4t,2.126173,39047047
+=== bench_finder_pass1_4t | wd-256 (268385295 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+barrier_scalar_p1               195.975      1.369
+barrier_lut16_p1                198.040      1.355
+overlapped_lut16_p1             195.278      1.374
+--- paired ratios (num / den, GM [95% CI]) ---
+  barrier_lut16_p1         / barrier_scalar_p1   : 0.9822 [0.8939, 1.0793]
+  overlapped_lut16_p1      / barrier_scalar_p1   : 0.9788 [0.9030, 1.0610]
+CSV,bench_finder_pass1_4t,wd-256,0,barrier_scalar_p1,208.871278,268385295
+CSV,bench_finder_pass1_4t,wd-256,0,barrier_lut16_p1,220.440539,268385295
+CSV,bench_finder_pass1_4t,wd-256,0,overlapped_lut16_p1,219.548329,268385295
+CSV,bench_finder_pass1_4t,wd-256,1,barrier_scalar_p1,210.990741,268385295
+CSV,bench_finder_pass1_4t,wd-256,1,barrier_lut16_p1,187.022916,268385295
+CSV,bench_finder_pass1_4t,wd-256,1,overlapped_lut16_p1,198.453933,268385295
+CSV,bench_finder_pass1_4t,wd-256,2,barrier_scalar_p1,227.751762,268385295
+CSV,bench_finder_pass1_4t,wd-256,2,barrier_lut16_p1,184.355895,268385295
+CSV,bench_finder_pass1_4t,wd-256,2,overlapped_lut16_p1,186.977860,268385295
+CSV,bench_finder_pass1_4t,wd-256,3,barrier_scalar_p1,183.574379,268385295
+CSV,bench_finder_pass1_4t,wd-256,3,barrier_lut16_p1,185.158259,268385295
+CSV,bench_finder_pass1_4t,wd-256,3,overlapped_lut16_p1,195.277879,268385295
+CSV,bench_finder_pass1_4t,wd-256,4,barrier_scalar_p1,202.276679,268385295
+CSV,bench_finder_pass1_4t,wd-256,4,barrier_lut16_p1,206.093544,268385295
+CSV,bench_finder_pass1_4t,wd-256,4,overlapped_lut16_p1,213.150139,268385295
+CSV,bench_finder_pass1_4t,wd-256,5,barrier_scalar_p1,187.477157,268385295
+CSV,bench_finder_pass1_4t,wd-256,5,barrier_lut16_p1,198.570490,268385295
+CSV,bench_finder_pass1_4t,wd-256,5,overlapped_lut16_p1,170.907902,268385295
+CSV,bench_finder_pass1_4t,wd-256,6,barrier_scalar_p1,176.478402,268385295
+CSV,bench_finder_pass1_4t,wd-256,6,barrier_lut16_p1,226.304388,268385295
+CSV,bench_finder_pass1_4t,wd-256,6,overlapped_lut16_p1,220.810547,268385295
+CSV,bench_finder_pass1_4t,wd-256,7,barrier_scalar_p1,195.594942,268385295
+CSV,bench_finder_pass1_4t,wd-256,7,barrier_lut16_p1,197.056433,268385295
+CSV,bench_finder_pass1_4t,wd-256,7,overlapped_lut16_p1,195.180733,268385295
+CSV,bench_finder_pass1_4t,wd-256,8,barrier_scalar_p1,186.142450,268385295
+CSV,bench_finder_pass1_4t,wd-256,8,barrier_lut16_p1,185.931597,268385295
+CSV,bench_finder_pass1_4t,wd-256,8,overlapped_lut16_p1,172.590451,268385295
+CSV,bench_finder_pass1_4t,wd-256,9,barrier_scalar_p1,195.975288,268385295
+CSV,bench_finder_pass1_4t,wd-256,9,barrier_lut16_p1,198.039691,268385295
+CSV,bench_finder_pass1_4t,wd-256,9,overlapped_lut16_p1,193.216103,268385295
+CSV,bench_finder_pass1_4t,wd-256,10,barrier_scalar_p1,270.246370,268385295
+CSV,bench_finder_pass1_4t,wd-256,10,barrier_lut16_p1,206.443833,268385295
+CSV,bench_finder_pass1_4t,wd-256,10,overlapped_lut16_p1,225.567129,268385295
+=== bench_finder_1t | binary (4652178 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+scalar_1t                        10.244      0.454
+lut16_64k_1t                      7.983      0.583
+lut16_32k_nib_1t                  8.066      0.577
+lut16_fallback_1t                 8.113      0.573
+--- paired ratios (num / den, GM [95% CI]) ---
+  lut16_64k_1t             / scalar_1t           : 0.7796 [0.7681, 0.7912]
+  lut16_32k_nib_1t         / scalar_1t           : 0.7988 [0.7687, 0.8301]
+  lut16_fallback_1t        / scalar_1t           : 0.7938 [0.7858, 0.8018]
+CSV,bench_finder_1t,binary,0,scalar_1t,10.272485,4652178
+CSV,bench_finder_1t,binary,0,lut16_64k_1t,7.983096,4652178
+CSV,bench_finder_1t,binary,0,lut16_32k_nib_1t,8.065941,4652178
+CSV,bench_finder_1t,binary,0,lut16_fallback_1t,8.123906,4652178
+CSV,bench_finder_1t,binary,1,scalar_1t,9.904829,4652178
+CSV,bench_finder_1t,binary,1,lut16_64k_1t,7.719387,4652178
+CSV,bench_finder_1t,binary,1,lut16_32k_nib_1t,7.770335,4652178
+CSV,bench_finder_1t,binary,1,lut16_fallback_1t,7.929679,4652178
+CSV,bench_finder_1t,binary,2,scalar_1t,10.512099,4652178
+CSV,bench_finder_1t,binary,2,lut16_64k_1t,7.842128,4652178
+CSV,bench_finder_1t,binary,2,lut16_32k_nib_1t,8.003497,4652178
+CSV,bench_finder_1t,binary,2,lut16_fallback_1t,8.383781,4652178
+CSV,bench_finder_1t,binary,3,scalar_1t,9.958279,4652178
+CSV,bench_finder_1t,binary,3,lut16_64k_1t,7.906196,4652178
+CSV,bench_finder_1t,binary,3,lut16_32k_nib_1t,7.751076,4652178
+CSV,bench_finder_1t,binary,3,lut16_fallback_1t,7.831321,4652178
+CSV,bench_finder_1t,binary,4,scalar_1t,10.172649,4652178
+CSV,bench_finder_1t,binary,4,lut16_64k_1t,7.769963,4652178
+CSV,bench_finder_1t,binary,4,lut16_32k_nib_1t,7.708938,4652178
+CSV,bench_finder_1t,binary,4,lut16_fallback_1t,7.984636,4652178
+CSV,bench_finder_1t,binary,5,scalar_1t,10.128206,4652178
+CSV,bench_finder_1t,binary,5,lut16_64k_1t,8.190430,4652178
+CSV,bench_finder_1t,binary,5,lut16_32k_nib_1t,8.613040,4652178
+CSV,bench_finder_1t,binary,5,lut16_fallback_1t,8.113422,4652178
+CSV,bench_finder_1t,binary,6,scalar_1t,10.317748,4652178
+CSV,bench_finder_1t,binary,6,lut16_64k_1t,8.105887,4652178
+CSV,bench_finder_1t,binary,6,lut16_32k_nib_1t,9.550532,4652178
+CSV,bench_finder_1t,binary,6,lut16_fallback_1t,8.366384,4652178
+CSV,bench_finder_1t,binary,7,scalar_1t,10.254345,4652178
+CSV,bench_finder_1t,binary,7,lut16_64k_1t,8.097719,4652178
+CSV,bench_finder_1t,binary,7,lut16_32k_nib_1t,8.079305,4652178
+CSV,bench_finder_1t,binary,7,lut16_fallback_1t,8.193229,4652178
+CSV,bench_finder_1t,binary,8,scalar_1t,10.393186,4652178
+CSV,bench_finder_1t,binary,8,lut16_64k_1t,8.056600,4652178
+CSV,bench_finder_1t,binary,8,lut16_32k_nib_1t,8.142733,4652178
+CSV,bench_finder_1t,binary,8,lut16_fallback_1t,7.961982,4652178
+CSV,bench_finder_1t,binary,9,scalar_1t,10.243842,4652178
+CSV,bench_finder_1t,binary,9,lut16_64k_1t,7.846652,4652178
+CSV,bench_finder_1t,binary,9,lut16_32k_nib_1t,8.108911,4652178
+CSV,bench_finder_1t,binary,9,lut16_fallback_1t,8.201963,4652178
+CSV,bench_finder_1t,binary,10,scalar_1t,10.154621,4652178
+CSV,bench_finder_1t,binary,10,lut16_64k_1t,8.044392,4652178
+CSV,bench_finder_1t,binary,10,lut16_32k_nib_1t,8.064507,4652178
+CSV,bench_finder_1t,binary,10,lut16_fallback_1t,8.065738,4652178
+=== bench_finder_4t | binary (4652178 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+scalar_4t                         5.535      0.841
+lut16_64k_4t                      5.854      0.795
+lut16_32k_nib_4t                  4.499      1.034
+--- paired ratios (num / den, GM [95% CI]) ---
+  lut16_64k_4t             / scalar_4t           : 1.0180 [0.8968, 1.1556]
+  lut16_32k_nib_4t         / scalar_4t           : 0.8470 [0.7442, 0.9639]
+CSV,bench_finder_4t,binary,0,scalar_4t,5.841566,4652178
+CSV,bench_finder_4t,binary,0,lut16_64k_4t,5.886250,4652178
+CSV,bench_finder_4t,binary,0,lut16_32k_nib_4t,4.890473,4652178
+CSV,bench_finder_4t,binary,1,scalar_4t,5.382229,4652178
+CSV,bench_finder_4t,binary,1,lut16_64k_4t,6.514849,4652178
+CSV,bench_finder_4t,binary,1,lut16_32k_nib_4t,7.040041,4652178
+CSV,bench_finder_4t,binary,2,scalar_4t,5.534675,4652178
+CSV,bench_finder_4t,binary,2,lut16_64k_4t,6.112809,4652178
+CSV,bench_finder_4t,binary,2,lut16_32k_nib_4t,4.448791,4652178
+CSV,bench_finder_4t,binary,3,scalar_4t,6.963801,4652178
+CSV,bench_finder_4t,binary,3,lut16_64k_4t,6.362663,4652178
+CSV,bench_finder_4t,binary,3,lut16_32k_nib_4t,4.577292,4652178
+CSV,bench_finder_4t,binary,4,scalar_4t,5.848656,4652178
+CSV,bench_finder_4t,binary,4,lut16_64k_4t,9.530069,4652178
+CSV,bench_finder_4t,binary,4,lut16_32k_nib_4t,4.498511,4652178
+CSV,bench_finder_4t,binary,5,scalar_4t,6.436045,4652178
+CSV,bench_finder_4t,binary,5,lut16_64k_4t,5.854436,4652178
+CSV,bench_finder_4t,binary,5,lut16_32k_nib_4t,4.352888,4652178
+CSV,bench_finder_4t,binary,6,scalar_4t,5.535841,4652178
+CSV,bench_finder_4t,binary,6,lut16_64k_4t,5.171090,4652178
+CSV,bench_finder_4t,binary,6,lut16_32k_nib_4t,5.888339,4652178
+CSV,bench_finder_4t,binary,7,scalar_4t,5.226086,4652178
+CSV,bench_finder_4t,binary,7,lut16_64k_4t,5.406477,4652178
+CSV,bench_finder_4t,binary,7,lut16_32k_nib_4t,4.472508,4652178
+CSV,bench_finder_4t,binary,8,scalar_4t,5.489509,4652178
+CSV,bench_finder_4t,binary,8,lut16_64k_4t,5.155288,4652178
+CSV,bench_finder_4t,binary,8,lut16_32k_nib_4t,4.473923,4652178
+CSV,bench_finder_4t,binary,9,scalar_4t,5.344038,4652178
+CSV,bench_finder_4t,binary,9,lut16_64k_4t,4.651941,4652178
+CSV,bench_finder_4t,binary,9,lut16_32k_nib_4t,4.649361,4652178
+CSV,bench_finder_4t,binary,10,scalar_4t,5.250675,4652178
+CSV,bench_finder_4t,binary,10,lut16_64k_4t,4.431409,4652178
+CSV,bench_finder_4t,binary,10,lut16_32k_nib_4t,4.349935,4652178
+=== bench_finder_pass1_4t | binary (17428480 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+barrier_scalar_p1                23.132      0.753
+barrier_lut16_p1                 23.113      0.754
+overlapped_lut16_p1              21.697      0.803
+--- paired ratios (num / den, GM [95% CI]) ---
+  barrier_lut16_p1         / barrier_scalar_p1   : 0.9834 [0.9369, 1.0322]
+  overlapped_lut16_p1      / barrier_scalar_p1   : 0.9313 [0.9075, 0.9558]
+CSV,bench_finder_pass1_4t,binary,0,barrier_scalar_p1,22.410655,17428480
+CSV,bench_finder_pass1_4t,binary,0,barrier_lut16_p1,21.639772,17428480
+CSV,bench_finder_pass1_4t,binary,0,overlapped_lut16_p1,21.486769,17428480
+CSV,bench_finder_pass1_4t,binary,1,barrier_scalar_p1,24.664620,17428480
+CSV,bench_finder_pass1_4t,binary,1,barrier_lut16_p1,20.586537,17428480
+CSV,bench_finder_pass1_4t,binary,1,overlapped_lut16_p1,21.380465,17428480
+CSV,bench_finder_pass1_4t,binary,2,barrier_scalar_p1,22.363579,17428480
+CSV,bench_finder_pass1_4t,binary,2,barrier_lut16_p1,22.102774,17428480
+CSV,bench_finder_pass1_4t,binary,2,overlapped_lut16_p1,20.620834,17428480
+CSV,bench_finder_pass1_4t,binary,3,barrier_scalar_p1,23.096466,17428480
+CSV,bench_finder_pass1_4t,binary,3,barrier_lut16_p1,23.405218,17428480
+CSV,bench_finder_pass1_4t,binary,3,overlapped_lut16_p1,21.910902,17428480
+CSV,bench_finder_pass1_4t,binary,4,barrier_scalar_p1,23.135738,17428480
+CSV,bench_finder_pass1_4t,binary,4,barrier_lut16_p1,25.631919,17428480
+CSV,bench_finder_pass1_4t,binary,4,overlapped_lut16_p1,21.496182,17428480
+CSV,bench_finder_pass1_4t,binary,5,barrier_scalar_p1,23.131882,17428480
+CSV,bench_finder_pass1_4t,binary,5,barrier_lut16_p1,23.573440,17428480
+CSV,bench_finder_pass1_4t,binary,5,overlapped_lut16_p1,21.263842,17428480
+CSV,bench_finder_pass1_4t,binary,6,barrier_scalar_p1,23.715350,17428480
+CSV,bench_finder_pass1_4t,binary,6,barrier_lut16_p1,22.395645,17428480
+CSV,bench_finder_pass1_4t,binary,6,overlapped_lut16_p1,22.504550,17428480
+CSV,bench_finder_pass1_4t,binary,7,barrier_scalar_p1,22.361709,17428480
+CSV,bench_finder_pass1_4t,binary,7,barrier_lut16_p1,23.113015,17428480
+CSV,bench_finder_pass1_4t,binary,7,overlapped_lut16_p1,21.780680,17428480
+CSV,bench_finder_pass1_4t,binary,8,barrier_scalar_p1,23.961925,17428480
+CSV,bench_finder_pass1_4t,binary,8,barrier_lut16_p1,22.868955,17428480
+CSV,bench_finder_pass1_4t,binary,8,overlapped_lut16_p1,22.373864,17428480
+CSV,bench_finder_pass1_4t,binary,9,barrier_scalar_p1,24.793011,17428480
+CSV,bench_finder_pass1_4t,binary,9,barrier_lut16_p1,23.570117,17428480
+CSV,bench_finder_pass1_4t,binary,9,overlapped_lut16_p1,21.697335,17428480
+CSV,bench_finder_pass1_4t,binary,10,barrier_scalar_p1,22.458873,17428480
+CSV,bench_finder_pass1_4t,binary,10,barrier_lut16_p1,23.140099,17428480
+CSV,bench_finder_pass1_4t,binary,10,overlapped_lut16_p1,21.889827,17428480
+=== bench_finder_1t | source (322317 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+scalar_1t                         9.275      0.035
+lut16_64k_1t                      7.435      0.043
+lut16_32k_nib_1t                  7.471      0.043
+lut16_fallback_1t                 7.523      0.043
+--- paired ratios (num / den, GM [95% CI]) ---
+  lut16_64k_1t             / scalar_1t           : 0.7981 [0.7731, 0.8239]
+  lut16_32k_nib_1t         / scalar_1t           : 0.8322 [0.6969, 0.9938]
+  lut16_fallback_1t        / scalar_1t           : 0.7373 [0.6084, 0.8934]
+CSV,bench_finder_1t,source,0,scalar_1t,9.349117,322317
+CSV,bench_finder_1t,source,0,lut16_64k_1t,7.541788,322317
+CSV,bench_finder_1t,source,0,lut16_32k_nib_1t,7.471260,322317
+CSV,bench_finder_1t,source,0,lut16_fallback_1t,7.851281,322317
+CSV,bench_finder_1t,source,1,scalar_1t,9.274653,322317
+CSV,bench_finder_1t,source,1,lut16_64k_1t,7.225768,322317
+CSV,bench_finder_1t,source,1,lut16_32k_nib_1t,7.583182,322317
+CSV,bench_finder_1t,source,1,lut16_fallback_1t,7.489691,322317
+CSV,bench_finder_1t,source,2,scalar_1t,9.286516,322317
+CSV,bench_finder_1t,source,2,lut16_64k_1t,7.349626,322317
+CSV,bench_finder_1t,source,2,lut16_32k_nib_1t,7.360150,322317
+CSV,bench_finder_1t,source,2,lut16_fallback_1t,7.440131,322317
+CSV,bench_finder_1t,source,3,scalar_1t,9.305394,322317
+CSV,bench_finder_1t,source,3,lut16_64k_1t,7.434797,322317
+CSV,bench_finder_1t,source,3,lut16_32k_nib_1t,7.413781,322317
+CSV,bench_finder_1t,source,3,lut16_fallback_1t,7.708299,322317
+CSV,bench_finder_1t,source,4,scalar_1t,9.229183,322317
+CSV,bench_finder_1t,source,4,lut16_64k_1t,7.501558,322317
+CSV,bench_finder_1t,source,4,lut16_32k_nib_1t,15.924484,322317
+CSV,bench_finder_1t,source,4,lut16_fallback_1t,7.522733,322317
+CSV,bench_finder_1t,source,5,scalar_1t,21.440483,322317
+CSV,bench_finder_1t,source,5,lut16_64k_1t,18.173041,322317
+CSV,bench_finder_1t,source,5,lut16_32k_nib_1t,17.282383,322317
+CSV,bench_finder_1t,source,5,lut16_fallback_1t,14.734365,322317
+CSV,bench_finder_1t,source,6,scalar_1t,23.863719,322317
+CSV,bench_finder_1t,source,6,lut16_64k_1t,16.833015,322317
+CSV,bench_finder_1t,source,6,lut16_32k_nib_1t,13.485650,322317
+CSV,bench_finder_1t,source,6,lut16_fallback_1t,7.543378,322317
+CSV,bench_finder_1t,source,7,scalar_1t,9.247659,322317
+CSV,bench_finder_1t,source,7,lut16_64k_1t,7.361345,322317
+CSV,bench_finder_1t,source,7,lut16_32k_nib_1t,7.166041,322317
+CSV,bench_finder_1t,source,7,lut16_fallback_1t,7.507239,322317
+CSV,bench_finder_1t,source,8,scalar_1t,9.057209,322317
+CSV,bench_finder_1t,source,8,lut16_64k_1t,7.279848,322317
+CSV,bench_finder_1t,source,8,lut16_32k_nib_1t,7.411694,322317
+CSV,bench_finder_1t,source,8,lut16_fallback_1t,7.292175,322317
+CSV,bench_finder_1t,source,9,scalar_1t,9.101474,322317
+CSV,bench_finder_1t,source,9,lut16_64k_1t,7.368443,322317
+CSV,bench_finder_1t,source,9,lut16_32k_nib_1t,7.511599,322317
+CSV,bench_finder_1t,source,9,lut16_fallback_1t,7.538236,322317
+CSV,bench_finder_1t,source,10,scalar_1t,9.115897,322317
+CSV,bench_finder_1t,source,10,lut16_64k_1t,7.623073,322317
+CSV,bench_finder_1t,source,10,lut16_32k_nib_1t,7.122377,322317
+CSV,bench_finder_1t,source,10,lut16_fallback_1t,7.392796,322317
+=== bench_finder_4t | source (322317 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+scalar_4t                         5.867      0.055
+lut16_64k_4t                      5.185      0.062
+lut16_32k_nib_4t                  4.834      0.067
+--- paired ratios (num / den, GM [95% CI]) ---
+  lut16_64k_4t             / scalar_4t           : 0.8732 [0.8403, 0.9074]
+  lut16_32k_nib_4t         / scalar_4t           : 0.8542 [0.7871, 0.9270]
+CSV,bench_finder_4t,source,0,scalar_4t,5.883995,322317
+CSV,bench_finder_4t,source,0,lut16_64k_4t,5.351615,322317
+CSV,bench_finder_4t,source,0,lut16_32k_nib_4t,4.704874,322317
+CSV,bench_finder_4t,source,1,scalar_4t,4.155032,322317
+CSV,bench_finder_4t,source,1,lut16_64k_4t,3.875430,322317
+CSV,bench_finder_4t,source,1,lut16_32k_nib_4t,4.949214,322317
+CSV,bench_finder_4t,source,2,scalar_4t,5.886087,322317
+CSV,bench_finder_4t,source,2,lut16_64k_4t,4.836479,322317
+CSV,bench_finder_4t,source,2,lut16_32k_nib_4t,4.428257,322317
+CSV,bench_finder_4t,source,3,scalar_4t,5.927780,322317
+CSV,bench_finder_4t,source,3,lut16_64k_4t,5.254706,322317
+CSV,bench_finder_4t,source,3,lut16_32k_nib_4t,4.825323,322317
+CSV,bench_finder_4t,source,4,scalar_4t,6.234457,322317
+CSV,bench_finder_4t,source,4,lut16_64k_4t,5.350841,322317
+CSV,bench_finder_4t,source,4,lut16_32k_nib_4t,4.833640,322317
+CSV,bench_finder_4t,source,5,scalar_4t,5.694109,322317
+CSV,bench_finder_4t,source,5,lut16_64k_4t,4.321655,322317
+CSV,bench_finder_4t,source,5,lut16_32k_nib_4t,4.832030,322317
+CSV,bench_finder_4t,source,6,scalar_4t,5.819493,322317
+CSV,bench_finder_4t,source,6,lut16_64k_4t,5.140143,322317
+CSV,bench_finder_4t,source,6,lut16_32k_nib_4t,5.078569,322317
+CSV,bench_finder_4t,source,7,scalar_4t,5.830115,322317
+CSV,bench_finder_4t,source,7,lut16_64k_4t,5.333154,322317
+CSV,bench_finder_4t,source,7,lut16_32k_nib_4t,5.091363,322317
+CSV,bench_finder_4t,source,8,scalar_4t,5.924743,322317
+CSV,bench_finder_4t,source,8,lut16_64k_4t,5.240891,322317
+CSV,bench_finder_4t,source,8,lut16_32k_nib_4t,4.757571,322317
+CSV,bench_finder_4t,source,9,scalar_4t,5.822700,322317
+CSV,bench_finder_4t,source,9,lut16_64k_4t,5.185319,322317
+CSV,bench_finder_4t,source,9,lut16_32k_nib_4t,5.003204,322317
+CSV,bench_finder_4t,source,10,scalar_4t,5.867434,322317
+CSV,bench_finder_4t,source,10,lut16_64k_4t,5.153928,322317
+CSV,bench_finder_4t,source,10,lut16_32k_nib_4t,5.137921,322317
+=== bench_finder_pass1_4t | source (1423360 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+barrier_scalar_p1                 8.409      0.169
+barrier_lut16_p1                  7.349      0.194
+overlapped_lut16_p1               6.835      0.208
+--- paired ratios (num / den, GM [95% CI]) ---
+  barrier_lut16_p1         / barrier_scalar_p1   : 0.8636 [0.8158, 0.9141]
+  overlapped_lut16_p1      / barrier_scalar_p1   : 0.8115 [0.7518, 0.8760]
+CSV,bench_finder_pass1_4t,source,0,barrier_scalar_p1,8.966269,1423360
+CSV,bench_finder_pass1_4t,source,0,barrier_lut16_p1,8.211718,1423360
+CSV,bench_finder_pass1_4t,source,0,overlapped_lut16_p1,6.266322,1423360
+CSV,bench_finder_pass1_4t,source,1,barrier_scalar_p1,8.188830,1423360
+CSV,bench_finder_pass1_4t,source,1,barrier_lut16_p1,7.348652,1423360
+CSV,bench_finder_pass1_4t,source,1,overlapped_lut16_p1,6.758314,1423360
+CSV,bench_finder_pass1_4t,source,2,barrier_scalar_p1,9.053321,1423360
+CSV,bench_finder_pass1_4t,source,2,barrier_lut16_p1,7.932647,1423360
+CSV,bench_finder_pass1_4t,source,2,overlapped_lut16_p1,6.423958,1423360
+CSV,bench_finder_pass1_4t,source,3,barrier_scalar_p1,8.362276,1423360
+CSV,bench_finder_pass1_4t,source,3,barrier_lut16_p1,7.199223,1423360
+CSV,bench_finder_pass1_4t,source,3,overlapped_lut16_p1,6.834568,1423360
+CSV,bench_finder_pass1_4t,source,4,barrier_scalar_p1,9.963193,1423360
+CSV,bench_finder_pass1_4t,source,4,barrier_lut16_p1,6.871364,1423360
+CSV,bench_finder_pass1_4t,source,4,overlapped_lut16_p1,9.416757,1423360
+CSV,bench_finder_pass1_4t,source,5,barrier_scalar_p1,9.698992,1423360
+CSV,bench_finder_pass1_4t,source,5,barrier_lut16_p1,8.446451,1423360
+CSV,bench_finder_pass1_4t,source,5,overlapped_lut16_p1,6.754762,1423360
+CSV,bench_finder_pass1_4t,source,6,barrier_scalar_p1,7.990839,1423360
+CSV,bench_finder_pass1_4t,source,6,barrier_lut16_p1,7.668580,1423360
+CSV,bench_finder_pass1_4t,source,6,overlapped_lut16_p1,6.593581,1423360
+CSV,bench_finder_pass1_4t,source,7,barrier_scalar_p1,8.409134,1423360
+CSV,bench_finder_pass1_4t,source,7,barrier_lut16_p1,7.685016,1423360
+CSV,bench_finder_pass1_4t,source,7,overlapped_lut16_p1,7.011682,1423360
+CSV,bench_finder_pass1_4t,source,8,barrier_scalar_p1,8.661046,1423360
+CSV,bench_finder_pass1_4t,source,8,barrier_lut16_p1,7.257821,1423360
+CSV,bench_finder_pass1_4t,source,8,overlapped_lut16_p1,6.874029,1423360
+CSV,bench_finder_pass1_4t,source,9,barrier_scalar_p1,8.261919,1423360
+CSV,bench_finder_pass1_4t,source,9,barrier_lut16_p1,6.950988,1423360
+CSV,bench_finder_pass1_4t,source,9,overlapped_lut16_p1,8.172369,1423360
+CSV,bench_finder_pass1_4t,source,10,barrier_scalar_p1,8.264096,1423360
+CSV,bench_finder_pass1_4t,source,10,barrier_lut16_p1,7.150835,1423360
+CSV,bench_finder_pass1_4t,source,10,overlapped_lut16_p1,6.985462,1423360
+=== bench_finder_1t | stored_4m (3932825 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+scalar_1t                       157.411      0.025
+lut16_64k_1t                    126.179      0.031
+lut16_32k_nib_1t                125.488      0.031
+lut16_fallback_1t               126.400      0.031
+--- paired ratios (num / den, GM [95% CI]) ---
+  lut16_64k_1t             / scalar_1t           : 0.8010 [0.7945, 0.8076]
+  lut16_32k_nib_1t         / scalar_1t           : 0.7948 [0.7859, 0.8038]
+  lut16_fallback_1t        / scalar_1t           : 0.8026 [0.7969, 0.8082]
+CSV,bench_finder_1t,stored_4m,0,scalar_1t,158.176174,3932825
+CSV,bench_finder_1t,stored_4m,0,lut16_64k_1t,127.258663,3932825
+CSV,bench_finder_1t,stored_4m,0,lut16_32k_nib_1t,128.580910,3932825
+CSV,bench_finder_1t,stored_4m,0,lut16_fallback_1t,125.336601,3932825
+CSV,bench_finder_1t,stored_4m,1,scalar_1t,157.334632,3932825
+CSV,bench_finder_1t,stored_4m,1,lut16_64k_1t,125.254704,3932825
+CSV,bench_finder_1t,stored_4m,1,lut16_32k_nib_1t,123.687044,3932825
+CSV,bench_finder_1t,stored_4m,1,lut16_fallback_1t,125.779245,3932825
+CSV,bench_finder_1t,stored_4m,2,scalar_1t,157.143825,3932825
+CSV,bench_finder_1t,stored_4m,2,lut16_64k_1t,126.031824,3932825
+CSV,bench_finder_1t,stored_4m,2,lut16_32k_nib_1t,124.905868,3932825
+CSV,bench_finder_1t,stored_4m,2,lut16_fallback_1t,127.089403,3932825
+CSV,bench_finder_1t,stored_4m,3,scalar_1t,157.184014,3932825
+CSV,bench_finder_1t,stored_4m,3,lut16_64k_1t,127.021859,3932825
+CSV,bench_finder_1t,stored_4m,3,lut16_32k_nib_1t,130.078628,3932825
+CSV,bench_finder_1t,stored_4m,3,lut16_fallback_1t,126.399577,3932825
+CSV,bench_finder_1t,stored_4m,4,scalar_1t,157.379515,3932825
+CSV,bench_finder_1t,stored_4m,4,lut16_64k_1t,126.179447,3932825
+CSV,bench_finder_1t,stored_4m,4,lut16_32k_nib_1t,124.089310,3932825
+CSV,bench_finder_1t,stored_4m,4,lut16_fallback_1t,125.866739,3932825
+CSV,bench_finder_1t,stored_4m,5,scalar_1t,156.567246,3932825
+CSV,bench_finder_1t,stored_4m,5,lut16_64k_1t,125.385592,3932825
+CSV,bench_finder_1t,stored_4m,5,lut16_32k_nib_1t,123.149847,3932825
+CSV,bench_finder_1t,stored_4m,5,lut16_fallback_1t,125.760193,3932825
+CSV,bench_finder_1t,stored_4m,6,scalar_1t,157.577528,3932825
+CSV,bench_finder_1t,stored_4m,6,lut16_64k_1t,124.843747,3932825
+CSV,bench_finder_1t,stored_4m,6,lut16_32k_nib_1t,123.581374,3932825
+CSV,bench_finder_1t,stored_4m,6,lut16_fallback_1t,125.807491,3932825
+CSV,bench_finder_1t,stored_4m,7,scalar_1t,157.410878,3932825
+CSV,bench_finder_1t,stored_4m,7,lut16_64k_1t,127.969094,3932825
+CSV,bench_finder_1t,stored_4m,7,lut16_32k_nib_1t,125.565401,3932825
+CSV,bench_finder_1t,stored_4m,7,lut16_fallback_1t,129.591170,3932825
+CSV,bench_finder_1t,stored_4m,8,scalar_1t,159.240984,3932825
+CSV,bench_finder_1t,stored_4m,8,lut16_64k_1t,128.315670,3932825
+CSV,bench_finder_1t,stored_4m,8,lut16_32k_nib_1t,125.487674,3932825
+CSV,bench_finder_1t,stored_4m,8,lut16_fallback_1t,127.284649,3932825
+CSV,bench_finder_1t,stored_4m,9,scalar_1t,161.363219,3932825
+CSV,bench_finder_1t,stored_4m,9,lut16_64k_1t,125.523536,3932825
+CSV,bench_finder_1t,stored_4m,9,lut16_32k_nib_1t,126.890343,3932825
+CSV,bench_finder_1t,stored_4m,9,lut16_fallback_1t,130.152240,3932825
+CSV,bench_finder_1t,stored_4m,10,scalar_1t,159.478903,3932825
+CSV,bench_finder_1t,stored_4m,10,lut16_64k_1t,129.100044,3932825
+CSV,bench_finder_1t,stored_4m,10,lut16_32k_nib_1t,126.164731,3932825
+CSV,bench_finder_1t,stored_4m,10,lut16_fallback_1t,126.528079,3932825
+=== bench_finder_4t | stored_4m (3932825 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+scalar_4t                        82.726      0.048
+lut16_64k_4t                     71.579      0.055
+lut16_32k_nib_4t                 68.226      0.058
+--- paired ratios (num / den, GM [95% CI]) ---
+  lut16_64k_4t             / scalar_4t           : 0.8994 [0.8439, 0.9586]
+  lut16_32k_nib_4t         / scalar_4t           : 0.9007 [0.7511, 1.0801]
+CSV,bench_finder_4t,stored_4m,0,scalar_4t,82.725595,3932825
+CSV,bench_finder_4t,stored_4m,0,lut16_64k_4t,69.532128,3932825
+CSV,bench_finder_4t,stored_4m,0,lut16_32k_nib_4t,65.352472,3932825
+CSV,bench_finder_4t,stored_4m,1,scalar_4t,75.467376,3932825
+CSV,bench_finder_4t,stored_4m,1,lut16_64k_4t,68.044532,3932825
+CSV,bench_finder_4t,stored_4m,1,lut16_32k_nib_4t,65.824033,3932825
+CSV,bench_finder_4t,stored_4m,2,scalar_4t,97.493587,3932825
+CSV,bench_finder_4t,stored_4m,2,lut16_64k_4t,82.409542,3932825
+CSV,bench_finder_4t,stored_4m,2,lut16_32k_nib_4t,57.941791,3932825
+CSV,bench_finder_4t,stored_4m,3,scalar_4t,82.366168,3932825
+CSV,bench_finder_4t,stored_4m,3,lut16_64k_4t,67.953798,3932825
+CSV,bench_finder_4t,stored_4m,3,lut16_32k_nib_4t,68.512368,3932825
+CSV,bench_finder_4t,stored_4m,4,scalar_4t,83.043556,3932825
+CSV,bench_finder_4t,stored_4m,4,lut16_64k_4t,79.852278,3932825
+CSV,bench_finder_4t,stored_4m,4,lut16_32k_nib_4t,70.416060,3932825
+CSV,bench_finder_4t,stored_4m,5,scalar_4t,83.688850,3932825
+CSV,bench_finder_4t,stored_4m,5,lut16_64k_4t,79.954008,3932825
+CSV,bench_finder_4t,stored_4m,5,lut16_32k_nib_4t,128.244141,3932825
+CSV,bench_finder_4t,stored_4m,6,scalar_4t,96.030937,3932825
+CSV,bench_finder_4t,stored_4m,6,lut16_64k_4t,78.024887,3932825
+CSV,bench_finder_4t,stored_4m,6,lut16_32k_nib_4t,123.533332,3932825
+CSV,bench_finder_4t,stored_4m,7,scalar_4t,85.922169,3932825
+CSV,bench_finder_4t,stored_4m,7,lut16_64k_4t,72.151646,3932825
+CSV,bench_finder_4t,stored_4m,7,lut16_32k_nib_4t,68.225979,3932825
+CSV,bench_finder_4t,stored_4m,8,scalar_4t,72.768784,3932825
+CSV,bench_finder_4t,stored_4m,8,lut16_64k_4t,70.614126,3932825
+CSV,bench_finder_4t,stored_4m,8,lut16_32k_nib_4t,66.372247,3932825
+CSV,bench_finder_4t,stored_4m,9,scalar_4t,81.963651,3932825
+CSV,bench_finder_4t,stored_4m,9,lut16_64k_4t,71.578691,3932825
+CSV,bench_finder_4t,stored_4m,9,lut16_32k_nib_4t,57.237798,3932825
+CSV,bench_finder_4t,stored_4m,10,scalar_4t,63.822421,3932825
+CSV,bench_finder_4t,stored_4m,10,lut16_64k_4t,70.846269,3932825
+CSV,bench_finder_4t,stored_4m,10,lut16_32k_nib_4t,70.163815,3932825

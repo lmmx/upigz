@@ -1,0 +1,240 @@
+=== bench_m0 | wd-64 (59274221 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+resolve_m0_old                   73.284      0.809
+resolve_m0_1x                    83.090      0.713
+resolve_m0_8x                    79.333      0.747
+resolve_m0_8x_mask               80.092      0.740
+resolve_m0_8x_nocount            65.123      0.910
+resolve_m0_strict                89.408      0.663
+--- paired ratios (num / den, GM [95% CI]) ---
+  resolve_m0_1x            / resolve_m0_old      : 1.1311 [1.1134, 1.1491]
+  resolve_m0_8x            / resolve_m0_old      : 1.0736 [1.0532, 1.0943]
+  resolve_m0_8x_mask       / resolve_m0_old      : 1.0873 [1.0670, 1.1081]
+  resolve_m0_8x_nocount    / resolve_m0_old      : 0.9045 [0.8841, 0.9254]
+  resolve_m0_strict        / resolve_m0_old      : 1.2304 [1.2071, 1.2541]
+CSV,bench_m0,wd-64,0,resolve_m0_old,70.619493,59274221
+CSV,bench_m0,wd-64,0,resolve_m0_1x,82.848818,59274221
+CSV,bench_m0,wd-64,0,resolve_m0_8x,75.695506,59274221
+CSV,bench_m0,wd-64,0,resolve_m0_8x_mask,77.577003,59274221
+CSV,bench_m0,wd-64,0,resolve_m0_8x_nocount,67.720417,59274221
+CSV,bench_m0,wd-64,0,resolve_m0_strict,89.442559,59274221
+CSV,bench_m0,wd-64,1,resolve_m0_old,71.738037,59274221
+CSV,bench_m0,wd-64,1,resolve_m0_1x,79.244825,59274221
+CSV,bench_m0,wd-64,1,resolve_m0_8x,73.546633,59274221
+CSV,bench_m0,wd-64,1,resolve_m0_8x_mask,74.030898,59274221
+CSV,bench_m0,wd-64,1,resolve_m0_8x_nocount,64.411113,59274221
+CSV,bench_m0,wd-64,1,resolve_m0_strict,89.433143,59274221
+CSV,bench_m0,wd-64,2,resolve_m0_old,73.284345,59274221
+CSV,bench_m0,wd-64,2,resolve_m0_1x,81.684943,59274221
+CSV,bench_m0,wd-64,2,resolve_m0_8x,77.290957,59274221
+CSV,bench_m0,wd-64,2,resolve_m0_8x_mask,79.050308,59274221
+CSV,bench_m0,wd-64,2,resolve_m0_8x_nocount,65.003595,59274221
+CSV,bench_m0,wd-64,2,resolve_m0_strict,88.865857,59274221
+CSV,bench_m0,wd-64,3,resolve_m0_old,72.261245,59274221
+CSV,bench_m0,wd-64,3,resolve_m0_1x,81.031904,59274221
+CSV,bench_m0,wd-64,3,resolve_m0_8x,74.831552,59274221
+CSV,bench_m0,wd-64,3,resolve_m0_8x_mask,77.308290,59274221
+CSV,bench_m0,wd-64,3,resolve_m0_8x_nocount,65.042009,59274221
+CSV,bench_m0,wd-64,3,resolve_m0_strict,87.686444,59274221
+CSV,bench_m0,wd-64,4,resolve_m0_old,71.331325,59274221
+CSV,bench_m0,wd-64,4,resolve_m0_1x,82.488335,59274221
+CSV,bench_m0,wd-64,4,resolve_m0_8x,78.716882,59274221
+CSV,bench_m0,wd-64,4,resolve_m0_8x_mask,80.092329,59274221
+CSV,bench_m0,wd-64,4,resolve_m0_8x_nocount,64.826832,59274221
+CSV,bench_m0,wd-64,4,resolve_m0_strict,91.246596,59274221
+CSV,bench_m0,wd-64,5,resolve_m0_old,73.793467,59274221
+CSV,bench_m0,wd-64,5,resolve_m0_1x,83.128942,59274221
+CSV,bench_m0,wd-64,5,resolve_m0_8x,79.332897,59274221
+CSV,bench_m0,wd-64,5,resolve_m0_8x_mask,79.827856,59274221
+CSV,bench_m0,wd-64,5,resolve_m0_8x_nocount,64.843732,59274221
+CSV,bench_m0,wd-64,5,resolve_m0_strict,88.637320,59274221
+CSV,bench_m0,wd-64,6,resolve_m0_old,72.887962,59274221
+CSV,bench_m0,wd-64,6,resolve_m0_1x,83.275573,59274221
+CSV,bench_m0,wd-64,6,resolve_m0_8x,79.371240,59274221
+CSV,bench_m0,wd-64,6,resolve_m0_8x_mask,82.121875,59274221
+CSV,bench_m0,wd-64,6,resolve_m0_8x_nocount,67.207230,59274221
+CSV,bench_m0,wd-64,6,resolve_m0_strict,89.408021,59274221
+CSV,bench_m0,wd-64,7,resolve_m0_old,74.984425,59274221
+CSV,bench_m0,wd-64,7,resolve_m0_1x,85.203791,59274221
+CSV,bench_m0,wd-64,7,resolve_m0_8x,83.666266,59274221
+CSV,bench_m0,wd-64,7,resolve_m0_8x_mask,80.714319,59274221
+CSV,bench_m0,wd-64,7,resolve_m0_8x_nocount,68.872566,59274221
+CSV,bench_m0,wd-64,7,resolve_m0_strict,88.285560,59274221
+CSV,bench_m0,wd-64,8,resolve_m0_old,77.495893,59274221
+CSV,bench_m0,wd-64,8,resolve_m0_1x,84.398029,59274221
+CSV,bench_m0,wd-64,8,resolve_m0_8x,81.689931,59274221
+CSV,bench_m0,wd-64,8,resolve_m0_8x_mask,82.227109,59274221
+CSV,bench_m0,wd-64,8,resolve_m0_8x_nocount,66.669119,59274221
+CSV,bench_m0,wd-64,8,resolve_m0_strict,95.963499,59274221
+CSV,bench_m0,wd-64,9,resolve_m0_old,74.652106,59274221
+CSV,bench_m0,wd-64,9,resolve_m0_1x,83.089983,59274221
+CSV,bench_m0,wd-64,9,resolve_m0_8x,79.991923,59274221
+CSV,bench_m0,wd-64,9,resolve_m0_8x_mask,80.905447,59274221
+CSV,bench_m0,wd-64,9,resolve_m0_8x_nocount,65.123328,59274221
+CSV,bench_m0,wd-64,9,resolve_m0_strict,95.735227,59274221
+CSV,bench_m0,wd-64,10,resolve_m0_old,73.864019,59274221
+CSV,bench_m0,wd-64,10,resolve_m0_1x,86.241030,59274221
+CSV,bench_m0,wd-64,10,resolve_m0_8x,82.517565,59274221
+CSV,bench_m0,wd-64,10,resolve_m0_8x_mask,83.724301,59274221
+CSV,bench_m0,wd-64,10,resolve_m0_8x_nocount,70.153870,59274221
+CSV,bench_m0,wd-64,10,resolve_m0_strict,88.258914,59274221
+=== bench_m0 | source (1028522 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+resolve_m0_old                    1.813      0.567
+resolve_m0_1x                     0.853      1.205
+resolve_m0_8x                     0.599      1.718
+resolve_m0_8x_mask                0.602      1.707
+resolve_m0_8x_nocount             1.610      0.639
+resolve_m0_strict                 2.039      0.504
+--- paired ratios (num / den, GM [95% CI]) ---
+  resolve_m0_1x            / resolve_m0_old      : 0.4734 [0.4347, 0.5156]
+  resolve_m0_8x            / resolve_m0_old      : 0.3598 [0.3157, 0.4102]
+  resolve_m0_8x_mask       / resolve_m0_old      : 0.3388 [0.3072, 0.3737]
+  resolve_m0_8x_nocount    / resolve_m0_old      : 0.9047 [0.8553, 0.9569]
+  resolve_m0_strict        / resolve_m0_old      : 1.1202 [1.0829, 1.1587]
+CSV,bench_m0,source,0,resolve_m0_old,1.815384,1028522
+CSV,bench_m0,source,0,resolve_m0_1x,0.826343,1028522
+CSV,bench_m0,source,0,resolve_m0_8x,0.583638,1028522
+CSV,bench_m0,source,0,resolve_m0_8x_mask,0.692445,1028522
+CSV,bench_m0,source,0,resolve_m0_8x_nocount,1.595146,1028522
+CSV,bench_m0,source,0,resolve_m0_strict,2.012844,1028522
+CSV,bench_m0,source,1,resolve_m0_old,1.793464,1028522
+CSV,bench_m0,source,1,resolve_m0_1x,1.167462,1028522
+CSV,bench_m0,source,1,resolve_m0_8x,0.545547,1028522
+CSV,bench_m0,source,1,resolve_m0_8x_mask,0.596766,1028522
+CSV,bench_m0,source,1,resolve_m0_8x_nocount,1.609684,1028522
+CSV,bench_m0,source,1,resolve_m0_strict,2.060104,1028522
+CSV,bench_m0,source,2,resolve_m0_old,1.813080,1028522
+CSV,bench_m0,source,2,resolve_m0_1x,0.792552,1028522
+CSV,bench_m0,source,2,resolve_m0_8x,0.701923,1028522
+CSV,bench_m0,source,2,resolve_m0_8x_mask,0.648709,1028522
+CSV,bench_m0,source,2,resolve_m0_8x_nocount,1.649081,1028522
+CSV,bench_m0,source,2,resolve_m0_strict,2.045298,1028522
+CSV,bench_m0,source,3,resolve_m0_old,1.860347,1028522
+CSV,bench_m0,source,3,resolve_m0_1x,0.853345,1028522
+CSV,bench_m0,source,3,resolve_m0_8x,0.598560,1028522
+CSV,bench_m0,source,3,resolve_m0_8x_mask,0.580787,1028522
+CSV,bench_m0,source,3,resolve_m0_8x_nocount,1.837059,1028522
+CSV,bench_m0,source,3,resolve_m0_strict,2.041600,1028522
+CSV,bench_m0,source,4,resolve_m0_old,1.786215,1028522
+CSV,bench_m0,source,4,resolve_m0_1x,0.896089,1028522
+CSV,bench_m0,source,4,resolve_m0_8x,0.613808,1028522
+CSV,bench_m0,source,4,resolve_m0_8x_mask,0.544321,1028522
+CSV,bench_m0,source,4,resolve_m0_8x_nocount,1.756835,1028522
+CSV,bench_m0,source,4,resolve_m0_strict,2.018651,1028522
+CSV,bench_m0,source,5,resolve_m0_old,1.996598,1028522
+CSV,bench_m0,source,5,resolve_m0_1x,0.790437,1028522
+CSV,bench_m0,source,5,resolve_m0_8x,0.547363,1028522
+CSV,bench_m0,source,5,resolve_m0_8x_mask,0.542608,1028522
+CSV,bench_m0,source,5,resolve_m0_8x_nocount,1.606487,1028522
+CSV,bench_m0,source,5,resolve_m0_strict,1.996000,1028522
+CSV,bench_m0,source,6,resolve_m0_old,1.968714,1028522
+CSV,bench_m0,source,6,resolve_m0_1x,0.879671,1028522
+CSV,bench_m0,source,6,resolve_m0_8x,0.894396,1028522
+CSV,bench_m0,source,6,resolve_m0_8x_mask,0.630488,1028522
+CSV,bench_m0,source,6,resolve_m0_8x_nocount,1.558402,1028522
+CSV,bench_m0,source,6,resolve_m0_strict,2.140521,1028522
+CSV,bench_m0,source,7,resolve_m0_old,1.732453,1028522
+CSV,bench_m0,source,7,resolve_m0_1x,0.872594,1028522
+CSV,bench_m0,source,7,resolve_m0_8x,0.796347,1028522
+CSV,bench_m0,source,7,resolve_m0_8x_mask,0.833612,1028522
+CSV,bench_m0,source,7,resolve_m0_8x_nocount,1.653600,1028522
+CSV,bench_m0,source,7,resolve_m0_strict,2.039156,1028522
+CSV,bench_m0,source,8,resolve_m0_old,1.771409,1028522
+CSV,bench_m0,source,8,resolve_m0_1x,0.876887,1028522
+CSV,bench_m0,source,8,resolve_m0_8x,0.579031,1028522
+CSV,bench_m0,source,8,resolve_m0_8x_mask,0.613262,1028522
+CSV,bench_m0,source,8,resolve_m0_8x_nocount,1.599999,1028522
+CSV,bench_m0,source,8,resolve_m0_strict,2.164706,1028522
+CSV,bench_m0,source,9,resolve_m0_old,1.802698,1028522
+CSV,bench_m0,source,9,resolve_m0_1x,0.839153,1028522
+CSV,bench_m0,source,9,resolve_m0_8x,0.596629,1028522
+CSV,bench_m0,source,9,resolve_m0_8x_mask,0.602426,1028522
+CSV,bench_m0,source,9,resolve_m0_8x_nocount,1.527609,1028522
+CSV,bench_m0,source,9,resolve_m0_strict,2.036899,1028522
+CSV,bench_m0,source,10,resolve_m0_old,1.837922,1028522
+CSV,bench_m0,source,10,resolve_m0_1x,0.804058,1028522
+CSV,bench_m0,source,10,resolve_m0_8x,0.927817,1028522
+CSV,bench_m0,source,10,resolve_m0_8x_mask,0.593332,1028522
+CSV,bench_m0,source,10,resolve_m0_8x_nocount,1.883494,1028522
+CSV,bench_m0,source,10,resolve_m0_strict,2.034870,1028522
+=== bench_m0 | binary (16625115 B, 11 rounds, round 0 dropped) ===
+arm                              med_ms       GB/s
+resolve_m0_old                   21.146      0.786
+resolve_m0_1x                    20.618      0.806
+resolve_m0_8x                    20.634      0.806
+resolve_m0_8x_mask               21.763      0.764
+resolve_m0_8x_nocount            14.777      1.125
+resolve_m0_strict                24.212      0.687
+--- paired ratios (num / den, GM [95% CI]) ---
+  resolve_m0_1x            / resolve_m0_old      : 0.9396 [0.8544, 1.0334]
+  resolve_m0_8x            / resolve_m0_old      : 0.9291 [0.8427, 1.0243]
+  resolve_m0_8x_mask       / resolve_m0_old      : 0.9703 [0.8486, 1.1094]
+  resolve_m0_8x_nocount    / resolve_m0_old      : 0.6919 [0.5953, 0.8042]
+  resolve_m0_strict        / resolve_m0_old      : 1.0855 [0.9696, 1.2153]
+CSV,bench_m0,binary,0,resolve_m0_old,20.681314,16625115
+CSV,bench_m0,binary,0,resolve_m0_1x,21.669089,16625115
+CSV,bench_m0,binary,0,resolve_m0_8x,20.660158,16625115
+CSV,bench_m0,binary,0,resolve_m0_8x_mask,21.852419,16625115
+CSV,bench_m0,binary,0,resolve_m0_8x_nocount,15.927187,16625115
+CSV,bench_m0,binary,0,resolve_m0_strict,26.321998,16625115
+CSV,bench_m0,binary,1,resolve_m0_old,29.416132,16625115
+CSV,bench_m0,binary,1,resolve_m0_1x,22.515468,16625115
+CSV,bench_m0,binary,1,resolve_m0_8x,20.298222,16625115
+CSV,bench_m0,binary,1,resolve_m0_8x_mask,21.927359,16625115
+CSV,bench_m0,binary,1,resolve_m0_8x_nocount,14.624275,16625115
+CSV,bench_m0,binary,1,resolve_m0_strict,24.980741,16625115
+CSV,bench_m0,binary,2,resolve_m0_old,31.335337,16625115
+CSV,bench_m0,binary,2,resolve_m0_1x,30.285829,16625115
+CSV,bench_m0,binary,2,resolve_m0_8x,27.133412,16625115
+CSV,bench_m0,binary,2,resolve_m0_8x_mask,24.678880,16625115
+CSV,bench_m0,binary,2,resolve_m0_8x_nocount,17.183828,16625115
+CSV,bench_m0,binary,2,resolve_m0_strict,27.533147,16625115
+CSV,bench_m0,binary,3,resolve_m0_old,21.477031,16625115
+CSV,bench_m0,binary,3,resolve_m0_1x,21.767901,16625115
+CSV,bench_m0,binary,3,resolve_m0_8x,19.383257,16625115
+CSV,bench_m0,binary,3,resolve_m0_8x_mask,27.623604,16625115
+CSV,bench_m0,binary,3,resolve_m0_8x_nocount,21.821626,16625115
+CSV,bench_m0,binary,3,resolve_m0_strict,23.435763,16625115
+CSV,bench_m0,binary,4,resolve_m0_old,21.391679,16625115
+CSV,bench_m0,binary,4,resolve_m0_1x,19.980995,16625115
+CSV,bench_m0,binary,4,resolve_m0_8x,20.063264,16625115
+CSV,bench_m0,binary,4,resolve_m0_8x_mask,19.721619,16625115
+CSV,bench_m0,binary,4,resolve_m0_8x_nocount,14.547294,16625115
+CSV,bench_m0,binary,4,resolve_m0_strict,25.695117,16625115
+CSV,bench_m0,binary,5,resolve_m0_old,19.800018,16625115
+CSV,bench_m0,binary,5,resolve_m0_1x,20.618146,16625115
+CSV,bench_m0,binary,5,resolve_m0_8x,20.633771,16625115
+CSV,bench_m0,binary,5,resolve_m0_8x_mask,20.273266,16625115
+CSV,bench_m0,binary,5,resolve_m0_8x_nocount,14.250245,16625115
+CSV,bench_m0,binary,5,resolve_m0_strict,23.921938,16625115
+CSV,bench_m0,binary,6,resolve_m0_old,20.134857,16625115
+CSV,bench_m0,binary,6,resolve_m0_1x,20.136506,16625115
+CSV,bench_m0,binary,6,resolve_m0_8x,20.725879,16625115
+CSV,bench_m0,binary,6,resolve_m0_8x_mask,21.437371,16625115
+CSV,bench_m0,binary,6,resolve_m0_8x_nocount,14.738652,16625115
+CSV,bench_m0,binary,6,resolve_m0_strict,24.211890,16625115
+CSV,bench_m0,binary,7,resolve_m0_old,21.145708,16625115
+CSV,bench_m0,binary,7,resolve_m0_1x,19.859790,16625115
+CSV,bench_m0,binary,7,resolve_m0_8x,22.232948,16625115
+CSV,bench_m0,binary,7,resolve_m0_8x_mask,21.763414,16625115
+CSV,bench_m0,binary,7,resolve_m0_8x_nocount,17.768283,16625115
+CSV,bench_m0,binary,7,resolve_m0_strict,25.218762,16625115
+CSV,bench_m0,binary,8,resolve_m0_old,20.140545,16625115
+CSV,bench_m0,binary,8,resolve_m0_1x,19.067198,16625115
+CSV,bench_m0,binary,8,resolve_m0_8x,20.186266,16625115
+CSV,bench_m0,binary,8,resolve_m0_8x_mask,24.279708,16625115
+CSV,bench_m0,binary,8,resolve_m0_8x_nocount,14.891488,16625115
+CSV,bench_m0,binary,8,resolve_m0_strict,23.269008,16625115
+CSV,bench_m0,binary,9,resolve_m0_old,19.605022,16625115
+CSV,bench_m0,binary,9,resolve_m0_1x,21.353505,16625115
+CSV,bench_m0,binary,9,resolve_m0_8x,20.628523,16625115
+CSV,bench_m0,binary,9,resolve_m0_8x_mask,20.771181,16625115
+CSV,bench_m0,binary,9,resolve_m0_8x_nocount,14.776574,16625115
+CSV,bench_m0,binary,9,resolve_m0_strict,24.170687,16625115
+CSV,bench_m0,binary,10,resolve_m0_old,28.482660,16625115
+CSV,bench_m0,binary,10,resolve_m0_1x,19.397262,16625115
+CSV,bench_m0,binary,10,resolve_m0_8x,21.105437,16625115
+CSV,bench_m0,binary,10,resolve_m0_8x_mask,19.387994,16625115
+CSV,bench_m0,binary,10,resolve_m0_8x_nocount,13.854821,16625115
+CSV,bench_m0,binary,10,resolve_m0_strict,22.856627,16625115

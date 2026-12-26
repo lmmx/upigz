@@ -1,0 +1,42 @@
+=== SAFE ===
+  w2_kernel_finder::resolve_m0::resolve_m0_old                       insns=  47 panics= 2 jbe= 1 cmov= 0 vmovdqu= 0
+  w2_kernel_finder::resolve_m0::resolve_m0_branchless_1x             insns= 219 panics= 1 jbe= 0 cmov= 1 vmovdqu= 1
+  w2_kernel_finder::resolve_m0::resolve_m0_branchless_8x             insns= 150 panics= 1 jbe= 0 cmov= 7 vmovdqu= 1
+  w2_kernel_finder::resolve_m0::resolve_m0_branchless_8x_gp          insns= 812 panics= 1 jbe= 0 cmov= 7 vmovdqu= 3
+  w2_kernel_finder::resolve_m0::resolve_m0_fastskip_8x               insns= 184 panics= 1 jbe= 0 cmov= 7 vmovdqu= 1
+  w2_kernel_finder::resolve_m0::resolve_m0_hoisted_guarded           insns=  78 panics= 1 jbe= 3 cmov= 0 vmovdqu= 0
+  w2_kernel_finder::resolve_m0::resolve_m0_branchless_8x_nocount     insns= 196 panics= 1 jbe=15 cmov= 0 vmovdqu= 0
+  w2_kernel_finder::resolve_m0::resolve_m0_branchless_strict         insns= 276 panics= 0 jbe= 7 cmov= 0 vmovdqu= 1
+  <w2_kernel_finder::fast::Decoder>::body::<u8>                      insns= 971 panics=39 jbe= 5 cmov=12 vmovdqu= 0
+  <w2_kernel_finder::fast::Decoder>::body::<u16>                     insns=1003 panics=39 jbe= 6 cmov=12 vmovdqu= 0
+  <w2_kernel_finder::fast_bce::Decoder>::body::<u8>                  insns=1099 panics=22 jbe= 9 cmov=16 vmovdqu=20
+  <w2_kernel_finder::fast_bce::Decoder>::body::<u16>                 insns=1052 panics=20 jbe=12 cmov=16 vmovdqu=14
+  <w2_kernel_finder::fast_multilit::DecoderMultiLit>::body::<u8>     insns=1101 panics=24 jbe= 6 cmov=13 vmovdqu=24
+  <w2_kernel_finder::m3_bce::M3Decoder>::body_tokens_only_old        insns= 492 panics= 8 jbe= 2 cmov= 2 vmovdqu= 0
+  <w2_kernel_finder::m3_bce::M3Decoder>::body_tokens_only_bce        insns= 477 panics= 6 jbe= 2 cmov= 3 vmovdqu= 0
+  w2_kernel_finder::m3_bce::replay_u8_fast_old                       insns= 861 panics=37 jbe= 6 cmov= 9 vmovdqu= 0
+  w2_kernel_finder::m3_bce::replay_u8_fast_bce                       insns=1041 panics=29 jbe=15 cmov=16 vmovdqu=32
+  w2_kernel_finder::lut_finder::lut_find_block                       insns= 232 panics= 3 jbe= 0 cmov= 4 vmovdqu= 0
+  w2_kernel_finder::lut_finder::lut_find_block_nibble                insns= 241 panics= 3 jbe= 0 cmov= 4 vmovdqu= 0
+  w2_kernel_finder::par::find_block                                  insns= 156 panics= 1 jbe= 0 cmov= 0 vmovdqu= 0
+=== UNCHECKED ===
+  w2_kernel_finder::resolve_m0::resolve_m0_old                       insns=  47 panics= 2 jbe= 1 cmov= 0 vmovdqu= 0
+  w2_kernel_finder::resolve_m0::resolve_m0_branchless_1x             insns= 219 panics= 1 jbe= 0 cmov= 1 vmovdqu= 1
+  w2_kernel_finder::resolve_m0::resolve_m0_branchless_8x             insns= 150 panics= 1 jbe= 0 cmov= 7 vmovdqu= 1
+  w2_kernel_finder::resolve_m0::resolve_m0_branchless_8x_gp          insns= 812 panics= 1 jbe= 0 cmov= 7 vmovdqu= 3
+  w2_kernel_finder::resolve_m0::resolve_m0_fastskip_8x               insns= 184 panics= 1 jbe= 0 cmov= 7 vmovdqu= 1
+  w2_kernel_finder::resolve_m0::resolve_m0_hoisted_guarded           insns=  78 panics= 1 jbe= 3 cmov= 0 vmovdqu= 0
+  w2_kernel_finder::resolve_m0::resolve_m0_branchless_8x_nocount     insns= 196 panics= 1 jbe=15 cmov= 0 vmovdqu= 0
+  w2_kernel_finder::resolve_m0::resolve_m0_branchless_strict         insns= 276 panics= 0 jbe= 7 cmov= 0 vmovdqu= 1
+  <w2_kernel_finder::fast::Decoder>::body::<u8>                      insns= 681 panics= 5 jbe= 4 cmov= 7 vmovdqu= 5
+  <w2_kernel_finder::fast::Decoder>::body::<u16>                     insns= 730 panics= 5 jbe= 7 cmov= 7 vmovdqu= 7
+  <w2_kernel_finder::fast_bce::Decoder>::body::<u8>                  insns=1042 panics=16 jbe=10 cmov=16 vmovdqu=20
+  <w2_kernel_finder::fast_bce::Decoder>::body::<u16>                 insns=1016 panics=14 jbe=10 cmov=16 vmovdqu=16
+  <w2_kernel_finder::fast_multilit::DecoderMultiLit>::body::<u8>     insns=1101 panics=24 jbe= 6 cmov=13 vmovdqu=24
+  <w2_kernel_finder::m3_bce::M3Decoder>::body_tokens_only_old        insns= 437 panics= 2 jbe= 2 cmov= 2 vmovdqu= 0
+  <w2_kernel_finder::m3_bce::M3Decoder>::body_tokens_only_bce        insns= 423 panics= 0 jbe= 2 cmov= 3 vmovdqu= 0
+  w2_kernel_finder::m3_bce::replay_u8_fast_old                       insns= 861 panics=37 jbe= 6 cmov= 9 vmovdqu= 0
+  w2_kernel_finder::m3_bce::replay_u8_fast_bce                       insns=1041 panics=29 jbe=15 cmov=16 vmovdqu=32
+  w2_kernel_finder::lut_finder::lut_find_block                       insns= 232 panics= 3 jbe= 0 cmov= 4 vmovdqu= 0
+  w2_kernel_finder::lut_finder::lut_find_block_nibble                insns= 241 panics= 3 jbe= 0 cmov= 4 vmovdqu= 0
+  w2_kernel_finder::par::find_block                                  insns= 156 panics= 1 jbe= 0 cmov= 0 vmovdqu= 0
