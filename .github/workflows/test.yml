@@ -65,6 +65,10 @@ jobs:
         run: |
           python3 -m unittest discover -s .github/coordination
           python3 .github/coordination/test_codex_route.py
+      # the attribution gate (no-ai-attribution.yml) on scratch commits, compliant and not, and
+      # the workflow's own shape: a PR can't quietly make the required check skippable
+      - name: The attribution gate
+        run: python3 .github/test_ai_attribution.py
       # bench/submit.sh against a scratch origin and a stand-in for gh
       - name: Submission tests
         run: python3 bench/test_submit.py
