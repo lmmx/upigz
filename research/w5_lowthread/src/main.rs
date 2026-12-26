@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! Wave 5 Low-Thread Composition (`1T` & `2T`) benchmark & verification driver.
 //!
-//! Zero `unsafe`. Zero hardcoded `/home/antigravity` paths — reads `UPIGZ_CORPORA` env var.
+//! Zero `unsafe`. Reads `UPIGZ_CORPORA` from the environment.
 
 use std::env;
 use std::fs;

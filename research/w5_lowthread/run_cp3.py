@@ -12,7 +12,7 @@ Runs:
 5. Indicative cloud VM shuffled paired A/B (round 0 dropped, log-GM + 95% t-CI)
    for main matrix, f* sweep, and B(2) sweep.
 
-Never hardcodes /home/antigravity paths; reads UPIGZ_CORPORA and CARGO_TARGET_DIR.
+Reads UPIGZ_CORPORA and CARGO_TARGET_DIR from the environment.
 """
 
 from __future__ import annotations
@@ -156,26 +156,27 @@ def collect_objdump() -> dict:
         funcs[cur_name] = cur_lines
 
     patterns = [
-        "DirectDecoder::body_u8",
-        "DirectDecoder::tables",
-        "TokenDecoder::body_tokens",
-        "TokenDecoder::body_direct_u8",
-        "replay_prefix_bce_inner",
+        "DirectDecoder>::body_u8::<false",
+        "DirectDecoder>::body_u8::<true",
+        "DirectDecoder>::tables",
+        "TokenDecoder>::body_tokens::<false, false>",
+        "TokenDecoder>::body_tokens::<true, false>",
+        "TokenDecoder>::body_direct_u8",
+        "TokenDecoder>::tables_opt",
         "replay_prefix_bce_crc_stripe",
         "window_is_concrete_early_exit",
         "copy_overlap_l2",
         "body_tokens_only_slab",
-        "replay_slab_bce_crc_sink_inner",
+        "replay_slab_bce_crc_sink::<",
         "replay_slab_into_vec",
         "lut_find_block_nibble",
         "resolve_phi_valid",
+        "body_tokens_fused_lin_bce",
     ]
     out = {}
     for pat in patterns:
-        matches = [n for n in funcs if pat in n and "upigz_w5_lowthread" in n or (pat in ("lut_find_block_nibble", "resolve_phi_valid") and pat in n)]
-        if not matches:
-            matches = [n for n in funcs if pat in n]
-        for sym in matches[:2]:
+        matches = [n for n in funcs if pat in n]
+        for sym in matches[:1]:
             lines = funcs[sym]
             insn_lines = [l for l in lines if re.match(r"^\s+[0-9a-f]+:", l)]
             text = "\n".join(insn_lines)
