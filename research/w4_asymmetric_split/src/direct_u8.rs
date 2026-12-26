@@ -230,8 +230,55 @@ fn build_opt<F: Fn(usize, u32) -> u32 + Copy>(
         cur_end <<= 1;
     }
 
-    // Overflow codes > bits (rare): delegate cleanly to build_slow.
-    build_slow(table, lens, bits, entry)
+    let mut cnt = count;
+    let mut cur_end_l = 1usize << len;
+    let mut prefix = usize::MAX;
+    let mut sub_start = 0usize;
+    let mut sub_bits = 0u32;
+    let mut next_sub = main;
+    loop {
+        while cnt[len] == 0 {
+            len += 1;
+            cur_end_l <<= 1;
+            if len > 15 {
+                return Err("bad code");
+            }
+        }
+        let p = cw & (main - 1);
+        if p != prefix {
+            prefix = p;
+            sub_start = next_sub;
+            sub_bits = len as u32 - bits;
+            let mut used = cnt[len] as u32;
+            while used < (1 << sub_bits) {
+                sub_bits += 1;
+                if bits + sub_bits > 15 {
+                    return Err("bad code");
+                }
+                used = (used << 1) + cnt[(bits + sub_bits) as usize] as u32;
+            }
+            next_sub = sub_start + (1 << sub_bits);
+            if next_sub > table.len() {
+                return Err("table overflow");
+            }
+            table[p] = EXC | SUB | ((sub_start as u32) << 16) | (sub_bits << 8) | bits;
+        }
+        let e = entry(sorted[i] as usize, len as u32 - bits);
+        i += 1;
+        cnt[len] -= 1;
+        let stride = 1usize << (len as u32 - bits);
+        let mut j = cw >> bits;
+        while j < (1 << sub_bits) {
+            table[sub_start + j] = e;
+            j += stride;
+        }
+        if cw == cur_end_l - 1 {
+            return Ok(());
+        }
+        let bit = 1usize << (usize::BITS - 1 - (cw ^ (cur_end_l - 1)).leading_zeros());
+        cw &= bit - 1;
+        cw |= bit;
+    }
 }
 
 #[inline(always)]

@@ -1,0 +1,15 @@
+ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0
+SPECTEST_SUMMARY streams=600 short_lt32k=360 checks=3000 failures=0
+CORPUS_OK wd-64                raw=  67098931 fresh_splits=1/1 fp_ret=0 fp_fb=0 c1_fb=0 tok_BB=0.099 | stream_splits=1/1 fp_ret=0 fp_fb=0 c1_fb=0
+CORPUS_OK wd-256               raw= 268385295 fresh_splits=1/1 fp_ret=0 fp_fb=0 c1_fb=0 tok_BB=0.097 | stream_splits=5/5 fp_ret=0 fp_fb=0 c1_fb=0
+CORPUS_OK source-small         raw=    849920 fresh_splits=0/0 fp_ret=0 fp_fb=0 c1_fb=0 tok_BB=0.000 | stream_splits=0/0 fp_ret=0 fp_fb=0 c1_fb=0
+CORPUS_OK source-32            raw=  35891200 fresh_splits=1/1 fp_ret=0 fp_fb=0 c1_fb=0 tok_BB=0.124 | stream_splits=1/1 fp_ret=0 fp_fb=0 c1_fb=0
+CORPUS_OK binary-32            raw=  33730560 fresh_splits=1/1 fp_ret=0 fp_fb=0 c1_fb=0 tok_BB=0.269 | stream_splits=2/2 fp_ret=0 fp_fb=0 c1_fb=0
+CORPUS_OK heldout-wd-tail      raw=  67088724 fresh_splits=1/1 fp_ret=0 fp_fb=0 c1_fb=0 tok_BB=0.097 | stream_splits=1/1 fp_ret=0 fp_fb=0 c1_fb=0
+CORPUS_OK heldout-docs         raw=  33720320 fresh_splits=0/1 fp_ret=0 fp_fb=0 c1_fb=1 tok_BB=0.000 | stream_splits=2/2 fp_ret=3 fp_fb=0 c1_fb=0
+CORPUS_OK heldout-elf-l9       raw=  25538560 fresh_splits=1/1 fp_ret=0 fp_fb=0 c1_fb=0 tok_BB=0.212 | stream_splits=1/1 fp_ret=0 fp_fb=0 c1_fb=0
+CORPUS_OK heldout-logs-l1      raw=  33554432 fresh_splits=1/1 fp_ret=0 fp_fb=0 c1_fb=0 tok_BB=0.183 | stream_splits=1/1 fp_ret=0 fp_fb=0 c1_fb=0
+CORPUS_OK heldout-small-1m     raw=   1048576 fresh_splits=0/0 fp_ret=0 fp_fb=0 c1_fb=0 tok_BB=0.000 | stream_splits=0/0 fp_ret=0 fp_fb=0 c1_fb=0
+CORPUS_OK heldout-multimember  raw=   2097154 fresh_splits=0/5 fp_ret=0 fp_fb=0 c1_fb=5 tok_BB=0.000 | stream_splits=0/5 fp_ret=0 fp_fb=0 c1_fb=5
+CORPUS_OK heldout-stored       raw=   4194304 fresh_splits=0/1 fp_ret=0 fp_fb=0 c1_fb=1 tok_BB=0.000 | stream_splits=0/1 fp_ret=0 fp_fb=0 c1_fb=1
+CORPUS_SUMMARY checks=60 status=PASS
