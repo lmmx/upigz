@@ -1,0 +1,22 @@
+ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0
+INVALID_PARITY_SUMMARY cases=18 status=PASS
+SPECTEST_SUMMARY streams=1000 short_lt32k=700 checks=6000 failures=0
+  [corpus PASS] wd-64                gz=  10152896 raw=   67098931
+  [corpus PASS] wd-256               gz=  40095641 raw=  268385295
+  [corpus PASS] source-small         gz=    238026 raw=     849920
+  [corpus PASS] source-32            gz=   6597558 raw=   35891200
+  [corpus PASS] binary-32            gz=  14674211 raw=   33730560
+  [corpus PASS] heldout-wd-tail      gz=  10082923 raw=   67088724
+  [corpus PASS] heldout-docs         gz=  16814485 raw=   33720320
+  [corpus PASS] heldout-elf-l9       gz=   8625627 raw=   25538560
+  [corpus PASS] heldout-logs-l1      gz=   8390491 raw=   33554432
+  [corpus PASS] heldout-small-1m     gz=    285980 raw=    1048576
+  [corpus PASS] heldout-multimember  gz=    782569 raw=    2097154
+  [corpus PASS] heldout-stored       gz=   4194652 raw=    4194304
+  [corpus PASS] cg_wd-16             gz=   2399093 raw=   16706190
+  [corpus PASS] cg_source-8          gz=   1333137 raw=    8388608
+  [corpus PASS] cg_binary-8          gz=   3500892 raw=    8388608
+  [corpus PASS] cg_heldout-docs-8    gz=   3473493 raw=    8388608
+  [corpus PASS] cg_heldout-elf-l9-8  gz=   2518955 raw=    8388608
+  [corpus PASS] cg_heldout-logs-l1-8 gz=   2104800 raw=    8388608
+CORPORA_SUMMARY corpora=18 checks=540 status=PASS

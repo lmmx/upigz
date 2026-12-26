@@ -2,9 +2,12 @@
 //! Wave 4 calibrated price model, matched-scheduler & barrier ablation harness,
 //! clean safe `direct_u8` baseline, and stream-agnostic `direct_chunk0_bypass` hybrid.
 
+pub mod bypass;
 pub mod census;
 pub mod direct_u8;
 pub mod probes;
+pub mod scheduler;
+pub mod verify;
 
 pub struct CountingSink(pub u64);
 
