@@ -15,7 +15,9 @@ use upigz_integration_candidate::adversarial_suite;
 use upigz_integration_candidate::bitwriter::{wrap_gzip, GzipOpts};
 use upigz_w5_candidate::lowthread::sha256::sha256_hex;
 use upigz_w5_candidate::{
-    pad_input, run_fresh, run_stream, Arm, CandidatePools, W5_DEFAULT_CHUNK_BYTES,
+    pad_input, run_fresh, run_fresh_ht_stats, run_fresh_split_stats, run_stream,
+    run_stream_ht_stats, run_stream_split_stats, select_path, Arm, CandidatePools, SelectedPath,
+    W5_DEFAULT_CHUNK_BYTES,
 };
 
 struct CountingSink(u64);
@@ -313,16 +315,59 @@ fn cmd_cg(args: &[String]) {
         return;
     }
     let arm = Arm::parse(arm_name).expect("unknown arm");
+    let is_split = matches!(arm, Arm::W5SplitDirect2t | Arm::W5SplitDirect2tBarrier)
+        || (arm == Arm::W5Candidate
+            && select_path(threads, raw.len(), chunk_bytes) == SelectedPath::SplitDirect2t);
+    let is_ht_stream = matches!(arm, Arm::W5HighThread | Arm::W5HighThreadBarrier)
+        || (arm == Arm::W5Candidate
+            && select_path(threads, raw.len(), chunk_bytes) == SelectedPath::HighThread);
+    let is_ht_fresh = matches!(arm, Arm::W5HighThread | Arm::W5HighThreadBarrier);
     if mode == "fresh" {
-        let (out, n) = run_fresh(arm, &padded, raw.len(), threads, chunk_bytes).expect("fresh");
-        assert_eq!(out.len() as u64, n);
-        println!("cg fresh {arm_name} t={threads} bytes={n}");
+        if is_split {
+            let (out, st) = run_fresh_split_stats(arm, &padded, raw.len(), threads, chunk_bytes)
+                .expect("fresh split");
+            assert_eq!(out.len() as u64, st.out_bytes);
+            println!(
+                "cg fresh {arm_name} t={threads} bytes={} split_hits={} barrier_syncs={} prefix_bytes={} suffix_a_bytes={} suffix_b_bytes={} extinct_hits_a={} extinct_hits_b={} fp_fallbacks={} c1_fallbacks={}",
+                st.out_bytes, st.split_hits, st.barrier_syncs, st.prefix_bytes, st.suffix_a_bytes,
+                st.suffix_b_bytes, st.extinct_hits_a, st.extinct_hits_b, st.fp_fallbacks, st.c1_fallbacks
+            );
+        } else if is_ht_fresh {
+            let (out, st) = run_fresh_ht_stats(&padded, raw.len(), threads, chunk_bytes)
+                .expect("fresh ht");
+            assert_eq!(out.len() as u64, st.out_bytes);
+            println!(
+                "cg fresh {arm_name} t={threads} bytes={} chunks_found={} chunks_kept={} extinct_chunks={} fp_recoveries={}",
+                st.out_bytes, st.chunks_found, st.chunks_kept, st.extinct_chunks, st.fp_recoveries
+            );
+        } else {
+            let (out, n) = run_fresh(arm, &padded, raw.len(), threads, chunk_bytes).expect("fresh");
+            assert_eq!(out.len() as u64, n);
+            println!("cg fresh {arm_name} t={threads} bytes={n}");
+        }
     } else if mode == "stream" {
         let mut sink = CountingSink(0);
         let mut pools = CandidatePools::default();
-        let n = run_stream(arm, &padded, raw.len(), threads, chunk_bytes, &mut sink, &mut pools)
-            .expect("stream");
-        println!("cg stream {arm_name} t={threads} bytes={n}");
+        if is_split {
+            let st = run_stream_split_stats(arm, &padded, raw.len(), threads, chunk_bytes, &mut sink, &mut pools)
+                .expect("stream split");
+            println!(
+                "cg stream {arm_name} t={threads} bytes={} split_hits={} barrier_syncs={} prefix_bytes={} suffix_a_bytes={} suffix_b_bytes={} extinct_hits_a={} extinct_hits_b={} fp_fallbacks={} c1_fallbacks={}",
+                st.out_bytes, st.split_hits, st.barrier_syncs, st.prefix_bytes, st.suffix_a_bytes,
+                st.suffix_b_bytes, st.extinct_hits_a, st.extinct_hits_b, st.fp_fallbacks, st.c1_fallbacks
+            );
+        } else if is_ht_stream {
+            let st = run_stream_ht_stats(arm, &padded, raw.len(), threads, chunk_bytes, &mut sink, &mut pools)
+                .expect("stream ht");
+            println!(
+                "cg stream {arm_name} t={threads} bytes={} chunks_found={} chunks_kept={} extinct_chunks={} fp_recoveries={}",
+                st.out_bytes, st.chunks_found, st.chunks_kept, st.extinct_chunks, st.fp_recoveries
+            );
+        } else {
+            let n = run_stream(arm, &padded, raw.len(), threads, chunk_bytes, &mut sink, &mut pools)
+                .expect("stream");
+            println!("cg stream {arm_name} t={threads} bytes={n}");
+        }
     } else {
         panic!("unknown mode {mode}");
     }

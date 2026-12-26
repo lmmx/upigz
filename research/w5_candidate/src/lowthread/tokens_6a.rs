@@ -470,7 +470,7 @@ impl TokenDecoder {
             pl[i] = b.take(3)? as u8;
         }
         let mut pt = [INVALID; 128];
-        build_opt(&mut pt, &pl, 7, |s, l| ((s as u32) << 16) | l)?;
+        crate::repairs::repaired_tables::build_opt_inline_rfc(&mut pt, &pl, 7, |s, l| ((s as u32) << 16) | l, false)?;
         let total = hlit + hdist;
         let mut l = [0u8; 320 + 160];
         let mut i = 0usize;
@@ -524,7 +524,7 @@ impl TokenDecoder {
         if l[256] == 0 {
             return Err("no end-of-block code");
         }
-        build_opt(&mut self.lit[..], &l[..hlit], LB, lit_entry)?;
+        crate::repairs::repaired_tables::build_opt_inline_rfc(&mut self.lit[..], &l[..hlit], LB, lit_entry, false)?;
         build_opt(&mut self.dist[..], &l[hlit..total], DB, dist_entry)?;
         Ok(())
     }
@@ -1510,6 +1510,9 @@ fn replay_prefix_bce_inner(
                 h.update(&out[hashed..o]);
                 hashed = o;
             }
+        }
+        if lp > lits_len {
+            return Err("token stream length mismatch");
         }
     }
 

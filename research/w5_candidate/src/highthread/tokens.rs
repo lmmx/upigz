@@ -687,7 +687,7 @@ impl TokenDecoder {
             pl[ORDER[i]] = b.take(3)? as u8;
         }
         let mut pt = [INVALID; 128];
-        build_opt(&mut pt, &pl, 7, |s, l| ((s as u32) << 16) | l)?;
+        crate::repairs::repaired_tables::build_opt_inline_rfc(&mut pt, &pl, 7, |s, l| ((s as u32) << 16) | l, false)?;
 
         let total = hlit + hdist;
         let mut l = [0u8; 316];
@@ -730,7 +730,7 @@ impl TokenDecoder {
         if l[256] == 0 {
             return Err("missing end-of-block symbol");
         }
-        build_opt(&mut self.lit[..], &l[..hlit], LB, lit_entry)?;
+        crate::repairs::repaired_tables::build_opt_inline_rfc(&mut self.lit[..], &l[..hlit], LB, lit_entry, false)?;
         build_opt(&mut self.dist[..], &l[hlit..total], DB, dist_entry)?;
         Ok(())
     }
@@ -1579,9 +1579,6 @@ pub fn replay_prefix_bce_crc_stripe<const L2: bool, const PAD_LITS: bool>(
                 let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
                 let dist = ((cmd & 0x7FFF) + 1) as usize;
                 if lit_run <= 8 {
-                    if PAD_LITS && lp + lit_run > lits_len {
-                        return Err("token stream length mismatch");
-                    }
                     let lw: &[u8; 8] = lits[lp..lp + 8].try_into().unwrap();
                     let dw: &mut [u8; 8] = (&mut out[o..o + 8]).try_into().unwrap();
                     *dw = *lw;
@@ -1622,6 +1619,9 @@ pub fn replay_prefix_bce_crc_stripe<const L2: bool, const PAD_LITS: bool>(
                     break;
                 }
             }
+        }
+        if PAD_LITS && lp > lits_len {
+            return Err("token stream length mismatch");
         }
     }
 

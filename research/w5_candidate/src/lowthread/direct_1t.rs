@@ -18,7 +18,8 @@ use std::io::Write;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use upigz_integration_candidate::m3a::fast::Err;
 use upigz_integration_candidate::m3a::finder::IN_PAD;
-use upigz_integration_candidate::m3a::gzip::{parse_header, verify_trailer};
+use crate::repairs::repaired_gzip::{parse_header_bounded, verify_deflate_end_bounded, verify_trailer_bounded};
+use crate::repairs::repaired_tables::build_opt_inline_rfc;
 
 pub const LB: u32 = 11;
 pub const DB: u32 = 8;
@@ -94,36 +95,8 @@ fn pre_entry(sym: usize, l: u32) -> u32 {
     ((sym as u32) << 16) | (l << 8) | l
 }
 
-/// Complete-table check matching RFC 1951 (plus single-symbol 1-bit allowance for `dist`/`pre`).
-fn codes_complete(lens: &[u8]) -> bool {
-    let mut count = [0u16; 16];
-    let mut nz = 0usize;
-    for &l in lens {
-        if l > 15 {
-            return false;
-        }
-        if l != 0 {
-            count[l as usize] += 1;
-            nz += 1;
-        }
-    }
-    if nz == 0 {
-        return true;
-    }
-    let mut left = 1i32;
-    for len in 1..=15 {
-        left <<= 1;
-        left -= count[len] as i32;
-        if left < 0 {
-            return false;
-        }
-    }
-    left == 0 || (nz == 1 && count[1] == 1)
-}
-
-/// Single-pass inline canonical Huffman table builder with inline subtable fill
-/// (eliminates W3's `build_slow` delegation on `len > 11` overflow codes).
-#[inline]
+/// Single-pass inline canonical Huffman table builder (zero `build_slow` delegation).
+#[inline(always)]
 pub fn build_opt_inline<F: Fn(usize, u32) -> u32 + Copy>(
     table: &mut [u32],
     lens: &[u8],
@@ -131,151 +104,7 @@ pub fn build_opt_inline<F: Fn(usize, u32) -> u32 + Copy>(
     entry: F,
     strict_complete: bool,
 ) -> Result<(), Err> {
-    let mut count = [0u16; 16];
-    let mut nz = 0usize;
-    for &l in lens {
-        if l > 15 {
-            return Err("code length too large");
-        }
-        if l != 0 {
-            count[l as usize] += 1;
-            nz += 1;
-        }
-    }
-    if nz == 0 {
-        table.fill(INVALID);
-        return Ok(());
-    }
-    // RFC 1951 Kraft check.
-    let mut left = 1i32;
-    let mut min_len = 1usize;
-    let mut max_len = 1usize;
-    let mut saw_min = false;
-    for len in 1..=15 {
-        if count[len] != 0 {
-            if !saw_min {
-                min_len = len;
-                saw_min = true;
-            }
-            max_len = len;
-        }
-        left <<= 1;
-        left -= count[len] as i32;
-        if left < 0 {
-            return Err("oversubscribed Huffman tree");
-        }
-    }
-    if left > 0 {
-        if strict_complete && nz != 1 {
-            return Err("incomplete Huffman tree");
-        }
-        return crate::lowthread::fast_tables::build_slow(table, lens, bits, entry);
-    }
-    if min_len as u32 > bits {
-        return crate::lowthread::fast_tables::build_slow(table, lens, bits, entry);
-    }
-
-    let mut offs = [0u16; 16];
-    let mut sum = 0u16;
-    for l in min_len..=max_len {
-        offs[l] = sum;
-        sum += count[l];
-    }
-    let mut sorted = [0u16; 288];
-    for (sym, &l) in lens.iter().enumerate() {
-        if l != 0 {
-            let lu = l as usize;
-            let idx = offs[lu] as usize;
-            if idx >= sorted.len() {
-                return Err("code table overflow");
-            }
-            sorted[idx] = sym as u16;
-            offs[lu] = idx as u16 + 1;
-        }
-    }
-
-    let main = 1usize << bits;
-    let mut len = min_len;
-    let mut cur_end = 1usize << len;
-    let mut cw = 0usize;
-    let mut i = 0usize;
-    let main_max = max_len.min(bits as usize);
-    while len <= main_max {
-        let c = count[len];
-        for _ in 0..c {
-            table[cw] = entry(sorted[i] as usize, len as u32);
-            i += 1;
-            if cw == cur_end - 1 {
-                while cur_end < main {
-                    let (src, dst) = table.split_at_mut(cur_end);
-                    dst[..cur_end].copy_from_slice(src);
-                    cur_end <<= 1;
-                }
-                return Ok(());
-            }
-            let bit = 1usize << (usize::BITS - 1 - (cw ^ (cur_end - 1)).leading_zeros());
-            cw &= bit - 1;
-            cw |= bit;
-        }
-        len += 1;
-        if len as u32 > bits {
-            break;
-        }
-        let (src, dst) = table.split_at_mut(cur_end);
-        dst[..cur_end].copy_from_slice(src);
-        cur_end <<= 1;
-    }
-
-    // Inline subtable fill for overflow codes (`len > bits`).
-    let mut cnt = count;
-    let mut cur_end_l = 1usize << len;
-    let mut prefix = usize::MAX;
-    let mut sub_start = 0usize;
-    let mut sub_bits = 0u32;
-    let mut next_sub = main;
-    loop {
-        while cnt[len] == 0 {
-            len += 1;
-            cur_end_l <<= 1;
-            if len > 15 {
-                return Err("bad code");
-            }
-        }
-        let p = cw & (main - 1);
-        if p != prefix {
-            prefix = p;
-            sub_start = next_sub;
-            sub_bits = len as u32 - bits;
-            let mut used = cnt[len] as u32;
-            while used < (1 << sub_bits) {
-                sub_bits += 1;
-                if bits + sub_bits > 15 {
-                    return Err("bad code");
-                }
-                used = (used << 1) + cnt[(bits + sub_bits) as usize] as u32;
-            }
-            next_sub = sub_start + (1 << sub_bits);
-            if next_sub > table.len() {
-                return Err("table overflow");
-            }
-            table[p] = EXC | SUB | ((sub_start as u32) << 16) | (sub_bits << 8) | bits;
-        }
-        let e = entry(sorted[i] as usize, len as u32 - bits);
-        i += 1;
-        cnt[len] -= 1;
-        let stride = 1usize << (len as u32 - bits);
-        let mut j = cw >> bits;
-        while j < (1 << sub_bits) {
-            table[sub_start + j] = e;
-            j += stride;
-        }
-        if cw == cur_end_l - 1 {
-            return Ok(());
-        }
-        let bit = 1usize << (usize::BITS - 1 - (cw ^ (cur_end_l - 1)).leading_zeros());
-        cw &= bit - 1;
-        cw |= bit;
-    }
+    build_opt_inline_rfc(table, lens, bits, entry, !strict_complete)
 }
 
 #[inline(always)]
@@ -462,11 +291,8 @@ impl DirectDecoder {
         for i in 0..hclen {
             pl[ORDER[i]] = b.take(3)? as u8;
         }
-        if !codes_complete(&pl) {
-            return Err("incomplete precode table");
-        }
         let mut pt = [0u32; 128];
-        build_opt_inline(&mut pt, &pl, 7, pre_entry, false)?;
+        build_opt_inline_rfc(&mut pt, &pl, 7, pre_entry, false)?;
 
         let total = hlit + hdist;
         let mut l = [0u8; 316];
@@ -529,14 +355,8 @@ impl DirectDecoder {
         if l[256] == 0 {
             return Err("missing end-of-block symbol");
         }
-        if !codes_complete(&l[..hlit]) {
-            return Err("incomplete literal/length table");
-        }
-        if !codes_complete(&l[hlit..total]) {
-            return Err("incomplete distance table");
-        }
-        build_opt_inline(&mut self.lit, &l[..hlit], LB, lit_entry, false)?;
-        build_opt_inline(&mut self.dist, &l[hlit..total], DB, dist_entry, false)?;
+        build_opt_inline_rfc(&mut self.lit, &l[..hlit], LB, lit_entry, false)?;
+        build_opt_inline_rfc(&mut self.dist, &l[hlit..total], DB, dist_entry, true)?;
         Ok(())
     }
 
@@ -557,8 +377,10 @@ impl DirectDecoder {
         let dist: &[u32; DIST_ENOUGH] = &self.dist;
         let inp = b.inp;
         let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
-        // Strict `data_end` ensures the fast loop never reads past valid input bytes into `IN_PAD`.
-        let in_end = b.data_end.saturating_sub(8);
+        // Strict 32-byte input headroom lets one `'fast` iteration perform up to 2 refills
+        // (max offset `pos + 15 < data_end`) with a single top-of-loop check and zero `IN_PAD` reads.
+        let safe_in = b.data_end.min(inp.len());
+        let in_end = safe_in.saturating_sub(32);
         const LM: u64 = (1 << LB) - 1;
         const DM: u64 = (1 << DB) - 1;
 
@@ -579,7 +401,7 @@ impl DirectDecoder {
 
         let safe_limit = limit.min(out.len());
         let out_slice = &mut out[..safe_limit];
-        let ended = if safe_limit <= OUT_MARGIN || pos > in_end || o > safe_limit - OUT_MARGIN {
+        let ended = if safe_in < 32 || safe_limit <= OUT_MARGIN || pos > in_end || o > safe_limit - OUT_MARGIN {
             false
         } else {
             let out_end = safe_limit - OUT_MARGIN;
@@ -641,9 +463,6 @@ impl DirectDecoder {
                         }
                         return Err("invalid literal/length code");
                     }
-                    if pos > in_end {
-                        break false;
-                    }
                     let sub_idx = ((e >> 16) & 0x7fff) as usize
                         + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
                     e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
@@ -670,9 +489,6 @@ impl DirectDecoder {
                 }
                 let len = ((e >> 16) as usize + extra_fast(saved, e)).min(258);
                 let mut d = if UNCOND_DIST_REFILL {
-                    if pos > in_end {
-                        break false;
-                    }
                     refill!();
                     dist[(bb & DM) as usize]
                 } else {
@@ -683,9 +499,6 @@ impl DirectDecoder {
                         return Err("invalid distance code");
                     }
                     if !UNCOND_DIST_REFILL && (bc & 0xff) < 28 + 11 {
-                        if pos > in_end {
-                            break false;
-                        }
                         refill!();
                     }
                     consume!(DB);
@@ -696,9 +509,6 @@ impl DirectDecoder {
                         return Err("invalid distance code");
                     }
                 } else if !UNCOND_DIST_REFILL && (bc & 0xff) < 28 + 11 {
-                    if pos > in_end {
-                        break false;
-                    }
                     refill!();
                 }
                 let saved_d = bb;
@@ -708,13 +518,6 @@ impl DirectDecoder {
                     return Err("distance too far back");
                 }
                 e = lit[(bb & LM) as usize];
-                if pos > in_end {
-                    if !match_copy_l2(out_slice, o, dst, len) {
-                        break false;
-                    }
-                    o += len;
-                    break false;
-                }
                 refill!();
                 if !match_copy_l2(out_slice, o, dst, len) {
                     break false;
@@ -1535,12 +1338,12 @@ pub fn bomb_safe_prealloc_cap(raw: &[u8], body_end: usize) -> usize {
     isize_hint.min(bound).max(64 * 1024)
 }
 
-/// Full `1T direct_1t` multi-member gzip decode in `fresh` mode (bomb-safe exact `ISIZE`
-/// prealloc + `L2` + inline `build_opt`, strict `data_len` trailer check).
-pub fn decode_fresh_prealloc<const UNCOND_DIST_REFILL: bool>(
+/// Full `1T direct_1t` multi-member gzip decode in `fresh` mode returning `(out, members, last_crc)`.
+/// Uses `vec![0u8; need]` (`calloc`, zero `rep stosb` tax on first member) and strict `repaired_gzip` bounds.
+pub fn decode_fresh_prealloc_stats<const UNCOND_DIST_REFILL: bool>(
     padded: &[u8],
     data_len: usize,
-) -> Result<(Vec<u8>, u32), Err> {
+) -> Result<(Vec<u8>, usize, u32), Err> {
     if data_len > padded.len() {
         return Err("data_len exceeds padded buffer");
     }
@@ -1548,23 +1351,21 @@ pub fn decode_fresh_prealloc<const UNCOND_DIST_REFILL: bool>(
     let mut dec = DirectDecoder::new();
     let mut out = Vec::new();
     let mut pos = 0usize;
+    let mut members = 0usize;
     let mut last_crc = 0u32;
     let mut first = true;
     while pos < data_len {
-        let body = parse_header(raw, pos)?;
+        let body = parse_header_bounded(raw, pos, data_len)?;
         if first {
             let cap = bomb_safe_prealloc_cap(raw, data_len.saturating_sub(8));
             let need = cap.saturating_add(OUT_MARGIN);
-            out.resize(need, 0);
+            out = vec![0u8; need];
             first = false;
         }
-        let base_off = out.len();
-        // Wait: on first member, decode directly into `out[0..]` without double-sizing.
-        let (start_off, cur_out_len) = if pos == 0 {
-            (0, 0)
-        } else {
-            (base_off, base_off)
-        };
+        let start_off = if pos == 0 { 0 } else { out.len() };
+        if pos > 0 && out.len() < start_off.saturating_add(64 * 1024 + OUT_MARGIN) {
+            out.resize(start_off.saturating_add(64 * 1024 + OUT_MARGIN), 0);
+        }
         let (end_byte, member_len, crc) = dec.decode_member_prealloc::<UNCOND_DIST_REFILL>(
             padded,
             body,
@@ -1572,25 +1373,30 @@ pub fn decode_fresh_prealloc<const UNCOND_DIST_REFILL: bool>(
             &mut out,
             start_off,
         )?;
-        // Truncate trailing headroom so subsequent multi-member concat appends cleanly at `member_len`.
         let final_len = start_off + member_len;
-        let _ = cur_out_len;
-        if end_byte + 8 > data_len {
-            return Err("truncated gzip trailer");
-        }
-        verify_trailer(raw, end_byte, crc, member_len as u32)?;
+        let _ = verify_deflate_end_bounded((end_byte as u64) * 8, body, data_len)?;
+        pos = verify_trailer_bounded(raw, end_byte, data_len, crc, member_len as u32)?;
         out.truncate(final_len);
-        pos = end_byte + 8;
+        members += 1;
         last_crc = crc;
     }
     if first {
         return Err("empty gzip input");
     }
-    Ok((out, last_crc))
+    Ok((out, members, last_crc))
 }
 
-/// Full `1T direct_1t` multi-member gzip decode in `fresh` mode using `L4` ring buffer
-/// (for empirical `L4` vs prealloc comparison in `fresh` mode).
+/// Full `1T direct_1t` multi-member gzip decode in `fresh` mode (bomb-safe exact `ISIZE`
+/// prealloc + `L2` + inline `build_opt`, strict `repaired_gzip` trailer check).
+pub fn decode_fresh_prealloc<const UNCOND_DIST_REFILL: bool>(
+    padded: &[u8],
+    data_len: usize,
+) -> Result<(Vec<u8>, u32), Err> {
+    let (out, _members, crc) = decode_fresh_prealloc_stats::<UNCOND_DIST_REFILL>(padded, data_len)?;
+    Ok((out, crc))
+}
+
+/// Full `1T direct_1t` multi-member gzip decode in `fresh` mode using `L4` ring buffer.
 pub fn decode_fresh_l4_ring<const UNCOND_DIST_REFILL: bool>(
     padded: &[u8],
     data_len: usize,
@@ -1603,40 +1409,61 @@ pub fn decode_fresh_l4_ring<const UNCOND_DIST_REFILL: bool>(
     Ok((out, crc))
 }
 
+/// Full `1T direct_1t` multi-member gzip decode in `stream` mode using a caller-owned
+/// `DirectDecoder` + `L4` ring buffer (`128 KiB` or `192 KiB`), returning `(out_bytes, members, last_crc)`.
+pub fn decode_stream_l4_ring_with_dec<const UNCOND_DIST_REFILL: bool, W: Write>(
+    dec: &mut DirectDecoder,
+    padded: &[u8],
+    data_len: usize,
+    ring_cap: usize,
+    writer: &mut W,
+) -> Result<(u64, usize, u32), Err> {
+    if data_len > padded.len() {
+        return Err("data_len exceeds padded buffer");
+    }
+    let raw = &padded[..data_len];
+    let mut pos = 0usize;
+    let mut total = 0u64;
+    let mut members = 0usize;
+    let mut last_crc = 0u32;
+    while pos < data_len {
+        let body = parse_header_bounded(raw, pos, data_len)?;
+        let (end_byte, member_len, crc) =
+            dec.decode_member_l4_ring::<UNCOND_DIST_REFILL, _>(padded, body, data_len, ring_cap, writer)?;
+        let _ = verify_deflate_end_bounded((end_byte as u64) * 8, body, data_len)?;
+        pos = verify_trailer_bounded(raw, end_byte, data_len, crc, member_len as u32)?;
+        members += 1;
+        total += member_len;
+        last_crc = crc;
+    }
+    if members == 0 {
+        return Err("empty gzip input");
+    }
+    Ok((total, members, last_crc))
+}
+
+/// Full `1T direct_1t` multi-member gzip decode in `stream` mode returning `(out_bytes, members, last_crc)`.
+pub fn decode_stream_l4_ring_stats<const UNCOND_DIST_REFILL: bool, W: Write>(
+    padded: &[u8],
+    data_len: usize,
+    ring_cap: usize,
+    writer: &mut W,
+) -> Result<(u64, usize, u32), Err> {
+    let mut dec = DirectDecoder::new();
+    decode_stream_l4_ring_with_dec::<UNCOND_DIST_REFILL, _>(&mut dec, padded, data_len, ring_cap, writer)
+}
+
 /// Full `1T direct_1t` multi-member gzip decode in `stream` mode using `L4` ring buffer
-/// (`128 KiB` or `192 KiB`) + inline `64 KiB` stripe CRC-32 + strict `data_len` trailer check.
+/// (`128 KiB` or `192 KiB`) + inline `64 KiB` stripe CRC-32 + strict `repaired_gzip` trailer check.
 pub fn decode_stream_l4_ring<const UNCOND_DIST_REFILL: bool, W: Write>(
     padded: &[u8],
     data_len: usize,
     ring_cap: usize,
     writer: &mut W,
 ) -> Result<(u64, u32), Err> {
-    if data_len > padded.len() {
-        return Err("data_len exceeds padded buffer");
-    }
-    let raw = &padded[..data_len];
-    let mut dec = DirectDecoder::new();
-    let mut pos = 0usize;
-    let mut total = 0u64;
-    let mut last_crc = 0u32;
-    let mut saw_member = false;
-    while pos < data_len {
-        let body = parse_header(raw, pos)?;
-        saw_member = true;
-        let (end_byte, member_len, crc) =
-            dec.decode_member_l4_ring::<UNCOND_DIST_REFILL, _>(padded, body, data_len, ring_cap, writer)?;
-        if end_byte + 8 > data_len {
-            return Err("truncated gzip trailer");
-        }
-        verify_trailer(raw, end_byte, crc, member_len as u32)?;
-        pos = end_byte + 8;
-        total += member_len;
-        last_crc = crc;
-    }
-    if !saw_member {
-        return Err("empty gzip input");
-    }
-    Ok((total, last_crc))
+    let (total, _members, crc) =
+        decode_stream_l4_ring_stats::<UNCOND_DIST_REFILL, _>(padded, data_len, ring_cap, writer)?;
+    Ok((total, crc))
 }
 
 /// Helper to pad an unpadded slice with `IN_PAD` trailing zero bytes.

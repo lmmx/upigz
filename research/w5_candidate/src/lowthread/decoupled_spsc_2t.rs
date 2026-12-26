@@ -17,7 +17,7 @@ use crate::lowthread::tokens_only::{
 use std::io::Write;
 use std::sync::atomic::{fence, AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Condvar, Mutex};
-use upigz_integration_candidate::m3a::gzip::{parse_header, verify_trailer};
+use crate::repairs::repaired_gzip::{parse_header_bounded, verify_trailer_bounded};
 
 pub const RING_SLOTS: usize = 4;
 const RING_MASK: usize = RING_SLOTS - 1;
@@ -231,7 +231,7 @@ where
     let mut tok_bytes = 0u64;
 
     while pos < data_len {
-        let body = parse_header(raw, pos)?;
+        let body = parse_header_bounded(padded, pos, data_len)?;
         if body + 8 > data_len {
             return Err("truncated gzip trailer");
         }
@@ -441,15 +441,13 @@ pub fn decode_stream_spsc_sized<W: Write + Send>(
                             return Err(e);
                         }
                     };
-                    if crc != slab.expect_crc {
+                    let mut trailer = [0u8; 8];
+                    trailer[..4].copy_from_slice(&slab.expect_crc.to_le_bytes());
+                    trailer[4..8].copy_from_slice(&slab.expect_isize.to_le_bytes());
+                    if let Err(e) = verify_trailer_bounded(&trailer, 0, 8, crc, mlen as u32) {
                         full_tx.close();
                         free_tx.close();
-                        return Err("CRC-32 mismatch");
-                    }
-                    if mlen as u32 != slab.expect_isize {
-                        full_tx.close();
-                        free_tx.close();
-                        return Err("ISIZE mismatch");
+                        return Err(e);
                     }
                     total_out += mlen as u64;
                     last_crc = crc;
@@ -529,15 +527,13 @@ pub fn decode_fresh_spsc_sized(
                     }
                     let crc = std::mem::take(&mut hasher).finalize();
                     let mlen = out_ref.len() - member_start;
-                    if crc != slab.expect_crc {
+                    let mut trailer = [0u8; 8];
+                    trailer[..4].copy_from_slice(&slab.expect_crc.to_le_bytes());
+                    trailer[4..8].copy_from_slice(&slab.expect_isize.to_le_bytes());
+                    if let Err(e) = verify_trailer_bounded(&trailer, 0, 8, crc, mlen as u32) {
                         full_tx.close();
                         free_tx.close();
-                        return Err("CRC-32 mismatch");
-                    }
-                    if mlen as u32 != slab.expect_isize {
-                        full_tx.close();
-                        free_tx.close();
-                        return Err("ISIZE mismatch");
+                        return Err(e);
                     }
                     last_crc = crc;
                     member_start = out_ref.len();
@@ -581,9 +577,3 @@ pub const CMDS_16K: usize = 16384;
 pub const LITS_16K: usize = 65536;
 pub const CMDS_64K: usize = 65536;
 pub const LITS_64K: usize = 262144;
-
-/// Strictly check `verify_trailer` helper usage (re-exporting RFC 1952 parity check).
-#[allow(dead_code)]
-fn _check_trailer_api(raw: &[u8], pos: usize, crc: u32, isize_val: u32) -> Result<usize, Err> {
-    verify_trailer(raw, pos, crc, isize_val)
-}
