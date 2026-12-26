@@ -1,0 +1,74 @@
+{
+  "<upigz_integration_candidate::fast_bce::Decoder>::body::<u8>": {
+    "insns": 1016,
+    "panics": 23,
+    "vmovdqu": 20,
+    "bzhi": 8,
+    "shrx": 15,
+    "cmov": 16,
+    "branches": 103
+  },
+  "<upigz_integration_candidate::m3a::tokens::TokenDecoder>::body_tokens_fused_lin_bce": {
+    "insns": 1520,
+    "panics": 43,
+    "vmovdqu": 18,
+    "bzhi": 8,
+    "shrx": 15,
+    "cmov": 14,
+    "branches": 161
+  },
+  "upigz_integration_candidate::m3a::tokens::replay_u8_fast_bce_direct_crc_stripe": {
+    "insns": 1310,
+    "panics": 32,
+    "vmovdqu": 32,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 18,
+    "branches": 151
+  },
+  "<upigz_integration_candidate::fast_bce::Decoder>::decode": {
+    "insns": 2793,
+    "panics": 34,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 31,
+    "cmov": 66,
+    "branches": 369
+  },
+  "<upigz_w4_decoupled_pipeline::tokens_only::TokensOnlyParser>::tables": {
+    "insns": 2582,
+    "panics": 35,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 31,
+    "cmov": 66,
+    "branches": 347
+  },
+  "<upigz_w4_decoupled_pipeline::tokens_only::TokensOnlyParser>::body_tokens_only_vec": {
+    "insns": 658,
+    "panics": 6,
+    "vmovdqu": 0,
+    "bzhi": 8,
+    "shrx": 15,
+    "cmov": 4,
+    "branches": 54
+  },
+  "<upigz_w4_decoupled_pipeline::tokens_only::TokensOnlyParser>::body_tokens_only_slab": {
+    "insns": 626,
+    "panics": 12,
+    "vmovdqu": 0,
+    "bzhi": 8,
+    "shrx": 15,
+    "cmov": 6,
+    "branches": 59
+  },
+  "<upigz_w4_decoupled_pipeline::tokens_only::ReplayWindow>::replay_slab_bce_crc": {
+    "insns": 1105,
+    "panics": 39,
+    "vmovdqu": 30,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 17,
+    "branches": 132
+  }
+}
