@@ -1,0 +1,18 @@
+BUILD_OPT_INLINE_SUMMARY min_len_gt_bits=PASS slow_hits=0
+ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0
+RFC1952_INVALID_SUMMARY checks=73 failures=0
+FAKE_1F8B08_SUMMARY stored_skips=4 concat_skips=1 concat_members=2 status=PASS
+SPECTEST_SUMMARY streams=1000 short_lt32k=600 checks=5000 failures=0
+CORPUS wd-256.json.gz raw_bytes=268385295 crc32=d84ad08f members=1 slow_hits=0 status=PASS
+CORPUS wd-64.json.gz raw_bytes=67098931 crc32=6cb17e5d members=1 slow_hits=0 status=PASS
+CORPUS source-small.tar.gz raw_bytes=860160 crc32=e18b2fa9 members=1 slow_hits=0 status=PASS
+CORPUS source-32.tar.gz raw_bytes=35891200 crc32=1710c0ef members=1 slow_hits=0 status=PASS
+CORPUS binary-32.tar.gz raw_bytes=33730560 crc32=0bd9cd05 members=1 slow_hits=0 status=PASS
+CORPUS heldout-wd-tail.json.gz raw_bytes=67088724 crc32=492f1ab8 members=1 slow_hits=0 status=PASS
+CORPUS heldout-docs.tar.gz raw_bytes=33720320 crc32=e7b5189d members=1 slow_hits=0 status=PASS
+CORPUS heldout-elf-l9.tar.gz raw_bytes=25538560 crc32=a768d1f9 members=1 slow_hits=0 status=PASS
+CORPUS heldout-logs-l1.tar.gz raw_bytes=33554432 crc32=f4e638c3 members=1 slow_hits=0 status=PASS
+CORPUS heldout-small-1m.tar.gz raw_bytes=1048576 crc32=15125e94 members=1 slow_hits=0 status=PASS
+CORPUS heldout-multimember.gz raw_bytes=2097154 crc32=ec76cc0f members=10 slow_hits=0 status=PASS
+CORPUS heldout-stored.gz raw_bytes=4194304 crc32=75aad25a members=1 slow_hits=0 status=PASS
+CORPUS_SUMMARY corpora=12 checks=84 status=PASS

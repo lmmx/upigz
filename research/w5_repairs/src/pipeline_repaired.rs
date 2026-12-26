@@ -284,17 +284,16 @@ pub fn decode_m3a_fresh_repaired(
         let end_byte = verify_deflate_end_bounded(member_end_bitpos, body, data_len)?;
 
         // Pass 2: resolve concrete windows and replay with Defect 1 repaired replay.
-        let member_base = out.len();
         let total_len: usize = active.iter().map(|(t, _)| t.out_len).sum();
-        out.resize(member_base + total_len, 0);
+        let mut member_out = vec![0u8; total_len];
         let mut prev_win = [0u8; WINDOW];
         let mut next_win = [0u8; WINDOW];
         let mut hist_len = 0usize;
-        let mut off = member_base;
+        let mut off = 0usize;
         let mut member_h = crc32fast::Hasher::new();
 
         for (tok, phi) in &mut active {
-            let chunk_out = &mut out[off..off + tok.out_len];
+            let chunk_out = &mut member_out[off..off + tok.out_len];
             let chunk_crc = if skip_zero_lit {
                 replay_u8_token_stream_repaired_skip0(tok, &prev_win, hist_len, chunk_out)?
             } else {
@@ -306,6 +305,11 @@ pub fn decode_m3a_fresh_repaired(
             prev_win = next_win;
             hist_len = hist_len.saturating_add(tok.out_len).min(WINDOW);
             off += tok.out_len;
+        }
+        if out.is_empty() {
+            out = member_out;
+        } else {
+            out.extend_from_slice(&member_out);
         }
 
         let got_crc = member_h.finalize();

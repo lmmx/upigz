@@ -1,0 +1,1241 @@
+{
+  "geometry": "I1=32768,8,64 D1=32768,8,64 LL=20971520,20,64",
+  "runs": {
+    "defect1_repaired": {
+      "match_d1_len16": {
+        "matches": 40000,
+        "p2_pad_ir_per_match": 91.21,
+        "p2_pad_bcm_per_match": 0.0027,
+        "p2_skip0_ir_per_match": 76.83,
+        "p2_skip0_bcm_per_match": 0.003,
+        "raw": {
+          "p2_pad": {
+            "Ir": 3648495,
+            "Dr": 768476,
+            "Dw": 443603,
+            "I1mr": 63,
+            "D1mr": 12634,
+            "D1mw": 11630,
+            "ILmr": 55,
+            "DLmr": 0,
+            "DLmw": 10404,
+            "Bc": 666068,
+            "Bcm": 108
+          },
+          "p2_skip0": {
+            "Ir": 3073288,
+            "Dr": 616771,
+            "Dw": 367737,
+            "I1mr": 57,
+            "D1mr": 12632,
+            "D1mw": 11622,
+            "ILmr": 52,
+            "DLmr": 0,
+            "DLmw": 10404,
+            "Bc": 590205,
+            "Bcm": 121
+          }
+        }
+      },
+      "match_d1_len258": {
+        "matches": 10000,
+        "p2_pad_ir_per_match": 214.46,
+        "p2_pad_bcm_per_match": 0.0159,
+        "p2_skip0_ir_per_match": 199.6,
+        "p2_skip0_bcm_per_match": 0.0169,
+        "raw": {
+          "p2_pad": {
+            "Ir": 2144627,
+            "Dr": 421640,
+            "Dw": 194777,
+            "I1mr": 64,
+            "D1mr": 41171,
+            "D1mw": 41012,
+            "ILmr": 58,
+            "DLmr": 0,
+            "DLmw": 40717,
+            "Bc": 273077,
+            "Bcm": 159
+          },
+          "p2_skip0": {
+            "Ir": 1995999,
+            "Dr": 382152,
+            "Dw": 175033,
+            "I1mr": 61,
+            "D1mr": 41170,
+            "D1mw": 40975,
+            "ILmr": 55,
+            "DLmr": 0,
+            "DLmw": 40717,
+            "Bc": 253335,
+            "Bcm": 169
+          }
+        }
+      },
+      "match_d4_len64": {
+        "matches": 40000,
+        "p2_pad_ir_per_match": 253.26,
+        "p2_pad_bcm_per_match": 0.0177,
+        "p2_skip0_ir_per_match": 233.47,
+        "p2_skip0_bcm_per_match": 0.0179,
+        "raw": {
+          "p2_pad": {
+            "Ir": 10130268,
+            "Dr": 2059754,
+            "Dw": 1206064,
+            "I1mr": 65,
+            "D1mr": 42833,
+            "D1mw": 44747,
+            "ILmr": 57,
+            "DLmr": 0,
+            "DLmw": 40403,
+            "Bc": 1881668,
+            "Bcm": 710
+          },
+          "p2_skip0": {
+            "Ir": 9338899,
+            "Dr": 1704415,
+            "Dw": 1127096,
+            "I1mr": 61,
+            "D1mr": 42832,
+            "D1mw": 44710,
+            "ILmr": 54,
+            "DLmr": 0,
+            "DLmw": 40403,
+            "Bc": 1802703,
+            "Bcm": 717
+          }
+        }
+      },
+      "match_d16_len64": {
+        "matches": 40000,
+        "p2_pad_ir_per_match": 259.38,
+        "p2_pad_bcm_per_match": 1.0044,
+        "p2_skip0_ir_per_match": 257.36,
+        "p2_skip0_bcm_per_match": 1.0044,
+        "raw": {
+          "p2_pad": {
+            "Ir": 10375269,
+            "Dr": 1517536,
+            "Dw": 982959,
+            "I1mr": 73,
+            "D1mr": 42846,
+            "D1mw": 44835,
+            "ILmr": 62,
+            "DLmr": 0,
+            "DLmw": 40404,
+            "Bc": 1719117,
+            "Bcm": 40174
+          },
+          "p2_skip0": {
+            "Ir": 10294580,
+            "Dr": 1399087,
+            "Dw": 903991,
+            "I1mr": 65,
+            "D1mr": 42845,
+            "D1mw": 44798,
+            "ILmr": 57,
+            "DLmr": 0,
+            "DLmw": 40404,
+            "Bc": 1640151,
+            "Bcm": 40176
+          }
+        }
+      },
+      "match_d1000_len16": {
+        "matches": 40000,
+        "p2_pad_ir_per_match": 97.02,
+        "p2_pad_bcm_per_match": 0.0034,
+        "p2_skip0_ir_per_match": 82.62,
+        "p2_skip0_bcm_per_match": 0.0035,
+        "raw": {
+          "p2_pad": {
+            "Ir": 3880646,
+            "Dr": 768327,
+            "Dw": 640495,
+            "I1mr": 64,
+            "D1mr": 12663,
+            "D1mw": 14699,
+            "ILmr": 59,
+            "DLmr": 0,
+            "DLmw": 10418,
+            "Bc": 793661,
+            "Bcm": 134
+          },
+          "p2_skip0": {
+            "Ir": 3304710,
+            "Dr": 616381,
+            "Dw": 564505,
+            "I1mr": 59,
+            "D1mr": 12661,
+            "D1mw": 14691,
+            "ILmr": 54,
+            "DLmr": 0,
+            "DLmw": 10418,
+            "Bc": 717675,
+            "Bcm": 140
+          }
+        }
+      },
+      "match_d1000_len258": {
+        "matches": 10000,
+        "p2_pad_ir_per_match": 244.83,
+        "p2_pad_bcm_per_match": 0.0303,
+        "p2_skip0_ir_per_match": 229.97,
+        "p2_skip0_bcm_per_match": 0.0316,
+        "raw": {
+          "p2_pad": {
+            "Ir": 2448343,
+            "Dr": 662642,
+            "Dw": 197641,
+            "I1mr": 72,
+            "D1mr": 41192,
+            "D1mw": 41021,
+            "ILmr": 67,
+            "DLmr": 0,
+            "DLmw": 40733,
+            "Bc": 354377,
+            "Bcm": 303
+          },
+          "p2_skip0": {
+            "Ir": 2299687,
+            "Dr": 623145,
+            "Dw": 177889,
+            "I1mr": 68,
+            "D1mr": 41152,
+            "D1mw": 41064,
+            "ILmr": 63,
+            "DLmr": 1,
+            "DLmw": 40735,
+            "Bc": 334629,
+            "Bcm": 316
+          }
+        }
+      }
+    },
+    "defect2_repaired": {
+      "heldout-stored.gz_c1048576_b0_ma1": {
+        "raw_bytes": 4194304,
+        "chunk_bytes": 1048576,
+        "dyn_budget": 0,
+        "member_aware": 1,
+        "stdout": "CG_REP file=heldout-stored.gz mode=rep chunk=1048576 budget=0 ma=1 out=4194304 members=1 chunks=5 kept=4 fp_ret=1 fake_skips=0 crc=75aad25a",
+        "metrics": {
+          "Ir": 17588226,
+          "Dr": 7871642,
+          "Dw": 6906602,
+          "I1mr": 383,
+          "D1mr": 315396,
+          "D1mw": 223018,
+          "ILmr": 354,
+          "DLmr": 542,
+          "DLmw": 138920,
+          "Bc": 8011678,
+          "Bcm": 51586
+        },
+        "ir_per_b": 4.193,
+        "bcm_per_b": 0.0123,
+        "dram_bb": 2.128
+      },
+      "heldout-stored.gz_c1048576_b16384_ma1": {
+        "raw_bytes": 4194304,
+        "chunk_bytes": 1048576,
+        "dyn_budget": 16384,
+        "member_aware": 1,
+        "stdout": "CG_REP file=heldout-stored.gz mode=rep chunk=1048576 budget=16384 ma=1 out=4194304 members=1 chunks=5 kept=4 fp_ret=1 fake_skips=0 crc=75aad25a",
+        "metrics": {
+          "Ir": 24929850,
+          "Dr": 9184407,
+          "Dw": 6991471,
+          "I1mr": 489,
+          "D1mr": 326446,
+          "D1mw": 223953,
+          "ILmr": 440,
+          "DLmr": 548,
+          "DLmw": 138918,
+          "Bc": 8768041,
+          "Bcm": 197544
+        },
+        "ir_per_b": 5.944,
+        "bcm_per_b": 0.0471,
+        "dram_bb": 2.1281
+      },
+      "heldout-stored.gz_c1048576_b32768_ma1": {
+        "raw_bytes": 4194304,
+        "chunk_bytes": 1048576,
+        "dyn_budget": 32768,
+        "member_aware": 1,
+        "stdout": "CG_REP file=heldout-stored.gz mode=rep chunk=1048576 budget=32768 ma=1 out=4194304 members=1 chunks=5 kept=4 fp_ret=1 fake_skips=0 crc=75aad25a",
+        "metrics": {
+          "Ir": 32171380,
+          "Dr": 10486063,
+          "Dw": 7071967,
+          "I1mr": 489,
+          "D1mr": 335870,
+          "D1mw": 224810,
+          "ILmr": 440,
+          "DLmr": 548,
+          "DLmw": 138918,
+          "Bc": 9505028,
+          "Bcm": 341937
+        },
+        "ir_per_b": 7.67,
+        "bcm_per_b": 0.08152,
+        "dram_bb": 2.1281
+      },
+      "heldout-multimember.gz_c8192_b0_ma1": {
+        "raw_bytes": 2097154,
+        "chunk_bytes": 8192,
+        "dyn_budget": 0,
+        "member_aware": 1,
+        "stdout": "CG_REP file=heldout-multimember.gz mode=rep chunk=8192 budget=0 ma=1 out=2097154 members=10 chunks=30 kept=29 fp_ret=1 fake_skips=0 crc=b5dadf78",
+        "metrics": {
+          "Ir": 181015104,
+          "Dr": 38274582,
+          "Dw": 17908846,
+          "I1mr": 5653,
+          "D1mr": 417623,
+          "D1mw": 343823,
+          "ILmr": 806,
+          "DLmr": 41,
+          "DLmw": 55540,
+          "Bc": 31145226,
+          "Bcm": 2263600
+        },
+        "ir_per_b": 86.315,
+        "bcm_per_b": 1.07937,
+        "dram_bb": 1.6962
+      },
+      "heldout-multimember.gz_c8192_b16384_ma1": {
+        "raw_bytes": 2097154,
+        "chunk_bytes": 8192,
+        "dyn_budget": 16384,
+        "member_aware": 1,
+        "stdout": "CG_REP file=heldout-multimember.gz mode=rep chunk=8192 budget=16384 ma=1 out=2097154 members=10 chunks=30 kept=29 fp_ret=1 fake_skips=0 crc=b5dadf78",
+        "metrics": {
+          "Ir": 179239904,
+          "Dr": 38176972,
+          "Dw": 17922831,
+          "I1mr": 5624,
+          "D1mr": 434183,
+          "D1mw": 343737,
+          "ILmr": 805,
+          "DLmr": 41,
+          "DLmw": 55537,
+          "Bc": 30799470,
+          "Bcm": 2287021
+        },
+        "ir_per_b": 85.468,
+        "bcm_per_b": 1.09054,
+        "dram_bb": 1.6961
+      },
+      "heldout-multimember.gz_c65536_b0_ma1": {
+        "raw_bytes": 2097154,
+        "chunk_bytes": 65536,
+        "dyn_budget": 0,
+        "member_aware": 1,
+        "stdout": "CG_REP file=heldout-multimember.gz mode=rep chunk=65536 budget=0 ma=1 out=2097154 members=10 chunks=14 kept=14 fp_ret=0 fake_skips=0 crc=b5dadf78",
+        "metrics": {
+          "Ir": 92466338,
+          "Dr": 22850464,
+          "Dw": 13944314,
+          "I1mr": 5399,
+          "D1mr": 282866,
+          "D1mw": 273013,
+          "ILmr": 796,
+          "DLmr": 40,
+          "DLmw": 53489,
+          "Bc": 18950224,
+          "Bcm": 771425
+        },
+        "ir_per_b": 44.091,
+        "bcm_per_b": 0.36784,
+        "dram_bb": 1.6336
+      },
+      "heldout-multimember.gz_c65536_b16384_ma1": {
+        "raw_bytes": 2097154,
+        "chunk_bytes": 65536,
+        "dyn_budget": 16384,
+        "member_aware": 1,
+        "stdout": "CG_REP file=heldout-multimember.gz mode=rep chunk=65536 budget=16384 ma=1 out=2097154 members=10 chunks=14 kept=14 fp_ret=0 fake_skips=0 crc=b5dadf78",
+        "metrics": {
+          "Ir": 91066423,
+          "Dr": 22703708,
+          "Dw": 13944998,
+          "I1mr": 5372,
+          "D1mr": 283524,
+          "D1mw": 272940,
+          "ILmr": 792,
+          "DLmr": 41,
+          "DLmw": 53486,
+          "Bc": 18729701,
+          "Bcm": 771392
+        },
+        "ir_per_b": 43.424,
+        "bcm_per_b": 0.36783,
+        "dram_bb": 1.6335
+      },
+      "heldout-multimember.gz_c1048576_b0_ma1": {
+        "raw_bytes": 2097154,
+        "chunk_bytes": 1048576,
+        "dyn_budget": 0,
+        "member_aware": 1,
+        "stdout": "CG_REP file=heldout-multimember.gz mode=rep chunk=1048576 budget=0 ma=1 out=2097154 members=10 chunks=10 kept=10 fp_ret=0 fake_skips=0 crc=b5dadf78",
+        "metrics": {
+          "Ir": 61631229,
+          "Dr": 18217138,
+          "Dw": 13773627,
+          "I1mr": 4635,
+          "D1mr": 245074,
+          "D1mw": 267481,
+          "ILmr": 726,
+          "DLmr": 34,
+          "DLmw": 54980,
+          "Bc": 15768892,
+          "Bcm": 307313
+        },
+        "ir_per_b": 29.388,
+        "bcm_per_b": 0.14654,
+        "dram_bb": 1.6789
+      }
+    },
+    "normal_m3a_repaired_1m": {
+      "cg_wd-16.json.gz": {
+        "raw_bytes": 16706190,
+        "rep_b0_ma1": {
+          "stdout": "CG_REP file=cg_wd-16.json.gz mode=rep chunk=1048576 budget=0 ma=1 out=16706190 members=1 chunks=3 kept=3 fp_ret=0 fake_skips=0 crc=19f0181a",
+          "metrics": {
+            "Ir": 207951188,
+            "Dr": 61053870,
+            "Dw": 36190425,
+            "I1mr": 809,
+            "D1mr": 997743,
+            "D1mw": 1151281,
+            "ILmr": 769,
+            "DLmr": 26317,
+            "DLmw": 316585,
+            "Bc": 43997475,
+            "Bcm": 1611385
+          },
+          "ir_per_b": 12.448,
+          "bcm_per_b": 0.09645,
+          "dram_bb": 1.3136
+        },
+        "rep_b16k_ma1": {
+          "stdout": "CG_REP file=cg_wd-16.json.gz mode=rep chunk=1048576 budget=16384 ma=1 out=16706190 members=1 chunks=3 kept=3 fp_ret=0 fake_skips=0 crc=19f0181a",
+          "metrics": {
+            "Ir": 205459917,
+            "Dr": 60791654,
+            "Dw": 36190394,
+            "I1mr": 797,
+            "D1mr": 995687,
+            "D1mw": 1151279,
+            "ILmr": 759,
+            "DLmr": 26317,
+            "DLmw": 316585,
+            "Bc": 43604119,
+            "Bcm": 1611350
+          },
+          "ir_per_b": 12.298,
+          "bcm_per_b": 0.09645,
+          "dram_bb": 1.3136
+        },
+        "rep_b0_ma0": {
+          "stdout": "CG_REP file=cg_wd-16.json.gz mode=rep chunk=1048576 budget=0 ma=0 out=16706190 members=1 chunks=3 kept=3 fp_ret=0 fake_skips=0 crc=19f0181a",
+          "metrics": {
+            "Ir": 205474814,
+            "Dr": 60525275,
+            "Dw": 36104668,
+            "I1mr": 790,
+            "D1mr": 960224,
+            "D1mw": 1151278,
+            "ILmr": 750,
+            "DLmr": 26314,
+            "DLmw": 316585,
+            "Bc": 43442107,
+            "Bcm": 1583690
+          },
+          "ir_per_b": 12.299,
+          "bcm_per_b": 0.0948,
+          "dram_bb": 1.3136
+        },
+        "rep_skip0_b0_ma1": {
+          "stdout": "CG_REP file=cg_wd-16.json.gz mode=rep_skip0 chunk=1048576 budget=0 ma=1 out=16706190 members=1 chunks=3 kept=3 fp_ret=0 fake_skips=0 crc=19f0181a",
+          "metrics": {
+            "Ir": 207436001,
+            "Dr": 60495861,
+            "Dw": 35928242,
+            "I1mr": 807,
+            "D1mr": 998204,
+            "D1mw": 1151986,
+            "ILmr": 766,
+            "DLmr": 26313,
+            "DLmw": 316584,
+            "Bc": 44821408,
+            "Bcm": 1842084
+          },
+          "ir_per_b": 12.417,
+          "bcm_per_b": 0.11026,
+          "dram_bb": 1.3136
+        }
+      },
+      "cg_source-8.tar.gz": {
+        "raw_bytes": 8388608,
+        "rep_b0_ma1": {
+          "stdout": "CG_REP file=cg_source-8.tar.gz mode=rep chunk=1048576 budget=0 ma=1 out=8388608 members=1 chunks=2 kept=1 fp_ret=1 fake_skips=0 crc=b04829bf",
+          "metrics": {
+            "Ir": 122145987,
+            "Dr": 33776312,
+            "Dw": 19566639,
+            "I1mr": 639,
+            "D1mr": 533302,
+            "D1mw": 571068,
+            "ILmr": 579,
+            "DLmr": 16421,
+            "DLmw": 171818,
+            "Bc": 23701486,
+            "Bcm": 683792
+          },
+          "ir_per_b": 14.561,
+          "bcm_per_b": 0.08151,
+          "dram_bb": 1.4361
+        },
+        "rep_b16k_ma1": {
+          "stdout": "CG_REP file=cg_source-8.tar.gz mode=rep chunk=1048576 budget=16384 ma=1 out=8388608 members=1 chunks=2 kept=2 fp_ret=0 fake_skips=0 crc=b04829bf",
+          "metrics": {
+            "Ir": 122731086,
+            "Dr": 34068040,
+            "Dw": 19902411,
+            "I1mr": 787,
+            "D1mr": 540182,
+            "D1mw": 576870,
+            "ILmr": 700,
+            "DLmr": 16419,
+            "DLmw": 167653,
+            "Bc": 23985113,
+            "Bcm": 706512
+          },
+          "ir_per_b": 14.631,
+          "bcm_per_b": 0.08422,
+          "dram_bb": 1.4044
+        },
+        "rep_b0_ma0": {
+          "stdout": "CG_REP file=cg_source-8.tar.gz mode=rep chunk=1048576 budget=0 ma=0 out=8388608 members=1 chunks=2 kept=1 fp_ret=1 fake_skips=0 crc=b04829bf",
+          "metrics": {
+            "Ir": 120765199,
+            "Dr": 33481975,
+            "Dw": 19518271,
+            "I1mr": 617,
+            "D1mr": 512446,
+            "D1mw": 571065,
+            "ILmr": 559,
+            "DLmr": 16418,
+            "DLmw": 171818,
+            "Bc": 23392056,
+            "Bcm": 668214
+          },
+          "ir_per_b": 14.396,
+          "bcm_per_b": 0.07966,
+          "dram_bb": 1.4361
+        },
+        "rep_skip0_b0_ma1": {
+          "stdout": "CG_REP file=cg_source-8.tar.gz mode=rep_skip0 chunk=1048576 budget=0 ma=1 out=8388608 members=1 chunks=2 kept=1 fp_ret=1 fake_skips=0 crc=b04829bf",
+          "metrics": {
+            "Ir": 120611801,
+            "Dr": 32939636,
+            "Dw": 19242333,
+            "I1mr": 638,
+            "D1mr": 534120,
+            "D1mw": 570848,
+            "ILmr": 576,
+            "DLmr": 16417,
+            "DLmw": 171817,
+            "Bc": 24082721,
+            "Bcm": 825254
+          },
+          "ir_per_b": 14.378,
+          "bcm_per_b": 0.09838,
+          "dram_bb": 1.4361
+        }
+      },
+      "cg_binary-8.tar.gz": {
+        "raw_bytes": 8388608,
+        "rep_b0_ma1": {
+          "stdout": "CG_REP file=cg_binary-8.tar.gz mode=rep chunk=1048576 budget=0 ma=1 out=8388608 members=1 chunks=4 kept=4 fp_ret=0 fake_skips=0 crc=19692b5a",
+          "metrics": {
+            "Ir": 260053330,
+            "Dr": 66485314,
+            "Dw": 34079200,
+            "I1mr": 855,
+            "D1mr": 761962,
+            "D1mw": 647169,
+            "ILmr": 774,
+            "DLmr": 39040,
+            "DLmw": 200564,
+            "Bc": 43189828,
+            "Bcm": 1440055
+          },
+          "ir_per_b": 31.001,
+          "bcm_per_b": 0.17167,
+          "dram_bb": 1.828
+        },
+        "rep_b16k_ma1": {
+          "stdout": "CG_REP file=cg_binary-8.tar.gz mode=rep chunk=1048576 budget=16384 ma=1 out=8388608 members=1 chunks=4 kept=4 fp_ret=0 fake_skips=0 crc=19692b5a",
+          "metrics": {
+            "Ir": 256316832,
+            "Dr": 66092189,
+            "Dw": 34079344,
+            "I1mr": 845,
+            "D1mr": 759509,
+            "D1mw": 647268,
+            "ILmr": 764,
+            "DLmr": 39037,
+            "DLmw": 200563,
+            "Bc": 42600025,
+            "Bcm": 1440023
+          },
+          "ir_per_b": 30.555,
+          "bcm_per_b": 0.17166,
+          "dram_bb": 1.828
+        },
+        "rep_b0_ma0": {
+          "stdout": "CG_REP file=cg_binary-8.tar.gz mode=rep chunk=1048576 budget=0 ma=0 out=8388608 members=1 chunks=4 kept=4 fp_ret=0 fake_skips=0 crc=19692b5a",
+          "metrics": {
+            "Ir": 256303239,
+            "Dr": 65695968,
+            "Dw": 33935063,
+            "I1mr": 818,
+            "D1mr": 707212,
+            "D1mw": 647162,
+            "ILmr": 746,
+            "DLmr": 39036,
+            "DLmw": 200564,
+            "Bc": 42355267,
+            "Bcm": 1392902
+          },
+          "ir_per_b": 30.554,
+          "bcm_per_b": 0.16605,
+          "dram_bb": 1.828
+        },
+        "rep_skip0_b0_ma1": {
+          "stdout": "CG_REP file=cg_binary-8.tar.gz mode=rep_skip0 chunk=1048576 budget=0 ma=1 out=8388608 members=1 chunks=4 kept=4 fp_ret=0 fake_skips=0 crc=19692b5a",
+          "metrics": {
+            "Ir": 261230361,
+            "Dr": 66193673,
+            "Dw": 33777481,
+            "I1mr": 855,
+            "D1mr": 762454,
+            "D1mw": 647419,
+            "ILmr": 772,
+            "DLmr": 39036,
+            "DLmw": 200563,
+            "Bc": 44912396,
+            "Bcm": 1709107
+          },
+          "ir_per_b": 31.141,
+          "bcm_per_b": 0.20374,
+          "dram_bb": 1.828
+        }
+      },
+      "cg_heldout-docs-8.tar.gz": {
+        "raw_bytes": 8388608,
+        "rep_b0_ma1": {
+          "stdout": "CG_REP file=cg_heldout-docs-8.tar.gz mode=rep chunk=1048576 budget=0 ma=1 out=8388608 members=1 chunks=4 kept=3 fp_ret=1 fake_skips=0 crc=c0e4ec43",
+          "metrics": {
+            "Ir": 154389796,
+            "Dr": 43922251,
+            "Dw": 24368140,
+            "I1mr": 691,
+            "D1mr": 588702,
+            "D1mw": 605099,
+            "ILmr": 650,
+            "DLmr": 28215,
+            "DLmw": 186640,
+            "Bc": 29575255,
+            "Bcm": 617904
+          },
+          "ir_per_b": 18.405,
+          "bcm_per_b": 0.07366,
+          "dram_bb": 1.6392
+        },
+        "rep_b16k_ma1": {
+          "stdout": "CG_REP file=cg_heldout-docs-8.tar.gz mode=rep chunk=1048576 budget=16384 ma=1 out=8388608 members=1 chunks=4 kept=2 fp_ret=2 fake_skips=0 crc=c0e4ec43",
+          "metrics": {
+            "Ir": 158988409,
+            "Dr": 44577320,
+            "Dw": 24086978,
+            "I1mr": 821,
+            "D1mr": 590954,
+            "D1mw": 599441,
+            "ILmr": 769,
+            "DLmr": 48828,
+            "DLmw": 194891,
+            "Bc": 29734503,
+            "Bcm": 721643
+          },
+          "ir_per_b": 18.953,
+          "bcm_per_b": 0.08603,
+          "dram_bb": 1.8594
+        },
+        "rep_b0_ma0": {
+          "stdout": "CG_REP file=cg_heldout-docs-8.tar.gz mode=rep chunk=1048576 budget=0 ma=0 out=8388608 members=1 chunks=4 kept=3 fp_ret=1 fake_skips=0 crc=c0e4ec43",
+          "metrics": {
+            "Ir": 150758980,
+            "Dr": 43150993,
+            "Dw": 24237494,
+            "I1mr": 671,
+            "D1mr": 534377,
+            "D1mw": 605094,
+            "ILmr": 630,
+            "DLmr": 28212,
+            "DLmw": 186640,
+            "Bc": 28763211,
+            "Bcm": 575859
+          },
+          "ir_per_b": 17.972,
+          "bcm_per_b": 0.06865,
+          "dram_bb": 1.6392
+        },
+        "rep_skip0_b0_ma1": {
+          "stdout": "CG_REP file=cg_heldout-docs-8.tar.gz mode=rep_skip0 chunk=1048576 budget=0 ma=1 out=8388608 members=1 chunks=4 kept=3 fp_ret=1 fake_skips=0 crc=c0e4ec43",
+          "metrics": {
+            "Ir": 153486199,
+            "Dr": 43381488,
+            "Dw": 24150734,
+            "I1mr": 691,
+            "D1mr": 588557,
+            "D1mw": 605248,
+            "ILmr": 649,
+            "DLmr": 28214,
+            "DLmw": 186640,
+            "Bc": 29909213,
+            "Bcm": 732872
+          },
+          "ir_per_b": 18.297,
+          "bcm_per_b": 0.08737,
+          "dram_bb": 1.6392
+        }
+      },
+      "cg_heldout-elf-l9-8.tar.gz": {
+        "raw_bytes": 8388608,
+        "rep_b0_ma1": {
+          "stdout": "CG_REP file=cg_heldout-elf-l9-8.tar.gz mode=rep chunk=1048576 budget=0 ma=1 out=8388608 members=1 chunks=3 kept=3 fp_ret=0 fake_skips=0 crc=90370659",
+          "metrics": {
+            "Ir": 182173752,
+            "Dr": 49193500,
+            "Dw": 26574254,
+            "I1mr": 821,
+            "D1mr": 639254,
+            "D1mw": 619769,
+            "ILmr": 717,
+            "DLmr": 28519,
+            "DLmw": 182660,
+            "Bc": 33437126,
+            "Bcm": 910970
+          },
+          "ir_per_b": 21.717,
+          "bcm_per_b": 0.1086,
+          "dram_bb": 1.6112
+        },
+        "rep_b16k_ma1": {
+          "stdout": "CG_REP file=cg_heldout-elf-l9-8.tar.gz mode=rep chunk=1048576 budget=16384 ma=1 out=8388608 members=1 chunks=3 kept=3 fp_ret=0 fake_skips=0 crc=90370659",
+          "metrics": {
+            "Ir": 180928514,
+            "Dr": 49062424,
+            "Dw": 26574259,
+            "I1mr": 821,
+            "D1mr": 638402,
+            "D1mw": 619786,
+            "ILmr": 717,
+            "DLmr": 28519,
+            "DLmw": 182660,
+            "Bc": 33240510,
+            "Bcm": 910970
+          },
+          "ir_per_b": 21.568,
+          "bcm_per_b": 0.1086,
+          "dram_bb": 1.6112
+        },
+        "rep_b0_ma0": {
+          "stdout": "CG_REP file=cg_heldout-elf-l9-8.tar.gz mode=rep chunk=1048576 budget=0 ma=0 out=8388608 members=1 chunks=3 kept=3 fp_ret=0 fake_skips=0 crc=90370659",
+          "metrics": {
+            "Ir": 179526844,
+            "Dr": 48632417,
+            "Dw": 26478867,
+            "I1mr": 802,
+            "D1mr": 599864,
+            "D1mw": 619766,
+            "ILmr": 698,
+            "DLmr": 28516,
+            "DLmw": 182660,
+            "Bc": 32844900,
+            "Bcm": 879033
+          },
+          "ir_per_b": 21.401,
+          "bcm_per_b": 0.10479,
+          "dram_bb": 1.6111
+        },
+        "rep_skip0_b0_ma1": {
+          "stdout": "CG_REP file=cg_heldout-elf-l9-8.tar.gz mode=rep_skip0 chunk=1048576 budget=0 ma=1 out=8388608 members=1 chunks=3 kept=3 fp_ret=0 fake_skips=0 crc=90370659",
+          "metrics": {
+            "Ir": 183102965,
+            "Dr": 49115917,
+            "Dw": 26429973,
+            "I1mr": 821,
+            "D1mr": 639105,
+            "D1mw": 619908,
+            "ILmr": 715,
+            "DLmr": 28518,
+            "DLmw": 182660,
+            "Bc": 34466166,
+            "Bcm": 1028047
+          },
+          "ir_per_b": 21.828,
+          "bcm_per_b": 0.12255,
+          "dram_bb": 1.6112
+        }
+      },
+      "cg_heldout-logs-l1-8.tar.gz": {
+        "raw_bytes": 8388608,
+        "rep_b0_ma1": {
+          "stdout": "CG_REP file=cg_heldout-logs-l1-8.tar.gz mode=rep chunk=1048576 budget=0 ma=1 out=8388608 members=1 chunks=2 kept=2 fp_ret=0 fake_skips=0 crc=598ece53",
+          "metrics": {
+            "Ir": 208892231,
+            "Dr": 52391661,
+            "Dw": 27365428,
+            "I1mr": 791,
+            "D1mr": 915788,
+            "D1mw": 599768,
+            "ILmr": 699,
+            "DLmr": 32808,
+            "DLmw": 180059,
+            "Bc": 34848147,
+            "Bcm": 736958
+          },
+          "ir_per_b": 24.902,
+          "bcm_per_b": 0.08785,
+          "dram_bb": 1.624
+        },
+        "rep_b16k_ma1": {
+          "stdout": "CG_REP file=cg_heldout-logs-l1-8.tar.gz mode=rep chunk=1048576 budget=16384 ma=1 out=8388608 members=1 chunks=2 kept=2 fp_ret=0 fake_skips=0 crc=598ece53",
+          "metrics": {
+            "Ir": 208892417,
+            "Dr": 52391684,
+            "Dw": 27365451,
+            "I1mr": 791,
+            "D1mr": 916282,
+            "D1mw": 599799,
+            "ILmr": 699,
+            "DLmr": 32808,
+            "DLmw": 180059,
+            "Bc": 34848169,
+            "Bcm": 736975
+          },
+          "ir_per_b": 24.902,
+          "bcm_per_b": 0.08785,
+          "dram_bb": 1.624
+        },
+        "rep_b0_ma0": {
+          "stdout": "CG_REP file=cg_heldout-logs-l1-8.tar.gz mode=rep chunk=1048576 budget=0 ma=0 out=8388608 members=1 chunks=2 kept=2 fp_ret=0 fake_skips=0 crc=598ece53",
+          "metrics": {
+            "Ir": 206721206,
+            "Dr": 51928075,
+            "Dw": 27290496,
+            "I1mr": 757,
+            "D1mr": 882991,
+            "D1mw": 599764,
+            "ILmr": 666,
+            "DLmr": 32804,
+            "DLmw": 180059,
+            "Bc": 34361100,
+            "Bcm": 712995
+          },
+          "ir_per_b": 24.643,
+          "bcm_per_b": 0.085,
+          "dram_bb": 1.624
+        },
+        "rep_skip0_b0_ma1": {
+          "stdout": "CG_REP file=cg_heldout-logs-l1-8.tar.gz mode=rep_skip0 chunk=1048576 budget=0 ma=1 out=8388608 members=1 chunks=2 kept=2 fp_ret=0 fake_skips=0 crc=598ece53",
+          "metrics": {
+            "Ir": 204870089,
+            "Dr": 50444747,
+            "Dw": 26663175,
+            "I1mr": 786,
+            "D1mr": 915415,
+            "D1mw": 600232,
+            "ILmr": 696,
+            "DLmr": 32807,
+            "DLmw": 180059,
+            "Bc": 35286230,
+            "Bcm": 910618
+          },
+          "ir_per_b": 24.422,
+          "bcm_per_b": 0.10855,
+          "dram_bb": 1.624
+        }
+      }
+    },
+    "defect3_refill_1m": {
+      "cg_wd-16.json.gz": {
+        "raw_bytes": 16706190,
+        "base": {
+          "stdout": "CG_DIRECT file=cg_wd-16.json.gz mode=base out=16706190 members=1 slow_hits=0 crc=19f0181a",
+          "metrics": {
+            "Ir": 121560300,
+            "Dr": 17748554,
+            "Dw": 25958812,
+            "I1mr": 309,
+            "D1mr": 378003,
+            "D1mw": 543015,
+            "ILmr": 326,
+            "DLmr": 117,
+            "DLmw": 267986,
+            "Bc": 29807771,
+            "Bcm": 965999
+          },
+          "ir_per_b": 7.276,
+          "bcm_per_b": 0.05782,
+          "dram_bb": 1.0271
+        },
+        "hoisted": {
+          "stdout": "CG_DIRECT file=cg_wd-16.json.gz mode=hoisted out=16706190 members=1 slow_hits=0 crc=19f0181a",
+          "metrics": {
+            "Ir": 121007548,
+            "Dr": 17748556,
+            "Dw": 25953460,
+            "I1mr": 312,
+            "D1mr": 378004,
+            "D1mw": 543015,
+            "ILmr": 326,
+            "DLmr": 115,
+            "DLmw": 267986,
+            "Bc": 29807790,
+            "Bcm": 970898
+          },
+          "ir_per_b": 7.243,
+          "bcm_per_b": 0.05812,
+          "dram_bb": 1.0271
+        },
+        "uncond": {
+          "stdout": "CG_DIRECT file=cg_wd-16.json.gz mode=uncond out=16706190 members=1 slow_hits=0 crc=19f0181a",
+          "metrics": {
+            "Ir": 126859995,
+            "Dr": 22110179,
+            "Dw": 25518401,
+            "I1mr": 302,
+            "D1mr": 378010,
+            "D1mw": 543015,
+            "ILmr": 323,
+            "DLmr": 114,
+            "DLmw": 267986,
+            "Bc": 29790599,
+            "Bcm": 949738
+          },
+          "ir_per_b": 7.594,
+          "bcm_per_b": 0.05685,
+          "dram_bb": 1.0271
+        }
+      },
+      "cg_source-8.tar.gz": {
+        "raw_bytes": 8388608,
+        "base": {
+          "stdout": "CG_DIRECT file=cg_source-8.tar.gz mode=base out=8388608 members=1 slow_hits=0 crc=b04829bf",
+          "metrics": {
+            "Ir": 72281240,
+            "Dr": 10999373,
+            "Dw": 16612957,
+            "I1mr": 310,
+            "D1mr": 202466,
+            "D1mw": 311330,
+            "ILmr": 289,
+            "DLmr": 13,
+            "DLmw": 179397,
+            "Bc": 18402073,
+            "Bcm": 421304
+          },
+          "ir_per_b": 8.617,
+          "bcm_per_b": 0.05022,
+          "dram_bb": 1.3688
+        },
+        "hoisted": {
+          "stdout": "CG_DIRECT file=cg_source-8.tar.gz mode=hoisted out=8388608 members=1 slow_hits=0 crc=b04829bf",
+          "metrics": {
+            "Ir": 71840585,
+            "Dr": 10999383,
+            "Dw": 16611639,
+            "I1mr": 315,
+            "D1mr": 202467,
+            "D1mw": 311330,
+            "ILmr": 293,
+            "DLmr": 13,
+            "DLmw": 179397,
+            "Bc": 18402093,
+            "Bcm": 423620
+          },
+          "ir_per_b": 8.564,
+          "bcm_per_b": 0.0505,
+          "dram_bb": 1.3688
+        },
+        "uncond": {
+          "stdout": "CG_DIRECT file=cg_source-8.tar.gz mode=uncond out=8388608 members=1 slow_hits=0 crc=b04829bf",
+          "metrics": {
+            "Ir": 75549908,
+            "Dr": 13813725,
+            "Dw": 16541713,
+            "I1mr": 302,
+            "D1mr": 202471,
+            "D1mw": 311330,
+            "ILmr": 291,
+            "DLmr": 13,
+            "DLmw": 179397,
+            "Bc": 18390614,
+            "Bcm": 407673
+          },
+          "ir_per_b": 9.006,
+          "bcm_per_b": 0.0486,
+          "dram_bb": 1.3688
+        }
+      },
+      "cg_binary-8.tar.gz": {
+        "raw_bytes": 8388608,
+        "base": {
+          "stdout": "CG_DIRECT file=cg_binary-8.tar.gz mode=base out=8388608 members=1 slow_hits=0 crc=19692b5a",
+          "metrics": {
+            "Ir": 145403722,
+            "Dr": 23372767,
+            "Dw": 23244710,
+            "I1mr": 313,
+            "D1mr": 280042,
+            "D1mw": 315984,
+            "ILmr": 292,
+            "DLmr": 14,
+            "DLmw": 179397,
+            "Bc": 27049644,
+            "Bcm": 1099844
+          },
+          "ir_per_b": 17.333,
+          "bcm_per_b": 0.13111,
+          "dram_bb": 1.3688
+        },
+        "hoisted": {
+          "stdout": "CG_DIRECT file=cg_binary-8.tar.gz mode=hoisted out=8388608 members=1 slow_hits=0 crc=19692b5a",
+          "metrics": {
+            "Ir": 144627493,
+            "Dr": 23372777,
+            "Dw": 23242636,
+            "I1mr": 318,
+            "D1mr": 280043,
+            "D1mw": 315984,
+            "ILmr": 295,
+            "DLmr": 14,
+            "DLmw": 179397,
+            "Bc": 27049664,
+            "Bcm": 1102629
+          },
+          "ir_per_b": 17.241,
+          "bcm_per_b": 0.13144,
+          "dram_bb": 1.3688
+        },
+        "uncond": {
+          "stdout": "CG_DIRECT file=cg_binary-8.tar.gz mode=uncond out=8388608 members=1 slow_hits=0 crc=19692b5a",
+          "metrics": {
+            "Ir": 151698422,
+            "Dr": 29132310,
+            "Dw": 22810055,
+            "I1mr": 304,
+            "D1mr": 280049,
+            "D1mw": 315984,
+            "ILmr": 293,
+            "DLmr": 14,
+            "DLmw": 179397,
+            "Bc": 26938291,
+            "Bcm": 1011568
+          },
+          "ir_per_b": 18.084,
+          "bcm_per_b": 0.12059,
+          "dram_bb": 1.3688
+        }
+      },
+      "cg_heldout-docs-8.tar.gz": {
+        "raw_bytes": 8388608,
+        "base": {
+          "stdout": "CG_DIRECT file=cg_heldout-docs-8.tar.gz mode=base out=8388608 members=1 slow_hits=0 crc=c0e4ec43",
+          "metrics": {
+            "Ir": 91304457,
+            "Dr": 13568391,
+            "Dw": 19147743,
+            "I1mr": 318,
+            "D1mr": 225018,
+            "D1mw": 316531,
+            "ILmr": 297,
+            "DLmr": 14,
+            "DLmw": 179397,
+            "Bc": 21528018,
+            "Bcm": 385744
+          },
+          "ir_per_b": 10.884,
+          "bcm_per_b": 0.04598,
+          "dram_bb": 1.3688
+        },
+        "hoisted": {
+          "stdout": "CG_DIRECT file=cg_heldout-docs-8.tar.gz mode=hoisted out=8388608 members=1 slow_hits=0 crc=c0e4ec43",
+          "metrics": {
+            "Ir": 90987214,
+            "Dr": 13568393,
+            "Dw": 19146727,
+            "I1mr": 325,
+            "D1mr": 225019,
+            "D1mw": 316531,
+            "ILmr": 300,
+            "DLmr": 14,
+            "DLmw": 179397,
+            "Bc": 21528037,
+            "Bcm": 387835
+          },
+          "ir_per_b": 10.847,
+          "bcm_per_b": 0.04623,
+          "dram_bb": 1.3688
+        },
+        "uncond": {
+          "stdout": "CG_DIRECT file=cg_heldout-docs-8.tar.gz mode=uncond out=8388608 members=1 slow_hits=0 crc=c0e4ec43",
+          "metrics": {
+            "Ir": 96011603,
+            "Dr": 17393249,
+            "Dw": 18492579,
+            "I1mr": 310,
+            "D1mr": 225253,
+            "D1mw": 316756,
+            "ILmr": 298,
+            "DLmr": 14,
+            "DLmw": 179397,
+            "Bc": 21513325,
+            "Bcm": 372451
+          },
+          "ir_per_b": 11.445,
+          "bcm_per_b": 0.0444,
+          "dram_bb": 1.3688
+        }
+      },
+      "cg_heldout-elf-l9-8.tar.gz": {
+        "raw_bytes": 8388608,
+        "base": {
+          "stdout": "CG_DIRECT file=cg_heldout-elf-l9-8.tar.gz mode=base out=8388608 members=1 slow_hits=0 crc=90370659",
+          "metrics": {
+            "Ir": 103624504,
+            "Dr": 15649053,
+            "Dw": 19535388,
+            "I1mr": 313,
+            "D1mr": 244605,
+            "D1mw": 317136,
+            "ILmr": 292,
+            "DLmr": 12,
+            "DLmw": 179397,
+            "Bc": 22606693,
+            "Bcm": 615572
+          },
+          "ir_per_b": 12.353,
+          "bcm_per_b": 0.07338,
+          "dram_bb": 1.3688
+        },
+        "hoisted": {
+          "stdout": "CG_DIRECT file=cg_heldout-elf-l9-8.tar.gz mode=hoisted out=8388608 members=1 slow_hits=0 crc=90370659",
+          "metrics": {
+            "Ir": 103183420,
+            "Dr": 15649061,
+            "Dw": 19531592,
+            "I1mr": 318,
+            "D1mr": 244606,
+            "D1mw": 317136,
+            "ILmr": 294,
+            "DLmr": 12,
+            "DLmw": 179397,
+            "Bc": 22606710,
+            "Bcm": 617840
+          },
+          "ir_per_b": 12.3,
+          "bcm_per_b": 0.07365,
+          "dram_bb": 1.3688
+        },
+        "uncond": {
+          "stdout": "CG_DIRECT file=cg_heldout-elf-l9-8.tar.gz mode=uncond out=8388608 members=1 slow_hits=0 crc=90370659",
+          "metrics": {
+            "Ir": 107975343,
+            "Dr": 19494744,
+            "Dw": 19095672,
+            "I1mr": 303,
+            "D1mr": 244818,
+            "D1mw": 317421,
+            "ILmr": 292,
+            "DLmr": 12,
+            "DLmw": 179397,
+            "Bc": 22547992,
+            "Bcm": 574000
+          },
+          "ir_per_b": 12.872,
+          "bcm_per_b": 0.06843,
+          "dram_bb": 1.3688
+        }
+      },
+      "cg_heldout-logs-l1-8.tar.gz": {
+        "raw_bytes": 8388608,
+        "base": {
+          "stdout": "CG_DIRECT file=cg_heldout-logs-l1-8.tar.gz mode=base out=8388608 members=1 slow_hits=0 crc=598ece53",
+          "metrics": {
+            "Ir": 114465361,
+            "Dr": 18965347,
+            "Dw": 20333907,
+            "I1mr": 288,
+            "D1mr": 349109,
+            "D1mw": 311848,
+            "ILmr": 273,
+            "DLmr": 14,
+            "DLmw": 179397,
+            "Bc": 23208794,
+            "Bcm": 315257
+          },
+          "ir_per_b": 13.645,
+          "bcm_per_b": 0.03758,
+          "dram_bb": 1.3688
+        },
+        "hoisted": {
+          "stdout": "CG_DIRECT file=cg_heldout-logs-l1-8.tar.gz mode=hoisted out=8388608 members=1 slow_hits=0 crc=598ece53",
+          "metrics": {
+            "Ir": 113619113,
+            "Dr": 18965363,
+            "Dw": 20331403,
+            "I1mr": 290,
+            "D1mr": 349110,
+            "D1mw": 311848,
+            "ILmr": 276,
+            "DLmr": 14,
+            "DLmw": 179397,
+            "Bc": 23208812,
+            "Bcm": 315644
+          },
+          "ir_per_b": 13.544,
+          "bcm_per_b": 0.03763,
+          "dram_bb": 1.3688
+        },
+        "uncond": {
+          "stdout": "CG_DIRECT file=cg_heldout-logs-l1-8.tar.gz mode=uncond out=8388608 members=1 slow_hits=0 crc=598ece53",
+          "metrics": {
+            "Ir": 120509585,
+            "Dr": 24088890,
+            "Dw": 20283465,
+            "I1mr": 285,
+            "D1mr": 349434,
+            "D1mw": 312295,
+            "ILmr": 275,
+            "DLmr": 14,
+            "DLmw": 179397,
+            "Bc": 23207918,
+            "Bcm": 314373
+          },
+          "ir_per_b": 14.366,
+          "bcm_per_b": 0.03748,
+          "dram_bb": 1.3688
+        }
+      }
+    }
+  }
+}

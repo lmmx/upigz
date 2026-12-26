@@ -153,6 +153,124 @@ def main() -> None:
                   f"Bcm={d_fresh['Bcm']:,} | {r_fresh['stdout']}", flush=True)
         results["runs"]["normal_baseline_1m"] = normal_res
 
+    elif mode == "cp3":
+        # 1. Defect 1 repaired micro-probes (pad vs skip0)
+        probes = [
+            ("match_d1_len16", 40_000),
+            ("match_d1_len258", 10_000),
+            ("match_d4_len64", 40_000),
+            ("match_d16_len64", 40_000),
+            ("match_d1000_len16", 40_000),
+            ("match_d1000_len258", 10_000),
+        ]
+        probe_res = {}
+        for pname, matches in probes:
+            bnone = run_cg(binary, ["probe-rep", pname, "none"], env)
+            p1 = delta(run_cg(binary, ["probe-rep", pname, "p1"], env), bnone)
+            p12_pad = delta(run_cg(binary, ["probe-rep", pname, "p2_pad"], env), bnone)
+            p12_skip0 = delta(run_cg(binary, ["probe-rep", pname, "p2_skip0"], env), bnone)
+            p2_pad = {k: p12_pad[k] - p1[k] for k in METRICS}
+            p2_skip0 = {k: p12_skip0[k] - p1[k] for k in METRICS}
+            probe_res[pname] = {
+                "matches": matches,
+                "p2_pad_ir_per_match": round(p2_pad["Ir"] / matches, 2),
+                "p2_pad_bcm_per_match": round(p2_pad["Bcm"] / matches, 4),
+                "p2_skip0_ir_per_match": round(p2_skip0["Ir"] / matches, 2),
+                "p2_skip0_bcm_per_match": round(p2_skip0["Bcm"] / matches, 4),
+                "raw": {"p2_pad": p2_pad, "p2_skip0": p2_skip0},
+            }
+            print(f"[CP3 d1] {pname}: pad={probe_res[pname]['p2_pad_ir_per_match']} Ir/m ({probe_res[pname]['p2_pad_bcm_per_match']} Bcm/m) "
+                  f"| skip0={probe_res[pname]['p2_skip0_ir_per_match']} Ir/m ({probe_res[pname]['p2_skip0_bcm_per_match']} Bcm/m)", flush=True)
+        results["runs"]["defect1_repaired"] = probe_res
+
+        # 2. Defect 2 defect cases (stored + multimember ablations)
+        d2_cases = [
+            ("heldout-stored.gz", 1048576, 0, 1),
+            ("heldout-stored.gz", 1048576, 16384, 1),
+            ("heldout-stored.gz", 1048576, 32768, 1),
+            ("heldout-multimember.gz", 8192, 0, 1),
+            ("heldout-multimember.gz", 8192, 16384, 1),
+            ("heldout-multimember.gz", 65536, 0, 1),
+            ("heldout-multimember.gz", 65536, 16384, 1),
+            ("heldout-multimember.gz", 1048576, 0, 1),
+        ]
+        d2_res = {}
+        for fname, chunk, budget, ma in d2_cases:
+            key = f"{fname}_c{chunk}_b{budget}_ma{ma}"
+            rb = raw_bytes(fname)
+            bnone = run_cg(binary, ["cg-rep", fname, "none", str(chunk), str(budget), str(ma)], env)
+            rr = run_cg(binary, ["cg-rep", fname, "rep", str(chunk), str(budget), str(ma)], env)
+            d = delta(rr, bnone)
+            d2_res[key] = {
+                "raw_bytes": rb,
+                "chunk_bytes": chunk,
+                "dyn_budget": budget,
+                "member_aware": ma,
+                "stdout": rr["stdout"],
+                "metrics": d,
+                "ir_per_b": round(d["Ir"] / rb, 3),
+                "bcm_per_b": round(d["Bcm"] / rb, 5),
+                "dram_bb": round(64.0 * (d["DLmr"] + d["DLmw"]) / rb, 4),
+            }
+            print(f"[CP3 d2] {key}: Ir={d['Ir']:,} ({d2_res[key]['ir_per_b']} Ir/B) Bcm={d['Bcm']:,} | {rr['stdout']}", flush=True)
+        results["runs"]["defect2_repaired"] = d2_res
+
+        # 3. Normal dynamic cg_* slices: m3a repaired vs baseline (chunk=1 MiB)
+        cg_files = [
+            "cg_wd-16.json.gz",
+            "cg_source-8.tar.gz",
+            "cg_binary-8.tar.gz",
+            "cg_heldout-docs-8.tar.gz",
+            "cg_heldout-elf-l9-8.tar.gz",
+            "cg_heldout-logs-l1-8.tar.gz",
+        ]
+        m3a_res = {}
+        for fname in cg_files:
+            rb = raw_bytes(fname)
+            bnone_r = run_cg(binary, ["cg-rep", fname, "none", "1048576", "0", "1"], env)
+            m3a_res[fname] = {"raw_bytes": rb}
+            for tag, mode_arg, budget, ma in [
+                ("rep_b0_ma1", "rep", 0, 1),
+                ("rep_b16k_ma1", "rep", 16384, 1),
+                ("rep_b0_ma0", "rep", 0, 0),
+                ("rep_skip0_b0_ma1", "rep_skip0", 0, 1),
+            ]:
+                rr = run_cg(binary, ["cg-rep", fname, mode_arg, "1048576", str(budget), str(ma)], env)
+                d = delta(rr, bnone_r)
+                m3a_res[fname][tag] = {
+                    "stdout": rr["stdout"],
+                    "metrics": d,
+                    "ir_per_b": round(d["Ir"] / rb, 3),
+                    "bcm_per_b": round(d["Bcm"] / rb, 5),
+                    "dram_bb": round(64.0 * (d["DLmr"] + d["DLmw"]) / rb, 4),
+                }
+            print(f"[CP3 m3a] {fname}: b0_ma1={m3a_res[fname]['rep_b0_ma1']['ir_per_b']} "
+                  f"b16k_ma1={m3a_res[fname]['rep_b16k_ma1']['ir_per_b']} "
+                  f"b0_ma0={m3a_res[fname]['rep_b0_ma0']['ir_per_b']} "
+                  f"skip0={m3a_res[fname]['rep_skip0_b0_ma1']['ir_per_b']} Ir/B", flush=True)
+        results["runs"]["normal_m3a_repaired_1m"] = m3a_res
+
+        # 4. Defect 3: DirectDecoderRepaired (build_opt_inline + L983 3-step-safe refill variants)
+        d3_res = {}
+        for fname in cg_files:
+            rb = raw_bytes(fname)
+            bnone_d = run_cg(binary, ["cg-direct", fname, "none"], env)
+            d3_res[fname] = {"raw_bytes": rb}
+            for v in ("base", "hoisted", "uncond"):
+                rr = run_cg(binary, ["cg-direct", fname, v], env)
+                d = delta(rr, bnone_d)
+                d3_res[fname][v] = {
+                    "stdout": rr["stdout"],
+                    "metrics": d,
+                    "ir_per_b": round(d["Ir"] / rb, 3),
+                    "bcm_per_b": round(d["Bcm"] / rb, 5),
+                    "dram_bb": round(64.0 * (d["DLmr"] + d["DLmw"]) / rb, 4),
+                }
+            print(f"[CP3 d3] {fname}: base={d3_res[fname]['base']['ir_per_b']} ({d3_res[fname]['base']['metrics']['Bcm']:,} Bcm) "
+                  f"hoisted={d3_res[fname]['hoisted']['ir_per_b']} ({d3_res[fname]['hoisted']['metrics']['Bcm']:,} Bcm) "
+                  f"uncond={d3_res[fname]['uncond']['ir_per_b']} ({d3_res[fname]['uncond']['metrics']['Bcm']:,} Bcm)", flush=True)
+        results["runs"]["defect3_refill_1m"] = d3_res
+
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(results, indent=2) + "\n")
     print(f"Wrote {out_json}")

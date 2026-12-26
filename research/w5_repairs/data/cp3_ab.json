@@ -1,0 +1,87 @@
+{
+  "note": "indicative cloud VM sanity check only; round 0 dropped; ratio < 1.0 means repaired faster",
+  "rounds": 11,
+  "cases": {
+    "heldout-stored_c1M": {
+      "kind": "defect",
+      "base_median_ms": 186.574,
+      "rep_median_ms": 24.828,
+      "ratio_gm": 0.1486,
+      "ci95_lo": 0.1246,
+      "ci95_hi": 0.1771,
+      "n": 10
+    },
+    "heldout-multimember_c64K": {
+      "kind": "defect",
+      "base_median_ms": 117.793,
+      "rep_median_ms": 31.411,
+      "ratio_gm": 0.2746,
+      "ci95_lo": 0.2313,
+      "ci95_hi": 0.326,
+      "n": 10
+    },
+    "probe_d1_len258": {
+      "kind": "defect",
+      "base_median_ms": 22.888,
+      "rep_median_ms": 22.862,
+      "ratio_gm": 0.8542,
+      "ci95_lo": 0.7384,
+      "ci95_hi": 0.9881,
+      "n": 10
+    },
+    "cg_wd-16_c1M": {
+      "kind": "normal",
+      "base_median_ms": 63.625,
+      "rep_median_ms": 66.144,
+      "ratio_gm": 1.0349,
+      "ci95_lo": 0.9978,
+      "ci95_hi": 1.0734,
+      "n": 10
+    },
+    "cg_source-8_c1M": {
+      "kind": "normal",
+      "base_median_ms": 34.753,
+      "rep_median_ms": 35.407,
+      "ratio_gm": 1.0228,
+      "ci95_lo": 1.0046,
+      "ci95_hi": 1.0414,
+      "n": 10
+    },
+    "cg_binary-8_c1M": {
+      "kind": "normal",
+      "base_median_ms": 63.577,
+      "rep_median_ms": 67.196,
+      "ratio_gm": 1.0683,
+      "ci95_lo": 1.0409,
+      "ci95_hi": 1.0964,
+      "n": 10
+    },
+    "cg_heldout-docs-8_c1M": {
+      "kind": "normal",
+      "base_median_ms": 46.703,
+      "rep_median_ms": 44.576,
+      "ratio_gm": 0.9559,
+      "ci95_lo": 0.9486,
+      "ci95_hi": 0.9632,
+      "n": 10
+    },
+    "cg_heldout-elf-l9-8_c1M": {
+      "kind": "normal",
+      "base_median_ms": 46.652,
+      "rep_median_ms": 49.234,
+      "ratio_gm": 1.0287,
+      "ci95_lo": 0.9806,
+      "ci95_hi": 1.0791,
+      "n": 10
+    },
+    "cg_heldout-logs-l1-8_c1M": {
+      "kind": "normal",
+      "base_median_ms": 46.747,
+      "rep_median_ms": 49.403,
+      "ratio_gm": 1.0614,
+      "ci95_lo": 1.0466,
+      "ci95_hi": 1.0765,
+      "n": 10
+    }
+  }
+}

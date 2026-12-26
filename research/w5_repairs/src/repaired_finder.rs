@@ -195,6 +195,37 @@ pub fn scan_next_member_header(
     const HI_BITS: u64 = 0x8080_8080_8080_8080;
 
     let mut i = start;
+    while i + 32 <= hi {
+        let w0 = u64::from_le_bytes(raw[i..i + 8].try_into().unwrap());
+        let w1 = u64::from_le_bytes(raw[i + 8..i + 16].try_into().unwrap());
+        let w2 = u64::from_le_bytes(raw[i + 16..i + 24].try_into().unwrap());
+        let w3 = u64::from_le_bytes(raw[i + 24..i + 32].try_into().unwrap());
+        let x0 = w0 ^ MAGIC_LO;
+        let x1 = w1 ^ MAGIC_LO;
+        let x2 = w2 ^ MAGIC_LO;
+        let x3 = w3 ^ MAGIC_LO;
+        let h0 = x0.wrapping_sub(LO_BITS) & !x0 & HI_BITS;
+        let h1 = x1.wrapping_sub(LO_BITS) & !x1 & HI_BITS;
+        let h2 = x2.wrapping_sub(LO_BITS) & !x2 & HI_BITS;
+        let h3 = x3.wrapping_sub(LO_BITS) & !x3 & HI_BITS;
+        if (h0 | h1 | h2 | h3) != 0 {
+            for (lane, mut hit) in [(0usize, h0), (8, h1), (16, h2), (24, h3)] {
+                while hit != 0 {
+                    let off = (hit.trailing_zeros() / 8) as usize;
+                    let cand = i + lane + off;
+                    if cand < hi && raw[cand + 1] == 0x8b && raw[cand + 2] == 0x08 {
+                        if let Some(next_body) = probe_header_bounded(raw, cand, data_len) {
+                            if valid_member_body_start(dec, padded, next_body, data_len) {
+                                return Some(cand);
+                            }
+                        }
+                    }
+                    hit &= hit - 1;
+                }
+            }
+        }
+        i += 32;
+    }
     while i + 8 <= hi {
         let w = u64::from_le_bytes(raw[i..i + 8].try_into().unwrap());
         let x = w ^ MAGIC_LO;

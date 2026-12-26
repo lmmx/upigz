@@ -172,7 +172,7 @@ pub fn replay_u8_repaired_direct_crc_stripe_skip0(
     )
 }
 
-#[inline(always)]
+#[inline(never)]
 fn copy_match_u8(out: &mut [u8], o: usize, len: usize, dist: usize) {
     let mut s = o - dist;
     let mut t = o;
@@ -201,7 +201,7 @@ fn copy_match_u8(out: &mut [u8], o: usize, len: usize, dist: usize) {
     }
 }
 
-#[inline(always)]
+#[inline(never)]
 fn copy_match_with_window(
     window: &[u8; WINDOW],
     hist_len: usize,
@@ -354,13 +354,14 @@ fn replay_u8_parts<const SKIP_ZERO_LIT: bool>(
                     if len > 32 {
                         let rounded = (len + 31) & !31;
                         if dist >= rounded {
-                            for (sc, dc) in hist[s + 32..s + rounded]
-                                .chunks_exact(32)
-                                .zip(dest[32..rounded].chunks_exact_mut(32))
-                            {
-                                let sa: &[u8; 32] = sc.try_into().unwrap();
-                                let da: &mut [u8; 32] = dc.try_into().unwrap();
+                            let mut filled = 32usize;
+                            while filled < rounded {
+                                let sa: &[u8; 32] =
+                                    hist[s + filled..s + filled + 32].try_into().unwrap();
+                                let da: &mut [u8; 32] =
+                                    (&mut dest[filled..filled + 32]).try_into().unwrap();
                                 *da = *sa;
+                                filled += 32;
                             }
                         } else {
                             let mut filled = 32usize;
@@ -429,9 +430,12 @@ fn replay_u8_parts<const SKIP_ZERO_LIT: bool>(
                     *d0 = pat;
                     if len > 32 {
                         let rounded = (len + 31) & !31;
-                        for dc in dest[32..rounded].chunks_exact_mut(32) {
-                            let da: &mut [u8; 32] = dc.try_into().unwrap();
+                        let mut filled = 32usize;
+                        while filled < rounded {
+                            let da: &mut [u8; 32] =
+                                (&mut dest[filled..filled + 32]).try_into().unwrap();
                             *da = pat;
+                            filled += 32;
                         }
                     }
                 } else {

@@ -680,8 +680,10 @@ impl<const REFILL_MODE: u8> DirectDecoderRepaired<REFILL_MODE> {
             let btype = b.take(2)?;
             if btype == 0 {
                 let src = self.read_stored(&mut b, body_end)?;
-                out.reserve(src.len() + OUT_MARGIN + 16);
-                out.resize(o + src.len(), 0);
+                if out.len() < o + src.len() + OUT_MARGIN + 16 {
+                    let need = (o + src.len() + OUT_MARGIN + 1024).max(out.len() + (out.len() / 2).max(65536));
+                    out.resize(need, 0);
+                }
                 out[o..o + src.len()].copy_from_slice(src);
                 o += src.len();
             } else {
@@ -695,7 +697,6 @@ impl<const REFILL_MODE: u8> DirectDecoderRepaired<REFILL_MODE> {
                     let (no, ended) = self.body_u8_inner(&mut b, out, o, lim, true)?;
                     o = no;
                     if ended {
-                        out.truncate(o);
                         break;
                     }
                 }
