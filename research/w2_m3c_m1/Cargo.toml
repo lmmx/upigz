@@ -1,0 +1,17 @@
+[package]
+name = "w2_m3c_m1"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+crc32fast = "1"
+miniz_oxide = "0"
+
+[features]
+census = []
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"

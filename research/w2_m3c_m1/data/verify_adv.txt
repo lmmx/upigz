@@ -1,0 +1,13 @@
+ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0
+CORPUS_SHA PASS name=wd-256 t=1 chunks=39 merges=0 bytes=268385295 sha256=5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868
+CORPUS_SHA PASS name=wd-256 t=2 chunks=39 merges=0 bytes=268385295 sha256=5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868
+CORPUS_SHA PASS name=wd-256 t=4 chunks=39 merges=0 bytes=268385295 sha256=5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868
+CORPUS_SHA PASS name=wd-64 t=1 chunks=10 merges=0 bytes=67098931 sha256=f01838cbc75502c032a68d12c433b813bb9572a06b3508ba12bf10026e014ed3
+CORPUS_SHA PASS name=wd-64 t=2 chunks=10 merges=0 bytes=67098931 sha256=f01838cbc75502c032a68d12c433b813bb9572a06b3508ba12bf10026e014ed3
+CORPUS_SHA PASS name=wd-64 t=4 chunks=10 merges=0 bytes=67098931 sha256=f01838cbc75502c032a68d12c433b813bb9572a06b3508ba12bf10026e014ed3
+CORPUS_SHA PASS name=source t=1 chunks=3 merges=0 bytes=1423360 sha256=273ac5eac0e890d60e5ad74cfe6c2ddf3dbeff8cd9efe31619e1e96745b9a13d
+CORPUS_SHA PASS name=source t=2 chunks=3 merges=0 bytes=1423360 sha256=273ac5eac0e890d60e5ad74cfe6c2ddf3dbeff8cd9efe31619e1e96745b9a13d
+CORPUS_SHA PASS name=source t=4 chunks=3 merges=0 bytes=1423360 sha256=273ac5eac0e890d60e5ad74cfe6c2ddf3dbeff8cd9efe31619e1e96745b9a13d
+CORPUS_SHA PASS name=binary t=1 chunks=19 merges=0 bytes=17428480 sha256=bc871f1b1a706afef7932f4e97ef520631e9f2577ee3b9d0d096c3ecb76ab9e6
+CORPUS_SHA PASS name=binary t=2 chunks=19 merges=0 bytes=17428480 sha256=bc871f1b1a706afef7932f4e97ef520631e9f2577ee3b9d0d096c3ecb76ab9e6
+CORPUS_SHA PASS name=binary t=4 chunks=19 merges=0 bytes=17428480 sha256=bc871f1b1a706afef7932f4e97ef520631e9f2577ee3b9d0d096c3ecb76ab9e6
