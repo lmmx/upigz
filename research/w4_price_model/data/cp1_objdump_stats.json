@@ -1,0 +1,218 @@
+{
+  "<upigz_integration_candidate::m3a::tokens::TokenDecoder as core::default::Default>::default": {
+    "insns": 186,
+    "panics": 0,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 0,
+    "branches": 4
+  },
+  "upigz_integration_candidate::m3a::tokens::copy_match_with_window": {
+    "insns": 116,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 5,
+    "branches": 11
+  },
+  "upigz_integration_candidate::fast_bce::build_slow::<<upigz_integration_candidate::m3a::tokens::TokenDecoder>::dynamic_header_opt::{closure#0}>": {
+    "insns": 370,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "branches": 56
+  },
+  "<upigz_integration_candidate::m3a::tokens::TokenDecoder>::body_tokens_fused_lin_bce": {
+    "insns": 1599,
+    "panics": 11,
+    "vmovdqu": 18,
+    "bzhi": 8,
+    "shrx": 15,
+    "cmov": 14,
+    "branches": 196
+  },
+  "upigz_integration_candidate::m3a::tokens::replay_u8_fast_bce_direct_crc_stripe": {
+    "insns": 1361,
+    "panics": 6,
+    "vmovdqu": 32,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 18,
+    "branches": 195
+  },
+  "<upigz_integration_candidate::fast_bce::Decoder as core::default::Default>::default": {
+    "insns": 246,
+    "panics": 0,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 0,
+    "branches": 6
+  },
+  "upigz_integration_candidate::lut_finder::lut_find_block_nibble": {
+    "insns": 2274,
+    "panics": 22,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 26,
+    "cmov": 54,
+    "branches": 304
+  },
+  "upigz_integration_candidate::lut_finder::find_stored_block": {
+    "insns": 169,
+    "panics": 0,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 1,
+    "cmov": 8,
+    "branches": 18
+  },
+  "upigz_integration_candidate::lut_finder::valid_stored_chain": {
+    "insns": 140,
+    "panics": 5,
+    "vmovdqu": 0,
+    "bzhi": 2,
+    "shrx": 1,
+    "cmov": 0,
+    "branches": 24
+  },
+  "upigz_integration_candidate::fast_bce::build_slow::<<upigz_integration_candidate::fast_bce::Decoder>::dynamic_header_strict::{closure#0}>": {
+    "insns": 376,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "branches": 57
+  },
+  "<upigz_integration_candidate::m3a::tokens::TokenStream>::finalize_cmds": {
+    "insns": 68,
+    "panics": 0,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 1,
+    "branches": 10
+  },
+  "<upigz_integration_candidate::lut_finder::Lut16Nibble>::new": {
+    "insns": 67,
+    "panics": 0,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 0,
+    "branches": 2
+  },
+  "<upigz_integration_candidate::m3a::tokens::RingLinear>::new": {
+    "insns": 29,
+    "panics": 0,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 0,
+    "branches": 1
+  },
+  "<upigz_integration_candidate::m3a::tokens::TokenDecoder>::run_tokens_fused_lin_start_bce": {
+    "insns": 3482,
+    "panics": 22,
+    "vmovdqu": 99,
+    "bzhi": 0,
+    "shrx": 33,
+    "cmov": 67,
+    "branches": 510
+  },
+  "<std::sync::once_lock::OnceLock<upigz_integration_candidate::lut_finder::Lut16Nibble>>::initialize::<<std::sync::once_lock::OnceLock<upigz_integration_candidate::lut_finder::Lut16Nibble>>::get_or_init<<upigz_integration_candidate::lut_finder::Lut16Nibble>::new>::{closure#0}, !>": {
+    "insns": 28,
+    "panics": 0,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 0,
+    "branches": 1
+  },
+  "<<std::sync::once::Once>::call_once_force<<std::sync::once_lock::OnceLock<upigz_integration_candidate::lut_finder::Lut16Nibble>>::initialize<<std::sync::once_lock::OnceLock<upigz_integration_candidate::lut_finder::Lut16Nibble>>::get_or_init<<upigz_integration_candidate::lut_finder::Lut16Nibble>::new>::{closure#0}, !>::{closure#0}>::{closure#0} as core::ops::function::FnOnce<(&std::sync::once::OnceState,)>>::call_once::{shim:vtable#0}": {
+    "insns": 19,
+    "panics": 1,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 0,
+    "branches": 1
+  },
+  "<std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<upigz_integration_candidate::lut_finder::Lut16Nibble>>::initialize<<std::sync::once_lock::OnceLock<upigz_integration_candidate::lut_finder::Lut16Nibble>>::get_or_init<<upigz_integration_candidate::lut_finder::Lut16Nibble>::new>::{closure#0}, !>::{closure#0}>::{closure#0}": {
+    "insns": 19,
+    "panics": 1,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 0,
+    "branches": 1
+  },
+  "<upigz_w4_price_model::direct_u8::DirectDecoder>::tables": {
+    "insns": 2871,
+    "panics": 27,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 31,
+    "cmov": 66,
+    "branches": 439
+  },
+  "<upigz_w4_price_model::direct_u8::DirectDecoder>::body_u8": {
+    "insns": 1094,
+    "panics": 3,
+    "vmovdqu": 20,
+    "bzhi": 8,
+    "shrx": 15,
+    "cmov": 14,
+    "branches": 136
+  },
+  "upigz_w4_price_model::direct_u8::build_slow::<upigz_w4_price_model::direct_u8::lit_entry>": {
+    "insns": 458,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "branches": 62
+  },
+  "upigz_w4_price_model::direct_u8::build_slow::<<upigz_w4_price_model::direct_u8::DirectDecoder>::dynamic_header::{closure#0}>": {
+    "insns": 370,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "branches": 56
+  },
+  "upigz_w4_price_model::direct_u8::build_slow::<upigz_w4_price_model::direct_u8::dist_entry>": {
+    "insns": 443,
+    "panics": 3,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 3,
+    "cmov": 0,
+    "branches": 53
+  },
+  "core::ptr::drop_glue::<upigz_integration_candidate::m3a::tokens::TokenStream>": {
+    "insns": 21,
+    "panics": 0,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 0,
+    "branches": 3
+  },
+  "core::ptr::drop_glue::<upigz_w4_price_model::direct_u8::DirectStreamScratch>": {
+    "insns": 21,
+    "panics": 0,
+    "vmovdqu": 0,
+    "bzhi": 0,
+    "shrx": 0,
+    "cmov": 0,
+    "branches": 2
+  }
+}
