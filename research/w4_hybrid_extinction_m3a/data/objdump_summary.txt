@@ -1,0 +1,60 @@
+ 10382 insns | 88 panics | 608 vmovdqu |  4 vpor |  0 bzhi |  0 shrx | 34 cmov | w4_hybrid_extinction_m3a::run_fresh
+  6757 insns | 84 panics | 114 vmovdqu |  4 vpor |  0 bzhi |  0 shrx | 24 cmov | w4_hybrid_extinction_m3a::run_stream_sink::<&mut alloc::vec::Vec<u8>>
+  6615 insns | 84 panics | 114 vmovdqu |  4 vpor |  0 bzhi |  0 shrx | 24 cmov | w4_hybrid_extinction_m3a::run_stream_sink::<&mut w4_hybrid_extinction_m3a::CountingSink>
+  6595 insns | 84 panics | 114 vmovdqu |  4 vpor |  0 bzhi |  0 shrx | 24 cmov | w4_hybrid_extinction_m3a::run_stream_sink::<&mut w4_hybrid_extinction_m3a::HashSink>
+  4373 insns | 41 panics |  37 vmovdqu |  2 vpor |  0 bzhi |  0 shrx |  2 cmov | w4_hybrid_extinction_m3a::main
+  2654 insns | 24 panics |   0 vmovdqu |  0 vpor |  0 bzhi | 31 shrx | 66 cmov | <w4_hybrid_extinction_m3a::tokens::TokenDecoder>::tables_opt
+  2245 insns | 13 panics |  69 vmovdqu | 229 vpor |  4 bzhi | 14 shrx |  6 cmov | <w4_hybrid_extinction_m3a::census::SimDec>::run_chunk
+  2157 insns | 11 panics |  50 vmovdqu |  0 vpor |  8 bzhi | 15 shrx | 16 cmov | <w4_hybrid_extinction_m3a::tokens::TokenDecoder>::body_tokens::<true, true>
+  1937 insns | 11 panics |  34 vmovdqu |  0 vpor |  8 bzhi | 15 shrx | 16 cmov | <w4_hybrid_extinction_m3a::tokens::TokenDecoder>::body_tokens::<true, false>
+  1712 insns | 11 panics |  22 vmovdqu |  0 vpor |  8 bzhi | 16 shrx | 26 cmov | <w4_hybrid_extinction_m3a::tokens::TokenDecoder>::body_direct_u8
+  1708 insns | 11 panics |  34 vmovdqu |  0 vpor |  8 bzhi | 16 shrx | 14 cmov | <w4_hybrid_extinction_m3a::tokens::TokenDecoder>::body_tokens::<false, true>
+  1546 insns | 18 panics |  67 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  7 cmov | std::sys::backtrace::__rust_begin_short_backtrace::<w4_hybrid_extinction_m3a::pipeline::decode_stream_padded_w4<true, true, &mut alloc::vec::Vec<u8>>::{closure#0}::{closure#0}, ()>
+  1538 insns | 18 panics |  67 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  7 cmov | std::sys::backtrace::__rust_begin_short_backtrace::<w4_hybrid_extinction_m3a::pipeline::decode_stream_padded_w4<true, false, &mut alloc::vec::Vec<u8>>::{closure#0}::{closure#0}, ()>
+  1520 insns | 11 panics |  18 vmovdqu |  0 vpor |  8 bzhi | 15 shrx | 14 cmov | <w4_hybrid_extinction_m3a::tokens::TokenDecoder>::body_tokens::<false, false>
+  1396 insns |  8 panics |  21 vmovdqu |  0 vpor |  0 bzhi |  0 shrx | 18 cmov | w4_hybrid_extinction_m3a::tokens::replay_prefix_bce_crc_stripe
+  1238 insns | 18 panics |  73 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  7 cmov | std::sys::backtrace::__rust_begin_short_backtrace::<w4_hybrid_extinction_m3a::pipeline::decode_stream_padded_w4<false, false, &mut alloc::vec::Vec<u8>>::{closure#0}::{closure#0}, ()>
+  1238 insns | 18 panics |  73 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  7 cmov | std::sys::backtrace::__rust_begin_short_backtrace::<w4_hybrid_extinction_m3a::pipeline::decode_stream_padded_w4<false, true, &mut alloc::vec::Vec<u8>>::{closure#0}::{closure#0}, ()>
+   905 insns |  4 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | w4_hybrid_extinction_m3a::run_spectest
+   895 insns |  4 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  2 cmov | <alloc::collections::btree::map::BTreeMap<u64, w4_hybrid_extinction_m3a::pipeline::WriteJob>>::insert
+   746 insns |  1 panics |  99 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  8 cmov | w4_hybrid_extinction_m3a::census::run_census
+   728 insns |  5 panics |  16 vmovdqu |  0 vpor |  0 bzhi |  0 shrx | 15 cmov | w4_hybrid_extinction_m3a::pipeline::decode_stream_padded_w4::drain_commits::<true>
+   715 insns | 21 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | std::sys::backtrace::__rust_begin_short_backtrace::<w4_hybrid_extinction_m3a::pipeline::decode_fresh_padded_w4<true, true>::{closure#4}::{closure#0}, ()>
+   707 insns |  5 panics |  16 vmovdqu |  0 vpor |  0 bzhi |  0 shrx | 14 cmov | w4_hybrid_extinction_m3a::pipeline::decode_stream_padded_w4::drain_commits::<false>
+   662 insns |  6 panics |  80 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | std::sys::backtrace::__rust_begin_short_backtrace::<w4_hybrid_extinction_m3a::pipeline::decode_fresh_padded_w4<false, false>::{closure#2}::{closure#0}, ()>
+   662 insns |  6 panics |  80 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | std::sys::backtrace::__rust_begin_short_backtrace::<w4_hybrid_extinction_m3a::pipeline::decode_fresh_padded_w4<false, true>::{closure#2}::{closure#0}, ()>
+   662 insns |  6 panics |  80 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | std::sys::backtrace::__rust_begin_short_backtrace::<w4_hybrid_extinction_m3a::pipeline::decode_fresh_padded_w4<true, true>::{closure#2}::{closure#0}, ()>
+   662 insns |  6 panics |  80 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | std::sys::backtrace::__rust_begin_short_backtrace::<w4_hybrid_extinction_m3a::pipeline::decode_fresh_padded_w4<true, false>::{closure#2}::{closure#0}, ()>
+   612 insns | 21 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | std::sys::backtrace::__rust_begin_short_backtrace::<w4_hybrid_extinction_m3a::pipeline::decode_fresh_padded_w4<false, false>::{closure#4}::{closure#0}, ()>
+   514 insns |  8 panics |   8 vmovdqu |  1 vpor |  0 bzhi |  0 shrx |  1 cmov | std::thread::scoped::scope::<w4_hybrid_extinction_m3a::pipeline::decode_fresh_padded_w4<false, false>::{closure#4}, ()>
+   514 insns |  8 panics |   8 vmovdqu |  1 vpor |  0 bzhi |  0 shrx |  1 cmov | std::thread::scoped::scope::<w4_hybrid_extinction_m3a::pipeline::decode_fresh_padded_w4<false, true>::{closure#4}, ()>
+   514 insns |  8 panics |   8 vmovdqu |  1 vpor |  0 bzhi |  0 shrx |  1 cmov | std::thread::scoped::scope::<w4_hybrid_extinction_m3a::pipeline::decode_fresh_padded_w4<true, true>::{closure#4}, ()>
+   514 insns |  8 panics |   8 vmovdqu |  1 vpor |  0 bzhi |  0 shrx |  1 cmov | std::thread::scoped::scope::<w4_hybrid_extinction_m3a::pipeline::decode_fresh_padded_w4<true, false>::{closure#4}, ()>
+   454 insns |  1 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut, u64, w4_hybrid_extinction_m3a::pipeline::WriteJob, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::KV>>::remove_leaf_kv::<<alloc::collections::btree::map::entry::OccupiedEntry<u64, w4_hybrid_extinction_m3a::pipeline::WriteJob>>::remove_kv::{closure#0}, alloc::alloc::Global>
+   443 insns |  0 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  2 shrx |  2 cmov | <w4_hybrid_extinction_m3a::tokens::TokenDecoder>::run_inner::<true, true>
+   443 insns |  0 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  2 shrx |  2 cmov | <w4_hybrid_extinction_m3a::tokens::TokenDecoder>::run_inner::<true, false>
+   421 insns |  3 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  3 shrx |  0 cmov | w4_hybrid_extinction_m3a::fast_tables::build_slow::<w4_hybrid_extinction_m3a::fast_tables::lit_entry>
+   419 insns |  3 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  3 shrx |  0 cmov | w4_hybrid_extinction_m3a::census::build::<w4_hybrid_extinction_m3a::census::lit_entry>
+   393 insns |  3 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  3 shrx |  0 cmov | w4_hybrid_extinction_m3a::census::build::<w4_hybrid_extinction_m3a::census::dist_entry>
+   392 insns |  3 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  3 shrx |  0 cmov | w4_hybrid_extinction_m3a::fast_tables::build_slow::<w4_hybrid_extinction_m3a::fast_tables::dist_entry>
+   346 insns |  3 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  3 shrx |  0 cmov | w4_hybrid_extinction_m3a::fast_tables::build_slow::<<w4_hybrid_extinction_m3a::tokens::TokenDecoder>::dynamic_header_opt::{closure#0}>
+   340 insns |  0 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  2 shrx |  1 cmov | <w4_hybrid_extinction_m3a::tokens::TokenDecoder>::run_inner::<false, false>
+   340 insns |  0 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  2 shrx |  1 cmov | <w4_hybrid_extinction_m3a::tokens::TokenDecoder>::run_inner::<false, true>
+   268 insns |  2 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  1 cmov | <alloc::collections::btree::node::BalancingContext<u64, w4_hybrid_extinction_m3a::pipeline::WriteJob>>::merge_tracking_child_edge::<alloc::alloc::Global>
+   240 insns |  1 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | <alloc::collections::btree::map::BTreeMap<u64, w4_hybrid_extinction_m3a::pipeline::WriteJob>>::remove::<u64>
+   218 insns |  5 panics |  22 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  1 cmov | <w4_hybrid_extinction_m3a::census::ChunkSim>::accumulate_into
+   211 insns |  3 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | <alloc::collections::btree::node::BalancingContext<u64, w4_hybrid_extinction_m3a::pipeline::WriteJob>>::bulk_steal_right
+   211 insns |  5 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  9 cmov | w4_hybrid_extinction_m3a::tokens::copy_match_with_window
+   210 insns |  0 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | <w4_hybrid_extinction_m3a::pipeline::TokenSlot>::new
+   207 insns |  2 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | <alloc::collections::btree::map::IntoIter<u64, w4_hybrid_extinction_m3a::pipeline::WriteJob>>::dying_next
+   204 insns |  4 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | <alloc::collections::btree::node::BalancingContext<u64, w4_hybrid_extinction_m3a::pipeline::WriteJob>>::bulk_steal_left
+   175 insns |  1 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | <w4_hybrid_extinction_m3a::sha256::Sha256>::finalize_hex
+   167 insns |  0 panics |   1 vmovdqu |  2 vpor |  0 bzhi |  0 shrx |  0 cmov | w4_hybrid_extinction_m3a::tokens::window_is_concrete_early_exit
+   156 insns |  0 panics |  13 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | <w4_hybrid_extinction_m3a::tokens::RingLinear>::push_stored
+   154 insns |  0 panics |   6 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | <w4_hybrid_extinction_m3a::sha256::Sha256>::compress
+   134 insns |  0 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  2 cmov | <w4_hybrid_extinction_m3a::tokens::TokenDecoder>::append_stored_direct
+   132 insns |  0 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | core::ptr::drop_glue::<w4_hybrid_extinction_m3a::pipeline::StreamState>
+   125 insns |  0 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | <w4_hybrid_extinction_m3a::tokens::TokenDecoder as core::default::Default>::default
+   113 insns |  0 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | w4_hybrid_extinction_m3a::pipeline::combine_prefix_tail_crc
+   108 insns |  2 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | <std::thread::lifecycle::spawn_unchecked<w4_hybrid_extinction_m3a::pipeline::decode_fresh_padded_w4<false, false>::{closure#4}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+   108 insns |  2 panics |   0 vmovdqu |  0 vpor |  0 bzhi |  0 shrx |  0 cmov | <std::thread::lifecycle::spawn_unchecked<w4_hybrid_extinction_m3a::pipeline::decode_fresh_padded_w4<true, true>::{closure#4}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}

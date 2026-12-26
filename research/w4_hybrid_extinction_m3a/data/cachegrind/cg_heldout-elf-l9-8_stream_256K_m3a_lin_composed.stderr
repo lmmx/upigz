@@ -1,0 +1,28 @@
+==138752== Cachegrind, a high-precision tracing profiler
+==138752== Copyright (C) 2002-2017, and GNU GPL'd, by Nicholas Nethercote et al.
+==138752== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==138752== Command: /tmp/w4-targets/hybrid-extinction-m3a/release/w4_hybrid_extinction_m3a cg stream m3a_lin_composed $UPIGZ_CORPORA/cg_heldout-elf-l9-8.tar.gz 262144 1
+==138752== 
+--138752-- warning: L3 cache found, using its data for the LL simulation.
+--138752-- warning: specified LL cache: line_size 64  assoc 20  total_size 47,185,920
+--138752-- warning: simulated LL cache: line_size 64  assoc 23  total_size 48,234,496
+==138752== 
+==138752== I refs:        201,892,351
+==138752== I1  misses:          4,985
+==138752== LLi misses:          3,034
+==138752== I1  miss rate:        0.00%
+==138752== LLi miss rate:        0.00%
+==138752== 
+==138752== D refs:         82,293,443  (48,766,874 rd   + 33,526,569 wr)
+==138752== D1  misses:      1,455,056  (   656,455 rd   +    798,601 wr)
+==138752== LLd misses:        133,027  (    43,839 rd   +     89,188 wr)
+==138752== D1  miss rate:         1.8% (       1.3%     +        2.4%  )
+==138752== LLd miss rate:         0.2% (       0.1%     +        0.3%  )
+==138752== 
+==138752== LL refs:         1,460,041  (   661,440 rd   +    798,601 wr)
+==138752== LL misses:         136,061  (    46,873 rd   +     89,188 wr)
+==138752== LL miss rate:          0.0% (       0.0%     +        0.3%  )
+==138752== 
+==138752== Branches:       43,565,074  (43,364,896 cond +    200,178 ind)
+==138752== Mispredicts:     1,145,787  ( 1,145,308 cond +        479 ind)
+==138752== Mispred rate:          2.6% (       2.6%     +        0.2%   )

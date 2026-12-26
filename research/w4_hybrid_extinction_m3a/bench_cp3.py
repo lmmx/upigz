@@ -65,6 +65,7 @@ def run_cg(mode, arm, path, chunk_bytes, threads=1, save_name=None):
     cmd = [
         "valgrind",
         "--tool=cachegrind",
+        "--cache-sim=yes",
         "--branch-sim=yes",
         "--cachegrind-out-file=/dev/null",
         BIN,
