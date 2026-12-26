@@ -3,12 +3,12 @@
 # then runs the reviewed research/qualification/run_screen.sh unchanged, on the candidate frozen
 # in bench/i9-qual.frozen. One attempt. Track B (streaming) and Track A (fresh output) are timed,
 # judged and reported apart.
-#   just submit bench-i9-qual-screen
-# Needs perf with kernel.perf_event_paranoid at 2 or less, gzip, and two files that can't be
-# rebuilt, source.tar.gz and binary.tar.gz, in target/i9-qual/corpus/ (their digests are pinned).
+# It runs unattended, from bench/workstation-queue.txt and a ready/bench-i9-qual-screen tag.
+# Needs perf with kernel.perf_event_paranoid at 2 or less, and gzip. The four corpora are fetched
+# from the bench-data branch, checked and cached in target/i9-qual/corpus/ (bench/qual_corpus.py).
 # The whole recipe, builds and corpora included, has one 1800 s budget.
-# A DRY value checks the recipe itself, never evidence: four rounds, the two Wikidata slices only,
-# and no counters where perf is missing:
+# A DRY value checks the recipe itself, never evidence: four rounds, no counters where perf is
+# missing, and any machine. `1` takes all four corpora, `wd` the two Wikidata slices only:
 #   just bench-i9-qual-screen 1
 bench-i9-qual-screen DRY="":
     #!/usr/bin/env bash
@@ -41,23 +41,32 @@ bench-i9-qual-screen DRY="":
       timeout "$s" "$@" || { [ $? = 124 ] && fail "the $budget s budget ran out during: $what"; fail "$what failed"; }
     }
     rounds=12; chunks=wd-256:1024,wd-64:1024,binary:256,source:64; perf=1; dry="{{DRY}}"
+    corpora=(source binary wd-256 wd-64)
     if [ -n "$dry" ]; then
-      rounds=4; chunks=wd-256:1024,wd-64:1024
-      echo "bench-i9-qual-screen: DRY RUN: four rounds, two corpora; not evidence" | tee "$W/DRY-RUN.txt"
+      rounds=4
+      case "$dry" in
+        1) ;;
+        wd) corpora=(wd-256 wd-64); chunks=wd-256:1024,wd-64:1024 ;;
+        *) fail "DRY is 1 or wd, not $dry" ;;
+      esac
+      echo "bench-i9-qual-screen: DRY RUN: four rounds, ${corpora[*]}; not evidence" | tee "$W/DRY-RUN.txt"
     fi
 
-    # 1. the frozen candidate: everything built or run here is byte for byte the reviewed commit's
+    # 1. the frozen candidate: everything built or run here is byte for byte the reviewed commit's.
+    # src/main.rs, which the harness doesn't compile, is that commit's after `cargo fmt`, by digest
     frozen=bench/i9-qual.frozen
     cand=$(awk '$1 == "candidate" {print $2}' "$frozen")
     recipe=$(awk '$1 == "recipe" {print $2}' "$frozen")
+    main_rs=$(awk '$1 == "main.rs" {print $2}' "$frozen")
     measured=(src Cargo.toml Cargo.lock .cargo build.rs csrc rust-toolchain.toml
       research/integration_candidate research/qualification bench/ci_corpus.py bench/bundle.sh)
     [[ $cand =~ ^[0-9a-f]{40}$ ]] || fail "$frozen names no frozen candidate"
     git cat-file -e "$cand^{commit}" || fail "fetch the branch: the frozen candidate is missing"
-    git diff --quiet "$cand" HEAD -- "${measured[@]}" || fail "HEAD's build or harness inputs differ from the frozen candidate $cand"
+    git diff --quiet "$cand" HEAD -- "${measured[@]}" ':(exclude)src/main.rs' || fail "HEAD's build or harness inputs differ from the frozen candidate $cand"
+    [ "$(sha256sum < src/main.rs | cut -d' ' -f1)" = "$main_rs" ] || fail "src/main.rs is not the candidate's, formatted"
     if [ -z "$dry" ]; then
-      [ "$(cat .just/i9-qual.just bench/i9_qual_verdict.py docs/journal/2026-12-26-i9-qual-screen-registration.md | sha256sum | cut -d' ' -f1)" = "$recipe" ] \
-        || fail "this recipe, its verdict script or its registration is not the reviewed one ($frozen)"
+      [ "$(cat .just/i9-qual.just bench/i9_qual_verdict.py bench/qual_corpus.py docs/journal/2026-12-26-i9-qual-screen-registration.md | sha256sum | cut -d' ' -f1)" = "$recipe" ] \
+        || fail "this recipe, its two scripts or its registration is not the reviewed one ($frozen)"
     fi
     [ -z "$(git status --porcelain --untracked-files=no)" ] || fail "the checkout has uncommitted changes"
     [ -z "$(git status --porcelain --untracked-files=all -- "${measured[@]}")" ] || fail "untracked files among the build and harness inputs"
@@ -69,7 +78,7 @@ bench-i9-qual-screen DRY="":
     printf 'head %s\ncandidate %s\n' "$(git rev-parse HEAD)" "$cand" > "$W/commits.txt"
 
     # 2. the machine: what is missing is said before anything is built
-    for t in python3 gzip timeout cargo; do command -v "$t" >/dev/null || fail "$t is not installed"; done
+    for t in git python3 gzip timeout cargo; do command -v "$t" >/dev/null || fail "$t is not installed"; done
     events=cycles,instructions,cache-misses,dTLB-load-misses,page-faults
     if ! perf stat -d -e "$events" -o "$W/perf-check.txt" -- python3 -c 'sum(range(10**7))' || grep -q "<not supported>\|<not counted>" <(grep -E 'cycles|instructions' "$W/perf-check.txt"); then
       [ -n "$dry" ] || fail "perf can't count cycles and instructions here (perf-check.txt)"
@@ -77,28 +86,10 @@ bench-i9-qual-screen DRY="":
     fi
     if [ -z "$dry" ]; then
       grep -q "i9-10900K" /proc/cpuinfo || fail "this is not the i9-10900K"
-      sha256sum -c - <<PINS || fail "put the pinned source.tar.gz and binary.tar.gz in $C (they can't be rebuilt)"
-    c363af3bc09c654ce27dcabd7776f4cf20006930a1e2d233e3b30031efa59446  $C/source.tar.gz
-    5706fa95054126409220b2c82020000c4cd24085df694b99cc3bb9c636f49a96  $C/binary.tar.gz
-    PINS
     fi
 
-    # 3. the two Wikidata slices, rebuilt from the dated dump unless already here at the pinned digest
-    is() { [ -f "$1" ] && [ "$(sha256sum < "$1" | cut -d' ' -f1)" = "$2" ]; }
-    wd256=630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13
-    wd64=6eacb241a1a2ea6589921a2203cf39e33dfbcaf094a75d6ce153d455bc67ea7b
-    if ! is "$C/wd-256.json.gz" "$wd256"; then
-      rm -f "$C/wd-256.json.gz"
-      prep "rebuilding wd-256" python3 -I bench/ci_corpus.py build "$C"
-      is "$C/wd-256.json.gz" "$wd256" || fail "the rebuilt wd-256.json.gz is not the pinned file"
-    fi
-    if ! is "$C/wd-64.json.gz" "$wd64"; then
-      # the first 64 MiB of wd-256, cut back to the last newline
-      rm -f "$C/wd-64.json.gz"
-      prep "cutting wd-64" python3 -I -c 'import gzip, sys; d = gzip.open(sys.argv[1]).read(64 << 20); open(sys.argv[2], "wb").write(d[: d.rfind(b"\n") + 1])' "$C/wd-256.json.gz" "$C/wd-64.json"
-      prep "compressing wd-64" gzip -6 -n -f "$C/wd-64.json"
-      is "$C/wd-64.json.gz" "$wd64" || fail "the rebuilt wd-64.json.gz is not the pinned file"
-    fi
+    # 3. the corpora, each checked compressed and decoded; the two that can't be rebuilt come first
+    prep "getting the corpora (bench/qual_corpus.py)" python3 -I bench/qual_corpus.py fetch "$C" "${corpora[@]}"
 
     # 4. the harness, built afresh so that its compiler line is recorded, and checked
     rm -rf "$B/target-qual"
@@ -140,4 +131,4 @@ bench-i9-qual-screen DRY="":
     else
       outcome="INVALID: the screen stopped with exit $rc (see console.log and screen/)"
     fi
-    if [ -n "$dry" ]; then outcome="DRY: $outcome (four rounds, two corpora, not evidence)"; fi
+    if [ -n "$dry" ]; then outcome="DRY: $outcome (four rounds, ${corpora[*]}, not evidence)"; fi

@@ -6,9 +6,14 @@ unchanged. The rule below does not move once data exists (RULES C2).
 
 - **Candidate:** `ce34024c93dd55e741837eebf7268f596785c3df`, independently reviewed at
   `ab5c701e1296ea447db6efc0212c2a7a3efa6791` (PASS, no blockers).
-- **Recipe:** `just submit bench-i9-qual-screen` (`.just/i9-qual.just`). It refuses to run if any
-  source or harness file differs from the candidate, or if the recipe, `bench/i9_qual_verdict.py`
-  or this page differs from the digest in `bench/i9-qual.frozen`.
+- **Recipe:** `bench-i9-qual-screen` (`.just/i9-qual.just`), run unattended by the shared
+  workstation runner from `bench/workstation-queue.txt` and a `ready/bench-i9-qual-screen` tag.
+  It refuses to run if any source or harness file differs from the candidate, or if the recipe,
+  `bench/i9_qual_verdict.py`, `bench/qual_corpus.py` or this page differs from the digest in
+  `bench/i9-qual.frozen`. One source file differs, in layout only: `src/main.rs` is the
+  candidate's after `cargo fmt` (one `enum` variant split over lines, for the formatting check).
+  The harness does not compile it, and the recipe checks its digest.
+- **Slot:** 30 minutes, the whole budget.
 - **Attempts:** one, spent once `run_screen.sh` starts. An INVALID result is recorded as it is; it is not
   re-run to pass. A refusal before that (a missing file, a failed download or build) has timed
   nothing and does not spend it. A queued run marks its commit as run even when it refuses, so
@@ -71,11 +76,13 @@ The reviewed plan's commands could not run on the i9 as written. The harness its
 
 - **Paths.** The plan has placeholders, and the files were made under `/home/antigravity`. All
   inputs and results are now under the checkout's `target/i9-qual/`.
-- **The two Wikidata slices.** The plan never builds them. `wd-256` comes from
-  `bench/ci_corpus.py`, and `wd-64` is its first 64 MiB cut at the last newline. Both were rebuilt
-  that way with gzip 1.12 and gave the pinned digests exactly.
-- **`source` and `binary`.** No script makes them and no branch holds them. They must be copied to
-  `target/i9-qual/corpus/`. The recipe checks their digests before it builds anything.
+- **The corpora.** The plan never says where they come from. `bench/qual_corpus.py` fetches
+  `wd-256`, `source` and `binary` from the `bench-data` branch, where the CI benchmark keeps its
+  corpus, and caches them. It checks every file's size and SHA-256, compressed and decoded,
+  against the plan's pins on every run. `wd-64` is `wd-256`'s first 64 MiB cut at the last
+  newline, `gzip -6 -n`; if the branch lost `wd-256`, `bench/ci_corpus.py` would rebuild it. Both
+  were rebuilt that way with gzip 1.12 and gave the pinned digests. `source` and `binary` can't be
+  rebuilt, so the recipe refuses if the branch lacks them.
 - **Compiler flags.** The i9's last attempt was compiled without the repository's
   `target-cpu=x86-64-v3` (its bundle shows `-march=x86-64`), most likely because of a cargo
   configuration in the home directory. The recipe sets the flag where nothing overrides it, and

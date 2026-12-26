@@ -79,3 +79,5 @@ jobs:
         run: python3 bench/test_two_arm.py
       - name: The i9 qualification screen's verdict
         run: python3 bench/test_i9_qual_verdict.py
+      - name: The i9 qualification screen's corpora
+        run: python3 bench/test_qual_corpus.py
