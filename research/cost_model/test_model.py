@@ -92,7 +92,7 @@ class TestMonotonicityAndPhysics(unittest.TestCase):
         i9 = model.HOSTS["i9_10900k"]
         c = model.CORPORA["wikidata_6"]
         m = model.MEMORY_MODES["streaming_reused"]
-        for s_id in ("M1_unchecked", "M2_bitmap_sparse", "M3_tokens"):
+        for s_id in ("M0_repaired_branchless", "M1_unchecked", "M3_tokens", "M3c_jump_phi"):
             prev_cpu = 0.0
             for t in (1, 4, 8, 10):
                 p = model.evaluate(i9, c, m, model.STRATEGIES[s_id], t)
@@ -103,8 +103,8 @@ class TestMonotonicityAndPhysics(unittest.TestCase):
         i9 = model.HOSTS["i9_10900k"]
         c = model.CORPORA["wikidata_6"]
         m = model.MEMORY_MODES["streaming_reused"]
-        fast = dataclasses.replace(model.STRATEGIES["M2_bitmap_sparse"], kernel_vs_libdef=0.85)
-        slow = dataclasses.replace(model.STRATEGIES["M2_bitmap_sparse"], kernel_vs_libdef=1.25)
+        fast = dataclasses.replace(model.STRATEGIES["M3_tokens"], kernel_vs_libdef=0.85)
+        slow = dataclasses.replace(model.STRATEGIES["M3_tokens"], kernel_vs_libdef=1.25)
         self.assertGreater(
             model.evaluate(i9, c, m, fast, 10).gbs_cpu_bound,
             model.evaluate(i9, c, m, slow, 10).gbs_cpu_bound,
@@ -134,11 +134,14 @@ class TestMonotonicityAndPhysics(unittest.TestCase):
         c = model.CORPORA["wikidata_6"]
         m = model.MEMORY_MODES["fresh_4k_call_only"]
         p0 = model.evaluate(i9, c, m, model.STRATEGIES["M0_unchecked"], 10)
+        p0r = model.evaluate(i9, c, m, model.STRATEGIES["M0_repaired_branchless"], 10)
         p5 = model.evaluate(i9, c, m, model.STRATEGIES["M5_kernel_m0"], 10)
         p6 = model.evaluate(i9, c, m, model.STRATEGIES["M6_finder_m0"], 10)
         self.assertEqual(p0.bottleneck, "dram")
+        self.assertEqual(p0r.bottleneck, "dram")
         self.assertEqual(p5.bottleneck, "dram")
         self.assertEqual(p6.bottleneck, "dram")
+        self.assertGreater(p0r.gbs_cpu_bound, p0.gbs_cpu_bound)
         self.assertAlmostEqual(p0.gbs_central, p5.gbs_central, places=2)
         self.assertAlmostEqual(p0.gbs_central, p6.gbs_central, places=2)
 
@@ -151,17 +154,46 @@ class TestMonotonicityAndPhysics(unittest.TestCase):
         p3 = model.evaluate(i9, c, m, model.STRATEGIES["M3_tokens"], 10)
         self.assertLess(p1.stages.dram_aux_b, 0.2)
         self.assertLess(p1.dram_b_per_b, p0.dram_b_per_b * 0.4)
-        # Constructor-first rule: M3 must pay non-trivial token pack + WindowMap tracking
+        # Constructor-first rule: M3a-lin must explicitly charge fused RingLinear u16 copies + token emit
         self.assertGreater(p3.stages.repr_construct_cyc, 0.5)
+        # Ring must fit inside i9-10900K's 256 KiB L2 cache (<= 192 KiB)!
+        self.assertLessEqual(model.STRATEGIES["M1_unchecked"].ring_bytes, 192 * 1024)
+        self.assertLessEqual(model.STRATEGIES["M3_tokens"].ring_bytes, 192 * 1024)
 
-    def test_m2_always_beats_m0_on_dram(self) -> None:
+    def test_m2_dram_and_stopped_status(self) -> None:
         i9 = model.HOSTS["i9_10900k"]
         m = model.MEMORY_MODES["streaming_reused"]
-        for mf in (0.0, 0.25, 0.50, 0.75, 1.0):
+        # With sparse-direct's actual u16 marker_idx (2*m B/B + 0.125 bitmap), M2a beats M0
+        # on DRAM up to m=0.75, and exceeds M0's 4.0 B/B aux at m=1.0!
+        for mf in (0.0, 0.25, 0.50, 0.75):
             c = dataclasses.replace(model.CORPORA["wikidata_6"], marker_frac=mf)
             p0 = model.evaluate(i9, c, m, model.STRATEGIES["M0_unchecked"], 10)
             p2 = model.evaluate(i9, c, m, model.STRATEGIES["M2_bitmap_sparse"], 10)
             self.assertLess(p2.dram_b_per_b, p0.dram_b_per_b)
+        c100 = dataclasses.replace(model.CORPORA["wikidata_6"], marker_frac=1.0)
+        self.assertGreater(
+            model.evaluate(i9, c100, m, model.STRATEGIES["M2_bitmap_sparse"], 10).dram_b_per_b,
+            model.evaluate(i9, c100, m, model.STRATEGIES["M0_unchecked"], 10).dram_b_per_b,
+        )
+        for sid in ("M2_bitmap_sparse", "M2b_dead_switch", "M2c_span_log", "M2b_M5_M6"):
+            self.assertEqual(model.STRATEGIES[sid].status, "STOPPED")
+
+    def test_m3c_parameterized_by_backward_reachability(self) -> None:
+        i9 = model.HOSTS["i9_10900k"]
+        m = model.MEMORY_MODES["streaming_reused"]
+        c_low = dataclasses.replace(
+            model.CORPORA["wikidata_6"],
+            backward_reach_byte_frac=0.02,
+            backward_reach_tok_frac=0.015,
+        )
+        c_high = dataclasses.replace(
+            model.CORPORA["wikidata_6"],
+            backward_reach_byte_frac=0.35,
+            backward_reach_tok_frac=0.30,
+        )
+        p_low = model.evaluate(i9, c_low, m, model.STRATEGIES["M3c_jump_phi"], 10)
+        p_high = model.evaluate(i9, c_high, m, model.STRATEGIES["M3c_jump_phi"], 10)
+        self.assertGreater(p_high.stages.repr_construct_cyc, p_low.stages.repr_construct_cyc)
 
     def test_target_budgets_3_5_vs_8_10(self) -> None:
         i9 = model.HOSTS["i9_10900k"]
@@ -191,6 +223,25 @@ class TestCalibrationAndCLI(unittest.TestCase):
         self.assertEqual(updated.symbols_per_byte, 0.14)
         self.assertTrue(updated.markers_die)
         self.assertIn("PARAMETRIC_CENSUS", updated.provenance)
+
+    def test_census_list_format_loader(self) -> None:
+        sample = [
+            {"corpus": "wd-256", "chunk_bytes": 1048576, "chunks_speculative": 38, "comp_bytes": 100, "raw_bytes": 670,
+             "lz77": {"symbols_per_byte": 0.1195}, "markers": {"density": 0.413, "dead_before_phi_frac": 0.0},
+             "backward_reachability": {"reachable_byte_frac_pooled": 0.0292, "reachable_token_frac_pooled": 0.0170}},
+            {"corpus": "source", "chunk_bytes": 524288, "chunks_speculative": 0},
+            {"corpus": "source", "chunk_bytes": 262144, "chunks_speculative": 1, "comp_bytes": 387871, "raw_bytes": 1423360,
+             "lz77": {"symbols_per_byte": 0.1201}, "markers": {"density": 0.2618, "dead_before_phi_frac": 0.0},
+             "backward_reachability": {"reachable_byte_frac_pooled": 0.1412, "reachable_token_frac_pooled": 0.1771}},
+        ]
+        wd_entry = model.load_census_entry(sample, "wikidata_6")
+        wd = model.CORPORA["wikidata_6"].apply_census(wd_entry)
+        self.assertAlmostEqual(wd.symbols_per_byte, 0.1195, places=4)
+        self.assertAlmostEqual(wd.backward_reach_byte_frac, 0.0292, places=4)
+        src_entry = model.load_census_entry(sample, "source_6")
+        src = model.CORPORA["source_6"].apply_census(src_entry)
+        self.assertAlmostEqual(src.comp_ratio, 1423360 / 387871, places=3)
+        self.assertAlmostEqual(src.backward_reach_tok_frac, 0.1771, places=4)
 
     def test_cli_subcommands_and_export(self) -> None:
         script = str(HERE / "model.py")

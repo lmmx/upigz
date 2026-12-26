@@ -231,6 +231,11 @@ class CorpusProfile:
     chunk_comp_bytes: int = 1024 * 1024
     # Relative igzip decode speed vs libdeflate (>1 means igzip faster)
     igzip_vs_libdef_speed: float = 0.87
+    # Measured Wave 1 split-lane token footprint (B/B output; None falls back to 2.0 * sym/B)
+    tok_b_per_b: Optional[float] = None
+    # Measured Wave 1 backward reachability of final 32 KiB Phi_k (census-redecode)
+    backward_reach_byte_frac: float = 0.05
+    backward_reach_tok_frac: float = 0.03
     provenance: str = ""
 
     @property
@@ -250,9 +255,48 @@ class CorpusProfile:
         return self.libdef_hdr_insn_per_b / self.libdef_insn_per_b
 
     def apply_census(self, census: dict) -> "CorpusProfile":
-        """Override fields cleanly from a Wave 1 census JSON dict."""
+        """Override fields cleanly from a flat dict or Wave 1 census.json entry."""
         allowed = {f.name for f in dataclasses.fields(self)}
         updates = {k: v for k, v in census.items() if k in allowed and k != "name"}
+        # Support nested schema emitted by redecode_census data/census.json
+        if census.get("comp_bytes") and census.get("raw_bytes"):
+            updates["comp_ratio"] = census["raw_bytes"] / census["comp_bytes"]
+        if census.get("chunk_bytes"):
+            updates["chunk_comp_bytes"] = int(census["chunk_bytes"])
+        lz = census.get("lz77")
+        if isinstance(lz, dict):
+            if "symbols_per_byte" in lz:
+                updates["symbols_per_byte"] = float(lz["symbols_per_byte"])
+            if "literal_token_share" in lz:
+                updates["literal_share"] = float(lz["literal_token_share"])
+            if "match_byte_share" in lz:
+                updates["match_bytes_share"] = float(lz["match_byte_share"])
+            if "dist_lt_8_frac" in lz:
+                updates["dist_lt8_share"] = float(lz["dist_lt_8_frac"])
+            if lz.get("matches") and lz.get("match_bytes"):
+                updates["mean_match_len"] = float(lz["match_bytes"]) / float(lz["matches"])
+        blks = census.get("blocks")
+        if isinstance(blks, dict) and blks.get("out_bytes_mean"):
+            updates["raw_bytes_per_block"] = float(blks["out_bytes_mean"])
+        mk = census.get("markers")
+        if isinstance(mk, dict):
+            if "density" in mk:
+                updates["marker_frac"] = float(mk["density"])
+            if "run_len_mean" in mk:
+                updates["mean_marker_run_b"] = float(mk["run_len_mean"])
+            if "body_win_refs_mean" in mk:
+                updates["distinct_win_refs"] = int(round(mk["body_win_refs_mean"]))
+            if "dead_before_phi_frac" in mk:
+                dead_frac = float(mk["dead_before_phi_frac"])
+                updates["markers_die"] = dead_frac >= 0.5
+                if dead_frac >= 0.5 and mk.get("dead_phi_offset_p50"):
+                    updates["marker_death_mib"] = float(mk["dead_phi_offset_p50"]) / (1024 * 1024)
+        br = census.get("backward_reachability")
+        if isinstance(br, dict):
+            if "reachable_byte_frac_pooled" in br:
+                updates["backward_reach_byte_frac"] = float(br["reachable_byte_frac_pooled"])
+            if "reachable_token_frac_pooled" in br:
+                updates["backward_reach_tok_frac"] = float(br["reachable_token_frac_pooled"])
         updates["provenance"] = f"{self.provenance} + {PARAMETRIC_CENSUS}(wave1)"
         return dataclasses.replace(self, **updates)
 
@@ -260,29 +304,32 @@ class CorpusProfile:
 CORPORA: Dict[str, CorpusProfile] = {
     "wikidata_6": CorpusProfile(
         name="wikidata_6",
-        comp_ratio=6.694,              # wd-256: 268385295 / 40095641
-        symbols_per_byte=0.121,        # journal interleaved-inflate census
-        literal_share=0.695,
-        mean_match_len=24.7,
+        comp_ratio=6.694,              # wd-256: 268385295 / 40095641 (wd-64: 6.609)
+        symbols_per_byte=0.1217,       # census-redecode wd-64 1 MiB (wd-256 1 MiB: 0.1195)
+        literal_share=0.691,           # census-redecode wd-64 1 MiB
+        mean_match_len=24.33,          # token-summary wd-64 1 MiB
         match_bytes_share=0.916,
-        dist_lt8_share=0.014,
-        raw_bytes_per_block=55000.0,   # journal kernel-and-parallel: 30-60 KB
+        dist_lt8_share=0.0137,
+        raw_bytes_per_block=35324.0,   # census-redecode wd-64 1 MiB mean block size
         libdef_hot_insn_per_b=278e6 / 67098933.0,  # 4.143 insn/B (cachegrind)
         libdef_hdr_insn_per_b=17e6 / 67098933.0,   # 0.253 insn/B (cachegrind)
         libdef_ipc=2.32,               # 4.396 / (2.1 / 1.106) from sota-wikidata
-        marker_frac=0.25,              # midpoint of measured 7-48%
-        markers_die=False,             # never dies in 16 MiB samples
+        marker_frac=0.314,             # census-redecode wd-64 1 MiB (wd-256 1 MiB: 0.413)
+        markers_die=False,             # 0/38 dead_before_phi on wd-256 1 MiB
         marker_death_mib=1024.0,
-        mean_marker_run_b=2.0,         # journal kernel-and-parallel
-        distinct_win_refs=3500,        # midpoint of measured 1K-6K
+        mean_marker_run_b=2.995,       # sparse-direct & census-redecode wd-64 1 MiB
+        distinct_win_refs=4411,        # body_win_refs_mean; |activeDom(Phi_k)| = 14.8!
         chunk_comp_bytes=1024 * 1024,
         igzip_vs_libdef_speed=0.856,   # sota-wikidata: 0.947 / 1.106
-        provenance=f"{MEASURED_REPO} (sota-wikidata, k1, cachegrind, wd-256 CI)",
+        tok_b_per_b=0.2347,            # token-summary v2 wd-64 1 MiB (lits 0.0841 + cmds 0.1506)
+        backward_reach_byte_frac=0.0292,  # census-redecode wd-256 1 MiB (wd-64 1 MiB: 0.0186)
+        backward_reach_tok_frac=0.0170,   # census-redecode wd-256 1 MiB (wd-64 1 MiB: 0.0151)
+        provenance=f"{MEASURED_REPO} (sota-wikidata, W1 census-redecode, W1 token-summary v2)",
     ),
     "zbmath": CorpusProfile(
         name="zbmath",
         comp_ratio=6.641,              # 10765271040 / 1621106686
-        symbols_per_byte=0.095,        # INFERRED placeholder (pending W1 census)
+        symbols_per_byte=0.095,        # INFERRED placeholder (pending zbmath census)
         literal_share=0.68,            # INFERRED placeholder
         mean_match_len=31.0,           # INFERRED placeholder
         match_bytes_share=0.935,       # INFERRED placeholder
@@ -291,56 +338,70 @@ CORPORA: Dict[str, CorpusProfile] = {
         libdef_hot_insn_per_b=3.20,    # INFERRED from zbmath-race igzip 1.449 GB/s
         libdef_hdr_insn_per_b=0.22,
         libdef_ipc=2.35,
-        marker_frac=0.22,              # INFERRED placeholder (pending W1 census)
+        marker_frac=0.22,              # INFERRED placeholder (pending zbmath census)
         markers_die=False,
         marker_death_mib=1024.0,
         mean_marker_run_b=2.2,
         distinct_win_refs=3500,
         chunk_comp_bytes=1024 * 1024,
         igzip_vs_libdef_speed=0.95,    # TTL text, high match density
-        provenance=f"{MEASURED_REPO} (zbmath-race ratio) + {INFERRED} (pending W1 census)",
+        tok_b_per_b=None,              # falls back to 2.0 * sym/B (calibrated from Wikidata 1.93 B/sym)
+        backward_reach_byte_frac=0.03,
+        backward_reach_tok_frac=0.02,
+        provenance=f"{MEASURED_REPO} (zbmath-race ratio) + {INFERRED} (pending zbmath census)",
     ),
     "source_6": CorpusProfile(
         name="source_6",
-        comp_ratio=4.5,                # INFERRED placeholder (typical C/Py source -6)
-        symbols_per_byte=0.237,        # journal interleaved-inflate census
+        # Actual /home/antigravity/upigz-corpora/source.tar.gz = 1423360 / 387871 = 3.670x!
+        # NOTE: session-1's 64 MiB source corpus (sym/B=0.237, libdef 8.69 insn/B, sota-source
+        # 0.657 GB/s) is DISTINCT from this tiny 1.42 MiB source.tar.gz (1 spec chunk at 256 KiB,
+        # sym/B=0.1201). Do NOT conflate the two when reading W1 census results.
+        comp_ratio=3.670,
+        symbols_per_byte=0.237,        # session-1 64 MiB source census (tiny source.tar.gz: 0.1201)
         literal_share=0.623,
         mean_match_len=9.6,
         match_bytes_share=0.853,
         dist_lt8_share=0.032,
-        raw_bytes_per_block=45000.0,   # journal: 30-60 KB
-        libdef_hot_insn_per_b=569e6 / 67108864.0,  # 8.479 insn/B (cachegrind)
-        libdef_hdr_insn_per_b=14e6 / 67108864.0,   # 0.209 insn/B (cachegrind)
-        libdef_ipc=2.72,               # 8.687 / (2.1 / 0.657) from sota-source
-        marker_frac=0.06,              # dies median 1.6 MiB
+        raw_bytes_per_block=45000.0,   # session-1 64 MiB source: 30-60 KB
+        libdef_hot_insn_per_b=569e6 / 67108864.0,  # 8.479 insn/B (session-1 64 MiB cachegrind)
+        libdef_hdr_insn_per_b=14e6 / 67108864.0,   # 0.209 insn/B (session-1 64 MiB cachegrind)
+        libdef_ipc=2.72,               # 8.687 / (2.1 / 0.657) from sota-source (64 MiB)
+        marker_frac=0.06,              # dies median 1.6 MiB on 64 MiB source
         markers_die=True,
-        marker_death_mib=1.6,          # journal kernel-and-parallel
-        mean_marker_run_b=2.0,
-        distinct_win_refs=2500,
+        marker_death_mib=1.6,          # session-1 64 MiB source
+        mean_marker_run_b=2.16,        # census-redecode source.tar.gz 256 KiB
+        distinct_win_refs=3694,        # census-redecode source.tar.gz 256 KiB
         chunk_comp_bytes=1024 * 1024,
         igzip_vs_libdef_speed=0.886,   # sota-source: 0.582 / 0.657
-        provenance=f"{MEASURED_REPO} (sota-source, k1, cachegrind) + {INFERRED} (comp_ratio)",
+        tok_b_per_b=0.4169,            # token-summary v2 source.tar.gz 64 KiB
+        backward_reach_byte_frac=0.1412,  # census-redecode source.tar.gz 256 KiB
+        backward_reach_tok_frac=0.1771,   # census-redecode source.tar.gz 256 KiB
+        provenance=f"{MEASURED_REPO} (actual source.tar.gz ratio=3.670x, W1 token-summary; s1 64 MiB libdef/sym distinct)",
     ),
     "binary_6": CorpusProfile(
         name="binary_6",
-        comp_ratio=3.0,                # INFERRED placeholder (typical ELF -6)
-        symbols_per_byte=0.249,        # journal interleaved-inflate census
-        literal_share=0.642,
-        mean_match_len=9.4,
-        match_bytes_share=0.840,
-        dist_lt8_share=0.030,
-        raw_bytes_per_block=30000.0,   # journal: higher hdr/build share on binaries
-        libdef_hot_insn_per_b=589e6 / 67108864.0,  # 8.777 insn/B (cachegrind)
-        libdef_hdr_insn_per_b=29e6 / 67108864.0,   # 0.432 insn/B (cachegrind)
+        # Actual /home/antigravity/upigz-corpora/binary.tar.gz = 17428480 / 4914340 = 3.546x!
+        comp_ratio=3.546,
+        symbols_per_byte=0.2028,       # census-redecode binary.tar.gz 512 KiB (s1 64 MiB: 0.249)
+        literal_share=0.673,           # census-redecode binary.tar.gz 512 KiB
+        mean_match_len=12.70,          # token-summary v2 binary 256 KiB
+        match_bytes_share=0.863,
+        dist_lt8_share=0.0272,
+        raw_bytes_per_block=40415.0,   # census-redecode binary.tar.gz 512 KiB
+        libdef_hot_insn_per_b=589e6 / 67108864.0,  # 8.777 insn/B (session-1 cachegrind)
+        libdef_hdr_insn_per_b=29e6 / 67108864.0,   # 0.432 insn/B (session-1 cachegrind)
         libdef_ipc=2.39,               # 9.209 / (2.1 / 0.546) from sota-binary
-        marker_frac=0.10,              # dies median 4.4 MiB
+        marker_frac=0.046,             # census-redecode binary 512 KiB (1 MiB: 0.0195; 256 KiB: 0.143)
         markers_die=True,
-        marker_death_mib=4.4,          # journal kernel-and-parallel
-        mean_marker_run_b=2.0,
-        distinct_win_refs=2500,
+        marker_death_mib=0.5,          # dead_before_phi=100% at >=512 KiB (median 166 KiB)
+        mean_marker_run_b=2.38,
+        distinct_win_refs=1987,
         chunk_comp_bytes=1024 * 1024,
         igzip_vs_libdef_speed=0.870,   # sota-binary: 0.475 / 0.546
-        provenance=f"{MEASURED_REPO} (sota-binary, k1, cachegrind) + {INFERRED} (comp_ratio)",
+        tok_b_per_b=0.4108,            # token-summary v2 binary.tar.gz 256 KiB
+        backward_reach_byte_frac=0.0229,  # census-redecode binary.tar.gz 1 MiB
+        backward_reach_tok_frac=0.0202,   # census-redecode binary.tar.gz 1 MiB
+        provenance=f"{MEASURED_REPO} (actual binary.tar.gz ratio=3.546x, W1 census-redecode, W1 token-summary v2)",
     ),
 }
 
@@ -552,6 +613,12 @@ class StrategyConfig:
     extra_dram_b_per_b: float = 0.0
     # Non-temporal stores for final output (eliminates RFO on write-only streaming)
     nontemporal_output: bool = False
+    # Programme lifecycle status: CONTROL | ACTIVE | CANDIDATE | STOPPED
+    status: str = "ACTIVE"
+    # L2-resident rewind ring size (bytes; i9-10900K L2 is 256 KiB per core!)
+    ring_bytes: int = 0
+    # Whether Pass-2 u16->u8 resolve uses branchless cmov instead of par.rs:236-238 hard branch
+    branchless_resolve: bool = False
 
 
 STRATEGIES: Dict[str, StrategyConfig] = {
@@ -559,118 +626,155 @@ STRATEGIES: Dict[str, StrategyConfig] = {
     "libdeflate_1t": StrategyConfig(
         id="libdeflate_1t", label="libdeflate 1t (control)", parallel=False, safe_build=False,
         kernel_vs_libdef=1.00, hdr_build_factor=1.80, kind="none", p1_ratio_vs_byte=1.0,
-        window_chain="none", finder_mode="none", crc_cyc_per_b=0.25,
+        window_chain="none", finder_mode="none", crc_cyc_per_b=0.25, status="CONTROL",
     ),
     "igzip_1t": StrategyConfig(
         id="igzip_1t", label="igzip/ISA-L 1t (control)", parallel=False, safe_build=False,
         kernel_vs_libdef=1.168, hdr_build_factor=1.50, kind="none", p1_ratio_vs_byte=1.0,
-        window_chain="none", finder_mode="none", crc_cyc_per_b=0.22,
+        window_chain="none", finder_mode="none", crc_cyc_per_b=0.22, status="CONTROL",
     ),
     "rapidgzip_0_16_2": StrategyConfig(
         id="rapidgzip_0_16_2", label="rapidgzip 0.16.2 (--verify)", parallel=True, safe_build=False,
         kernel_vs_libdef=1.22, hdr_build_factor=1.0, kind="u16_full", p1_ratio_vs_byte=1.95,
         window_chain="serial", finder_mode="barrier", sync_overhead=0.045,
-        crc_cyc_per_b=0.35, cpu_overhead_mult=1.28, extra_dram_b_per_b=0.5,
+        crc_cyc_per_b=0.35, cpu_overhead_mult=1.28, extra_dram_b_per_b=0.5, status="CONTROL",
     ),
     "libdeflate_mt_members": StrategyConfig(
         id="libdeflate_mt_members", label="libdeflate MT (multi-member oracle)", parallel=True,
         safe_build=False, kernel_vs_libdef=1.00, hdr_build_factor=1.80, kind="none",
         p1_ratio_vs_byte=1.0, window_chain="none", finder_mode="none", sync_overhead=0.010,
-        crc_cyc_per_b=0.25,
+        crc_cyc_per_b=0.25, status="CONTROL",
     ),
 
-    # M0: Current src/par.rs u16 marker-resolve
+    # M0: Current src/par.rs u16 marker-resolve (hard branch at par.rs:236-238!)
+    # Measured Cachegrind F3 attribution (CONTROL-DIAGNOSIS.md):
+    # - safe u16_full / u8_direct = 1.155x Ir (NOT 1.58x from PW=4!)
+    # - unchecked u16_full / u8_direct = 1.041x Ir
+    # - par.rs:236-238 hard-branch resolve = 47.2% Ir (682.3M) / 66.8% Bcm (9.96M)!
     "M0_safe": StrategyConfig(
         id="M0_safe", label="M0: src/par.rs u16 resolve (safe)", parallel=True, safe_build=True,
-        kernel_vs_libdef=1.13, hdr_build_factor=1.0, kind="u16_full", p1_ratio_vs_byte=1.58,
-        window_chain="serial", finder_mode="barrier", sync_overhead=0.018,
+        kernel_vs_libdef=1.13, hdr_build_factor=1.0, kind="u16_full", p1_ratio_vs_byte=1.155,
+        window_chain="serial", finder_mode="barrier", sync_overhead=0.018, status="CONTROL",
     ),
     "M0_unchecked": StrategyConfig(
         id="M0_unchecked", label="M0: src/par.rs u16 resolve (unchecked)", parallel=True,
         safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0, kind="u16_full",
-        p1_ratio_vs_byte=1.58, window_chain="serial", finder_mode="barrier", sync_overhead=0.018,
+        p1_ratio_vs_byte=1.041, window_chain="serial", finder_mode="barrier", sync_overhead=0.018,
+        status="CONTROL",
+    ),
+    "M0_repaired_branchless": StrategyConfig(
+        id="M0_repaired_branchless", label="M0_repaired: u16 + branchless resolve (fair control)",
+        parallel=True, safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0,
+        kind="u16_full", p1_ratio_vs_byte=1.041, window_chain="serial", finder_mode="barrier",
+        branchless_resolve=True, sync_overhead=0.018, status="CONTROL",
     ),
 
-    # M1: Bounded 64 KiB u16 ring Pass-1 + known-window byte re-decode Pass-2
+    # M1: Bounded <=192 KiB L2-resident u16 rewind ring Pass-1 + byte re-decode Pass-2
+    # Measured s_m1_linring / u8_direct = 1.171x (token-summary v2 wd-64; Wave 1 used 320 KiB -> shrunk to <=192 KiB for i9 256 KiB L2)
     "M1_safe": StrategyConfig(
-        id="M1_safe", label="M1: 64 KiB u16 ring + byte re-decode (safe)", parallel=True,
+        id="M1_safe", label="M1: <=192 KiB u16 rewind ring + re-decode (safe)", parallel=True,
         safe_build=True, kernel_vs_libdef=1.13, hdr_build_factor=1.0, kind="u16_ring_redecode",
-        p1_ratio_vs_byte=1.22, window_chain="serial", finder_mode="barrier",
-        input_passes=2.0, sync_overhead=0.015,
+        p1_ratio_vs_byte=1.171, window_chain="serial", finder_mode="barrier",
+        input_passes=2.0, sync_overhead=0.015, ring_bytes=192 * 1024, status="ACTIVE",
     ),
     "M1_unchecked": StrategyConfig(
-        id="M1_unchecked", label="M1: 64 KiB u16 ring + byte re-decode (unchecked)", parallel=True,
+        id="M1_unchecked", label="M1: <=192 KiB u16 rewind ring + re-decode (unchecked)", parallel=True,
         safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0, kind="u16_ring_redecode",
-        p1_ratio_vs_byte=1.22, window_chain="serial", finder_mode="barrier",
-        input_passes=2.0, sync_overhead=0.015,
+        p1_ratio_vs_byte=1.171, window_chain="serial", finder_mode="barrier",
+        input_passes=2.0, sync_overhead=0.015, ring_bytes=192 * 1024, status="ACTIVE",
     ),
 
-    # M2: Direct u8 + rolling 32 KiB 1-bit marker bitmap + sparse marker high-byte stream
+    # M2a/M2b/M2c: STOPPED by Wave 1 sparse-direct (#11)!
+    # Measured constructor prices on wd-64 1 MiB: M2a = 3.477x u8_direct (206.9 ms vs 59.5 ms),
+    # M2b = 3.960x (0.00% switches, +13.9% overhead), M2c = 3.505x (mean run 2.995 < 4.0).
     "M2_bitmap_sparse": StrategyConfig(
-        id="M2_bitmap_sparse", label="M2: u8 + 1-bit bitmap + sparse patch", parallel=True,
-        safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0, kind="u8_bitmap_sparse",
-        p1_ratio_vs_byte=1.25, window_chain="serial", finder_mode="barrier",
-        sync_overhead=0.015, chunk_comp_override=256 * 1024,
+        id="M2_bitmap_sparse", label="M2a: u8 + 1-bit bitmap + sparse patch [STOPPED]",
+        parallel=True, safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0,
+        kind="u8_bitmap_sparse", p1_ratio_vs_byte=3.477, window_chain="serial",
+        finder_mode="barrier", sync_overhead=0.015, chunk_comp_override=1024 * 1024,
+        status="STOPPED",
     ),
-
-    # M2b: M2 + dead-marker switch (zero-marker absorption theorem)
     "M2b_dead_switch": StrategyConfig(
-        id="M2b_dead_switch", label="M2b: M2 + dead-marker switch", parallel=True,
-        safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0, kind="u8_bitmap_dead",
-        p1_ratio_vs_byte=1.25, window_chain="serial", finder_mode="barrier",
-        sync_overhead=0.015, chunk_comp_override=256 * 1024,
+        id="M2b_dead_switch", label="M2b: M2a + dead-marker switch [STOPPED]",
+        parallel=True, safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0,
+        kind="u8_bitmap_dead", p1_ratio_vs_byte=3.960, window_chain="serial",
+        finder_mode="barrier", sync_overhead=0.015, chunk_comp_override=1024 * 1024,
+        status="STOPPED",
+    ),
+    "M2c_span_log": StrategyConfig(
+        id="M2c_span_log", label="M2c: sparse span patch log [STOPPED]",
+        parallel=True, safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0,
+        kind="u8_bitmap_sparse", p1_ratio_vs_byte=3.505, window_chain="serial",
+        finder_mode="barrier", sync_overhead=0.015, chunk_comp_override=1024 * 1024,
+        status="STOPPED",
     ),
 
-    # M3: Token-level summary (Huffman once, compact split-lane tokens, LZ77 replay)
+    # M3a-lin: Token-level summary (<=192 KiB L2 rewind ring + split tokens + w5 word replay)
+    # Measured token-summary v2 (wd-64 1 MiB, safe): ctor = 1.077x M1_linring (1.261x u8_direct),
+    # replay = 0.408x u8_direct, tokens = 0.2347 B/B wd-64 / 0.4169 source / 0.4108 binary.
     "M3_tokens": StrategyConfig(
-        id="M3_tokens", label="M3: Huffman-once compact tokens + LZ77 replay", parallel=True,
+        id="M3_tokens", label="M3a-lin: <=192K ring + split tokens + replay", parallel=True,
         safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0, kind="tokens",
-        p1_ratio_vs_byte=0.72, window_chain="serial", finder_mode="barrier",
-        sync_overhead=0.015, chunk_comp_override=256 * 1024,
+        p1_ratio_vs_byte=1.077, window_chain="serial", finder_mode="barrier",
+        sync_overhead=0.015, chunk_comp_override=1024 * 1024, ring_bytes=192 * 1024,
+        status="ACTIVE",
     ),
 
-    # M4: Composable window monoid parallel prefix scan (tree scan, small chunks)
+    # M3c: Tokens-only Pass-1 (0.778x u8_direct!) + Jump-Backward Phi_k parameterized by
+    # census-redecode backward_reachability (0.9%-7.4% bytes / 0.9%-4.3% tokens on Wikidata!)
+    "M3c_jump_phi": StrategyConfig(
+        id="M3c_jump_phi", label="M3c: tokens-only + jump-backward Phi_k + replay", parallel=True,
+        safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0, kind="tokens_jump_phi",
+        p1_ratio_vs_byte=0.778, window_chain="serial", finder_mode="barrier",
+        sync_overhead=0.015, chunk_comp_override=1024 * 1024, ring_bytes=32 * 1024,
+        status="CANDIDATE",
+    ),
+
+    # M4: Composable window monoid parallel prefix scan [STOPPED at 1 MiB chunking]
     "M4_monoid_tree": StrategyConfig(
-        id="M4_monoid_tree", label="M4: M2 + tree WindowMap prefix scan (128 KiB)", parallel=True,
+        id="M4_monoid_tree", label="M4: M2a + tree WindowMap scan [STOPPED]", parallel=True,
         safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0, kind="u8_bitmap_dead",
-        p1_ratio_vs_byte=1.25, window_chain="tree", finder_mode="pipelined_lut",
-        sync_overhead=0.014, chunk_comp_override=128 * 1024,
+        p1_ratio_vs_byte=3.477, window_chain="tree", finder_mode="pipelined_lut",
+        sync_overhead=0.014, chunk_comp_override=128 * 1024, status="STOPPED",
     ),
 
     # M5: Kernel improvements (no safe tax, faster table build, multi-literal entries, AVX2)
     "M5_kernel_m0": StrategyConfig(
-        id="M5_kernel_m0", label="M5: AVX2/multi-lit kernel on M0", parallel=True,
+        id="M5_kernel_m0", label="M5: AVX2/multi-lit + branchless resolve on M0", parallel=True,
         safe_build=False, kernel_vs_libdef=0.84, hdr_build_factor=1.90, kind="u16_full",
-        p1_ratio_vs_byte=1.35, window_chain="serial", finder_mode="barrier",
-        simd_resolve=True, sync_overhead=0.015,
+        p1_ratio_vs_byte=1.041, window_chain="serial", finder_mode="barrier",
+        simd_resolve=True, branchless_resolve=True, sync_overhead=0.015, status="ACTIVE",
     ),
 
     # M6: Pipelined LUT-prefiltered block finder overlapped with Pass 1
     "M6_finder_m0": StrategyConfig(
         id="M6_finder_m0", label="M6: LUT pipelined finder on M0 (unchecked)", parallel=True,
         safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0, kind="u16_full",
-        p1_ratio_vs_byte=1.58, window_chain="serial", finder_mode="pipelined_lut",
-        sync_overhead=0.015,
+        p1_ratio_vs_byte=1.041, window_chain="serial", finder_mode="pipelined_lut",
+        sync_overhead=0.015, status="ACTIVE",
     ),
 
     # Combined frontiers
     "M1_M5_M6": StrategyConfig(
-        id="M1_M5_M6", label="M1+M5+M6: 64 KiB ring + re-decode + SIMD + LUT finder", parallel=True,
+        id="M1_M5_M6", label="M1+M5+M6: <=192K ring + re-decode + SIMD + LUT finder", parallel=True,
         safe_build=False, kernel_vs_libdef=0.84, hdr_build_factor=1.90, kind="u16_ring_redecode",
-        p1_ratio_vs_byte=1.12, window_chain="tree", finder_mode="pipelined_lut",
-        input_passes=2.0, simd_resolve=True, sync_overhead=0.012,
+        p1_ratio_vs_byte=1.10, window_chain="serial", finder_mode="pipelined_lut",
+        input_passes=2.0, simd_resolve=True, sync_overhead=0.012, ring_bytes=192 * 1024,
+        status="ACTIVE",
     ),
     "M2b_M5_M6": StrategyConfig(
-        id="M2b_M5_M6", label="M2b+M5+M6: u8+bitmap+dead + SIMD + LUT finder", parallel=True,
-        safe_build=False, kernel_vs_libdef=0.84, hdr_build_factor=1.90, kind="u8_bitmap_dead",
-        p1_ratio_vs_byte=1.14, window_chain="tree", finder_mode="pipelined_lut",
-        simd_resolve=True, sync_overhead=0.012, chunk_comp_override=256 * 1024,
+        id="M2b_M5_M6", label="M2b+M5+M6: refuted M2b ctor + SIMD + LUT [STOPPED]",
+        parallel=True, safe_build=False, kernel_vs_libdef=0.84, hdr_build_factor=1.90,
+        kind="u8_bitmap_dead", p1_ratio_vs_byte=3.960, window_chain="serial",
+        finder_mode="pipelined_lut", simd_resolve=True, sync_overhead=0.012,
+        chunk_comp_override=1024 * 1024, status="STOPPED",
     ),
     "M3_M5_M6": StrategyConfig(
-        id="M3_M5_M6", label="M3+M5+M6: token summary + SIMD + LUT finder", parallel=True,
+        id="M3_M5_M6", label="M3a-lin+M5+M6: <=192K ring + tokens + SIMD + LUT", parallel=True,
         safe_build=False, kernel_vs_libdef=0.84, hdr_build_factor=1.90, kind="tokens",
-        p1_ratio_vs_byte=0.66, window_chain="tree", finder_mode="pipelined_lut",
-        simd_resolve=True, sync_overhead=0.012, chunk_comp_override=256 * 1024,
+        p1_ratio_vs_byte=1.05, window_chain="serial", finder_mode="pipelined_lut",
+        simd_resolve=True, sync_overhead=0.012, chunk_comp_override=1024 * 1024,
+        ring_bytes=192 * 1024, status="ACTIVE",
     ),
 }
 
@@ -832,23 +936,27 @@ def evaluate(
         window_serial_cyc = 0.0
         input_passes = 1.0
     elif strat.kind == "u16_full":
-        # M0 / rapidgzip: Pass 1 writes full u16 symbols (2 B/B), Pass 2 resolves u16 -> u8.
-        # Decomposed from real code (src/fast.rs:377-406, src/par.rs:421-428):
-        # - Huffman bit-chain does slightly more work in u16 (~1.12x)
-        # - LZ77 copy uses PW=4 symbols/word (half of u8's PW=8!), ~1.65x more loop/copy work
-        # - Pass-2 resolve is safe bounds-checked scalar loop with random 32 KiB gather (~1.45 cyc/B @ 25% markers)
-        p1_scale_base = (strat.p1_ratio_vs_byte / 1.58) * strat.cpu_overhead_mult
+        # M0 / M0_repaired / rapidgzip: Pass 1 writes full u16 symbols (2 B/B), Pass 2 resolves u16 -> u8.
+        # Fixed F3 attribution (CONTROL-DIAGNOSIS.md Cachegrind matrix, wd-64):
+        # - Pass-1 u16_full / u8_direct is ONLY 1.041x Ir (unchecked) / 1.155x Ir (safe),
+        #   NOT 1.58x from PW=4!
+        # - The dominant cost is src/par.rs:236-238's hard-branch resolve loop (47.2% cold Ir /
+        #   66.8% of ALL Bcm = 9.96M mispredicts; 76.5 ms in sparse-direct!).
+        p1_scale = strat.p1_ratio_vs_byte * strat.cpu_overhead_mult
         hdr_cyc = hdr_u8
-        huff_cyc = huff_u8 * (1.12 * p1_scale_base)
-        lz77_cyc = lz77_u8 * (1.65 * p1_scale_base)
+        huff_cyc = huff_u8 * p1_scale
+        lz77_cyc = lz77_u8 * p1_scale
         # 64 KiB marker init per chunk (32768 * 2 B)
         repr_cyc = 0.04 + (WINDOW_BYTES * 2.0 * 0.25) / chunk_raw
         # Pass-2 resolve: reads 2 B/B u16, lookup into 32 KiB window (L1/L2) for markers, writes 1 B/B u8
         if strat.simd_resolve:
-            pass2_cyc = 0.32 + 0.65 * corpus.marker_frac
+            pass2_cyc = 0.28 + 0.55 * corpus.marker_frac
+        elif strat.branchless_resolve:
+            # Fair repaired control: branchless cmov resolve removes 9.96M Bcm + w.len()/as_ptr() reload
+            pass2_cyc = 0.42 + 0.90 * corpus.marker_frac
         else:
-            # Safe bounds-checked scalar loop in src/par.rs:421-428
-            pass2_cyc = 0.90 + 2.20 * corpus.marker_frac
+            # src/par.rs:236-238 accidental hard branch + bounds check (47.2% Ir / 66.8% Bcm cold)
+            pass2_cyc = 1.10 + 4.10 * corpus.marker_frac
         pass2_cyc *= strat.cpu_overhead_mult
         # Buffer sizes: Vec<u16> is 2 * chunk_raw, Vec<u8> is chunk_raw (doubled up to pow2)
         aux_ws_per_core = 2.0 * chunk_raw
@@ -862,100 +970,144 @@ def evaluate(
         window_serial_cyc = window_cyc if strat.window_chain == "serial" else window_cyc * math.log2(max(2, n_chunks)) / max(1, n_chunks)
         input_passes = 1.0
     elif strat.kind == "u16_ring_redecode":
-        # M1: Pass 1 decodes into a 64 KiB u16 ring (128 KiB -> fits in 256 KiB L2!),
+        # M1: Pass 1 decodes into a <=192 KiB L2-resident u16 rewind ring (fits i9 256 KiB L2!),
         # keeping only the final 32 KiB window map. Pass 2 re-decodes straight to u8!
         p1_scale = strat.p1_ratio_vs_byte * strat.cpu_overhead_mult
         hdr_cyc = hdr_u8 * 2.0
         huff_cyc = huff_u8 * (p1_scale + 1.0)
         lz77_cyc = lz77_u8 * (p1_scale + 1.0)
-        # Ring wrap arithmetic + final 32 KiB snapshot
-        repr_cyc = 0.08 + (WINDOW_BYTES * 1.2) / chunk_raw
+        # Ring rewind amortized + final 32 KiB snapshot
+        repr_cyc = 0.05 + (WINDOW_BYTES * 1.1) / chunk_raw
         # Pass 2 is already counted inside hdr/huff/lz77 above; report marginal note 0
         pass2_cyc = 0.0
-        aux_ws_per_core = 64 * 1024 * 2  # 128 KiB ring -> L2-resident!
+        aux_ws_per_core = strat.ring_bytes or (192 * 1024)  # <=192 KiB L2-resident!
         # Only ring tail (32 KiB) leaves L2; input re-read mostly hits L3
         dram_aux_low, dram_aux_mid, dram_aux_high = 0.0, 0.05, 0.15
         window_cyc = (WINDOW_BYTES * 1.2) / chunk_raw
         window_serial_cyc = window_cyc if strat.window_chain == "serial" else window_cyc * 0.15
         input_passes = strat.input_passes
     elif strat.kind in ("u8_bitmap_sparse", "u8_bitmap_dead"):
-        # M2 / M2b: Pass 1 writes u8 directly into chunk buffer, maintains a rolling
-        # 32 KiB 1-bit marker bitmap (4 KiB, L1d-resident!) plus a chunk bitmap (0.125 B/B)
-        # and sparse marker high-byte stream (1 B per marker, since low 8 bits sit in u8 output).
+        # M2a / M2b / M2c [STOPPED by W1 sparse-direct #11]:
+        # Constructor measured 3.477x u8_direct (M2a), 3.960x (M2b), 3.505x (M2c) because
+        # per-marker-byte bitset + win_idx ring bookkeeping triples D refs and quadruples Ir!
+        # Patcher alone WAS 2.48x faster than M0's hard-branch resolve (30.9 vs 76.5 ms),
+        # so we retain the measured patcher ratio (~0.98 cyc/B @ m=0.314) honestly.
         eff_m = corpus.marker_frac * live_frac
         p1_scale = 1.0 + (strat.p1_ratio_vs_byte - 1.0) * live_frac
         hdr_cyc = hdr_u8
-        huff_cyc = huff_u8 * p1_scale
-        lz77_cyc = lz77_u8 * p1_scale
-        # Maintain rolling 4 KiB L1d bitmap + emit chunk bitmap & high byte for markers
+        huff_cyc = huff_u8
+        lz77_cyc = lz77_u8
+        # Measured constructor overhead above u8_direct sits in repr_construct_cyc
+        ctor_extra = max(0.0, (p1_scale - 1.0) * u8_total)
         if strat.simd_resolve:
-            repr_cyc = (0.12 + 0.45 * eff_m) * live_frac + 0.03 * (1.0 - live_frac)
+            repr_cyc = ctor_extra * 0.78
             pass2_cyc = (0.14 + 0.70 * eff_m) * live_frac
         else:
-            repr_cyc = (0.22 + 0.85 * eff_m) * live_frac + 0.05 * (1.0 - live_frac)
-            pass2_cyc = (0.25 + 1.15 * eff_m) * live_frac
+            repr_cyc = ctor_extra
+            pass2_cyc = (0.35 + 2.00 * eff_m) * live_frac
         if strat.p2_cpu_override is not None:
             pass2_cyc = strat.p2_cpu_override
-        # Auxiliary buffers per chunk: 1-bit bitmap (0.125 B/B) + high byte stream (eff_m B/B)
-        aux_b_per_b = (0.125 + eff_m) * live_frac
-        aux_ws_per_core = 4096 + aux_b_per_b * chunk_raw
+        # Auxiliary buffers per chunk: 1-bit bitmap (0.125 B/B) + u16 marker_idx (2*eff_m B/B)
+        aux_b_per_b = (0.125 + 2.0 * eff_m) * live_frac
+        aux_ws_per_core = 68 * 1024 + aux_b_per_b * chunk_raw
         total_ws = (t + 2) * (aux_ws_per_core + out_ws_per_core)
         if total_ws <= host.l3_bytes * 0.90:
-            # L3-resident chunk: aux write + read stay inside 20 MiB L3!
             dram_aux_low = 0.0
             dram_aux_mid = 0.10 * aux_b_per_b
             dram_aux_high = 0.35 * aux_b_per_b
         else:
-            # Spills L3 -> 2x aux (write + read) + RFO on sparse u8 patch
             dram_aux_low = 1.8 * aux_b_per_b
             dram_aux_mid = 2.2 * aux_b_per_b
             dram_aux_high = 2.8 * aux_b_per_b
-        # Window transfer: 32 KiB tail with bitmap-guided resolution
         window_cyc = (WINDOW_BYTES * (0.4 + 1.2 * corpus.marker_frac)) / chunk_raw
         if strat.window_chain == "tree":
-            # Blelloch parallel prefix scan: O(log n) span; small parallel work overhead
             window_cyc *= 1.8
             window_serial_cyc = (WINDOW_BYTES * 0.8 * math.log2(max(2, n_chunks))) / max(1.0, stream_bytes)
         else:
             window_serial_cyc = window_cyc
         input_passes = 1.0
     elif strat.kind == "tokens":
-        # M3: Huffman decode ONCE into compact split-lane tokens:
-        # ~3 bytes/token avg (1B tag/lit, or len+dist u16/u24 packed) -> ~3 * symbols_per_byte B/B.
-        # Constructor-first rule: Pass 1 MUST also maintain a 32 KiB L2-resident WindowMap ring
-        # (or replay tail after window arrives) so chunk k+1 gets its exact boundary window!
-        # Pass 2 replays LZ77 copies from known window straight to u8 (no Huffman, but still
-        # pays per-token literal-vs-match branch + token load/unpack).
-        tok_b_per_b = 3.0 * corpus.symbols_per_byte  # ~0.36 B/B on wikidata, ~0.75 B/B on binary!
-        p1_scale = strat.p1_ratio_vs_byte
-        hdr_cyc = hdr_u8
-        huff_cyc = huff_u8 * (1.05 * (p1_scale / 0.72))  # Huffman once
-        lz77_cyc = 0.0  # full output replay deferred to Pass 2
-        # Split-lane token pack + 32 KiB WindowMap ring maintenance (constructor cost!)
-        repr_cyc = 0.35 + 2.2 * corpus.symbols_per_byte
+        # M3a-lin (ADVANCE from W1 token-summary v2):
+        # Huffman decode ONCE into compact split-lane tokens (lits: Vec<u8> + cmds: Vec<u32>):
+        # measured 0.2347 B/B wd-64, 0.4169 source, 0.4108 binary!
+        # Fused <=192 KiB L2-resident RingLinear (fits i9 256 KiB L2, down from W1's 320 KiB!).
+        # Measured v2 ratios vs u8_direct (wd-64 1 MiB):
+        #   - M1_linring ctor = 1.171x u8_direct
+        #   - M3a_lin ctor    = 1.077x M1_linring (= 1.261x u8_direct total, incl. ring u16 copies!)
+        #   - replay_u8_fast  = 0.408x u8_direct (2.668 GB/s vs 1.087 GB/s)
+        tok_b_per_b = corpus.tok_b_per_b if corpus.tok_b_per_b is not None else (2.0 * corpus.symbols_per_byte)
+        m1_ring_ratio = 1.171
+        ctor_total_ratio = strat.p1_ratio_vs_byte * m1_ring_ratio
         if strat.simd_resolve:
-            repr_cyc *= 0.80
-        # Pass 2: token dispatch + LZ77 replay straight into u8 (no bit-reading, no Huffman)
-        replay_mult = 0.82 if strat.simd_resolve else 1.00
-        pass2_cyc = lz77_u8 * replay_mult + (0.95 if strat.simd_resolve else 1.45) * corpus.symbols_per_byte
+            ctor_total_ratio *= 0.90
+        hdr_cyc = hdr_u8
+        huff_cyc = huff_u8
+        lz77_cyc = 0.0  # full u8 output replay deferred to Pass 2
+        # Constructor-first rule: explicitly charge fused RingLinear u16 match copies + token emit!
+        repr_cyc = max(0.0, ctor_total_ratio * u8_total - hdr_cyc - huff_cyc)
+        # Pass 2: safe unrolled w5 word replay (0.408x u8_direct; SIMD lowers further)
+        replay_ratio = 0.33 if strat.simd_resolve else 0.408
+        pass2_cyc = replay_ratio * u8_total
         if strat.p2_cpu_override is not None:
             pass2_cyc = strat.p2_cpu_override
-        aux_ws_per_core = tok_b_per_b * chunk_raw + 64 * 1024
+        ring_sz = strat.ring_bytes or (192 * 1024)
+        aux_ws_per_core = tok_b_per_b * chunk_raw + ring_sz
         total_ws = (t + 2) * (aux_ws_per_core + out_ws_per_core)
         if total_ws <= host.l3_bytes * 0.90:
             dram_aux_low = 0.0
             dram_aux_mid = 0.15 * tok_b_per_b
             dram_aux_high = 0.45 * tok_b_per_b
         else:
+            # Fresh-output RFO (+0.5 B/B) is accounted in mode.output_dram_b_per_b = 1.5!
             dram_aux_low = 1.8 * tok_b_per_b
-            dram_aux_mid = 2.2 * tok_b_per_b
-            dram_aux_high = 2.8 * tok_b_per_b
+            dram_aux_mid = 2.0 * tok_b_per_b
+            dram_aux_high = 2.5 * tok_b_per_b
         window_cyc = (WINDOW_BYTES * 0.9) / chunk_raw
         if strat.window_chain == "tree":
             window_cyc *= 1.8
             window_serial_cyc = (WINDOW_BYTES * 0.8 * math.log2(max(2, n_chunks))) / max(1.0, stream_bytes)
         else:
             window_serial_cyc = window_cyc
+        input_passes = 1.0
+    elif strat.kind == "tokens_jump_phi":
+        # M3c (Jump-Backward Phi_k):
+        # Tokens-only Pass-1 (measured s_m3b_ctor = 0.778x u8_direct on wd-64 — NO u16 ring copies!)
+        # + sparse checkpointed backward trace parameterized by census-redecode backward_reachability
+        #   (wd-256 1 MiB: 2.92% bytes / 1.70% tokens; wd-64 1 MiB: 1.86% / 1.51%; source: 14.12% / 17.71%)
+        # + fast w5 word replay (0.408x u8_direct).
+        tok_b_per_b = corpus.tok_b_per_b if corpus.tok_b_per_b is not None else (2.0 * corpus.symbols_per_byte)
+        ctor_ratio = strat.p1_ratio_vs_byte  # measured 0.778x u8_direct (wd-64)
+        hdr_cyc = hdr_u8
+        huff_cyc = huff_u8
+        lz77_cyc = 0.0
+        # Checkpoint append cost (e.g. 4 KiB checkpoints ~16 KiB/chunk) + token packing
+        ckpt_emit_cyc = 0.025
+        # Backward Phi_k cost parameterized by backward_reachability (INFERRED pending W2 measurement!)
+        jump_phi_cyc = (
+            (WINDOW_BYTES * 0.6) / chunk_raw
+            + (2.6 * corpus.backward_reach_tok_frac + 0.9 * corpus.backward_reach_byte_frac) * u8_total
+        )
+        if strat.simd_resolve:
+            ctor_ratio *= 0.90
+            jump_phi_cyc *= 0.85
+        repr_cyc = max(0.0, ctor_ratio * u8_total - hdr_cyc - huff_cyc) + ckpt_emit_cyc + jump_phi_cyc
+        replay_ratio = 0.33 if strat.simd_resolve else 0.408
+        pass2_cyc = replay_ratio * u8_total
+        if strat.p2_cpu_override is not None:
+            pass2_cyc = strat.p2_cpu_override
+        ckpt_b_per_b = 16 * 1024 / max(chunk_raw, 1.0)
+        aux_ws_per_core = (tok_b_per_b + ckpt_b_per_b) * chunk_raw + (strat.ring_bytes or (32 * 1024))
+        total_ws = (t + 2) * (aux_ws_per_core + out_ws_per_core)
+        if total_ws <= host.l3_bytes * 0.90:
+            dram_aux_low = 0.0
+            dram_aux_mid = 0.15 * tok_b_per_b
+            dram_aux_high = 0.45 * tok_b_per_b
+        else:
+            dram_aux_low = 1.8 * (tok_b_per_b + ckpt_b_per_b)
+            dram_aux_mid = 2.0 * (tok_b_per_b + ckpt_b_per_b)
+            dram_aux_high = 2.5 * (tok_b_per_b + ckpt_b_per_b)
+        window_cyc = (WINDOW_BYTES * 0.9) / chunk_raw
+        window_serial_cyc = window_cyc
         input_passes = 1.0
     else:
         raise ValueError(f"Unknown strategy kind: {strat.kind}")
@@ -987,6 +1139,10 @@ def evaluate(
             # src/fast.rs:601 doubles buffer near end -> extra 1.0x realloc+zero + faults
             alloc_zero_cyc += 0.28
             pf_cyc *= 2.0
+        if strat.kind == "u16_full" and strat.parallel and not mode.streaming_reused:
+            # Cold Vec::resize(..., 0) zeroing on unrecycled par.rs u16 buffer (CONTROL-DIAGNOSIS.md:
+            # __memset_avx2_unaligned_erms = 232.1M Ir = 16.1% of cold par_t1; drops out on warm pool!)
+            alloc_zero_cyc += 0.45
         if mode.include_drop:
             drop_cyc = host.munmap_ns_per_b * ghz
 
@@ -1242,17 +1398,15 @@ def breakeven_analysis(
     """Compute pre-registered break-even constructor price ratios vs M0_unchecked."""
     m0 = evaluate(host, corpus, mode, STRATEGIES["M0_unchecked"], threads)
     m0_cpu = m0.cpu_cyc_per_b
-    m0_dram = m0.dram_b_per_b
     u8_cyc = corpus.libdef_cyc_per_b * 1.01
-    hdr_cyc = (corpus.libdef_hdr_insn_per_b / corpus.libdef_ipc) * 1.77
-    m0_p1_cyc = u8_cyc * 1.58
-    m0_p2_cyc = 0.55 + 1.35 * corpus.marker_frac
     results = []
 
     def add_row(lever: str, target_gbs_vs_m0: float, metric: str,
-                breakeven_val: float, current_est: float, unit: str, falsifier: str) -> None:
+                breakeven_val: float, current_est: float, unit: str, falsifier: str,
+                status: str = "ACTIVE") -> None:
         results.append({
             "lever": lever,
+            "status": status,
             "corpus": corpus.name,
             "mode": mode.name,
             "threads": threads,
@@ -1262,76 +1416,98 @@ def breakeven_analysis(
             "current_estimate": round(current_est, 3),
             "unit": unit,
             "predicted_ratio_vs_m0": round(target_gbs_vs_m0, 3),
-            "passes_constructor_first": current_est <= breakeven_val if "max" in metric else current_est >= breakeven_val,
+            "passes_constructor_first": (
+                False if status == "STOPPED"
+                else (current_est <= breakeven_val if "max" in metric else current_est >= breakeven_val)
+            ),
             "falsifier": falsifier,
         })
 
-    # M1: 64 KiB u16 ring + byte re-decode
-    # CPU break-even: p1_ratio * u8_cyc + u8_cyc <= m0_p1_cyc + m0_p2_cyc
+    # M1: <=192 KiB L2-resident u16 rewind ring + byte re-decode
     m0_huff_u16 = (m0.stages.huff_decode_cyc + m0.stages.lz77_copy_cyc + m0.stages.hdr_build_cyc)
     m0_p2_cyc = m0.stages.pass2_cyc
     m1_max_p1_ratio = (m0_huff_u16 + m0_p2_cyc - u8_cyc) / u8_cyc
     m1_pred = evaluate(host, corpus, mode, STRATEGIES["M1_unchecked"], threads)
     add_row(
-        "M1 (ring + re-decode)",
+        "M1 (<=192K ring + re-decode)",
         m1_pred.gbs_central / m0.gbs_central,
         "max_p1_ratio_vs_u8_for_cpu_parity",
         m1_max_p1_ratio,
         STRATEGIES["M1_unchecked"].p1_ratio_vs_byte,
         "x_u8_decode",
-        f"Abort CPU-win claim if F2 isolated 64 KiB ring Pass-1 exceeds {m1_max_p1_ratio:.2f}x u8 kernel (still wins on DRAM when M0 is BW-bound).",
+        f"Measured s_m1_linring=1.171x u8_direct (wd-64); re-verify at <=192 KiB L2 ring on i9 vs M0_repaired_branchless.",
+        status="ACTIVE",
     )
 
-    # M2: direct u8 + 1-bit bitmap + sparse marker patch
-    # On DRAM, M2 aux (2.2*(0.125 + m) = 0.275 + 2.2*m) < M0's 4.0 B/B for ALL m in [0, 1].
-    # So compute the CPU break-even marker fraction where M2's repr+patch <= M0's extra u16+resolve CPU:
-    m0_extra_cpu = max(0.0, (m0_huff_u16 - u8_cyc) + m0_p2_cyc)
-    # M2 extra CPU ~= (0.25 * u8_cyc + 0.22 + 0.25) + m * (0.85 + 1.15)
-    m2_fixed_cpu = 0.25 * u8_cyc + 0.47
-    m2_max_m_cpu = min(1.0, max(0.0, (m0_extra_cpu - m2_fixed_cpu) / 2.00))
+    # M2a: direct u8 + 1-bit bitmap + sparse marker patch [STOPPED by sparse-direct #11]
     m2_pred = evaluate(host, corpus, mode, STRATEGIES["M2_bitmap_sparse"], threads)
     add_row(
-        "M2 (u8 + bitmap + sparse)",
+        "M2a (u8 + bitmap + sparse)",
         m2_pred.gbs_central / m0.gbs_central,
-        "max_marker_frac_for_cpu_win",
-        m2_max_m_cpu,
-        corpus.marker_frac,
-        "frac_of_bytes",
-        f"DRAM always beats M0 u16 for all m in [0,1]; CPU breaks even around m={m2_max_m_cpu:.2f} (re-plug Wave 1 census marker_frac).",
+        "max_ctor_ratio_vs_u8",
+        1.50,
+        STRATEGIES["M2_bitmap_sparse"].p1_ratio_vs_byte,
+        "x_u8_decode",
+        "STOPPED: sparse-direct measured constructor 3.477x u8_direct (206.9 ms vs 59.5 ms), 1.638x slower than M0 total.",
+        status="STOPPED",
     )
 
-    # M2b: dead-marker switch
-    # Only pays off if live_frac <= 0.65 (markers die well inside chunk)
+    # M2b: dead-marker switch [STOPPED by sparse-direct #11]
     m2b_pred = evaluate(host, corpus, mode, STRATEGIES["M2b_dead_switch"], threads)
     live_frac = 1.0 if not corpus.markers_die else min(1.0, (corpus.marker_death_mib * 1024 * 1024) / corpus.chunk_raw_bytes)
     add_row(
         "M2b (dead-marker switch)",
         m2b_pred.gbs_central / m0.gbs_central,
-        "max_live_chunk_frac_to_beat_m2",
+        "max_live_chunk_frac_to_beat_m2a",
         0.65,
         live_frac,
         "frac_of_chunk",
-        "Confirmed ineffective on Wikidata (markers never die in 16 MiB samples); only pays on source/binary or >16 MiB chunks.",
+        "STOPPED: fired on 0.00% of wd-64 chunks with +13.9% overhead (3.960x u8_direct constructor).",
+        status="STOPPED",
     )
 
-    # M3: token-level summary (Huffman once + compact split-lane tokens + LZ77 replay)
-    # Break-even token cost: (token_encode + replay) <= m0_p1_lz77 + m0_p2_resolve
-    m3_pred = evaluate(host, corpus, mode, STRATEGIES["M3_tokens"], threads)
-    # Approximate token bytes/byte break-even vs M0 u16 (4 B/B DRAM)
-    m3_max_tok_b = 4.0 / 2.2
-    cur_tok_b = 3.0 * corpus.symbols_per_byte
+    # M2c: sparse span patch log [STOPPED by sparse-direct #11]
+    m2c_pred = evaluate(host, corpus, mode, STRATEGIES["M2c_span_log"], threads)
     add_row(
-        "M3 (compact tokens + replay)",
+        "M2c (sparse span patch log)",
+        m2c_pred.gbs_central / m0.gbs_central,
+        "min_mean_marker_run_bytes",
+        4.0,
+        corpus.mean_marker_run_b,
+        "bytes/run",
+        "STOPPED: mean marker run 2.995 < 4.0 on wd-64 1 MiB; +6.2M indirect branches from copy_from_slice.",
+        status="STOPPED",
+    )
+
+    # M3a-lin: token-level summary (Huffman once + <=192K ring + split tokens + w5 replay)
+    m3_pred = evaluate(host, corpus, mode, STRATEGIES["M3_tokens"], threads)
+    m3_max_tok_b = 4.0 / 2.0  # break-even aux B/B vs M0 u16 (4.0 B/B DRAM)
+    cur_tok_b = corpus.tok_b_per_b if corpus.tok_b_per_b is not None else (2.0 * corpus.symbols_per_byte)
+    add_row(
+        "M3a-lin (<=192K ring + tokens + replay)",
         m3_pred.gbs_central / m0.gbs_central,
         "max_token_bytes_per_out_byte",
         m3_max_tok_b,
         cur_tok_b,
         "B/B",
-        f"If symbols/byte > {m3_max_tok_b / 3.0:.2f} with 3B/token encoding, token traffic exceeds DRAM budget when spilling L3.",
+        f"Measured 0.2347 B/B wd-64 (0.4169 source, 0.4108 binary); add +0.5 B/B fresh-output RFO (~2.12 B/B DRAM vs 5.66 B/B M0).",
+        status="ACTIVE",
     )
 
-    # M4: composable window monoid tree prefix scan
-    # Break-even chunk size where serial 32 KiB window handoff exceeds 5% of 10-core wall time
+    # M3c: tokens-only + jump-backward Phi_k parameterized by backward_reachability
+    m3c_pred = evaluate(host, corpus, mode, STRATEGIES["M3c_jump_phi"], threads)
+    add_row(
+        "M3c (tokens-only + jump-backward Phi_k)",
+        m3c_pred.gbs_central / m0.gbs_central,
+        "max_backward_reach_byte_frac",
+        0.25,
+        corpus.backward_reach_byte_frac,
+        "frac_of_bytes",
+        f"Census backward reachability {corpus.backward_reach_byte_frac*100:.2f}% bytes / {corpus.backward_reach_tok_frac*100:.2f}% tokens (<25% gate). Pending W2 measurement.",
+        status="CANDIDATE",
+    )
+
+    # M4: composable window monoid tree prefix scan [STOPPED at 1 MiB chunking]
     m4_pred = evaluate(host, corpus, mode, STRATEGIES["M4_monoid_tree"], threads)
     m4_win_cyc = WINDOW_BYTES * (0.4 + 1.2 * corpus.marker_frac)
     max_chunk_raw_for_5pct = m4_win_cyc / (0.05 * (m0_cpu / host.eff_cores(threads)))
@@ -1342,7 +1518,8 @@ def breakeven_analysis(
         max_chunk_raw_for_5pct,
         corpus.chunk_raw_bytes,
         "bytes",
-        f"Serial window handoff is <5% of wall time for chunks > {max_chunk_raw_for_5pct / 1024:.0f} KiB; tree scan pays only for small L3-fit chunks or t >= 10.",
+        f"STOPPED at 1 MiB chunking: serial_dense is 0.25% of decode (0.37 ms); 4T parallel scan 0.45-0.83x.",
+        status="STOPPED",
     )
 
     # M5: SIMD/safe kernel improvements
@@ -1355,6 +1532,7 @@ def breakeven_analysis(
         STRATEGIES["M5_kernel_m0"].kernel_vs_libdef,
         "x_libdeflate",
         "Must beat 0.95x libdeflate (safe+unchecked) and cut table build from ~23K to ~13K insn/block to justify complexity.",
+        status="ACTIVE",
     )
 
     # M6: Pipelined LUT finder
@@ -1366,7 +1544,8 @@ def breakeven_analysis(
         0.06,
         0.045 * (6.694 / corpus.comp_ratio),
         "cyc/B",
-        "Finder is only 0.12 cyc/B on Wikidata (1-3% of wall at 10t); M6 pays mainly by eliminating the phase barrier or on low-ratio/dynamic-sparse files.",
+        "Finder is only 0.4% Ir in par_t1 (6.2M Ir); M6 pays mainly by removing the phase barrier or on low-ratio files.",
+        status="ACTIVE",
     )
 
     return results
@@ -1522,24 +1701,70 @@ def _fmt_ceil(val: float) -> str:
     return "inf" if not math.isfinite(val) else f"{val:5.2f}"
 
 
+_DISPLAY_STRATS = (
+    "libdeflate_1t", "igzip_1t", "rapidgzip_0_16_2", "libdeflate_mt_members",
+    "M0_safe", "M0_unchecked", "M0_repaired_branchless",
+    "M1_unchecked", "M2_bitmap_sparse", "M2b_dead_switch", "M2c_span_log",
+    "M3_tokens", "M3c_jump_phi", "M4_monoid_tree",
+    "M5_kernel_m0", "M6_finder_m0",
+    "M1_M5_M6", "M2b_M5_M6", "M3_M5_M6",
+)
+
+_CENSUS_ALIASES = {
+    "wikidata_6": ("wd-256", "wd-64"),
+    "source_6": ("source",),
+    "binary_6": ("binary",),
+    "zbmath": ("zbmath",),
+}
+
+
+def load_census_entry(data: object, corpus_name: str, chunk_bytes: Optional[int] = None) -> dict:
+    """Resolve a corpus census dict from flat dict, keyed dict, or census.json list format."""
+    if isinstance(data, dict):
+        if corpus_name in data and isinstance(data[corpus_name], dict):
+            return data[corpus_name]
+        return data
+    if isinstance(data, list):
+        candidates = _CENSUS_ALIASES.get(corpus_name, (corpus_name,))
+        for alias in candidates:
+            matches = [
+                row for row in data
+                if isinstance(row, dict)
+                and row.get("corpus") == alias
+                and row.get("chunks_speculative", 0) > 0
+            ]
+            if not matches:
+                continue
+            if chunk_bytes is not None:
+                exact = [r for r in matches if r.get("chunk_bytes") == chunk_bytes]
+                if exact:
+                    return exact[0]
+            # Prefer 1 MiB chunk if available, otherwise largest speculative chunk
+            one_mib = [r for r in matches if r.get("chunk_bytes") == 1024 * 1024]
+            if one_mib:
+                return one_mib[0]
+            return max(matches, key=lambda r: int(r.get("chunk_bytes", 0)))
+        raise ValueError(f"No speculative census entry found in list for corpus '{corpus_name}'")
+    raise ValueError(f"Unsupported census JSON type: {type(data).__name__}")
+
+
 def cmd_summary(args: argparse.Namespace) -> None:
     i9 = HOSTS["i9_10900k"]
     corpus = CORPORA[args.corpus]
     mode = MEMORY_MODES[args.mode]
     print(f"=== upigz cost model summary | {i9.name} | {corpus.name} | {mode.name} ===")
-    print(f"Corpus: ratio={corpus.comp_ratio:.3f}x, sym/B={corpus.symbols_per_byte:.3f}, "
+    print(f"Corpus: ratio={corpus.comp_ratio:.3f}x, sym/B={corpus.symbols_per_byte:.4f}, "
           f"libdeflate={corpus.libdef_insn_per_b:.2f} insn/B ({corpus.libdef_cyc_per_b:.2f} cyc/B), "
-          f"markers={corpus.marker_frac*100:.0f}% (die={corpus.markers_die})")
-    print(f"{'strategy':24s} {'t':>2s} {'GB/s':>6s} {'[low,high]':>13s} {'cyc/B':>6s} {'DRAM':>5s} {'bound':>8s} {'L3?'}")
-    for s_id in ("libdeflate_1t", "igzip_1t", "rapidgzip_0_16_2",
-                 "M0_safe", "M0_unchecked", "M1_unchecked",
-                 "M2_bitmap_sparse", "M2b_dead_switch", "M3_tokens",
-                 "M4_monoid_tree", "M5_kernel_m0", "M6_finder_m0",
-                 "M1_M5_M6", "M2b_M5_M6", "M3_M5_M6"):
+          f"markers={corpus.marker_frac*100:.1f}% (die={corpus.markers_die}), "
+          f"reach_b={corpus.backward_reach_byte_frac*100:.2f}%")
+    print(f"{'strategy':24s} {'status':9s} {'t':>2s} {'GB/s':>6s} {'[low,high]':>13s} {'cyc/B':>6s} {'DRAM':>5s} {'bound':>8s} {'L3?'}")
+    for s_id in _DISPLAY_STRATS:
+        if s_id == "libdeflate_mt_members":
+            continue
         strat = STRATEGIES[s_id]
         t = 1 if not strat.parallel else args.threads
         p = evaluate(i9, corpus, mode, strat, t)
-        print(f"{s_id:24s} {t:2d} {p.gbs_central:6.2f} [{p.gbs_low:4.2f},{p.gbs_high:5.2f}] "
+        print(f"{s_id:24s} {strat.status:9s} {t:2d} {p.gbs_central:6.2f} [{p.gbs_low:4.2f},{p.gbs_high:5.2f}] "
               f"{p.cpu_cyc_per_b:6.2f} {p.dram_b_per_b:5.2f} {p.bottleneck:>8s} {'yes' if p.stages.l3_resident else 'no'}")
 
 
@@ -1549,11 +1774,8 @@ def cmd_ceilings(args: argparse.Namespace) -> None:
     for m_name in ("streaming_reused", "fresh_4k_call_only", "fresh_thp_2m"):
         mode = MEMORY_MODES[m_name]
         print(f"\n=== i9-10900K ceilings | {corpus.name} | {m_name} ===")
-        print(f"{'strategy':22s} {'t=1':>6s} {'t=4':>6s} {'t=8':>6s} {'t=10':>6s} {'t=20':>6s}  {'10t bound':>9s} {'10t DRAM':>8s}")
-        for s_id in ("libdeflate_1t", "igzip_1t", "rapidgzip_0_16_2", "libdeflate_mt_members",
-                     "M0_safe", "M0_unchecked", "M1_unchecked", "M2_bitmap_sparse",
-                     "M2b_dead_switch", "M3_tokens", "M4_monoid_tree", "M5_kernel_m0",
-                     "M6_finder_m0", "M1_M5_M6", "M2b_M5_M6", "M3_M5_M6"):
+        print(f"{'strategy':24s} {'status':9s} {'t=1':>6s} {'t=4':>6s} {'t=8':>6s} {'t=10':>6s} {'t=20':>6s}  {'10t bound':>9s} {'10t DRAM':>8s}")
+        for s_id in _DISPLAY_STRATS:
             strat = STRATEGIES[s_id]
             vals = []
             p10 = None
@@ -1567,7 +1789,7 @@ def cmd_ceilings(args: argparse.Namespace) -> None:
                         p10 = p
             b_str = p10.bottleneck if p10 else "-"
             d_str = f"{p10.dram_b_per_b:5.2f}B/B" if p10 else "   -    "
-            print(f"{s_id:22s} {' '.join(vals)}  {b_str:>9s} {d_str:>8s}")
+            print(f"{s_id:24s} {strat.status:9s} {' '.join(vals)}  {b_str:>9s} {d_str:>8s}")
 
 
 def cmd_breakeven(args: argparse.Namespace) -> None:
@@ -1575,13 +1797,14 @@ def cmd_breakeven(args: argparse.Namespace) -> None:
     corpus = CORPORA[args.corpus]
     if args.census:
         data = json.loads(Path(args.census).read_text())
-        corpus = corpus.apply_census(data.get(args.corpus, data))
+        entry = load_census_entry(data, args.corpus, getattr(args, "chunk_bytes", None))
+        corpus = corpus.apply_census(entry)
     mode = MEMORY_MODES[args.mode]
     rows = breakeven_analysis(i9, corpus, mode, args.threads)
     print(f"=== Break-even constructor ratios | {corpus.name} | {mode.name} | t={args.threads} ===")
     for r in rows:
-        flag = "PASS" if r["passes_constructor_first"] else "FAIL"
-        print(f"[{flag}] {r['lever']:36s} {r['metric']}={r['breakeven_threshold']:.3f} "
+        flag = "STOP" if r.get("status") == "STOPPED" else ("PASS" if r["passes_constructor_first"] else "FAIL")
+        print(f"[{flag:4s}] {r['lever']:40s} {r['metric']}={r['breakeven_threshold']:.3f} "
               f"(cur={r['current_estimate']:.3f} {r['unit']}) -> {r['predicted_ratio_vs_m0']:.2f}x M0")
 
 
@@ -1638,6 +1861,7 @@ def main() -> None:
     p_be.add_argument("--mode", default="fresh_4k_call_only", choices=sorted(MEMORY_MODES))
     p_be.add_argument("--threads", type=int, default=10)
     p_be.add_argument("--census", default=None)
+    p_be.add_argument("--chunk-bytes", type=int, default=None)
     p_be.set_defaults(func=cmd_breakeven)
 
     p_bud = sub.add_parser("budgets")
