@@ -1,0 +1,24 @@
+
+=== ISOLATED SUBPROCESS RSS ===
+  memcpy,4,4,control_vec_zero_bug,1406252,262132,0,2582.8573,122.8550,4605.4040,40.7179,35.8420
+  memcpy,4,4,fresh_calloc_direct,1405980,262129,0,388.0893,84.2950,676.8480,61.2994,38.2830
+  memcpy,4,4,fresh_uninit_direct,1406308,262129,0,456.9184,66.8880,599.9190,33.3400,32.3890
+  memcpy,4,4,fresh_thp_madvise,1406568,558,1048576,256.3134,155.0170,261.8900,7.9561,4.1580
+  memcpy,4,4,streaming_recycled,357896,32,0,125.2788,161.1970,1.1020,0.0000,0.0000
+  memcpy,4,4,fresh_prefault_seq,1406340,262129,0,2431.2288,236.3780,2231.5090,33.2029,32.7850
+  memcpy,4,4,fresh_parallel_touch,1406248,262129,0,752.6332,220.4950,1060.6470,34.6680,34.6140
+  deflate,1,1,control_1t_doubling_bug,854092,131083,0,471.8678,256.5280,210.0090,16.4180,16.0450
+  deflate,1,1,repaired_1t_exact_calloc,591812,65526,0,339.4457,247.3170,91.8500,9.1266,8.2740
+  deflate,4,4,fresh_calloc_slab,1411236,263371,0,721.9979,983.5140,427.2350,38.6412,38.4900
+  deflate,4,4,fresh_mmap_4k_slab,1411116,263368,0,594.8452,926.9170,489.8790,41.9210,40.5660
+  deflate,4,4,fresh_thp_madvise_slab,1412804,591,1054720,1974.2694,1024.2640,3306.1740,3.7994,3.7930
+  deflate,4,4,streaming_recycled,357876,52,0,566.1183,1046.7660,3.0070,0.0000,0.0000
+
+=== ZCAT 1T REPAIRED VS CONTROLS on wd-256.json.gz (round 0 dropped, 11 kept, stdout -> /dev/null) ===
+upigz-unmod-P1             wall=637.48 ms [548.91,740.34] (  421.0 MB/s)  usr= 269.0  sys= 255.8  minflt= 141131  maxrss= 551.9 MiB
+upigz-repaired-alloc-P1    wall=493.90 ms [448.77,543.58] (  543.4 MB/s)  usr= 269.4  sys= 144.2  minflt=  75578  maxrss= 295.8 MiB
+upigz-repaired-stream-P1   wall=355.17 ms [317.11,397.78] (  755.7 MB/s)  usr= 261.3  sys=  29.8  minflt=  10319  maxrss= 295.8 MiB
+igzip                      wall=345.27 ms [295.57,403.34] (  777.3 MB/s)  usr= 256.2  sys=  16.7  minflt=    742  maxrss= 295.8 MiB
+libdeflate-gunzip          wall=436.44 ms [391.46,486.58] (  614.9 MB/s)  usr= 238.2  sys= 111.0  minflt=  66322  maxrss= 295.8 MiB
+rapidgzip-P1               wall=445.26 ms [393.72,503.56] (  602.8 MB/s)  usr= 324.1  sys=  44.0  minflt=  19482  maxrss= 295.8 MiB
+rapidgzip-P4               wall=632.46 ms [594.16,673.22] (  424.4 MB/s)  usr= 872.8  sys= 171.4  minflt=  82664  maxrss= 303.3 MiB

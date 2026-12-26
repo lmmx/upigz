@@ -1,0 +1,16 @@
+
+=== REAL DEFLATE scale=4x (1023.81 MiB) threads=2 (round 0 dropped, 11 kept) ===
+fresh_calloc_slab          call= 776.88 ms [711.19,848.63] ( 1.38 GB/s)  drop=45.84 ms  tot= 828.01 ms ( 1.30 GB/s)  usr=1021.9  sys= 427.8  minflt= 263316  thp=      0 KiB
+fresh_mmap_4k_slab         call= 819.61 ms [683.93,982.20] ( 1.31 GB/s)  drop=43.38 ms  tot= 863.59 ms ( 1.24 GB/s)  usr=1021.3  sys= 420.0  minflt= 263316  thp=      0 KiB
+fresh_thp_madvise_slab     call=2819.46 ms [2518.93,3155.83] ( 0.38 GB/s)  drop= 3.07 ms  tot=2822.62 ms ( 0.38 GB/s)  usr=1015.2  sys=5127.8  minflt=    547  thp=1054720 KiB
+fresh_prefault_seq_slab    call= 971.32 ms [913.01,1033.34] ( 1.11 GB/s)  drop=45.00 ms  tot=1014.62 ms ( 1.06 GB/s)  usr=1066.1  sys= 355.8  minflt= 263344  thp=      0 KiB
+fresh_parallel_touch_slab  call= 804.82 ms [734.97,881.31] ( 1.33 GB/s)  drop=44.51 ms  tot= 855.00 ms ( 1.26 GB/s)  usr=1056.2  sys= 415.0  minflt= 263344  thp=      0 KiB
+streaming_recycled         call= 550.26 ms [498.99,606.79] ( 1.95 GB/s)  drop= 0.00 ms  tot= 550.26 ms ( 1.95 GB/s)  usr= 984.2  sys=   0.3  minflt=      0  thp=      0 KiB
+
+=== REAL DEFLATE scale=4x (1023.81 MiB) threads=4 (round 0 dropped, 11 kept) ===
+fresh_calloc_slab          call= 531.73 ms [501.85,563.39] ( 2.02 GB/s)  drop=53.54 ms  tot= 585.15 ms ( 1.83 GB/s)  usr=1051.4  sys= 445.6  minflt= 263316  thp=      0 KiB
+fresh_mmap_4k_slab         call= 559.55 ms [529.27,591.57] ( 1.92 GB/s)  drop=51.74 ms  tot= 610.63 ms ( 1.76 GB/s)  usr=1028.5  sys= 438.6  minflt= 263316  thp=      0 KiB
+fresh_thp_madvise_slab     call=1506.73 ms [1115.75,2034.70] ( 0.71 GB/s)  drop= 3.12 ms  tot=1510.39 ms ( 0.71 GB/s)  usr= 981.3  sys=4742.0  minflt=    535  thp=1054720 KiB
+fresh_prefault_seq_slab    call= 837.37 ms [798.67,877.94] ( 1.28 GB/s)  drop=50.68 ms  tot= 888.81 ms ( 1.21 GB/s)  usr=1042.5  sys= 394.3  minflt= 263344  thp=      0 KiB
+fresh_parallel_touch_slab  call= 601.91 ms [566.73,639.27] ( 1.78 GB/s)  drop=50.26 ms  tot= 656.25 ms ( 1.64 GB/s)  usr=1045.2  sys= 447.5  minflt= 263344  thp=      0 KiB
+streaming_recycled         call= 389.15 ms [363.27,416.87] ( 2.76 GB/s)  drop= 0.00 ms  tot= 389.15 ms ( 2.76 GB/s)  usr= 993.0  sys=   2.2  minflt=      0  thp=      0 KiB
