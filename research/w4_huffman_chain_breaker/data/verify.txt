@@ -1,0 +1,16 @@
+ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0
+SPECTEST_SUMMARY streams=612 checks=3060 failures=0
+RFC1952_INVALID_SUMMARY checks=70 failures=0
+CORPUS_OK wd-64                bytes=  67098931 crc=6cb17e5d
+CORPUS_OK wd-256               bytes= 268385295 crc=d84ad08f
+CORPUS_OK source-small         bytes=    849920 crc=455af81e
+CORPUS_OK source-32            bytes=  35891200 crc=1710c0ef
+CORPUS_OK binary-32            bytes=  33730560 crc=0bd9cd05
+CORPUS_OK heldout-wd-tail      bytes=  67088724 crc=492f1ab8
+CORPUS_OK heldout-docs         bytes=  33720320 crc=e7b5189d
+CORPUS_OK heldout-elf-l9       bytes=  25538560 crc=a768d1f9
+CORPUS_OK heldout-logs-l1      bytes=  33554432 crc=f4e638c3
+CORPUS_OK heldout-small-1m     bytes=   1048576 crc=15125e94
+CORPUS_OK heldout-multimember  bytes=   2097154 crc=b5dadf78
+CORPUS_OK heldout-stored       bytes=   4194304 crc=75aad25a
+CORPUS_SUMMARY corpora=12 checks=60 status=PASS

@@ -41,17 +41,23 @@ pub fn decode_fast_bce_crc_prealloc_1t(
     data_len: usize,
     out: &mut [u8],
 ) -> Result<(usize, u32), &'static str> {
+    if data_len == 0 {
+        return Err("empty gzip stream");
+    }
     let mut dec = Decoder::default();
     let mut pos = 0usize;
     let mut last_crc = 0u32;
     let mut total = 0usize;
     let limit = out.len().saturating_sub(OUT_MARGIN + 16);
     while pos < data_len {
-        let hdr_end = parse_header(padded, pos)?;
+        let hdr_end = parse_header(&padded[..data_len], pos)?;
         let (n, end_pos) = dec.decode(padded, hdr_end, &mut out[total..], limit.saturating_sub(total))?;
+        if end_pos + 8 > data_len {
+            return Err("truncated trailer");
+        }
         let crc = crc32fast::hash(&out[total..total + n]);
         last_crc = crc;
-        pos = verify_trailer(padded, end_pos, crc, n as u32)?;
+        pos = verify_trailer(&padded[..data_len], end_pos, crc, n as u32)?;
         total += n;
     }
     Ok((total, last_crc))
