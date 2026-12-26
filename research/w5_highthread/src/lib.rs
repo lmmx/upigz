@@ -43,6 +43,12 @@ pub enum Arm {
     M1LinMatched,
     /// Matched `m0_branchless` control.
     M0BranchlessMatched,
+    /// Pure `+L2` (`L983_FIX=false`, `PAD_LITS=true`) for confound-free factorial.
+    M3aPlusL2NoL983,
+    /// Pure `+6A` (`L983_FIX=false`, `PAD_LITS=true`) for confound-free factorial.
+    M3aPlus6aNoL983,
+    /// Pure `+L2 + 6A` (`L983_FIX=false`, `PAD_LITS=true`) for confound-free factorial.
+    M3aL26aNoL983,
 }
 
 impl Arm {
@@ -56,6 +62,9 @@ impl Arm {
             Arm::W3ExactRef => "w3_exact_ref",
             Arm::M1LinMatched => "m1_lin_matched",
             Arm::M0BranchlessMatched => "m0_branchless_matched",
+            Arm::M3aPlusL2NoL983 => "m3a_plus_l2_nol983",
+            Arm::M3aPlus6aNoL983 => "m3a_plus_6a_nol983",
+            Arm::M3aL26aNoL983 => "m3a_l2_6a_nol983",
         }
     }
 
@@ -69,6 +78,9 @@ impl Arm {
             "w3_exact_ref" => Some(Arm::W3ExactRef),
             "m1_lin_matched" => Some(Arm::M1LinMatched),
             "m0_branchless_matched" => Some(Arm::M0BranchlessMatched),
+            "m3a_plus_l2_nol983" => Some(Arm::M3aPlusL2NoL983),
+            "m3a_plus_6a_nol983" => Some(Arm::M3aPlus6aNoL983),
+            "m3a_l2_6a_nol983" => Some(Arm::M3aL26aNoL983),
             _ => None,
         }
     }
@@ -126,6 +138,24 @@ pub fn decode_stream_arm(
         (Arm::M0BranchlessMatched, _) => decode_ctrl_stream_pipelined::<M0BranchlessArm>(
             padded, data_len, threads, chunk_bytes, cap, sink,
         ),
+        (Arm::M3aPlusL2NoL983, false) => decode_stream_pipelined_w5::<false, true, false, false, true>(
+            padded, data_len, threads, chunk_bytes, cap, rw, sink, scratch,
+        ),
+        (Arm::M3aPlusL2NoL983, true) => decode_stream_barrier_w5::<false, true, false, false, true>(
+            padded, data_len, threads, chunk_bytes, cap, rw, sink, scratch,
+        ),
+        (Arm::M3aPlus6aNoL983, false) => decode_stream_pipelined_w5::<true, false, false, false, true>(
+            padded, data_len, threads, chunk_bytes, cap, rw, sink, scratch,
+        ),
+        (Arm::M3aPlus6aNoL983, true) => decode_stream_barrier_w5::<true, false, false, false, true>(
+            padded, data_len, threads, chunk_bytes, cap, rw, sink, scratch,
+        ),
+        (Arm::M3aL26aNoL983, false) => decode_stream_pipelined_w5::<true, true, false, false, true>(
+            padded, data_len, threads, chunk_bytes, cap, rw, sink, scratch,
+        ),
+        (Arm::M3aL26aNoL983, true) => decode_stream_barrier_w5::<true, true, false, false, true>(
+            padded, data_len, threads, chunk_bytes, cap, rw, sink, scratch,
+        ),
     }
 }
 
@@ -157,6 +187,15 @@ pub fn decode_fresh_arm(
         Arm::M1LinMatched => decode_ctrl_fresh::<M1LinArm>(padded, data_len, threads, chunk_bytes),
         Arm::M0BranchlessMatched => {
             decode_ctrl_fresh::<M0BranchlessArm>(padded, data_len, threads, chunk_bytes)
+        }
+        Arm::M3aPlusL2NoL983 => {
+            decode_fresh_w5::<false, true, false, false, true>(padded, data_len, threads, chunk_bytes, rw)
+        }
+        Arm::M3aPlus6aNoL983 => {
+            decode_fresh_w5::<true, false, false, false, true>(padded, data_len, threads, chunk_bytes, rw)
+        }
+        Arm::M3aL26aNoL983 => {
+            decode_fresh_w5::<true, true, false, false, true>(padded, data_len, threads, chunk_bytes, rw)
         }
     }
 }

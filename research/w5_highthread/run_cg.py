@@ -166,7 +166,7 @@ def compute_interactions(results: dict) -> list[dict]:
                 kc = f"{slice_name}|{mode}|{chunk_kib}K|m3a_l2_6a_c0"
                 if not all(k in results for k in (k0, kl, k6, kb, kc)):
                     continue
-                r0, rl, r6, rb, rc = (results[k] for k in (k0, kl, k6, kb, rc_key := kc))
+                r0, rl, r6, rb, rc = (results[k] for k in (k0, kl, k6, kb, kc))
                 ir0 = r0["counts"]["Ir"]
                 d_l2 = rl["counts"]["Ir"] - ir0
                 d_6a = r6["counts"]["Ir"] - ir0
