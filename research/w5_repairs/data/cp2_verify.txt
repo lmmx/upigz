@@ -1,0 +1,43 @@
+BUILD_OPT_INLINE_SUMMARY min_len_gt_bits=PASS slow_hits=0
+ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0
+RFC1952_INVALID_SUMMARY checks=73 failures=0
+FAKE_1F8B08_SUMMARY stored_skips=4 concat_skips=1 concat_members=2 status=PASS
+SPECTEST_SUMMARY streams=1000 short_lt32k=600 checks=5000 failures=0
+CORPUS wd-256.json.gz raw_bytes=268385295 crc32=d84ad08f members=1 slow_hits=0 status=PASS
+CORPUS wd-64.json.gz raw_bytes=67098931 crc32=6cb17e5d members=1 slow_hits=0 status=PASS
+CORPUS source-small.tar.gz raw_bytes=860160 crc32=e18b2fa9 members=1 slow_hits=0 status=PASS
+CORPUS source-32.tar.gz raw_bytes=35891200 crc32=1710c0ef members=1 slow_hits=0 status=PASS
+CORPUS binary-32.tar.gz raw_bytes=33730560 crc32=0bd9cd05 members=1 slow_hits=0 status=PASS
+CORPUS heldout-wd-tail.json.gz raw_bytes=67088724 crc32=492f1ab8 members=1 slow_hits=0 status=PASS
+CORPUS heldout-docs.tar.gz raw_bytes=33720320 crc32=e7b5189d members=1 slow_hits=0 status=PASS
+CORPUS heldout-elf-l9.tar.gz raw_bytes=25538560 crc32=a768d1f9 members=1 slow_hits=0 status=PASS
+CORPUS heldout-logs-l1.tar.gz raw_bytes=33554432 crc32=f4e638c3 members=1 slow_hits=0 status=PASS
+CORPUS heldout-small-1m.tar.gz raw_bytes=1048576 crc32=15125e94 members=1 slow_hits=0 status=PASS
+CORPUS heldout-multimember.gz raw_bytes=2097154 crc32=ec76cc0f members=10 slow_hits=0 status=PASS
+CORPUS heldout-stored.gz raw_bytes=4194304 crc32=75aad25a members=1 slow_hits=0 status=PASS
+CORPUS_SUMMARY corpora=12 checks=84 status=PASS
+SHA256 wd-256 direct_uncond bytes=268385295 sha256=5de4eebf486518c1... PASS
+SHA256 wd-256 m3a_rep bytes=268385295 sha256=5de4eebf486518c1... PASS
+SHA256 wd-64 direct_uncond bytes=67098931 sha256=f01838cbc75502c0... PASS
+SHA256 wd-64 m3a_rep bytes=67098931 sha256=f01838cbc75502c0... PASS
+SHA256 source-small direct_uncond bytes=860160 sha256=93e65f82222e080c... PASS
+SHA256 source-small m3a_rep bytes=860160 sha256=93e65f82222e080c... PASS
+SHA256 source-32 direct_uncond bytes=35891200 sha256=0cdb8cf36a022aa6... PASS
+SHA256 source-32 m3a_rep bytes=35891200 sha256=0cdb8cf36a022aa6... PASS
+SHA256 binary-32 direct_uncond bytes=33730560 sha256=39f344e8196dc3b4... PASS
+SHA256 binary-32 m3a_rep bytes=33730560 sha256=39f344e8196dc3b4... PASS
+SHA256 heldout-wd-tail direct_uncond bytes=67088724 sha256=46b2513374f03c77... PASS
+SHA256 heldout-wd-tail m3a_rep bytes=67088724 sha256=46b2513374f03c77... PASS
+SHA256 heldout-docs direct_uncond bytes=33720320 sha256=fdd2141a8e840c65... PASS
+SHA256 heldout-docs m3a_rep bytes=33720320 sha256=fdd2141a8e840c65... PASS
+SHA256 heldout-elf-l9 direct_uncond bytes=25538560 sha256=05ee8d520b8ab635... PASS
+SHA256 heldout-elf-l9 m3a_rep bytes=25538560 sha256=05ee8d520b8ab635... PASS
+SHA256 heldout-logs-l1 direct_uncond bytes=33554432 sha256=1e958f678d6cdcd1... PASS
+SHA256 heldout-logs-l1 m3a_rep bytes=33554432 sha256=1e958f678d6cdcd1... PASS
+SHA256 heldout-small-1m direct_uncond bytes=1048576 sha256=3d9ebfdafa184b17... PASS
+SHA256 heldout-small-1m m3a_rep bytes=1048576 sha256=3d9ebfdafa184b17... PASS
+SHA256 heldout-multimember direct_uncond bytes=2097154 sha256=c8e0ee0362b209ef... PASS
+SHA256 heldout-multimember m3a_rep bytes=2097154 sha256=c8e0ee0362b209ef... PASS
+SHA256 heldout-stored direct_uncond bytes=4194304 sha256=84905207df40dfdf... PASS
+SHA256 heldout-stored m3a_rep bytes=4194304 sha256=84905207df40dfdf... PASS
+SHA256_MANIFEST_SUMMARY corpora=12 checks=24 status=PASS
