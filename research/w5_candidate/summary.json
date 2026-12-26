@@ -1,0 +1,128 @@
+{
+  "wave": 5,
+  "candidate_branch": "research/w5-integration-candidate",
+  "candidate_checkpoints": {
+    "cp1": "d663ffbc0752a5bd0ddba37898b628707b6fa091",
+    "cp2_measured_code": "c67c19fc33b8054b1e1f41716a71ce210171cbab"
+  },
+  "base_w4_handoff": "e614b32f90aecf32a26f4a88488a9517c088a9a6",
+  "untouched_refs": {
+    "master": "7e092a6ea42377f0f127aa970f9f35c1b10dabfc",
+    "bench_data": "6da6d985d00020f09e12f62fcad7be557b67f45f",
+    "evidence": "66172b7e6474f88fcaad254f0eb663a89d81fdcb",
+    "upigz_programme_synthesis": "5cd0cf1772a5794a69d43cb030642de354328683",
+    "w3_integration_candidate": "ca4c8a7ccd3d912e8ec756021af84e4e25f09c7d",
+    "w3_final_review": "03da85a659a4098e01dbe934f48e1be163428c4f",
+    "i9_qualification_ready": "ce34024c93dd55e741837eebf7268f596785c3df",
+    "i9_qualification_review": "ab5c701e1296ea447db6efc0212c2a7a3efa6791",
+    "ready_bench_i9_race": "9b840c08de0b11a959e533c5fa09e1dfc7d12af2",
+    "pr_24": "untouched"
+  },
+  "wave5_branches": {
+    "research/w5-bench-data": "e4875289d69f1dace3f9d8d820a028c2993c0756",
+    "research/w5-lowthread-comp": "1d046b20c9268c5d99257cadf7d6f81fdd10c17d",
+    "research/w5-highthread-comp": "2f635393508fd44d7cfdbb72147711e3213bddf8",
+    "research/w5-crosscutting-repairs": "8e23c7c7458ad7835157212a9022a34611287677",
+    "research/w5-independent-pricing": "449f26f8e65a3fdd079a31722210dc8a2baae579",
+    "research/w5-adversarial-review": "e78d546dbb69473de0b9a7f69339b8881aa0a288"
+  },
+  "safety_and_build": {
+    "forbid_unsafe_code": true,
+    "unsafe_count": 0,
+    "target_cpu": "x86-64-v3",
+    "lto": "fat",
+    "codegen_units": 1,
+    "debug": "line-tables-only",
+    "pgo": false,
+    "special_corpus_dispatch": false,
+    "author": "Louis Maddox <louismmx@gmail.com>"
+  },
+  "frozen_dispatch_rule": {
+    "t1_or_below_threshold": "direct_1t (L2 + inline build_opt + L4 192 KiB ring in stream / bomb-safe ISIZE prealloc in fresh)",
+    "t2_bypass_bytes": 1048576,
+    "t2_ge_1mib": "split_direct_2t_6a (f_star=0.61, L2, inline build_opt, 8B zero-pad, single global_lut16_nib, dyn_budget=16KiB)",
+    "t_ge_3_bypass": "compressed_bytes < 2 * chunk_bytes -> direct_1t",
+    "t_ge_3_stream": "m3a_lin_r192k + L2 + 6A + PAD_LITS + strict data_len + pipelined_t (cap=t+2, DIRECT_C0=false, L983_FIX=false, dyn_budget=16KiB)",
+    "t_ge_3_fresh": "m3a_lin_r192k + L2 + PAD_LITS + strict data_len (6A gated OFF, DIRECT_C0=false, L983_FIX=false, vec![0u8; total_member_len] on base==0)"
+  },
+  "verification_cp2": {
+    "cargo_test_release": "4/4 PASS",
+    "adv_summary": {"total": 545, "pass": 545, "fail": 0, "panic": 0, "known_gap": 0},
+    "spectest_summary": {"streams": 2000, "short_lt32k": 1200, "checks": 20000, "failures": 0},
+    "corpus_summary": {"corpora": 12, "checks": 360, "failures": 0, "status": "PASS"},
+    "w5_corpus_unit_tests": "4/4 PASS",
+    "w5_corpus_fetch_check": "18/18 PASS",
+    "peer5_review_pre_cp2": {
+      "release_suites": "9/9 PASS",
+      "lean_semantic_twin_checks": 39884,
+      "malformed_parity_checks": 1031,
+      "release_panics": 0,
+      "lean_compiler_available_on_vm": false
+    }
+  },
+  "cp3_cachegrind_ratios_vs_w3_m3a": {
+    "geometry": "I1=32768,8,64 D1=32768,8,64 LL=20971520,20,64",
+    "stream_t1_normal_ir_ratio_range": [0.447, 0.519],
+    "stream_t4_normal_ge2m_ir_ratio_range": [0.716, 0.869],
+    "fresh_t1_normal_ir_ratio_range": [0.462, 0.567],
+    "fresh_t4_normal_ge2m_ir_ratio_range": [1.005, 1.063],
+    "fresh_t4_cg_wd16_f9_improvement": {"pre_cp2_ir_per_b": 13.06, "cp2_ir_per_b": 12.181, "dlmr_delta_pct": -41.9, "dlmw_delta_pct": -26.0},
+    "defect_eliminations_separate": {
+      "heldout_stored_1m_t1_ir_per_b": {"w5": 1.765, "w3_m3a": 115.469, "speedup_x": 65.4},
+      "heldout_stored_1m_t4_ir_per_b": {"w5": 6.220, "w3_m3a": 115.534, "speedup_x": 18.6},
+      "heldout_multimember_64k_t1_ir_per_b": {"w5": 12.851, "w3_m3a": 121.505, "speedup_x": 9.46},
+      "heldout_multimember_64k_t4_ir_per_b": {"w5": 39.055, "w3_m3a": 122.053, "speedup_x": 3.13}
+    },
+    "valgrind_t2_note": "Under Valgrind default serialized scheduler (--fair-sched=no), Split-Direct 2T Core 0 completes and aborts Core 1 (+1.08M..+1.66M Ir, +3158 DLmw); live VM A/B confirms parallel 2T speedup (wd-64 0.983 vs 0.716 GB/s, binary-32 0.472 vs 0.307 GB/s)."
+  },
+  "peer4_oos_ir_mape_zero_refit": {
+    "w5_direct_1t_n10": 3.94,
+    "w5_decoupled_spsc_2t_n5": 4.71,
+    "ht_w5_full_stream_n5": 2.23,
+    "ht_w5_full_fresh_n4": 1.60,
+    "w5_split_direct_2t_non_extinct_ge1m_n2": 3.78,
+    "w5_split_direct_2t_raw_n5": 24.71
+  },
+  "peer4_modeled_i9_10900k_gbs": {
+    "stream_wd64": {"t1": 1.43, "t2": 1.35, "t4": 2.29, "t8": 4.55, "t10": 5.66, "t20": 5.59},
+    "stream_heldout_wd_tail": {"t1": 1.43, "t2": 1.35, "t4": 2.30, "t8": 4.56, "t10": 5.67, "t20": 5.60},
+    "fresh_wd64_t10_call_drop": {
+      "calloc_4k_opt_100ns": [6.75, 5.46],
+      "calloc_4k_mid_300ns": [5.08, 4.31],
+      "calloc_4k_pess_600ns": [3.70, 3.28],
+      "madv_hugepage": [7.20, 5.75],
+      "map_hugetlb": [7.59, 6.00]
+    }
+  },
+  "w3_corpus_gap": {
+    "source.tar.gz": {"bytes": 387871, "sha256": "c363af3bc09c654ce27dcabd7776f4cf20006930a1e2d233e3b30031efa59446", "status": "absent_everywhere_not_fabricated"},
+    "binary.tar.gz": {"bytes": 4914340, "sha256": "5706fa95054126409220b2c82020000c4cd24085df694b99cc3bb9c636f49a96", "status": "absent_everywhere_not_fabricated"}
+  },
+  "stopped_mechanisms_w4_w5": [
+    "L1 first_chunk::<32>() cursor",
+    "5A branchless 2-lit wild-store",
+    "5B 2-step lit refill",
+    "5C lit+len 2-symbol entry",
+    "6B slice-backed token ctor",
+    "6C 16-bit short-match packing",
+    "2T CRC-offload",
+    "direct_chunk0_bypass separate thread::scope",
+    "UNCOND_DIST_REFILL / L983_FIX",
+    "6A Direct-After-Death in fresh mode (LL 16-20 MiB cliff)",
+    "DIRECT_C0 inside shared Condvar (stream tail_buf regression)",
+    "dyn_budget_bytes=0 stored-probe-first default",
+    "Duplicate SHARED_LUT OnceLock in split_direct_2t",
+    "decoupled_spsc_2t_16k as default 2T path"
+  ],
+  "open_followups": [
+    "F3: highthread/pipeline.rs discards ChunkPlan provisional_body_end",
+    "F5: split_direct_2t ExecMode::Barrier parity, ResolveMid dead arm, trailing-member stats/force_split_bp",
+    "F6: lowthread/ modules still import m3a::gzip instead of repairs::repaired_gzip",
+    "F7: fresh prealloc hint refinements",
+    "Peer 4: copy_long_ge32_u8_l2 per-iter bounds checks (+1.6%..+2.3% Ir) and remaining build_slow calls in highthread/tokens_6a/tokens_only",
+    "Stale doc comments mentioning direct_c0 at src/lib.rs:16,272",
+    "Lean 4.35.0-rc2 compiler + #print axioms check on Wave5Composition.lean (VM lacks lean/lake)",
+    "Fresh minimal launcher for CLI ru_maxrss (current cp3_cli.json shows 78.3 MiB Python parent fork floor)",
+    "Bare-metal i9-10900K qualification (separate from frozen W3/PR #24)"
+  ]
+}
