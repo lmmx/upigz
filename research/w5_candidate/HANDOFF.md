@@ -4,7 +4,7 @@
 **Starting Wave 4 Handoff (untouched):** `research/w4-lowthread-handoff` @ `e614b32f90aecf32a26f4a88488a9517c088a9a6`  
 **Untouched Frozen References:**
 - `master`: `7e092a6ea42377f0f127aa970f9f35c1b10dabfc`
-- `bench-data`: `6da6d985d00020f09e12f62fcad7be557b67f45f`
+- `bench-data`: `9a76bfdeeed84de68fa05a8dd64de30a084acd74` *(moved externally from `6da6d985d00020f09e12f62fcad7be557b67f45f` at `2026-12-26T21:22:25Z` to restore W3 `source.tar.gz`/`binary.tar.gz`; never edited by Wave 5)*
 - `evidence`: `66172b7e6474f88fcaad254f0eb663a89d81fdcb`
 - `research/upigz-programme-synthesis`: `5cd0cf1772a5794a69d43cb030642de354328683`
 - `research/w3-integration-candidate`: `ca4c8a7ccd3d912e8ec756021af84e4e25f09c7d`
@@ -75,7 +75,7 @@ Do **not** revive any mechanism below without a materially new algorithmic premi
 ## 4. Benchmark Corpus Availability & W3 Gap Disclosure
 
 - **Durable Wave 5 corpus set (18 verified items):** Fetchable and SHA-256 verified deterministically via `research/w5_candidate/scripts/w5_corpus.py`, backed by orphan branch `research/w5-bench-data` (`e4875289d69f1dace3f9d8d820a028c2993c0756`) for the 4 non-rebuildable OS-derived archives (`source-32.tar.gz`, `binary-32.tar.gz`, `heldout-docs.tar.gz`, `heldout-elf-l9.tar.gz`), `origin/bench-data` for `wd-256.json.gz`, `git archive 7e092a6ea42377f0f127aa970f9f35c1b10dabfc src docs lean | gzip -6 -n` for `source-small.tar.gz`, and deterministic PRNG seeds for synthetic controls (`heldout-logs-l1`, `heldout-stored`, etc.).
-- **Missing W3 archives (honest disclosure):** W3 qualification's original `source.tar.gz` (`387,871 B`, SHA-256 `c363af3bc09c654ce27dcabd7776f4cf20006930a1e2d233e3b30031efa59446`) and `binary.tar.gz` (`4,914,340 B`, SHA-256 `5706fa95054126409220b2c82020000c4cd24085df694b99cc3bb9c636f49a96`) were absent from the VM, `origin/bench-data`, git history, and GitHub releases. They were **not** fabricated or aliased; `w5_corpus.py fetch-w3` provides an optional hook if they are uploaded later.
+- **W3 qualification archives (verified in CP3b):** Originally absent at Phase 0, W3's `source.tar.gz` (`387,871 B`, gz SHA-256 `c363af3bc09c654ce27dcabd7776f4cf20006930a1e2d233e3b30031efa59446`, raw `1,423,360 B` `273ac5eac0e890d60e5ad74cfe6c2ddf3dbeff8cd9efe31619e1e96745b9a13d`) and `binary.tar.gz` (`4,914,340 B`, gz SHA-256 `5706fa95054126409220b2c82020000c4cd24085df694b99cc3bb9c636f49a96`, raw `17,428,480 B` `bc871f1b1a706afef7932f4e97ef520631e9f2577ee3b9d0d096c3ecb76ab9e6`) were added externally to `origin/bench-data` @ `9a76bfdeeed84de68fa05a8dd64de30a084acd74`. Both passed `w5_corpus.py fetch-w3` digest verification, `zcat` SHA-256 checks (`t=1,2,4`), and identical-condition Cachegrind (`REPORT.md` §3C, `data/cp3_w3_qual_cachegrind.json`).
 
 ---
 
@@ -91,9 +91,10 @@ git fetch --no-tags origin \
 git worktree add ../upigz-w5 origin/research/w5-integration-candidate
 cd ../upigz-w5
 
-# 2. Fetch & verify all 18 pinned corpora (requires python3, git, network for wd-256 if not cached)
+# 2. Fetch & verify all 18 pinned corpora (+ W3 source.tar.gz/binary.tar.gz from origin/bench-data)
 python3 research/w5_candidate/scripts/test_w5_corpus.py
 python3 research/w5_candidate/scripts/w5_corpus.py fetch ./target/w5-corpus --all
+python3 research/w5_candidate/scripts/w5_corpus.py fetch-w3 ./target/w5-corpus
 python3 research/w5_candidate/scripts/w5_corpus.py check ./target/w5-corpus --all
 
 # 3. Build & run unit, adversarial, spectest, and 12-corpus SHA-256 verification gates

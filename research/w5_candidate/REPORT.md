@@ -88,6 +88,19 @@ Measured inside a single binary (`upigz_w5_candidate`, CP2 `c67c19fc`) with matc
 
 *Note on `fresh t=4`:* `6A` is intentionally gated OFF in `fresh` mode to avoid the `LL=16–20 MiB` eviction cliff (`DLmr 1.54×–2.80×`). After CP2's F9 fix (`vec![0u8; total_member_len]`), `cg_wd-16` dropped `13.06 → 12.181 Ir/B` (`-6.7%`, `DLmr -41.9%`, `DLmw -26.0%`); the small remaining `+0.5%..+6.3%` gap vs W3 `m3a_lin_composed` aligns with Peer 4's finding on `PAD_LITS`/`copy_long_ge32` per-iteration bounds checks (`+1.6%..+2.3% Ir`) and `build_slow` delegation inside `highthread`.
 
+### C. Original W3 Qualification Archives (`data/cp3_w3_qual_cachegrind.json`)
+
+Both W3 qualification archives appeared externally on `origin/bench-data` @ `9a76bfdeeed84de68fa05a8dd64de30a084acd74` (`2026-12-26T21:22:25Z`), matching `W3_OPTIONAL` bit-for-bit via `w5_corpus.py fetch-w3` and passing `zcat` SHA-256 verification across `t = 1, 2, 4` (`source.tar.gz`: `387,871 B` gz / `1,423,360 B` raw `273ac5ea…`, `256 KiB` chunks; `binary.tar.gz`: `4,914,340 B` gz / `17,428,480 B` raw `bc871f1b…`, `1 MiB` chunks). Same CP2 binary (`c67c19fc`) and Cachegrind geometry:
+
+| Archive | Mode | `w5 t=1` (`Ir/B`) | `w5 t=2` (`Ir/B`) | `w5 t=4` (`Ir/B`) | `w3_m3a t=4` (`Ir/B`) | `w3_m1 t=4` | `w3_m0b t=4` | `w3_m0m t=4` | `w5 t=1 / m3a` | `w5 t=4 / m3a` | `w5 t=4` DRAM | `m3a t=4` DRAM |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `source.tar.gz` (256K) | `stream` | **11.681** | **11.681**† | **11.681**† | 29.297 | 34.862 | 31.948 | 34.743 | **0.401×** | **0.399×**† | 0.806 | 2.784 |
+| `source.tar.gz` (256K) | `fresh` | **10.841** | — | **10.841**† | 27.619 | — | — | — | **0.394×** | **0.393×**† | 1.012 | 2.032 |
+| `binary.tar.gz` (1M) | `stream` | **10.965** | **16.432**‡ | **14.666** | 21.784 | 26.688 | 19.230 | 24.523 | **0.503×** | **0.673×** | 0.542 | 1.362 |
+| `binary.tar.gz` (1M) | `fresh` | **10.793** | — | 20.951 | 20.776 | — | — | — | **0.519×** | 1.008× | 1.761 | 1.651 |
+
+*†`source.tar.gz` (`387,871 B` gz) cleanly bypasses `t=2` and `t=4` to `direct_1t`. ‡On `binary.tar.gz` `stream t=2`, both `Split-Direct 2T` halves ran inside Cachegrind (`Bcm/B = 0.11855` vs `t=1` `0.08438`), delivering **`0.755×`** (`-24.5% Ir/B`, `-49.7% DRAM`) vs W3 `m3a_lin_composed`.*
+
 ---
 
 ## 4. Calibrated i9-10900K Model Projections (Peer 4, Pre-CP2)
@@ -167,5 +180,5 @@ To keep the CP3 measurement binary strictly matched to `c67c19fc`, the following
 5. **`PAD_LITS` / `copy_long_ge32` & `build_slow` cleanup (Peer 4):** Removing per-iteration bounds checks in `match_copy_u8_l2::copy_long_ge32_u8_l2` (`+1.6%..+2.3% Ir` on calibration slices) and replacing remaining `build_opt → build_slow` calls in `highthread`, `tokens_6a`, and `tokens_only` is the clearest remaining gain for both `stream` and `fresh`.
 6. **Stale module doc comment:** `src/lib.rs:16` and `src/lib.rs:272` still mention `direct_c0` in comments even though the live const generic is `false`.
 7. **Formal Lean 4.35.0-rc2 check:** `lean/Wave5Composition.lean` on `research/w5-adversarial-review` has zero `sorry`/`admit`/`native_decide`/custom `axiom` and `39,884` passing Rust twin checks, but `lean`/`lake` was not installed on this VM; compile and run `#print axioms` on a Lean host.
-8. **W3 original `source.tar.gz` / `binary.tar.gz`:** Confirmed absent on VM, `origin/bench-data`, git history, and releases. `w5_corpus.py fetch-w3` provides an optional hook if they are uploaded later.
+8. **W3 original `source.tar.gz` / `binary.tar.gz` (resolved in CP3b):** Absent at Phase 0, then added externally to `origin/bench-data` @ `9a76bfdeeed84de68fa05a8dd64de30a084acd74` (`2026-12-26T21:22:25Z`). Fetched via `w5_corpus.py fetch-w3`, verified bit-for-bit against `W3_OPTIONAL`, `zcat` SHA-256 verified across `t = 1, 2, 4`, and measured in §3C (`data/cp3_w3_qual_cachegrind.json`).
 9. **Bare-metal i9-10900K qualification:** All Wave 5 verdicts remain provisional until re-measured on bare-metal i9-10900K without touching the currently frozen W3 qualification run or PR `#24`.
