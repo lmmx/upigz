@@ -21,7 +21,7 @@ DATA = os.path.join(ROOT, "data")
 CG_DIR = os.path.join(DATA, "cachegrind")
 os.makedirs(CG_DIR, exist_ok=True)
 
-CORPORA_DIR = os.environ.get("UPIGZ_CORPORA", "/home/antigravity/upigz-w4-corpora")
+CORPORA_DIR = os.environ.get("UPIGZ_CORPORA", ".")
 TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", "/tmp/w4-targets/hybrid-extinction-m3a")
 BIN = os.path.join(TARGET_DIR, "release", "w4_hybrid_extinction_m3a")
 
