@@ -1,0 +1,674 @@
+[
+  {
+    "corpus": "wd-64",
+    "split": "calibration",
+    "mode": "ctrl_prealloc",
+    "bytes": 67098931,
+    "ok": true
+  },
+  {
+    "corpus": "wd-64",
+    "split": "calibration",
+    "mode": "l1",
+    "bytes": 67098931,
+    "ok": true
+  },
+  {
+    "corpus": "wd-64",
+    "split": "calibration",
+    "mode": "l2",
+    "bytes": 67098931,
+    "ok": true
+  },
+  {
+    "corpus": "wd-64",
+    "split": "calibration",
+    "mode": "l3",
+    "bytes": 67098931,
+    "ok": true
+  },
+  {
+    "corpus": "wd-64",
+    "split": "calibration",
+    "mode": "composed",
+    "bytes": 67098931,
+    "ok": true
+  },
+  {
+    "corpus": "wd-64",
+    "split": "calibration",
+    "mode": "ring64",
+    "bytes": 67098931,
+    "ok": true
+  },
+  {
+    "corpus": "wd-64",
+    "split": "calibration",
+    "mode": "ring128",
+    "bytes": 67098931,
+    "ok": true
+  },
+  {
+    "corpus": "wd-64",
+    "split": "calibration",
+    "mode": "ring192",
+    "bytes": 67098931,
+    "ok": true
+  },
+  {
+    "corpus": "wd-256",
+    "split": "calibration",
+    "mode": "ctrl_prealloc",
+    "bytes": 268385295,
+    "ok": true
+  },
+  {
+    "corpus": "wd-256",
+    "split": "calibration",
+    "mode": "l1",
+    "bytes": 268385295,
+    "ok": true
+  },
+  {
+    "corpus": "wd-256",
+    "split": "calibration",
+    "mode": "l2",
+    "bytes": 268385295,
+    "ok": true
+  },
+  {
+    "corpus": "wd-256",
+    "split": "calibration",
+    "mode": "l3",
+    "bytes": 268385295,
+    "ok": true
+  },
+  {
+    "corpus": "wd-256",
+    "split": "calibration",
+    "mode": "composed",
+    "bytes": 268385295,
+    "ok": true
+  },
+  {
+    "corpus": "wd-256",
+    "split": "calibration",
+    "mode": "ring64",
+    "bytes": 268385295,
+    "ok": true
+  },
+  {
+    "corpus": "wd-256",
+    "split": "calibration",
+    "mode": "ring128",
+    "bytes": 268385295,
+    "ok": true
+  },
+  {
+    "corpus": "wd-256",
+    "split": "calibration",
+    "mode": "ring192",
+    "bytes": 268385295,
+    "ok": true
+  },
+  {
+    "corpus": "source-small",
+    "split": "calibration",
+    "mode": "ctrl_prealloc",
+    "bytes": 849920,
+    "ok": true
+  },
+  {
+    "corpus": "source-small",
+    "split": "calibration",
+    "mode": "l1",
+    "bytes": 849920,
+    "ok": true
+  },
+  {
+    "corpus": "source-small",
+    "split": "calibration",
+    "mode": "l2",
+    "bytes": 849920,
+    "ok": true
+  },
+  {
+    "corpus": "source-small",
+    "split": "calibration",
+    "mode": "l3",
+    "bytes": 849920,
+    "ok": true
+  },
+  {
+    "corpus": "source-small",
+    "split": "calibration",
+    "mode": "composed",
+    "bytes": 849920,
+    "ok": true
+  },
+  {
+    "corpus": "source-small",
+    "split": "calibration",
+    "mode": "ring64",
+    "bytes": 849920,
+    "ok": true
+  },
+  {
+    "corpus": "source-small",
+    "split": "calibration",
+    "mode": "ring128",
+    "bytes": 849920,
+    "ok": true
+  },
+  {
+    "corpus": "source-small",
+    "split": "calibration",
+    "mode": "ring192",
+    "bytes": 849920,
+    "ok": true
+  },
+  {
+    "corpus": "source-32",
+    "split": "calibration",
+    "mode": "ctrl_prealloc",
+    "bytes": 35891200,
+    "ok": true
+  },
+  {
+    "corpus": "source-32",
+    "split": "calibration",
+    "mode": "l1",
+    "bytes": 35891200,
+    "ok": true
+  },
+  {
+    "corpus": "source-32",
+    "split": "calibration",
+    "mode": "l2",
+    "bytes": 35891200,
+    "ok": true
+  },
+  {
+    "corpus": "source-32",
+    "split": "calibration",
+    "mode": "l3",
+    "bytes": 35891200,
+    "ok": true
+  },
+  {
+    "corpus": "source-32",
+    "split": "calibration",
+    "mode": "composed",
+    "bytes": 35891200,
+    "ok": true
+  },
+  {
+    "corpus": "source-32",
+    "split": "calibration",
+    "mode": "ring64",
+    "bytes": 35891200,
+    "ok": true
+  },
+  {
+    "corpus": "source-32",
+    "split": "calibration",
+    "mode": "ring128",
+    "bytes": 35891200,
+    "ok": true
+  },
+  {
+    "corpus": "source-32",
+    "split": "calibration",
+    "mode": "ring192",
+    "bytes": 35891200,
+    "ok": true
+  },
+  {
+    "corpus": "binary-32",
+    "split": "calibration",
+    "mode": "ctrl_prealloc",
+    "bytes": 33730560,
+    "ok": true
+  },
+  {
+    "corpus": "binary-32",
+    "split": "calibration",
+    "mode": "l1",
+    "bytes": 33730560,
+    "ok": true
+  },
+  {
+    "corpus": "binary-32",
+    "split": "calibration",
+    "mode": "l2",
+    "bytes": 33730560,
+    "ok": true
+  },
+  {
+    "corpus": "binary-32",
+    "split": "calibration",
+    "mode": "l3",
+    "bytes": 33730560,
+    "ok": true
+  },
+  {
+    "corpus": "binary-32",
+    "split": "calibration",
+    "mode": "composed",
+    "bytes": 33730560,
+    "ok": true
+  },
+  {
+    "corpus": "binary-32",
+    "split": "calibration",
+    "mode": "ring64",
+    "bytes": 33730560,
+    "ok": true
+  },
+  {
+    "corpus": "binary-32",
+    "split": "calibration",
+    "mode": "ring128",
+    "bytes": 33730560,
+    "ok": true
+  },
+  {
+    "corpus": "binary-32",
+    "split": "calibration",
+    "mode": "ring192",
+    "bytes": 33730560,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-wd-tail",
+    "split": "heldout",
+    "mode": "ctrl_prealloc",
+    "bytes": 67088724,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-wd-tail",
+    "split": "heldout",
+    "mode": "l1",
+    "bytes": 67088724,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-wd-tail",
+    "split": "heldout",
+    "mode": "l2",
+    "bytes": 67088724,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-wd-tail",
+    "split": "heldout",
+    "mode": "l3",
+    "bytes": 67088724,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-wd-tail",
+    "split": "heldout",
+    "mode": "composed",
+    "bytes": 67088724,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-wd-tail",
+    "split": "heldout",
+    "mode": "ring64",
+    "bytes": 67088724,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-wd-tail",
+    "split": "heldout",
+    "mode": "ring128",
+    "bytes": 67088724,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-wd-tail",
+    "split": "heldout",
+    "mode": "ring192",
+    "bytes": 67088724,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-docs",
+    "split": "heldout",
+    "mode": "ctrl_prealloc",
+    "bytes": 33720320,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-docs",
+    "split": "heldout",
+    "mode": "l1",
+    "bytes": 33720320,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-docs",
+    "split": "heldout",
+    "mode": "l2",
+    "bytes": 33720320,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-docs",
+    "split": "heldout",
+    "mode": "l3",
+    "bytes": 33720320,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-docs",
+    "split": "heldout",
+    "mode": "composed",
+    "bytes": 33720320,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-docs",
+    "split": "heldout",
+    "mode": "ring64",
+    "bytes": 33720320,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-docs",
+    "split": "heldout",
+    "mode": "ring128",
+    "bytes": 33720320,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-docs",
+    "split": "heldout",
+    "mode": "ring192",
+    "bytes": 33720320,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-elf-l9",
+    "split": "heldout",
+    "mode": "ctrl_prealloc",
+    "bytes": 25538560,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-elf-l9",
+    "split": "heldout",
+    "mode": "l1",
+    "bytes": 25538560,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-elf-l9",
+    "split": "heldout",
+    "mode": "l2",
+    "bytes": 25538560,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-elf-l9",
+    "split": "heldout",
+    "mode": "l3",
+    "bytes": 25538560,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-elf-l9",
+    "split": "heldout",
+    "mode": "composed",
+    "bytes": 25538560,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-elf-l9",
+    "split": "heldout",
+    "mode": "ring64",
+    "bytes": 25538560,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-elf-l9",
+    "split": "heldout",
+    "mode": "ring128",
+    "bytes": 25538560,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-elf-l9",
+    "split": "heldout",
+    "mode": "ring192",
+    "bytes": 25538560,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-logs-l1",
+    "split": "heldout",
+    "mode": "ctrl_prealloc",
+    "bytes": 33554432,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-logs-l1",
+    "split": "heldout",
+    "mode": "l1",
+    "bytes": 33554432,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-logs-l1",
+    "split": "heldout",
+    "mode": "l2",
+    "bytes": 33554432,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-logs-l1",
+    "split": "heldout",
+    "mode": "l3",
+    "bytes": 33554432,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-logs-l1",
+    "split": "heldout",
+    "mode": "composed",
+    "bytes": 33554432,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-logs-l1",
+    "split": "heldout",
+    "mode": "ring64",
+    "bytes": 33554432,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-logs-l1",
+    "split": "heldout",
+    "mode": "ring128",
+    "bytes": 33554432,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-logs-l1",
+    "split": "heldout",
+    "mode": "ring192",
+    "bytes": 33554432,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-small-1m",
+    "split": "heldout",
+    "mode": "ctrl_prealloc",
+    "bytes": 1048576,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-small-1m",
+    "split": "heldout",
+    "mode": "l1",
+    "bytes": 1048576,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-small-1m",
+    "split": "heldout",
+    "mode": "l2",
+    "bytes": 1048576,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-small-1m",
+    "split": "heldout",
+    "mode": "l3",
+    "bytes": 1048576,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-small-1m",
+    "split": "heldout",
+    "mode": "composed",
+    "bytes": 1048576,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-small-1m",
+    "split": "heldout",
+    "mode": "ring64",
+    "bytes": 1048576,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-small-1m",
+    "split": "heldout",
+    "mode": "ring128",
+    "bytes": 1048576,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-small-1m",
+    "split": "heldout",
+    "mode": "ring192",
+    "bytes": 1048576,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-multimember",
+    "split": "heldout",
+    "mode": "ctrl_prealloc",
+    "bytes": 2097154,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-multimember",
+    "split": "heldout",
+    "mode": "l1",
+    "bytes": 2097154,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-multimember",
+    "split": "heldout",
+    "mode": "l2",
+    "bytes": 2097154,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-multimember",
+    "split": "heldout",
+    "mode": "l3",
+    "bytes": 2097154,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-multimember",
+    "split": "heldout",
+    "mode": "composed",
+    "bytes": 2097154,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-multimember",
+    "split": "heldout",
+    "mode": "ring64",
+    "bytes": 2097154,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-multimember",
+    "split": "heldout",
+    "mode": "ring128",
+    "bytes": 2097154,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-multimember",
+    "split": "heldout",
+    "mode": "ring192",
+    "bytes": 2097154,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-stored",
+    "split": "heldout",
+    "mode": "ctrl_prealloc",
+    "bytes": 4194304,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-stored",
+    "split": "heldout",
+    "mode": "l1",
+    "bytes": 4194304,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-stored",
+    "split": "heldout",
+    "mode": "l2",
+    "bytes": 4194304,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-stored",
+    "split": "heldout",
+    "mode": "l3",
+    "bytes": 4194304,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-stored",
+    "split": "heldout",
+    "mode": "composed",
+    "bytes": 4194304,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-stored",
+    "split": "heldout",
+    "mode": "ring64",
+    "bytes": 4194304,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-stored",
+    "split": "heldout",
+    "mode": "ring128",
+    "bytes": 4194304,
+    "ok": true
+  },
+  {
+    "corpus": "heldout-stored",
+    "split": "heldout",
+    "mode": "ring192",
+    "bytes": 4194304,
+    "ok": true
+  }
+]
