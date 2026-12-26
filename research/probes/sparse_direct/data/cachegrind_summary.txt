@@ -1,0 +1,60 @@
+=== CG wd64 u8_direct ===
+==56002== I refs:        1,296,990,732
+==56002== Branches:        333,956,723  (333,607,422 cond + 349,301 ind)
+==56002== Mispredicts:      10,552,835  ( 10,552,466 cond +     369 ind)
+==56002== Mispred rate:            3.2% (        3.2%     +     0.1%   )
+=== CG wd64 m0_u16_full ===
+==56012== I refs:        1,891,296,411
+==56012== Branches:        490,984,810  (490,635,507 cond + 349,303 ind)
+==56012== Mispredicts:      21,593,660  ( 21,593,290 cond +     370 ind)
+==56012== Mispred rate:            4.4% (        4.4%     +     0.1%   )
+=== CG wd64 u16_ring ===
+==56049== I refs:        1,365,751,061
+==56049== Branches:        323,673,756  (323,324,451 cond + 349,305 ind)
+==56049== Mispredicts:      14,088,605  ( 14,088,233 cond +     372 ind)
+==56049== Mispred rate:            4.4% (        4.4%     +     0.1%   )
+=== CG wd64 m2a ===
+==56078== I refs:        3,259,344,089
+==56078== Branches:        623,296,645  (622,945,627 cond + 351,018 ind)
+==56078== Mispredicts:      23,097,588  ( 23,097,209 cond +     379 ind)
+==56078== Mispred rate:            3.7% (        3.7%     +     0.1%   )
+=== CG wd64 m2b ===
+==56121== I refs:        3,444,730,872
+==56121== Branches:        628,994,827  (628,643,808 cond + 351,019 ind)
+==56121== Mispredicts:      23,157,699  ( 23,157,319 cond +     380 ind)
+==56121== Mispred rate:            3.7% (        3.7%     +     0.1%   )
+=== CG wd64 m2c ===
+==56213== I refs:        3,369,517,440
+==56213== Branches:        615,594,313  (609,030,662 cond + 6,563,651 ind)
+==56213== Mispredicts:      27,797,404  ( 27,797,025 cond +       379 ind)
+==56213== Mispred rate:            4.5% (        4.6%     +       0.0%   )
+=== CG source u8_direct ===
+==56383== I refs:        97,108,683
+==56383== Branches:      21,278,306  (21,270,308 cond + 7,998 ind)
+==56383== Mispredicts:    1,063,943  ( 1,063,576 cond +   367 ind)
+==56383== Mispred rate:         5.0% (       5.0%     +   4.6%   )
+=== CG source m0_u16_full ===
+==56391== I refs:        109,269,869
+==56391== Branches:       25,695,718  (25,687,718 cond + 8,000 ind)
+==56391== Mispredicts:     1,248,480  ( 1,248,112 cond +   368 ind)
+==56391== Mispred rate:          4.9% (       4.9%     +   4.6%   )
+=== CG source u16_ring ===
+==56407== I refs:        98,532,083
+==56407== Branches:      19,734,481  (19,726,486 cond + 7,995 ind)
+==56407== Mispredicts:    1,213,861  ( 1,213,491 cond +   370 ind)
+==56407== Mispred rate:         6.2% (       6.2%     +   4.6%   )
+=== CG source m2a ===
+==56429== I refs:        133,500,557
+==56429== Branches:       26,809,059  (26,800,816 cond + 8,243 ind)
+==56429== Mispredicts:     1,342,791  ( 1,342,414 cond +   377 ind)
+==56429== Mispred rate:          5.0% (       5.0%     +   4.6%   )
+=== CG source m2b ===
+==56453== I refs:        137,642,552
+==56453== Branches:       27,002,997  (26,994,753 cond + 8,244 ind)
+==56453== Mispredicts:     1,343,447  ( 1,343,069 cond +   378 ind)
+==56453== Mispred rate:          5.0% (       5.0%     +   4.6%   )
+=== CG source m2c ===
+==56465== I refs:        137,021,796
+==56465== Branches:       26,560,451  (26,364,343 cond + 196,108 ind)
+==56465== Mispredicts:     1,500,542  ( 1,500,165 cond +     377 ind)
+==56465== Mispred rate:          5.6% (       5.7%     +     0.2%   )
