@@ -9,7 +9,7 @@ unchanged. The rule below does not move once data exists (RULES C2).
 - **Recipe:** `just submit bench-i9-qual-screen` (`.just/i9-qual.just`). It refuses to run if any
   source or harness file differs from the candidate, or if the recipe, `bench/i9_qual_verdict.py`
   or this page differs from the digest in `bench/i9-qual.frozen`.
-- **Attempts:** one, spent once Track B starts. An INVALID result is recorded as it is; it is not
+- **Attempts:** one, spent once `run_screen.sh` starts. An INVALID result is recorded as it is; it is not
   re-run to pass. A refusal before that (a missing file, a failed download or build) has timed
   nothing and does not spend it. A queued run marks its commit as run even when it refuses, so
   another try then needs a new commit.
