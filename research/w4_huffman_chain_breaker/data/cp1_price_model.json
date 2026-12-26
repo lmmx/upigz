@@ -1,0 +1,569 @@
+{
+  "5A_lb11_ungated": {
+    "verdict": "STOP",
+    "primary3_wins": 0,
+    "worst_cyc_pct": 2.201629227518761,
+    "max_d1m_pct": 0.20747822113920192,
+    "max_dlm_pct": 0.0,
+    "corpora": {
+      "wd-64": {
+        "d_ir_pct": -1.744,
+        "d_cyc_pct": -0.758,
+        "d_d1m_pct": 0.207,
+        "build_add_ir_blk": 4288.3
+      },
+      "wd-256": {
+        "d_ir_pct": -1.737,
+        "d_cyc_pct": -0.756,
+        "d_d1m_pct": 0.202,
+        "build_add_ir_blk": 4323.7
+      },
+      "source-small": {
+        "d_ir_pct": 1.288,
+        "d_cyc_pct": 0.69,
+        "d_d1m_pct": 0.006,
+        "build_add_ir_blk": 188.8
+      },
+      "source-32": {
+        "d_ir_pct": 0.929,
+        "d_cyc_pct": 0.497,
+        "d_d1m_pct": 0.001,
+        "build_add_ir_blk": 30.0
+      },
+      "binary-32": {
+        "d_ir_pct": 1.825,
+        "d_cyc_pct": 1.052,
+        "d_d1m_pct": 0.003,
+        "build_add_ir_blk": 101.1
+      },
+      "heldout-wd-tail": {
+        "d_ir_pct": -1.802,
+        "d_cyc_pct": -0.785,
+        "d_d1m_pct": 0.201,
+        "build_add_ir_blk": 4411.9
+      },
+      "heldout-docs": {
+        "d_ir_pct": 3.854,
+        "d_cyc_pct": 2.202,
+        "d_d1m_pct": 0.002,
+        "build_add_ir_blk": 69.2
+      },
+      "heldout-elf-l9": {
+        "d_ir_pct": 2.382,
+        "d_cyc_pct": 1.365,
+        "d_d1m_pct": 0.004,
+        "build_add_ir_blk": 121.0
+      },
+      "heldout-logs-l1": {
+        "d_ir_pct": 0.348,
+        "d_cyc_pct": 0.225,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "heldout-small-1m": {
+        "d_ir_pct": 2.291,
+        "d_cyc_pct": 1.31,
+        "d_d1m_pct": 0.012,
+        "build_add_ir_blk": 372.2
+      },
+      "heldout-multimember": {
+        "d_ir_pct": 1.823,
+        "d_cyc_pct": 1.052,
+        "d_d1m_pct": 0.007,
+        "build_add_ir_blk": 257.0
+      },
+      "heldout-stored": {
+        "d_ir_pct": 0.0,
+        "d_cyc_pct": 0.0,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      }
+    }
+  },
+  "5A_lb11_gated_k8": {
+    "verdict": "STOP",
+    "primary3_wins": 0,
+    "worst_cyc_pct": 2.203249985932064,
+    "max_d1m_pct": 0.20747822113920192,
+    "max_dlm_pct": 0.0,
+    "corpora": {
+      "wd-64": {
+        "d_ir_pct": -1.842,
+        "d_cyc_pct": -0.802,
+        "d_d1m_pct": 0.207,
+        "build_add_ir_blk": 4079.3
+      },
+      "wd-256": {
+        "d_ir_pct": -1.836,
+        "d_cyc_pct": -0.8,
+        "d_d1m_pct": 0.202,
+        "build_add_ir_blk": 4116.4
+      },
+      "source-small": {
+        "d_ir_pct": 1.29,
+        "d_cyc_pct": 0.691,
+        "d_d1m_pct": 0.006,
+        "build_add_ir_blk": 212.6
+      },
+      "source-32": {
+        "d_ir_pct": 0.931,
+        "d_cyc_pct": 0.498,
+        "d_d1m_pct": 0.001,
+        "build_add_ir_blk": 73.4
+      },
+      "binary-32": {
+        "d_ir_pct": 1.857,
+        "d_cyc_pct": 1.071,
+        "d_d1m_pct": 0.002,
+        "build_add_ir_blk": 64.7
+      },
+      "heldout-wd-tail": {
+        "d_ir_pct": -1.905,
+        "d_cyc_pct": -0.831,
+        "d_d1m_pct": 0.201,
+        "build_add_ir_blk": 4202.4
+      },
+      "heldout-docs": {
+        "d_ir_pct": 3.857,
+        "d_cyc_pct": 2.203,
+        "d_d1m_pct": 0.002,
+        "build_add_ir_blk": 67.0
+      },
+      "heldout-elf-l9": {
+        "d_ir_pct": 2.483,
+        "d_cyc_pct": 1.422,
+        "d_d1m_pct": 0.002,
+        "build_add_ir_blk": 57.7
+      },
+      "heldout-logs-l1": {
+        "d_ir_pct": 0.35,
+        "d_cyc_pct": 0.226,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 55.0
+      },
+      "heldout-small-1m": {
+        "d_ir_pct": 2.29,
+        "d_cyc_pct": 1.31,
+        "d_d1m_pct": 0.011,
+        "build_add_ir_blk": 329.2
+      },
+      "heldout-multimember": {
+        "d_ir_pct": 1.864,
+        "d_cyc_pct": 1.075,
+        "d_d1m_pct": 0.005,
+        "build_add_ir_blk": 165.7
+      },
+      "heldout-stored": {
+        "d_ir_pct": 0.0,
+        "d_cyc_pct": 0.0,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      }
+    }
+  },
+  "5A_lb12_ungated": {
+    "verdict": "STOP",
+    "primary3_wins": 0,
+    "worst_cyc_pct": 3.4448081089266753,
+    "max_d1m_pct": 9.893709421157837,
+    "max_dlm_pct": 0.5,
+    "corpora": {
+      "wd-64": {
+        "d_ir_pct": 1.476,
+        "d_cyc_pct": 1.865,
+        "d_d1m_pct": 9.666,
+        "build_add_ir_blk": 9153.8
+      },
+      "wd-256": {
+        "d_ir_pct": 1.602,
+        "d_cyc_pct": 1.922,
+        "d_d1m_pct": 9.667,
+        "build_add_ir_blk": 9269.8
+      },
+      "source-small": {
+        "d_ir_pct": 1.242,
+        "d_cyc_pct": 1.909,
+        "d_d1m_pct": 9.76,
+        "build_add_ir_blk": 1924.8
+      },
+      "source-32": {
+        "d_ir_pct": 0.831,
+        "d_cyc_pct": 1.698,
+        "d_d1m_pct": 9.83,
+        "build_add_ir_blk": 1628.4
+      },
+      "binary-32": {
+        "d_ir_pct": 1.894,
+        "d_cyc_pct": 1.902,
+        "d_d1m_pct": 9.224,
+        "build_add_ir_blk": 1629.0
+      },
+      "heldout-wd-tail": {
+        "d_ir_pct": 1.693,
+        "d_cyc_pct": 1.962,
+        "d_d1m_pct": 9.662,
+        "build_add_ir_blk": 9353.5
+      },
+      "heldout-docs": {
+        "d_ir_pct": 3.981,
+        "d_cyc_pct": 3.445,
+        "d_d1m_pct": 9.051,
+        "build_add_ir_blk": 1459.4
+      },
+      "heldout-elf-l9": {
+        "d_ir_pct": 2.672,
+        "d_cyc_pct": 2.555,
+        "d_d1m_pct": 9.288,
+        "build_add_ir_blk": 1601.0
+      },
+      "heldout-logs-l1": {
+        "d_ir_pct": 0.014,
+        "d_cyc_pct": 1.317,
+        "d_d1m_pct": 9.894,
+        "build_add_ir_blk": 3015.3
+      },
+      "heldout-small-1m": {
+        "d_ir_pct": 2.533,
+        "d_cyc_pct": 2.658,
+        "d_d1m_pct": 9.389,
+        "build_add_ir_blk": 2301.6
+      },
+      "heldout-multimember": {
+        "d_ir_pct": 1.874,
+        "d_cyc_pct": 1.89,
+        "d_d1m_pct": 9.216,
+        "build_add_ir_blk": 2148.1
+      },
+      "heldout-stored": {
+        "d_ir_pct": 0.0,
+        "d_cyc_pct": 0.0,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      }
+    }
+  },
+  "5B_sign_single_refill": {
+    "verdict": "STOP",
+    "primary3_wins": 0,
+    "worst_cyc_pct": 0.0,
+    "max_d1m_pct": 0.0,
+    "max_dlm_pct": 0.0,
+    "corpora": {
+      "wd-64": {
+        "d_ir_pct": -2.025,
+        "d_cyc_pct": -1.364,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "wd-256": {
+        "d_ir_pct": -1.995,
+        "d_cyc_pct": -1.34,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "source-small": {
+        "d_ir_pct": -4.528,
+        "d_cyc_pct": -3.456,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "source-32": {
+        "d_ir_pct": -2.944,
+        "d_cyc_pct": -2.238,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "binary-32": {
+        "d_ir_pct": -3.258,
+        "d_cyc_pct": -3.769,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "heldout-wd-tail": {
+        "d_ir_pct": -1.995,
+        "d_cyc_pct": -1.336,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "heldout-docs": {
+        "d_ir_pct": -1.583,
+        "d_cyc_pct": -1.264,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "heldout-elf-l9": {
+        "d_ir_pct": -3.332,
+        "d_cyc_pct": -3.81,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "heldout-logs-l1": {
+        "d_ir_pct": -2.65,
+        "d_cyc_pct": -2.489,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "heldout-small-1m": {
+        "d_ir_pct": -1.786,
+        "d_cyc_pct": -1.43,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "heldout-multimember": {
+        "d_ir_pct": -2.116,
+        "d_cyc_pct": -2.559,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "heldout-stored": {
+        "d_ir_pct": 0.0,
+        "d_cyc_pct": 0.0,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      }
+    }
+  },
+  "5C_litlen_lb11": {
+    "verdict": "STOP",
+    "primary3_wins": 0,
+    "worst_cyc_pct": 3.213588803244736,
+    "max_d1m_pct": 0.5,
+    "max_dlm_pct": 0.0,
+    "corpora": {
+      "wd-64": {
+        "d_ir_pct": 0.602,
+        "d_cyc_pct": 1.37,
+        "d_d1m_pct": 0.5,
+        "build_add_ir_blk": 1674.0
+      },
+      "wd-256": {
+        "d_ir_pct": 0.693,
+        "d_cyc_pct": 1.385,
+        "d_d1m_pct": 0.5,
+        "build_add_ir_blk": 1676.1
+      },
+      "source-small": {
+        "d_ir_pct": 0.559,
+        "d_cyc_pct": 3.214,
+        "d_d1m_pct": 0.5,
+        "build_add_ir_blk": 1940.0
+      },
+      "source-32": {
+        "d_ir_pct": 0.629,
+        "d_cyc_pct": 2.227,
+        "d_d1m_pct": 0.5,
+        "build_add_ir_blk": 1669.2
+      },
+      "binary-32": {
+        "d_ir_pct": 0.597,
+        "d_cyc_pct": 1.944,
+        "d_d1m_pct": 0.5,
+        "build_add_ir_blk": 939.2
+      },
+      "heldout-wd-tail": {
+        "d_ir_pct": 0.768,
+        "d_cyc_pct": 1.41,
+        "d_d1m_pct": 0.5,
+        "build_add_ir_blk": 1674.1
+      },
+      "heldout-docs": {
+        "d_ir_pct": 0.412,
+        "d_cyc_pct": 1.289,
+        "d_d1m_pct": 0.5,
+        "build_add_ir_blk": 392.5
+      },
+      "heldout-elf-l9": {
+        "d_ir_pct": 0.527,
+        "d_cyc_pct": 1.922,
+        "d_d1m_pct": 0.5,
+        "build_add_ir_blk": 801.7
+      },
+      "heldout-logs-l1": {
+        "d_ir_pct": 0.25,
+        "d_cyc_pct": 2.366,
+        "d_d1m_pct": 0.5,
+        "build_add_ir_blk": 1717.5
+      },
+      "heldout-small-1m": {
+        "d_ir_pct": 0.622,
+        "d_cyc_pct": 1.546,
+        "d_d1m_pct": 0.5,
+        "build_add_ir_blk": 796.2
+      },
+      "heldout-multimember": {
+        "d_ir_pct": 0.443,
+        "d_cyc_pct": 1.401,
+        "d_d1m_pct": 0.5,
+        "build_add_ir_blk": 804.4
+      },
+      "heldout-stored": {
+        "d_ir_pct": 0.0,
+        "d_cyc_pct": 0.0,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      }
+    }
+  },
+  "5A_5B_combined_lb11": {
+    "verdict": "STOP",
+    "primary3_wins": 0,
+    "worst_cyc_pct": 0.9374068545463872,
+    "max_d1m_pct": 0.20747822113920192,
+    "max_dlm_pct": 0.0,
+    "corpora": {
+      "wd-64": {
+        "d_ir_pct": -3.769,
+        "d_cyc_pct": -2.122,
+        "d_d1m_pct": 0.207,
+        "build_add_ir_blk": 4288.3
+      },
+      "wd-256": {
+        "d_ir_pct": -3.732,
+        "d_cyc_pct": -2.095,
+        "d_d1m_pct": 0.202,
+        "build_add_ir_blk": 4323.7
+      },
+      "source-small": {
+        "d_ir_pct": -3.239,
+        "d_cyc_pct": -2.766,
+        "d_d1m_pct": 0.006,
+        "build_add_ir_blk": 188.8
+      },
+      "source-32": {
+        "d_ir_pct": -2.016,
+        "d_cyc_pct": -1.742,
+        "d_d1m_pct": 0.001,
+        "build_add_ir_blk": 30.0
+      },
+      "binary-32": {
+        "d_ir_pct": -1.434,
+        "d_cyc_pct": -2.717,
+        "d_d1m_pct": 0.003,
+        "build_add_ir_blk": 101.1
+      },
+      "heldout-wd-tail": {
+        "d_ir_pct": -3.798,
+        "d_cyc_pct": -2.121,
+        "d_d1m_pct": 0.201,
+        "build_add_ir_blk": 4411.9
+      },
+      "heldout-docs": {
+        "d_ir_pct": 2.271,
+        "d_cyc_pct": 0.937,
+        "d_d1m_pct": 0.002,
+        "build_add_ir_blk": 69.2
+      },
+      "heldout-elf-l9": {
+        "d_ir_pct": -0.95,
+        "d_cyc_pct": -2.445,
+        "d_d1m_pct": 0.004,
+        "build_add_ir_blk": 121.0
+      },
+      "heldout-logs-l1": {
+        "d_ir_pct": -2.302,
+        "d_cyc_pct": -2.264,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      },
+      "heldout-small-1m": {
+        "d_ir_pct": 0.505,
+        "d_cyc_pct": -0.12,
+        "d_d1m_pct": 0.012,
+        "build_add_ir_blk": 372.2
+      },
+      "heldout-multimember": {
+        "d_ir_pct": -0.294,
+        "d_cyc_pct": -1.508,
+        "d_d1m_pct": 0.007,
+        "build_add_ir_blk": 257.0
+      },
+      "heldout-stored": {
+        "d_ir_pct": 0.0,
+        "d_cyc_pct": 0.0,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      }
+    }
+  },
+  "5A_5C_combined_lb12": {
+    "verdict": "STOP",
+    "primary3_wins": 0,
+    "worst_cyc_pct": 4.801029403735828,
+    "max_d1m_pct": 9.893709421157837,
+    "max_dlm_pct": 0.5,
+    "corpora": {
+      "wd-64": {
+        "d_ir_pct": 2.823,
+        "d_cyc_pct": 3.512,
+        "d_d1m_pct": 9.666,
+        "build_add_ir_blk": 12941.7
+      },
+      "wd-256": {
+        "d_ir_pct": 3.074,
+        "d_cyc_pct": 3.6,
+        "d_d1m_pct": 9.667,
+        "build_add_ir_blk": 13135.7
+      },
+      "source-small": {
+        "d_ir_pct": 1.311,
+        "d_cyc_pct": 4.801,
+        "d_d1m_pct": 9.76,
+        "build_add_ir_blk": 6246.0
+      },
+      "source-32": {
+        "d_ir_pct": 1.081,
+        "d_cyc_pct": 3.663,
+        "d_d1m_pct": 9.83,
+        "build_add_ir_blk": 6380.7
+      },
+      "binary-32": {
+        "d_ir_pct": 2.043,
+        "d_cyc_pct": 3.547,
+        "d_d1m_pct": 9.224,
+        "build_add_ir_blk": 4639.6
+      },
+      "heldout-wd-tail": {
+        "d_ir_pct": 3.284,
+        "d_cyc_pct": 3.684,
+        "d_d1m_pct": 9.662,
+        "build_add_ir_blk": 13265.7
+      },
+      "heldout-docs": {
+        "d_ir_pct": 4.298,
+        "d_cyc_pct": 4.619,
+        "d_d1m_pct": 9.051,
+        "build_add_ir_blk": 2597.1
+      },
+      "heldout-elf-l9": {
+        "d_ir_pct": 2.969,
+        "d_cyc_pct": 4.294,
+        "d_d1m_pct": 9.288,
+        "build_add_ir_blk": 4323.5
+      },
+      "heldout-logs-l1": {
+        "d_ir_pct": 0.497,
+        "d_cyc_pct": 3.771,
+        "d_d1m_pct": 9.894,
+        "build_add_ir_blk": 6392.0
+      },
+      "heldout-small-1m": {
+        "d_ir_pct": 3.156,
+        "d_cyc_pct": 4.144,
+        "d_d1m_pct": 9.389,
+        "build_add_ir_blk": 4552.3
+      },
+      "heldout-multimember": {
+        "d_ir_pct": 2.085,
+        "d_cyc_pct": 3.116,
+        "d_d1m_pct": 9.216,
+        "build_add_ir_blk": 4420.8
+      },
+      "heldout-stored": {
+        "d_ir_pct": 0.0,
+        "d_cyc_pct": 0.0,
+        "d_d1m_pct": 0.0,
+        "build_add_ir_blk": 0.0
+      }
+    }
+  }
+}
