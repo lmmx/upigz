@@ -1,0 +1,237 @@
+{
+  "wave": "Wave 4 — Single-Core & Low-Thread Safe-Rust Decoders",
+  "base_sha": "ca4c8a7ccd3d912e8ec756021af84e4e25f09c7d",
+  "synthesis_ref_sha": "5cd0cf1772a5794a69d43cb030642de354328683",
+  "final_review_sha": "03da85a659a4098e01dbe934f48e1be163428c4f",
+  "master_sha": "7e092a6ea42377f0f127aa970f9f35c1b10dabfc",
+  "policy": {
+    "unsafe_code": "forbidden (#![forbid(unsafe_code)] across all 6 crates)",
+    "build_target": "-C target-cpu=x86-64-v3, lto=fat, codegen-units=1",
+    "special_corpus_dispatch": false,
+    "pgo": false,
+    "i9_dispatched": false,
+    "pr_or_merge_opened": false,
+    "cloud_timings_as_acceptance": false
+  },
+  "ranked_mechanisms": [
+    {
+      "rank": 1,
+      "peer": 3,
+      "mechanism": "Asymmetric Split-Direct 2T (f*=0.57 minimax, 1-pt finder, parallel midpoint replay)",
+      "branch": "research/w4-asymmetric-split",
+      "head_sha": "1d73c2f48a74a389b499e96cb5df5ca19c8f8928",
+      "checkpoints": {
+        "cp1": "1d787f8bd30a503ed4f5e4d13454fb691bc8ee82",
+        "cp2": "4f4b190896b6e24c8015f6aa1746bebb9c066ecf",
+        "cp3": "1d73c2f48a74a389b499e96cb5df5ca19c8f8928"
+      },
+      "verdict": "GO",
+      "scope": "2T primary (generalizes to t=3 f*=0.39, t=4 f*=0.30)",
+      "headline_metrics": {
+        "ir_delta_vs_m3a_2t_stream": "-28.9% to -55.5%",
+        "ir_delta_vs_m3a_2t_fresh": "-27.0% to -61.1%",
+        "stream_dram_bb": "0.223 to 0.933 B/B",
+        "modeled_2t_vs_1t_direct": "0.686x to 0.779x",
+        "modeled_2t_vs_m3a_2t": "-26.4% to -67.1%",
+        "indicative_vm_ab_vs_m3a_2t": "16/16 wins (12/16 95% CIs < 1.00)"
+      },
+      "verification": {
+        "cold_cargo_test_release": "6/6 PASS",
+        "adversarial": "545/545 (0 fail, 0 panic, 0 known_gap)",
+        "spectest": "600 streams / 3000 checks / 0 failures",
+        "corpora_sha256": "60/60 PASS (incl. live FP retry on heldout-docs: fp_ret=3 -> 2/2)"
+      }
+    },
+    {
+      "rank": 2,
+      "peer": 6,
+      "mechanism": "6A Direct-After-Death (zero-per-symbol rewind + stored>=32K marker extinction)",
+      "branch": "research/w4-hybrid-extinction-m3a",
+      "head_sha": "03160036583d62093232ed46f05a65e0ba0ec395",
+      "checkpoints": {
+        "cp1": "cb16be08cbbc7ac0d4545d4464602a01a6e99bd4",
+        "cp2": "f4ae25a6bc076d7330b2c6192cf32f7da765cc11",
+        "cp3": "c5218b8ee8e9f7f2798a58651cc0be6c20a0d555",
+        "hygiene": "03160036583d62093232ed46f05a65e0ba0ec395"
+      },
+      "verdict": "GO (6A only; 6B/6C STOP)",
+      "scope": "2T/4T/10T+ speculative M3a at >=256K-1M chunks",
+      "headline_metrics": {
+        "ir_delta_vs_m3a_stream_1m": "-13.69% (wd-16) to -29.71% (binary-8)",
+        "ir_delta_vs_m3a_fresh_1m": "-10.78% (wd-16) to -26.27% (binary-8)",
+        "bcm_delta_stream_1m": "-11.08% to -25.66%",
+        "dlmr_delta_stream_1m": "-89.3% to -96.5%",
+        "stream_dram_bb": "1.044 to 1.442 B/B",
+        "tok_bb_reduction": "3.1x (docs) to 7.4x (elf-l9)"
+      },
+      "verification": {
+        "cold_cargo_test_release": "5/5 PASS",
+        "adversarial": "545/545 (0 fail, 0 panic, 0 known_gap)",
+        "spectest": "1000 streams / 8000 checks / 0 failures",
+        "corpora_sha256": "288/288 PASS (incl. FP recovery after extinction)"
+      }
+    },
+    {
+      "rank": 3,
+      "peer": 4,
+      "mechanism": "L2 unified output-frame + 2-tier match copy (and L4 128-192K ring+CRC for streaming)",
+      "branch": "research/w4-safe-kernel-bce",
+      "head_sha": "4fca4e5c9be23c05d653992fd8a2af08337e4ee9",
+      "checkpoints": {
+        "cp1": "175cf80df7e13fd4869f415a205506c693f07efa",
+        "cp2": "fb44cb9e2da146cdc7dcc055c1503be2cf0e0d3f",
+        "cp3": "4fca4e5c9be23c05d653992fd8a2af08337e4ee9"
+      },
+      "verdict": "GO (L2 strong GO, L4 stream GO, L3v2 conditional, L1 STOP)",
+      "scope": "1T direct kernel + drop-in upgrade for Split-Direct/M3a/decoupled kernels",
+      "headline_metrics": {
+        "l2_ir_delta_vs_ctrl_prealloc": "-9.94% to -18.40% (6/6 corpora)",
+        "l2_modeled_cycb_delta": "-6.95% to -14.08% (worst-case -6.95%)",
+        "l2_d1_delta": "-0.19% to -0.59%",
+        "l2_body_objdump": "716 insns (from 1099), 6 panics (from 23), 0 memcpy (from 6), 6 cmov (from 16)",
+        "l4_ring192_dlmw_delta": "-97.4% to -98.7% (261K -> 3.4K)",
+        "l4_ring192_modeled_cycb_delta": "-11.92% to -19.79%"
+      },
+      "verification": {
+        "cold_cargo_test_release": "5/5 PASS",
+        "adversarial": "545/545 (0 fail, 0 panic, 0 known_gap)",
+        "spectest": "1000 streams / 7000 checks / 0 failures",
+        "corpora_sha256": "96/96 PASS"
+      }
+    },
+    {
+      "rank": 4,
+      "peer": 1,
+      "mechanism": "direct_u8 baseline + calibrated OOS price model + matched-scheduler ablation + bypass rule B(t)",
+      "branch": "research/w4-price-model-ablation",
+      "head_sha": "a4f9399bd66c02c56598b8cfae945e42745341fb",
+      "checkpoints": {
+        "cp1": "ce373deadc0c1faaa54be5d612c94ada770611ff",
+        "cp2": "cf43b83a365a5817e1b12d5df0b4bcade67f6074",
+        "cp3": "a4f9399bd66c02c56598b8cfae945e42745341fb"
+      },
+      "verdict": "GO (direct_u8 + price model + B(t); direct_chunk0_bypass fresh-only)",
+      "scope": "Mandatory 1T baseline, small-file bypass, and matched-scheduler measurement foundation",
+      "headline_metrics": {
+        "direct_u8_oos_ir_mape_n10": "2.83% (target <= 8.0%)",
+        "m3a_oos_ir_mape_n3": "1.56% (with finder scan term, zero refit)",
+        "pure_repr_m3a_vs_m1_barrier": "0.671 to 0.802",
+        "pure_repr_m3a_vs_m0_barrier": "0.623 to 0.725 (wd); 0.952 to 1.021 (binary)",
+        "pure_overlap_pt_vs_barrier_4t": "0.746 to 0.913",
+        "hidden_writer_p1_vs_pt": "1.00 to 1.17x slower (avoid extra thread on fast sinks)",
+        "b_1_and_b_2": "+inf (bypass speculative M3a at t=1 and t=2)"
+      },
+      "verification": {
+        "cold_price_model_tests": "ALL PASS (OOS MAPE 2.83%)",
+        "cold_cargo_test_release": "PASS (0 unit tests in crate; full verify in cp2_verify.txt)",
+        "adversarial": "545/545 (0 fail, 0 panic, 0 known_gap)",
+        "invalid_parity": "18/18 PASS",
+        "spectest": "1000 streams / 6000 checks / 0 failures",
+        "corpora_sha256": "540/540 PASS (18 corpora)"
+      }
+    },
+    {
+      "rank": 5,
+      "peer": 2,
+      "mechanism": "Non-speculative Decoupled 2T Pipeline (TokensOnlyParser -> 16k SPSC slab -> ReplayWindow+CRC)",
+      "branch": "research/w4-decoupled-pipeline",
+      "head_sha": "8ef087151640afc682c3f605700476bb4dde9477",
+      "checkpoints": {
+        "cp1": "d23f5674e7fffced80ad6cfb1fbf2bfc12da06a9",
+        "cp2": "4b9e1e7ba362909aec604f7a994499c70dddd4cc",
+        "cp3": "8ef087151640afc682c3f605700476bb4dde9477"
+      },
+      "verdict": "CONDITIONAL GO (crossover path for stored/multi-member/low-tokB; CRC-offload STOP)",
+      "scope": "2T fallback/hybrid for stored-heavy, multi-member, or low-tokB streams (needs lock-free SPSC)",
+      "headline_metrics": {
+        "body_tokens_only_slab_objdump": "599 insns, 3 panics, 57 jcc (-42.4% vs fast_bce, -60.6% vs m3a P1)",
+        "ir_delta_vs_m3a_1m": "-17% to -30% across all 6 slices",
+        "dlmw_reduction_vs_m3a": "14x to 26x",
+        "modeled_2t_vs_1t_direct": "0.663x (wd-16), 0.696x (source-8), 0.787x (binary-8; +0.007x miss)",
+        "indicative_vm_stored_vs_m3a": "89x faster",
+        "indicative_vm_multimember_vs_m3a": "3.25x faster"
+      },
+      "verification": {
+        "cold_cargo_test_release": "5/5 PASS",
+        "adversarial": "545/545 (0 fail, 0 panic, 0 known_gap)",
+        "spectest": "1000 streams / 5000 checks / 0 failures",
+        "corpora_sha256": "96/96 PASS"
+      }
+    },
+    {
+      "rank": 6,
+      "peer": 5,
+      "mechanism": "Huffman Chain-Breakers (5A branchless 2-lit wild-store, 5B sign-bit/single-refill 2-step, 5C lit+len)",
+      "branch": "research/w4-huffman-chain-breaker",
+      "head_sha": "dd1ac8d223c9ee00527312deab65ccd3a2a5e8b7",
+      "checkpoints": {
+        "cp1": "957525a23b8a7d9dc96f2eeb07753ca94ba0a652",
+        "cp2": "8a37b1498ea6838495033b82800ce52e22d7f196",
+        "cp3": "dd1ac8d223c9ee00527312deab65ccd3a2a5e8b7"
+      },
+      "verdict": "STOP (all 3 variants 0/3 primary wins against frozen 1T bar)",
+      "scope": "Negative result preserved; extract 5B single-refill cleanup inside 3-step loop only",
+      "headline_metrics": {
+        "wikidata_2l11_outlier": "48.3%-50.4% pairs (22.6%-23.6% sym savings)",
+        "non_json_2l11_collapse": "0.00%-0.63% sym savings at LB=11",
+        "v5a_ungated_ir_delta": "+2.33% to +17.35% (build Ir 1.89x, Bcm 1.76x on wd-16)",
+        "v5b_bcm_delta": "-2.39% to -8.56% on 5/6 slices (but 2-step lit regresses docs +7.92% Ir)",
+        "v5c_bcm_delta": "+2.79% to +17.20% on 5/6 slices"
+      },
+      "verification": {
+        "cold_cargo_test_release": "PASS (0 unit tests in crate; full verify in verify.txt)",
+        "adversarial": "545/545 (0 fail, 0 panic, 0 known_gap)",
+        "spectest": "612 streams / 3060 checks / 0 failures",
+        "rfc1952_invalid": "70/70 checks / 0 failures",
+        "corpora_sha256": "60/60 PASS"
+      }
+    }
+  ],
+  "stopped_mechanisms_wave4": [
+    "Peer 4 L1 (single outer-loop first_chunk::<32>() input cursor): +0.67M to +2.89M Ir regression from stack spills",
+    "Peer 5 Variant 5A (branchless 2-lit wild-store): 0/3 primary wins; non-JSON LB=11 coverage 0.0-0.63%",
+    "Peer 5 Variant 5B (2-step sign-bit + single-refill): 0/3 primary wins; docs +7.92% Ir from 2-step lit refill",
+    "Peer 5 Variant 5C (lit+len 2-symbol entry): 0/3 primary wins; LIT_LEN dispatch explodes Bcm",
+    "Peer 6 Mechanism 6B (slice-backed [u8;512]/[u32;256] token ctor): +3-5% D1mr, +0.22-2.40% Ir on 5/6 dynamic corpora",
+    "Peer 6 Mechanism 6C (compact 16-bit short-match packing): CP1 STOP (0.009-0.021 B/B with 6A, fails wd-64)",
+    "Peer 2 2T CRC-offload control: REFUTED (0.950x-0.977x modeled, slower live)",
+    "Peer 1 direct_chunk0_bypass in stream mode: mini-barrier after Chunk 0 (0.98-1.19x vs m3Pt); fresh 4T only until folded into shared Condvar"
+  ],
+  "cross_cutting_bugs_discovered": [
+    {
+      "id": "BUG-1",
+      "location": "research/integration_candidate/src/m3a/tokens.rs:1596",
+      "finder": "Peer 1",
+      "description": "lp > lits_safe exits AVX2 replay loop into scalar 1 B/iter tail loop on literal-depleted chunks (38.0x slower on match_d1_len258, 15.9x slower on match_d4_len64/d16_len64). Fix: 8-byte zero-pad TokenStream.lits or guard lp <= lits_safe only when lit_run > 0."
+    },
+    {
+      "id": "BUG-2",
+      "location": "research/integration_candidate/src/lut_finder.rs",
+      "finder": "Peers 1 and 6",
+      "description": "lut16_nib scans at 176.05 Ir/B and 2.93 Bcm/B, causing 49% of m3a Ir / 69% of Bcm on cg_source-8, 97.4x blowup on heldout-stored, and 11.0x blowup on heldout-multimember (62 FP chunks across member boundaries). Fix: stored-block fast path & member-boundary awareness."
+    },
+    {
+      "id": "BUG-3",
+      "location": "DirectDecoder::build_opt overflow delegation",
+      "finder": "Peer 3",
+      "description": "Delegating len > 11 codes to build_slow cost +0.67 to +1.04 Ir/B. Fixed in Peer 3 via inline single-pass subtable builder."
+    },
+    {
+      "id": "BUG-4",
+      "location": "baseline_profiles/ca4c8a7_cachegrind.json chunk-size confound",
+      "finder": "Peer 2",
+      "description": "Baseline JSON ran cg_wd-16 at 1 MiB, cg_source-8 at 64 KiB, and cg_binary-8 at 256 KiB; matched 1 MiB baselines cut cg_source-8 from 27.10 to 14.91 Ir/B and cg_binary-8 from 34.58 to 29.96 Ir/B."
+    },
+    {
+      "id": "BUG-5",
+      "location": "gz.len()-1 trailer padding read",
+      "finder": "Peer 5",
+      "description": "Strict data_len enforcement required so padded input slices cannot satisfy trailer reads on truncated streams (gz.len()-1)."
+    }
+  ],
+  "decision_rule_stream_agnostic": {
+    "t_eq_1": "Always direct_u8 + L2 (2-tier match copy) + L4 (128-192 KiB ring + stripe CRC-32) — zero finder, zero tokens, zero speculation.",
+    "t_eq_2": "If compressed_bytes < 512 KiB: direct_u8. Otherwise: Asymmetric Split-Direct 2T (f* = 0.57, upgraded with L2 copy + inline build_opt + 6A extinction on suffix). Decoupled 2T (lock-free atomic SPSC 16k/64k slabs) is a strong alternative for stored/multi-member streams.",
+    "t_ge_4": "If compressed_bytes < 2 * chunk_bytes (e.g., 2 MiB @ 1 MiB chunks): direct_u8. Otherwise: M3a-lin (1 MiB chunks) + 6A Direct-After-Death + L2 copy + lp>lits_safe fix + strict t-thread pipelined_t scheduler (no extra (t+1)-th writer thread) + direct Chunk 0 inside shared Condvar."
+  }
+}
