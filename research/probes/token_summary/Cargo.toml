@@ -1,0 +1,17 @@
+[package]
+name = "token_summary"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+crc32fast = "1"
+
+[features]
+census = []
+unchecked = []
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"

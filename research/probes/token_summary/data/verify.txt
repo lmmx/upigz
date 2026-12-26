@@ -1,0 +1,5 @@
+EDGE TESTS OK: all 7 categories passed
+VERIFY OK corpus=wd-64 chunk_kib=1024 chunks_k>=1=9 out_bytes=59274221 comp_B/B=0.1535 lits_B/B=0.0841 cmds_B/B=0.1506 tok_B/B=0.2347 est_dram_B/B=1.6229 avg_match_len=24.33 cmds=2231882 lit_only_cmds=6 phi_marker_frac=0.1977 m3b_cmds_visited_pct=99.84 m3b_early_exits=8/9
+VERIFY OK corpus=wd-64 chunk_kib=256 chunks_k>=1=38 out_bytes=65210868 comp_B/B=0.1516 lits_B/B=0.0836 cmds_B/B=0.1482 tok_B/B=0.2318 est_dram_B/B=1.6152 avg_match_len=24.73 cmds=2416365 lit_only_cmds=28 phi_marker_frac=0.3300 m3b_cmds_visited_pct=99.82 m3b_early_exits=36/38
+VERIFY OK corpus=source chunk_kib=64 chunks_k>=1=4 out_bytes=1028522 comp_B/B=0.2614 lits_B/B=0.0569 cmds_B/B=0.3600 tok_B/B=0.4169 est_dram_B/B=2.0953 avg_match_len=10.48 cmds=92569 lit_only_cmds=1 phi_marker_frac=0.2469 m3b_cmds_visited_pct=99.89 m3b_early_exits=4/4
+VERIFY OK corpus=binary chunk_kib=256 chunks_k>=1=18 out_bytes=16625115 comp_B/B=0.2773 lits_B/B=0.1399 cmds_B/B=0.2710 tok_B/B=0.4108 est_dram_B/B=2.0990 avg_match_len=12.70 cmds=1126301 lit_only_cmds=259 phi_marker_frac=0.0075 m3b_cmds_visited_pct=43.52 m3b_early_exits=18/18
