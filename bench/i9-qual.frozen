@@ -1,5 +1,5 @@
 # The i9 qualification screen's freeze (docs/journal/2026-12-26-i9-qual-screen-registration.md):
 # candidate: the reviewed commit whose source and harness HEAD must match;
-# recipe: SHA-256 of .just/i9-qual.just followed by the registration, as reviewed.
+# recipe: SHA-256 of .just/i9-qual.just, bench/i9_qual_verdict.py and the registration, in that order, as reviewed.
 candidate ce34024c93dd55e741837eebf7268f596785c3df
-recipe ceb55af6ed4ac8cbc9dd19ba55c63ec945f6a09eec5248b8b7bb4b6b62f31fd8
+recipe 51e31bd5b90f35c13bd354198d758a8f86170909a940efbcbb9ac56692d295e8

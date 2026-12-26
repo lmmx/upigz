@@ -7,9 +7,12 @@ unchanged. The rule below does not move once data exists (RULES C2).
 - **Candidate:** `ce34024c93dd55e741837eebf7268f596785c3df`, independently reviewed at
   `ab5c701e1296ea447db6efc0212c2a7a3efa6791` (PASS, no blockers).
 - **Recipe:** `just submit bench-i9-qual-screen` (`.just/i9-qual.just`). It refuses to run if any
-  source or harness file differs from the candidate, or if the recipe or this page differs from
-  the digest in `bench/i9-qual.frozen`.
-- **Attempts:** one. An INVALID result is recorded as it is; it is not re-run to pass.
+  source or harness file differs from the candidate, or if the recipe, `bench/i9_qual_verdict.py`
+  or this page differs from the digest in `bench/i9-qual.frozen`.
+- **Attempts:** one, spent once Track B starts. An INVALID result is recorded as it is; it is not
+  re-run to pass. A refusal before that (a missing file, a failed download or build) has timed
+  nothing and does not spend it. A queued run marks its commit as run even when it refuses, so
+  another try then needs a new commit.
 
 ## The decision it settles
 
@@ -35,21 +38,32 @@ nothing and changes no default, whatever it shows.
 - **Track A, fresh output:** `call_ms` and `drop_inc_ms`, each judged alone, under `calloc_4k`,
   `madv_hugepage`, and `map_hugetlb` if the machine has huge pages reserved. If it has none, that
   mode is recorded as skipped; the recipe reserves nothing.
-- **Before timing:** the 545 adversarial checks, and byte-exact output by SHA-256.
+- **Before timing:** the 545 adversarial checks, and output checked by SHA-256 on every
+  corpus: the four distinct arms at 2 threads, both tracks. Each timed decode then checks its
+  length.
 
 The two tracks have separate files, summaries and verdicts. Nothing averages them.
 
 ## The rule
 
 1. **Validity.** Every A/A pair's 95% interval, in every cell of both tracks, lies inside
-   [0.95, 1.05]; every decode is exact; no cell is missing. Otherwise the run is INVALID.
+   [0.95, 1.05]; every timed decode succeeds at the right
+   length; no cell is missing. Otherwise the run is INVALID.
 2. **Each track's verdict** is `analyze_qual.py`'s, candidate over control, by the plan's section 5
    (the two Wikidata slices are primary, `source` and `binary` secondary).
-3. **Track B passes** if its verdict is `VALID_PASS` and at least one Wikidata cell at 4, 10 or 20
-   threads is a gain beyond noise (the plan's stop rule).
+3. **Track B passes** if all of these hold (`bench/i9_qual_verdict.py`):
+   - its verdict is `VALID_PASS`;
+   - at least one Wikidata cell at 4, 10 or 20 threads is a gain beyond noise (the plan's stop
+     rule);
+   - every secondary loss between 5% and 10% is at most half the smaller of the two Wikidata
+     slices' gains at that thread count. The plan has this rule, but the analyzer only labels such
+     cells.
 4. **Track A** is reported by page backing. `madv_hugepage` is unsuitable as a default if a cell's
    slowest timed round is over 1.5 times its fastest.
-5. **Budget.** 1800 s for everything together. At the limit the run stops, and is INVALID.
+5. **Memory** is not judged. The arms share one process, whose peak only rises, so the figures
+   can't be compared between them. The plan's memory rule is left to Phase 2.
+6. **Budget.** 1800 s for everything together. At the limit the run stops: INVALID if the screen
+   had started, a refusal if it had not.
 
 ## What was corrected for this machine
 
@@ -62,6 +76,12 @@ The reviewed plan's commands could not run on the i9 as written. The harness its
   that way with gzip 1.12 and gave the pinned digests exactly.
 - **`source` and `binary`.** No script makes them and no branch holds them. They must be copied to
   `target/i9-qual/corpus/`. The recipe checks their digests before it builds anything.
+- **Compiler flags.** The i9's last attempt was compiled without the repository's
+  `target-cpu=x86-64-v3` (its bundle shows `-march=x86-64`), most likely because of a cargo
+  configuration in the home directory. The recipe sets the flag where nothing overrides it, and
+  refuses if the compiler line lacks it.
+- **The root build.** The plan builds the root `upigz` too, but the screen never runs it: its
+  control arms are in the harness. That build needs `cmake`, so it is left out.
 - **The large corpora.** The plan's commands also fetch the 1.34 GB and 10.77 GB corpora. The
   screen does not read them, so they are left to Phase 2.
 - **Tools.** The harness's preflight asks for `rapidgzip`, `igzip` and `libdeflate-gunzip`, which

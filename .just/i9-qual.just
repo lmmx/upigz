@@ -38,7 +38,7 @@ bench-i9-qual-screen DRY="":
     prep() {
       local what=$1 s; shift; s=$(left)
       [ "$s" -gt 0 ] || fail "the $budget s budget ran out before: $what"
-      timeout "$s" "$@" || fail "$what failed"
+      timeout "$s" "$@" || { [ $? = 124 ] && fail "the $budget s budget ran out during: $what"; fail "$what failed"; }
     }
     rounds=12; chunks=wd-256:1024,wd-64:1024,binary:256,source:64; perf=1; dry="{{DRY}}"
     if [ -n "$dry" ]; then
@@ -56,17 +56,20 @@ bench-i9-qual-screen DRY="":
     git cat-file -e "$cand^{commit}" || fail "fetch the branch: the frozen candidate is missing"
     git diff --quiet "$cand" HEAD -- "${measured[@]}" || fail "HEAD's build or harness inputs differ from the frozen candidate $cand"
     if [ -z "$dry" ]; then
-      [ "$(cat .just/i9-qual.just docs/journal/2026-12-26-i9-qual-screen-registration.md | sha256sum | cut -d' ' -f1)" = "$recipe" ] \
-        || fail "this recipe or its registration is not the reviewed one ($frozen)"
+      [ "$(cat .just/i9-qual.just bench/i9_qual_verdict.py docs/journal/2026-12-26-i9-qual-screen-registration.md | sha256sum | cut -d' ' -f1)" = "$recipe" ] \
+        || fail "this recipe, its verdict script or its registration is not the reviewed one ($frozen)"
     fi
     [ -z "$(git status --porcelain --untracked-files=no)" ] || fail "the checkout has uncommitted changes"
     [ -z "$(git status --porcelain --untracked-files=all -- "${measured[@]}")" ] || fail "untracked files among the build and harness inputs"
     overrides=$(env | cut -d= -f1 | grep -E '^(CARGO_|RUST)' | grep -vxE 'CARGO_HOME|RUSTUP_HOME|RUST_BACKTRACE|RUST_LOG|CARGO_(HTTP|NET|TERM)_[A-Z_]+' || true)
     [ -z "$overrides" ] || fail "unset these, so the builds run the registered way: $(echo $overrides)"
+    # the repository's own flag, set where no cargo config of the user's can replace it: a
+    # target.*.rustflags there silently drops .cargo/config.toml's (the i9's last attempt lost it)
+    export RUSTFLAGS="-C target-cpu=x86-64-v3"
     printf 'head %s\ncandidate %s\n' "$(git rev-parse HEAD)" "$cand" > "$W/commits.txt"
 
     # 2. the machine: what is missing is said before anything is built
-    for t in python3 gzip ldd timeout; do command -v "$t" >/dev/null || fail "$t is not installed"; done
+    for t in python3 gzip timeout cargo; do command -v "$t" >/dev/null || fail "$t is not installed"; done
     events=cycles,instructions,cache-misses,dTLB-load-misses,page-faults
     if ! perf stat -d -e "$events" -o "$W/perf-check.txt" -- true || grep -q "<not supported>\|<not counted>" <(grep -E 'cycles|instructions' "$W/perf-check.txt"); then
       [ -n "$dry" ] || fail "perf can't count cycles and instructions here (perf-check.txt)"
@@ -80,25 +83,35 @@ bench-i9-qual-screen DRY="":
     PINS
     fi
 
-    # 3. the two Wikidata slices, rebuilt from the dated dump when absent; preflight checks both
-    # compressed digests against the plan's pins
-    [ -s "$C/wd-256.json.gz" ] || prep "rebuilding wd-256" python3 -I bench/ci_corpus.py build "$C"
-    if [ ! -s "$C/wd-64.json.gz" ]; then
-      # wd-64 is the first 64 MiB of wd-256, cut back to the last newline
-      gzip -dc "$C/wd-256.json.gz" > "$C/wd-256.json.tmp" || fail "wd-256.json.gz does not decompress"
-      prep "cutting wd-64" python3 -I -c 'import sys; d = open(sys.argv[1], "rb").read(64 << 20); open(sys.argv[2], "wb").write(d[: d.rfind(b"\n") + 1])' "$C/wd-256.json.tmp" "$C/wd-64.json"
-      rm "$C/wd-256.json.tmp"
+    # 3. the two Wikidata slices, rebuilt from the dated dump unless already here at the pinned digest
+    is() { [ -f "$1" ] && [ "$(sha256sum < "$1" | cut -d' ' -f1)" = "$2" ]; }
+    wd256=630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13
+    wd64=6eacb241a1a2ea6589921a2203cf39e33dfbcaf094a75d6ce153d455bc67ea7b
+    if ! is "$C/wd-256.json.gz" "$wd256"; then
+      rm -f "$C/wd-256.json.gz"
+      prep "rebuilding wd-256" python3 -I bench/ci_corpus.py build "$C"
+      is "$C/wd-256.json.gz" "$wd256" || fail "the rebuilt wd-256.json.gz is not the pinned file"
+    fi
+    if ! is "$C/wd-64.json.gz" "$wd64"; then
+      # the first 64 MiB of wd-256, cut back to the last newline
+      rm -f "$C/wd-64.json.gz"
+      prep "cutting wd-64" python3 -I -c 'import gzip, sys; d = gzip.open(sys.argv[1]).read(64 << 20); open(sys.argv[2], "wb").write(d[: d.rfind(b"\n") + 1])' "$C/wd-256.json.gz" "$C/wd-64.json"
       prep "compressing wd-64" gzip -6 -n -f "$C/wd-64.json"
+      is "$C/wd-64.json.gz" "$wd64" || fail "the rebuilt wd-64.json.gz is not the pinned file"
     fi
 
-    # 4. the builds: the root control, which must not link ISA-L (what stopped i9-race), and the harness
-    prep "the root build" cargo build -q --release --locked --target-dir "$B/target-root"
-    if ldd "$B/target-root/release/upigz" | grep -q libisal; then fail "the root build links libisal"; fi
-    prep "the harness build" cargo build -q --release --locked --manifest-path research/integration_candidate/Cargo.toml --target-dir "$B/target-qual"
+    # 4. the harness, built afresh so that its compiler line is recorded, and checked
+    rm -rf "$B/target-qual"
+    prep "the harness build" cargo build -v --release --locked --manifest-path research/integration_candidate/Cargo.toml --target-dir "$B/target-qual" 2> >(tee "$W/build.txt" >&2)
+    sleep 1
+    line=$(grep -- '--crate-name upigz_qual ' "$W/build.txt" || true)
+    for f in 'target-cpu=x86-64-v3' '-C lto' 'codegen-units=1' 'opt-level=3'; do
+      [[ $line == *"$f"* ]] || fail "the harness was not compiled with $f (build.txt)"
+    done
     mkdir "$W/bin"
     cp "$B/target-qual/release/upigz_qual" "$W/bin/upigz_qual"
     prep "the harness's own tests" python3 research/qualification/test_qual.py
-    { sha256sum "$W/bin/upigz_qual" "$B/target-root/release/upigz"; (cd "$C" && sha256sum ./*.gz); } | tee "$W/inputs.txt"
+    { sha256sum "$W/bin/upigz_qual"; (cd "$C" && sha256sum ./*.gz); } | tee "$W/inputs.txt"
     lscpu > "$W/lscpu.txt"
     { uname -a; free -m; uptime
       cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo "governor: unknown"
@@ -121,8 +134,7 @@ bench-i9-qual-screen DRY="":
     # sealed (SHA256SUMS) means both tracks are complete and exact; the A/A gate then decides validity
     if [ -s "$W/screen/SHA256SUMS" ]; then
       (cd "$W/screen" && sha256sum -c --quiet SHA256SUMS) || fail "the screen's files do not match its SHA256SUMS"
-      outcome=$(python3 -I -c 'import json, sys; b, a = (json.load(open(p)) for p in sys.argv[1:]); ok = b["aa_gate_pass"] and a["aa_gate_pass"]; print(("VALID: " if ok else "INVALID: ") + "Track B (streaming) " + b["overall"] + "; Track A (fresh) " + a["overall"])' \
-        "$W/screen/summary_track_b.json" "$W/screen/summary_track_a.json")
+      outcome=$(python3 -I bench/i9_qual_verdict.py "$W/screen/summary_track_b.json" "$W/screen/summary_track_a.json")
     elif [ "$rc" = 124 ]; then
       outcome="INVALID: the $budget s budget ran out; partial results only"
     else
