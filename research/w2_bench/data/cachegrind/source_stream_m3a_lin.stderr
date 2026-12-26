@@ -1,0 +1,28 @@
+==137533== Cachegrind, a high-precision tracing profiler
+==137533== Copyright (C) 2002-2017, and GNU GPL'd, by Nicholas Nethercote et al.
+==137533== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==137533== Command: /home/antigravity/wt/w2-bench-cost-audit/target/release/w2_bench cg stream m3a_lin /home/antigravity/upigz-corpora/source.tar.gz 65536 1
+==137533== 
+--137533-- warning: L3 cache found, using its data for the LL simulation.
+--137533-- warning: specified LL cache: line_size 64  assoc 20  total_size 272,629,760
+--137533-- warning: simulated LL cache: line_size 64  assoc 33  total_size 276,824,064
+==137533== 
+==137533== I refs:        98,518,840
+==137533== I1  misses:         3,680
+==137533== LLi misses:         2,938
+==137533== I1  miss rate:       0.00%
+==137533== LLi miss rate:       0.00%
+==137533== 
+==137533== D refs:        22,670,414  (14,630,823 rd   + 8,039,591 wr)
+==137533== D1  misses:       274,840  (   125,375 rd   +   149,465 wr)
+==137533== LLd misses:        53,377  (    10,074 rd   +    43,303 wr)
+==137533== D1  miss rate:        1.2% (       0.9%     +       1.9%  )
+==137533== LLd miss rate:        0.2% (       0.1%     +       0.5%  )
+==137533== 
+==137533== LL refs:          278,520  (   129,055 rd   +   149,465 wr)
+==137533== LL misses:         56,315  (    13,012 rd   +    43,303 wr)
+==137533== LL miss rate:         0.0% (       0.0%     +       0.5%  )
+==137533== 
+==137533== Branches:      18,906,754  (18,875,063 cond +    31,691 ind)
+==137533== Mispredicts:      970,098  (   968,726 cond +     1,372 ind)
+==137533== Mispred rate:         5.1% (       5.1%     +       4.3%   )

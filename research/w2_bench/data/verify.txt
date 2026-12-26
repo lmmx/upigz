@@ -1,0 +1,12 @@
+=== 1. Adversarial Suite (545 checks across M3a-lin, M1-lin, M0-branchless, M0-fastskip) ===
+ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0
+
+=== 2. Spectest 500 (random streams, stored/fixed/dynamic, short history) ===
+SPECTEST_SUMMARY streams=500 short_lt32k=300 checks=2000 failures=0
+
+=== 3. Corpus Exactness (all 5 arms x 1/2/4T x fresh/stream) ===
+  CORPUS_OK wd-256 bytes=268385295 chunk=1048576 (30 checks)
+  CORPUS_OK wd-64 bytes=67098931 chunk=1048576 (30 checks)
+  CORPUS_OK binary bytes=17428480 chunk=262144 (30 checks)
+  CORPUS_OK source bytes=1423360 chunk=65536 (30 checks)
+CORPUS_SUMMARY checks=120 status=PASS

@@ -709,25 +709,36 @@ STRATEGIES: Dict[str, StrategyConfig] = {
         status="STOPPED",
     ),
 
-    # M3a-lin: Token-level summary (<=192 KiB L2 rewind ring + split tokens + w5 word replay)
-    # Measured token-summary v2 (wd-64 1 MiB, safe): ctor = 1.077x M1_linring (1.261x u8_direct),
-    # replay = 0.408x u8_direct, tokens = 0.2347 B/B wd-64 / 0.4169 source / 0.4108 binary.
+    # M3a-lin: Token-level summary (Huffman once + <=192K ring + split tokens + w5 word replay)
+    # Measured W2: w2-m3a-e2e R192K (vs R160K 0.9978), w2-m3c-jump-phi m3a_lin_ctor_192k = 1.07x M1 ring,
+    # replay_u8_fast = 0.408x u8_direct (replay_bce: 2.843 GB/s, 0.394x!), tok = 0.2273-0.2347 B/B wd.
     "M3_tokens": StrategyConfig(
         id="M3_tokens", label="M3a-lin: <=192K ring + split tokens + replay", parallel=True,
         safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0, kind="tokens",
-        p1_ratio_vs_byte=1.077, window_chain="serial", finder_mode="barrier",
-        sync_overhead=0.015, chunk_comp_override=1024 * 1024, ring_bytes=192 * 1024,
+        p1_ratio_vs_byte=1.070, window_chain="serial", finder_mode="barrier",
+        sync_overhead=0.014, chunk_comp_override=1024 * 1024, ring_bytes=192 * 1024,
+        status="ACTIVE",
+    ),
+    # M3a-lin + Wave 2 safe winners (BCE replay 2.843 GB/s + build_opt + lut16_nib 32 KiB finder!)
+    "M3a_lin_w2_safe": StrategyConfig(
+        id="M3a_lin_w2_safe", label="M3a-lin+BCE+lut16 (safe W3 target)", parallel=True,
+        safe_build=True, kernel_vs_libdef=0.96, hdr_build_factor=1.05, kind="tokens",
+        p1_ratio_vs_byte=1.070, window_chain="serial", finder_mode="pipelined_lut",
+        sync_overhead=0.013, chunk_comp_override=1024 * 1024, ring_bytes=192 * 1024,
         status="ACTIVE",
     ),
 
-    # M3c: Tokens-only Pass-1 (0.778x u8_direct!) + Jump-Backward Phi_k parameterized by
-    # census-redecode backward_reachability (0.9%-7.4% bytes / 0.9%-4.3% tokens on Wikidata!)
+    # M3a-Ring64k: STOPPED (dominated by RingLinear by 35-50% in W1 token-summary v2)
+    # M3c: STOPPED by Wave 2 w2-m3c-jump-phi (096e0824)!
+    # Best resolver (rev4k) lost to m3a_lin_ctor_192k on ALL 4 corpora:
+    # wd-64 1.100x [1.041,1.163], wd-256 1.176x [1.044,1.326], source 3.098x, binary 1.456x
+    # (Poisson 4 KiB page dilution + 8.81 vs 13.6 GIr/s + 5-9.5% checkpoint overhead).
     "M3c_jump_phi": StrategyConfig(
-        id="M3c_jump_phi", label="M3c: tokens-only + jump-backward Phi_k + replay", parallel=True,
+        id="M3c_jump_phi", label="M3c: tokens-only + jump-backward Phi_k [STOPPED]", parallel=True,
         safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0, kind="tokens_jump_phi",
-        p1_ratio_vs_byte=0.778, window_chain="serial", finder_mode="barrier",
+        p1_ratio_vs_byte=0.835, window_chain="serial", finder_mode="barrier",
         sync_overhead=0.015, chunk_comp_override=1024 * 1024, ring_bytes=32 * 1024,
-        status="CANDIDATE",
+        status="STOPPED",
     ),
 
     # M4: Composable window monoid parallel prefix scan [STOPPED at 1 MiB chunking]
@@ -738,17 +749,18 @@ STRATEGIES: Dict[str, StrategyConfig] = {
         sync_overhead=0.014, chunk_comp_override=128 * 1024, status="STOPPED",
     ),
 
-    # M5: Kernel improvements (no safe tax, faster table build, multi-literal entries, AVX2)
+    # M5: Kernel improvements (no safe tax, faster table build, AVX2; NOTE: 2-lit multi-lit STOPPED @ 1.155x!)
     "M5_kernel_m0": StrategyConfig(
-        id="M5_kernel_m0", label="M5: AVX2/multi-lit + branchless resolve on M0", parallel=True,
+        id="M5_kernel_m0", label="M5: AVX2/BCE/fastskip + build_opt on M0 (2-lit STOPPED)", parallel=True,
         safe_build=False, kernel_vs_libdef=0.84, hdr_build_factor=1.90, kind="u16_full",
         p1_ratio_vs_byte=1.041, window_chain="serial", finder_mode="barrier",
         simd_resolve=True, branchless_resolve=True, sync_overhead=0.015, status="ACTIVE",
     ),
 
-    # M6: Pipelined LUT-prefiltered block finder overlapped with Pass 1
+    # M6: Pipelined 32 KiB L1d-resident lut16_nib block finder (w2-kernel-finder: 0.795-0.799x 1T,
+    # 0.812x source / 0.931x binary / 0.979x wd-256 overlapped 4T!)
     "M6_finder_m0": StrategyConfig(
-        id="M6_finder_m0", label="M6: LUT pipelined finder on M0 (unchecked)", parallel=True,
+        id="M6_finder_m0", label="M6: lut16_nib pipelined finder on M0 (unchecked)", parallel=True,
         safe_build=False, kernel_vs_libdef=1.01, hdr_build_factor=1.0, kind="u16_full",
         p1_ratio_vs_byte=1.041, window_chain="serial", finder_mode="pipelined_lut",
         sync_overhead=0.015, status="ACTIVE",
@@ -756,7 +768,7 @@ STRATEGIES: Dict[str, StrategyConfig] = {
 
     # Combined frontiers
     "M1_M5_M6": StrategyConfig(
-        id="M1_M5_M6", label="M1+M5+M6: <=192K ring + re-decode + SIMD + LUT finder", parallel=True,
+        id="M1_M5_M6", label="M1+M5+M6: <=192K ring + re-decode + SIMD + lut16", parallel=True,
         safe_build=False, kernel_vs_libdef=0.84, hdr_build_factor=1.90, kind="u16_ring_redecode",
         p1_ratio_vs_byte=1.10, window_chain="serial", finder_mode="pipelined_lut",
         input_passes=2.0, simd_resolve=True, sync_overhead=0.012, ring_bytes=192 * 1024,
@@ -770,7 +782,7 @@ STRATEGIES: Dict[str, StrategyConfig] = {
         chunk_comp_override=1024 * 1024, status="STOPPED",
     ),
     "M3_M5_M6": StrategyConfig(
-        id="M3_M5_M6", label="M3a-lin+M5+M6: <=192K ring + tokens + SIMD + LUT", parallel=True,
+        id="M3_M5_M6", label="M3a-lin+M5+M6: <=192K ring + tokens + SIMD + lut16", parallel=True,
         safe_build=False, kernel_vs_libdef=0.84, hdr_build_factor=1.90, kind="tokens",
         p1_ratio_vs_byte=1.05, window_chain="serial", finder_mode="pipelined_lut",
         simd_resolve=True, sync_overhead=0.012, chunk_comp_override=1024 * 1024,
@@ -1080,12 +1092,13 @@ def evaluate(
         hdr_cyc = hdr_u8
         huff_cyc = huff_u8
         lz77_cyc = 0.0
-        # Checkpoint append cost (e.g. 4 KiB checkpoints ~16 KiB/chunk) + token packing
-        ckpt_emit_cyc = 0.025
-        # Backward Phi_k cost parameterized by backward_reachability (INFERRED pending W2 measurement!)
+        # Checkpoint append cost (+5-9.5% on m3b_ctor measured by w2-m3c-jump-phi)
+        ckpt_emit_cyc = 0.057 * u8_total
+        # Measured W2 rev4k cost: Poisson 4 KiB page dilution activates 72.8-80.3% of Wikidata pages
+        # at 8.81 GIr/s vs RingLinear's 13.6 GIr/s -> ~0.60x u8_total on wd-64 / ~0.70x wd-256!
         jump_phi_cyc = (
-            (WINDOW_BYTES * 0.6) / chunk_raw
-            + (2.6 * corpus.backward_reach_tok_frac + 0.9 * corpus.backward_reach_byte_frac) * u8_total
+            (WINDOW_BYTES * 2.2) / chunk_raw
+            + (0.48 + 4.5 * corpus.backward_reach_tok_frac + 1.8 * corpus.backward_reach_byte_frac) * u8_total
         )
         if strat.simd_resolve:
             ctor_ratio *= 0.90
@@ -1494,17 +1507,17 @@ def breakeven_analysis(
         status="ACTIVE",
     )
 
-    # M3c: tokens-only + jump-backward Phi_k parameterized by backward_reachability
+    # M3c: tokens-only + jump-backward Phi_k [STOPPED by w2-m3c-jump-phi 096e0824]
     m3c_pred = evaluate(host, corpus, mode, STRATEGIES["M3c_jump_phi"], threads)
     add_row(
         "M3c (tokens-only + jump-backward Phi_k)",
         m3c_pred.gbs_central / m0.gbs_central,
-        "max_backward_reach_byte_frac",
-        0.25,
-        corpus.backward_reach_byte_frac,
-        "frac_of_bytes",
-        f"Census backward reachability {corpus.backward_reach_byte_frac*100:.2f}% bytes / {corpus.backward_reach_tok_frac*100:.2f}% tokens (<25% gate). Pending W2 measurement.",
-        status="CANDIDATE",
+        "max_rev4k_ratio_vs_m3a_lin_ctor",
+        1.00,
+        1.100 if corpus.name == "wikidata_6" else (3.098 if corpus.name == "source_6" else 1.456),
+        "x_m3a_ctor",
+        "STOPPED: w2-m3c-jump-phi rev4k lost to m3a_lin_ctor_192k on all 4 corpora (wd-64 1.100x, wd-256 1.176x, source 3.098x, binary 1.456x).",
+        status="STOPPED",
     )
 
     # M4: composable window monoid tree prefix scan [STOPPED at 1 MiB chunking]
@@ -1705,7 +1718,7 @@ _DISPLAY_STRATS = (
     "libdeflate_1t", "igzip_1t", "rapidgzip_0_16_2", "libdeflate_mt_members",
     "M0_safe", "M0_unchecked", "M0_repaired_branchless",
     "M1_unchecked", "M2_bitmap_sparse", "M2b_dead_switch", "M2c_span_log",
-    "M3_tokens", "M3c_jump_phi", "M4_monoid_tree",
+    "M3_tokens", "M3a_lin_w2_safe", "M3c_jump_phi", "M4_monoid_tree",
     "M5_kernel_m0", "M6_finder_m0",
     "M1_M5_M6", "M2b_M5_M6", "M3_M5_M6",
 )
