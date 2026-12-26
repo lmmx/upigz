@@ -1,0 +1,46 @@
+{
+  "description": "Data-only orphan branch holding the 4 non-rebuildable OS-derived Wave 4/5 corpora. Never merge.",
+  "w3_archives_note": "W3 qualification source.tar.gz (387871 B, sha256 c363af3bc09c654ce27dcabd7776f4cf20006930a1e2d233e3b30031efa59446) and binary.tar.gz (4914340 B, sha256 5706fa95054126409220b2c82020000c4cd24085df694b99cc3bb9c636f49a96) are NOT present on this host, NOT in origin/bench-data, and NOT in git history/releases; they are intentionally not fabricated or aliased here. w5_corpus.py includes optional fetch hooks if they are later published to origin/bench-data.",
+  "files": {
+    "source-32": {
+      "file": "source-32.tar.gz",
+      "split": "calibration",
+      "level": 6,
+      "gz_bytes": 6597558,
+      "gz_sha256": "7838b55add7dc1931fc0db4da7c3a768a5a4b39b205fc372383fcf2d7d5f802e",
+      "raw_bytes": 35891200,
+      "raw_sha256": "0cdb8cf36a022aa666b163f685eb68d482fcbee71125feb54bd57c5d4660a0df",
+      "note": "Deterministic tar of /usr/lib/python3.12 + /usr/include capped at 32 MiB, gzip -6 -n"
+    },
+    "binary-32": {
+      "file": "binary-32.tar.gz",
+      "split": "calibration",
+      "level": 6,
+      "gz_bytes": 14674211,
+      "gz_sha256": "debce28716e9eef04be7e36678bc585895ca7fe488e7b7af207a85dfa09d53b6",
+      "raw_bytes": 33730560,
+      "raw_sha256": "39f344e8196dc3b4faf212f26831b1031c41efbfcabaa470145ab673aaf1f848",
+      "note": "Deterministic tar of /usr/bin capped at 32 MiB, gzip -6 -n"
+    },
+    "heldout-docs": {
+      "file": "heldout-docs.tar.gz",
+      "split": "heldout",
+      "level": 6,
+      "gz_bytes": 16814485,
+      "gz_sha256": "600d22edac6f4ac7a2a20e8dec12309a111fecb4ffe44b5247ff9758999bef01",
+      "raw_bytes": 33720320,
+      "raw_sha256": "fdd2141a8e840c654c2d788306062c031eb79710233f98d5a742231f8e9941de",
+      "note": "Deterministic tar of /usr/share/doc capped at 30 MiB, gzip -6 -n"
+    },
+    "heldout-elf-l9": {
+      "file": "heldout-elf-l9.tar.gz",
+      "split": "heldout",
+      "level": 9,
+      "gz_bytes": 8625627,
+      "gz_sha256": "b6e7527ada0ffec9c0b436fb45a444a83971334da3b2e604aaa04b5a80793ac5",
+      "raw_bytes": 25538560,
+      "raw_sha256": "05ee8d520b8ab63549ccadd0761d7f4b80c97946d01f9ea817b952a3e763cc59",
+      "note": "Deterministic tar of /usr/lib/x86_64-linux-gnu/*.so* capped at 24 MiB, gzip -9 -n"
+    }
+  }
+}
