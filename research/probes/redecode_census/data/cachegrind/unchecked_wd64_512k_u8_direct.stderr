@@ -1,0 +1,28 @@
+==56129== Cachegrind, a high-precision tracing profiler
+==56129== Copyright (C) 2002-2017, and GNU GPL'd, by Nicholas Nethercote et al.
+==56129== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==56129== Command: ./target/unchecked/release/redecode_census cg /home/antigravity/upigz-corpora/wd-64.json.gz /home/antigravity/upigz-corpora/wd-64.json 524288 u8_direct
+==56129== 
+--56129-- warning: L3 cache found, using its data for the LL simulation.
+--56129-- warning: specified LL cache: line_size 64  assoc 20  total_size 272,629,760
+--56129-- warning: simulated LL cache: line_size 64  assoc 33  total_size 276,824,064
+preflight OK: 19 spec chunks, 63604726 bytes, fp=0, max_chunk=4330505
+==56129== brk segment overflow in thread #1: can't grow to 0x4ffd000
+==56129== (see section Limitations in user manual)
+==56129== NOTE: further instances of this message will not be shown
+==56129== 
+==56129== I refs:        1,795,936,105
+==56129== I1  misses:            4,445
+==56129== LLi misses:            2,632
+==56129== I1  miss rate:          0.00%
+==56129== LLi miss rate:          0.00%
+==56129== 
+==56129== D refs:          810,710,500  (397,192,577 rd   + 413,517,923 wr)
+==56129== D1  misses:       18,265,495  (  6,576,146 rd   +  11,689,349 wr)
+==56129== LLd misses:        3,379,591  (  1,154,790 rd   +   2,224,801 wr)
+==56129== D1  miss rate:           2.3% (        1.7%     +         2.8%  )
+==56129== LLd miss rate:           0.4% (        0.3%     +         0.5%  )
+==56129== 
+==56129== LL refs:          18,269,940  (  6,580,591 rd   +  11,689,349 wr)
+==56129== LL misses:         3,382,223  (  1,157,422 rd   +   2,224,801 wr)
+==56129== LL miss rate:            0.1% (        0.1%     +         0.5%  )

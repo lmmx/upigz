@@ -1,0 +1,14 @@
+[package]
+name = "redecode_census"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+census = []
+unchecked = []
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
