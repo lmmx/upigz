@@ -270,7 +270,7 @@ pub fn decode_stream_w5_candidate<W: Write + Send>(
         }
         SelectedPath::HighThread => {
             // `EXT=true, L2=true, L983_FIX=false, DIRECT_C0=true, PAD_LITS=true`
-            let st = decode_stream_pipelined_w5::<true, true, false, true, true>(
+            let st = decode_stream_pipelined_w5::<true, true, false, false, true>(
                 padded,
                 data_len,
                 threads,
@@ -425,7 +425,7 @@ pub fn run_stream<W: Write + Send>(
         }
         Arm::W5HighThread => {
             check_bounds(padded, data_len)?;
-            let st = decode_stream_pipelined_w5::<true, true, false, true, true>(
+            let st = decode_stream_pipelined_w5::<true, true, false, false, true>(
                 padded,
                 data_len,
                 threads,

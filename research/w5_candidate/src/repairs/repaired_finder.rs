@@ -88,7 +88,7 @@ pub struct FinderConfig {
 impl Default for FinderConfig {
     fn default() -> Self {
         Self {
-            dyn_budget_bytes: 0,
+            dyn_budget_bytes: 16 * 1024,
             stored_probe_bytes: 65_544,
             member_aware: true,
         }
@@ -213,7 +213,7 @@ pub fn scan_next_member_header(
                 while hit != 0 {
                     let off = (hit.trailing_zeros() / 8) as usize;
                     let cand = i + lane + off;
-                    if cand < hi && raw[cand + 1] == 0x8b && raw[cand + 2] == 0x08 {
+                    if cand < hi && raw[cand] == 0x1f && raw[cand + 1] == 0x8b && raw[cand + 2] == 0x08 {
                         if let Some(next_body) = probe_header_bounded(raw, cand, data_len) {
                             if valid_member_body_start(dec, padded, next_body, data_len) {
                                 return Some(cand);
@@ -234,6 +234,7 @@ pub fn scan_next_member_header(
             let off = (hit.trailing_zeros() / 8) as usize;
             let cand = i + off;
             if cand < hi
+                && raw[cand] == 0x1f
                 && raw[cand + 1] == 0x8b
                 && raw[cand + 2] == 0x08
             {
@@ -320,7 +321,7 @@ fn valid_stored_chain(inp: &[u8], start_bp: u64, body_end: usize, min_chain: usi
         let bfinal = hdr & 1;
         let btype = (hdr >> 1) & 3;
         if btype != 0 {
-            return chained >= 1 && btype <= 2;
+            return chained >= 2 && btype <= 2;
         }
         let align_p = ((bp + 3 + 7) / 8) as usize;
         if align_p + 4 > body_end {

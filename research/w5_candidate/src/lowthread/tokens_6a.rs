@@ -809,6 +809,9 @@ impl TokenDecoder {
                 if dst == 0 || dst > o {
                     return Err("distance too far back");
                 }
+                if pos > in_end {
+                    break false;
+                }
                 e = lit[(bb & LM) as usize];
                 refill!();
                 if !match_copy_l2(out, o, dst, len) {
@@ -1089,6 +1092,9 @@ impl TokenDecoder {
                 let dst = (d >> 16) as usize + extra_fast(saved, d);
                 if dst == 0 || dst > o {
                     return Err("distance too far back");
+                }
+                if pos > in_end {
+                    break false;
                 }
                 e = lit[(bb & LM) as usize];
                 refill!();

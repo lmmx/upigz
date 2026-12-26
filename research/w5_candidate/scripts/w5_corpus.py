@@ -145,7 +145,7 @@ CORPORA = {
     ),
 }
 
-# Optional pins for W3 qualification source/binary (absent from origin/bench-data when W5 ran).
+# Optional pins for W3 qualification source/binary (restored externally on origin/bench-data @ 9a76bfde).
 W3_OPTIONAL = {
     "source": (
         "source.tar.gz",
@@ -389,7 +389,7 @@ def ensure(out: Path, key: str, repo: Path, wd_cache: dict) -> str:
 
 
 def write_manifest(out: Path) -> None:
-    manifest = {"corpora": {}, "cg_slices": {}, "w3_optional_status": "not_present_on_origin_bench_data"}
+    manifest = {"corpora": {}, "cg_slices": {}, "w3_optional_status": "available_on_origin_bench_data_9a76bfde"}
     for key, (fname, split, level, gz_b, gz_sha, raw_b, raw_sha, src) in CORPORA.items():
         bucket = "cg_slices" if key.startswith("cg_") else "corpora"
         manifest[bucket][key] = {

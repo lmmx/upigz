@@ -64,11 +64,16 @@ fn build_slow<F: Fn(usize, u32) -> u32>(
     }
     count[0] = 0;
     let mut left: i32 = 1;
+    let mut nz = 0u32;
     for c in &count[1..] {
+        nz += *c as u32;
         left = (left << 1) - *c as i32;
         if left < 0 {
             return Err("over-subscribed code");
         }
+    }
+    if left > 0 && !(nz == 0 || (nz == 1 && count[1] == 1)) {
+        return Err("incomplete code");
     }
     let mut next = [0u32; 16];
     let mut code = 0u32;
