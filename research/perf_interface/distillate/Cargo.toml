@@ -1,0 +1,16 @@
+[package]
+name = "upigz_distillate"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "CFAR-style execution distillates (dstl 1), chunk DAGs (dag 1), streaming Lackey converter, and micro-probes for upigz."
+
+[dependencies]
+crc32fast = "1"
+miniz_oxide = "0"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+debug = "line-tables-only"

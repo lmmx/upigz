@@ -1,0 +1,16 @@
+ghz	3.7279
+chase	kib=16	min_ns=1.499	med_ns=1.524
+chase	kib=32	min_ns=1.499	med_ns=1.513
+chase	kib=64	min_ns=1.501	med_ns=1.592
+chase	kib=128	min_ns=2.713	med_ns=2.799
+chase	kib=256	min_ns=4.309	med_ns=4.325
+chase	kib=512	min_ns=4.777	med_ns=4.792
+chase	kib=1024	min_ns=5.439	med_ns=5.548
+chase	kib=2048	min_ns=9.040	med_ns=9.268
+chase	kib=4096	min_ns=17.690	med_ns=18.160
+chase	kib=16384	min_ns=46.647	med_ns=52.187
+chase	kib=65536	min_ns=82.473	med_ns=83.094
+coherence_pingpong	roundtrip_half_ns=107.666
+alloc_drop	mib=32	threads=1	touch_ns_b=0.2206	drop_ns_b=0.0283	total_ns_b=0.2477
+alloc_drop	mib=32	threads=2	touch_ns_b=0.2083	drop_ns_b=0.0494	total_ns_b=0.2546
+alloc_drop	mib=32	threads=4	touch_ns_b=0.1148	drop_ns_b=0.0343	total_ns_b=0.1579
