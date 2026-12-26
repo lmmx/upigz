@@ -1,0 +1,20 @@
+=== adv ===
+ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0
+=== invalid ===
+INVALID_PARITY_SUMMARY cases=21 checks=315 failures=0
+=== spectest 1000 ===
+SPECTEST_SUMMARY streams=1000 short_lt32k=749 checks=10000 failures=0
+=== corpora ===
+CORPORA_OK wd-256 arms=5 threads=1,2,4 modes=fresh,stream
+CORPORA_OK wd-64 arms=5 threads=1,2,4 modes=fresh,stream
+CORPORA_OK source-small arms=5 threads=1,2,4 modes=fresh,stream
+CORPORA_OK source-32 arms=5 threads=1,2,4 modes=fresh,stream
+CORPORA_OK binary-32 arms=5 threads=1,2,4 modes=fresh,stream
+CORPORA_OK heldout-wd-tail arms=5 threads=1,2,4 modes=fresh,stream
+CORPORA_OK heldout-docs arms=5 threads=1,2,4 modes=fresh,stream
+CORPORA_OK heldout-elf-l9 arms=5 threads=1,2,4 modes=fresh,stream
+CORPORA_OK heldout-logs-l1 arms=5 threads=1,2,4 modes=fresh,stream
+CORPORA_OK heldout-small-1m arms=5 threads=1,2,4 modes=fresh,stream
+CORPORA_OK heldout-multimember arms=5 threads=1,2,4 modes=fresh,stream
+CORPORA_OK heldout-stored arms=5 threads=1,2,4 modes=fresh,stream
+CORPORA_SUMMARY corpora=12 checks=360 failures=0
