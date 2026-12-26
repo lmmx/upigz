@@ -1302,7 +1302,12 @@ pub fn decode_fresh_w5<
         }
 
         let base = out.len();
-        out.resize(base + total_member_len, 0);
+        if base == 0 {
+            out = vec![0u8; total_member_len];
+        } else {
+            out.reserve_exact(total_member_len);
+            out.resize(base + total_member_len, 0);
+        }
         let mut rem = &mut out[base..base + total_member_len];
         let mut out_slices: Vec<&mut [u8]> = Vec::with_capacity(num_active);
         for &idx in &active {

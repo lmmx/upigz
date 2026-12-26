@@ -22,9 +22,8 @@ use crate::lowthread::tokens_6a::{
 };
 use std::io::Write;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Condvar, Mutex, OnceLock};
+use std::sync::{Condvar, Mutex};
 use upigz_integration_candidate::fast_bce;
-use upigz_integration_candidate::lut_finder::{find_stored_block, lut_find_block_nibble, Lut16Nibble};
 use upigz_integration_candidate::m3a::fast::Err;
 use upigz_integration_candidate::m3a::gzip::{parse_header, verify_trailer};
 
@@ -35,11 +34,9 @@ pub const SMALL_FALLBACK_GZ: usize = 512 * 1024;
 /// Bounded super-chunk window size (compressed bytes) for streaming mode.
 pub const SUPER_CHUNK_GZ: usize = 8 * 1024 * 1024;
 
-static SHARED_LUT: OnceLock<Lut16Nibble> = OnceLock::new();
-
 #[inline]
-pub fn shared_lut() -> &'static Lut16Nibble {
-    SHARED_LUT.get_or_init(Lut16Nibble::new)
+pub fn shared_lut() -> &'static crate::repairs::repaired_finder::Lut16Nibble {
+    crate::repairs::repaired_finder::global_lut16_nib()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -186,7 +183,7 @@ fn run_core1_pass1<const EXT: bool>(
     tok_b: &mut TokenStream,
     phi_end: &mut [u16; WINDOW],
 ) -> C1Pass1Out {
-    let lut = shared_lut();
+    let lut = crate::repairs::repaired_finder::global_lut16_nib();
     let max_retries = cfg.max_fp_retries.max(1);
     let mut fp_retries = 0usize;
     let mut scan_from_byte = (scan_start_bp / 8) as usize;
@@ -221,7 +218,7 @@ fn run_core1_pass1<const EXT: bool>(
             let scan_from_bp = (scan_from_byte as u64) * 8;
             let stop_bit_lim = (stop_byte as u64) * 8;
             let found = crate::repairs::repaired_finder::find_block_repaired(
-                crate::repairs::repaired_finder::global_lut16_nib(),
+                lut,
                 fdec,
                 padded,
                 scan_from_bp,
@@ -229,7 +226,6 @@ fn run_core1_pass1<const EXT: bool>(
                 body_end,
                 crate::repairs::repaired_finder::FinderConfig::default(),
             );
-            let _ = lut;
             match found {
                 Some(bp) if bp < stop_bp => bp,
                 _ => break,
@@ -1234,6 +1230,9 @@ pub fn decode_fresh_padded_with_stats(
     let abort_c1 = AtomicBool::new(false);
     let c1_failed = AtomicBool::new(false);
 
+    if body_end <= body0 {
+        return Err("truncated gzip body");
+    }
     let start_bp = (body0 as u64) * 8;
     let end_bp = (body_end as u64) * 8;
     let scan_start_bp =

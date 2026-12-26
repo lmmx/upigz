@@ -1050,6 +1050,9 @@ impl TokenDecoder {
                     refill!();
                     e = lit[(bb & LM) as usize];
                 } else {
+                    if pos > in_end {
+                        break false;
+                    }
                     e = lit[(bb & LM) as usize];
                     refill!();
                 }
@@ -1308,6 +1311,9 @@ impl TokenDecoder {
                     refill!();
                     e = lit[(bb & LM) as usize];
                 } else {
+                    if pos > in_end {
+                        break false;
+                    }
                     e = lit[(bb & LM) as usize];
                     refill!();
                 }

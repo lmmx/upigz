@@ -665,6 +665,9 @@ impl TokensOnlyParser {
                 if dst == 0 || dst > total_out {
                     return Err("distance too far back");
                 }
+                if pos > in_end {
+                    break false;
+                }
                 e = lit[(bb & LM) as usize];
                 refill!();
                 total_out += len;
@@ -909,6 +912,9 @@ impl TokensOnlyParser {
                 let dst = (d >> 16) as usize + extra_fast(saved, d);
                 if dst == 0 || dst > total_out {
                     return Err("distance too far back");
+                }
+                if pos > in_end {
+                    break None;
                 }
                 e = lit[(bb & LM) as usize];
                 refill!();

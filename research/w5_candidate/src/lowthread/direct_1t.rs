@@ -118,7 +118,7 @@ fn codes_complete(lens: &[u8]) -> bool {
             return false;
         }
     }
-    left == 0 || nz == 1
+    left == 0 || (nz == 1 && count[1] == 1)
 }
 
 /// Single-pass inline canonical Huffman table builder with inline subtable fill
