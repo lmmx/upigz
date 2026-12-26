@@ -3,6 +3,7 @@
 //! No dependency on `src/`, `build.rs`, or `csrc/isal_shim.c`.
 
 pub mod deflate;
+pub mod w2;
 
 /// Mirror of `Deflate.Spec.LZ77Symbol` (`lean/Zip/Spec/LZ77.lean`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

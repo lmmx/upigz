@@ -608,6 +608,39 @@ fn main() {
         rep.block_types_seen[0], rep.block_types_seen[1], rep.block_types_seen[2]
     );
     println!("multi_member_cases={}", rep.multi_member_cases);
+    let w2 = semantics_check::w2::run_all_w2();
+    println!("--- wave2 ---");
+    println!("w2_pack_roundtrip_cases={}", w2.pack_roundtrip_cases);
+    println!("w2_pack_reject_cases={}", w2.pack_reject_cases);
+    println!("w2_pack_word_bijection_cases={}", w2.pack_word_bijection_cases);
+    println!("w2_sentinel_cases={}", w2.sentinel_cases);
+    println!("w2_replay_overlap_cases={}", w2.replay_overlap_cases);
+    println!("w2_replay_stored_cases={}", w2.replay_stored_cases);
+    println!("w2_replay_invalid_dist_cases={}", w2.replay_invalid_dist_cases);
+    println!("w2_replay_truncation_cases={}", w2.replay_truncation_cases);
+    println!("w2_replay_random_cases={}", w2.replay_random_cases);
+    println!("w2_replay_spec_nat_cases={}", w2.replay_spec_nat_cases);
+    println!("w2_ring_160k_cases={}", w2.ring_160k_cases);
+    println!("w2_ring_192k_cases={}", w2.ring_192k_cases);
+    println!("w2_ring_rewind_events={}", w2.ring_rewind_events);
+    println!("w2_ring_short_chunk_cases={}", w2.ring_short_chunk_cases);
+    println!("w2_ring_invalid_dist_cases={}", w2.ring_invalid_dist_cases);
+    println!("w2_ring_small_fuzz_cases={}", w2.ring_small_fuzz_cases);
+    println!("w2_phi_full_checkpoint_cases={}", w2.phi_full_checkpoint_cases);
+    println!("w2_phi_overlap_cases={}", w2.phi_overlap_cases);
+    println!("w2_phi_stored_cases={}", w2.phi_stored_cases);
+    println!("w2_phi_short_history_cases={}", w2.phi_short_history_cases);
+    println!("w2_phi_remap_strict_checks={}", w2.phi_remap_strict_checks);
+    println!("w2_phi_random_cases={}", w2.phi_random_cases);
+    println!("w2_crc_combine_cases={}", w2.crc_combine_cases);
+    println!("w2_crc_assoc_cases={}", w2.crc_assoc_cases);
+    println!("w2_crc_fold_cases={}", w2.crc_fold_cases);
+    println!("w2_isize_wrap_cases={}", w2.isize_wrap_cases);
+    println!("w2_trailer_cases={}", w2.trailer_cases);
+    println!("w2_concat_valid_cases={}", w2.concat_valid_cases);
+    println!("w2_concat_garbage_rejected={}", w2.concat_garbage_rejected);
+    println!("w2_concat_trunc_rejected={}", w2.concat_trunc_rejected);
+    println!("w2_concat_corrupt_rejected={}", w2.concat_corrupt_rejected);
 }
 
 #[cfg(test)]
@@ -700,5 +733,64 @@ mod tests {
         let bad_sym = resolve_sym(&bad, &short_init_window(n, k))
             .and_then(|o| apply_opt_slice(&h, &o[n - k..]));
         assert!(bad_sym.is_none());
+    }
+
+    #[test]
+    fn test_w2_token_replay() {
+        let mut rng = semantics_check::w2::W2Rng(0xA111_B222_C333_D444);
+        let mut rep = semantics_check::w2::W2Report::default();
+        semantics_check::w2::verify_token_replay(&mut rng, &mut rep);
+        assert_eq!(rep.pack_roundtrip_cases, 159);
+        assert_eq!(rep.pack_reject_cases, 6);
+        assert_eq!(rep.pack_word_bijection_cases, 50_012);
+        assert_eq!(rep.sentinel_cases, 12);
+        assert_eq!(rep.replay_overlap_cases, 72);
+        assert_eq!(rep.replay_stored_cases, 5);
+        assert_eq!(rep.replay_invalid_dist_cases, 5);
+        assert_eq!(rep.replay_truncation_cases, 6);
+        assert_eq!(rep.replay_random_cases, 500);
+        assert!(rep.replay_spec_nat_cases > 450);
+    }
+
+    #[test]
+    fn test_w2_ring_linear() {
+        let mut rng = semantics_check::w2::W2Rng(0xB111_C222_D333_E444);
+        let mut rep = semantics_check::w2::W2Report::default();
+        semantics_check::w2::verify_ring_linear(&mut rng, &mut rep);
+        assert_eq!(rep.ring_160k_cases, 8);
+        assert_eq!(rep.ring_192k_cases, 8);
+        assert!(rep.ring_rewind_events >= 100);
+        assert_eq!(rep.ring_short_chunk_cases, 5);
+        assert_eq!(rep.ring_invalid_dist_cases, 2);
+        assert_eq!(rep.ring_small_fuzz_cases, 200);
+    }
+
+    #[test]
+    fn test_w2_backward_phi() {
+        let mut rng = semantics_check::w2::W2Rng(0xC111_D222_E333_F444);
+        let mut rep = semantics_check::w2::W2Report::default();
+        semantics_check::w2::verify_backward_phi(&mut rng, &mut rep);
+        assert_eq!(rep.phi_full_checkpoint_cases, 4);
+        assert_eq!(rep.phi_overlap_cases, 12);
+        assert_eq!(rep.phi_stored_cases, 3);
+        assert_eq!(rep.phi_short_history_cases, 5);
+        assert!(rep.phi_remap_strict_checks > 10_000);
+        assert_eq!(rep.phi_random_cases, 300);
+    }
+
+    #[test]
+    fn test_w2_stream_integrity() {
+        let mut rng = semantics_check::w2::W2Rng(0xD111_E222_F333_0444);
+        let mut rep = semantics_check::w2::W2Report::default();
+        semantics_check::w2::verify_stream_integrity(&mut rng, &mut rep);
+        assert_eq!(rep.crc_combine_cases, 400);
+        assert_eq!(rep.crc_assoc_cases, 500);
+        assert_eq!(rep.crc_fold_cases, 33);
+        assert_eq!(rep.isize_wrap_cases, 6);
+        assert_eq!(rep.trailer_cases, 200);
+        assert_eq!(rep.concat_valid_cases, 3);
+        assert_eq!(rep.concat_garbage_rejected, 12);
+        assert!(rep.concat_trunc_rejected > 150);
+        assert_eq!(rep.concat_corrupt_rejected, 24);
     }
 }
