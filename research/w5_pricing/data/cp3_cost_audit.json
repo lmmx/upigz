@@ -1,0 +1,67 @@
+[
+  {
+    "mechanism": "L2 two-tier copy",
+    "verdict": "KEEP",
+    "note": "Ir -9.10%..-5.96% across cal slices; copy_overlap 0 panics"
+  },
+  {
+    "mechanism": "L4 192K ring (vs 128K)",
+    "verdict": "KEEP",
+    "note": "Ir -2.21%..-0.94%; DLmw ~3.3K (L2-resident)"
+  },
+  {
+    "mechanism": "PAD_LITS 8B zero-pad",
+    "verdict": "ADJUST",
+    "note": "Fixes d1_len258 cliff (18.2x!), BUT regresses normal cal slices +1.57%..+2.28% via match_copy_u8_l2 copy_long_ge32 per-iter bounds checks (d1000_len258: 5.59M vs 3.96M Ir)"
+  },
+  {
+    "mechanism": "6A Direct-After-Death (stream)",
+    "verdict": "KEEP",
+    "note": "Ir -37.79%..-13.90%! tok_B/B down 1.8x-8.0x on cal"
+  },
+  {
+    "mechanism": "6A gated OFF (fresh)",
+    "verdict": "KEEP",
+    "note": "Confirmed at LL=20 MiB: wd-16 fresh+6A blows up DLmr 2.80x & DLmw 1.90x"
+  },
+  {
+    "mechanism": "direct_c0 (stream)",
+    "verdict": "ADJUST",
+    "note": "Regresses cg_source-8 Ir +12.86% & DLmw +81% (wd-16 +0.56%, binary-8 +0.10%) due to tail_buf allocation/copy"
+  },
+  {
+    "mechanism": "Split-Direct 2T (f*=0.61, 6A)",
+    "verdict": "ADJUST",
+    "note": "f*=0.61 beats f=0.57 (-3.2% Ir, -37% DLmr on wd-16); 6A cuts binary-8 -20.9% Ir & -94% DLmr. FIX duplicate shared_lut() OnceLock (+2.13M Ir wasted ctor in split_direct_2t.rs:232)!"
+  },
+  {
+    "mechanism": "decoupled_spsc_2t_16k",
+    "verdict": "ADJUST",
+    "note": "Lowest DLmw (12.6-13.8K), 678K Ir ctor, but +4.7%..+44.9% more Ir than Split-Direct 2T on compressible cal slices; keep as fallback/diagnostic only"
+  },
+  {
+    "mechanism": "repaired_finder (dyn_budget=0)",
+    "verdict": "ADJUST",
+    "note": "Stored 1M: 73.8x WIN! Normal dynamic cal slices: 1.52x..2.44x SLOWER than W3! Raise dyn_budget_bytes 0 -> 16 KiB"
+  },
+  {
+    "mechanism": "build_opt_inline",
+    "verdict": "ADJUST",
+    "note": "Saves 580 Ir/ovf & 814 Ir/noovf in direct_1t, BUT highthread/tokens_6a/tokens_only still call build_opt->build_slow (10 instantiations!)"
+  },
+  {
+    "mechanism": "strict data_len guard",
+    "verdict": "KEEP",
+    "note": "102 Ir/member (~0.0001% of 16 MiB stream)"
+  },
+  {
+    "mechanism": "L983_FIX (kept OFF)",
+    "verdict": "STOP",
+    "note": "Regresses Ir +0.31%..+4.11% \u2014 correctly disabled in d663ffb"
+  },
+  {
+    "mechanism": "CandidatePools::default()",
+    "verdict": "ADJUST",
+    "note": "Allocates all 7 arm pools unconditionally: +928,464 Ir, +14,655 DLmw per cmd_cg stream call"
+  }
+]
