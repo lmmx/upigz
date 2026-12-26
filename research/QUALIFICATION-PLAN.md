@@ -126,44 +126,75 @@ Apply `research/integration_candidate/build-rs-optional-isal.patch` (from `resea
 
 ---
 
-## 7. Exact Resumable Commands (For Louis Once `mibz2` Frees Capacity)
+## 7. Exact Next Action for Claude When i9 Capacity Opens
+
+> **STATUS: NOT queued in `bench/workstation-queue.txt`, NOT tagged `ready/*`, NOT dispatched to i9.**
+> Execute these commands **only after** `lmmx/mibz2` frees bare-metal i9-10900K capacity and Louis explicitly authorizes the run.
 
 ```bash
-# 0. Sync research branches (read-only until ready to branch a qualification PR)
-git fetch origin 'refs/heads/research/*:refs/remotes/origin/research/*'
+# 0. Check out the ready qualification branch on the i9 workstation
+git fetch origin research/i9-qualification-ready
+git checkout -B i9-qual origin/research/i9-qualification-ready
 
-# 1. Verify pinned corpora & build.rs isal gate (read-only)
-mkdir -p /path/to/upigz-qual-corpora
-python3 bench/wikidata_corpus.py build /path/to/upigz-qual-corpora
-python3 bench/zbmath_corpus.py fetch /path/to/upigz-qual-corpora
-python3 research/qualification/preflight.py \
-  --corpora-dir /path/to/upigz-qual-corpora \
-  --repo-root .
+# 1. Build root control (zero libisal) and frozen qualification harness binary (0 warnings)
+cargo build --release --locked
+ldd target/release/upigz | grep -q libisal && { echo "ERROR: libisal linked!"; exit 1; } || echo "OK: zero libisal"
+CARGO_TARGET_DIR=target-cand cargo build --release --manifest-path research/integration_candidate/Cargo.toml
 
-# 2. Run self-tests on qualification helpers
+# 2. Prepare pinned corpora (wd-race.json compressed with gzip -6 -n; zbmath fetched from Zenodo)
+export CORPORA_DIR=/path/to/upigz-qual-corpora
+mkdir -p "${CORPORA_DIR}"
+python3 bench/wikidata_corpus.py build "${CORPORA_DIR}"
+gzip -6 -n -k "${CORPORA_DIR}/wd-race.json"
+python3 bench/zbmath_corpus.py fetch "${CORPORA_DIR}"
+
+# 3. Run helper refusal tests & strict preflight (verify ok: true, isal gate OK, tools present)
 python3 research/qualification/test_qual.py
 python3 research/cost_model/test_model.py
+python3 research/qualification/preflight.py \
+  --corpora-dir "${CORPORA_DIR}" \
+  --repo-root . \
+  --require-keys "wd-256-gz,wd-64-gz,source-gz,binary-gz,wikidata-raw,zbmath-gz" \
+  --corpus-chunks "wd-256:1024,wd-64:1024,binary:256,source:64" \
+  --alloc-modes "calloc_4k,madv_hugepage,map_hugetlb" \
+  --allow-skip-hugetlb
 
-# 3. After applying the build.rs `isal` optional feature fix and freezing the
-#    qualification harness binary BIN:
+# 4. Run Phase 1 Initial Screen (ONE combined 1800s wall-clock cap, pins corpus_manifest.json BEFORE timing,
+#    verifies 545/545 adversarial + manifest SHA-256, runs Track B then Track A separately with perf stat,
+#    seals SHA256SUMS only on structurally complete output):
 OUT_DIR="/path/to/results/i9-screen-$(date -u +%Y%m%dT%H%M%SZ)" \
-CORPORA_DIR="/path/to/upigz-qual-corpora" \
-BIN="/path/to/upigz_qual" \
+CORPORA_DIR="${CORPORA_DIR}" \
+BIN="$(pwd)/target-cand/release/upigz_qual" \
+CORPUS_CHUNKS="wd-256:1024,wd-64:1024,binary:256,source:64" \
+THREADS="1,4,10,20" \
+ROUNDS="12" \
+ALLOC_MODES="calloc_4k,madv_hugepage,map_hugetlb" \
+ALLOW_SKIP_HUGETLB="1" \
+USE_PERF="1" \
+MAX_SECONDS="1800" \
   bash research/qualification/run_screen.sh
 
-# 4. (Only AFTER Phase 1 screen passes & Coordinator registers Phase 2 recipe
+# 5. Verify immutable result bundle digests before reporting
+(cd "${OUT_DIR}" && sha256sum -c SHA256SUMS)
+
+# 6. (Only AFTER Phase 1 screen passes & Coordinator registers Phase 2 recipe
 #    in bench/workstation-queue.txt with a ready/<recipe> tag):
-# just workstation-queue
-# just submit <recipe>
+#    Full adoption grid: THREADS="1,2,4,8,10,16,20", CORPUS_CHUNKS="wd-race:1024,zbmath:1024,binary:256,source:64"
+#    just workstation-queue
+#    just submit <recipe>
 ```
 
 ---
 
-## 8. Integration Candidate Reference
+## 8. Integration Candidate & Qualification Branch Readiness
 
-- **Branch / Verified Remote SHA:** `research/w3-integration-candidate` @ `ca4c8a7ccd3d912e8ec756021af84e4e25f09c7d`
-- **Crate:** `research/integration_candidate/` (`#![forbid(unsafe_code)]`, zero `unsafe`, zero `csrc/isal_shim.c`)
-- **Non-applied root `build.rs` fix:** `research/integration_candidate/build-rs-optional-isal.patch` (adds off-by-default `isal = []` feature to `Cargo.toml`, gates `csrc/isal_shim.c` & `Arm::Isal`; verified with `git apply --check`)
-- **Verification baseline:** `cargo test --release` **6/6 PASS**, **`545/545` adversarial** (`0 fail, 0 panic, 0 known_gap`), **`spectest 2000`** (`10,000/10,000`, `0 failures`), **4-corpus matrix** (`120/120 PASS`), `python3 research/integration_candidate/bench_repro.py --smoke` **PASS**.
+- **Qualification branch:** `research/i9-qualification-ready` (built from `research/upigz-programme-synthesis` @ `5cd0cf1772a5794a69d43cb030642de354328683`, importing candidate from `research/w3-integration-candidate` @ `ca4c8a7ccd3d912e8ec756021af84e4e25f09c7d`).
+- **All 5 `FINAL-REVIEW.md` §7 follow-ups implemented:**
+  1. Optional `isal = []` feature applied to root `Cargo.toml`, `build.rs`, `src/main.rs` (default build has zero `libisal` linkage; `--features isal` builds cleanly).
+  2. Zero compiler warnings across `research/integration_candidate/` (`cargo build --release` and `cargo test --release`), keeping `#![forbid(unsafe_code)]` on `src/lib.rs` (100% safe decoder library).
+  3. Bounded compressed-input streaming reader (`src/stream_io.rs::decode_stream_reader`) wired into `cmd_zcat` (replaces `std::fs::read`), verified with tiny 256 KiB window tests and isolated `wait4` peak RSS on `wd-256.json.gz`.
+  4. `bench_repro.py --out-dir <DIR>` added; `--smoke` defaults to a `tempfile.TemporaryDirectory()` leaving `git status` clean.
+  5. Strict `preflight.py` (fails on unpatched `isal`, missing tools/corpora, invalid `alloc_modes`, unprovisioned `map_hugetlb` without `--allow-skip-hugetlb`, and post-pin manifest drift), pre-timing `corpus_manifest.json` digest pinning, functional `upigz_qual` binary (`verify` / `bench-stream` / `bench-fresh` with zero-copy `decode_fresh_into_padded_*` writing directly into `calloc_4k` / `madv_hugepage` / `map_hugetlb` and B5-documented `sys.rs`), single combined `MAX_SECONDS=1800` budget + corpus-specific `CORPUS_CHUNKS` in `run_screen.sh`, strict `analyze_qual.py`, and 15/15 unit/refusal tests in `test_qual.py`.
+- **Cloud VM dry-run receipt:** [`research/qualification/DRY-RUN-RECEIPT.md`](qualification/DRY-RUN-RECEIPT.md) *(cloud VM functional dry run — NOT acceptance evidence)*.
 - **Rewind default:** `R192K` (`196,608 B` exact; `R160K` exposed as secondary L2 check for i9's `256 KiB` L2).
 - **Queue / Tag / Dispatch status:** **NOT queued in `bench/workstation-queue.txt`, NOT tagged `ready/*`, NOT dispatched to i9.**
