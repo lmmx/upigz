@@ -1,0 +1,20 @@
+=== 1. Adversarial Suite (545 checks via upigz_integration_candidate) ===
+ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0
+
+=== 2. Spectest 1000 (stored/fixed/dynamic, <32K, overlaps, multi-member, 4 W4 arms x fresh/stream) ===
+SPECTEST_SUMMARY streams=1000 short_lt32k=600 checks=8000 failures=0
+
+=== 3. Exact SHA-256 + CRC-32 + ISIZE across ALL 12 calibration & held-out corpora ===
+  CORPUS_OK wd-64                cb=1024K (24 checks) ext_ch=1 (stored=0) tail=11.6% fp=0 tok_B/B=0.208
+  CORPUS_OK wd-256               cb=1024K (24 checks) ext_ch=1 (stored=0) tail=2.9% fp=0 tok_B/B=0.221
+  CORPUS_OK source-small         cb=  64K (24 checks) ext_ch=1 (stored=0) tail=42.4% fp=0 tok_B/B=0.261
+  CORPUS_OK source-32            cb=1024K (24 checks) ext_ch=5 (stored=0) tail=39.5% fp=0 tok_B/B=0.179
+  CORPUS_OK binary-32            cb=1024K (24 checks) ext_ch=13 (stored=0) tail=73.2% fp=0 tok_B/B=0.180
+  CORPUS_OK heldout-wd-tail      cb=1024K (24 checks) ext_ch=1 (stored=0) tail=10.5% fp=0 tok_B/B=0.204
+  CORPUS_OK heldout-docs         cb= 256K (24 checks) ext_ch=46 (stored=21) tail=59.2% fp=13 tok_B/B=0.183
+  CORPUS_OK heldout-elf-l9       cb=1024K (24 checks) ext_ch=9 (stored=0) tail=85.2% fp=0 tok_B/B=0.065
+  CORPUS_OK heldout-logs-l1      cb=1024K (24 checks) ext_ch=1 (stored=0) tail=12.8% fp=0 tok_B/B=0.375
+  CORPUS_OK heldout-small-1m     cb= 256K (24 checks) ext_ch=1 (stored=0) tail=80.6% fp=0 tok_B/B=0.060
+  CORPUS_OK heldout-multimember  cb= 256K (24 checks) ext_ch=8 (stored=0) tail=75.1% fp=0 tok_B/B=0.145
+  CORPUS_OK heldout-stored       cb= 256K (24 checks) ext_ch=11 (stored=11) tail=100.0% fp=5 tok_B/B=0.000
+CORPUS_SUMMARY checks=288 status=PASS
