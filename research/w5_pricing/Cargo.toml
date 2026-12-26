@@ -1,0 +1,16 @@
+[package]
+name = "upigz_w5_pricing"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+upigz_w5_candidate = { path = "../w5_candidate" }
+upigz_integration_candidate = { path = "../integration_candidate" }
+crc32fast = "1"
+miniz_oxide = "0"
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
