@@ -1,0 +1,4 @@
+ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0
+SPECTEST_SUMMARY streams=1000 short_lt32k=600 checks=7000 failures=0
+INVALID_PARITY_SUMMARY cases=12 checks=72 failures=0
+CORPUS_SUMMARY corpora=12 checks=180 failures=0 status=PASS
