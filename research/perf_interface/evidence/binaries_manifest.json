@@ -1,0 +1,36 @@
+{
+  "schema": "upigz-binaries-manifest-v1",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustflags": "-C target-cpu=x86-64-v3",
+  "profile": "release (lto=fat, codegen-units=1, debug=line-tables-only)",
+  "binaries": {
+    "master_safe": {
+      "commit": "7e092a6ea42377f0f127aa970f9f35c1b10dabfc",
+      "path": "/home/antigravity/wt/ref-master/target-safe/release/upigz",
+      "size_bytes": 5635272,
+      "sha256": "98868e5e8680382a1098a4d27a8a615f6cee149c1aa93cd8c2e978362b7fa2f3",
+      "note": "default (safe)"
+    },
+    "master_unchecked": {
+      "commit": "7e092a6ea42377f0f127aa970f9f35c1b10dabfc",
+      "path": "/home/antigravity/wt/ref-master/target-unchecked/release/upigz",
+      "size_bytes": 5615240,
+      "sha256": "f6791d92589b2b726aaa455531aff31f67977ef9b694fb45bd835024e53f4fd2",
+      "note": "--features unchecked (research only)"
+    },
+    "w3_candidate": {
+      "commit": "ca4c8a7ccd3d912e8ec756021af84e4e25f09c7d",
+      "path": "/home/antigravity/wt/ref-w3/target/release/upigz_integration_candidate",
+      "size_bytes": 5273536,
+      "sha256": "d236c7d9dcc25c457ac6ad977f851c8893223085f08e5d350c204d0074f2c385",
+      "note": "safe, frozen W3 integration candidate"
+    },
+    "w5_candidate": {
+      "commit": "96a08150cda708c32002a90ea0023eeb57172a30",
+      "path": "/home/antigravity/wt/ref-w5/target/release/upigz_w5_candidate",
+      "size_bytes": 8487344,
+      "sha256": "4b046661ec6e43584c480f66664c2d029e0d73dbf71d1647c229c2e57323c5ea",
+      "note": "safe, W5 integration candidate"
+    }
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "schema": "upigz-corpus-split-v1",
+  "frozen_note": "Parameters may ONLY be fitted on split == 'calibration'. split == 'validation' is strictly held out.",
+  "corpora_dir": "/home/antigravity/upigz-perf-corpora",
+  "derived_cal_wd2": {
+    "filename": "cal_wd-2.json.gz",
+    "gz_bytes": 276331,
+    "gz_sha256": "c0c3a07942a7d68c69d2305989648e61ec0ac5f657d708ca699026cd4375c242",
+    "raw_bytes": 1958817,
+    "raw_sha256": "8cb820856a873a9ca47ba9e38f06fa40d7906a2137babb4b34dce8ccca376385"
+  },
+  "derived_tiny_64k": {
+    "filename": "heldout-tiny-64k.tar.gz",
+    "gz_bytes": 28040,
+    "gz_sha256": "f46da82482938f1344c172daae04b55a44862b300800414f39d6457699c92556",
+    "raw_bytes": 65536,
+    "raw_sha256": "d1bd5459758d10b1217e5bd21dd8c47cddb89d57800084ab0b748a9922b14d2b"
+  },
+  "corpora": {
+    "cg_wd-16": {
+      "filename": "cg_wd-16.json.gz",
+      "gz_bytes": 2399093,
+      "gz_sha256": "3c0fc820740a2eeb148491bbffc9b9cd28b4ebf6a95ce379827620bdc35279a0",
+      "raw_bytes": 16706190,
+      "raw_sha256": "418617f20a8e9aa5b9dd42d770a5bcb8a0ddace4fcf7f9c8cf604ea37e8bc46e",
+      "split": "calibration",
+      "description": "wikidata JSON L6 first 16 MiB whole lines",
+      "comp_ratio": 6.9635
+    },
+    "cg_source-8": {
+      "filename": "cg_source-8.tar.gz",
+      "gz_bytes": 1333137,
+      "gz_sha256": "472c0930bf423e694feb99787435b1f8b48d3f0ca3afa7b7389f168c1dcda638",
+      "raw_bytes": 8388608,
+      "raw_sha256": "9ef29c425ebbeb0fe50944bf1689cb0ca13ab1282ae5a1be4a6e3c12795d359b",
+      "split": "calibration",
+      "description": "source tar L6 first 8 MiB",
+      "comp_ratio": 6.2924
+    },
+    "cg_binary-8": {
+      "filename": "cg_binary-8.tar.gz",
+      "gz_bytes": 3500892,
+      "gz_sha256": "998e8bcdfe3b89376117ea1102450b5c8116ff6bf61fb6e9d11fc73f81f5761f",
+      "raw_bytes": 8388608,
+      "raw_sha256": "3b1f3ca975b9eebb57d900d8a46a4cdf89c9f600ac1234570e6a32108fc6c0f2",
+      "split": "calibration",
+      "description": "binary tar L6 first 8 MiB",
+      "comp_ratio": 2.3961
+    },
+    "source-small": {
+      "filename": "source-small.tar.gz",
+      "gz_bytes": 238727,
+      "gz_sha256": "66f437e5ce4bf7ecdf6c309970054972e8c38da160feabb9056b45736256327c",
+      "raw_bytes": 860160,
+      "raw_sha256": "93e65f82222e080ce27a05da72eb1509c7b76ae624063b59f460f8e3f1ebcbd5",
+      "split": "calibration",
+      "description": "upigz git archive src/docs/lean L6",
+      "comp_ratio": 3.6031
+    },
+    "cal_wd-2": {
+      "filename": "cal_wd-2.json.gz",
+      "gz_bytes": 276331,
+      "gz_sha256": "c0c3a07942a7d68c69d2305989648e61ec0ac5f657d708ca699026cd4375c242",
+      "raw_bytes": 1958817,
+      "raw_sha256": "8cb820856a873a9ca47ba9e38f06fa40d7906a2137babb4b34dce8ccca376385",
+      "split": "calibration",
+      "description": "wikidata JSON L6 first 2 MiB whole lines (Lackey/distillate cross-check)",
+      "comp_ratio": 7.0887
+    },
+    "w3_source": {
+      "filename": "source.tar.gz",
+      "gz_bytes": 387871,
+      "gz_sha256": "c363af3bc09c654ce27dcabd7776f4cf20006930a1e2d233e3b30031efa59446",
+      "raw_bytes": 1423360,
+      "raw_sha256": "273ac5eac0e890d60e5ad74cfe6c2ddf3dbeff8cd9efe31619e1e96745b9a13d",
+      "split": "validation",
+      "description": "pinned W3 qualification archive (origin/bench-data @ 9a76bfde)",
+      "comp_ratio": 3.6697
+    },
+    "w3_binary": {
+      "filename": "binary.tar.gz",
+      "gz_bytes": 4914340,
+      "gz_sha256": "5706fa95054126409220b2c82020000c4cd24085df694b99cc3bb9c636f49a96",
+      "raw_bytes": 17428480,
+      "raw_sha256": "bc871f1b1a706afef7932f4e97ef520631e9f2577ee3b9d0d096c3ecb76ab9e6",
+      "split": "validation",
+      "description": "pinned W3 qualification archive (origin/bench-data @ 9a76bfde)",
+      "comp_ratio": 3.5465
+    },
+    "wd-64": {
+      "filename": "wd-64.json.gz",
+      "gz_bytes": 10152896,
+      "gz_sha256": "6eacb241a1a2ea6589921a2203cf39e33dfbcaf094a75d6ce153d455bc67ea7b",
+      "raw_bytes": 67098931,
+      "raw_sha256": "f01838cbc75502c032a68d12c433b813bb9572a06b3508ba12bf10026e014ed3",
+      "split": "validation",
+      "description": "pinned W3 qualification archive (wikidata 64 MiB)",
+      "comp_ratio": 6.6088
+    },
+    "wd-256": {
+      "filename": "wd-256.json.gz",
+      "gz_bytes": 40095641,
+      "gz_sha256": "630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13",
+      "raw_bytes": 268385295,
+      "raw_sha256": "5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868",
+      "split": "validation",
+      "description": "pinned W3 qualification archive (wikidata 256 MiB)",
+      "comp_ratio": 6.6936
+    },
+    "heldout-wd-tail": {
+      "filename": "heldout-wd-tail.json.gz",
+      "gz_bytes": 10082923,
+      "gz_sha256": "909eaae7a9e427687b168e1b79608f4d75b4286f4b1f439032f536a2100db19a",
+      "raw_bytes": 67088724,
+      "raw_sha256": "46b2513374f03c779ed03598e46b04697d8a419b575a75728e2ca3c3799b2c67",
+      "split": "validation",
+      "description": "disjoint wikidata tail 64 MiB (Wikimedia 2026-11-16)",
+      "comp_ratio": 6.6537
+    },
+    "cg_heldout-docs-8": {
+      "filename": "cg_heldout-docs-8.tar.gz",
+      "gz_bytes": 3473493,
+      "gz_sha256": "597f6fb908f678306872f71f22acbc8273631b3b7ad2bb2c97466bdd43e6ed31",
+      "raw_bytes": 8388608,
+      "raw_sha256": "e90a411ff0daae21f1ee194afba7f9a45b6db3edf752c366111e40234996f3eb",
+      "split": "validation",
+      "description": "held-out docs tar L6 8 MiB",
+      "comp_ratio": 2.415
+    },
+    "cg_heldout-elf-l9-8": {
+      "filename": "cg_heldout-elf-l9-8.tar.gz",
+      "gz_bytes": 2518955,
+      "gz_sha256": "d22952786f55abd9d6b6577e80571f6aa4247e64ea54d7c7dc5f1faf94ada19c",
+      "raw_bytes": 8388608,
+      "raw_sha256": "a6411dcad3f3a894bbae657b6fd49a85a8fa9aa3b5759e0a230416da7e454a28",
+      "split": "validation",
+      "description": "held-out ELF binaries L9 8 MiB",
+      "comp_ratio": 3.3302
+    },
+    "cg_heldout-logs-l1-8": {
+      "filename": "cg_heldout-logs-l1-8.tar.gz",
+      "gz_bytes": 2104800,
+      "gz_sha256": "61ceb62f9dffe9b7607ae4d5180c1f6d4ce5c3a217e57b743793939862a82dae",
+      "raw_bytes": 8388608,
+      "raw_sha256": "073e93d5ce1eb004e8679b123406c1f87b305365e2c935cba70b398f7ea96615",
+      "split": "validation",
+      "description": "held-out deterministic JSONL logs L1 8 MiB",
+      "comp_ratio": 3.9855
+    },
+    "heldout-small-1m": {
+      "filename": "heldout-small-1m.tar.gz",
+      "gz_bytes": 285980,
+      "gz_sha256": "e33fa729ab1cf5759deac8a5f546a974881491471b3604c9ae2adf745a5f600a",
+      "raw_bytes": 1048576,
+      "raw_sha256": "3d9ebfdafa184b17fc7c9070b45edf504e35926bc9e73c512869a5aa6285d51e",
+      "split": "validation",
+      "description": "small stream 1 MiB",
+      "comp_ratio": 3.6666
+    },
+    "heldout-tiny-64k": {
+      "filename": "heldout-tiny-64k.tar.gz",
+      "gz_bytes": 28040,
+      "gz_sha256": "f46da82482938f1344c172daae04b55a44862b300800414f39d6457699c92556",
+      "raw_bytes": 65536,
+      "raw_sha256": "d1bd5459758d10b1217e5bd21dd8c47cddb89d57800084ab0b748a9922b14d2b",
+      "split": "validation",
+      "description": "ultra-small single-block stream 64 KiB",
+      "comp_ratio": 2.3372
+    },
+    "heldout-multimember": {
+      "filename": "heldout-multimember.gz",
+      "gz_bytes": 782569,
+      "gz_sha256": "ae9979fbf0c5636f94e11fd43698cf60cef7d04b76ddbb84cad34a718df3a52c",
+      "raw_bytes": 2097154,
+      "raw_sha256": "c8e0ee0362b209efddc842e553434fc2d64ee51b77525e46d44f8461fb21b617",
+      "split": "validation",
+      "description": "10-member concat incl. empty & 2-byte member",
+      "comp_ratio": 2.6798
+    },
+    "heldout-stored": {
+      "filename": "heldout-stored.gz",
+      "gz_bytes": 4194652,
+      "gz_sha256": "506a305276532e8b453a630cf744afcdf72ffb9b1705ac11589847c975b47e71",
+      "raw_bytes": 4194304,
+      "raw_sha256": "84905207df40dfdf63d542f62e51744c911193dc514574dc35b980d0b19c7e77",
+      "split": "validation",
+      "description": "level 0 stored blocks 4 MiB",
+      "comp_ratio": 0.9999
+    }
+  }
+}
