@@ -19,6 +19,8 @@ cc = "1"
 census = []
 # Research only: the fast loop's accesses unchecked (safety argument in src/fast.rs)
 unchecked = []
+# Optional ISA-L C shim (off by default so builds never require system libisal-dev)
+isal = []
 
 [profile.release]
 codegen-units = 1

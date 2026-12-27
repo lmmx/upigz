@@ -1,0 +1,80 @@
+{
+  "schema": "upigz.w5.closure.summary.v1",
+  "status": "CLOSED_READY_FOR_POST_W3_SCREEN",
+  "candidate_code_sha": "cc8d264347bedfdbda8453a08cd823c16d9fecdf",
+  "review_sha": "9104fceae4ca4b6a89abc1483c50ba6c78941795",
+  "pricing_reconciliation_sha": "822fc91766e66408f4959dd5a6682fd225f07831",
+  "prior_cp3b_sha": "96a08150cda708c32002a90ea0023eeb57172a30",
+  "base_w4_handoff_sha": "e614b32f90aecf32a26f4a88488a9517c088a9a6",
+  "w3_reference_sha": "ca4c8a7ccd3d912e8ec756021af84e4e25f09c7d",
+  "w3_synthesis_sha": "5cd0cf1772a5794a69d43cb030642de354328683",
+  "w3_qualification_branch_sha": "9b840c08de0b11a959e533c5fa09e1dfc7d12af2",
+  "frozen_pr": 24,
+  "unsafe_count": 0,
+  "m3a_gzip_hits": 0,
+  "active_w5_build_slow_symbols": 0,
+  "compiler_warnings_w5_candidate": 0,
+  "findings_f1_to_f9": {
+    "F1": "CLOSED",
+    "F2": "CLOSED",
+    "F3": "CLOSED",
+    "F4": "CLOSED",
+    "F5": "CLOSED",
+    "F6": "CLOSED",
+    "F7": "CLOSED",
+    "F8": "CLOSED",
+    "F9": "CLOSED_RETAIN_W3_FRESH_HT"
+  },
+  "lean_verification": {
+    "toolchain": "leanprover/lean4:v4.35.0-rc2",
+    "lake_build_jobs": 11,
+    "errors": 0,
+    "warnings": 0,
+    "theorems_audited": 23,
+    "axioms_subset_of": ["propext", "Classical.choice", "Quot.sound"],
+    "sorry_admit_native_decide_custom_axiom": 0
+  },
+  "test_receipts": {
+    "candidate_release_tests": "9/9 passed",
+    "candidate_debug_tests": "9/9 passed",
+    "adversarial_suite": "545/545 passed",
+    "spectest": "20000/20000 passed (2000 streams)",
+    "corpora_verify": "360/360 passed (12 corpora)",
+    "w3_archives_zcat_sha256": {
+      "source.tar.gz": "273ac5eac0e8",
+      "binary.tar.gz": "bc871f1b1a70"
+    },
+    "review_release_tests": "10/10 passed",
+    "review_debug_tests": "10/10 passed",
+    "semantic_twin_checks": 39884,
+    "malformed_parity_checks": 1031
+  },
+  "surviving_routes": {
+    "t1_stream": "w5_direct_1t (L2 + L4 192K ring, -10.0% to -21.2% Ir/B vs w3_fast_bce_direct)",
+    "t1_fresh": "w5_direct_1t (L2 + ISIZE prealloc, -6.3% to -15.1% Ir/B vs w3_fast_bce_direct)",
+    "t2_split_direct": "w5_split_direct_2t (f*=0.61, L2 + 6A, active 2T + Barrier verified)",
+    "t_ge3_stream": "w5_highthread (M3a-lin R192K + L2 + 6A, DIRECT_C0=false, -16.3% to -29.0% Ir/B vs W3)",
+    "t_ge3_fresh": "RETAIN W3 m3a_lin_composed (guarded by repaired_gzip)"
+  },
+  "i9_reconciliation_t10_stream_gbs": {
+    "w3_published_5cd0cf17": 13.111,
+    "w5_published_449f26f8": 5.66,
+    "w5_reproduced_waterfall": 5.66,
+    "unified_single_assumption_central": {
+      "t1_w5_direct": 1.75,
+      "t1_w3_fast_bce_direct": 1.55,
+      "t1_w3_m3a": 0.99,
+      "t2_w5_split_direct": 1.86,
+      "t2_w3_m3a": 1.61,
+      "t4_w5_highthread": 3.65,
+      "t4_w3_m3a": 3.11,
+      "t10_w5_highthread": 8.40,
+      "t10_w3_m3a": 7.16,
+      "t20_w5_highthread": 9.05,
+      "t20_w3_m3a": 7.71
+    },
+    "caveat": "Mechanistic models calibrated to Cachegrind counters; NOT measured bare-metal i9-10900K throughput."
+  },
+  "qualification_screen_proposal": "research/w5_candidate/W5-QUALIFICATION-SCREEN.md",
+  "qualification_dispatched": false
+}

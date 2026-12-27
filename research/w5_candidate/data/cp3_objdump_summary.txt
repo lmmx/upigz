@@ -1,0 +1,35 @@
+11139 insns | 124 panics | 466 dqu | 78 ups |  0 bzhi |  2 shrx | 50 cmov | 15 cpy | upigz_w5_candidate::run_stream::<upigz_w5_candidate::CountingSink>
+11124 insns | 124 panics | 466 dqu | 78 ups |  0 bzhi |  2 shrx | 50 cmov | 21 cpy | upigz_w5_candidate::run_stream::<alloc::vec::Vec<u8>>
+ 4700 insns | 49 panics | 60 dqu |  8 ups |  0 bzhi |  0 shrx | 10 cmov |  1 cpy | upigz_w5_candidate::run_fresh
+ 3744 insns | 26 panics | 100 dqu | 141 ups |  0 bzhi |  1 shrx | 20 cmov | 11 cpy | upigz_w5_candidate::lowthread::split_direct_2t::decode_stream_padded_with_scratch::<alloc::vec::Vec<u8>>
+ 3660 insns | 43 panics |  0 dqu |  8 ups |  0 bzhi |  0 shrx |  2 cmov |  6 cpy | upigz_w5_candidate::main
+ 3406 insns | 21 panics | 109 dqu | 139 ups |  0 bzhi |  2 shrx | 16 cmov |  9 cpy | upigz_w5_candidate::lowthread::split_direct_2t::decode_stream_padded_with_scratch::<alloc::io::buffered::bufwriter::BufWriter<std::io::stdio::Stdout>>
+ 3365 insns | 35 panics | 53 dqu | 32 ups |  0 bzhi | 46 shrx | 26 cmov |  2 cpy | <upigz_integration_candidate::m3a::tokens::TokenDecoder>::run_tokens_fused_lin_inner
+ 3329 insns | 21 panics | 101 dqu | 147 ups |  0 bzhi |  2 shrx | 17 cmov |  5 cpy | upigz_w5_candidate::lowthread::split_direct_2t::decode_stream_padded_with_scratch::<upigz_w5_candidate::CountingSink>
+ 3281 insns | 34 panics | 57 dqu | 11 ups |  0 bzhi |  0 shrx | 13 cmov | 15 cpy | upigz_w5_candidate::cmd_zcat
+ 3253 insns | 31 panics | 49 dqu |  4 ups |  0 bzhi |  0 shrx |  5 cmov |  0 cpy | upigz_integration_candidate::m0_e2e::decode_stream_padded::<&mut upigz_w5_candidate::CountingSink>
+ 3042 insns | 35 panics |  0 dqu | 56 ups |  0 bzhi | 28 shrx | 74 cmov |  5 cpy | <upigz_w5_candidate::highthread::tokens::TokenDecoder>::tables_opt
+ 2971 insns | 20 panics | 21 dqu |  6 ups |  0 bzhi |  2 shrx | 16 cmov |  7 cpy | upigz_w5_candidate::highthread::pipeline::decode_fresh_w5::<false, true, false, false, true>
+ 2885 insns | 32 panics |  0 dqu | 88 ups |  0 bzhi | 33 shrx | 68 cmov | 12 cpy | <upigz_integration_candidate::m3a::tokens::TokenDecoder>::run_tokens_fused_lin_inner_bce
+ 2658 insns | 34 panics |  0 dqu | 85 ups |  0 bzhi | 31 shrx | 66 cmov |  6 cpy | <upigz_w5_candidate::lowthread::tokens_6a::TokenDecoder>::tables_opt
+ 2586 insns | 35 panics |  0 dqu | 85 ups |  0 bzhi | 31 shrx | 66 cmov |  5 cpy | <upigz_w5_candidate::lowthread::tokens_only::TokensOnlyParser>::tables
+ 2582 insns | 35 panics |  0 dqu | 85 ups |  0 bzhi | 31 shrx | 66 cmov |  5 cpy | <upigz_integration_candidate::fast_bce::Decoder>::tables
+ 2571 insns | 23 panics | 39 dqu | 15 ups |  0 bzhi |  0 shrx | 11 cmov | 12 cpy | upigz_w5_candidate::highthread::pipeline::decode_stream_pipelined_w5::<true, true, false, false, true, &mut alloc::vec::Vec<u8>>
+ 2563 insns | 23 panics | 39 dqu | 15 ups |  0 bzhi |  0 shrx | 11 cmov | 10 cpy | upigz_w5_candidate::highthread::pipeline::decode_stream_pipelined_w5::<true, true, false, false, true, &mut upigz_w5_candidate::CountingSink>
+ 2064 insns | 23 panics |  0 dqu | 23 ups |  1 bzhi |  0 shrx | 13 cmov |  2 cpy | upigz_w5_candidate::lowthread::split_direct_2t::decode_fresh_padded_with_stats
+ 2024 insns | 27 panics | 72 dqu | 63 ups |  0 bzhi |  0 shrx |  9 cmov |  5 cpy | std::sys::backtrace::__rust_begin_short_backtrace::<upigz_integration_candidate::m3a::pipeline::decode_stream_padded_flavor_with_scratch<true, &mut upigz_w5_candidate::CountingSink>::{closure#0}::{closure#0}, ()>
+ 1983 insns | 20 panics | 68 dqu | 38 ups |  0 bzhi |  0 shrx |  7 cmov | 20 cpy | upigz_w5_candidate::highthread::pipeline::execute_pipe_item::<true, true, false, true>
+ 1945 insns | 41 panics | 36 dqu | 14 ups |  8 bzhi | 15 shrx | 16 cmov |  4 cpy | <upigz_w5_candidate::lowthread::tokens_6a::TokenDecoder>::body_tokens::<true, false>
+ 1942 insns | 41 panics | 26 dqu |  2 ups |  8 bzhi | 15 shrx |  8 cmov |  0 cpy | <upigz_w5_candidate::highthread::tokens::TokenDecoder>::body_tokens::<true, true, false>
+ 1703 insns | 32 panics |  0 dqu | 67 ups |  0 bzhi | 20 shrx | 52 cmov |  4 cpy | <upigz_integration_candidate::fast_bce::Decoder>::header_ok
+ 1573 insns |  0 panics | 25 dqu |  4 ups |  0 bzhi |  0 shrx |  4 cmov |  1 cpy | upigz_w5_candidate::run_spectest
+ 1560 insns | 42 panics |  0 dqu | 10 ups |  8 bzhi | 15 shrx |  6 cmov |  0 cpy | <upigz_w5_candidate::highthread::tokens::TokenDecoder>::body_tokens::<false, true, false>
+ 1521 insns | 17 panics | 49 dqu | 13 ups |  0 bzhi |  0 shrx | 13 cmov |  1 cpy | upigz_w5_candidate::lowthread::decoupled_spsc_2t::decode_fresh_spsc_sized
+ 1520 insns | 43 panics | 18 dqu | 14 ups |  8 bzhi | 15 shrx | 14 cmov |  4 cpy | <upigz_integration_candidate::m3a::tokens::TokenDecoder>::body_tokens_fused_lin_bce
+ 1520 insns | 43 panics | 18 dqu | 14 ups |  8 bzhi | 15 shrx | 14 cmov |  4 cpy | <upigz_w5_candidate::lowthread::tokens_6a::TokenDecoder>::body_tokens::<false, false>
+ 1477 insns | 12 panics |  0 dqu | 46 ups |  8 bzhi | 15 shrx | 15 cmov |  0 cpy | <upigz_w5_candidate::lowthread::direct_1t::DirectDecoder>::body_u8::<false>
+ 1406 insns | 25 panics |  0 dqu | 26 ups |  8 bzhi | 15 shrx | 20 cmov |  0 cpy | <upigz_w5_candidate::highthread::tokens::TokenDecoder>::body_direct_u8::<true, false, true>
+ 1402 insns | 25 panics |  0 dqu | 26 ups |  8 bzhi | 15 shrx | 20 cmov |  0 cpy | <upigz_w5_candidate::highthread::tokens::TokenDecoder>::body_direct_u8::<true, false, false>
+ 1402 insns | 14 panics |  0 dqu | 54 ups |  0 bzhi |  4 shrx | 44 cmov |  2 cpy | <upigz_w5_candidate::lowthread::direct_1t::DirectDecoder>::tables
+ 1384 insns | 22 panics |  0 dqu | 26 ups |  8 bzhi | 15 shrx | 20 cmov |  0 cpy | <upigz_w5_candidate::lowthread::tokens_6a::TokenDecoder>::body_direct_u8
+ 1310 insns | 32 panics | 32 dqu |  0 ups |  0 bzhi |  0 shrx | 18 cmov | 12 cpy | upigz_integration_candidate::m3a::tokens::replay_u8_fast_bce_direct_crc_stripe

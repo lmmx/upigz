@@ -1,0 +1,11 @@
+tool,wall_ms_med,user_ms_med,sys_ms_med,gbs,rss_mib_med,minflt_med
+igzip 2.31.0,267.02,259.9,7.94,1.005,14.0,718
+libdeflate-gunzip 1.19,366.92,253.17,112.25,0.731,294.7,66298
+rapidgzip 0.16.2 -P1 --verify,372.04,328.22,35.87,0.721,77.8,19465
+rapidgzip 0.16.2 -P4 --verify,358.51,907.34,166.87,0.749,320.2,83101
+upigz unmod zcat 1T,532.76,271.47,261.81,0.504,552.0,141113
+upigz unmod zcat 4T,246.52,685.65,143.49,1.089,258.5,66057
+candidate zcat stream 1T,483.84,415.54,68.31,0.555,88.2,22484
+candidate zcat stream 4T,180.78,419.81,98.75,1.485,124.2,31797
+candidate zcat fresh 1T,566.23,393.81,165.03,0.474,396.1,102012
+candidate zcat fresh 4T,225.44,409.82,237.98,1.19,396.5,102103

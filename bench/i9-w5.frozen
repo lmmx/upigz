@@ -1,0 +1,13 @@
+# bench-i9-w5's freeze (docs/journal/2026-12-27-i9-w5-registration.md). `status draft` lets only a
+# DRY run through. The git objects of what is measured:
+# w5: research/w5_candidate at 2b0bdc7b2e43e4147c214d21737a9ddf136406eb: the closure head
+# 9252e8d9aafaa0d454b8b4419cf27d3d94afbac5's tree with two distance checks fixed and a test for them;
+# w3: research/integration_candidate, the qualified ce34024c93dd55e741837eebf7268f596785c3df's tree;
+# cargo, toolchain: .cargo and rust-toolchain.toml at the same commit as w3.
+# machinery: what bench/i9-w5-digest.sh prints for the recipe, machinery, plan and registration.
+status frozen
+w5 2489e911ca014cb21ed9cf23f42ccc74ce19f220
+w3 8214dcd680ab678a146ca40c05cb01e6cdfd2cc3
+cargo 1854a3f087a94d3d653b4b6e5c832e899b262079
+toolchain 2531363066597da03db142233145f41d1ce1d143
+machinery 248126d58003f0d7f3bee6325698522f9d54f988e488f4c94d3b8a4fa5e69c33
