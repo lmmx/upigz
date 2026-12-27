@@ -1,0 +1,137 @@
+{
+  "schema": "upigz-corpus-split-v2",
+  "frozen_note": "Strictly unseen validation_v2 set. NEVER touched during fitting of frozen_primitive_prices_v2.json. Zero gz_sha256/raw_sha256 overlap with corpus_split.json.",
+  "corpora_dir": "/home/antigravity/upigz-perf-corpora-v2",
+  "corpora": {
+    "val2-docs-12": {
+      "filename": "val2-docs-12.tar.gz",
+      "gz_bytes": 2322742,
+      "gz_sha256": "33e2023646eccc3e4d8eaecbaaaeba1d0a289b1278c9101bf79d7aaab7224640",
+      "raw_bytes": 13199360,
+      "raw_sha256": "ddb88beca98e5db3ac57f11adc8f1b1dccfc1b8899f3aa2e2a1bf0864e56807c",
+      "split": "validation_v2",
+      "description": "disjoint system docs/man tar L6 ~12 MiB",
+      "comp_ratio": 5.6827
+    },
+    "val2-pylib-10": {
+      "filename": "val2-pylib-10.tar.gz",
+      "gz_bytes": 1903805,
+      "gz_sha256": "1a3715da09f3ac96502761f94071305c7ea34a83730759486bc9265f1b479a82",
+      "raw_bytes": 10946560,
+      "raw_sha256": "0cc9754f1ce895ba2341bc32ce9437099c3812caae53b1dcf407dbcfb6c5ad45",
+      "split": "validation_v2",
+      "description": "disjoint C headers & Python 3.12 stdlib tar L6 ~10 MiB",
+      "comp_ratio": 5.7498
+    },
+    "val2-bin-elf-10": {
+      "filename": "val2-bin-elf-10.tar.gz",
+      "gz_bytes": 17668079,
+      "gz_sha256": "0e227de60b4fc4bf635b454684e1669992cc98fb439fb33143bfe6a55982a974",
+      "raw_bytes": 52131840,
+      "raw_sha256": "200790ca6a0f4be7c4a352927dffb8e94c34cceeb3ec75d80be075e30784bb3c",
+      "split": "validation_v2",
+      "description": "disjoint ELF shared libraries tar L6 ~10 MiB (6A extinction)",
+      "comp_ratio": 2.9506
+    },
+    "val2-jsonl-16": {
+      "filename": "val2-jsonl-16.json.gz",
+      "gz_bytes": 3125483,
+      "gz_sha256": "a4efcb59c625b7f1c2ae93629590c9ef0115e319af4c83628f8a9f497615e20f",
+      "raw_bytes": 16777216,
+      "raw_sha256": "65049a5ebfde591f7dfee492ac2d6fdd7c64b10bea6d6d198b810d86303ed07c",
+      "split": "validation_v2",
+      "description": "fresh synthetic telemetry JSONL L6 16 MiB (new seed/schema)",
+      "comp_ratio": 5.3679
+    },
+    "val2-fast-l1-10": {
+      "filename": "val2-fast-l1-10.tar.gz",
+      "gz_bytes": 3506752,
+      "gz_sha256": "596514f23cde132a1105c667c43cd2c21c474b17e4563809ec6a381e36afbf1a",
+      "raw_bytes": 10946560,
+      "raw_sha256": "f814e245c37d28df9ac7cea508a84658d0a5a78c157e65337a2da0296705449d",
+      "split": "validation_v2",
+      "description": "fresh L1 fast deflate ~10 MiB",
+      "comp_ratio": 3.1216
+    },
+    "val2-dense-l9-10": {
+      "filename": "val2-dense-l9-10.json.gz",
+      "gz_bytes": 2562187,
+      "gz_sha256": "7e52029759f13f617cbb9aeb92278692c32f3c8ba86c5376df58a86c8ee8fd54",
+      "raw_bytes": 14680064,
+      "raw_sha256": "962bcfde947962648de4eaeb6f83f326ffb279779d2b1bccb670be406d27b24a",
+      "split": "validation_v2",
+      "description": "fresh L9 dense deflate 14 MiB",
+      "comp_ratio": 5.7295
+    },
+    "val2-stored-6": {
+      "filename": "val2-stored-6.gz",
+      "gz_bytes": 6291959,
+      "gz_sha256": "29712dea633b150b7875fc1dd78532b6c5e2a884374e19ab2e8bfd51aeb8db5e",
+      "raw_bytes": 6291456,
+      "raw_sha256": "3fa13399e43fdae5be1e34debe3020d009bc2cec80a7b5314672e40259515dc7",
+      "split": "validation_v2",
+      "description": "fresh incompressible L0 stored blocks 6 MiB",
+      "comp_ratio": 0.9999
+    },
+    "val2-mixed-stored-dyn-6": {
+      "filename": "val2-mixed-stored-dyn-6.gz",
+      "gz_bytes": 3732084,
+      "gz_sha256": "86f4d86e77854a7dfb81aa220cb36871ec388e50012e6949544e079aaeb8ecec",
+      "raw_bytes": 6291456,
+      "raw_sha256": "1ce92ffdd7918a3e3a1b9559b7a50ab167f2614929566733948ec50912375e38",
+      "split": "validation_v2",
+      "description": "single-member 3 MiB L0 stored + 3 MiB L6 dynamic",
+      "comp_ratio": 1.6858
+    },
+    "val2-multimember-large": {
+      "filename": "val2-multimember-large.gz",
+      "gz_bytes": 2482246,
+      "gz_sha256": "361e16b88918493d4e50666a9014f8cccc7faef865acdc428805685d91eccab7",
+      "raw_bytes": 8388626,
+      "raw_sha256": "326ef08ba960b9133082f901f0d7868df7b44a26bd2a6a6c4eb4f6d66938d287",
+      "split": "validation_v2",
+      "description": "10-member concat incl. 0B, 1B, 17B, fixed, stored, dynamic (~8 MiB raw)",
+      "comp_ratio": 3.3794
+    },
+    "val2-short-bypass-1500k": {
+      "filename": "val2-short-bypass-1500k.tar.gz",
+      "gz_bytes": 1710817,
+      "gz_sha256": "c0610ca41432969e3660d58921ac4f70b3931e1ee182b4b4558044daf8748dcb",
+      "raw_bytes": 5115904,
+      "raw_sha256": "5b70f38847300a97126c49d9c7c3de09776a0902a452cbfabbf73cc9e0c5e182",
+      "split": "validation_v2",
+      "description": "compressed size in [1 MiB, 2 MiB) (t=2 SplitDirect, t=4 Direct1t bypass)",
+      "comp_ratio": 2.9903
+    },
+    "val2-tiny-48k": {
+      "filename": "val2-tiny-48k.json.gz",
+      "gz_bytes": 9549,
+      "gz_sha256": "d8aba5061a6e4e9692f09ddcecfc2525e0159a5f25b8e0c4e26bb4396ec9a19b",
+      "raw_bytes": 49152,
+      "raw_sha256": "7842852f88dd6d27726e7a4ddf71fa7a184d316fbe81ca5bab7948fa270d08b7",
+      "split": "validation_v2",
+      "description": "tiny single-block stream 48 KiB",
+      "comp_ratio": 5.1473
+    },
+    "val2-sub32k-16k": {
+      "filename": "val2-sub32k-16k.json.gz",
+      "gz_bytes": 3347,
+      "gz_sha256": "38daf4aa7b81081bba658195a15ced8e78ee7337b8406c14546ef94a16dc6540",
+      "raw_bytes": 16384,
+      "raw_sha256": "e9624e16e45794ad15679cf18de94a162a3594cddf2e43659ee8f3566c8da244",
+      "split": "validation_v2",
+      "description": "sub-window 16 KiB stream (tests master par_m0 <32 KiB rejection)",
+      "comp_ratio": 4.8951
+    },
+    "val2-large-48m": {
+      "filename": "val2-large-48m.json.gz",
+      "gz_bytes": 9405111,
+      "gz_sha256": "2536fbb2cb6d33a396fa393a3a79ac616b53faa279bebff237069e9dd0e10507",
+      "raw_bytes": 50331648,
+      "raw_sha256": "c61d68ec259795a653e519119ae78cde41e32c23738d19ed3985e671b3a2549d",
+      "split": "validation_v2",
+      "description": "fresh large 48 MiB JSONL L6 stream for wall/drop/active-worker checks",
+      "comp_ratio": 5.3515
+    }
+  }
+}

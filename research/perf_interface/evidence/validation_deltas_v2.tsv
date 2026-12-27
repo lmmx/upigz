@@ -1,0 +1,18 @@
+id	corpus	title	pred_d_ir	obs_d_ir	obs_d_ir_pct	obs_d_d1m	obs_d_lldm	obs_wall_a_ms	obs_wall_b_ms	obs_d_wall_ms	obs_d_wall_pct	classification
+M1	val2-jsonl-16	M0 u16 -> M3a split-lane tokens (val2-jsonl-16, t=4)	-82256180.7	-122715835	-30.81	-618409	-1693570	48.34	26.083	-22.257	-46.04	algorithmic-realized
+M2	val2-jsonl-16	M1 re-decode -> M3a tokens (val2-jsonl-16, t=4)	-66679449.0	-52127586	-15.91	-268694	1835	29.475	23.513	-5.962	-20.23	algorithmic-realized
+M3	val2-jsonl-16	M3a base -> M3a composed (val2-jsonl-16, t=4)	-91945058.4	-79624320	-22.41	-155544	473	30.519	31.751	1.232	4.04	algorithmic-absorbed-by-microarch
+M4	val2-docs-12	W3 m3a t=1 -> W3 fast_bce_direct t=1 (val2-docs-12)	-94818776.0	-100704767	-47.88	-1259745	-41337	33.686	27.353	-6.333	-18.8	algorithmic-realized
+M5	val2-docs-12	W3 fast_bce_direct -> W5 direct_1t (val2-docs-12)	-21043503.6	-21502586	-19.62	-106038	-203297	26.349	17.733	-8.616	-32.7	algorithmic-realized
+M6	val2-jsonl-16	W5 direct_1t stream -> fresh (val2-jsonl-16, t=1)	0.0	-5874856	-5.12	-114895	259156	22.534	29.339	6.805	30.2	machine-realized
+M7	val2-pylib-10	W3 m3a t=2 -> W5 split_direct_2t (val2-pylib-10)	-101531026.2	-101063667	-57.17	-1116177	-213441	22.077	17.195	-4.882	-22.11	algorithmic-realized
+M8	val2-bin-elf-10	W5 ht stream(6A ON)->fresh(6A OFF) (val2-bin-elf-10)	183026152.7	133789259	12.13	1127231	1026892	77.347	93.971	16.624	21.49	algorithmic-realized
+M9a	val2-jsonl-16	W3 m3a fresh t=4 -> w5_candidate fresh t=4 (selected)	0.0	-205	-0.0	-2	3	24.758	23.8	-0.958	-3.87	dispatch-equivalence-verified
+M9b	val2-jsonl-16	w5_candidate fresh(W3)->w5_ht fresh(ablation) t=4	4531860.4	-7087107	-2.76	-362451	6443	22.837	23.478	0.641	2.81	residual-unmodeled
+M10	val2-jsonl-16	W5 split_direct_2t -> decoupled_spsc_2t (jsonl-16)	49451989.9	88136512	75.93	196258	1724	24.14	22.576	-1.564	-6.48	algorithmic-absorbed-by-microarch
+M11	val2-jsonl-16	master fast_u8 safe -> unchecked (val2-jsonl-16, t=1)	0.0	-43230295	-28.48	-435	-25	40.308	38.098	-2.21	-5.48	algorithmic-absorbed-by-microarch
+M12	val2-stored-6	W3 -> W5 repaired_finder (val2-stored-6, t=4)	-799758910.7	-788898461	-94.43	-1223659	37387	96.022	18.138	-77.884	-81.11	algorithmic-realized
+M12b	val2-mixed-stored-dyn-6	W3 -> W5 repaired_finder (val2-mixed-stored-dyn-6)	-344268754.0	-339352530	-87.7	-892251	-51223	53.023	18.621	-34.402	-64.88	algorithmic-realized
+M13	val2-multimember-large	W3 -> W5 dispatch (val2-multimember-large, t=4)	-46333265.9	-347481617	-80.73	-1214424	-16495	92.771	22.47	-70.301	-75.78	algorithmic-realized
+M14a	val2-large-48m	Fresh call_only -> drop_included munmap/TLB (val2-large-48m)	0.0	0	0.0	0	0	39.073	41.611	2.538	6.5	machine-realized
+M14b	wd-64	Fresh call_only -> drop_included munmap/TLB (wd-64)	0.0	0	0.0	0	0	46.088	49.939	3.851	8.36	machine-realized
