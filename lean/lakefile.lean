@@ -24,7 +24,8 @@ lean_lib Upigz where
     `Upigz.RingLinear,
     `Upigz.BackwardPhi,
     `Upigz.StreamIntegrity,
-    `Upigz.Wave5Composition
+    `Upigz.Wave5Composition,
+    `Upigz.BitDecoder
   ]
   leanOptions := #[
     ⟨`autoImplicit, false⟩,

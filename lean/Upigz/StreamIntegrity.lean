@@ -328,6 +328,86 @@ theorem decodeU32LE_encodeU32LE (v : Nat) (hv : v < 2 ^ 32) :
           show 16 ≤ i by omega, show ¬ i - 16 < 8 by omega, show 24 ≤ i by omega,
           show 24 + (i - 24) = i by omega]
 
+/-- Converse round-trip: any 4-byte sequence accepted by `decodeU32LE` re-encodes identically
+    and represents a value strictly below `2^32`. -/
+theorem encodeU32LE_decodeU32LE (bs : List UInt8) (v : Nat)
+    (h : decodeU32LE bs = some v) :
+    encodeU32LE v = bs ∧ v < isizeMod := by
+  match bs with
+  | [b0, b1, b2, b3] =>
+      simp only [decodeU32LE, Option.some.injEq] at h
+      subst h
+      have htb0 : ∀ i, 8 ≤ i → b0.toNat.testBit i = false := fun i hi =>
+        testBit_lt_pow2 b0.toNat 8 i b0.toNat_lt hi
+      have htb1 : ∀ i, 8 ≤ i → b1.toNat.testBit i = false := fun i hi =>
+        testBit_lt_pow2 b1.toNat 8 i b1.toNat_lt hi
+      have htb2 : ∀ i, 8 ≤ i → b2.toNat.testBit i = false := fun i hi =>
+        testBit_lt_pow2 b2.toNat 8 i b2.toNat_lt hi
+      have hbyte : ∀ (x : UInt8) (n : Nat), n = x.toNat → UInt8.ofNat n = x := by
+        intro x n hn; subst hn; exact UInt8.ofNat_toNat
+      have h0 : (b0.toNat ||| (b1.toNat <<< 8) ||| (b2.toNat <<< 16) ||| (b3.toNat <<< 24)) &&& 0xFF
+          = b0.toNat := by
+        apply Nat.eq_of_testBit_eq; intro i
+        rw [Nat.testBit_and, show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, testBit_mask,
+            Nat.testBit_or, Nat.testBit_or, Nat.testBit_or,
+            Nat.testBit_shiftLeft, Nat.testBit_shiftLeft, Nat.testBit_shiftLeft]
+        by_cases hi : i < 8
+        · simp [hi, show ¬ 8 ≤ i by omega, show ¬ 16 ≤ i by omega, show ¬ 24 ≤ i by omega]
+        · simp [hi, htb0 i (Nat.le_of_not_lt hi)]
+      have h1 : ((b0.toNat ||| (b1.toNat <<< 8) ||| (b2.toNat <<< 16) ||| (b3.toNat <<< 24)) >>> 8) &&& 0xFF
+          = b1.toNat := by
+        apply Nat.eq_of_testBit_eq; intro i
+        rw [Nat.testBit_and, show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, testBit_mask,
+            Nat.testBit_shiftRight,
+            Nat.testBit_or, Nat.testBit_or, Nat.testBit_or,
+            Nat.testBit_shiftLeft, Nat.testBit_shiftLeft, Nat.testBit_shiftLeft]
+        by_cases hi : i < 8
+        · simp [hi, htb0 (8 + i) (by omega), show 8 ≤ 8 + i by omega,
+            show ¬ 16 ≤ 8 + i by omega, show ¬ 24 ≤ 8 + i by omega,
+            show 8 + i - 8 = i by omega]
+        · simp [hi, htb1 i (Nat.le_of_not_lt hi)]
+      have h2 : ((b0.toNat ||| (b1.toNat <<< 8) ||| (b2.toNat <<< 16) ||| (b3.toNat <<< 24)) >>> 16) &&& 0xFF
+          = b2.toNat := by
+        apply Nat.eq_of_testBit_eq; intro i
+        rw [Nat.testBit_and, show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, testBit_mask,
+            Nat.testBit_shiftRight,
+            Nat.testBit_or, Nat.testBit_or, Nat.testBit_or,
+            Nat.testBit_shiftLeft, Nat.testBit_shiftLeft, Nat.testBit_shiftLeft]
+        by_cases hi : i < 8
+        · simp [hi, htb0 (16 + i) (by omega), htb1 (16 + i - 8) (by omega),
+            show 8 ≤ 16 + i by omega, show 16 ≤ 16 + i by omega,
+            show ¬ 24 ≤ 16 + i by omega, show 16 + i - 16 = i by omega]
+        · simp [hi, htb2 i (Nat.le_of_not_lt hi)]
+      have h3 : ((b0.toNat ||| (b1.toNat <<< 8) ||| (b2.toNat <<< 16) ||| (b3.toNat <<< 24)) >>> 24) &&& 0xFF
+          = b3.toNat := by
+        apply Nat.eq_of_testBit_eq; intro i
+        rw [Nat.testBit_and, show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, testBit_mask,
+            Nat.testBit_shiftRight,
+            Nat.testBit_or, Nat.testBit_or, Nat.testBit_or,
+            Nat.testBit_shiftLeft, Nat.testBit_shiftLeft, Nat.testBit_shiftLeft]
+        by_cases hi : i < 8
+        · simp [hi, htb0 (24 + i) (by omega), htb1 (24 + i - 8) (by omega),
+            htb2 (24 + i - 16) (by omega),
+            show 8 ≤ 24 + i by omega, show 16 ≤ 24 + i by omega,
+            show 24 ≤ 24 + i by omega, show 24 + i - 24 = i by omega]
+        · simp [hi, testBit_lt_pow2 b3.toNat 8 i b3.toNat_lt (Nat.le_of_not_lt hi)]
+      have hlt : b0.toNat ||| (b1.toNat <<< 8) ||| (b2.toNat <<< 16) ||| (b3.toNat <<< 24) < isizeMod := by
+        have hb0 : b0.toNat < 2 ^ 32 := Nat.lt_of_lt_of_le b0.toNat_lt (by decide)
+        have hb1 : b1.toNat <<< 8 < 2 ^ 32 := by
+          rw [Nat.shiftLeft_eq]
+          exact Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right b1.toNat_lt (by decide)) (by decide)
+        have hb2 : b2.toNat <<< 16 < 2 ^ 32 := by
+          rw [Nat.shiftLeft_eq]
+          exact Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right b2.toNat_lt (by decide)) (by decide)
+        have hb3 : b3.toNat <<< 24 < 2 ^ 32 := by
+          rw [Nat.shiftLeft_eq]
+          exact Nat.mul_lt_mul_of_pos_right b3.toNat_lt (by decide)
+        exact Nat.or_lt_two_pow (Nat.or_lt_two_pow (Nat.or_lt_two_pow hb0 hb1) hb2) hb3
+      refine ⟨?_, hlt⟩
+      simp only [encodeU32LE, hbyte b0 _ h0, hbyte b1 _ h1, hbyte b2 _ h2, hbyte b3 _ h3]
+  | [] | [_] | [_, _] | [_, _, _] | _ :: _ :: _ :: _ :: _ :: _ =>
+      simp [decodeU32LE] at h
+
 /-- Encode an 8-byte gzip trailer (`CRC32_LE ++ ISIZE_LE`). -/
 def encodeTrailer (crc : BitVec 32) (sz : Nat) : List UInt8 :=
   encodeU32LE crc.toNat ++ encodeU32LE sz
@@ -350,6 +430,29 @@ theorem parseTrailer_encodeTrailer (crc : BitVec 32) (sz : Nat) (hsz : sz < isiz
       List.take_left' hlen4, List.drop_left' hlen4,
       decodeU32LE_encodeU32LE crc.toNat crc.isLt, decodeU32LE_encodeU32LE sz hsz]
   simp [BitVec.ofNat_toNat]
+
+/-- Converse round-trip: any 8-byte sequence accepted by `parseTrailer` re-encodes identically
+    and yields a size strictly below `2^32`. -/
+theorem encodeTrailer_parseTrailer (bs : List UInt8) (crc : BitVec 32) (sz : Nat)
+    (h : parseTrailer bs = some (crc, sz)) :
+    encodeTrailer crc sz = bs ∧ sz < isizeMod := by
+  unfold parseTrailer at h
+  split at h
+  · match hc : decodeU32LE (bs.take 4), hs : decodeU32LE (bs.drop 4) with
+    | some c, some s =>
+        rw [hc, hs] at h
+        simp only [Option.some.injEq, Prod.mk.injEq] at h
+        obtain ⟨hcrc, hsz⟩ := h
+        obtain ⟨henc_c, hlt_c⟩ := encodeU32LE_decodeU32LE (bs.take 4) c hc
+        obtain ⟨henc_s, hlt_s⟩ := encodeU32LE_decodeU32LE (bs.drop 4) s hs
+        have hcrc_nat : crc.toNat = c := by
+          rw [← hcrc, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt_c]
+        refine ⟨?_, hsz ▸ hlt_s⟩
+        unfold encodeTrailer
+        rw [hcrc_nat, ← hsz, henc_c, henc_s, List.take_append_drop]
+    | some _, none => rw [hc, hs] at h; simp at h
+    | none, _ => rw [hc] at h; simp at h
+  · simp at h
 
 /-- Any truncated trailer (`< 8` bytes) is rejected. -/
 theorem parseTrailer_short_none (bs : List UInt8) (hshort : bs.length < 8) :
@@ -483,5 +586,67 @@ theorem decodeAllMembers_rejects_trailing_garbage (md : MemberDecoder)
       rw [decodeAllMembers_cons md m _ p h1,
           ih (fun pre' post' m' p' heq => hstep ((m, p) :: pre') post' m' p' (by simp [heq]))]
       simp
+
+/-- A single-member decoder whose framing is self-delimiting: decoding a complete member `m`
+    produces the same payload and leaves any appended bytes `rest` untouched. -/
+structure SelfDelimitingMemberDecoder extends MemberDecoder where
+  selfDelimiting : ∀ m p rest,
+    decodeOne m = some (p, []) → decodeOne (m ++ rest) = some (p, rest)
+
+/-- Multi-member exact decoding, CRC-32 combine, and `ISIZE` fold derived purely from
+    per-member validity via `SelfDelimitingMemberDecoder.selfDelimiting`. -/
+theorem decodeAllMembers_list_exact_sd (md : SelfDelimitingMemberDecoder)
+    (members : List (List UInt8 × List UInt8))
+    (hvalid : ∀ mp ∈ members, md.decodeOne mp.1 = some (mp.2, [])) :
+    decodeAllMembers md.toMemberDecoder (members.map Prod.fst).flatten
+        = some (members.map Prod.snd).flatten ∧
+      (members.foldl (fun (acc : BitVec 32 × Nat) mp =>
+          (crcCombine acc.1 (crc32 mp.2) mp.2.length, acc.2 + mp.2.length)) (0#32, 0)).1
+        = crc32 (members.map Prod.snd).flatten ∧
+      members.foldl (fun acc mp => (acc + isize mp.2) % isizeMod) 0
+        = isize (members.map Prod.snd).flatten :=
+  decodeAllMembers_list_exact md.toMemberDecoder members fun _ post m p heq =>
+    md.selfDelimiting m p (post.map Prod.fst).flatten
+      (hvalid (m, p) (by rw [heq]; simp))
+
+/-- Any trailing non-empty garbage rejected by a self-delimiting member decoder causes
+    `decodeAllMembers` to reject the entire stream. -/
+theorem decodeAllMembers_rejects_trailing_garbage_sd (md : SelfDelimitingMemberDecoder)
+    (members : List (List UInt8 × List UInt8)) (garbage : List UInt8)
+    (hgarbage_ne : garbage ≠ [])
+    (hgarbage_bad : md.decodeOne garbage = none)
+    (hvalid : ∀ mp ∈ members, md.decodeOne mp.1 = some (mp.2, [])) :
+    decodeAllMembers md.toMemberDecoder ((members.map Prod.fst).flatten ++ garbage) = none :=
+  decodeAllMembers_rejects_trailing_garbage md.toMemberDecoder members garbage
+    hgarbage_ne hgarbage_bad fun _ post m p heq => by
+      rw [List.append_assoc]
+      exact md.selfDelimiting m p ((post.map Prod.fst).flatten ++ garbage)
+        (hvalid (m, p) (by rw [heq]; simp))
+
+/-- A self-delimiting member decoder that additionally guarantees every accepted member ends
+    with an 8-byte RFC 1952 trailer verified against the emitted payload. -/
+structure VerifiedMemberDecoder extends SelfDelimitingMemberDecoder where
+  trailerSound : ∀ bs payload rem,
+    decodeOne bs = some (payload, rem) →
+    ∃ raw trailer,
+      bs = raw ++ rem ∧
+      8 ≤ raw.length ∧
+      parseTrailer (raw.drop (raw.length - 8)) = some trailer ∧
+      verifyTrailer payload trailer = true
+
+/-- Every member accepted by a `VerifiedMemberDecoder` carries a parsed 8-byte trailer whose
+    `CRC32` and `ISIZE` fields exactly match the emitted payload. -/
+theorem VerifiedMemberDecoder.trailer_matches (md : VerifiedMemberDecoder)
+    (bs payload rem : List UInt8)
+    (h : md.decodeOne bs = some (payload, rem)) :
+    ∃ raw trailer,
+      bs = raw ++ rem ∧
+      8 ≤ raw.length ∧
+      parseTrailer (raw.drop (raw.length - 8)) = some trailer ∧
+      trailer.1 = crc32 payload ∧
+      trailer.2 = isize payload := by
+  obtain ⟨raw, ⟨crc, sz⟩, hsplit, hlen, hparse, hverify⟩ := md.trailerSound bs payload rem h
+  exact ⟨raw, (crc, sz), hsplit, hlen, hparse,
+    (verifyTrailer_eq_true_iff payload crc sz).mp hverify⟩
 
 end Upigz.StreamIntegrity

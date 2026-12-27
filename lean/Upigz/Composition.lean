@@ -1248,6 +1248,55 @@ theorem fallback_merge_resolve_exact (d : BlockDecoder)
   simp only [Option.bind_some]
   exact resolveLZ77_append_eobFree syms₁ syms₂ W heob
 
+/-- `endPos` is the end of the final (`bfinal = true`) block reached from `start`. -/
+def isFinalBoundary (d : BlockDecoder) (start endPos : Nat) : Prop :=
+  ∃ q bt syms, isTrueBoundary d start q ∧ d.step q = some (endPos, true, bt, syms)
+
+/-- Every successful final `decodeUntilStop` ends at a final block boundary. -/
+theorem decodeUntilStop_final_spec (d : BlockDecoder) (start p stop endPos : Nat)
+    (syms : List LZ77Symbol)
+    (hp : isTrueBoundary d start p)
+    (hdec : decodeUntilStop d p stop = some (endPos, true, syms)) :
+    isFinalBoundary d start endPos :=
+  decodeUntilStop_ind d stop
+    (fun q e f _ => f = true → isTrueBoundary d start q → isFinalBoundary d start e)
+    (fun _ _ hf => by cases hf)
+    (fun q next bt bsyms _ hs _ hq => ⟨q, bt, bsyms, hq, hs⟩)
+    (fun _ _ _ _ _ _ _ _ hs _ ih hf hq => ih hf (isTrueBoundary.step hq hs))
+    p endPos true syms hdec rfl hp
+
+/-- Raising the stop position past a `bfinal = true` end position leaves the decode unchanged. -/
+theorem decodeUntilStop_final_stop_ge (d : BlockDecoder) (p s₁ s₂ endPos : Nat)
+    (syms : List LZ77Symbol)
+    (hdec : decodeUntilStop d p s₁ = some (endPos, true, syms))
+    (hle : endPos ≤ s₂) :
+    decodeUntilStop d p s₂ = some (endPos, true, syms) :=
+  decodeUntilStop_ind d s₁
+    (fun q e f sy => f = true → e ≤ s₂ → decodeUntilStop d q s₂ = some (e, true, sy))
+    (fun _ _ hf => by cases hf)
+    (fun q next bt bsyms _ hs _ hele => by
+      have hlt := d.progress q next true bt bsyms hs
+      rw [decodeUntilStop, dite_eq_right (by omega : ¬ q ≥ s₂)]
+      split
+      · rename_i h'; rw [hs] at h'; contradiction
+      · rename_i _ _ _ h'
+        rw [hs] at h'; simp only [Option.some.injEq, Prod.mk.injEq] at h'
+        obtain ⟨rfl, _, rfl, rfl⟩ := h'; rfl
+      · rename_i _ _ _ h'; rw [hs] at h'; simp at h')
+    (fun q next bt bsyms e f rest _ hs hrec ih hf hele => by
+      subst hf
+      have hlt := d.progress q next false bt bsyms hs
+      have hmono := decodeUntilStop_mono d next s₁ e true rest hrec
+      rw [decodeUntilStop, dite_eq_right (by omega : ¬ q ≥ s₂)]
+      split
+      · rename_i h'; rw [hs] at h'; contradiction
+      · rename_i _ _ _ h'; rw [hs] at h'; simp at h'
+      · rename_i nx' bt' sy' h'
+        rw [hs] at h'; simp only [Option.some.injEq, Prod.mk.injEq] at h'
+        obtain ⟨rfl, _, rfl, rfl⟩ := h'
+        rw [ih rfl hele])
+    p endPos true syms hdec rfl hle
+
 /-- **Pipeline soundness by induction over candidate starts.** -/
 def runChunked (d : BlockDecoder) (p : Nat) :
     List Nat → Option (Nat × Bool × List LZ77Symbol)
@@ -1261,6 +1310,47 @@ def runChunked (d : BlockDecoder) (p : Nat) :
           | none => none
           | some (endFinal, fin, symsRest) => some (endFinal, fin, syms ++ symsRest)
 
+/-- Full pipeline soundness covering both non-final (`fin = false`) and final (`fin = true`)
+    stream termination: `endFinal` is a true (or final) boundary, and the concatenated symbol
+    stream equals direct sequential decoding to `endFinal`. -/
+theorem pipeline_soundness_full (d : BlockDecoder) (start : Nat) :
+    ∀ (cs : List Nat) (p endFinal : Nat) (fin : Bool) (syms : List LZ77Symbol),
+      isTrueBoundary d start p →
+      runChunked d p cs = some (endFinal, fin, syms) →
+      (if fin then isFinalBoundary d start endFinal else isTrueBoundary d start endFinal) ∧
+        decodeUntilStop d p endFinal = some (endFinal, fin, syms)
+  | [], p, endFinal, fin, syms, hp, hrun => by
+      simp only [runChunked, Option.some.injEq, Prod.mk.injEq] at hrun
+      obtain ⟨rfl, rfl, rfl⟩ := hrun
+      exact ⟨hp, by rw [decodeUntilStop, dite_eq_left (Nat.le_refl p)]⟩
+  | s :: rest, p, endFinal, fin, syms, hp, hrun => by
+      unfold runChunked at hrun
+      cases hdec : decodeUntilStop d p s with
+      | none => simp [hdec] at hrun
+      | some r =>
+          obtain ⟨endPos, bf, syms₁⟩ := r
+          cases bf with
+          | true =>
+              simp only [hdec, Option.some.injEq, Prod.mk.injEq] at hrun
+              obtain ⟨rfl, rfl, rfl⟩ := hrun
+              exact ⟨decodeUntilStop_final_spec d start p s endPos syms₁ hp hdec,
+                decodeUntilStop_final_stop_ge d p s endPos endPos syms₁ hdec (Nat.le_refl _)⟩
+          | false =>
+              simp only [hdec] at hrun
+              cases htail : runChunked d endPos rest with
+              | none => simp [htail] at hrun
+              | some r2 =>
+                  obtain ⟨eF, finF, symsRest⟩ := r2
+                  simp only [htail, Option.some.injEq, Prod.mk.injEq] at hrun
+                  obtain ⟨rfl, rfl, rfl⟩ := hrun
+                  obtain ⟨hendP, _⟩ :=
+                    decodeUntilStop_boundary_spec d start p s endPos syms₁ hp hdec
+                  obtain ⟨hendF, hdecRest⟩ :=
+                    pipeline_soundness_full d start rest endPos eF finF symsRest hendP htail
+                  have hle := decodeUntilStop_mono d endPos eF eF finF symsRest hdecRest
+                  exact ⟨hendF,
+                    fallback_merge_exact d p s endPos eF eF finF syms₁ symsRest hdec hle hdecRest⟩
+
 /-- Every chunk boundary accepted by `runChunked` is a true boundary, and the final symbol
     stream equals direct sequential decoding to `endFinal` (regardless of false positives in
     `cs`). -/
@@ -1269,33 +1359,431 @@ theorem pipeline_soundness_by_induction (d : BlockDecoder) (start : Nat) :
       isTrueBoundary d start p →
       runChunked d p cs = some (endFinal, false, syms) →
       isTrueBoundary d start endFinal ∧
-        decodeUntilStop d p endFinal = some (endFinal, false, syms)
-  | [], p, endFinal, syms, hp, hrun => by
+        decodeUntilStop d p endFinal = some (endFinal, false, syms) :=
+  fun cs p endFinal syms hp hrun =>
+    pipeline_soundness_full d start cs p endFinal false syms hp hrun
+
+/-- A `BlockDecoder` whose emitted per-block symbol lists are EOB-free, contain only non-empty
+    match references (`len ≥ 1`), and have back-reference distances within DEFLATE's 32 KiB
+    window (`dist ≤ 32768`). -/
+structure WellFormedBlockDecoder extends BlockDecoder where
+  eobFree : ∀ p next bf bt syms,
+    step p = some (next, bf, bt, syms) → ∀ x ∈ syms, x ≠ .endOfBlock
+  nonEmpty : ∀ p next bf bt syms,
+    step p = some (next, bf, bt, syms) → nonEmptyRefs syms
+  distsValid : ∀ p next bf bt syms,
+    step p = some (next, bf, bt, syms) → distsWithinLZ77 window syms
+
+theorem decodeUntilStop_eobFree (d : WellFormedBlockDecoder)
+    (p stop endPos : Nat) (fin : Bool) (syms : List LZ77Symbol)
+    (hdec : decodeUntilStop d.toBlockDecoder p stop = some (endPos, fin, syms)) :
+    ∀ x ∈ syms, x ≠ .endOfBlock :=
+  decodeUntilStop_ind d.toBlockDecoder stop
+    (fun _ _ _ sy => ∀ x ∈ sy, x ≠ .endOfBlock)
+    (fun _ _ _ hx => nomatch hx)
+    (fun q next bt bsyms _ hs => d.eobFree q next true bt bsyms hs)
+    (fun q next bt bsyms _ _ rest _ hs _ ih x hx => by
+      rcases List.mem_append.mp hx with h1 | h2
+      · exact d.eobFree q next false bt bsyms hs x h1
+      · exact ih x h2)
+    p endPos fin syms hdec
+
+theorem decodeUntilStop_nonEmpty (d : WellFormedBlockDecoder)
+    (p stop endPos : Nat) (fin : Bool) (syms : List LZ77Symbol)
+    (hdec : decodeUntilStop d.toBlockDecoder p stop = some (endPos, fin, syms)) :
+    nonEmptyRefs syms :=
+  decodeUntilStop_ind d.toBlockDecoder stop
+    (fun _ _ _ sy => nonEmptyRefs sy)
+    (fun _ _ _ _ hm => nomatch hm)
+    (fun q next bt bsyms _ hs => d.nonEmpty q next true bt bsyms hs)
+    (fun q next bt bsyms _ _ rest _ hs _ ih len dist hm => by
+      rcases List.mem_append.mp hm with h1 | h2
+      · exact d.nonEmpty q next false bt bsyms hs len dist h1
+      · exact ih len dist h2)
+    p endPos fin syms hdec
+
+theorem decodeUntilStop_distsValid (d : WellFormedBlockDecoder)
+    (p stop endPos : Nat) (fin : Bool) (syms : List LZ77Symbol)
+    (hdec : decodeUntilStop d.toBlockDecoder p stop = some (endPos, fin, syms)) :
+    distsWithinLZ77 window syms :=
+  decodeUntilStop_ind d.toBlockDecoder stop
+    (fun _ _ _ sy => distsWithinLZ77 window sy)
+    (fun _ _ _ _ hm => nomatch hm)
+    (fun q next bt bsyms _ hs => d.distsValid q next true bt bsyms hs)
+    (fun q next bt bsyms _ _ rest _ hs _ ih len dist hm => by
+      rcases List.mem_append.mp hm with h1 | h2
+      · exact d.distsValid q next false bt bsyms hs len dist h1
+      · exact ih len dist h2)
+    p endPos fin syms hdec
+
+theorem runChunked_eobFree (d : WellFormedBlockDecoder) :
+    ∀ (cs : List Nat) (p endFinal : Nat) (fin : Bool) (syms : List LZ77Symbol),
+      runChunked d.toBlockDecoder p cs = some (endFinal, fin, syms) →
+      ∀ x ∈ syms, x ≠ .endOfBlock
+  | [], _, _, _, _, hrun, _, hx => by
       simp only [runChunked, Option.some.injEq, Prod.mk.injEq] at hrun
-      obtain ⟨rfl, _, rfl⟩ := hrun
-      exact ⟨hp, by rw [decodeUntilStop, dite_eq_left (Nat.le_refl p)]⟩
-  | s :: rest, p, endFinal, syms, hp, hrun => by
+      obtain ⟨_, _, rfl⟩ := hrun; nomatch hx
+  | s :: rest, p, endFinal, fin, syms, hrun, x, hx => by
       unfold runChunked at hrun
-      cases hdec : decodeUntilStop d p s with
+      cases hdec : decodeUntilStop d.toBlockDecoder p s with
       | none => simp [hdec] at hrun
       | some r =>
           obtain ⟨endPos, bf, syms₁⟩ := r
           cases bf with
-          | true => simp [hdec] at hrun
+          | true =>
+              simp only [hdec, Option.some.injEq, Prod.mk.injEq] at hrun
+              obtain ⟨_, _, rfl⟩ := hrun
+              exact decodeUntilStop_eobFree d p s endPos true syms₁ hdec x hx
           | false =>
               simp only [hdec] at hrun
-              cases htail : runChunked d endPos rest with
+              cases htail : runChunked d.toBlockDecoder endPos rest with
               | none => simp [htail] at hrun
               | some r2 =>
-                  obtain ⟨eF, fin, symsRest⟩ := r2
+                  obtain ⟨eF, finF, symsRest⟩ := r2
                   simp only [htail, Option.some.injEq, Prod.mk.injEq] at hrun
-                  obtain ⟨rfl, rfl, rfl⟩ := hrun
-                  obtain ⟨hendP, _⟩ :=
-                    decodeUntilStop_boundary_spec d start p s endPos syms₁ hp hdec
-                  obtain ⟨hendF, hdecRest⟩ :=
-                    pipeline_soundness_by_induction d start rest endPos eF symsRest hendP htail
-                  have hle := decodeUntilStop_mono d endPos eF eF false symsRest hdecRest
-                  exact ⟨hendF,
-                    fallback_merge_exact d p s endPos eF eF false syms₁ symsRest hdec hle hdecRest⟩
+                  obtain ⟨_, _, rfl⟩ := hrun
+                  rcases List.mem_append.mp hx with h1 | h2
+                  · exact decodeUntilStop_eobFree d p s endPos false syms₁ hdec x h1
+                  · exact runChunked_eobFree d rest endPos eF finF symsRest htail x h2
+
+theorem runChunked_nonEmpty (d : WellFormedBlockDecoder) :
+    ∀ (cs : List Nat) (p endFinal : Nat) (fin : Bool) (syms : List LZ77Symbol),
+      runChunked d.toBlockDecoder p cs = some (endFinal, fin, syms) →
+      nonEmptyRefs syms
+  | [], _, _, _, _, hrun, _, _, hm => by
+      simp only [runChunked, Option.some.injEq, Prod.mk.injEq] at hrun
+      obtain ⟨_, _, rfl⟩ := hrun; nomatch hm
+  | s :: rest, p, endFinal, fin, syms, hrun, len, dist, hm => by
+      unfold runChunked at hrun
+      cases hdec : decodeUntilStop d.toBlockDecoder p s with
+      | none => simp [hdec] at hrun
+      | some r =>
+          obtain ⟨endPos, bf, syms₁⟩ := r
+          cases bf with
+          | true =>
+              simp only [hdec, Option.some.injEq, Prod.mk.injEq] at hrun
+              obtain ⟨_, _, rfl⟩ := hrun
+              exact decodeUntilStop_nonEmpty d p s endPos true syms₁ hdec len dist hm
+          | false =>
+              simp only [hdec] at hrun
+              cases htail : runChunked d.toBlockDecoder endPos rest with
+              | none => simp [htail] at hrun
+              | some r2 =>
+                  obtain ⟨eF, finF, symsRest⟩ := r2
+                  simp only [htail, Option.some.injEq, Prod.mk.injEq] at hrun
+                  obtain ⟨_, _, rfl⟩ := hrun
+                  rcases List.mem_append.mp hm with h1 | h2
+                  · exact decodeUntilStop_nonEmpty d p s endPos false syms₁ hdec len dist h1
+                  · exact runChunked_nonEmpty d rest endPos eF finF symsRest htail len dist h2
+
+theorem runChunked_distsValid (d : WellFormedBlockDecoder) :
+    ∀ (cs : List Nat) (p endFinal : Nat) (fin : Bool) (syms : List LZ77Symbol),
+      runChunked d.toBlockDecoder p cs = some (endFinal, fin, syms) →
+      distsWithinLZ77 window syms
+  | [], _, _, _, _, hrun, _, _, hm => by
+      simp only [runChunked, Option.some.injEq, Prod.mk.injEq] at hrun
+      obtain ⟨_, _, rfl⟩ := hrun; nomatch hm
+  | s :: rest, p, endFinal, fin, syms, hrun, len, dist, hm => by
+      unfold runChunked at hrun
+      cases hdec : decodeUntilStop d.toBlockDecoder p s with
+      | none => simp [hdec] at hrun
+      | some r =>
+          obtain ⟨endPos, bf, syms₁⟩ := r
+          cases bf with
+          | true =>
+              simp only [hdec, Option.some.injEq, Prod.mk.injEq] at hrun
+              obtain ⟨_, _, rfl⟩ := hrun
+              exact decodeUntilStop_distsValid d p s endPos true syms₁ hdec len dist hm
+          | false =>
+              simp only [hdec] at hrun
+              cases htail : runChunked d.toBlockDecoder endPos rest with
+              | none => simp [htail] at hrun
+              | some r2 =>
+                  obtain ⟨eF, finF, symsRest⟩ := r2
+                  simp only [htail, Option.some.injEq, Prod.mk.injEq] at hrun
+                  obtain ⟨_, _, rfl⟩ := hrun
+                  rcases List.mem_append.mp hm with h1 | h2
+                  · exact decodeUntilStop_distsValid d p s endPos false syms₁ hdec len dist h1
+                  · exact runChunked_distsValid d rest endPos eF finF symsRest htail len dist h2
+
+/-- `fallback_merge_resolve_exact` for a `WellFormedBlockDecoder`, with no manual EOB-freeness
+    hypothesis. -/
+theorem fallback_merge_resolve_wellFormed (d : WellFormedBlockDecoder)
+    (p s endPos s₂ end₂ : Nat) (fin₂ : Bool) (syms₁ syms₂ : List LZ77Symbol)
+    (W : List UInt8)
+    (h1 : decodeUntilStop d.toBlockDecoder p s = some (endPos, false, syms₁))
+    (hle : endPos ≤ s₂)
+    (h2 : decodeUntilStop d.toBlockDecoder endPos s₂ = some (end₂, fin₂, syms₂)) :
+    (decodeUntilStop d.toBlockDecoder p s₂).bind (fun (_, _, syms) => resolveLZ77 syms W) =
+      (resolveLZ77 syms₁ W).bind (fun out₁ => resolveLZ77 syms₂ out₁) :=
+  fallback_merge_resolve_exact d.toBlockDecoder p s endPos s₂ end₂ fin₂ syms₁ syms₂ W h1 hle h2
+    (decodeUntilStop_eobFree d p s endPos false syms₁ h1)
+
+/-- Exact `resolveLZ77` agreement between chunked decoding and direct sequential decoding for
+    any `WellFormedBlockDecoder` (both `fin = false` and `fin = true`). -/
+theorem pipeline_resolveLZ77_exact (d : WellFormedBlockDecoder) (start : Nat)
+    (cs : List Nat) (p endFinal : Nat) (fin : Bool) (syms : List LZ77Symbol)
+    (W : List UInt8)
+    (hp : isTrueBoundary d.toBlockDecoder start p)
+    (hrun : runChunked d.toBlockDecoder p cs = some (endFinal, fin, syms)) :
+    (decodeUntilStop d.toBlockDecoder p endFinal).bind (fun (_, _, s) => resolveLZ77 s W) =
+      resolveLZ77 syms W := by
+  rw [(pipeline_soundness_full d.toBlockDecoder start cs p endFinal fin syms hp hrun).2]
+  rfl
+
+/-- Step-wise `resolveLZ77` composition across a non-final chunk step of `runChunked`. -/
+theorem runChunked_resolveLZ77_cons (d : WellFormedBlockDecoder)
+    (p s endPos endFinal : Nat) (fin : Bool) (syms₁ symsRest : List LZ77Symbol)
+    (rest : List Nat) (W : List UInt8)
+    (h1 : decodeUntilStop d.toBlockDecoder p s = some (endPos, false, syms₁))
+    (h2 : runChunked d.toBlockDecoder endPos rest = some (endFinal, fin, symsRest)) :
+    (runChunked d.toBlockDecoder p (s :: rest)).bind (fun (_, _, syms) => resolveLZ77 syms W) =
+      (resolveLZ77 syms₁ W).bind (fun out₁ => resolveLZ77 symsRest out₁) := by
+  simp only [runChunked, h1, h2, Option.bind_some]
+  exact resolveLZ77_append_eobFree syms₁ symsRest W
+    (decodeUntilStop_eobFree d p s endPos false syms₁ h1)
+
+private theorem resolve_append_eobFree {α : Type} [Inhabited α] :
+    ∀ (xs ys : List (Sym α)) (acc : List α),
+      (∀ x ∈ xs, x ≠ .endOfBlock) →
+      resolve (xs ++ ys) acc = (resolve xs acc).bind (fun out => resolve ys out)
+  | [], _, _, _ => rfl
+  | .endOfBlock :: _, _, _, heob => absurd rfl (heob .endOfBlock List.mem_cons_self)
+  | .literal b :: rest, ys, acc, heob => by
+      simp only [List.cons_append, resolve]
+      exact resolve_append_eobFree rest ys (acc ++ [b])
+        (fun x hx => heob x (List.mem_cons_of_mem _ hx))
+  | .reference len dist :: rest, ys, acc, heob => by
+      simp only [List.cons_append, resolve]
+      split
+      · rfl
+      · exact resolve_append_eobFree rest ys _
+          (fun x hx => heob x (List.mem_cons_of_mem _ hx))
+
+private theorem liftSyms_append {n : Nat} (xs ys : List LZ77Symbol) :
+    liftSyms n (xs ++ ys) = liftSyms n xs ++ liftSyms n ys := by
+  simp [liftSyms, List.map_append]
+
+private theorem liftSyms_eobFree {n : Nat} (xs : List LZ77Symbol)
+    (heob : ∀ x ∈ xs, x ≠ .endOfBlock) :
+    ∀ x ∈ liftSyms n xs, x ≠ .endOfBlock := by
+  intro x hx
+  unfold liftSyms at hx
+  obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
+  obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hy
+  cases z with
+  | literal _ => simp [ofLZ77, Sym.map]
+  | reference _ _ => simp [ofLZ77, Sym.map]
+  | endOfBlock => exact absurd rfl (heob .endOfBlock hz)
+
+private theorem resolve_botFree {n : Nat} :
+    ∀ (syms : List (Sym (WindowSym n))) (acc out : List (WindowSym n)),
+      (∀ s, .literal s ∈ syms → s ≠ .bot) →
+      (∀ s ∈ acc, s ≠ .bot) →
+      resolve syms acc = some out →
+      ∀ s ∈ out, s ≠ .bot
+  | [], acc, out, _, hacc, hres => by
+      simp [resolve] at hres; subst hres; exact hacc
+  | .endOfBlock :: _, acc, out, _, hacc, hres => by
+      simp [resolve] at hres; subst hres; exact hacc
+  | .literal b :: rest, acc, out, hsyms, hacc, hres => by
+      simp only [resolve] at hres
+      apply resolve_botFree rest (acc ++ [b]) out
+        (fun s hs => hsyms s (List.mem_cons_of_mem _ hs)) _ hres
+      intro s hs
+      rcases List.mem_append.mp hs with h1 | h2
+      · exact hacc s h1
+      · simp only [List.mem_singleton] at h2
+        subst h2; exact hsyms s List.mem_cons_self
+  | .reference len dist :: rest, acc, out, hsyms, hacc, hres => by
+      simp only [resolve] at hres
+      split at hres
+      · contradiction
+      · rename_i hbad
+        have hd : dist ≠ 0 ∧ dist ≤ acc.length := by
+          simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, not_or, Nat.not_lt] at hbad
+          exact hbad
+        apply resolve_botFree rest _ out
+          (fun s hs => hsyms s (List.mem_cons_of_mem _ hs)) _ hres
+        intro s hs
+        rcases List.mem_append.mp hs with h1 | h2
+        · exact hacc s h1
+        · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp h2
+          have hlt : acc.length - dist + i.val % dist < acc.length := by
+            have := Nat.mod_lt i.val (Nat.pos_of_ne_zero hd.1); omega
+          rw [getElem!_pos acc _ hlt]
+          exact hacc _ (List.getElem_mem hlt)
+
+private def totalEval {n : Nat} (W : List UInt8) : WindowSym n → UInt8
+  | .bot => 0
+  | .byte b => b
+  | .ref w => W[w.val]!
+
+/-- Relation certifying that a single EOB-free, distance-bounded LZ77 chunk resolves from
+    `initWindow n` to a `WindowMap n`. -/
+def chunkWindowMap (n : Nat) (c : List LZ77Symbol) (Φ : WindowMap n) : Prop :=
+  distsWithinLZ77 n c ∧
+  (∀ x ∈ c, x ≠ .endOfBlock) ∧
+  ∃ (out : List (WindowSym n)) (h : n ≤ out.length),
+    resolve (liftSyms n c) (initWindow n) = some out ∧
+    extractWindow out h = Φ
+
+theorem chunkWindowMap_isBotFree {n : Nat} {c : List LZ77Symbol} {Φ : WindowMap n}
+    (hc : chunkWindowMap n c Φ) : Φ.isBotFree := by
+  obtain ⟨_, _, out, hlen, hres, hex⟩ := hc
+  have hbot : ∀ s ∈ out, s ≠ .bot :=
+    resolve_botFree (liftSyms n c) (initWindow n) out
+      (fun s hs => by
+        unfold liftSyms at hs
+        obtain ⟨y, _, hy⟩ := List.mem_map.mp hs
+        cases y with
+        | literal _ => simp only [Sym.map, Sym.literal.injEq] at hy; subst hy; simp
+        | reference _ _ => simp [Sym.map] at hy
+        | endOfBlock => simp [Sym.map] at hy)
+      (fun s hs => by
+        obtain ⟨w, rfl⟩ := List.mem_ofFn.mp hs; simp)
+      hres
+  intro j
+  rw [← hex]
+  exact hbot _ (List.getElem_mem (by omega))
+
+/-- Composing two certified chunks yields the monoid product `Φ₂.comp Φ₁` (`Φ₂ * Φ₁`). -/
+theorem chunkWindowMap_append {n : Nat} {c₁ c₂ : List LZ77Symbol} {Φ₁ Φ₂ : WindowMap n}
+    (h1 : chunkWindowMap n c₁ Φ₁) (h2 : chunkWindowMap n c₂ Φ₂) :
+    chunkWindowMap n (c₁ ++ c₂) (Φ₂.comp Φ₁) := by
+  obtain ⟨hd₁, he₁, out₁, hlen₁, hr₁, hx₁⟩ := h1
+  obtain ⟨hd₂, he₂, out₂, hlen₂, hr₂, hx₂⟩ := h2
+  refine ⟨?_, ?_, ?_⟩
+  · intro len dist hm
+    rcases List.mem_append.mp hm with h | h
+    · exact hd₁ len dist h
+    · exact hd₂ len dist h
+  · intro x hx
+    rcases List.mem_append.mp hx with h | h
+    · exact he₁ x h
+    · exact he₂ x h
+  · obtain ⟨hres_comp, hex_comp⟩ := resolve_compose_extractWindow Φ₁ c₂ out₂ hr₂ hlen₂
+    let P := out₁.take (out₁.length - n)
+    let out₂' := out₂.map (WindowSym.subst Φ₁)
+    refine ⟨P ++ out₂', by simp [out₂']; omega, ?_, ?_⟩
+    · rw [liftSyms_append, resolve_append_eobFree _ _ _ (liftSyms_eobFree c₁ he₁),
+        hr₁, Option.bind_some, continuation_depends_only_on_windowMap out₁ hlen₁ c₂ hd₂,
+        hx₁, hres_comp]
+      rfl
+    · ext j
+      have hlen2' : n ≤ out₂'.length := by simp [out₂']; omega
+      have hidx : (P ++ out₂').length - n + j.val = P.length + (out₂'.length - n + j.val) := by
+        simp only [List.length_append]; omega
+      have hslot : (extractWindow (P ++ out₂') (by simp [out₂']; omega)).slot j =
+          (extractWindow out₂' hlen2').slot j := by
+        simp only [extractWindow, hidx, List.getElem_append_right (Nat.le_add_right _ _)]
+        congr 1; omega
+      rw [hslot, hex_comp, hx₂]
+
+/-- Concrete `resolveLZ77` agreement for a certified chunk: the final `n` bytes of the decoded
+    output equal `Φ.applyList W`. -/
+theorem chunkWindowMap_resolveLZ77_drop {n : Nat} {c : List LZ77Symbol} {Φ : WindowMap n}
+    (hc : chunkWindowMap n c Φ) (W : List UInt8) (hW : W.length = n) :
+    (resolveLZ77 c W).map (fun outB => outB.drop (outB.length - n)) = Φ.applyList W := by
+  have hbf := chunkWindowMap_isBotFree hc
+  obtain ⟨_, _, out, hlen, hres, hex⟩ := hc
+  have hmap := resolve_map (totalEval W) (liftSyms n c) (initWindow n)
+  have hinit : (initWindow n).map (totalEval W) = W := by
+    apply List.ext_getElem
+    · simp [initWindow, hW]
+    · intro i _ h2
+      simp only [initWindow, List.getElem_map, List.getElem_ofFn, totalEval]
+      rw [getElem!_pos W i h2]
+  have hsyms : (liftSyms n c).map (Sym.map (totalEval W)) = c.map ofLZ77 := by
+    unfold liftSyms
+    rw [List.map_map]
+    have : Sym.map (totalEval W) ∘ Sym.map (WindowSym.byte (n := n)) = id := by
+      funext s; cases s <;> rfl
+    rw [this, List.map_id]
+  rw [hinit, hsyms, resolve_byte, hres] at hmap
+  rw [← hmap, Option.map_some, Option.map_some]
+  have hdrop : (out.map (totalEval W)).drop ((out.map (totalEval W)).length - n) =
+      (List.ofFn Φ.slot).map (totalEval W) := by
+    rw [List.length_map, ← List.map_drop, ← ofFn_extractWindow out hlen, hex]
+  rw [hdrop]
+  symm
+  unfold WindowMap.applyList WindowMap.apply
+  rw [option_mapM_eq_some_iff]
+  refine ⟨by simp, fun i h1 h2 => ?_⟩
+  simp only [List.getElem_ofFn, List.getElem_map]
+  cases hslot : Φ.slot ⟨i, by simpa using h1⟩ with
+  | bot => exact absurd hslot (hbf _)
+  | byte b => simp [WindowSym.apply, totalEval]
+  | ref u =>
+      simp only [WindowSym.apply, winFn, totalEval]
+      rw [getElem!_pos W u.val (by omega), List.getElem?_eq_getElem (by omega)]
+
+/-- Chronological folding of `WindowMap.applyList` over bot-free maps equals applying the
+    reversed monoid product `φs.reverse.prod`. -/
+theorem foldl_applyList_eq_prod {n : Nat} :
+    ∀ (φs : List (WindowMap n)) (W : List UInt8),
+      W.length = n →
+      (∀ φ ∈ φs, φ.isBotFree) →
+      φs.foldl (fun acc φ => acc.bind φ.applyList) (some W) = φs.reverse.prod.applyList W
+  | [], W, hW, _ => by
+      simp only [List.foldl_nil, List.reverse_nil, List.prod_nil]
+      symm
+      change (WindowMap.id n).apply (winFn n W) = some W
+      rw [WindowMap.apply_eq_some_iff]
+      exact ⟨hW, fun j hj => by simp [WindowMap.id, WindowSym.apply, winFn, List.getElem?_eq_getElem hj]⟩
+  | φ :: rest, W, hW, hbf => by
+      have hφbf : φ.isBotFree := hbf φ List.mem_cons_self
+      have hrestbf : ∀ ψ ∈ rest, ψ.isBotFree := fun ψ hψ => hbf ψ (List.mem_cons_of_mem _ hψ)
+      have hdef : ∀ w : Fin n, (φ.slot w).apply (winFn n W) ≠ none := fun w => by
+        cases hslot : φ.slot w with
+        | bot => exact absurd hslot (hφbf w)
+        | byte _ => simp [WindowSym.apply]
+        | ref u => simp [WindowSym.apply, winFn, List.getElem?_eq_getElem (by omega : u.val < W.length)]
+      obtain ⟨W', hW'⟩ := mapM_isSome_of_forall (WindowSym.apply (winFn n W)) (List.ofFn φ.slot)
+        fun s hs => by obtain ⟨w, rfl⟩ := List.mem_ofFn.mp hs; exact hdef w
+      change φ.applyList W = some W' at hW'
+      have hW'len : W'.length = n := ((WindowMap.apply_eq_some_iff φ (winFn n W) W').mp hW').1
+      simp only [List.foldl_cons, Option.bind_some, hW',
+        List.reverse_cons, List.prod_append, List.prod_singleton]
+      rw [foldl_applyList_eq_prod rest W' hW'len hrestbf]
+      change rest.reverse.prod.applyList W' = (rest.reverse.prod.comp φ).applyList W
+      rw [← WindowMap.apply_comp rest.reverse.prod φ W hW hφbf, hW', Option.bind_some]
+
+/-- **Pipeline Window-Map Soundness:** for a chronological list of certified chunks
+    `chunks : List (List LZ77Symbol × WindowMap n)`, since `ψ * φ = ψ.comp φ` applies `φ`
+    before `ψ`, the reversed product `prodMap = (chunks.map Prod.snd).reverse.prod`:
+    1. is the extracted `WindowMap n` of resolving `chunks`'s flattened symbol stream from
+       `initWindow n`;
+    2. is bot-free;
+    3. acts on any partial history `H : Fin n → Option UInt8` via `MulAction` (`•`) identically
+       to chronological application `foldr WindowMap.applyFn H` over the reversed list; and
+    4. computes the exact final `n`-byte window of `resolveLZ77 flat W` for any `n`-byte `W`. -/
+theorem pipeline_windowMap_sound {n : Nat} (chunks : List (List LZ77Symbol × WindowMap n))
+    (hchunks : ∀ p ∈ chunks, chunkWindowMap n p.1 p.2) :
+    let flat := (chunks.map Prod.fst).flatten
+    let prodMap := (chunks.map Prod.snd).reverse.prod
+    chunkWindowMap n flat prodMap ∧
+      prodMap.isBotFree ∧
+      (∀ (H : Fin n → Option UInt8),
+        prodMap • H = (chunks.map Prod.snd).reverse.foldr WindowMap.applyFn H) ∧
+      (∀ (W : List UInt8), W.length = n →
+        (resolveLZ77 flat W).map (fun outB => outB.drop (outB.length - n)) =
+          prodMap.applyList W) := by
+  have hflat : chunkWindowMap n (chunks.map Prod.fst).flatten (chunks.map Prod.snd).reverse.prod := by
+    induction chunks with
+    | nil =>
+        simp only [List.map_nil, List.flatten_nil, List.reverse_nil, List.prod_nil]
+        refine ⟨(fun _ _ hm => nomatch hm), (fun _ hx => nomatch hx), initWindow n, by simp, rfl, ?_⟩
+        ext j; simp [extractWindow, initWindow]; rfl
+    | cons p rest ih =>
+        have hp : chunkWindowMap n p.1 p.2 := hchunks p List.mem_cons_self
+        have hr := ih (fun q hq => hchunks q (List.mem_cons_of_mem _ hq))
+        simp only [List.map_cons, List.flatten_cons, List.reverse_cons,
+          List.prod_append, List.prod_singleton]
+        exact chunkWindowMap_append hp hr
+  exact ⟨hflat,
+    chunkWindowMap_isBotFree hflat,
+    fun H => WindowMap.applyFn_list_prod (chunks.map Prod.snd).reverse H,
+    fun W hW => chunkWindowMap_resolveLZ77_drop hflat W hW⟩
 
 end Upigz.Composition
