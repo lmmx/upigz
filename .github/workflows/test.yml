@@ -119,7 +119,6 @@ jobs:
       - name: The recipe, dry
         # (the toolchain action sets CARGO_INCREMENTAL, which the recipe refuses)
         run: env -u CARGO_INCREMENTAL just bench-i9-w5 1
-      
       - name: The W5 crate's own tests
         run: cargo test --release --lib
         working-directory: research/w5_candidate
