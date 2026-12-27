@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .design import CALL, DROP, HUGE, HUGE_DROP, STREAM, Cell
+from .design import CALL, DROP, HUGE, HUGE_DROP, STREAM, Cell, physical
 from .decision import decision_report
 from .forecast import lines, precision
 from .inputs import write
@@ -107,6 +107,12 @@ class Measurements:
         need(cell.stream or len(api) == 1, "multi-call fresh process")
         cpu = [x*MS for x in sample["cpu_ms"]] if sample.get("cpu_ms") else None
         for c in boundaries(cell):
+            if c.drop and c.key not in self.panel.cells:
+                # The legacy v2 selected fresh row freezes only the API call.
+                # Required observation keys are independently enforced by evaluate().
+                need(self.panel.target == "i9" and cell.key == physical().aliases["v2"]["w5_cand_fresh_t10"],
+                     "missing inclusive forecast")
+                continue
             need(c.key in self.panel.cells, f"no wall forecast for {c.key}")
             values = [x+drop if c.drop else x for x in api]
             self.data[layout, c.key, replica].add(

@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .design import HT, M3, STREAM, STUDIES, W6, Cell, experiment, physical
+from .evaluate import MS, Measurements, boundaries
 from .forecast import precision
 from .frozen import DEFAULT, Panel
 from .inputs import EVIDENCE, manifest, price_inputs, read, write
@@ -136,6 +137,41 @@ def verify_panel(panel):
                 executions=len(panel.explanations)*len(panel.scenarios["scenarios"]),
                 central_tasks=sum(z["totals"]["tasks"] for z in panel.explanations.values()),
                 triangles=len(list(triangle(panel))), **verify_pairs(panel, grid))
+
+
+def expanded_dry_run(panel):
+    """Replay the union of legacy, registration and diagnostic identities with synthetic API samples."""
+    need(panel.target == "i9", "expected the i9 forecast")
+    layouts = ("default", "jcc32")
+    calls = sorted(panel.explanations)
+    one_sided = [key for key in calls if any(b.key not in panel.cells for b in boundaries(Cell.decode(key)))]
+    need(one_sided == [physical().aliases["v2"]["w5_cand_fresh_t10"]], "unexpected call-only forecast")
+    result = dict(kind="synthetic", layouts=list(layouts), call_only=one_sided,
+                  simulated_processes_per_fixture=len(calls)*len(layouts))
+    for name in ("central_roundtrip", "equal_times"):
+        sample = Measurements(panel, "synthetic_grid_"+name, layouts)
+        central = name == "central_roundtrip"
+        for j, layout in enumerate(layouts):
+            for key in calls:
+                c, wall, path = Cell.decode(key), panel.cells[key], panel.explanations[key]
+                # Use the separate release price. The inclusive forecast gets no direct observation.
+                api = path["wall_ns"] if central else wall["raw_bytes"]*(2.0+.25*j)
+                drop = path["release_ns"] if central else wall["raw_bytes"]*.05*int(c.fresh)
+                sample.process(c, layout, dict(api_ms=[api/MS], drop_ms=drop/MS), 0, 0)
+        rows, pairs, aa, missing = sample.evaluate(list(panel.pairs), panel.cells)
+        need(len(rows) == len(panel.cells)*2 and len(pairs) == len(panel.pairs)*2 and not aa and not missing,
+             "incomplete expanded dry run")
+        if central:
+            need(all(r["covered"] and abs(r["wall_error_pct"]) < 1e-6 for r in rows), "wrong wall round trip")
+            need(all(r["covered"] and abs(r["ratio_error_pct"]) < 1e-6 for r in pairs), "wrong ratio round trip")
+        else:
+            need(all(r["observed"] == 1 for r in pairs), "equal-time fixture produced a winner")
+        need(all(r["hit"] == (central if r["called"] else None) for r in pairs), "incorrect decision readback")
+        result[name] = dict(walls=len(rows), contrasts=len(pairs), missing=len(missing),
+                            records_by_source=dict(Counter(p["source"] for p in pairs)),
+                            directions=sum(p["called"] for p in pairs), abstained=sum(not p["called"] for p in pairs),
+                            correct=sum(bool(p["hit"]) for p in pairs))
+    return result
 
 
 def wall_ledger(panel):
@@ -272,6 +308,8 @@ def audit(dest, root=DEFAULT):
         p = Panel(target, root)
         info["seal"] = p.seal
         info[target] = verify_panel(p)
+        if target == "i9":
+            info["expanded_i9_synthetic"] = expanded_dry_run(p)
         columns(dest/(target+"_walls.tsv"), wall_ledger(p))
         columns(dest/(target+"_pairs.tsv"), pair_ledger(p))
         if info[target]["triangles"]:

@@ -12,7 +12,7 @@ ledgers and repeats both scorer dry runs. It compares every product byte for
 byte in temporary storage. Add `--reprice` to rederive the prices and every
 prediction from the saved calibration and input geometry. Add `--scores`
 to reread the three VM samples and both historical archives and regenerate
-the comparisons and residual tables. Only the latter step requires the
+the comparisons, residual tables and SVG figures. Only the latter step requires the
 historical Git objects referenced in [VALIDATION.md](VALIDATION.md).
 The options can be combined. The verifier never launches a decoder, runs
 hardware probes, requests a benchmark or fetches data.
@@ -267,3 +267,14 @@ Follow a service through the output tables in this order.
 All these ledgers are available before evaluation. Use the price sheets in
 `evidence/v5/frozen/` for full precision at the saved 11 significant digits.
 The simulator uses unrounded internal values until serialization.
+
+The separate `expanded_i9_synthetic` section in `audit.json` exercises
+every forecast key through the evaluation join in both layouts. It feeds
+the API and teardown clocks separately, once from the forecast centers
+and once with all contrasts tied. There are 830 simulated processes,
+1,282 wall rows and 1,086 pair records per fixture. These include
+overlapping registration records and hypothetical v3 backing choices.
+The v2 `w5_cand_fresh_t10` label has only a call forecast. No inclusive
+measurement is invented for it. The full process-to-PMU file exercise
+remains the [offline runner](../i9_calibration/PROTOCOL.md#cp12-resolves-peer-7-w1).
+Both checks use synthetic data only.

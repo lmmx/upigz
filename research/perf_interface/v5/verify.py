@@ -44,6 +44,7 @@ def replay(tmp, reprice, scores):
     if scores:
         # Explicitly requested readback. Needs both archived Git objects locally.
         from .baseline import compare
+        from .figures import render
         from .residuals import diagnose
         from .score import score
 
@@ -53,6 +54,8 @@ def replay(tmp, reprice, scores):
         identical(EVIDENCE/"cp11", tmp/"cp11")
         diagnose(tmp/"scores", tmp/"residuals")
         identical(EVIDENCE/"residuals", tmp/"residuals")
+        render(tmp/"scores", tmp/"cp11", tmp/"figures")
+        identical(EVIDENCE/"figures", tmp/"figures")
 
 
 if __name__ == "__main__":

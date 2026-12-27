@@ -1,12 +1,14 @@
 """End-to-end loss and coverage checks with manufactured clocks. Never open a measurement file."""
 import tempfile
 import unittest
+from xml.etree import ElementTree as ET
 from pathlib import Path
 
-from .audit import verify_panel
+from .audit import expanded_dry_run, verify_panel
 from .baseline import rescore
 from .design import STUDIES, Cell, is_replica
 from .evaluate import Measurements
+from .figures import deltas, walls
 from .frozen import DEFAULT, Panel, records
 from .inputs import read
 from .metrics import panel_report
@@ -50,7 +52,15 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(verify_panel(Panel("vm"))["triangles"], 17)
         self.assertEqual(verify_panel(Panel("matched_w3"))["triangles"], 0)
         self.assertEqual(verify_panel(Panel("matched_waves"))["triangles"], 6)
-        self.assertEqual(verify_panel(Panel("i9"))["unordered_pairs"], 460)
+        i9 = Panel("i9")
+        self.assertEqual(verify_panel(i9)["unordered_pairs"], 460)
+        grid = expanded_dry_run(i9)
+        self.assertEqual(grid["simulated_processes_per_fixture"], 830)
+        for key in ("central_roundtrip", "equal_times"):
+            fixture = grid[key]
+            self.assertEqual((fixture["walls"], fixture["contrasts"], fixture["missing"]), (1282, 1086, 0))
+            self.assertEqual(fixture["correct"], fixture["directions"] if key == "central_roundtrip" else 0)
+            self.assertEqual(fixture["abstained"]+fixture["directions"], 1086)
 
     def test_observation_counts(self):
         vm, i9 = Panel("vm"), Panel("i9")
@@ -78,6 +88,8 @@ class EndToEnd(unittest.TestCase):
                         old, calls = rescore(records(dest/"walls.jsonl"), records(dest/"pairs.jsonl"))
                         result = panel_report(old, calls, "synthetic-cp11", missing)
                         self.assertEqual((result["wall"]["n"], result["rank"]["expected"]), (320, 298))
+                        walls(old, records(dest/"walls.jsonl"), Path(tmp)/"wall.svg")
+                        self.assertEqual(len(ET.parse(Path(tmp)/"wall.svg").findall(".//{*}circle")), 42)
                         self.assertEqual([(c["key"], c["layout"], c["observed_ns"]) for c in old],
                                          [(c["key"], c["layout"], c["observed_ns"])
                                           for c in records(dest/"walls.jsonl")])
@@ -85,6 +97,10 @@ class EndToEnd(unittest.TestCase):
             diagnose(Path(tmp), dest)
             self.assertEqual(read(dest/"transfer.json")["all"]["vm_error_pct"]["n"], 160)
             self.assertEqual(read(dest/"hardware.json")["t20_vs_t10"]["all"]["n"], 80)
+            for study, count in (("vm", 17), ("matched_waves", 6)):
+                path = Path(tmp)/(study+".svg")
+                deltas(records(Path(tmp)/study/"pairs.jsonl"), path, study == "matched_waves")
+                self.assertEqual(len(ET.parse(path).findall(".//{*}circle")), 4+count*3*3)
 
 
 if __name__ == "__main__":
