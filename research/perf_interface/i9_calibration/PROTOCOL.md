@@ -174,3 +174,18 @@ and output release are excluded from call counters. A single sample only exercis
 the instrument. It cannot establish a ranking on noisy hardware. Actual PMU
 support, multiplexing and control behavior on the i9 are unverified. The original
 t=6/7 diagnostic and W5 selected-versus-ablation rows live under `legacy_v2/`.
+
+## CFAR v5 offline replay
+
+From the interface root, use the same offline checks with the new forecasts.
+
+```sh
+bash i9_calibration/run_i9_cal.sh --dry-run --v5 evidence/v5/frozen/i9/cp11.json
+```
+
+The added forecast must map to exactly the CP11 process grid and both layouts.
+The negative synthetic fixture is independent of the predictions. The positive
+fixture encodes the central predictions back into nanoseconds to test identity,
+boundaries, units and all four gates. Neither supplies measured evidence.
+The additional option is offline only. See the [v5 design](../v5/VALIDATION.md)
+for the paired sensitivity and abstention rules.

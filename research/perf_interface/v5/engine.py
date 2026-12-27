@@ -6,11 +6,10 @@ can spend resources. Changing concurrency changes the rate of unfinished jobs.
 from __future__ import annotations
 
 import heapq
-import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
-from .machine import PAGE, clock, interp, l3_service, pairing, random_rate
+from .machine import clock, interp, l3_service, pairing, random_rate
 from .observe import need
 from .transfer import PARTS, DEMAND
 
@@ -32,11 +31,14 @@ class Scenario:
     dependency: float = 1.
     memory: float = 1.
     serialize: float = 0.
+    capacity: bool = True
     bandwidth: float = 1.
     smt: float = 1.
     launch: float = 1.
     dispatch: float = 1.
     page: float = 1.
+    output: float = 1.
+    auxiliary: float = 1.
     huge: float = 1.
     release: float = 1.
     spill: float = 1.
@@ -233,13 +235,14 @@ class Context:
         times, lines = [], []
         for job in jobs:
             w = job.work
-            t = ((job.cpu + paired*job.extra + (w.aux+w.small)*small + w.huge*huge)/ghz
+            page = (w.aux*s.auxiliary+w.small*s.output)*small+w.huge*s.output*huge
+            t = ((job.cpu + paired*job.extra + page)/ghz
                  + job.raw+job.wait)
             times.append(max(t, 1e-6))  # an empty barrier has no service at wall resolution
             lines.append(job.lines+paired*job.smt_lines)
         load = sum(b/t for b, t in zip(lines, times))
         latency, cap = l3_service(m, load)
-        increase = max(0., latency-m["l3_ns"][0])*s.memory
+        increase = max(0., latency-m["l3_ns"][0])*s.memory if s.capacity else 0.
         queue = []
         for i, job in enumerate(jobs):
             waves = job.base[WAVES] + paired*(job.paired[WAVES]-job.base[WAVES])
@@ -248,7 +251,7 @@ class Context:
             if explain:
                 queue.append(extra)
         flags = (ghz, paired, small, huge, queue, times.copy()) if explain else None
-        if s.memory:
+        if s.memory and s.capacity:
             if load > cap*s.bandwidth:
                 share(times, [b/(cap*s.bandwidth) for b in lines])
             # MLP uses irregular line count divided by the number of fill waves.
@@ -272,7 +275,8 @@ class Context:
         return times, flags
 
     def run(self, plan, explain=False):
-        need(not explain or self.s.release == 1, "release decomposition requires central teardown")
+        need(not explain or self.s.release == self.s.output == self.s.auxiliary == 1,
+             "explanations require central page and release scales")
         totals = Counter()
         path, order, phase_wall, occupancy = Counter(), Counter(), Counter(), Counter()
         for p in plan.phases:

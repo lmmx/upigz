@@ -115,8 +115,11 @@ def collect(out, forecast, observe, kind):
     return len(runs)
 
 
-def dry_run(out, version):
-    forecast = FROZEN[version]
+def dry_run(out, version, v5=None):
+    forecast = v5 if version == "v5" else FROZEN[version]
+    if version == "v5":
+        if not forecast or plan(json.loads(forecast.read_text())) != plan(json.loads(FROZEN["v4"].read_text())):
+            raise ValueError("v5 grid differs from CP11")
     gates = GATES if version == "v4" else None
     out.mkdir()
     (out / "probe_idle.tsv").write_text(
@@ -149,7 +152,7 @@ def dry_run(out, version):
             "directions_exercised": counts["HIT"] + counts["MISS"], "unmeasured": counts["UNMEASURED"],
             "gate_status": {k: v["status"] for k, v in g.items() if k.startswith("G")},
         }
-    if version == "v4":
+    if version in ("v4", "v5"):
         positive = out / "roundtrip"
         positive.mkdir()
         (positive / "probe_idle.tsv").write_bytes((out / "probe_idle.tsv").read_bytes())
@@ -172,6 +175,7 @@ def dry_run(out, version):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--v5", type=Path, help="additional v5 forecast for offline replay only")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--corpora", type=Path)
     parser.add_argument("--bin-dir", type=Path)
@@ -181,8 +185,12 @@ def main():
             root = args.out or Path(td)
             root.mkdir(parents=True, exist_ok=True)
             result = {v: dry_run(root / v, v) for v in FROZEN}
+            if args.v5:
+                result["v5"] = dry_run(root / "v5", "v5", args.v5)
             print(json.dumps(result, indent=2, sort_keys=True))
         return
+    if args.v5:
+        parser.error("--v5 is for --dry-run only")
     if not all((args.out, args.corpora, args.bin_dir)):
         parser.error("need --out, --corpora and --bin-dir, or --dry-run")
     for entry in CORPORA.values():

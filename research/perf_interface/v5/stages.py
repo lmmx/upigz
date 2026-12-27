@@ -48,7 +48,7 @@ class Stages:
         self.scans = observation["scans"]
         self.t = 1 if arm in (DIRECT, BCE, MASTER) else 2 if arm == SPLIT else cell.t
         self.cap = self.t+2
-        self.rejects = [s for s in self.scans if s["squash"]]
+        self.rejects = [s for s in self.scans if s["squash"]] if self.s.speculate else []
         self.spec = {}
         for s in self.rejects:
             j = next(j for j, c in enumerate(self.chunks) if c["start"] < s["hit"] < c["end"])

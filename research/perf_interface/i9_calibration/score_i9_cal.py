@@ -365,7 +365,8 @@ def _score(bundle_dir, frozen_path, gates_path):
     derived = _derived(bundle_dir)
     meta_file = bundle_dir / "grid.json"
     meta = json.loads(meta_file.read_text()) if meta_file.exists() else {}
-    strict = bool(meta) or frozen.get("schema") == "upigz-i9-cal-frozen-predictions-v4-contrasts"
+    strict = bool(meta) or frozen.get("schema") in (
+        "upigz-i9-cal-frozen-predictions-v4-contrasts", "upigz-i9-cal-frozen-predictions-v5")
     if strict and (meta.get("forecast_sha256") != fingerprint(frozen)
                    or meta.get("kind") not in ("synthetic", "measured")):
         return {"status": "INVALID", "reason": "missing_or_wrong_grid_manifest"}

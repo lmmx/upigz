@@ -1,0 +1,130 @@
+# v5 freeze and validation design
+
+This supplements the [preregistration](../V5_PROTOCOL.md) with the computational
+details for the model in [MODEL.md](MODEL.md). The center and every perturbation
+use calibration prices or explicit assumptions. The commands below must be
+run in order. Time a new evaluation input only after committing and pushing
+the forecast. Read historical measurements only after the same checkpoint.
+
+## Decision rule
+
+The absolute target is strictly below 15% median absolute **wall** error.
+For each call or inclusive boundary let x and y be predicted and observed ns.
+Wall error is 100(x/y − 1). At fixed payload the throughput error is
+100(y/x − 1). Report the median absolute wall error, signed median bias,
+90th percentile absolute wall error, mean absolute throughput error and
+interval coverage. Layouts use the same central forecast. Show each layout
+independently as well as the pooled row median.
+
+Use R = wall(B) / wall(A), so R > 1 favors A. For every contrast first
+divide the two predictions in the **same** scenario. Correlated errors
+can cancel. Never form a paired band by dividing endpoints of two absolute
+bands. Use these perturbations in the simulator, including redispatch.
+
+| Source | Sensitivity |
+|---|---|
+| Calibration influence | Omit one complete calibration input, refit every component and reprice all cells, 11 times. |
+| Calibration prediction error | For each of 11 calibration inputs, apply that input's measured/predicted stage-total ratios from the omitted-input test jointly to the center. These scenarios cannot change the center. |
+| Frequency | 0.95 and 1.05 times the active clock. |
+| Prediction | 0.75 and 1.25 times branch losses. |
+| Memory service | 0.75 and 1.25 times cache loss, 0.85 and 1.15 times bandwidth, half and double the displaced fraction, and one fill per isolated miss. |
+| Scheduler | Half and double launch costs, separately half and double coordination prices. |
+| Allocation | Page costs ±25%, release at half and double, plus half and double transferred THP costs on the i9. |
+| Speculation | Skip the discarded candidate jobs. |
+| CPU transfer on i9 | Half and 1.5 times the signed VM-to-solo-i9 component difference. |
+| SMT on i9 | Half and 1.5 times the additional paired-worker penalty. |
+
+For each source use the largest absolute move in log wall or log R. Use
+the 90th percentile instead of the maximum for the two empirical sets of
+11 calibration perturbations. Combine different sources in quadrature,
+including a minimum allowance of −log(1−0.085). Exponentiating the symmetric
+log range covers at least ±8.5% and makes swapping A and B reciprocal.
+These are **sensitivity bands**. They have no guaranteed confidence level.
+The individual factors are stress assumptions chosen before evaluation.
+
+Predict A faster when the lower bound exceeds one. Predict B faster when
+the upper bound is below one. Otherwise abstain, including equality.
+Report correct calls / calls, number called, abstained, expected, missing,
+raw central-direction accuracy, median absolute ratio error and absolute
+speedup error in percentage points. Mark zero calls unmeasured. Keep
+the 80% CP11 point threshold. Give a Wilson interval as a descriptive count
+summary. It assumes independence, which repeated measurements lack.
+Give a second interval by resampling whole corpora including all associated
+threads, layouts and boundaries. A high point estimate with sparse calls,
+few input families or unresolved measurements cannot establish reliability.
+
+Separate the stream triangle, high-thread fresh, chunk-size, low-thread and
+broad anchor panels. Report both the **observed** and the **predicted**
+subsets within a factor 1.10 of parity. The first is a retrospective test of
+hard cases. The second tests which cases the model itself thought were close.
+
+Removing one mechanism at a time is a separate diagnostic. Never select the
+best ablation as a new center, add up marginal savings or use these reruns
+to change a price after freezing. The i9 calculation has 62 scenarios including
+13 diagnostic removals. The VM has 54 including 11 removals.
+
+## Fixture, freeze and independent local experiment
+
+Use Python 3.12 with the library versions in the seal. From the interface root
+recalculate into a new directory. The freeze needs only committed calibration
+and semantic data. No live decoder or receipt is queried. A reprice can take
+several minutes. The evidence directory is read-only after the checkpoint.
+
+```sh
+export OPENBLAS_NUM_THREADS=1
+python3 -m v5.freeze /tmp/repriced-v5
+diff -qr evidence/v5/frozen /tmp/repriced-v5
+python3 -m v5.frozen
+bash i9_calibration/run_i9_cal.sh --dry-run --v5 evidence/v5/frozen/i9/cp11.json
+```
+
+The SHA-256 seal pins every price, scenario table, wall prediction, path
+partition, pair and CP11 export. It also covers split guards, registration
+identities, computational source and the calibration evidence. The offline
+scorer checks the v5 export against the 223 original aliases and 149 contrasts.
+It uses the CP11 process identities and freshly generated synthetic data.
+The v5 option cannot submit a measured grid.
+
+Build and run only on the matching local analysis VM after the checkpoint,
+using the input directory from [README.md](README.md). No i9 job, queue or
+benchmark driver is involved. The new-directory guard prevents mixing runs.
+
+```sh
+python3 -m v5.validate_vm build /tmp/v5-child
+python3 -m v5.validate_vm collect /tmp/v5-child "$CFAR_CORPORA" /tmp/v5-validation
+```
+
+Use the unchanged child from the registered W6 commit, with the W3 and W5
+crates it pins. Use two locked builds, x86-64-v3 and the same target plus the
+32-byte JCC layout. Check SHA-256 against the manifest in a separate process
+for each layout and each of 158 calls. Check the independently obtained output
+hash and length again in every timed process. Stream uses two warmup calls,
+three measured calls on shared scratch and an untimed hash. Fresh uses one new
+process, one call and separate teardown. Use call plus the release from the
+**same process** for the inclusive boundary.
+
+Generate 12 complete blocks with seed 150181. Within corpus and mode,
+shuffle the arms, include a same-arm replica of W3 M3a t4 / 256 KiB and
+randomize each pair of layouts. Mirror the entire list on the following block.
+The 4,080 process design contains 288 A/A repeats. Store every sample and
+the full order, including throttling and involuntary switch diagnostics.
+No outlier is removed. The six independent seeds in the input split do not
+remove possible similarity to the training generators.
+
+## Statistical units
+
+Compute each central observation as the median of all applicable API samples
+or of per-process inclusive times. Bootstrap the **ratio of medians** using
+4,096 resamples of whole matched clusters, preserving all calls within a
+process. The VM cluster is a shuffled block and its mirror. For the primary
+physical panel use the original batch with all rounds and matched arms.
+Keep unmatched secondary data separate. Use the 2.5th and 97.5th percentiles
+as a measurement interval. If fewer than two clusters are available,
+leave the interval unavailable. Report evidence for a direction only if the
+measurement interval excludes one. Show the raw sign as well. A measured
+tie cannot win. No confidence interval here adjusts for multiple tests.
+
+An A/A sample is a noise control. It cannot improve accuracy or change the
+price band. A forecast without an observation stays missing, even if its
+direction was an abstention. Counterfactual THP paths from the legacy v3 grid
+are schema projections only. Never treat them as dispatchable W6 configurations.

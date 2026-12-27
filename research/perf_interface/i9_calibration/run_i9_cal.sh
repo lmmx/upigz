@@ -14,7 +14,7 @@ if [[ "${1:-}" == "--dry-run" ]]; then
 fi
 
 if [[ $# -ne 3 ]]; then
-  echo "usage: $0 --dry-run [--out DIR] | <corpora_dir> <out_parent_dir> <cfar_child_dir>" >&2
+  echo "usage: $0 --dry-run [--out DIR] [--v5 FILE] | <corpora_dir> <out_parent_dir> <cfar_child_dir>" >&2
   exit 2
 fi
 CORPORA_DIR="$1"
