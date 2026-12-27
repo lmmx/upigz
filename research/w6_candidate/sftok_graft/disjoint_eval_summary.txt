@@ -1,0 +1,8 @@
+SF-TOK Graft Frozen Disjoint Holdout Evaluation Summary
+Freeze SHA: b3c16cefac0eab5410f9d32456f3053a8ffa6aed
+Binary SHA-256: a9727b7c1c4332f119f2242983f706c206c3a8fd0ac8a3df8d4a0c5fcbeaea0a
+Excluded overlaps: val2-pylib-10, w3_source
+Parity: 384/384 PASS (0 failures)
+
+w6_stream_ht_sftok_direct: VERDICT=CONDITIONAL R1=True(med -3.87%) R2=True R3=False(max +16.46%Ir) R4=True R5=True(med wall net -1.9%)
+w6_stream_ht_sftok_last_direct: VERDICT=CONDITIONAL R1=True(med -3.86%) R2=True R3=False(max +16.48%Ir) R4=True R5=True(med wall net -4.6%)
