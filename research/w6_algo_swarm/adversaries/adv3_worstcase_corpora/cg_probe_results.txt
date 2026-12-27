@@ -1,0 +1,84 @@
+=== Cachegrind: Arbitrary-Code UTF-8 Fused 16K Resolve + CRC-32 (4 MiB, x86-64-v3) ===
+Kernel                Ir/B    Dr/B    Dw/B      D1mr     D1mw    DLmw     Bcm
+arb_k4_16k           0.663   0.095   0.032     65800        5       2     568
+arb_k8_16k           0.959   0.189   0.032     65801        5       2     572
+contig_k8_16k        0.958   0.189   0.031     65807        5       2     569
+arb_k16_16k          1.461   0.690   0.033     65801       13       3     562
+contig_k16_16k       1.459   0.689   0.032     65812        5       2     567
+lut256_u1_16k        2.520   2.063   0.063     65803        5       2     568
+lut256_u8_16k        3.676   2.063   1.000     65804        5       2     579
+
+=== Cachegrind: Adaptive TailPhi vs RingLinear on Real Dumped Adversarial Chunks ===
+Dump                     Kernel         Ir/B      D1mr      D1mw    DLmw       Bcm
+adv1a_512k.bin           ring_192k     6.383    449174    481633     952    975260
+adv1a_512k.bin           ring_384k     5.795    354049    387211    4014    975092
+adv1a_512k.bin           tp_128k       6.630    471558    510100    2481    987928
+adv1a_512k.bin           tp_256k       6.693    481600    520337    2481    985651
+adv1b_512k.bin           ring_192k     5.993    428781    476675       0    889180
+adv1b_512k.bin           ring_384k     5.390    331974    381222    3994    888901
+adv1b_512k.bin           tp_128k       6.202    447760    500502    1529    898678
+adv1b_512k.bin           tp_256k       6.254    455731    508743    1529    897804
+adv1e_512k.bin           ring_192k     8.117    626557    523518    1018   1168354
+adv1e_512k.bin           ring_384k     7.502    519270    418939    4058   1168135
+adv1e_512k.bin           tp_128k       8.436    658966    563326    2547   1220619
+adv1e_512k.bin           tp_256k       8.517    672403    577680    2547   1219806
+adv1g_42f_512k.bin       ring_192k     6.361    435686    494179       3    827470
+adv1g_42f_512k.bin       ring_384k     5.754    333982    395652    5076    827310
+adv1g_42f_512k.bin       tp_128k       6.602    457201    522630    1529    858841
+adv1g_42f_512k.bin       tp_256k       6.672    467137    531867    1529    859992
+adv2a_1024k.bin          ring_192k     6.033    285971    328524    1729    516211
+adv2a_1024k.bin          ring_384k     5.439    226528    264998    6144    516129
+adv2a_1024k.bin          tp_128k       2.593    116539    127437    3258    173859
+adv2a_1024k.bin          tp_256k       2.028     95611    100345    2234    115346
+adv2b_1024k.bin          ring_192k     5.429    254101    316236     965    444415
+adv2b_1024k.bin          ring_384k     4.826    195474    252293    6144    444348
+adv2b_1024k.bin          tp_128k       5.764    273299    339020    2494    445375
+adv2b_1024k.bin          tp_256k       6.725    286040    347488    2494    448127
+adv5a_json_l1_256k.bin   ring_192k     5.385    345415    496625       3    804725
+adv5a_json_l1_256k.bin   ring_384k     4.798    243863    398369       3    804554
+adv5a_json_l1_256k.bin   tp_128k       5.675    370427    530745    1531    826004
+adv5a_json_l1_256k.bin   tp_256k       5.744    382909    543003    1531    832891
+adv5b_json_l9_256k.bin   ring_192k     4.367    395042    474602     946    681319
+adv5b_json_l9_256k.bin   ring_384k     3.772    298708    379070    5931    681180
+adv5b_json_l9_256k.bin   tp_128k       4.617    415244    502000    2474    694368
+adv5b_json_l9_256k.bin   tp_256k       4.680    425096    512216    2474    696010
+adv5g_256k.bin           ring_192k     6.428    406452    526026       0    814519
+adv5g_256k.bin           ring_384k     5.824    305439    422359    4060    814454
+adv5g_256k.bin           tp_128k       8.900    461244    566493    1533   1052703
+adv5g_256k.bin           tp_256k       9.014    478394    580630    1533   1015277
+adv5h_256k.bin           ring_192k     4.698    333429    493594       0    674521
+adv5h_256k.bin           ring_384k     4.104    235646    397088    6144    674352
+adv5h_256k.bin           tp_128k       4.941    355168    522045    1529    687904
+adv5h_256k.bin           tp_256k       5.637    372864    532583    1533    739058
+drift_json_l1_256k.bin   ring_192k     7.737    517125    545582       3   1101452
+drift_json_l1_256k.bin   ring_384k     7.118    404319    435771    4070   1101251
+drift_json_l1_256k.bin   tp_128k       8.187    556372    596787    1531   1174672
+drift_json_l1_256k.bin   tp_256k      10.813    597804    615822    1536   1429806
+drift_json_l9_256k.bin   ring_192k     5.967    479047    530967       3    950318
+drift_json_l9_256k.bin   ring_384k     5.368    373698    427303    6147    950097
+drift_json_l9_256k.bin   tp_128k       6.336    512526    576470    1531    990152
+drift_json_l9_256k.bin   tp_256k       6.396    526676    589283    1531    980062
+
+=== Native x86-64-v3 Throughput (4 MiB, 16 KiB Fused CRC-32, UTF-8 Arbitrary Codes) ===
+  arb_k4_16k          :  10.74 GB/s (0.093 ns/B)
+  arb_k8_16k          :   5.61 GB/s (0.178 ns/B)
+  contig_k8_16k       :   5.03 GB/s (0.199 ns/B)
+  arb_k16_16k         :   3.31 GB/s (0.302 ns/B)
+  contig_k16_16k      :   3.38 GB/s (0.296 ns/B)
+  lut256_u1_16k       :   3.21 GB/s (0.312 ns/B)
+  lut256_u8_16k       :   3.28 GB/s (0.305 ns/B)
+
+=== Native Phi_k Wall-Clock on Dumped Adversarial Chunks ===
+  adv1a_512k.bin             (9.77M, 5ch): ring192=0.930ns/B ring384=0.923ns/B tp128=0.955ns/B(bail=5/5) tp256=0.952ns/B(bail=5/5)
+  adv1b_512k.bin             (9.62M, 5ch): ring192=0.839ns/B ring384=0.828ns/B tp128=0.858ns/B(bail=4/5) tp256=0.863ns/B(bail=4/5)
+  adv1e_512k.bin             (10.37M, 7ch): ring192=1.107ns/B ring384=1.096ns/B tp128=1.155ns/B(bail=7/7) tp256=1.140ns/B(bail=7/7)
+  adv1g_42f_512k.bin         (9.88M, 5ch): ring192=0.859ns/B ring384=0.866ns/B tp128=0.901ns/B(bail=5/5) tp256=0.908ns/B(bail=5/5)
+  adv2a_1024k.bin            (6.52M, 5ch): ring192=0.886ns/B ring384=0.874ns/B tp128=0.338ns/B(bail=1/5) tp256=0.227ns/B(bail=0/5)
+  adv2b_1024k.bin            (6.33M, 4ch): ring192=0.763ns/B ring384=0.757ns/B tp128=0.790ns/B(bail=4/4) tp256=0.897ns/B(bail=4/4)
+  adv5a_json_l1_256k.bin     (10.21M, 6ch): ring192=0.712ns/B ring384=0.693ns/B tp128=0.735ns/B(bail=6/6) tp256=0.738ns/B(bail=6/6)
+  adv5b_json_l9_256k.bin     (9.77M, 5ch): ring192=0.520ns/B ring384=0.510ns/B tp128=0.543ns/B(bail=5/5) tp256=0.548ns/B(bail=5/5)
+  adv5g_256k.bin             (10.45M, 7ch): ring192=0.680ns/B ring384=0.662ns/B tp128=1.123ns/B(bail=7/7) tp256=1.056ns/B(bail=7/7)
+  adv5h_256k.bin             (9.89M, 5ch): ring192=0.473ns/B ring384=0.450ns/B tp128=0.469ns/B(bail=5/5) tp256=0.581ns/B(bail=5/5)
+  drift_json_l1_256k.bin     (10.79M, 9ch): ring192=0.947ns/B ring384=0.911ns/B tp128=0.956ns/B(bail=9/9) tp256=1.454ns/B(bail=9/9)
+  drift_json_l9_256k.bin     (10.53M, 8ch): ring192=0.730ns/B ring384=0.720ns/B tp128=0.756ns/B(bail=8/8) tp256=0.727ns/B(bail=7/8)
+

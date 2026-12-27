@@ -1,0 +1,147 @@
+================================================================================
+FAST-COLLAPSING TORTURE SUITE (UTF-8 42-FREE, COLLISION STORMS, FIXED, L1/L9)
+================================================================================
+
+--- adv1g_utf8_collapse_42free.gz (chunk=512K, raw=12.00 MiB, blks=114) ---
+  DOM c#1 (2.12M): @64K=2103/64 @128K=687/65 @256K=375/65 @512K=218/65 END=163/64 (m=46.9%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#2 (2.12M): @64K=3469/65 @128K=774/65 @256K=386/65 @512K=201/65 END=159/65 (m=47.2%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#3 (2.13M): @64K=1764/66 @128K=702/65 @256K=354/65 @512K=230/65 END=161/65 (m=47.3%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+    Policy            DirCov%  Simd%  TokB/B SpecIr/B   Delta6A  Hit Coll Rm32 Bail ReEn ProEx  Epch
+    W5-6A                0.0%   0.0%   0.325   17.178    +0.00%    0    0    0    0    0     0     0
+    PD-inv1(PDAC)        0.0%   0.0%   0.325   17.348    +0.99%    0    0    0    0    0     0     0
+    PD-inv2(IBP)         0.0%   0.0%   0.325   17.242    +0.37%    0    0    0    0    0     0     0
+    PD-inv3(GhostU8)     0.0%   0.0%   0.325   17.242    +0.37%    0    0    0    0    0     0     0
+    PD-hardened          0.0%   0.0%   0.325   17.169    -0.05%    0    0    0    0    0     0     0
+  TailPhi T=128K: k_avg=737.4 max=831 s3_ok=0/5 pre=5 mid=0 hops=0 scan=0.0% | T=256K: k_avg=377.2 max=419 s3_ok=0/5 pre=5 mid=0 hops=0 scan=0.0%
+
+--- adv1g_utf8_collapse_42free.gz (chunk=256K, raw=12.00 MiB, blks=114) ---
+  DOM c#1 (1.06M): @64K=1692/66 @128K=736/65 @256K=330/65 @512K=199/65 END=176/65 (m=49.5%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#2 (1.06M): @64K=2103/64 @128K=687/65 @256K=375/65 @512K=218/65 END=175/65 (m=50.2%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#3 (1.06M): @64K=1576/65 @128K=629/65 @256K=310/66 @512K=237/65 END=201/64 (m=49.5%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+    Policy            DirCov%  Simd%  TokB/B SpecIr/B   Delta6A  Hit Coll Rm32 Bail ReEn ProEx  Epch
+    W5-6A                0.0%   0.0%   0.325   17.174    +0.00%    0    0    0    0    0     0     0
+    PD-inv1(PDAC)        0.0%   0.0%   0.325   17.346    +1.00%    0    0    0    0    0     0     0
+    PD-inv2(IBP)         0.0%   0.0%   0.325   17.239    +0.38%    0    0    0    0    0     0     0
+    PD-inv3(GhostU8)     0.0%   0.0%   0.325   17.239    +0.38%    0    0    0    0    0     0     0
+    PD-hardened          0.0%   0.0%   0.325   17.175    +0.00%    0    0    0    0    0     0     0
+  TailPhi T=128K: k_avg=741.4 max=864 s3_ok=0/11 pre=11 mid=0 hops=0 scan=0.0% | T=256K: k_avg=371.3 max=419 s3_ok=0/11 pre=10 mid=1 hops=8449 scan=1.4%
+
+--- adv4g_storm_36k.gz (chunk=256K, raw=7.81 MiB, blks=316) ---
+  DOM c#1 (1.88M): @64K=2543/201 @128K=1378/194 @256K=707/198 @512K=392/195 END=143/193 (m=55.0%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#2 (1.86M): @64K=2402/196 @128K=1272/192 @256K=659/198 @512K=343/192 END=99/193 (m=55.0%) | <=128@1312K <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#3 (1.86M): @64K=3365/200 @128K=1604/197 @256K=745/193 @512K=407/197 END=127/193 (m=53.8%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+    Policy            DirCov%  Simd%  TokB/B SpecIr/B   Delta6A  Hit Coll Rm32 Bail ReEn ProEx  Epch
+    W5-6A                0.0%   0.0%   0.217   12.557    +0.00%    0    0    0    0    0     0     0
+    PD-inv1(PDAC)        1.4%   0.0%   0.214   14.934   +18.93%   17   16    0   16   16     0    17
+    PD-inv2(IBP)         0.5%   0.0%   0.216   12.867    +2.47%    2    2    0    2    1     0     2
+    PD-inv3(GhostU8)     0.5%   0.0%   0.216   12.858    +2.40%    2    2    0    2    1     0     2
+    PD-hardened          0.2%   0.0%   0.216   12.677    +0.96%    1    1    0    1    0     0     1
+  TailPhi T=128K: k_avg=1303.0 max=1423 s3_ok=0/4 pre=4 mid=0 hops=0 scan=0.0% | T=256K: k_avg=482.0 max=792 s3_ok=0/4 pre=3 mid=0 hops=0 scan=0.0%
+
+--- adv4h_storm_8k.gz (chunk=256K, raw=6.45 MiB, blks=1016) ---
+  DOM c#1 (1.84M): @64K=2784/205 @128K=1517/196 @256K=735/203 @512K=414/196 END=152/197 (m=55.0%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#2 (1.82M): @64K=2369/192 @128K=1315/190 @256K=749/189 @512K=344/190 END=161/188 (m=55.0%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#3 (0.79M): @64K=2714/196 @128K=1297/190 @256K=715/199 @512K=440/191 END=214/191 (m=55.1%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+    Policy            DirCov%  Simd%  TokB/B SpecIr/B   Delta6A  Hit Coll Rm32 Bail ReEn ProEx  Epch
+    W5-6A                0.0%   0.0%   0.218   12.616    +0.00%    0    0    0    0    0     0     0
+    PD-inv1(PDAC)        0.0%   0.0%   0.218   12.787    +1.35%    0    0    0    0    0     0     0
+    PD-inv2(IBP)         0.0%   0.0%   0.218   12.681    +0.51%    0    0    0    0    0     0     0
+    PD-inv3(GhostU8)     0.0%   0.0%   0.218   12.681    +0.51%    0    0    0    0    0     0     0
+    PD-hardened          0.0%   0.0%   0.218   12.610    -0.05%    0    0    0    0    0     0     0
+  TailPhi T=128K: k_avg=1221.3 max=1251 s3_ok=0/3 pre=3 mid=0 hops=0 scan=0.0% | T=256K: k_avg=672.3 max=729 s3_ok=0/3 pre=3 mid=0 hops=0 scan=0.0%
+
+--- adv4i_fixed_collapse.gz (chunk=256K, raw=10.00 MiB, blks=61) ---
+  DOM c#1 (1.50M): @64K=2505/194 @128K=1274/193 @256K=755/193 @512K=329/193 END=141/199 (m=55.1%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#2 (1.50M): @64K=2793/196 @128K=1375/193 @256K=771/193 @512K=371/195 END=190/202 (m=55.0%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#3 (1.50M): @64K=2430/194 @128K=995/193 @256K=720/195 @512K=273/194 END=128/199 (m=55.0%) | <=128@1504K <=42@NEVER <=16@NEVER K=0@NEVER
+    Policy            DirCov%  Simd%  TokB/B SpecIr/B   Delta6A  Hit Coll Rm32 Bail ReEn ProEx  Epch
+    W5-6A                0.0%   0.0%   0.216   12.538    +0.00%    0    0    0    0    0     0     0
+    PD-inv1(PDAC)        0.7%   0.0%   0.215   12.741    +1.62%    1    0    0    0    0     0     1
+    PD-inv2(IBP)         0.0%   0.0%   0.216   12.498    -0.32%    0    0    0    0    0     0     0
+    PD-inv3(GhostU8)     0.0%   0.0%   0.216   12.498    -0.32%    0    0    0    0    0     0     0
+    PD-hardened          0.0%   0.0%   0.216   12.532    -0.05%    0    0    0    0    0     0     0
+  TailPhi T=128K: k_avg=1331.5 max=1454 s3_ok=0/6 pre=6 mid=0 hops=0 scan=0.0% | T=256K: k_avg=702.7 max=753 s3_ok=0/6 pre=6 mid=0 hops=0 scan=0.0%
+
+--- adv4j_dyn_fix_collapse.gz (chunk=256K, raw=10.00 MiB, blks=242) ---
+  DOM c#1 (1.85M): @64K=2459/194 @128K=1280/193 @256K=690/194 @512K=334/193 END=94/194 (m=55.0%) | <=128@1504K <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#2 (1.84M): @64K=3756/199 @128K=1464/201 @256K=828/193 @512K=288/195 END=95/194 (m=53.8%) | <=128@1120K <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#3 (1.99M): @64K=2713/199 @128K=1431/195 @256K=730/199 @512K=417/193 END=120/195 (m=54.1%) | <=128@1888K <=42@NEVER <=16@NEVER K=0@NEVER
+    Policy            DirCov%  Simd%  TokB/B SpecIr/B   Delta6A  Hit Coll Rm32 Bail ReEn ProEx  Epch
+    W5-6A                0.0%   0.0%   0.216   12.543    +0.00%    0    0    0    0    0     0     0
+    PD-inv1(PDAC)       23.7%   0.0%   0.165   11.840    -5.61%    4    0    0    0    0     0     4
+    PD-inv2(IBP)        11.3%   0.0%   0.192   12.629    +0.68%    7    0    0    0    3     5     7
+    PD-inv3(GhostU8)    11.3%   0.0%   0.192   12.660    +0.93%    7    5    0    5    3     0     7
+    PD-hardened         19.2%   0.0%   0.175   11.857    -5.47%    3    0    0    0    0     0     3
+  TailPhi T=128K: k_avg=1325.2 max=1513 s3_ok=0/5 pre=5 mid=0 hops=0 scan=0.0% | T=256K: k_avg=707.0 max=862 s3_ok=0/5 pre=5 mid=0 hops=0 scan=0.0%
+
+--- adv4k_stored_coll_collapse.gz (chunk=256K, raw=10.01 MiB, blks=417) ---
+  DOM c#1 (1.88M): @64K=2665/194 @128K=1349/189 @256K=707/196 @512K=376/189 END=74/201 (m=55.0%) | <=128@1728K <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#2 (1.88M): @64K=2815/193 @128K=1386/189 @256K=855/195 @512K=463/189 END=95/200 (m=55.0%) | <=128@1312K <=42@NEVER <=16@NEVER K=0@NEVER
+  DOM c#3 (1.88M): @64K=2564/193 @128K=1590/189 @256K=676/195 @512K=408/189 END=159/198 (m=55.0%) | <=128@NEVER <=42@NEVER <=16@NEVER K=0@NEVER
+    Policy            DirCov%  Simd%  TokB/B SpecIr/B   Delta6A  Hit Coll Rm32 Bail ReEn ProEx  Epch
+    W5-6A                0.0%   0.0%   0.217   12.542    +0.00%    0    0    0    0    0     0     0
+    PD-inv1(PDAC)        6.5%   0.0%   0.203   13.304    +6.07%   10    8    0    8    8     0    10
+    PD-inv2(IBP)         0.8%   0.0%   0.215   12.957    +3.31%    4    4    0    4    2     0     4
+    PD-inv3(GhostU8)     7.7%   0.0%   0.200   12.633    +0.72%    4    8    6    2    2     0    10
+    PD-hardened          0.4%   0.0%   0.216   12.708    +1.32%    2    2    0    2    0     0     2
+  TailPhi T=128K: k_avg=1323.6 max=1488 s3_ok=0/5 pre=5 mid=0 hops=0 scan=0.0% | T=256K: k_avg=693.8 max=911 s3_ok=0/5 pre=5 mid=0 hops=0 scan=0.0%
+
+--- adv4l_ascii_then_bin_collapse.gz (chunk=512K, raw=8.00 MiB, blks=211) ---
+  DOM c#1 (1.05M): @64K=1900/0 @128K=172/0 @256K=12/0 @512K=12/0 END=0/189 (m=0.0%) | <=128@160K <=42@256K <=16@256K K=0@736K
+  DOM c#2 (1.03M): @64K=3698/201 @128K=1453/202 @256K=836/194 @512K=0/0 END=0/0 (m=0.0%) | <=128@416K <=42@416K <=16@416K K=0@416K
+  DOM c#3 (1.33M): @64K=2265/0 @128K=328/0 @256K=12/0 @512K=12/0 END=0/194 (m=0.0%) | <=128@160K <=42@192K <=16@192K K=0@640K
+    Policy            DirCov%  Simd%  TokB/B SpecIr/B   Delta6A  Hit Coll Rm32 Bail ReEn ProEx  Epch
+    W5-6A               42.6%  42.6%   0.364   18.419    +0.00%    5    0    0    0    0     0     5
+    PD-inv1(PDAC)       46.8%  46.8%   0.344   18.115    -1.65%    5    0    0    0    0     0     5
+    PD-inv2(IBP)        45.9%  45.9%   0.348   18.097    -1.75%    5    0    0    0    0     0     5
+    PD-inv3(GhostU8)    45.9%  45.9%   0.348   18.097    -1.75%    5    0    0    0    0     0     5
+    PD-hardened         40.3%  40.3%   0.365   18.552    +0.72%    5    0    0    0    0     0     5
+  TailPhi T=128K: k_avg=512.1 max=1603 s3_ok=4/7 pre=2 mid=0 hops=7086 scan=1.7% | T=256K: k_avg=207.4 max=719 s3_ok=4/7 pre=2 mid=0 hops=4482 scan=1.2%
+
+--- adv5g_collapse_l1.gz (chunk=256K, raw=12.00 MiB, blks=77) ---
+  DOM c#1 (1.56M): @64K=1349/200 @128K=207/200 @256K=63/193 @512K=38/199 END=32/192 (m=42.5%) | <=128@160K <=42@416K <=16@NEVER K=0@NEVER
+  DOM c#2 (1.56M): @64K=1075/198 @128K=184/191 @256K=63/199 @512K=43/192 END=32/198 (m=42.5%) | <=128@160K <=42@544K <=16@NEVER K=0@NEVER
+  DOM c#3 (1.56M): @64K=1536/193 @128K=261/192 @256K=58/192 @512K=39/192 END=32/192 (m=42.5%) | <=128@192K <=42@448K <=16@NEVER K=0@NEVER
+    Policy            DirCov%  Simd%  TokB/B SpecIr/B   Delta6A  Hit Coll Rm32 Bail ReEn ProEx  Epch
+    W5-6A                0.0%   0.0%   0.310   17.628    +0.00%    0    0    0    0    0     0     0
+    PD-inv1(PDAC)       88.0%   0.0%   0.037   11.284   -35.99%    7    0    0    0    0     0     7
+    PD-inv2(IBP)        87.4%   0.0%   0.039   11.177   -36.59%    7    0    0    0    0     0     7
+    PD-inv3(GhostU8)    87.4%   0.0%   0.039   11.320   -35.79%    7    0    0    0    0     0     7
+    PD-hardened         83.2%   0.0%   0.052   11.651   -33.91%    7    0    0    0    0     0     7
+  TailPhi T=128K: k_avg=269.4 max=325 s3_ok=0/7 pre=1 mid=6 hops=99638 scan=12.3% | T=256K: k_avg=73.0 max=83 s3_ok=0/7 pre=0 mid=7 hops=106563 scan=13.7%
+
+--- adv5h_collapse_l9.gz (chunk=256K, raw=12.00 MiB, blks=75) ---
+  DOM c#1 (2.10M): @64K=1229/194 @128K=759/194 @256K=238/193 @512K=166/194 END=42/198 (m=55.0%) | <=128@640K <=42@1920K <=16@NEVER K=0@NEVER
+  DOM c#2 (2.11M): @64K=1737/192 @128K=716/193 @256K=340/198 @512K=173/195 END=42/194 (m=55.0%) | <=128@736K <=42@2080K <=16@NEVER K=0@NEVER
+  DOM c#3 (2.11M): @64K=1222/197 @128K=678/193 @256K=349/203 @512K=191/193 END=63/195 (m=50.8%) | <=128@768K <=42@NEVER <=16@NEVER K=0@NEVER
+    Policy            DirCov%  Simd%  TokB/B SpecIr/B   Delta6A  Hit Coll Rm32 Bail ReEn ProEx  Epch
+    W5-6A                0.0%   0.0%   0.198   11.441    +0.00%    0    0    0    0    0     0     0
+    PD-inv1(PDAC)       65.6%   0.0%   0.068    9.195   -19.63%    5    0    0    0    0     0     5
+    PD-inv2(IBP)        64.6%   0.0%   0.070    9.087   -20.58%    5    0    0    0    0     0     5
+    PD-inv3(GhostU8)    64.6%   0.0%   0.070    9.184   -19.72%    5    0    0    0    0     0     5
+    PD-hardened         62.1%   0.0%   0.075    9.269   -18.98%    5    0    0    0    0     0     5
+  TailPhi T=128K: k_avg=565.8 max=688 s3_ok=0/5 pre=5 mid=0 hops=0 scan=0.0% | T=256K: k_avg=269.0 max=342 s3_ok=0/5 pre=2 mid=3 hops=29244 scan=3.5%
+
+--- Torture DAG Comparison (t = 4 and t = 8) ---
+
+  t = 4 threads:
+  Workload                 ChkK  N | M3aIr/B |  PDh(Ir/Spd) | SFTOK(Ir/Spd) | Joint(Ir/Spd)
+  adv1g_utf8_collapse_42fr  512  6 |   15.59 | 15.62/ 1.00x | 13.51/ 1.12x | 13.53/ 1.12x
+  adv4g_storm_36k.gz        256  5 |   10.94 | 11.06/ 0.96x | 10.80/ 1.00x | 10.92/ 0.96x
+  adv4h_storm_8k.gz         256  4 |   11.27 | 11.30/ 1.00x | 10.65/ 1.00x | 10.66/ 1.00x
+  adv4i_fixed_collapse.gz   256  7 |   11.54 | 11.57/ 1.00x |  9.51/ 1.23x |  9.52/ 1.23x
+  adv4j_dyn_fix_collapse.g  256  6 |   11.31 | 10.79/ 1.03x | 10.11/ 1.14x |  9.80/ 1.19x
+  adv4l_ascii_then_bin_col  512  8 |   20.45 | 17.44/ 1.11x | 16.53/ 1.17x | 15.72/ 1.17x
+  adv5g_collapse_l1.gz      256  8 |   16.35 | 11.18/ 1.30x | 12.78/ 1.06x | 10.43/ 1.23x
+  adv5h_collapse_l9.gz      256  6 |   10.35 |  8.59/ 1.08x |  8.98/ 1.12x |  7.81/ 1.23x
+
+  t = 8 threads:
+  Workload                 ChkK  N | M3aIr/B |  PDh(Ir/Spd) | SFTOK(Ir/Spd) | Joint(Ir/Spd)
+  adv1g_utf8_collapse_42fr  512  6 |   15.59 | 15.62/ 1.00x | 14.77/ 1.00x | 14.79/ 1.00x
+  adv4g_storm_36k.gz        256  5 |   10.94 | 11.06/ 0.96x | 10.80/ 1.00x | 10.92/ 0.96x
+  adv4h_storm_8k.gz         256  4 |   11.27 | 11.30/ 1.00x | 10.65/ 1.00x | 10.66/ 1.00x
+  adv4i_fixed_collapse.gz   256  7 |   11.54 | 11.57/ 1.00x | 11.03/ 1.00x | 11.06/ 1.00x
+  adv4j_dyn_fix_collapse.g  256  6 |   11.31 | 10.79/ 1.00x | 11.05/ 1.00x | 10.53/ 1.00x
+  adv4l_ascii_then_bin_col  512  8 |   20.45 | 17.44/ 1.12x | 19.90/ 1.00x | 16.88/ 1.12x
+  adv5g_collapse_l1.gz      256  8 |   16.35 | 11.18/ 1.30x | 15.69/ 1.00x | 10.99/ 1.25x
+  adv5h_collapse_l9.gz      256  6 |   10.35 |  8.59/ 1.13x |  9.78/ 1.00x |  8.22/ 1.13x

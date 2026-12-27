@@ -1,0 +1,167 @@
+[
+  {
+    "name": "adv1a_utf8_multilingual_json.gz",
+    "raw_bytes": 12582912,
+    "gz_bytes": 2880048,
+    "ratio": 4.369,
+    "unique_bytes": 127,
+    "free_bytes": 129,
+    "unique_hi_bytes": 80,
+    "min_win32k_free": 129,
+    "med_win32k_free": 129
+  },
+  {
+    "name": "adv1b_utf8_42free_maxdense.gz",
+    "raw_bytes": 12582912,
+    "gz_bytes": 2702237,
+    "ratio": 4.656,
+    "unique_bytes": 212,
+    "free_bytes": 44,
+    "unique_hi_bytes": 115,
+    "min_win32k_free": 44,
+    "med_win32k_free": 44
+  },
+  {
+    "name": "adv1c_utf8_gradual_shift.gz",
+    "raw_bytes": 12582912,
+    "gz_bytes": 2910285,
+    "ratio": 4.324,
+    "unique_bytes": 120,
+    "free_bytes": 136,
+    "unique_hi_bytes": 74,
+    "min_win32k_free": 136,
+    "med_win32k_free": 141
+  },
+  {
+    "name": "adv2a_bin256_nonextinct_k10.gz",
+    "raw_bytes": 8388608,
+    "gz_bytes": 5753580,
+    "ratio": 1.458,
+    "unique_bytes": 256,
+    "free_bytes": 0,
+    "unique_hi_bytes": 128,
+    "min_win32k_free": 0,
+    "med_win32k_free": 0
+  },
+  {
+    "name": "adv2b_bin256_nonextinct_k512.gz",
+    "raw_bytes": 8388608,
+    "gz_bytes": 5071025,
+    "ratio": 1.654,
+    "unique_bytes": 256,
+    "free_bytes": 0,
+    "unique_hi_bytes": 128,
+    "min_win32k_free": 0,
+    "med_win32k_free": 0
+  },
+  {
+    "name": "adv2c_bin256_extinct.gz",
+    "raw_bytes": 8388608,
+    "gz_bytes": 4057895,
+    "ratio": 2.067,
+    "unique_bytes": 256,
+    "free_bytes": 0,
+    "unique_hi_bytes": 128,
+    "min_win32k_free": 0,
+    "med_win32k_free": 0
+  },
+  {
+    "name": "adv3a_skew_50L0_50L6.gz",
+    "raw_bytes": 14120970,
+    "gz_bytes": 3076259,
+    "ratio": 4.59,
+    "unique_bytes": 256,
+    "free_bytes": 0,
+    "unique_hi_bytes": 128,
+    "min_win32k_free": 0,
+    "med_win32k_free": 183
+  },
+  {
+    "name": "adv3b_skew_50L6_50L0.gz",
+    "raw_bytes": 14120970,
+    "gz_bytes": 3076263,
+    "ratio": 4.59,
+    "unique_bytes": 256,
+    "free_bytes": 0,
+    "unique_hi_bytes": 128,
+    "min_win32k_free": 0,
+    "med_win32k_free": 183
+  },
+  {
+    "name": "adv3c_skew_oscillating.gz",
+    "raw_bytes": 14680064,
+    "gz_bytes": 3636615,
+    "ratio": 4.037,
+    "unique_bytes": 256,
+    "free_bytes": 0,
+    "unique_hi_bytes": 128,
+    "min_win32k_free": 0,
+    "med_win32k_free": 183
+  },
+  {
+    "name": "adv3d_skew_large_56m.gz",
+    "raw_bytes": 56484817,
+    "gz_bytes": 12306836,
+    "ratio": 4.59,
+    "unique_bytes": 256,
+    "free_bytes": 0,
+    "unique_hi_bytes": 128,
+    "min_win32k_free": 0,
+    "med_win32k_free": 183
+  },
+  {
+    "name": "adv4a_ascii_to_bin256.gz",
+    "raw_bytes": 8388608,
+    "gz_bytes": 4575797,
+    "ratio": 1.833,
+    "unique_bytes": 256,
+    "free_bytes": 0,
+    "unique_hi_bytes": 128,
+    "min_win32k_free": 0,
+    "med_win32k_free": 0
+  },
+  {
+    "name": "adv5a_json_l1.gz",
+    "raw_bytes": 12582912,
+    "gz_bytes": 1822347,
+    "ratio": 6.905,
+    "unique_bytes": 74,
+    "free_bytes": 182,
+    "unique_hi_bytes": 0,
+    "min_win32k_free": 182,
+    "med_win32k_free": 183
+  },
+  {
+    "name": "adv5b_json_l9.gz",
+    "raw_bytes": 12582912,
+    "gz_bytes": 1484002,
+    "ratio": 8.479,
+    "unique_bytes": 74,
+    "free_bytes": 182,
+    "unique_hi_bytes": 0,
+    "min_win32k_free": 182,
+    "med_win32k_free": 183
+  },
+  {
+    "name": "adv5c_utf8_l1.gz",
+    "raw_bytes": 12582912,
+    "gz_bytes": 3235410,
+    "ratio": 3.889,
+    "unique_bytes": 127,
+    "free_bytes": 129,
+    "unique_hi_bytes": 80,
+    "min_win32k_free": 129,
+    "med_win32k_free": 129
+  },
+  {
+    "name": "adv5d_utf8_l9.gz",
+    "raw_bytes": 12582912,
+    "gz_bytes": 2807180,
+    "ratio": 4.482,
+    "unique_bytes": 127,
+    "free_bytes": 129,
+    "unique_hi_bytes": 80,
+    "min_win32k_free": 129,
+    "med_win32k_free": 129
+  }
+]

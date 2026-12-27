@@ -1,0 +1,327 @@
+================================================================================
+SUITE 1: DENSE MULTILINGUAL UTF-8 JSON / WIKIPEDIA (0x80..0xFF POPULATED)
+================================================================================
+
+--- adv1a_utf8_multilingual_json.gz (chunk=512K, raw=12.00 MiB, blocks=135) ---
+  DOM_DECAY (first 4 spec chunks):
+    c#1 (raw=2.24M): @64K=4474/164 @128K=2499/163 @256K=1405/164 @512K=1107/164 @1024K=795/164 END=783/164 (m=68.7%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#2 (raw=2.23M): @64K=4955/164 @128K=2597/164 @256K=1626/164 @512K=1360/165 @1024K=1122/164 END=651/164 (m=68.6%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#3 (raw=2.24M): @64K=4824/164 @128K=2908/164 @256K=1778/164 @512K=1310/164 @1024K=844/164 END=769/163 (m=68.3%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#4 (raw=2.24M): @64K=4657/164 @128K=2669/164 @256K=1808/164 @512K=1244/164 @1024K=831/164 END=631/164 (m=68.1%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+  Palette-Direct Policies (spec_chunks=5):
+    Policy            DirCov%   Simd% Lut256%  TokB/B SpecIr/B    Hit Coll/Rm/Bail  ProExit     Exact
+    W5-6A                0.0%    0.0%    0.0%   0.313    15.77      0   0/  0/   0        0        OK
+    PD-inv1(PDAC)        0.0%    0.0%    0.0%   0.313    15.94      0   0/  0/   0        0        OK
+    PD-inv2(IBP)         0.0%    0.0%    0.0%   0.313    15.83      0   0/  0/   0        0        OK
+    PD-inv3(GhostU8)     0.0%    0.0%    0.0%   0.313    15.83      0   0/  0/   0        0        OK
+    PD-hardened          0.0%    0.0%    0.0%   0.313    15.76      0   0/  0/   0        0        OK
+  Adaptive TailPhi T=128K: k_tail_avg=2675.6 max=2883 s3_ok=0/5 pre_bail=5 mid_bail=0 hops=0 scan=0.0% | T=256K: k_tail_avg=1658.8 max=2012 s3_ok=0/5 pre_bail=5 mid_bail=0 hops=0 scan=0.0%
+
+--- adv1b_utf8_42free_maxdense.gz (chunk=512K, raw=12.00 MiB, blocks=126) ---
+  DOM_DECAY (first 4 spec chunks):
+    c#1 (raw=2.39M): @64K=5294/164 @128K=3119/164 @256K=2311/164 @512K=1951/164 @1024K=1679/164 END=1360/164 (m=73.0%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#2 (raw=2.39M): @64K=4836/164 @128K=2973/164 @256K=2137/164 @512K=1757/164 @1024K=1708/164 END=1327/164 (m=72.8%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#3 (raw=2.39M): @64K=4714/164 @128K=3204/164 @256K=2434/164 @512K=1795/164 @1024K=1496/164 END=1295/164 (m=73.1%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#4 (raw=2.39M): @64K=4867/164 @128K=2934/164 @256K=2184/164 @512K=1862/164 @1024K=1547/164 END=1363/164 (m=73.7%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+  Palette-Direct Policies (spec_chunks=5):
+    Policy            DirCov%   Simd% Lut256%  TokB/B SpecIr/B    Hit Coll/Rm/Bail  ProExit     Exact
+    W5-6A                0.0%    0.0%    0.0%   0.292    14.90      0   0/  0/   0        0        OK
+    PD-inv1(PDAC)        0.0%    0.0%    0.0%   0.292    15.07      0   0/  0/   0        0        OK
+    PD-inv2(IBP)         0.0%    0.0%    0.0%   0.292    14.96      0   0/  0/   0        0        OK
+    PD-inv3(GhostU8)     0.0%    0.0%    0.0%   0.292    14.96      0   0/  0/   0        0        OK
+    PD-hardened          0.0%    0.0%    0.0%   0.292    14.89      0   0/  0/   0        0        OK
+  Adaptive TailPhi T=128K: k_tail_avg=2373.2 max=3076 s3_ok=0/5 pre_bail=4 mid_bail=0 hops=0 scan=0.0% | T=256K: k_tail_avg=1809.2 max=2595 s3_ok=0/5 pre_bail=4 mid_bail=0 hops=0 scan=0.0%
+
+--- adv1d_utf8_drift_wiki.gz (chunk=512K, raw=12.00 MiB, blocks=61) ---
+  DOM_DECAY (first 4 spec chunks):
+    c#1 (raw=3.36M): @64K=1688/170 @128K=1149/170 @256K=523/169 @512K=282/169 @1024K=162/169 END=83/169 (m=47.5%) | <=128@1408K <=42@NEVER <=16@NEVER <=F-16@1408K K=0@NEVER
+    c#2 (raw=3.36M): @64K=4148/170 @128K=1222/170 @256K=626/169 @512K=305/169 @1024K=183/169 END=80/169 (m=47.1%) | <=128@1792K <=42@NEVER <=16@NEVER <=F-16@1792K K=0@NEVER
+    c#3 (raw=1.92M): @64K=5511/169 @128K=1314/169 @256K=660/169 @512K=232/169 @1024K=166/169 END=102/169 (m=48.1%) | <=128@1312K <=42@NEVER <=16@NEVER <=F-16@1312K K=0@NEVER
+  Palette-Direct Policies (spec_chunks=3):
+    Policy            DirCov%   Simd% Lut256%  TokB/B SpecIr/B    Hit Coll/Rm/Bail  ProExit     Exact
+    W5-6A                0.0%    0.0%    0.0%   0.231    13.72      0   0/  0/   0        0        OK
+    PD-inv1(PDAC)       49.0%    0.0%   49.0%   0.118    11.31      3   0/  0/   0        0        OK
+    PD-inv2(IBP)        48.6%    0.0%   48.6%   0.119    11.21      3   0/  0/   0        0        OK
+    PD-inv3(GhostU8)    48.6%    0.0%   48.6%   0.119    11.28      3   0/  0/   0        0        OK
+    PD-hardened         45.0%    0.0%   45.0%   0.127    11.44      3   0/  0/   0        0        OK
+  Adaptive TailPhi T=128K: k_tail_avg=1153.7 max=1187 s3_ok=0/3 pre_bail=3 mid_bail=0 hops=0 scan=0.0% | T=256K: k_tail_avg=530.0 max=633 s3_ok=0/3 pre_bail=3 mid_bail=0 hops=0 scan=0.0%
+
+--- adv1d_utf8_drift_wiki.gz (chunk=256K, raw=12.00 MiB, blocks=61) ---
+  DOM_DECAY (first 4 spec chunks):
+    c#1 (raw=1.78M): @64K=1563/170 @128K=1169/169 @256K=474/169 @512K=306/169 @1024K=163/168 END=88/169 (m=48.1%) | <=128@1248K <=42@NEVER <=16@NEVER <=F-16@1248K K=0@NEVER
+    c#2 (raw=1.78M): @64K=1978/170 @128K=1491/169 @256K=470/169 @512K=298/169 @1024K=163/169 END=110/169 (m=48.9%) | <=128@1312K <=42@NEVER <=16@NEVER <=F-16@1312K K=0@NEVER
+    c#3 (raw=1.78M): @64K=1836/171 @128K=1397/170 @256K=581/169 @512K=313/169 @1024K=180/169 END=133/169 (m=48.4%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#4 (raw=1.78M): @64K=1959/170 @128K=1421/170 @256K=490/169 @512K=284/169 @1024K=184/169 END=104/169 (m=44.9%) | <=128@1472K <=42@NEVER <=16@NEVER <=F-16@1472K K=0@NEVER
+  Palette-Direct Policies (spec_chunks=6):
+    Policy            DirCov%   Simd% Lut256%  TokB/B SpecIr/B    Hit Coll/Rm/Bail  ProExit     Exact
+    W5-6A                0.0%    0.0%    0.0%   0.230    13.72      0   0/  0/   0        0        OK
+    PD-inv1(PDAC)       20.2%    0.0%   20.2%   0.184    13.02      5   0/  0/   0        0        OK
+    PD-inv2(IBP)        19.0%    0.0%   19.0%   0.187    12.97      5   0/  0/   0        0        OK
+    PD-inv3(GhostU8)    19.0%    0.0%   19.0%   0.187    13.00      5   0/  0/   0        0        OK
+    PD-hardened         13.4%    0.0%   13.4%   0.200    13.21      4   0/  0/   0        0        OK
+  Adaptive TailPhi T=128K: k_tail_avg=1280.0 max=1497 s3_ok=0/6 pre_bail=6 mid_bail=0 hops=0 scan=0.0% | T=256K: k_tail_avg=622.5 max=696 s3_ok=0/6 pre_bail=6 mid_bail=0 hops=0 scan=0.0%
+
+--- adv1e_utf8_drift_42free.gz (chunk=512K, raw=12.00 MiB, blocks=140) ---
+  DOM_DECAY (first 4 spec chunks):
+    c#1 (raw=1.64M): @64K=5427/65 @128K=1547/60 @256K=734/60 @512K=362/60 @1024K=254/60 END=202/60 (m=43.2%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#2 (raw=1.63M): @64K=2854/62 @128K=1804/60 @256K=763/60 @512K=418/60 @1024K=218/60 END=173/59 (m=41.2%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#3 (raw=1.63M): @64K=4970/61 @128K=1707/60 @256K=762/60 @512K=398/59 @1024K=225/60 END=187/60 (m=42.4%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#4 (raw=1.64M): @64K=4889/60 @128K=1681/60 @256K=868/60 @512K=394/60 @1024K=242/60 END=195/59 (m=43.0%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+  Palette-Direct Policies (spec_chunks=7):
+    Policy            DirCov%   Simd% Lut256%  TokB/B SpecIr/B    Hit Coll/Rm/Bail  ProExit     Exact
+    W5-6A                0.0%    0.0%    0.0%   0.428    22.03      0   0/  0/   0        0        OK
+    PD-inv1(PDAC)        0.0%    0.0%    0.0%   0.428    22.20      0   0/  0/   0        0        OK
+    PD-inv2(IBP)         0.0%    0.0%    0.0%   0.428    22.10      0   0/  0/   0        0        OK
+    PD-inv3(GhostU8)     0.0%    0.0%    0.0%   0.428    22.10      0   0/  0/   0        0        OK
+    PD-hardened          0.0%    0.0%    0.0%   0.428    22.02      0   0/  0/   0        0        OK
+  Adaptive TailPhi T=128K: k_tail_avg=1651.7 max=1771 s3_ok=0/7 pre_bail=7 mid_bail=0 hops=0 scan=0.0% | T=256K: k_tail_avg=774.7 max=820 s3_ok=0/7 pre_bail=7 mid_bail=0 hops=0 scan=0.0%
+
+--- adv1e_utf8_drift_42free.gz (chunk=256K, raw=12.00 MiB, blocks=140) ---
+  DOM_DECAY (first 4 spec chunks):
+    c#1 (raw=0.86M): @64K=4145/62 @128K=1491/60 @256K=763/60 @512K=401/60 @1024K=- END=296/60 (m=44.5%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#2 (raw=0.86M): @64K=5250/62 @128K=1604/60 @256K=805/59 @512K=405/60 @1024K=- END=287/60 (m=44.3%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#3 (raw=0.86M): @64K=5863/59 @128K=1779/60 @256K=844/60 @512K=377/60 @1024K=- END=247/60 (m=46.3%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+    c#4 (raw=0.86M): @64K=4418/60 @128K=1710/60 @256K=845/60 @512K=420/60 @1024K=- END=242/60 (m=42.9%) | <=128@NEVER <=42@NEVER <=16@NEVER <=F-16@NEVER K=0@NEVER
+  Palette-Direct Policies (spec_chunks=13):
+    Policy            DirCov%   Simd% Lut256%  TokB/B SpecIr/B    Hit Coll/Rm/Bail  ProExit     Exact
+    W5-6A                0.0%    0.0%    0.0%   0.428    22.03      0   0/  0/   0        0        OK
+    PD-inv1(PDAC)        0.0%    0.0%    0.0%   0.428    22.20      0   0/  0/   0        0        OK
+    PD-inv2(IBP)         0.0%    0.0%    0.0%   0.428    22.09      0   0/  0/   0        0        OK
+    PD-inv3(GhostU8)     0.0%    0.0%    0.0%   0.428    22.09      0   0/  0/   0        0        OK
+    PD-hardened          0.0%    0.0%    0.0%   0.428    22.03      0   0/  0/   0        0        OK
+  Adaptive TailPhi T=128K: k_tail_avg=1620.6 max=1753 s3_ok=0/13 pre_bail=13 mid_bail=0 hops=0 scan=0.0% | T=256K: k_tail_avg=791.2 max=889 s3_ok=0/13 pre_bail=13 mid_bail=0 hops=0 scan=0.0%
+
+--- adv1f_utf8_drift_gradual.gz (chunk=512K, raw=12.00 MiB, blocks=71) ---
+  DOM_DECAY (first 4 spec chunks):
+    c#1 (raw=3.11M): @64K=1797/219 @128K=932/219 @256K=391/220 @512K=230/219 @1024K=65/176 END=28/178 (m=49.2%) | <=128@672K <=42@2432K <=16@NEVER <=F-16@672K K=0@NEVER
+    c#2 (raw=3.31M): @64K=4872/246 @128K=1338/194 @256K=658/186 @512K=314/182 @1024K=88/200 END=41/177 (m=43.6%) | <=128@992K <=42@2752K <=16@NEVER <=F-16@992K K=0@NEVER
+    c#3 (raw=2.77M): @64K=2734/192 @128K=1195/181 @256K=638/181 @512K=434/178 @1024K=209/180 END=55/178 (m=39.1%) | <=128@1120K <=42@NEVER <=16@NEVER <=F-16@1120K K=0@NEVER
+  Palette-Direct Policies (spec_chunks=3):
+    Policy            DirCov%   Simd% Lut256%  TokB/B SpecIr/B    Hit Coll/Rm/Bail  ProExit     Exact
+    W5-6A                0.0%    0.0%    0.0%   0.260    15.15      0   0/  0/   0        0        OK
+    PD-inv1(PDAC)       69.7%    0.0%   69.7%   0.082    11.26      5   4/  1/   2        0        OK
+    PD-inv2(IBP)        68.7%    0.0%   68.7%   0.084    11.13      4   4/  1/   1        0        OK
+    PD-inv3(GhostU8)    69.4%    0.0%   69.4%   0.082    11.09      3   2/  2/   0        0        OK
+    PD-hardened         51.8%    0.0%   51.8%   0.128    12.21      3   4/  2/   2        0        OK
+  Adaptive TailPhi T=128K: k_tail_avg=1303.3 max=1393 s3_ok=0/3 pre_bail=3 mid_bail=0 hops=0 scan=0.0% | T=256K: k_tail_avg=690.0 max=788 s3_ok=0/3 pre_bail=3 mid_bail=0 hops=0 scan=0.0%
+
+================================================================================
+SUITE 2: DENSE 256-BYTE BINARY & NON-EXTINCT REPEATING BINARY (U_free=0)
+================================================================================
+
+--- adv2a_bin256_nonextinct_k10.gz (chunk=1024K, raw=8.00 MiB) ---
+  DOM c#1 (raw=1.47M): @128K=139/0 @256K=10/0 @512K=10/0 END=10/0 (m=1.0%) K=0@NEVER
+  DOM c#2 (raw=1.48M): @128K=304/0 @256K=10/0 @512K=10/0 END=9/0 (m=0.9%) K=0@NEVER
+  DOM c#3 (raw=1.46M): @128K=186/0 @256K=10/0 @512K=10/0 END=9/0 (m=0.9%) K=0@NEVER
+    Policy            DirCov% SpecIr/B DeltaVs6A  FailPrb SkipGate  Coll/Bail
+    W5-6A                0.0%   27.144    +0.00%       40        0    0/    0
+    PD-inv1(PDAC)        0.0%   27.313    +0.62%      206        0    0/    0
+    PD-inv2(IBP)         0.0%   27.103    -0.15%        0      102    0/    0
+    PD-inv3(GhostU8)     0.0%   27.103    -0.15%        0      102    0/    0
+    PD-hardened          0.0%   27.136    -0.03%       32        0    0/    0
+  TailPhi T=128K: k_tail_avg=209.6 max=381 k0=0 s3_ok=4 pre_bail=1 mid_bail=0 hops=11136 scan=3.6%
+  TailPhi T=256K: k_tail_avg=14.2 max=31 k0=0 s3_ok=5 pre_bail=0 mid_bail=0 hops=11441 scan=3.7%
+
+--- adv2a_bin256_nonextinct_k10.gz (chunk=512K, raw=8.00 MiB) ---
+  DOM c#1 (raw=0.73M): @128K=345/0 @256K=10/0 @512K=10/0 END=10/0 (m=1.0%) K=0@NEVER
+  DOM c#2 (raw=0.73M): @128K=139/0 @256K=10/0 @512K=10/0 END=10/0 (m=1.0%) K=0@NEVER
+  DOM c#3 (raw=0.73M): @128K=237/0 @256K=10/0 @512K=10/0 END=10/0 (m=1.0%) K=0@NEVER
+    Policy            DirCov% SpecIr/B DeltaVs6A  FailPrb SkipGate  Coll/Bail
+    W5-6A                0.0%   27.135    +0.00%       39        0    0/    0
+    PD-inv1(PDAC)        0.0%   27.310    +0.64%      229        0    0/    0
+    PD-inv2(IBP)         0.0%   27.100    -0.13%        0      111    0/    0
+    PD-inv3(GhostU8)     0.0%   27.100    -0.13%        0      111    0/    0
+    PD-hardened          0.0%   27.139    +0.01%       43        0    0/    0
+  TailPhi T=128K: k_tail_avg=180.8 max=381 k0=0 s3_ok=9 pre_bail=1 mid_bail=0 hops=13594 scan=3.8%
+  TailPhi T=256K: k_tail_avg=11.9 max=31 k0=0 s3_ok=10 pre_bail=0 mid_bail=0 hops=10321 scan=2.9%
+
+--- adv2b_bin256_nonextinct_k512.gz (chunk=1024K, raw=8.00 MiB) ---
+  DOM c#1 (raw=1.65M): @128K=467/0 @256K=256/0 @512K=256/0 END=255/0 (m=12.5%) K=0@NEVER
+  DOM c#2 (raw=1.66M): @128K=368/0 @256K=256/0 @512K=256/0 END=256/0 (m=12.5%) K=0@NEVER
+  DOM c#3 (raw=1.66M): @128K=434/0 @256K=256/0 @512K=256/0 END=256/0 (m=12.5%) K=0@NEVER
+    Policy            DirCov% SpecIr/B DeltaVs6A  FailPrb SkipGate  Coll/Bail
+    W5-6A                0.0%   24.217    +0.00%       38        0    0/    0
+    PD-inv1(PDAC)        0.0%   24.388    +0.71%      201        0    0/    0
+    PD-inv2(IBP)         0.0%   24.177    -0.16%        0       99    0/    0
+    PD-inv3(GhostU8)     0.0%   24.177    -0.16%        0       99    0/    0
+    PD-hardened          0.0%   24.210    -0.03%       31        0    0/    0
+  TailPhi T=128K: k_tail_avg=437.2 max=581 k0=0 s3_ok=0 pre_bail=4 mid_bail=0 hops=0 scan=0.0%
+  TailPhi T=256K: k_tail_avg=255.8 max=256 k0=0 s3_ok=0 pre_bail=0 mid_bail=4 hops=32555 scan=0.3%
+
+--- adv2b_bin256_nonextinct_k512.gz (chunk=512K, raw=8.00 MiB) ---
+  DOM c#1 (raw=0.83M): @128K=599/0 @256K=256/0 @512K=256/0 END=255/0 (m=12.5%) K=0@NEVER
+  DOM c#2 (raw=0.83M): @128K=467/0 @256K=256/0 @512K=256/0 END=256/0 (m=12.5%) K=0@NEVER
+  DOM c#3 (raw=0.86M): @128K=429/0 @256K=256/0 @512K=256/0 END=255/0 (m=12.5%) K=0@NEVER
+    Policy            DirCov% SpecIr/B DeltaVs6A  FailPrb SkipGate  Coll/Bail
+    W5-6A                0.0%   24.220    +0.00%       42        0    0/    0
+    PD-inv1(PDAC)        0.0%   24.390    +0.70%      225        0    0/    0
+    PD-inv2(IBP)         0.0%   24.181    -0.16%        0      111    0/    0
+    PD-inv3(GhostU8)     0.0%   24.181    -0.16%        0      111    0/    0
+    PD-hardened          0.0%   24.221    +0.00%       43        0    0/    0
+  TailPhi T=128K: k_tail_avg=444.8 max=581 k0=0 s3_ok=0 pre_bail=8 mid_bail=1 hops=4265 scan=0.1%
+  TailPhi T=256K: k_tail_avg=255.7 max=256 k0=0 s3_ok=0 pre_bail=0 mid_bail=9 hops=36873 scan=0.3%
+
+--- adv2c_bin256_extinct.gz (chunk=1024K, raw=8.00 MiB) ---
+  DOM c#1 (raw=2.10M): @128K=0/0 @256K=0/0 @512K=0/0 END=0/0 (m=0.0%) K=0@64K
+  DOM c#2 (raw=2.13M): @128K=3854/0 @256K=0/0 @512K=0/0 END=0/0 (m=0.0%) K=0@160K
+  DOM c#3 (raw=1.75M): @128K=0/0 @256K=0/0 @512K=0/0 END=0/0 (m=0.0%) K=0@32K
+    Policy            DirCov% SpecIr/B DeltaVs6A  FailPrb SkipGate  Coll/Bail
+    W5-6A               92.1%   10.492    +0.00%        0        0    0/    0
+    PD-inv1(PDAC)       95.6%   10.159    -3.17%        5        0    0/    0
+    PD-inv2(IBP)        94.6%   10.260    -2.21%        0        2    0/    0
+    PD-inv3(GhostU8)    94.6%   10.260    -2.21%        0        2    0/    0
+    PD-hardened         93.5%   10.364    -1.22%        2        0    0/    0
+  TailPhi T=128K: k_tail_avg=3142.0 max=4722 k0=1 s3_ok=0 pre_bail=2 mid_bail=0 hops=0 scan=0.0%
+  TailPhi T=256K: k_tail_avg=0.0 max=0 k0=3 s3_ok=0 pre_bail=0 mid_bail=0 hops=0 scan=0.0%
+
+--- adv2c_bin256_extinct.gz (chunk=512K, raw=8.00 MiB) ---
+  DOM c#1 (raw=1.03M): @128K=0/0 @256K=0/0 @512K=0/0 END=0/0 (m=0.0%) K=0@32K
+  DOM c#2 (raw=1.09M): @128K=4249/0 @256K=0/0 @512K=0/0 END=0/0 (m=0.0%) K=0@256K
+  DOM c#3 (raw=1.10M): @128K=0/0 @256K=0/0 @512K=0/0 END=0/0 (m=0.0%) K=0@128K
+    Policy            DirCov% SpecIr/B DeltaVs6A  FailPrb SkipGate  Coll/Bail
+    W5-6A               79.8%   11.620    +0.00%        2        0    0/    0
+    PD-inv1(PDAC)       87.6%   10.877    -6.40%       20        0    0/    0
+    PD-inv2(IBP)        86.2%   10.992    -5.40%        0        8    0/    0
+    PD-inv3(GhostU8)    86.2%   10.992    -5.40%        0        8    0/    0
+    PD-hardened         86.2%   10.998    -5.36%        6        0    0/    0
+  TailPhi T=128K: k_tail_avg=1658.9 max=4722 k0=4 s3_ok=0 pre_bail=3 mid_bail=0 hops=0 scan=0.0%
+  TailPhi T=256K: k_tail_avg=0.0 max=0 k0=7 s3_ok=0 pre_bail=0 mid_bail=0 hops=0 scan=0.0%
+
+================================================================================
+SUITE 3: WILD RATIO-SKEW MIXED STORED+DYNAMIC & ISIZE BOMBS (DIOP-IBP ATTACK)
+================================================================================
+Workload                       ChkK   T InOut% Spill% SelfO%  RawBr%  VirgF%  SpBrU%   ColdR   ColdS  EvDRAM LitCorrupt  FixCorr
+50L0+50L6 (512K,4T)             512   4  62.8%  37.2%  24.3%   74.7%   45.7%   29.0%   2.149   1.692    3.56          0        0
+50L0+50L6 (256K,4T)             256   4  62.5%  37.5%  12.7%   72.7%   43.5%   27.8%   2.132   1.683    3.57          0        0
+50L0+50L6 (256K,8T)             256   8  62.5%  37.5%  12.7%  155.5%   95.1%   44.8%   2.960   1.853    3.92          0        0
+50L6+50L0 (512K,4T)             512   4  63.4%  36.6%  21.5%   73.7%   43.5%   24.0%   2.133   1.636    3.19          0        0
+50L6+50L0 (256K,4T)             256   4  63.9%  36.1%  11.3%   70.5%   36.6%   32.1%   2.097   1.713    3.52     960006        0
+50L6+50L0 (256K,8T)             256   8  63.9%  36.1%  11.3%  154.9%   82.6%   48.5%   2.940   1.877    3.85          0        0
+Oscillate (512K,4T)             512   4  74.9%  25.1%  61.1%   17.2%   13.2%    4.0%   1.454   1.321    3.07          0        0
+Oscillate (256K,4T)             256   4  67.0%  33.0%  35.7%    8.5%    0.0%    8.5%   1.445   1.445    3.19          0        0
+Oscillate (256K,8T)             256   8  67.0%  33.0%  35.7%   39.7%   23.6%   16.2%   1.757   1.522    3.34          0        0
+Large56M (1024K,4T)            1024   4  62.0%  38.0%  11.7%   75.9%   44.7%   29.3%   2.169   1.703    3.61          0        0
+Large56M (1024K,8T)            1024   8  62.0%  38.0%  11.7%  151.9%   89.5%   46.0%   2.929   1.870    3.94          0        0
+ISIZE-Wrap(>4G 0.05x)           512   4   5.0%  95.0%   0.9%   59.0%   52.1%    4.1%   2.570   2.021    3.12          0        0
+ISIZE-Bomb(4.0x)                512   4 100.0%   0.0%   3.9%  497.0%  442.8%   42.8%   6.923   2.382    3.84          0        0
+  Calibration DIOP byte-exactness check (literal Step-4c order vs fixed order):
+    cg_wd-16.json.gz      256K 4T: spill=4.9% rawBr=5.3% spBrU=4.1% signFlips=2 | LIT_CORRUPTED=527747 B, FIXED_CORRUPTED=0 B
+    cg_wd-16.json.gz     1024K 4T: spill=3.0% rawBr=3.1% spBrU=3.1% signFlips=0 | LIT_CORRUPTED=0 B, FIXED_CORRUPTED=0 B
+    cg_source-8.tar.gz    256K 4T: spill=2.9% rawBr=7.2% spBrU=4.3% signFlips=0 | LIT_CORRUPTED=0 B, FIXED_CORRUPTED=0 B
+    cg_binary-8.tar.gz    256K 4T: spill=6.9% rawBr=5.0% spBrU=3.0% signFlips=3 | LIT_CORRUPTED=47698 B, FIXED_CORRUPTED=0 B
+    cg_binary-8.tar.gz   1024K 4T: spill=2.7% rawBr=5.7% spBrU=3.1% signFlips=0 | LIT_CORRUPTED=0 B, FIXED_CORRUPTED=0 B
+
+================================================================================
+SUITE 4: COLLISION STORMS, FIXED-BLOCK & DYNAMIC-BLOCK ALPHABET SHIFTS
+================================================================================
+
+--- adv4a_ascii_to_bin256.gz (chunk=512K, raw=8.00 MiB) ---
+    Policy            DirCov% SpecIr/B DeltaVs6A   Hit  Coll Rm32K  Bail ReEnt ProEx  Epoch
+    W5-6A               37.0%   20.302    +0.00%     3     0     0     0     0     0      3
+    PD-inv1(PDAC)       38.8%   20.289    -0.07%     3     0     0     0     0     0      3
+    PD-inv2(IBP)        37.9%   20.222    -0.39%     3     0     0     0     0     0      3
+    PD-inv3(GhostU8)    37.9%   20.222    -0.39%     3     0     0     0     0     0      3
+    PD-hardened         32.4%   20.606    +1.50%     3     0     0     0     0     0      3
+
+--- adv4b_drift_coll_36k.gz (chunk=256K, raw=9.04 MiB) ---
+    Policy            DirCov% SpecIr/B DeltaVs6A   Hit  Coll Rm32K  Bail ReEnt ProEx  Epoch
+    W5-6A                0.0%   16.217    +0.00%     0     0     0     0     0     0      0
+    PD-inv1(PDAC)        0.0%   16.387    +1.05%     0     0     0     0     0     0      0
+    PD-inv2(IBP)         0.0%   16.281    +0.39%     0     0     0     0     0     0      0
+    PD-inv3(GhostU8)     0.0%   16.281    +0.39%     0     0     0     0     0     0      0
+    PD-hardened          0.0%   16.211    -0.03%     0     0     0     0     0     0      0
+
+--- adv4c_drift_coll_8k.gz (chunk=256K, raw=7.17 MiB) ---
+    Policy            DirCov% SpecIr/B DeltaVs6A   Hit  Coll Rm32K  Bail ReEnt ProEx  Epoch
+    W5-6A                0.0%   16.245    +0.00%     0     0     0     0     0     0      0
+    PD-inv1(PDAC)        0.0%   16.416    +1.05%     0     0     0     0     0     0      0
+    PD-inv2(IBP)         0.0%   16.309    +0.39%     0     0     0     0     0     0      0
+    PD-inv3(GhostU8)     0.0%   16.309    +0.39%     0     0     0     0     0     0      0
+    PD-hardened          0.0%   16.241    -0.03%     0     0     0     0     0     0      0
+
+--- adv4d_drift_all_fixed.gz (chunk=256K, raw=10.00 MiB) ---
+    Policy            DirCov% SpecIr/B DeltaVs6A   Hit  Coll Rm32K  Bail ReEnt ProEx  Epoch
+    W5-6A                0.0%   16.213    +0.00%     0     0     0     0     0     0      0
+    PD-inv1(PDAC)        0.0%   16.385    +1.07%     0     0     0     0     0     0      0
+    PD-inv2(IBP)         0.0%   16.174    -0.24%     0     0     0     0     0     0      0
+    PD-inv3(GhostU8)     0.0%   16.174    -0.24%     0     0     0     0     0     0      0
+    PD-hardened          0.0%   16.208    -0.03%     0     0     0     0     0     0      0
+
+--- adv4e_drift_dyn_fix.gz (chunk=256K, raw=10.00 MiB) ---
+    Policy            DirCov% SpecIr/B DeltaVs6A   Hit  Coll Rm32K  Bail ReEnt ProEx  Epoch
+    W5-6A                0.0%   16.205    +0.00%     0     0     0     0     0     0      0
+    PD-inv1(PDAC)        0.0%   16.374    +1.04%     0     0     0     0     0     0      0
+    PD-inv2(IBP)         0.0%   16.257    +0.32%     0     0     0     0     0     0      0
+    PD-inv3(GhostU8)     0.0%   16.257    +0.32%     0     0     0     0     0     0      0
+    PD-hardened          0.0%   16.198    -0.04%     0     0     0     0     0     0      0
+
+--- adv4f_drift_stored_coll.gz (chunk=256K, raw=10.01 MiB) ---
+    Policy            DirCov% SpecIr/B DeltaVs6A   Hit  Coll Rm32K  Bail ReEnt ProEx  Epoch
+    W5-6A                0.0%   16.205    +0.00%     0     0     0     0     0     0      0
+    PD-inv1(PDAC)        0.0%   16.375    +1.05%     0     0     0     0     0     0      0
+    PD-inv2(IBP)         0.0%   16.266    +0.38%     0     0     0     0     0     0      0
+    PD-inv3(GhostU8)     0.0%   16.266    +0.38%     0     0     0     0     0     0      0
+    PD-hardened          0.0%   16.196    -0.05%     0     0     0     0     0     0      0
+
+================================================================================
+SUITE 5: L1 vs L9 EXTREMES, MULTI-MEMBER & CALIBRATION ANCHORS
+================================================================================
+Corpus             ChkK AvgLen Cmds/K  6ACov% PDhCov%   Simd%   6AIr/B  PDhIr/B TP128Bail  TP256Bail
+stat:json_l1        256   17.9   55.9    0.0%    0.0%    0.0%    14.37    14.36   6/6 ( 0m)   6/6 ( 0m)
+stat:json_l9        256   27.7   35.4    0.0%    0.0%    0.0%    10.98    10.97   5/5 ( 0m)   5/5 ( 0m)
+drift:json_l1       256   10.7   93.7    0.0%   58.3%    0.0%    21.68    16.33   9/9 ( 0m)   9/9 ( 9m)
+drift:json_l9       256   17.3   55.4    0.0%    0.0%    0.0%    15.44    15.44   8/8 ( 0m)   7/8 ( 0m)
+drift:utf8_l1       512    8.4  112.2    0.0%    0.0%    0.0%    26.81    26.80   7/8 ( 0m)   7/8 ( 7m)
+drift:utf8_l9       512   11.2   82.5    0.0%    0.0%    0.0%    21.71    21.71   7/7 ( 0m)   7/7 ( 0m)
+cal:source-small     64    9.7   99.6    0.0%    0.0%    0.0%    23.62    23.64   1/1 ( 0m)   0/1 ( 0m)
+cal:source-small    128   12.0   81.4    0.0%    0.0%    0.0%    20.01    20.04   1/1 ( 0m)   0/1 ( 0m)
+cal:cal_wd-2         64   25.5   36.7    0.0%   34.2%    0.0%    12.52    12.04   3/3 ( 0m)   1/3 ( 0m)
+cal:cal_wd-2        128   25.6   36.4    0.0%   43.0%    0.0%    12.53    11.23   1/2 ( 0m)   0/2 ( 0m)
+cal:cg_wd-16       1024   25.2   37.1    0.0%   92.6%   55.0%    12.64     7.97   1/2 ( 0m)   1/2 ( 1m)
+cal:cg_source-8     512   18.8   52.9    0.0%   84.4%    0.0%    14.00     9.57   2/2 ( 0m)   2/2 ( 2m)
+cal:cg_binary-8    1024    7.9  106.9   81.0%   74.0%   74.0%    16.21    17.05   0/3 ( 0m)   0/3 ( 0m)
+
+  Multi-member test (adv5f_multimember_mixed.gz): 3 members parsed & CRC-verified:
+    Member #0: raw=4.00 MiB, spec_chunks=1, PD-hardened cov=0.0%, exact=true
+    Member #1: raw=4.00 MiB, spec_chunks=7, PD-hardened cov=70.9%, exact=true
+    Member #2: raw=0.02 MiB, spec_chunks=0, PD-hardened cov=0.0%, exact=true
+
+================================================================================
+SUITE 6: DISCRETE-EVENT DAG CRITICAL-PATH & COMPOSITION SYNTHESIS (4T & 8T)
+================================================================================
+
+--- Discrete-Event DAG Comparison at t = 4 threads ---
+Workload          ChkK  N | M3aIr/B |  PDh(Ir/Spd) | SFTOK(Ir/Spd) | Joint(Ir/Spd) |    SF-WaitUs
+cal:cg_wd-16       256 10 |   11.65 |  8.65/ 1.12x |  9.50/ 1.19x |  7.86/ 1.28x |      1801
+cal:cg_wd-16       512  5 |   10.94 |  7.94/ 1.07x | 10.36/ 1.14x |  7.69/ 1.21x |       321
+cal:cg_source-8    256  5 |   12.83 |  9.66/ 1.03x | 12.09/ 1.07x |  9.11/ 1.25x |       266
+cal:cg_binary-8    512  7 |   27.15 | 19.18/ 1.30x | 22.36/ 1.24x | 18.13/ 1.48x |      2647
+utf8_stat_42f      256 10 |   14.18 | 14.20/ 1.00x | 11.26/ 1.18x | 11.28/ 1.18x |      1305
+utf8_drft_42f      256 14 |   21.28 | 21.31/ 1.00x | 15.97/ 1.28x | 15.98/ 1.28x |       338
+bin256_k10         512 11 |   26.51 | 26.54/ 1.00x | 20.80/ 1.17x | 20.82/ 1.17x |      3158
+bin256_k512        512 10 |   23.52 | 23.55/ 1.00x | 19.03/ 1.15x | 19.05/ 1.15x |      3856
+skew_L0L6_13M      256 11 |   10.28 |  9.50/ 1.06x |  8.27/ 1.12x |  7.49/ 1.12x |      3495
+skew_56M_LLC      1024 12 |   10.28 | 10.11/ 1.00x |  7.74/ 1.27x |  7.57/ 1.27x |     11298
+coll_storm_36k     256  7 |   14.95 | 14.98/ 1.00x | 12.42/ 1.27x | 12.44/ 1.27x |      1061
+coll_storm_8k      256  6 |   15.17 | 15.20/ 1.00x | 13.69/ 1.10x | 13.71/ 1.10x |      3476
+all_fixed_asc      256  9 |   15.23 | 15.26/ 1.00x | 12.51/ 1.10x | 12.53/ 1.10x |       365
+drift_json_l1      256 10 |   20.48 | 15.70/ 1.16x | 15.88/ 1.29x | 13.70/ 1.36x |       955
+drift_json_l9      256  9 |   14.44 | 14.46/ 1.00x | 11.95/ 1.10x | 11.97/ 1.10x |       717
+
+--- Discrete-Event DAG Comparison at t = 8 threads ---
+Workload          ChkK  N | M3aIr/B |  PDh(Ir/Spd) | SFTOK(Ir/Spd) | Joint(Ir/Spd) |    SF-WaitUs
+cal:cg_wd-16       256 10 |   11.65 |  8.65/ 1.10x | 11.12/ 1.13x |  8.47/ 1.26x |      6441
+cal:cg_wd-16       512  5 |   10.94 |  7.94/ 1.27x | 10.36/ 1.00x |  7.69/ 1.27x |     21993
+cal:cg_source-8    256  5 |   12.83 |  9.66/ 1.21x | 12.09/ 1.00x |  9.11/ 1.21x |     12853
+cal:cg_binary-8    512  7 |   27.15 | 19.18/ 1.15x | 26.29/ 1.00x | 19.31/ 1.15x |     13232
+utf8_stat_42f      256 10 |   14.18 | 14.20/ 1.00x | 13.13/ 1.13x | 13.16/ 1.12x |      4436
+utf8_drft_42f      256 14 |   21.28 | 21.31/ 1.00x | 18.64/ 1.02x | 18.66/ 1.01x |      3431
+bin256_k10         512 11 |   26.51 | 26.54/ 1.00x | 24.72/ 1.05x | 24.75/ 1.05x |      6814
+bin256_k512        512 10 |   23.52 | 23.55/ 1.00x | 22.01/ 1.16x | 22.04/ 1.16x |      4426
+skew_L0L6_13M      256 11 |   10.28 |  9.50/ 1.00x |  9.77/ 1.00x |  8.99/ 1.00x |      8899
+skew_56M_LLC      1024 12 |   10.28 | 10.11/ 1.00x |  9.84/ 1.00x |  9.68/ 1.00x |     29938
+coll_storm_36k     256  7 |   14.95 | 14.98/ 1.00x | 14.48/ 1.00x | 14.50/ 1.00x |      7263
+coll_storm_8k      256  6 |   15.17 | 15.20/ 1.00x | 14.97/ 1.00x | 15.00/ 1.00x |     10488
+all_fixed_asc      256  9 |   15.23 | 15.26/ 1.00x | 14.93/ 1.00x | 14.96/ 1.00x |       886
+drift_json_l1      256 10 |   20.48 | 15.70/ 1.16x | 18.70/ 1.22x | 14.90/ 1.33x |      5798
+drift_json_l9      256  9 |   14.44 | 14.46/ 1.00x | 14.30/ 1.00x | 14.33/ 1.00x |      1249

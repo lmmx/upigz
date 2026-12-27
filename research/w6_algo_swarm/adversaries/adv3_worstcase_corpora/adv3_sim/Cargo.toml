@@ -1,0 +1,16 @@
+[package]
+name = "adv3_sim"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+crc32fast = "1"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"

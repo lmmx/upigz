@@ -1,0 +1,36 @@
+=== [TEST 1] inv5 resolve_multipass_8way_16k_crc Multi-Pass Aliasing ===
+  [BUG CONFIRMED] inv5 resolve_multipass_8way_16k_crc: input=0xF0, true=0xFE, got=0x5A ('Z')! SILENT CORRUPTION!
+
+=== [TEST 2] inv1 / inv3 / inv4 Tiered SIMD Remainder & Partial-K Bugs ===
+  [BUG 2a CONFIRMED] inv3 g_k4_cmp_inplace & inv4 micro_probe cmp4/8/16: len=35 leaves trailing bytes [32..35] unresolved as 0x80!
+  [BUG 2b CONFIRMED] inv3 g_k8_cmp_inplace remainder: main loop preserves concrete UTF-8 0xC3, remainder CORRUPTS 0xC3 -> 0x33 ('3')!
+  [BUG 2c CONFIRMED] inv1 xlate_eqor::<8> with K=5 & zero-padded pal[5..8]: concrete 0x85 corrupted to 0x00 (MUST identity-pad pal[k..8] = 0x80+i OR pass explicit codes[k..8] = codes[0])!
+
+=== [TEST 3] Huffman Table Bit-Layout, Subtable & One-Way Patch Bugs ===
+  [BUG 3a CONFIRMED] inv2 PROPOSAL.md line 47: ALIAS_COLLISION (1<<14) == SUB (1<<14)! Root entry 0x0080C808 enters SUB path and indexes lit[128 + ...]!
+  [BUG 3b CONFIRMED] inv1/inv4 one-way patch_lit_table fails to restore 0x80 & subtable 0x81 -> next literal hits EXC && !EOB -> FALSE Err("invalid literal/length code")!
+  [FIX VERIFIED] Bidirectional patch_lit_table restores root + subtable entries cleanly.
+  [BUG 3c CONFIRMED] inv4 probe_dstr.rs line 1313 treats 12..15-bit subtable COLLIDE (0x00819202) as EOB -> silent block truncation!
+
+=== [TEST 4] inv2 DIOP-IBP Concrete Counterexamples (5 Failures) ===
+  [BUG 4a CONFIRMED] DIOP within-partition Left-before-Right clobbers Chunk 1 [200..210): want 'B', got 'a'!
+  [BUG 4b CONFIRMED] DIOP small-displacement (disp=4000 < 64K) forward-SIMD inside reverse stripe: 61536/65536 bytes CORRUPTED (plus violates safe Rust borrow checker without bounce buffer)!
+  [BUG 4c CONFIRMED] DIOP overflow-boundary remap at pos=cap_k+5000: out_slice[cap_k-10000] stays 0x80, decoded under M_new as 0x80 instead of 'X' (0x58)!
+  [BUG 4d CONFIRMED] DIOP inflated/multi-member ISIZE (U_est=200MiB, real=1MiB): Step 4a copies 99.5 MiB virgin zero-pages into bridge_1 AND Step 4b `&mut out[..1MiB]` slices off Chunk 1 at [104857600..105381888)!
+  [BUG 4e CONFIRMED] DIOP 9:1 bimodal tar (t=4): single-threaded Step 4a bridge = 0.80 B/B, spill = 0.40 B/B -> total cold writes >= 2.20 B/B!
+  [BUG 4e CONFIRMED] DIOP 9:1 bimodal tar (t=8): single-threaded Step 4a bridge = 1.60 B/B, spill = 0.40 B/B -> total cold writes >= 3.00 B/B!
+
+=== [TEST 5] inv4 SF-TOK probe_dstr.rs `total` Truncation Bug ===
+  [BUG 5 CONFIRMED] inv4 probe_dstr.rs lines 870-874, 839-845, 919-923: 512 literals + 10B match returns total=10 instead of 522 (truncates 512 bytes)!
+
+=== [TEST 6] inv3 Adaptive TailPhi Adversarial Stress Suite ===
+  [PASS] TailPhi exact on 0..32769B chunks + 3500-cmd RLE/dist<=lr/merge stress (total_out=373622 B, 3495 cmds)!
+  [BUG 6c CONFIRMED] inv3 TailPhi u32 overflow: out_pos=4294957296 (<4GiB), vpos=out_pos+32768 wraps u32 -> 22768 < 32768 (falsely resolves as W_in marker!) + buckets allocates 4 MiB/worker at 4 GiB!
+
+=== [TEST 7] Adversarial Synthetic Streams (UTF-8, Fixed, Thrash, Short-Hist) ===
+  dense_multilingual_utf8          | oracle=OK   | pal= 50.4% k0=  0.0% tok= 49.6% | coll=  0 remap= 0 bail= 0 | ghost_fb_blks=0 | bot_in_pal=false
+  ascii_with_20_fixed_blocks       | oracle=OK   | pal= 76.9% k0=  0.0% tok= 23.1% | coll=  0 remap= 0 bail= 0 | ghost_fb_blks=20 | bot_in_pal=false
+  ascii_to_256B_thrash_storm       | oracle=OK   | pal=  6.8% k0=  0.0% tok= 93.2% | coll=  1 remap= 0 bail= 1 | ghost_fb_blks=1 | bot_in_pal=false
+  short_hist_100_malformed_d101    | oracle=ERR  | pal= 19.7% k0=  0.0% tok= 80.3% | coll=  0 remap= 0 bail= 0 | ghost_fb_blks=0 | bot_in_pal=true
+
+=== ALL RED-TEAM ADVERSARIAL COUNTEREXAMPLES & STRESS TESTS EXECUTED ===
