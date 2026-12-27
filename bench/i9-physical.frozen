@@ -1,0 +1,6 @@
+# bench-i9-physical's freeze (docs/journal/2026-12-27-i9-physical-registration.md):
+# candidate: the reviewed commit whose candidate crate and toolchain HEAD must match;
+# machinery: what bench/i9-physical-digest.sh prints for the reviewed recipe, machinery, plan and
+# registration.
+candidate ce34024c93dd55e741837eebf7268f596785c3df
+machinery e13e3c85fdd903faa258a77a5411495da25652242946ef94e1e35066691d6f0a

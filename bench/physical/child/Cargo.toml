@@ -1,0 +1,22 @@
+# One timed process of the physical benchmark (bench/physical/README.md). A crate of its own, so
+# that the frozen candidate crate is measured without a byte of it changing. The release profile
+# is the candidate crate's.
+[package]
+name = "upigz_physical_child"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "child"
+path = "src/main.rs"
+
+[dependencies]
+upigz_integration_candidate = { path = "../../../research/integration_candidate" }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+
+[workspace]
