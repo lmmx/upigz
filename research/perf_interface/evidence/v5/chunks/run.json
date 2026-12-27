@@ -1,0 +1,207 @@
+{
+  "blocks": 16,
+  "fields": [
+    "finder_us",
+    "c0_us",
+    "cv_waits",
+    "cv_wakes",
+    "notify_all_calls",
+    "chunks_kept",
+    "fp_recoveries",
+    "direct_c0_chunks",
+    "extinct_chunks",
+    "extinct_by_stored",
+    "prefix_bytes",
+    "tail_bytes",
+    "tok_bytes",
+    "members",
+    "spawned_workers_max"
+  ],
+  "host": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_max": "400000 100000",
+    "kernel": "6.18.64",
+    "l2_shared": {
+      "0": "0-1",
+      "1": "0-1",
+      "2": "2-3",
+      "3": "2-3",
+      "4": "4"
+    },
+    "os": "Linux",
+    "thp": "always [madvise] never"
+  },
+  "inputs": {
+    "delayed-15227": {
+      "filename": "delayed-15227.gz",
+      "gz_bytes": 6291474,
+      "gz_sha256": "73a0b1170b483af32299ad20834fbb9352c69aeccf14774c09408d0dd57bb54c",
+      "raw_bytes": 6290496,
+      "raw_sha256": "7f4ae0524d0928e42a7f8add7aaa18104f4232fde0d30d30c6cebfea9a021263",
+      "split": "diagnostic"
+    },
+    "delayed-17239": {
+      "filename": "delayed-17239.gz",
+      "gz_bytes": 6291474,
+      "gz_sha256": "e08a90e941a578728d445c504631b69fb34e2c521dd08556c7acb3c3a23b9a68",
+      "raw_bytes": 6290496,
+      "raw_sha256": "5cf72f722b7b61307b1463d602e1323485885634c86d3845095c3f6b113e7d52",
+      "split": "diagnostic"
+    },
+    "delayed-21757": {
+      "filename": "delayed-21757.gz",
+      "gz_bytes": 6291474,
+      "gz_sha256": "eaa9c10515707d143360bff06412b8bf02451b3a29df6f6a84b6c55f92768357",
+      "raw_bytes": 6290496,
+      "raw_sha256": "756fb81b2811b0ec230343411f5d12dd1d8c0bfd311090660d36551bae6e310d",
+      "split": "diagnostic"
+    },
+    "immediate-15227": {
+      "filename": "immediate-15227.gz",
+      "gz_bytes": 6291474,
+      "gz_sha256": "6f41540e0531695c33020c3ca18d4193fb3ff854d1a9fa4372232b43f60f9d8b",
+      "raw_bytes": 6290496,
+      "raw_sha256": "7f4ae0524d0928e42a7f8add7aaa18104f4232fde0d30d30c6cebfea9a021263",
+      "split": "diagnostic"
+    },
+    "immediate-17239": {
+      "filename": "immediate-17239.gz",
+      "gz_bytes": 6291474,
+      "gz_sha256": "791bc920e8c39ef11c58ecab5bda1ecbe62d91fcff13ea6b747d845395947351",
+      "raw_bytes": 6290496,
+      "raw_sha256": "5cf72f722b7b61307b1463d602e1323485885634c86d3845095c3f6b113e7d52",
+      "split": "diagnostic"
+    },
+    "immediate-21757": {
+      "filename": "immediate-21757.gz",
+      "gz_bytes": 6291474,
+      "gz_sha256": "dccc686508c549497a12cb17c5647620829e574218d6fb21112c7d9625feb0c0",
+      "raw_bytes": 6290496,
+      "raw_sha256": "756fb81b2811b0ec230343411f5d12dd1d8c0bfd311090660d36551bae6e310d",
+      "split": "diagnostic"
+    },
+    "ordinary-15227": {
+      "filename": "ordinary-15227.gz",
+      "gz_bytes": 6291959,
+      "gz_sha256": "2a6d84cac4f952b2bdc26430ea258b8f707da9e0e919f67201be96e0659a2b56",
+      "raw_bytes": 6291456,
+      "raw_sha256": "6698ac750cadd29c40626a66e7f5734a0e5fa9bfb796ed5de9612b7ae76f7957",
+      "split": "diagnostic"
+    },
+    "ordinary-17239": {
+      "filename": "ordinary-17239.gz",
+      "gz_bytes": 6291959,
+      "gz_sha256": "020d69affe4a8d996bce91aa67950eea3ad49325573f886e1d133c8fc093f34c",
+      "raw_bytes": 6291456,
+      "raw_sha256": "7f4f8d3e0a7c55ee48f119a82676fa4555279ab963b420687d50bf660479ea4b",
+      "split": "diagnostic"
+    },
+    "ordinary-21757": {
+      "filename": "ordinary-21757.gz",
+      "gz_bytes": 6291959,
+      "gz_sha256": "85b58a5814c49bc71b28c12105ddca493d2d4c0b8d7007d69e5a8f9d7475a25f",
+      "raw_bytes": 6291456,
+      "raw_sha256": "3045007e4c098ca29b5ce81a0ba45e7e92ba2ba76c30440aca76caddb0fd2446",
+      "split": "diagnostic"
+    },
+    "test5-dictionary": {
+      "filename": "test5-dictionary.gz",
+      "gz_bytes": 3855094,
+      "gz_sha256": "4860105ba590652e6e8dce149311b03f675bfe95f1d071f693cdf0775d5c33d8",
+      "raw_bytes": 12582912,
+      "raw_sha256": "2d256e601fc1810ac8773492dd2b11c1acbc5db7e7dd9cc8d12e013c319547d5",
+      "split": "validation_v5"
+    },
+    "test5-events": {
+      "filename": "test5-events.gz",
+      "gz_bytes": 5155304,
+      "gz_sha256": "fc46d30aa0a88fc0cfc6b6aa6b899db857d56b990ca851f34d6df8bb8f0c409d",
+      "raw_bytes": 25165824,
+      "raw_sha256": "b84d85e27328d5ca7990b34968e57c5e6f62acf8db7534a3023376aec939d184",
+      "split": "validation_v5"
+    },
+    "test5-interleave": {
+      "filename": "test5-interleave.gz",
+      "gz_bytes": 10393056,
+      "gz_sha256": "0757b2ac95c59ea0ea1a97d382bcbb366d8711606a98d3e8c9947adbd3f3035a",
+      "raw_bytes": 22020096,
+      "raw_sha256": "ba786fc0bf3a271b19fb21a03c8becd51631bbb9ebf91bfc4df588be6ec09876",
+      "split": "validation_v5"
+    },
+    "test5-noise": {
+      "filename": "test5-noise.gz",
+      "gz_bytes": 6291959,
+      "gz_sha256": "070e0a5bae4465f7f6ec36298ec7fcca4117c100268b12ce827118254c988ba7",
+      "raw_bytes": 6291456,
+      "raw_sha256": "6c2d68165629793aa74de5519e13fbedf7cf681f6f5bea451235e8ad5a056d93",
+      "split": "validation_v5"
+    },
+    "test5-object": {
+      "filename": "test5-object.gz",
+      "gz_bytes": 6878130,
+      "gz_sha256": "af730b1f3247b6808ec86c75e811f3e2126719b9ab4aa3bbb4abd29e3ede68bf",
+      "raw_bytes": 12582912,
+      "raw_sha256": "53931a4af6894dd762456282678b8b87b179eabbdf971164667a84cf9fa5a797",
+      "split": "validation_v5"
+    },
+    "tokens-15227": {
+      "filename": "tokens-15227.gz",
+      "gz_bytes": 6291474,
+      "gz_sha256": "cd75d5574d7ce124c648c70b1911114f9bdd43cfc89a5403c111c29f1c95f9ae",
+      "raw_bytes": 6290496,
+      "raw_sha256": "7f4ae0524d0928e42a7f8add7aaa18104f4232fde0d30d30c6cebfea9a021263",
+      "split": "diagnostic"
+    },
+    "tokens-17239": {
+      "filename": "tokens-17239.gz",
+      "gz_bytes": 6291474,
+      "gz_sha256": "6fe2557e22caf1c6c77b601394a09fc3cb69370a5a1a3b734ae5e99965321eea",
+      "raw_bytes": 6290496,
+      "raw_sha256": "5cf72f722b7b61307b1463d602e1323485885634c86d3845095c3f6b113e7d52",
+      "split": "diagnostic"
+    },
+    "tokens-21757": {
+      "filename": "tokens-21757.gz",
+      "gz_bytes": 6291474,
+      "gz_sha256": "919fda791749733808245a8f72375efc30ecab7df6a21634164e3360a31353ed",
+      "raw_bytes": 6290496,
+      "raw_sha256": "756fb81b2811b0ec230343411f5d12dd1d8c0bfd311090660d36551bae6e310d",
+      "split": "diagnostic"
+    }
+  },
+  "reference": {
+    "binaries": {
+      "default": {
+        "flags": "-C target-cpu=x86-64-v3",
+        "sha256": "e1443ef47b0f0131d237b8341f4c268d818642cb3df28916fbd81c0f6b6f9376"
+      },
+      "jcc32": {
+        "flags": "-C target-cpu=x86-64-v3 -C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+        "sha256": "f7b073ec2952624950b5880feb0ef7b4341b41ef5ce24d68a643fa259633268b"
+      }
+    },
+    "pin": "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1",
+    "source_sha256": "3cd65fd9d3bf7509dc88a7c45a4b64cc0a2106d063eccca7432e61693aea3e27"
+  },
+  "report": {
+    "binaries": {
+      "default": {
+        "flags": "-C target-cpu=x86-64-v3",
+        "sha256": "a5e133e7f42e1115a164b54be0cfd6e53fb42b89dd35fb4b734a57dd2e47439f"
+      },
+      "jcc32": {
+        "flags": "-C target-cpu=x86-64-v3 -C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+        "sha256": "aae0829334d1dd29642eb77040dba70a7198c9d748bc351ee6891345cfb90efa"
+      }
+    },
+    "pin": "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64",
+    "reference_sha256": "3cd65fd9d3bf7509dc88a7c45a4b64cc0a2106d063eccca7432e61693aea3e27",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1",
+    "source_sha256": "557c9ba4c32aff14bdb50d294fbec1da9e7860aa17a015e62809262f15a694bc"
+  },
+  "schedule_sha256": "9b112b0965d010e2041b25b601d9399d78d93dcf505ceda84aed946f4244d431",
+  "script_sha256": "5fa15d34fe7f092570085334f73a86b3527cc3fb8555b7a19b613ab87fa25b9e",
+  "seal": "aa9aa14028e39e7c6513e6bce4f4366d5773578143a5d501d4d1021d74135315",
+  "seed": 150187
+}
