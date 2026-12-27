@@ -97,7 +97,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.99.1
       - uses: extractions/setup-just@v3
       - name: The recipe, dry
-        run: just bench-i9-physical 1
+        # (the toolchain action sets CARGO_INCREMENTAL, which the recipe refuses)
+        run: env -u CARGO_INCREMENTAL just bench-i9-physical 1
       - name: Its samples were a whole and sound grid
         run: |
           cat target/i9-physical/*/outcome.txt
