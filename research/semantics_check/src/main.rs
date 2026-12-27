@@ -674,6 +674,23 @@ fn main() {
     println!("bd_rfc1952_header_cases={}", st.bd_rfc1952_header_cases);
     println!("bd_rfc1952_reject_cases={}", st.bd_rfc1952_reject_cases);
     println!("strengthened: ALL CHECKS PASSED");
+    let dr = semantics_check::dynamic_rfc::verify_all();
+    println!("--- dynamic_rfc ---");
+    println!("huff_valid_cases={}", dr.huff_valid_cases);
+    println!("huff_reject_cases={}", dr.huff_reject_cases);
+    println!("huff_roundtrip_entries={}", dr.huff_roundtrip_entries);
+    println!("dyn_writer_cases={}", dr.dyn_writer_cases);
+    println!("dyn_overlap_cases={}", dr.dyn_overlap_cases);
+    println!("dyn_handcrafted_cases={}", dr.dyn_handcrafted_cases);
+    println!("lean_vector_cases={}", dr.lean_vector_cases);
+    println!("rfc1952_header_cases={}", dr.rfc1952_header_cases);
+    println!("malformed_reject_cases={}", dr.malformed_reject_cases);
+    println!("lean_negative_vector_cases={}", dr.lean_negative_vector_cases);
+    println!("dispatch_select_cases={}", dr.dispatch_select_cases);
+    println!("dispatch_valid_parity_cases={}", dr.dispatch_valid_parity_cases);
+    println!("dispatch_malformed_parity_cases={}", dr.dispatch_malformed_parity_cases);
+    println!("dispatch_rewind_events={}", dr.dispatch_rewind_events);
+    println!("dynamic_rfc: ALL CHECKS PASSED");
 }
 
 #[cfg(test)]
@@ -893,5 +910,45 @@ mod tests {
         assert_eq!(rep.bd_vector_checks, 3);
         assert_eq!(rep.bd_rfc1952_header_cases, 17);
         assert!(rep.bd_rfc1952_reject_cases > 25);
+    }
+
+    #[test]
+    fn test_dynamic_rfc_huffman_twin() {
+        let mut rep = semantics_check::dynamic_rfc::DynamicRfcReport::default();
+        semantics_check::dynamic_rfc::verify_huffman_twin(&mut rep);
+        assert_eq!(rep.huff_valid_cases, 9);
+        assert_eq!(rep.huff_reject_cases, 21);
+        assert!(rep.huff_roundtrip_entries > 300);
+    }
+
+    #[test]
+    fn test_dynamic_rfc_valid_streams_and_vectors() {
+        let mut rng = semantics_check::dynamic_rfc::DynRng(0xF111_2222_3333_4444);
+        let mut rep = semantics_check::dynamic_rfc::DynamicRfcReport::default();
+        semantics_check::dynamic_rfc::verify_dynamic_valid_suite(&mut rng, &mut rep);
+        assert_eq!(rep.dyn_writer_cases, 66);
+        assert_eq!(rep.dyn_overlap_cases, 32);
+        assert_eq!(rep.dyn_handcrafted_cases, 7);
+        assert_eq!(rep.lean_vector_cases, 4);
+        assert_eq!(rep.rfc1952_header_cases, 4);
+    }
+
+    #[test]
+    fn test_dynamic_rfc_malformed_rejection() {
+        let mut rep = semantics_check::dynamic_rfc::DynamicRfcReport::default();
+        semantics_check::dynamic_rfc::verify_malformed_suite(&mut rep);
+        assert_eq!(rep.lean_negative_vector_cases, 5);
+        assert_eq!(rep.malformed_reject_cases, 42);
+    }
+
+    #[test]
+    fn test_dynamic_rfc_w5_dispatch_parity() {
+        let mut rng = semantics_check::dynamic_rfc::DynRng(0xF222_3333_4444_5555);
+        let mut rep = semantics_check::dynamic_rfc::DynamicRfcReport::default();
+        semantics_check::dynamic_rfc::verify_w5_dispatch_parity(&mut rng, &mut rep);
+        assert_eq!(rep.dispatch_select_cases, 8);
+        assert_eq!(rep.dispatch_valid_parity_cases, 180);
+        assert_eq!(rep.dispatch_malformed_parity_cases, 60);
+        assert!(rep.dispatch_rewind_events > 0);
     }
 }
