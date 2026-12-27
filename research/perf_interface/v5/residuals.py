@@ -75,6 +75,36 @@ def by_work(rows):
                    limiting_stage=r["limiting_stage"], limiting_charge=r["limiting_charge"])
 
 
+def floors(panel, rows):
+    """Compare independently required hot service to measured API time, ignoring all positive overheads."""
+    for r in rows:
+        if Cell.decode(r["key"]).drop:
+            continue
+        q = panel.explanations[r["key"]]["totals"]
+        x, y = r["predicted_ns"], r["observed_ns"]
+        floor = q["phase_bound_ns"]
+        high = r["measured_ci95"][1] if r["measured_ci95"] else None
+        need(floor <= x+1.e-4, "lower bound exceeds prediction")
+        yield dict(key=r["key"], layout=r["layout"], corpus=r["corpus"], arm=r["arm"], t=r["t"],
+                   boundary=r["boundary"], predicted_ns=x, observed_ns=y, lower_ns=floor,
+                   slot_pct=100*q["slot_floor_ns"]/x, affinity_pct=100*q["affinity_increment_ns"]/x,
+                   precedence_pct=100*q["precedence_increment_ns"]/x, floor_pct=100*floor/x,
+                   floor_minus_measured_pct=pct(floor/y), above_observed=floor > y,
+                   above_measured_ci=floor > high if high else None, above_15pct=floor >= 1.15*y)
+
+
+def summarize_floors(rows):
+    def cell(data):
+        return dict(n=len(data), above_observed=sum(r["above_observed"] for r in data),
+                    with_ci=sum(r["above_measured_ci"] is not None for r in data),
+                    above_measured_ci=sum(bool(r["above_measured_ci"]) for r in data),
+                    above_15pct=sum(r["above_15pct"] for r in data),
+                    mean_fraction_pct={k: sum(r[k] for r in data)/len(data)
+                                       for k in ("slot_pct", "affinity_pct", "precedence_pct", "floor_pct")})
+    return dict(all=cell(rows), **{axis: {k: cell(v) for k, v in groups(rows, axis).items()}
+                                  for axis in ("arm", "boundary", "t", "corpus", "layout")})
+
+
 def hardware_contrasts(rows):
     """Within-key time changes. Different panels did not necessarily run in the same batch."""
     for (key, layout), a in sorted(index(rows).items()):
@@ -179,6 +209,9 @@ def diagnose(score, dest):
             continue
         by_key = index(rows)
         info = dict(critical=mechanisms(data, rows), all=counterfactuals(pairs, by_key))
+        bounds = list(floors(data, rows))
+        columns(dest/(name+"_floors.tsv"), bounds)
+        info["bounds"] = summarize_floors(bounds)
         for axis in ("group", "family"):
             info[axis] = {k: counterfactuals(v, by_key) for k, v in groups(pairs, axis).items()}
         occupancy = list(by_work(rows))

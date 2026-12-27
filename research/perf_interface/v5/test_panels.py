@@ -97,6 +97,7 @@ class EndToEnd(unittest.TestCase):
             diagnose(Path(tmp), dest)
             self.assertEqual(read(dest/"transfer.json")["all"]["vm_error_pct"]["n"], 160)
             self.assertEqual(read(dest/"hardware.json")["t20_vs_t10"]["all"]["n"], 80)
+            self.assertEqual(read(dest/"primary.json")["bounds"]["all"]["n"], 192)
             for study, count in (("vm", 17), ("matched_waves", 6)):
                 path = Path(tmp)/(study+".svg")
                 deltas(records(Path(tmp)/study/"pairs.jsonl"), path, study == "matched_waves")

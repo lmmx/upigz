@@ -506,16 +506,24 @@ class Context:
         return now+join
 
     def summary(self, p, jobs, totals):
-        """A separate lower bound at one-worker turbo, with infinite execution slots."""
+        """Three independent phase bounds at one-worker turbo, before queue or allocation costs."""
         ghz = self.parameters[1][0]
         span = []
-        work = 0.
+        roles = [0., 0., 0.]
         for j, job in enumerate(jobs):
             w = job.work
             core = job.cpu/ghz
-            work += core
+            roles[p.items[j].role] += core
             span.append(core+max((span[i] for i in p.items[j].after), default=0.))
             totals.update(tasks=1, read_bytes=w.read, write_bytes=w.write, cold_writes=w.cold,
                           random_bytes=max(job.base[RANDOM]*64, w.random), aux_pages=w.aux,
                           small_output_pages=w.small, huge_output_4k=w.huge, transfers=w.lines)
-        totals.update(spawned=p.spawn, solo_hot_ns=work, dag_hot_ns=max(span))
+        work = sum(roles)
+        slots = work/min(p.spawn+1, self.max_active)
+        affinity = max(slots, roles[CALLER], roles[WORKER]/max(1, min(p.spawn, self.max_active)))
+        path = max(span)
+        # A phase must obey all bounds at once. Take the maximum within
+        # each phase, then sum across barriers. Increments are in this order.
+        totals.update(spawned=p.spawn, solo_hot_ns=work, dag_hot_ns=path,
+                      slot_floor_ns=slots, affinity_increment_ns=affinity-slots,
+                      precedence_increment_ns=max(0., path-affinity), phase_bound_ns=max(affinity, path))

@@ -74,6 +74,30 @@ class TimelineTests(unittest.TestCase):
         p.spawn = 1
         self.assertEqual(self.verify(plan)["wall_ns"], 13)
 
+    def test_phase_bounds_take_max_before_barrier_sum(self):
+        ghz = self.vm["ghz"][0]
+        def hot(n):
+            return Work("unit").add("basic", n*ghz)
+        plan = Plan()
+        p = plan.phase("caller_limited", 2)
+        p.add(hot(4), role=CALLER)
+        p.add(hot(5), role=CALLER)
+        p.add(hot(3), role=WORKER)
+        q = plan.phase("dependency_limited", 2)
+        root = q.add(hot(3))
+        q.add(hot(6), [root])
+        r = plan.phase("worker_limited", 1)
+        r.add(hot(5), role=WORKER)
+        r.add(hot(3), role=WORKER)
+        result = self.verify(plan)
+        cost = result["totals"]
+        self.assertAlmostEqual(cost["slot_floor_ns"], 4+3+4)
+        self.assertAlmostEqual(cost["affinity_increment_ns"], 5+0+4)
+        self.assertAlmostEqual(cost["precedence_increment_ns"], 0+6+0)
+        self.assertAlmostEqual(cost["dag_hot_ns"], 5+9+5)
+        self.assertAlmostEqual(cost["phase_bound_ns"], 9+9+8)
+        self.assertAlmostEqual(cost["phase_bound_ns"], result["wall_ns"])
+
     def test_join_overlap(self):
         plan = Plan()
         p = plan.phase("pair", 2)

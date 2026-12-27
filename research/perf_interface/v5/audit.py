@@ -64,6 +64,10 @@ def verify_wall(c, r, z, scenarios, cells, identity):
     same(sum(int(k)*v for k, v in z["active_ns"].items()), cost["busy_ns"], "invalid occupancy")
     need(cost["dag_hot_ns"] <= wall+1.e-4 and cost["dag_hot_ns"] <= cost["solo_hot_ns"]+1.e-4,
          "violated critical lower bound")
+    parts = [cost[k] for k in ("slot_floor_ns", "affinity_increment_ns", "precedence_increment_ns")]
+    same(sum(parts), cost["phase_bound_ns"], "phase lower bound does not reconcile")
+    need(min(parts) >= 0 and cost["dag_hot_ns"] <= cost["phase_bound_ns"]+1.e-4
+         and cost["phase_bound_ns"] <= min(cost["solo_hot_ns"], wall)+1.e-4, "impossible service bound")
     byte_count = 0 if c.stream else r["raw_bytes"]
     if c.thp:
         n = math.ceil(byte_count/HUGE_PAGE)
@@ -185,7 +189,9 @@ def wall_ledger(panel):
                    low_ns=p["low"], wall_ns=p["central"], high_ns=p["high"],
                    gbs=p["raw_bytes"]/p["central"], tasks=t["tasks"], worker_launches=t["spawned"],
                    busy_workers=t["busy_ns"]/q["wall_ns"], solo_hot_ns=t["solo_hot_ns"],
-                   hot_dag_floor_ns=t["dag_hot_ns"], installed_4k=t["small_output_pages"],
+                   hot_dag_floor_ns=t["dag_hot_ns"], slot_floor_ns=t["slot_floor_ns"],
+                   affinity_increment_ns=t["affinity_increment_ns"], precedence_increment_ns=t["precedence_increment_ns"],
+                   phase_bound_ns=t["phase_bound_ns"], installed_4k=t["small_output_pages"],
                    installed_thp=t.get("huge_installed", 0), extra_thp=t.get("huge_collisions", 0.),
                    aux_4k=t["aux_pages"], read_bytes=t["read_bytes"], write_bytes=t["write_bytes"],
                    irregular_read_bytes=t["random_bytes"])

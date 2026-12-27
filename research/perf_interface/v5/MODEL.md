@@ -200,3 +200,31 @@ and the elapsed intervals on that chain. Assert that each partition adds
 back to the wall. Report the dependency-only DAG bound at solo turbo and
 the sum of hot work separately. A removal experiment reruns scheduling,
 so marginal savings are not additive.
+
+## Lower bounds on the price of a schedule
+
+Also compute three lower bounds for every phase independently, using each
+job's hot service in ns at single-worker turbo and solo core prices. Ignore
+first writes, release, launch penalties, waits, constrained buffers, dynamic
+frequency changes, contention and traffic ceilings. For a phase spawning
+N workers on H logical CPUs, let U denote all hot work, C caller-only
+work and W worker-only work.
+
+1. The slot bound S is U / min(1+N, H).
+2. The affinity bound A is the largest of S, C and W / min(N, H).
+   Omit the last term in a phase with no workers.
+3. The precedence bound P is the longest path of hot durations through
+   the phase's actual dependency edges, assuming unlimited slots.
+
+The phase needs at least max(A, P) under these prices. Sum the maxima
+across barriers. To show overlap, list S, A−S and max(0, P−A) in that order.
+These increments depend on the order. They form a lower bound separate
+from the realized critical-path partition. Never add them to a wall.
+
+Compare that bound with the measured API median and the upper end of
+its matched resampling interval. If it already exceeds the observation,
+removing all positive overhead cannot repair that cell while retaining
+the same work, clocks, prices, roles and dependencies. A bound at least
+1.15 times the observation rules out the strict error target on that
+individual cell under those assumptions. Count these cases separately
+from the target on the overall median.
