@@ -55,9 +55,11 @@ From the journals (`docs/journal/`, 2026-11-22; the frontier is
     failure: `python3 .github/attribution/check_ai_attribution.py range origin/master..HEAD`.
   - **Journal commits** go straight to master as ordinary commits (`git push origin master`), with
     no PR and no other branch, once that check passes.
-  - **Before each merge:** the `no-ai-attribution` status is green on the head, always. Pass the
-    merge's title and message explicitly, after
+  - **Before each merge:** the `no-ai-attribution` status is green on the head. The one exception
+    is a PR that changes the check itself: it needs Louis's word for that PR, and a run whose log
+    shows no other error. Pass the merge's title and message explicitly, after
     `python3 .github/attribution/check_ai_attribution.py message` has passed on that text (stdin).
+  - **After a push to master,** whoever pushed looks at the same status on the new commit.
   - **If a violation reaches a shared branch, report it to Louis.** Never rewrite the history.
   - **PR bodies:** leave the footer out. One your harness appends anyway is stripped by the check.
   - **What the check does and can't do:** [`docs/ops/attribution-gate.md`](docs/ops/attribution-gate.md).

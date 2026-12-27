@@ -302,6 +302,10 @@ class PullRequests(Repository):
         # the same commit is also a branch of this repository
         self.github(pulls=[self.pull(1, fork=True), self.pull(2)])
         self.assertEqual(self.judge_pr()[0], 1)
+        # nor does it pass before a push, or by hand without a PR
+        self.assertEqual(self.main(["range", "origin/master..HEAD"])[0], 1)
+        self.github(pulls=[])
+        self.assertEqual(self.by_hand()[0], 1)
         # repeating a fork's verdict by hand asks no more of it
         self.github(pulls=[self.pull(1, fork=True)])
         self.assertEqual(self.by_hand()[0], 0)
@@ -580,7 +584,12 @@ class Settings(unittest.TestCase):
         self.assertIn("permissions: {}", request)
         self.assertNotIn("paths:", request)
         name = re.search(r"(?m)^name: (.+)$", request).group(1)
-        self.assertIn(f"workflows: [{name}]\n", text)
+        self.assertIn(f"workflows: [{name}]\n    types: [requested]\n", text)
+        self.assertIn("  push:\n    branches: [master]\n", text)
+        commit = "github.event.workflow_run.head_sha || inputs.sha || github.sha }}"
+        self.assertEqual(text.count(commit), 2)  # the concurrency group, and SHA
+        asked = "ASKED: ${{ github.event.workflow_run.event || github.event_name }}"
+        self.assertIn(asked, text)
         self.assertIn("ref: master\n          fetch-depth: 0", text)
         self.assertEqual(text.count(f"-f context={gate.CONTEXT} "), 2)
         self.assertNotRegex(text, r"(?m)^    if:|paths:|continue-on-error")

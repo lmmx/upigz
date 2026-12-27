@@ -13,9 +13,11 @@ from lmmx/mibz2's check, at mibz2 `d870a2a5`.
    ```
 
 2. **On every PR.** The commit status `no-ai-attribution` on its head, renewed when the PR is
-   opened, pushed to, reopened or edited. No PR merges without it green.
+   opened, pushed to, reopened or edited. No PR merges without it green, except one that changes
+   the check itself (below).
 3. **After every push to master.** The same workflow audits each commit the push introduced, a
-   merge's second parent included, and marks master's new commit green or red.
+   merge's second parent included, and marks master's new commit green or red. Whoever pushed looks
+   at it.
 
 Journal commits are ordinary commits: check 1, `git push origin master`, then check 3 by itself.
 No PR, no other branch, and nothing to wait for. A release workflow's own push to master works the
@@ -37,8 +39,9 @@ commits get no audit. Such a workflow should run check 1 itself before it pushes
   and `pre-commit-ci[bot]`'s, with `GitHub` as the committer of its own merges and web edits. On a
   fork's PR, and in the audit of master, any but an AI tool's.
 - **The check itself:** a PR that changes its two workflows or `.github/attribution/` fails, and
-  so does one with another workflow that names the status. Such a PR merges only on Louis's word
-  for that PR, after an independent review.
+  so does one with another workflow that names the status. Such a PR merges red, only on Louis's
+  word for that PR and after an independent review, and only if the run's log has no error but
+  those: the same red could hide real attribution.
 - **Unreadable is a failure:** an API error, a missing commit, a shallow clone, an empty range, a
   NUL in a commit.
 
@@ -56,6 +59,9 @@ gh api -X POST repos/lmmx/upigz/actions/workflows/no-ai-attribution.yml/dispatch
   -f ref=master -f "inputs[sha]=<the full head SHA>"
 ```
 
+To repeat an audit of master, re-run its own run instead. Asked for by hand, a commit already on
+master introduces nothing, and fails.
+
 ## What it can't do
 
 **Nothing on GitHub blocks a violation.** There is no branch ruleset, by Louis's decision of
@@ -65,6 +71,14 @@ journal and releases rely on. So:
 - **A push to master is not stopped.** Check 1 is the only one that comes before it, and it
   depends on being run. The audit reports a violation once it is already public.
 - **A red or missing status doesn't stop a merge.** Whoever merges has to look at it.
+- **A green status can be out of date.** After an edit to the title or body, the old one stands
+  until the new run starts. With a merge conflict GitHub starts no run at all, so an edit then
+  leaves the old one in place. Re-running the asking workflow doesn't renew it: ask by hand.
+- **A PR whose merge has no `attribution-request.yml`** gets no status by itself: one from an old
+  branch into another old branch, for example. Moving it to master, or asking by hand, gives one.
+- **A job can be named `no-ai-attribution`** and pass, beside the status. The status is the one
+  listed by `gh api repos/lmmx/upigz/commits/<sha>/status`, and the check fails a PR that adds
+  such a job.
 - **The merge message is judged only by the audit,** unless it is checked first:
   `printf '%s\n\n%s\n' "$TITLE" "$MESSAGE" | python3 .github/attribution/check_ai_attribution.py message`.
 - **A push whose last message says `[skip ci]` gets no audit.** Check 1 refuses such a message.
