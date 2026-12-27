@@ -1,12 +1,11 @@
 # W5's surviving routes on the i9 (registration, 2026-12-27)
 
-**DRAFT. Not frozen, and nothing is queued.** The precision budget waits for the variability that
-`bench-i9-physical` (#30) measures. The recipe refuses to run for evidence until
-`bench/i9-w5.frozen` says `status frozen`.
+**Frozen before any i9 data on W5.** Its precision budget comes from the variability that
+`bench-i9-physical` (#30) measured. It runs only once Louis releases it: no ready tag is set.
 
 - **Candidate:** `w5_candidate`, W5's own dispatcher, from the closure head
   `9252e8d9aafaa0d454b8b4419cf27d3d94afbac5` with two
-  distance checks fixed (`research/w5_candidate` at `230aa59cf80f7cd7c233c2da49f37e91a5fba547`; what changed
+  distance checks fixed (`research/w5_candidate` at `2b0bdc7b2e43e4147c214d21737a9ddf136406eb`; what changed
   is below). The closure head's code is that of `cc8d264347bedfdbda8453a08cd823c16d9fecdf`: the later commit
   changes scripts, reports and data.
 - **W3:** `research/integration_candidate` at `ce34024c93dd55e741837eebf7268f596785c3df`, the qualified
@@ -30,7 +29,8 @@ verdict.
 **Fresh output at three threads or more is not a W5 route.** W5's closure kept W3's M3a there, because
 its own version still wrote more cache lines to memory. W5's dispatcher calls the same function as W3
 does, after one more header check: on `source` the two execute 72,600,579 and 72,600,603
-instructions. There is nothing to measure, and whatever #30 decides for M3a's fresh output stands.
+instructions. There is nothing to measure. #30 has since
+passed M3a's fresh output against M0 on the i9, in both page backings, and that stands.
 The exception is `bypass`: W5's dispatcher sends a small input to one thread in fresh output too,
 which its closure's report shows in a table and its handoff leaves out. So it is tested in both modes.
 
@@ -55,9 +55,9 @@ which its closure's report shows in a table and its handoff leaves out. So it is
   256 KiB chunks, and 10.6 against 7.3 streaming. No i9 time is spent on confirming that.
 - **At one thread, W3's direct decoder is the strongest safe one on Wikidata.** Master's own is level with
   it there, and 4 to 6% faster on `binary` (cloud VM).
-- **Not covered:** 3 threads, where W5 also uses `high`; small inputs at 2 threads; the `Barrier` and `decoupled` ablations, which explain a mechanism and decide no
-  adoption; igzip, libdeflate and rapidgzip, which are the race's question; pinned threads; W5's
-  default chunk for `binary`.
+- **Not covered:** 3 threads, where W5 also uses `high`; small inputs at 2 threads; the `Barrier` and
+  `decoupled` ablations, which explain a mechanism and decide no adoption; igzip, libdeflate and rapidgzip,
+  which are the race's question; pinned threads; W5's default chunk for `binary`.
 
 ## The rule
 
@@ -92,6 +92,36 @@ which its closure's report shows in a table and its handoff leaves out. So it is
 difference, simulated runs still read PASS about 10% of the time for `high` (six Wikidata cells against M3a)
 and 5% for streaming `direct`. A PASS on one cell at a small gain is to be read with that in mind.
 
+## The precision budget
+
+#30 ran on the same i9 by the same method (`269128ff8ae104b124a3a3f95a8ef0bd325a778e`,
+`i9-physical/20261227T055836Z`): VALID, with all 160 A/A intervals inside ±5%, the widest at 2.4%.
+`bench/physical_w5/budget.py` plans from its samples:
+
+- **Each cell takes M3a's spread** from one process to the next in the nearest cells of #30: 0.5 to 2.5%
+  streaming, 1.1 to 2.8% fresh, and 6.1% for `source` at 10 and 20 threads. M0's is left out, because M0 is
+  in no cell here and only W5's own two arms decide the gate. (M0 had one unsteady cell, `binary` at 4
+  threads.)
+- **Stretched by 1.6,** because W5 has never run there. On a 4-CPU VM, with 30 processes of each, W5's
+  spread was up to 1.6 times W3's in the same cell. The two-thread cells were the worst: 1.1 to 1.6 times.
+- **At least 5% fresh and 3% streaming,** and at least 96 rounds a cell, which is #30's own least.
+- **Then enough rounds** that all 120 A/A intervals pass with a 98% chance, if the spreads are as planned.
+  `heldout-docs` has no cell in #30 and is planned as `binary`.
+
+That gives **45 cells, 4,680 rounds and 28,080 timed processes: about 4.0 hours**, in a budget of 8. The
+same estimate gave #30 5.2 hours, and it took 4.6 with its builds. Most cells could spread by more than
+planned: in simulation every cell passes in 97% of runs at 1.15 times the planned spread, 81% at 1.25 and
+14% at 1.5. #30 had no measurable extra variance between batches when streaming, and 0.4% in fresh output.
+If each batch did shift W5's two copies by 1%, 97% of runs would pass; by 2%, 35%. A miss costs only its own
+decision.
+
+**Variability is a result here, not only a nuisance.** M3a's slowest processes were far from its median in 9 of
+#30's 48 cells. Two of those are cells of this grid: streaming `wd-64` at 4 and 20 threads. The report gives
+W5's tail beside M3a's in each. It changes no verdict.
+
+**The controls are still the strongest.** #30 measured M3a against M0 alone, so it doesn't rank M1. The
+overnight run is still the only one with M1 ahead of M3a, streaming `wd-64` at 10 and 20 threads.
+
 ## The decisions it settles (PERFORMANCE-POLICY §4a)
 
 | decision | PASS | LOSS or STOP | INVALID |
@@ -103,11 +133,11 @@ and 5% for streaming `direct`. A PASS on one cell at a small gain is to be read 
 
 - **HELD:** nothing is adopted. Whether the ratios still favour the route against W3's own one-thread
   decoder is worked out from this run's figures and brought to Louis.
-- **Memory.** `high` is expected to use more than M3a: 31 to 44% more on wd-256 at 4 and 10 threads and 34 to
-  73% more on `binary` at any, 14 to 57 MB, on cloud VMs. PERFORMANCE-POLICY §2(4) can't accept that by rule, since
-  more than one corpus grows by over 10%. So a PASS only makes the route eligible. The Coordinator may accept the
-  memory if in every cell the growth is at most 64 MB, and on Wikidata its percentage is at most twice
-  the gain. Otherwise the trade is Louis's to make. The same holds for `split`.
+- **Memory.** `high` is expected to use more than M3a: 31 to 44% more on wd-256 at 4 and 10 threads and 34
+  to 73% more on `binary` at any, 14 to 57 MB, on cloud VMs. PERFORMANCE-POLICY §2(4) can't accept that by
+  rule, since more than one corpus grows by over 10%. So a PASS only makes the route eligible. The
+  Coordinator may accept the memory if in every cell the growth is at most 64 MB, and on Wikidata its
+  percentage is at most twice the gain. Otherwise the trade is Louis's to make. The same holds for `split`.
 - **What is expected:** fresh `split` may well fail. The closure's own cloud timings have it at 1.120 [0.980,
   1.281] of M3a on wd-64 and 1.028 [0.957, 1.104] on wd-256, which its report doesn't mention.
 - **Why each condition:** each control is the decoder that would otherwise run in that cell. The thread
@@ -119,31 +149,41 @@ and 5% for streaming `direct`. A PASS on one cell at a small gain is to be read 
 
 ## The source it measures
 
-- `research/w5_candidate` is the tree `61281ac5c0dbf10e52af9c8597740309fad7ae07`, which the recipe checks. It is
-  the closure head's (`4a3db0d41ede6dd1a1260af134e1beaee1aff94e`) but for `src/lowthread/direct_1t.rs` and a new test
-  in `src/lib.rs`.
+- `research/w5_candidate` is the tree `2489e911ca014cb21ed9cf23f42ccc74ce19f220`, which the recipe checks.
+  It is the closure head's (`4a3db0d41ede6dd1a1260af134e1beaee1aff94e`) but for `src/lowthread/direct_1t.rs`
+  and a new test in `src/lib.rs`.
 - **Why it is no longer the closure byte for byte.** The closure accepted some invalid files: those with a
-  match that reaches before the start of its member, and a CRC-32 that fits the wrong output. Streaming on
-  two threads read zeros there, or a reused scratch's last output. Fresh output on one thread read the
-  member before. zlib, M3a and W3's direct decoder refuse all of these. The W6 thread found the first; both
-  were fixed before any i9 data. The new test takes both, and their valid neighbours at the limit, through
-  every W5 route and both W3 controls at 1, 2 and 4 threads, and fails without the fix.
+  match that reaches before the start of its member, and a CRC-32 that fits the wrong output. The two-thread
+  streaming decoder read zeros there, or a reused scratch's last output. The one-thread fresh decoder read
+  the member before. Small inputs use that one at any thread count, and fresh output on two threads streams
+  its later members, so fresh output was affected at 1, 2 and 4 threads. zlib and every W3 decoder refuse
+  all of these. The W6 thread found the first; both were fixed before any i9 data. The new test takes both,
+  and their valid neighbours at the limit, through every W5 route and the three W3 decoders used as
+  controls, at 1, 2 and 4 threads, and in 512 KiB pieces so that history is handed on. It fails without the
+  fix.
+- **An independent review cleared the fix** at `84c12129414d4fae661e5b2c6069e5f3b41fb2c6`: 14,760 decodes of
+  2,460 files agreed with zlib. It asked for the pieces and for M1 in the test, and only the test has
+  changed since.
 - The fix doesn't change the work: on binary, heldout-docs, wd-64 and source, in both modes at 1 and 2
-  threads, the instructions executed are within 0.04% of the closure's.
+  threads, the instructions executed are within 0.04% of the closure's. At two threads that holds for pairs
+  of runs that split the input at the same place, which valgrind's scheduling can move. `source` at 2
+  threads takes the one-thread route.
 - W5 depends on W3's crate. Between `ca4c8a7` and `ce34024` that crate gained variants that decode into
   a caller's slice, a bounded reader and tests, and lost one unused function. The fresh decoders moved
   into shared inner functions.
-- Before that fix, the closure's program was built on both versions with the same flags, and every function's code
-  compared, addresses aside. 501 are identical. The rest are W3's three fresh decoders with their
-  threads, an unused streaming variant, the older chunk finder, a test shim, and one of W5's own:
+- Before that fix, the closure's program was built on both versions with the same flags, and every
+  function's code compared, addresses aside. 501 are identical. The rest are W3's three fresh decoders with
+  their threads, an unused streaming variant, the older chunk finder, a test shim, and one of W5's own:
   `run_fresh`, which calls W3's fresh decoders and has the same number of instructions as before.
-- Instructions executed on `source`, both versions of W3's crate, eight arm and mode pairs at 1 and 4 threads: within
-  0.02%.
+- Instructions executed on `source`, both versions of W3's crate, eight arm and mode pairs at 1 and 4
+  threads: within 0.02%.
 
 **Found by the integration's review** (`8e2a66b`; the source was cleared), to be dealt with before any
 adoption. None affects this measurement:
 - W3's direct decoder panics on some truncated input (`fast_bce.rs:993`), where the others return an error.
 - A sink that panics leaves W5 waiting for ever at two threads or more, as it does M3a.
+- M3a's streaming waits for ever if one scratch is used again with fewer threads (found by the fix's
+  review). W5's doesn't, and every process here uses one thread count.
 - The closure's `HANDOFF.md` gives a corpus command that fails (`fetch --out DIR` should be `fetch DIR`) and
   omits `fetch-w3`. Its screen proposal has old figures for the fresh cache writes: the data say +3.92%,
   +5.29% and +28.56%. Its files are kept as they were closed.

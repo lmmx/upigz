@@ -1292,17 +1292,17 @@ mod tests {
 
     /// A gzip member whose one match reaches `dist` back after `pre` stored bytes and `hello`, then
     /// `tail`. Its CRC-32 and ISIZE fit an output with zeros before the member's start, so that only
-    /// the check of the distance can refuse it. `empties` empty stored blocks come first: they
-    /// lengthen the input, not the history.
+    /// the check of the distance can refuse it. `empties` empty stored blocks come after the `pre`
+    /// bytes: they lengthen the input, not the history.
     fn far_distance_member(empties: usize, pre: &[u8], dist: usize, tail: &[u8]) -> (Vec<u8>, Vec<u8>) {
         let mut raw = Vec::new();
         let mut w = BitWriter::new();
-        for _ in 0..empties {
-            w.stored_block(false, &[]);
-        }
         if !pre.is_empty() {
             w.stored_block(false, pre);
             raw.extend_from_slice(pre);
+        }
+        for _ in 0..empties {
+            w.stored_block(false, &[]);
         }
         w.put_bits(0, 1);
         w.put_bits(1, 2);
@@ -1340,7 +1340,7 @@ mod tests {
         let pre = noise(WINDOW);
         let good = far_distance_member(0, &[], 5, &tails[0]);
         assert!(good.0.len() > 1024 * 1024);
-        // (empty blocks first, stored bytes, distance, whether it stays inside the member)
+        // (empty blocks, stored bytes before them, distance, whether it stays inside the member)
         let cases = [
             (0, 0, 5, true),
             (0, 0, 6, false),
@@ -1352,6 +1352,8 @@ mod tests {
             (0, WINDOW, WINDOW, true),
             (300_000, 0, 5, true),
             (300_000, 0, 6, false),
+            (300_000, 20_000, 20_005, true),
+            (300_000, 20_000, 20_006, false),
         ];
         for ((empties, npre, dist, valid), tail) in
             cases.into_iter().flat_map(|c| tails.iter().map(move |t| (c, t)))
@@ -1361,6 +1363,21 @@ mod tests {
             let two = ([&good.0[..], &one.0].concat(), [&good.1[..], &one.1].concat());
             for (members, (gz, raw)) in [(1, one), (2, two)] {
                 let padded = pad_input(&gz);
+                // Two threads in the shortest pieces, so that a piece starts with its history handed on
+                let cfg = SplitConfig { super_chunk_gz: 512 * 1024, force_split: true, ..Default::default() };
+                let mut sout = Vec::new();
+                let got = decode_stream_padded_with_scratch(
+                    &padded,
+                    gz.len(),
+                    cfg,
+                    &mut sout,
+                    &mut SplitStreamScratch::default(),
+                );
+                let at = format!("pieces members={members} empties={empties} pre={npre} dist={dist} tail={}", tail.len());
+                match got {
+                    Ok(_) => assert!(valid && sout == raw, "accepted, or wrong: {at}"),
+                    Err(e) => assert!(!valid && e.contains("too far back"), "{at}: {e}"),
+                }
                 for arm in [
                     Arm::W5Candidate,
                     Arm::W5Direct1t,
@@ -1370,6 +1387,7 @@ mod tests {
                     Arm::W5HighThread,
                     Arm::W3FastBceDirect,
                     Arm::W3M3aComposed,
+                    Arm::W3M1Composed,
                 ] {
                     for t in [1usize, 2, 4] {
                         let at = format!(
