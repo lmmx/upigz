@@ -273,7 +273,7 @@ fn run_w6_adversarial() {
     // 2. W6-specific malformed, multi-member, fake-header, stored-chain, and SWAR-edge tests across t in {1,2,3,4,8}
     let mut w6_checks = 0usize;
     let mut w6_fail = 0usize;
-    let test_arms = [Arm::W6Candidate, Arm::W6M2, Arm::W6M2c, Arm::W6M4, Arm::W6M5, Arm::W6M6a, Arm::W6M7];
+    let test_arms = [Arm::W6Candidate, Arm::W6StreamHt, Arm::W6FreshW3Swar, Arm::W6M2, Arm::W6M2c, Arm::W6M4, Arm::W6M5, Arm::W6M6a, Arm::W6M7];
     let threads_set = [1usize, 2, 3, 4, 8];
 
     // Case A: Fake `1f 8b 08` gzip header embedded inside a real uncompressed stored payload!
@@ -451,6 +451,8 @@ fn cmd_verify(args: &[String]) {
     ];
     let arms = [
         Arm::W6Candidate,
+        Arm::W6StreamHt,
+        Arm::W6FreshW3Swar,
         Arm::W6M1,
         Arm::W6M2,
         Arm::W6M2c,

@@ -30,7 +30,7 @@ use std::io::Write;
 use std::sync::Arc;
 
 use dispatch::{effective_chunk_bytes, select_path, ChunkPolicy, SelectedPath};
-use fresh_w6::{decode_fresh_w6, W6FreshConfig};
+use fresh_w6::{decode_fresh_w3_with_swar_finder, decode_fresh_w6, W6FreshConfig};
 use pipeline::{decode_stream_w6, decode_stream_w6_arc, W6PipeConfig, W6RunStats, W6StreamScratch};
 use upigz_w5_candidate::{
     pad_input as w5_pad_input, run_fresh as w5_run_fresh, run_stream as w5_run_stream,
@@ -63,7 +63,10 @@ pub enum Arm {
     W6M6a,
     W6M6b,
     W6M7,
-    // Composed W6 candidate
+    // Non-bypassed explicit W6-CP2 HT engines
+    W6StreamHt,
+    W6FreshW3Swar,
+    // Composed W6-CP2 candidate
     W6Candidate,
 }
 
@@ -88,6 +91,8 @@ impl Arm {
             Arm::W6M6a => "w6_m6a",
             Arm::W6M6b => "w6_m6b",
             Arm::W6M7 => "w6_m7",
+            Arm::W6StreamHt => "w6_stream_ht",
+            Arm::W6FreshW3Swar => "w6_fresh_w3_swar",
             Arm::W6Candidate => "w6_candidate",
         }
     }
@@ -112,6 +117,8 @@ impl Arm {
             "w6_m6a" => Some(Arm::W6M6a),
             "w6_m6b" => Some(Arm::W6M6b),
             "w6_m7" => Some(Arm::W6M7),
+            "w6_stream_ht" => Some(Arm::W6StreamHt),
+            "w6_fresh_w3_swar" => Some(Arm::W6FreshW3Swar),
             "w6_candidate" => Some(Arm::W6Candidate),
             _ => None,
         }
@@ -181,13 +188,16 @@ pub fn run_fresh(
                 Ok((out, n, W6RunStats { out_bytes: n, ..Default::default() }))
             }
             SelectedPath::HighThread => {
-                let cfg = W6FreshConfig::composed_cp1();
-                let eff_cb = effective_chunk_bytes(cfg.chunk_policy, threads, data_len, chunk_bytes, true);
-                let (out, st) = decode_fresh_w6(padded, data_len, threads, eff_cb, cfg)?;
+                let (out, st) = decode_fresh_w3_with_swar_finder(padded, data_len, threads, chunk_bytes)?;
                 let n = out.len() as u64;
                 Ok((out, n, st))
             }
         },
+        Arm::W6FreshW3Swar | Arm::W6StreamHt => {
+            let (out, st) = decode_fresh_w3_with_swar_finder(padded, data_len, threads, chunk_bytes)?;
+            let n = out.len() as u64;
+            Ok((out, n, st))
+        }
         Arm::W6M6b => {
             let cfg = W6FreshConfig::m6b_only();
             let (out, st) = decode_fresh_w6(padded, data_len, threads, chunk_bytes, cfg)?;
@@ -286,9 +296,10 @@ pub fn run_stream<W: Write + Send>(
             }
             SelectedPath::HighThread => {
                 let cb = effective_chunk_bytes(ChunkPolicy::AdaptiveW6, threads, data_len, chunk_bytes, false);
-                (W6PipeConfig::composed_cp1(), cb)
+                (W6PipeConfig::composed_cp2(), cb)
             }
         },
+        Arm::W6StreamHt | Arm::W6FreshW3Swar => (W6PipeConfig::composed_cp2(), chunk_bytes),
         Arm::W6M1 => (W6PipeConfig::m1_only(), chunk_bytes),
         Arm::W6M2 => (W6PipeConfig::m2_only(), chunk_bytes),
         Arm::W6M2c => (W6PipeConfig::m2c_only(), chunk_bytes),

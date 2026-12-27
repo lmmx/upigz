@@ -111,7 +111,7 @@ impl W6PipeConfig {
         }
     }
 
-    /// Composed W6-CP1 candidate (adjusted after Peer W6-1 audit).
+    /// Composed W6-CP1 candidate (retained for reference).
     pub const fn composed_cp1() -> Self {
         Self {
             rewind: RewindSize::R192K,
@@ -123,6 +123,24 @@ impl W6PipeConfig {
             dyn_budget_bytes: 16 * 1024,
             zero_copy_c0: true,
             l2_affinity: true,
+        }
+    }
+
+    /// Final W6-CP2 streaming composition locked after Peer W6-1 audit:
+    /// KEEP M1 (R192K + slice l2_copy) + M2 (split CVs, targeted wakes, worker cap, fused scope)
+    /// + M4 (SWAR finder, dyn_budget_bytes = 0) + M5 (zero-copy DirectDecoder Chunk 0).
+    /// DROP M6a (l2_affinity) and M2c (persistent_pool, kept as explicit ablation).
+    pub const fn composed_cp2() -> Self {
+        Self {
+            rewind: RewindSize::R192K,
+            split_cv: true,
+            cap_workers: true,
+            fused_scope: true,
+            persistent_pool: false,
+            swar_finder: true,
+            dyn_budget_bytes: 0,
+            zero_copy_c0: true,
+            l2_affinity: false,
         }
     }
 }
@@ -1814,14 +1832,6 @@ fn decode_stream_w6_impl(
         // Branch 2: Single fused `std::thread::scope` per member (W6-M2).
         if cfg.fused_scope && threads > 1 && body_end.saturating_sub(body) > chunk_bytes {
             let t_f = Instant::now();
-            let n_max = ((body_end - body) + chunk_bytes - 1) / chunk_bytes;
-            let spawned_workers = if cfg.cap_workers {
-                threads.min(cap).min(n_max).saturating_sub(1)
-            } else {
-                threads.min(cap).saturating_sub(1)
-            };
-            stats.spawned_workers_max = stats.spawned_workers_max.max(spawned_workers);
-
             let first_scan_from = body.saturating_add(8);
             let first_scan_end = body.saturating_add(8).saturating_add(chunk_bytes).min(data_len);
             let mut dec0 = HeaderDecoder::default();
@@ -1841,6 +1851,14 @@ fn decode_stream_w6_impl(
             } else {
                 (None, body_end)
             };
+
+            let n_max = ((first_end.saturating_sub(body)) + chunk_bytes - 1) / chunk_bytes;
+            let spawned_workers = if cfg.cap_workers {
+                threads.min(cap).min(n_max.max(1)).saturating_sub(1)
+            } else {
+                threads.min(cap).saturating_sub(1)
+            };
+            stats.spawned_workers_max = stats.spawned_workers_max.max(spawned_workers);
 
             let scan_start = body.saturating_add(chunk_bytes).min(data_len);
             let scan_end = data_len;
@@ -2177,8 +2195,11 @@ fn decode_stream_w6_impl(
         let plan = run_find_chunks(cfg, padded, body, data_len, chunk_bytes, threads);
         stats.finder_us += t_f.elapsed().as_micros() as u64;
         let n_init = plan.starts.len() - 1;
-        let spawned_workers = if cfg.cap_workers && !plan.bounded_by_candidate {
-            threads.min(cap).min(n_init).saturating_sub(1)
+        let spawned_workers = if cfg.cap_workers
+            && (!plan.bounded_by_candidate
+                || plan.provisional_body_end.saturating_sub(body) <= chunk_bytes)
+        {
+            threads.min(cap).min(n_init.max(1)).saturating_sub(1)
         } else {
             threads.min(cap).saturating_sub(1)
         };

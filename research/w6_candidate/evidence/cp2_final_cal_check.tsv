@@ -1,0 +1,338 @@
+kind	corpus	mode	arm	t	cb	repeat	Ir_20M	DLmr_256K	DLmw_256K	DLmr_20M	DLmw_20M	Bcm	wall_ms	ctxsw	notify_all	spawned	skew
+cg	cg_binary-8	fresh	w3_m3a_lin_composed	4	1048576	1	244880739	289117	507525	108281	332838	1360782			0	0	0.0
+cg	cg_binary-8	fresh	w5_candidate	4	1048576	1	244518213	288490	512345	108400	330168	1360658			0	0	0.0
+cg	cg_binary-8	fresh	w5_highthread	4	1048576	1	242082752	342534	668554	110408	338241	1402975			0	0	0.0
+cg	cg_binary-8	fresh	w6_candidate	4	1048576	1	249728037	350501	521789	108817	325372	1404369			0	3	0.0
+cg	cg_binary-8	fresh	w6_fresh_w3_swar	4	1048576	1	250175294	350799	515498	102183	337683	1404671			0	3	0.0
+cg	cg_binary-8	stream	w3_m3a_lin_composed	4	1048576	1	253449357	298128	654364	115152	331475	1360403			0	0	0.0
+cg	cg_binary-8	stream	w5_candidate	4	1048576	1	179931881	269100	536800	62011	317433	1262917			0	0	0.0
+cg	cg_binary-8	stream	w5_highthread	4	1048576	1	179931394	268846	535054	61192	314811	1262889			0	0	0.0
+cg	cg_binary-8	stream	w6_candidate	4	1048576	1	168282057	275412	493792	61426	294551	1286573			1	3	1.015
+cg	cg_binary-8	stream	w6_stream_ht	4	1048576	1	168268840	275854	495113	61389	291742	1286622			1	3	1.015
+cg	cg_source-8	fresh	w3_m3a_lin_composed	4	1048576	1	117245010	115550	276229	33410	213954	683889			0	0	0.0
+cg	cg_source-8	fresh	w5_candidate	4	1048576	1	49961085	189784	178023	23118	174153	422975			0	0	0.0
+cg	cg_source-8	fresh	w5_highthread	4	1048576	1	112354478	131746	536019	35970	218978	694258			0	0	0.0
+cg	cg_source-8	fresh	w6_candidate	4	1048576	1	49961248	189788	178023	23122	174153	422993			0	0	0.0
+cg	cg_source-8	fresh	w6_fresh_w3_swar	4	1048576	1	119163808	134860	272763	43656	216249	698232			0	1	0.0
+cg	cg_source-8	stream	w3_m3a_lin_composed	4	1048576	1	125994925	112490	409435	44099	220289	683811			0	0	0.0
+cg	cg_source-8	stream	w5_candidate	4	1048576	1	52425162	65638	49598	23367	46672	422927			0	0	0.0
+cg	cg_source-8	stream	w5_highthread	4	1048576	1	88897497	107543	450337	29060	237397	526179			0	0	0.0
+cg	cg_source-8	stream	w6_candidate	4	1048576	1	52425327	65641	49598	23370	46671	422942			0	0	0.0
+cg	cg_source-8	stream	w6_stream_ht	4	1048576	1	73345225	151028	275517	27861	108956	528814			1	1	1.0
+cg	cg_wd-16	fresh	w3_m3a_lin_composed	4	1048576	1	197080900	221914	576666	66642	407057	1550749			0	0	0.0
+cg	cg_wd-16	fresh	w5_candidate	4	1048576	1	196997864	209776	561911	74152	407448	1550690			0	0	0.0
+cg	cg_wd-16	fresh	w5_highthread	4	1048576	1	193565042	253245	1048898	73775	415595	1576537			0	0	0.0
+cg	cg_wd-16	fresh	w6_candidate	4	1048576	1	200512349	251931	557235	76607	401631	1576276			0	2	0.0
+cg	cg_wd-16	fresh	w6_fresh_w3_swar	4	1048576	1	200827465	257768	561686	68886	402073	1576437			0	2	0.0
+cg	cg_wd-16	fresh	w3_m3a_lin_composed	10	1048576	1	197081185	219635	563250	67725	407062	1550743			0	0	0.0
+cg	cg_wd-16	fresh	w5_candidate	10	1048576	1	196943915	217931	565700	71983	405983	1550177			0	0	0.0
+cg	cg_wd-16	fresh	w5_highthread	10	1048576	1	193383864	248824	1047407	70152	417728	1576541			0	0	0.0
+cg	cg_wd-16	fresh	w6_candidate	10	1048576	1	200953794	262969	570201	79985	406334	1576219			0	2	0.0
+cg	cg_wd-16	fresh	w6_fresh_w3_swar	10	1048576	1	200560220	262604	576011	72989	406775	1576411			0	2	0.0
+cg	cg_wd-16	stream	w3_m3a_lin_composed	4	1048576	1	213882971	215449	817125	85732	415327	1550134			0	0	0.0
+cg	cg_wd-16	stream	w5_candidate	4	1048576	1	179399895	217720	1016716	58108	410507	1373929			0	0	0.0
+cg	cg_wd-16	stream	w5_highthread	4	1048576	1	179573790	222849	1018872	55091	406607	1374008			0	0	0.0
+cg	cg_wd-16	stream	w6_candidate	4	1048576	1	194124223	246711	758050	63658	350002	1477591			1	3	1.011
+cg	cg_wd-16	stream	w6_stream_ht	4	1048576	1	170730612	213708	637451	63179	277869	1372363			1	2	1.001
+cg	cg_wd-16	stream	w3_m3a_lin_composed	10	1048576	1	214361945	222740	844622	79364	430599	1551084			0	0	0.0
+cg	cg_wd-16	stream	w5_candidate	10	1048576	1	180196676	219163	1030846	68060	412125	1374845			0	0	0.0
+cg	cg_wd-16	stream	w5_highthread	10	1048576	1	180089908	219879	1029669	62380	423997	1375041			0	0	0.0
+cg	cg_wd-16	stream	w6_candidate	10	1048576	1	200766001	259650	803787	64250	375605	1525508			1	4	1.01
+cg	cg_wd-16	stream	w6_stream_ht	10	1048576	1	171270955	214782	646737	61257	288433	1372470			1	2	1.009
+cg	synth_dyn_16m	fresh	w3_m3a_lin_composed	10	1048576	1	732425375	794223	1524038	428660	1043649	3286936			0	0	0.0
+cg	synth_dyn_16m	fresh	w5_candidate	10	1048576	1	732807547	795459	1517836	421310	1033573	3286893			0	0	0.0
+cg	synth_dyn_16m	fresh	w5_highthread	10	1048576	1	715349845	917896	2450210	393134	1044021	3223377			0	0	0.0
+cg	synth_dyn_16m	fresh	w6_candidate	10	1048576	1	746757125	863824	1375564	379492	1000383	3379180			0	8	0.0
+cg	synth_dyn_16m	fresh	w6_fresh_w3_swar	10	1048576	1	746736183	898200	1462511	378014	1001073	3379419			0	8	0.0
+cg	synth_dyn_16m	stream	w3_m3a_lin_composed	10	1048576	1	767563940	796515	2044673	446546	1425256	3285874			0	0	0.0
+cg	synth_dyn_16m	stream	w5_candidate	10	1048576	1	715399159	900672	2840731	398479	1372722	3372409			0	0	0.0
+cg	synth_dyn_16m	stream	w5_highthread	10	1048576	1	715294596	904648	2846124	407084	1496155	3372359			0	0	0.0
+cg	synth_dyn_16m	stream	w6_candidate	10	1048576	1	739793203	937124	2025668	376740	1306357	3549320			1	9	1.01
+cg	synth_dyn_16m	stream	w6_stream_ht	10	1048576	1	732464297	922009	1990292	358440	1419696	3547959			1	8	1.009
+cg	synth_multimember_2m	fresh	w3_m3a_lin_composed	4	1048576	1	16845113	55895	158219	15715	66752	16547			0	0	0.0
+cg	synth_multimember_2m	fresh	w5_candidate	4	1048576	1	22225718	46370	318929	14700	89743	8367			0	0	0.0
+cg	synth_multimember_2m	fresh	w5_highthread	4	1048576	1	19750781	99482	332443	15223	94167	21653			0	0	0.0
+cg	synth_multimember_2m	fresh	w6_candidate	4	1048576	1	22225881	46374	318929	14704	89743	8381			0	0	0.0
+cg	synth_multimember_2m	fresh	w6_fresh_w3_swar	4	1048576	1	17953377	68689	164394	15678	66909	25765			0	0	0.0
+cg	synth_multimember_2m	stream	w3_m3a_lin_composed	4	1048576	1	14454296	68383	160213	15703	45543	24687			0	0	0.0
+cg	synth_multimember_2m	stream	w5_candidate	4	1048576	1	4753241	40372	31776	14947	29836	8097			0	0	0.0
+cg	synth_multimember_2m	stream	w5_highthread	4	1048576	1	14012459	72086	201537	15206	59737	28676			0	0	0.0
+cg	synth_multimember_2m	stream	w6_candidate	4	1048576	1	4753406	40375	31776	14950	29835	8112			0	0	0.0
+cg	synth_multimember_2m	stream	w6_stream_ht	4	1048576	1	9487253	56761	117842	15137	48037	19012			16	0	0.0
+cg	synth_stored_3m	fresh	w3_m3a_lin_composed	4	1048576	1	322560812	285360	219352	79668	199700	6161465			0	0	0.0
+cg	synth_stored_3m	fresh	w5_candidate	4	1048576	1	322559000	285578	220351	65334	205842	6161418			0	0	0.0
+cg	synth_stored_3m	fresh	w5_highthread	4	1048576	1	22113844	309418	336813	81742	213828	142695			0	0	0.0
+cg	synth_stored_3m	fresh	w6_candidate	4	1048576	1	15615234	303280	224819	65333	209308	44549			0	3	0.0
+cg	synth_stored_3m	fresh	w6_fresh_w3_swar	4	1048576	1	15478595	303357	224674	75803	210488	44424			0	3	0.0
+cg	synth_stored_3m	stream	w3_m3a_lin_composed	4	1048576	1	325998278	291360	276801	72422	197439	6161462			0	0	0.0
+cg	synth_stored_3m	stream	w5_candidate	4	1048576	1	24548186	222318	279611	58683	194803	142411			0	0	0.0
+cg	synth_stored_3m	stream	w5_highthread	4	1048576	1	24545943	220387	279422	58555	197274	142390			0	0	0.0
+cg	synth_stored_3m	stream	w6_candidate	4	1048576	1	17738269	213465	252473	58598	193818	43867			1	3	1.06
+cg	synth_stored_3m	stream	w6_stream_ht	4	1048576	1	17748404	214890	253533	58604	189549	43802			1	3	1.068
+w4	cg_wd-16	stream	w3_m3a_lin_composed	4	1048576	1							29.424	57.0	0	0	0.0
+w4	cg_wd-16	stream	w5_highthread	4	1048576	1							28.841	42.0	0	0	0.0
+w4	cg_wd-16	stream	w5_candidate	4	1048576	1							28.523	34.0	0	0	0.0
+w4	cg_wd-16	stream	w6_stream_ht	4	1048576	1							26.302	25.0	1	2	1.002
+w4	cg_wd-16	stream	w6_candidate	4	1048576	1							26.430	47.0	1	3	1.032
+w4	cg_wd-16	fresh	w3_m3a_lin_composed	4	1048576	1							27.889	18.0	0	0	0.0
+w4	cg_wd-16	fresh	w5_highthread	4	1048576	1							33.877	15.0	0	0	0.0
+w4	cg_wd-16	fresh	w5_candidate	4	1048576	1							24.578	19.0	0	0	0.0
+w4	cg_wd-16	fresh	w6_fresh_w3_swar	4	1048576	1							24.728	22.0	0	2	0.0
+w4	cg_wd-16	fresh	w6_candidate	4	1048576	1							25.549	26.0	0	2	0.0
+w4	cg_wd-16	stream	w3_m3a_lin_composed	10	1048576	1							28.426	125.0	0	0	0.0
+w4	cg_wd-16	stream	w5_highthread	10	1048576	1							29.958	142.0	0	0	0.0
+w4	cg_wd-16	stream	w5_candidate	10	1048576	1							31.020	122.0	0	0	0.0
+w4	cg_wd-16	stream	w6_stream_ht	10	1048576	1							29.170	23.0	1	2	1.004
+w4	cg_wd-16	stream	w6_candidate	10	1048576	1							23.268	62.0	1	4	1.006
+w4	cg_wd-16	fresh	w3_m3a_lin_composed	10	1048576	1							25.622	15.0	0	0	0.0
+w4	cg_wd-16	fresh	w5_highthread	10	1048576	1							25.287	18.0	0	0	0.0
+w4	cg_wd-16	fresh	w5_candidate	10	1048576	1							25.099	23.0	0	0	0.0
+w4	cg_wd-16	fresh	w6_fresh_w3_swar	10	1048576	1							24.546	38.0	0	2	0.0
+w4	cg_wd-16	fresh	w6_candidate	10	1048576	1							24.412	41.0	0	2	0.0
+w4	cg_wd-16	stream	w3_m3a_lin_composed	20	1048576	1							29.868	282.0	0	0	0.0
+w4	cg_wd-16	stream	w5_highthread	20	1048576	1							35.696	263.0	0	0	0.0
+w4	cg_wd-16	stream	w5_candidate	20	1048576	1							35.482	291.0	0	0	0.0
+w4	cg_wd-16	stream	w6_stream_ht	20	1048576	1							26.478	25.0	1	2	1.001
+w4	cg_wd-16	stream	w6_candidate	20	1048576	1							21.046	64.0	1	4	1.002
+w4	cg_wd-16	fresh	w3_m3a_lin_composed	20	1048576	1							23.930	15.0	0	0	0.0
+w4	cg_wd-16	fresh	w5_highthread	20	1048576	1							25.555	16.0	0	0	0.0
+w4	cg_wd-16	fresh	w5_candidate	20	1048576	1							24.915	19.0	0	0	0.0
+w4	cg_wd-16	fresh	w6_fresh_w3_swar	20	1048576	1							24.883	38.0	0	2	0.0
+w4	cg_wd-16	fresh	w6_candidate	20	1048576	1							24.641	37.0	0	2	0.0
+w4	cg_source-8	stream	w3_m3a_lin_composed	4	1048576	1							20.947	35.0	0	0	0.0
+w4	cg_source-8	stream	w5_highthread	4	1048576	1							21.130	26.0	0	0	0.0
+w4	cg_source-8	stream	w5_candidate	4	1048576	1							10.702	1.0	0	0	0.0
+w4	cg_source-8	stream	w6_stream_ht	4	1048576	1							12.773	11.0	1	1	1.0
+w4	cg_source-8	stream	w6_candidate	4	1048576	1							10.835	2.0	0	0	0.0
+w4	cg_source-8	fresh	w3_m3a_lin_composed	4	1048576	1							19.016	7.0	0	0	0.0
+w4	cg_source-8	fresh	w5_highthread	4	1048576	1							19.204	6.0	0	0	0.0
+w4	cg_source-8	fresh	w5_candidate	4	1048576	1							14.304	1.0	0	0	0.0
+w4	cg_source-8	fresh	w6_fresh_w3_swar	4	1048576	1							19.788	8.0	0	1	0.0
+w4	cg_source-8	fresh	w6_candidate	4	1048576	1							14.526	1.0	0	0	0.0
+w4	cg_source-8	stream	w3_m3a_lin_composed	10	1048576	1							21.083	102.0	0	0	0.0
+w4	cg_source-8	stream	w5_highthread	10	1048576	1							20.457	98.0	0	0	0.0
+w4	cg_source-8	stream	w5_candidate	10	1048576	1							10.407	2.0	0	0	0.0
+w4	cg_source-8	stream	w6_stream_ht	10	1048576	1							13.696	10.0	1	1	1.0
+w4	cg_source-8	stream	w6_candidate	10	1048576	1							10.640	1.0	0	0	0.0
+w4	cg_source-8	fresh	w3_m3a_lin_composed	10	1048576	1							20.018	8.0	0	0	0.0
+w4	cg_source-8	fresh	w5_highthread	10	1048576	1							18.822	5.0	0	0	0.0
+w4	cg_source-8	fresh	w5_candidate	10	1048576	1							14.191	1.0	0	0	0.0
+w4	cg_source-8	fresh	w6_fresh_w3_swar	10	1048576	1							18.241	7.0	0	1	0.0
+w4	cg_source-8	fresh	w6_candidate	10	1048576	1							13.787	1.0	0	0	0.0
+w4	cg_source-8	stream	w3_m3a_lin_composed	20	1048576	1							22.693	242.0	0	0	0.0
+w4	cg_source-8	stream	w5_highthread	20	1048576	1							22.283	200.0	0	0	0.0
+w4	cg_source-8	stream	w5_candidate	20	1048576	1							11.087	1.0	0	0	0.0
+w4	cg_source-8	stream	w6_stream_ht	20	1048576	1							13.729	12.0	1	1	1.0
+w4	cg_source-8	stream	w6_candidate	20	1048576	1							10.729	2.0	0	0	0.0
+w4	cg_source-8	fresh	w3_m3a_lin_composed	20	1048576	1							18.886	9.0	0	0	0.0
+w4	cg_source-8	fresh	w5_highthread	20	1048576	1							19.040	7.0	0	0	0.0
+w4	cg_source-8	fresh	w5_candidate	20	1048576	1							13.735	1.0	0	0	0.0
+w4	cg_source-8	fresh	w6_fresh_w3_swar	20	1048576	1							17.992	5.0	0	1	0.0
+w4	cg_source-8	fresh	w6_candidate	20	1048576	1							14.383	1.0	0	0	0.0
+w4	cg_binary-8	stream	w3_m3a_lin_composed	4	1048576	1							21.690	71.0	0	0	0.0
+w4	cg_binary-8	stream	w5_highthread	4	1048576	1							25.931	56.0	0	0	0.0
+w4	cg_binary-8	stream	w5_candidate	4	1048576	1							20.850	48.0	0	0	0.0
+w4	cg_binary-8	stream	w6_stream_ht	4	1048576	1							21.431	46.0	1	3	1.003
+w4	cg_binary-8	stream	w6_candidate	4	1048576	1							21.821	49.0	1	3	1.004
+w4	cg_binary-8	fresh	w3_m3a_lin_composed	4	1048576	1							22.801	26.0	0	0	0.0
+w4	cg_binary-8	fresh	w5_highthread	4	1048576	1							25.769	31.0	0	0	0.0
+w4	cg_binary-8	fresh	w5_candidate	4	1048576	1							24.179	29.0	0	0	0.0
+w4	cg_binary-8	fresh	w6_fresh_w3_swar	4	1048576	1							23.138	29.0	0	3	0.0
+w4	cg_binary-8	fresh	w6_candidate	4	1048576	1							24.897	31.0	0	3	0.0
+w4	cg_binary-8	stream	w3_m3a_lin_composed	10	1048576	1							25.122	187.0	0	0	0.0
+w4	cg_binary-8	stream	w5_highthread	10	1048576	1							23.180	144.0	0	0	0.0
+w4	cg_binary-8	stream	w5_candidate	10	1048576	1							25.331	163.0	0	0	0.0
+w4	cg_binary-8	stream	w6_stream_ht	10	1048576	1							22.453	50.0	1	3	1.001
+w4	cg_binary-8	stream	w6_candidate	10	1048576	1							23.371	103.0	1	6	1.011
+w4	cg_binary-8	fresh	w3_m3a_lin_composed	10	1048576	1							20.530	32.0	0	0	0.0
+w4	cg_binary-8	fresh	w5_highthread	10	1048576	1							21.444	23.0	0	0	0.0
+w4	cg_binary-8	fresh	w5_candidate	10	1048576	1							20.690	31.0	0	0	0.0
+w4	cg_binary-8	fresh	w6_fresh_w3_swar	10	1048576	1							24.143	60.0	0	3	0.0
+w4	cg_binary-8	fresh	w6_candidate	10	1048576	1							24.547	58.0	0	3	0.0
+w4	cg_binary-8	stream	w3_m3a_lin_composed	20	1048576	1							28.569	360.0	0	0	0.0
+w4	cg_binary-8	stream	w5_highthread	20	1048576	1							24.107	312.0	0	0	0.0
+w4	cg_binary-8	stream	w5_candidate	20	1048576	1							23.582	352.0	0	0	0.0
+w4	cg_binary-8	stream	w6_stream_ht	20	1048576	1							21.636	55.0	1	3	1.011
+w4	cg_binary-8	stream	w6_candidate	20	1048576	1							23.890	117.0	1	6	1.012
+w4	cg_binary-8	fresh	w3_m3a_lin_composed	20	1048576	1							21.590	26.0	0	0	0.0
+w4	cg_binary-8	fresh	w5_highthread	20	1048576	1							21.421	23.0	0	0	0.0
+w4	cg_binary-8	fresh	w5_candidate	20	1048576	1							20.487	25.0	0	0	0.0
+w4	cg_binary-8	fresh	w6_fresh_w3_swar	20	1048576	1							22.752	65.0	0	3	0.0
+w4	cg_binary-8	fresh	w6_candidate	20	1048576	1							22.788	64.0	0	3	0.0
+w4	source-small	stream	w3_m3a_lin_composed	4	65536	1							8.036	40.0	0	0	0.0
+w4	source-small	stream	w5_highthread	4	65536	1							8.585	28.0	0	0	0.0
+w4	source-small	stream	w5_candidate	4	65536	1							10.674	34.0	0	0	0.0
+w4	source-small	stream	w6_stream_ht	4	65536	1							7.552	21.0	1	3	1.0
+w4	source-small	stream	w6_candidate	4	65536	1							7.933	22.0	1	3	1.0
+w4	source-small	fresh	w3_m3a_lin_composed	4	65536	1							7.378	10.0	0	0	0.0
+w4	source-small	fresh	w5_highthread	4	65536	1							7.576	11.0	0	0	0.0
+w4	source-small	fresh	w5_candidate	4	65536	1							7.461	12.0	0	0	0.0
+w4	source-small	fresh	w6_fresh_w3_swar	4	65536	1							6.991	12.0	0	1	0.0
+w4	source-small	fresh	w6_candidate	4	65536	1							8.388	9.0	0	1	0.0
+w4	source-small	stream	w3_m3a_lin_composed	10	65536	1							9.586	95.0	0	0	0.0
+w4	source-small	stream	w5_highthread	10	65536	1							10.336	117.0	0	0	0.0
+w4	source-small	stream	w5_candidate	10	65536	1							10.673	100.0	0	0	0.0
+w4	source-small	stream	w6_stream_ht	10	65536	1							9.335	19.0	1	3	1.0
+w4	source-small	stream	w6_candidate	10	65536	1							8.855	24.0	1	3	1.0
+w4	source-small	fresh	w3_m3a_lin_composed	10	65536	1							7.970	14.0	0	0	0.0
+w4	source-small	fresh	w5_highthread	10	65536	1							8.051	10.0	0	0	0.0
+w4	source-small	fresh	w5_candidate	10	65536	1							8.165	14.0	0	0	0.0
+w4	source-small	fresh	w6_fresh_w3_swar	10	65536	1							7.382	9.0	0	1	0.0
+w4	source-small	fresh	w6_candidate	10	65536	1							7.889	10.0	0	1	0.0
+w4	source-small	stream	w3_m3a_lin_composed	20	65536	1							11.238	191.0	0	0	0.0
+w4	source-small	stream	w5_highthread	20	65536	1							11.568	190.0	0	0	0.0
+w4	source-small	stream	w5_candidate	20	65536	1							11.506	178.0	0	0	0.0
+w4	source-small	stream	w6_stream_ht	20	65536	1							9.178	22.0	1	3	1.0
+w4	source-small	stream	w6_candidate	20	65536	1							8.794	23.0	1	3	1.0
+w4	source-small	fresh	w3_m3a_lin_composed	20	65536	1							7.413	11.0	0	0	0.0
+w4	source-small	fresh	w5_highthread	20	65536	1							7.848	8.0	0	0	0.0
+w4	source-small	fresh	w5_candidate	20	65536	1							7.848	10.0	0	0	0.0
+w4	source-small	fresh	w6_fresh_w3_swar	20	65536	1							7.836	18.0	0	1	0.0
+w4	source-small	fresh	w6_candidate	20	65536	1							7.795	11.0	0	1	0.0
+w4	cal_wd-2	stream	w3_m3a_lin_composed	4	262144	1							8.365	18.0	0	0	0.0
+w4	cal_wd-2	stream	w5_highthread	4	262144	1							7.978	18.0	0	0	0.0
+w4	cal_wd-2	stream	w5_candidate	4	262144	1							4.195	1.0	0	0	0.0
+w4	cal_wd-2	stream	w6_stream_ht	4	262144	1							6.141	4.0	1	1	0.0
+w4	cal_wd-2	stream	w6_candidate	4	262144	1							4.303	1.0	0	0	0.0
+w4	cal_wd-2	fresh	w3_m3a_lin_composed	4	262144	1							7.376	2.0	0	0	0.0
+w4	cal_wd-2	fresh	w5_highthread	4	262144	1							7.317	2.0	0	0	0.0
+w4	cal_wd-2	fresh	w5_candidate	4	262144	1							4.604	1.0	0	0	0.0
+w4	cal_wd-2	fresh	w6_fresh_w3_swar	4	262144	1							7.225	3.0	0	0	0.0
+w4	cal_wd-2	fresh	w6_candidate	4	262144	1							4.551	1.0	0	0	0.0
+w4	cal_wd-2	stream	w3_m3a_lin_composed	10	262144	1							9.088	90.0	0	0	0.0
+w4	cal_wd-2	stream	w5_highthread	10	262144	1							9.051	73.0	0	0	0.0
+w4	cal_wd-2	stream	w5_candidate	10	262144	1							4.210	1.0	0	0	0.0
+w4	cal_wd-2	stream	w6_stream_ht	10	262144	1							6.848	4.0	1	1	0.0
+w4	cal_wd-2	stream	w6_candidate	10	262144	1							4.127	1.0	0	0	0.0
+w4	cal_wd-2	fresh	w3_m3a_lin_composed	10	262144	1							7.779	3.0	0	0	0.0
+w4	cal_wd-2	fresh	w5_highthread	10	262144	1							7.138	2.0	0	0	0.0
+w4	cal_wd-2	fresh	w5_candidate	10	262144	1							4.568	1.0	0	0	0.0
+w4	cal_wd-2	fresh	w6_fresh_w3_swar	10	262144	1							6.912	3.0	0	0	0.0
+w4	cal_wd-2	fresh	w6_candidate	10	262144	1							4.425	1.0	0	0	0.0
+w4	cal_wd-2	stream	w3_m3a_lin_composed	20	262144	1							10.739	163.0	0	0	0.0
+w4	cal_wd-2	stream	w5_highthread	20	262144	1							11.830	168.0	0	0	0.0
+w4	cal_wd-2	stream	w5_candidate	20	262144	1							4.078	1.0	0	0	0.0
+w4	cal_wd-2	stream	w6_stream_ht	20	262144	1							7.233	4.0	1	1	0.0
+w4	cal_wd-2	stream	w6_candidate	20	262144	1							4.133	1.0	0	0	0.0
+w4	cal_wd-2	fresh	w3_m3a_lin_composed	20	262144	1							7.441	2.0	0	0	0.0
+w4	cal_wd-2	fresh	w5_highthread	20	262144	1							6.996	2.0	0	0	0.0
+w4	cal_wd-2	fresh	w5_candidate	20	262144	1							4.423	1.0	0	0	0.0
+w4	cal_wd-2	fresh	w6_fresh_w3_swar	20	262144	1							7.325	2.0	0	0	0.0
+w4	cal_wd-2	fresh	w6_candidate	20	262144	1							4.439	1.0	0	0	0.0
+w4	synth_stored_3m	stream	w3_m3a_lin_composed	4	1048576	1							46.083	62.0	0	0	0.0
+w4	synth_stored_3m	stream	w5_highthread	4	1048576	1							12.129	45.0	0	0	0.0
+w4	synth_stored_3m	stream	w5_candidate	4	1048576	1							11.684	42.0	0	0	0.0
+w4	synth_stored_3m	stream	w6_stream_ht	4	1048576	1							10.221	39.0	1	3	1.021
+w4	synth_stored_3m	stream	w6_candidate	4	1048576	1							10.485	40.0	1	3	1.026
+w4	synth_stored_3m	fresh	w3_m3a_lin_composed	4	1048576	1							46.837	23.0	0	0	0.0
+w4	synth_stored_3m	fresh	w5_highthread	4	1048576	1							13.030	28.0	0	0	0.0
+w4	synth_stored_3m	fresh	w5_candidate	4	1048576	1							50.784	27.0	0	0	0.0
+w4	synth_stored_3m	fresh	w6_fresh_w3_swar	4	1048576	1							11.739	32.0	0	3	0.0
+w4	synth_stored_3m	fresh	w6_candidate	4	1048576	1							11.175	29.0	0	3	0.0
+w4	synth_stored_3m	stream	w3_m3a_lin_composed	10	1048576	1							46.316	121.0	0	0	0.0
+w4	synth_stored_3m	stream	w5_highthread	10	1048576	1							14.706	87.0	0	0	0.0
+w4	synth_stored_3m	stream	w5_candidate	10	1048576	1							14.919	100.0	0	0	0.0
+w4	synth_stored_3m	stream	w6_stream_ht	10	1048576	1							12.105	41.0	1	3	1.04
+w4	synth_stored_3m	stream	w6_candidate	10	1048576	1							14.412	109.0	1	6	1.146
+w4	synth_stored_3m	fresh	w3_m3a_lin_composed	10	1048576	1							51.533	25.0	0	0	0.0
+w4	synth_stored_3m	fresh	w5_highthread	10	1048576	1							12.409	27.0	0	0	0.0
+w4	synth_stored_3m	fresh	w5_candidate	10	1048576	1							45.795	21.0	0	0	0.0
+w4	synth_stored_3m	fresh	w6_fresh_w3_swar	10	1048576	1							12.851	51.0	0	3	0.0
+w4	synth_stored_3m	fresh	w6_candidate	10	1048576	1							12.054	53.0	0	3	0.0
+w4	synth_stored_3m	stream	w3_m3a_lin_composed	20	1048576	1							48.627	182.0	0	0	0.0
+w4	synth_stored_3m	stream	w5_highthread	20	1048576	1							17.485	203.0	0	0	0.0
+w4	synth_stored_3m	stream	w5_candidate	20	1048576	1							15.837	167.0	0	0	0.0
+w4	synth_stored_3m	stream	w6_stream_ht	20	1048576	1							11.734	44.0	1	3	1.007
+w4	synth_stored_3m	stream	w6_candidate	20	1048576	1							12.778	104.0	1	6	1.051
+w4	synth_stored_3m	fresh	w3_m3a_lin_composed	20	1048576	1							46.138	16.0	0	0	0.0
+w4	synth_stored_3m	fresh	w5_highthread	20	1048576	1							12.316	23.0	0	0	0.0
+w4	synth_stored_3m	fresh	w5_candidate	20	1048576	1							46.370	21.0	0	0	0.0
+w4	synth_stored_3m	fresh	w6_fresh_w3_swar	20	1048576	1							12.599	64.0	0	3	0.0
+w4	synth_stored_3m	fresh	w6_candidate	20	1048576	1							11.156	44.0	0	3	0.0
+w4	synth_multimember_2m	stream	w3_m3a_lin_composed	4	1048576	1							8.971	232.0	0	0	0.0
+w4	synth_multimember_2m	stream	w5_highthread	4	1048576	1							10.525	257.0	0	0	0.0
+w4	synth_multimember_2m	stream	w5_candidate	4	1048576	1							3.417	1.0	0	0	0.0
+w4	synth_multimember_2m	stream	w6_stream_ht	4	1048576	1							4.938	1.0	16	0	0.0
+w4	synth_multimember_2m	stream	w6_candidate	4	1048576	1							3.500	1.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w3_m3a_lin_composed	4	1048576	1							5.267	1.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w5_highthread	4	1048576	1							6.102	1.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w5_candidate	4	1048576	1							4.966	1.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w6_fresh_w3_swar	4	1048576	1							4.847	2.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w6_candidate	4	1048576	1							5.069	2.0	0	0	0.0
+w4	synth_multimember_2m	stream	w3_m3a_lin_composed	10	1048576	1							15.027	600.0	0	0	0.0
+w4	synth_multimember_2m	stream	w5_highthread	10	1048576	1							20.324	768.0	0	0	0.0
+w4	synth_multimember_2m	stream	w5_candidate	10	1048576	1							3.735	1.0	0	0	0.0
+w4	synth_multimember_2m	stream	w6_stream_ht	10	1048576	1							5.012	1.0	16	0	0.0
+w4	synth_multimember_2m	stream	w6_candidate	10	1048576	1							3.321	1.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w3_m3a_lin_composed	10	1048576	1							4.829	2.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w5_highthread	10	1048576	1							7.090	1.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w5_candidate	10	1048576	1							5.347	1.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w6_fresh_w3_swar	10	1048576	1							4.948	1.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w6_candidate	10	1048576	1							5.052	1.0	0	0	0.0
+w4	synth_multimember_2m	stream	w3_m3a_lin_composed	20	1048576	1							32.378	1358.0	0	0	0.0
+w4	synth_multimember_2m	stream	w5_highthread	20	1048576	1							39.734	1651.0	0	0	0.0
+w4	synth_multimember_2m	stream	w5_candidate	20	1048576	1							3.879	1.0	0	0	0.0
+w4	synth_multimember_2m	stream	w6_stream_ht	20	1048576	1							6.163	1.0	16	0	0.0
+w4	synth_multimember_2m	stream	w6_candidate	20	1048576	1							3.496	1.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w3_m3a_lin_composed	20	1048576	1							5.144	1.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w5_highthread	20	1048576	1							6.047	1.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w5_candidate	20	1048576	1							5.533	1.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w6_fresh_w3_swar	20	1048576	1							5.064	2.0	0	0	0.0
+w4	synth_multimember_2m	fresh	w6_candidate	20	1048576	1							5.404	2.0	0	0	0.0
+w4	synth_dyn_16m	stream	w3_m3a_lin_composed	4	1048576	1							44.824	91.0	0	0	0.0
+w4	synth_dyn_16m	stream	w5_highthread	4	1048576	1							47.043	62.0	0	0	0.0
+w4	synth_dyn_16m	stream	w5_candidate	4	1048576	1							48.364	53.0	0	0	0.0
+w4	synth_dyn_16m	stream	w6_stream_ht	4	1048576	1							45.772	48.0	1	3	1.007
+w4	synth_dyn_16m	stream	w6_candidate	4	1048576	1							46.773	50.0	1	3	1.002
+w4	synth_dyn_16m	fresh	w3_m3a_lin_composed	4	1048576	1							48.844	39.0	0	0	0.0
+w4	synth_dyn_16m	fresh	w5_highthread	4	1048576	1							48.672	50.0	0	0	0.0
+w4	synth_dyn_16m	fresh	w5_candidate	4	1048576	1							51.478	29.0	0	0	0.0
+w4	synth_dyn_16m	fresh	w6_fresh_w3_swar	4	1048576	1							52.385	49.0	0	3	0.0
+w4	synth_dyn_16m	fresh	w6_candidate	4	1048576	1							47.435	47.0	0	3	0.0
+w4	synth_dyn_16m	stream	w3_m3a_lin_composed	10	1048576	1							51.401	280.0	0	0	0.0
+w4	synth_dyn_16m	stream	w5_highthread	10	1048576	1							56.304	252.0	0	0	0.0
+w4	synth_dyn_16m	stream	w5_candidate	10	1048576	1							55.648	247.0	0	0	0.0
+w4	synth_dyn_16m	stream	w6_stream_ht	10	1048576	1							53.047	186.0	1	8	1.015
+w4	synth_dyn_16m	stream	w6_candidate	10	1048576	1							54.684	199.0	1	9	1.018
+w4	synth_dyn_16m	fresh	w3_m3a_lin_composed	10	1048576	1							52.621	77.0	0	0	0.0
+w4	synth_dyn_16m	fresh	w5_highthread	10	1048576	1							53.576	110.0	0	0	0.0
+w4	synth_dyn_16m	fresh	w5_candidate	10	1048576	1							50.158	80.0	0	0	0.0
+w4	synth_dyn_16m	fresh	w6_fresh_w3_swar	10	1048576	1							51.387	121.0	0	8	0.0
+w4	synth_dyn_16m	fresh	w6_candidate	10	1048576	1							50.041	128.0	0	8	0.0
+w4	synth_dyn_16m	stream	w3_m3a_lin_composed	20	1048576	1							56.940	486.0	0	0	0.0
+w4	synth_dyn_16m	stream	w5_highthread	20	1048576	1							58.348	543.0	0	0	0.0
+w4	synth_dyn_16m	stream	w5_candidate	20	1048576	1							66.958	464.0	0	0	0.0
+w4	synth_dyn_16m	stream	w6_stream_ht	20	1048576	1							54.561	174.0	1	8	1.018
+w4	synth_dyn_16m	stream	w6_candidate	20	1048576	1							59.754	312.0	1	16	1.026
+w4	synth_dyn_16m	fresh	w3_m3a_lin_composed	20	1048576	1							50.416	83.0	0	0	0.0
+w4	synth_dyn_16m	fresh	w5_highthread	20	1048576	1							56.002	82.0	0	0	0.0
+w4	synth_dyn_16m	fresh	w5_candidate	20	1048576	1							50.726	74.0	0	0	0.0
+w4	synth_dyn_16m	fresh	w6_fresh_w3_swar	20	1048576	1							58.290	146.0	0	8	0.0
+w4	synth_dyn_16m	fresh	w6_candidate	20	1048576	1							56.549	134.0	0	8	0.0
+w4_r5	cg_wd-16	stream	w5_highthread	4	1048576	5							82.594	139.0	0	0	0.0
+w4_r5	cg_wd-16	stream	w6_stream_ht	4	1048576	5							81.908	89.0	1	2	1.004
+w4_r5	cg_wd-16	stream	w6_candidate	4	1048576	5							52.227	180.0	1	3	1.005
+w4_r5	cg_wd-16	stream	w5_highthread	10	1048576	5							86.070	587.0	0	0	0.0
+w4_r5	cg_wd-16	stream	w6_stream_ht	10	1048576	5							74.747	83.0	1	2	1.006
+w4_r5	cg_wd-16	stream	w6_candidate	10	1048576	5							63.811	247.0	1	4	1.049
+w4_r5	cg_wd-16	stream	w5_highthread	20	1048576	5							97.714	1385.0	0	0	0.0
+w4_r5	cg_wd-16	stream	w6_stream_ht	20	1048576	5							79.081	93.0	1	2	1.004
+w4_r5	cg_wd-16	stream	w6_candidate	20	1048576	5							62.861	243.0	1	4	1.006
+w4_r5	synth_dyn_16m	stream	w5_highthread	4	1048576	5							131.598	172.0	0	0	0.0
+w4_r5	synth_dyn_16m	stream	w6_stream_ht	4	1048576	5							116.667	160.0	1	3	1.002
+w4_r5	synth_dyn_16m	stream	w6_candidate	4	1048576	5							125.109	164.0	1	3	1.003
+w4_r5	synth_dyn_16m	stream	w5_highthread	10	1048576	5							151.560	959.0	0	0	0.0
+w4_r5	synth_dyn_16m	stream	w6_stream_ht	10	1048576	5							139.479	598.0	1	8	1.028
+w4_r5	synth_dyn_16m	stream	w6_candidate	10	1048576	5							140.095	683.0	1	9	1.029
+w4_r5	synth_dyn_16m	stream	w5_highthread	20	1048576	5							159.960	2028.0	0	0	0.0
+w4_r5	synth_dyn_16m	stream	w6_stream_ht	20	1048576	5							151.784	582.0	1	8	1.017
+w4_r5	synth_dyn_16m	stream	w6_candidate	20	1048576	5							160.665	1167.0	1	16	1.039
+w4_r5	synth_multimember_2m	stream	w5_highthread	4	1048576	5							36.375	1229.0	0	0	0.0
+w4_r5	synth_multimember_2m	stream	w6_stream_ht	4	1048576	5							9.057	2.0	16	0	0.0
+w4_r5	synth_multimember_2m	stream	w6_candidate	4	1048576	5							4.156	1.0	0	0	0.0
+w4_r5	synth_multimember_2m	stream	w5_highthread	10	1048576	5							77.472	3434.0	0	0	0.0
+w4_r5	synth_multimember_2m	stream	w6_stream_ht	10	1048576	5							7.923	1.0	16	0	0.0
+w4_r5	synth_multimember_2m	stream	w6_candidate	10	1048576	5							4.381	1.0	0	0	0.0
+w4_r5	synth_multimember_2m	stream	w5_highthread	20	1048576	5							153.630	7618.0	0	0	0.0
+w4_r5	synth_multimember_2m	stream	w6_stream_ht	20	1048576	5							11.218	2.0	16	0	0.0
+w4_r5	synth_multimember_2m	stream	w6_candidate	20	1048576	5							4.089	1.0	0	0	0.0

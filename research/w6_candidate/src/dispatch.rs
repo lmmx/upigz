@@ -71,28 +71,16 @@ pub fn effective_chunk_bytes(
             }
         }
         ChunkPolicy::AdaptiveW6 => {
-            if compressed_bytes < caller.saturating_mul(2) {
+            if is_fresh || compressed_bytes < caller.saturating_mul(2) {
                 return caller;
             }
-            if is_fresh {
-                if t >= 8 && compressed_bytes >= W6_LARGE_GZ_BYTES {
-                    W6_HALF_CHUNK_BYTES.min(caller)
-                } else {
-                    caller
-                }
-            } else {
-                let floor = if compressed_bytes >= W6_LARGE_GZ_BYTES {
-                    W6_ADAPTIVE_FLOOR_LARGE_GZ
-                } else {
-                    W6_ADAPTIVE_FLOOR_SMALL_GZ
-                };
-                let target = compressed_bytes / t.saturating_mul(2);
-                if floor <= caller {
-                    target.clamp(floor, caller)
-                } else {
-                    caller
-                }
+            let n_caller = (compressed_bytes + caller - 1) / caller;
+            if n_caller >= t {
+                return caller;
             }
+            let floor = W6_HALF_CHUNK_BYTES.min(caller);
+            let target = compressed_bytes / t;
+            target.clamp(floor, caller)
         }
     }
 }
@@ -103,18 +91,28 @@ mod tests {
 
     #[test]
     fn adaptive_chunk_sizing_matches_spec() {
-        // wd-64 (~10.15 MiB gz): t=10 -> ~507 KiB, t=20 -> 384 KiB floor
-        let wd64 = 10_152_896;
-        let cb10 = effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 10, wd64, 1_048_576, false);
-        let cb20 = effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 20, wd64, 1_048_576, false);
-        assert_eq!(cb10, wd64 / 20);
-        assert_eq!(cb20, W6_ADAPTIVE_FLOOR_LARGE_GZ);
-        // binary (~4.9 MiB gz): floor is 512 KiB
-        let bin = 4_914_340;
-        let cb_bin10 = effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 10, bin, 1_048_576, false);
-        assert_eq!(cb_bin10, W6_ADAPTIVE_FLOOR_SMALL_GZ);
-        // fresh stays conservative: 512 KiB at t>=8 & >=8 MiB gz, else caller
-        assert_eq!(effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 4, wd64, 1_048_576, true), 1_048_576);
-        assert_eq!(effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 10, wd64, 1_048_576, true), W6_HALF_CHUNK_BYTES);
+        let cb = 1_048_576;
+        // fresh ALWAYS stays FixedCaller (W6-M3a rejected on fresh by Peer W6-1).
+        let dyn_886 = 8_861_946;
+        assert_eq!(effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 4, dyn_886, cb, true), cb);
+        assert_eq!(effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 10, dyn_886, cb, true), cb);
+        assert_eq!(effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 20, dyn_886, cb, true), cb);
+        // Under-saturated stream: cg_wd-16 (2.4 MiB) at t=4 -> n_caller=3 < 4 -> 599,773 B (>= 512 KiB floor).
+        assert_eq!(
+            effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 4, 2_399_093, cb, false),
+            2_399_093 / 4
+        );
+        // Already-saturated streams: n_caller >= t -> caller unchanged (no over-split!).
+        assert_eq!(effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 4, 3_500_892, cb, false), cb);
+        assert_eq!(effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 4, 3_145_996, cb, false), cb);
+        // synth_dyn_16m (~8.86 MiB): t=10 -> 886,194 B; t=20 -> 512 KiB floor.
+        assert_eq!(
+            effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 10, dyn_886, cb, false),
+            dyn_886 / 10
+        );
+        assert_eq!(
+            effective_chunk_bytes(ChunkPolicy::AdaptiveW6, 20, dyn_886, cb, false),
+            W6_HALF_CHUNK_BYTES
+        );
     }
 }
