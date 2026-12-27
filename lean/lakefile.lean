@@ -27,7 +27,8 @@ lean_lib Upigz where
     `Upigz.Wave5Composition,
     `Upigz.BitDecoder,
     `Upigz.Huffman,
-    `Upigz.CostSemantics
+    `Upigz.CostSemantics,
+    `Upigz.EndToEnd
   ]
   leanOptions := #[
     ⟨`autoImplicit, false⟩,
