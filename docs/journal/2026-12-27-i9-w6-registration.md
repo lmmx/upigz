@@ -1,8 +1,7 @@
 # W6's retained mechanisms on the i9 (registration, 2026-12-27)
 
-**DRAFT. Not frozen, and nothing is queued.** Three things are open: the fix of two faults in W5's
-source that W6 inherits (below), the precision budget, which waits for the variability that
-`bench-i9-physical` (#30) measures, and the review. The recipe refuses to run for evidence until
+**DRAFT. Not frozen, and nothing is queued.** Two things are open: the precision budget, which waits
+for the variability that `bench-i9-physical` (#30) measures, and the review. The recipe refuses to run for evidence until
 `bench/i9-w6.frozen` says `status frozen`.
 
 - **Candidate:** `w6_retained` (`research/w6_retained`), cut from `research/w6_candidate` at
@@ -45,16 +44,16 @@ The fixed-chunk decoder held in all 20 of its own cells of F8 and F9a. That is w
 run. It was picked out after the held-out data was seen, so those cells are not a test it passed.
 
 **F12, correctness, was a PASS that missed two faults.** Its damaged files were all caught, some of them
-only by the CRC. Files made so that the CRC fits are accepted:
+only by the CRC. Files made so that the CRC fits were accepted:
 
 - streaming at 3 threads or more, and W5's at 2: a match that reaches before the start of the member.
   Both call W5's `decode_stream_direct`, which checks a distance against its buffer, not the history;
 - W5's fresh output on one thread, which decodes W6's small inputs: a match in a later member that
   reaches into the member before it.
 
-M3a refuses both. **This registration is not frozen until W5's crate has the fix** and
-`research/w6_retained/tests/parity.rs` passes on it, `a_distance_before_the_start_is_an_error_even_if_the_crc_fits`
-included.
+M3a refuses both. They are fixed in W5's crate (`230aa59`, #32), which this candidate stands on, and
+`research/w6_retained/tests/parity.rs` has a test that failed before the fix. The crates at `08209bd1` and in W5's
+closure still have them.
 
 ## The questions
 
@@ -128,8 +127,8 @@ re-run for that.
 
 - **Eligible, not adopted.** The recommendation goes to Louis with the figures. `stored` has no
   Wikidata gain, so the policy alone cannot adopt it.
-- **Memory** (cloud VM, W6 over M3a, streaming): 0.84 to 1.07 on Wikidata, 0.84 to 0.92 on `heldout-docs`,
-  1.23 to 1.68 on `binary` (12 to 21 MB) and 1.56 to 1.71 on `inter-96` (73 to 129 MB). Fresh, 0.94 to 1.04.
+- **Memory** (cloud VM, W6 over M3a, streaming): 0.82 to 1.07 on Wikidata, 0.84 to 0.97 on `heldout-docs`,
+  1.23 to 1.72 on `binary` (12 to 21 MB) and 1.52 to 1.72 on `inter-96` (73 to 129 MB). Fresh, 0.94 to 1.04.
   So a `stream` PASS will come with memory to weigh.
 - **What is expected.** The guard is in doubt: in fresh output the finder adds 1.8% to the instructions
   on `wd-64`, 3.9% on `heldout-docs`, 4.2% on `binary` and 0.6% on `source`. Streaming on `wd-64` at 4 threads was level with M3a on
