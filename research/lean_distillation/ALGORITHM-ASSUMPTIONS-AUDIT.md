@@ -108,7 +108,7 @@ Receipt totals:
 - **Checkpointed window extraction (`extractWindowViaCheckpoints`):** **`2 / 2`** (`hand_dyn_overlapping_d1_d2_d3_d7` at `n = 64`, `large_zlib_json_L6` at `n = 2880`); **tail traceback (`traceBackCheckedWithCheckpoints`):** **`1 / 1`** (`large_zlib_prose_L6`, 64 trailing bytes at `n = 32768`)
 - **Adversarial rejection:** **`28 / 28`** rejected by Lean reference decoder, **`28 / 28`** rejected by all 6 speculative dispatch paths; **`6 / 6`** heavily poisoned adversarial vectors (`[1, 5, 13, 19, 31, 64, 127, 255, 999, 99999]`) rejected by all 6 speculative paths, all 4 compositional paths, and `decodePlannedStream`
 - **Explicit counterexample/theorem checks:** **`6 / 6`** (`#check` + `#eval`: `prefilter_not_complete_counterexample`, `prefilter_false_positive_counterexample`, `retry_cap_exhaustion_counterexample`, `embeddedFakeHeaderMember_triggers_probe`, `embedded_fake_header_reconciled_vector`, `naive_pool_deadlock_counterexample`)
-- **Lean `#eval` runtime:** **`36.34s`**
+- **Lean `#eval` runtime:** **`34.02s`**
 - **Explicit `zlib` / `gzip` vs Lean strictness differences (5 documented, not hidden):**
   - `adv_bad_fhcrc`: Python `gzip.decompress` accepted (ignores `FHCRC`), whereas `zlib` and Lean reject.
   - `adv_reserved_flg_0x20`, `adv_reserved_flg_0x40`, `adv_reserved_flg_0x80`: Python `gzip.decompress` accepted (does not reject reserved `FLG` bits), whereas `zlib` and Lean reject.
@@ -164,7 +164,7 @@ kernel-checked on concrete vectors in `Upigz.EndToEnd.compositional_vectors_kern
    - Closed by `probeHeaderCandidate_prefix_invariant`, `reconcileChunkPlan_eq_decodeDeflateStream`,
      `decodePlannedMember_eq_rfc1952`, `decodePlannedStream_eq_rfc1952`, and
      `fake_embedded_header_cannot_commit`.
-   - **Explicit embedded fake-header vector:** `embeddedFakeHeaderMember_triggers_probe` (valid `vectorMember1` at byte `15` triggers `probeHeaderCandidate`) and **`embedded_fake_header_reconciled_vector`** (reconciliation rejects the fake header and matches `decodeAllMembers` identically).
+   - **Explicit embedded fake-header vectors:** `embeddedFakeHeaderMember_triggers_probe` (valid `vectorMember1` at byte `15` triggers `probeHeaderCandidate bs 15 = some 25`) and `embedded_fake_header_reconciled_vector` (matches `decodeAllMembers` identically; note `buildMemberChunkPlan` uses `scanStart = max (bodyByte + 8) skipCandUpto = 18 > 15`, so byte `15` is skipped rather than scanned in that vector, whereas `embedded_fake_header_dyn_stored_probe` in `rfc_diff_vectors.json` places a valid fake header at byte `140` inside `scanStart = 18 ≤ 140 < 203` and is actively scanned and reconciled).
 3. **CLOSED — Concrete 4 KiB checkpoint emission (`m3b_ctor`) & Option-valued `traceBackChecked` wiring (`Upigz.CheckpointEncoder`):**
    - Closed by `encodeCheckpoints4K`, `encodeCheckpoints_all_valid`, `encodeCheckpoints_checkpoints_nonempty`,
      `encodeCheckpoints_sorted`, `encodeCheckpoints4K_deflate_gap_bound` (`≤ 4096 + 258 = 4354` bytes),

@@ -2,7 +2,7 @@
   "schema_version": 2,
   "script": "research/lean_distillation/rfc_diff_vectors.py",
   "lean_eval_method": "lake --dir lean env lean with #eval and #check (no native_decide)",
-  "lean_eval_seconds": 36.34,
+  "lean_eval_seconds": 34.021,
   "poisoned_candidates": [
     1,
     13,

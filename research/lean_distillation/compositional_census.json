@@ -1,0 +1,364 @@
+{
+  "upigz": {
+    "summary": {
+      "modules": 17,
+      "total_lines": 19468,
+      "code_lines": 16647,
+      "non_blank_non_linecomment": 18193,
+      "theorems_public": 517,
+      "theorems_private": 236,
+      "theorems_total": 753,
+      "def_like": 328,
+      "distinct_mathlib_imports": [
+        "Mathlib.Algebra.BigOperators.Group.List.Basic",
+        "Mathlib.Algebra.Group.Action.Defs",
+        "Mathlib.Algebra.Group.Defs",
+        "Mathlib.Data.List.Induction",
+        "Mathlib.Logic.Function.Iterate"
+      ],
+      "distinct_mathlib_import_count": 5,
+      "flags": {}
+    },
+    "files": [
+      {
+        "path": "lean/Upigz/BackwardPhi.lean",
+        "total_lines": 859,
+        "code_lines": 703,
+        "non_blank_non_linecomment": 791,
+        "theorems_public": 26,
+        "theorems_private": 12,
+        "theorems_total": 38,
+        "def_like": 18,
+        "imports": [
+          "Mathlib.Data.List.Induction",
+          "Zip.Spec.LZ77",
+          "Upigz.Speculative",
+          "Upigz.Composition"
+        ],
+        "mathlib_imports": [
+          "Mathlib.Data.List.Induction"
+        ],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/BitDecoder.lean",
+        "total_lines": 3674,
+        "code_lines": 3347,
+        "non_blank_non_linecomment": 3475,
+        "theorems_public": 97,
+        "theorems_private": 45,
+        "theorems_total": 142,
+        "def_like": 42,
+        "imports": [
+          "Upigz.Composition",
+          "Upigz.StreamIntegrity",
+          "Upigz.Huffman"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/BitPack.lean",
+        "total_lines": 60,
+        "code_lines": 42,
+        "non_blank_non_linecomment": 49,
+        "theorems_public": 8,
+        "theorems_private": 0,
+        "theorems_total": 8,
+        "def_like": 0,
+        "imports": [],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/BoundaryDiscovery.lean",
+        "total_lines": 1845,
+        "code_lines": 1687,
+        "non_blank_non_linecomment": 1774,
+        "theorems_public": 17,
+        "theorems_private": 31,
+        "theorems_total": 48,
+        "def_like": 10,
+        "imports": [
+          "Upigz.Composition",
+          "Upigz.Huffman",
+          "Upigz.BitDecoder"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/CheckpointEncoder.lean",
+        "total_lines": 668,
+        "code_lines": 562,
+        "non_blank_non_linecomment": 621,
+        "theorems_public": 14,
+        "theorems_private": 13,
+        "theorems_total": 27,
+        "def_like": 7,
+        "imports": [
+          "Upigz.Composition",
+          "Upigz.BackwardPhi"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/Composition.lean",
+        "total_lines": 1789,
+        "code_lines": 1480,
+        "non_blank_non_linecomment": 1654,
+        "theorems_public": 70,
+        "theorems_private": 14,
+        "theorems_total": 84,
+        "def_like": 38,
+        "imports": [
+          "Mathlib.Algebra.Group.Action.Defs",
+          "Mathlib.Algebra.BigOperators.Group.List.Basic",
+          "Zip.Spec.LZ77",
+          "Upigz.Speculative"
+        ],
+        "mathlib_imports": [
+          "Mathlib.Algebra.Group.Action.Defs",
+          "Mathlib.Algebra.BigOperators.Group.List.Basic"
+        ],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/CostSemantics.lean",
+        "total_lines": 615,
+        "code_lines": 453,
+        "non_blank_non_linecomment": 547,
+        "theorems_public": 27,
+        "theorems_private": 3,
+        "theorems_total": 30,
+        "def_like": 23,
+        "imports": [
+          "Zip.Spec.LZ77",
+          "Upigz.Speculative",
+          "Upigz.Composition",
+          "Upigz.TokenReplay",
+          "Upigz.RingLinear",
+          "Upigz.StreamIntegrity",
+          "Upigz.Wave5Composition"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/EndToEnd.lean",
+        "total_lines": 2912,
+        "code_lines": 2528,
+        "non_blank_non_linecomment": 2785,
+        "theorems_public": 30,
+        "theorems_private": 38,
+        "theorems_total": 68,
+        "def_like": 39,
+        "imports": [
+          "Zip.Spec.LZ77",
+          "Upigz.BitPack",
+          "Upigz.Speculative",
+          "Upigz.Composition",
+          "Upigz.TokenReplay",
+          "Upigz.RingLinear",
+          "Upigz.BackwardPhi",
+          "Upigz.StreamIntegrity",
+          "Upigz.Wave5Composition",
+          "Upigz.BitDecoder",
+          "Upigz.BoundaryDiscovery",
+          "Upigz.MultiMemberPlan",
+          "Upigz.CheckpointEncoder",
+          "Upigz.RingReplay",
+          "Upigz.ParallelSchedule"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/Huffman.lean",
+        "total_lines": 1053,
+        "code_lines": 941,
+        "non_blank_non_linecomment": 981,
+        "theorems_public": 24,
+        "theorems_private": 23,
+        "theorems_total": 47,
+        "def_like": 20,
+        "imports": [],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/MultiMemberPlan.lean",
+        "total_lines": 928,
+        "code_lines": 783,
+        "non_blank_non_linecomment": 873,
+        "theorems_public": 14,
+        "theorems_private": 12,
+        "theorems_total": 26,
+        "def_like": 16,
+        "imports": [
+          "Upigz.Composition",
+          "Upigz.StreamIntegrity",
+          "Upigz.BitDecoder"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/ParallelSchedule.lean",
+        "total_lines": 1014,
+        "code_lines": 860,
+        "non_blank_non_linecomment": 959,
+        "theorems_public": 23,
+        "theorems_private": 3,
+        "theorems_total": 26,
+        "def_like": 17,
+        "imports": [
+          "Upigz.Composition",
+          "Upigz.StreamIntegrity",
+          "Upigz.Wave5Composition"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/RingLinear.lean",
+        "total_lines": 599,
+        "code_lines": 481,
+        "non_blank_non_linecomment": 545,
+        "theorems_public": 24,
+        "theorems_private": 4,
+        "theorems_total": 28,
+        "def_like": 17,
+        "imports": [
+          "Zip.Spec.LZ77",
+          "Upigz.Speculative",
+          "Upigz.Composition"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/RingReplay.lean",
+        "total_lines": 950,
+        "code_lines": 824,
+        "non_blank_non_linecomment": 893,
+        "theorems_public": 24,
+        "theorems_private": 10,
+        "theorems_total": 34,
+        "def_like": 11,
+        "imports": [
+          "Upigz.Speculative",
+          "Upigz.Composition",
+          "Upigz.TokenReplay",
+          "Upigz.RingLinear",
+          "Upigz.StreamIntegrity",
+          "Upigz.Wave5Composition"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/Speculative.lean",
+        "total_lines": 249,
+        "code_lines": 151,
+        "non_blank_non_linecomment": 215,
+        "theorems_public": 15,
+        "theorems_private": 0,
+        "theorems_total": 15,
+        "def_like": 9,
+        "imports": [
+          "Zip.Spec.LZ77"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/StreamIntegrity.lean",
+        "total_lines": 652,
+        "code_lines": 505,
+        "non_blank_non_linecomment": 574,
+        "theorems_public": 43,
+        "theorems_private": 2,
+        "theorems_total": 45,
+        "def_like": 24,
+        "imports": [
+          "Mathlib.Algebra.Group.Defs",
+          "Mathlib.Algebra.BigOperators.Group.List.Basic",
+          "Mathlib.Logic.Function.Iterate",
+          "Upigz.BitPack"
+        ],
+        "mathlib_imports": [
+          "Mathlib.Algebra.Group.Defs",
+          "Mathlib.Algebra.BigOperators.Group.List.Basic",
+          "Mathlib.Logic.Function.Iterate"
+        ],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/TokenReplay.lean",
+        "total_lines": 976,
+        "code_lines": 816,
+        "non_blank_non_linecomment": 891,
+        "theorems_public": 33,
+        "theorems_private": 20,
+        "theorems_total": 53,
+        "def_like": 25,
+        "imports": [
+          "Zip.Spec.LZ77",
+          "Upigz.BitPack",
+          "Upigz.Speculative"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/Wave5Composition.lean",
+        "total_lines": 625,
+        "code_lines": 484,
+        "non_blank_non_linecomment": 566,
+        "theorems_public": 28,
+        "theorems_private": 6,
+        "theorems_total": 34,
+        "def_like": 12,
+        "imports": [
+          "Upigz.Composition",
+          "Upigz.TokenReplay",
+          "Upigz.StreamIntegrity"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      }
+    ]
+  },
+  "vendored_zip": {
+    "summary": {
+      "modules": 1,
+      "total_lines": 642,
+      "code_lines": 503,
+      "non_blank_non_linecomment": 596,
+      "theorems_public": 25,
+      "theorems_private": 7,
+      "theorems_total": 32,
+      "def_like": 6,
+      "distinct_mathlib_imports": [],
+      "distinct_mathlib_import_count": 0,
+      "flags": {}
+    },
+    "files": [
+      {
+        "path": "lean/Zip/Spec/LZ77.lean",
+        "total_lines": 642,
+        "code_lines": 503,
+        "non_blank_non_linecomment": 596,
+        "theorems_public": 25,
+        "theorems_private": 7,
+        "theorems_total": 32,
+        "def_like": 6,
+        "imports": [],
+        "mathlib_imports": [],
+        "flags": {}
+      }
+    ]
+  }
+}
