@@ -87,3 +87,67 @@ measurement is claimed.
 hardware studies identified there by repository, revision and blob. The input
 is hardware service and traffic only. It contains no decoder throughput or
 prior qualification counters.
+
+## Supplemental calibration and blind features
+
+Use the same probe and data directories as above. For collection put the files
+from the last calibration command under a **new** evidence directory. Keep it
+outside the checkout. The commands intentionally reject existing sample files.
+
+```sh
+export EV=/tmp/cfar-experiment
+mkdir "$EV"
+cp -R /tmp/cfar-calibration "$EV/calibration"
+for name in aux search sweep
+do
+  python3 -m v5.build "$CFAR_PROBES" --source "$name"
+done
+python3 -m v5.build "$CFAR_PROBES" --source detail --default-only
+python3 -m v5.aux "$CFAR_PROBES" "$CFAR_CORPORA" "$EV/calibration/aux.jsonl" \
+  --calibration "$EV/calibration"
+python3 -m v5.search "$CFAR_PROBES" "$CFAR_CORPORA" "$EV/calibration/search.jsonl"
+python3 -m v5.sweep "$CFAR_PROBES" "$CFAR_CORPORA" "$EV/calibration/sweep.jsonl"
+python3 -m v5.micro "$EV/calibration/micro.tsv"
+rustc -C target-cpu=x86-64-v3 -O --edition=2021 v5/pattern.rs -o "$CFAR_PROBES/pattern"
+taskset -c 4 "$CFAR_PROBES/pattern" > "$EV/calibration/pattern.tsv"
+python3 -m v5.geometry "$CFAR_PROBES" "$CFAR_CORPORA" "$EV/geometry.jsonl"
+python3 -m v5.detail "$CFAR_PROBES" "$CFAR_CORPORA" --evidence "$EV"
+python3 -m v5.headers "$CFAR_CORPORA" --evidence "$EV"
+OPENBLAS_NUM_THREADS=1 python3 -m v5.services /tmp/hot.json --calibration "$EV/calibration"
+```
+
+* The auxiliary probe times the exact private M1 services, CRC concatenation,
+  buffer resize and the preallocated W5 direct loop. It also counts M0 marker
+  groups and their transitions. The second extraction pass counts copy tiers
+  such as short-distance overlaps. These counts have separate calibration and
+  prediction files.
+* Search costs use a rotation of many intervals. A short, immediately repeated
+  dynamic search benefits disproportionately from predictor state. The SWAR
+  member check exhibits the same phenomenon even under interval rotation on
+  small files. A separate whole-input sweep interleaves different files and
+  measures the W6 atomic minimum check too. Retain the repeated-search test
+  as a diagnostic only. Count first-byte candidates in the actual gzip ranges.
+* The short default branch microbenchmark is a negative control. The independent
+  length sweep uses an equal-taken-rate control and reports the median of the
+  long-pattern costs. The VM penalty is a differential cycle estimate per
+  *assumed* miss. It is not a counter reading.
+* The additional idle probes measure per-thread issue and readiness timestamps,
+  total join, wake wall and CPU demand, return counts, and page and teardown
+  demand of word and token vector lifetimes. The machine derivation transfers
+  scheduling and teardown in cycles and uses the measured same-machine i9
+  incremental 4 KiB page costs. The THP ratio is a VM assumption on the i9.
+* The service fit uses layout geometric means, nonnegative coefficients,
+  column scaling, small ridge augmentation and five Huber reweightings.
+  We inspected candidate bases and errors on calibration cases. Leave-one-input-out
+  diagnostics on them are development checks. They are **not** a blind
+  accuracy estimate. No row from an evaluation corpus enters a price fit.
+* The observation keys cover 100 route and size combinations, 1,574 surviving
+  chunks and 1,507 scan intervals. There are 15 rejected speculative starts
+  at 11 distinct pairs of corpus and bit offset. The pinned registrations and legacy
+  cell maps specify the physical panels. No registration is submitted.
+  The VM design fixes a separate six-input, two-layout panel.
+
+To recalculate the service checks from committed data, omit the calibration
+argument. Run `OPENBLAS_NUM_THREADS=1 python3 -m unittest v5.test_services` for
+the pricing and panel tests. They require NumPy and SciPy (2.3.5 and 1.17
+in the analysis environment) and the pinned plan object.

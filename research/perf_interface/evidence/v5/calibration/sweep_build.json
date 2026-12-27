@@ -1,0 +1,15 @@
+{
+  "binaries": {
+    "default": {
+      "flags": "-C target-cpu=x86-64-v3",
+      "sha256": "ff3dbf585303a3713a763abd99bc1669bdac51664fd58ae14b3d9e283608bb1e"
+    },
+    "jcc32": {
+      "flags": "-C target-cpu=x86-64-v3 -C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+      "sha256": "8ba5628e0c79382b671cfccd551c470e0851ba8767c316f1f5d1a9ff7915b618"
+    }
+  },
+  "master": "7e092a6ea42377f0f127aa970f9f35c1b10dabfc",
+  "ref": "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+}

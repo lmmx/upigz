@@ -1,0 +1,11 @@
+{
+  "binaries": {
+    "default": {
+      "flags": "-C target-cpu=x86-64-v3",
+      "sha256": "a07e57b6f1eb68dc38d7d39503099774736fd48cdb536ab9c294cf68dca5e9c2"
+    }
+  },
+  "master": "7e092a6ea42377f0f127aa970f9f35c1b10dabfc",
+  "ref": "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+}
