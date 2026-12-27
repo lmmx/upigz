@@ -11,9 +11,9 @@ Formalizes end-to-end stream integrity guarantees for multi-member gzip decoding
   `Function.iterate`, deriving linearity and additivity from `Function.iterate_add_apply` and a
   single 4-line `iterate_xor` helper.
 * **`CrcChunk` monoid**: registers the semidirect-product `Monoid` on `(crc32 bs, bs.length)`
-  and connects `crc32_combine_fold` to Mathlib's `List.prod` / `List.prod_map_hom`.
+  and connects `crc32_combine_fold` to Mathlib's `List.prod` / `List.prod_cons`.
 * **Concrete IEEE 802.3 / RFC 1952 check vector**: `crc32_check_vector` (`"123456789" → 0xCBF43926#32`,
-  kernel-checked via `decide`, zero custom axioms; addresses Pass A finding #5).
+  kernel-checked via `decide +kernel`, zero custom axioms; addresses Pass A finding #5).
 * **`ISIZE` mod `2^32`**: additivity, associativity, fold, and wraparound example.
 * **Exact 8-byte little-endian trailer**: round-trip using shared `Upigz.BitPack` lemmas.
 * **Multi-member concatenation & exact-EOF acceptance**.
@@ -292,7 +292,7 @@ def decodeU32LE : List UInt8 → Option Nat
       some (b0.toNat ||| (b1.toNat <<< 8) ||| (b2.toNat <<< 16) ||| (b3.toNat <<< 24))
   | _ => none
 
-/-- Little-endian 4-byte packing round-trip via `Upigz.BitPack.pack2_reconstruct`. -/
+/-- Little-endian 4-byte packing round-trip using `Upigz.BitPack` (`and_mask_lt`, `testBit_mask`, `testBit_lt_pow2`). -/
 theorem decodeU32LE_encodeU32LE (v : Nat) (hv : v < 2 ^ 32) :
     decodeU32LE (encodeU32LE v) = some v := by
   simp only [encodeU32LE, decodeU32LE, Option.some.injEq]
