@@ -1,4 +1,4 @@
-"""Verify the compact three-study ledgers with the CP28 readers and bootstrap."""
+"""Verify the compact direct and qualification ledgers with the CP28 readers and bootstrap."""
 from __future__ import annotations
 
 import argparse
@@ -21,6 +21,9 @@ TABLES = {
     "pairs": (796, ("study", "id", "layout")),
     "exploratory": (84, ("method", "id", "layout")),
     "cp11": (252, ("id", "layout")),
+    "earlier_walls": (384, ("study", "key")),
+    "earlier_pairs": (232, ("study", "id")),
+    "earlier_aa": (256, ("study", "key", "replica")),
     "cp11_missing": (46, ("id", "layout")),
 }
 
@@ -111,6 +114,38 @@ def compare(source, ledgers=EVIDENCE/"readback"):
     check_primary(source/"primary", list(records(source/"primary/walls.jsonl")))
     for name, rows in tables(source).items():
         check_table(ledgers, name, rows)
+
+
+def compare_qualification(source, ledgers=EVIDENCE/"readback"):
+    """The overnight result has one layout, two A/A replicas and distinct sample units."""
+    walls, pairs, controls = [], [], []
+    seal = verify()
+    for study in ("secondary", "qualification_chunks"):
+        d = source/study
+        p = read(d/"provenance.json")
+        need(p["seal"] == seal and p["sha256"] ==
+             "4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907",
+             "foreign qualification archive")
+        for r in records(d/"walls.jsonl"):
+            lo, hi = r["measured_ci95"]
+            c = r["counters"]
+            need(r["layout"] == "native", "unexpected qualification layout")
+            walls.append(dict(study=study, key=r["key"], clusters=r["clusters"], units=r["calls"],
+                              band_lo_ns=r["band_ns"][0], predicted_ns=r["predicted_ns"],
+                              band_hi_ns=r["band_ns"][1], ci_lo_ns=lo, observed_ns=r["observed_ns"],
+                              ci_hi_ns=hi, modeled_faults=r["predicted_faults"], minflt=c["minflt"],
+                              sys_ms=c["sys_ms"], release_ns=c.get("release_ns", 0),
+                              anon_huge_kib=c["anon_huge_kib"]))
+        for r in records(d/"pairs.jsonl"):
+            need(r["matched"] and r["layout"] == "native", "wrong qualification comparison")
+            pairs.append(dict(study=study, **contrast(r)))
+        for r in records(d/"aa.jsonl"):
+            lo, hi = r["measured_ci95"]
+            controls.append(dict(study=study, key=r["key"], replica=r["replica"],
+                                 ci_lo=lo, observed=r["observed"], ci_hi=hi))
+    check_table(ledgers, "earlier_walls", walls)
+    check_table(ledgers, "earlier_pairs", pairs)
+    check_table(ledgers, "earlier_aa", controls)
 
 
 def replay(dest):

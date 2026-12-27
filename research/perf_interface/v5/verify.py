@@ -44,11 +44,12 @@ def replay(tmp, reprice, scores):
     if scores:
         # Receipts live in the local Git object database. No lazy fetch.
         from .baseline import compare as compare_cp11
-        from .readback import compare as compare_ledgers
+        from .readback import compare as compare_ledgers, compare_qualification
         from .score import score
 
         score(tmp/"scores", selection="published")
         compare_ledgers(tmp/"scores")
+        compare_qualification(tmp/"scores")
         compare_cp11(tmp/"scores", tmp/"cp11")
         print("CP11 primary and earlier publication checks passed", flush=True)
 
