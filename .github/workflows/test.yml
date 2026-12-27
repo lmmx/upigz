@@ -65,6 +65,10 @@ jobs:
         run: |
           python3 -m unittest discover -s .github/coordination
           python3 .github/coordination/test_codex_route.py
+      # the attribution gate on scratch commits, compliant and not, tampering included, and
+      # scripts/push_direct.sh against a scratch origin
+      - name: The attribution gate
+        run: python3 .github/attribution/test_ai_attribution.py
       # bench/submit.sh against a scratch origin and a stand-in for gh
       - name: Submission tests
         run: python3 bench/test_submit.py

@@ -1,0 +1,78 @@
+# The attribution verdict: no AI attribution in this repository's history or PR metadata
+# (CLAUDE.md, "Attribution"; docs/ops/attribution-gate.md). Adapted from lmmx/mibz2's check.
+#
+# The verdict is the commit status `no-ai-attribution` on the commit judged.
+#
+# - pull_request_target: GitHub takes this file and the scripts from master, whatever the PR
+#   changes, so a PR can't edit or delete its own check. GitHub blocks the event by default in public
+#   repositories: docs/ops/attribution-policy.json allows it for this file.
+# - workflow_dispatch: one commit on its way to master without a PR (scripts/push_direct.sh), or
+#   a verdict to repeat.
+# - push to master: every commit the push introduced, after the fact.
+#
+# The commits judged are read as data. Nothing of theirs is checked out or run.
+name: no AI attribution
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "the full 40-character commit to judge"
+        required: true
+        type: string
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+  pull-requests: write # to strip an integration's footer from a PR's body
+  statuses: write
+
+concurrency:
+  group: no-ai-attribution-${{ github.event.pull_request.head.sha || inputs.sha || github.sha }}
+  cancel-in-progress: true
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+  SHA: ${{ github.event.pull_request.head.sha || inputs.sha || github.sha }}
+  RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  verdict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # First: an edit must not leave the last verdict standing if this run is cut short
+      - name: Pending
+        run: |
+          gh api "repos/$REPO/statuses/$SHA" --silent -f context=no-ai-attribution \
+            -f state=pending -f description="Checking" -f target_url="$RUN"
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Judge
+        id: judge
+        env:
+          ASKED: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          git fetch --quiet --no-tags origin "$SHA"
+          python3 .github/attribution/check_ai_attribution.py ci
+      # A cancelled run leaves its pending status, for the run that replaced it
+      - name: Verdict
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOME: ${{ steps.judge.outcome }}
+        run: |
+          state=failure description="AI attribution, or not checkable: see the run"
+          if [ "$OUTCOME" = success ]; then state=success description="No AI attribution"; fi
+          gh api "repos/$REPO/statuses/$SHA" --silent -f context=no-ai-attribution \
+            -f state="$state" -f description="$description" -f target_url="$RUN"

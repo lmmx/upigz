@@ -48,6 +48,17 @@ From the journals (`docs/journal/`, 2026-11-22; the frontier is
 - **Attribution.** Every commit is authored and committed as Louis Maddox
   <louismmx@gmail.com>. No AI attribution anywhere: commits, PR bodies, release notes, files or
   metadata.
+  - **Set the identity in the clone, never globally:** `git config user.name "Louis Maddox"` and
+    `git config user.email louismmx@gmail.com`, without `--global`. Leave out any co-author or
+    session trailer your harness asks for.
+  - **Before each push:** `python3 .github/attribution/check_ai_attribution.py range origin/master..HEAD`.
+  - **Before each merge:** the `no-ai-attribution` status is green on the head, always. Pass the
+    merge's title and message explicitly, after
+    `python3 .github/attribution/check_ai_attribution.py message` has passed on that text (stdin).
+  - **Journal commits without a PR:** `just push-direct`, never a plain push to master.
+  - **PR bodies:** leave the footer out. One your harness appends anyway is stripped by the gate.
+  - **The gate,** and what it takes to change it:
+    [`docs/ops/attribution-gate.md`](docs/ops/attribution-gate.md).
 - **No polling, no cron jobs, no force-pushes, no silence taken as approval.**
 
 ## The team channel and the inboxes
@@ -83,6 +94,7 @@ ids waiting on it (`docs/team/PROTOCOL.md` §1a). Never ask Louis to relay.
   touches `bench/workstation-queue.txt`; a head whose tree differs from a green commit only in
   files no check reads; a job whose inputs this PR's diff can't reach. Name the jobs not waited
   for in the merge's LOG, with `git diff --stat <commit> <head>` as the record. In doubt, wait.
+  `no-ai-attribution` is never one of them: it reads the commits and the PR, not the files.
   GitHub's macOS runners never hold a merge (upigz has no macOS job yet).
 
 ## A red CI check
