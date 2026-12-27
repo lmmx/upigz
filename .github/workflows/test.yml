@@ -83,3 +83,24 @@ jobs:
         run: python3 bench/test_qual_corpus.py
       - name: The overnight i9 qualification's schedule and analysis
         run: python3 bench/test_i9_qual_overnight.py
+      - name: The physical benchmark's plan, runner and scorer
+        run: python3 bench/physical/test_physical.py
+
+  # bench/physical end to end: the frozen recipe on six short cells, corpora and both builds
+  # included. The timings of a shared runner mean nothing, so only the machinery is judged.
+  physical:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: extractions/setup-just@v3
+      - name: The recipe, dry
+        # (the toolchain action sets CARGO_INCREMENTAL, which the recipe refuses)
+        run: env -u CARGO_INCREMENTAL just bench-i9-physical 1
+      - name: Its samples were a whole and sound grid
+        run: |
+          cat target/i9-physical/*/outcome.txt
+          ! grep -q MACHINERY target/i9-physical/*/outcome.txt
+          test -s target/i9-physical/*/run/complete.txt
