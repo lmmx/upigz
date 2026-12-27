@@ -1,0 +1,18 @@
+[package]
+name = "upigz_fresh_pay_once"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+upigz_w5_candidate = { path = "/home/antigravity/wt/ref-w5-cc8d/research/w5_candidate" }
+upigz_integration_candidate = { path = "/home/antigravity/wt/ref-w5-cc8d/research/integration_candidate" }
+crc32fast = "1"
+miniz_oxide = "0"
+
+[workspace]
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
