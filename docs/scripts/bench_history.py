@@ -8,14 +8,16 @@ The store is the `bench-results` branch (bench/report.py record): master's commi
 one result each. Writes:
 
 - docs/site/assets/bench-history.json, read by the History page's charts
-  (docs/site/assets/javascripts/bench.js): for each corpus and thread count, mibz2's
+  (docs/site/assets/javascripts/bench.js): for each corpus and thread count, upigz's
   throughput (MB/s of output), CPU time and peak RSS at each recorded commit, the mean of
   its rounds and the half-width of its 95% interval. A series holds only commits whose
   bench versions share the major that last set these figures' meaning
   (report.meaning_major("decoder", ...): bench/CHANGELOG.md), one runner CPU model and
   core count, and one set of corpora: each such class is a line of its own, never joined
   to another. Within a class, a corpus's points join only where its content (its sha256)
-  is the same. Each commit keeps the bench version that measured it;
+  is the same. Each commit keeps the bench version that measured it. It also carries
+  `i9_qualification`, containing verified physical i9-10900K runs only (never cloud VM
+  timings, dry runs, or analytical forecasts);
 - docs/generated/alternatives.md, included by the Alternatives page: the latest
   master result, upigz against every other decoder it ran (bench/report.py's tables);
 - docs/site/assets/alternatives.json, read by that page's chart (bench.js): the same
@@ -29,12 +31,14 @@ nothing is recorded yet.
 """
 
 import argparse
+import io
 import json
 import math
 import re
 import statistics
 import subprocess
 import sys
+import tarfile
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -285,7 +289,195 @@ def release_positions(
     return sorted(out, key=lambda r: tuple(int(p) for p in r["version"].split(".")))
 
 
-def build(read, master: str) -> tuple[dict, dict | None]:
+REFUSED_I9_ATTEMPT = {
+    "id": "i9-race/20261122T160855Z",
+    "recipe": "bench-i9-race",
+    "date": "2026-11-22",
+    "head": "9b840c08de0b11a959e533c5fa09e1dfc7d12af2",
+    "candidate": "4c5095ea3c3eee1b7087fc1294c7b4f42075ce06",
+    "outcome": "REFUSED",
+    "reason": "Safe build failed before timing: csrc/isal_shim.c requires isa-l/igzip_lib.h (absent on workstation).",
+    "timed_rounds": 0,
+    "bundle_url": f"{REPO}/tree/evidence/i9-race",
+    "registration_url": f"{REPO}/blob/master/docs/journal/2026-11-22-i9-race-registration.md",
+}
+
+I9_TRACKS = [
+    {
+        "id": "i9_race",
+        "name": "i9 race (single-member Wikidata 1.34 GB)",
+        "status": "registered, first attempt refused at build",
+        "output_mode": "streaming (zcat to /dev/null, CRC-32 + ISIZE checked)",
+        "builds": ["safe (decided)", "unchecked (reported only)"],
+        "threads": [4, 8, 10, 20],
+        "registration_url": f"{REPO}/blob/master/docs/journal/2026-11-22-i9-race-registration.md",
+    },
+    {
+        "id": "qual_tracks",
+        "name": "Two-track i9 qualification (streaming vs fresh output)",
+        "status": "prepared, not queued or run",
+        "output_mode": (
+            "Track B streaming (bounded memory, call_ms) separate from "
+            "Track A fresh output (call_ms & drop_inc_ms across calloc_4k / madv_hugepage / map_hugetlb)"
+        ),
+        "builds": ["safe (#![forbid(unsafe_code)])"],
+        "threads": [1, 4, 10, 20],
+        "registration_url": f"{REPO}/blob/master/docs/team/research-charter/README.md",
+    },
+]
+
+EXCLUDED_KINDS = {"model_forecast", "cost_model", "dry_run", "cloud_dry_run", "estimate"}
+
+
+def _read_bytes(store: Path | None, ref: str | None, path: str) -> bytes | None:
+    """Read raw bytes from an evidence directory or git ref (None if missing)."""
+    if store is not None:
+        p = store / path
+        return p.read_bytes() if p.exists() else None
+    if not ref:
+        return None
+    proc = subprocess.run(
+        ["git", "-C", str(ROOT), "show", f"{ref}:{path}"],
+        capture_output=True,
+    )
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def _list_evidence_paths(store: Path | None, ref: str | None) -> list[str]:
+    """List paths under an evidence directory or git ref (empty if absent)."""
+    if store is not None:
+        if not store.exists():
+            return []
+        return sorted(p.relative_to(store).as_posix() for p in store.rglob("*") if p.is_file())
+    if not ref:
+        return []
+    proc = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-tree", "-r", "--name-only", ref],
+        capture_output=True,
+        text=True,
+    )
+    return sorted(proc.stdout.splitlines()) if proc.returncode == 0 else []
+
+
+def is_verified_physical_i9_run(record: object) -> bool:
+    """Accept only verified physical i9-10900K benchmark runs; refuse everything else."""
+    if not isinstance(record, dict):
+        return False
+    if record.get("valid") is not True:
+        return False
+    if record.get("host_class") != "physical_i9":
+        return False
+    kind = str(record.get("kind") or "").lower()
+    if kind in EXCLUDED_KINDS:
+        return False
+    return True
+
+
+def _parse_evidence_tarball(raw: bytes, archive_path: str) -> tuple[dict | None, dict | None]:
+    """Extract an attempt record or a verified physical i9 run summary from a bundle tarball."""
+    attempt = None
+    run = None
+    try:
+        with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
+            names = {m.name.rsplit("/", 1)[-1]: m for m in tf.getmembers() if m.isfile()}
+
+            def read_text(fname: str) -> str:
+                m = names.get(fname)
+                if not m:
+                    return ""
+                f = tf.extractfile(m)
+                return f.read().decode("utf-8", errors="replace").strip() if f else ""
+
+            outcome = read_text("outcome.txt")
+            commits_txt = read_text("commits.txt")
+            commits = {}
+            for line in commits_txt.splitlines():
+                parts = line.split(None, 1)
+                if len(parts) == 2:
+                    commits[parts[0]] = parts[1].strip()
+            console = read_text("console.log")
+            stem = archive_path.removesuffix(".tar.gz")
+            date_match = re.search(r"(\d{4})(\d{2})(\d{2})T\d+Z", stem)
+            date_str = (
+                f"{date_match.group(1)}-{date_match.group(2)}-{date_match.group(3)}"
+                if date_match
+                else ""
+            )
+            if outcome.startswith("REFUSED") or outcome.startswith("INVALID"):
+                reason = outcome.split(":", 1)[1].strip() if ":" in outcome else outcome
+                if "isa-l/igzip_lib.h" in console:
+                    reason = (
+                        "Safe build failed before timing: csrc/isal_shim.c requires "
+                        "isa-l/igzip_lib.h (absent on workstation)."
+                    )
+                attempt = {
+                    "id": stem,
+                    "recipe": f"bench-{stem.split('/', 1)[0]}",
+                    "date": date_str,
+                    "head": commits.get("head"),
+                    "candidate": commits.get("candidate"),
+                    "outcome": outcome.split(":", 1)[0].strip(),
+                    "reason": reason,
+                    "timed_rounds": 0,
+                    "bundle_url": f"{REPO}/tree/evidence/{stem.split('/', 1)[0]}",
+                    "registration_url": f"{REPO}/blob/master/docs/journal/2026-11-22-i9-race-registration.md",
+                }
+            for fname in ("summary.json", "result.json", "i9_summary.json"):
+                txt = read_text(fname)
+                if txt:
+                    parsed = json.loads(txt)
+                    if is_verified_physical_i9_run(parsed):
+                        run = parsed
+                        break
+    except (tarfile.TarError, json.JSONDecodeError, OSError):
+        return None, None
+    return attempt, run
+
+
+def i9_qualification(
+    evidence_ref: str | None = "origin/evidence", evidence_store: Path | None = None
+) -> dict:
+    """Build the strictly gated physical i9-10900K qualification section."""
+    attempts = []
+    runs = []
+    paths = _list_evidence_paths(evidence_store, evidence_ref)
+    for path in paths:
+        if path.endswith(".tar.gz"):
+            raw = _read_bytes(evidence_store, evidence_ref, path)
+            if raw is None:
+                continue
+            attempt, run = _parse_evidence_tarball(raw, path)
+            if attempt:
+                attempts.append(attempt)
+            if run:
+                runs.append(run)
+        elif path.endswith(".json"):
+            raw = _read_bytes(evidence_store, evidence_ref, path)
+            if raw is None:
+                continue
+            try:
+                parsed = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                continue
+            if is_verified_physical_i9_run(parsed):
+                runs.append(parsed)
+    if not attempts and not paths:
+        attempts.append(dict(REFUSED_I9_ATTEMPT))
+    return {
+        "status": "verified" if runs else "pending",
+        "machine": "Intel Core i9-10900K (10 physical cores / 20 threads, dual-channel DDR4)",
+        "attempts": attempts,
+        "tracks": list(I9_TRACKS),
+        "runs": runs,
+    }
+
+
+def build(
+    read,
+    master: str,
+    evidence_ref: str | None = "origin/evidence",
+    evidence_store: Path | None = None,
+) -> tuple[dict, dict | None]:
     """The history's data, and the latest master result (None without one)."""
     log = [
         line.split("\x00")
@@ -354,7 +546,7 @@ def build(read, master: str) -> tuple[dict, dict | None]:
             }
         )
     # The pull requests' paired runs (bench/links.py), chained from the first whose arms
-    # ran in balanced order (bench 3.0.0): before it the head ran first in every round
+    # ran in balanced order (bench 1.0.0 in upigz)
     entries = link_entries(read, order, meta)
     start = next((i for i, e in enumerate(entries) if e.get("balanced")), None)
     since = entries[start]["commit"] if start is not None else None
@@ -380,6 +572,25 @@ def build(read, master: str) -> tuple[dict, dict | None]:
     data = {
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "repo": REPO,
+        "build": "safe",
+        "workload_notes": {
+            "wikidata": "Single gzip member (wd-256.json.gz, 256 MiB decoded, gzip -6 -n, SHA-256 5de4eebf4865)",
+            "output_mode_transitions": [
+                {
+                    "sha": "2913d1e31452ff4471a8ce8ff3c0fb7b14e4d847",
+                    "pr": 21,
+                    "threads": 1,
+                    "from": "streaming (par::stream, 1 worker + coordinator)",
+                    "to": "fresh whole-output buffer (fast::Decoder::run::<u8>, vec![0; want_len + 128 KiB])",
+                }
+            ],
+            "workers_note": (
+                "At 2 and 4 requested threads, upigz zcat runs par::stream with T worker threads "
+                "plus 1 coordinator/writer thread (cap = T + 2 chunks in flight, compressed file "
+                "read upfront). At 1 thread from #21 onward, it runs 1 thread into a fresh "
+                "whole-output buffer."
+            ),
+        },
         "commits": commits,
         "classes": [classes[k] for k in keys],
         "classes_meta": [meta_by_key[k] for k in keys],
@@ -394,6 +605,9 @@ def build(read, master: str) -> tuple[dict, dict | None]:
                 "pr": e["pr"],
                 "run": e["run"],
                 "cpu": cpu_name(e["cpu"]),
+                "cores": e.get("cores"),
+                "rounds": e.get("rounds"),
+                "source": e.get("source"),
                 "bench": e["bench"],
                 "meaning": e["meaning"],
                 "balanced": e["balanced"],
@@ -407,8 +621,8 @@ def build(read, master: str) -> tuple[dict, dict | None]:
         "changes": changes,
         "chain": {"start": start, "series": chains(entries, start, gap_after)},
         "gaps": gap_list,
-        # each release tag on the merge axis (the History page's release overlay)
         "releases": release_positions(log, order, entries, gap_list),
+        "i9_qualification": i9_qualification(evidence_ref, evidence_store),
     }
     return data, (ordered[-1][1] if ordered else None)
 
@@ -443,6 +657,12 @@ def alternatives_data(res: dict | None, data: dict) -> dict | None:
         "run": res.get("run"),
         "bench": res.get("bench"),
         "rounds": res.get("rounds"),
+        "build": "safe",
+        "output_mode_by_threads": {
+            "1": "fresh whole-output buffer (since #21)",
+            "2": "bounded streaming (par::stream, 2 workers + coordinator)",
+            "4": "bounded streaming (par::stream, 4 workers + coordinator)",
+        },
         "cpu": cpu_name(res["machine"]["cpu"]),
         "cores": res["machine"].get("cores"),
         "toolchain": res.get("toolchain", {}),
@@ -463,6 +683,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--store", type=Path, help="a checkout of the bench-results branch")
     ap.add_argument("--ref", default="origin/bench-results")
+    ap.add_argument("--evidence-store", type=Path, help="a checkout of the evidence branch")
+    ap.add_argument("--evidence-ref", default="origin/evidence")
     ap.add_argument("--master")
     a = ap.parse_args()
     master = a.master
@@ -473,7 +695,12 @@ def main() -> None:
             if subprocess.run(verify, capture_output=True).returncode == 0
             else "HEAD"
         )
-    data, latest = build(reader(a.store, a.ref), master)
+    data, latest = build(
+        reader(a.store, a.ref),
+        master,
+        evidence_ref=a.evidence_ref,
+        evidence_store=a.evidence_store,
+    )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
     GENERATED.mkdir(parents=True, exist_ok=True)
@@ -483,7 +710,8 @@ def main() -> None:
     )
     print(
         f"{OUT.relative_to(ROOT)}: {len(data['commits'])} commits, {len(data['series'])} series, "
-        f"{len(data['classes'])} classes; docs/generated/alternatives.md",
+        f"{len(data['classes'])} classes, i9={data['i9_qualification']['status']}; "
+        "docs/generated/alternatives.md",
         file=sys.stderr,
     )
 
