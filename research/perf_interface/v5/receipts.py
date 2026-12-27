@@ -22,9 +22,16 @@ from .observe import need
 
 PRIMARY = "269128ff8ae104b124a3a3f95a8ef0bd325a778e"
 SECONDARY = "832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba"
+RETAINED = "8f1a13e9b60e5ee0caf9d1b60ae7dad632e0dc09"
 ARCHIVES = {
     PRIMARY: "i9-physical/20261227T055836Z.tar.gz",
     SECONDARY: "i9-qual-overnight/20261227T013206Z.tar.gz",
+    RETAINED: "i9-w6/20261227T123656Z.tar.gz",
+}
+HASHES = {
+    PRIMARY: "e6d4211c82f41ce98888ceb7feb024452567195262de4670c747b8ff332007fb",
+    SECONDARY: "4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907",
+    RETAINED: "52b59060e9989c3eb4ac5747ab5f97d6e01711209a6a87be4dc8366f8fa52e5d",
 }
 CHUNKS = {"source": 64, "binary": 256, "wd-64": 1024, "wd-256": 1024}
 LAYOUTS = {"D": "default", "J": "jcc32"}
@@ -43,6 +50,8 @@ def archive(commit):
     """Read a pinned Git blob into memory. Never unpack or run anything from it."""
     path = ARCHIVES[commit]
     data = git_bytes(commit, path)
+    sidecar = git_bytes(commit, path+".sha256").decode().split()
+    need(sidecar == [HASHES[commit], Path(path).name] and sha(data) == HASHES[commit], "archive digest mismatch")
     prefix = Path(path).name.split(".")[0] + "/run/"
     provenance = dict(commit=commit, archive=path, sha256=sha(data), bytes=len(data))
     # Keep uncompressed storage in a seekable temporary file for random access to CSV starts.
@@ -90,18 +99,23 @@ if reason:
 """
 
 
-def verify_grid(get):
-    plan = json.loads(get("plan.json"))
-    need(plan == json.loads(git_bytes(PIN, "bench/physical/plan.json")), "wrong physical registration")
-    verify_inputs(plan["corpora"])
+def reader(get, program, extra=()):
+    """Run only the pinned reader in a clean directory, never the producer."""
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
         for name in ("score.py", "panels.py", "mibz2/coop_measure.py"):
             (root/name).parent.mkdir(exist_ok=True)
             (root/name).write_bytes(git_bytes(PIN, "bench/physical/"+name))
-        for name in ("plan.json", "samples.jsonl", "batches.jsonl", "exactness.jsonl"):
+        for name in ("plan.json", "samples.jsonl", "batches.jsonl", "exactness.jsonl", *extra):
             (root/name).write_bytes(get(name))
-        subprocess.run([sys.executable, "-I", "-B", "-c", CHECK], cwd=root, check=True)
+        subprocess.run([sys.executable, "-I", "-B", "-c", program], cwd=root, check=True)
+
+
+def verify_grid(get):
+    plan = json.loads(get("plan.json"))
+    need(plan == json.loads(git_bytes(PIN, "bench/physical/plan.json")), "wrong physical registration")
+    verify_inputs(plan["corpora"])
+    reader(get, CHECK)
     return plan
 
 

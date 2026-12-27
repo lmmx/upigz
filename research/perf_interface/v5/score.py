@@ -73,11 +73,13 @@ def score(out, selection="all", receipt=None):
             source = receipt or EVIDENCE/("validation" if study == "vm" else study)
             announce(study, local(out/study, source, study))
     if selection in ("i9", "all"):
+        from .w6 import score as score_w6
         panel = Panel("i9")
         announce("primary", historical(out/"primary", primary(panel), "primary"))
         qual, chunks = secondary(panel)
         announce("secondary", historical(out/"secondary", qual, "secondary"))
         announce("qualification_chunks", historical(out/"qualification_chunks", chunks, "qualification_chunks"))
+        announce("retained", score_w6(panel, out/"primary", out/"retained"))
 
 
 if __name__ == "__main__":
