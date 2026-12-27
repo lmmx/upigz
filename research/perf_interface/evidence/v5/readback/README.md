@@ -1,6 +1,7 @@
 # Frozen forecast readback
 
-See the [evaluation design](../../../v5/VALIDATION.md) and the
+See the [v5 report](../../../V5_REPORT.md), [ranking results](../../../v5/RANKING.md),
+[evaluation design](../../../v5/VALIDATION.md) and the
 [W6 supplement](../../../v5/W6_SUPPLEMENT.md). The forecast identifier is the
 [CP28 seal](../frozen/seal.json). All layout rows use the same price for
 a given key. No historical observation is a model feature.
@@ -13,6 +14,17 @@ a given key. No historical observation is a model feature.
 | [exploratory.tsv](exploratory.tsv) | 84 | 30 cross-panel W5/W3 estimates, 30 indirect estimates of the same ratios, 24 cross-panel chunk comparisons |
 | [cp11.tsv](cp11.tsv) | 252 | CP11 and v5 predictions against identical directly paired clocks |
 | [cp11_missing.tsv](cp11_missing.tsv) | 46 | Remaining CP11 pair-layout positions without directly matched observations |
+| [earlier_walls.tsv](earlier_walls.tsv) | 384 | 240 W3 qualification walls and 144 diagnostic chunk walls |
+| [earlier_pairs.tsv](earlier_pairs.tsv) | 232 | 160 qualification and 72 chunk contrasts |
+| [earlier_aa.tsv](earlier_aa.tsv) | 256 | Both earlier M3a A/A replicas, in both studies |
+| [placement.tsv](placement.tsv) | 36 | Ten versus twenty threads and the one-logical-CPU-per-core control |
+
+The [primary W3](primary.svg), [W6 archive](retained.svg) and
+[new VM](vm.svg) figures use these tables. The
+[attribution data](attribution.json) partition wall and ratio errors
+according to [the accounting identities](../../../v5/ATTRIBUTION.md).
+The [omission results](../stability.json) include rescheduling tests,
+thermal checks and raw point estimates.
 
 Pair ratios are time B divided by time A. Above one favors A. An
 inclusive time uses the release from the same process. The cost bands
@@ -44,3 +56,12 @@ The check also compares the W3 medians with the CP11 publication. Use
 results. Supply `--from-scores` and an existing results directory to check
 those outputs only. See also the [independent check](../../../v5/STABILITY.md)
 with its separate omission diagnostic. This readback needs no new timing.
+
+The earlier studies use a single layout. The two qualification replicas
+are distinct. Read [QUALIFICATION.md](../../../v5/QUALIFICATION.md)
+for statistical units, counter boundaries and the warmup rule. Run
+`OPENBLAS_NUM_THREADS=1 python3 -m v5.verify --scores` to check all
+nine Python tables, including the 128 earlier published medians.
+The [placement diagnostic](../../../v5/PLACEMENT_RESULTS.md) separately
+checks the restricted CPU starts. See the [replay instructions](../../../v5/README.md#checking-the-published-results)
+to regenerate the figures and JSON analyses.

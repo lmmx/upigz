@@ -1,5 +1,13 @@
 # CFAR-Style Performance Interface for `upigz`
 
+> **[CFAR v5 results](V5_REPORT.md)** on `research/cfar-v5-cp11` supersede
+> the status below for this branch. CP11 W1 is fixed. The offline grid
+> is complete. The frozen model missed the 15% wall target and rarely
+> called close comparisons. [Replay the evidence](v5/README.md#checking-the-published-results).
+> No i9 job was submitted or queued.
+
+## Earlier checkpoints
+
 **Branch:** `research/cfar-perf-interface`  
 **Author:** Louis Maddox `<louismmx@gmail.com>`  
 **Checkpoints:** CP6 `63f6fc5a` → CP7 `40eb89d` → CP8 `52afe99` → CP9 *(this update)*  

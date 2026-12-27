@@ -4,18 +4,84 @@ The [evaluation plan](../V5_PROTOCOL.md) precedes this work. All commands below 
 `research/perf_interface`. They use local Git objects, a disposable build directory and
 a Linux x86-64 analysis VM. No workstation recipe or submission is involved.
 
-## Checking a completed release
+## Checking the published results
 
-Run `OPENBLAS_NUM_THREADS=1 python3 -m v5.verify` with Python 3.12, NumPy
-2.3.5 and SciPy 1.17.0. This checks the seal, regenerates the accounting
-ledgers and repeats both scorer dry runs. It compares every product byte for
-byte in temporary storage. Add `--reprice` to rederive the prices and every
-prediction from the saved calibration and input geometry. Add `--scores`
-to reread the three VM samples and both historical archives and regenerate
-the comparisons, residual tables and SVG figures. Only the latter step requires the
-historical Git objects referenced in [VALIDATION.md](VALIDATION.md).
-The options can be combined. The verifier never launches a decoder, runs
-hardware probes, requests a benchmark or fetches data.
+Start with the [results and limitations](../V5_REPORT.md) and the
+[readback tables](../evidence/v5/readback/README.md). Use Python 3.12,
+NumPy 2.3.5 and SciPy 1.17.0. Run from this checkout with ordinary Git
+objects available locally and new, unused output paths.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 GIT_NO_LAZY_FETCH=1
+python3 -m v5.verify
+python3 -m v5.verify --reprice
+python3 -m v5.score /tmp/cfar-vm --selection vm
+```
+
+The first check verifies the freeze, regenerates the accounting ledgers
+and repeats both scorer dry runs. The second also rederives prices and
+predictions from saved calibration and geometry. These products must be
+byte-identical. The third reads the 4,080 new-input VM process records
+included on this branch. No historical Git objects are required for
+these commands.
+
+The registered W3 reader and physical archives require additional local
+objects. The [validation plan](VALIDATION.md) and [W6 readback
+supplement](W6_SUPPLEMENT.md) document the study boundaries.
+
+| Commit | Purpose |
+|---|---|
+| `15649f7f` | Registered reader, machine and schedule checks |
+| `269128ff` | W3 two-layout primary receipt |
+| `832366c2` | W3 earlier qualification and chunk comparisons |
+| `8f1a13e9` | W6 registration, including the failed A/A precision check |
+
+```sh
+python3 -m v5.readback --keep /tmp/cfar-readback
+python3 -m v5.verify --scores
+python3 -m v5.score /tmp/cfar-scores --selection published
+python3 -m v5.baseline /tmp/cfar-scores /tmp/cfar-cp11
+```
+
+The first command checks six compact tables from the VM receipt,
+primary W3 and W6. It checks each key and the pre-rounded decisions,
+with a small numerical tolerance for ten-digit presentation.
+`--scores` also replays the three [earlier tables](QUALIFICATION.md)
+and checks the 480 primary and 128 earlier published medians.
+It may be combined with `--reprice`.
+The last two commands save detailed score and CP11 comparisons.
+`--selection i9` reads only archives. No command above submits a job,
+times a decoder, changes the queue or fetches Git objects.
+
+The published readback explicitly excludes the two supplementary VM
+studies on familiar inputs. The workspace disconnected during
+`matched_w3` and complete receipts for that study and `matched_waves`
+were unavailable at publication. All prices and schedules remain in the
+seal. Never score an incomplete block or fill it with synthetic data.
+`--selection all` still requires both completed extra receipts, as do
+`v5.residuals` and the full local-triangle `v5.figures` command in the
+pre-freeze design.
+
+See the [worked costs](COSTS.md) and [ranking results](RANKING.md).
+An [independent reader](STABILITY.md) reconstructs the main point
+estimates and drops one matched batch at a time. The [placement
+check](PLACEMENT_RESULTS.md) reads the earlier W3 archive. Both need
+the corresponding local Git objects, Git and GNU tar. The [work and
+concurrency breakdown](ATTRIBUTION.md) and figures use checked-in
+tables alone. These optional checks use Node 20 or newer.
+
+```sh
+node v5/stability.mjs > /tmp/cfar-stability.json
+diff -u evidence/v5/stability.json /tmp/cfar-stability.json
+node v5/placement.mjs > /tmp/cfar-placement.tsv
+diff -u evidence/v5/readback/placement.tsv /tmp/cfar-placement.tsv
+node v5/attribution.mjs > /tmp/cfar-attribution.json
+diff -u evidence/v5/readback/attribution.json /tmp/cfar-attribution.json
+node v5/views.mjs /tmp/cfar-views
+for view in primary retained vm; do
+    diff -u "evidence/v5/readback/$view.svg" "/tmp/cfar-views/$view.svg"
+done
+```
 
 ## Reproducing the independent inputs
 
