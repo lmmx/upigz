@@ -13,7 +13,7 @@ blocks nothing.
 (`pull_request_target`). GitHub takes that workflow, and the scripts in `.github/attribution/`,
 from **master**, whatever the PR changes. It fetches the PR's commit as data, judges it, and posts
 the status on it. Nothing of the PR's is checked out or run. So a PR that edits, breaks or deletes
-the gate changes nothing about its own verdict.
+the gate changes nothing about its own verdict. (The exceptions are at the end.)
 
 ## What it judges
 
@@ -68,7 +68,7 @@ GitHub composes it from the PR's title and commits, which have been judged, and 
 check it first:
 
 ```bash
-printf '%s\n\n%s\n' "$TITLE" "$MESSAGE" | python3 .github/check_ai_attribution.py message
+printf '%s\n\n%s\n' "$TITLE" "$MESSAGE" | python3 .github/attribution/check_ai_attribution.py message
 ```
 
 ## Changing the gate
@@ -95,8 +95,9 @@ one file.
 
 1. Merge the gate, and apply the policy. Nothing is blocked yet.
 2. Watch it live, on throwaway PRs and commits: clean, bad, one that tampers with the gate, one
-   that deletes it and adds a passing job of the same name, several commits in one push, and
-   `just push-direct`.
+   that deletes it and adds a passing job of the same name (also from a branch named like a SHA),
+   several commits in one push, and `just push-direct` from a cloud session, which has to be
+   allowed to start a workflow.
 3. Apply the ruleset to a scratch branch, by changing `include` to `refs/heads/gate-rehearsal`.
    Confirm that a plain push and a force push are refused, that a judged commit is accepted, and
    that GitHub accepts the status as coming from app 15368.
@@ -120,8 +121,11 @@ deliberate forgery by someone who can already push here:
   in the repository. On a PR the gate's own failing status still blocks. But a workflow on a
   pushed branch can produce a passing check of that name, and that commit could then be pushed
   straight to master. A workflow can also be given `statuses: write` and overwrite the status.
-- **A few seconds after an edit.** The last verdict stands until the new run marks it pending, so
-  a merge in that moment uses the old one.
+- **A PR whose branch name looks like a commit SHA.** GitHub says such names may not start
+  `pull_request_target`, and doesn't list them. With no verdict the PR is blocked, unless it also
+  adds a passing job under the required name.
+- **The moment after an edit.** The last verdict stands until a runner starts and marks it
+  pending, so a merge before that uses the old one.
 - **An administrator's token** can switch the settings off.
 
 Closing the first needs a separate GitHub App whose key no agent holds, or an organisation's

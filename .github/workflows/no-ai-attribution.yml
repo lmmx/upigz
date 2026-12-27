@@ -4,7 +4,7 @@
 # The verdict is the commit status `no-ai-attribution` on the commit judged.
 #
 # - pull_request_target: GitHub takes this file and the scripts from master, whatever the PR
-#   changes, and a PR can't stop it from running. GitHub blocks the event by default in public
+#   changes, so a PR can't edit or delete its own check. GitHub blocks the event by default in public
 #   repositories: docs/ops/attribution-policy.json allows it for this file.
 # - workflow_dispatch: one commit on its way to master without a PR (scripts/push_direct.sh), or
 #   a verdict to repeat.

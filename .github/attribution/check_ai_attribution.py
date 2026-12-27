@@ -64,13 +64,20 @@ class Unreadable(Exception):
     """The metadata could not be read, so nothing can be said of it."""
 
 
-def run(*cmd, stdin=None):
+def run_bytes(*cmd, stdin=None):
     data = None if stdin is None else stdin.encode()
     try:
-        return subprocess.run(cmd, check=True, capture_output=True, input=data).stdout.decode()
-    except (OSError, subprocess.CalledProcessError, UnicodeDecodeError) as e:
+        return subprocess.run(cmd, check=True, capture_output=True, input=data).stdout
+    except (OSError, subprocess.CalledProcessError) as e:
         err = getattr(e, "stderr", None) or b""
         raise Unreadable(f"{' '.join(cmd[:4])}: {e} {err.decode(errors='replace')}") from e
+
+
+def run(*cmd, stdin=None):
+    try:
+        return run_bytes(*cmd, stdin=stdin).decode()
+    except UnicodeDecodeError as e:
+        raise Unreadable(f"{' '.join(cmd[:4])}: {e}") from e
 
 
 def text_problems(text):
@@ -111,7 +118,7 @@ def commit_problems(revs, strict):
     problems = []
     for c in commits:
         # git's own formats stop at a NUL, so what follows one would go unread
-        if "\0" in run("git", "cat-file", "commit", c):
+        if b"\0" in run_bytes("git", "cat-file", "commit", c):
             raise Unreadable(f"commit {c}: a NUL in its metadata")
         fields = run("git", "show", "-s", "--format=%an%x00%ae%x00%cn%x00%ce%x00%B", c)
         fields = fields.split("\0", 4)

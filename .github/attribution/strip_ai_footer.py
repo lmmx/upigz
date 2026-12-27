@@ -14,22 +14,23 @@ Usage: strip_ai_footer.py < body > stripped   (exit 0 always)
 import re
 import sys
 
-# A name on its own: not `Jean-Claude`, not `Cursory`
-TOOLS = (
-    r"(?<![\w-])(Claude|Anthropic|ChatGPT|GPT|OpenAI|Codex|Gemini|Copilot|Cursor|Devin AI)(?![a-z])"
+# Whole names: `google-gemini` is one, `Cursory` and `Jean-Claude` aren't
+OTHERS = (
+    r"(?<![a-z])(Anthropic|ChatGPT|GPT|OpenAI|Codex|Gemini|Copilot|Cursor|Devin[ -]AI)(?![a-z])"
 )
+TOOLS = rf"((?<![\w-])Claude(?![a-z])|{OTHERS})"
 # A person can be called Claude, so a co-author needs more than the first name
-COAUTHOR = (
-    r"(?<![\w-])(Claude(?= *(<|\[|\d|$|(Code|Opus|Sonnet|Haiku|Fable|AI|Agent)\b))"
-    r"|Anthropic|ChatGPT|GPT|OpenAI|Codex|Gemini|(GitHub )?Copilot|Cursor|Devin AI)(?![a-z])"
-)
+MODEL = r"[ -]*(\d|(Code|Opus|Sonnet|Haiku|Fable|Mythos|AI|Agent|Bot)\b)"
+COAUTHOR = rf"((?<![\w-])Claude(?= *([<\[:,.]|$)|{MODEL})|{OTHERS})"
 
 # The one pattern: check_ai_attribution.py imports it.
 PATTERN = re.compile(
-    r"\b(claude|codex|chatgpt|openai|gemini|copilot|cursor|agent|ai)-session(-id|-url)?:"
+    r"\b(claude|codex|chatgpt|openai|gemini|copilot|cursor|devin|amp|agent|ai)-session(-id|-url)?:"
     r"|claude\.ai/(code|chat|share)|chatgpt\.com/(codex|c|share)\b"
     r"|noreply@(anthropic|openai)\.com"
-    rf"|\b(co-authored|assisted|generated)-by:.*{COAUTHOR}"
+    r"|(claude|codex|copilot|cursor|devin|gemini)[\w-]*\[bot\]"
+    rf"|\bco-authored-by:.*{COAUTHOR}"
+    rf"|\b(assisted|generated)-by:.*{TOOLS}"
     rf"|generated (with|by|using) \[?{TOOLS}"
     r"|🤖",
     re.IGNORECASE,
