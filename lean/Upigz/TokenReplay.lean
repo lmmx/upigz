@@ -57,6 +57,16 @@ def TokenCmd.valid : TokenCmd → Prop
   | .litOnly litRun =>
       litRun ≤ maxLitOnly
 
+/-- Canonical `TokenCmd`: valid AND excludes zero-length `.litOnly 0` sentinels. -/
+def TokenCmd.canonical : TokenCmd → Prop
+  | .matchCmd litRun len dist => (TokenCmd.matchCmd litRun len dist).valid
+  | .litOnly litRun => 0 < litRun ∧ litRun ≤ maxLitOnly
+
+theorem TokenCmd.canonical_implies_valid (c : TokenCmd) (h : c.canonical) : c.valid := by
+  cases c with
+  | matchCmd _ _ _ => exact h
+  | litOnly _ => exact h.2
+
 /-- Pack a valid `TokenCmd` into a 32-bit word (`none` if any field is out of range). -/
 def packCmd : TokenCmd → Option UInt32
   | .matchCmd litRun len dist =>
@@ -248,12 +258,12 @@ decreasing_by
   omega
 
 /-- Combined specification for `flushLits`: literal count conservation, remainder bound,
-    command validity, and `litOnly`-only emission. -/
+    command canonicality (which implies validity), and `litOnly`-only emission. -/
 private theorem flushLits_spec_full (n : Nat) :
     let (cmds, rem) := flushLits n
     totalLitNeed cmds + rem = n ∧
     rem ≤ maxLitRun ∧
-    (∀ c ∈ cmds, c.valid) ∧
+    (∀ c ∈ cmds, c.canonical) ∧
     (∀ c ∈ cmds, ∃ k, c = .litOnly k) := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
@@ -276,19 +286,24 @@ private theorem flushLits_spec_full (n : Nat) :
             refine ⟨by omega, hsub.2.1, ?_, ?_⟩
             · intro c hc
               rcases List.mem_cons.mp hc with rfl | hmem
-              · exact hchunk_cap
+              · exact ⟨hchunk_pos, hchunk_cap⟩
               · exact hsub.2.2.1 c hmem
             · intro c hc
               rcases List.mem_cons.mp hc with rfl | hmem
               · exact ⟨chunk, rfl⟩
               · exact hsub.2.2.2 c hmem
 
+/-- `flushLits` emits only canonical commands (valid and excluding `.litOnly 0`). -/
+theorem flushLits_canonical (n : Nat) :
+    ∀ c ∈ (flushLits n).1, c.canonical :=
+  (flushLits_spec_full n).2.2.1
+
 /-- `flushLits` preserves the total literal count, leaves `rem ≤ 510`, and emits only valid cmds. -/
 theorem flushLits_spec (n : Nat) :
     let (cmds, rem) := flushLits n
     totalLitNeed cmds + rem = n ∧ rem ≤ maxLitRun ∧ ∀ c ∈ cmds, c.valid := by
   have h := flushLits_spec_full n
-  exact ⟨h.1, h.2.1, h.2.2.1⟩
+  exact ⟨h.1, h.2.1, fun c hc => TokenCmd.canonical_implies_valid c (h.2.2.1 c hc)⟩
 
 private theorem flushLits_all_litOnly (n : Nat) :
     ∀ c ∈ (flushLits n).1, ∃ k, c = .litOnly k :=
@@ -299,21 +314,33 @@ def flushAllLits (n : Nat) : List TokenCmd :=
   let (cmds, rem) := flushLits n
   if rem == 0 then cmds else cmds ++ [.litOnly rem]
 
-theorem flushAllLits_spec (n : Nat) :
-    totalLitNeed (flushAllLits n) = n ∧ ∀ c ∈ flushAllLits n, c.valid := by
-  have h := flushLits_spec n
+theorem flushAllLits_canonical (n : Nat) :
+    ∀ c ∈ flushAllLits n, c.canonical := by
+  have h := flushLits_spec_full n
   simp only [flushAllLits]
   rcases hfl : flushLits n with ⟨cmds, rem⟩
   rw [hfl] at h; dsimp only at h
   by_cases hrem : rem = 0
-  · subst hrem; simp only [beq_self_eq_true, ↓reduceIte]; exact ⟨by omega, h.2.2⟩
+  · subst hrem; simp only [beq_self_eq_true, ↓reduceIte]; exact h.2.2.1
   · rw [beq_eq_false_iff_ne.mpr hrem]; simp only [Bool.false_eq_true, ↓reduceIte]
-    refine ⟨by rw [totalLitNeed_append]; simp [totalLitNeed, TokenCmd.litCount]; omega, ?_⟩
     intro c hc
     rcases List.mem_append.mp hc with h1 | h2
-    · exact h.2.2 c h1
+    · exact h.2.2.1 c h1
     · simp only [List.mem_singleton] at h2; subst h2
-      dsimp [TokenCmd.valid, maxLitRun, maxLitOnly] at *; omega
+      dsimp [TokenCmd.canonical, maxLitRun, maxLitOnly] at *; omega
+
+theorem flushAllLits_spec (n : Nat) :
+    totalLitNeed (flushAllLits n) = n ∧ ∀ c ∈ flushAllLits n, c.valid := by
+  have h := flushLits_spec n
+  have hcan := flushAllLits_canonical n
+  refine ⟨?_, fun c hc => TokenCmd.canonical_implies_valid c (hcan c hc)⟩
+  simp only [flushAllLits]
+  rcases hfl : flushLits n with ⟨cmds, rem⟩
+  rw [hfl] at h; dsimp only at h
+  by_cases hrem : rem = 0
+  · subst hrem; simp only [beq_self_eq_true, ↓reduceIte]; omega
+  · rw [beq_eq_false_iff_ne.mpr hrem]; simp only [Bool.false_eq_true, ↓reduceIte]
+    rw [totalLitNeed_append]; simp [totalLitNeed, TokenCmd.litCount]; omega
 
 private theorem flushLits_le_510 (n : Nat) (h1 : 0 < n) (h2 : n ≤ maxLitRun) :
     flushLits n = ([], n) := by
@@ -644,38 +671,54 @@ theorem replayTokens_encodeSymbols (syms : List LZ77Symbol) (W : List UInt8) :
     replayTokens lits cmds W = resolveLZ77 syms W := by
   simpa [encodeSymbols] using replayTokens_encodeSymbolsAux [] syms W
 
-/-- Every command emitted by `encodeSymbols` is valid (fits in 32 bits) whenever all input
-    references satisfy DEFLATE bounds (`3 ≤ len ≤ 258`, `1 ≤ dist ≤ 32768`). -/
-theorem encodeSymbols_valid_cmds (syms : List LZ77Symbol)
+/-- Every command emitted by `encodeSymbols` is canonical (valid and excludes `.litOnly 0`)
+    whenever all input references satisfy DEFLATE bounds (`3 ≤ len ≤ 258`, `1 ≤ dist ≤ 32768`). -/
+theorem encodeSymbols_canonical_cmds (syms : List LZ77Symbol)
     (hrefs : ∀ len dist, .reference len dist ∈ syms →
       minMatchLen ≤ len ∧ len ≤ maxMatchLen ∧ minDist ≤ dist ∧ dist ≤ maxDist) :
-    ∀ c ∈ (encodeSymbols syms).2, c.valid := by
+    ∀ c ∈ (encodeSymbols syms).2, c.canonical := by
   have aux : ∀ (pending : List UInt8) (ss : List LZ77Symbol),
       (∀ len dist, .reference len dist ∈ ss →
         minMatchLen ≤ len ∧ len ≤ maxMatchLen ∧ minDist ≤ dist ∧ dist ≤ maxDist) →
-      ∀ c ∈ (encodeSymbolsAux pending ss).2, c.valid := by
+      ∀ c ∈ (encodeSymbolsAux pending ss).2, c.canonical := by
     intro pending ss
     induction ss generalizing pending with
-    | nil => intro _; exact (flushAllLits_spec pending.length).2
+    | nil => intro _; exact flushAllLits_canonical pending.length
     | cons s rest ih =>
         intro hr
         cases s with
-        | endOfBlock => exact (flushAllLits_spec pending.length).2
+        | endOfBlock => exact flushAllLits_canonical pending.length
         | literal b => exact ih (pending ++ [b]) (fun l d hm => hr l d (List.mem_cons_of_mem _ hm))
         | reference len dist =>
             simp only [encodeSymbolsAux]
             rcases hfl : flushLits pending.length with ⟨flushed, rem⟩
             rcases henc : encodeSymbolsAux [] rest with ⟨rlits, rcmds⟩
-            have hspec := flushLits_spec pending.length; rw [hfl] at hspec; dsimp only at hspec
+            have hspec := flushLits_spec pending.length
+            have hcan := flushLits_canonical pending.length
+            rw [hfl] at hspec hcan; dsimp only at hspec hcan
             have htail := ih [] (fun l d hm => hr l d (List.mem_cons_of_mem _ hm))
             rw [henc] at htail; dsimp only at htail
             intro c hc
             simp only [List.mem_append, List.mem_singleton] at hc
             rcases hc with (h1 | rfl) | h2
-            · exact hspec.2.2 c h1
+            · exact hcan c h1
             · exact ⟨hspec.2.1, hr len dist List.mem_cons_self⟩
             · exact htail c h2
   exact aux [] syms hrefs
+
+/-- Every command emitted by `encodeSymbols` is valid (fits in 32 bits) whenever all input
+    references satisfy DEFLATE bounds (`3 ≤ len ≤ 258`, `1 ≤ dist ≤ 32768`). -/
+theorem encodeSymbols_valid_cmds (syms : List LZ77Symbol)
+    (hrefs : ∀ len dist, .reference len dist ∈ syms →
+      minMatchLen ≤ len ∧ len ≤ maxMatchLen ∧ minDist ≤ dist ∧ dist ≤ maxDist) :
+    ∀ c ∈ (encodeSymbols syms).2, c.valid :=
+  fun c hc => TokenCmd.canonical_implies_valid c (encodeSymbols_canonical_cmds syms hrefs c hc)
+
+/-- A zero-length `.litOnly 0` sentinel command is a semantic no-op during replay. -/
+theorem replayTokens_litOnly_zero_noop {α : Type} [Inhabited α]
+    (lits : List α) (rest : List TokenCmd) (acc : List α) :
+    replayTokensSym lits (.litOnly 0 :: rest) acc = replayTokensSym lits rest acc := by
+  simp [replayTokensSym]
 
 /-- Speculative replay commutes with any substitution function `f` (naturality),
     derived directly from `Upigz.Speculative.resolve_map` and `decodeCmdsSym_map`. -/
@@ -687,5 +730,247 @@ theorem replayTokensSym_map {α β : Type} [Inhabited α] [Inhabited β] (f : α
   cases decodeCmdsSym lits cmds with
   | none => rfl
   | some syms => exact resolve_map f syms acc
+
+/-! ## Exact literal consumption and trailing-padding invariance -/
+
+/-- `encodeSymbols` consumes every literal byte in its output lane with zero slack. -/
+theorem encodeSymbols_exact_litNeed (syms : List LZ77Symbol) :
+    let (lits, cmds) := encodeSymbols syms
+    totalLitNeed cmds = lits.length := by
+  have aux : ∀ (pending : List UInt8) (ss : List LZ77Symbol),
+      let (lits, cmds) := encodeSymbolsAux pending ss
+      totalLitNeed cmds = lits.length := by
+    intro pending ss
+    induction ss generalizing pending with
+    | nil => exact (flushAllLits_spec pending.length).1
+    | cons s rest ih =>
+        cases s with
+        | endOfBlock => exact (flushAllLits_spec pending.length).1
+        | literal b => exact ih (pending ++ [b])
+        | reference len dist =>
+            simp only [encodeSymbolsAux]
+            rcases hfl : flushLits pending.length with ⟨flushed, rem⟩
+            rcases henc : encodeSymbolsAux [] rest with ⟨rlits, rcmds⟩
+            have hspec := flushLits_spec pending.length
+            rw [hfl] at hspec; dsimp only at hspec
+            have htail := ih []
+            rw [henc] at htail; dsimp only at htail
+            simp only [totalLitNeed_append, totalLitNeed, TokenCmd.litCount, List.length_append]
+            omega
+  exact aux [] syms
+
+/-- Trailing bytes beyond `totalLitNeed cmds` do not affect `decodeCmdsSym`. -/
+theorem decodeCmdsSym_append_pad {α : Type} (lits pad : List α) (cmds : List TokenCmd)
+    (h : totalLitNeed cmds ≤ lits.length) :
+    decodeCmdsSym (lits ++ pad) cmds = decodeCmdsSym lits cmds := by
+  induction cmds generalizing lits with
+  | nil => rfl
+  | cons c rest ih =>
+      cases c with
+      | litOnly k =>
+          simp only [totalLitNeed, TokenCmd.litCount] at h
+          have hnot1 : ¬ (lits ++ pad).length < k := by rw [List.length_append]; omega
+          have hnot2 : ¬ lits.length < k := by omega
+          simp only [decodeCmdsSym, hnot1, hnot2, ↓reduceIte]
+          rw [List.drop_append_of_le_length (by omega),
+              List.take_append_of_le_length (by omega),
+              ih (lits.drop k) (by rw [List.length_drop]; omega)]
+      | matchCmd k len dist =>
+          simp only [totalLitNeed, TokenCmd.litCount] at h
+          have hnot1 : ¬ (lits ++ pad).length < k := by rw [List.length_append]; omega
+          have hnot2 : ¬ lits.length < k := by omega
+          simp only [decodeCmdsSym, hnot1, hnot2, ↓reduceIte]
+          rw [List.drop_append_of_le_length (by omega),
+              List.take_append_of_le_length (by omega),
+              ih (lits.drop k) (by rw [List.length_drop]; omega)]
+
+/-- Trailing bytes beyond `totalLitNeed cmds` do not affect `replayTokensSym`. -/
+theorem replayTokensSym_append_pad {α : Type} [Inhabited α]
+    (lits pad : List α) (cmds : List TokenCmd) (acc : List α)
+    (h : totalLitNeed cmds ≤ lits.length) :
+    replayTokensSym (lits ++ pad) cmds acc = replayTokensSym lits cmds acc := by
+  rw [replayTokensSym_eq_resolve, replayTokensSym_eq_resolve, decodeCmdsSym_append_pad lits pad cmds h]
+
+/-- Appending the 8-byte zero-padding trailer does not affect `replayTokens`. -/
+theorem replayTokens_zero_pad_invariance (lits : List UInt8) (cmds : List TokenCmd)
+    (acc : List UInt8) (h : totalLitNeed cmds ≤ lits.length) :
+    replayTokens (lits ++ List.replicate 8 0) cmds acc = replayTokens lits cmds acc :=
+  replayTokensSym_append_pad lits (List.replicate 8 0) cmds acc h
+
+/-- `decodeCmdsSym` succeeds if and only if enough literals are available. -/
+theorem decodeCmdsSym_isSome_iff {α : Type} (lits : List α) (cmds : List TokenCmd) :
+    (decodeCmdsSym lits cmds).isSome ↔ totalLitNeed cmds ≤ lits.length := by
+  induction cmds generalizing lits with
+  | nil => simp [decodeCmdsSym, totalLitNeed]
+  | cons c rest ih =>
+      cases c with
+      | litOnly k =>
+          simp only [decodeCmdsSym, totalLitNeed, TokenCmd.litCount]
+          by_cases hlt : lits.length < k
+          · simp only [hlt, ↓reduceIte, Option.isSome_none, Bool.false_eq_true, false_iff]
+            omega
+          · simp only [hlt, ↓reduceIte, Option.isSome_map]
+            rw [ih (lits.drop k), List.length_drop]
+            omega
+      | matchCmd k len dist =>
+          simp only [decodeCmdsSym, totalLitNeed, TokenCmd.litCount]
+          by_cases hlt : lits.length < k
+          · simp only [hlt, ↓reduceIte, Option.isSome_none, Bool.false_eq_true, false_iff]
+            omega
+          · simp only [hlt, ↓reduceIte, Option.isSome_map]
+            rw [ih (lits.drop k), List.length_drop]
+            omega
+
+/-- Short-literals truncation causes `decodeCmdsSym` to return `none`. -/
+theorem decodeCmdsSym_short_lits_none {α : Type} (lits : List α) (cmds : List TokenCmd)
+    (hshort : lits.length < totalLitNeed cmds) :
+    decodeCmdsSym lits cmds = none := by
+  cases hdec : decodeCmdsSym lits cmds with
+  | none => rfl
+  | some _ =>
+      have hle := (decodeCmdsSym_isSome_iff lits cmds).mp (by simp [hdec])
+      omega
+
+/-- Prefix of an LZ77 symbol stream strictly before the first `.endOfBlock`. -/
+def takeBeforeEob : List LZ77Symbol → List LZ77Symbol
+  | [] => []
+  | .endOfBlock :: _ => []
+  | s :: rest => s :: takeBeforeEob rest
+
+/-- Strict decoder that requires `lits.length = totalLitNeed cmds` (rejecting trailing bytes). -/
+def decodeCmdsExact (lits : List UInt8) (cmds : List TokenCmd) : Option (List LZ77Symbol) :=
+  if lits.length == totalLitNeed cmds then decodeCmds lits cmds else none
+
+/-- Strict replay that requires `lits.length = totalLitNeed cmds` (rejecting trailing bytes). -/
+def replayTokensExact (lits : List UInt8) (cmds : List TokenCmd) (acc : List UInt8) :
+    Option (List UInt8) :=
+  if lits.length == totalLitNeed cmds then replayTokens lits cmds acc else none
+
+private theorem decodeCmds_litOnly_append (lits restLits : List UInt8)
+    (cmds tail : List TokenCmd)
+    (hlen : totalLitNeed cmds ≤ lits.length)
+    (honly : ∀ c ∈ cmds, ∃ k, c = .litOnly k) :
+    decodeCmds (lits ++ restLits) (cmds ++ tail) =
+      (decodeCmds (lits.drop (totalLitNeed cmds) ++ restLits) tail).map fun syms =>
+        (lits.take (totalLitNeed cmds)).map LZ77Symbol.literal ++ syms := by
+  induction cmds generalizing lits with
+  | nil => simp [totalLitNeed]
+  | cons c cs ih =>
+      obtain ⟨k, rfl⟩ := honly c List.mem_cons_self
+      simp only [totalLitNeed, TokenCmd.litCount] at hlen ⊢
+      have hnotlt : ¬ (lits ++ restLits).length < k := by rw [List.length_append]; omega
+      simp only [List.cons_append, decodeCmds, hnotlt, ↓reduceIte]
+      rw [List.drop_append_of_le_length (by omega),
+          List.take_append_of_le_length (by omega),
+          ih (lits.drop k) (by rw [List.length_drop]; omega)
+            (fun c' hc' => honly c' (List.mem_cons_of_mem _ hc')),
+          List.drop_drop]
+      cases decodeCmds (lits.drop (k + totalLitNeed cs) ++ restLits) tail with
+      | none => rfl
+      | some syms =>
+          simp only [Option.map_some, ← List.append_assoc,
+            ← List.map_append, take_append_drop_take]
+
+private theorem decodeCmds_flushAllLits (pending : List UInt8) :
+    decodeCmds pending (flushAllLits pending.length) = some (pending.map LZ77Symbol.literal) := by
+  have hspec := flushAllLits_spec pending.length
+  have honly : ∀ c ∈ flushAllLits pending.length, ∃ k, c = .litOnly k := by
+    intro c hc
+    simp only [flushAllLits] at hc
+    rcases hfl : flushLits pending.length with ⟨fl, rem⟩
+    have hfl_only := flushLits_all_litOnly pending.length
+    rw [hfl] at hc hfl_only; dsimp only at hfl_only
+    by_cases hrem : rem = 0
+    · subst hrem; simp at hc; exact hfl_only c hc
+    · rw [beq_eq_false_iff_ne.mpr hrem] at hc
+      simp only [Bool.false_eq_true, ↓reduceIte, List.mem_append, List.mem_singleton] at hc
+      exact hc.elim (hfl_only c) (fun h => ⟨rem, h⟩)
+  have h := decodeCmds_litOnly_append pending [] (flushAllLits pending.length) [] (by omega) honly
+  simpa [hspec.1, decodeCmds] using h
+
+private theorem decodeCmds_encodeSymbolsAux (pending : List UInt8) (syms : List LZ77Symbol) :
+    let (lits, cmds) := encodeSymbolsAux pending syms
+    decodeCmds lits cmds = some (pending.map LZ77Symbol.literal ++ takeBeforeEob syms) := by
+  induction syms generalizing pending with
+  | nil => simpa [encodeSymbolsAux, takeBeforeEob] using decodeCmds_flushAllLits pending
+  | cons s rest ih =>
+      cases s with
+      | endOfBlock => simpa [encodeSymbolsAux, takeBeforeEob] using decodeCmds_flushAllLits pending
+      | literal b =>
+          simp only [encodeSymbolsAux, takeBeforeEob]
+          simpa [List.append_assoc] using ih (pending ++ [b])
+      | reference len dist =>
+          simp only [encodeSymbolsAux, takeBeforeEob]
+          rcases hfl : flushLits pending.length with ⟨flushed, rem⟩
+          rcases henc : encodeSymbolsAux [] rest with ⟨rlits, rcmds⟩
+          have hspec := flushLits_spec pending.length
+          have honly := flushLits_all_litOnly pending.length
+          rw [hfl] at hspec honly; dsimp only at hspec honly
+          rw [show flushed ++ [TokenCmd.matchCmd rem len dist] ++ rcmds
+                = flushed ++ (.matchCmd rem len dist :: rcmds) from by simp]
+          rw [decodeCmds_litOnly_append pending rlits flushed (.matchCmd rem len dist :: rcmds)
+                (by omega) honly]
+          have hrem_eq : (pending.drop (totalLitNeed flushed)).length = rem := by
+            rw [List.length_drop]; omega
+          have hnotlt : ¬ (pending.drop (totalLitNeed flushed) ++ rlits).length < rem := by
+            rw [List.length_append, hrem_eq]; omega
+          simp only [decodeCmds, hnotlt, ↓reduceIte]
+          rw [List.drop_append_of_le_length (Nat.le_of_eq hrem_eq.symm),
+              List.take_append_of_le_length (Nat.le_of_eq hrem_eq.symm),
+              List.drop_drop, hspec.1, List.drop_length, List.nil_append,
+              show (pending.drop (totalLitNeed flushed)).take rem = pending.drop (totalLitNeed flushed)
+                from List.take_of_length_le (Nat.le_of_eq hrem_eq)]
+          have ih' := ih []
+          rw [henc] at ih'
+          dsimp only at ih'
+          simp only [List.map_nil, List.nil_append] at ih'
+          rw [ih']
+          simp only [Option.map_some, ← List.append_assoc, ← List.map_append,
+            List.take_append_drop]
+          simp only [List.append_assoc, List.singleton_append]
+
+/-- Decoding the output of `encodeSymbols` recovers the symbol stream before the first EOB. -/
+theorem decodeCmds_encodeSymbols (syms : List LZ77Symbol) :
+    let (lits, cmds) := encodeSymbols syms
+    decodeCmds lits cmds = some (takeBeforeEob syms) := by
+  simpa [encodeSymbols] using decodeCmds_encodeSymbolsAux [] syms
+
+/-- Exact decoding of `encodeSymbols` recovers the symbol stream before the first EOB. -/
+theorem decodeCmdsExact_encodeSymbols (syms : List LZ77Symbol) :
+    let (lits, cmds) := encodeSymbols syms
+    decodeCmdsExact lits cmds = some (takeBeforeEob syms) := by
+  have hneed := encodeSymbols_exact_litNeed syms
+  have hdec := decodeCmds_encodeSymbols syms
+  rcases henc : encodeSymbols syms with ⟨lits, cmds⟩
+  rw [henc] at hneed hdec
+  dsimp only at hneed hdec ⊢
+  simp [decodeCmdsExact, hneed, hdec]
+
+/-- Exact replay of `encodeSymbols` agrees identically with `resolveLZ77`. -/
+theorem replayTokensExact_encodeSymbols (syms : List LZ77Symbol) (W : List UInt8) :
+    let (lits, cmds) := encodeSymbols syms
+    replayTokensExact lits cmds W = resolveLZ77 syms W := by
+  have hneed := encodeSymbols_exact_litNeed syms
+  have hrep := replayTokens_encodeSymbols syms W
+  rcases henc : encodeSymbols syms with ⟨lits, cmds⟩
+  rw [henc] at hneed hrep
+  dsimp only at hneed hrep ⊢
+  simp [replayTokensExact, hneed, hrep]
+
+/-- `decodeCmdsExact` rejects any non-empty trailing literal bytes. -/
+theorem decodeCmdsExact_rejects_extra_lits (lits pad : List UInt8) (cmds : List TokenCmd)
+    (hneed : totalLitNeed cmds ≤ lits.length) (hpad : pad ≠ []) :
+    decodeCmdsExact (lits ++ pad) cmds = none := by
+  cases pad with
+  | nil => exact absurd rfl hpad
+  | cons _ _ => simp [decodeCmdsExact]; omega
+
+/-- `replayTokensExact` rejects any non-empty trailing literal bytes. -/
+theorem replayTokensExact_rejects_extra_lits (lits pad : List UInt8) (cmds : List TokenCmd)
+    (acc : List UInt8) (hneed : totalLitNeed cmds ≤ lits.length) (hpad : pad ≠ []) :
+    replayTokensExact (lits ++ pad) cmds acc = none := by
+  cases pad with
+  | nil => exact absurd rfl hpad
+  | cons _ _ => simp [replayTokensExact]; omega
 
 end Upigz.TokenReplay

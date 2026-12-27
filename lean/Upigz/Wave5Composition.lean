@@ -616,4 +616,10 @@ theorem l2_overlap_eq_resolveLZ77 (hist : List UInt8) (dist len : Nat)
   rw [l2_overlap_equiv hist dist len hd_pos hd_le]
   exact lzCopyRef_eq_resolveLZ77 hist dist len hd_pos hd_le
 
+/-- Multi-command 8-byte zero-pad invariance bridged from `Upigz.TokenReplay`. -/
+theorem wave5_replayTokens_zero_pad (lits : List UInt8) (cmds : List TokenCmd) (acc : List UInt8)
+    (h : totalLitNeed cmds ≤ lits.length) :
+    replayTokens (lits ++ List.replicate 8 0) cmds acc = replayTokens lits cmds acc :=
+  replayTokens_zero_pad_invariance lits cmds acc h
+
 end Upigz.Wave5Composition
