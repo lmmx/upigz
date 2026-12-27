@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="upigz's figures so far, from the research host: the parallel single-member decoder against rapidgzip and igzip, and the single-thread kernel against libdeflate.">
+        <meta name="description" content="Research-host (4-vCPU cloud VM) baselines for upigz: parallel single-member Wikidata and zbMATH races, single-thread kernel parity, and physical i9 qualification status.">
       
       
         <meta name="author" content="Louis Maddox">
@@ -66,11 +66,11 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=0fda0ae05695">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=10337d561a8d">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=0fda0ae05695">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=10337d561a8d">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=0fda0ae05695">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=10337d561a8d">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -82,11 +82,11 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="upigz">
   <meta property="og:title" content="Benchmarks">
-  <meta property="og:description" content="upigz's figures so far, from the research host: the parallel single-member decoder against rapidgzip and igzip, and the single-thread kernel against libdeflate.">
+  <meta property="og:description" content="Research-host (4-vCPU cloud VM) baselines for upigz: parallel single-member Wikidata and zbMATH races, single-thread kernel parity, and physical i9 qualification status.">
   <meta property="og:url" content="https://lmmx.github.io/upigz/benchmarks/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Benchmarks">
-  <meta name="twitter:description" content="upigz's figures so far, from the research host: the parallel single-member decoder against rapidgzip and igzip, and the single-thread kernel against libdeflate.">
+  <meta name="twitter:description" content="Research-host (4-vCPU cloud VM) baselines for upigz: parallel single-member Wikidata and zbMATH races, single-thread kernel parity, and physical i9 qualification status.">
 
   </head>
   
@@ -728,10 +728,49 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#parallel-end-to-end" class="md-nav__link">
+  <a href="#parallel-end-to-end-single-member" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Parallel, end to end
+        Parallel, end to end (single member)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parallel, end to end (single member)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#wikidata-json-134-gb-single-member-gzip-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Wikidata JSON (1.34 GB single member, <code>gzip -6</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#zbmath-open-kg-dump-1077-gb-single-member-post-restart-host" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        zbMATH Open KG dump (10.77 GB single member, post-restart host)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#single-thread-in-memory-reused-buffer-no-crc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Single thread, in memory (reused buffer, no CRC)
       </span>
     </span>
   </a>
@@ -739,10 +778,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#single-thread-in-memory" class="md-nav__link">
+  <a href="#physical-i9-qualification-status" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Single thread, in memory
+        Physical i9 qualification status
       </span>
     </span>
   </a>
@@ -750,21 +789,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-the-i9-run-will-decide" class="md-nav__link">
+  <a href="#earlier-the-first-kernel-and-multi-member-baselines" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What the i9 run will decide
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#earlier-the-first-kernel-and-the-field" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Earlier: the first kernel and the field
+        Earlier: the first kernel and multi-member baselines
       </span>
     </span>
   </a>
@@ -813,75 +841,131 @@
 
 
 <h1 id="benchmarks">Benchmarks<a class="headerlink" href="#benchmarks" title="Permanent link">&para;</a></h1>
-<p>Every figure on this page comes from the research host, a shared 4-vCPU cloud VM (a Sapphire
-Rapids-class Xeon at 2.1 GHz, 4 real cores, no hardware PMU), and is copied unchanged from the
-journals. <strong>They are indicative only.</strong> The i9-10900K workstation, with 10 cores and 20
-threads, decides the real ranking, through registered recipes that don't exist yet.</p>
-<p>How the figures are made:</p>
+<p>Every figure on this page comes from the <strong>research host</strong>, a shared 4-vCPU cloud VM (a Sapphire
+Rapids-class Xeon at 2.1 GHz, 4 real cores, no hardware PMU), copied unchanged from the journals
+and <code>runs/*.txt</code>. <strong>They are indicative only.</strong> They are never mixed with GitHub Actions CI
+runner history (<a href="history/">History</a>), the latest CI decoder snapshot
+(<a href="alternatives/">Alternatives</a>), or physical i9-10900K qualification runs.</p>
+<div data-src="../assets/data/results.json" id="research-hero">
+<p>Loading the research-host explorer…</p>
+</div>
+<p>How the research-host figures are made:</p>
 <ul>
-<li><strong>Paired rounds.</strong> Every arm runs from one harness binary, once a round in shuffled order;
-  the first round is dropped.</li>
+<li><strong>Paired rounds.</strong> Every arm runs from one harness binary (or shuffled CLI invocation), once a
+  round in shuffled order; round 0 is a warm-up and is dropped.</li>
 <li><strong>Ratios</strong> are the geometric mean of per-round time ratios, with a 95% t interval on the log
-  scale (<code>scripts/ratio.py</code>). Below 1 is faster. An A/A duplicate arm lands within about ±4%,
-  so the harness resolves differences of about 5%.</li>
+  scale (<code>scripts/ratio.py</code>, <code>docs/scripts/figures.py</code>). Below <code>1.000</code> is faster. An A/A duplicate
+  arm lands within about ±4%, so the harness resolves differences of about 5%.</li>
 <li><strong>Correctness first.</strong> Every arm is checked byte-exact against the reference before timing.</li>
-<li><strong>The build</strong> targets <code>x86-64-v3</code> (AVX2 and BMI2, the i9's instruction set; no AVX-512).</li>
+<li><strong>The build</strong> targets <code>x86-64-v3</code> (AVX2 and BMI2, the i9's instruction set; no AVX-512).
+  <strong>Safe default</strong> (<code>cargo build --release</code>) and <strong>unchecked research</strong>
+  (<code>--features unchecked</code>) builds are labelled separately throughout.</li>
 </ul>
 <p>The corpora are 64 MiB each of real Wikidata JSON (the head of <code>latest-all.json.gz</code>), source
-code and binaries, as a single member at <code>gzip -6</code> and <code>-9</code>, as 1 MiB members (<code>m1M</code>) and as
-BGZF, and a 1.34 GB single-member Wikidata file for the parallel runs.</p>
-<h2 id="parallel-end-to-end">Parallel, end to end<a class="headerlink" href="#parallel-end-to-end" title="Permanent link">&para;</a></h2>
-<p>On the 1.34 GB single-member Wikidata file (the real dump's head, recompressed with
-<code>gzip -6</code>): page-cache read, decode, CRC-32 and ISIZE checked, bytes to /dev/null. From
-<a href="../journal/kernel-and-parallel/">the second entry</a>.</p>
+code and binaries — as single members at <code>gzip -6</code> and <code>-9</code>, as 1 MiB members (<code>m1M</code>), and as
+BGZF — plus the 1.34 GB single-member Wikidata file and 10.77 GB single-member zbMATH Open KG
+tarball for the parallel races.</p>
+<h2 id="parallel-end-to-end-single-member">Parallel, end to end (single member)<a class="headerlink" href="#parallel-end-to-end-single-member" title="Permanent link">&para;</a></h2>
+<p>Streaming <code>upigz zcat</code> to <code>/dev/null</code>: compressed file read upfront into memory, bounded in-flight
+chunks (<code>cap = T + 2</code>), <code>T</code> worker threads plus 1 coordinator/writer thread, CRC-32 and ISIZE
+checked against the trailer. By contrast, <code>rapidgzip 0.16.2 --verify</code> checks CRC on decoded
+output but exits <code>0</code> on truncated streams
+(<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-truncation.md">truncation journal</a>).</p>
+<h3 id="wikidata-json-134-gb-single-member-gzip-6">Wikidata JSON (1.34 GB single member, <code>gzip -6</code>)<a class="headerlink" href="#wikidata-json-134-gb-single-member-gzip-6" title="Permanent link">&para;</a></h3>
+<p>From <a href="../journal/kernel-and-parallel/">the second entry</a>: 6 timed rounds (7 including warm-up).
+<strong>Two separate races are shown below; do not compare absolute GB/s across them.</strong></p>
+<p>Thread sweep, <strong>unchecked research build</strong> (<code>runs/race-big4.txt</code>):</p>
 <table>
 <thead>
 <tr>
-<th></th>
-<th>GB/s</th>
-<th>time vs rapidgzip -P4</th>
+<th>arm</th>
+<th>build</th>
+<th style="text-align: right;">GB/s</th>
+<th style="text-align: right;">time vs rapidgzip -P4 [95% CI]</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>upigz -P4, 1 MiB chunks (unchecked build)</strong></td>
-<td><strong>1.21</strong></td>
-<td><strong>0.677 [0.616, 0.744]</strong></td>
+<td><strong>upigz -P4, 1 MiB chunks</strong></td>
+<td>unchecked</td>
+<td style="text-align: right;"><strong>1.21</strong></td>
+<td style="text-align: right;"><strong>0.677 [0.616, 0.744]</strong></td>
 </tr>
 <tr>
-<td><strong>upigz -P4, 1 MiB chunks (safe build)</strong></td>
-<td><strong>1.15</strong></td>
-<td><strong>0.750 [0.698, 0.807]</strong> (separate race)</td>
+<td>upigz -P4, 2 MiB chunks</td>
+<td>unchecked</td>
+<td style="text-align: right;">1.12</td>
+<td style="text-align: right;">0.711 [0.638, 0.792]</td>
 </tr>
 <tr>
-<td>upigz -P3</td>
-<td>0.94</td>
-<td>0.864 [0.810, 0.921]</td>
+<td>upigz -P3, 2 MiB chunks</td>
+<td>unchecked</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">0.864 [0.810, 0.921]</td>
 </tr>
 <tr>
 <td>rapidgzip 0.16.2 -P4 (default / <code>--verify</code>)</td>
-<td>0.80 / 0.82</td>
-<td>1.000 / 0.980</td>
+<td>—</td>
+<td style="text-align: right;">0.80 / 0.82</td>
+<td style="text-align: right;">1.000 / 0.980 [0.884, 1.085]</td>
 </tr>
 <tr>
 <td>igzip (ISA-L 2.31), 1 thread</td>
-<td>0.81</td>
-<td>1.003</td>
+<td>—</td>
+<td style="text-align: right;">0.81</td>
+<td style="text-align: right;">1.003 [0.918, 1.096]</td>
+</tr>
+<tr>
+<td>upigz -P2, 2 MiB chunks</td>
+<td>unchecked</td>
+<td style="text-align: right;">0.69</td>
+<td style="text-align: right;">1.220 [1.132, 1.314]</td>
+</tr>
+</tbody>
+</table>
+<p>Same-race <strong>safe default vs unchecked</strong> comparison (<code>runs/race-safe.txt</code>):</p>
+<table>
+<thead>
+<tr>
+<th>arm</th>
+<th>build</th>
+<th style="text-align: right;">GB/s</th>
+<th style="text-align: right;">time vs rapidgzip -P4 [95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>upigz -P4, 1 MiB chunks</strong></td>
+<td><strong>safe (default)</strong></td>
+<td style="text-align: right;"><strong>1.15</strong></td>
+<td style="text-align: right;"><strong>0.750 [0.698, 0.807]</strong></td>
+</tr>
+<tr>
+<td>upigz -P4, 1 MiB chunks</td>
+<td>unchecked</td>
+<td style="text-align: right;">1.19</td>
+<td style="text-align: right;">0.722 [0.658, 0.793]</td>
+</tr>
+<tr>
+<td>rapidgzip 0.16.2 -P4</td>
+<td>—</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">1.000</td>
 </tr>
 </tbody>
 </table>
 <figure class="bf-fig">
-<svg viewBox="0 0 720 264" role="img" aria-label="upigz -P4: 1.21 GB/s, 0.677 of rapidgzip -P4's time; upigz -P3: 0.94 GB/s, 0.864 of rapidgzip -P4's time; rapidgzip -P4: 0.80 GB/s, 1.000 of rapidgzip -P4's time; igzip, 1 thread: 0.81 GB/s, 1.003 of rapidgzip -P4's time; upigz -P2: 0.69 GB/s, 1.220 of rapidgzip -P4's time"><text x="132" y="16" class="bf-tm">GB/s, end to end with CRC (higher is better)</text><text x="720" y="16" class="bf-tm" text-anchor="end">time vs rapidgzip -P4 [95% CI]</text><text x="122" y="45" class="bf-t-strong" text-anchor="end">upigz -P4</text><text x="122" y="59" class="bf-tm" text-anchor="end">1 MiB chunks</text><rect x="132" y="34" width="400" height="16" rx="4" class="bf-track"/><rect x="132" y="34" width="345.4" height="16" rx="4" class="bf-green"/><text x="483.4" y="47" class="bf-t">1.21</text><text x="720" y="47" class="bf-t-strong" text-anchor="end">0.677 [0.616, 0.744]</text><text x="122" y="85" class="bf-t-strong" text-anchor="end">upigz -P3</text><text x="122" y="99" class="bf-tm" text-anchor="end">2 MiB chunks</text><rect x="132" y="74" width="400" height="16" rx="4" class="bf-track"/><rect x="132" y="74" width="269.4" height="16" rx="4" class="bf-green"/><text x="407.4" y="87" class="bf-t">0.94</text><text x="720" y="87" class="bf-t-strong" text-anchor="end">0.864 [0.810, 0.921]</text><text x="122" y="125" class="bf-t-strong" text-anchor="end">rapidgzip -P4</text><text x="122" y="139" class="bf-tm" text-anchor="end">reference</text><rect x="132" y="114" width="400" height="16" rx="4" class="bf-track"/><rect x="132" y="114" width="228.0" height="16" rx="4" class="bf-steel"/><text x="366.0" y="127" class="bf-t">0.80</text><text x="720" y="127" class="bf-t-strong" text-anchor="end">1.000</text><text x="122" y="165" class="bf-t-strong" text-anchor="end">igzip, 1 thread</text><rect x="132" y="154" width="400" height="16" rx="4" class="bf-track"/><rect x="132" y="154" width="230.9" height="16" rx="4" class="bf-steel"/><text x="368.9" y="167" class="bf-t">0.81</text><text x="720" y="167" class="bf-t-strong" text-anchor="end">1.003 [0.918, 1.096]</text><text x="122" y="205" class="bf-t-strong" text-anchor="end">upigz -P2</text><text x="122" y="219" class="bf-tm" text-anchor="end">2 MiB chunks</text><rect x="132" y="194" width="400" height="16" rx="4" class="bf-track"/><rect x="132" y="194" width="195.7" height="16" rx="4" class="bf-green"/><text x="333.7" y="207" class="bf-t">0.69</text><text x="720" y="207" class="bf-t-strong" text-anchor="end">1.220 [1.132, 1.314]</text><path d="M132 236H532" class="bf-axis"/><path d="M132.0 236v5" class="bf-axis"/><text x="132.0" y="254" class="bf-tm" text-anchor="middle">0.0</text><path d="M274.9 236v5" class="bf-axis"/><text x="274.9" y="254" class="bf-tm" text-anchor="middle">0.5</text><path d="M417.7 236v5" class="bf-axis"/><text x="417.7" y="254" class="bf-tm" text-anchor="middle">1.0</text></svg>
+<svg viewBox="0 0 720 264" role="img" aria-label="upigz -P4: 1.21 GB/s, 0.677 of rapidgzip -P4's time; upigz -P3: 0.94 GB/s, 0.864 of rapidgzip -P4's time; rapidgzip -P4: 0.80 GB/s, 1.000 of rapidgzip -P4's time; igzip, 1 thread: 0.81 GB/s, 1.003 of rapidgzip -P4's time; upigz -P2: 0.69 GB/s, 1.220 of rapidgzip -P4's time"><text x="144" y="16" class="bf-tm">GB/s, end to end with CRC (higher is better)</text><text x="720" y="16" class="bf-tm" text-anchor="end">time vs rapidgzip -P4 [95% CI]</text><text x="134" y="45" class="bf-t-strong" text-anchor="end">upigz -P4</text><text x="134" y="59" class="bf-tm" text-anchor="end">unchecked, 1 MiB</text><rect x="144" y="34" width="390" height="16" rx="4" class="bf-track"/><rect x="144" y="34" width="336.8" height="16" rx="4" class="bf-green"/><text x="486.8" y="47" class="bf-t">1.21</text><text x="720" y="47" class="bf-t-strong" text-anchor="end">0.677 [0.616, 0.744]</text><text x="134" y="85" class="bf-t-strong" text-anchor="end">upigz -P3</text><text x="134" y="99" class="bf-tm" text-anchor="end">unchecked, 2 MiB</text><rect x="144" y="74" width="390" height="16" rx="4" class="bf-track"/><rect x="144" y="74" width="262.7" height="16" rx="4" class="bf-green"/><text x="412.7" y="87" class="bf-t">0.94</text><text x="720" y="87" class="bf-t-strong" text-anchor="end">0.864 [0.810, 0.921]</text><text x="134" y="125" class="bf-t-strong" text-anchor="end">rapidgzip -P4</text><text x="134" y="139" class="bf-tm" text-anchor="end">reference</text><rect x="144" y="114" width="390" height="16" rx="4" class="bf-track"/><rect x="144" y="114" width="222.3" height="16" rx="4" class="bf-steel"/><text x="372.3" y="127" class="bf-t">0.80</text><text x="720" y="127" class="bf-t-strong" text-anchor="end">1.000</text><text x="134" y="165" class="bf-t-strong" text-anchor="end">igzip, 1 thread</text><rect x="144" y="154" width="390" height="16" rx="4" class="bf-track"/><rect x="144" y="154" width="225.1" height="16" rx="4" class="bf-steel"/><text x="375.1" y="167" class="bf-t">0.81</text><text x="720" y="167" class="bf-t-strong" text-anchor="end">1.003 [0.918, 1.096]</text><text x="134" y="205" class="bf-t-strong" text-anchor="end">upigz -P2</text><text x="134" y="219" class="bf-tm" text-anchor="end">unchecked, 2 MiB</text><rect x="144" y="194" width="390" height="16" rx="4" class="bf-track"/><rect x="144" y="194" width="190.8" height="16" rx="4" class="bf-green"/><text x="340.8" y="207" class="bf-t">0.69</text><text x="720" y="207" class="bf-t-strong" text-anchor="end">1.220 [1.132, 1.314]</text><path d="M144 236H534" class="bf-axis"/><path d="M144.0 236v5" class="bf-axis"/><text x="144.0" y="254" class="bf-tm" text-anchor="middle">0.0</text><path d="M283.3 236v5" class="bf-axis"/><text x="283.3" y="254" class="bf-tm" text-anchor="middle">0.5</text><path d="M422.6 236v5" class="bf-axis"/><text x="422.6" y="254" class="bf-tm" text-anchor="middle">1.0</text></svg>
 
-<figcaption>The same race as a chart, generated from <code>runs/race-big4.txt</code> by
-<code>docs/scripts/figures.py</code> (the numbers are in
-<a href="../assets/data/results.json"><code>results.json</code></a>). Six paired rounds; the
-time ratio is the geometric mean of per-round ratios, with a 95% interval.</figcaption>
+<figcaption>The unchecked thread sweep from <code>runs/race-big4.txt</code>, generated by
+<code>docs/scripts/figures.py</code> (<a href="../assets/data/results.json"><code>results.json</code></a>).
+Six timed paired rounds; whiskers/intervals are geometric-mean ratios with 95% t intervals.
+The safe default build was raced separately in <code>runs/race-safe.txt</code> (0.750× rapidgzip -P4).</figcaption>
 </figure>
 
 <p>rapidgzip scales poorly on this host (its P2 is slower than its sequential P1 path), so the
-i9's 10 cores decide the real ranking.</p>
-<p>How the parallel decoder got there, upigz -P4 against rapidgzip -P4:</p>
+physical i9's 10 cores decide the real ranking.</p>
+<p>How the parallel decoder got there (unchecked <code>upigz -P4</code> vs <code>rapidgzip -P4</code>):</p>
 <table>
 <thead>
 <tr>
@@ -911,21 +995,90 @@ i9's 10 cores decide the real ranking.</p>
 <ol>
 <li>Every chunk's buffers were alive at once, and decode, then CRC, then write ran one after
    another. In memory, with warm buffers, it reached 1.69 GB/s.</li>
-<li>At most threads + 2 chunks in flight, recycled buffers, streamed output.</li>
+<li>At most <code>threads + 2</code> chunks in flight, recycled buffers, streamed output.</li>
 <li>A regression: it exposed a serial chain.</li>
 <li>The next window is derived before a chunk is queued, with separate cursors for windows and
    writes.</li>
 </ol>
-<h2 id="single-thread-in-memory">Single thread, in memory<a class="headerlink" href="#single-thread-in-memory" title="Permanent link">&para;</a></h2>
-<p>Time vs libdeflate 1.26.1, in the same binary. The upigz rows are from
+<h3 id="zbmath-open-kg-dump-1077-gb-single-member-post-restart-host">zbMATH Open KG dump (10.77 GB single member, post-restart host)<a class="headerlink" href="#zbmath-open-kg-dump-1077-gb-single-member-post-restart-host" title="Permanent link">&para;</a></h3>
+<p>From <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-zbmath-corpus.md">the zbMATH corpus journal</a>
+(<code>runs/zbmath-race.txt</code>, 6 timed rounds after warm-up, shuffled, CRC checked, ISIZE checked
+modulo 2³²). Note that <code>upigz zcat</code> reads the entire 1.62 GB compressed tarball upfront,
+driving its 1,882.3 MiB peak RSS.</p>
+<table>
+<thead>
+<tr>
+<th>arm</th>
+<th>build</th>
+<th style="text-align: right;">GB/s</th>
+<th style="text-align: right;">vs rapidgzip -P4 [95% CI]</th>
+<th style="text-align: right;">vs igzip-1t [95% CI]</th>
+<th style="text-align: right;">CPU s</th>
+<th style="text-align: right;">peak RSS MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>upigz -P4</strong></td>
+<td><strong>safe (default)</strong></td>
+<td style="text-align: right;"><strong>1.49</strong></td>
+<td style="text-align: right;"><strong>0.766 [0.743, 0.788]</strong></td>
+<td style="text-align: right;">0.972 [0.951, 0.993]</td>
+<td style="text-align: right;">26.1</td>
+<td style="text-align: right;">1882.3</td>
+</tr>
+<tr>
+<td>upigz -P4</td>
+<td>unchecked</td>
+<td style="text-align: right;">1.65</td>
+<td style="text-align: right;">0.695 [0.678, 0.713]</td>
+<td style="text-align: right;">0.883 [0.859, 0.907]</td>
+<td style="text-align: right;">23.4</td>
+<td style="text-align: right;">1882.3</td>
+</tr>
+<tr>
+<td>igzip 2.31, 1 thread</td>
+<td>—</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">0.788 [0.753, 0.824]</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">7.4</td>
+<td style="text-align: right;">13.4</td>
+</tr>
+<tr>
+<td>rapidgzip 0.16.2 -P1</td>
+<td>—</td>
+<td style="text-align: right;">1.22</td>
+<td style="text-align: right;">0.929 [0.910, 0.949]</td>
+<td style="text-align: right;">1.180 [1.139, 1.222]</td>
+<td style="text-align: right;">8.7</td>
+<td style="text-align: right;">146.5</td>
+</tr>
+<tr>
+<td>rapidgzip 0.16.2 -P4</td>
+<td>—</td>
+<td style="text-align: right;">1.12</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.269 [1.214, 1.327]</td>
+<td style="text-align: right;">33.7</td>
+<td style="text-align: right;">596.2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="single-thread-in-memory-reused-buffer-no-crc">Single thread, in memory (reused buffer, no CRC)<a class="headerlink" href="#single-thread-in-memory-reused-buffer-no-crc" title="Permanent link">&para;</a></h2>
+<p>Time vs libdeflate 1.26.1 in the same binary, decoding 64 MiB raw DEFLATE into a <strong>reused
+preallocated buffer with no CRC</strong> (distinct from streaming or fresh-output whole-file timing).
+The upigz rows are from
 <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-kernel-parity.md">the kernel's parity entry</a>
-(<code>runs/k1-*.txt</code>, 11 rounds), after #16. The ISA-L and zlib-rs rows are from the first race
-(<a href="../journal/kernel-and-parallel/">the second entry</a>, <code>runs/sota-*.txt</code>). Each is a ratio
-against libdeflate measured in its own binary, so they compare across the two runs.</p>
+(<code>runs/k1-*.txt</code>, 10 timed rounds; 11 including warm-up), after <code>#16</code>. The ISA-L and zlib-rs rows
+are from the first race (<a href="../journal/kernel-and-parallel/">the second entry</a>, <code>runs/sota-*.txt</code>,
+11 timed rounds; 12 including warm-up). Each is a ratio against libdeflate measured in its own
+binary.</p>
 <table>
 <thead>
 <tr>
 <th></th>
+<th>build</th>
 <th>Wikidata -6</th>
 <th>source -6</th>
 <th>binary -6</th>
@@ -933,25 +1086,29 @@ against libdeflate measured in its own binary, so they compare across the two ru
 </thead>
 <tbody>
 <tr>
-<td><strong>upigz kernel, unchecked build</strong></td>
+<td><strong>upigz kernel</strong></td>
+<td>unchecked</td>
 <td><strong>1.000</strong> [0.986, 1.014]</td>
 <td><strong>0.997</strong> [0.961, 1.034]</td>
 <td><strong>1.030</strong> [0.984, 1.078]</td>
 </tr>
 <tr>
-<td>upigz kernel, safe build (the default)</td>
+<td>upigz kernel</td>
+<td>safe (default)</td>
 <td>1.102 [1.086, 1.119]</td>
 <td>1.162 [1.112, 1.214]</td>
 <td>1.179 [1.096, 1.267]</td>
 </tr>
 <tr>
-<td>ISA-L 2.31</td>
+<td>ISA-L 2.31 (first race)</td>
+<td>—</td>
 <td>1.172</td>
 <td>1.138</td>
 <td>1.149</td>
 </tr>
 <tr>
-<td>zlib-rs 0.6.8</td>
+<td>zlib-rs 0.6.8 (first race)</td>
+<td>—</td>
 <td>1.366</td>
 <td>1.410</td>
 <td>1.391</td>
@@ -1002,231 +1159,269 @@ binary):</p>
 <td>1.06 / 1.08 / 1.14 (noisy run)</td>
 </tr>
 <tr>
-<td><strong>one <code>bzhi</code> for the extra bits</strong> (#16; the host restarted, so a fresh baseline: 1.079 / 1.098 / 1.113)</td>
+<td><strong>one <code>bzhi</code> for the extra bits</strong> (<code>#16</code>; post-restart baseline: 1.079 / 1.098 / 1.113)</td>
 <td><strong>1.000 / 0.997 / 1.030</strong></td>
 </tr>
 </tbody>
 </table>
-<h2 id="what-the-i9-run-will-decide">What the i9 run will decide<a class="headerlink" href="#what-the-i9-run-will-decide" title="Permanent link">&para;</a></h2>
-<p>Everything above is from a 4-vCPU VM, where rapidgzip scales poorly. The i9-10900K workstation
-(10 cores, 20 threads, dual-channel DDR4) decides, through a recipe whose decision rule is
-registered before its data. The first recipe races upigz against rapidgzip at the same thread
-counts, and against igzip, on the single-member Wikidata file. It will settle two questions:</p>
+<h2 id="physical-i9-qualification-status">Physical i9 qualification status<a class="headerlink" href="#physical-i9-qualification-status" title="Permanent link">&para;</a></h2>
+<p>Everything above is from a 4-vCPU cloud VM, where rapidgzip scales poorly. The physical
+i9-10900K workstation (10 cores, 20 threads, dual-channel DDR4) decides rankings and defaults
+through registered recipes (<a href="https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/README.md">the research charter</a>):</p>
 <ul>
-<li><strong>Does the lead hold with more cores?</strong> On the VM upigz -P4 took 0.677× rapidgzip -P4's time.
-  At 8 and 10 threads both decoders are expected to approach the memory bandwidth limit, and
-  rapidgzip's design writes and rereads 16-bit symbols for every output byte.</li>
-<li><strong>Where does upigz's own scaling stop?</strong> The thread sweep shows the knee, and with it whether
-  the next lever is the 16-bit pass-1 kernel or memory traffic: the re-decode bet in the
-  <a href="https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/FRONTIER.md">research charter's frontier</a>.</li>
+<li><strong><code>bench-i9-race</code> (<code>REFUSED</code> before timing).</strong> Registered in
+  <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-i9-race-registration.md">the i9 race's registration</a>.
+  Attempt <code>20261122T160855Z</code> on
+  <a href="https://github.com/lmmx/upigz/tree/66172b7e6474f88fcaad254f0eb663a89d81fdcb/i9-race"><code>evidence</code></a>
+  (SHA-256 <code>12902a786ad8428f…</code>) was <strong><code>REFUSED</code></strong> because the build unconditionally required
+  <code>isa-l/igzip_lib.h</code>. Zero timed rounds exist.</li>
+<li><strong>First i9 qualification screen (<code>INVALID</code>).</strong> Attempt <code>20261227T002842Z</code> on
+  <a href="https://github.com/lmmx/upigz/tree/3a53669aa42ea799c36e15e253e53deb7fa20e55/i9-qual"><code>evidence</code></a>
+  (SHA-256 <code>679d950ef4713801…</code>) scored <strong><code>INVALID_AA_NOISE_GATE</code></strong> on both tracks (6/16 streaming
+  and 14/64 fresh A/A cells failed; 545/545 adversarial checks passed). That verdict stands.</li>
+<li><strong>Overnight i9 qualification (<code>VALID_PASS</code>, single layout).</strong> Attempt <code>20261227T013206Z</code> on
+  <a href="https://github.com/lmmx/upigz/tree/832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba/i9-qual-overnight"><code>evidence</code></a>
+  (SHA-256 <code>4ae1d2df8426e400…</code>, <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md">result journal</a>)
+  passed with 80/80 A/A in <code>[0.987, 1.012]</code> and 545/545 exact checks, with streaming (<code>call_ms</code>),
+  fresh <code>call_ms</code>, and fresh <code>drop_inc_ms</code> reported separately. M3a's variability persists in
+  8/48 cells, all arms ran from one binary/process (single code layout), and <code>source 4T</code> saw a
+  <code>powersave</code> clock dip. Explore the full figures on
+  <a href="history/#physical-i9-qualification-status">History → Physical i9 qualification status</a>.</li>
+<li><strong>Stronger <code>#30</code> qualification (<code>bench-i9-physical</code>, running — not a result).</strong> Started
+  <code>2026-12-27T05:58:36Z</code> at <code>93cec9df</code> (<a href="https://github.com/lmmx/upigz/pull/30">PR #30</a>: fresh
+  process per sample, two code layouts, balanced cycles, 67,536 timed processes). No data exists yet.</li>
+<li><strong>Forecasts and dry runs are not results.</strong> Analytical W3/W5 cost-model forecasts and cloud VM
+  functional dry runs on <code>research/*</code> branches are excluded from all benchmark charts and tables.</li>
 </ul>
-<p>The recipe is registered, with its rule, in <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-i9-race-registration.md">the i9 race's registration</a>: <code>just submit bench-i9-race</code>, judged by <code>bench/i9_race.py</code>. It is VALID PASS if the 95% interval of time(upigz-P10) / time(rapidgzip-P10) lies wholly below 1.00, with an A/A control inside [0.95, 1.05]. It is queued for the workstation, and its result will be posted here.</p>
-<h2 id="earlier-the-first-kernel-and-the-field">Earlier: the first kernel and the field<a class="headerlink" href="#earlier-the-first-kernel-and-the-field" title="Permanent link">&para;</a></h2>
-<p>These are from <a href="../journal/interleaved-inflate/">the first entry</a>, before the kernel above: <code>ours-k1</code> is the first probe decoder.</p>
+<h2 id="earlier-the-first-kernel-and-multi-member-baselines">Earlier: the first kernel and multi-member baselines<a class="headerlink" href="#earlier-the-first-kernel-and-multi-member-baselines" title="Permanent link">&para;</a></h2>
+<p>These are from <a href="../journal/interleaved-inflate/">the first entry</a>, before the kernel above:
+<code>ours-k1</code> is the first probe decoder. <strong>Single-member (<code>-6</code>, <code>-9</code>) and multi-member (<code>m1M</code>,
+<code>BGZF</code>) workloads are kept separate in every table.</strong></p>
 <p>In memory (raw DEFLATE, time vs libdeflate; GB/s for libdeflate):</p>
 <table>
 <thead>
 <tr>
 <th>file</th>
-<th>libdeflate GB/s</th>
-<th>zlib-rs</th>
-<th>zlib-ng</th>
-<th>ours-k1</th>
-<th>miniz_oxide</th>
+<th>layout</th>
+<th style="text-align: right;">libdeflate GB/s</th>
+<th style="text-align: right;">zlib-rs</th>
+<th style="text-align: right;">zlib-ng</th>
+<th style="text-align: right;">ours-k1</th>
+<th style="text-align: right;">miniz_oxide</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>wikidata -6</td>
-<td>1.131</td>
-<td>1.35</td>
-<td>1.43</td>
-<td>1.81</td>
-<td>1.86</td>
+<td>single member</td>
+<td style="text-align: right;">1.131</td>
+<td style="text-align: right;">1.35</td>
+<td style="text-align: right;">1.43</td>
+<td style="text-align: right;">1.81</td>
+<td style="text-align: right;">1.86</td>
 </tr>
 <tr>
 <td>wikidata -9</td>
-<td>1.174</td>
-<td>1.40</td>
-<td>1.47</td>
-<td>1.86</td>
-<td>1.89</td>
+<td>single member</td>
+<td style="text-align: right;">1.174</td>
+<td style="text-align: right;">1.40</td>
+<td style="text-align: right;">1.47</td>
+<td style="text-align: right;">1.86</td>
+<td style="text-align: right;">1.89</td>
 </tr>
 <tr>
 <td>wikidata m1M</td>
-<td>1.210</td>
-<td>1.33</td>
-<td>1.46</td>
-<td>1.75</td>
-<td>1.88</td>
+<td>multi-member (1 MiB)</td>
+<td style="text-align: right;">1.210</td>
+<td style="text-align: right;">1.33</td>
+<td style="text-align: right;">1.46</td>
+<td style="text-align: right;">1.75</td>
+<td style="text-align: right;">1.88</td>
 </tr>
 <tr>
 <td>wikidata BGZF</td>
-<td>1.053</td>
-<td>1.38</td>
-<td>1.43</td>
-<td>1.79</td>
-<td>1.98</td>
+<td>multi-member (64 KiB)</td>
+<td style="text-align: right;">1.053</td>
+<td style="text-align: right;">1.38</td>
+<td style="text-align: right;">1.43</td>
+<td style="text-align: right;">1.79</td>
+<td style="text-align: right;">1.98</td>
 </tr>
 <tr>
 <td>source -6</td>
-<td>0.686</td>
-<td>1.36</td>
-<td>1.52</td>
-<td>1.74</td>
-<td>2.02</td>
+<td>single member</td>
+<td style="text-align: right;">0.686</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">1.52</td>
+<td style="text-align: right;">1.74</td>
+<td style="text-align: right;">2.02</td>
 </tr>
 <tr>
 <td>source -9</td>
-<td>0.683</td>
-<td>1.36</td>
-<td>1.57</td>
-<td>1.76</td>
-<td>2.09</td>
+<td>single member</td>
+<td style="text-align: right;">0.683</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">1.57</td>
+<td style="text-align: right;">1.76</td>
+<td style="text-align: right;">2.09</td>
 </tr>
 <tr>
 <td>source m1M</td>
-<td>0.692</td>
-<td>1.32</td>
-<td>1.47</td>
-<td>1.72</td>
-<td>2.00</td>
+<td>multi-member (1 MiB)</td>
+<td style="text-align: right;">0.692</td>
+<td style="text-align: right;">1.32</td>
+<td style="text-align: right;">1.47</td>
+<td style="text-align: right;">1.72</td>
+<td style="text-align: right;">2.00</td>
 </tr>
 <tr>
 <td>source BGZF</td>
-<td>0.632</td>
-<td>1.34</td>
-<td>1.45</td>
-<td>1.64</td>
-<td>1.89</td>
+<td>multi-member (64 KiB)</td>
+<td style="text-align: right;">0.632</td>
+<td style="text-align: right;">1.34</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">1.64</td>
+<td style="text-align: right;">1.89</td>
 </tr>
 <tr>
 <td>binary -6</td>
-<td>0.574</td>
-<td>1.37</td>
-<td>1.49</td>
-<td>1.67</td>
-<td>2.02</td>
+<td>single member</td>
+<td style="text-align: right;">0.574</td>
+<td style="text-align: right;">1.37</td>
+<td style="text-align: right;">1.49</td>
+<td style="text-align: right;">1.67</td>
+<td style="text-align: right;">2.02</td>
 </tr>
 <tr>
 <td>binary -9</td>
-<td>0.574</td>
-<td>1.39</td>
-<td>1.48</td>
-<td>1.72</td>
-<td>1.93</td>
+<td>single member</td>
+<td style="text-align: right;">0.574</td>
+<td style="text-align: right;">1.39</td>
+<td style="text-align: right;">1.48</td>
+<td style="text-align: right;">1.72</td>
+<td style="text-align: right;">1.93</td>
 </tr>
 <tr>
 <td>binary m1M</td>
-<td>0.583</td>
-<td>1.33</td>
-<td>1.40</td>
-<td>1.62</td>
-<td>1.96</td>
+<td>multi-member (1 MiB)</td>
+<td style="text-align: right;">0.583</td>
+<td style="text-align: right;">1.33</td>
+<td style="text-align: right;">1.40</td>
+<td style="text-align: right;">1.62</td>
+<td style="text-align: right;">1.96</td>
 </tr>
 <tr>
 <td>binary BGZF</td>
-<td>0.553</td>
-<td>1.37</td>
-<td>1.45</td>
-<td>1.61</td>
-<td>1.97</td>
+<td>multi-member (64 KiB)</td>
+<td style="text-align: right;">0.553</td>
+<td style="text-align: right;">1.37</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">1.61</td>
+<td style="text-align: right;">1.97</td>
 </tr>
 </tbody>
 </table>
-<p>The command-line tools, end to end (page-cache read, inflate, CRC, write to /dev/null), GB/s,
+<p>Command-line tools, end to end (page-cache read, inflate, CRC, write to <code>/dev/null</code>), GB/s,
 8 paired rounds (<code>scripts/cli_ab.py</code>):</p>
 <table>
 <thead>
 <tr>
 <th>file</th>
-<th>igzip (ISA-L 2.31)</th>
-<th>libdeflate-gunzip</th>
-<th>rapidgzip -P1</th>
-<th>rapidgzip -P4</th>
-<th>pigz</th>
-<th>gzip</th>
+<th>layout</th>
+<th style="text-align: right;">igzip (ISA-L 2.31)</th>
+<th style="text-align: right;">libdeflate-gunzip</th>
+<th style="text-align: right;">rapidgzip -P1</th>
+<th style="text-align: right;">rapidgzip -P4</th>
+<th style="text-align: right;">pigz</th>
+<th style="text-align: right;">gzip</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>wikidata -6</td>
-<td><strong>0.821</strong></td>
-<td>0.671</td>
-<td>0.497</td>
-<td>0.540</td>
-<td>0.346</td>
-<td>0.198</td>
+<td>single member</td>
+<td style="text-align: right;"><strong>0.821</strong></td>
+<td style="text-align: right;">0.671</td>
+<td style="text-align: right;">0.497</td>
+<td style="text-align: right;">0.540</td>
+<td style="text-align: right;">0.346</td>
+<td style="text-align: right;">0.198</td>
 </tr>
 <tr>
 <td>source -6</td>
-<td>0.539</td>
-<td>0.469</td>
-<td>0.387</td>
-<td><strong>0.590</strong></td>
-<td>0.209</td>
-<td>0.137</td>
+<td>single member</td>
+<td style="text-align: right;">0.539</td>
+<td style="text-align: right;">0.469</td>
+<td style="text-align: right;">0.387</td>
+<td style="text-align: right;"><strong>0.590</strong></td>
+<td style="text-align: right;">0.209</td>
+<td style="text-align: right;">0.137</td>
 </tr>
 <tr>
 <td>binary -6</td>
-<td>0.469</td>
-<td>0.416</td>
-<td>0.353</td>
-<td><strong>0.488</strong></td>
-<td>0.186</td>
-<td>0.128</td>
+<td>single member</td>
+<td style="text-align: right;">0.469</td>
+<td style="text-align: right;">0.416</td>
+<td style="text-align: right;">0.353</td>
+<td style="text-align: right;"><strong>0.488</strong></td>
+<td style="text-align: right;">0.186</td>
+<td style="text-align: right;">0.128</td>
 </tr>
 <tr>
 <td>wikidata BGZF</td>
-<td>0.856</td>
-<td><strong>1.060</strong></td>
-<td>0.513</td>
-<td>0.883</td>
-<td>0.324</td>
-<td>0.198</td>
+<td>multi-member (64 KiB)</td>
+<td style="text-align: right;">0.856</td>
+<td style="text-align: right;"><strong>1.060</strong></td>
+<td style="text-align: right;">0.513</td>
+<td style="text-align: right;">0.883</td>
+<td style="text-align: right;">0.324</td>
+<td style="text-align: right;">0.198</td>
 </tr>
 <tr>
 <td>wikidata m1M</td>
-<td>1.041</td>
-<td><strong>1.143</strong></td>
-<td>0.552</td>
-<td>1.034</td>
-<td>0.375</td>
-<td>0.206</td>
+<td>multi-member (1 MiB)</td>
+<td style="text-align: right;">1.041</td>
+<td style="text-align: right;"><strong>1.143</strong></td>
+<td style="text-align: right;">0.552</td>
+<td style="text-align: right;">1.034</td>
+<td style="text-align: right;">0.375</td>
+<td style="text-align: right;">0.206</td>
 </tr>
 </tbody>
 </table>
-<p>Across cores, in memory, 1 MiB members dealt round-robin to threads:</p>
+<p><strong><code>libdeflate</code> across cores on independent 1 MiB members</strong> (in memory, multi-member round-robin —
+not speculative single-member decoding):</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>t1</th>
-<th>t2</th>
-<th>t3</th>
-<th>t4</th>
+<th style="text-align: right;">t1</th>
+<th style="text-align: right;">t2</th>
+<th style="text-align: right;">t3</th>
+<th style="text-align: right;">t4</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>wikidata GB/s</td>
-<td>1.158</td>
-<td>2.103</td>
-<td><strong>3.231</strong></td>
-<td>2.746</td>
+<td>wikidata m1M (GB/s)</td>
+<td style="text-align: right;">1.158</td>
+<td style="text-align: right;">2.103</td>
+<td style="text-align: right;"><strong>3.231</strong></td>
+<td style="text-align: right;">2.746</td>
 </tr>
 <tr>
-<td>binary GB/s</td>
-<td>0.593</td>
-<td>1.123</td>
-<td>1.502</td>
-<td>1.633</td>
+<td>binary m1M (GB/s)</td>
+<td style="text-align: right;">0.593</td>
+<td style="text-align: right;">1.123</td>
+<td style="text-align: right;">1.502</td>
+<td style="text-align: right;">1.633</td>
 </tr>
 </tbody>
 </table>
 <h2 id="interleaving-within-a-thread-closed">Interleaving within a thread (closed)<a class="headerlink" href="#interleaving-within-a-thread-closed" title="Permanent link">&para;</a></h2>
-<p>Decoding K independent members round-robin in one thread, as time vs <code>ours-k1</code> (below 1 is
-faster). It doesn't pay on real data. From <a href="../journal/interleaved-inflate/">the first entry</a>.</p>
+<p>Decoding <code>K</code> independent multi-member streams round-robin in one thread, as time vs <code>ours-k1</code>
+(below <code>1.000</code> is faster). It doesn't pay on real data. From
+<a href="../journal/interleaved-inflate/">the first entry</a>.</p>
 <table>
 <thead>
 <tr>
@@ -1317,37 +1512,37 @@ faster). It doesn't pay on real data. From <a href="../journal/interleaved-infla
 <thead>
 <tr>
 <th></th>
-<th>symbols/byte</th>
-<th>literal share of symbols</th>
-<th>bytes from matches</th>
-<th>mean match len</th>
-<th>dist &lt;8</th>
+<th style="text-align: right;">symbols/byte</th>
+<th style="text-align: right;">literal share of symbols</th>
+<th style="text-align: right;">bytes from matches</th>
+<th style="text-align: right;">mean match len</th>
+<th style="text-align: right;">dist &lt;8</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Wikidata</td>
-<td><strong>0.121</strong></td>
-<td>0.695</td>
-<td>91.6%</td>
-<td>24.7</td>
-<td>1.4%</td>
+<td style="text-align: right;"><strong>0.121</strong></td>
+<td style="text-align: right;">0.695</td>
+<td style="text-align: right;">91.6%</td>
+<td style="text-align: right;">24.7</td>
+<td style="text-align: right;">1.4%</td>
 </tr>
 <tr>
 <td>source</td>
-<td>0.237</td>
-<td>0.623</td>
-<td>85.3%</td>
-<td>9.6</td>
-<td>3.2%</td>
+<td style="text-align: right;">0.237</td>
+<td style="text-align: right;">0.623</td>
+<td style="text-align: right;">85.3%</td>
+<td style="text-align: right;">9.6</td>
+<td style="text-align: right;">3.2%</td>
 </tr>
 <tr>
 <td>binary</td>
-<td>0.249</td>
-<td>0.642</td>
-<td>84.0%</td>
-<td>9.4</td>
-<td>3.0%</td>
+<td style="text-align: right;">0.249</td>
+<td style="text-align: right;">0.642</td>
+<td style="text-align: right;">84.0%</td>
+<td style="text-align: right;">9.4</td>
+<td style="text-align: right;">3.0%</td>
 </tr>
 </tbody>
 </table>
@@ -1481,7 +1676,7 @@ faster). It doesn't pay on real data. From <a href="../journal/interleaved-infla
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=0fda0ae05695"></script>
+        <script src="../assets/javascripts/bench.js?v=10337d561a8d"></script>
       
     
   </body>

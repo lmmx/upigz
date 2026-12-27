@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="upigz beside other gzip decoders on master's latest CI benchmark run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired ratios and 95% intervals.">
+        <meta name="description" content="upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals.">
       
       
         <meta name="author" content="Louis Maddox">
@@ -66,11 +66,11 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=0fda0ae05695">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=10337d561a8d">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=0fda0ae05695">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=10337d561a8d">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=0fda0ae05695">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=10337d561a8d">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -82,11 +82,11 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="upigz">
   <meta property="og:title" content="Alternatives">
-  <meta property="og:description" content="upigz beside other gzip decoders on master's latest CI benchmark run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired ratios and 95% intervals.">
+  <meta property="og:description" content="upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals.">
   <meta property="og:url" content="https://lmmx.github.io/upigz/benchmarks/alternatives/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Alternatives">
-  <meta name="twitter:description" content="upigz beside other gzip decoders on master's latest CI benchmark run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired ratios and 95% intervals.">
+  <meta name="twitter:description" content="upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals.">
 
   </head>
   
@@ -834,49 +834,63 @@
 <div data-src="../../assets/alternatives.json" id="alternatives-hero">
 <p>Loading the chart…</p>
 </div>
-<p>upigz beside other gzip decoders on master's latest recorded commit, decoded in the same
-rounds on one GitHub runner (<a href="../history/">History</a> has the method). A ratio above 1× is the
-alternative taking longer (or more memory) than upigz at the same thread count.</p>
+<p>upigz's <strong>safe default build</strong> beside other gzip decoders on master's latest recorded commit,
+decoded in the same shuffled rounds on one GitHub Actions runner (<a href="../history/">History</a> has the
+method). The workload is one gzip member: <code>wd-256.json.gz</code> (256 MiB decoded, <code>gzip -6 -n</code>,
+SHA-256 checked before timing). A ratio above <code>1×</code> means the alternative takes longer (or more
+peak memory) than upigz at that requested thread count.</p>
 <table>
 <thead>
 <tr>
 <th>decoder</th>
 <th>what runs</th>
-<th>threads</th>
+<th>threading and check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>upigz (reference)</td>
+<td>safe default <code>cargo build --release</code>: <code>upigz zcat file T 1024</code></td>
+<td>1t: fresh whole-output buffer, 1 thread (since <code>#21</code>); 2t/4t: <code>par::stream</code>, <code>T</code> workers + 1 coordinator; checks CRC-32 and ISIZE</td>
+</tr>
+<tr>
 <td>rapidgzip</td>
 <td>0.16.2, from PyPI: <code>rapidgzip -P T --verify -dc</code></td>
-<td>chunk-parallel</td>
+<td>chunk-parallel; <code>--verify</code> checks CRC of decoded output, but exits <code>0</code> on truncated input (<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-truncation.md">truncation journal</a>)</td>
 </tr>
 <tr>
 <td>igzip</td>
-<td>ISA-L 2.31's command-line tool: <code>igzip -dc</code></td>
-<td>single-threaded</td>
+<td>ISA-L's command-line tool: <code>igzip -dc</code></td>
+<td>single-threaded; checks CRC-32 and exits non-zero on truncation</td>
 </tr>
 <tr>
 <td>libdeflate</td>
-<td><code>libdeflate-gunzip -c</code> (Ubuntu's libdeflate-tools)</td>
-<td>single-threaded</td>
+<td><code>libdeflate-gunzip -c</code> (Ubuntu's <code>libdeflate-tools</code>)</td>
+<td>single-threaded; checks CRC-32</td>
 </tr>
 <tr>
 <td>pigz</td>
-<td><code>pigz -dc</code> (its decode is one thread, with reading, writing and the check in others)</td>
-<td>single-threaded</td>
+<td><code>pigz -dc</code></td>
+<td>single-threaded inflate, with reading, writing and CRC check in helper threads</td>
 </tr>
 <tr>
 <td>gzip</td>
 <td>GNU gzip: <code>gzip -dc</code></td>
-<td>single-threaded</td>
+<td>single-threaded; checks CRC-32 and exits non-zero on truncation</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Single-threaded decoders run at 1 thread only.</strong> At 2 and 4 threads only upigz and
-rapidgzip run.</p>
-<p><strong>These are a runner's figures, not a ranking.</strong> The research host's and the i9's figures
-are on the <a href="../">Benchmarks</a> page; a ranking is decided on the i9-10900K.</p>
+<ul>
+<li><strong>Single-threaded decoders run at 1 thread only.</strong> At 2 and 4 requested threads, only upigz and
+  rapidgzip are measured.</li>
+<li><strong>Peak RSS reflects output mode.</strong> At 1 thread (from PR <code>#21</code> onward), upigz allocates a fresh
+  whole-output buffer (<code>want_len + 128 KiB</code>, ~553 MB RSS on <code>wd-256</code>). At 2 and 4 threads,
+  <code>par::stream</code> bounds chunks in flight at <code>T + 2</code> (~189–261 MB RSS, with the 40 MB compressed
+  input read upfront).</li>
+<li><strong>These are one cloud runner's figures, not a ranking.</strong> The 4-vCPU research-host races are on
+  <a href="../">Benchmarks</a>; rankings and defaults are decided on the physical i9-10900K
+  (<a href="../history/#physical-i9-qualification-status">physical i9 qualification status</a>).</li>
+</ul>
 <p>The latest record: <a href="https://github.com/lmmx/upigz/commit/7e092a6ea42377f0f127aa970f9f35c1b10dabfc"><code>7e092a6</code></a> (2026-11-22).</p>
 <p><strong>bench 1.0.0</strong>, 10 rounds, on AMD EPYC 7763 64-Core Processor (4 cores) · <a href="https://github.com/lmmx/upigz/actions/runs/45063025782">run</a>. Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).</p>
 <p>Versions: rustc 1.99.1, rapidgzip 0.16.2, igzip 2.31.1, libdeflate 1.23, pigz 2.8, gzip 1.14.</p>
@@ -1123,7 +1137,7 @@ are on the <a href="../">Benchmarks</a> page; a ranking is decided on the i9-109
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=0fda0ae05695"></script>
+        <script src="../../assets/javascripts/bench.js?v=10337d561a8d"></script>
       
     
   </body>

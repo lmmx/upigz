@@ -14,9 +14,9 @@ https://lmmx.github.io/upigz/.
 
 ## Benchmarks
 
-- [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>): upigz's figures so far, from the research host: the parallel single-member decoder against rapidgzip and igzip, and the single-thread kernel against libdeflate.
-- [History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>): upigz's decoding speed, CPU time and peak memory, commit by commit on master: the CI benchmark's absolute figures on one runner CPU model at a time.
-- [Alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>): upigz beside other gzip decoders on master's latest CI benchmark run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired ratios and 95% intervals.
+- [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>): Research-host (4-vCPU cloud VM) baselines for upigz: parallel single-member Wikidata and zbMATH races, single-thread kernel parity, and physical i9 qualification status.
+- [History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>): upigz's CI benchmark history (chained paired PR changes and runner-specific absolutes) plus physical i9-10900K qualification results and status.
+- [Alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>): upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals.
 
 ## Journals
 

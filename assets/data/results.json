@@ -54,7 +54,9 @@
         "hi": 0.792,
         "rounds": 6
       }
-    }
+    },
+    "build": "unchecked",
+    "output_mode": "streaming zcat to /dev/null (compressed file read upfront; CRC-32 + ISIZE checked)"
   },
   "parallel_safe": {
     "source": "runs/race-safe.txt",
@@ -81,6 +83,97 @@
         "lo": 0.658,
         "hi": 0.793,
         "rounds": 6
+      }
+    },
+    "build": "safe vs unchecked",
+    "output_mode": "streaming zcat to /dev/null (compressed file read upfront; CRC-32 + ISIZE checked)"
+  },
+  "zbmath": {
+    "source": "runs/zbmath-race.txt",
+    "reference": "rapidgzip-P4",
+    "bytes": 10765271040,
+    "host_note": "research host (post-restart): shared 4-vCPU cloud VM, no PMU; indicative only",
+    "output_mode": "streaming zcat to /dev/null (compressed 1.62 GB file read upfront; CRC-32 + ISIZE mod 2\u00b3\u00b2 checked)",
+    "arms": {
+      "igzip-1t": {
+        "gbps": 1.449,
+        "ratio": 0.788,
+        "lo": 0.753,
+        "hi": 0.824,
+        "ratio_vs_igzip": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "cpu_s": 7.4,
+        "rss_mib": 13.4,
+        "rounds": 6,
+        "build": null,
+        "requested_threads": 1
+      },
+      "rapidgzip-P1": {
+        "gbps": 1.216,
+        "ratio": 0.929,
+        "lo": 0.91,
+        "hi": 0.949,
+        "ratio_vs_igzip": [
+          1.18,
+          1.139,
+          1.222
+        ],
+        "cpu_s": 8.7,
+        "rss_mib": 146.5,
+        "rounds": 6,
+        "build": null,
+        "requested_threads": 1
+      },
+      "rapidgzip-P4": {
+        "gbps": 1.123,
+        "ratio": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "ratio_vs_igzip": [
+          1.269,
+          1.214,
+          1.327
+        ],
+        "cpu_s": 33.7,
+        "rss_mib": 596.2,
+        "rounds": 6,
+        "build": null,
+        "requested_threads": 4
+      },
+      "upigz-P4": {
+        "gbps": 1.487,
+        "ratio": 0.766,
+        "lo": 0.743,
+        "hi": 0.788,
+        "ratio_vs_igzip": [
+          0.972,
+          0.951,
+          0.993
+        ],
+        "cpu_s": 26.1,
+        "rss_mib": 1882.3,
+        "rounds": 6,
+        "build": "safe",
+        "requested_threads": 4
+      },
+      "upigz-unchecked-P4": {
+        "gbps": 1.645,
+        "ratio": 0.695,
+        "lo": 0.678,
+        "hi": 0.713,
+        "ratio_vs_igzip": [
+          0.883,
+          0.859,
+          0.907
+        ],
+        "cpu_s": 23.4,
+        "rss_mib": 1882.3,
+        "rounds": 6,
+        "build": "unchecked",
+        "requested_threads": 4
       }
     }
   },
