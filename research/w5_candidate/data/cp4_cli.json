@@ -1,0 +1,248 @@
+{
+  "note": "Minimal standalone child Python launcher via os.wait4 (zero heavy imports; stdout -> /dev/null). Indicative VM only.",
+  "corpora": {
+    "wd-256": {
+      "igzip": {
+        "wall_ms_med": 428.519,
+        "gbs": 0.626,
+        "maxrss_mib_med": 9.38
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 501.988,
+        "gbs": 0.535,
+        "maxrss_mib_med": 294.74
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 429.03,
+        "gbs": 0.626,
+        "maxrss_mib_med": 79.41
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 508.825,
+        "gbs": 0.527,
+        "maxrss_mib_med": 106.48
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 394.384,
+        "gbs": 0.681,
+        "maxrss_mib_med": 137.52
+      }
+    },
+    "wd-64": {
+      "igzip": {
+        "wall_ms_med": 105.636,
+        "gbs": 0.635,
+        "maxrss_mib_med": 9.38
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 233.977,
+        "gbs": 0.287,
+        "maxrss_mib_med": 74.23
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 114.151,
+        "gbs": 0.588,
+        "maxrss_mib_med": 22.18
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 131.345,
+        "gbs": 0.511,
+        "maxrss_mib_med": 53.33
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 119.524,
+        "gbs": 0.561,
+        "maxrss_mib_med": 67.85
+      }
+    },
+    "source-32": {
+      "igzip": {
+        "wall_ms_med": 54.517,
+        "gbs": 0.658,
+        "maxrss_mib_med": 9.38
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 78.671,
+        "gbs": 0.456,
+        "maxrss_mib_med": 41.03
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 62.364,
+        "gbs": 0.576,
+        "maxrss_mib_med": 15.49
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 106.843,
+        "gbs": 0.336,
+        "maxrss_mib_med": 31.77
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 99.722,
+        "gbs": 0.36,
+        "maxrss_mib_med": 65.04
+      }
+    },
+    "binary-32": {
+      "igzip": {
+        "wall_ms_med": 110.048,
+        "gbs": 0.307,
+        "maxrss_mib_med": 9.38
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 131.66,
+        "gbs": 0.256,
+        "maxrss_mib_med": 46.75
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 160.541,
+        "gbs": 0.21,
+        "maxrss_mib_med": 30.8
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 153.526,
+        "gbs": 0.22,
+        "maxrss_mib_med": 41.92
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 143.323,
+        "gbs": 0.235,
+        "maxrss_mib_med": 70.96
+      }
+    },
+    "heldout-docs": {
+      "igzip": {
+        "wall_ms_med": 74.825,
+        "gbs": 0.451,
+        "maxrss_mib_med": 9.38
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 90.139,
+        "gbs": 0.374,
+        "maxrss_mib_med": 48.77
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 92.169,
+        "gbs": 0.366,
+        "maxrss_mib_med": 35.04
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 120.683,
+        "gbs": 0.279,
+        "maxrss_mib_med": 48.9
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 160.017,
+        "gbs": 0.211,
+        "maxrss_mib_med": 72.29
+      }
+    },
+    "heldout-elf-l9": {
+      "igzip": {
+        "wall_ms_med": 67.107,
+        "gbs": 0.381,
+        "maxrss_mib_med": 9.38
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 71.006,
+        "gbs": 0.36,
+        "maxrss_mib_med": 33.04
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 77.797,
+        "gbs": 0.328,
+        "maxrss_mib_med": 19.36
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 83.377,
+        "gbs": 0.306,
+        "maxrss_mib_med": 31.73
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 88.796,
+        "gbs": 0.288,
+        "maxrss_mib_med": 53.14
+      }
+    },
+    "heldout-logs-l1": {
+      "igzip": {
+        "wall_ms_med": 52.236,
+        "gbs": 0.642,
+        "maxrss_mib_med": 9.38
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 67.391,
+        "gbs": 0.498,
+        "maxrss_mib_med": 40.55
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 75.253,
+        "gbs": 0.446,
+        "maxrss_mib_med": 19.02
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 71.19,
+        "gbs": 0.471,
+        "maxrss_mib_med": 37.77
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 94.892,
+        "gbs": 0.354,
+        "maxrss_mib_med": 58.88
+      }
+    },
+    "w3_source": {
+      "igzip": {
+        "wall_ms_med": 7.091,
+        "gbs": 0.201,
+        "maxrss_mib_med": 9.25
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 6.872,
+        "gbs": 0.207,
+        "maxrss_mib_med": 9.38
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 7.932,
+        "gbs": 0.179,
+        "maxrss_mib_med": 9.38
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 7.249,
+        "gbs": 0.196,
+        "maxrss_mib_med": 9.38
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 7.683,
+        "gbs": 0.185,
+        "maxrss_mib_med": 9.38
+      }
+    },
+    "w3_binary": {
+      "igzip": {
+        "wall_ms_med": 41.429,
+        "gbs": 0.421,
+        "maxrss_mib_med": 9.38
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 43.325,
+        "gbs": 0.402,
+        "maxrss_mib_med": 21.81
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 47.649,
+        "gbs": 0.366,
+        "maxrss_mib_med": 12.18
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 38.02,
+        "gbs": 0.458,
+        "maxrss_mib_med": 22.3
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 53.019,
+        "gbs": 0.329,
+        "maxrss_mib_med": 38.16
+      }
+    }
+  }
+}
