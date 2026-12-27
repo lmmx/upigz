@@ -1,0 +1,39 @@
+{
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "binary_sha256": "d2566e19797f72ddc44e44202c59d02f0dfebb474c0ca4412c0603ca12e5fe74",
+  "blocks": 48,
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1",
+  "flags": [
+    "rustc",
+    "--edition=2021",
+    "-C",
+    "target-cpu=x86-64-v3",
+    "-O"
+  ],
+  "host": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_max": "400000 100000",
+    "kernel": "6.18.64",
+    "l2_shared": {
+      "0": "0-1",
+      "1": "0-1",
+      "2": "2-3",
+      "3": "2-3",
+      "4": "4"
+    },
+    "os": "Linux",
+    "thp": "always [madvise] never"
+  },
+  "pin": "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64",
+  "script_sha256": "91785badef0aefb7c1379792bac7766ad9ee52552abaf4c26b939a2f08a98f1e",
+  "seed": 150185,
+  "sha256": "3899f33aed75376bfa31f338939352f81acfa410b641208dc0cf56a8c3f3aa4d",
+  "source_sha256": "76b09eef45be195a8b226a02af501032b2119f22f1b56394c238f31539b88b79",
+  "sys_sha256": "9a3a9ee0e2b9b25c04e6f740dd23aea5e8722ca1e591fe5729e39b47cceb9fc6"
+}

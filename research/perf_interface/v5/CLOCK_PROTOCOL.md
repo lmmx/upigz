@@ -72,3 +72,40 @@ Such an observation would implicate reporting time or a counter
 inconsistency. Compare the two join modes and preserve every sample.
 This is a measurement diagnostic only. No value enters pricing,
 changes a clock or changes the decoder under test.
+
+## Effect of observing a worker
+
+The Rust follow-up at CP49 produced low process CPU totals with either
+join mode. Four implicit-scope cases also exceeded the charge possible
+during the read delay. The original C test reads each worker’s CPU clocks
+inside the task. The Rust test only reads elapsed time there.
+
+To isolate that difference, use a [single C binary](checks/clock_effect.c).
+For each of 32 shuffled blocks (seed 150186), use a fresh process at
+each combination of one caller, one joined worker or four joined workers,
+and 2¹⁶, 2¹⁸, 2²⁰ or 2²² iterations per lane. Use the original C loop with
+two consecutive phases at half length. Verify each result. In all cases
+keep process CPU and elapsed clocks around both phases, and use monotonic
+timestamps immediately inside the worker to time each loop.
+
+Vary only additional worker observations around the loop in each phase.
+
+| Setting | Worker readings |
+|---|---|
+| none | Neither CPU clock |
+| entry | Thread CPU clock before |
+| exit | Thread CPU clock after |
+| thread | Thread CPU clock at both ends |
+| usage | Thread getrusage at both ends |
+| both | Thread getrusage and thread CPU clock at both ends |
+| process | Process CPU clock after |
+
+For each treatment report process CPU from getrusage, process CPU
+clock, whole child CPU from the parent, elapsed time and summed loop
+time. Compare each reading to the uninstrumented case within block.
+Use median paired differences in ms, with 95% percentile bounds from
+4,096 block resamples. A large rise in CPU reporting without a
+corresponding rise in elapsed or summed loop time would indicate that
+the act of observation affects the counter. This cannot establish the
+cause inside a particular kernel or estimate actual decoder CPU usage.
+Leave the raw decoder times untouched.
