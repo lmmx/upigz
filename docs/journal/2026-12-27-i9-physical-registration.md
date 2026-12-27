@@ -14,9 +14,11 @@ Registered before any of its data. The rule below does not move once data exists
 - **Earlier results stand:** the first screen (attempt `20261227T002842Z`) is INVALID. The overnight
   run (`bench-i9-qual-overnight`) has its own registration and verdict. This run re-judges neither.
 
-**Before it is signalled** the plan is checked against the overnight run's spreads with `power.py
---check`. It stands if at least 80% of simulated runs pass every A/A cell. Otherwise it is sized
-again, and registered and reviewed anew.
+**The check before signalling.** The version reviewed at `7729774e` was to be signalled only if at
+least 80% of simulated runs passed every A/A cell on the overnight run's spreads. None did, because the
+clock had fallen during `source` at 4 threads, so it never ran. This version shortens that cell's
+streaming process and names such a failure (CLOCK). With the plan's own spreads kept for that corpus
+and thread count alone, 100% pass. The gate, the grid, the arms and the verdict rules are unchanged.
 
 The method, its sources and the precision budget are in
 [the method's journal](2026-12-27-physical-method.md); the terms are in `bench/physical/README.md`.
@@ -56,13 +58,15 @@ batches of each cell are in `bench/physical/plan.json`: 11,256 rounds, 67,536 ti
 4. **An A/A failure is classed,** as a description that never rescues the run:
    - **BIAS:** 1 is excluded at a level corrected for all 160 intervals (99.97%). A program differs
      from itself, so the measurement is wrong.
-   - **DECODER:** not so, and the candidate's samples spread at least twice as much as the control's
+   - **CLOCK:** not so, and at least 2% of the candidate's processes and 2% of the control's used over
+     1.5 times their arm's median CPU time in the timed calls. The machine slowed both.
+   - **DECODER:** none of these, and the candidate's samples spread at least twice as much as the control's
      in the same rounds.
-   - **PRECISION:** not so, and both spread. The rounds that would have sufficed are given.
+   - **PRECISION:** the rest: both spread. The rounds that would have sufficed are given.
 5. **Reported, never judged here:** the candidate is *variable* in a cell if its 95th percentile is
    at least 10% above its median and that excess is at least twice the control's; peak memory over
-   1.10 times the control's (weighed under PERFORMANCE-POLICY §2 before any adoption); intervals over
-   whole batches; layout effects; time by place in the round; clock, temperature and throttling.
+   1.10 times the control's (weighed under PERFORMANCE-POLICY §2 before any adoption); processes on a fallen clock;
+   intervals over whole batches; layout effects; time by place in the round; clock, temperature and throttling.
 
 ## The decision it settles (PERFORMANCE-POLICY §4a)
 

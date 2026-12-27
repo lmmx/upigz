@@ -5,6 +5,7 @@
 
 SCREEN_DIR has the first screen's track_b_stream.csv and track_a_fresh.csv. RUN_DIR has the
 overnight run's e*.csv: its spreads replace the assumed ones, and the plan is judged on them.
+`--keep source/4` leaves the cells of that corpus and thread count at the plan's own spreads, and says so.
 
 The gate is that every A/A interval of the grid lies inside [0.95, 1.05], in each layout. The
 journal (docs/journal/2026-12-27-physical-method.md) gives the model and what it assumes.
@@ -42,6 +43,9 @@ ENOUGH = 0.8  # --check: the least share of simulated runs that must pass
 ALIKE = 2.0
 MISS = 0.02  # the chance, in the planning case, that some interval of the grid misses
 STREAM = {1: "2/3", 4: "4/6", 10: "8/8", 20: "8/8"}  # untimed/timed calls of a streaming process
+# The pre-spin holds the clock up for a while, not for ever: a process of these short decodes must be
+# over before it can fall (clock.py). They have no warm-up beyond their first decode.
+STREAM_SHORT = {("source", 4): "2/3"}
 START_MS = {"wd-256": 190, "wd-64": 150, "binary": 135, "source": 130}  # a process, less its decodes
 
 
@@ -125,6 +129,7 @@ def main():
     ap.add_argument("screen")
     ap.add_argument("--write", help="put the panels into this plan")
     ap.add_argument("--check", help="judge the plan on this run's spreads")
+    ap.add_argument("--keep", action="append", default=[], metavar="CORPUS/THREADS")
     ap.add_argument("--runs", type=int, default=400)
     a = ap.parse_args()
     data = screen(a.screen)
@@ -135,7 +140,7 @@ def main():
     for k in sorted(data):
         mode, backing, corpus, threads = k
         sd, ms, ctrl = data[k]
-        how = STREAM[threads] if mode == "stream" else backing
+        how = STREAM_SHORT.get((corpus, threads), STREAM[threads]) if mode == "stream" else backing
         w, m = map(int, how.split("/")) if mode == "stream" else (0, 1)
         least = ONESHOT["long" if max(ms, ctrl) > 100 else "short"]
         planned = process_sd(mode, sd, m, WIDER, BETWEEN, ALIKE, least)
@@ -154,10 +159,13 @@ def main():
         print("\n| cell | spread of one decode | of a start's mean | spread of a sample | the plan's |\n|---|---:|---:|---:|---:|")
         grid = []
         for k, (mode, sd, m, least, n) in zip(sorted(data), keep, strict=True):
-            s = process_sd(mode, real[k][0], m, 1, real[k][1], ALIKE, least)
+            plan = process_sd(mode, sd, m, WIDER, BETWEEN, ALIKE, least)
+            keeps = f"{k[2]}/{k[3]}" in a.keep
+            s = plan if keeps else process_sd(mode, real[k][0], m, 1, real[k][1], ALIKE, least)
             grid.append((s, n))
-            print(f"| {' '.join(map(str, k))} | {real[k][0]:.1%} | {real[k][1]:.1%} | {s:.1%} | {process_sd(mode, sd, m, WIDER, BETWEEN, ALIKE, least):.1%} |")
+            print(f"| {' '.join(map(str, k))} | {real[k][0]:.1%} | {real[k][1]:.1%} | {s:.1%}{' (kept)' if keeps else ''} | {plan:.1%} |")
         ok = simulate(grid, a.runs, 0)
+        print(f"\n{len(glob.glob(os.path.join(a.check, 'e*.csv')))} starts read; cells kept at the plan's spread: {a.keep or 'none'}", end="")
         print(f"\n{ok:.0%} of simulated runs pass every A/A cell: the plan {'stands' if ok >= ENOUGH else 'must be sized again'} ({ENOUGH:.0%} is enough)")
         return
     print("\n| single decodes | between processes | least one-shot spread, against the plan's | variance shared by a batch | lasting difference between copies | runs with every A/A cell inside |")

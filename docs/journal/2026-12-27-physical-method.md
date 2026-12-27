@@ -40,7 +40,7 @@ sized to meet it. Containing 1 is not required.
   at 10 threads took 1.08, 1.07, 1.03 and 1.02 times its median in rounds 0 to 3, and at 20
   threads on `wd-256` it took 40,789 page faults in round 0 and still 2,246 in round 5. The control was
   flat after round 0. So a one-shot process decodes once. A streaming one decodes 2, 4, 8 and 8 times
-  untimed at 1, 4, 10 and 20 threads, and then 3, 6, 8 and 8 times timed. At 10 and 20 threads this
+  untimed at 1, 4, 10 and 20 threads, and then 3, 6, 8 and 8 times timed (`source` at 4: 2 and 3). At 10 and 20 threads this
   is after the bulk of the warm-up; each process's untimed times are kept so that can be checked.
 - **The call and the release are timed apart** in the same process. Fresh output costs a page fault
   for each page, and its release costs an unmapping. Neither stands for the other.
@@ -126,7 +126,7 @@ processes and nearly the same times, and are not counted again.
 | stream 8/8 binary 10 | 5.5 / 10.3 | 5.9% | 6.7% | 144 | 24 | 4.1 |
 | stream 8/8 binary 20 | 5.4 / 10.3 | 4.6% | 6.1% | 120 | 20 | 3.4 |
 | stream 2/3 source 1 | 7.6 / 7.9 | 2.0% | 5.6% | 96 | 16 | 1.9 |
-| stream 4/6 source 4 | 3.7 / 4.2 | 2.2% | 5.3% | 96 | 16 | 1.9 |
+| stream 2/3 source 4 | 3.7 / 4.2 | 2.2% | 5.7% | 96 | 16 | 1.7 |
 | stream 8/8 source 10 | 3.0 / 3.3 | 5.3% | 6.4% | 120 | 20 | 2.5 |
 | stream 8/8 source 20 | 3.0 / 3.5 | 4.3% | 6.0% | 120 | 20 | 2.5 |
 | stream 2/3 wd-256 1 | 252.9 / 356.1 | 0.2% | 5.0% | 96 | 16 | 19.3 |
@@ -146,13 +146,13 @@ That is 11,256 rounds, 67,536 timed processes and about 5.2 hours.
 |---|---:|---:|---:|---:|---:|
 | 1 times | 3% | 0.8 times | 0% | 0% | 100% |
 | 1.5 times | 5% | 1 times | 0% | 0% | 99% |
-| 1.5 times | 5% | 1 times | 2% | 0% | 85% |
+| 1.5 times | 5% | 1 times | 2% | 0% | 84% |
 | 1.5 times | 5% | 1 times | 5% | 0% | 32% |
-| 1.5 times | 5% | 1 times | 0% | 1% | 96% |
+| 1.5 times | 5% | 1 times | 0% | 1% | 95% |
 | 1.5 times | 5% | 1 times | 0% | 2% | 45% |
 | 1.5 times | 6% | 1 times | 0% | 0% | 93% |
-| 1.5 times | 7% | 1 times | 0% | 0% | 65% |
-| 2 times | 5% | 1 times | 0% | 0% | 81% |
+| 1.5 times | 7% | 1 times | 0% | 0% | 64% |
+| 2 times | 5% | 1 times | 0% | 0% | 80% |
 | 1.5 times | 5% | 1.25 times | 0% | 0% | 67% |
 | 1.5 times | 5% | 1.5 times | 0% | 0% | 5% |
 | 2 times | 6% | 1.25 times | 2% | 1% | 1% |
@@ -170,18 +170,76 @@ break it:
 **Layout** costs no precision, because each layout is compared with itself. It costs samples: two
 layouts double the run.
 
-**The check before signalling.** `power.py --check` puts the overnight run's own spreads, within and
-between starts, in place of the assumed ones for every cell, and keeps the least spread of a one-shot
-process. The plan stands if at least 80% of simulated runs then pass every A/A cell. If not, it is
-sized again from those spreads, registered and reviewed before any data. That run's arms share a
-process, so it tests the streaming cells directly, and a fresh process's first decode only in part.
+## The check before signalling, and what it changed
+
+`power.py --check` puts the overnight run's own spreads, within and between starts, in place of the
+assumed ones for every cell, and keeps the least spread of a one-shot process. The plan had to pass
+every A/A cell in at least 80% of simulated runs. That run (`20261227T013206Z`, evidence `832366c2`,
+all 288 starts of 36 epochs) is VALID by its own rule.
+
+**The plan reviewed at `7729774e` failed: 0%.** It was never signalled. 45 of the 48 cells were at or
+inside the plan's spread. The other three were `source` at 4 threads, where starts differed by 14 to
+48%: for long stretches every arm alike took up to six times as long. Decodes of 4 ms on 4 of 20 CPUs
+would let the clock fall (governor `powersave`), and that harness had nothing to hold it up. That is the
+likeliest reading, not a measurement: its clock was averaged over whole starts.
+
+This benchmark spins every CPU for 100 ms before each process. `bench/physical/clock.py` asks whether
+that is enough. In the overnight run, by what each start had decoded just before `source`:
+
+| track | what the start decoded just before | blocks of `source` | that slowed | earliest slow decode, ms of decoding in |
+|---|---|---:|---:|---:|
+| fresh | binary | 30 | 7 | 58 |
+| fresh | nothing | 6 | 6 | 87 |
+| fresh | source | 36 | 16 | 0 |
+| stream | binary | 30 | 3 | 126 |
+| stream | nothing | 6 | 6 | 0 |
+
+Straight after heavy work on `binary`, the first slow decode came 58 ms in or later. With nothing
+before it, streaming slowed from its first decode. And in every archived mibz2 comparison on this i9 that ran unpinned, back to back and
+after the same spin (37 of them):
+
+| threads | a run takes | runs | over 1.5 times their median | slowest, times the median |
+|---:|---|---:|---:|---:|
+| 1 | 10 to 25 ms | 714 | 0 | 1.13 |
+| 1 | longer | 2888 | 1 | 1.92 |
+| 1 | under 10 ms | 844 | 0 | 1.14 |
+| 2 | 10 to 25 ms | 216 | 0 | 1.14 |
+| 2 | longer | 216 | 0 | 1.47 |
+| 2 | under 10 ms | 72 | 0 | 1.13 |
+| 3 | 10 to 25 ms | 216 | 0 | 1.09 |
+| 3 | longer | 216 | 0 | 1.35 |
+| 3 | under 10 ms | 72 | 0 | 1.06 |
+| 4 | 10 to 25 ms | 1602 | 0 | 1.13 |
+| 4 | longer | 1630 | 24 | 1.80 |
+| 4 | under 10 ms | 108 | 0 | 1.10 |
+| 5 | longer | 96 | 3 | 1.63 |
+| 6 | 10 to 25 ms | 84 | 0 | 1.07 |
+| 6 | longer | 168 | 3 | 1.62 |
+| 6 | under 10 ms | 60 | 0 | 1.07 |
+
+None of the 3,988 runs of 25 ms or less was slow. So the spin holds the clock up, but for tens of
+milliseconds, not for ever. Hence, before any data:
+- **streaming `source` at 4 threads** decodes 2 times untimed and 3 timed, not 4 and 6. Its timed calls
+  end about 21 ms in, not 43. Nothing is lost: after its first decode neither arm warms up there. A
+  one-shot process there is over in about 5 ms;
+- **a failure of this kind gets its own class, CLOCK,** from the CPU time of each process, which a
+  fallen clock multiplies in both arms;
+- for these three cells the plan's own spreads are kept, because the overnight figures come from a
+  regime without the spin. With that (`--keep source/4`), the check passes in 100% of runs. **This is
+  the one assumption the check doesn't test.** If the clock falls anyway, no number of repetitions
+  would help, and the run will say CLOCK.
+
+The overnight run also settles two choices here. M3a's streaming tail on `wd-64` is mostly a process's
+first rounds, which are untimed here on purpose. Its one-shot tail there strikes about one decode in
+five at 10 threads, with no memory of the one before, so independent processes sample it fairly.
 
 ## Too few repetitions, or an unsteady decoder?
 
 The control runs in the same rounds, so it separates them. If both arms spread, the machine or the
 sample size is at fault (PRECISION). If only the candidate does, by twice or more, the decoder is
-(DECODER). If a program is reliably faster than itself, the measurement is (BIAS). Only the first and
-last can be repaired here.
+(DECODER). If both arms' processes sometimes need far more CPU time for the same work, the clock fell
+(CLOCK). If a program is reliably faster than itself, the measurement is (BIAS). All but
+DECODER can be repaired here.
 
 "Reliably" needs care. Among 160 intervals about eight exclude 1 by chance, and one that fails the gate
 usually does so by being off centre. In the reviewer's simulations of pure noise, 96 of 115 failures
@@ -190,7 +248,7 @@ excluded 1 at 95%. So BIAS is judged at a level corrected for the whole grid.
 ## Checks
 
 - `test_physical.py`: whole synthetic grids whose answer is known (PASS, LOSS, STOP, a gain in one
-  layout only, a cost only in the release), 22 kinds of broken grid or run
+  layout only, a cost only in the release), 23 kinds of broken grid or run
   that must be refused, the A/A failures of each class over many seeds, other work on the machine,
   and the runner with a stand-in process that crashes, or gives a wrong output.
 - `just bench-i9-physical 1` runs the whole recipe on six short cells. CI runs it on every change.

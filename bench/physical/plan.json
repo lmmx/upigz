@@ -306,7 +306,7 @@
   },
   {
    "mode": "stream",
-   "how": "4/6",
+   "how": "2/3",
    "corpus": "source",
    "threads": 4,
    "batches": 4

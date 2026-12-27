@@ -13,6 +13,7 @@ import json
 import math
 import os
 import random
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -60,11 +61,12 @@ def synthetic(plan, ms, sd=0.02, seed=1, others=0.0, rss=100_000):
         c = plan["corpora"][p["corpus"]]
         warm, timed = map(int, p["how"].split("/")) if p["mode"] == "stream" else (0, 1)
         for r, f, t, arm, pos in panels.cells(plan, p, index):
-            v = of(ms, p, arm) * math.exp(rng.gauss(0, of(sd, p, arm)))
+            usual = of(ms, p, arm)
+            v = usual * math.exp(rng.gauss(0, of(sd, p, arm)))
             samples.append({
                 "panel": panels.name(p), "batch": index, "round": r, "file": f, "threads": t, "arm": arm,
                 "position": pos, "termination": "success", "hash": c["hash"], "out_bytes": c["raw_bytes"],
-                "api_ms": [v] * timed, "warm_ms": [v] * warm, "drop_ms": 0.1, "wall": 1 + v * 20 / 1000,
+                "api_ms": [v] * timed, "cpu_ms": [4 * usual] * timed, "warm_ms": [v] * warm, "drop_ms": 0.1, "wall": 1 + v * 20 / 1000,
                 "cpu": 1.0, "others_s": others * (1 + v * 20 / 1000), "rss_kb": rss,
             })  # fmt: skip
         mach = {**MACHINE, "files": {c["file"]: c["gz_sha256"]}}
@@ -256,6 +258,10 @@ class Refused(unittest.TestCase):
             with self.subTest(bad):
                 self.refused("times")
 
+    def test_missing_cpu_time(self):
+        self.samples[7]["cpu_ms"] = []
+        self.refused("CPU times")
+
     def test_a_missing_timed_call(self):
         s = next(s for s in self.samples if s["panel"].startswith("stream"))
         s["api_ms"].pop()
@@ -392,6 +398,18 @@ class Unfit(unittest.TestCase):
         self.assertLessEqual(got["BIAS"], 6, got)
         self.assertEqual(got["PRECISION"], 0)
 
+    def test_a_fallen_clock_is_neither_arms_fault(self):
+        """The overnight run's failure: for a while every arm takes several times as long."""
+        plan = small()
+        samples, batches = synthetic(plan, speed(8.0), sd=0.01)
+        rng, low = random.Random(4), {}
+        for s in samples:
+            if s["panel"].endswith("source-4") and low.setdefault((s["panel"], s["batch"], s["round"], s["position"] // 2), rng.random() < 0.15):
+                s["api_ms"], s["cpu_ms"] = [3 * v for v in s["api_ms"]], [3 * v for v in s["cpu_ms"]]
+        r = score.score(plan, samples, batches)
+        self.assertEqual(set(r["aa_failures"]), {"CLOCK"}, r["outcome"])
+        self.assertEqual(len(r["low_clock"]), 2)
+
     def test_idle_batches_do_not_hide_a_busy_one(self):
         plan = small()
         samples, batches = synthetic(plan, speed(8.0))
@@ -410,6 +428,36 @@ class Unfit(unittest.TestCase):
                 s["others_s"] = 3 * s["wall"]
         r = score.score(plan, samples, batches)
         self.assertTrue(r["outcome"].startswith("INVALID (ENVIRONMENT)"), r["outcome"])
+
+
+class Budget(unittest.TestCase):
+    def test_the_check_keeps_only_the_cells_it_is_told_to(self):
+        """A start's own spreads replace the plan's: wild ones must fail it, unless kept."""
+        rows = ["round,track,corpus,threads,arm,alloc_mode,metric,ms"]
+        with tempfile.TemporaryDirectory() as d:
+
+            def write(name, wild):
+                rng = random.Random(name)
+                out = list(rows)
+                for p in FULL["panels"]:
+                    back = "stream_bounded" if p["mode"] == "stream" else p["how"]
+                    track = "stream" if p["mode"] == "stream" else "fresh"
+                    far = rng.choice((1, 3)) if wild and (p["corpus"], p["threads"]) == ("source", 4) else 1
+                    for arm in (*power.M3A, power.CTRL):
+                        out += [f"{r},{track},{p['corpus']},{p['threads']},{arm},{back},call_ms,{far * rng.gauss(10, 0.1)}" for r in range(6)]
+                with open(os.path.join(d, name), "w") as f:
+                    f.write("\n".join(out) + "\n")
+
+            os.makedirs(os.path.join(d, "screen"))
+            write("screen/track_b_stream.csv", False)
+            with open(os.path.join(d, "screen", "track_a_fresh.csv"), "w") as f:
+                f.write(rows[0] + "\n")
+            for e in range(8):
+                write(f"e{e:02}.csv", True)
+            for keep, says in ([], "must be sized again"), (["--keep", "source/4"], "stands"):
+                out = subprocess.run([sys.executable, os.path.join(HERE, "power.py"), os.path.join(d, "screen"), "--check", d, "--runs", "50", *keep], capture_output=True, text=True, check=True).stdout
+                self.assertIn(says, out)
+                self.assertIn("8 starts read", out)
 
 
 class Statistics(unittest.TestCase):

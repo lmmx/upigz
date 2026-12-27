@@ -15,6 +15,7 @@ answers, is in [the method's journal](../../docs/journal/2026-12-27-physical-met
 | `score.py` | the validity checks and the verdicts, from the raw samples |
 | `power.py` | the number of batches each cell needs, from an earlier run's raw samples |
 | `regime.py` | the spread of a fresh process in this regime, from mibz2's raw i9 rounds |
+| `clock.py` | when the i9's clock falls under short decodes, and what the pre-spin does about it |
 | `test_physical.py` | whole synthetic grids, valid and broken, and the runner with a stand-in process |
 
     just bench-i9-physical        # the frozen qualification: the i9 only, about five hours

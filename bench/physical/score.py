@@ -28,6 +28,8 @@ OUTSIDE_MEAN, OUTSIDE_HIGH, OUTSIDE_SHARE = 1.0, 2.0, 0.10
 TAIL, TAIL_TIMES = 0.10, 2.0
 UNSTEADY = 2.0  # a failed A/A cell is the candidate's if its samples spread this much more than the control's
 RSS_MOST = 1.10
+# A process on a fallen clock uses far more CPU time for the same work, whichever arm it is
+LOW_CLOCK, LOW_CLOCK_SHARE = 1.5, 0.02
 
 
 @functools.lru_cache(maxsize=None)
@@ -116,6 +118,8 @@ def grid(plan, samples, batches):
                 raise ValueError(f"{where}: wrong output")
             if len(s["api_ms"]) != timed or len(s["warm_ms"]) != warm or not all(map(number, s["api_ms"] + s["warm_ms"])):
                 raise ValueError(f"{where}: missing or impossible times")
+            if len(s["cpu_ms"]) != timed or not all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in s["cpu_ms"]):
+                raise ValueError(f"{where}: missing or impossible CPU times")
             if p["mode"] == "oneshot" and not number(s["drop_ms"]):
                 raise ValueError(f"{where}: the release of the output was not timed")
             if (sum(s["api_ms"]) + sum(s["warm_ms"]) + s["drop_ms"]) / 1000 > s["wall"]:
@@ -146,7 +150,17 @@ def inside(c):
     return AA[0] <= c[1] and c[2] <= AA[1]
 
 
-def why(aa, ms, tests):
+def low_clock(arms):
+    """The share of the candidate's and of the control's processes that used over 1.5 times their
+    arm's usual CPU time in the timed calls."""
+    slow = defaultdict(list)
+    for arm, samples in arms.items():
+        cpu = [sum(s["cpu_ms"]) for s in samples]
+        slow["ctrl" if arm.startswith("ctrl") else "cand"] += [v > LOW_CLOCK * median(cpu) for v in cpu]
+    return {k: fmean(v) for k, v in slow.items()}
+
+
+def why(aa, ms, tests, slow):
     """What kind of failure a failed A/A cell is, and the rounds that would have been enough.
     Of `tests` intervals some exclude 1 by chance, and a failed one is likely to, so a bias must
     exclude it at a level at which noise does so anywhere in the grid in one run of twenty."""
@@ -158,6 +172,8 @@ def why(aa, ms, tests):
     wider = t_at(df, 0.05 / tests) / t_at(df)
     if any(abs(math.log(c[0])) > wider * math.log(c[2] / c[1]) / 2 for c in bad):
         kind = "BIAS"  # one program differs from itself: the measurement is at fault
+    elif min(slow.values()) >= LOW_CLOCK_SHARE:
+        kind = "CLOCK"  # both programs were slowed together: the machine did it
     elif cand >= UNSTEADY * sd["ctrl"]:
         kind = "DECODER"  # the control was steady in the same rounds: the candidate is not
     else:
@@ -200,11 +216,11 @@ def cell(plan, p, arms, metric, tests):
         "gb_s": {k: raw / v["mean"] / 1e6 for k, v in both.items()},
         "spread": both, "sample_sd": {a: stdev([math.log(v) for v in x]) for a, x in ms.items()},
         "variable": both["cand"]["tail"] >= TAIL and both["cand"]["tail"] >= TAIL_TIMES * both["ctrl"]["tail"],
-        "layout": layout, "rss_kb": rss, "rss_ratio": rss["cand"] / rss["ctrl"],
+        "low_clock": low_clock(arms), "layout": layout, "rss_kb": rss, "rss_ratio": rss["cand"] / rss["ctrl"],
         "by_place": [math.exp(fmean(place[i])) for i in range(CYCLE)],
     }  # fmt: skip
     if not out["aa_pass"]:
-        out["why"] = why(aa, ms, tests)
+        out["why"] = why(aa, ms, tests, out["low_clock"])
     del aa["logs"], ab["logs"]
     return out
 
@@ -296,6 +312,7 @@ def score(plan, samples, batches):
     return {
         "outcome": text, "verdicts_if_valid": verdicts, "aa_failures": kinds, "outside": load, "variable": variable, "clock_mhz": clock(samples),
         "memory_over_1.10": sorted({f"{c['mode']} {c['how']} {label(c)} {c['rss_ratio']:.2f}" for c in out if c["rss_ratio"] > RSS_MOST}),
+        "low_clock": sorted({f"{c['mode']} {c['how']} {label(c)} {c['low_clock']['cand']:.1%} / {c['low_clock']['ctrl']:.1%}" for c in out if max(c["low_clock"].values()) > 0}),
         "package_c_max": max((b["package_c"] for b in batches if b.get("package_c")), default=None),
         "core_throttles": batches[-1].get("core_throttles", 0) - batches[0].get("core_throttles", 0), "cells": out,
     }  # fmt: skip
@@ -314,7 +331,7 @@ def markdown(r):
         out += [f"- `{k}`: {v['verdict']}; gains {v['gains']}; losses {v['losses']}; accepted losses {v['accepted_losses']}"]
     for k, v in sorted(r["aa_failures"].items()):
         out += [f"- A/A failures, {k}: {', '.join(v)}"]
-    out += [f"- memory over {RSS_MOST}: {r['memory_over_1.10']}", f"- other work: {json.dumps(r['outside'])}", f"- clock before each process, MHz: {json.dumps(r['clock_mhz'])}"]
+    out += [f"- memory over {RSS_MOST}: {r['memory_over_1.10']}", f"- other work: {json.dumps(r['outside'])}", f"- processes over {LOW_CLOCK} times their usual CPU time, candidate / control: {r['low_clock']}", f"- clock before each process, MHz: {json.dumps(r['clock_mhz'])}"]
     out += [f"- hottest {r['package_c_max']} C; {r['core_throttles']} throttle events", ""]
     groups = defaultdict(list)
     for c in r["cells"]:
