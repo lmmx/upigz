@@ -28,16 +28,18 @@ import power as base  # noqa: E402  (bench/physical/power.py)
 
 panels, score = w5.panels, w5.score
 # W5's own spread there is not known. On a 4-CPU VM its processes differed by up to 1.6 times as much as
-# W3's in the same cell (30 of each), most in the two-thread cells
-WIDER = 1.6
+# W3's in the same cell, and by 1.8 when the reviewer repeated it (30 of each; a rough figure)
+WIDER = 1.8
 LEAST = 96  # #30's own least: four batches, so that one bad batch isn't half of a cell
 FLOOR = {"oneshot": 0.05, "stream": 0.03}
 MISS = 0.02
 FITS = 0.8  # the most of the recipe's time budget that the prediction may take
 STREAM = {1: "2/3", 2: "3/4", 4: "4/6", 10: "8/8", 20: "8/8"}  # untimed/timed calls of a process
 START_MS = {"wd-256": 190, "wd-64": 150, "binary": 135, "source": 130, "heldout-docs": 145}
-M3A, M1, DIRECT, W3_DIRECT = "w3_m3a_lin_composed", "w3_m1_lin_composed", "w5_direct_1t", "w3_fast_bce_direct"
-CHUNK = {"wd-256": 1024, "wd-64": 1024, "binary": 256, "source": 64, "heldout-docs": 1024}
+M1, DIRECT, W3_DIRECT = "w3_m1_lin_composed", "w5_direct_1t", "w3_fast_bce_direct"
+M3A, CHUNK = w5.M3A, w5.CHUNK
+# M3a's faster chunks at 10 and 20 threads in the overnight run, a quarter of those it was qualified with
+QUARTER = {"wd-256": 256, "wd-64": 256, "source": 16}
 # what #30 measured in place of a cell it doesn't have
 NEAR = {1: (1,), 2: (1, 4), 4: (4,), 10: (10,), 20: (20,)}
 LIKE = {"heldout-docs": "binary"}
@@ -54,10 +56,15 @@ def grid():
                 out.append(("split", mode, c, 2, CHUNK[c], ctrl))
         # the whole input is under two default chunks, so W5 decodes it on one thread
         for t in (10, 20):
-            out.append(("bypass", mode, "source", t, 1024, f"{M3A}:{t}:{CHUNK['source']}"))
+            for chunk in (CHUNK["source"], QUARTER["source"]):
+                out.append(("bypass", mode, "source", t, 1024, f"{M3A}:{t}:{chunk}"))
     for c in ("wd-256", "wd-64", "binary", "heldout-docs"):
         for t in (4, 10, 20):
             out.append(("high", "stream", c, t, CHUNK[c], f"{M3A}:{t}:{CHUNK[c]}"))
+    # both decoders in the smaller chunks (`binary` has them already)
+    for c in ("wd-256", "wd-64"):
+        for t in (4, 10, 20):
+            out.append(("high", "stream", c, t, QUARTER[c], f"{M3A}:{t}:{QUARTER[c]}"))
     # where the overnight run had M1 level with M3a or ahead of it
     for c, t in (("wd-64", 10), ("wd-64", 20), ("wd-256", 20)):
         out.append(("high", "stream", c, t, CHUNK[c], f"{M1}:{t}:{CHUNK[c]}"))

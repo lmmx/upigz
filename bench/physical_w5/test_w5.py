@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,8 +36,8 @@ def cell(route, mode, corpus, threads, ctrl, batches=4):
 def small():
     """Two routes: `split` in both modes against both of its controls, and `high`."""
     plan = copy.deepcopy(FULL)
-    plan["panels"] = [cell("split", m, c, 2, x) for m in ("oneshot", "stream") for c in ("wd-256", "binary") for x in (f"{W3}:2:1024", "w5_direct_1t:1:1024")]
-    plan["panels"] += [cell("high", "stream", c, 10, f"{W3}:10:1024") for c in ("wd-256", "binary")]
+    plan["panels"] = [cell("split", m, c, 2, x) for m in ("oneshot", "stream") for c in ("wd-256", "binary") for x in (f"{W3}:2:{w5.CHUNK[c]}", "w5_direct_1t:1:1024")]
+    plan["panels"] += [cell("high", "stream", c, 10, f"{W3}:10:{w5.CHUNK[c]}") for c in ("wd-256", "binary")]
     return plan
 
 
@@ -121,6 +122,29 @@ class Rule(unittest.TestCase):
             r = result(speed(lambda p: ratio if "m1" in p["ctrl"] else 0.8), plan)
             self.assertEqual(r["decisions"]["high stream"]["verdict"], want)
 
+    def test_other_chunks_are_a_control_of_their_own(self):
+        """W5 must gain on M3a's faster setting too: a gain in 1 MiB chunks doesn't cover it."""
+        plan = small()
+        plan["panels"].append({**cell("high", "stream", "wd-64", 10, f"{W3}:10:256"), "cand": "w5_candidate:10:256"})
+        for ratio, want in ((0.9, "PASS"), (1.0, "STOP"), (1.05, "STOP")):
+            r = result(speed(lambda p: ratio if p["ctrl"].endswith(":10:256") else 0.8), plan)
+            d = r["decisions"]["high stream"]
+            self.assertEqual((d["verdict"], len(d["against"])), (want, 2))
+            self.assertIn(f"against {W3} in 256 KiB chunks: {want}".replace("chunks:", "chunks, api:"), w5.markdown(r))
+
+    def test_a_run_with_unchecked_output_names_no_pass(self):
+        plan = small()
+        samples, batches = phys.synthetic(plan, speed(lambda p: 0.8), 0.01)
+        with tempfile.TemporaryDirectory() as d:
+            for file, rows in (("samples.jsonl", samples), ("batches.jsonl", batches), ("exactness.jsonl", [])):
+                with open(os.path.join(d, file), "w") as f:
+                    f.writelines(json.dumps(x) + "\n" for x in rows)
+            with open(os.path.join(d, "plan.json"), "w") as f:
+                json.dump(plan, f)
+            r = w5.judge(d, plan)
+        self.assertTrue(r["outcome"].startswith("INVALID (MACHINERY)"), r["outcome"])
+        self.assertNotIn("PASS", r["outcome"])
+
     def test_the_bypass_must_win_every_cell(self):
         plan = small()
         plan["panels"] = [cell("bypass", "stream", "source", t, f"{W3}:{t}:64") for t in (10, 20)]
@@ -166,6 +190,12 @@ class Rule(unittest.TestCase):
         for ratio, want in ((0.8, "PASS"), (1.0, "HELD"), (1.1, "HELD")):
             d = result(speed(lambda p: ratio if p["route"] == "direct" else 0.8), plan)["decisions"]
             self.assertEqual([d[k]["verdict"] for k in ("split stream", "bypass stream", "high stream", "split oneshot")], [want, want, "PASS", "PASS"])
+
+    def test_every_control_group_of_the_plan(self):
+        groups = {(p["route"], w5.against(p)) for p in FULL["panels"] if p["mode"] == "stream"}
+        quarter = {("high", f"{W3} in 256 KiB chunks"), ("bypass", f"{W3} in 16 KiB chunks")}
+        first = {("direct", "w3_fast_bce_direct"), ("split", W3), ("split", "w5_direct_1t"), ("high", W3), ("high", "w3_m1_lin_composed"), ("bypass", W3)}
+        self.assertEqual(groups, first | quarter)
 
     def test_a_broken_grid_is_not_scored(self):
         plan = small()
