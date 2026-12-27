@@ -51,14 +51,16 @@ From the journals (`docs/journal/`, 2026-11-22; the frontier is
   - **Set the identity in the clone, never globally:** `git config user.name "Louis Maddox"` and
     `git config user.email louismmx@gmail.com`, without `--global`. Leave out any co-author or
     session trailer your harness asks for.
-  - **Before each push:** `python3 .github/attribution/check_ai_attribution.py range origin/master..HEAD`.
+  - **Before each push,** to master or a branch, check every commit locally; never push on a
+    failure: `python3 .github/attribution/check_ai_attribution.py range origin/master..HEAD`.
+  - **Journal commits** go straight to master as ordinary commits (`git push origin master`), with
+    no PR and no other branch, once that check passes.
   - **Before each merge:** the `no-ai-attribution` status is green on the head, always. Pass the
     merge's title and message explicitly, after
     `python3 .github/attribution/check_ai_attribution.py message` has passed on that text (stdin).
-  - **Journal commits without a PR:** `just push-direct`, never a plain push to master.
-  - **PR bodies:** leave the footer out. One your harness appends anyway is stripped by the gate.
-  - **The gate,** and what it takes to change it:
-    [`docs/ops/attribution-gate.md`](docs/ops/attribution-gate.md).
+  - **If a violation reaches a shared branch, report it to Louis.** Never rewrite the history.
+  - **PR bodies:** leave the footer out. One your harness appends anyway is stripped by the check.
+  - **What the check does and can't do:** [`docs/ops/attribution-gate.md`](docs/ops/attribution-gate.md).
 - **No polling, no cron jobs, no force-pushes, no silence taken as approval.**
 
 ## The team channel and the inboxes
