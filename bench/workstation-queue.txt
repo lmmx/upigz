@@ -14,4 +14,3 @@
 #
 # recipe                       branch                    what it measures
 bench-i9-race                master                    upigz vs rapidgzip 0.16.2 (4/8/10/20 threads) and igzip, single-member Wikidata; docs/journal/2026-11-22-i9-race-registration.md
-bench-i9-qual-screen           claude/project-thread-ic1szz expect=30m  M3a against the repaired M0, streaming and fresh output, one attempt (#24); docs/journal/2026-12-26-i9-qual-screen-registration.md
