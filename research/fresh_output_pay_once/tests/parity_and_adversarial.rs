@@ -1086,3 +1086,297 @@ fn spectest_random_streams_and_w3_parity() {
         }
     }
 }
+
+/// Ported from W5 `#32` (`230aa59`): a gzip member whose match reaches `dist` back after `pre`
+/// stored bytes and `hello`, then `tail`. CRC-32 and ISIZE match zero-filled history before the
+/// member's start, so only a strict distance-vs-member-offset check can refuse invalid cases.
+fn far_distance_member(empties: usize, pre: &[u8], dist: usize, tail: &[u8]) -> (Vec<u8>, Vec<u8>) {
+    let mut raw = Vec::new();
+    let mut w = BitWriter::new();
+    if !pre.is_empty() {
+        w.stored_block(false, pre);
+        raw.extend_from_slice(pre);
+    }
+    for _ in 0..empties {
+        w.stored_block(false, &[]);
+    }
+    w.put_bits(0, 1);
+    w.put_bits(1, 2);
+    for &c in b"hello" {
+        w.fixed_lit(c as u16);
+        raw.push(c);
+    }
+    w.fixed_match(3, dist);
+    for _ in 0..3 {
+        raw.push(if dist <= raw.len() {
+            raw[raw.len() - dist]
+        } else {
+            0
+        });
+    }
+    w.fixed_lit(256);
+    w.stored_block(false, &[]);
+    let mut deflate = w.finish();
+    deflate.extend_from_slice(&miniz_oxide::deflate::compress_to_vec(tail, 6));
+    raw.extend_from_slice(tail);
+    (wrap_gzip(&deflate, &raw, &GzipOpts::default()), raw)
+}
+
+#[test]
+fn fault_1_match_before_member_start_refused() {
+    const WIN: usize = 32_768;
+    let mut seed = 0x5735_FA2D_1574u64;
+    let mut noise = |n: usize| -> Vec<u8> {
+        (0..n)
+            .map(|_| {
+                seed ^= seed << 13;
+                seed ^= seed >> 7;
+                seed ^= seed << 17;
+                b'a' + (seed >> 32) as u8 % 26
+            })
+            .collect()
+    };
+    let tails = [noise(2_500_000), noise(1_000)];
+    let pre = noise(WIN);
+    let good = far_distance_member(0, &[], 5, &tails[0]);
+    assert!(good.0.len() > 1024 * 1024);
+
+    let cases = [
+        (0, 0, 5, true),
+        (0, 0, 6, false),
+        (0, 0, 1000, false),
+        (0, 0, WIN, false),
+        (0, 20_000, WIN, false),
+        (0, WIN - 6, WIN, false),
+        (0, WIN - 5, WIN, true),
+        (0, WIN, WIN, true),
+        (300_000, 0, 5, true),
+        (300_000, 0, 6, false),
+        (300_000, 20_000, 20_005, true),
+        (300_000, 20_000, 20_006, false),
+    ];
+    for ((empties, npre, dist, valid), tail) in cases
+        .into_iter()
+        .flat_map(|c| tails.iter().map(move |t| (c, t)))
+    {
+        let one = far_distance_member(empties, &pre[..npre], dist, tail);
+        let two = (
+            [&good.0[..], &one.0].concat(),
+            [&good.1[..], &one.1].concat(),
+        );
+        // Also cover Shape 1 tiny leading member + far-distance second member
+        let tiny_raw = b"[\n".to_vec();
+        let tiny_gz = wrap_gzip(
+            &miniz_oxide::deflate::compress_to_vec(&tiny_raw, 6),
+            &tiny_raw,
+            &GzipOpts::default(),
+        );
+        let shape1 = (
+            [&tiny_gz[..], &one.0].concat(),
+            [&tiny_raw[..], &one.1].concat(),
+        );
+        for (label, (gz, raw)) in [("single", one), ("shape2", two), ("shape1", shape1)] {
+            let p = pad_input(&gz);
+            for &t in &[1usize, 2, 4, 10] {
+                let res = decode_fresh_pay_once(&p, gz.len(), t, 1024 * 1024);
+                let ctx = format!(
+                    "FAULT-1 {label} t={t} empties={empties} pre={npre} dist={dist} tail={}",
+                    tail.len()
+                );
+                if valid {
+                    let (out, n) = res.unwrap_or_else(|e| panic!("{ctx}: unexpected err {e}"));
+                    assert_eq!(n as usize, raw.len(), "{ctx}: len");
+                    assert_eq!(out, raw, "{ctx}: bytes");
+                } else {
+                    assert!(res.is_err(), "{ctx}: invalid distance was accepted");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn fault_2_bgzf_bfinal_single_block_members_parity_and_fast() {
+    let mut seed = 0xB62F_2026_1227u64;
+    let mut next_byte = || -> u8 {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        b'a' + (seed >> 40) as u8 % 16
+    };
+    let make_bgzf_member = |data: &[u8]| -> Vec<u8> {
+        let body = miniz_oxide::deflate::compress_to_vec(data, 6);
+        let bsize = (body.len() + 25) as u16;
+        let mut out = Vec::with_capacity(18 + body.len() + 8);
+        out.extend_from_slice(&[
+            0x1f, 0x8b, 0x08, 0x04, 0, 0, 0, 0, 0, 0xff, 0x06, 0x00, b'B', b'C', 0x02, 0x00,
+        ]);
+        out.extend_from_slice(&bsize.to_le_bytes());
+        out.extend_from_slice(&body);
+        out.extend_from_slice(&crc32fast::hash(data).to_le_bytes());
+        out.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        out
+    };
+
+    for &n_members in &[128usize, 256] {
+        let mut gz = Vec::new();
+        let mut raw = Vec::new();
+        for _ in 0..n_members {
+            let chunk: Vec<u8> = (0..65_280).map(|_| next_byte()).collect();
+            gz.extend_from_slice(&make_bgzf_member(&chunk));
+            raw.extend_from_slice(&chunk);
+        }
+        // Empty BGZF EOF member, matching limits.py
+        gz.extend_from_slice(&make_bgzf_member(&[]));
+        let p = pad_input(&gz);
+        for &t in &[1usize, 2, 4, 10] {
+            let t0 = std::time::Instant::now();
+            let (out, st) = decode_fresh_pay_once_stats(&p, gz.len(), t, 1024 * 1024)
+                .unwrap_or_else(|e| panic!("FAULT-2 bgzf n={n_members} t={t}: {e}"));
+            let elapsed_ms = t0.elapsed().as_secs_f64() * 1e3;
+            assert_eq!(out, raw, "FAULT-2 byte mismatch n={n_members} t={t}");
+            assert_eq!(
+                st.members,
+                n_members + 1,
+                "FAULT-2 member count n={n_members} t={t}"
+            );
+            assert!(
+                elapsed_ms < 2_000.0,
+                "FAULT-2 O(M^2) regression? n={n_members} t={t} took {elapsed_ms:.1} ms"
+            );
+        }
+    }
+}
+
+/// Ported directly from `docs/journal/2026-12-27-i9-physical-result/limits.py`:
+/// builds `inc-good.gz`, `inc-lit.gz`, and `inc-dist.gz` with matching CRC-32 and ISIZE.
+fn make_limits_incomplete_gz(kind: &str, noise_len: usize) -> (Vec<u8>, Vec<u8>) {
+    fn canon(lens: &[u8]) -> Vec<(u32, u8)> {
+        let mut code = 0u32;
+        let mut out = vec![(0u32, 0u8); lens.len()];
+        for n in 1u8..=15 {
+            code <<= 1;
+            for (i, &x) in lens.iter().enumerate() {
+                if x == n {
+                    out[i] = (code, n);
+                    code += 1;
+                }
+            }
+        }
+        out
+    }
+    fn put_code(w: &mut BitWriter, code: u32, n: u8) {
+        let mut rev = 0u32;
+        for i in 0..n {
+            rev = (rev << 1) | ((code >> i) & 1);
+        }
+        w.put_bits(rev, n as u32);
+    }
+
+    let mut seed = 0x1234_5678_9ABC_DEF0u64;
+    let mut raw: Vec<u8> = (0..noise_len)
+        .map(|_| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 24) as u8
+        })
+        .collect();
+
+    let mut w = BitWriter::new();
+    for chunk in raw.chunks(65_535) {
+        w.stored_block(false, chunk);
+    }
+
+    let mut ll = [0u8; 258];
+    for &c in b"abcdef" {
+        ll[c as usize] = 3;
+    }
+    ll[256] = 3;
+    ll[257] = 3;
+    let mut dl: Vec<u8> = vec![1, 1];
+    if kind == "lit" {
+        ll[b'f' as usize] = 0; // 7 codes of 3 bits: incomplete literal/length tree
+    }
+    if kind == "dist" {
+        dl = vec![2, 2, 2]; // 3 codes of 2 bits: incomplete distance tree
+    }
+
+    // Dynamic block header (BFINAL=1, BTYPE=2)
+    w.put_bits(1, 1);
+    w.put_bits(2, 2);
+    w.put_bits((ll.len() - 257) as u32, 5);
+    w.put_bits((dl.len() - 1) as u32, 5);
+    w.put_bits(15, 4);
+    let order = [
+        16usize, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,
+    ];
+    let mut pl = [0u8; 19];
+    for slot in &mut pl[..16] {
+        *slot = 4; // complete: 16 codes of 4 bits
+    }
+    for &s in &order {
+        w.put_bits(pl[s] as u32, 3);
+    }
+    let pc = canon(&pl);
+    for &x in ll.iter().chain(dl.iter()) {
+        let (c, n) = pc[x as usize];
+        put_code(&mut w, c, n);
+    }
+    let lc = canon(&ll);
+    let dc = canon(&dl);
+    let mut text = Vec::new();
+    for _ in 0..50 {
+        for &c in b"abcde" {
+            let (code, n) = lc[c as usize];
+            put_code(&mut w, code, n);
+            text.push(c);
+        }
+    }
+    let (mc, mn) = lc[257];
+    put_code(&mut w, mc, mn);
+    let (dcode, dn) = dc[1];
+    put_code(&mut w, dcode, dn);
+    for _ in 0..3 {
+        let b = text[text.len() - 2];
+        text.push(b);
+    }
+    for &c in b"edcba" {
+        let (code, n) = lc[c as usize];
+        put_code(&mut w, code, n);
+        text.push(c);
+    }
+    let (ec, en) = lc[256];
+    put_code(&mut w, ec, en);
+    raw.extend_from_slice(&text);
+    let deflate = w.finish();
+    (wrap_gzip(&deflate, &raw, &GzipOpts::default()), raw)
+}
+
+#[test]
+fn fault_3_incomplete_dynamic_huffman_limits_py_parity() {
+    let (gz_good, raw_good) = make_limits_incomplete_gz("good", 300_000);
+    let (gz_lit, _) = make_limits_incomplete_gz("lit", 300_000);
+    let (gz_dist, _) = make_limits_incomplete_gz("dist", 300_000);
+
+    // Note: use cb=64 KiB as well as 1 MiB so multi-thread Pass1Worker definitely decodes the
+    // trailing dynamic block alongside DirectSliceDecoder (t=1).
+    for &cb in &[64 * 1024usize, 1024 * 1024] {
+        for &t in &[1usize, 2, 4, 10] {
+            let pg = pad_input(&gz_good);
+            let (out, _) = decode_fresh_pay_once(&pg, gz_good.len(), t, cb)
+                .unwrap_or_else(|e| panic!("FAULT-3 inc-good t={t} cb={cb}: {e}"));
+            assert_eq!(out, raw_good, "FAULT-3 inc-good bytes t={t} cb={cb}");
+
+            for (name, gz) in [("inc-lit", &gz_lit), ("inc-dist", &gz_dist)] {
+                let p = pad_input(gz);
+                let res = decode_fresh_pay_once(&p, gz.len(), t, cb);
+                assert!(
+                    res.is_err(),
+                    "FAULT-3 {name} was accepted at t={t} cb={cb} (matching CRC must NOT bypass completeness)"
+                );
+            }
+        }
+    }
+}
+

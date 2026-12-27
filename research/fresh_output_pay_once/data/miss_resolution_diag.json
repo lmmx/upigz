@@ -1,0 +1,1236 @@
+{
+  "exp_a_cold_paired_ab": [
+    {
+      "label": "wd-64_t2_vs_w3_cold",
+      "corpus": "wd-64.json.gz",
+      "threads": 2,
+      "chunk_bytes": 1048576,
+      "cand_arm": "pay_once_fresh",
+      "ctrl_arm": "w3_m3a_lin_composed",
+      "rounds": 20,
+      "call_ms": {
+        "n": 20,
+        "geomean_ratio": 0.9013,
+        "ci95_lo": 0.8512,
+        "ci95_hi": 0.9544,
+        "cand_med": 62.188,
+        "ctrl_med": 71.205,
+        "cand_mean": 65.54,
+        "ctrl_mean": 72.626
+      },
+      "drop_ms": {
+        "n": 20,
+        "geomean_ratio": 0.9115,
+        "ci95_lo": 0.8336,
+        "ci95_hi": 0.9966,
+        "cand_med": 2.893,
+        "ctrl_med": 3.063,
+        "cand_mean": 2.925,
+        "ctrl_mean": 3.219
+      },
+      "drop_inc_ms": {
+        "n": 20,
+        "geomean_ratio": 0.9017,
+        "ci95_lo": 0.8526,
+        "ci95_hi": 0.9535,
+        "cand_med": 65.01,
+        "ctrl_med": 74.431,
+        "cand_mean": 68.464,
+        "ctrl_mean": 75.845
+      },
+      "minflt_p50_cand": 18369,
+      "minflt_p50_ctrl": 21185,
+      "hwm_mib_p50_cand": 83.39,
+      "hwm_mib_p50_ctrl": 94.35,
+      "po_eff_cb": 1167581,
+      "po_chunks_kept": 5,
+      "po_spills": 0
+    },
+    {
+      "label": "wd-64_t2_vs_w5_s2t_cold",
+      "corpus": "wd-64.json.gz",
+      "threads": 2,
+      "chunk_bytes": 1048576,
+      "cand_arm": "pay_once_fresh",
+      "ctrl_arm": "w5_split_direct_2t",
+      "rounds": 20,
+      "call_ms": {
+        "n": 20,
+        "geomean_ratio": 0.7879,
+        "ci95_lo": 0.7499,
+        "ci95_hi": 0.8279,
+        "cand_med": 61.841,
+        "ctrl_med": 78.136,
+        "cand_mean": 63.509,
+        "ctrl_mean": 80.526
+      },
+      "drop_ms": {
+        "n": 20,
+        "geomean_ratio": 1.0637,
+        "ci95_lo": 1.0039,
+        "ci95_hi": 1.127,
+        "cand_med": 2.94,
+        "ctrl_med": 2.83,
+        "cand_mean": 2.957,
+        "ctrl_mean": 2.78
+      },
+      "drop_inc_ms": {
+        "n": 20,
+        "geomean_ratio": 0.7972,
+        "ci95_lo": 0.7593,
+        "ci95_hi": 0.837,
+        "cand_med": 64.857,
+        "ctrl_med": 80.91,
+        "cand_mean": 66.467,
+        "ctrl_mean": 83.307
+      },
+      "minflt_p50_cand": 18369,
+      "minflt_p50_ctrl": 18772,
+      "hwm_mib_p50_cand": 83.39,
+      "hwm_mib_p50_ctrl": 84.93,
+      "po_eff_cb": 1167581,
+      "po_chunks_kept": 5,
+      "po_spills": 0
+    },
+    {
+      "label": "wd-64_t4_vs_w3_cold",
+      "corpus": "wd-64.json.gz",
+      "threads": 4,
+      "chunk_bytes": 1048576,
+      "cand_arm": "pay_once_fresh",
+      "ctrl_arm": "w3_m3a_lin_composed",
+      "rounds": 20,
+      "call_ms": {
+        "n": 20,
+        "geomean_ratio": 0.9112,
+        "ci95_lo": 0.8587,
+        "ci95_hi": 0.9669,
+        "cand_med": 50.347,
+        "ctrl_med": 52.768,
+        "cand_mean": 49.198,
+        "ctrl_mean": 53.852
+      },
+      "drop_ms": {
+        "n": 20,
+        "geomean_ratio": 1.1078,
+        "ci95_lo": 1.0026,
+        "ci95_hi": 1.224,
+        "cand_med": 3.473,
+        "ctrl_med": 3.175,
+        "cand_mean": 3.688,
+        "ctrl_mean": 3.279
+      },
+      "drop_inc_ms": {
+        "n": 20,
+        "geomean_ratio": 0.9246,
+        "ci95_lo": 0.8762,
+        "ci95_hi": 0.9758,
+        "cand_med": 53.62,
+        "ctrl_med": 55.88,
+        "cand_mean": 52.885,
+        "ctrl_mean": 57.131
+      },
+      "minflt_p50_cand": 18072,
+      "minflt_p50_ctrl": 22184,
+      "hwm_mib_p50_cand": 82.18,
+      "hwm_mib_p50_ctrl": 98.24,
+      "po_eff_cb": 524288,
+      "po_chunks_kept": 19,
+      "po_spills": 0
+    },
+    {
+      "label": "wd-256_t4_vs_w3_cold",
+      "corpus": "wd-256.json.gz",
+      "threads": 4,
+      "chunk_bytes": 1048576,
+      "cand_arm": "pay_once_fresh",
+      "ctrl_arm": "w3_m3a_lin_composed",
+      "rounds": 20,
+      "call_ms": {
+        "n": 20,
+        "geomean_ratio": 0.8943,
+        "ci95_lo": 0.8102,
+        "ci95_hi": 0.9871,
+        "cand_med": 128.629,
+        "ctrl_med": 151.119,
+        "cand_mean": 148.803,
+        "ctrl_mean": 160.316
+      },
+      "drop_ms": {
+        "n": 20,
+        "geomean_ratio": 0.849,
+        "ci95_lo": 0.8001,
+        "ci95_hi": 0.9009,
+        "cand_med": 9.206,
+        "ctrl_med": 11.093,
+        "cand_mean": 9.546,
+        "ctrl_mean": 11.272
+      },
+      "drop_inc_ms": {
+        "n": 20,
+        "geomean_ratio": 0.8925,
+        "ci95_lo": 0.8124,
+        "ci95_hi": 0.9804,
+        "cand_med": 139.383,
+        "ctrl_med": 163.218,
+        "cand_mean": 158.348,
+        "ctrl_mean": 171.588
+      },
+      "minflt_p50_cand": 67230,
+      "minflt_p50_ctrl": 82329,
+      "hwm_mib_p50_cand": 302.43,
+      "hwm_mib_p50_ctrl": 358.79,
+      "po_eff_cb": 524288,
+      "po_chunks_kept": 76,
+      "po_spills": 0
+    },
+    {
+      "label": "binary_t4_vs_w3_cold",
+      "corpus": "binary.tar.gz",
+      "threads": 4,
+      "chunk_bytes": 262144,
+      "cand_arm": "pay_once_fresh",
+      "ctrl_arm": "w3_m3a_lin_composed",
+      "rounds": 20,
+      "call_ms": {
+        "n": 20,
+        "geomean_ratio": 0.8198,
+        "ci95_lo": 0.7746,
+        "ci95_hi": 0.8676,
+        "cand_med": 14.853,
+        "ctrl_med": 18.286,
+        "cand_mean": 15.601,
+        "ctrl_mean": 19.133
+      },
+      "drop_ms": {
+        "n": 20,
+        "geomean_ratio": 1.0499,
+        "ci95_lo": 0.9383,
+        "ci95_hi": 1.1748,
+        "cand_med": 0.94,
+        "ctrl_med": 0.954,
+        "cand_mean": 1.011,
+        "ctrl_mean": 0.951
+      },
+      "drop_inc_ms": {
+        "n": 20,
+        "geomean_ratio": 0.831,
+        "ci95_lo": 0.7871,
+        "ci95_hi": 0.8774,
+        "cand_med": 16.036,
+        "ctrl_med": 19.209,
+        "cand_mean": 16.612,
+        "ctrl_mean": 20.083
+      },
+      "minflt_p50_cand": 5282,
+      "minflt_p50_ctrl": 7182,
+      "hwm_mib_p50_cand": 27.23,
+      "hwm_mib_p50_ctrl": 34.58,
+      "po_eff_cb": 262144,
+      "po_chunks_kept": 18,
+      "po_spills": 0
+    }
+  ],
+  "exp_b_cg_binary8_bcm": {
+    "cb_1024k": {
+      "chunk_bytes": 1048576,
+      "net_minus_none": {
+        "w3_m3a_lin_composed": {
+          "I refs": 244747973,
+          "D refs": 90623621,
+          "LL refs": 1279755,
+          "LL misses": 259061,
+          "Branches": 43398292,
+          "Mispredicts": 1351871
+        },
+        "pay_once_fresh": {
+          "I refs": 207336981,
+          "D refs": 60063491,
+          "LL refs": 959096,
+          "LL misses": 204691,
+          "Branches": 28287226,
+          "Mispredicts": 1395198
+        }
+      },
+      "raw": {
+        "none": {
+          "summary": {
+            "I refs": 736085,
+            "D refs": 337593,
+            "LL refs": 115264,
+            "LL misses": 114551,
+            "Branches": 76230,
+            "Mispredicts": 6362
+          },
+          "program_totals": {
+            "Ir": 736085,
+            "Dw": 143785,
+            "Bcm": 6061
+          },
+          "parsed_sum": {
+            "Ir": 732543,
+            "Dw": 143243,
+            "Bcm": 6061
+          },
+          "buckets": {
+            "finder": {
+              "ir": 0,
+              "dw": 0,
+              "bcm": 0
+            },
+            "decode_or_replay": {
+              "ir": 1133,
+              "dw": 215,
+              "bcm": 34
+            },
+            "memcpy_or_other": {
+              "ir": 731410,
+              "dw": 143028,
+              "bcm": 6027
+            }
+          },
+          "top20": [
+            {
+              "ir": 32386,
+              "dw": 6,
+              "bcm": 734,
+              "sym": "__GI___tunables_init"
+            },
+            {
+              "ir": 59501,
+              "dw": 4375,
+              "bcm": 714,
+              "sym": "_dl_relocate_object"
+            },
+            {
+              "ir": 386260,
+              "dw": 109602,
+              "bcm": 498,
+              "sym": "__memcpy_avx_unaligned_erms:./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S"
+            },
+            {
+              "ir": 51172,
+              "dw": 6178,
+              "bcm": 491,
+              "sym": "do_lookup_x"
+            },
+            {
+              "ir": 14878,
+              "dw": 0,
+              "bcm": 383,
+              "sym": "strcmp"
+            },
+            {
+              "ir": 32222,
+              "dw": 3829,
+              "bcm": 364,
+              "sym": "_dl_lookup_symbol_x"
+            },
+            {
+              "ir": 3878,
+              "dw": 361,
+              "bcm": 223,
+              "sym": "_dl_map_object_from_fd"
+            },
+            {
+              "ir": 22598,
+              "dw": 1032,
+              "bcm": 217,
+              "sym": "____strtoul_l_internal:./stdlib/../stdlib/strtol_l.c"
+            },
+            {
+              "ir": 48243,
+              "dw": 6324,
+              "bcm": 194,
+              "sym": "__vfscanf_internal"
+            },
+            {
+              "ir": 7421,
+              "dw": 576,
+              "bcm": 155,
+              "sym": "_dl_check_map_versions"
+            },
+            {
+              "ir": 5590,
+              "dw": 96,
+              "bcm": 128,
+              "sym": "intel_check_word.constprop.0"
+            },
+            {
+              "ir": 1696,
+              "dw": 166,
+              "bcm": 113,
+              "sym": "dl_main"
+            },
+            {
+              "ir": 1452,
+              "dw": 143,
+              "bcm": 80,
+              "sym": "_dl_map_object_deps"
+            },
+            {
+              "ir": 3015,
+              "dw": 297,
+              "bcm": 73,
+              "sym": "_int_malloc:./malloc/./malloc/malloc.c"
+            },
+            {
+              "ir": 493,
+              "dw": 95,
+              "bcm": 61,
+              "sym": "memcpy:./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S"
+            },
+            {
+              "ir": 3625,
+              "dw": 579,
+              "bcm": 61,
+              "sym": "getdelim"
+            },
+            {
+              "ir": 10591,
+              "dw": 1281,
+              "bcm": 60,
+              "sym": "check_match:./elf/./elf/dl-lookup.c"
+            },
+            {
+              "ir": 642,
+              "dw": 46,
+              "bcm": 53,
+              "sym": "_dl_start"
+            },
+            {
+              "ir": 1691,
+              "dw": 0,
+              "bcm": 52,
+              "sym": "__memchr_avx2:./string/../sysdeps/x86_64/multiarch/memchr-avx2.S"
+            },
+            {
+              "ir": 773,
+              "dw": 154,
+              "bcm": 50,
+              "sym": "_dl_new_object"
+            }
+          ]
+        },
+        "w3_m3a_lin_composed": {
+          "summary": {
+            "I refs": 245484058,
+            "D refs": 90961214,
+            "LL refs": 1395019,
+            "LL misses": 373612,
+            "Branches": 43474522,
+            "Mispredicts": 1358233
+          },
+          "program_totals": {
+            "Ir": 245484058,
+            "Dw": 30386635,
+            "Bcm": 1357709
+          },
+          "parsed_sum": {
+            "Ir": 241828572,
+            "Dw": 29645398,
+            "Bcm": 1353330
+          },
+          "buckets": {
+            "finder": {
+              "ir": 3001938,
+              "dw": 32131,
+              "bcm": 56835
+            },
+            "decode_or_replay": {
+              "ir": 225878625,
+              "dw": 18959838,
+              "bcm": 1242313
+            },
+            "memcpy_or_other": {
+              "ir": 12948009,
+              "dw": 10653429,
+              "bcm": 54182
+            }
+          },
+          "top20": [
+            {
+              "ir": 159659124,
+              "dw": 15691661,
+              "bcm": 1047974,
+              "sym": "<upigz_integration_candidate::m3a::tokens::TokenDecoder>::body_tokens_fused_lin_bce"
+            },
+            {
+              "ir": 58451461,
+              "dw": 2896737,
+              "bcm": 173914,
+              "sym": "upigz_integration_candidate::m3a::tokens::replay_u8_fast_bce_direct_crc_stripe"
+            },
+            {
+              "ir": 2818791,
+              "dw": 17246,
+              "bcm": 53410,
+              "sym": "upigz_integration_candidate::lut_finder::lut_find_block_nibble"
+            },
+            {
+              "ir": 12548762,
+              "dw": 10620376,
+              "bcm": 47829,
+              "sym": "__memcpy_avx_unaligned_erms:./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S"
+            },
+            {
+              "ir": 4653286,
+              "dw": 266094,
+              "bcm": 18569,
+              "sym": "<upigz_integration_candidate::m3a::tokens::TokenDecoder>::run_tokens_fused_lin_inner_bce"
+            },
+            {
+              "ir": 183147,
+              "dw": 14885,
+              "bcm": 3425,
+              "sym": "<upigz_integration_candidate::fast_bce::Decoder>::header_ok"
+            },
+            {
+              "ir": 618349,
+              "dw": 105346,
+              "bcm": 1615,
+              "sym": "upigz_integration_candidate::m3a::tokens::copy_match_with_window"
+            },
+            {
+              "ir": 30517,
+              "dw": 0,
+              "bcm": 975,
+              "sym": "<upigz_integration_candidate::fast_bce::lit_entry as core::ops::function::Fn<(usize, u32)>>::call"
+            },
+            {
+              "ir": 39581,
+              "dw": 4104,
+              "bcm": 925,
+              "sym": "_int_malloc"
+            },
+            {
+              "ir": 32386,
+              "dw": 6,
+              "bcm": 734,
+              "sym": "__GI___tunables_init"
+            },
+            {
+              "ir": 59501,
+              "dw": 4375,
+              "bcm": 714,
+              "sym": "_dl_relocate_object"
+            },
+            {
+              "ir": 51488,
+              "dw": 6214,
+              "bcm": 495,
+              "sym": "do_lookup_x"
+            },
+            {
+              "ir": 14949,
+              "dw": 0,
+              "bcm": 385,
+              "sym": "strcmp"
+            },
+            {
+              "ir": 32451,
+              "dw": 3851,
+              "bcm": 367,
+              "sym": "_dl_lookup_symbol_x"
+            },
+            {
+              "ir": 2496405,
+              "dw": 0,
+              "bcm": 241,
+              "sym": "crc32fast::specialized::pclmulqdq::calculate"
+            },
+            {
+              "ir": 8129,
+              "dw": 558,
+              "bcm": 237,
+              "sym": "__malloc_arena_thread_freeres"
+            },
+            {
+              "ir": 13544,
+              "dw": 1207,
+              "bcm": 223,
+              "sym": "realloc"
+            },
+            {
+              "ir": 22598,
+              "dw": 1032,
+              "bcm": 217,
+              "sym": "____strtoul_l_internal:./stdlib/../stdlib/strtol_l.c"
+            },
+            {
+              "ir": 19385,
+              "dw": 2125,
+              "bcm": 216,
+              "sym": "_int_free:./malloc/./malloc/malloc.c"
+            },
+            {
+              "ir": 7074,
+              "dw": 683,
+              "bcm": 197,
+              "sym": "malloc"
+            }
+          ]
+        },
+        "pay_once_fresh": {
+          "summary": {
+            "I refs": 208073066,
+            "D refs": 60401084,
+            "LL refs": 1074360,
+            "LL misses": 319242,
+            "Branches": 28363456,
+            "Mispredicts": 1401560
+          },
+          "program_totals": {
+            "Ir": 208073066,
+            "Dw": 18719552,
+            "Bcm": 1401096
+          },
+          "parsed_sum": {
+            "Ir": 203862196,
+            "Dw": 18311953,
+            "Bcm": 1396769
+          },
+          "buckets": {
+            "finder": {
+              "ir": 8451671,
+              "dw": 91076,
+              "bcm": 165730
+            },
+            "decode_or_replay": {
+              "ir": 192201992,
+              "dw": 17636359,
+              "bcm": 1190955
+            },
+            "memcpy_or_other": {
+              "ir": 3208533,
+              "dw": 584518,
+              "bcm": 40084
+            }
+          },
+          "top20": [
+            {
+              "ir": 108356453,
+              "dw": 12252024,
+              "bcm": 732255,
+              "sym": "<upigz_fresh_pay_once::pay_once_kernels::Pass1Worker>::body_tokens_k3"
+            },
+            {
+              "ir": 32799452,
+              "dw": 1607473,
+              "bcm": 320625,
+              "sym": "<upigz_fresh_pay_once::pay_once_kernels::DirectSliceDecoder>::body_u8"
+            },
+            {
+              "ir": 7959010,
+              "dw": 50066,
+              "bcm": 155284,
+              "sym": "upigz_w5_candidate::repairs::repaired_finder::lut_find_block_nibble"
+            },
+            {
+              "ir": 43024103,
+              "dw": 3158375,
+              "bcm": 116647,
+              "sym": "upigz_fresh_pay_once::pay_once_kernels::replay_tokens_k4"
+            },
+            {
+              "ir": 1496577,
+              "dw": 405110,
+              "bcm": 25657,
+              "sym": "__memcpy_avx_unaligned_erms:./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S"
+            },
+            {
+              "ir": 5068880,
+              "dw": 534540,
+              "bcm": 19315,
+              "sym": "upigz_fresh_pay_once::pay_once_kernels::decode_tables_k2"
+            },
+            {
+              "ir": 473382,
+              "dw": 39611,
+              "bcm": 10205,
+              "sym": "<upigz_integration_candidate::fast_bce::Decoder>::header_ok"
+            },
+            {
+              "ir": 616987,
+              "dw": 103535,
+              "bcm": 4911,
+              "sym": "upigz_w5_candidate::highthread::l2_copy::copy_overlap_u8_l2"
+            },
+            {
+              "ir": 266924,
+              "dw": 51895,
+              "bcm": 3210,
+              "sym": "upigz_w5_candidate::highthread::l2_copy::copy_overlap_u16_l2"
+            },
+            {
+              "ir": 470287,
+              "dw": 0,
+              "bcm": 2208,
+              "sym": "<upigz_w5_candidate::highthread::fast_tables::lit_entry as core::ops::function::Fn<(usize, u32)>>::call"
+            },
+            {
+              "ir": 456896,
+              "dw": 83947,
+              "bcm": 1844,
+              "sym": "upigz_fresh_pay_once::pay_once_kernels::copy_match_with_window"
+            },
+            {
+              "ir": 32386,
+              "dw": 6,
+              "bcm": 734,
+              "sym": "__GI___tunables_init"
+            },
+            {
+              "ir": 59501,
+              "dw": 4375,
+              "bcm": 714,
+              "sym": "_dl_relocate_object"
+            },
+            {
+              "ir": 74946,
+              "dw": 206,
+              "bcm": 554,
+              "sym": "upigz_integration_candidate::fast_bce::codes_complete"
+            },
+            {
+              "ir": 51488,
+              "dw": 6214,
+              "bcm": 495,
+              "sym": "do_lookup_x"
+            },
+            {
+              "ir": 14949,
+              "dw": 0,
+              "bcm": 385,
+              "sym": "strcmp"
+            },
+            {
+              "ir": 32451,
+              "dw": 3851,
+              "bcm": 367,
+              "sym": "_dl_lookup_symbol_x"
+            },
+            {
+              "ir": 13775,
+              "dw": 1394,
+              "bcm": 283,
+              "sym": "_int_malloc"
+            },
+            {
+              "ir": 2496208,
+              "dw": 0,
+              "bcm": 269,
+              "sym": "crc32fast::specialized::pclmulqdq::calculate"
+            },
+            {
+              "ir": 19279,
+              "dw": 1399,
+              "bcm": 241,
+              "sym": "upigz_fresh_pay_once::pay_once::scan_next_member_header_any_bfinal"
+            }
+          ]
+        }
+      }
+    },
+    "cb_256k": {
+      "chunk_bytes": 262144,
+      "net_minus_none": {
+        "w3_m3a_lin_composed": {
+          "I refs": 285254493,
+          "D refs": 103908157,
+          "LL refs": 1381706,
+          "LL misses": 254816,
+          "Branches": 50986459,
+          "Mispredicts": 2075030
+        },
+        "pay_once_fresh": {
+          "I refs": 259549250,
+          "D refs": 73714225,
+          "LL refs": 1127836,
+          "LL misses": 189186,
+          "Branches": 34861239,
+          "Mispredicts": 1966289
+        }
+      },
+      "raw": {
+        "none": {
+          "summary": {
+            "I refs": 736055,
+            "D refs": 337583,
+            "LL refs": 115264,
+            "LL misses": 114551,
+            "Branches": 76225,
+            "Mispredicts": 6363
+          },
+          "program_totals": {
+            "Ir": 736055,
+            "Dw": 143785,
+            "Bcm": 6062
+          },
+          "parsed_sum": {
+            "Ir": 732513,
+            "Dw": 143243,
+            "Bcm": 6062
+          },
+          "buckets": {
+            "finder": {
+              "ir": 0,
+              "dw": 0,
+              "bcm": 0
+            },
+            "decode_or_replay": {
+              "ir": 1122,
+              "dw": 215,
+              "bcm": 34
+            },
+            "memcpy_or_other": {
+              "ir": 731391,
+              "dw": 143028,
+              "bcm": 6028
+            }
+          },
+          "top20": [
+            {
+              "ir": 32386,
+              "dw": 6,
+              "bcm": 734,
+              "sym": "__GI___tunables_init"
+            },
+            {
+              "ir": 59501,
+              "dw": 4375,
+              "bcm": 714,
+              "sym": "_dl_relocate_object"
+            },
+            {
+              "ir": 386260,
+              "dw": 109602,
+              "bcm": 498,
+              "sym": "__memcpy_avx_unaligned_erms:./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S"
+            },
+            {
+              "ir": 51172,
+              "dw": 6178,
+              "bcm": 491,
+              "sym": "do_lookup_x"
+            },
+            {
+              "ir": 14878,
+              "dw": 0,
+              "bcm": 383,
+              "sym": "strcmp"
+            },
+            {
+              "ir": 32222,
+              "dw": 3829,
+              "bcm": 364,
+              "sym": "_dl_lookup_symbol_x"
+            },
+            {
+              "ir": 3878,
+              "dw": 361,
+              "bcm": 223,
+              "sym": "_dl_map_object_from_fd"
+            },
+            {
+              "ir": 22598,
+              "dw": 1032,
+              "bcm": 217,
+              "sym": "____strtoul_l_internal:./stdlib/../stdlib/strtol_l.c"
+            },
+            {
+              "ir": 48243,
+              "dw": 6324,
+              "bcm": 194,
+              "sym": "__vfscanf_internal"
+            },
+            {
+              "ir": 7421,
+              "dw": 576,
+              "bcm": 155,
+              "sym": "_dl_check_map_versions"
+            },
+            {
+              "ir": 5590,
+              "dw": 96,
+              "bcm": 128,
+              "sym": "intel_check_word.constprop.0"
+            },
+            {
+              "ir": 1696,
+              "dw": 166,
+              "bcm": 113,
+              "sym": "dl_main"
+            },
+            {
+              "ir": 1452,
+              "dw": 143,
+              "bcm": 80,
+              "sym": "_dl_map_object_deps"
+            },
+            {
+              "ir": 3015,
+              "dw": 297,
+              "bcm": 73,
+              "sym": "_int_malloc:./malloc/./malloc/malloc.c"
+            },
+            {
+              "ir": 493,
+              "dw": 95,
+              "bcm": 61,
+              "sym": "memcpy:./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S"
+            },
+            {
+              "ir": 3625,
+              "dw": 579,
+              "bcm": 61,
+              "sym": "getdelim"
+            },
+            {
+              "ir": 10591,
+              "dw": 1281,
+              "bcm": 60,
+              "sym": "check_match:./elf/./elf/dl-lookup.c"
+            },
+            {
+              "ir": 642,
+              "dw": 46,
+              "bcm": 53,
+              "sym": "_dl_start"
+            },
+            {
+              "ir": 1691,
+              "dw": 0,
+              "bcm": 52,
+              "sym": "__memchr_avx2:./string/../sysdeps/x86_64/multiarch/memchr-avx2.S"
+            },
+            {
+              "ir": 773,
+              "dw": 154,
+              "bcm": 50,
+              "sym": "_dl_new_object"
+            }
+          ]
+        },
+        "w3_m3a_lin_composed": {
+          "summary": {
+            "I refs": 285990548,
+            "D refs": 104245740,
+            "LL refs": 1496970,
+            "LL misses": 369367,
+            "Branches": 51062684,
+            "Mispredicts": 2081393
+          },
+          "program_totals": {
+            "Ir": 285990548,
+            "Dw": 34562320,
+            "Bcm": 2080868
+          },
+          "parsed_sum": {
+            "Ir": 282235084,
+            "Dw": 33276906,
+            "Bcm": 2075625
+          },
+          "buckets": {
+            "finder": {
+              "ir": 35156526,
+              "dw": 367349,
+              "bcm": 689040
+            },
+            "decode_or_replay": {
+              "ir": 230292214,
+              "dw": 19664273,
+              "bcm": 1282005
+            },
+            "memcpy_or_other": {
+              "ir": 16786344,
+              "dw": 13245284,
+              "bcm": 104580
+            }
+          },
+          "top20": [
+            {
+              "ir": 159661818,
+              "dw": 15692236,
+              "bcm": 1048415,
+              "sym": "<upigz_integration_candidate::m3a::tokens::TokenDecoder>::body_tokens_fused_lin_bce"
+            },
+            {
+              "ir": 33268128,
+              "dw": 210067,
+              "bcm": 650466,
+              "sym": "upigz_integration_candidate::lut_finder::lut_find_block_nibble"
+            },
+            {
+              "ir": 58079487,
+              "dw": 2877679,
+              "bcm": 180043,
+              "sym": "upigz_integration_candidate::m3a::tokens::replay_u8_fast_bce_direct_crc_stripe"
+            },
+            {
+              "ir": 15954036,
+              "dw": 13201098,
+              "bcm": 94613,
+              "sym": "__memcpy_avx_unaligned_erms:./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S"
+            },
+            {
+              "ir": 1888398,
+              "dw": 157282,
+              "bcm": 38574,
+              "sym": "<upigz_integration_candidate::fast_bce::Decoder>::header_ok"
+            },
+            {
+              "ir": 3193953,
+              "dw": 426825,
+              "bcm": 26929,
+              "sym": "upigz_integration_candidate::m3a::pipeline::decode_fresh_padded_composed_stats"
+            },
+            {
+              "ir": 4654006,
+              "dw": 266294,
+              "bcm": 18837,
+              "sym": "<upigz_integration_candidate::m3a::tokens::TokenDecoder>::run_tokens_fused_lin_inner_bce"
+            },
+            {
+              "ir": 2206237,
+              "dw": 401239,
+              "bcm": 7542,
+              "sym": "upigz_integration_candidate::m3a::tokens::copy_match_with_window"
+            },
+            {
+              "ir": 91032,
+              "dw": 9309,
+              "bcm": 2245,
+              "sym": "_int_malloc"
+            },
+            {
+              "ir": 311974,
+              "dw": 829,
+              "bcm": 1376,
+              "sym": "upigz_integration_candidate::fast_bce::codes_complete"
+            },
+            {
+              "ir": 57169,
+              "dw": 0,
+              "bcm": 1122,
+              "sym": "<upigz_integration_candidate::fast_bce::lit_entry as core::ops::function::Fn<(usize, u32)>>::call"
+            },
+            {
+              "ir": 32386,
+              "dw": 6,
+              "bcm": 734,
+              "sym": "__GI___tunables_init"
+            },
+            {
+              "ir": 59501,
+              "dw": 4375,
+              "bcm": 714,
+              "sym": "_dl_relocate_object"
+            },
+            {
+              "ir": 51488,
+              "dw": 6214,
+              "bcm": 495,
+              "sym": "do_lookup_x"
+            },
+            {
+              "ir": 38681,
+              "dw": 4152,
+              "bcm": 485,
+              "sym": "_int_free:./malloc/./malloc/malloc.c"
+            },
+            {
+              "ir": 25249,
+              "dw": 4405,
+              "bcm": 445,
+              "sym": "_int_free_merge_chunk:./malloc/./malloc/malloc.c"
+            },
+            {
+              "ir": 29887,
+              "dw": 3942,
+              "bcm": 444,
+              "sym": "_int_realloc"
+            },
+            {
+              "ir": 40796,
+              "dw": 3369,
+              "bcm": 388,
+              "sym": "realloc"
+            },
+            {
+              "ir": 14949,
+              "dw": 0,
+              "bcm": 385,
+              "sym": "strcmp"
+            },
+            {
+              "ir": 32451,
+              "dw": 3851,
+              "bcm": 367,
+              "sym": "_dl_lookup_symbol_x"
+            }
+          ]
+        },
+        "pay_once_fresh": {
+          "summary": {
+            "I refs": 260285305,
+            "D refs": 74051808,
+            "LL refs": 1243100,
+            "LL misses": 303737,
+            "Branches": 34937464,
+            "Mispredicts": 1972652
+          },
+          "program_totals": {
+            "Ir": 260285305,
+            "Dw": 22361712,
+            "Bcm": 1972181
+          },
+          "parsed_sum": {
+            "Ir": 249866796,
+            "Dw": 21945876,
+            "Bcm": 1966833
+          },
+          "buckets": {
+            "finder": {
+              "ir": 26374192,
+              "dw": 292621,
+              "bcm": 517241
+            },
+            "decode_or_replay": {
+              "ir": 219257910,
+              "dw": 20949085,
+              "bcm": 1382736
+            },
+            "memcpy_or_other": {
+              "ir": 4234694,
+              "dw": 704170,
+              "bcm": 66856
+            }
+          },
+          "top20": [
+            {
+              "ir": 133154437,
+              "dw": 15063800,
+              "bcm": 907222,
+              "sym": "<upigz_fresh_pay_once::pay_once_kernels::Pass1Worker>::body_tokens_k3"
+            },
+            {
+              "ir": 24677230,
+              "dw": 155441,
+              "bcm": 482171,
+              "sym": "upigz_w5_candidate::repairs::repaired_finder::lut_find_block_nibble"
+            },
+            {
+              "ir": 31349923,
+              "dw": 1535899,
+              "bcm": 306248,
+              "sym": "<upigz_fresh_pay_once::pay_once_kernels::DirectSliceDecoder>::body_u8"
+            },
+            {
+              "ir": 43485329,
+              "dw": 3155824,
+              "bcm": 121583,
+              "sym": "upigz_fresh_pay_once::pay_once_kernels::replay_tokens_k4"
+            },
+            {
+              "ir": 2268204,
+              "dw": 522672,
+              "bcm": 50652,
+              "sym": "__memcpy_avx_unaligned_erms:./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S"
+            },
+            {
+              "ir": 1677683,
+              "dw": 135781,
+              "bcm": 34829,
+              "sym": "<upigz_integration_candidate::fast_bce::Decoder>::header_ok"
+            },
+            {
+              "ir": 5687844,
+              "dw": 600032,
+              "bcm": 21880,
+              "sym": "upigz_fresh_pay_once::pay_once_kernels::decode_tables_k2"
+            },
+            {
+              "ir": 1457206,
+              "dw": 294912,
+              "bcm": 20706,
+              "sym": "upigz_fresh_pay_once::pay_once_kernels::resolve_phi_valid"
+            },
+            {
+              "ir": 606743,
+              "dw": 101760,
+              "bcm": 4881,
+              "sym": "upigz_w5_candidate::highthread::l2_copy::copy_overlap_u8_l2"
+            },
+            {
+              "ir": 1626939,
+              "dw": 298618,
+              "bcm": 4819,
+              "sym": "upigz_fresh_pay_once::pay_once_kernels::copy_match_with_window"
+            },
+            {
+              "ir": 321631,
+              "dw": 61890,
+              "bcm": 3859,
+              "sym": "upigz_w5_candidate::highthread::l2_copy::copy_overlap_u16_l2"
+            },
+            {
+              "ir": 526768,
+              "dw": 0,
+              "bcm": 2476,
+              "sym": "<upigz_w5_candidate::highthread::fast_tables::lit_entry as core::ops::function::Fn<(usize, u32)>>::call"
+            },
+            {
+              "ir": 281797,
+              "dw": 699,
+              "bcm": 1775,
+              "sym": "upigz_integration_candidate::fast_bce::codes_complete"
+            },
+            {
+              "ir": 32386,
+              "dw": 6,
+              "bcm": 734,
+              "sym": "__GI___tunables_init"
+            },
+            {
+              "ir": 59501,
+              "dw": 4375,
+              "bcm": 714,
+              "sym": "_dl_relocate_object"
+            },
+            {
+              "ir": 51488,
+              "dw": 6214,
+              "bcm": 495,
+              "sym": "do_lookup_x"
+            },
+            {
+              "ir": 14949,
+              "dw": 0,
+              "bcm": 385,
+              "sym": "strcmp"
+            },
+            {
+              "ir": 32451,
+              "dw": 3851,
+              "bcm": 367,
+              "sym": "_dl_lookup_symbol_x"
+            },
+            {
+              "ir": 16178,
+              "dw": 1671,
+              "bcm": 301,
+              "sym": "_int_malloc"
+            },
+            {
+              "ir": 2496232,
+              "dw": 0,
+              "bcm": 278,
+              "sym": "crc32fast::specialized::pclmulqdq::calculate"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
