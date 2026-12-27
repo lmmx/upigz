@@ -1,0 +1,231 @@
+{
+  "blocks": 12,
+  "build": {
+    "binaries": {
+      "default": {
+        "flags": "-C target-cpu=x86-64-v3",
+        "sha256": "b6863cd7dac413a76283af565f8a1200852d74ba4000cc75dcaf9096e673d09e"
+      },
+      "jcc32": {
+        "flags": "-C target-cpu=x86-64-v3 -C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+        "sha256": "25ea8f1d9b270b422fca263ad1a902e14a478a2f29ca32452499e2066ee2897e"
+      }
+    },
+    "pin": "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1",
+    "source_sha256": "28a6d2c4e2a673c18a1f4e312605b1978bdded0d4a66dd2be711b1cd334b9dd0"
+  },
+  "machine": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_max": "400000 100000",
+    "kernel": "6.18.64",
+    "l2_shared": {
+      "0": "0-1",
+      "1": "0-1",
+      "2": "2-3",
+      "3": "2-3",
+      "4": "4"
+    },
+    "os": "Linux",
+    "thp": "always [madvise] never"
+  },
+  "repetitions": {
+    "binary/w3_m0_branchless_composed/1/256/fresh_4k_call": [
+      0,
+      1
+    ],
+    "binary/w3_m0_branchless_composed/1/256/fresh_thp_call": [
+      0,
+      1
+    ],
+    "binary/w3_m0_branchless_composed/1/256/streaming": [
+      2,
+      3
+    ],
+    "binary/w3_m0_branchless_composed/4/256/fresh_4k_call": [
+      0,
+      1
+    ],
+    "binary/w3_m0_branchless_composed/4/256/fresh_thp_call": [
+      0,
+      1
+    ],
+    "binary/w3_m0_branchless_composed/4/256/streaming": [
+      4,
+      6
+    ],
+    "binary/w3_m3a_lin_composed/1/256/fresh_4k_call": [
+      0,
+      1
+    ],
+    "binary/w3_m3a_lin_composed/1/256/fresh_thp_call": [
+      0,
+      1
+    ],
+    "binary/w3_m3a_lin_composed/1/256/streaming": [
+      2,
+      3
+    ],
+    "binary/w3_m3a_lin_composed/4/256/fresh_4k_call": [
+      0,
+      1
+    ],
+    "binary/w3_m3a_lin_composed/4/256/fresh_thp_call": [
+      0,
+      1
+    ],
+    "binary/w3_m3a_lin_composed/4/256/streaming": [
+      4,
+      6
+    ],
+    "source/w3_m0_branchless_composed/1/64/fresh_4k_call": [
+      0,
+      1
+    ],
+    "source/w3_m0_branchless_composed/1/64/fresh_thp_call": [
+      0,
+      1
+    ],
+    "source/w3_m0_branchless_composed/1/64/streaming": [
+      2,
+      3
+    ],
+    "source/w3_m0_branchless_composed/4/64/fresh_4k_call": [
+      0,
+      1
+    ],
+    "source/w3_m0_branchless_composed/4/64/fresh_thp_call": [
+      0,
+      1
+    ],
+    "source/w3_m0_branchless_composed/4/64/streaming": [
+      2,
+      3
+    ],
+    "source/w3_m3a_lin_composed/1/64/fresh_4k_call": [
+      0,
+      1
+    ],
+    "source/w3_m3a_lin_composed/1/64/fresh_thp_call": [
+      0,
+      1
+    ],
+    "source/w3_m3a_lin_composed/1/64/streaming": [
+      2,
+      3
+    ],
+    "source/w3_m3a_lin_composed/4/64/fresh_4k_call": [
+      0,
+      1
+    ],
+    "source/w3_m3a_lin_composed/4/64/fresh_thp_call": [
+      0,
+      1
+    ],
+    "source/w3_m3a_lin_composed/4/64/streaming": [
+      2,
+      3
+    ],
+    "wd-256/w3_m0_branchless_composed/1/1024/fresh_4k_call": [
+      0,
+      1
+    ],
+    "wd-256/w3_m0_branchless_composed/1/1024/fresh_thp_call": [
+      0,
+      1
+    ],
+    "wd-256/w3_m0_branchless_composed/1/1024/streaming": [
+      2,
+      3
+    ],
+    "wd-256/w3_m0_branchless_composed/4/1024/fresh_4k_call": [
+      0,
+      1
+    ],
+    "wd-256/w3_m0_branchless_composed/4/1024/fresh_thp_call": [
+      0,
+      1
+    ],
+    "wd-256/w3_m0_branchless_composed/4/1024/streaming": [
+      4,
+      6
+    ],
+    "wd-256/w3_m3a_lin_composed/1/1024/fresh_4k_call": [
+      0,
+      1
+    ],
+    "wd-256/w3_m3a_lin_composed/1/1024/fresh_thp_call": [
+      0,
+      1
+    ],
+    "wd-256/w3_m3a_lin_composed/1/1024/streaming": [
+      2,
+      3
+    ],
+    "wd-256/w3_m3a_lin_composed/4/1024/fresh_4k_call": [
+      0,
+      1
+    ],
+    "wd-256/w3_m3a_lin_composed/4/1024/fresh_thp_call": [
+      0,
+      1
+    ],
+    "wd-256/w3_m3a_lin_composed/4/1024/streaming": [
+      4,
+      6
+    ],
+    "wd-64/w3_m0_branchless_composed/1/1024/fresh_4k_call": [
+      0,
+      1
+    ],
+    "wd-64/w3_m0_branchless_composed/1/1024/fresh_thp_call": [
+      0,
+      1
+    ],
+    "wd-64/w3_m0_branchless_composed/1/1024/streaming": [
+      2,
+      3
+    ],
+    "wd-64/w3_m0_branchless_composed/4/1024/fresh_4k_call": [
+      0,
+      1
+    ],
+    "wd-64/w3_m0_branchless_composed/4/1024/fresh_thp_call": [
+      0,
+      1
+    ],
+    "wd-64/w3_m0_branchless_composed/4/1024/streaming": [
+      4,
+      6
+    ],
+    "wd-64/w3_m3a_lin_composed/1/1024/fresh_4k_call": [
+      0,
+      1
+    ],
+    "wd-64/w3_m3a_lin_composed/1/1024/fresh_thp_call": [
+      0,
+      1
+    ],
+    "wd-64/w3_m3a_lin_composed/1/1024/streaming": [
+      2,
+      3
+    ],
+    "wd-64/w3_m3a_lin_composed/4/1024/fresh_4k_call": [
+      0,
+      1
+    ],
+    "wd-64/w3_m3a_lin_composed/4/1024/fresh_thp_call": [
+      0,
+      1
+    ],
+    "wd-64/w3_m3a_lin_composed/4/1024/streaming": [
+      4,
+      6
+    ]
+  },
+  "schedule_sha256": "525159a3846c923572e05c47da6c456f3e786e811918cb4815f5eae4bdb4be82",
+  "seal": "aa9aa14028e39e7c6513e6bce4f4366d5773578143a5d501d4d1021d74135315",
+  "seed": 150182,
+  "study": "matched_w3",
+  "trials": 1728
+}
