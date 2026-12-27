@@ -28,14 +28,14 @@ WIDER, FLOOR = {"oneshot": 1.25, "stream": 2.0}, {"oneshot": 0.05, "stream": 0.0
 QUARTER = {("wd-256", 10): 0.026, ("wd-256", 20): 0.017, ("wd-64", 10): 0.017, ("wd-64", 20): 0.017}
 MISS, FITS = 0.02, 0.85
 STREAM = {4: "4/6", 10: "8/8", 20: "8/8"}  # untimed/timed calls of a process
-START_MS = {"wd-256": 190, "wd-64": 150, "wd-16": 135, "binary": 135, "source": 130, "heldout-docs": 145}
+START_MS = {"wd-256": 190, "wd-64": 150, "source-32": 145, "binary-32": 145, "binary": 135, "source": 130, "heldout-docs": 145}
 # the nearest corpus of #30's, and how many times its decode this one's is planned to take
-LIKE = {"heldout-docs": ("binary", 2.5), "wd-16": ("wd-64", 0.4)}
+LIKE = {"heldout-docs": ("binary", 2.5), "source-32": ("binary", 2), "binary-32": ("binary", 2.5)}
 
 
 def grid():
     """The cells: (decision, mode, corpus, threads)."""
-    out = [(r, "stream", c, t) for r, t in m3a.CHUNK_ROUTES.items() for c in ("wd-256", "wd-64", "wd-16", "binary", "heldout-docs")]
+    out = [(r, "stream", c, t) for r, t in m3a.CHUNK_ROUTES.items() for c in ("wd-256", "wd-64", "source-32", "binary-32", "heldout-docs")]
     out += [("guard", "oneshot", c, t) for c in ("wd-256", "wd-64") for t in (4, 10, 20)]
     out += [("guard", "oneshot", c, t) for c in ("binary", "heldout-docs", "source") for t in (10, 20)]
     out += [("guard", "stream", c, t) for c in ("wd-256", "wd-64") for t in (4, 10, 20)]

@@ -20,7 +20,8 @@ Each can be turned off (`Repairs`), so that each can be tested and timed alone. 
 Two more are not switches, since nobody would want them off:
 
 - **A file cut short in the wrong place** made M3a panic in fresh output and wait for ever in the stream. The
-  fast loop refills up to twice a turn and left room for one. Found here by fuzzing.
+  fast loop refills up to twice a turn and left room for one. Found here by fuzzing, with the 16 bytes
+  of padding of its own `pad_input`. (W5's crate pads with 64, which hides it.)
 - **A sink that panics, a scratch used again with fewer threads, or a system that refuses a thread** made M3a's
   stream wait for ever. If only some threads start, the decode now goes on with those.
 

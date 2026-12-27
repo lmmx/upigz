@@ -1,8 +1,8 @@
 # The repaired M3a on the i9 (docs/journal/2026-12-27-i9-m3a-repaired-registration.md), by the method of
 # bench-i9-physical and W5's runner, both used unchanged. bench/physical_m3a/README.md says what it adds.
-# One attempt, unattended. Needs objdump and gzip. One corpus is made here (bench/m3a_corpus.py); the
-# others come from the bench-data and research/w5-bench-data branches. Each is checked by its digests.
-# A DRY value checks the recipe itself, never evidence: five short cells on any machine:
+# One attempt, unattended. Needs objdump and gzip. The corpora come from the bench-data and
+# research/w5-bench-data branches, each checked by its pinned digests.
+# A DRY value checks the recipe itself, never evidence: four short cells on any machine:
 #   just bench-i9-m3a 1
 bench-i9-m3a DRY="":
     #!/usr/bin/env bash
@@ -52,7 +52,7 @@ bench-i9-m3a DRY="":
     [ "$(git rev-parse HEAD:.cargo)" = "$(pin cargo)" ] || fail "HEAD's .cargo is not the frozen one"
     [ "$(git rev-parse HEAD:rust-toolchain.toml)" = "$(pin toolchain)" ] || fail "HEAD's toolchain is not the frozen one"
     [ -z "$(git status --porcelain --untracked-files=no)" ] || fail "the checkout has uncommitted changes"
-    [ -z "$(git status --porcelain --untracked-files=all -- "${measured[@]}" bench/physical bench/physical_w5 bench/physical_m3a bench/m3a_corpus.py research/w5_candidate/scripts)" ] || fail "untracked files among the inputs"
+    [ -z "$(git status --porcelain --untracked-files=all -- "${measured[@]}" bench/physical bench/physical_w5 bench/physical_m3a research/w5_candidate/scripts)" ] || fail "untracked files among the inputs"
     [ "$(bash bench/i9-m3a-digest.sh)" = "$machinery" ] || fail "the recipe, its machinery or its registration is not the reviewed one ($frozen)"
     overrides=$(env | cut -d= -f1 | grep -E '^(CARGO_|RUST)' | grep -vxE 'CARGO_HOME|RUSTUP_HOME|RUST_BACKTRACE|RUST_LOG|CARGO_(HTTP|NET|TERM)_[A-Z_]+' || true)
     [ -z "$overrides" ] || fail "unset these, so the builds run the registered way: $(echo $overrides)"
@@ -69,8 +69,7 @@ bench-i9-m3a DRY="":
 
     # 3. the corpora, each checked compressed and decoded
     prep "getting the corpora (bench/qual_corpus.py)" python3 -I bench/qual_corpus.py fetch "$C"
-    prep "getting W5's corpus (w5_corpus.py)" python3 -I research/w5_candidate/scripts/w5_corpus.py fetch "$C" heldout-docs
-    prep "making wd-16 (m3a_corpus.py)" python3 -I bench/m3a_corpus.py make "$C"
+    prep "getting W5's corpora (w5_corpus.py)" python3 -I research/w5_candidate/scripts/w5_corpus.py fetch "$C" heldout-docs source-32 binary-32
 
     # 4. one source, two layouts, each built afresh so that its compiler line is recorded. The flags
     # are set where no cargo config of the user's can replace them
@@ -106,4 +105,4 @@ bench-i9-m3a DRY="":
     cat "$W/run/report.md"
     find "$W/run" -type f -size +45M -exec gzip {} +
     (cd "$W/run" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
-    if [ -n "$dry" ]; then outcome="DRY: $outcome (five short cells, not evidence)"; fi
+    if [ -n "$dry" ]; then outcome="DRY: $outcome (four short cells, not evidence)"; fi

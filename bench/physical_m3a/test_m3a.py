@@ -14,18 +14,18 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [HERE, os.path.join(ROOT, "bench")]
+sys.path[:0] = [HERE, os.path.join(ROOT, "bench"), os.path.join(ROOT, "research", "w5_candidate", "scripts")]
 sys.dont_write_bytecode = True
 import m3a  # noqa: E402
 
 import m3a_budget as budget  # noqa: E402
-import m3a_corpus  # noqa: E402
 import test_physical as phys  # noqa: E402  (its synthetic runs, not its tests)
+import w5_corpus  # noqa: E402
 
 panels = m3a.panels
 FULL = m3a.load(m3a.PLAN)
-CHUNKS = ["chunk4 stream", "chunk10 stream", "chunk20 stream"]
-CHUNK, FRESH, STREAM = CHUNKS[1], "guard oneshot", "guard stream"
+CHUNKS = ["chunk10 stream", "chunk20 stream"]
+CHUNK, FRESH, STREAM = CHUNKS[0], "guard oneshot", "guard stream"
 
 
 def result(ratio, **k):
@@ -56,17 +56,22 @@ class Plan(unittest.TestCase):
         self.assertEqual([{**p, "batches": 0} for p in FULL["panels"]], [budget.panel(c, 0) for c in budget.grid()])
         self.assertEqual(len({m3a.name(p) for p in FULL["panels"]}), len(FULL["panels"]))
 
-    def test_the_older_pins_are_w5s_and_the_new_one_the_makers(self):
+    def test_the_corpora_are_w5s(self):
         with open(os.path.join(ROOT, "bench", "physical_w5", "plan.json")) as f:
             old = json.load(f)["corpora"]
-        self.assertEqual({k: v for k, v in FULL["corpora"].items() if k != "wd-16"}, old)
-        c = FULL["corpora"]["wd-16"]
-        self.assertEqual((c["file"], c["gz_sha256"], c["raw_bytes"], c["raw_sha256"]), (m3a_corpus.FILE, m3a_corpus.GZ_SHA256, m3a_corpus.RAW, m3a_corpus.RAW_SHA256))
+        new = ("source-32", "binary-32")
+        self.assertEqual({k: v for k, v in FULL["corpora"].items() if k not in new}, old)
+        for k in new:
+            c, (file, _, _, _, gz, raw_bytes, raw, _) = FULL["corpora"][k], w5_corpus.CORPORA[k]
+            self.assertEqual((c["file"], c["gz_sha256"], c["raw_bytes"], c["raw_sha256"], c["primary"]), (file, gz, raw_bytes, raw, False))
+
+    def test_every_corpus_is_used(self):
+        self.assertEqual({p["corpus"] for p in FULL["panels"]}, set(FULL["corpora"]))
 
     def test_the_dry_plan_has_every_decision(self):
         plan = m3a.dry(FULL)
         self.assertEqual(panels.check(plan) + m3a.check(plan), [])
-        self.assertEqual([(p["route"], p["mode"]) for p in plan["panels"]], [("chunk4", "stream"), ("chunk10", "stream"), ("chunk20", "stream"), ("guard", "oneshot"), ("guard", "stream")])
+        self.assertEqual([(p["route"], p["mode"]) for p in plan["panels"]], [("chunk10", "stream"), ("chunk20", "stream"), ("guard", "oneshot"), ("guard", "stream")])
 
     def test_bad_cells_are_refused(self):
         good = budget.panel(("guard", "oneshot", "binary", 10), 4)
@@ -85,17 +90,14 @@ class Rule(unittest.TestCase):
         self.assertNotIn("W5", m3a.markdown(r))
 
     def test_a_loss_elsewhere_leaves_wikidata_only(self):
-        for corpus in ("heldout-docs", "binary"):
+        for corpus in ("heldout-docs", "binary-32", "source-32"):
             for ratio, want in ((1.03, "PASS"), (1.08, "PASS"), (1.2, "WIKIDATA ONLY")):
                 self.assertEqual(verdicts(result(at("chunk", corpus, ratio)))[CHUNK], want, (corpus, ratio))
 
     def test_a_loss_on_wikidata_is_a_loss_at_that_thread_count_alone(self):
-        for corpus in ("wd-256", "wd-64", "wd-16"):
-            v = verdicts(result(at("chunk", corpus, 1.04, threads=4)))
-            self.assertEqual([v[k] for k in CHUNKS], ["LOSS", "PASS", "PASS"], corpus)
-
-    def test_the_smallest_wikidata_file_cannot_win_it(self):
-        self.assertEqual(verdicts(result(lambda p: 0.7 if p["corpus"] == "wd-16" else 1.0))[CHUNK], "STOP")
+        for corpus in ("wd-256", "wd-64"):
+            v = verdicts(result(at("chunk", corpus, 1.04, threads=10)))
+            self.assertEqual([v[k] for k in CHUNKS], ["LOSS", "PASS"], corpus)
 
     def test_memory_is_named_beside_wikidata_only(self):
         self.assertIn("memory +50%", m3a.said({"verdict": "WIKIDATA ONLY", "memory": 1.5}))
@@ -120,7 +122,7 @@ class Rule(unittest.TestCase):
 
 class Path(unittest.TestCase):
     def test_what_ran_is_checked(self):
-        p = budget.panel(("chunk4", "stream", "wd-64", 4), 4)
+        p = budget.panel(("chunk10", "stream", "wd-64", 10), 4)
         good = {"path": m3a.CANDIDATE, "chunks_kept": 9, "stretches": 1}
         for arm, rec, ok in (
             ("cand-D", good, True), ("same-J", {**good, "chunks_kept": 1}, False), ("cand-D", {**good, "stretches": 2}, False),

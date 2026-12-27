@@ -383,6 +383,8 @@ fn pipeline(
                     }
                 }
                 Work::Start(start, stop, mut slot) => {
+                    #[cfg(test)]
+                    tests::fault();
                     let r = slot.start(padded, start, stop);
                     let mut st = shared.lock().unwrap();
                     // (it is no longer there if an earlier chunk ran past it, or ended the member)
@@ -450,4 +452,67 @@ fn pipeline(
     scratch.slots = st.slots;
     scratch.outs = st.outs;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::Duration;
+
+    static FAULT: AtomicBool = AtomicBool::new(false);
+
+    /// Panics in the first worker to take a chunk once `FAULT` is set
+    pub(super) fn fault() {
+        assert!(
+            !FAULT.swap(false, Ordering::Relaxed),
+            "a worker's fault, on purpose"
+        );
+    }
+
+    #[test]
+    fn a_worker_that_panics_ends_the_decode() {
+        std::thread::spawn(|| {
+            std::thread::sleep(Duration::from_secs(60));
+            eprintln!("HANG: the decode didn't end");
+            std::process::abort();
+        });
+        let mut x = 1u32;
+        let raw: Vec<u8> = (0..600_000)
+            .map(|_| {
+                x = x.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                b'a' + (x >> 28) as u8
+            })
+            .collect();
+        let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+        gz.extend(miniz_oxide::deflate::compress_to_vec(&raw, 6));
+        gz.extend(crc32fast::hash(&raw).to_le_bytes());
+        gz.extend((raw.len() as u32).to_le_bytes());
+        let padded = crate::pad_input(&gz);
+        let mut scratch = Scratch::default();
+        for threads in [2, 4, 10] {
+            let mut run = || {
+                let mut out = Vec::new();
+                decode_stream(
+                    &padded,
+                    gz.len(),
+                    threads,
+                    16_384,
+                    threads + 2,
+                    &mut out,
+                    &mut scratch,
+                    Repairs::default(),
+                )
+                .map(|_| out)
+            };
+            FAULT.store(true, Ordering::Relaxed);
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(&mut run));
+            assert!(!matches!(r, Ok(Ok(_))), "{threads} threads");
+            assert!(!FAULT.load(Ordering::Relaxed), "no worker ran");
+            assert!(
+                run() == Ok(raw.clone()),
+                "{threads} threads, after the fault"
+            );
+        }
+    }
 }
