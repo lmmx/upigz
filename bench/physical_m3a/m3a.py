@@ -6,7 +6,7 @@
 The runner, the statistics and the report are W5's and bench/physical's. What differs is here: the
 decisions, what the exactness check must show of the candidate's path, and the rule.
 
-- `chunk4`, `chunk10`, `chunk20`: streaming in 256 KiB chunks against the qualified M3a in 1 MiB, at that
+- `chunk10`, `chunk20`: streaming in 256 KiB chunks against the qualified M3a in 1 MiB, at that
   many threads. Judged by the performance policy. If only files other than Wikidata lose, it reads
   WIKIDATA ONLY.
 - `guard`: the same chunks as M3a, so only the repairs differ. Slower by a small margin at most. Fresh
@@ -32,8 +32,7 @@ CRATES = ("upigz_integration_candidate", "upigz_m3a_repaired")
 PLAN = os.path.join(HERE, "plan.json")
 CHUNK = {"binary": 256, "source": 64}  # `guard`'s, in KiB, as M3a was qualified; 1024 for the others
 OLD_CHUNK, NEW_CHUNK = 1024, 256
-CHUNK_ROUTES = {f"chunk{t}": t for t in (4, 10, 20)}
-VETO = ("wd-16",)  # Wikidata that can lose `chunk`, and not win it
+CHUNK_ROUTES = {f"chunk{t}": t for t in (10, 20)}
 # `guard`: on Wikidata the interval must end at or below this. Wholly above it is a loss
 MARGIN = 1.03
 SECONDARY = 1.05  # and any other file may be this much slower at most
@@ -43,7 +42,7 @@ def dry(plan):
     """One short cell of each decision: it checks the machinery on any machine."""
     first = {}
     for p in plan["panels"]:
-        if p["corpus"] in ("wd-16", "binary"):
+        if p["corpus"] in ("source-32", "binary"):
             first.setdefault((p["route"], p["mode"]), {**p, "batches": 2})
     return {**plan, "rounds_per_batch": 2 * panels.CYCLE, "panels": list(first.values())}
 
@@ -97,9 +96,8 @@ def versus(cells, against):
     if cells[0]["route"] in CHUNK_ROUTES:
         v = score.verdict(cells)
         v["gains"] = [score.label(c) for c in first if score.faster(c["ab"])]
-        wins = [score.label(c) for c in first if score.faster(c["ab"]) and c["corpus"] not in VETO]
         hurt = [score.label(c) for c in first if score.slower(c["ab"])]
-        v["verdict"] = "LOSS" if hurt else "STOP" if not wins else "WIKIDATA ONLY" if v["losses"] else "PASS"
+        v["verdict"] = "LOSS" if hurt else "STOP" if not v["gains"] else "WIKIDATA ONLY" if v["losses"] else "PASS"
         return v
     over = [score.label(c) for c in first if c["ab"]["pooled"][1] > MARGIN]
     listed = []

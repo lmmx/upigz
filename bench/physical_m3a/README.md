@@ -13,7 +13,7 @@ both used unchanged. The questions and the rule are in
 | `test_m3a.py` | the grid, the path check and the rule |
 
     just bench-i9-m3a        # the i9 only, once frozen
-    just bench-i9-m3a 1      # the whole recipe on five short cells: any machine, never evidence
+    just bench-i9-m3a 1      # the whole recipe on four short cells: any machine, never evidence
     python3 bench/physical_m3a/test_m3a.py
     python3 -I bench/physical_m3a/m3a.py score RUN_DIR     # the score again, from a bundle's run/
 

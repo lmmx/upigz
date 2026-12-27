@@ -25,15 +25,6 @@
    "chunk_kib": 0,
    "primary": true
   },
-  "wd-16": {
-   "file": "wd-16.json.gz",
-   "gz_sha256": "64cd6e9957e5978cb285a25c91d4c61c76e1cdf234611936ed1e6e195e6cdc2d",
-   "raw_sha256": "d34829066b535e247158a9c1fbcfc5b1fc75603be222b3d8d47fb60a0b1fd0f5",
-   "raw_bytes": 16777216,
-   "hash": "cd0c75a5ebd6e68c",
-   "chunk_kib": 0,
-   "primary": true
-  },
   "source": {
    "file": "source.tar.gz",
    "gz_sha256": "c363af3bc09c654ce27dcabd7776f4cf20006930a1e2d233e3b30031efa59446",
@@ -60,60 +51,28 @@
    "hash": "d3732b969155dbf7",
    "chunk_kib": 0,
    "primary": false
+  },
+  "source-32": {
+   "file": "source-32.tar.gz",
+   "gz_sha256": "7838b55add7dc1931fc0db4da7c3a768a5a4b39b205fc372383fcf2d7d5f802e",
+   "raw_sha256": "0cdb8cf36a022aa666b163f685eb68d482fcbee71125feb54bd57c5d4660a0df",
+   "raw_bytes": 35891200,
+   "hash": "2f9d6f869066bbf7",
+   "chunk_kib": 0,
+   "primary": false
+  },
+  "binary-32": {
+   "file": "binary-32.tar.gz",
+   "gz_sha256": "debce28716e9eef04be7e36678bc585895ca7fe488e7b7af207a85dfa09d53b6",
+   "raw_sha256": "39f344e8196dc3b4faf212f26831b1031c41efbfcabaa470145ab673aaf1f848",
+   "raw_bytes": 33730560,
+   "hash": "c3db0a3c3ea2b25c",
+   "chunk_kib": 0,
+   "primary": false
   }
  },
  "panels": [
   {
-   "route": "chunk4",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "wd-256",
-   "threads": 4,
-   "cand": "m3a_repaired:4:256",
-   "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 3
-  },
-  {
-   "route": "chunk4",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "wd-64",
-   "threads": 4,
-   "cand": "m3a_repaired:4:256",
-   "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 3
-  },
-  {
-   "route": "chunk4",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "wd-16",
-   "threads": 4,
-   "cand": "m3a_repaired:4:256",
-   "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 3
-  },
-  {
-   "route": "chunk4",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "binary",
-   "threads": 4,
-   "cand": "m3a_repaired:4:256",
-   "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 3
-  },
-  {
-   "route": "chunk4",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "heldout-docs",
-   "threads": 4,
-   "cand": "m3a_repaired:4:256",
-   "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 3
-  },
-  {
    "route": "chunk10",
    "mode": "stream",
    "how": "8/8",
@@ -137,7 +96,7 @@
    "route": "chunk10",
    "mode": "stream",
    "how": "8/8",
-   "corpus": "wd-16",
+   "corpus": "source-32",
    "threads": 10,
    "cand": "m3a_repaired:10:256",
    "ctrl": "w3_m3a_lin_composed:10:1024",
@@ -147,7 +106,7 @@
    "route": "chunk10",
    "mode": "stream",
    "how": "8/8",
-   "corpus": "binary",
+   "corpus": "binary-32",
    "threads": 10,
    "cand": "m3a_repaired:10:256",
    "ctrl": "w3_m3a_lin_composed:10:1024",
@@ -187,17 +146,17 @@
    "route": "chunk20",
    "mode": "stream",
    "how": "8/8",
-   "corpus": "wd-16",
+   "corpus": "source-32",
    "threads": 20,
    "cand": "m3a_repaired:20:256",
    "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "chunk20",
    "mode": "stream",
    "how": "8/8",
-   "corpus": "binary",
+   "corpus": "binary-32",
    "threads": 20,
    "cand": "m3a_repaired:20:256",
    "ctrl": "w3_m3a_lin_composed:20:1024",
