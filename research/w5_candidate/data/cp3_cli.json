@@ -1,0 +1,194 @@
+{
+  "note": "Tiny Python parent via os.wait4 (stdout -> /dev/null). Indicative VM only.",
+  "corpora": {
+    "wd-256": {
+      "igzip": {
+        "wall_ms_med": 411.391,
+        "gbs": 0.652,
+        "maxrss_mib_med": 78.3
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 535.735,
+        "gbs": 0.501,
+        "maxrss_mib_med": 294.79
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 472.089,
+        "gbs": 0.569,
+        "maxrss_mib_med": 80.3
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 380.261,
+        "gbs": 0.706,
+        "maxrss_mib_med": 107.17
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 309.417,
+        "gbs": 0.867,
+        "maxrss_mib_med": 137.14
+      }
+    },
+    "wd-64": {
+      "igzip": {
+        "wall_ms_med": 109.025,
+        "gbs": 0.615,
+        "maxrss_mib_med": 78.3
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 144.337,
+        "gbs": 0.465,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 127.362,
+        "gbs": 0.527,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 141.779,
+        "gbs": 0.473,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 102.128,
+        "gbs": 0.657,
+        "maxrss_mib_med": 78.3
+      }
+    },
+    "source-32": {
+      "igzip": {
+        "wall_ms_med": 55.534,
+        "gbs": 0.646,
+        "maxrss_mib_med": 78.3
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 75.478,
+        "gbs": 0.476,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 86.34,
+        "gbs": 0.416,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 76.193,
+        "gbs": 0.471,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 72.457,
+        "gbs": 0.495,
+        "maxrss_mib_med": 78.3
+      }
+    },
+    "binary-32": {
+      "igzip": {
+        "wall_ms_med": 107.17,
+        "gbs": 0.315,
+        "maxrss_mib_med": 78.3
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 126.25,
+        "gbs": 0.267,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 147.154,
+        "gbs": 0.229,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 106.491,
+        "gbs": 0.317,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 110.386,
+        "gbs": 0.306,
+        "maxrss_mib_med": 78.3
+      }
+    },
+    "heldout-docs": {
+      "igzip": {
+        "wall_ms_med": 81.352,
+        "gbs": 0.415,
+        "maxrss_mib_med": 78.3
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 88.614,
+        "gbs": 0.381,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 107.076,
+        "gbs": 0.315,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 91.445,
+        "gbs": 0.369,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 108.997,
+        "gbs": 0.309,
+        "maxrss_mib_med": 78.3
+      }
+    },
+    "heldout-elf-l9": {
+      "igzip": {
+        "wall_ms_med": 72.933,
+        "gbs": 0.35,
+        "maxrss_mib_med": 78.3
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 75.49,
+        "gbs": 0.338,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 90.406,
+        "gbs": 0.282,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 68.953,
+        "gbs": 0.37,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 71.606,
+        "gbs": 0.357,
+        "maxrss_mib_med": 78.3
+      }
+    },
+    "heldout-logs-l1": {
+      "igzip": {
+        "wall_ms_med": 53.903,
+        "gbs": 0.622,
+        "maxrss_mib_med": 78.3
+      },
+      "libdeflate-gunzip": {
+        "wall_ms_med": 75.597,
+        "gbs": 0.444,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_1t": {
+        "wall_ms_med": 77.922,
+        "gbs": 0.431,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_2t": {
+        "wall_ms_med": 81.555,
+        "gbs": 0.411,
+        "maxrss_mib_med": 78.3
+      },
+      "w5_zcat_stream_4t": {
+        "wall_ms_med": 77.702,
+        "gbs": 0.432,
+        "maxrss_mib_med": 78.3
+      }
+    }
+  }
+}

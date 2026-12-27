@@ -1,0 +1,562 @@
+#![forbid(unsafe_code)]
+//! Wave 6 Discovery Candidate CLI (`upigz_w6_candidate`).
+//!
+//! Subcommands:
+//!   cg <fresh|stream|none> <arm> <path> <chunk_bytes> <threads> [--stats] [--repeat N]
+//!   verify <corpora_dir> [spectest_n]
+//!   adversarial
+//!   spectest <N>
+//!   zcat <file.gz> <threads> [chunk_KiB] [--fresh]
+
+use std::io::{self, Write};
+use std::sync::Arc;
+use std::time::Instant;
+
+use upigz_integration_candidate::adversarial_suite;
+use upigz_integration_candidate::bitwriter::{wrap_gzip, GzipOpts};
+use upigz_w5_candidate::lowthread::sha256::sha256_hex;
+use upigz_w6_candidate::swar_finder::find_stored_block_swar;
+use upigz_w6_candidate::{
+    pad_input, run_fresh, run_stream, Arm, W6Pools, W6_DEFAULT_CHUNK_BYTES,
+};
+
+struct CountingSink(u64);
+impl Write for CountingSink {
+    #[inline]
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.0 += buf.len() as u64;
+        Ok(buf.len())
+    }
+    #[inline]
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+fn xorshift64(s: &mut u64) -> u64 {
+    let mut x = *s;
+    x ^= x << 13;
+    x ^= x >> 7;
+    x ^= x << 17;
+    *s = x;
+    x
+}
+
+fn cmd_cg(args: &[String]) {
+    if args.len() < 5 {
+        eprintln!("usage: cg <fresh|stream|none> <arm> <path> <chunk_bytes> <threads> [--stats] [--repeat N]");
+        std::process::exit(2);
+    }
+    let mode = &args[0];
+    let arm = Arm::parse(&args[1]).unwrap_or_else(|| {
+        eprintln!("unknown arm: {}", args[1]);
+        std::process::exit(2);
+    });
+    let path = &args[2];
+    let chunk_bytes: usize = args[3].parse().expect("chunk_bytes");
+    let threads: usize = args[4].parse().expect("threads");
+    let mut show_stats = false;
+    let mut repeat = 1usize;
+    let mut idx = 5usize;
+    while idx < args.len() {
+        match args[idx].as_str() {
+            "--stats" => show_stats = true,
+            "--repeat" => {
+                idx += 1;
+                repeat = args.get(idx).and_then(|s| s.parse().ok()).unwrap_or(1).max(1);
+            }
+            other => {
+                eprintln!("unknown flag: {other}");
+                std::process::exit(2);
+            }
+        }
+        idx += 1;
+    }
+
+    let raw = std::fs::read(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
+    let padded = pad_input(&raw);
+    let padded_arc: Arc<[u8]> = Arc::from(padded.as_slice());
+
+    if mode == "none" {
+        println!("NOOP bytes={}", raw.len());
+        return;
+    }
+
+    let mut total_bytes = 0u64;
+    let mut last_st = upigz_w6_candidate::pipeline::W6RunStats::default();
+    let mut call_us = 0u64;
+    let mut drop_us = 0u64;
+
+    if mode == "fresh" {
+        for _ in 0..repeat {
+            let t0 = Instant::now();
+            let (out, n, st) = run_fresh(arm, &padded, raw.len(), threads, chunk_bytes)
+                .unwrap_or_else(|e| panic!("fresh fail arm={} t={threads} {path}: {e}", arm.name()));
+            let t1 = Instant::now();
+            drop(out);
+            let t2 = Instant::now();
+            call_us += t1.duration_since(t0).as_micros() as u64;
+            drop_us += t2.duration_since(t1).as_micros() as u64;
+            total_bytes = n;
+            last_st = st;
+        }
+    } else if mode == "stream" {
+        let mut pools = W6Pools::default();
+        for _ in 0..repeat {
+            let mut sink = CountingSink(0);
+            let t0 = Instant::now();
+            let (n, st) = run_stream(
+                arm,
+                &padded,
+                Some(&padded_arc),
+                raw.len(),
+                threads,
+                chunk_bytes,
+                &mut sink,
+                &mut pools,
+            )
+            .unwrap_or_else(|e| panic!("stream fail arm={} t={threads} {path}: {e}", arm.name()));
+            let t1 = Instant::now();
+            call_us += t1.duration_since(t0).as_micros() as u64;
+            total_bytes = n;
+            last_st = st;
+        }
+        let td0 = Instant::now();
+        drop(pools);
+        drop_us = td0.elapsed().as_micros() as u64;
+    } else {
+        eprintln!("unknown mode: {mode}");
+        std::process::exit(2);
+    }
+
+    if show_stats {
+        println!(
+            "STATS arm={} mode={} t={} cb={} repeat={} out={} call_us={} drop_us={} members={} chunks_found={} chunks_kept={} extinct={} extinct_stored={} direct_c0={} fp_rec={} spawned_max={} cv_waits={} cv_wakes={} notify_all={} affinity_hits={} finder_us={} c0_us={} w_max_us={} w_mean_us={} skew={:.3}",
+            arm.name(),
+            mode,
+            threads,
+            chunk_bytes,
+            repeat,
+            total_bytes,
+            call_us,
+            drop_us,
+            last_st.members,
+            last_st.chunks_found,
+            last_st.chunks_kept,
+            last_st.extinct_chunks,
+            last_st.extinct_by_stored,
+            last_st.direct_c0_chunks,
+            last_st.fp_recoveries,
+            last_st.spawned_workers_max,
+            last_st.cv_waits,
+            last_st.cv_wakes,
+            last_st.notify_all_calls,
+            last_st.affinity_hits,
+            last_st.finder_us,
+            last_st.c0_us,
+            last_st.worker_max_us,
+            last_st.worker_mean_us,
+            last_st.skew_ratio,
+        );
+    } else {
+        println!("OK arm={} mode={} t={} out={total_bytes}", arm.name(), mode, threads);
+    }
+}
+
+fn run_spectest(n_streams: usize) {
+    let mut seed = 0x5736_59EC_7E57_0001u64;
+    let mut checks = 0usize;
+    let mut fail = 0usize;
+    let arms = [Arm::W6Candidate, Arm::W6M1, Arm::W6M2, Arm::W6M4, Arm::W6M5, Arm::W6M6a, Arm::W6M7];
+    for i in 0..n_streams {
+        let len = if i % 5 < 3 {
+            (xorshift64(&mut seed) as usize) % 30000
+        } else {
+            32768 + ((xorshift64(&mut seed) as usize) % 80000)
+        };
+        let mode = i % 4;
+        let mut raw = vec![0u8; len];
+        match mode {
+            0 => {
+                for b in &mut raw {
+                    *b = (xorshift64(&mut seed) & 0xFF) as u8;
+                }
+            }
+            1 => {
+                let pat = b"{\"k\":\"wave6_spec_value_0123456789\"}\n";
+                for (j, b) in raw.iter_mut().enumerate() {
+                    *b = pat[j % pat.len()];
+                }
+            }
+            2 => {
+                let period = 1 + ((xorshift64(&mut seed) as usize) % 12);
+                let base: Vec<u8> = (0..period).map(|_| xorshift64(&mut seed) as u8).collect();
+                for (j, b) in raw.iter_mut().enumerate() {
+                    *b = base[j % period];
+                }
+            }
+            _ => {
+                let alpha = b"abcdefghijklmnopqrstuvwxyz0123456789{}[],: \n";
+                for b in &mut raw {
+                    *b = alpha[(xorshift64(&mut seed) as usize) % alpha.len()];
+                }
+            }
+        }
+        let lvl = (i % 11) as u8;
+        let deflate = miniz_oxide::deflate::compress_to_vec(&raw, lvl);
+        let gz = wrap_gzip(&deflate, &raw, &GzipOpts::default());
+        let padded = pad_input(&gz);
+        let padded_arc: Arc<[u8]> = Arc::from(padded.as_slice());
+        let want_sha = sha256_hex(&raw);
+        let t = match i % 4 {
+            0 => 1,
+            1 => 2,
+            2 => 3,
+            _ => 4,
+        };
+        let chunk_bytes = if i % 2 == 0 { 16384 } else { 65536 };
+        for arm in arms {
+            let (out, n, _) = match run_fresh(arm, &padded, gz.len(), t, chunk_bytes) {
+                Ok(v) => v,
+                Err(e) => {
+                    eprintln!("SPECTEST FAIL fresh idx={i} arm={} t={t}: {e}", arm.name());
+                    fail += 1;
+                    continue;
+                }
+            };
+            if n as usize != raw.len() || sha256_hex(&out) != want_sha {
+                eprintln!("SPECTEST MISMATCH fresh idx={i} arm={} t={t}", arm.name());
+                fail += 1;
+            }
+            checks += 1;
+
+            let mut sout = Vec::new();
+            let mut pools = W6Pools::default();
+            match run_stream(arm, &padded, Some(&padded_arc), gz.len(), t, chunk_bytes, &mut sout, &mut pools) {
+                Ok((sn, _)) => {
+                    if sn as usize != raw.len() || sha256_hex(&sout) != want_sha {
+                        eprintln!("SPECTEST MISMATCH stream idx={i} arm={} t={t}", arm.name());
+                        fail += 1;
+                    }
+                }
+                Err(e) => {
+                    eprintln!("SPECTEST FAIL stream idx={i} arm={} t={t}: {e}", arm.name());
+                    fail += 1;
+                }
+            }
+            checks += 1;
+        }
+    }
+    println!("SPECTEST_SUMMARY streams={n_streams} checks={checks} failures={fail}");
+    if fail > 0 {
+        std::process::exit(1);
+    }
+}
+
+fn run_w6_adversarial() {
+    // 1. Existing W3 adversarial suite (545 cases)
+    let results = adversarial_suite::run_all();
+    let (mut pass, mut fail, mut panic_cnt, mut gap) = (0usize, 0usize, 0usize, 0usize);
+    for r in &results {
+        match r.outcome {
+            adversarial_suite::Outcome::Pass => pass += 1,
+            adversarial_suite::Outcome::Fail => fail += 1,
+            adversarial_suite::Outcome::Panic => panic_cnt += 1,
+            adversarial_suite::Outcome::KnownGap => gap += 1,
+        }
+    }
+    println!("W3_ADV_SUMMARY total={} pass={pass} fail={fail} panic={panic_cnt} known_gap={gap}", results.len());
+    if fail > 0 || panic_cnt > 0 || gap > 0 {
+        std::process::exit(1);
+    }
+
+    // 2. W6-specific malformed, multi-member, fake-header, stored-chain, and SWAR-edge tests across t in {1,2,3,4,8}
+    let mut w6_checks = 0usize;
+    let mut w6_fail = 0usize;
+    let test_arms = [Arm::W6Candidate, Arm::W6M2, Arm::W6M2c, Arm::W6M4, Arm::W6M5, Arm::W6M6a, Arm::W6M7];
+    let threads_set = [1usize, 2, 3, 4, 8];
+
+    // Case A: Fake `1f 8b 08` gzip header embedded inside a real uncompressed stored payload!
+    let mut payload_fake_hdr = Vec::new();
+    let fake_gz = [
+        0x1f, 0x8b, 0x08, 0x00, 0, 0, 0, 0, 0x00, 0x03, // fake header
+        0x01, 0x00, 0x00, 0xff, 0xff, // fake valid stored block header!
+        0, 0, 0, 0, 0, 0, 0, 0,
+    ];
+    for i in 0..8000 {
+        if i % 64 == 13 {
+            payload_fake_hdr.extend_from_slice(&fake_gz);
+        } else {
+            payload_fake_hdr.extend_from_slice(&((i * 131 + 7) as u32).to_le_bytes());
+        }
+    }
+    let deflate_a = miniz_oxide::deflate::compress_to_vec(&payload_fake_hdr, 0);
+    let gz_a = wrap_gzip(&deflate_a, &payload_fake_hdr, &GzipOpts::default());
+
+    // Case B: Multi-member mix (stored + dynamic + empty + fixed + fake header member)
+    let mut raw_b_all = Vec::new();
+    let mut gz_b = Vec::new();
+    let parts: [Vec<u8>; 4] = [
+        (0..200_000).map(|i| ((i * 37) ^ (i >> 3)) as u8).collect(),
+        b"repeated-member-data-".repeat(12_000),
+        Vec::new(),
+        b"short final member\n".repeat(4096),
+    ];
+    let lvls = [0u8, 6, 6, 1];
+    for (p, &lvl) in parts.iter().zip(lvls.iter()) {
+        let d = miniz_oxide::deflate::compress_to_vec(p, lvl);
+        let m = wrap_gzip(&d, p, &GzipOpts::default());
+        gz_b.extend_from_slice(&m);
+        raw_b_all.extend_from_slice(p);
+    }
+
+    // Case C: Multi-member stored-only (many 64 KiB blocks)
+    let mut raw_c = vec![0u8; 512 * 1024];
+    let mut sd = 0xdead_beef_cafe_babeu64;
+    for b in &mut raw_c {
+        *b = (xorshift64(&mut sd) & 0xff) as u8;
+    }
+    let d_c = miniz_oxide::deflate::compress_to_vec(&raw_c, 0);
+    let gz_c = wrap_gzip(&d_c, &raw_c, &GzipOpts::default());
+
+    let valid_cases = [
+        ("fake_hdr_in_stored", &gz_a, &payload_fake_hdr, 65_536usize),
+        ("mixed_multimember", &gz_b, &raw_b_all, 65_536usize),
+        ("stored_512k", &gz_c, &raw_c, 65_536usize),
+    ];
+
+    for (name, gz, want, cb) in valid_cases {
+        let padded = pad_input(gz);
+        let padded_arc: Arc<[u8]> = Arc::from(padded.as_slice());
+        let want_sha = sha256_hex(want);
+        for &arm in &test_arms {
+            for &t in &threads_set {
+                let (out, n, _) = match run_fresh(arm, &padded, gz.len(), t, cb) {
+                    Ok(v) => v,
+                    Err(e) => {
+                        eprintln!("W6_ADV FAIL fresh {name} arm={} t={t}: {e}", arm.name());
+                        w6_fail += 1;
+                        continue;
+                    }
+                };
+                if n as usize != want.len() || sha256_hex(&out) != want_sha {
+                    eprintln!("W6_ADV MISMATCH fresh {name} arm={} t={t}", arm.name());
+                    w6_fail += 1;
+                }
+                w6_checks += 1;
+
+                let mut sout = Vec::new();
+                let mut pools = W6Pools::default();
+                match run_stream(arm, &padded, Some(&padded_arc), gz.len(), t, cb, &mut sout, &mut pools) {
+                    Ok((sn, _)) => {
+                        if sn as usize != want.len() || sha256_hex(&sout) != want_sha {
+                            eprintln!("W6_ADV MISMATCH stream {name} arm={} t={t}", arm.name());
+                            w6_fail += 1;
+                        }
+                    }
+                    Err(e) => {
+                        eprintln!("W6_ADV FAIL stream {name} arm={} t={t}: {e}", arm.name());
+                        w6_fail += 1;
+                    }
+                }
+                w6_checks += 1;
+            }
+        }
+    }
+
+    // Case D: Malformed inputs MUST return Err (never panic or silently succeed).
+    let mut bad_crc = gz_c.clone();
+    let clen = bad_crc.len();
+    bad_crc[clen - 6] ^= 0xff;
+    let mut bad_isize = gz_c.clone();
+    bad_isize[clen - 1] ^= 0x01;
+    let trunc_body = gz_c[..gz_c.len() / 2].to_vec();
+    let trunc_trailer = gz_c[..gz_c.len() - 3].to_vec();
+    let mut trailing_junk = gz_c.clone();
+    trailing_junk.extend_from_slice(&[0xde, 0xad, 0xbe, 0xef]);
+    let bad_magic = vec![0x1f, 0x8b, 0x09, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    let mut bad_stored_nlen = gz_c.clone();
+    bad_stored_nlen[13] ^= 0x01;
+    let empty_buf: Vec<u8> = Vec::new();
+
+    let bad_cases: [(&str, &Vec<u8>); 8] = [
+        ("bad_crc", &bad_crc),
+        ("bad_isize", &bad_isize),
+        ("trunc_body", &trunc_body),
+        ("trunc_trailer", &trunc_trailer),
+        ("trailing_junk", &trailing_junk),
+        ("bad_magic", &bad_magic),
+        ("bad_stored_nlen", &bad_stored_nlen),
+        ("empty", &empty_buf),
+    ];
+
+    for (name, bad) in bad_cases {
+        let padded = pad_input(bad);
+        let padded_arc: Arc<[u8]> = Arc::from(padded.as_slice());
+        for &arm in &test_arms {
+            for &t in &[1usize, 2, 4, 8] {
+                if run_fresh(arm, &padded, bad.len(), t, 65_536).is_ok() {
+                    eprintln!("W6_ADV BAD_ACCEPTED fresh {name} arm={} t={t}", arm.name());
+                    w6_fail += 1;
+                }
+                w6_checks += 1;
+                let mut sink = CountingSink(0);
+                let mut pools = W6Pools::default();
+                if run_stream(arm, &padded, Some(&padded_arc), bad.len(), t, 65_536, &mut sink, &mut pools).is_ok() {
+                    eprintln!("W6_ADV BAD_ACCEPTED stream {name} arm={} t={t}", arm.name());
+                    w6_fail += 1;
+                }
+                w6_checks += 1;
+            }
+        }
+    }
+
+    // Case E: Verify SWAR stored-block detector directly against scalar reference on edge offsets.
+    let mut swar_buf = vec![0xaa; 1024];
+    for i in 0..3 {
+        let p = 100 + i * 25;
+        swar_buf[p] = if i == 2 { 1 } else { 0 };
+        swar_buf[p + 1..p + 3].copy_from_slice(&20u16.to_le_bytes());
+        swar_buf[p + 3..p + 5].copy_from_slice(&(!20u16).to_le_bytes());
+    }
+    let got_swar = find_stored_block_swar(&swar_buf, 0, (swar_buf.len() as u64) * 8, 175);
+    let want_scalar = upigz_w5_candidate::repairs::repaired_finder::find_stored_block_bounded(
+        &swar_buf, 0, (swar_buf.len() as u64) * 8, 175,
+    );
+    if got_swar != want_scalar {
+        eprintln!("W6_ADV SWAR_MISMATCH got={got_swar:?} want={want_scalar:?}");
+        w6_fail += 1;
+    }
+    w6_checks += 1;
+
+    println!("W6_ADV_SUMMARY checks={w6_checks} failures={w6_fail} status={}", if w6_fail == 0 { "PASS" } else { "FAIL" });
+    if w6_fail > 0 {
+        std::process::exit(1);
+    }
+}
+
+fn cmd_verify(args: &[String]) {
+    let dir = args.first().map(String::as_str).unwrap_or(".");
+    let spec_n: usize = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(1000);
+    run_w6_adversarial();
+    run_spectest(spec_n);
+
+    // Strictly the 5 calibration corpora ONLY for W6-CP1 (zero leakage!).
+    let cal_corpora = [
+        ("cg_wd-16", "cg_wd-16.json.gz", 1024 * 1024),
+        ("cg_source-8", "cg_source-8.tar.gz", 1024 * 1024),
+        ("cg_binary-8", "cg_binary-8.tar.gz", 1024 * 1024),
+        ("source-small", "source-small.tar.gz", 64 * 1024),
+        ("cal_wd-2", "cal_wd-2.json.gz", 256 * 1024),
+    ];
+    let arms = [
+        Arm::W6Candidate,
+        Arm::W6M1,
+        Arm::W6M2,
+        Arm::W6M2c,
+        Arm::W6M3a,
+        Arm::W6M3b,
+        Arm::W6M4,
+        Arm::W6M4B0,
+        Arm::W6M4B4k,
+        Arm::W6M5,
+        Arm::W6M6a,
+        Arm::W6M6b,
+        Arm::W6M7,
+    ];
+    let mut checks = 0usize;
+    let mut failures = 0usize;
+    for (name, fname, csz) in cal_corpora {
+        let path = format!("{dir}/{fname}");
+        let Ok(raw) = std::fs::read(&path) else {
+            eprintln!("CORPUS_MISSING {path}");
+            failures += 1;
+            continue;
+        };
+        let padded = pad_input(&raw);
+        let padded_arc: Arc<[u8]> = Arc::from(padded.as_slice());
+        let (ref_bytes, _, _) = run_fresh(Arm::W3M3aComposed, &padded, raw.len(), 2, csz)
+            .expect("w3 reference decode");
+        let want_sha = sha256_hex(&ref_bytes);
+        for &t in &[1usize, 2, 4, 8] {
+            for &arm in &arms {
+                let (out, n, _) = run_fresh(arm, &padded, raw.len(), t, csz)
+                    .unwrap_or_else(|e| panic!("{name} {} fresh t={t}: {e}", arm.name()));
+                if n as usize != ref_bytes.len() || sha256_hex(&out) != want_sha {
+                    eprintln!("CORPUS_FAIL {name} {} fresh t={t}", arm.name());
+                    failures += 1;
+                }
+                checks += 1;
+                let mut sout = Vec::new();
+                let mut pools = W6Pools::default();
+                let (sn, _) = run_stream(arm, &padded, Some(&padded_arc), raw.len(), t, csz, &mut sout, &mut pools)
+                    .unwrap_or_else(|e| panic!("{name} {} stream t={t}: {e}", arm.name()));
+                if sn as usize != ref_bytes.len() || sha256_hex(&sout) != want_sha {
+                    eprintln!("CORPUS_FAIL {name} {} stream t={t}", arm.name());
+                    failures += 1;
+                }
+                checks += 1;
+            }
+        }
+        println!("  CORPUS_OK {name} bytes={} sha={}", ref_bytes.len(), &want_sha[..12]);
+    }
+    println!(
+        "CORPUS_SUMMARY corpora={} checks={checks} failures={failures} status={}",
+        cal_corpora.len(),
+        if failures == 0 { "PASS" } else { "FAIL" }
+    );
+    if failures > 0 {
+        std::process::exit(1);
+    }
+}
+
+fn cmd_zcat(args: &[String]) {
+    if args.len() < 2 {
+        eprintln!("usage: zcat <file.gz> <threads> [chunk_KiB] [--fresh]");
+        std::process::exit(2);
+    }
+    let path = &args[0];
+    let threads: usize = args[1].parse().expect("threads");
+    let chunk_bytes = args
+        .get(2)
+        .and_then(|s| s.parse::<usize>().ok())
+        .map(|k| k * 1024)
+        .unwrap_or(W6_DEFAULT_CHUNK_BYTES);
+    let fresh = args.iter().any(|a| a == "--fresh");
+    let raw = std::fs::read(path).expect("read");
+    let padded = pad_input(&raw);
+    if fresh {
+        let (out, _, _) = run_fresh(Arm::W6Candidate, &padded, raw.len(), threads, chunk_bytes)
+            .expect("decode failed");
+        let stdout = io::stdout();
+        let mut handle = stdout.lock();
+        handle.write_all(&out).expect("write");
+    } else {
+        let mut pools = W6Pools::default();
+        let mut stdout = io::stdout();
+        run_stream(Arm::W6Candidate, &padded, None, raw.len(), threads, chunk_bytes, &mut stdout, &mut pools)
+            .expect("decode failed");
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let Some(cmd) = args.first().map(String::as_str) else {
+        eprintln!("usage: upigz_w6_candidate <cg|verify|adversarial|spectest|zcat> ...");
+        std::process::exit(2);
+    };
+    match cmd {
+        "cg" => cmd_cg(&args[1..]),
+        "verify" => cmd_verify(&args[1..]),
+        "adversarial" => run_w6_adversarial(),
+        "spectest" => {
+            let n: usize = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(1000);
+            run_spectest(n);
+        }
+        "zcat" => cmd_zcat(&args[1..]),
+        other => {
+            eprintln!("unknown subcommand: {other}");
+            std::process::exit(2);
+        }
+    }
+}
