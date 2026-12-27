@@ -1,7 +1,8 @@
 //! The retained fresh-output change: W6's `w6_fresh_w3_swar` with the caller's chunks.
 //!
 //! Cut from `research/w6_candidate/src/fresh_w6.rs` at `08209bd1`. The rejected schedules in that
-//! file (longest chunk first, one flat window buffer) are gone, and the function is unchanged.
+//! file (longest chunk first, one flat window buffer) are gone. The function is unchanged but for its
+//! token decoder, which is now this crate's copy (`w3_tokens`), to refuse incomplete codes.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
@@ -16,15 +17,15 @@ use upigz_w5_candidate::repairs::repaired_gzip::{
 };
 
 /// W3's `m3a_lin_composed` with its chunk finder replaced: chunk starts come from `swar_finder`,
-/// which also knows of later gzip members, and the header and trailer checks are W5's strict
-/// ones. The token decoder, the ring, the replay and the schedule are W3's.
+/// which also knows of later gzip members, and the header, trailer and Huffman code checks are
+/// strict. The token decoder, the ring, the replay and the schedule are otherwise W3's.
 pub fn decode_fresh(
     padded: &[u8],
     data_len: usize,
     threads: usize,
     chunk_bytes: usize,
 ) -> Result<(Vec<u8>, RunStats), Err> {
-    use upigz_integration_candidate::m3a::tokens::{
+    use crate::w3_tokens::{
         replay_u8_fast_bce_direct_crc_stripe as w3_replay,
         resolve_phi_valid as w3_resolve_phi,
         RewindSize as W3Rewind,

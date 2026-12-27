@@ -416,6 +416,108 @@ fn a_distance_before_the_start_is_an_error_even_if_the_crc_fits() {
     }
 }
 
+/// The canonical code of each symbol with a length: (code, bits).
+fn canonical(lens: &[u8]) -> Vec<(usize, u32)> {
+    let mut out = vec![(0, 0); lens.len()];
+    let mut code = 0;
+    for n in 1..16 {
+        code <<= 1;
+        for (o, _) in out.iter_mut().zip(lens).filter(|(_, &l)| l == n) {
+            *o = (code, n as u32);
+            code += 1;
+        }
+    }
+    out
+}
+
+/// `before` bytes of noise, one block with these codes, then text. The block says `abcde` 50 times,
+/// then, if `far` is a distance symbol from 0 to 3, a match of 3 bytes. The CRC and ISIZE fit.
+fn with_codes(r: &mut Rng, before: usize, pre: &[u8; 19], lit: &[u8], dist: &[u8], far: Option<usize>) -> Vec<u8> {
+    const ORDER: [usize; 19] = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+    let mut raw = r.bytes(before);
+    let mut w = BitWriter::default();
+    for part in raw.chunks(65_535) {
+        w.stored(part);
+    }
+    w.bits(2 << 1, 3);
+    w.bits(lit.len() - 257, 5);
+    w.bits(dist.len() - 1, 5);
+    w.bits(15, 4);
+    ORDER.iter().for_each(|&i| w.bits(pre[i] as usize, 3));
+    let codes = canonical(pre);
+    for &l in lit.iter().chain(dist) {
+        w.code(codes[l as usize].0, codes[l as usize].1);
+    }
+    let codes = canonical(lit);
+    for _ in 0..50 {
+        for c in *b"abcde" {
+            w.code(codes[c as usize].0, codes[c as usize].1);
+            raw.push(c);
+        }
+    }
+    if let Some(sym) = far {
+        w.code(codes[257].0, codes[257].1);
+        let d = canonical(dist)[sym];
+        w.code(d.0, d.1);
+        (0..3).for_each(|_| raw.push(raw[raw.len() - 1 - sym]));
+    }
+    w.code(codes[256].0, codes[256].1);
+    w.stored(b"");
+    let words = text(r, 400_000);
+    raw.extend(&words);
+    let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+    gz.extend(w.out);
+    gz.extend(compress_to_vec(&words, 6));
+    gz.extend(crc32fast::hash(&raw).to_le_bytes());
+    gz.extend((raw.len() as u32).to_le_bytes());
+    gz
+}
+
+/// gzip and zlib refuse a code that leaves bit patterns without a symbol, but for a single code of
+/// one bit, and no distance codes at all. (miniz_oxide allows any single code, so it is no oracle.)
+#[test]
+fn incomplete_codes_are_an_error_even_if_the_crc_fits() {
+    watchdog();
+    let mut pools = Pools::default();
+    let mut r = Rng(23);
+    let mut pre = [4u8; 19];
+    pre[16..].fill(0);
+    let mut pre_short = pre;
+    pre_short[15] = 0;
+    let mut lit = [0u8; 258];
+    for s in [97, 98, 99, 100, 101, 102, 256, 257] {
+        lit[s] = 3;
+    }
+    let mut lit_short = lit;
+    lit_short[102] = 0;
+    for before in [0, 300_000] {
+        for (what, valid, pre, lit, dist, far) in [
+            ("complete codes", true, &pre, &lit, &[1u8, 1][..], Some(1)),
+            ("one distance code of one bit", true, &pre, &lit, &[1], Some(0)),
+            ("no distance codes", true, &pre, &lit, &[0], None),
+            ("an incomplete literal code", false, &pre, &lit_short, &[1, 1], Some(1)),
+            ("an incomplete distance code", false, &pre, &lit, &[2, 2, 2], Some(1)),
+            ("one distance code of two bits", false, &pre, &lit, &[2], Some(0)),
+            ("an incomplete code length code", false, &pre_short, &lit, &[1, 1], Some(1)),
+        ] {
+            let gz = with_codes(&mut r, before, pre, lit, dist, far);
+            for t in THREADS {
+                for fresh in [true, false] {
+                    let got = decode(Arm::W6Retained, fresh, &gz, t, 65_536, &mut pools);
+                    let at = format!("{what} after {before} bytes, {t} threads, fresh {fresh}");
+                    match got {
+                        Ok(out) => {
+                            assert!(valid, "{at}: accepted");
+                            assert_eq!(crc32fast::hash(&out).to_le_bytes(), gz[gz.len() - 8..][..4], "{at}");
+                        }
+                        Err(e) => assert!(!valid && e != "PANIC", "{at}: {e}"),
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Random streams, whole and damaged: the candidate agrees with the oracle everywhere, and with
 /// the decoders it would replace on what is an error.
 #[test]

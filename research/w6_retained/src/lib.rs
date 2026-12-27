@@ -16,6 +16,7 @@ pub mod l2_copy;
 pub mod pipeline;
 pub mod swar_finder;
 pub mod tokens;
+pub mod w3_tokens;
 
 use std::io::Write;
 

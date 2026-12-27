@@ -21,8 +21,8 @@ that. The first independent review (`c89c9c18`) asked for the changes marked "re
 | M2c persistent pool; M3a `AdaptiveW6`; M3b quarter chunks; M6a affinity; M6b and M7 fresh schedules | **left out**, their evidence kept at `08209bd1` |
 
 The streaming decoder is W6's `w6_stream_ht`, whose chunk is the caller's. Fresh output is W3's M3a with
-the finder in place of its own. One and two threads, and inputs under two chunks, go to W5 unchanged,
-and nothing here decides them: they are the W5 registration's.
+the finder in place of its own, and a strict check of Huffman codes. One and two threads, and inputs
+under two chunks, go to W5 unchanged, and nothing here decides them: they are the W5 registration's.
 
 ## W6 did not pass
 
@@ -61,10 +61,12 @@ closure still have them.
   its last, so each member searched the rest of the file. A 10.8 MB file as bgzip writes them took 88 s in
   streaming on a cloud VM. It is mended in W6's finder: 0.07 s, against 0.06 for W5's one thread (fresh, 0.17
   against 0.07 to 0.09). M3a, M1 and W5's parallel decoders still have it.
-- **Fresh output at 3 threads or more accepts incomplete Huffman codes** when the CRC fits. gzip and zlib
-  refuse them, and so does W6 in streaming and at 1 and 2 threads. It comes from W3's token decoder, so M3a has
-  it in both modes. The output is what the codes say. Mending it in W3's crate would change the control, so
-  it is not mended here, and it is a **condition of adopting `stored`** (below).
+- **Fresh output at 3 threads or more accepted incomplete Huffman codes** when the CRC fits. gzip and zlib
+  refuse them, and so did W6 in streaming and at 1 and 2 threads. It came from W3's token decoder, so M3a has
+  it in both modes. It is mended in W6 alone: `w3_tokens.rs` is a copy of that decoder, its five calls to
+  the table builder changed to the strict one streaming uses. M3a, the control, is as it was qualified. So W6
+  does a check that M3a doesn't, which costs it at most 0.4% more instructions on files of coded blocks.
+  The tests hold W6 to gzip's and zlib's answer on 14 such files, 8 of them refused.
 
 ## The questions
 
@@ -143,7 +145,7 @@ re-run for that.
 |---|---|---|
 | `stream` | eligible to replace M3a for streaming, at those of 4, 10 and 20 threads where a Wikidata cell gained against both M3a and W5, once its memory is accepted | M3a stays. If only W5 was not beaten, W5's own verdict against M3a decides |
 | `single` | `stream`'s claim covers files with stored blocks | it leaves them out: one thread is as good or better there |
-| `stored` | eligible in fresh output, once incomplete codes are refused. REPAIR too, said to be a repair | M3a keeps its finder. HELD: the figures go to Louis |
+| `stored` | eligible in fresh output. REPAIR too, said to be a repair | M3a keeps its finder. HELD: the figures go to Louis |
 | `guard` | `stored` counts | the finder is not adopted for fresh output as it is |
 
 - **Before any adoption** also: a sink that panics leaves W6 waiting for ever, as it does W5 and M3a.
@@ -153,8 +155,8 @@ re-run for that.
   1.23 to 1.72 on `binary` (12 to 21 MB) and 1.52 to 1.72 on `inter-96` (73 to 129 MB). Fresh, 0.94 to 1.04.
   So a `stream` PASS will come with memory to weigh.
 - **What is expected.** The guard is likely to fail, and `stored` then to be HELD: in fresh output the
-  finder adds 1.8% to the instructions on `wd-64`, 3.9% on `heldout-docs`, 4.2% on `binary` and 0.6% on
-  `source`. Streaming on `wd-64` at 4 threads was level with M3a on the VM. The guard's 14 cells take
+  finder and the strict check add 2.2% to the instructions on `wd-64`, 4.0% on `heldout-docs`, 4.5% on
+  `binary` and 1.0% on `source`. Streaming on `wd-64` at 4 threads was level with M3a on the VM. The guard's 14 cells take
   under an hour. They are kept because Louis asked for the stored-block gain to be qualified, and without
   them it can't be.
 - **Why cheaper evidence won't do:** W6 has instruction counts and timings from cloud VMs with 4 CPUs.
@@ -171,14 +173,15 @@ takes one job at a time. If W6 passes `stream`, W5's `high` route has been beate
 
 - Cut from W6: its configuration switches, the persistent pool, the adaptive chunks, the affinity, the
   fresh schedules and the older finder. The copies and the tables are W6's files unchanged. The finder has the
-  one change above.
+  one change above, and `w3_tokens.rs` is W3's file but for the strict builder.
 - Against W6's own program, both built with Rust 1.99.1 and the same flags, on stored-6, mixed-6,
   heldout-docs and wd-64 at 4 and 10 threads in both modes: the same chunks, false starts and broadcasts,
-  and instructions within 2.6% (within 0.2% on wd-64).
+  and instructions within 2.6% (0.4% on wd-64). One count of stored-6 was 8.6% lower, and eight repeats of
+  it were all 2.3% lower.
 - All eight corpora decode to their pinned SHA-256 at 4, 10 and 20 threads, in both modes and both layouts.
 - `tests/parity.rs` compares it with an independent decoder (miniz_oxide, with the CRC-32 and ISIZE
   checked) at 1, 2, 3, 4, 10 and 20 threads: whole files, cut files, wrong CRC and ISIZE, damaged blocks, bytes
-  after the end, random damage, and sinks that fail. CI runs it in both layouts, and with overflow checks.
+  after the end, incomplete codes, random damage, and sinks that fail. CI runs it in both layouts, and with overflow checks.
 - **The text of an error can differ.** Of 5,900 comparisons on damaged files, about 0.6% name another
   fault than M3a or W5 does. All are refused.
 
