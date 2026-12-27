@@ -2,10 +2,10 @@
 # that the frozen candidate crate is measured without a byte of it changing. The release profile
 # is the candidate crate's.
 [package]
-name = "upigz_physical_child"
-version = "0.1.0"
 edition = "2021"
+name = "upigz_physical_child"
 publish = false
+version = "0.1.0"
 
 [[bin]]
 name = "child"
