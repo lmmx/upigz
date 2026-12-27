@@ -14,4 +14,3 @@
 #
 # recipe                       branch                    what it measures
 bench-i9-race                master                    upigz vs rapidgzip 0.16.2 (4/8/10/20 threads) and igzip, single-member Wikidata; docs/journal/2026-11-22-i9-race-registration.md
-bench-i9-w6                  claude/project-thread-7v1047 expect=7h  W6's streaming decoder and its stored-block fresh finder against M3a and W5: fresh processes, two layouts, one attempt (#33); docs/journal/2026-12-27-i9-w6-registration.md
