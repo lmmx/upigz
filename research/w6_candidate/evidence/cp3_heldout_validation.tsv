@@ -1,0 +1,1357 @@
+kind	corpus	split	cat	mode	arm	t	cb	repeat	Ir_20M	DLmr_256K	DLmw_256K	DLmr_20M	DLmw_20M	Bcm	wall_ms	call_us	drop_us	ctxsw	notify_all	spawned	skew
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_candidate	1	1048576	1	73337633	190586	242841	56558	241044	387754					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_candidate	1	1048576	1	73337799	190590	242841	56562	241044	387771					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_candidate	2	1048576	1	87526170	191838	381395	56620	246999	431529					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_candidate	2	1048576	1	87526338	191842	381395	56624	246999	431541					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1	160627050	256685	462208	96594	315408	781461					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_candidate	4	1048576	1	160622681	258794	464084	96595	310917	781631					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_highthread	4	1048576	1	167214301	307298	652822	85903	330490	815969					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_candidate	4	1048576	1	163725802	317200	477707	94854	310147	811942					0	3	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1	163349560	315180	465703	88890	309322	812183					0	3	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1	160824117	255757	460887	92640	317259	781643					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_candidate	10	1048576	1	160753153	256531	468710	96588	311319	781688					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_highthread	10	1048576	1	168018537	309759	653813	83422	337924	816001					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1	163570476	319951	485220	88898	314267	812525					0	3	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1	163218378	315070	468057	88755	314606	812437					0	3	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_candidate	1	1048576	1	78088675	165336	162839	56809	113561	386819					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_candidate	1	1048576	1	78088844	165339	162839	56812	113560	386833					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_candidate	2	1048576	1	83581329	173760	274965	56946	124739	430441					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_candidate	2	1048576	1	83581496	173512	275077	56950	124738	430453					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1	169065477	258516	607670	95099	320434	781236					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_candidate	4	1048576	1	135274886	253517	507290	62665	336830	656273					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_highthread	4	1048576	1	135274696	252877	507721	60294	341620	656207					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_candidate	4	1048576	1	113270813	247173	397884	61408	245630	649354					1	3	1.007
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_stream_ht	4	1048576	1	113263613	250042	397412	61405	244512	649492					1	3	1.004
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1	169526300	259801	615951	97624	327133	782488					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_candidate	10	1048576	1	135845760	257344	520993	62545	371320	657538					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_highthread	10	1048576	1	135937603	257708	520861	62825	372174	657335					0	0	0.0
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_candidate	10	1048576	1	140457285	283651	510537	66538	297235	848764					1	6	1.029
+cg	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1	113870431	250548	409956	61048	251833	649553					1	3	1.025
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_candidate	1	1048576	1	83779649	120346	211397	41643	211215	623363					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_candidate	1	1048576	1	83779815	120350	211397	41647	211215	623385					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_candidate	2	1048576	1	109620769	194134	480811	51108	289556	660721					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_candidate	2	1048576	1	109620937	193937	480853	51112	289556	660721					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1	172521361	207664	418796	84601	275278	853858					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_candidate	4	1048576	1	172518583	209048	423993	78575	272198	853895					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_highthread	4	1048576	1	174093375	243292	603804	76418	283977	893875					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_candidate	4	1048576	1	176128232	256889	429595	82549	271504	883695					0	2	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1	176126651	247364	421156	82547	271496	883660					0	2	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1	172520819	209827	421825	84601	275276	853809					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_candidate	10	1048576	1	172520056	207403	416722	82540	269124	853889					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_highthread	10	1048576	1	174093684	243455	604966	68392	283919	893888					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1	176298910	247857	418432	80502	276418	884107					0	2	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1	176299085	257046	430577	78509	270144	884123					0	2	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_candidate	1	1048576	1	88124424	120606	111399	41894	83732	620914					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_candidate	1	1048576	1	88124593	120609	111399	41897	83731	620926					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_candidate	2	1048576	1	103550156	147166	320926	43163	170882	658306					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_candidate	2	1048576	1	103549515	147190	320929	43167	170881	658290					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1	181335358	211021	553334	85152	269718	853542					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_candidate	4	1048576	1	135827698	198875	463517	46439	282967	771515					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_highthread	4	1048576	1	135827676	196386	462162	46607	258734	771440					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_candidate	4	1048576	1	134316875	216741	422078	49759	229381	813237					1	3	1.017
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_stream_ht	4	1048576	1	120168825	193885	386268	45435	212278	766016					1	2	1.003
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1	181612263	209399	550291	79199	292463	854555					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_candidate	10	1048576	1	136580277	199038	476382	47169	280621	772927					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_highthread	10	1048576	1	136418757	200708	477216	47158	283399	772724					0	0	0.0
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_candidate	10	1048576	1	151778861	228615	473116	53705	261124	1001407					1	4	1.017
+cg	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1	120755821	197209	396861	46557	233786	766166					1	2	1.001
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_candidate	1	1048576	1	82510318	183399	203551	35172	198272	322418					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_candidate	1	1048576	1	82510484	183403	203551	35176	198272	322437					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_candidate	2	1048576	1	138763224	192541	395682	47514	226255	426115					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_candidate	2	1048576	1	138763392	193167	398039	47518	226255	426124					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1	197951461	185446	353232	68055	267101	708288					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_candidate	4	1048576	1	197951469	187701	359821	68055	267101	708292					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_highthread	4	1048576	1	192711630	210064	582985	68058	269375	735147					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_candidate	4	1048576	1	200562755	218931	358071	62398	257769	731127					0	1	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1	200562476	220081	358766	62395	257770	731138					0	1	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1	197915952	187692	359853	68055	266849	708182					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_candidate	10	1048576	1	197948073	187664	359834	68042	262812	708141					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_highthread	10	1048576	1	192740392	211076	584049	68031	265203	735162					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1	200652675	220047	360428	60347	262040	731429					0	1	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1	200594103	220079	360121	62410	257946	731415					0	1	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_candidate	1	1048576	1	84927678	102214	78045	35423	70789	324383					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_candidate	1	1048576	1	84927847	102217	78045	35426	70788	324396					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_candidate	2	1048576	1	135459471	152952	339060	43755	156738	430222					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_candidate	2	1048576	1	135460389	152910	339069	43759	156737	430236					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1	206611659	188531	486202	68584	269577	708489					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_candidate	4	1048576	1	167781165	182433	607058	53800	265815	628697					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_highthread	4	1048576	1	167782619	182457	606805	53894	266800	628794					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_candidate	4	1048576	1	191745959	228071	462809	52574	239641	975916					1	3	1.012
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_stream_ht	4	1048576	1	151983568	184222	367129	39929	185382	669068					1	2	1.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1	207013836	188763	490350	68798	279824	709347					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_candidate	10	1048576	1	168375926	180975	619260	54527	289902	629672					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_highthread	10	1048576	1	168377629	181879	619403	54956	290252	629677					0	0	0.0
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_candidate	10	1048576	1	195423071	221554	471658	52587	247674	1036030					1	4	1.012
+cg	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1	152606819	192442	379031	39929	198111	669198					1	2	1.0
+cg	heldout-multimember	validation	multimember	fresh	w5_candidate	1	65536	1	33802564	41482	180971	14520	85278	208815					0	0	0.0
+cg	heldout-multimember	validation	multimember	fresh	w6_candidate	1	65536	1	33802730	41486	180971	14524	85278	208833					0	0	0.0
+cg	heldout-multimember	validation	multimember	fresh	w5_candidate	2	65536	1	33802578	41482	180971	14520	85278	208814					0	0	0.0
+cg	heldout-multimember	validation	multimember	fresh	w6_candidate	2	65536	1	33802733	41486	180971	14524	85278	208833					0	0	0.0
+cg	heldout-multimember	validation	multimember	fresh	w3_m3a_lin_composed	4	65536	1	422206807	193461	798781	14593	124151	5057696					0	0	0.0
+cg	heldout-multimember	validation	multimember	fresh	w5_candidate	4	65536	1	421971077	187476	800697	14598	128112	5057678					0	0	0.0
+cg	heldout-multimember	validation	multimember	fresh	w5_highthread	4	65536	1	90003395	93835	309915	14589	99249	737644					0	0	0.0
+cg	heldout-multimember	validation	multimember	fresh	w6_candidate	4	65536	1	87252919	90209	270919	14580	77822	742884					0	1	0.0
+cg	heldout-multimember	validation	multimember	fresh	w6_fresh_w3_swar	4	65536	1	87285235	90566	261688	14574	76909	742610					0	1	0.0
+cg	heldout-multimember	validation	multimember	fresh	w3_m3a_lin_composed	10	65536	1	429382314	202039	862147	14629	149750	5066709					0	0	0.0
+cg	heldout-multimember	validation	multimember	fresh	w5_candidate	10	65536	1	429225039	194917	843865	14638	132658	5066460					0	0	0.0
+cg	heldout-multimember	validation	multimember	fresh	w5_highthread	10	65536	1	89771004	93970	303175	14590	95453	737635					0	0	0.0
+cg	heldout-multimember	validation	multimember	fresh	w6_candidate	10	65536	1	87217576	91269	268892	14588	76570	742875					0	1	0.0
+cg	heldout-multimember	validation	multimember	fresh	w6_fresh_w3_swar	10	65536	1	87222818	87106	266423	14584	76902	742964					0	1	0.0
+cg	heldout-multimember	validation	multimember	stream	w5_candidate	1	65536	1	26350815	39664	39939	14768	29470	208031					0	0	0.0
+cg	heldout-multimember	validation	multimember	stream	w6_candidate	1	65536	1	26350984	39667	39939	14771	29469	208045					0	0	0.0
+cg	heldout-multimember	validation	multimember	stream	w5_candidate	2	65536	1	26350819	39664	39939	14768	29470	208031					0	0	0.0
+cg	heldout-multimember	validation	multimember	stream	w6_candidate	2	65536	1	26350986	39667	39939	14771	29469	208045					0	0	0.0
+cg	heldout-multimember	validation	multimember	stream	w3_m3a_lin_composed	4	65536	1	270844833	109733	245858	15028	81514	4172563					0	0	0.0
+cg	heldout-multimember	validation	multimember	stream	w5_candidate	4	65536	1	82026581	92013	222942	15019	76410	728061					0	0	0.0
+cg	heldout-multimember	validation	multimember	stream	w5_highthread	4	65536	1	82031596	91026	224003	15017	74931	728190					0	0	0.0
+cg	heldout-multimember	validation	multimember	stream	w6_candidate	4	65536	1	62521730	74462	156367	15531	62689	676189					10	3	2.436
+cg	heldout-multimember	validation	multimember	stream	w6_stream_ht	4	65536	1	62563369	73559	156395	15529	61886	676162					10	3	2.379
+cg	heldout-multimember	validation	multimember	stream	w3_m3a_lin_composed	10	65536	1	258781451	110884	253870	15092	66890	4093108					0	0	0.0
+cg	heldout-multimember	validation	multimember	stream	w5_candidate	10	65536	1	83209607	98104	239674	15588	91623	734242					0	0	0.0
+cg	heldout-multimember	validation	multimember	stream	w5_highthread	10	65536	1	83145371	95626	239281	15598	86872	733826					0	0	0.0
+cg	heldout-multimember	validation	multimember	stream	w6_candidate	10	65536	1	64120027	87945	189922	16628	79771	679418					10	9	2.31
+cg	heldout-multimember	validation	multimember	stream	w6_stream_ht	10	65536	1	64182390	85655	189566	16637	81392	679550					10	9	2.4
+cg	heldout-small-1m	validation	small_bypass	fresh	w5_candidate	1	262144	1	9175040	15948	26823	6753	26746	64922					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	fresh	w6_candidate	1	262144	1	9175206	15952	26823	6757	26746	64941					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	fresh	w5_candidate	2	262144	1	9175044	15948	26823	6753	26746	64923					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	fresh	w6_candidate	2	262144	1	9175209	15952	26823	6757	26746	64941					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	fresh	w5_candidate	4	262144	1	9175062	15948	26823	6753	26746	64920					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	fresh	w6_candidate	4	262144	1	9175215	15952	26823	6757	26746	64941					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	fresh	w5_candidate	10	262144	1	9175084	15948	26823	6753	26746	64922					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	fresh	w6_candidate	10	262144	1	9175247	15952	26823	6757	26746	64941					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	stream	w5_candidate	1	262144	1	9839450	16336	16685	7004	13951	64693					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	stream	w6_candidate	1	262144	1	9839633	16339	16685	7007	13950	64708					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	stream	w5_candidate	2	262144	1	9839454	16336	16685	7004	13951	64694					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	stream	w6_candidate	2	262144	1	9839621	16339	16685	7007	13950	64707					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	stream	w5_candidate	4	262144	1	9839463	16336	16685	7004	13951	64692					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	stream	w6_candidate	4	262144	1	9839628	16339	16685	7007	13950	64706					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	stream	w5_candidate	10	262144	1	9839495	16336	16685	7004	13951	64697					0	0	0.0
+cg	heldout-small-1m	validation	small_bypass	stream	w6_candidate	10	262144	1	9839660	16339	16685	7007	13950	64711					0	0	0.0
+cg	heldout-stored	validation	stored_only	fresh	w5_candidate	1	1048576	1	6646498	198711	198089	67822	198017	6925					0	0	0.0
+cg	heldout-stored	validation	stored_only	fresh	w6_candidate	1	1048576	1	6646688	198715	198089	67826	198017	6942					0	0	0.0
+cg	heldout-stored	validation	stored_only	fresh	w5_candidate	2	1048576	1	19907793	237887	324139	78129	230522	56876					0	0	0.0
+cg	heldout-stored	validation	stored_only	fresh	w6_candidate	2	1048576	1	19907754	236120	324132	78133	230522	56891					0	0	0.0
+cg	heldout-stored	validation	stored_only	fresh	w3_m3a_lin_composed	4	1048576	1	481054202	384715	292274	81723	270507	9274654					0	0	0.0
+cg	heldout-stored	validation	stored_only	fresh	w5_candidate	4	1048576	1	480857831	384682	291140	103806	266356	9274726					0	0	0.0
+cg	heldout-stored	validation	stored_only	fresh	w5_highthread	4	1048576	1	29729363	411864	446155	108627	270210	202849					0	0	0.0
+cg	heldout-stored	validation	stored_only	fresh	w6_candidate	4	1048576	1	20090162	405374	298615	104538	265291	56440					0	3	0.0
+cg	heldout-stored	validation	stored_only	fresh	w6_fresh_w3_swar	4	1048576	1	20172697	405179	294908	92017	268594	56459					0	3	0.0
+cg	heldout-stored	validation	stored_only	fresh	w3_m3a_lin_composed	10	1048576	1	480923705	385284	292253	103801	266393	9274942					0	0	0.0
+cg	heldout-stored	validation	stored_only	fresh	w5_candidate	10	1048576	1	481054104	385208	292455	100095	262822	9274938					0	0	0.0
+cg	heldout-stored	validation	stored_only	fresh	w5_highthread	10	1048576	1	29830323	411420	446603	112533	278281	203119					0	0	0.0
+cg	heldout-stored	validation	stored_only	fresh	w6_candidate	10	1048576	1	20334625	406421	300501	85889	273910	57254					0	4	0.0
+cg	heldout-stored	validation	stored_only	fresh	w6_fresh_w3_swar	10	1048576	1	20333270	405656	298935	93563	260080	57383					0	4	0.0
+cg	heldout-stored	validation	stored_only	stream	w5_candidate	1	1048576	1	7699221	199116	197744	68071	136075	7143					0	0	0.0
+cg	heldout-stored	validation	stored_only	stream	w6_candidate	1	1048576	1	7699390	199119	197744	68074	136074	7156					0	0	0.0
+cg	heldout-stored	validation	stored_only	stream	w5_candidate	2	1048576	1	15076138	209452	249432	68219	175145	56880					0	0	0.0
+cg	heldout-stored	validation	stored_only	stream	w6_candidate	2	1048576	1	15076362	209311	249436	68223	175144	56898					0	0	0.0
+cg	heldout-stored	validation	stored_only	stream	w3_m3a_lin_composed	4	1048576	1	485261907	389381	360263	97107	266356	9274706					0	0	0.0
+cg	heldout-stored	validation	stored_only	stream	w5_candidate	4	1048576	1	32514291	289883	363918	77114	262254	202387					0	0	0.0
+cg	heldout-stored	validation	stored_only	stream	w5_highthread	4	1048576	1	32510338	293088	363565	79368	266247	202331					0	0	0.0
+cg	heldout-stored	validation	stored_only	stream	w6_candidate	4	1048576	1	23115236	286052	336602	76184	237251	55792					1	3	1.061
+cg	heldout-stored	validation	stored_only	stream	w6_stream_ht	4	1048576	1	23110323	285730	337964	76145	240218	55709					1	3	1.023
+cg	heldout-stored	validation	stored_only	stream	w3_m3a_lin_composed	10	1048576	1	485673667	392280	370411	97270	274303	9275247					0	0	0.0
+cg	heldout-stored	validation	stored_only	stream	w5_candidate	10	1048576	1	33176012	294810	376805	77241	275635	203190					0	0	0.0
+cg	heldout-stored	validation	stored_only	stream	w5_highthread	10	1048576	1	33175949	295987	376829	78266	276686	203159					0	0	0.0
+cg	heldout-stored	validation	stored_only	stream	w6_candidate	10	1048576	1	26743978	302690	379079	81179	263554	56878					1	8	1.095
+cg	heldout-stored	validation	stored_only	stream	w6_stream_ht	10	1048576	1	23780436	289087	351911	76242	255662	55996					1	4	1.098
+cg	heldout-tiny-64k	validation	small_bypass	fresh	w5_candidate	1	65536	1	1209565	2852	3355	2719	3325	11060					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	fresh	w6_candidate	1	65536	1	1209731	2856	3355	2723	3325	11079					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	fresh	w5_candidate	2	65536	1	1209569	2852	3355	2719	3325	11061					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	fresh	w6_candidate	2	65536	1	1209734	2856	3355	2722	3325	11079					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	fresh	w5_candidate	4	65536	1	1209577	2852	3355	2719	3325	11060					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	fresh	w6_candidate	4	65536	1	1209740	2856	3355	2723	3325	11079					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	fresh	w5_candidate	10	65536	1	1209623	2852	3355	2719	3325	11062					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	fresh	w6_candidate	10	65536	1	1209786	2856	3355	2723	3325	11081					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	stream	w5_candidate	1	65536	1	1448694	3548	6066	2970	5890	11017					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	stream	w6_candidate	1	65536	1	1448863	3555	6064	2973	5889	11030					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	stream	w5_candidate	2	65536	1	1448698	3548	6066	2971	5890	11016					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	stream	w6_candidate	2	65536	1	1448865	3554	6064	2973	5889	11030					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	stream	w5_candidate	4	65536	1	1448707	3548	6066	2971	5890	11016					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	stream	w6_candidate	4	65536	1	1448872	3554	6064	2973	5889	11029					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	stream	w5_candidate	10	65536	1	1448739	3547	6066	2971	5890	11019					0	0	0.0
+cg	heldout-tiny-64k	validation	small_bypass	stream	w6_candidate	10	65536	1	1448904	3554	6064	2973	5889	11032					0	0	0.0
+cg	heldout-wd-tail	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1	808828348	896590	2254055	476677	1578748	6563399					0	0	0.0
+cg	heldout-wd-tail	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1	823832710	1072284	2285632	428685	1613548	6674755					0	9	0.0
+cg	heldout-wd-tail	validation	dynamic_ht	stream	w5_highthread	10	1048576	1	827022059	1025708	5023649	485387	2599262	6518794					0	0	0.0
+cg	heldout-wd-tail	validation	dynamic_ht	stream	w6_candidate	10	1048576	1	862396171	1047133	3222727	433432	2458390	6674010					1	9	1.008
+cg	heldout-wd-tail	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1	861144755	1060996	3243646	413068	2432645	6673509					1	9	1.008
+cg	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1	1253738256	1483811	2750441	1242564	1686876	7274444					0	0	0.0
+cg	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w6_candidate	10	1048576	1	1279994451	1769591	2745563	1413356	1696431	7503380					0	9	0.0
+cg	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w5_highthread	10	1048576	1	1126967446	1584182	3666784	1336893	1876829	7055169					0	0	0.0
+cg	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w6_candidate	10	1048576	1	1133575352	1640068	3261833	1313252	1883745	7184955					1	9	1.011
+cg	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w6_stream_ht	10	1048576	1	1137444566	1629337	3261096	1278344	1713716	7185219					1	9	1.011
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_candidate	1	1048576	1	90286297	122283	311009	42411	310892	986330					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_candidate	1	1048576	1	90286463	122287	311009	42415	310892	986349					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_candidate	2	1048576	1	156892656	168315	618853	59918	344201	1254984					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_candidate	2	1048576	1	156892824	168292	618851	59929	344201	1254997					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1	207440869	226255	521213	90054	374518	1659224					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_candidate	4	1048576	1	207374249	226726	519852	87900	376635	1659261					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_highthread	4	1048576	1	201108296	265031	949499	90314	381750	1736075					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_candidate	4	1048576	1	211517252	274484	531604	82491	380202	1691954					0	2	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1	211515768	267215	527855	82297	380201	1691929					0	2	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1	207441398	228212	528151	85879	380728	1659239					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_candidate	10	1048576	1	207439045	225029	519835	84255	382279	1659147					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_highthread	10	1048576	1	201240023	263327	948455	84925	394107	1736073					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_candidate	10	1048576	1	211204745	266434	525815	88931	375372	1692049					0	2	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1	211630311	274025	535858	86420	379661	1692203					0	2	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_candidate	1	1048576	1	95682536	122929	94466	42570	85083	987645					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_candidate	1	1048576	1	95682705	122932	94466	42573	85082	987658					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_candidate	2	1048576	1	151546767	180393	513360	54998	206804	1258503					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_candidate	2	1048576	1	151548410	180408	513364	55002	206803	1258392					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1	222412502	236588	769966	88002	395607	1659033					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_candidate	4	1048576	1	185919251	236074	984610	65339	399995	1464345					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_highthread	4	1048576	1	185867968	235975	983674	70654	411657	1464404					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_candidate	4	1048576	1	201390973	267172	705995	70264	329538	1743595					1	3	1.013
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_stream_ht	4	1048576	1	178704790	235907	605215	65849	285243	1567729					1	2	1.001
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1	222866989	228440	754119	91173	393491	1660157					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_candidate	10	1048576	1	186553115	239447	999976	68829	417631	1465278					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_highthread	10	1048576	1	186683686	239894	999965	72530	427602	1465371					0	0	0.0
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_candidate	10	1048576	1	210979856	272511	750678	72562	358352	1834834					1	4	1.013
+cg	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_stream_ht	10	1048576	1	179184626	232286	617223	65851	295443	1567742					1	2	1.003
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_candidate	1	1048576	1	84888925	123411	281686	38611	280267	786760					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_candidate	1	1048576	1	84889091	123415	281686	38615	280267	786779					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_candidate	2	1048576	1	146108153	159339	561476	49015	305332	940240					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_candidate	2	1048576	1	146108321	159308	562018	49019	305332	940238					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1	198633671	211598	487596	77975	346674	1257564					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_candidate	4	1048576	1	198500502	208239	479281	69474	346501	1257447					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_highthread	4	1048576	1	194479926	246503	864235	65364	361385	1265851					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_candidate	4	1048576	1	201792897	248008	483140	71483	342790	1283813					0	2	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1	201792766	247678	480353	71480	342800	1283804					0	2	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1	198397664	206320	479298	79759	345643	1257354					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_candidate	10	1048576	1	198831488	205315	471380	75425	349220	1257515					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_highthread	10	1048576	1	194085189	239196	858912	77747	355309	1265789					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_candidate	10	1048576	1	201813564	249517	478749	71492	342982	1283963					0	2	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1	202086124	250356	481045	71639	348167	1284270					0	2	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w5_candidate	1	1048576	1	88955960	111890	87388	38829	77601	786137					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w6_candidate	1	1048576	1	88956129	111893	87388	38832	77600	786150					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w5_candidate	2	1048576	1	140624896	159804	460828	47160	189538	943590					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w6_candidate	2	1048576	1	140625063	159495	464293	47164	189537	943627					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1	211882181	208053	693110	70147	355667	1257240					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w5_candidate	4	1048576	1	176355295	210807	854926	50989	369725	1124995					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w5_highthread	4	1048576	1	176376117	210712	854963	58126	321923	1124688					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w6_candidate	4	1048576	1	188292183	244517	626095	60253	297910	1244962					1	3	1.014
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w6_stream_ht	4	1048576	1	163098690	207616	524358	53751	241935	1144708					1	2	1.001
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1	212167837	204036	680099	82660	361442	1258312					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w5_candidate	10	1048576	1	177100692	212647	868823	62715	369566	1126014					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w5_highthread	10	1048576	1	177006128	212172	868874	62618	388308	1125945					0	0	0.0
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w6_candidate	10	1048576	1	196909765	243282	655753	70948	314737	1348722					1	4	1.003
+cg	val2-docs-12	validation_v2	dynamic_ht	stream	w6_stream_ht	10	1048576	1	163655756	208193	529695	53847	252828	1144883					1	2	1.009
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_candidate	1	1048576	1	127666376	174440	283093	57147	282074	1101737					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_candidate	1	1048576	1	127666542	174444	283093	57151	282074	1101754					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_candidate	2	1048576	1	170410111	268139	626403	69551	382535	1190849					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_candidate	2	1048576	1	170410269	268058	625961	69557	382461	1190872					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1	284151779	304459	563062	115418	374299	1574324					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_candidate	4	1048576	1	284149771	304147	564138	114639	377485	1574280					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_highthread	4	1048576	1	279921973	347671	807754	112564	377028	1596283					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_candidate	4	1048576	1	289356383	362171	572744	100805	373455	1615613					0	3	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1	289446188	359829	563665	103703	370271	1615910					0	3	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1	284029191	304854	567373	116802	369439	1573772					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_candidate	10	1048576	1	284215740	298202	566872	116575	370293	1574251					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_highthread	10	1048576	1	279906006	354064	811870	117309	383746	1596080					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_candidate	10	1048576	1	289566476	361151	570191	104603	376137	1616420					0	3	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1	289575106	361003	579626	122088	373641	1616393					0	3	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_candidate	1	1048576	1	132073117	166996	142673	57329	114601	1101961					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_candidate	1	1048576	1	132073286	166999	142673	57332	114600	1101974					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_candidate	2	1048576	1	162513909	202193	422222	62376	211253	1189953					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_candidate	2	1048576	1	162513997	202453	422203	62380	211252	1189972					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1	295359003	304040	740713	117405	371278	1573551					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_candidate	4	1048576	1	212703569	278346	693544	68284	351537	1397302					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_highthread	4	1048576	1	212706377	278866	694665	66925	353761	1397524					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_candidate	4	1048576	1	196782885	279864	561952	66004	305707	1405504					1	3	1.015
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_stream_ht	4	1048576	1	196879496	277725	559764	65934	305504	1405470					1	3	1.011
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1	295580123	306596	744074	125120	383829	1574722					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_candidate	10	1048576	1	213241248	277456	703888	71809	377105	1398404					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_highthread	10	1048576	1	213242353	279559	706559	68512	389684	1398468					0	0	0.0
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_candidate	10	1048576	1	243467226	336413	684441	85822	348540	1600713					1	6	1.014
+cg	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_stream_ht	10	1048576	1	197536648	281606	573710	61711	305276	1405497					1	3	1.011
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_candidate	1	1048576	1	109880787	148608	361361	51214	361266	1131388					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_candidate	1	1048576	1	109880953	148612	361361	51218	361266	1131407					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_candidate	2	1048576	1	192953801	209876	713731	109180	459765	1460608					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_candidate	2	1048576	1	192954030	210154	715758	107895	462029	1460730					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1	257797350	273368	606645	119058	441907	1912328					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_candidate	4	1048576	1	258194499	271862	603617	103390	452740	1912529					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_highthread	4	1048576	1	250431132	318310	1093138	115652	452586	1961637					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_candidate	4	1048576	1	262286358	329128	618342	115775	436106	1950738					0	2	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1	262646963	337296	626368	107134	447680	1950759					0	2	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1	257929760	275555	606831	117212	444036	1912582					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_candidate	10	1048576	1	257828057	271917	604741	108128	443793	1912322					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_highthread	10	1048576	1	250496527	318162	1094213	113042	452916	1961571					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_candidate	10	1048576	1	262233915	329671	618896	110968	442627	1951228					0	2	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1	262547656	330715	620287	109131	441377	1951047					0	2	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_candidate	1	1048576	1	115789919	149201	114679	51371	102686	1132873					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_candidate	1	1048576	1	115790088	149204	114679	51374	102685	1132886					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_candidate	2	1048576	1	186457066	214410	588285	67912	240602	1463801					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_candidate	2	1048576	1	186458118	214151	588288	67916	240601	1463815					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1	274808349	288369	878600	128413	472382	1912502					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_candidate	4	1048576	1	236202918	293931	1176607	97084	467319	1773703					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_highthread	4	1048576	1	236200660	293697	1176578	101882	468642	1773923					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_candidate	4	1048576	1	244119349	318688	808608	84843	382741	1994515					1	3	1.011
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_stream_ht	4	1048576	1	230713254	295946	748761	80862	350525	1929229					1	2	1.008
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1	275227131	279723	875801	126358	460016	1913775					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_candidate	10	1048576	1	236815856	293751	1189380	98959	491898	1774940					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_highthread	10	1048576	1	236965167	294528	1191635	100689	495152	1774862					0	0	0.0
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_candidate	10	1048576	1	263927365	341263	887000	104176	434528	2169890					1	5	1.005
+cg	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_stream_ht	10	1048576	1	231125709	296299	758088	93278	357189	1929317					1	2	1.0
+cg	val2-large-48m	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1	773585472	839938	1813822	453807	1276463	5749985					0	0	0.0
+cg	val2-large-48m	validation_v2	dynamic_ht	fresh	w6_candidate	10	1048576	1	788361597	1004298	1840246	417165	1305351	5867364					0	8	0.0
+cg	val2-large-48m	validation_v2	dynamic_ht	stream	w5_highthread	10	1048576	1	766414502	943468	3906978	446156	2037307	5776081					0	0	0.0
+cg	val2-large-48m	validation_v2	dynamic_ht	stream	w6_candidate	10	1048576	1	803959380	1001630	2608145	397788	1879952	6506164					1	9	1.008
+cg	val2-large-48m	validation_v2	dynamic_ht	stream	w6_stream_ht	10	1048576	1	797789023	995493	2571232	379925	1937524	6476361					1	8	1.009
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_candidate	1	1048576	1	25630532	176966	216591	60599	216358	218853					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_candidate	1	1048576	1	25630708	176970	216591	60603	216358	218871					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_candidate	2	1048576	1	47026974	253685	450729	71307	287047	269808					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_candidate	2	1048576	1	47027142	253819	449297	71311	287047	269826					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w3_m3a_lin_composed	4	1048576	1	369422494	330940	320740	91461	281114	6519193					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_candidate	4	1048576	1	369393476	333307	326300	83270	285931	6519196					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_highthread	4	1048576	1	65851494	362957	539287	114331	299449	488955					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_candidate	4	1048576	1	63251149	360023	326479	79167	289428	390802					0	3	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_fresh_w3_swar	4	1048576	1	63224445	362399	333669	79166	289475	390848					0	3	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w3_m3a_lin_composed	10	1048576	1	369419556	336261	333288	91459	288684	6518915					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_candidate	10	1048576	1	369326043	332096	323318	87368	287492	6518890					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_highthread	10	1048576	1	65851872	362922	539373	115027	295616	488938					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_candidate	10	1048576	1	63371989	359423	322599	83261	285323	391477					0	3	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_fresh_w3_swar	10	1048576	1	63140138	359406	327420	83268	285143	391343					0	3	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_candidate	1	1048576	1	27546530	177384	176944	60850	121643	219278					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_candidate	1	1048576	1	27546699	177387	176944	60853	121642	219291					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_candidate	2	1048576	1	40576803	193044	303695	62399	198880	269415					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_candidate	2	1048576	1	40576992	193569	305100	62403	198879	269413					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w3_m3a_lin_composed	4	1048576	1	375948674	342980	439078	98139	281753	6518617					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_candidate	4	1048576	1	54979805	263157	417294	69895	289176	377727					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_highthread	4	1048576	1	54978611	262484	417421	68584	272648	377594					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_candidate	4	1048576	1	48471551	259555	390354	68613	266937	292334					1	3	1.049
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_stream_ht	4	1048576	1	48481092	257508	390265	68891	262682	292286					1	3	1.029
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w3_m3a_lin_composed	10	1048576	1	376382663	343984	445115	98295	283684	6519779					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_candidate	10	1048576	1	55641481	264620	429283	70947	303710	378723					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_highthread	10	1048576	1	55637077	263441	430607	70364	303691	378559					0	0	0.0
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_candidate	10	1048576	1	55515985	276697	445968	72324	298371	339640					1	7	1.051
+cg	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_stream_ht	10	1048576	1	49092436	263803	402780	68987	275807	292439					1	3	1.005
+cg	val2-multimember-large	validation_v2	multimember	fresh	w5_candidate	1	1048576	1	84109673	123464	678766	41166	326837	469717					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w6_candidate	1	1048576	1	84109839	123468	678766	41170	326837	469736					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w5_candidate	2	1048576	1	87613180	297785	430388	41135	239489	765334					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w6_candidate	2	1048576	1	84623369	296106	429321	41139	239489	716499					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w3_m3a_lin_composed	4	1048576	1	521525267	298981	741590	57379	260121	6960656					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w5_candidate	4	1048576	1	521692391	297372	742487	41712	287862	6960356					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w5_highthread	4	1048576	1	134453355	273792	817338	56833	257101	793826					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w6_candidate	4	1048576	1	138527841	262724	543514	56837	256132	788932					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w6_fresh_w3_swar	4	1048576	1	138527154	262726	543515	56833	256132	788924					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w3_m3a_lin_composed	10	1048576	1	521510150	297149	741438	57371	260658	6960781					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w5_candidate	10	1048576	1	522016379	297224	738907	41183	281767	6961031					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w5_highthread	10	1048576	1	134453401	273791	817339	56833	257101	793827					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w6_candidate	10	1048576	1	138480299	262725	543514	56837	256132	788948					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	fresh	w6_fresh_w3_swar	10	1048576	1	138527636	262633	540988	56833	256132	788929					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	stream	w5_candidate	1	1048576	1	56089234	119161	105490	41325	82585	470211					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	stream	w6_candidate	1	1048576	1	56089403	119164	105490	41328	82584	470224					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	stream	w5_candidate	2	1048576	1	79370103	150510	269673	41465	111842	764537					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	stream	w6_candidate	2	1048576	1	78730873	150781	269841	41466	109466	764514					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	stream	w3_m3a_lin_composed	4	1048576	1	457237419	265314	574004	53353	164624	6608256					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	stream	w5_candidate	4	1048576	1	83851988	181483	342771	41832	147083	565336					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	stream	w5_highthread	4	1048576	1	83856745	181717	342970	41842	147334	565349					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	stream	w6_candidate	4	1048576	1	63768861	164469	281079	42929	113530	501073					10	2	1.067
+cg	val2-multimember-large	validation_v2	multimember	stream	w6_stream_ht	4	1048576	1	62914639	161441	269216	41720	101940	500473					10	1	1.0
+cg	val2-multimember-large	validation_v2	multimember	stream	w3_m3a_lin_composed	10	1048576	1	458103354	260687	558391	55480	170825	6613906					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	stream	w5_candidate	10	1048576	1	84947178	185629	356551	42003	165231	571391					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	stream	w5_highthread	10	1048576	1	84805223	185491	356598	42440	166098	571311					0	0	0.0
+cg	val2-multimember-large	validation_v2	multimember	stream	w6_candidate	10	1048576	1	65068565	167463	303202	42929	134193	501613					10	2	1.086
+cg	val2-multimember-large	validation_v2	multimember	stream	w6_stream_ht	10	1048576	1	63536503	163024	282964	41720	114759	500597					10	1	1.0
+cg	val2-pylib-10	validation_v2	small_bypass	fresh	w5_candidate	1	1048576	1	71490096	100248	233788	32032	231960	581787					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	fresh	w6_candidate	1	1048576	1	71490262	100252	233788	32036	231960	581805					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	fresh	w5_candidate	2	1048576	1	127795848	129553	467531	38231	254090	799025					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	fresh	w6_candidate	2	1048576	1	127795919	129546	467530	38235	254090	799071					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	fresh	w5_candidate	4	1048576	1	71490108	100248	233788	32032	231960	581787					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	fresh	w6_candidate	4	1048576	1	71490271	100252	233788	32036	231960	581805					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	fresh	w5_candidate	10	1048576	1	71490140	100248	233788	32032	231960	581789					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	fresh	w6_candidate	10	1048576	1	71490303	100252	233788	32036	231960	581807					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	stream	w5_candidate	1	1048576	1	74695148	92301	72279	32283	64509	581944					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	stream	w6_candidate	1	1048576	1	74695317	92304	72279	32286	64508	581956					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	stream	w5_candidate	2	1048576	1	123711750	133286	395060	40615	166370	799790					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	stream	w6_candidate	2	1048576	1	123711873	132874	395299	40619	166369	799806					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	stream	w5_candidate	4	1048576	1	74695161	92301	72279	32283	64509	581943					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	stream	w6_candidate	4	1048576	1	74695326	92304	72279	32286	64508	581955					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	stream	w5_candidate	10	1048576	1	74695230	92300	72279	32283	64509	581948					0	0	0.0
+cg	val2-pylib-10	validation_v2	small_bypass	stream	w6_candidate	10	1048576	1	74695395	92303	72279	32286	64508	581961					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w5_candidate	1	1048576	1	29512746	82451	135059	29016	134825	290883					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w6_candidate	1	1048576	1	29512912	82455	135059	29020	134825	290902					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w5_candidate	2	1048576	1	72069837	115925	272236	37261	158175	481547					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w6_candidate	2	1048576	1	72070005	115704	272775	37265	158175	481566					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w5_candidate	4	1048576	1	29512758	82451	135059	29016	134825	290883					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w6_candidate	4	1048576	1	29512921	82455	135059	29020	134825	290902					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w5_candidate	10	1048576	1	29512804	82451	135059	29016	134825	290883					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w6_candidate	10	1048576	1	29512967	82455	135059	29020	134825	290902					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w5_candidate	1	1048576	1	31352584	82910	79327	29267	58478	291229					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w6_candidate	1	1048576	1	31352753	82913	79327	29270	58477	291242					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w5_candidate	2	1048576	1	71736808	115472	256741	37598	140982	484291					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w6_candidate	2	1048576	1	71737783	115546	256738	37602	140981	484308					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w5_candidate	4	1048576	1	31352597	82910	79327	29267	58478	291231					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w6_candidate	4	1048576	1	31352762	82913	79327	29270	58477	291241					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w5_candidate	10	1048576	1	31352629	82910	79327	29267	58478	291235					0	0	0.0
+cg	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w6_candidate	10	1048576	1	31352794	82913	79327	29270	58477	291245					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w5_candidate	1	1048576	1	9781800	296825	296399	100685	296348	7378					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w6_candidate	1	1048576	1	9781966	296829	296399	100689	296348	7395					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w5_candidate	2	1048576	1	25411444	347039	482377	111030	344729	57868					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w6_candidate	2	1048576	1	25411513	347528	482351	111030	344729	57894					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w3_m3a_lin_composed	4	1048576	1	800473071	586987	438943	139174	391157	15419118					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w5_candidate	4	1048576	1	800472295	586935	438884	139330	391163	15419298					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w5_highthread	4	1048576	1	44768982	615737	661347	162623	414246	323448					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w6_candidate	4	1048576	1	28979540	605164	437923	153497	383376	80113					0	3	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w6_fresh_w3_swar	4	1048576	1	28978272	605273	439259	153495	383375	80063					0	3	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w3_m3a_lin_composed	10	1048576	1	800621089	587398	442233	153524	382783	15420017					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w5_candidate	10	1048576	1	800752249	587287	441238	135145	402193	15420090					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w5_highthread	10	1048576	1	44944680	614220	663158	171972	397669	324134					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w6_candidate	10	1048576	1	29259669	604047	441077	153525	383445	81404					0	5	0.0
+cg	val2-stored-6	validation_v2	stored_only	fresh	w6_fresh_w3_swar	10	1048576	1	29323920	603418	441782	149411	385483	81301					0	5	0.0
+cg	val2-stored-6	validation_v2	stored_only	stream	w5_candidate	1	1048576	1	11260592	297144	294802	100842	201617	7679					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	stream	w6_candidate	1	1048576	1	11260761	297147	294802	100845	201616	7692					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	stream	w5_candidate	2	1048576	1	19990077	309169	364999	101077	256582	57672					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	stream	w6_candidate	2	1048576	1	19988795	307515	364757	101081	256580	57657					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	stream	w3_m3a_lin_composed	4	1048576	1	806838673	593925	537137	150439	352580	15419313					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	stream	w5_candidate	4	1048576	1	46079155	434111	529381	112044	358776	322914					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	stream	w5_highthread	4	1048576	1	48180504	429604	497188	113067	364670	323063					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	stream	w6_candidate	4	1048576	1	33542091	432704	504914	112104	365796	79368					1	3	1.055
+cg	val2-stored-6	validation_v2	stored_only	stream	w6_stream_ht	4	1048576	1	33542505	427040	501990	112109	363582	79441					1	3	1.07
+cg	val2-stored-6	validation_v2	stored_only	stream	w3_m3a_lin_composed	10	1048576	1	807289594	601625	552484	138412	384596	15420139					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	stream	w5_candidate	10	1048576	1	48872034	436538	541877	114768	383770	324072					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	stream	w5_highthread	10	1048576	1	48887900	436927	539804	115703	389975	323990					0	0	0.0
+cg	val2-stored-6	validation_v2	stored_only	stream	w6_candidate	10	1048576	1	32838161	448881	517474	113467	338540	79174					1	9	1.1
+cg	val2-stored-6	validation_v2	stored_only	stream	w6_stream_ht	10	1048576	1	34297347	430122	520009	114552	373862	79938					1	6	1.055
+cg	val2-sub32k-16k	validation_v2	small_bypass	fresh	w5_candidate	1	65536	1	575639	2438	2584	2332	2559	7655					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	fresh	w6_candidate	1	65536	1	575805	2442	2584	2336	2559	7674					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	fresh	w5_candidate	2	65536	1	575643	2438	2584	2332	2559	7657					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	fresh	w6_candidate	2	65536	1	575808	2442	2584	2336	2559	7674					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	fresh	w5_candidate	4	65536	1	575661	2438	2584	2332	2559	7653					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	fresh	w6_candidate	4	65536	1	575824	2442	2584	2336	2559	7671					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	fresh	w5_candidate	10	65536	1	575720	2437	2584	2332	2559	7658					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	fresh	w6_candidate	10	65536	1	575883	2441	2584	2336	2559	7676					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	stream	w5_candidate	1	65536	1	744120	2913	5177	2584	5120	7695					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	stream	w6_candidate	1	65536	1	744289	2916	5175	2587	5119	7708					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	stream	w5_candidate	2	65536	1	744124	2913	5177	2584	5120	7694					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	stream	w6_candidate	2	65536	1	744291	2916	5175	2587	5119	7708					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	stream	w5_candidate	4	65536	1	744133	2913	5178	2584	5120	7693					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	stream	w6_candidate	4	65536	1	744298	2916	5175	2587	5119	7707					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	stream	w5_candidate	10	65536	1	744179	2913	5178	2584	5120	7694					0	0	0.0
+cg	val2-sub32k-16k	validation_v2	small_bypass	stream	w6_candidate	10	65536	1	744344	2916	5175	2587	5119	7708					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	fresh	w5_candidate	1	65536	1	804287	2537	2777	2429	2752	9864					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	fresh	w6_candidate	1	65536	1	804463	2542	2777	2433	2752	9880					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	fresh	w5_candidate	2	65536	1	804291	2537	2777	2429	2752	9866					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	fresh	w6_candidate	2	65536	1	804456	2542	2777	2433	2752	9883					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	fresh	w5_candidate	4	65536	1	804309	2537	2777	2429	2752	9862					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	fresh	w6_candidate	4	65536	1	804472	2542	2777	2433	2752	9880					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	fresh	w5_candidate	10	65536	1	804331	2537	2777	2429	2752	9866					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	fresh	w6_candidate	10	65536	1	804494	2542	2777	2433	2752	9884					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	stream	w5_candidate	1	65536	1	977256	3021	5367	2681	5313	9883					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	stream	w6_candidate	1	65536	1	977425	3023	5366	2684	5312	9896					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	stream	w5_candidate	2	65536	1	977260	3021	5367	2681	5313	9882					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	stream	w6_candidate	2	65536	1	977427	3023	5366	2684	5312	9896					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	stream	w5_candidate	4	65536	1	977269	3021	5367	2681	5313	9882					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	stream	w6_candidate	4	65536	1	977434	3023	5366	2684	5312	9895					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	stream	w5_candidate	10	65536	1	977301	3021	5367	2681	5313	9885					0	0	0.0
+cg	val2-tiny-48k	validation_v2	small_bypass	stream	w6_candidate	10	65536	1	977466	3023	5366	2684	5312	9898					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w5_candidate	1	1048576	1	170272878	293178	429969	82924	427346	1469520					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w6_candidate	1	1048576	1	170273044	293182	429969	82927	427346	1469538					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w5_candidate	2	1048576	1	224263897	407261	956980	189424	769922	1606491					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w6_candidate	2	1048576	1	224264075	407193	956950	170766	769922	1606492					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1	363364760	413616	819547	175673	530163	2095837					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w5_candidate	4	1048576	1	363294810	414981	821666	170150	523934	2095780					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w5_highthread	4	1048576	1	356121784	476810	1231146	175379	541393	2138723					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w6_candidate	4	1048576	1	370568826	491195	826119	175674	524520	2157376					0	3	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1	370568658	492879	827541	171434	525074	2157193					0	3	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1	363322801	409355	827344	175722	535221	2096216					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w5_candidate	10	1048576	1	363322146	413978	824027	174254	542202	2096265					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w5_highthread	10	1048576	1	356161304	476979	1231739	169521	553763	2139321					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1	370701854	496036	832904	173552	542719	2158241					0	4	0.0
+cg	w3_binary	validation	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1	370746871	491805	825526	173681	548217	2158391					0	4	0.0
+cg	w3_binary	validation	dynamic_ht	stream	w5_candidate	1	1048576	1	178228250	232774	198393	79323	158585	1465418					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	stream	w6_candidate	1	1048576	1	178228419	232777	198393	79326	158584	1465429					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	stream	w5_candidate	2	1048576	1	210965808	278793	626754	80948	312087	1603106					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	stream	w6_candidate	2	1048576	1	210965349	280145	626898	80952	312085	1603106					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1	381529707	423184	1114241	174562	516127	2095813					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	stream	w5_candidate	4	1048576	1	271505858	389669	935159	121428	506706	1757849					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	stream	w5_highthread	4	1048576	1	271504436	386955	932810	112787	504604	1757894					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	stream	w6_candidate	4	1048576	1	254792157	389673	828619	96586	434726	1802148					1	3	1.015
+cg	w3_binary	validation	dynamic_ht	stream	w6_stream_ht	4	1048576	1	254791615	386568	823829	93952	432414	1802135					1	3	1.014
+cg	w3_binary	validation	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1	381678984	424898	1117033	180976	556802	2096528					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	stream	w5_candidate	10	1048576	1	272150745	389036	947480	123428	538682	1759070					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	stream	w5_highthread	10	1048576	1	272214989	391222	945688	126016	546183	1759102					0	0	0.0
+cg	w3_binary	validation	dynamic_ht	stream	w6_candidate	10	1048576	1	304998617	442922	1060237	126457	563096	2053243					1	9	1.015
+cg	w3_binary	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1	255650115	392001	846054	101167	441168	1802505					1	4	1.017
+cg	w3_source	validation	small_bypass	fresh	w5_candidate	1	1048576	1	15046680	25406	36472	8348	35781	115237					0	0	0.0
+cg	w3_source	validation	small_bypass	fresh	w6_candidate	1	1048576	1	15046846	25410	36472	8352	35781	115256					0	0	0.0
+cg	w3_source	validation	small_bypass	fresh	w5_candidate	2	1048576	1	15046684	25406	36472	8348	35781	115238					0	0	0.0
+cg	w3_source	validation	small_bypass	fresh	w6_candidate	2	1048576	1	15046849	25410	36472	8352	35781	115256					0	0	0.0
+cg	w3_source	validation	small_bypass	fresh	w5_candidate	4	1048576	1	15046692	25406	36472	8348	35781	115237					0	0	0.0
+cg	w3_source	validation	small_bypass	fresh	w6_candidate	4	1048576	1	15046855	25410	36472	8352	35781	115256					0	0	0.0
+cg	w3_source	validation	small_bypass	fresh	w5_candidate	10	1048576	1	15046738	25406	36472	8348	35781	115235					0	0	0.0
+cg	w3_source	validation	small_bypass	fresh	w6_candidate	10	1048576	1	15046901	25410	36472	8352	35781	115254					0	0	0.0
+cg	w3_source	validation	small_bypass	stream	w5_candidate	1	1048576	1	15709106	21302	19871	8597	17132	115114					0	0	0.0
+cg	w3_source	validation	small_bypass	stream	w6_candidate	1	1048576	1	15709275	21305	19871	8600	17131	115126					0	0	0.0
+cg	w3_source	validation	small_bypass	stream	w5_candidate	2	1048576	1	15709110	21302	19871	8597	17132	115114					0	0	0.0
+cg	w3_source	validation	small_bypass	stream	w6_candidate	2	1048576	1	15709291	21305	19871	8600	17131	115126					0	0	0.0
+cg	w3_source	validation	small_bypass	stream	w5_candidate	4	1048576	1	15709119	21302	19871	8597	17132	115113					0	0	0.0
+cg	w3_source	validation	small_bypass	stream	w6_candidate	4	1048576	1	15709284	21305	19871	8600	17131	115125					0	0	0.0
+cg	w3_source	validation	small_bypass	stream	w5_candidate	10	1048576	1	15709151	21302	19871	8597	17132	115117					0	0	0.0
+cg	w3_source	validation	small_bypass	stream	w6_candidate	10	1048576	1	15709316	21305	19871	8600	17131	115130					0	0	0.0
+cg	wd-64	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1	823387855	908676	2268881	514680	1591091	6509829					0	0	0.0
+cg	wd-64	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1	838666452	1068699	2263918	453755	1586159	6621148					0	9	0.0
+cg	wd-64	validation	dynamic_ht	stream	w5_highthread	10	1048576	1	838823178	1038683	5001235	495286	2526669	6474101					0	0	0.0
+cg	wd-64	validation	dynamic_ht	stream	w6_candidate	10	1048576	1	874793961	1065248	3227028	421638	2430897	6641393					1	9	1.009
+cg	wd-64	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1	874207752	1055509	3225951	451882	2413090	6640613					1	9	1.008
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_candidate	1	1048576	1							19.123	11354	34	1.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_candidate	1	1048576	1							17.682	10036	29	1.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_candidate	1	1048576	1							22.530	13532	416	2.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_candidate	1	1048576	1							21.528	13402	329	1.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_candidate	2	1048576	1							18.231	10862	48	6.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_candidate	2	1048576	1							26.732	15165	47	6.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_candidate	2	1048576	1							31.269	19330	457	1.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_candidate	2	1048576	1							22.780	14548	413	1.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							26.661	16829	1100	67.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_highthread	4	1048576	1							25.739	16276	785	50.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_candidate	4	1048576	1							23.684	14908	963	63.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_stream_ht	4	1048576	1							18.343	9679	590	41.0	1	3	1.007
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_candidate	4	1048576	1							17.756	9246	772	39.0	1	3	1.005
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							24.531	16306	359	39.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_highthread	4	1048576	1							26.154	17696	348	33.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_candidate	4	1048576	1							25.355	16189	341	25.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							21.559	12920	355	32.0	0	3	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_candidate	4	1048576	1							20.566	12227	333	39.0	0	3	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							24.429	15474	755	160.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_highthread	10	1048576	1							26.626	17094	980	180.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_candidate	10	1048576	1							27.863	17979	1158	145.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1							19.083	10416	587	38.0	1	3	1.014
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_candidate	10	1048576	1							23.021	14470	861	104.0	1	6	1.018
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							24.890	16094	335	39.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_highthread	10	1048576	1							26.240	17432	356	37.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_candidate	10	1048576	1							24.838	16037	446	38.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							21.558	12937	350	77.0	0	3	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1							21.475	13338	349	67.0	0	3	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							29.236	18371	1743	349.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_highthread	20	1048576	1							29.131	19460	1058	296.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w5_candidate	20	1048576	1							30.681	21058	1236	366.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_stream_ht	20	1048576	1							21.610	12190	637	40.0	1	3	1.002
+w4	cg_heldout-docs-8	validation	dynamic_ht	stream	w6_candidate	20	1048576	1							22.683	12176	1404	103.0	1	6	1.032
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							26.309	16921	362	39.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_highthread	20	1048576	1							25.580	17361	355	43.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w5_candidate	20	1048576	1							25.604	16924	338	43.0	0	0	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							25.997	17172	358	59.0	0	3	0.0
+w4	cg_heldout-docs-8	validation	dynamic_ht	fresh	w6_candidate	20	1048576	1							24.258	15950	367	66.0	0	3	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_candidate	1	1048576	1							18.060	11756	32	3.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_candidate	1	1048576	1							17.708	11760	35	2.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_candidate	1	1048576	1							21.740	15159	395	2.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_candidate	1	1048576	1							22.898	15200	400	2.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_candidate	2	1048576	1							18.978	12430	272	8.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_candidate	2	1048576	1							16.220	9499	230	7.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_candidate	2	1048576	1							20.339	13660	343	2.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_candidate	2	1048576	1							20.008	13207	272	2.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							20.501	13085	802	63.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_highthread	4	1048576	1							19.285	12108	866	50.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_candidate	4	1048576	1							19.671	12167	866	47.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_stream_ht	4	1048576	1							17.673	10589	671	23.0	1	2	1.001
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_candidate	4	1048576	1							18.464	11234	661	41.0	1	3	1.008
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							22.820	15375	443	16.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_highthread	4	1048576	1							23.150	16238	381	23.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_candidate	4	1048576	1							24.130	15949	529	17.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							30.694	23812	359	15.0	0	2	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_candidate	4	1048576	1							36.386	28879	398	17.0	0	2	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							33.885	21959	701	146.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_highthread	10	1048576	1							29.110	20686	784	108.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_candidate	10	1048576	1							42.066	27959	904	133.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1							28.059	20420	609	22.0	1	2	1.006
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_candidate	10	1048576	1							27.490	19494	821	59.0	1	4	1.035
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							21.809	14979	309	17.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_highthread	10	1048576	1							24.048	16825	319	20.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_candidate	10	1048576	1							22.449	15651	370	15.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							21.142	13933	312	23.0	0	2	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1							19.740	13010	323	36.0	0	2	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							27.125	18268	1756	294.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_highthread	20	1048576	1							28.555	20233	895	205.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w5_candidate	20	1048576	1							26.160	17940	872	245.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_stream_ht	20	1048576	1							19.167	11432	705	22.0	1	2	1.003
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	stream	w6_candidate	20	1048576	1							20.918	14036	743	34.0	1	4	1.012
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							20.481	13081	334	14.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_highthread	20	1048576	1							22.184	15179	323	17.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w5_candidate	20	1048576	1							19.970	12284	358	19.0	0	0	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							21.477	13905	293	35.0	0	2	0.0
+w4	cg_heldout-elf-l9-8	validation	dynamic_ht	fresh	w6_candidate	20	1048576	1							20.745	13572	338	38.0	0	2	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_candidate	1	1048576	1							17.648	8861	39	2.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_candidate	1	1048576	1							13.675	8108	35	2.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_candidate	1	1048576	1							17.675	12218	366	2.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_candidate	1	1048576	1							16.883	11290	328	2.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_candidate	2	1048576	1							16.926	10925	303	8.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_candidate	2	1048576	1							14.329	8747	293	8.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_candidate	2	1048576	1							17.109	10931	317	2.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_candidate	2	1048576	1							16.407	10484	342	3.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							22.584	15989	689	32.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_highthread	4	1048576	1							25.271	18159	855	23.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_candidate	4	1048576	1							25.053	17970	931	27.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_stream_ht	4	1048576	1							19.323	13473	454	14.0	1	2	1.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_candidate	4	1048576	1							17.513	11620	622	48.0	1	3	1.006
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							21.144	15362	691	8.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_highthread	4	1048576	1							21.757	15746	541	11.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_candidate	4	1048576	1							20.441	14021	603	9.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							19.194	13262	318	17.0	0	1	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_candidate	4	1048576	1							22.510	15016	396	19.0	0	1	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							22.173	14140	1519	125.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_highthread	10	1048576	1							28.411	20521	868	119.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_candidate	10	1048576	1							30.123	18460	1216	109.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1							21.324	14729	532	16.0	1	2	1.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_candidate	10	1048576	1							17.988	11491	716	48.0	1	4	1.006
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							18.547	12673	366	5.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_highthread	10	1048576	1							21.565	15384	547	8.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_candidate	10	1048576	1							19.509	13326	610	10.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							21.636	14963	323	17.0	0	1	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1							19.556	13292	294	23.0	0	1	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							23.199	15259	1771	220.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_highthread	20	1048576	1							26.266	19336	943	231.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w5_candidate	20	1048576	1							28.049	20592	1064	216.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_stream_ht	20	1048576	1							21.474	14608	703	15.0	1	2	1.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	stream	w6_candidate	20	1048576	1							19.874	12795	924	62.0	1	4	1.007
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							19.770	13191	375	7.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_highthread	20	1048576	1							22.797	16642	385	12.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w5_candidate	20	1048576	1							23.794	17344	808	9.0	0	0	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							19.794	13499	316	20.0	0	1	0.0
+w4	cg_heldout-logs-l1-8	validation	dynamic_ht	fresh	w6_candidate	20	1048576	1							20.000	13927	333	17.0	0	1	0.0
+w4	heldout-multimember	validation	multimember	stream	w5_candidate	1	65536	1							7.237	3714	29	1.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w6_candidate	1	65536	1							6.765	3697	24	1.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w5_candidate	1	65536	1							8.761	5607	173	2.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w6_candidate	1	65536	1							8.826	5499	144	1.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w5_candidate	2	65536	1							6.551	3673	20	2.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w6_candidate	2	65536	1							6.482	3702	23	1.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w5_candidate	2	65536	1							9.406	5714	168	1.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w6_candidate	2	65536	1							8.460	5426	131	1.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w3_m3a_lin_composed	4	65536	1							33.962	30023	425	305.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w5_highthread	4	65536	1							19.739	15532	324	194.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w5_candidate	4	65536	1							19.891	15705	330	199.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w6_stream_ht	4	65536	1							16.510	12673	167	127.0	10	3	1.682
+w4	heldout-multimember	validation	multimember	stream	w6_candidate	4	65536	1							15.475	12065	163	125.0	10	3	1.623
+w4	heldout-multimember	validation	multimember	fresh	w3_m3a_lin_composed	4	65536	1							39.622	35761	184	109.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w5_highthread	4	65536	1							18.121	14283	185	16.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w5_candidate	4	65536	1							38.774	34942	139	119.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w6_fresh_w3_swar	4	65536	1							17.352	13699	141	21.0	0	1	0.0
+w4	heldout-multimember	validation	multimember	fresh	w6_candidate	4	65536	1							17.901	14189	110	19.0	0	1	0.0
+w4	heldout-multimember	validation	multimember	stream	w3_m3a_lin_composed	10	65536	1							41.315	35965	295	643.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w5_highthread	10	65536	1							26.410	21802	845	670.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w5_candidate	10	65536	1							25.111	20177	717	688.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w6_stream_ht	10	65536	1							19.784	16070	311	413.0	10	9	1.551
+w4	heldout-multimember	validation	multimember	stream	w6_candidate	10	65536	1							19.672	15650	335	421.0	10	9	1.516
+w4	heldout-multimember	validation	multimember	fresh	w3_m3a_lin_composed	10	65536	1							42.324	37900	125	176.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w5_highthread	10	65536	1							18.752	14918	180	13.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w5_candidate	10	65536	1							44.519	40234	140	206.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w6_fresh_w3_swar	10	65536	1							20.591	14422	117	18.0	0	1	0.0
+w4	heldout-multimember	validation	multimember	fresh	w6_candidate	10	65536	1							17.298	13672	142	19.0	0	1	0.0
+w4	heldout-multimember	validation	multimember	stream	w3_m3a_lin_composed	20	65536	1							54.838	50130	1084	1446.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w5_highthread	20	65536	1							38.589	33019	1225	1354.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w5_candidate	20	65536	1							36.110	30793	1283	1324.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	stream	w6_stream_ht	20	65536	1							22.226	17645	509	447.0	10	11	1.608
+w4	heldout-multimember	validation	multimember	stream	w6_candidate	20	65536	1							22.458	18092	463	446.0	10	11	1.517
+w4	heldout-multimember	validation	multimember	fresh	w3_m3a_lin_composed	20	65536	1							45.041	40822	151	179.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w5_highthread	20	65536	1							19.070	14988	199	17.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w5_candidate	20	65536	1							43.036	39111	151	189.0	0	0	0.0
+w4	heldout-multimember	validation	multimember	fresh	w6_fresh_w3_swar	20	65536	1							17.774	13888	140	20.0	0	1	0.0
+w4	heldout-multimember	validation	multimember	fresh	w6_candidate	20	65536	1							18.173	14327	183	21.0	0	1	0.0
+w4	heldout-small-1m	validation	small_bypass	stream	w5_candidate	1	262144	1							3.887	1322	17	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	stream	w6_candidate	1	262144	1							3.624	1330	15	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	fresh	w5_candidate	1	262144	1							3.920	1619	34	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	fresh	w6_candidate	1	262144	1							3.783	1533	35	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	stream	w5_candidate	2	262144	1							3.555	1415	16	2.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	stream	w6_candidate	2	262144	1							3.516	1411	18	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	fresh	w5_candidate	2	262144	1							3.822	1566	33	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	fresh	w6_candidate	2	262144	1							3.970	1704	36	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	stream	w5_candidate	4	262144	1							3.715	1412	27	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	stream	w6_candidate	4	262144	1							3.531	1342	15	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	fresh	w5_candidate	4	262144	1							3.792	1638	33	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	fresh	w6_candidate	4	262144	1							3.881	1572	53	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	stream	w5_candidate	10	262144	1							3.689	1368	24	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	stream	w6_candidate	10	262144	1							3.806	1434	24	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	fresh	w5_candidate	10	262144	1							3.913	1692	33	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	fresh	w6_candidate	10	262144	1							3.877	1547	34	2.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	stream	w5_candidate	20	262144	1							3.553	1369	15	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	stream	w6_candidate	20	262144	1							3.386	1327	14	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	fresh	w5_candidate	20	262144	1							3.818	1561	34	1.0	0	0	0.0
+w4	heldout-small-1m	validation	small_bypass	fresh	w6_candidate	20	262144	1							4.152	1696	41	1.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w5_candidate	1	1048576	1							9.905	498	30	1.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w6_candidate	1	1048576	1							8.288	484	22	2.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w5_candidate	1	1048576	1							10.036	2341	138	2.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w6_candidate	1	1048576	1							9.762	2153	130	2.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w5_candidate	2	1048576	1							9.433	1628	37	5.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w6_candidate	2	1048576	1							9.962	1613	41	4.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w5_candidate	2	1048576	1							10.955	3062	214	2.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w6_candidate	2	1048576	1							10.405	2859	191	2.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w3_m3a_lin_composed	4	1048576	1							49.502	38971	681	83.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w5_highthread	4	1048576	1							15.753	5533	658	50.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w5_candidate	4	1048576	1							15.305	5718	570	56.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w6_stream_ht	4	1048576	1							13.273	4002	735	52.0	1	3	1.025
+w4	heldout-stored	validation	stored_only	stream	w6_candidate	4	1048576	1							13.284	4092	660	54.0	1	3	1.008
+w4	heldout-stored	validation	stored_only	fresh	w3_m3a_lin_composed	4	1048576	1							60.338	49955	197	42.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w5_highthread	4	1048576	1							16.111	6312	152	32.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w5_candidate	4	1048576	1							51.115	40657	191	33.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w6_fresh_w3_swar	4	1048576	1							14.901	4879	132	41.0	0	3	0.0
+w4	heldout-stored	validation	stored_only	fresh	w6_candidate	4	1048576	1							13.096	4328	131	38.0	0	3	0.0
+w4	heldout-stored	validation	stored_only	stream	w3_m3a_lin_composed	10	1048576	1							50.015	38833	584	151.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w5_highthread	10	1048576	1							17.048	6735	554	101.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w5_candidate	10	1048576	1							17.446	7244	570	99.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w6_stream_ht	10	1048576	1							15.355	4357	738	67.0	1	4	1.065
+w4	heldout-stored	validation	stored_only	stream	w6_candidate	10	1048576	1							16.763	6133	920	154.0	1	8	1.097
+w4	heldout-stored	validation	stored_only	fresh	w3_m3a_lin_composed	10	1048576	1							59.962	49837	180	30.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w5_highthread	10	1048576	1							16.986	7048	238	34.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w5_candidate	10	1048576	1							54.988	44937	160	26.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w6_fresh_w3_swar	10	1048576	1							16.568	6081	159	80.0	0	4	0.0
+w4	heldout-stored	validation	stored_only	fresh	w6_candidate	10	1048576	1							16.452	6528	161	65.0	0	4	0.0
+w4	heldout-stored	validation	stored_only	stream	w3_m3a_lin_composed	20	1048576	1							53.266	40861	1169	193.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w5_highthread	20	1048576	1							18.266	8858	636	211.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w5_candidate	20	1048576	1							20.347	9822	766	199.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	stream	w6_stream_ht	20	1048576	1							15.216	5329	641	62.0	1	4	1.082
+w4	heldout-stored	validation	stored_only	stream	w6_candidate	20	1048576	1							16.411	6911	736	151.0	1	8	1.074
+w4	heldout-stored	validation	stored_only	fresh	w3_m3a_lin_composed	20	1048576	1							49.812	39784	174	30.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w5_highthread	20	1048576	1							16.119	6904	138	33.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w5_candidate	20	1048576	1							51.345	41392	163	31.0	0	0	0.0
+w4	heldout-stored	validation	stored_only	fresh	w6_fresh_w3_swar	20	1048576	1							16.661	6976	141	55.0	0	4	0.0
+w4	heldout-stored	validation	stored_only	fresh	w6_candidate	20	1048576	1							17.160	7351	159	59.0	0	4	0.0
+w4	heldout-tiny-64k	validation	small_bypass	stream	w5_candidate	1	65536	1							2.287	284	19	2.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	stream	w6_candidate	1	65536	1							2.368	289	16	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	fresh	w5_candidate	1	65536	1							2.125	231	5	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	fresh	w6_candidate	1	65536	1							2.291	253	6	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	stream	w5_candidate	2	65536	1							2.312	291	16	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	stream	w6_candidate	2	65536	1							2.360	323	20	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	fresh	w5_candidate	2	65536	1							2.424	263	7	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	fresh	w6_candidate	2	65536	1							2.435	251	8	2.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	stream	w5_candidate	4	65536	1							2.341	301	27	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	stream	w6_candidate	4	65536	1							2.459	317	17	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	fresh	w5_candidate	4	65536	1							2.122	236	5	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	fresh	w6_candidate	4	65536	1							2.038	268	5	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	stream	w5_candidate	10	65536	1							2.112	259	16	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	stream	w6_candidate	10	65536	1							2.122	328	23	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	fresh	w5_candidate	10	65536	1							2.269	242	6	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	fresh	w6_candidate	10	65536	1							2.314	262	9	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	stream	w5_candidate	20	65536	1							2.527	332	21	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	stream	w6_candidate	20	65536	1							2.507	334	27	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	fresh	w5_candidate	20	65536	1							2.438	266	9	1.0	0	0	0.0
+w4	heldout-tiny-64k	validation	small_bypass	fresh	w6_candidate	20	65536	1							2.499	273	10	1.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w5_candidate	1	1048576	1							81.690	59853	39	2.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w6_candidate	1	1048576	1							90.134	67156	40	2.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w5_candidate	1	1048576	1							112.913	87651	2496	2.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w6_candidate	1	1048576	1							110.975	87953	1799	3.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w5_candidate	2	1048576	1							80.170	56275	1532	12.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w6_candidate	2	1048576	1							81.367	55421	1645	12.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w5_candidate	2	1048576	1							98.796	75462	2902	4.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w6_candidate	2	1048576	1							97.361	74695	2862	2.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							56.438	33626	1802	107.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w5_highthread	4	1048576	1							63.101	40385	2217	58.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w5_candidate	4	1048576	1							66.680	40071	2115	49.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w6_stream_ht	4	1048576	1							72.811	46628	1599	51.0	1	3	1.001
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w6_candidate	4	1048576	1							64.226	40853	1625	46.0	1	3	1.003
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							73.138	44758	3787	56.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w5_highthread	4	1048576	1							73.602	48592	2957	68.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w5_candidate	4	1048576	1							68.947	44807	2828	53.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							69.734	45152	3393	63.0	0	3	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w6_candidate	4	1048576	1							68.337	45009	2538	64.0	0	3	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							72.899	46868	3420	278.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w5_highthread	10	1048576	1							83.478	57750	3782	266.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w5_candidate	10	1048576	1							81.961	57487	3737	306.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1							73.926	47891	3768	203.0	1	9	1.017
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w6_candidate	10	1048576	1							72.324	44082	3365	213.0	1	9	1.017
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							96.622	69517	2461	114.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w5_highthread	10	1048576	1							150.631	90896	2480	134.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w5_candidate	10	1048576	1							112.206	78768	3021	107.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							74.952	48060	3476	155.0	0	9	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1							71.175	45928	2419	164.0	0	9	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							83.375	56502	4465	651.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w5_highthread	20	1048576	1							80.988	54487	3438	702.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w5_candidate	20	1048576	1							79.589	53483	3464	627.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w6_stream_ht	20	1048576	1							70.477	45077	3470	208.0	1	9	1.017
+w4	heldout-wd-tail	validation	dynamic_ht	stream	w6_candidate	20	1048576	1							70.592	47497	2760	366.0	1	19	1.034
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							69.275	42934	3112	83.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w5_highthread	20	1048576	1							74.666	49511	3307	110.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w5_candidate	20	1048576	1							70.600	45710	3093	113.0	0	0	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							75.869	50074	3141	138.0	0	9	0.0
+w4	heldout-wd-tail	validation	dynamic_ht	fresh	w6_candidate	20	1048576	1							73.994	48936	2796	207.0	0	9	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w5_candidate	1	1048576	1							35.804	24880	38	2.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w6_candidate	1	1048576	1							35.702	23945	45	1.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w5_candidate	1	1048576	1							43.009	30575	715	2.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w6_candidate	1	1048576	1							43.172	30652	717	2.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w5_candidate	2	1048576	1							29.200	17869	279	6.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w6_candidate	2	1048576	1							32.770	21412	292	6.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w5_candidate	2	1048576	1							38.596	26416	757	1.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w6_candidate	2	1048576	1							38.464	26586	755	2.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							29.849	17712	1068	62.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w5_highthread	4	1048576	1							29.466	16434	1242	55.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w5_candidate	4	1048576	1							34.507	22126	1258	54.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w6_stream_ht	4	1048576	1							28.043	15843	978	46.0	1	3	1.002
+w4	w3_binary	validation	dynamic_ht	stream	w6_candidate	4	1048576	1							27.313	15464	1300	41.0	1	3	1.003
+w4	w3_binary	validation	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							30.270	19037	796	41.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w5_highthread	4	1048576	1							32.138	20480	704	32.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w5_candidate	4	1048576	1							29.917	19022	669	34.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							31.124	19191	697	35.0	0	3	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w6_candidate	4	1048576	1							31.322	19440	796	42.0	0	3	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							36.605	24122	1790	246.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w5_highthread	10	1048576	1							33.634	20312	1939	153.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w5_candidate	10	1048576	1							34.460	21642	1501	153.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1							29.054	16873	1088	68.0	1	4	1.01
+w4	w3_binary	validation	dynamic_ht	stream	w6_candidate	10	1048576	1							35.880	23004	1816	144.0	1	9	1.021
+w4	w3_binary	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							34.671	21993	701	49.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w5_highthread	10	1048576	1							33.752	21117	767	49.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w5_candidate	10	1048576	1							34.134	22184	721	43.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							34.695	22910	698	84.0	0	4	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1							33.824	21854	713	87.0	0	4	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							36.371	23528	2149	390.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w5_highthread	20	1048576	1							34.667	21633	1528	410.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w5_candidate	20	1048576	1							36.307	23204	1501	385.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	stream	w6_stream_ht	20	1048576	1							32.977	20604	1363	62.0	1	4	1.009
+w4	w3_binary	validation	dynamic_ht	stream	w6_candidate	20	1048576	1							37.890	23237	2206	166.0	1	9	1.022
+w4	w3_binary	validation	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							33.958	21964	811	46.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w5_highthread	20	1048576	1							36.819	24211	972	38.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w5_candidate	20	1048576	1							31.990	20049	721	44.0	0	0	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							34.160	22133	712	85.0	0	4	0.0
+w4	w3_binary	validation	dynamic_ht	fresh	w6_candidate	20	1048576	1							36.738	25213	743	100.0	0	4	0.0
+w4	w3_source	validation	small_bypass	stream	w5_candidate	1	1048576	1							4.748	2016	18	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	stream	w6_candidate	1	1048576	1							4.436	1927	16	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	fresh	w5_candidate	1	1048576	1							5.125	2476	55	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	fresh	w6_candidate	1	1048576	1							4.848	2391	45	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	stream	w5_candidate	2	1048576	1							4.124	1887	15	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	stream	w6_candidate	2	1048576	1							4.073	1897	16	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	fresh	w5_candidate	2	1048576	1							4.823	2481	56	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	fresh	w6_candidate	2	1048576	1							4.911	2471	70	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	stream	w5_candidate	4	1048576	1							4.485	2024	18	3.0	0	0	0.0
+w4	w3_source	validation	small_bypass	stream	w6_candidate	4	1048576	1							4.684	2265	20	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	fresh	w5_candidate	4	1048576	1							5.010	2514	59	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	fresh	w6_candidate	4	1048576	1							4.952	2524	48	2.0	0	0	0.0
+w4	w3_source	validation	small_bypass	stream	w5_candidate	10	1048576	1							4.385	1973	17	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	stream	w6_candidate	10	1048576	1							4.344	2052	20	2.0	0	0	0.0
+w4	w3_source	validation	small_bypass	fresh	w5_candidate	10	1048576	1							5.004	2504	50	2.0	0	0	0.0
+w4	w3_source	validation	small_bypass	fresh	w6_candidate	10	1048576	1							5.269	2785	52	2.0	0	0	0.0
+w4	w3_source	validation	small_bypass	stream	w5_candidate	20	1048576	1							5.199	2336	23	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	stream	w6_candidate	20	1048576	1							4.495	1999	19	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	fresh	w5_candidate	20	1048576	1							5.756	2815	57	1.0	0	0	0.0
+w4	w3_source	validation	small_bypass	fresh	w6_candidate	20	1048576	1							4.967	2537	54	1.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w5_candidate	1	1048576	1							316.683	233880	72	2.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w6_candidate	1	1048576	1							313.814	236869	72	2.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w5_candidate	1	1048576	1							425.446	340544	9360	3.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w6_candidate	1	1048576	1							427.390	340711	9521	2.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w5_candidate	2	1048576	1							259.973	182096	1532	26.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w6_candidate	2	1048576	1							269.279	184318	1548	27.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w5_candidate	2	1048576	1							419.295	333162	7975	5.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w6_candidate	2	1048576	1							390.181	301878	7952	2.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							196.029	115023	2867	297.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w5_highthread	4	1048576	1							202.501	122223	4727	88.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w5_candidate	4	1048576	1							213.398	135145	2377	65.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w6_stream_ht	4	1048576	1							214.711	138975	2521	53.0	1	3	1.009
+w4	wd-256	validation	dynamic_ht	stream	w6_candidate	4	1048576	1							204.507	124642	2012	60.0	1	3	1.0
+w4	wd-256	validation	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							234.619	150067	11940	68.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w5_highthread	4	1048576	1							237.518	155263	10247	90.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w5_candidate	4	1048576	1							232.536	145956	11805	77.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							236.542	147945	7656	95.0	0	3	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w6_candidate	4	1048576	1							240.483	145211	10403	91.0	0	3	0.0
+w4	wd-256	validation	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							215.725	130121	5002	570.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w5_highthread	10	1048576	1							227.227	141824	5136	421.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w5_candidate	10	1048576	1							252.374	161854	5768	381.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1							210.226	128753	4840	293.0	1	9	1.011
+w4	wd-256	validation	dynamic_ht	stream	w6_candidate	10	1048576	1							237.566	154488	4254	315.0	1	9	1.011
+w4	wd-256	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							262.196	177989	7884	239.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w5_highthread	10	1048576	1							251.351	165167	10334	245.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w5_candidate	10	1048576	1							251.467	162036	10000	222.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							239.988	155271	9183	259.0	0	9	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1							253.347	164257	10661	277.0	0	9	0.0
+w4	wd-256	validation	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							233.663	150425	7988	1011.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w5_highthread	20	1048576	1							234.258	153303	7250	947.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w5_candidate	20	1048576	1							257.853	173939	6988	787.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	stream	w6_stream_ht	20	1048576	1							240.448	153665	7286	504.0	1	19	1.023
+w4	wd-256	validation	dynamic_ht	stream	w6_candidate	20	1048576	1							301.037	204494	7401	622.0	1	19	1.015
+w4	wd-256	validation	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							249.163	156429	9135	372.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w5_highthread	20	1048576	1							271.460	179756	8222	337.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w5_candidate	20	1048576	1							266.673	173967	9625	348.0	0	0	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							348.770	220902	12241	459.0	0	19	0.0
+w4	wd-256	validation	dynamic_ht	fresh	w6_candidate	20	1048576	1							285.047	163663	13598	450.0	0	19	0.0
+w4	wd-64	validation	dynamic_ht	stream	w5_candidate	1	1048576	1							84.545	59838	56	2.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w6_candidate	1	1048576	1							83.079	59490	70	1.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w5_candidate	1	1048576	1							112.988	87337	2764	2.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w6_candidate	1	1048576	1							128.764	102101	3049	2.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w5_candidate	2	1048576	1							79.482	56327	1244	7.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w6_candidate	2	1048576	1							83.157	57332	1651	7.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w5_candidate	2	1048576	1							108.390	81312	4052	3.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w6_candidate	2	1048576	1							102.327	76758	2447	2.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							65.356	39323	2073	94.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w5_highthread	4	1048576	1							65.065	41237	2515	64.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w5_candidate	4	1048576	1							63.987	39803	2206	53.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w6_stream_ht	4	1048576	1							62.107	37381	2084	56.0	1	3	1.002
+w4	wd-64	validation	dynamic_ht	stream	w6_candidate	4	1048576	1							62.715	38916	1987	58.0	1	3	1.001
+w4	wd-64	validation	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							70.337	44366	3028	41.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w5_highthread	4	1048576	1							73.815	48444	3404	49.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w5_candidate	4	1048576	1							73.687	48605	2652	35.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							75.332	49239	3259	48.0	0	3	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w6_candidate	4	1048576	1							73.036	46567	3899	42.0	0	3	0.0
+w4	wd-64	validation	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							84.553	55047	5617	326.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w5_highthread	10	1048576	1							83.957	57640	4127	308.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w5_candidate	10	1048576	1							89.082	63386	5169	330.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	1							85.970	57464	4533	224.0	1	9	1.011
+w4	wd-64	validation	dynamic_ht	stream	w6_candidate	10	1048576	1							96.002	59442	4538	203.0	1	9	1.015
+w4	wd-64	validation	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							82.248	51888	2859	102.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w5_highthread	10	1048576	1							84.669	58965	2763	108.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w5_candidate	10	1048576	1							81.796	56352	2995	89.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							81.644	55794	2584	122.0	0	9	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w6_candidate	10	1048576	1							83.926	57730	3289	171.0	0	9	0.0
+w4	wd-64	validation	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							75.072	49913	3949	603.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w5_highthread	20	1048576	1							85.254	59914	3853	645.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w5_candidate	20	1048576	1							83.259	54977	3628	640.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	stream	w6_stream_ht	20	1048576	1							84.442	57385	4038	202.0	1	9	1.013
+w4	wd-64	validation	dynamic_ht	stream	w6_candidate	20	1048576	1							80.678	54566	4017	386.0	1	19	1.023
+w4	wd-64	validation	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							79.499	52129	4704	100.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w5_highthread	20	1048576	1							96.751	62499	2868	123.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w5_candidate	20	1048576	1							74.057	47934	2785	89.0	0	0	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							77.727	50509	2853	181.0	0	9	0.0
+w4	wd-64	validation	dynamic_ht	fresh	w6_candidate	20	1048576	1							77.693	51960	2833	167.0	0	9	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w5_candidate	1	1048576	1							121.637	84628	60	2.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w6_candidate	1	1048576	1							124.428	86507	61	1.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w5_candidate	1	1048576	1							144.847	107460	2247	2.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w6_candidate	1	1048576	1							145.347	108100	2171	2.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w5_candidate	2	1048576	1							117.094	81227	1025	15.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w6_candidate	2	1048576	1							104.482	67837	1131	12.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w5_candidate	2	1048576	1							122.936	87034	2398	1.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w6_candidate	2	1048576	1							121.164	84187	2338	1.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							86.324	46911	1680	164.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w5_highthread	4	1048576	1							86.441	47332	2451	69.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w5_candidate	4	1048576	1							84.183	46022	2254	71.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w6_stream_ht	4	1048576	1							80.721	42686	2144	61.0	1	3	1.001
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w6_candidate	4	1048576	1							79.722	42857	2090	46.0	1	3	1.001
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							91.531	52547	2368	40.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w5_highthread	4	1048576	1							95.540	57775	2198	52.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w5_candidate	4	1048576	1							89.901	52077	2323	36.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							95.309	55791	2389	58.0	0	3	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w6_candidate	4	1048576	1							91.640	53612	2297	76.0	0	3	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							93.427	54141	3006	408.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w5_highthread	10	1048576	1							99.895	59652	3524	345.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w5_candidate	10	1048576	1							110.416	67478	3977	346.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w6_stream_ht	10	1048576	1							92.283	55361	3642	211.0	1	9	1.021
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w6_candidate	10	1048576	1							91.014	53989	3196	193.0	1	9	1.019
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							98.016	62673	2060	123.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w5_highthread	10	1048576	1							105.657	68516	2449	154.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w5_candidate	10	1048576	1							97.226	58805	2519	120.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							95.917	61324	2166	162.0	0	9	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w6_candidate	10	1048576	1							102.230	62063	2494	168.0	0	9	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							104.945	60996	4020	684.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w5_highthread	20	1048576	1							109.871	71019	3911	715.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w5_candidate	20	1048576	1							115.992	76401	3827	605.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w6_stream_ht	20	1048576	1							105.813	66518	3512	367.0	1	16	1.033
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	stream	w6_candidate	20	1048576	1							123.373	72368	4660	363.0	1	19	1.044
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							110.562	70235	2287	217.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w5_highthread	20	1048576	1							109.549	69343	2402	204.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w5_candidate	20	1048576	1							103.290	59821	2405	149.0	0	0	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							109.696	67846	3244	212.0	0	16	0.0
+w4	val2-bin-elf-10	validation_v2	dynamic_ht	fresh	w6_candidate	20	1048576	1							108.595	66731	2422	299.0	0	16	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_candidate	1	1048576	1							20.551	13637	46	2.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_candidate	1	1048576	1							20.339	13696	36	3.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_candidate	1	1048576	1							29.338	21777	640	1.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_candidate	1	1048576	1							27.041	19629	701	1.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_candidate	2	1048576	1							20.694	13619	514	7.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_candidate	2	1048576	1							20.423	13619	467	8.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_candidate	2	1048576	1							24.130	17308	678	2.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_candidate	2	1048576	1							23.276	16639	637	2.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							24.785	17289	1246	53.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_highthread	4	1048576	1							27.009	18478	1260	41.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_candidate	4	1048576	1							26.516	18279	1101	36.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_stream_ht	4	1048576	1							22.303	15090	769	28.0	1	2	1.001
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_candidate	4	1048576	1							18.106	11180	871	48.0	1	3	1.005
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							25.286	18588	620	21.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_highthread	4	1048576	1							33.272	26181	669	19.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_candidate	4	1048576	1							23.532	16422	586	19.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							21.161	14451	566	18.0	0	2	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_candidate	4	1048576	1							21.784	15007	588	27.0	0	2	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							25.817	17440	1507	141.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_highthread	10	1048576	1							27.742	20177	1062	140.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_candidate	10	1048576	1							27.099	19613	1027	137.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_stream_ht	10	1048576	1							22.885	15663	662	20.0	1	2	1.001
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_candidate	10	1048576	1							20.438	12880	992	61.0	1	4	1.007
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							22.231	14778	1111	16.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_highthread	10	1048576	1							33.544	21139	925	16.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_candidate	10	1048576	1							24.075	16178	685	20.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							23.423	15590	745	39.0	0	2	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_candidate	10	1048576	1							22.256	15132	571	38.0	0	2	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							28.125	18951	1700	340.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_highthread	20	1048576	1							29.955	21688	1143	260.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w5_candidate	20	1048576	1							30.320	22618	1268	264.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_stream_ht	20	1048576	1							24.691	16732	1010	18.0	1	2	1.003
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	stream	w6_candidate	20	1048576	1							22.643	14747	1009	60.0	1	4	1.008
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							25.175	17740	678	20.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_highthread	20	1048576	1							26.815	19606	627	16.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w5_candidate	20	1048576	1							22.900	15938	610	18.0	0	0	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							22.400	15346	536	37.0	0	2	0.0
+w4	val2-dense-l9-10	validation_v2	dynamic_ht	fresh	w6_candidate	20	1048576	1							21.389	14882	505	28.0	0	2	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w5_candidate	1	1048576	1							18.038	11799	30	2.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w6_candidate	1	1048576	1							17.128	11805	31	2.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_candidate	1	1048576	1							23.806	17391	525	16.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_candidate	1	1048576	1							23.320	17165	517	2.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w5_candidate	2	1048576	1							17.656	11221	341	8.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w6_candidate	2	1048576	1							17.621	11575	372	8.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_candidate	2	1048576	1							20.181	14321	433	2.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_candidate	2	1048576	1							22.287	14989	483	1.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							25.029	17048	1608	57.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w5_highthread	4	1048576	1							27.129	19579	1303	38.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w5_candidate	4	1048576	1							26.661	19230	1417	39.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w6_stream_ht	4	1048576	1							22.821	16259	793	30.0	1	2	1.002
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w6_candidate	4	1048576	1							18.051	10922	1101	55.0	1	3	1.004
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							25.673	18822	1097	14.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_highthread	4	1048576	1							24.602	17920	829	17.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_candidate	4	1048576	1							23.189	16175	881	20.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							22.590	15628	543	26.0	0	2	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_candidate	4	1048576	1							21.827	15668	496	21.0	0	2	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							28.716	19839	1237	164.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w5_highthread	10	1048576	1							29.831	22311	1318	125.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w5_candidate	10	1048576	1							28.998	21364	1091	136.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w6_stream_ht	10	1048576	1							23.327	16209	712	28.0	1	2	1.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w6_candidate	10	1048576	1							22.374	15397	982	69.0	1	4	1.011
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							24.642	15932	581	21.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_highthread	10	1048576	1							25.524	19192	513	14.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_candidate	10	1048576	1							23.039	16422	560	23.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							21.896	15808	495	20.0	0	2	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_candidate	10	1048576	1							22.915	16079	462	27.0	0	2	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							27.067	19464	1568	285.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w5_highthread	20	1048576	1							29.295	21981	1067	254.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w5_candidate	20	1048576	1							30.933	23520	1105	260.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w6_stream_ht	20	1048576	1							23.862	16599	846	23.0	1	2	1.0
+w4	val2-docs-12	validation_v2	dynamic_ht	stream	w6_candidate	20	1048576	1							21.209	13795	1007	70.0	1	4	1.009
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							22.195	15493	1052	17.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_highthread	20	1048576	1							23.641	16858	734	17.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w5_candidate	20	1048576	1							22.557	15808	1020	20.0	0	0	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							23.571	17144	530	32.0	0	2	0.0
+w4	val2-docs-12	validation_v2	dynamic_ht	fresh	w6_candidate	20	1048576	1							22.796	16014	500	40.0	0	2	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_candidate	1	1048576	1							26.837	17986	46	1.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_candidate	1	1048576	1							29.092	18367	38	12.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_candidate	1	1048576	1							30.871	21955	533	1.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_candidate	1	1048576	1							32.420	22265	542	2.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_candidate	2	1048576	1							22.289	13907	226	8.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_candidate	2	1048576	1							20.826	13098	275	7.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_candidate	2	1048576	1							28.770	18595	495	2.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_candidate	2	1048576	1							28.345	18962	481	4.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							24.882	15358	1035	52.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_highthread	4	1048576	1							24.826	15679	1173	48.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_candidate	4	1048576	1							30.707	19949	1304	68.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_stream_ht	4	1048576	1							23.227	14346	872	45.0	1	3	1.005
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_candidate	4	1048576	1							26.117	14543	1177	41.0	1	3	1.004
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							27.378	17623	455	28.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_highthread	4	1048576	1							23.831	15515	423	30.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_candidate	4	1048576	1							24.415	14983	446	33.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							27.625	17744	452	35.0	0	3	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_candidate	4	1048576	1							23.254	14900	445	38.0	0	3	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							25.805	16546	1363	208.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_highthread	10	1048576	1							25.310	16090	1004	145.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_candidate	10	1048576	1							30.518	20874	1322	182.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_stream_ht	10	1048576	1							24.106	14241	935	45.0	1	3	1.004
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_candidate	10	1048576	1							26.713	16426	1224	107.0	1	6	1.015
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							29.024	17354	517	41.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_highthread	10	1048576	1							32.024	21341	612	34.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_candidate	10	1048576	1							24.718	15952	484	25.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							28.507	18746	552	64.0	0	3	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_candidate	10	1048576	1							24.425	15628	449	66.0	0	3	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							27.933	18201	1682	310.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_highthread	20	1048576	1							27.437	17532	1130	275.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w5_candidate	20	1048576	1							29.095	18825	1188	380.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_stream_ht	20	1048576	1							25.468	16267	988	42.0	1	3	1.004
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	stream	w6_candidate	20	1048576	1							24.891	15865	1210	107.0	1	6	1.015
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							23.637	14149	467	29.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_highthread	20	1048576	1							23.815	14770	463	26.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w5_candidate	20	1048576	1							22.428	13767	447	23.0	0	0	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							28.467	19438	508	65.0	0	3	0.0
+w4	val2-fast-l1-10	validation_v2	dynamic_ht	fresh	w6_candidate	20	1048576	1							28.121	17271	453	70.0	0	3	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_candidate	1	1048576	1							23.583	15348	43	1.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_candidate	1	1048576	1							21.938	14644	43	2.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_candidate	1	1048576	1							30.464	21807	824	1.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_candidate	1	1048576	1							30.253	21895	703	2.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_candidate	2	1048576	1							25.269	16602	495	7.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_candidate	2	1048576	1							23.972	15263	559	8.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_candidate	2	1048576	1							27.374	19312	688	2.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_candidate	2	1048576	1							27.625	19606	684	3.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							25.005	15600	1525	52.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_highthread	4	1048576	1							28.204	18730	1605	31.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_candidate	4	1048576	1							27.711	18660	1537	34.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_stream_ht	4	1048576	1							24.369	15548	1114	29.0	1	2	1.001
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_candidate	4	1048576	1							21.130	12777	1193	49.0	1	3	1.003
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							23.808	14880	1254	20.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_highthread	4	1048576	1							24.596	15544	703	17.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_candidate	4	1048576	1							24.960	16221	1011	16.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							24.140	15478	1014	19.0	0	2	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_candidate	4	1048576	1							23.587	15279	852	26.0	0	2	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							25.357	16576	1893	160.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_highthread	10	1048576	1							29.821	20149	1712	129.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_candidate	10	1048576	1							31.711	22377	1203	150.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_stream_ht	10	1048576	1							25.783	16627	963	24.0	1	2	1.002
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_candidate	10	1048576	1							28.079	18334	1512	94.0	1	5	1.019
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							25.367	16113	1288	23.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_highthread	10	1048576	1							24.919	16536	726	15.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_candidate	10	1048576	1							24.480	16420	1293	22.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							24.113	15228	716	49.0	0	2	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_candidate	10	1048576	1							29.336	20402	691	51.0	0	2	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							31.726	22100	2008	275.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_highthread	20	1048576	1							37.394	25453	1475	322.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w5_candidate	20	1048576	1							36.753	24719	1323	281.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_stream_ht	20	1048576	1							27.149	18258	1220	27.0	1	2	1.001
+w4	val2-jsonl-16	validation_v2	dynamic_ht	stream	w6_candidate	20	1048576	1							25.679	16801	1496	92.0	1	5	1.012
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							25.948	16611	1292	18.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_highthread	20	1048576	1							24.440	15615	1013	16.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w5_candidate	20	1048576	1							23.440	14977	1248	17.0	0	0	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							24.894	16124	677	55.0	0	2	0.0
+w4	val2-jsonl-16	validation_v2	dynamic_ht	fresh	w6_candidate	20	1048576	1							24.101	15773	698	34.0	0	2	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w5_candidate	1	1048576	1							67.417	45942	64	3.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w6_candidate	1	1048576	1							65.043	45146	60	5.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w5_candidate	1	1048576	1							88.942	66779	2316	2.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w6_candidate	1	1048576	1							87.255	63491	2338	2.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w5_candidate	2	1048576	1							73.210	51320	1370	7.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w6_candidate	2	1048576	1							68.037	46044	1331	9.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w5_candidate	2	1048576	1							89.486	67301	2438	2.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w6_candidate	2	1048576	1							85.586	62188	2422	2.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	4	1048576	1							50.050	28861	1632	81.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w5_highthread	4	1048576	1							55.552	33670	2468	46.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w5_candidate	4	1048576	1							58.090	33880	2777	82.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w6_stream_ht	4	1048576	1							55.315	33873	1862	48.0	1	3	1.002
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w6_candidate	4	1048576	1							55.076	32946	1824	53.0	1	3	1.002
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	4	1048576	1							61.514	37887	2099	36.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w5_highthread	4	1048576	1							64.183	40836	2116	47.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w5_candidate	4	1048576	1							59.599	37387	1956	38.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	4	1048576	1							60.469	38270	2291	45.0	0	3	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w6_candidate	4	1048576	1							58.810	36817	2420	40.0	0	3	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	10	1048576	1							69.478	45229	3699	304.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w5_highthread	10	1048576	1							76.902	51048	3177	275.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w5_candidate	10	1048576	1							70.256	48029	2948	251.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w6_stream_ht	10	1048576	1							63.208	39719	2412	161.0	1	8	1.019
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w6_candidate	10	1048576	1							58.306	37456	1994	163.0	1	9	1.018
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	10	1048576	1							69.040	39279	1836	76.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w5_highthread	10	1048576	1							66.877	43723	1828	100.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w5_candidate	10	1048576	1							59.465	38885	1956	90.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	10	1048576	1							59.161	39136	1718	110.0	0	8	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w6_candidate	10	1048576	1							58.756	38370	1726	121.0	0	8	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w3_m3a_lin_composed	20	1048576	1							67.206	45159	3620	523.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w5_highthread	20	1048576	1							73.881	52130	2693	543.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w5_candidate	20	1048576	1							66.540	44303	2721	551.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w6_stream_ht	20	1048576	1							61.108	39110	2413	198.0	1	8	1.013
+w4	val2-large-48m	validation_v2	dynamic_ht	stream	w6_candidate	20	1048576	1							66.218	44369	2576	354.0	1	17	1.028
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w3_m3a_lin_composed	20	1048576	1							61.077	41185	1792	86.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w5_highthread	20	1048576	1							66.287	44037	1834	96.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w5_candidate	20	1048576	1							59.509	39238	1840	66.0	0	0	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w6_fresh_w3_swar	20	1048576	1							63.687	43151	2050	149.0	0	8	0.0
+w4	val2-large-48m	validation_v2	dynamic_ht	fresh	w6_candidate	20	1048576	1							66.745	45322	2235	175.0	0	8	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_candidate	1	1048576	1							11.056	3359	27	1.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_candidate	1	1048576	1							10.815	3370	28	2.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_candidate	1	1048576	1							12.994	5790	235	3.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_candidate	1	1048576	1							13.780	6302	219	4.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_candidate	2	1048576	1							18.914	7486	165	3.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_candidate	2	1048576	1							12.669	4089	74	3.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_candidate	2	1048576	1							14.552	6797	322	1.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_candidate	2	1048576	1							14.670	6974	262	1.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w3_m3a_lin_composed	4	1048576	1							52.439	41996	656	53.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_highthread	4	1048576	1							17.454	9175	592	47.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_candidate	4	1048576	1							18.050	9454	663	46.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_stream_ht	4	1048576	1							15.659	7508	789	50.0	1	3	1.007
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_candidate	4	1048576	1							17.609	7915	784	48.0	1	3	1.003
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w3_m3a_lin_composed	4	1048576	1							51.134	42520	271	26.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_highthread	4	1048576	1							18.704	10377	231	25.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_candidate	4	1048576	1							52.702	43157	273	34.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_fresh_w3_swar	4	1048576	1							18.096	9796	231	39.0	0	3	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_candidate	4	1048576	1							19.084	9461	219	34.0	0	3	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w3_m3a_lin_composed	10	1048576	1							54.803	44696	1233	165.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_highthread	10	1048576	1							19.939	10486	1066	99.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_candidate	10	1048576	1							19.684	10757	585	131.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_stream_ht	10	1048576	1							16.178	7960	568	41.0	1	3	1.008
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_candidate	10	1048576	1							19.295	10150	712	115.0	1	7	1.03
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w3_m3a_lin_composed	10	1048576	1							56.732	47766	242	26.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_highthread	10	1048576	1							20.321	10993	274	24.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_candidate	10	1048576	1							51.706	42898	228	36.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_fresh_w3_swar	10	1048576	1							19.712	10297	224	60.0	0	3	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_candidate	10	1048576	1							22.024	12787	230	63.0	0	3	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w3_m3a_lin_composed	20	1048576	1							56.061	45090	1639	281.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_highthread	20	1048576	1							24.029	13704	937	257.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w5_candidate	20	1048576	1							22.086	12519	771	232.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_stream_ht	20	1048576	1							17.863	9039	660	43.0	1	3	1.005
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	stream	w6_candidate	20	1048576	1							19.835	11499	820	132.0	1	7	1.023
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w3_m3a_lin_composed	20	1048576	1							53.058	43761	227	23.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_highthread	20	1048576	1							20.164	11317	235	32.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w5_candidate	20	1048576	1							52.881	43253	247	28.0	0	0	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_fresh_w3_swar	20	1048576	1							19.658	10393	244	61.0	0	3	0.0
+w4	val2-mixed-stored-dyn-6	validation_v2	stored_mixed	fresh	w6_candidate	20	1048576	1							19.747	10573	248	73.0	0	3	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w5_candidate	1	1048576	1							14.872	7233	38	2.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w6_candidate	1	1048576	1							12.646	6988	36	2.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w5_candidate	1	1048576	1							20.215	14276	540	2.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w6_candidate	1	1048576	1							20.093	14066	554	1.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w5_candidate	2	1048576	1							16.065	9162	134	21.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w6_candidate	2	1048576	1							16.974	10499	141	21.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w5_candidate	2	1048576	1							21.203	14590	451	19.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w6_candidate	2	1048576	1							22.402	14960	385	20.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w3_m3a_lin_composed	4	1048576	1							88.973	81683	427	205.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w5_highthread	4	1048576	1							22.520	15119	417	136.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w5_candidate	4	1048576	1							23.389	15633	398	146.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w6_stream_ht	4	1048576	1							15.633	8727	108	5.0	10	1	1.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w6_candidate	4	1048576	1							15.296	9368	153	14.0	10	2	1.032
+w4	val2-multimember-large	validation_v2	multimember	fresh	w3_m3a_lin_composed	4	1048576	1							95.268	87212	430	29.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w5_highthread	4	1048576	1							27.485	19317	288	2.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w5_candidate	4	1048576	1							92.856	84850	541	30.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w6_fresh_w3_swar	4	1048576	1							24.304	17953	326	2.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w6_candidate	4	1048576	1							22.821	16726	245	2.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w3_m3a_lin_composed	10	1048576	1							92.894	85756	589	536.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w5_highthread	10	1048576	1							41.845	31687	448	518.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w5_candidate	10	1048576	1							28.737	20751	914	508.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w6_stream_ht	10	1048576	1							16.404	9710	234	5.0	10	1	1.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w6_candidate	10	1048576	1							15.942	9884	347	16.0	10	2	1.032
+w4	val2-multimember-large	validation_v2	multimember	fresh	w3_m3a_lin_composed	10	1048576	1							92.295	84773	393	30.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w5_highthread	10	1048576	1							26.129	18996	329	2.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w5_candidate	10	1048576	1							97.072	89751	356	31.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w6_fresh_w3_swar	10	1048576	1							24.227	17891	316	2.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w6_candidate	10	1048576	1							23.926	17390	301	2.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w3_m3a_lin_composed	20	1048576	1							103.330	94316	1093	1172.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w5_highthread	20	1048576	1							40.683	31983	796	1103.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w5_candidate	20	1048576	1							39.854	30657	909	1098.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w6_stream_ht	20	1048576	1							16.823	10335	329	8.0	10	1	1.0
+w4	val2-multimember-large	validation_v2	multimember	stream	w6_candidate	20	1048576	1							17.513	10936	385	20.0	10	2	1.017
+w4	val2-multimember-large	validation_v2	multimember	fresh	w3_m3a_lin_composed	20	1048576	1							93.122	86188	365	28.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w5_highthread	20	1048576	1							26.422	19425	329	2.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w5_candidate	20	1048576	1							93.515	86145	407	28.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w6_fresh_w3_swar	20	1048576	1							25.560	18980	302	2.0	0	0	0.0
+w4	val2-multimember-large	validation_v2	multimember	fresh	w6_candidate	20	1048576	1							23.621	17235	291	2.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	stream	w5_candidate	1	1048576	1							14.762	9217	33	1.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	stream	w6_candidate	1	1048576	1							14.251	9432	29	2.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	fresh	w5_candidate	1	1048576	1							19.328	14151	482	2.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	fresh	w6_candidate	1	1048576	1							18.760	13550	453	3.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	stream	w5_candidate	2	1048576	1							17.776	12660	391	9.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	stream	w6_candidate	2	1048576	1							17.005	10337	372	8.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	fresh	w5_candidate	2	1048576	1							21.591	15897	482	3.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	fresh	w6_candidate	2	1048576	1							21.127	15554	463	4.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	stream	w5_candidate	4	1048576	1							14.783	9650	33	2.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	stream	w6_candidate	4	1048576	1							13.327	8541	30	1.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	fresh	w5_candidate	4	1048576	1							19.605	13645	492	1.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	fresh	w6_candidate	4	1048576	1							20.464	13418	458	2.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	stream	w5_candidate	10	1048576	1							14.768	9320	34	1.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	stream	w6_candidate	10	1048576	1							14.251	9250	40	2.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	fresh	w5_candidate	10	1048576	1							18.478	13402	454	2.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	fresh	w6_candidate	10	1048576	1							18.280	13020	397	2.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	stream	w5_candidate	20	1048576	1							13.987	9257	33	2.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	stream	w6_candidate	20	1048576	1							13.099	8558	25	2.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	fresh	w5_candidate	20	1048576	1							20.603	14078	479	2.0	0	0	0.0
+w4	val2-pylib-10	validation_v2	small_bypass	fresh	w6_candidate	20	1048576	1							23.518	15935	452	2.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w5_candidate	1	1048576	1							9.022	4132	26	1.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w6_candidate	1	1048576	1							8.298	4244	23	1.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w5_candidate	1	1048576	1							11.506	6603	261	1.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w6_candidate	1	1048576	1							10.740	5963	194	1.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w5_candidate	2	1048576	1							13.247	8613	281	8.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w6_candidate	2	1048576	1							13.871	8815	269	8.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w5_candidate	2	1048576	1							14.416	9366	208	3.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w6_candidate	2	1048576	1							14.364	9419	209	3.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w5_candidate	4	1048576	1							8.602	4097	27	1.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w6_candidate	4	1048576	1							8.242	4121	24	1.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w5_candidate	4	1048576	1							10.763	6141	188	2.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w6_candidate	4	1048576	1							10.295	6035	176	2.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w5_candidate	10	1048576	1							8.214	4103	28	2.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w6_candidate	10	1048576	1							8.151	4085	31	2.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w5_candidate	10	1048576	1							10.731	6257	199	2.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w6_candidate	10	1048576	1							10.847	6428	184	2.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w5_candidate	20	1048576	1							8.917	4188	28	2.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	stream	w6_candidate	20	1048576	1							8.492	4096	24	2.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w5_candidate	20	1048576	1							10.424	5928	201	2.0	0	0	0.0
+w4	val2-short-bypass-1500k	validation_v2	small_bypass	fresh	w6_candidate	20	1048576	1							10.229	5885	171	1.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w5_candidate	1	1048576	1							12.770	694	31	1.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w6_candidate	1	1048576	1							11.114	621	23	2.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w5_candidate	1	1048576	1							14.948	3353	225	3.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w6_candidate	1	1048576	1							14.222	3340	200	1.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w5_candidate	2	1048576	1							12.264	1717	56	5.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w6_candidate	2	1048576	1							12.468	1724	37	4.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w5_candidate	2	1048576	1							14.605	4048	307	2.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w6_candidate	2	1048576	1							17.157	3837	279	2.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w3_m3a_lin_composed	4	1048576	1							86.867	70998	730	86.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w5_highthread	4	1048576	1							22.646	7874	1002	58.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w5_candidate	4	1048576	1							21.456	8438	766	51.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w6_stream_ht	4	1048576	1							21.028	5828	738	57.0	1	3	1.008
+w4	val2-stored-6	validation_v2	stored_only	stream	w6_candidate	4	1048576	1							21.435	5502	951	60.0	1	3	1.024
+w4	val2-stored-6	validation_v2	stored_only	fresh	w3_m3a_lin_composed	4	1048576	1							89.008	75126	262	41.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w5_highthread	4	1048576	1							23.512	9380	270	40.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w5_candidate	4	1048576	1							91.061	77266	261	46.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w6_fresh_w3_swar	4	1048576	1							19.597	6859	270	44.0	0	3	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w6_candidate	4	1048576	1							19.622	6544	226	41.0	0	3	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w3_m3a_lin_composed	10	1048576	1							83.456	67841	1226	216.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w5_highthread	10	1048576	1							23.912	8985	1376	139.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w5_candidate	10	1048576	1							21.923	8934	829	132.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w6_stream_ht	10	1048576	1							26.925	6779	760	118.0	1	6	1.053
+w4	val2-stored-6	validation_v2	stored_only	stream	w6_candidate	10	1048576	1							21.053	7094	1228	173.0	1	9	1.087
+w4	val2-stored-6	validation_v2	stored_only	fresh	w3_m3a_lin_composed	10	1048576	1							78.354	63725	251	75.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w5_highthread	10	1048576	1							23.087	10369	245	61.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w5_candidate	10	1048576	1							92.068	79110	241	67.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w6_fresh_w3_swar	10	1048576	1							21.918	8571	264	93.0	0	5	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w6_candidate	10	1048576	1							23.251	8791	220	62.0	0	5	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w3_m3a_lin_composed	20	1048576	1							81.513	64506	1807	348.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w5_highthread	20	1048576	1							26.285	12130	850	248.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w5_candidate	20	1048576	1							23.887	10846	886	206.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	stream	w6_stream_ht	20	1048576	1							22.572	7400	890	114.0	1	6	1.083
+w4	val2-stored-6	validation_v2	stored_only	stream	w6_candidate	20	1048576	1							25.406	9762	852	197.0	1	12	1.102
+w4	val2-stored-6	validation_v2	stored_only	fresh	w3_m3a_lin_composed	20	1048576	1							86.265	69158	260	57.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w5_highthread	20	1048576	1							26.249	11037	263	63.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w5_candidate	20	1048576	1							88.222	74114	257	55.0	0	0	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w6_fresh_w3_swar	20	1048576	1							23.452	8914	223	128.0	0	5	0.0
+w4	val2-stored-6	validation_v2	stored_only	fresh	w6_candidate	20	1048576	1							25.738	10476	444	132.0	0	5	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	stream	w5_candidate	1	65536	1							2.069	200	14	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	stream	w6_candidate	1	65536	1							1.915	180	19	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	fresh	w5_candidate	1	65536	1							1.864	132	0	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	fresh	w6_candidate	1	65536	1							2.023	134	0	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	stream	w5_candidate	2	65536	1							1.959	187	14	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	stream	w6_candidate	2	65536	1							1.979	185	15	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	fresh	w5_candidate	2	65536	1							1.946	138	0	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	fresh	w6_candidate	2	65536	1							1.888	127	0	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	stream	w5_candidate	4	65536	1							1.791	186	12	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	stream	w6_candidate	4	65536	1							1.907	216	12	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	fresh	w5_candidate	4	65536	1							2.015	136	0	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	fresh	w6_candidate	4	65536	1							1.956	140	0	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	stream	w5_candidate	10	65536	1							1.939	165	13	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	stream	w6_candidate	10	65536	1							1.851	169	12	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	fresh	w5_candidate	10	65536	1							1.825	139	0	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	fresh	w6_candidate	10	65536	1							1.925	138	0	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	stream	w5_candidate	20	65536	1							1.945	204	14	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	stream	w6_candidate	20	65536	1							2.030	174	15	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	fresh	w5_candidate	20	65536	1							1.821	138	0	1.0	0	0	0.0
+w4	val2-sub32k-16k	validation_v2	small_bypass	fresh	w6_candidate	20	65536	1							1.949	137	0	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	stream	w5_candidate	1	65536	1							2.435	266	18	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	stream	w6_candidate	1	65536	1							1.999	211	14	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	fresh	w5_candidate	1	65536	1							1.970	172	0	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	fresh	w6_candidate	1	65536	1							1.887	199	0	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	stream	w5_candidate	2	65536	1							2.057	222	14	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	stream	w6_candidate	2	65536	1							1.971	258	19	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	fresh	w5_candidate	2	65536	1							1.873	161	0	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	fresh	w6_candidate	2	65536	1							1.880	156	0	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	stream	w5_candidate	4	65536	1							2.188	326	19	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	stream	w6_candidate	4	65536	1							1.872	216	16	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	fresh	w5_candidate	4	65536	1							1.904	190	0	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	fresh	w6_candidate	4	65536	1							1.922	175	0	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	stream	w5_candidate	10	65536	1							1.902	194	11	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	stream	w6_candidate	10	65536	1							1.953	199	11	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	fresh	w5_candidate	10	65536	1							1.814	161	0	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	fresh	w6_candidate	10	65536	1							2.054	159	0	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	stream	w5_candidate	20	65536	1							1.779	198	11	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	stream	w6_candidate	20	65536	1							1.939	192	14	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	fresh	w5_candidate	20	65536	1							1.845	153	0	1.0	0	0	0.0
+w4	val2-tiny-48k	validation_v2	small_bypass	fresh	w6_candidate	20	65536	1							1.860	156	0	1.0	0	0	0.0
+w4_r5	heldout-multimember	validation	multimember	stream	w5_highthread	4	65536	5							73.124	68606	466	896.5	0	0	0.0
+w4_r5	heldout-multimember	validation	multimember	stream	w6_stream_ht	4	65536	5							61.035	57081	270	668.0	10	3	1.899
+w4_r5	heldout-multimember	validation	multimember	stream	w6_m2c	4	65536	5							67.539	62923	663	622.0	10	3	2.068
+w4_r5	heldout-multimember	validation	multimember	stream	w6_candidate	4	65536	5							61.841	57596	209	654.5	10	3	1.731
+w4_r5	heldout-multimember	validation	multimember	stream	w5_highthread	10	65536	5							98.047	93111	710	3029.0	0	0	0.0
+w4_r5	heldout-multimember	validation	multimember	stream	w6_stream_ht	10	65536	5							81.794	77433	348	1819.0	10	9	1.516
+w4_r5	heldout-multimember	validation	multimember	stream	w6_m2c	10	65536	5							78.908	73573	1268	1665.0	10	9	1.936
+w4_r5	heldout-multimember	validation	multimember	stream	w6_candidate	10	65536	5							80.051	75599	374	1903.5	10	9	1.622
+w4_r5	heldout-multimember	validation	multimember	stream	w5_highthread	20	65536	5							164.960	159195	1475	6142.0	0	0	0.0
+w4_r5	heldout-multimember	validation	multimember	stream	w6_stream_ht	20	65536	5							80.691	75977	580	1992.0	10	11	1.579
+w4_r5	heldout-multimember	validation	multimember	stream	w6_m2c	20	65536	5							92.764	86485	2303	3401.5	10	19	2.875
+w4_r5	heldout-multimember	validation	multimember	stream	w6_candidate	20	65536	5							82.380	77626	596	1808.0	10	11	1.821
+w4_r5	val2-multimember-large	validation_v2	multimember	stream	w5_highthread	4	1048576	5							73.686	66043	473	619.0	0	0	0.0
+w4_r5	val2-multimember-large	validation_v2	multimember	stream	w6_stream_ht	4	1048576	5							45.188	37886	132	22.5	10	1	1.0
+w4_r5	val2-multimember-large	validation_v2	multimember	stream	w6_m2c	4	1048576	5							68.440	59320	699	603.0	10	3	2.744
+w4_r5	val2-multimember-large	validation_v2	multimember	stream	w6_candidate	4	1048576	5							46.648	39669	277	63.0	10	2	1.02
+w4_r5	val2-multimember-large	validation_v2	multimember	stream	w5_highthread	10	1048576	5							112.737	104654	695	2453.0	0	0	0.0
+w4_r5	val2-multimember-large	validation_v2	multimember	stream	w6_stream_ht	10	1048576	5							48.469	41137	254	22.5	10	1	1.0
+w4_r5	val2-multimember-large	validation_v2	multimember	stream	w6_m2c	10	1048576	5							79.002	69722	1178	1525.5	10	9	2.973
+w4_r5	val2-multimember-large	validation_v2	multimember	stream	w6_candidate	10	1048576	5							52.727	44282	433	75.5	10	2	1.177
+w4_r5	val2-multimember-large	validation_v2	multimember	stream	w5_highthread	20	1048576	5							170.412	161503	1734	5510.5	0	0	0.0
+w4_r5	val2-multimember-large	validation_v2	multimember	stream	w6_stream_ht	20	1048576	5							50.498	43177	466	31.5	10	1	1.0
+w4_r5	val2-multimember-large	validation_v2	multimember	stream	w6_m2c	20	1048576	5							92.600	83335	2364	3217.5	10	19	3.297
+w4_r5	val2-multimember-large	validation_v2	multimember	stream	w6_candidate	20	1048576	5							49.050	41367	614	89.0	10	2	1.077
+w4_r5	wd-64	validation	dynamic_ht	stream	w5_highthread	4	1048576	5							204.739	176560	4409	181.5	0	0	0.0
+w4_r5	wd-64	validation	dynamic_ht	stream	w6_stream_ht	4	1048576	5							190.722	164325	3297	179.0	1	3	1.002
+w4_r5	wd-64	validation	dynamic_ht	stream	w6_m2c	4	1048576	5							225.061	196230	5240	164.5	1	3	1.008
+w4_r5	wd-64	validation	dynamic_ht	stream	w6_candidate	4	1048576	5							218.648	191965	3337	219.0	1	3	1.002
+w4_r5	wd-64	validation	dynamic_ht	stream	w5_highthread	10	1048576	5							234.243	205823	5253	1017.5	0	0	0.0
+w4_r5	wd-64	validation	dynamic_ht	stream	w6_stream_ht	10	1048576	5							229.492	200134	6020	708.5	1	9	1.019
+w4_r5	wd-64	validation	dynamic_ht	stream	w6_m2c	10	1048576	5							230.983	198820	6095	520.5	1	9	1.151
+w4_r5	wd-64	validation	dynamic_ht	stream	w6_candidate	10	1048576	5							225.988	193626	5176	703.0	1	9	1.017
+w4_r5	wd-64	validation	dynamic_ht	stream	w5_highthread	20	1048576	5							259.024	228364	4853	2241.0	0	0	0.0
+w4_r5	wd-64	validation	dynamic_ht	stream	w6_stream_ht	20	1048576	5							225.377	199442	4805	710.0	1	9	1.013
+w4_r5	wd-64	validation	dynamic_ht	stream	w6_m2c	20	1048576	5							241.894	212071	5977	537.0	1	9	1.087
+w4_r5	wd-64	validation	dynamic_ht	stream	w6_candidate	20	1048576	5							247.000	217590	6977	1416.0	1	19	1.056

@@ -9,4 +9,4 @@ lean_lib Zip where
   roots := #[`Zip.Spec.LZ77]
 
 lean_lib Upigz where
-  roots := #[`Upigz.Speculative, `Upigz.Composition, `Upigz.TokenReplay, `Upigz.RingLinear, `Upigz.BackwardPhi, `Upigz.StreamIntegrity, `Upigz.Wave5Composition, `Upigz.CostSemantics]
+  roots := #[`Upigz.Speculative, `Upigz.Composition, `Upigz.TokenReplay, `Upigz.RingLinear, `Upigz.BackwardPhi, `Upigz.StreamIntegrity, `Upigz.Wave5Composition, `Upigz.CostSemantics, `Upigz.Wave6Mechanisms]
