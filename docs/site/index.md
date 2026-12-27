@@ -19,10 +19,10 @@ into, and then fixes up what it couldn't know.
 A chunk start is used only if the previous chunk's decode lands on it exactly, so a wrong guess
 by the finder can cost time but never correctness.
 
-On a 4-core research host it decodes a 1.34 GB single-member Wikidata file at 1.21 GB/s end to
-end, against rapidgzip's 0.80 on the same cores: [the benchmarks](benchmarks/index.md) have the
-figures and their caveats. They are indicative only. A 10-core workstation decides the
-ranking.
+On a 4-core research host it decodes a 1.34 GB single-member Wikidata file at 1.21 GB/s
+(unchecked; 1.15 GB/s safe build in a separate race) end to end, against rapidgzip's 0.80 on the
+same cores: [the benchmarks](benchmarks/index.md) have the figures and their caveats. They are
+indicative only. A 10-core workstation decides the ranking.
 
 upigz is a research prototype: see [getting started](getting-started/index.md) for building
 it and what it doesn't do yet.
@@ -31,6 +31,8 @@ it and what it doesn't do yet.
 
 - [Getting started](getting-started/index.md): building upigz and running its parallel `zcat`.
 - [Benchmarks](benchmarks/index.md): the research host's figures, single thread and parallel.
+- [History](benchmarks/history.md): CI benchmark history (safe build) and physical i9 qualification status.
+- [Alternatives](benchmarks/alternatives.md): latest CI comparison against other gzip decoders.
 - [Journals](journal/index.md): the research record, entry by entry.
 - [Blog](blog/index.md): what the experiments find, as they find it.
 - The source is on [GitHub](https://github.com/lmmx/upigz).
