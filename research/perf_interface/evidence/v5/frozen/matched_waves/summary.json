@@ -1,0 +1,40 @@
+{
+  "by_group": {
+    "quarter_chunk_w3_vs_w3": 2,
+    "quarter_chunk_w3_vs_w6": 2,
+    "quarter_chunk_w6_vs_w6": 2,
+    "w5_bypass_vs_w3": 3,
+    "w5_direct_vs_bce": 12,
+    "w5_direct_vs_w3": 12,
+    "w5_ht_vs_w3_m3a": 6,
+    "w5_split_vs_direct": 9,
+    "w5_split_vs_w3": 9,
+    "w6_fresh_vs_w3": 12,
+    "w6_fresh_vs_w5_ablation": 12,
+    "w6_stream_vs_w3_m3a": 6,
+    "w6_stream_vs_w5_ht": 6
+  },
+  "by_group_called": {
+    "w5_bypass_vs_w3": 3,
+    "w5_direct_vs_w3": 12,
+    "w5_split_vs_direct": 9,
+    "w5_split_vs_w3": 3
+  },
+  "by_source": {
+    "matched_waves": 93
+  },
+  "cells": 114,
+  "contrasts": 93,
+  "directions": {
+    "PREDICT_ABSTAIN": 66,
+    "PREDICT_A_FASTER": 27
+  },
+  "layouts": [
+    "default",
+    "jcc32"
+  ],
+  "legacy_labels": {},
+  "n_diagnostics": 11,
+  "n_scenarios": 52,
+  "runs": 76
+}

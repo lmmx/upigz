@@ -1,0 +1,194 @@
+{
+  "calibration_traces": {
+    "eligible_windows": 2279699,
+    "sampled_symbols": 78,
+    "sampled_windows": 624,
+    "sibling_addresses": 25950.0,
+    "sibling_cycles": 241308.0,
+    "sibling_failed_forwards": 0.0,
+    "sibling_forwards": 11682.0,
+    "sibling_steps": 115501.0,
+    "skl_addresses": 25950.0,
+    "skl_cycles": 241308.0,
+    "skl_failed_forwards": 0.0,
+    "skl_forwards": 11682.0,
+    "skl_steps": 115501.0,
+    "text_instructions": 12165230499,
+    "zen_addresses": 25881.0,
+    "zen_cycles": 216192.0,
+    "zen_failed_forwards": 0.0,
+    "zen_forwards": 11755.0,
+    "zen_steps": 115305.0
+  },
+  "expanded_i9_synthetic": {
+    "call_only": [
+      "wd-64/w5_candidate/10/1024/fresh_4k_call"
+    ],
+    "central_roundtrip": {
+      "abstained": 566,
+      "contrasts": 1086,
+      "correct": 520,
+      "directions": 520,
+      "missing": 0,
+      "records_by_source": {
+        "qualification_chunks": 144,
+        "registration_w5": 144,
+        "registration_w6": 232,
+        "secondary": 160,
+        "triangle": 108,
+        "v4": 298
+      },
+      "walls": 1282
+    },
+    "equal_times": {
+      "abstained": 566,
+      "contrasts": 1086,
+      "correct": 0,
+      "directions": 520,
+      "missing": 0,
+      "records_by_source": {
+        "qualification_chunks": 144,
+        "registration_w5": 144,
+        "registration_w6": 232,
+        "secondary": 160,
+        "triangle": 108,
+        "v4": 298
+      },
+      "walls": 1282
+    },
+    "kind": "synthetic",
+    "layouts": [
+      "default",
+      "jcc32"
+    ],
+    "simulated_processes_per_fixture": 830
+  },
+  "i9": {
+    "by_source": {
+      "qualification_chunks": {
+        "PREDICT_ABSTAIN": 16,
+        "PREDICT_A_FASTER": 24,
+        "PREDICT_B_FASTER": 32,
+        "pairs": 72,
+        "predicted_close": 15
+      },
+      "registration_w5": {
+        "PREDICT_ABSTAIN": 33,
+        "PREDICT_A_FASTER": 36,
+        "PREDICT_B_FASTER": 3,
+        "pairs": 72,
+        "predicted_close": 12
+      },
+      "registration_w6": {
+        "PREDICT_ABSTAIN": 72,
+        "PREDICT_A_FASTER": 35,
+        "PREDICT_B_FASTER": 9,
+        "pairs": 116,
+        "predicted_close": 59
+      },
+      "secondary": {
+        "PREDICT_ABSTAIN": 53,
+        "PREDICT_A_FASTER": 24,
+        "PREDICT_B_FASTER": 3,
+        "pairs": 80,
+        "predicted_close": 37
+      },
+      "triangle": {
+        "PREDICT_ABSTAIN": 48,
+        "PREDICT_A_FASTER": 4,
+        "PREDICT_B_FASTER": 2,
+        "pairs": 54,
+        "predicted_close": 45
+      },
+      "v4": {
+        "PREDICT_ABSTAIN": 61,
+        "PREDICT_A_FASTER": 83,
+        "PREDICT_B_FASTER": 5,
+        "pairs": 149,
+        "predicted_close": 51
+      }
+    },
+    "cells": 641,
+    "central_tasks": 63229,
+    "executions": 25315,
+    "panel_pairs": 543,
+    "paths": 415,
+    "repeated_pair_identities": 83,
+    "scenarios": 61,
+    "triangles": 18,
+    "unordered_pairs": 460
+  },
+  "matched_w3": {
+    "by_source": {
+      "matched_w3": {
+        "PREDICT_ABSTAIN": 3,
+        "PREDICT_A_FASTER": 37,
+        "pairs": 40,
+        "predicted_close": 3
+      }
+    },
+    "cells": 80,
+    "central_tasks": 4408,
+    "executions": 2640,
+    "panel_pairs": 40,
+    "paths": 48,
+    "repeated_pair_identities": 0,
+    "scenarios": 55,
+    "triangles": 0,
+    "unordered_pairs": 40
+  },
+  "matched_waves": {
+    "by_source": {
+      "matched_waves": {
+        "PREDICT_ABSTAIN": 66,
+        "PREDICT_A_FASTER": 27,
+        "pairs": 93,
+        "predicted_close": 64
+      }
+    },
+    "cells": 114,
+    "central_tasks": 10367,
+    "executions": 3952,
+    "panel_pairs": 93,
+    "paths": 76,
+    "repeated_pair_identities": 0,
+    "scenarios": 52,
+    "triangles": 6,
+    "unordered_pairs": 93
+  },
+  "seal": "aa9aa14028e39e7c6513e6bce4f4366d5773578143a5d501d4d1021d74135315",
+  "transfer_omissions": {
+    "cal5-index": {
+      "lost_coverage": [],
+      "removed_paths": 4
+    },
+    "cal5-packets": {
+      "lost_coverage": [],
+      "removed_paths": 4
+    },
+    "cal5-prose": {
+      "lost_coverage": [],
+      "removed_paths": 4
+    }
+  },
+  "vm": {
+    "by_source": {
+      "local": {
+        "PREDICT_ABSTAIN": 90,
+        "PREDICT_A_FASTER": 98,
+        "PREDICT_B_FASTER": 14,
+        "pairs": 202,
+        "predicted_close": 74
+      }
+    },
+    "cells": 227,
+    "central_tasks": 9584,
+    "executions": 8216,
+    "panel_pairs": 202,
+    "paths": 158,
+    "repeated_pair_identities": 0,
+    "scenarios": 52,
+    "triangles": 17,
+    "unordered_pairs": 202
+  }
+}

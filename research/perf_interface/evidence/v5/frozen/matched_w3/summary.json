@@ -1,0 +1,25 @@
+{
+  "by_group": {
+    "w3_m3a_vs_m0": 40
+  },
+  "by_group_called": {
+    "w3_m3a_vs_m0": 37
+  },
+  "by_source": {
+    "matched_w3": 40
+  },
+  "cells": 80,
+  "contrasts": 40,
+  "directions": {
+    "PREDICT_ABSTAIN": 3,
+    "PREDICT_A_FASTER": 37
+  },
+  "layouts": [
+    "default",
+    "jcc32"
+  ],
+  "legacy_labels": {},
+  "n_diagnostics": 11,
+  "n_scenarios": 55,
+  "runs": 48
+}

@@ -1,0 +1,2749 @@
+{
+  "bce": {
+    "host_cpi": 0.38185926234,
+    "i9": {
+      "backend": 0.10167080759,
+      "branch": 0.21661425983,
+      "dependency": 0.018677178339,
+      "dram": 0.0,
+      "extra_uncovered": 2.839598913e-08,
+      "flights": 0.0,
+      "issue": 0.66654364889,
+      "l2": 0.04606817047,
+      "l3": 0.0003194413113,
+      "lines": 0.0012557190125,
+      "random": 0.0,
+      "serialized": 0.0082567398067,
+      "smt": 0.0,
+      "uncovered": 5.3100499674e-06
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 0.99617822324,
+        "smt": 1.4974621879
+      },
+      "cal5-packets": {
+        "i9": 1.1440130281,
+        "smt": 1.3807056574
+      },
+      "cal5-prose": {
+        "i9": 1.0498935064,
+        "smt": 1.8169447796
+      }
+    },
+    "smt": {
+      "backend": 0.094256592531,
+      "branch": 0.20081793888,
+      "dependency": 0.017315168729,
+      "dram": 0.0,
+      "extra_uncovered": 2.3000751196e-05,
+      "flights": 0.0,
+      "issue": 0.61793679626,
+      "l2": 0.14781775132,
+      "l3": 0.052715653135,
+      "lines": 0.0036827894143,
+      "random": 0.0,
+      "serialized": 0.040245076073,
+      "smt": 0.36660228707,
+      "uncovered": 0.00094521729019
+    },
+    "vm": {
+      "backend": 0.20188190525,
+      "branch": 0.24826929642,
+      "dependency": 0.065867780382,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.43261577281,
+      "l2": 0.05136524515,
+      "l3": 0.0,
+      "lines": 0.0012226550057,
+      "random": 0.0,
+      "serialized": 0.0093777860844,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "clone": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "combine": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "crc": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "direct": {
+    "host_cpi": 0.39493604439,
+    "i9": {
+      "backend": 0.07083944456,
+      "branch": 0.18309669958,
+      "dependency": 0.0,
+      "dram": 2.004802255e-05,
+      "extra_uncovered": 6.86071735e-06,
+      "flights": 4.6277252541e-08,
+      "issue": 0.60063503302,
+      "l2": 0.037280381234,
+      "l3": 0.0019801249445,
+      "lines": 0.0011479334465,
+      "random": 4.6277252541e-08,
+      "serialized": 0.00916957683,
+      "smt": 0.0,
+      "uncovered": 3.6317160416e-05
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 0.88643916617,
+        "smt": 1.3426537567
+      },
+      "cal5-packets": {
+        "i9": 1.1003242385,
+        "smt": 1.4381810253
+      },
+      "cal5-prose": {
+        "i9": 0.89385173135,
+        "smt": 1.5355596606
+      }
+    },
+    "smt": {
+      "backend": 0.074886731844,
+      "branch": 0.19355760802,
+      "dependency": 0.0,
+      "dram": 2.1193431118e-05,
+      "extra_uncovered": 3.6669355128e-05,
+      "flights": 4.6277252541e-08,
+      "issue": 0.63495126102,
+      "l2": 0.13516903388,
+      "l3": 0.058579045177,
+      "lines": 0.0036074876076,
+      "random": 4.6277252541e-08,
+      "serialized": 0.041004521128,
+      "smt": 0.34101615195,
+      "uncovered": 0.0010163232188
+    },
+    "vm": {
+      "backend": 0.35560163128,
+      "branch": 0.21834846551,
+      "dependency": 0.0,
+      "dram": 1.9266660003e-05,
+      "extra_uncovered": 8.0009991751e-07,
+      "flights": 3.7878119012e-08,
+      "issue": 0.38271601647,
+      "l2": 0.043206468064,
+      "l3": 0.00010815202478,
+      "lines": 0.00024725689195,
+      "random": 3.7878119012e-08,
+      "serialized": 0.010393289286,
+      "smt": 0.0,
+      "uncovered": 8.4700633147e-07
+    }
+  },
+  "direct_prealloc": {
+    "host_cpi": 0.39493604439,
+    "i9": {
+      "backend": 0.07083944456,
+      "branch": 0.18309669958,
+      "dependency": 0.0,
+      "dram": 2.004802255e-05,
+      "extra_uncovered": 6.86071735e-06,
+      "flights": 4.6277252541e-08,
+      "issue": 0.60063503302,
+      "l2": 0.037280381234,
+      "l3": 0.0019801249445,
+      "lines": 0.0011479334465,
+      "random": 4.6277252541e-08,
+      "serialized": 0.00916957683,
+      "smt": 0.0,
+      "uncovered": 3.6317160416e-05
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "proxy": "direct",
+    "ratios": {
+      "cal5-index": {
+        "i9": 0.88643916617,
+        "smt": 1.3426537567
+      },
+      "cal5-packets": {
+        "i9": 1.1003242385,
+        "smt": 1.4381810253
+      },
+      "cal5-prose": {
+        "i9": 0.89385173135,
+        "smt": 1.5355596606
+      }
+    },
+    "smt": {
+      "backend": 0.074886731844,
+      "branch": 0.19355760802,
+      "dependency": 0.0,
+      "dram": 2.1193431118e-05,
+      "extra_uncovered": 3.6669355128e-05,
+      "flights": 4.6277252541e-08,
+      "issue": 0.63495126102,
+      "l2": 0.13516903388,
+      "l3": 0.058579045177,
+      "lines": 0.0036074876076,
+      "random": 4.6277252541e-08,
+      "serialized": 0.041004521128,
+      "smt": 0.34101615195,
+      "uncovered": 0.0010163232188
+    },
+    "vm": {
+      "backend": 0.35560163128,
+      "branch": 0.21834846551,
+      "dependency": 0.0,
+      "dram": 1.9266660003e-05,
+      "extra_uncovered": 8.0009991751e-07,
+      "flights": 3.7878119012e-08,
+      "issue": 0.38271601647,
+      "l2": 0.043206468064,
+      "l3": 0.00010815202478,
+      "lines": 0.00024725689195,
+      "random": 3.7878119012e-08,
+      "serialized": 0.010393289286,
+      "smt": 0.0,
+      "uncovered": 8.4700633147e-07
+    }
+  },
+  "dynamic": {
+    "host_cpi": 0.67413767648,
+    "i9": {
+      "backend": 0.0680383653,
+      "branch": 0.52405391867,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 8.4301606328e-07,
+      "flights": 0.0,
+      "issue": 0.42967670294,
+      "l2": 0.01579134947,
+      "l3": 0.00051920884304,
+      "lines": 2.6809824658e-05,
+      "random": 0.0,
+      "serialized": 0.0033918519398,
+      "smt": 0.0,
+      "uncovered": 9.7475991561e-06
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.0506018791,
+        "smt": 1.2851784088
+      },
+      "cal5-packets": {
+        "i9": 1.0342307078,
+        "smt": 1.2647387097
+      },
+      "cal5-prose": {
+        "i9": 1.0380795452,
+        "smt": 1.2656992044
+      }
+    },
+    "smt": {
+      "backend": 0.067984168404,
+      "branch": 0.52363647631,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 2.3731588348e-05,
+      "flights": 0.0,
+      "issue": 0.42933443805,
+      "l2": 0.060888870845,
+      "l3": 0.0064270575752,
+      "lines": 0.00023393395397,
+      "random": 0.0,
+      "serialized": 0.043987785946,
+      "smt": 0.17742819324,
+      "uncovered": 0.00012075742748
+    },
+    "vm": {
+      "backend": 0.14260427505,
+      "branch": 0.60360282729,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.23578808462,
+      "l2": 0.017985110931,
+      "l3": 1.9702111377e-05,
+      "lines": 1.5803638963e-05,
+      "random": 0.0,
+      "serialized": 0.0038669075816,
+      "smt": 0.0,
+      "uncovered": 1.5988117239e-07
+    }
+  },
+  "dynamic3": {
+    "host_cpi": 0.69307921008,
+    "i9": {
+      "backend": 0.059684432012,
+      "branch": 0.5349541046,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.42749997647,
+      "l2": 0.015317837346,
+      "l3": 3.4462322808e-05,
+      "lines": 4.3696171869e-05,
+      "random": 0.0,
+      "serialized": 0.0030371273776,
+      "smt": 0.0,
+      "uncovered": 6.4509668776e-07
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "proxy": "find3",
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.047827094,
+        "smt": 1.2688690868
+      },
+      "cal5-packets": {
+        "i9": 1.0374908127,
+        "smt": 1.2611765835
+      },
+      "cal5-prose": {
+        "i9": 1.0310668493,
+        "smt": 1.2535630596
+      }
+    },
+    "smt": {
+      "backend": 0.059722868991,
+      "branch": 0.53529861688,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 3.3260052801e-07,
+      "flights": 0.0,
+      "issue": 0.42777528792,
+      "l2": 0.060301048415,
+      "l3": 0.0022453974906,
+      "lines": 0.00018922024732,
+      "random": 0.0,
+      "serialized": 0.042606304605,
+      "smt": 0.1758333638,
+      "uncovered": 4.2004314518e-05
+    },
+    "vm": {
+      "backend": 0.16487638064,
+      "branch": 0.58851181255,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.22918762804,
+      "l2": 0.017349231466,
+      "l3": 7.4947312345e-05,
+      "lines": 4.2771127562e-05,
+      "random": 0.0,
+      "serialized": 0.0034449314763,
+      "smt": 0.0,
+      "uncovered": 6.0858178091e-07
+    }
+  },
+  "dynamic5": {
+    "host_cpi": 0.67413767648,
+    "i9": {
+      "backend": 0.0680383653,
+      "branch": 0.52405391867,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 8.4301606328e-07,
+      "flights": 0.0,
+      "issue": 0.42967670294,
+      "l2": 0.01579134947,
+      "l3": 0.00051920884304,
+      "lines": 2.6809824658e-05,
+      "random": 0.0,
+      "serialized": 0.0033918519398,
+      "smt": 0.0,
+      "uncovered": 9.7475991561e-06
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "proxy": "dynamic",
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.0506018791,
+        "smt": 1.2851784088
+      },
+      "cal5-packets": {
+        "i9": 1.0342307078,
+        "smt": 1.2647387097
+      },
+      "cal5-prose": {
+        "i9": 1.0380795452,
+        "smt": 1.2656992044
+      }
+    },
+    "smt": {
+      "backend": 0.067984168404,
+      "branch": 0.52363647631,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 2.3731588348e-05,
+      "flights": 0.0,
+      "issue": 0.42933443805,
+      "l2": 0.060888870845,
+      "l3": 0.0064270575752,
+      "lines": 0.00023393395397,
+      "random": 0.0,
+      "serialized": 0.043987785946,
+      "smt": 0.17742819324,
+      "uncovered": 0.00012075742748
+    },
+    "vm": {
+      "backend": 0.14260427505,
+      "branch": 0.60360282729,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.23578808462,
+      "l2": 0.017985110931,
+      "l3": 1.9702111377e-05,
+      "lines": 1.5803638963e-05,
+      "random": 0.0,
+      "serialized": 0.0038669075816,
+      "smt": 0.0,
+      "uncovered": 1.5988117239e-07
+    }
+  },
+  "f5_p1": {
+    "host_cpi": 0.27525051544,
+    "i9": {
+      "backend": 0.042692111074,
+      "branch": 0.1786050746,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 4.7270627314e-05,
+      "flights": 0.0,
+      "issue": 0.85969249275,
+      "l2": 0.068583795904,
+      "l3": 0.025637408387,
+      "lines": 0.0050883659713,
+      "random": 0.0,
+      "serialized": 0.022312598009,
+      "smt": 0.0,
+      "uncovered": 0.00049744648967
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.1752108827,
+        "smt": 1.9852205648
+      },
+      "cal5-packets": {
+        "i9": 1.1531908188,
+        "smt": 2.2012824531
+      },
+      "cal5-prose": {
+        "i9": 1.284251016,
+        "smt": 2.3776447676
+      }
+    },
+    "smt": {
+      "backend": 0.044873516023,
+      "branch": 0.18773111648,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.00049857541217,
+      "flights": 0.0,
+      "issue": 0.9036195184,
+      "l2": 0.13903169704,
+      "l3": 0.2999851346,
+      "lines": 0.012171850259,
+      "random": 0.0,
+      "serialized": 0.053321601223,
+      "smt": 0.62604147053,
+      "uncovered": 0.0055377011467
+    },
+    "vm": {
+      "backend": 0.059438414008,
+      "branch": 0.2326515786,
+      "dependency": 0.033201724882,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.58621416203,
+      "l2": 0.088428419742,
+      "l3": 6.5700737095e-05,
+      "lines": 0.0024056761499,
+      "random": 0.0,
+      "serialized": 0.024913313088,
+      "smt": 0.0,
+      "uncovered": 5.0441218171e-07
+    }
+  },
+  "f5_replay": {
+    "host_cpi": 0.18537515552,
+    "i9": {
+      "backend": 0.073696038626,
+      "branch": 0.12310337006,
+      "dependency": 0.0,
+      "dram": 2.7875540358e-05,
+      "extra_uncovered": 8.3662702582e-06,
+      "flights": 6.577305223e-08,
+      "issue": 1.2215978471,
+      "l2": 0.059416203519,
+      "l3": 0.0042751629641,
+      "lines": 0.0048271265718,
+      "random": 6.577305223e-08,
+      "serialized": 0.0067298831326,
+      "smt": 0.0,
+      "uncovered": 8.014946723e-05
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-prose"
+    ],
+    "proxy": "ht5_replay",
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.4387349238,
+        "smt": 2.6066433998
+      },
+      "cal5-prose": {
+        "i9": 1.5254980718,
+        "smt": 3.0464767682
+      }
+    },
+    "smt": {
+      "backend": 0.073696038626,
+      "branch": 0.12310337006,
+      "dependency": 0.0,
+      "dram": 2.7875540358e-05,
+      "extra_uncovered": 1.1939929526e-05,
+      "flights": 6.577305223e-08,
+      "issue": 1.2215978471,
+      "l2": 0.23930945717,
+      "l3": 0.097612067679,
+      "lines": 0.0081502267575,
+      "random": 6.577305223e-08,
+      "serialized": 0.0011518489423,
+      "smt": 1.0712134279,
+      "uncovered": 0.0018300016363
+    },
+    "vm": {
+      "backend": 0.046214066127,
+      "branch": 0.13562383653,
+      "dependency": 0.0,
+      "dram": 3.2262203082e-05,
+      "extra_uncovered": 1.3266177975e-06,
+      "flights": 6.577305223e-08,
+      "issue": 0.74880242034,
+      "l2": 0.068011561731,
+      "l3": 0.001315853073,
+      "lines": 0.0022146503202,
+      "random": 6.577305223e-08,
+      "serialized": 0.0074488741653,
+      "smt": 0.0,
+      "uncovered": 1.06863995e-05
+    }
+  },
+  "f5_win": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "f6_p1": {
+    "host_cpi": 0.33109712984,
+    "i9": {
+      "backend": 0.063959144005,
+      "branch": 0.19134186466,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 1.9335293004e-05,
+      "flights": 0.0,
+      "issue": 0.79500543259,
+      "l2": 0.084939255728,
+      "l3": 0.018747356691,
+      "lines": 0.0040320824097,
+      "random": 0.0,
+      "serialized": 0.013206630462,
+      "smt": 0.0,
+      "uncovered": 0.00032644712073
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "proxy": "m3_p1",
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.1539930537,
+        "smt": 1.8298839341
+      },
+      "cal5-packets": {
+        "i9": 1.11789648,
+        "smt": 1.6556419203
+      },
+      "cal5-prose": {
+        "i9": 1.2909134715,
+        "smt": 2.2187882224
+      }
+    },
+    "smt": {
+      "backend": 0.061127031405,
+      "branch": 0.1828692418,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.00016990526783,
+      "flights": 0.0,
+      "issue": 0.7502242213,
+      "l2": 0.14255080626,
+      "l3": 0.19700224402,
+      "lines": 0.0098311701353,
+      "random": 0.0,
+      "serialized": 0.054439514708,
+      "smt": 0.49611038936,
+      "uncovered": 0.0036591135757
+    },
+    "vm": {
+      "backend": 0.041855074699,
+      "branch": 0.21863957664,
+      "dependency": 0.090767833869,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.54831007667,
+      "l2": 0.10042743812,
+      "l3": 0.0,
+      "lines": 0.0019781303975,
+      "random": 0.0,
+      "serialized": 0.013140682051,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "f6_replay": {
+    "host_cpi": 0.18624174323,
+    "i9": {
+      "backend": 0.060159358827,
+      "branch": 0.13911958441,
+      "dependency": 0.0,
+      "dram": 5.9600591405e-05,
+      "extra_uncovered": 9.9014406809e-06,
+      "flights": 1.4069407513e-07,
+      "issue": 1.1863744253,
+      "l2": 0.059441634744,
+      "l3": 0.002117742292,
+      "lines": 0.0051262764767,
+      "random": 1.4069407513e-07,
+      "serialized": 0.01251111875,
+      "smt": 0.0,
+      "uncovered": 3.9717773091e-05
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-prose"
+    ],
+    "proxy": "m3_replay",
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.3980719322,
+        "smt": 2.5000372815
+      },
+      "cal5-prose": {
+        "i9": 1.4964727601,
+        "smt": 2.9954006815
+      }
+    },
+    "smt": {
+      "backend": 0.060118288738,
+      "branch": 0.13900207954,
+      "dependency": 0.0,
+      "dram": 5.9561972161e-05,
+      "extra_uncovered": 9.6751597086e-05,
+      "flights": 1.4069407513e-07,
+      "issue": 1.1855616766,
+      "l2": 0.1932914972,
+      "l3": 0.087498584218,
+      "lines": 0.0085279755666,
+      "random": 1.4069407513e-07,
+      "serialized": 0.074084953617,
+      "smt": 1.0821872932,
+      "uncovered": 0.0016420908365
+    },
+    "vm": {
+      "backend": 0.043940108933,
+      "branch": 0.1537011283,
+      "dependency": 0.0,
+      "dram": 6.894040364e-05,
+      "extra_uncovered": 3.2775743761e-06,
+      "flights": 1.4069407513e-07,
+      "issue": 0.73336840429,
+      "l2": 0.067662816424,
+      "l3": 0.0012586016553,
+      "lines": 0.0010548663468,
+      "random": 1.4069407513e-07,
+      "serialized": 0.014089606199,
+      "smt": 0.0,
+      "uncovered": 1.0231593987e-05
+    }
+  },
+  "f6_win": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "find3": {
+    "host_cpi": 0.69307921008,
+    "i9": {
+      "backend": 0.059684432012,
+      "branch": 0.5349541046,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.42749997647,
+      "l2": 0.015317837346,
+      "l3": 3.4462322808e-05,
+      "lines": 4.3696171869e-05,
+      "random": 0.0,
+      "serialized": 0.0030371273776,
+      "smt": 0.0,
+      "uncovered": 6.4509668776e-07
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.047827094,
+        "smt": 1.2688690868
+      },
+      "cal5-packets": {
+        "i9": 1.0374908127,
+        "smt": 1.2611765835
+      },
+      "cal5-prose": {
+        "i9": 1.0310668493,
+        "smt": 1.2535630596
+      }
+    },
+    "smt": {
+      "backend": 0.059722868991,
+      "branch": 0.53529861688,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 3.3260052801e-07,
+      "flights": 0.0,
+      "issue": 0.42777528792,
+      "l2": 0.060301048415,
+      "l3": 0.0022453974906,
+      "lines": 0.00018922024732,
+      "random": 0.0,
+      "serialized": 0.042606304605,
+      "smt": 0.1758333638,
+      "uncovered": 4.2004314518e-05
+    },
+    "vm": {
+      "backend": 0.16487638064,
+      "branch": 0.58851181255,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.22918762804,
+      "l2": 0.017349231466,
+      "l3": 7.4947312345e-05,
+      "lines": 4.2771127562e-05,
+      "random": 0.0,
+      "serialized": 0.0034449314763,
+      "smt": 0.0,
+      "uncovered": 6.0858178091e-07
+    }
+  },
+  "header5": {
+    "host_cpi": 0.43302443315,
+    "i9": {
+      "backend": 0.041431634875,
+      "branch": 0.3641071061,
+      "dependency": 0.0,
+      "dram": 0.00037321025429,
+      "extra_uncovered": 0.0,
+      "flights": 8.792694071e-07,
+      "issue": 0.59961131182,
+      "l2": 7.9253924802e-06,
+      "l3": 0.0,
+      "lines": 0.0079143598852,
+      "random": 8.792694071e-07,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "proxy": "header6",
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.0196252893,
+        "smt": 1.3670649236
+      },
+      "cal5-packets": {
+        "i9": 1.0039249893,
+        "smt": 1.361008374
+      },
+      "cal5-prose": {
+        "i9": 1.0055311884,
+        "smt": 1.3813388935
+      }
+    },
+    "smt": {
+      "backend": 0.041550154557,
+      "branch": 0.36514867394,
+      "dependency": 0.0,
+      "dram": 0.00037427786267,
+      "extra_uncovered": 0.0,
+      "flights": 8.792694071e-07,
+      "issue": 0.60132656496,
+      "l2": 7.9480639243e-06,
+      "l3": 4.7105419551e-05,
+      "lines": 0.0079157127673,
+      "random": 8.792694071e-07,
+      "serialized": 0.0,
+      "smt": 0.35861019877,
+      "uncovered": 8.792694071e-07
+    },
+    "vm": {
+      "backend": 0.043831258802,
+      "branch": 0.44951697321,
+      "dependency": 0.16479334165,
+      "dram": 0.0004312448116,
+      "extra_uncovered": 0.0,
+      "flights": 8.792694071e-07,
+      "issue": 0.3414182071,
+      "l2": 8.9744247673e-06,
+      "l3": 0.0,
+      "lines": 0.0079143598852,
+      "random": 8.792694071e-07,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "header6": {
+    "host_cpi": 0.43302443315,
+    "i9": {
+      "backend": 0.041431634875,
+      "branch": 0.3641071061,
+      "dependency": 0.0,
+      "dram": 0.00037321025429,
+      "extra_uncovered": 0.0,
+      "flights": 8.792694071e-07,
+      "issue": 0.59961131182,
+      "l2": 7.9253924802e-06,
+      "l3": 0.0,
+      "lines": 0.0079143598852,
+      "random": 8.792694071e-07,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.0196252893,
+        "smt": 1.3670649236
+      },
+      "cal5-packets": {
+        "i9": 1.0039249893,
+        "smt": 1.361008374
+      },
+      "cal5-prose": {
+        "i9": 1.0055311884,
+        "smt": 1.3813388935
+      }
+    },
+    "smt": {
+      "backend": 0.041550154557,
+      "branch": 0.36514867394,
+      "dependency": 0.0,
+      "dram": 0.00037427786267,
+      "extra_uncovered": 0.0,
+      "flights": 8.792694071e-07,
+      "issue": 0.60132656496,
+      "l2": 7.9480639243e-06,
+      "l3": 4.7105419551e-05,
+      "lines": 0.0079157127673,
+      "random": 8.792694071e-07,
+      "serialized": 0.0,
+      "smt": 0.35861019877,
+      "uncovered": 8.792694071e-07
+    },
+    "vm": {
+      "backend": 0.043831258802,
+      "branch": 0.44951697321,
+      "dependency": 0.16479334165,
+      "dram": 0.0004312448116,
+      "extra_uncovered": 0.0,
+      "flights": 8.792694071e-07,
+      "issue": 0.3414182071,
+      "l2": 8.9744247673e-06,
+      "l3": 0.0,
+      "lines": 0.0079143598852,
+      "random": 8.792694071e-07,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "header6_shared": {
+    "host_cpi": 0.43302443315,
+    "i9": {
+      "backend": 0.041431634875,
+      "branch": 0.3641071061,
+      "dependency": 0.0,
+      "dram": 0.00037321025429,
+      "extra_uncovered": 0.0,
+      "flights": 8.792694071e-07,
+      "issue": 0.59961131182,
+      "l2": 7.9253924802e-06,
+      "l3": 0.0,
+      "lines": 0.0079143598852,
+      "random": 8.792694071e-07,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "proxy": "header6",
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.0196252893,
+        "smt": 1.3670649236
+      },
+      "cal5-packets": {
+        "i9": 1.0039249893,
+        "smt": 1.361008374
+      },
+      "cal5-prose": {
+        "i9": 1.0055311884,
+        "smt": 1.3813388935
+      }
+    },
+    "smt": {
+      "backend": 0.041550154557,
+      "branch": 0.36514867394,
+      "dependency": 0.0,
+      "dram": 0.00037427786267,
+      "extra_uncovered": 0.0,
+      "flights": 8.792694071e-07,
+      "issue": 0.60132656496,
+      "l2": 7.9480639243e-06,
+      "l3": 4.7105419551e-05,
+      "lines": 0.0079157127673,
+      "random": 8.792694071e-07,
+      "serialized": 0.0,
+      "smt": 0.35861019877,
+      "uncovered": 8.792694071e-07
+    },
+    "vm": {
+      "backend": 0.043831258802,
+      "branch": 0.44951697321,
+      "dependency": 0.16479334165,
+      "dram": 0.0004312448116,
+      "extra_uncovered": 0.0,
+      "flights": 8.792694071e-07,
+      "issue": 0.3414182071,
+      "l2": 8.9744247673e-06,
+      "l3": 0.0,
+      "lines": 0.0079143598852,
+      "random": 8.792694071e-07,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "ht5_p1": {
+    "host_cpi": 0.27768320366,
+    "i9": {
+      "backend": 0.043543006521,
+      "branch": 0.1776140459,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 4.7754481665e-05,
+      "flights": 0.0,
+      "issue": 0.83054618341,
+      "l2": 0.067421949554,
+      "l3": 0.025768181099,
+      "lines": 0.0050963970687,
+      "random": 0.0,
+      "serialized": 0.022410076828,
+      "smt": 0.0,
+      "uncovered": 0.00050745803004
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.1448933665,
+        "smt": 1.9362039909
+      },
+      "cal5-packets": {
+        "i9": 1.067118998,
+        "smt": 1.992112173
+      },
+      "cal5-prose": {
+        "i9": 1.2680545547,
+        "smt": 2.3521936822
+      }
+    },
+    "smt": {
+      "backend": 0.042592222479,
+      "branch": 0.17373575145,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.00050837918248,
+      "flights": 0.0,
+      "issue": 0.81241077843,
+      "l2": 0.12707390115,
+      "l3": 0.2773534267,
+      "lines": 0.012228613748,
+      "random": 0.0,
+      "serialized": 0.05388976811,
+      "smt": 0.55894609281,
+      "uncovered": 0.0055839048762
+    },
+    "vm": {
+      "backend": 0.062881445056,
+      "branch": 0.23178937728,
+      "dependency": 0.040575107521,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.57739977002,
+      "l2": 0.087286329488,
+      "l3": 6.7970629894e-05,
+      "lines": 0.0024979714856,
+      "random": 0.0,
+      "serialized": 0.025038596197,
+      "smt": 0.0,
+      "uncovered": 5.2792147702e-07
+    }
+  },
+  "ht5_replay": {
+    "host_cpi": 0.18537515552,
+    "i9": {
+      "backend": 0.073696038626,
+      "branch": 0.12310337006,
+      "dependency": 0.0,
+      "dram": 2.7875540358e-05,
+      "extra_uncovered": 8.3662702582e-06,
+      "flights": 6.577305223e-08,
+      "issue": 1.2215978471,
+      "l2": 0.059416203519,
+      "l3": 0.0042751629641,
+      "lines": 0.0048271265718,
+      "random": 6.577305223e-08,
+      "serialized": 0.0067298831326,
+      "smt": 0.0,
+      "uncovered": 8.014946723e-05
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.4387349238,
+        "smt": 2.6066433998
+      },
+      "cal5-prose": {
+        "i9": 1.5254980718,
+        "smt": 3.0464767682
+      }
+    },
+    "smt": {
+      "backend": 0.073696038626,
+      "branch": 0.12310337006,
+      "dependency": 0.0,
+      "dram": 2.7875540358e-05,
+      "extra_uncovered": 1.1939929526e-05,
+      "flights": 6.577305223e-08,
+      "issue": 1.2215978471,
+      "l2": 0.23930945717,
+      "l3": 0.097612067679,
+      "lines": 0.0081502267575,
+      "random": 6.577305223e-08,
+      "serialized": 0.0011518489423,
+      "smt": 1.0712134279,
+      "uncovered": 0.0018300016363
+    },
+    "vm": {
+      "backend": 0.046214066127,
+      "branch": 0.13562383653,
+      "dependency": 0.0,
+      "dram": 3.2262203082e-05,
+      "extra_uncovered": 1.3266177975e-06,
+      "flights": 6.577305223e-08,
+      "issue": 0.74880242034,
+      "l2": 0.068011561731,
+      "l3": 0.001315853073,
+      "lines": 0.0022146503202,
+      "random": 6.577305223e-08,
+      "serialized": 0.0074488741653,
+      "smt": 0.0,
+      "uncovered": 1.06863995e-05
+    }
+  },
+  "ht5_tail": {
+    "host_cpi": 0.29403251599,
+    "i9": {
+      "backend": 0.047900789461,
+      "branch": 0.24823918009,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 8.8438692804e-05,
+      "flights": 0.0,
+      "issue": 0.81008872216,
+      "l2": 0.052246869074,
+      "l3": 0.010222586475,
+      "lines": 0.0014690211511,
+      "random": 0.0,
+      "serialized": 0.017765033897,
+      "smt": 0.0,
+      "uncovered": 0.00019164997138
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.1046613749,
+        "smt": 1.81376738
+      },
+      "cal5-prose": {
+        "i9": 1.2327349196,
+        "smt": 2.2304396954
+      }
+    },
+    "smt": {
+      "backend": 0.047900789461,
+      "branch": 0.24823918009,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0002625700161,
+      "flights": 0.0,
+      "issue": 0.81008872216,
+      "l2": 0.17866902284,
+      "l3": 0.17345357889,
+      "lines": 0.006809803839,
+      "random": 0.0,
+      "serialized": 0.050639668604,
+      "smt": 0.56375224427,
+      "uncovered": 0.0032518554389
+    },
+    "vm": {
+      "backend": 0.09236490614,
+      "branch": 0.28099314785,
+      "dependency": 0.043862221427,
+      "dram": 0.0,
+      "extra_uncovered": 2.9935242945e-06,
+      "flights": 0.0,
+      "issue": 0.5206133694,
+      "l2": 0.060139039074,
+      "l3": 0.0020273161022,
+      "lines": 0.00032586364067,
+      "random": 0.0,
+      "serialized": 0.01694655992,
+      "smt": 0.0,
+      "uncovered": 1.646438362e-05
+    }
+  },
+  "ht5_win": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "ht6_p1": {
+    "host_cpi": 0.27747163227,
+    "i9": {
+      "backend": 0.042700799464,
+      "branch": 0.17690052838,
+      "dependency": 0.0,
+      "dram": 1.4087995442e-05,
+      "extra_uncovered": 0.00010369565815,
+      "flights": 3.5720182845e-08,
+      "issue": 0.81272051644,
+      "l2": 0.065061665322,
+      "l3": 0.037061653399,
+      "lines": 0.0043775422906,
+      "random": 3.5720182845e-08,
+      "serialized": 0.02844079538,
+      "smt": 0.0,
+      "uncovered": 0.00074664218808
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.134459251,
+        "smt": 1.9144474154
+      },
+      "cal5-packets": {
+        "i9": 1.0882829318,
+        "smt": 2.0725551606
+      },
+      "cal5-prose": {
+        "i9": 1.2492314213,
+        "smt": 2.379070729
+      }
+    },
+    "smt": {
+      "backend": 0.043925619927,
+      "branch": 0.18197470474,
+      "dependency": 0.0,
+      "dram": 1.4492092446e-05,
+      "extra_uncovered": 0.00054375868612,
+      "flights": 3.5720182845e-08,
+      "issue": 0.83603241532,
+      "l2": 0.13455814688,
+      "l3": 0.29158114651,
+      "lines": 0.011665415102,
+      "random": 3.5720182845e-08,
+      "serialized": 0.050771607401,
+      "smt": 0.58446863517,
+      "uncovered": 0.0057103835737
+    },
+    "vm": {
+      "backend": 0.065889188218,
+      "branch": 0.22664553071,
+      "dependency": 0.058049965562,
+      "dram": 1.7880089935e-05,
+      "extra_uncovered": 0.0,
+      "flights": 3.5720182845e-08,
+      "issue": 0.5641499045,
+      "l2": 0.085241378855,
+      "l3": 6.1520606857e-06,
+      "lines": 0.001487871129,
+      "random": 3.5720182845e-08,
+      "serialized": 0.027110985355,
+      "smt": 0.0,
+      "uncovered": 4.8959234253e-08
+    }
+  },
+  "ht6_replay": {
+    "host_cpi": 0.18689496822,
+    "i9": {
+      "backend": 0.049270978921,
+      "branch": 0.12385266174,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 7.8447783615e-06,
+      "flights": 0.0,
+      "issue": 1.2158360746,
+      "l2": 0.055864990894,
+      "l3": 0.0045167580881,
+      "lines": 0.0045526596789,
+      "random": 0.0,
+      "serialized": 0.0063457835331,
+      "smt": 0.0,
+      "uncovered": 8.4678819827e-05
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.4145752818,
+        "smt": 2.626790627
+      },
+      "cal5-prose": {
+        "i9": 1.4841076468,
+        "smt": 3.0407991929
+      }
+    },
+    "smt": {
+      "backend": 0.049270978921,
+      "branch": 0.12385266174,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 9.1202339864e-06,
+      "flights": 0.0,
+      "issue": 1.2158360746,
+      "l2": 0.22173718235,
+      "l3": 0.108468512,
+      "lines": 0.0081380889911,
+      "random": 0.0,
+      "serialized": 0.00092669665679,
+      "smt": 1.1146295003,
+      "uncovered": 0.0020335349835
+    },
+    "vm": {
+      "backend": 0.042536174542,
+      "branch": 0.13113810067,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 4.0736584312e-07,
+      "flights": 0.0,
+      "issue": 0.76144031544,
+      "l2": 0.064069135592,
+      "l3": 0.0008162737596,
+      "lines": 0.0010085229955,
+      "random": 0.0,
+      "serialized": 0.0069379719277,
+      "smt": 0.0,
+      "uncovered": 6.6291804727e-06
+    }
+  },
+  "ht6_tail": {
+    "host_cpi": 0.31235015672,
+    "i9": {
+      "backend": 0.040975737883,
+      "branch": 0.22957790625,
+      "dependency": 0.0035192120956,
+      "dram": 0.0,
+      "extra_uncovered": 0.00015112483265,
+      "flights": 0.0,
+      "issue": 0.80076249195,
+      "l2": 0.050305812461,
+      "l3": 0.014242053296,
+      "lines": 0.0014572873949,
+      "random": 0.0,
+      "serialized": 0.017725045233,
+      "smt": 0.0,
+      "uncovered": 0.00025033157704
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.1393832139,
+        "smt": 1.8886287945
+      },
+      "cal5-packets": {
+        "i9": 1.0875816651,
+        "smt": 1.51922643
+      },
+      "cal5-prose": {
+        "i9": 1.2303848921,
+        "smt": 2.1754936163
+      }
+    },
+    "smt": {
+      "backend": 0.041460155264,
+      "branch": 0.23229198863,
+      "dependency": 0.0035608164107,
+      "dram": 0.0,
+      "extra_uncovered": 0.00022798054338,
+      "flights": 0.0,
+      "issue": 0.81022914928,
+      "l2": 0.16212761562,
+      "l3": 0.10508745275,
+      "lines": 0.0048736160754,
+      "random": 0.0,
+      "serialized": 0.048978181249,
+      "smt": 0.53387161658,
+      "uncovered": 0.0018255332717
+    },
+    "vm": {
+      "backend": 0.048264310346,
+      "branch": 0.26828555484,
+      "dependency": 0.089493769481,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.53289950204,
+      "l2": 0.061056863295,
+      "l3": 0.0,
+      "lines": 0.00033040036943,
+      "random": 0.0,
+      "serialized": 0.015744002628,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "ht6_win": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "lut3": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "lut5": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "m0_p1": {
+    "host_cpi": 0.41589465672,
+    "i9": {
+      "backend": 0.088409273566,
+      "branch": 0.21687089833,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.00026326405893,
+      "flights": 0.0,
+      "issue": 0.64247097901,
+      "l2": 0.072306618632,
+      "l3": 0.035640037931,
+      "lines": 0.004123403948,
+      "random": 0.0,
+      "serialized": 0.028940617485,
+      "smt": 0.0,
+      "uncovered": 0.00056632512772
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 0.98809202391,
+        "smt": 1.4970391009
+      },
+      "cal5-packets": {
+        "i9": 1.1117045697,
+        "smt": 1.3568228063
+      },
+      "cal5-prose": {
+        "i9": 1.0556978075,
+        "smt": 1.8655309977
+      }
+    },
+    "smt": {
+      "backend": 0.079914584653,
+      "branch": 0.19603314295,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.00031188818661,
+      "flights": 0.0,
+      "issue": 0.58073999896,
+      "l2": 0.13311160085,
+      "l3": 0.18718996687,
+      "lines": 0.0082245085087,
+      "random": 0.0,
+      "serialized": 0.06155952355,
+      "smt": 0.32004980666,
+      "uncovered": 0.0032906524596
+    },
+    "vm": {
+      "backend": 0.10713666837,
+      "branch": 0.24997847215,
+      "dependency": 0.09362463803,
+      "dram": 0.0,
+      "extra_uncovered": 0.0002425408245,
+      "flights": 0.0,
+      "issue": 0.4193283317,
+      "l2": 0.082153331576,
+      "l3": 0.047778558177,
+      "lines": 0.0035911289841,
+      "random": 0.0,
+      "serialized": 0.048347822755,
+      "smt": 0.0,
+      "uncovered": 0.00033384465163
+    }
+  },
+  "m0_resolve": {
+    "host_cpi": 0.53261650405,
+    "i9": {
+      "backend": 0.024809012112,
+      "branch": 0.048121493436,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 8.2832488429e-05,
+      "flights": 0.0,
+      "issue": 0.91094181746,
+      "l2": 0.012440785068,
+      "l3": 0.017734101951,
+      "lines": 0.0036547808497,
+      "random": 0.0,
+      "serialized": 0.0068934096609,
+      "smt": 0.0,
+      "uncovered": 0.00032792380509
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.01404721,
+        "smt": 1.9182002327
+      },
+      "cal5-packets": {
+        "i9": 0.96276843737,
+        "smt": 1.4828358964
+      },
+      "cal5-prose": {
+        "i9": 1.0236135711,
+        "smt": 1.9373182446
+      }
+    },
+    "smt": {
+      "backend": 0.025434805694,
+      "branch": 0.04933533144,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 9.5346930787e-05,
+      "flights": 0.0,
+      "issue": 0.93391981997,
+      "l2": 0.037354822021,
+      "l3": 0.052408192277,
+      "lines": 0.0053377209922,
+      "random": 0.0,
+      "serialized": 0.010946186095,
+      "smt": 0.81974726132,
+      "uncovered": 0.00094524408971
+    },
+    "vm": {
+      "backend": 0.10731265885,
+      "branch": 0.050162623814,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 4.8089221707e-06,
+      "flights": 0.0,
+      "issue": 0.82518561957,
+      "l2": 0.016624877584,
+      "l3": 0.00071422018656,
+      "lines": 0.0015539102337,
+      "random": 0.0,
+      "serialized": 0.0049341517447,
+      "smt": 0.0,
+      "uncovered": 5.693216767e-06
+    }
+  },
+  "m0_win": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "m1_p1": {
+    "host_cpi": 0.41589465672,
+    "i9": {
+      "backend": 0.088409273566,
+      "branch": 0.21687089833,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.00026326405893,
+      "flights": 0.0,
+      "issue": 0.64247097901,
+      "l2": 0.072306618632,
+      "l3": 0.035640037931,
+      "lines": 0.004123403948,
+      "random": 0.0,
+      "serialized": 0.028940617485,
+      "smt": 0.0,
+      "uncovered": 0.00056632512772
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "proxy": "m0_p1",
+    "ratios": {
+      "cal5-index": {
+        "i9": 0.98809202391,
+        "smt": 1.4970391009
+      },
+      "cal5-packets": {
+        "i9": 1.1117045697,
+        "smt": 1.3568228063
+      },
+      "cal5-prose": {
+        "i9": 1.0556978075,
+        "smt": 1.8655309977
+      }
+    },
+    "smt": {
+      "backend": 0.079914584653,
+      "branch": 0.19603314295,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.00031188818661,
+      "flights": 0.0,
+      "issue": 0.58073999896,
+      "l2": 0.13311160085,
+      "l3": 0.18718996687,
+      "lines": 0.0082245085087,
+      "random": 0.0,
+      "serialized": 0.06155952355,
+      "smt": 0.32004980666,
+      "uncovered": 0.0032906524596
+    },
+    "vm": {
+      "backend": 0.10713666837,
+      "branch": 0.24997847215,
+      "dependency": 0.09362463803,
+      "dram": 0.0,
+      "extra_uncovered": 0.0002425408245,
+      "flights": 0.0,
+      "issue": 0.4193283317,
+      "l2": 0.082153331576,
+      "l3": 0.047778558177,
+      "lines": 0.0035911289841,
+      "random": 0.0,
+      "serialized": 0.048347822755,
+      "smt": 0.0,
+      "uncovered": 0.00033384465163
+    }
+  },
+  "m1_p2": {
+    "host_cpi": 0.38185926234,
+    "i9": {
+      "backend": 0.10167080759,
+      "branch": 0.21661425983,
+      "dependency": 0.018677178339,
+      "dram": 0.0,
+      "extra_uncovered": 2.839598913e-08,
+      "flights": 0.0,
+      "issue": 0.66654364889,
+      "l2": 0.04606817047,
+      "l3": 0.0003194413113,
+      "lines": 0.0012557190125,
+      "random": 0.0,
+      "serialized": 0.0082567398067,
+      "smt": 0.0,
+      "uncovered": 5.3100499674e-06
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "proxy": "bce",
+    "ratios": {
+      "cal5-index": {
+        "i9": 0.99617822324,
+        "smt": 1.4974621879
+      },
+      "cal5-packets": {
+        "i9": 1.1440130281,
+        "smt": 1.3807056574
+      },
+      "cal5-prose": {
+        "i9": 1.0498935064,
+        "smt": 1.8169447796
+      }
+    },
+    "smt": {
+      "backend": 0.094256592531,
+      "branch": 0.20081793888,
+      "dependency": 0.017315168729,
+      "dram": 0.0,
+      "extra_uncovered": 2.3000751196e-05,
+      "flights": 0.0,
+      "issue": 0.61793679626,
+      "l2": 0.14781775132,
+      "l3": 0.052715653135,
+      "lines": 0.0036827894143,
+      "random": 0.0,
+      "serialized": 0.040245076073,
+      "smt": 0.36660228707,
+      "uncovered": 0.00094521729019
+    },
+    "vm": {
+      "backend": 0.20188190525,
+      "branch": 0.24826929642,
+      "dependency": 0.065867780382,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.43261577281,
+      "l2": 0.05136524515,
+      "l3": 0.0,
+      "lines": 0.0012226550057,
+      "random": 0.0,
+      "serialized": 0.0093777860844,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "m1_win": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "m3_p1": {
+    "host_cpi": 0.33109712984,
+    "i9": {
+      "backend": 0.063959144005,
+      "branch": 0.19134186466,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 1.9335293004e-05,
+      "flights": 0.0,
+      "issue": 0.79500543259,
+      "l2": 0.084939255728,
+      "l3": 0.018747356691,
+      "lines": 0.0040320824097,
+      "random": 0.0,
+      "serialized": 0.013206630462,
+      "smt": 0.0,
+      "uncovered": 0.00032644712073
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.1539930537,
+        "smt": 1.8298839341
+      },
+      "cal5-packets": {
+        "i9": 1.11789648,
+        "smt": 1.6556419203
+      },
+      "cal5-prose": {
+        "i9": 1.2909134715,
+        "smt": 2.2187882224
+      }
+    },
+    "smt": {
+      "backend": 0.061127031405,
+      "branch": 0.1828692418,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.00016990526783,
+      "flights": 0.0,
+      "issue": 0.7502242213,
+      "l2": 0.14255080626,
+      "l3": 0.19700224402,
+      "lines": 0.0098311701353,
+      "random": 0.0,
+      "serialized": 0.054439514708,
+      "smt": 0.49611038936,
+      "uncovered": 0.0036591135757
+    },
+    "vm": {
+      "backend": 0.041855074699,
+      "branch": 0.21863957664,
+      "dependency": 0.090767833869,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.54831007667,
+      "l2": 0.10042743812,
+      "l3": 0.0,
+      "lines": 0.0019781303975,
+      "random": 0.0,
+      "serialized": 0.013140682051,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "m3_replay": {
+    "host_cpi": 0.18624174323,
+    "i9": {
+      "backend": 0.060159358827,
+      "branch": 0.13911958441,
+      "dependency": 0.0,
+      "dram": 5.9600591405e-05,
+      "extra_uncovered": 9.9014406809e-06,
+      "flights": 1.4069407513e-07,
+      "issue": 1.1863744253,
+      "l2": 0.059441634744,
+      "l3": 0.002117742292,
+      "lines": 0.0051262764767,
+      "random": 1.4069407513e-07,
+      "serialized": 0.01251111875,
+      "smt": 0.0,
+      "uncovered": 3.9717773091e-05
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.3980719322,
+        "smt": 2.5000372815
+      },
+      "cal5-prose": {
+        "i9": 1.4964727601,
+        "smt": 2.9954006815
+      }
+    },
+    "smt": {
+      "backend": 0.060118288738,
+      "branch": 0.13900207954,
+      "dependency": 0.0,
+      "dram": 5.9561972161e-05,
+      "extra_uncovered": 9.6751597086e-05,
+      "flights": 1.4069407513e-07,
+      "issue": 1.1855616766,
+      "l2": 0.1932914972,
+      "l3": 0.087498584218,
+      "lines": 0.0085279755666,
+      "random": 1.4069407513e-07,
+      "serialized": 0.074084953617,
+      "smt": 1.0821872932,
+      "uncovered": 0.0016420908365
+    },
+    "vm": {
+      "backend": 0.043940108933,
+      "branch": 0.1537011283,
+      "dependency": 0.0,
+      "dram": 6.894040364e-05,
+      "extra_uncovered": 3.2775743761e-06,
+      "flights": 1.4069407513e-07,
+      "issue": 0.73336840429,
+      "l2": 0.067662816424,
+      "l3": 0.0012586016553,
+      "lines": 0.0010548663468,
+      "random": 1.4069407513e-07,
+      "serialized": 0.014089606199,
+      "smt": 0.0,
+      "uncovered": 1.0231593987e-05
+    }
+  },
+  "m3_win": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "master": {
+    "host_cpi": 0.31191896197,
+    "i9": {
+      "backend": 0.097680631343,
+      "branch": 0.25544508151,
+      "dependency": 0.0,
+      "dram": 0.0021252869056,
+      "extra_uncovered": 2.0660117616e-06,
+      "flights": 4.7686047298e-06,
+      "issue": 0.67788048244,
+      "l2": 0.04804570815,
+      "l3": 0.00029387807414,
+      "lines": 0.001525124107,
+      "random": 7.6862378869e-06,
+      "serialized": 0.0092686855915,
+      "smt": 0.0,
+      "uncovered": 5.2391907229e-06
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.0814710684,
+        "smt": 1.6442427584
+      },
+      "cal5-packets": {
+        "i9": 1.0380209572,
+        "smt": 1.3086118591
+      },
+      "cal5-prose": {
+        "i9": 1.2130133068,
+        "smt": 2.0738039641
+      }
+    },
+    "smt": {
+      "backend": 0.095985401343,
+      "branch": 0.25101187751,
+      "dependency": 0.0,
+      "dram": 0.002088402929,
+      "extra_uncovered": 3.0368482753e-05,
+      "flights": 4.2039015381e-06,
+      "issue": 0.66611598712,
+      "l2": 0.16727244435,
+      "l3": 0.064726015217,
+      "lines": 0.0043395557937,
+      "random": 4.2980187368e-06,
+      "serialized": 0.041027457718,
+      "smt": 0.39704262991,
+      "uncovered": 0.0011743002871
+    },
+    "vm": {
+      "backend": 0.17949539198,
+      "branch": 0.2946987985,
+      "dependency": 0.0,
+      "dram": 0.0019907476984,
+      "extra_uncovered": 2.5401783954e-06,
+      "flights": 3.7333155451e-06,
+      "issue": 0.46718235047,
+      "l2": 0.056368141853,
+      "l3": 0.00026456950143,
+      "lines": 0.0014965539199,
+      "random": 5.2078183234e-06,
+      "serialized": 0.0099899434768,
+      "smt": 0.0,
+      "uncovered": 1.9764611709e-06
+    }
+  },
+  "refill": {
+    "host_cpi": null,
+    "i9": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [],
+    "smt": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.0,
+      "uncovered": 0.0
+    },
+    "vm": {
+      "backend": 0.0,
+      "branch": 0.0,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.0,
+      "l2": 0.0,
+      "l3": 0.0,
+      "lines": 0.0,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "stored3": {
+    "host_cpi": 0.15410575724,
+    "i9": {
+      "backend": 0.056675759183,
+      "branch": 0.00061887162583,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.6222971795,
+      "l2": 4.8043204687e-05,
+      "l3": 0.0,
+      "lines": 0.00087372191165,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "proxy": "stored5",
+    "ratios": {
+      "cal5-packets": {
+        "i9": 1.6794490553,
+        "smt": 3.4385158919
+      },
+      "cal5-prose": {
+        "i9": 1.6798306517,
+        "smt": 3.4384882322
+      }
+    },
+    "smt": {
+      "backend": 0.056675759183,
+      "branch": 0.00061887162583,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.6222971795,
+      "l2": 4.8043204687e-05,
+      "l3": 3.6942240343e-05,
+      "lines": 0.00091042992812,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.7588252663,
+      "uncovered": 6.9258199199e-07
+    },
+    "vm": {
+      "backend": 0.031526211604,
+      "branch": 0.00075517664141,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.96766412158,
+      "l2": 5.4490177477e-05,
+      "l3": 0.0,
+      "lines": 0.0007906368554,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "stored5": {
+    "host_cpi": 0.15410575724,
+    "i9": {
+      "backend": 0.056675759183,
+      "branch": 0.00061887162583,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.6222971795,
+      "l2": 4.8043204687e-05,
+      "l3": 0.0,
+      "lines": 0.00087372191165,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    },
+    "inputs": [
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-packets": {
+        "i9": 1.6794490553,
+        "smt": 3.4385158919
+      },
+      "cal5-prose": {
+        "i9": 1.6798306517,
+        "smt": 3.4384882322
+      }
+    },
+    "smt": {
+      "backend": 0.056675759183,
+      "branch": 0.00061887162583,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.6222971795,
+      "l2": 4.8043204687e-05,
+      "l3": 3.6942240343e-05,
+      "lines": 0.00091042992812,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.7588252663,
+      "uncovered": 6.9258199199e-07
+    },
+    "vm": {
+      "backend": 0.031526211604,
+      "branch": 0.00075517664141,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.96766412158,
+      "l2": 5.4490177477e-05,
+      "l3": 0.0,
+      "lines": 0.0007906368554,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 0.0
+    }
+  },
+  "stored6": {
+    "host_cpi": 0.21509225426,
+    "i9": {
+      "backend": 0.079844778349,
+      "branch": 0.0026834081861,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.1618662386,
+      "l2": 0.00014066252588,
+      "l3": 3.2063770304e-05,
+      "lines": 0.0034551039936,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 6.0128046518e-07
+    },
+    "inputs": [
+      "cal5-index",
+      "cal5-packets",
+      "cal5-prose"
+    ],
+    "ratios": {
+      "cal5-index": {
+        "i9": 1.2467885924,
+        "smt": 2.4492676376
+      },
+      "cal5-packets": {
+        "i9": 1.2445671514,
+        "smt": 2.4434376496
+      },
+      "cal5-prose": {
+        "i9": 1.2433645327,
+        "smt": 2.4442258671
+      }
+    },
+    "smt": {
+      "backend": 0.079819492451,
+      "branch": 0.0026825583824,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 1.1614982893,
+      "l2": 0.00014061797972,
+      "l3": 0.00033656296891,
+      "lines": 0.003471793406,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 1.199748346,
+      "uncovered": 6.3134448844e-06
+    },
+    "vm": {
+      "backend": 0.1378416128,
+      "branch": 0.00330694231,
+      "dependency": 0.0,
+      "dram": 0.0,
+      "extra_uncovered": 0.0,
+      "flights": 0.0,
+      "issue": 0.85863981284,
+      "l2": 0.00016268181759,
+      "l3": 4.8950228331e-05,
+      "lines": 0.0034336412517,
+      "random": 0.0,
+      "serialized": 0.0,
+      "smt": 0.0,
+      "uncovered": 3.9745818401e-07
+    }
+  }
+}
