@@ -39,7 +39,7 @@ bench-i9-w5 DRY="":
     dry="{{DRY}}"
     case "$dry" in "") flags=() ;; 1) flags=(--dry) ;; *) fail "DRY is 1 or nothing, not $dry" ;; esac
 
-    # 1. what is measured is W5's closure and the qualified W3, and what measures it is as reviewed
+    # 1. what is measured is the reviewed W5 and the qualified W3, and what measures it is as reviewed
     frozen=bench/i9-w5.frozen
     pin() { awk -v k="$1" '$1 == k {print $2}' "$frozen"; }
     machinery=$(pin machinery)
@@ -47,7 +47,7 @@ bench-i9-w5 DRY="":
     for k in w5 w3 cargo toolchain; do [[ $(pin $k) =~ ^[0-9a-f]{40}$ ]] || fail "$frozen pins no $k"; done
     [ -n "$dry" ] || [ "$(pin status)" = frozen ] || fail "this registration is a draft: its budget and review are not done"
     # (the objects themselves, so nothing else has to be fetched to compare them)
-    [ "$(git rev-parse HEAD:research/w5_candidate)" = "$(pin w5)" ] || fail "HEAD's W5 is not the closure's"
+    [ "$(git rev-parse HEAD:research/w5_candidate)" = "$(pin w5)" ] || fail "HEAD's W5 is not the reviewed one"
     [ "$(git rev-parse HEAD:research/integration_candidate)" = "$(pin w3)" ] || fail "HEAD's W3 is not the qualified one"
     [ "$(git rev-parse HEAD:.cargo)" = "$(pin cargo)" ] || fail "HEAD's .cargo is not the frozen one"
     [ "$(git rev-parse HEAD:rust-toolchain.toml)" = "$(pin toolchain)" ] || fail "HEAD's toolchain is not the frozen one"

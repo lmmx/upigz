@@ -240,12 +240,12 @@ class Child(unittest.TestCase):
             a, b = (re.search(re.escape(start) + ".*?(?=" + end + ")", t, re.DOTALL)[0] for t in text)
             self.assertEqual(a, b)
 
-    def test_the_new_crate_is_the_closures(self):
-        """The W5 crate is the closure head's tree, byte for byte."""
+    def test_the_new_crate_is_the_reviewed_one(self):
+        """The W5 crate is the closure's with its two distance checks fixed, byte for byte as reviewed."""
         tree = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD:research/w5_candidate"], capture_output=True, text=True)
         if tree.returncode:
             self.skipTest("not a git checkout")
-        self.assertEqual(tree.stdout.strip(), "4a3db0d41ede6dd1a1260af134e1beaee1aff94e")
+        self.assertEqual(tree.stdout.strip(), "61281ac5c0dbf10e52af9c8597740309fad7ae07")
 
 
 if __name__ == "__main__":
