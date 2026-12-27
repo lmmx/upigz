@@ -7,7 +7,7 @@ import unittest
 from .audit import profile_ledger
 from .engine import Context, Plan, Scenario, Work
 from .machine import machines, probes
-from .transfer import PARTS, microarchitecture, prices, project
+from .transfer import PARTS, microarchitecture, prices, project, transfer_omissions
 
 
 def example():
@@ -61,6 +61,25 @@ class TransferTests(unittest.TestCase):
         self.assertGreater(serial["wall_ns"], t)
         no_transfer = Context(self.i9, {"stage": p}, Scenario(transfer=0.)).run(plan)
         self.assertAlmostEqual(no_transfer["wall_ns"], 2000/self.i9["ghz"][0])
+
+    def test_traced_omissions_remove_proxies_and_sole_sources(self):
+        a, b = example(), example()
+        b["skl"]["chain"]["interval"] *= 3
+        trace = {"rows": [dict(corpus="cal5-prose", route="w3", profiles={"m3_p1": a, "find3": a}),
+                          dict(corpus="cal5-index", route="w3", profiles={"m3_p1": b})]}
+        center = prices(trace, self.vm, self.i9, complete=False)
+        folds = transfer_omissions(trace, self.vm, self.i9, center)
+        for removed, remaining in (("cal5-index", "cal5-prose"), ("cal5-prose", "cal5-index")):
+            for stage in ("m3_p1", "f6_p1"):
+                self.assertEqual(folds[removed][stage]["inputs"], [remaining])
+                self.assertEqual(folds[removed][stage]["i9"], folds[removed]["m3_p1"]["i9"])
+        for stage in ("find3", "dynamic3"):
+            missing = folds["cal5-prose"][stage]
+            self.assertTrue(missing["missing_after_omission"])
+            self.assertEqual(missing["inputs"], [])
+            self.assertEqual(missing["i9"], missing["vm"])
+        self.assertNotEqual(folds["cal5-prose"]["m3_p1"]["i9"], folds["cal5-index"]["m3_p1"]["i9"])
+        self.assertEqual(center["m3_p1"]["inputs"], ["cal5-index", "cal5-prose"])
 
     def test_trace_guards(self):
         item = dict(corpus="cal5-prose", route="w3", profiles={"m3_p1": example()})

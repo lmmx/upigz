@@ -29,7 +29,7 @@ bands. Use these perturbations in the simulator, including redispatch.
 
 | Source | Sensitivity |
 |---|---|
-| Calibration influence | Omit one complete calibration input, refit each hot service and reprice all cells, ten times. |
+| Calibration influence | Omit one complete calibration input, refit each hot service and reprice all cells, ten times. For a traced input also drop all its paths and recompute processor transfer. |
 | Calibration prediction error | For each of ten calibration inputs, apply that input's measured/predicted stage-total ratios from the omitted-input test jointly to the center. These scenarios cannot change the center. |
 | Frequency | 0.95 and 1.05 times the active clock. |
 | Prediction | 0.75 and 1.25 times branch losses. |
@@ -47,6 +47,12 @@ including a minimum allowance of −log(1−0.085). Exponentiating the symmetric
 log range covers at least ±8.5% and makes swapping A and B reciprocal.
 These are **sensitivity bands**. They have no guaranteed confidence level.
 The individual factors are stress assumptions chosen before evaluation.
+
+The three recomputed transfer sheets are in `transfer_omissions.json`.
+If an omitted input supplied the only trace of a symbol, that fold uses
+the untraced-service rule in [MODEL.md](MODEL.md), including for proxy
+users of the symbol. Nothing is borrowed from the omitted path. The
+seven inputs without traces affect only the hot-service fits.
 
 Predict A faster when the lower bound exceeds one. Predict B faster when
 the upper bound is below one. Otherwise abstain, including equality.

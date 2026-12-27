@@ -233,6 +233,31 @@ def service_ledger(root):
             yield result
 
 
+def verify_omissions(root):
+    services = read(root/"services.json")
+    center = read(root/"transfer.json")
+    folds = read(root/"transfer_omissions.json")
+    need(set(services["calibration"]) == set(price_inputs()) == set(services["leave_one_out"]),
+         "service fits disagree with the block audit")
+    need(set(folds) == {k for k, _ in JOBS}, "missing architectural omission")
+    summary = {}
+    for omitted, reduced in folds.items():
+        need(reduced.keys() == center.keys(), "missing service after a file omission")
+        neutral = []
+        for stage, full in center.items():
+            r = reduced[stage]
+            need(set(r["inputs"]) == set(full["inputs"])-{omitted}, "trace leaked into a fold")
+            if omitted not in full["inputs"]:
+                need(r == full, "omission changed an unrelated service")
+            if full["inputs"] and not r["inputs"]:
+                need(r["missing_after_omission"] and r["i9"] == r["vm"], "missing fallback")
+                neutral.append(stage)
+            same(sum(r["vm"][k] for k in PARTS), 1., "invalid omitted service normalization")
+        summary[omitted] = dict(removed_paths=sum(k == omitted for k, _ in JOBS),
+                                lost_coverage=sorted(neutral))
+    return summary
+
+
 def hot_ledger(services):
     """Unit costs and the range of coefficients on complete-file omissions."""
     for label, prices in sorted(services["cycles"].items()):
@@ -303,7 +328,7 @@ def trace_counts():
 
 def audit(dest, root=DEFAULT):
     dest.mkdir(parents=True)
-    info = {"calibration_traces": trace_counts()}
+    info = {"calibration_traces": trace_counts(), "transfer_omissions": verify_omissions(root)}
     machines = read(root/"machines.json")
     profiles = list(profile_ledger(read(EVIDENCE/"calibration/trace.json"), machines["vm"], machines["i9"]))
     need(len(profiles) == 3*info["calibration_traces"]["sampled_symbols"], "incomplete CPU decomposition")

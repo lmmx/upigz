@@ -15,7 +15,7 @@ from .inputs import PIN, read, write
 from .machine import machines, probes
 from .observe import need
 from .services import CAL, fit
-from .transfer import prices
+from .transfer import prices, transfer_omissions
 
 
 def freeze(path: Path):
@@ -28,13 +28,16 @@ def freeze(path: Path):
     need(trace["kernel_sha256"] == read(CAL/"calibration.json")["build"]["binaries"]["default"]["sha256"],
          "trace kernel and calibration differ")
     transfer = prices(trace, vm, i9)
+    folds = transfer_omissions(trace, vm, i9, transfer)
+    need(len(folds) == 3 and folds.keys() <= set(hot["calibration"]), "unexpected trace omissions")
     write(path/"services.json", precision(hot))
     write(path/"machines.json", precision(dict(vm=vm, i9=i9, probes=raw)))
     write(path/"transfer.json", precision(transfer))
+    write(path/"transfer_omissions.json", precision(folds))
     obs = features()
     for name in (*STUDIES, "i9"):
         grid, target = (physical(), i9) if name == "i9" else (experiment(name), vm)
-        summary = predict(path/name, grid, target, hot, transfer, obs)
+        summary = predict(path/name, grid, target, hot, transfer, obs, folds)
         print(name, summary["cells"], summary["directions"], flush=True)
     need(before == inputs(), "inputs changed during repricing")
     seal = dict(schema=SCHEMA, source_pin=PIN, calibration=hot["calibration"],

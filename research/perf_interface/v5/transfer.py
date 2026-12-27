@@ -155,3 +155,21 @@ def prices(trace, vm, i9, complete=True):
         need(math.isclose(sum(x["vm"][k] for k in PARTS), 1.), "host cycle double-count")
         need(all(min(v.values()) >= 0 for v in (x["vm"], x["i9"], x["smt"])), "negative price")
     return book
+
+
+def transfer_omissions(trace, vm, i9, central):
+    """Recompute the architecture projection in every fold that removes a traced input."""
+    sheets = {}
+    for omitted in sorted({r["corpus"] for r in trace["rows"]}):
+        remaining = {"rows": [r for r in trace["rows"] if r["corpus"] != omitted]}
+        reduced = prices(remaining, vm, i9, complete=False)
+        need(reduced.keys() <= central.keys(), "unexpected service after omission")
+        for name, row in central.items():
+            if name not in reduced:
+                # The sole observation of this symbol was omitted. Apply the
+                # same cycle-neutral assumption as for other untraced symbols.
+                reduced[name] = {**none_profile(), "missing_after_omission": True}
+            need(set(reduced[name]["inputs"]) == set(row["inputs"])-{omitted},
+                 "removed trace survived in an architectural price")
+        sheets[omitted] = reduced
+    return sheets
