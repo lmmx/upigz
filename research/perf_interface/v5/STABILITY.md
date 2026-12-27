@@ -83,3 +83,40 @@ such as exactness and A/A qualification.
   candidates with several opponents, the span is the largest divided
   by the smallest panel median, less one. Neither diagnostic changes
   the forecasts or creates an extra trial.
+
+## Output identities and measurement conditions
+
+The second reader also links **288 W3, 486 W6 and 316 VM** exactness
+records to the sealed decoded digests and lengths. The short output
+hash must match again in every timed process, including replicas.
+On W6 and the VM, verify the reported path and, where available,
+surviving chunks, false-positive recoveries and direct C0 against the
+prediction. The W3 archived child lacks those extra fields. The W6
+receipt has 324 high-thread W6 checks including same-arm replicas.
+The VM has 56 high-thread and two direct W6 checks. No route or chunk
+counter differed. One VM quota event of 1,479 µs affected only the
+JCC A/A process at step 591. Every observation is retained.
+
+The [physical runner](https://github.com/lmmx/upigz/blob/15649f7fc58b0f9084284c0b9db5b4b7fe17ee64/bench/physical/run.py#L248-L273)
+samples the cumulative sum of kernel core throttle counters at the end
+of a batch. Mark the later batch when this sum increases between
+consecutive samples, in archive order. The first batch has no baseline.
+A mark can include inter-batch activity and warmups. The increment
+is neither elapsed throttled time nor a count of affected decodes.
+
+| Archive | Transitions | Sum of increments | Marked batches | Panels touched | Matched omissions | Median / max ratio move | Sign flips | Called flips |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Primary W3 | 468 | 172 | 20 | 14 | 76 | 0.038% / 0.340% | 0 | 0 |
+| W6 | 494 | 104 | 19 | 17 | 68 | 0.116% / 5.161% | 2 | 0 |
+
+Each omission here removes just one marked batch in both alternatives
+when calculating that layout and boundary's ratio. A batch can enter
+several such comparisons. Neither archive had a called sign flip.
+Of 28 ten-thread W6 stream comparisons against W3 or W5 high, four
+were on panels with at least one marked batch. Only two of the 13
+wrong central signs were among those four. The package temperature
+readings peaked at 89 °C in both archives.
+
+These are post-freeze checks of the existing omission analysis.
+They cannot exclude clock effects within a batch or attribute
+the misses to temperature. The full score includes all batches.

@@ -70,6 +70,7 @@ function measurements(study, trials, plan, model) {
     const lookup = new Map(plan?.panels.map((p, i) => [panelName(p), i]));
     if (!vm) check(lookup.size === plan.panels.length, "ambiguous registration");
     const series = new Map();
+    const quota = [];
     let processes = 0, replicas = 0, api = 0;
     for (const r of trials) {
         const s = vm ? r.result : r;
@@ -82,6 +83,9 @@ function measurements(study, trials, plan, model) {
             const input = plan.corpora[p.corpus];
             check(s.hash === input.hash && s.out_bytes === input.raw_bytes, "invalid output");
         } else {
+            if (r.quota.nr_throttled !== 0) {
+                quota.push({key: r.key, layout: r.layout, aa: r.aa, step: r.step, ...r.quota});
+            }
             check(r.step === processes && r.block >= 0 && r.block < 12, "bad trial order");
         }
         const label = vm ? r.key : endpoint(plan, p, role);
@@ -111,7 +115,7 @@ function measurements(study, trials, plan, model) {
     const expected = { vm: [4080, 288], w3: [67536, 22512], w6: [71280, 23760] };
     const [count, aa] = expected[study];
     check(count === processes && aa === replicas, "wrong sample size");
-    return {series, counts: {processes, replicas, api}};
+    return {series, quota, counts: {processes, replicas, api}};
 }
 
 function summarizeArm(arm, inclusive) {
@@ -440,17 +444,123 @@ function summarize(study, counts, walls, measured, scenarios) {
     return result;
 }
 
+
+// Link every checked output to its pinned input, the decoded SHA-256
+// and one observed panel/role. Keep the original process hashes as a
+// second check on the timed runs. W3's old child has no path fields.
+function exactness(study, plan, series, paths, checks, inputs) {
+    const lookup = new Map(plan?.panels.map((p, i) => [panelName(p), i]));
+    const seen = new Set(), geometry = [];
+    for (const row of checks) {
+        const vm = study === "vm";
+        const i = vm ? 0 : lookup.get(row.panel);
+        const [role, suffix] = vm ? [] : row.arm.split("-");
+        if (!vm) {
+            check(i !== undefined && ["cand", "same", "ctrl"].includes(role) &&
+                ["D", "J"].includes(suffix) && row.termination === "success", "invalid exactness arm");
+        }
+        const layout = vm ? row.layout : layouts[Number(suffix === "J")];
+        const label = vm ? row.key : endpoint(plan, plan.panels[i], role);
+        const key = code(i, label, layout, role === "same");
+        const s = series.get(key);
+        check(s && !seen.has(key), "unmatched or duplicate exactness record");
+        seen.add(key);
+        const record = vm ? row.result : row;
+        const [name, decoder, , , boundary] = label.split("/");
+        const expected = inputs[name];
+        check(record.sha256 === expected.raw_sha256 && record.out_bytes === expected.raw_bytes,
+            "wrong decoded SHA-256 or length");
+        for (const replicate of vm ? [s, series.get(code(i, label, layout, true))] : [s]) {
+            if (!replicate) continue;
+            for (const chunk of replicate.chunks) {
+                for (const trial of chunk.values()) {
+                    check(trial.hash === record.hash && trial.out_bytes === record.out_bytes,
+                        "inconsistent timed output");
+                }
+            }
+        }
+        if (study === "w3") continue;
+        const path = paths.get(label);
+        if (decoder === "w6_retained") {
+            const high = path.path === decoder;
+            const route = {w6_retained: "HighThread", w5_direct_1t: "Direct1t",
+                w5_split_direct_2t: "SplitDirect2t"}[path.path];
+            check(route && record.path === route &&
+                record.chunks_kept === (high ? path.input.surviving : 0) &&
+                record.fp_recoveries === (high ? path.input.rejected : 0) &&
+                record.direct_c0 === Number(high && boundary === "streaming"), "W6 path mismatch");
+            geometry.push(route);
+        } else {
+            check(record.path === decoder, "wrong control path");
+        }
+    }
+    const expected = {w3: 288, w6: 486, vm: 316}[study];
+    check(seen.size === expected && seen.size === [...series.values()].filter(
+        arm => study !== "vm" || !arm.same).length, "incomplete exactness records");
+    return {outputs: seen.size, w6_routes: split(geometry, name => name, rows => rows.length)};
+}
+
+// Each cumulative reading is taken after the batch. Differences can
+// include activity between batches. There is no baseline for batch zero.
+function temperatures(plan, batches, measured) {
+    const lookup = new Map(plan.panels.map((p, i) => [panelName(p), i]));
+    const marked = plan.panels.map(() => []);
+    const seen = new Set();
+    let previous, increments = 0, peak = -Infinity;
+    for (const r of batches) {
+        const i = lookup.get(r.panel);
+        const id = code(i, r.index);
+        check(i !== undefined && Number.isInteger(r.index) &&
+            r.index >= 0 && r.index < plan.panels[i].batches && !seen.has(id),
+            "unregistered or repeated batch");
+        seen.add(id);
+        check(Number.isInteger(r.core_throttles) && r.core_throttles >= 0, "bad throttle count");
+        if (r.package_c !== null) peak = Math.max(peak, r.package_c);
+        if (previous) {
+            const delta = r.core_throttles - previous.core_throttles;
+            check(delta >= 0 && r.at > previous.at, "batch counters out of order");
+            if (delta > 0) marked[i].push(r.index);
+            increments += delta;
+        }
+        previous = r;
+    }
+    check(seen.size === plan.panels.reduce((n, p) => n + p.batches, 0), "missing batch");
+    function details(rows) {
+        const touched = rows.filter(r => marked[r.a.i].length > 0);
+        const missed = rows.filter(r => !r.hit);
+        const variations = touched.flatMap(r => marked[r.a.i].map(j => {
+            const y = r.b.leave[j] / r.a.leave[j];
+            return {change: ae(y, r.y), flip: side(y) !== side(r.y), call: r.calls};
+        }));
+        return {
+            rows: rows.length, rows_with_mark: touched.length,
+            forced_misses: missed.length, misses_with_mark: touched.filter(r => !r.hit).length,
+            marked_omissions: variations.length, median_ratio_move_pct: med(variations, v => v.change),
+            max_ratio_move_pct: variations.length ? Math.max(...variations.map(v => v.change)) : null,
+            observed_sign_flips: variations.filter(v => v.flip).length,
+            called_sign_flips: variations.filter(v => v.flip && v.call).length,
+        };
+    }
+    const stream = measured.filter(r => r.a.boundary === "streaming" && (!r.a.route || r.a.route === "stream"));
+    return {batches: seen.size, counter_transitions: seen.size - 1, increments, max_package_c: peak,
+        marked_batches: marked.flat().length, panels_with_mark: marked.filter(js => js.length).length,
+        all: details(measured), stream_by_candidate_threads: split(stream, r => r.a.t, details)};
+}
+
 // A separate implementation of the receipt join checks the primary point
 // estimates. These deletion ranges are diagnostics, never confidence limits.
-function analyze(study, modelRows, pathRows, pairs, scenarios, trials, plan, outcomes) {
+function analyze(study, modelRows, pathRows, pairs, scenarios, trials, plan, outcomes, batches, checks, inputs) {
     const model = indexed(modelRows), paths = indexed(pathRows);
     indexed(pairs, "id");
-    const {series, counts} = measurements(study, trials, plan, model);
+    const {series, quota, counts} = measurements(study, trials, plan, model);
     const walls = armRows(series, model, paths, outcomes);
     const measured = matched(study, pairs, walls);
     const result = summarize(study, counts, walls, measured, scenarios);
     const expected = {vm: 454, w3: 320, w6: 374};
     check(result.scores.n === expected[study], "unexpected wall coverage");
+    result.exactness = exactness(study, plan, series, paths, checks, inputs);
+    if (study === "vm") result.quota_events = quota;
+    else result.thermal = temperatures(plan, batches, measured);
     return {result, measured};
 }
 
@@ -464,6 +574,7 @@ const receipts = {
         "e6d4211c82f41ce98888ceb7feb024452567195262de4670c747b8ff332007fb"],
     w6: ["8f1a13e9b60e5ee0caf9d1b60ae7dad632e0dc09", "i9-w6/20261227T123656Z.tar.gz",
         "52b59060e9989c3eb4ac5747ab5f97d6e01711209a6a87be4dc8366f8fa52e5d"],
+    vm_exact: ["validation/exact.jsonl", "99091725b1ba8d19f08f5535b5d8c9bac9f88f059714f888d28afb4db3c9061d"],
     vm: ["validation/trials.jsonl", "2d0da6c8ab131384cf4e4adeafed9ca9b0e40165af17fb3125d6de70d5c674ba"],
 };
 
@@ -488,7 +599,9 @@ function* lines(raw) {
 function source(study, seal) {
     if (study === "vm") {
         const [position, sha] = receipts.vm;
-        return {trials: lines(checked(readFileSync(root + evidence + position), sha))};
+        const [proof, exactDigest] = receipts.vm_exact;
+        return {trials: lines(checked(readFileSync(root + evidence + position), sha)),
+            checks: lines(checked(readFileSync(root + evidence + proof), exactDigest))};
     }
     const [commit, path, digest] = receipts[study];
     const options = {cwd: root, maxBuffer: 128 << 20, env: {...process.env, GIT_NO_LAZY_FETCH: "1"}};
@@ -501,7 +614,8 @@ function source(study, seal) {
     const target = "v5/registration_" + study + ".json";
     deepStrictEqual(plan, JSON.parse(checked(readFileSync(root + target), seal.inputs[target])));
     const outcomes = JSON.parse(get("report.json")).decisions;
-    return {trials: lines(get("samples.jsonl")), plan, outcomes};
+    return {trials: lines(get("samples.jsonl")), plan, outcomes,
+        batches: lines(get("batches.jsonl")), checks: lines(get("exactness.jsonl"))};
 }
 
 function reproduce(study) {
@@ -511,14 +625,16 @@ function reproduce(study) {
         const name = (study === "vm" ? "vm/" : "i9/") + suffix;
         return checked(readFileSync(root + prefix + name), seal.products[name]);
     };
-    const {trials, plan, outcomes} = source(study, seal);
+    const manifest = "corpus_split_v5.json";
+    const inputs = JSON.parse(checked(readFileSync(root + manifest), seal.inputs[manifest])).corpora;
+    const {trials, plan, outcomes, batches, checks} = source(study, seal);
     const records = base => [...lines(product(base + ".jsonl"))];
     return analyze(study, records("walls"), records("paths"), records("pairs"),
-        JSON.parse(product("scenarios.json")).scenarios, trials, plan, outcomes);
+        JSON.parse(product("scenarios.json")).scenarios, trials, plan, outcomes, batches, checks, inputs);
 }
 
 const selected = process.argv.slice(2);
-check(selected.every(k => Object.hasOwn(receipts, k)), "choose from vm w3 w6");
+check(selected.every(k => ["vm", "w3", "w6"].includes(k)), "choose from vm w3 w6");
 const studyNames = selected.length ? selected : ["vm", "w3", "w6"];
 const data = Object.fromEntries(studyNames.map(k => [k, reproduce(k)]));
 const results = Object.fromEntries(studyNames.map(k => [k, data[k].result]));

@@ -11,6 +11,10 @@
       "i9-w6/20261227T123656Z.tar.gz",
       "52b59060e9989c3eb4ac5747ab5f97d6e01711209a6a87be4dc8366f8fa52e5d"
     ],
+    "vm_exact": [
+      "validation/exact.jsonl",
+      "99091725b1ba8d19f08f5535b5d8c9bac9f88f059714f888d28afb4db3c9061d"
+    ],
     "vm": [
       "validation/trials.jsonl",
       "2d0da6c8ab131384cf4e4adeafed9ca9b0e40165af17fb3125d6de70d5c674ba"
@@ -1515,7 +1519,24 @@
           "hits_lost": 4,
           "hits_gained": 0
         }
-      }
+      },
+      "exactness": {
+        "outputs": 316,
+        "w6_routes": {
+          "Direct1t": 2,
+          "HighThread": 56
+        }
+      },
+      "quota_events": [
+        {
+          "key": "test5-dictionary/w3_m3a_lin_composed/4/256/streaming",
+          "layout": "jcc32",
+          "aa": true,
+          "step": 591,
+          "nr_throttled": 1,
+          "throttled_usec": 1479
+        }
+      ]
     },
     "w3": {
       "counts": {
@@ -2358,6 +2379,75 @@
           "no_smt": 0.825789487,
           "no_scheduling": 0.8382517412,
           "no_page_or_release": 1.002123485
+        }
+      },
+      "exactness": {
+        "outputs": 288,
+        "w6_routes": {}
+      },
+      "thermal": {
+        "batches": 469,
+        "counter_transitions": 468,
+        "increments": 172,
+        "max_package_c": 89,
+        "marked_batches": 20,
+        "panels_with_mark": 14,
+        "all": {
+          "rows": 160,
+          "rows_with_mark": 52,
+          "forced_misses": 4,
+          "misses_with_mark": 2,
+          "marked_omissions": 76,
+          "median_ratio_move_pct": 0.03828549385,
+          "max_ratio_move_pct": 0.339523418,
+          "observed_sign_flips": 0,
+          "called_sign_flips": 0
+        },
+        "stream_by_candidate_threads": {
+          "1": {
+            "rows": 8,
+            "rows_with_mark": 0,
+            "forced_misses": 0,
+            "misses_with_mark": 0,
+            "marked_omissions": 0,
+            "median_ratio_move_pct": null,
+            "max_ratio_move_pct": null,
+            "observed_sign_flips": 0,
+            "called_sign_flips": 0
+          },
+          "4": {
+            "rows": 8,
+            "rows_with_mark": 0,
+            "forced_misses": 0,
+            "misses_with_mark": 0,
+            "marked_omissions": 0,
+            "median_ratio_move_pct": null,
+            "max_ratio_move_pct": null,
+            "observed_sign_flips": 0,
+            "called_sign_flips": 0
+          },
+          "10": {
+            "rows": 8,
+            "rows_with_mark": 0,
+            "forced_misses": 2,
+            "misses_with_mark": 0,
+            "marked_omissions": 0,
+            "median_ratio_move_pct": null,
+            "max_ratio_move_pct": null,
+            "observed_sign_flips": 0,
+            "called_sign_flips": 0
+          },
+          "20": {
+            "rows": 8,
+            "rows_with_mark": 4,
+            "forced_misses": 2,
+            "misses_with_mark": 2,
+            "marked_omissions": 4,
+            "median_ratio_move_pct": 0.04897510441,
+            "max_ratio_move_pct": 0.08866154429,
+            "observed_sign_flips": 0,
+            "called_sign_flips": 0
+          }
         }
       }
     },
@@ -3901,6 +3991,66 @@
           "widest_source_abstained": {
             "alignment": 68,
             "service_error": 76
+          }
+        }
+      },
+      "exactness": {
+        "outputs": 486,
+        "w6_routes": {
+          "HighThread": 324
+        }
+      },
+      "thermal": {
+        "batches": 495,
+        "counter_transitions": 494,
+        "increments": 104,
+        "max_package_c": 89,
+        "marked_batches": 19,
+        "panels_with_mark": 17,
+        "all": {
+          "rows": 232,
+          "rows_with_mark": 60,
+          "forced_misses": 22,
+          "misses_with_mark": 9,
+          "marked_omissions": 68,
+          "median_ratio_move_pct": 0.115669803,
+          "max_ratio_move_pct": 5.160649203,
+          "observed_sign_flips": 2,
+          "called_sign_flips": 0
+        },
+        "stream_by_candidate_threads": {
+          "4": {
+            "rows": 28,
+            "rows_with_mark": 2,
+            "forced_misses": 2,
+            "misses_with_mark": 2,
+            "marked_omissions": 2,
+            "median_ratio_move_pct": 0.0948440951,
+            "max_ratio_move_pct": 0.1252198839,
+            "observed_sign_flips": 0,
+            "called_sign_flips": 0
+          },
+          "10": {
+            "rows": 28,
+            "rows_with_mark": 4,
+            "forced_misses": 13,
+            "misses_with_mark": 2,
+            "marked_omissions": 4,
+            "median_ratio_move_pct": 0.7393470477,
+            "max_ratio_move_pct": 5.160649203,
+            "observed_sign_flips": 1,
+            "called_sign_flips": 0
+          },
+          "20": {
+            "rows": 28,
+            "rows_with_mark": 2,
+            "forced_misses": 2,
+            "misses_with_mark": 0,
+            "marked_omissions": 2,
+            "median_ratio_move_pct": 0.1014015546,
+            "max_ratio_move_pct": 0.1737305324,
+            "observed_sign_flips": 0,
+            "called_sign_flips": 0
           }
         }
       }
