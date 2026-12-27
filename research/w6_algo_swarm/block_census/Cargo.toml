@@ -1,0 +1,13 @@
+[package]
+name = "block_census"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+miniz_oxide = "0"
+
+[workspace]
+
+[profile.release]
+opt-level = 3

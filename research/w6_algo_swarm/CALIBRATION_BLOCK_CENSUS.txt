@@ -1,0 +1,187 @@
+=== CORPUS: cg_wd-16.json.gz (gz=2399093 B, raw=16706190 B, ratio=6.964x, blocks=451) ===
+  [chunk=256 KiB | n_chunks=10 | spec_chunks=9 | spec_raw=14.13 MiB (1646459 B/chunk)]
+    Syms: lit=0.084 B/B, match=0.0342 /B (avg_len=26.80), stored=0.000 B/B, dyn_blk=398, tok=0.2207 B/B (cmds=506500, sent=8)
+    TAINT BYTES: 31.81% (4713232/14818127) | concrete: 68.19%
+    TAINT MATCHES: 54.70% of matches (91.03% of match_bytes) | direct_win=0.36%, trans_all=1.11%, mixed=53.22% (tainted_in_mix=37.25%)
+    WATERMARK FAST-PATH: above_wm=5.90% of matches (1.48% of match_bytes) | below_wm_but_concrete=39.40%
+    EXTINCTION: 0/9 chunks extinct | post_extinct: exact=0.00%, blk=0.00%, 65k=0.00%, 163k=0.00% | after_last_taint=0.00% | extinct_offs=[]
+    POS DECAY (tainted%): 0-32K=77.4% 32-64K=61.4% 64-128K=53.8% 128-256K=39.6% 256-512K=31.9% 512K-1M=29.8% 1M-2M=26.6% 2M+=31.1% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=83.1%/73.7% 64B=97.6%/94.8% 256B=99.7%/98.8% 1K=100.0%/99.7% 4K=100.0%/99.9% 
+    PHI_K: marker_slots=33.41% (10948/32768/chunk) | activeDom=2650/chunk (chunk_dom=4306) | phi_affine_runs=3762/chunk (avg_run=2.91) | out_affine_runs=1864955 (avg_run=2.53, m_runs=1330184)
+    PHI_K BACKWARD REACH: bytes=5.45% of spec_raw, matches=7.63% of matches, lits=2.34% of lits | within 64K=62.7%, 128K=69.8%, 256K=79.2% | max_earliest_from_end=2445622 B
+    COPY DEPTH OUT: d0=68.2% d1=0.3% d2=0.3% d3-4=0.5% d5-8=0.9% d9-16=1.4% d17+=28.5% 
+    COPY DEPTH PHI: d0=74.6% d1=1.1% d2=0.4% d3-4=0.3% d5-8=0.4% d9-16=0.4% d17+=22.9% 
+    DIST ALL/TAINT: <=32=7.8%/3.3% <=256=12.8%/14.0% <=1K=16.5%/18.5% <=4K=30.4%/27.0% <=16K=20.8%/25.3% <=32K=11.7%/11.8% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0000%, blk_min=0.0000%, 0x00=0.000%, 0xFF=0.000%, >=0x80=0.00%
+  [chunk=512 KiB | n_chunks=5 | spec_chunks=4 | spec_raw=12.60 MiB (3302996 B/chunk)]
+    Syms: lit=0.084 B/B, match=0.0333 /B (avg_len=27.48), stored=0.000 B/B, dyn_blk=356, tok=0.2170 B/B (cmds=440537, sent=3)
+    TAINT BYTES: 28.56% (3773306/13211985) | concrete: 71.44%
+    TAINT MATCHES: 53.70% of matches (91.06% of match_bytes) | direct_win=0.20%, trans_all=0.61%, mixed=52.89% (tainted_in_mix=33.80%)
+    WATERMARK FAST-PATH: above_wm=5.95% of matches (1.42% of match_bytes) | below_wm_but_concrete=40.35%
+    EXTINCTION: 0/4 chunks extinct | post_extinct: exact=0.00%, blk=0.00%, 65k=0.00%, 163k=0.00% | after_last_taint=0.00% | extinct_offs=[]
+    POS DECAY (tainted%): 0-32K=77.3% 32-64K=63.5% 64-128K=52.1% 128-256K=45.9% 256-512K=35.6% 512K-1M=32.7% 1M-2M=26.9% 2M+=21.3% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=82.7%/72.8% 64B=97.3%/94.1% 256B=99.7%/98.7% 1K=100.0%/99.7% 4K=100.0%/100.0% 
+    PHI_K: marker_slots=19.65% (6440/32768/chunk) | activeDom=11/chunk (chunk_dom=3424) | phi_affine_runs=3375/chunk (avg_run=1.91) | out_affine_runs=1644236 (avg_run=2.29, m_runs=1162710)
+    PHI_K BACKWARD REACH: bytes=4.01% of spec_raw, matches=5.65% of matches, lits=1.25% of lits | within 64K=47.8%, 128K=55.7%, 256K=67.6% | max_earliest_from_end=4330012 B
+    COPY DEPTH OUT: d0=71.4% d1=0.1% d2=0.1% d3-4=0.2% d5-8=0.4% d9-16=0.7% d17+=27.0% 
+    COPY DEPTH PHI: d0=80.3% d1=0.0% d2=0.0% d3-4=0.0% d5-8=0.0% d9-16=0.0% d17+=19.7% 
+    DIST ALL/TAINT: <=32=7.7%/3.1% <=256=12.6%/13.7% <=1K=16.5%/18.6% <=4K=30.7%/27.2% <=16K=20.8%/25.6% <=32K=11.6%/11.9% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0000%, blk_min=0.0000%, 0x00=0.000%, 0xFF=0.000%, >=0x80=0.00%
+  [chunk=1024 KiB | n_chunks=3 | spec_chunks=2 | spec_raw=8.47 MiB (4440740 B/chunk)]
+    Syms: lit=0.087 B/B, match=0.0363 /B (avg_len=25.17), stored=0.000 B/B, dyn_blk=253, tok=0.2325 B/B (cmds=322033, sent=2)
+    TAINT BYTES: 29.31% (2602952/8881480) | concrete: 70.69%
+    TAINT MATCHES: 54.04% of matches (90.14% of match_bytes) | direct_win=0.14%, trans_all=0.50%, mixed=53.40% (tainted_in_mix=35.28%)
+    WATERMARK FAST-PATH: above_wm=6.49% of matches (1.78% of match_bytes) | below_wm_but_concrete=39.47%
+    EXTINCTION: 0/2 chunks extinct | post_extinct: exact=0.00%, blk=0.00%, 65k=0.00%, 163k=0.00% | after_last_taint=0.00% | extinct_offs=[]
+    POS DECAY (tainted%): 0-32K=82.9% 32-64K=82.1% 64-128K=66.3% 128-256K=47.0% 256-512K=42.3% 512K-1M=38.4% 1M-2M=30.3% 2M+=21.9% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=82.6%/72.9% 64B=97.4%/94.3% 256B=99.7%/98.5% 1K=100.0%/99.7% 4K=100.0%/99.9% 
+    PHI_K: marker_slots=17.03% (5580/32768/chunk) | activeDom=10/chunk (chunk_dom=4214) | phi_affine_runs=2656/chunk (avg_run=2.10) | out_affine_runs=1045563 (avg_run=2.49, m_runs=790524)
+    PHI_K BACKWARD REACH: bytes=1.92% of spec_raw, matches=3.75% of matches, lits=0.91% of lits | within 64K=52.3%, 128K=64.7%, 256K=82.0% | max_earliest_from_end=6827035 B
+    COPY DEPTH OUT: d0=70.7% d1=0.1% d2=0.1% d3-4=0.2% d5-8=0.4% d9-16=0.6% d17+=27.9% 
+    COPY DEPTH PHI: d0=83.0% d1=0.0% d2=0.0% d3-4=0.0% d5-8=0.0% d9-16=0.0% d17+=17.0% 
+    DIST ALL/TAINT: <=32=8.0%/3.1% <=256=13.5%/14.7% <=1K=17.3%/19.6% <=4K=29.8%/26.1% <=16K=20.5%/25.1% <=32K=10.9%/11.3% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0000%, blk_min=0.0000%, 0x00=0.000%, 0xFF=0.000%, >=0x80=0.00%
+=== CORPUS: cg_source-8.tar.gz (gz=1333137 B, raw=8388608 B, ratio=6.292x, blocks=23) ===
+  [chunk=256 KiB | n_chunks=5 | spec_chunks=4 | spec_raw=6.44 MiB (1689438 B/chunk)]
+    Syms: lit=0.033 B/B, match=0.0529 /B (avg_len=18.29), stored=0.000 B/B, dyn_blk=18, tok=0.2442 B/B (cmds=357367, sent=1)
+    TAINT BYTES: 25.72% (1738359/6757754) | concrete: 74.28%
+    TAINT MATCHES: 60.13% of matches (77.60% of match_bytes) | direct_win=0.36%, trans_all=2.79%, mixed=56.97% (tainted_in_mix=32.39%)
+    WATERMARK FAST-PATH: above_wm=5.26% of matches (4.92% of match_bytes) | below_wm_but_concrete=34.61%
+    EXTINCTION: 0/4 chunks extinct | post_extinct: exact=0.00%, blk=0.00%, 65k=0.00%, 163k=0.00% | after_last_taint=0.03% | extinct_offs=[]
+    POS DECAY (tainted%): 0-32K=79.2% 32-64K=66.1% 64-128K=58.5% 128-256K=43.3% 256-512K=32.7% 512K-1M=21.2% 1M-2M=14.8% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=72.9%/80.2% 64B=88.5%/90.4% 256B=93.6%/94.0% 1K=96.6%/96.1% 4K=98.2%/97.6% 
+    PHI_K: marker_slots=12.49% (4094/32768/chunk) | activeDom=28/chunk (chunk_dom=3970) | phi_affine_runs=2489/chunk (avg_run=1.64) | out_affine_runs=883512 (avg_run=1.97, m_runs=545066)
+    PHI_K BACKWARD REACH: bytes=4.16% of spec_raw, matches=10.14% of matches, lits=3.86% of lits | within 64K=61.9%, 128K=72.6%, 256K=81.6% | max_earliest_from_end=1985293 B
+    COPY DEPTH OUT: d0=74.3% d1=0.3% d2=0.2% d3-4=0.4% d5-8=0.9% d9-16=1.7% d17+=22.3% 
+    COPY DEPTH PHI: d0=87.5% d1=0.0% d2=0.0% d3-4=0.0% d5-8=0.0% d9-16=0.0% d17+=12.5% 
+    DIST ALL/TAINT: <=32=4.8%/3.5% <=256=22.6%/22.2% <=1K=18.9%/19.8% <=4K=20.6%/20.7% <=16K=20.8%/21.2% <=32K=12.3%/12.6% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0000%, blk_min=0.0000%, 0x00=2.628%, 0xFF=0.000%, >=0x80=0.00%
+  [chunk=512 KiB | n_chunks=3 | spec_chunks=2 | spec_raw=4.81 MiB (2520046 B/chunk)]
+    Syms: lit=0.031 B/B, match=0.0516 /B (avg_len=18.78), stored=0.000 B/B, dyn_blk=13, tok=0.2371 B/B (cmds=260131, sent=1)
+    TAINT BYTES: 18.46% (930602/5040091) | concrete: 81.54%
+    TAINT MATCHES: 56.28% of matches (78.49% of match_bytes) | direct_win=0.31%, trans_all=1.81%, mixed=54.16% (tainted_in_mix=23.41%)
+    WATERMARK FAST-PATH: above_wm=2.33% of matches (2.21% of match_bytes) | below_wm_but_concrete=41.39%
+    EXTINCTION: 0/2 chunks extinct | post_extinct: exact=0.00%, blk=0.00%, 65k=0.00%, 163k=0.00% | after_last_taint=0.00% | extinct_offs=[]
+    POS DECAY (tainted%): 0-32K=74.6% 32-64K=58.9% 64-128K=55.4% 128-256K=42.1% 256-512K=24.2% 512K-1M=17.6% 1M-2M=14.6% 2M+=8.9% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=68.8%/80.4% 64B=93.4%/95.6% 256B=98.8%/99.2% 1K=100.0%/99.8% 4K=100.0%/100.0% 
+    PHI_K: marker_slots=6.58% (2156/32768/chunk) | activeDom=21/chunk (chunk_dom=3561) | phi_affine_runs=1221/chunk (avg_run=1.77) | out_affine_runs=503892 (avg_run=1.85, m_runs=355652)
+    PHI_K BACKWARD REACH: bytes=3.20% of spec_raw, matches=9.25% of matches, lits=2.65% of lits | within 64K=51.9%, 128K=60.7%, 256K=70.7% | max_earliest_from_end=3497891 B
+    COPY DEPTH OUT: d0=81.5% d1=0.2% d2=0.2% d3-4=0.3% d5-8=0.6% d9-16=0.9% d17+=16.3% 
+    COPY DEPTH PHI: d0=93.4% d1=0.0% d2=0.0% d3-4=0.0% d5-8=0.0% d9-16=0.0% d17+=6.6% 
+    DIST ALL/TAINT: <=32=4.7%/3.5% <=256=22.1%/21.8% <=1K=19.1%/20.4% <=4K=20.2%/20.3% <=16K=21.0%/21.3% <=32K=13.0%/12.8% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0000%, blk_min=0.0000%, 0x00=2.706%, 0xFF=0.000%, >=0x80=0.00%
+  [chunk=1024 KiB | n_chunks=2 | spec_chunks=1 | spec_raw=1.87 MiB (1958708 B/chunk)]
+    Syms: lit=0.029 B/B, match=0.0485 /B (avg_len=20.02), stored=0.000 B/B, dyn_blk=5, tok=0.2233 B/B (cmds=94992, sent=0)
+    TAINT BYTES: 22.20% (434832/1958708) | concrete: 77.80%
+    TAINT MATCHES: 62.54% of matches (82.21% of match_bytes) | direct_win=0.43%, trans_all=2.51%, mixed=59.59% (tainted_in_mix=26.93%)
+    WATERMARK FAST-PATH: above_wm=2.42% of matches (2.55% of match_bytes) | below_wm_but_concrete=35.05%
+    EXTINCTION: 0/1 chunks extinct | post_extinct: exact=0.00%, blk=0.00%, 65k=0.00%, 163k=0.00% | after_last_taint=0.00% | extinct_offs=[]
+    POS DECAY (tainted%): 0-32K=67.2% 32-64K=59.9% 64-128K=55.5% 128-256K=51.6% 256-512K=36.3% 512K-1M=19.4% 1M-2M=10.1% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=72.3%/83.6% 64B=93.2%/96.0% 256B=98.1%/99.1% 1K=100.0%/99.8% 4K=100.0%/100.0% 
+    PHI_K: marker_slots=7.03% (2305/32768/chunk) | activeDom=17/chunk (chunk_dom=2830) | phi_affine_runs=1043/chunk (avg_run=2.21) | out_affine_runs=209198 (avg_run=2.08, m_runs=143439)
+    PHI_K BACKWARD REACH: bytes=4.01% of spec_raw, matches=11.37% of matches, lits=3.36% of lits | within 64K=55.1%, 128K=65.2%, 256K=78.2% | max_earliest_from_end=1958616 B
+    COPY DEPTH OUT: d0=77.8% d1=0.2% d2=0.2% d3-4=0.4% d5-8=0.8% d9-16=1.4% d17+=19.2% 
+    COPY DEPTH PHI: d0=93.0% d1=0.0% d2=0.0% d3-4=0.0% d5-8=0.0% d9-16=0.0% d17+=7.0% 
+    DIST ALL/TAINT: <=32=5.2%/3.7% <=256=23.8%/23.2% <=1K=19.7%/21.1% <=4K=19.4%/19.4% <=16K=18.8%/18.9% <=32K=13.2%/13.7% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0000%, blk_min=0.0000%, 0x00=3.688%, 0xFF=0.000%, >=0x80=0.00%
+=== CORPUS: cg_binary-8.tar.gz (gz=3500892 B, raw=8388608 B, ratio=2.396x, blocks=181) ===
+  [chunk=256 KiB | n_chunks=13 | spec_chunks=12 | spec_raw=7.36 MiB (643227 B/chunk)]
+    Syms: lit=0.184 B/B, match=0.1067 /B (avg_len=7.65), stored=0.000 B/B, dyn_blk=168, tok=0.6105 B/B (cmds=823254, sent=14)
+    TAINT BYTES: 14.80% (1142019/7718726) | concrete: 85.20%
+    TAINT MATCHES: 34.07% of matches (32.67% of match_bytes) | direct_win=0.74%, trans_all=2.58%, mixed=30.76% (tainted_in_mix=50.18%)
+    WATERMARK FAST-PATH: above_wm=50.27% of matches (56.68% of match_bytes) | below_wm_but_concrete=15.66%
+    EXTINCTION: 7/12 chunks extinct | post_extinct: exact=45.92%, blk=40.03%, 65k=42.95%, 163k=37.79% | after_last_taint=48.90% | extinct_offs=[43048, 178230, 313531, 205585, 264891, 49780, 607075]
+    POS DECAY (tainted%): 0-32K=48.2% 32-64K=34.9% 64-128K=27.2% 128-256K=18.3% 256-512K=10.1% 512K-1M=0.9% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=38.8%/44.5% 64B=44.3%/48.7% 256B=46.3%/50.3% 1K=48.0%/51.4% 4K=49.9%/52.5% 
+    PHI_K: marker_slots=8.39% (2751/32768/chunk) | activeDom=39/chunk (chunk_dom=3145) | phi_affine_runs=1388/chunk (avg_run=1.98) | out_affine_runs=512314 (avg_run=2.23, m_runs=322179)
+    PHI_K BACKWARD REACH: bytes=8.33% of spec_raw, matches=11.88% of matches, lits=6.23% of lits | within 64K=75.6%, 128K=86.1%, 256K=94.2% | max_earliest_from_end=613637 B
+    COPY DEPTH OUT: d0=85.2% d1=0.6% d2=0.4% d3-4=0.8% d5-8=1.4% d9-16=2.3% d17+=9.4% 
+    COPY DEPTH PHI: d0=91.6% d1=0.0% d2=0.0% d3-4=0.0% d5-8=0.0% d9-16=0.0% d17+=8.4% 
+    DIST ALL/TAINT: <=32=14.5%/9.9% <=256=21.2%/19.4% <=1K=16.3%/16.1% <=4K=19.8%/20.4% <=16K=17.7%/20.8% <=32K=10.6%/13.4% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0270%, blk_min=0.0138%, 0x00=16.740%, 0xFF=3.758%, >=0x80=26.11%
+  [chunk=512 KiB | n_chunks=7 | spec_chunks=6 | spec_raw=6.86 MiB (1199640 B/chunk)]
+    Syms: lit=0.178 B/B, match=0.1056 /B (avg_len=7.78), stored=0.000 B/B, dyn_blk=161, tok=0.6006 B/B (cmds=760368, sent=8)
+    TAINT BYTES: 6.68% (480496/7197842) | concrete: 93.32%
+    TAINT MATCHES: 16.72% of matches (14.85% of match_bytes) | direct_win=0.52%, trans_all=1.43%, mixed=14.77% (tainted_in_mix=49.02%)
+    WATERMARK FAST-PATH: above_wm=75.99% of matches (80.40% of match_bytes) | below_wm_but_concrete=7.29%
+    EXTINCTION: 6/6 chunks extinct | post_extinct: exact=73.49%, blk=68.81%, 65k=71.01%, 163k=65.92% | after_last_taint=76.22% | extinct_offs=[538271, 178230, 708990, 289575, 142396, 50768]
+    POS DECAY (tainted%): 0-32K=48.8% 32-64K=30.5% 64-128K=14.5% 128-256K=11.4% 256-512K=8.6% 512K-1M=1.5% 1M-2M=0.0% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=18.3%/21.9% 64B=20.6%/23.5% 256B=21.5%/24.2% 1K=22.2%/24.7% 4K=23.2%/25.3% 
+    PHI_K: marker_slots=0.00% (0/32768/chunk) | activeDom=0/chunk (chunk_dom=3865) | phi_affine_runs=0/chunk (avg_run=0.00) | out_affine_runs=203332 (avg_run=2.36, m_runs=143495)
+    PHI_K BACKWARD REACH: bytes=4.63% of spec_raw, matches=6.61% of matches, lits=3.65% of lits | within 64K=77.2%, 128K=87.4%, 256K=93.4% | max_earliest_from_end=995035 B
+    COPY DEPTH OUT: d0=93.3% d1=0.4% d2=0.3% d3-4=0.5% d5-8=0.7% d9-16=1.0% d17+=3.8% 
+    COPY DEPTH PHI: d0=100.0% d1=0.0% d2=0.0% d3-4=0.0% d5-8=0.0% d9-16=0.0% d17+=0.0% 
+    DIST ALL/TAINT: <=32=15.0%/6.8% <=256=21.5%/16.6% <=1K=16.2%/16.5% <=4K=19.6%/20.9% <=16K=17.3%/23.7% <=32K=10.3%/15.6% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0278%, blk_min=0.0136%, 0x00=20.388%, 0xFF=5.377%, >=0x80=28.29%
+  [chunk=1024 KiB | n_chunks=4 | spec_chunks=3 | spec_raw=5.76 MiB (2013739 B/chunk)]
+    Syms: lit=0.175 B/B, match=0.1044 /B (avg_len=7.91), stored=0.000 B/B, dyn_blk=135, tok=0.5922 B/B (cmds=630613, sent=8)
+    TAINT BYTES: 3.20% (193110/6041218) | concrete: 96.80%
+    TAINT MATCHES: 4.67% of matches (5.95% of match_bytes) | direct_win=0.19%, trans_all=0.80%, mixed=3.67% (tainted_in_mix=52.85%)
+    WATERMARK FAST-PATH: above_wm=89.52% of matches (89.48% of match_bytes) | below_wm_but_concrete=5.81%
+    EXTINCTION: 3/3 chunks extinct | post_extinct: exact=84.18%, blk=79.48%, 65k=82.72%, 163k=81.05% | after_last_taint=85.81% | extinct_offs=[345600, 290988, 319017]
+    POS DECAY (tainted%): 0-32K=66.1% 32-64K=58.0% 64-128K=24.6% 128-256K=5.7% 256-512K=0.0% 512K-1M=0.0% 1M-2M=0.0% 2M+=0.0% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=6.4%/6.6% 64B=8.7%/8.8% 256B=10.5%/10.4% 1K=11.7%/11.3% 4K=12.9%/12.2% 
+    PHI_K: marker_slots=0.00% (0/32768/chunk) | activeDom=0/chunk (chunk_dom=4205) | phi_affine_runs=0/chunk (avg_run=0.00) | out_affine_runs=81195 (avg_run=2.38, m_runs=31186)
+    PHI_K BACKWARD REACH: bytes=2.38% of spec_raw, matches=3.27% of matches, lits=2.09% of lits | within 64K=81.8%, 128K=92.2%, 256K=95.8% | max_earliest_from_end=520930 B
+    COPY DEPTH OUT: d0=96.8% d1=0.2% d2=0.2% d3-4=0.3% d5-8=0.5% d9-16=0.6% d17+=1.3% 
+    COPY DEPTH PHI: d0=100.0% d1=0.0% d2=0.0% d3-4=0.0% d5-8=0.0% d9-16=0.0% d17+=0.0% 
+    DIST ALL/TAINT: <=32=14.5%/18.5% <=256=21.5%/23.2% <=1K=16.3%/13.9% <=4K=19.9%/16.7% <=16K=17.5%/16.5% <=32K=10.3%/11.1% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0304%, blk_min=0.0138%, 0x00=20.628%, 0xFF=6.500%, >=0x80=30.26%
+=== CORPUS: source-small.tar.gz (gz=238727 B, raw=860160 B, ratio=3.603x, blocks=5) ===
+  [chunk=64 KiB | n_chunks=2 | spec_chunks=1 | spec_raw=0.41 MiB (427834 B/chunk)]
+    Syms: lit=0.053 B/B, match=0.0972 /B (avg_len=9.74), stored=0.000 B/B, dyn_blk=2, tok=0.4417 B/B (cmds=41595, sent=0)
+    TAINT BYTES: 46.08% (197145/427834) | concrete: 53.92%
+    TAINT MATCHES: 86.83% of matches (87.23% of match_bytes) | direct_win=2.70%, trans_all=15.90%, mixed=68.23% (tainted_in_mix=48.32%)
+    WATERMARK FAST-PATH: above_wm=0.73% of matches (3.77% of match_bytes) | below_wm_but_concrete=12.44%
+    EXTINCTION: 0/1 chunks extinct | post_extinct: exact=0.00%, blk=0.00%, 65k=0.00%, 163k=0.00% | after_last_taint=1.24% | extinct_offs=[]
+    POS DECAY (tainted%): 0-32K=88.4% 32-64K=71.6% 64-128K=59.1% 128-256K=43.0% 256-512K=29.9% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=89.0%/97.5% 64B=93.9%/99.3% 256B=97.7%/99.9% 1K=98.8%/99.9% 4K=99.0%/100.0% 
+    PHI_K: marker_slots=29.63% (9709/32768/chunk) | activeDom=100/chunk (chunk_dom=7313) | phi_affine_runs=9395/chunk (avg_run=1.03) | out_affine_runs=119889 (avg_run=1.64, m_runs=50625)
+    PHI_K BACKWARD REACH: bytes=14.89% of spec_raw, matches=19.94% of matches, lits=9.47% of lits | within 64K=70.5%, 128K=84.8%, 256K=96.5% | max_earliest_from_end=427828 B
+    COPY DEPTH OUT: d0=53.9% d1=2.2% d2=2.2% d3-4=3.8% d5-8=6.1% d9-16=10.7% d17+=21.0% 
+    COPY DEPTH PHI: d0=70.4% d1=0.0% d2=0.0% d3-4=0.0% d5-8=0.0% d9-16=0.0% d17+=29.6% 
+    DIST ALL/TAINT: <=32=3.5%/2.8% <=256=13.4%/12.2% <=1K=13.9%/13.5% <=4K=21.8%/21.7% <=16K=28.5%/29.8% <=32K=18.9%/19.9% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0000%, blk_min=0.0000%, 0x00=6.741%, 0xFF=0.000%, >=0x80=0.25%
+  [chunk=128 KiB | n_chunks=2 | spec_chunks=1 | spec_raw=0.23 MiB (245397 B/chunk)]
+    Syms: lit=0.048 B/B, match=0.0795 /B (avg_len=11.97), stored=0.000 B/B, dyn_blk=1, tok=0.3665 B/B (cmds=19512, sent=0)
+    TAINT BYTES: 51.33% (125972/245397) | concrete: 48.67%
+    TAINT MATCHES: 82.76% of matches (88.51% of match_bytes) | direct_win=4.59%, trans_all=13.38%, mixed=64.79% (tainted_in_mix=54.32%)
+    WATERMARK FAST-PATH: above_wm=0.87% of matches (3.31% of match_bytes) | below_wm_but_concrete=16.37%
+    EXTINCTION: 0/1 chunks extinct | post_extinct: exact=0.00%, blk=0.00%, 65k=0.00%, 163k=0.00% | after_last_taint=2.15% | extinct_offs=[]
+    POS DECAY (tainted%): 0-32K=81.3% 32-64K=60.3% 64-128K=48.5% 128-256K=41.8% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=93.3%/97.4% 64B=96.6%/99.5% 256B=97.5%/99.8% 1K=97.9%/99.9% 4K=98.3%/99.9% 
+    PHI_K: marker_slots=40.03% (13117/32768/chunk) | activeDom=186/chunk (chunk_dom=5709) | phi_affine_runs=10650/chunk (avg_run=1.23) | out_affine_runs=76349 (avg_run=1.65, m_runs=24026)
+    PHI_K BACKWARD REACH: bytes=24.96% of spec_raw, matches=35.15% of matches, lits=17.45% of lits | within 64K=73.3%, 128K=88.2%, 256K=100.0% | max_earliest_from_end=245194 B
+    COPY DEPTH OUT: d0=48.7% d1=2.8% d2=2.4% d3-4=3.8% d5-8=5.7% d9-16=8.0% d17+=28.6% 
+    COPY DEPTH PHI: d0=60.0% d1=0.0% d2=0.0% d3-4=0.0% d5-8=0.0% d9-16=0.4% d17+=39.7% 
+    DIST ALL/TAINT: <=32=5.4%/4.8% <=256=18.4%/17.4% <=1K=16.5%/16.4% <=4K=20.6%/20.6% <=16K=23.3%/24.2% <=32K=15.8%/16.7% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0000%, blk_min=0.0000%, 0x00=3.522%, 0xFF=0.000%, >=0x80=0.27%
+=== CORPUS: cal_wd-2.json.gz (gz=276331 B, raw=1958817 B, ratio=7.089x, blocks=15) ===
+  [chunk=64 KiB | n_chunks=4 | spec_chunks=3 | spec_raw=1.29 MiB (449425 B/chunk)]
+    Syms: lit=0.086 B/B, match=0.0359 /B (avg_len=25.47), stored=0.000 B/B, dyn_blk=11, tok=0.2296 B/B (cmds=48378, sent=3)
+    TAINT BYTES: 47.31% (637905/1348274) | concrete: 52.69%
+    TAINT MATCHES: 55.03% of matches (90.30% of match_bytes) | direct_win=0.87%, trans_all=3.86%, mixed=50.30% (tainted_in_mix=53.68%)
+    WATERMARK FAST-PATH: above_wm=7.01% of matches (1.99% of match_bytes) | below_wm_but_concrete=37.96%
+    EXTINCTION: 0/3 chunks extinct | post_extinct: exact=0.00%, blk=0.00%, 65k=0.00%, 163k=0.00% | after_last_taint=0.01% | extinct_offs=[]
+    POS DECAY (tainted%): 0-32K=74.7% 32-64K=66.3% 64-128K=62.6% 128-256K=47.9% 256-512K=33.9% 512K-1M=30.5% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=85.4%/74.2% 64B=97.1%/93.6% 256B=99.6%/98.2% 1K=100.0%/99.6% 4K=100.0%/99.9% 
+    PHI_K: marker_slots=35.00% (11468/32768/chunk) | activeDom=50/chunk (chunk_dom=5193) | phi_affine_runs=4694/chunk (avg_run=2.44) | out_affine_runs=153288 (avg_run=4.16, m_runs=100735)
+    PHI_K BACKWARD REACH: bytes=18.11% of spec_raw, matches=19.28% of matches, lits=8.90% of lits | within 64K=59.4%, 128K=78.3%, 256K=94.3% | max_earliest_from_end=558417 B
+    COPY DEPTH OUT: d0=52.7% d1=1.3% d2=1.1% d3-4=2.0% d5-8=3.6% d9-16=5.0% d17+=34.4% 
+    COPY DEPTH PHI: d0=65.0% d1=0.0% d2=0.0% d3-4=0.0% d5-8=0.0% d9-16=0.0% d17+=35.0% 
+    DIST ALL/TAINT: <=32=7.7%/2.8% <=256=13.6%/14.6% <=1K=16.6%/18.4% <=4K=29.7%/25.9% <=16K=20.7%/24.9% <=32K=11.7%/13.4% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0000%, blk_min=0.0000%, 0x00=0.000%, 0xFF=0.000%, >=0x80=0.00%
+  [chunk=128 KiB | n_chunks=3 | spec_chunks=2 | spec_raw=0.89 MiB (464774 B/chunk)]
+    Syms: lit=0.088 B/B, match=0.0356 /B (avg_len=25.62), stored=0.000 B/B, dyn_blk=8, tok=0.2308 B/B (cmds=33073, sent=1)
+    TAINT BYTES: 46.55% (432705/929549) | concrete: 53.45%
+    TAINT MATCHES: 55.17% of matches (90.84% of match_bytes) | direct_win=0.90%, trans_all=4.25%, mixed=50.02% (tainted_in_mix=52.73%)
+    WATERMARK FAST-PATH: above_wm=6.59% of matches (1.83% of match_bytes) | below_wm_but_concrete=38.24%
+    EXTINCTION: 0/2 chunks extinct | post_extinct: exact=0.00%, blk=0.00%, 65k=0.00%, 163k=0.00% | after_last_taint=0.00% | extinct_offs=[]
+    POS DECAY (tainted%): 0-32K=87.0% 32-64K=83.5% 64-128K=79.8% 128-256K=77.5% 256-512K=37.5% 512K-1M=30.0% 
+    COARSE DIRTY (dirty_blk% / match_hit%): 16B=85.9%/74.0% 64B=97.5%/94.1% 256B=99.6%/98.3% 1K=100.0%/99.6% 4K=100.0%/99.9% 
+    PHI_K: marker_slots=63.37% (20766/32768/chunk) | activeDom=13618/chunk (chunk_dom=3230) | phi_affine_runs=2430/chunk (avg_run=8.54) | out_affine_runs=102796 (avg_run=4.21, m_runs=69458)
+    PHI_K BACKWARD REACH: bytes=9.83% of spec_raw, matches=12.66% of matches, lits=4.63% of lits | within 64K=77.8%, 128K=88.1%, 256K=97.9% | max_earliest_from_end=923701 B
+    COPY DEPTH OUT: d0=53.5% d1=0.8% d2=0.9% d3-4=1.5% d5-8=2.8% d9-16=5.6% d17+=35.0% 
+    COPY DEPTH PHI: d0=78.2% d1=3.6% d2=2.4% d3-4=1.5% d5-8=0.2% d9-16=0.0% d17+=14.1% 
+    DIST ALL/TAINT: <=32=7.6%/2.8% <=256=12.6%/13.7% <=1K=16.5%/18.2% <=4K=29.0%/24.1% <=16K=21.3%/26.2% <=32K=12.9%/15.1% 
+    RARE/ESCAPE BYTES (concrete): chunk_min=0.0000%, blk_min=0.0000%, 0x00=0.000%, 0xFF=0.000%, >=0x80=0.00%
