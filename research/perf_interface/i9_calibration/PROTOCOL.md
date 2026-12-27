@@ -19,9 +19,16 @@ The overnight W3 physical i9-10900K receipt (`832366c2b57ebe953a8b0fdd9d0577ffa3
 - **Drop cost:** `calloc_4k` physical `drop_ns_b = 0.049–0.060 ns/B`; `madv_hugepage` physical `drop_ns_b = 0.0016–0.0019 ns/B` (~30× lower than 4 KiB).
 - **W3 `d1` aggregate IPC & tail:** `d1-default-10-stream` `IPC = 1.37` (vs `2.264` `llvm-mca` prior), `d1-default-20-stream` `IPC = 0.82` with `ctxsw` jumping `99k → 237k` and `cache-misses` `9.06B → 10.86B`.
 
-**Still unmeasured on physical i9-10900K (target of this `< 10 minute` run):**
-- **All W5 `cc8d2643` paths** (`w5_direct_1t`, `w5_split_direct_2t`, `w5_highthread`, `w5_candidate`, `w3_fast_bce_direct`).
-- **Isolated `perf` counters per decode** (`d1-*.perf` in `832366c2` were cumulative across each `d1` command invocation).
+**What valid two-layout physical i9 receipt `269128ff` (`i9-physical/20261227T055836Z.tar.gz`, 67,536 samples) additionally resolved (zero refit):**
+- **Branch-alignment `J/D` layout shift:** Candidate `[0.99723, 1.02054]` (`<= 2.05%`), control `[0.99754, 1.0293]` (`<= 2.93%`) — well inside the `±8.5%` resolution floor, ruling out JCC alignment as the cause of CP9's `34.46%` MAPE.
+- **Fresh `4K` vs `THP` drop costs:** `calloc_4k` `drop_ns_b = 0.0281–0.0467 ns/B` vs `madv_hugepage` `drop_ns_b = 0.0015–0.0056 ns/B` (`~0.0016 ns/B` on `wd-256`, ~28× lower than CP9's hardcoded `0.045 ns/B`).
+- **Fresh `minflt` aux-buffer gap:** `m3a_lin_composed` faults `82,303–83,577` pages on `wd-256` vs `m0_branchless_composed` `250,651–251,435` (~3× more).
+- **Stream vs fresh high-thread scaling:** On `wd-256`, `stream` (`broadcast_coord`) regresses `6.64 → 6.27 GB/s` (`cpu_ms 357.6 → 736.4 ms`) from `t=10 → 20`, whereas `fresh` (`lockfree_fresh`) scales `5.90 → 7.15 GB/s` (`cpu_ms 376.3 → 574.7 ms`).
+- **THP multi-thread contention inversion:** `madv_hugepage` call is faster than `calloc_4k` at `t=1,4` (`1.12–1.14×` on Wikidata) but slower at `t=10,20` (`0.92×` at `t=10`, `0.73×` at `t=20` on `wd-256`).
+
+**Still unmeasured on physical i9-10900K (the 7 probes below remain `PREPARED ONLY — NOT DISPATCHED, NOT QUEUED, NOT TAGGED`):**
+- **All W5 `cc8d2643` and W6 `08209bd1`/`15649f7f` paths** (`w5_direct_1t`, `w5_split_direct_2t`, `w5_highthread`, `w6_stream_ht`, `w6_fresh_w3_swar`, `w3_fast_bce_direct`).
+- **Isolated `perf` counters per decode** (`cycles`, `instructions`, `branch-misses`, `LLC` misses).
 - **The 7 micro-probes below** (idle/loaded L3 curve, coherence ping-pong, isolated `alloc_drop`, `default` vs `jcc32` alignment pairs, and `t=6` vs `t=7` `dram_exposed`).
 
 ## The 7 Unidentified Hardware Parameters

@@ -1,0 +1,111 @@
+{
+  "schema": "upigz-corpus-split-v3",
+  "dir": "/home/antigravity/upigz-perf-corpora-v3",
+  "disjoint_from": [
+    "corpus_split.json",
+    "corpus_split_v2.json"
+  ],
+  "n_corpora": 10,
+  "corpora": {
+    "val3-json-l6-12": {
+      "filename": "val3-json-l6-12.json.gz",
+      "split": "validation_v3",
+      "bucket": "dynamic_json",
+      "members": 1,
+      "gz_bytes": 2565169,
+      "raw_bytes": 12582912,
+      "gz_sha256": "8eb238ce41f393f2e63d6cc221a68f5229957671013afd988f34c27e8dca09d5",
+      "raw_sha256": "db6e0fa3ee584019c873c1783ecddef4fc15f8b1e3ae716ea93dd8bc8deca7de"
+    },
+    "val3-text-l9-8": {
+      "filename": "val3-text-l9-8.txt.gz",
+      "split": "validation_v3",
+      "bucket": "dynamic_text_l9",
+      "members": 1,
+      "gz_bytes": 1341005,
+      "raw_bytes": 8388608,
+      "gz_sha256": "242423aedaeb4df77603599316ab063d04199e4a90f3959f937db66a018bf352",
+      "raw_sha256": "c82fc9ee159e15d496aee3e65448fd48b950d8d29851b7b8e58f4f7fa74513b8"
+    },
+    "val3-fast-l1-10": {
+      "filename": "val3-fast-l1-10.tar.gz",
+      "split": "validation_v3",
+      "bucket": "dynamic_fast_l1",
+      "members": 1,
+      "gz_bytes": 2654961,
+      "raw_bytes": 10629120,
+      "gz_sha256": "f192567ec36031625354d0e48073bfb7d93ae7bcd371934fc128b34dbcf9a69d",
+      "raw_sha256": "99eedf2a066be15d903b20d225abd0313416198e0bc1f54c652b3ce360770900"
+    },
+    "val3-bin-l6-10": {
+      "filename": "val3-bin-l6-10.tar.gz",
+      "split": "validation_v3",
+      "bucket": "dynamic_binary",
+      "members": 1,
+      "gz_bytes": 4067720,
+      "raw_bytes": 10629120,
+      "gz_sha256": "6fef9736d8cee08de2932802e96a3886dd13ec8fd86d6237b4618b06785aff2e",
+      "raw_sha256": "5bc1e7d794e475463cd48ade1567980240734aa422c734f0beb88b4775c46885"
+    },
+    "val3-stored-4": {
+      "filename": "val3-stored-4.gz",
+      "split": "validation_v3",
+      "bucket": "stored",
+      "members": 1,
+      "gz_bytes": 4194647,
+      "raw_bytes": 4194304,
+      "gz_sha256": "fd776a2a900e698b9e5f74ddc4c3619b0f639b6f3da7c09e6160183e7e166687",
+      "raw_sha256": "94e1090702c1325b15c57f931a379cbb94c26421874ea464ce6fd937add14ec5"
+    },
+    "val3-mixed-4": {
+      "filename": "val3-mixed-4.gz",
+      "split": "validation_v3",
+      "bucket": "mixed_stored_dyn",
+      "members": 1,
+      "gz_bytes": 2536973,
+      "raw_bytes": 4194304,
+      "gz_sha256": "ed20bd340b316dfcc8eb0ed77890c5ece5f53e5036ccd3020a40fcf938d1c1d2",
+      "raw_sha256": "d471c2129a96af079848ab19e3d05b9a84f92bd64743a47ac634cd90081c770b"
+    },
+    "val3-multimember-16": {
+      "filename": "val3-multimember-16.gz",
+      "split": "validation_v3",
+      "bucket": "multimember",
+      "members": 16,
+      "gz_bytes": 669660,
+      "raw_bytes": 3218548,
+      "gz_sha256": "4ff481c360f2dbe7ac8cd68c4070495f6a7eb4f1af1469857148d6870d3bf545",
+      "raw_sha256": "d99c4570f076849d496d462f8f86970fb7ac9c07833363e907fcb3267e0302ec"
+    },
+    "val3-bgzf-64m": {
+      "filename": "val3-bgzf-64m.gz",
+      "split": "validation_v3",
+      "bucket": "bgzf_multimember",
+      "members": 64,
+      "gz_bytes": 886530,
+      "raw_bytes": 4194304,
+      "gz_sha256": "cd6ca6b2f1fbd6f701a32d45fb862a8e2d7fbf72505a79ecfcff6254bdc4c231",
+      "raw_sha256": "ba30a984c518e261f7b1a4af9f72c10f90aae6fd63f4bee72f13b2a3e3a81544"
+    },
+    "val3-tiny-32k": {
+      "filename": "val3-tiny-32k.json.gz",
+      "split": "validation_v3",
+      "bucket": "tiny",
+      "members": 1,
+      "gz_bytes": 7152,
+      "raw_bytes": 32768,
+      "gz_sha256": "330d563e5268b57f673410647f4d72e59b5b03fa8be1eb24195a387dca8236f4",
+      "raw_sha256": "c749fb2f0263b3bc81bf34f3b4e6d9906122441bd669dd249c8002ea408c0085"
+    },
+    "val3-sub16k-8k": {
+      "filename": "val3-sub16k-8k.json.gz",
+      "split": "validation_v3",
+      "bucket": "sub16k",
+      "members": 1,
+      "gz_bytes": 2026,
+      "raw_bytes": 8192,
+      "gz_sha256": "51c517e7b4a883f876f985310b886300afd1e9ab658a26f47d1b334365f833e6",
+      "raw_sha256": "1978f9e6e9a98b8eef530a62fed0a7e920f1fde2df068479e0ce0f57340178bd"
+    }
+  }
+}

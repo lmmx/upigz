@@ -56,6 +56,36 @@ impl OutputMode {
     }
 }
 
+/// Worker coordination / wakeup model (v3 upgrade; default preserves CP9 behavior).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CoordModel {
+    /// W3/W5 streaming condvar `notify_all()` broadcast wakeups.
+    BroadcastCoord,
+    /// W6-M2 targeted `notify_one()` wakeups with worker cap.
+    TargetedW6,
+    /// Fresh-mode lock-free chunk dispatch without broadcast wakeups.
+    LockFreeFresh,
+}
+
+impl CoordModel {
+    pub fn parse(s: &str) -> Result<Self, String> {
+        match s {
+            "broadcast" | "broadcast_coord" => Ok(CoordModel::BroadcastCoord),
+            "targeted_w6" | "targeted" => Ok(CoordModel::TargetedW6),
+            "lockfree_fresh" | "lockfree" => Ok(CoordModel::LockFreeFresh),
+            _ => Err(format!("unknown coord model: {s}")),
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            CoordModel::BroadcastCoord => "broadcast_coord",
+            CoordModel::TargetedW6 => "targeted_w6",
+            CoordModel::LockFreeFresh => "lockfree_fresh",
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct ChunkSpec {
     pub id: usize,
@@ -227,6 +257,20 @@ pub struct CritParams {
     pub ghz_all_core: f64,
     pub physical_cores: usize,
     pub smt_gain: f64,
+    /// v3 coordination model (default BroadcastCoord preserves CP9 behavior).
+    pub coord_model: CoordModel,
+    /// v3 auxiliary buffer bytes faulted inside fresh processes (0 = legacy CP9 behavior).
+    pub aux_bytes: u64,
+    /// v3 separate THP munmap cost (ns/B); 0.0 falls back to `munmap_ns_per_b` for compatibility.
+    pub munmap_thp_ns_per_b: f64,
+    /// v3 multi-thread THP fault contention multiplier slope per worker above 1.
+    pub thp_contention_slope: f64,
+    /// v3: allow 4 KiB page faults to parallelize across workers instead of hard serialized lock floor.
+    pub pf_4k_parallelizable: bool,
+    /// v3 per-chunk broadcast wakeup contention cost scaled by waiting workers (us, BroadcastCoord).
+    pub broadcast_wakeup_us: f64,
+    /// v3 per-chunk targeted wakeup cost (us, TargetedW6).
+    pub targeted_wakeup_us: f64,
 }
 
 impl Default for CritParams {
@@ -247,6 +291,13 @@ impl Default for CritParams {
             ghz_all_core: 4.9,
             physical_cores: 10,
             smt_gain: 1.22,
+            coord_model: CoordModel::BroadcastCoord,
+            aux_bytes: 0,
+            munmap_thp_ns_per_b: 0.0,
+            thp_contention_slope: 0.0,
+            pf_4k_parallelizable: false,
+            broadcast_wakeup_us: 0.0,
+            targeted_wakeup_us: 0.0,
         }
     }
 }
@@ -772,7 +823,14 @@ pub fn project(dag: &DagSpec, p: &CritParams) -> CritReport {
     }
 
     // Separate output memory mode accounting: streaming_reused vs fresh_contiguous
-    let pages_4k = (dag.total_raw_bytes + 4095) / 4096;
+    let fault_bytes = raw + p.aux_bytes as f64;
+    let pages_4k = (dag.total_raw_bytes.saturating_add(p.aux_bytes) + 4095) / 4096;
+    let eff_thp_munmap = if p.munmap_thp_ns_per_b > 0.0 {
+        p.munmap_thp_ns_per_b
+    } else {
+        p.munmap_ns_per_b
+    };
+    let thp_contention = 1.0 + p.thp_contention_slope.max(0.0) * (dag.workers.saturating_sub(1) as f64);
     let mut thp_caveat = None;
     let (alloc_touch_us, sink_copy_us, drop_munmap_us) = match p.mode {
         OutputMode::StreamingReused => {
@@ -785,9 +843,13 @@ pub fn project(dag: &DagSpec, p: &CritParams) -> CritReport {
             (warm, sink, 0.0)
         }
         OutputMode::FreshCalloc4k => {
-            // Serialized fault-lock floor vs parallel touch time
-            let lock_floor_us = pages_4k as f64 * p.pf_4k_lock_ns / 1000.0;
-            let par_touch_us = (raw * p.pf_4k_touch_ns_per_b / 1000.0) / eff_workers.max(1.0);
+            let par_w = eff_workers.max(1.0);
+            let lock_floor_us = if p.pf_4k_parallelizable {
+                (pages_4k as f64 * p.pf_4k_lock_ns / 1000.0) / par_w
+            } else {
+                pages_4k as f64 * p.pf_4k_lock_ns / 1000.0
+            };
+            let par_touch_us = (fault_bytes * p.pf_4k_touch_ns_per_b / 1000.0) / par_w;
             let alloc = lock_floor_us.max(par_touch_us);
             let drop_us = raw * p.munmap_ns_per_b / 1000.0;
             (alloc, 0.0, drop_us)
@@ -796,23 +858,37 @@ pub fn project(dag: &DagSpec, p: &CritParams) -> CritReport {
             thp_caveat = Some(
                 "madv_hugepage uses steady-state 2 MiB fault latency; real hosts show bimodal compaction/defrag spikes".into(),
             );
-            let alloc = raw * p.thp_ns_per_b / 1000.0;
-            let drop_us = raw * p.munmap_ns_per_b / 1000.0;
+            let alloc = (fault_bytes * p.thp_ns_per_b / 1000.0) * thp_contention;
+            let drop_us = raw * eff_thp_munmap / 1000.0;
             (alloc, 0.0, drop_us)
         }
         OutputMode::FreshMapHugetlb => {
-            let alloc = raw * p.hugetlb_ns_per_b / 1000.0;
-            let drop_us = raw * p.munmap_ns_per_b / 1000.0;
+            let alloc = fault_bytes * p.hugetlb_ns_per_b / 1000.0;
+            let drop_us = raw * eff_thp_munmap / 1000.0;
             (alloc, 0.0, drop_us)
         }
     };
 
+    // v3 coordination wakeup penalty (0.0 by default so CP9 predictions remain identical).
+    let coord_penalty_us = if dag.workers > 1 && n > 1 {
+        match p.coord_model {
+            CoordModel::BroadcastCoord => {
+                p.broadcast_wakeup_us * (n as f64) * ((dag.workers.saturating_sub(1)) as f64)
+            }
+            CoordModel::TargetedW6 => p.targeted_wakeup_us * (n as f64),
+            CoordModel::LockFreeFresh => 0.0,
+        }
+    } else {
+        0.0
+    };
+    let total_sync_lock_us = total_sync_lock_us + coord_penalty_us;
+
     // In fresh mode, page faults overlap partially with decode when both run on workers,
     // except serialized mmap_lock/page-fault ceiling bounds the total rate.
     let call_only_us = if p.mode.is_fresh() {
-        (decode_wall_us + alloc_touch_us * 0.65).max(alloc_touch_us)
+        (decode_wall_us + coord_penalty_us + alloc_touch_us * 0.65).max(alloc_touch_us)
     } else {
-        decode_wall_us + alloc_touch_us + sink_copy_us
+        decode_wall_us + coord_penalty_us + alloc_touch_us + sink_copy_us
     };
     let drop_included_us = call_only_us + drop_munmap_us;
     let gbs_call = if call_only_us > 0.0 {
@@ -935,5 +1011,56 @@ mod tests {
         assert_eq!(rep.peak_active_workers, 1);
         assert!((rep.mean_active_workers - 1.0).abs() < 1e-6, "got {}", rep.mean_active_workers);
         assert!((rep.decode_wall_us - 800.0).abs() < 1e-6, "got {}", rep.decode_wall_us);
+    }
+
+    #[test]
+    fn v3_coord_models_aux_and_thp_munmap() {
+        let mut s = String::from(
+            "dag 1\nname v3test\nworkers 10\nextra_coordinator 0\ncap 12\nfinder_mode pipelined\nspawn_us 0.0\nchunks\n",
+        );
+        for k in 0..8 {
+            s.push_str(&format!("{k} 100000 1048576 2.0 40.0 1.0 20.0 2.0 0 0 0 0\n"));
+        }
+        s.push_str("end\n");
+        let dag = DagSpec::parse(&s).expect("parse v3test dag");
+
+        let mut pb = CritParams::default();
+        pb.coord_model = CoordModel::BroadcastCoord;
+        pb.broadcast_wakeup_us = 2.0;
+        let rb = project(&dag, &pb);
+
+        let mut pt = CritParams::default();
+        pt.coord_model = CoordModel::TargetedW6;
+        pt.targeted_wakeup_us = 2.0;
+        let rt = project(&dag, &pt);
+
+        let mut pl = CritParams::default();
+        pl.coord_model = CoordModel::LockFreeFresh;
+        let rl = project(&dag, &pl);
+
+        assert!(rb.call_only_us > rt.call_only_us, "broadcast > targeted");
+        assert!(rt.call_only_us > rl.call_only_us, "targeted > lockfree");
+
+        // Fresh 4K aux_bytes + parallelizable faults vs THP separate munmap
+        let mut p4_ser = CritParams::default();
+        p4_ser.mode = OutputMode::FreshCalloc4k;
+        let r4_ser = project(&dag, &p4_ser);
+
+        let mut p4_par = p4_ser.clone();
+        p4_par.pf_4k_parallelizable = true;
+        let r4_par = project(&dag, &p4_par);
+        assert!(r4_par.alloc_touch_us < r4_ser.alloc_touch_us, "parallel faults faster");
+
+        let mut p4_aux = p4_par.clone();
+        p4_aux.aux_bytes = 4 * 1024 * 1024;
+        let r4_aux = project(&dag, &p4_aux);
+        assert!(r4_aux.alloc_touch_us > r4_par.alloc_touch_us, "aux_bytes adds faults");
+
+        let mut p_thp = CritParams::default();
+        p_thp.mode = OutputMode::FreshMadvHugepage;
+        p_thp.munmap_thp_ns_per_b = 0.002;
+        p_thp.thp_contention_slope = 0.05;
+        let r_thp = project(&dag, &p_thp);
+        assert!(r_thp.drop_munmap_us < r4_ser.drop_munmap_us * 0.1, "separate THP munmap");
     }
 }

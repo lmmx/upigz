@@ -545,6 +545,8 @@ fn main() {
             let mut p = CritParams::default();
             let mut json = false;
             let mut dag_path: Option<String> = None;
+            let mut workers_override: Option<usize> = None;
+            let mut cap_override: Option<usize> = None;
             let mut i = 2;
             while i < a.len() {
                 let v = |k: usize| a.get(k).cloned().unwrap_or_else(|| panic!("{} wants a value", a[k - 1]));
@@ -556,13 +558,28 @@ fn main() {
                         });
                         i += 1;
                     }
+                    "--coord" => {
+                        p.coord_model = critpath::CoordModel::parse(&v(i + 1)).unwrap_or_else(|e| {
+                            eprintln!("{e}");
+                            std::process::exit(2);
+                        });
+                        i += 1;
+                    }
+                    "--workers" => { workers_override = Some(v(i + 1).parse().unwrap()); i += 1; }
+                    "--cap" => { cap_override = Some(v(i + 1).parse().unwrap()); i += 1; }
                     "--coh-ns" => { p.coh_ns_per_line = v(i + 1).parse().unwrap(); i += 1; }
                     "--lock-us" => { p.lock_us = v(i + 1).parse().unwrap(); i += 1; }
                     "--pf-4k-lock-ns" => { p.pf_4k_lock_ns = v(i + 1).parse().unwrap(); i += 1; }
                     "--pf-4k-touch-ns" => { p.pf_4k_touch_ns_per_b = v(i + 1).parse().unwrap(); i += 1; }
+                    "--pf-4k-parallel" => p.pf_4k_parallelizable = true,
+                    "--aux-bytes" => { p.aux_bytes = v(i + 1).parse().unwrap(); i += 1; }
                     "--thp-ns" => { p.thp_ns_per_b = v(i + 1).parse().unwrap(); i += 1; }
+                    "--thp-contention" => { p.thp_contention_slope = v(i + 1).parse().unwrap(); i += 1; }
                     "--hugetlb-ns" => { p.hugetlb_ns_per_b = v(i + 1).parse().unwrap(); i += 1; }
                     "--munmap-ns" => { p.munmap_ns_per_b = v(i + 1).parse().unwrap(); i += 1; }
+                    "--munmap-thp-ns" => { p.munmap_thp_ns_per_b = v(i + 1).parse().unwrap(); i += 1; }
+                    "--broadcast-wakeup-us" => { p.broadcast_wakeup_us = v(i + 1).parse().unwrap(); i += 1; }
+                    "--targeted-wakeup-us" => { p.targeted_wakeup_us = v(i + 1).parse().unwrap(); i += 1; }
                     "--sink-copy-ns" => { p.sink_copy_ns_per_b = v(i + 1).parse().unwrap(); i += 1; }
                     "--pool-warmup-pages" => { p.pool_warmup_pages_4k = v(i + 1).parse().unwrap(); i += 1; }
                     "--phys-cores" => { p.physical_cores = v(i + 1).parse().unwrap(); i += 1; }
@@ -576,10 +593,19 @@ fn main() {
                 eprintln!("usage: projectors critpath [FLAGS] DAG");
                 std::process::exit(2);
             });
-            let dag = DagSpec::read(Path::new(&path)).unwrap_or_else(|e| {
+            let mut dag = DagSpec::read(Path::new(&path)).unwrap_or_else(|e| {
                 eprintln!("{e}");
                 std::process::exit(1);
             });
+            if let Some(w) = workers_override {
+                dag.workers = w.max(1);
+                if cap_override.is_none() {
+                    dag.cap = dag.workers + 2;
+                }
+            }
+            if let Some(c) = cap_override {
+                dag.cap = c.max(1);
+            }
             let r = critpath::project(&dag, &p);
             print!("{}", if json { critpath::format_json(&r) } else { critpath::format_text(&r) });
         }

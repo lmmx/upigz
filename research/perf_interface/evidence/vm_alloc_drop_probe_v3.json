@@ -1,0 +1,254 @@
+{
+  "schema": "upigz-vm-alloc-drop-probe-v3",
+  "refit_on_i9": false,
+  "refit_on_832366c2": false,
+  "refit_on_269128ff": false,
+  "vm_ncpu": 4,
+  "vm_thp_enabled": "always [madvise] never",
+  "thp_actually_backed_in_vm": true,
+  "sizes_mib": [
+    16,
+    64
+  ],
+  "threads": [
+    1,
+    2,
+    4,
+    8,
+    10,
+    20
+  ],
+  "reps": 7,
+  "dimensionless_laws": {
+    "thp_over_4k_munmap_ratio": 0.0711,
+    "thp_over_4k_munmap_ratio_source": "vm_measured_thp_backed",
+    "raw_vm_munmap_ratio_64m_t1": 0.1031,
+    "raw_vm_munmap_ratios_64m_all_t": [
+      0.1031,
+      0.0853,
+      0.0609,
+      0.0583,
+      0.067,
+      0.0752
+    ],
+    "pf_4k_parallel_speedup_64m": {
+      "t1": 1.0,
+      "t2": 1.802,
+      "t4": 3.108,
+      "t8": 2.195,
+      "t10": 1.879,
+      "t20": 1.005
+    },
+    "pf_4k_parallelizable_supported": true,
+    "thp_contention_slope_per_worker": 0.0,
+    "thp_contention_cap_t": 4,
+    "aux_fault_pages_per_mib_4k": 256.16,
+    "aux_fault_pages_per_mib_thp": 0.66
+  },
+  "measurements": {
+    "16m": {
+      "4k": {
+        "t1": {
+          "touch_p50_us": 5988.1,
+          "drop_p50_us": 604.01,
+          "touch_ns_per_b": 0.35692,
+          "drop_ns_per_b": 0.036,
+          "minflt_p50": 4106,
+          "minflt_per_mib": 256.62
+        },
+        "t2": {
+          "touch_p50_us": 3555.85,
+          "drop_p50_us": 607.86,
+          "touch_ns_per_b": 0.21195,
+          "drop_ns_per_b": 0.03623,
+          "minflt_p50": 4136,
+          "minflt_per_mib": 258.5
+        },
+        "t4": {
+          "touch_p50_us": 2160.0,
+          "drop_p50_us": 684.62,
+          "touch_ns_per_b": 0.12875,
+          "drop_ns_per_b": 0.04081,
+          "minflt_p50": 4140,
+          "minflt_per_mib": 258.75
+        },
+        "t8": {
+          "touch_p50_us": 3268.39,
+          "drop_p50_us": 471.12,
+          "touch_ns_per_b": 0.19481,
+          "drop_ns_per_b": 0.02808,
+          "minflt_p50": 4151,
+          "minflt_per_mib": 259.44
+        },
+        "t10": {
+          "touch_p50_us": 3484.26,
+          "drop_p50_us": 563.31,
+          "touch_ns_per_b": 0.20768,
+          "drop_ns_per_b": 0.03358,
+          "minflt_p50": 4155,
+          "minflt_per_mib": 259.69
+        },
+        "t20": {
+          "touch_p50_us": 3426.78,
+          "drop_p50_us": 638.99,
+          "touch_ns_per_b": 0.20425,
+          "drop_ns_per_b": 0.03809,
+          "minflt_p50": 4174,
+          "minflt_per_mib": 260.88
+        }
+      },
+      "thp": {
+        "t1": {
+          "touch_p50_us": 32932.82,
+          "drop_p50_us": 55.48,
+          "touch_ns_per_b": 1.96295,
+          "drop_ns_per_b": 0.00331,
+          "minflt_p50": 18,
+          "minflt_per_mib": 1.12
+        },
+        "t2": {
+          "touch_p50_us": 1485.52,
+          "drop_p50_us": 52.15,
+          "touch_ns_per_b": 0.08854,
+          "drop_ns_per_b": 0.00311,
+          "minflt_p50": 48,
+          "minflt_per_mib": 3.0
+        },
+        "t4": {
+          "touch_p50_us": 895.41,
+          "drop_p50_us": 49.48,
+          "touch_ns_per_b": 0.05337,
+          "drop_ns_per_b": 0.00295,
+          "minflt_p50": 54,
+          "minflt_per_mib": 3.38
+        },
+        "t8": {
+          "touch_p50_us": 1416.38,
+          "drop_p50_us": 44.8,
+          "touch_ns_per_b": 0.08442,
+          "drop_ns_per_b": 0.00267,
+          "minflt_p50": 61,
+          "minflt_per_mib": 3.81
+        },
+        "t10": {
+          "touch_p50_us": 1515.64,
+          "drop_p50_us": 34.35,
+          "touch_ns_per_b": 0.09034,
+          "drop_ns_per_b": 0.00205,
+          "minflt_p50": 68,
+          "minflt_per_mib": 4.25
+        },
+        "t20": {
+          "touch_p50_us": 2095.66,
+          "drop_p50_us": 28.96,
+          "touch_ns_per_b": 0.12491,
+          "drop_ns_per_b": 0.00173,
+          "minflt_p50": 94,
+          "minflt_per_mib": 5.88
+        }
+      }
+    },
+    "64m": {
+      "4k": {
+        "t1": {
+          "touch_p50_us": 24513.98,
+          "drop_p50_us": 1969.21,
+          "touch_ns_per_b": 0.36529,
+          "drop_ns_per_b": 0.02934,
+          "minflt_p50": 16394,
+          "minflt_per_mib": 256.16
+        },
+        "t2": {
+          "touch_p50_us": 13607.25,
+          "drop_p50_us": 1896.63,
+          "touch_ns_per_b": 0.20276,
+          "drop_ns_per_b": 0.02826,
+          "minflt_p50": 16424,
+          "minflt_per_mib": 256.62
+        },
+        "t4": {
+          "touch_p50_us": 7888.23,
+          "drop_p50_us": 2289.66,
+          "touch_ns_per_b": 0.11754,
+          "drop_ns_per_b": 0.03412,
+          "minflt_p50": 16428,
+          "minflt_per_mib": 256.69
+        },
+        "t8": {
+          "touch_p50_us": 11166.8,
+          "drop_p50_us": 2067.89,
+          "touch_ns_per_b": 0.1664,
+          "drop_ns_per_b": 0.03081,
+          "minflt_p50": 16438,
+          "minflt_per_mib": 256.84
+        },
+        "t10": {
+          "touch_p50_us": 13044.49,
+          "drop_p50_us": 1950.57,
+          "touch_ns_per_b": 0.19438,
+          "drop_ns_per_b": 0.02907,
+          "minflt_p50": 16445,
+          "minflt_per_mib": 256.95
+        },
+        "t20": {
+          "touch_p50_us": 24392.17,
+          "drop_p50_us": 1936.76,
+          "touch_ns_per_b": 0.36347,
+          "drop_ns_per_b": 0.02886,
+          "minflt_p50": 16464,
+          "minflt_per_mib": 257.25
+        }
+      },
+      "thp": {
+        "t1": {
+          "touch_p50_us": 67635.61,
+          "drop_p50_us": 203.03,
+          "touch_ns_per_b": 1.00785,
+          "drop_ns_per_b": 0.00303,
+          "minflt_p50": 42,
+          "minflt_per_mib": 0.66
+        },
+        "t2": {
+          "touch_p50_us": 5291.48,
+          "drop_p50_us": 161.87,
+          "touch_ns_per_b": 0.07885,
+          "drop_ns_per_b": 0.00241,
+          "minflt_p50": 72,
+          "minflt_per_mib": 1.12
+        },
+        "t4": {
+          "touch_p50_us": 2709.49,
+          "drop_p50_us": 139.36,
+          "touch_ns_per_b": 0.04037,
+          "drop_ns_per_b": 0.00208,
+          "minflt_p50": 76,
+          "minflt_per_mib": 1.19
+        },
+        "t8": {
+          "touch_p50_us": 4192.9,
+          "drop_p50_us": 120.66,
+          "touch_ns_per_b": 0.06248,
+          "drop_ns_per_b": 0.0018,
+          "minflt_p50": 85,
+          "minflt_per_mib": 1.33
+        },
+        "t10": {
+          "touch_p50_us": 5169.9,
+          "drop_p50_us": 130.67,
+          "touch_ns_per_b": 0.07704,
+          "drop_ns_per_b": 0.00195,
+          "minflt_p50": 89,
+          "minflt_per_mib": 1.39
+        },
+        "t20": {
+          "touch_p50_us": 30987.93,
+          "drop_p50_us": 145.68,
+          "touch_ns_per_b": 0.46176,
+          "drop_ns_per_b": 0.00217,
+          "minflt_p50": 117,
+          "minflt_per_mib": 1.83
+        }
+      }
+    }
+  }
+}

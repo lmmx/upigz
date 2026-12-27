@@ -1,0 +1,647 @@
+{
+  "schema": "upigz-residual-diagnosis-269128ff-v1",
+  "receipt_commit": "269128ff8ae104b124a3a3f95a8ef0bd325a778e",
+  "cp9_commit": "6b02c4ee8e006a8476ddfbaa388c2ecc29035eae",
+  "refit_on_269128ff": false,
+  "cp9_summary": {
+    "hits": 33,
+    "total": 80,
+    "mape_pct": 34.46,
+    "by_boundary": {
+      "streaming": {
+        "hits": 5,
+        "total": 16,
+        "mape_pct": 32.39,
+        "signed_bias_pct": -10.78
+      },
+      "fresh_4k_call": {
+        "hits": 6,
+        "total": 16,
+        "mape_pct": 37.97,
+        "signed_bias_pct": -21.3
+      },
+      "fresh_4k_drop": {
+        "hits": 6,
+        "total": 16,
+        "mape_pct": 35.44,
+        "signed_bias_pct": -19.21
+      },
+      "fresh_thp_call": {
+        "hits": 8,
+        "total": 16,
+        "mape_pct": 31.28,
+        "signed_bias_pct": -13.88
+      },
+      "fresh_thp_drop": {
+        "hits": 8,
+        "total": 16,
+        "mape_pct": 35.23,
+        "signed_bias_pct": -18.9
+      }
+    }
+  },
+  "cp4_summary": {
+    "hits": 49,
+    "total": 80,
+    "mape_pct": 89.95,
+    "by_boundary": {
+      "streaming": {
+        "hits": 4,
+        "total": 16,
+        "mape_pct": 148.74,
+        "signed_bias_pct": 147.15
+      },
+      "fresh_4k_call": {
+        "hits": 11,
+        "total": 16,
+        "mape_pct": 76.86,
+        "signed_bias_pct": 60.53
+      },
+      "fresh_4k_drop": {
+        "hits": 11,
+        "total": 16,
+        "mape_pct": 72.12,
+        "signed_bias_pct": 58.47
+      },
+      "fresh_thp_call": {
+        "hits": 11,
+        "total": 16,
+        "mape_pct": 81.19,
+        "signed_bias_pct": 81.19
+      },
+      "fresh_thp_drop": {
+        "hits": 12,
+        "total": 16,
+        "mape_pct": 70.86,
+        "signed_bias_pct": 65.48
+      }
+    }
+  },
+  "branch": {
+    "cp9_flat_ipc_skylake": 2.264,
+    "skylake_branch_penalty_cyc": 16.0,
+    "exact_chunk_bcm": {
+      "source": {
+        "m3a_lin_composed": {
+          "ir_per_b": 52.5245,
+          "bcm_per_b": 0.6089,
+          "bcm_rate_pct": 6.942,
+          "branch_cyc_per_b_at_16": 9.7425
+        },
+        "m0_branchless_composed": {
+          "ir_per_b": 58.7411,
+          "bcm_per_b": 0.58769,
+          "bcm_rate_pct": 3.303,
+          "branch_cyc_per_b_at_16": 9.403
+        }
+      },
+      "binary": {
+        "m3a_lin_composed": {
+          "ir_per_b": 24.2221,
+          "bcm_per_b": 0.15671,
+          "bcm_rate_pct": 3.044,
+          "branch_cyc_per_b_at_16": 2.5073
+        },
+        "m0_branchless_composed": {
+          "ir_per_b": 22.9521,
+          "bcm_per_b": 0.13138,
+          "bcm_rate_pct": 1.704,
+          "branch_cyc_per_b_at_16": 2.1021
+        }
+      },
+      "wd-64": {
+        "m3a_lin_composed": {
+          "ir_per_b": 13.305,
+          "bcm_per_b": 0.09689,
+          "bcm_rate_pct": 2.669,
+          "branch_cyc_per_b_at_16": 1.5503
+        },
+        "m0_branchless_composed": {
+          "ir_per_b": 15.2922,
+          "bcm_per_b": 0.10164,
+          "bcm_rate_pct": 2.223,
+          "branch_cyc_per_b_at_16": 1.6263
+        }
+      }
+    },
+    "layout_J_over_D_cand_range": [
+      0.99723,
+      1.02054
+    ],
+    "layout_J_over_D_ctrl_range": [
+      0.99754,
+      1.0293
+    ],
+    "max_layout_shift_cand": {
+      "boundary": "fresh_thp_call",
+      "corpus": "wd-64",
+      "threads": 4,
+      "j_over_d": 1.02054
+    },
+    "max_layout_shift_ctrl": {
+      "boundary": "streaming",
+      "corpus": "binary",
+      "threads": 4,
+      "j_over_d": 1.0293
+    },
+    "finding": "CP9 uses flat ipc=2.264 (body_tokens_fused_lin) without Bcm/B * 16.0 cyc Skylake mispredict penalty, omitting +9.68 cyc/B on source (64K), +2.50 cyc/B on binary (256K), and +1.55 cyc/B on wd-64 (1M). Physical branch alignment J/D shift is <= 2.05% (cand) and <= 2.93% (ctrl), confirming J/D alignment is well inside the \u00b18.5% resolution floor and NOT the cause of the 34.46% CP9 MAPE."
+  },
+  "cache": {
+    "cp9_cache_src_examples": {
+      "source": {
+        "stream_t1_cache_src": "w3_m3a_comp_stream_t4_cb128k_cal_wd2",
+        "fresh_t1_cache_src": "w3_m3a_comp_fresh_t4_cb128k_cal_wd2",
+        "stream_t1_obs_gbs": 0.1862,
+        "stream_t1_cp9_gbs": 0.454,
+        "stream_t1_err_pct": 143.87,
+        "fresh_t1_obs_gbs": 0.1736,
+        "fresh_t1_cp9_gbs": 0.376,
+        "fresh_t1_err_pct": 116.56
+      },
+      "binary": {
+        "stream_t1_cache_src": "w3_m3a_comp_stream_t4_cb128k_cal_wd2",
+        "fresh_t1_cache_src": "w3_m3a_comp_fresh_t4_cb128k_cal_wd2",
+        "stream_t1_obs_gbs": 0.5755,
+        "stream_t1_cp9_gbs": 0.51,
+        "stream_t1_err_pct": -11.38,
+        "fresh_t1_obs_gbs": 0.4786,
+        "fresh_t1_cp9_gbs": 0.413,
+        "fresh_t1_err_pct": -13.71
+      },
+      "wd-64": {
+        "stream_t1_cache_src": "w3_m3a_comp_stream_t4_cb128k_cal_wd2",
+        "fresh_t1_cache_src": "w3_m3a_comp_fresh_t4_cb128k_cal_wd2",
+        "stream_t1_obs_gbs": 1.0519,
+        "stream_t1_cp9_gbs": 0.787,
+        "stream_t1_err_pct": -25.18,
+        "fresh_t1_obs_gbs": 0.8172,
+        "fresh_t1_cp9_gbs": 0.577,
+        "fresh_t1_err_pct": -29.39
+      },
+      "wd-256": {
+        "stream_t1_cache_src": "w3_m3a_comp_stream_t4_cb128k_cal_wd2",
+        "fresh_t1_cache_src": "w3_m3a_comp_fresh_t4_cb128k_cal_wd2",
+        "stream_t1_obs_gbs": 1.0665,
+        "stream_t1_cp9_gbs": 0.798,
+        "stream_t1_err_pct": -25.18,
+        "fresh_t1_obs_gbs": 0.832,
+        "fresh_t1_cp9_gbs": 0.583,
+        "fresh_t1_err_pct": -29.93
+      }
+    },
+    "dlm_20m_m0_over_m3a": {
+      "source": {
+        "m3a_dlm_20m": 0.03855,
+        "m0_dlm_20m": 0.15474,
+        "ratio_m0_over_m3a": 4.01
+      },
+      "binary": {
+        "m3a_dlm_20m": 0.01701,
+        "m0_dlm_20m": 0.05556,
+        "ratio_m0_over_m3a": 3.27
+      },
+      "wd-64": {
+        "m3a_dlm_20m": 0.02202,
+        "m0_dlm_20m": 0.10215,
+        "ratio_m0_over_m3a": 4.64
+      }
+    },
+    "finding": "Streaming wd-64/wd-256 fell back to cal_wd-2 (1.96 MiB), predicting L3m=0 and DRAM=0; fresh t=1 forced DRAM >= 1/64 line/B causing ~30% underprediction. Exact Cachegrind at 20 MiB L3 shows m0_branchless_composed suffers ~5x higher DLm_20M/B than m3a_lin_composed (auxiliary buffer footprint)."
+  },
+  "scheduling": {
+    "plan_chunk_kib": {
+      "wd-256": 1024,
+      "wd-64": 1024,
+      "source": 64,
+      "binary": 256
+    },
+    "cp9_hardcoded_chunk_kib": 1024,
+    "cli_bug_found": "projectors/src/main.rs critpath subcommand lacks --workers and --cap CLI flags; calling `projectors critpath --workers 10` left dag.workers unchanged.",
+    "scaling_comparison": {
+      "source": {
+        "t1": {
+          "stream_obs_gbs": 0.1862,
+          "stream_cp9_gbs": 0.454,
+          "stream_err_pct": 143.87,
+          "stream_cpu_ms": 7.6165,
+          "fresh_obs_gbs": 0.1736,
+          "fresh_cp9_gbs": 0.376,
+          "fresh_err_pct": 116.56,
+          "fresh_cpu_ms": 8.198,
+          "prior_n_chunks": 1,
+          "prior_w_eff": 1.0
+        },
+        "t4": {
+          "stream_obs_gbs": 0.3866,
+          "stream_cp9_gbs": 0.42,
+          "stream_err_pct": 8.65,
+          "stream_cpu_ms": 6.956,
+          "fresh_obs_gbs": 0.2988,
+          "fresh_cp9_gbs": 0.349,
+          "fresh_err_pct": 16.8,
+          "fresh_cpu_ms": 6.709,
+          "prior_n_chunks": 1,
+          "prior_w_eff": 1.0
+        },
+        "t10": {
+          "stream_obs_gbs": 0.5669,
+          "stream_cp9_gbs": 0.406,
+          "stream_err_pct": -28.39,
+          "stream_cpu_ms": 6.628,
+          "fresh_obs_gbs": 0.3849,
+          "fresh_cp9_gbs": 0.339,
+          "fresh_err_pct": -11.93,
+          "fresh_cpu_ms": 7.005,
+          "prior_n_chunks": 1,
+          "prior_w_eff": 1.0
+        },
+        "t20": {
+          "stream_obs_gbs": 0.5246,
+          "stream_cp9_gbs": 0.384,
+          "stream_err_pct": -26.8,
+          "stream_cpu_ms": 8.817,
+          "fresh_obs_gbs": 0.3868,
+          "fresh_cp9_gbs": 0.324,
+          "fresh_err_pct": -16.23,
+          "fresh_cpu_ms": 6.977,
+          "prior_n_chunks": 1,
+          "prior_w_eff": 1.0
+        }
+      },
+      "binary": {
+        "t1": {
+          "stream_obs_gbs": 0.5755,
+          "stream_cp9_gbs": 0.51,
+          "stream_err_pct": -11.38,
+          "stream_cpu_ms": 30.3365,
+          "fresh_obs_gbs": 0.4786,
+          "fresh_cp9_gbs": 0.413,
+          "fresh_err_pct": -13.71,
+          "fresh_cpu_ms": 36.412,
+          "prior_n_chunks": 5,
+          "prior_w_eff": 1.0
+        },
+        "t4": {
+          "stream_obs_gbs": 1.8589,
+          "stream_cp9_gbs": 1.509,
+          "stream_err_pct": -18.82,
+          "stream_cpu_ms": 32.306,
+          "fresh_obs_gbs": 1.4366,
+          "fresh_cp9_gbs": 1.161,
+          "fresh_err_pct": -19.18,
+          "fresh_cpu_ms": 36.836,
+          "prior_n_chunks": 5,
+          "prior_w_eff": 3.353
+        },
+        "t10": {
+          "stream_obs_gbs": 3.5627,
+          "stream_cp9_gbs": 1.48,
+          "stream_err_pct": -58.46,
+          "stream_cpu_ms": 30.7855,
+          "fresh_obs_gbs": 2.4501,
+          "fresh_cp9_gbs": 1.147,
+          "fresh_err_pct": -53.19,
+          "fresh_cpu_ms": 34.4285,
+          "prior_n_chunks": 5,
+          "prior_w_eff": 3.353
+        },
+        "t20": {
+          "stream_obs_gbs": 3.454,
+          "stream_cp9_gbs": 1.435,
+          "stream_err_pct": -58.45,
+          "stream_cpu_ms": 53.2695,
+          "fresh_obs_gbs": 2.6625,
+          "fresh_cp9_gbs": 1.12,
+          "fresh_err_pct": -57.93,
+          "fresh_cpu_ms": 48.846,
+          "prior_n_chunks": 5,
+          "prior_w_eff": 3.353
+        }
+      },
+      "wd-64": {
+        "t1": {
+          "stream_obs_gbs": 1.0519,
+          "stream_cp9_gbs": 0.787,
+          "stream_err_pct": -25.18,
+          "stream_cpu_ms": 63.774,
+          "fresh_obs_gbs": 0.8172,
+          "fresh_cp9_gbs": 0.577,
+          "fresh_err_pct": -29.39,
+          "fresh_cpu_ms": 82.0885,
+          "prior_n_chunks": 10,
+          "prior_w_eff": 1.0
+        },
+        "t4": {
+          "stream_obs_gbs": 3.2759,
+          "stream_cp9_gbs": 2.576,
+          "stream_err_pct": -21.36,
+          "stream_cpu_ms": 70.474,
+          "fresh_obs_gbs": 2.278,
+          "fresh_cp9_gbs": 1.759,
+          "fresh_err_pct": -22.78,
+          "fresh_cpu_ms": 89.464,
+          "prior_n_chunks": 10,
+          "prior_w_eff": 3.663
+        },
+        "t10": {
+          "stream_obs_gbs": 5.4915,
+          "stream_cp9_gbs": 4.42,
+          "stream_err_pct": -19.51,
+          "stream_cpu_ms": 108.5705,
+          "fresh_obs_gbs": 5.4259,
+          "fresh_cp9_gbs": 2.746,
+          "fresh_err_pct": -49.39,
+          "fresh_cpu_ms": 91.291,
+          "prior_n_chunks": 10,
+          "prior_w_eff": 6.371
+        },
+        "t20": {
+          "stream_obs_gbs": 5.0207,
+          "stream_cp9_gbs": 4.337,
+          "stream_err_pct": -13.62,
+          "stream_cpu_ms": 112.039,
+          "fresh_obs_gbs": 5.4378,
+          "fresh_cp9_gbs": 2.714,
+          "fresh_err_pct": -50.09,
+          "fresh_cpu_ms": 91.2045,
+          "prior_n_chunks": 10,
+          "prior_w_eff": 6.371
+        }
+      },
+      "wd-256": {
+        "t1": {
+          "stream_obs_gbs": 1.0665,
+          "stream_cp9_gbs": 0.798,
+          "stream_err_pct": -25.18,
+          "stream_cpu_ms": 251.9275,
+          "fresh_obs_gbs": 0.832,
+          "fresh_cp9_gbs": 0.583,
+          "fresh_err_pct": -29.93,
+          "fresh_cpu_ms": 322.583,
+          "prior_n_chunks": 39,
+          "prior_w_eff": 1.0
+        },
+        "t4": {
+          "stream_obs_gbs": 3.7053,
+          "stream_cp9_gbs": 2.51,
+          "stream_err_pct": -32.26,
+          "stream_cpu_ms": 275.6495,
+          "fresh_obs_gbs": 2.745,
+          "fresh_cp9_gbs": 1.697,
+          "fresh_err_pct": -38.18,
+          "fresh_cpu_ms": 357.8155,
+          "prior_n_chunks": 39,
+          "prior_w_eff": 3.506
+        },
+        "t10": {
+          "stream_obs_gbs": 6.6365,
+          "stream_cp9_gbs": 6.24,
+          "stream_err_pct": -5.97,
+          "stream_cpu_ms": 357.632,
+          "fresh_obs_gbs": 5.8974,
+          "fresh_cp9_gbs": 3.565,
+          "fresh_err_pct": -39.55,
+          "fresh_cpu_ms": 376.286,
+          "prior_n_chunks": 39,
+          "prior_w_eff": 8.764
+        },
+        "t20": {
+          "stream_obs_gbs": 6.2713,
+          "stream_cp9_gbs": 7.549,
+          "stream_err_pct": 20.37,
+          "stream_cpu_ms": 736.4305,
+          "fresh_obs_gbs": 7.149,
+          "fresh_cp9_gbs": 4.095,
+          "fresh_err_pct": -42.72,
+          "fresh_cpu_ms": 574.7075,
+          "prior_n_chunks": 39,
+          "prior_w_eff": 10.692
+        }
+      }
+    },
+    "finding": "CP9 assumed 1 MiB chunks for source (actual 64 KiB, 5 chunks) and binary (actual 256 KiB, 19 chunks), causing large t=1 and t=10/20 errors. On wd-256, streaming (broadcast condvar) regresses at t=20 while fresh (lock-free) continues scaling; cpu_ms jumps steeply on stream t=20 due to broadcast wakeups."
+  },
+  "faults": {
+    "cp9_munmap_ns_per_b": 0.045,
+    "cp9_pf_4k_lock_ns": 300.0,
+    "by_corpus_threads": {
+      "source": {
+        "t1": {
+          "cand_4k_minflt": 672.0,
+          "ctrl_4k_minflt": 4261.0,
+          "cand_4k_call_gbs": 0.1736,
+          "cand_thp_call_gbs": 0.1776,
+          "thp_over_4k_call_ratio": 1.023,
+          "cand_4k_cpu_ms": 8.198,
+          "cand_thp_cpu_ms": 8.016,
+          "cand_4k_drop_ms": 0.04,
+          "cand_4k_drop_ns_b": 0.0281,
+          "cand_thp_drop_ms": 0.0079,
+          "cand_thp_drop_ns_b": 0.00555
+        },
+        "t4": {
+          "cand_4k_minflt": 913.0,
+          "ctrl_4k_minflt": 4377.0,
+          "cand_4k_call_gbs": 0.2988,
+          "cand_thp_call_gbs": 0.2977,
+          "thp_over_4k_call_ratio": 0.996,
+          "cand_4k_cpu_ms": 6.709,
+          "cand_thp_cpu_ms": 7.143,
+          "cand_4k_drop_ms": 0.0475,
+          "cand_4k_drop_ns_b": 0.03334,
+          "cand_thp_drop_ms": 0.0073,
+          "cand_thp_drop_ns_b": 0.00513
+        },
+        "t10": {
+          "cand_4k_minflt": 971.0,
+          "ctrl_4k_minflt": 4384.0,
+          "cand_4k_call_gbs": 0.3849,
+          "cand_thp_call_gbs": 0.3839,
+          "thp_over_4k_call_ratio": 0.997,
+          "cand_4k_cpu_ms": 7.005,
+          "cand_thp_cpu_ms": 7.087,
+          "cand_4k_drop_ms": 0.0425,
+          "cand_4k_drop_ns_b": 0.02982,
+          "cand_thp_drop_ms": 0.0074,
+          "cand_thp_drop_ns_b": 0.0052
+        },
+        "t20": {
+          "cand_4k_minflt": 970.0,
+          "ctrl_4k_minflt": 4384.0,
+          "cand_4k_call_gbs": 0.3868,
+          "cand_thp_call_gbs": 0.3838,
+          "thp_over_4k_call_ratio": 0.992,
+          "cand_4k_cpu_ms": 6.977,
+          "cand_thp_cpu_ms": 7.087,
+          "cand_4k_drop_ms": 0.0435,
+          "cand_4k_drop_ns_b": 0.03056,
+          "cand_thp_drop_ms": 0.0074,
+          "cand_thp_drop_ns_b": 0.0052
+        }
+      },
+      "binary": {
+        "t1": {
+          "cand_4k_minflt": 6653.0,
+          "ctrl_4k_minflt": 27236.0,
+          "cand_4k_call_gbs": 0.4786,
+          "cand_thp_call_gbs": 0.5122,
+          "thp_over_4k_call_ratio": 1.07,
+          "cand_4k_cpu_ms": 36.412,
+          "cand_thp_cpu_ms": 34.0245,
+          "cand_4k_drop_ms": 0.6486,
+          "cand_4k_drop_ns_b": 0.03722,
+          "cand_thp_drop_ms": 0.0367,
+          "cand_thp_drop_ns_b": 0.00211
+        },
+        "t4": {
+          "cand_4k_minflt": 7075.0,
+          "ctrl_4k_minflt": 27446.0,
+          "cand_4k_call_gbs": 1.4366,
+          "cand_thp_call_gbs": 1.4836,
+          "thp_over_4k_call_ratio": 1.033,
+          "cand_4k_cpu_ms": 36.836,
+          "cand_thp_cpu_ms": 35.3665,
+          "cand_4k_drop_ms": 0.8065,
+          "cand_4k_drop_ns_b": 0.04627,
+          "cand_thp_drop_ms": 0.0438,
+          "cand_thp_drop_ns_b": 0.00251
+        },
+        "t10": {
+          "cand_4k_minflt": 7715.0,
+          "ctrl_4k_minflt": 29587.0,
+          "cand_4k_call_gbs": 2.4501,
+          "cand_thp_call_gbs": 2.1579,
+          "thp_over_4k_call_ratio": 0.881,
+          "cand_4k_cpu_ms": 34.4285,
+          "cand_thp_cpu_ms": 44.5155,
+          "cand_4k_drop_ms": 0.737,
+          "cand_4k_drop_ns_b": 0.04229,
+          "cand_thp_drop_ms": 0.0438,
+          "cand_thp_drop_ns_b": 0.00251
+        },
+        "t20": {
+          "cand_4k_minflt": 8003.5,
+          "ctrl_4k_minflt": 29663.5,
+          "cand_4k_call_gbs": 2.6625,
+          "cand_thp_call_gbs": 1.9573,
+          "thp_over_4k_call_ratio": 0.735,
+          "cand_4k_cpu_ms": 48.846,
+          "cand_thp_cpu_ms": 90.916,
+          "cand_4k_drop_ms": 0.7237,
+          "cand_4k_drop_ns_b": 0.04152,
+          "cand_thp_drop_ms": 0.043,
+          "cand_thp_drop_ns_b": 0.00247
+        }
+      },
+      "wd-64": {
+        "t1": {
+          "cand_4k_minflt": 20917.0,
+          "ctrl_4k_minflt": 65129.0,
+          "cand_4k_call_gbs": 0.8172,
+          "cand_thp_call_gbs": 0.9243,
+          "thp_over_4k_call_ratio": 1.131,
+          "cand_4k_cpu_ms": 82.0885,
+          "cand_thp_cpu_ms": 72.6005,
+          "cand_4k_drop_ms": 2.7146,
+          "cand_4k_drop_ns_b": 0.04046,
+          "cand_thp_drop_ms": 0.1126,
+          "cand_thp_drop_ns_b": 0.00168
+        },
+        "t4": {
+          "cand_4k_minflt": 22211.0,
+          "ctrl_4k_minflt": 71817.0,
+          "cand_4k_call_gbs": 2.278,
+          "cand_thp_call_gbs": 2.5939,
+          "thp_over_4k_call_ratio": 1.139,
+          "cand_4k_cpu_ms": 89.464,
+          "cand_thp_cpu_ms": 78.5755,
+          "cand_4k_drop_ms": 3.0392,
+          "cand_4k_drop_ns_b": 0.04529,
+          "cand_thp_drop_ms": 0.13,
+          "cand_thp_drop_ns_b": 0.00194
+        },
+        "t10": {
+          "cand_4k_minflt": 23398.5,
+          "ctrl_4k_minflt": 84448.0,
+          "cand_4k_call_gbs": 5.4259,
+          "cand_thp_call_gbs": 5.0154,
+          "thp_over_4k_call_ratio": 0.924,
+          "cand_4k_cpu_ms": 91.291,
+          "cand_thp_cpu_ms": 100.325,
+          "cand_4k_drop_ms": 2.9895,
+          "cand_4k_drop_ns_b": 0.04455,
+          "cand_thp_drop_ms": 0.1236,
+          "cand_thp_drop_ns_b": 0.00184
+        },
+        "t20": {
+          "cand_4k_minflt": 23412.5,
+          "ctrl_4k_minflt": 84449.0,
+          "cand_4k_call_gbs": 5.4378,
+          "cand_thp_call_gbs": 5.0179,
+          "thp_over_4k_call_ratio": 0.923,
+          "cand_4k_cpu_ms": 91.2045,
+          "cand_thp_cpu_ms": 100.271,
+          "cand_4k_drop_ms": 2.9794,
+          "cand_4k_drop_ns_b": 0.0444,
+          "cand_thp_drop_ms": 0.1238,
+          "cand_thp_drop_ns_b": 0.00185
+        }
+      },
+      "wd-256": {
+        "t1": {
+          "cand_4k_minflt": 82303.0,
+          "ctrl_4k_minflt": 250651.0,
+          "cand_4k_call_gbs": 0.832,
+          "cand_thp_call_gbs": 0.9386,
+          "thp_over_4k_call_ratio": 1.128,
+          "cand_4k_cpu_ms": 322.583,
+          "cand_thp_cpu_ms": 285.9595,
+          "cand_4k_drop_ms": 8.2518,
+          "cand_4k_drop_ns_b": 0.03075,
+          "cand_thp_drop_ms": 0.4171,
+          "cand_thp_drop_ns_b": 0.00155
+        },
+        "t4": {
+          "cand_4k_minflt": 82305.0,
+          "ctrl_4k_minflt": 251311.0,
+          "cand_4k_call_gbs": 2.745,
+          "cand_thp_call_gbs": 3.0801,
+          "thp_over_4k_call_ratio": 1.122,
+          "cand_4k_cpu_ms": 357.8155,
+          "cand_thp_cpu_ms": 315.378,
+          "cand_4k_drop_ms": 12.5432,
+          "cand_4k_drop_ns_b": 0.04674,
+          "cand_thp_drop_ms": 0.4373,
+          "cand_thp_drop_ns_b": 0.00163
+        },
+        "t10": {
+          "cand_4k_minflt": 82831.5,
+          "ctrl_4k_minflt": 251360.0,
+          "cand_4k_call_gbs": 5.8974,
+          "cand_thp_call_gbs": 5.4322,
+          "thp_over_4k_call_ratio": 0.921,
+          "cand_4k_cpu_ms": 376.286,
+          "cand_thp_cpu_ms": 411.602,
+          "cand_4k_drop_ms": 11.65,
+          "cand_4k_drop_ns_b": 0.04341,
+          "cand_thp_drop_ms": 0.4342,
+          "cand_thp_drop_ns_b": 0.00162
+        },
+        "t20": {
+          "cand_4k_minflt": 83577.0,
+          "ctrl_4k_minflt": 251435.0,
+          "cand_4k_call_gbs": 7.149,
+          "cand_thp_call_gbs": 5.2187,
+          "thp_over_4k_call_ratio": 0.73,
+          "cand_4k_cpu_ms": 574.7075,
+          "cand_thp_cpu_ms": 836.619,
+          "cand_4k_drop_ms": 11.7676,
+          "cand_4k_drop_ns_b": 0.04385,
+          "cand_thp_drop_ms": 0.4371,
+          "cand_thp_drop_ns_b": 0.00163
+        }
+      }
+    },
+    "finding": "Four fault/memory mismatches: (a) unmodeled aux-buffer minflt (m0 faults far more pages than m3a in fresh processes), (b) calloc_4k faults parallelize across workers rather than hitting a hard serialized 300 ns/4K wall floor, (c) madv_hugepage shows multi-thread contention inversion (faster at t=1,4; slower with inflated cpu_ms at t=10,20), (d) THP munmap costs ~0.0016 ns/B on wd-256 vs CP9's hardcoded 0.045 ns/B (~28x overestimate)."
+  }
+}

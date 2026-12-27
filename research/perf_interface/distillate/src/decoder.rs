@@ -162,6 +162,7 @@ pub enum ImplKind {
     Master,
     W3,
     W5,
+    W6,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -180,6 +181,9 @@ pub enum ArmKind {
     W5HighThread,
     W5HighThreadBarrier,
     W5DecoupledSpsc2t,
+    W6Candidate,
+    W6StreamHt,
+    W6FreshW3Swar,
 }
 
 impl ImplKind {
@@ -188,7 +192,8 @@ impl ImplKind {
             "master" => Ok(ImplKind::Master),
             "w3" => Ok(ImplKind::W3),
             "w5" => Ok(ImplKind::W5),
-            _ => Err("unknown impl (expected master|w3|w5)"),
+            "w6" => Ok(ImplKind::W6),
+            _ => Err("unknown impl (expected master|w3|w5|w6)"),
         }
     }
     pub fn name(self) -> &'static str {
@@ -196,6 +201,7 @@ impl ImplKind {
             ImplKind::Master => "master",
             ImplKind::W3 => "w3",
             ImplKind::W5 => "w5",
+            ImplKind::W6 => "w6",
         }
     }
 }
@@ -217,6 +223,9 @@ impl ArmKind {
             "highthread" | "w5_highthread" => Ok(ArmKind::W5HighThread),
             "highthread_barrier" | "w5_highthread_barrier" => Ok(ArmKind::W5HighThreadBarrier),
             "decoupled_spsc_2t" | "w5_decoupled_spsc_2t" => Ok(ArmKind::W5DecoupledSpsc2t),
+            "w6_candidate" => Ok(ArmKind::W6Candidate),
+            "w6_stream_ht" => Ok(ArmKind::W6StreamHt),
+            "w6_fresh_w3_swar" => Ok(ArmKind::W6FreshW3Swar),
             _ => Err("unknown arm"),
         }
     }
@@ -236,6 +245,9 @@ impl ArmKind {
             ArmKind::W5HighThread => "highthread",
             ArmKind::W5HighThreadBarrier => "highthread_barrier",
             ArmKind::W5DecoupledSpsc2t => "decoupled_spsc_2t",
+            ArmKind::W6Candidate => "w6_candidate",
+            ArmKind::W6StreamHt => "w6_stream_ht",
+            ArmKind::W6FreshW3Swar => "w6_fresh_w3_swar",
         }
     }
     fn uses_tokens(self) -> bool {
@@ -248,6 +260,8 @@ impl ArmKind {
                 | ArmKind::W5HighThread
                 | ArmKind::W5HighThreadBarrier
                 | ArmKind::W5DecoupledSpsc2t
+                | ArmKind::W6StreamHt
+                | ArmKind::W6FreshW3Swar
         )
     }
     fn uses_u16_full(self) -> bool {
@@ -259,7 +273,7 @@ impl ArmKind {
     fn uses_6a(self, is_fresh: bool) -> bool {
         match self {
             ArmKind::W5SplitDirect2t | ArmKind::W5SplitDirect2tBarrier => true,
-            ArmKind::W5HighThread | ArmKind::W5HighThreadBarrier => !is_fresh, // W5 explicitly gates 6A OFF in fresh ablation
+            ArmKind::W5HighThread | ArmKind::W5HighThreadBarrier | ArmKind::W6StreamHt => !is_fresh, // W5/W6 gate 6A OFF in fresh mode
             _ => false,
         }
     }
@@ -267,7 +281,7 @@ impl ArmKind {
         !matches!(self, ArmKind::ParM0 | ArmKind::M3aBase)
     }
     fn uses_repaired_finder(self, impl_kind: ImplKind) -> bool {
-        impl_kind == ImplKind::W5
+        (impl_kind == ImplKind::W5
             && matches!(
                 self,
                 ArmKind::W5SplitDirect2t
@@ -275,7 +289,9 @@ impl ArmKind {
                     | ArmKind::W5HighThread
                     | ArmKind::W5HighThreadBarrier
                     | ArmKind::W5DecoupledSpsc2t
-            )
+            ))
+            || (impl_kind == ImplKind::W6
+                && matches!(self, ArmKind::W6StreamHt | ArmKind::W6FreshW3Swar))
     }
     fn is_single_thread_arm(self) -> bool {
         matches!(self, ArmKind::FastU8 | ArmKind::W5Direct1t | ArmKind::W3FastBceDirect)
@@ -289,11 +305,13 @@ impl ArmKind {
                 | ArmKind::M1Lin
                 | ArmKind::W5HighThread
                 | ArmKind::W5HighThreadBarrier
+                | ArmKind::W6StreamHt
+                | ArmKind::W6FreshW3Swar
         )
     }
     fn finder_mode_name(self) -> &'static str {
         match self {
-            ArmKind::W5SplitDirect2t | ArmKind::W5HighThread | ArmKind::W5DecoupledSpsc2t => "pipelined",
+            ArmKind::W5SplitDirect2t | ArmKind::W5HighThread | ArmKind::W5DecoupledSpsc2t | ArmKind::W6StreamHt => "pipelined",
             _ => "barrier",
         }
     }
@@ -321,6 +339,22 @@ fn select_w5_path(threads: usize, compressed_bytes: usize, chunk_bytes: usize, i
         ("highthread_retained_w3_fresh", ArmKind::M3aComposed, ImplKind::W3, "selected")
     } else {
         ("highthread", ArmKind::W5HighThread, ImplKind::W5, "selected")
+    }
+}
+
+/// Retained W6 dispatch rule per `15649f7f` (`w6_retained`, cut from `08209bd1`):
+/// fixed caller chunks, `w6_stream_ht` (`M1+M2+M4(b0)+M5`) for streaming `t>=3`,
+/// `w6_fresh_w3_swar` (W3 `m3a_lin_composed` + `M4(b0)` + strict Huffman) for fresh `t>=3`,
+/// delegating `t<=2` and `< 2*cb` unchanged to W5.
+fn select_w6_retained_path(threads: usize, compressed_bytes: usize, chunk_bytes: usize, is_fresh: bool) -> (&'static str, ArmKind, ImplKind, &'static str) {
+    let t = threads.max(1);
+    let cb = chunk_bytes.max(65536);
+    if t <= 2 || compressed_bytes < cb.saturating_mul(2) {
+        select_w5_path(t, compressed_bytes, cb, is_fresh)
+    } else if is_fresh {
+        ("w6_fresh_w3_swar", ArmKind::W6FreshW3Swar, ImplKind::W6, "selected")
+    } else {
+        ("w6_stream_ht", ArmKind::W6StreamHt, ImplKind::W6, "selected")
     }
 }
 
@@ -993,9 +1027,12 @@ pub fn record(
     let chunk_bytes = chunk_bytes.max(1024);
     let emit_log = log_path.is_some();
 
-    // Resolve `w5_candidate` via exact `cc8d2643` stream-agnostic dispatch.
+    // Resolve `w5_candidate` via exact `cc8d2643` dispatch, or `w6_candidate` via retained `15649f7f` dispatch.
     let (selected_path, eff_arm, eff_impl, dispatch_role) = if arm == ArmKind::W5Candidate {
         let (sp, ea, ei, dr) = select_w5_path(threads, gz_bytes.len(), chunk_bytes, is_fresh);
+        (sp.to_string(), ea, ei, dr.to_string())
+    } else if arm == ArmKind::W6Candidate {
+        let (sp, ea, ei, dr) = select_w6_retained_path(threads, gz_bytes.len(), chunk_bytes, is_fresh);
         (sp.to_string(), ea, ei, dr.to_string())
     } else {
         let role = if matches!(arm, ArmKind::W5SplitDirect2tBarrier | ArmKind::W5HighThreadBarrier | ArmKind::W5DecoupledSpsc2t)
@@ -1137,6 +1174,8 @@ pub fn record(
     let use_token_pipe = eff_arm.always_token_pipeline();
     let finder_kind = if !is_parallel_path {
         "none".to_string()
+    } else if eff_impl == ImplKind::W6 && eff_arm.uses_repaired_finder(eff_impl) {
+        "w6_swar_b0".to_string()
     } else if eff_arm.uses_repaired_finder(eff_impl) {
         "w5_repaired".to_string()
     } else if eff_arm.uses_lut_finder() {
@@ -1262,7 +1301,9 @@ pub fn record(
         for ci in 0..n_chunks {
             let start_bit = starts_bit[ci];
             let next_start_bit = if ci + 1 < n_chunks { starts_bit[ci + 1] } else { usize::MAX };
-            let chunk_is_direct = if use_token_pipe {
+            let chunk_is_direct = if eff_arm == ArmKind::W6StreamHt && !is_fresh && ci == 0 {
+                true
+            } else if use_token_pipe {
                 false
             } else {
                 ci == 0 || !is_parallel_path
