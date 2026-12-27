@@ -10,7 +10,7 @@ import math
 from collections import defaultdict
 from statistics import median
 
-from .inputs import guard, manifest
+from .inputs import price_inputs
 from .machine import clock
 from .observe import need
 from .trace import JOBS
@@ -130,7 +130,7 @@ def prices(trace, vm, i9, complete=True):
     seen = set()
     for r in trace["rows"]:
         job = r["corpus"], r["route"]
-        need(job in JOBS and job not in seen and job[0] in guard(manifest()), "invalid trace source")
+        need(job in JOBS and job not in seen and job[0] in price_inputs(), "invalid trace source")
         seen.add(job)
         for name, p in r["profiles"].items():
             if not p["eligible"]:

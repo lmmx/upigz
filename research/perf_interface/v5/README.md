@@ -21,6 +21,8 @@ Git objects (fetch their containing branches into remote-tracking refs if absent
 ```sh
 export CFAR_CORPORA=/tmp/cfar-data CFAR_PROBES=/tmp/cfar-kernels
 python3 -m v5.inputs "$CFAR_CORPORA"
+python3 -m v5.overlap "$CFAR_CORPORA" /tmp/cfar-block-overlap.json
+cmp /tmp/cfar-block-overlap.json evidence/v5/calibration/block_overlap.json
 python3 -m v5.build "$CFAR_PROBES"
 python3 -m unittest v5.test_observe -v
 python3 -m v5.calibrate "$CFAR_PROBES" "$CFAR_CORPORA" /tmp/cfar-calibration
@@ -31,10 +33,12 @@ The last command targets the recorded VM configuration. Set `--solo-cpu`,
 Exact run times and executable hashes (including debug paths) will vary. The committed
 samples are the input to the frozen price calculation.
 
-* Three original training inputs use source and binary material. The two Wikidata
-  training prefixes are deliberately absent. The older training and registration
-  archives can share source language or project material. Hash separation alone
-  does not imply statistical independence.
+* The original collection allowlist contains three older training inputs
+  using source and binary material. The two Wikidata prefixes are absent.
+  The [block audit](../evidence/v5/calibration/block_overlap.json) further
+  **excludes `source-small` from pricing**. Earlier exploratory stage checks
+  used it. They cannot enter the final service fits, perturbations or transfer.
+  Keep the original collection receipts intact for audit and reproduction.
 * Eight generated training archives range from low-entropy runs to nearly
   incompressible stored blocks. Six new evaluation inputs use independent seeds.
   They exercise some of the same generators and are a controlled extrapolation
@@ -46,6 +50,23 @@ samples are the input to the frozen price calculation.
   `Probe.observe(..., reps=0)` executes semantic checks without starting timers.
   Each timing run has an untimed exactness check first. No fitted label is a
   decoder wall time.
+
+The block audit takes each full, nonzero 4 KiB block starting at a multiple
+of 4,096 in each of the 14 registered and new evaluation files. It compares
+the entire block at every possible byte offset of each calibration file.
+The vectorized filter only skips impossible matches. Of 146,635 checked
+blocks, 142 in `source` occur in `source-small`. This is 142 of 347 full
+blocks there, two of which contain only zeros. The other ten candidates
+have no such matches. The check can miss shorter shared material and cannot
+prove statistical independence. It uses decoded bytes and no wall data.
+The original split guards still check identities against all three previous
+validation manifests.
+
+The estimator reads only the ten approved inputs. The reader tests repeat
+the fit after removing every measurement field on the excluded rows.
+The three independent trace inputs are `cal5-index`, `cal5-packets` and
+`cal5-prose`. This replaces the exploratory `source-small` traces before
+any forecast checkpoint or validation timing.
 
 ## What the observations mean
 
@@ -223,7 +244,7 @@ Follow a service through the output tables in this order.
 
 | File | What the numbers mean |
 |---|---|
-| `hot_units.tsv` | Measured VM cycles per feature unit. The bounds are the extrema across 11 leave-one-input-out fits. The three stage errors repeat for all features in the same service. Correlated features can trade weight between fits. |
+| `hot_units.tsv` | Estimated VM cycles per feature unit. The bounds are the extrema across ten leave-one-input-out fits. The three stage errors repeat for all features in the same service. Correlated features can trade weight between fits. |
 | `projected_cpi.tsv` | Per calibration input, route, symbol and machine, compare raw chain and finite-window bounds to issue and execution. Only the columns ending in `_paid_cpi` enter the total. The number of irregular misses divided by fill waves estimates effective overlap at each level. |
 | `service_per_1000_vm_cycles.tsv` | After normalization and medians, each 1,000 VM cycles purchases the displayed cost on a solo or paired core. The source column identifies proxies and services without dynamic coverage. |
 | `*_walls.tsv` | Critical costs in elapsed ns, modeled task counts, memory demand, busy slots and signed changes under individual removals. Only the `path_*` columns partition the central wall. |

@@ -6,6 +6,12 @@ use calibration prices or explicit assumptions. The commands below must be
 run in order. Time a new evaluation input only after committing and pushing
 the forecast. Read historical measurements only after the same checkpoint.
 
+Before pricing, the [block audit](README.md#reproducing-the-independent-inputs)
+removed one of the 11 collection inputs because its payload overlapped
+`source`. All fits and sensitivity calculations below use the remaining
+ten. A fresh set of `cal5-prose` traces replaces `source-small` in the
+processor calculation. No target timing entered this choice.
+
 ## Decision rule
 
 The absolute target is strictly below 15% median absolute **wall** error.
@@ -23,8 +29,8 @@ bands. Use these perturbations in the simulator, including redispatch.
 
 | Source | Sensitivity |
 |---|---|
-| Calibration influence | Omit one complete calibration input, refit every component and reprice all cells, 11 times. |
-| Calibration prediction error | For each of 11 calibration inputs, apply that input's measured/predicted stage-total ratios from the omitted-input test jointly to the center. These scenarios cannot change the center. |
+| Calibration influence | Omit one complete calibration input, refit each hot service and reprice all cells, ten times. |
+| Calibration prediction error | For each of ten calibration inputs, apply that input's measured/predicted stage-total ratios from the omitted-input test jointly to the center. These scenarios cannot change the center. |
 | Frequency | 0.95 and 1.05 times the active clock. |
 | Prediction | 0.75 and 1.25 times branch losses. |
 | Memory service | 0.75 and 1.25 times cache loss, 0.85 and 1.15 times bandwidth, half and double the displaced fraction, and one fill per isolated miss. |
@@ -36,7 +42,7 @@ bands. Use these perturbations in the simulator, including redispatch.
 
 For each source use the largest absolute move in log wall or log R. Use
 the 90th percentile instead of the maximum for the two empirical sets of
-11 calibration perturbations. Combine different sources in quadrature,
+ten calibration perturbations. Combine different sources in quadrature,
 including a minimum allowance of −log(1−0.085). Exponentiating the symmetric
 log range covers at least ±8.5% and makes swapping A and B reciprocal.
 These are **sensitivity bands**. They have no guaranteed confidence level.
@@ -60,8 +66,8 @@ hard cases. The second tests which cases the model itself thought were close.
 
 Removing one mechanism at a time is a separate diagnostic. Never select the
 best ablation as a new center, add up marginal savings or use these reruns
-to change a price after freezing. The i9 calculation has 63 scenarios including
-13 diagnostic removals. The VM has 54 including 11 removals.
+to change a price after freezing. The i9 calculation has 61 scenarios including
+13 diagnostic removals. The VM has 52 including 11 removals.
 
 ## Fixture, freeze and independent local experiment
 
@@ -204,7 +210,7 @@ binaries were used.
   The study has 48 calls and 80 wall predictions per layout. Repeat M3a once
   in every block for A/A. There are 1,728 timed processes, including 576
   controls. This is the only VM panel with THP and includes the same three
-  extra THP perturbations, for 57 scenarios.
+  extra THP perturbations, for 55 scenarios.
 * `matched_waves` uses the W6 child on the same four historical inputs, with
   seed 150183. Compare W6, W5 high-thread and W3 at four threads. Include
   1 MiB and 256 KiB on both Wikidata sizes. Keep 256 KiB on binary and

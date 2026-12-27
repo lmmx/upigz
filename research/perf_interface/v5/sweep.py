@@ -8,7 +8,7 @@ import subprocess
 from collections import defaultdict
 from pathlib import Path
 
-from .calibrate import LAYOUTS, load_data
+from .calibrate import LAYOUTS, pricing_data
 from .headers import body_offset, count
 from .inputs import guard, manifest, read, sha
 from .observe import compact, need
@@ -42,7 +42,7 @@ def collect(bins, data, output, cpu):
 
 
 def costs(path):
-    for r in load_data(path):
+    for r in pricing_data(path):
         x = {"invocation": 1, "scanned": r["bytes"], "triggers": r["flags"]}
         for stage in STAGES:
             a, b = [r["ns"][layout][stage] for layout in LAYOUTS]

@@ -21,7 +21,7 @@ def products(path):
 
 
 def inputs():
-    names = ("__init__ inputs observe calibrate services aux search sweep headers detail discard geometry design "
+    names = ("__init__ inputs overlap observe calibrate services aux search sweep headers detail discard geometry design "
              "machine micro faults trace replay transfer engine stages workload uncertainty forecast frozen freeze build")
     code = [ROOT/f"v5/{name}.py" for name in names.split()]
     code += [ROOT/"v5"/name for name in ("MODEL.md", "VALIDATION.md", "validate_vm.py",

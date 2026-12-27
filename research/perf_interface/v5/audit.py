@@ -10,7 +10,7 @@ from pathlib import Path
 from .design import HT, M3, STREAM, STUDIES, W6, Cell, experiment, physical
 from .forecast import precision
 from .frozen import DEFAULT, Panel
-from .inputs import EVIDENCE, guard, manifest, read, write
+from .inputs import EVIDENCE, manifest, price_inputs, read, write
 from .machine import HUGE_PAGE, PAGE
 from .observe import need
 from .trace import JOBS
@@ -173,7 +173,7 @@ def pair_ledger(panel):
 
 def service_ledger(root):
     book = read(root/"transfer.json")
-    allowed = guard(manifest())
+    allowed = price_inputs()
     for label, row in sorted(book.items()):
         need(set(row["inputs"]) <= set(allowed), "transfer uses a noncalibration input")
         same(sum(row["vm"][k] for k in PARTS), 1., "VM hot price counted twice")

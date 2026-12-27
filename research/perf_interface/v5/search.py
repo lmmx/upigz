@@ -9,7 +9,7 @@ import subprocess
 from collections import defaultdict
 from pathlib import Path
 
-from .calibrate import LAYOUTS, load_data
+from .calibrate import LAYOUTS, pricing_data
 from .inputs import guard, manifest, read, sha
 from .observe import compact, need
 
@@ -38,7 +38,7 @@ def collect(bins, data, output, cpu):
 
 def samples(path, ghz):
     rows = defaultdict(list)
-    for trial in load_data(path):
+    for trial in pricing_data(path):
         for stage, series in trial["samples"].items():
             for width, rotate, jobs, size, hits, loops, ns in series:
                 x = {"scanned": size, "invocation": jobs, "hits": hits}

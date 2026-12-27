@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from .inputs import ROOT, guard, manifest, sha, write
+from .inputs import ROOT, price_inputs, sha, write
 from .observe import Probe, binary, compact, need
 
 PATTERNS = {
@@ -36,7 +36,7 @@ PATTERNS = {
     "f6_replay": "w6_retained::w3_tokens::replay_",
 }
 # Fresh dynamic text, high-entropy and low-entropy services. No registered data.
-JOBS = [(name, route) for name in ("source-small", "cal5-index", "cal5-packets")
+JOBS = [(name, route) for name in ("cal5-prose", "cal5-index", "cal5-packets")
         for route in ("w3", "w5", "w6", "one")]
 
 
@@ -68,7 +68,7 @@ def ranges(exe):
 
 
 def record(bins, data, name, route, dest, debug=None):
-    need(name in guard(manifest()), "trace outside training")
+    need(name in price_inputs(), "trace outside training")
     p = Probe(bins, data, name)
     cb = 0 if route == "one" else 65536
     # Never collect a wall clock here. Compare the probe result again after instrumentation.
@@ -204,7 +204,7 @@ def combine(bins, spool, mca, out, jobs=JOBS):
     table, code = disasm(exe), intel(exe)
     build_chains(bins)
     for name, route in jobs:
-        need(name in guard(manifest()), "unexpected trace")
+        need(name in price_inputs(), "unexpected trace")
         print("project", name, route, flush=True)
         f = spool / f"{name}.{route}"
         result["rows"].append(dict(corpus=name, route=route, digest=sha(f.read_bytes()),

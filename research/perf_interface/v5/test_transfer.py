@@ -37,7 +37,7 @@ class TransferTests(unittest.TestCase):
         self.assertAlmostEqual(sum(cpu[k] for k in ("issue", "dependency", "backend")), 1124/2048)
 
     def test_charges_ledger(self):
-        item = dict(corpus="source-small", route="w3", profiles={"m3_p1": example(), "short": {"eligible": 0}})
+        item = dict(corpus="cal5-prose", route="w3", profiles={"m3_p1": example(), "short": {"eligible": 0}})
         rows = list(profile_ledger({"rows": [item]}, self.vm, self.i9))
         self.assertEqual([r["machine"] for r in rows], ["vm", "i9", "smt"])
         self.assertAlmostEqual(rows[0]["cycles_per_vm_cycle"], 1.)
@@ -63,12 +63,12 @@ class TransferTests(unittest.TestCase):
         self.assertAlmostEqual(no_transfer["wall_ns"], 2000/self.i9["ghz"][0])
 
     def test_trace_guards(self):
-        item = dict(corpus="source-small", route="w3", profiles={"m3_p1": example()})
+        item = dict(corpus="cal5-prose", route="w3", profiles={"m3_p1": example()})
         trace = {"rows": [item]}
         prices(trace, self.vm, self.i9, complete=False)
         with self.assertRaises(ValueError):
             prices(trace, self.vm, self.i9)
-        for bad in ("test5-events", "wd-256"):
+        for bad in ("test5-events", "wd-256", "source-small"):
             with self.assertRaises(ValueError):
                 prices({"rows": [dict(item, corpus=bad)]}, self.vm, self.i9, complete=False)
         bad = copy.deepcopy(item)

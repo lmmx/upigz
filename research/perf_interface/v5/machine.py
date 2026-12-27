@@ -6,7 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import median
 
-from .calibrate import load_data, read_machine
+from .calibrate import pricing_data, read_machine
 from .faults import collision
 from .inputs import EVIDENCE, ROOT, MIB, read
 from .observe import need
@@ -37,7 +37,7 @@ def branch_costs(path, ghz):
 
 def twin_control(path):
     pairs = defaultdict(dict)
-    for trial in load_data(path):
+    for trial in pricing_data(path):
         for j, group in enumerate(trial["ns"]):
             for idx, row in group.items():
                 for k, ns in row.items():

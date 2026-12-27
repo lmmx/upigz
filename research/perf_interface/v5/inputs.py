@@ -14,6 +14,7 @@ EVIDENCE = ROOT / "evidence/v5"
 MIB = 1 << 20
 PIN = "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64"
 SPLIT_DIGEST = "a330004d518add44e573e951c9cb3ab60ffff181dc5d0b7ec13ab0754c9a9e36"
+OVERLAP_DIGEST = "b215a16acf84b65746840781cc95c5fc2e121f312cb6acaf4a221a5fa3175874"
 # Use only the source and binary calibration archives. The two historical Wikidata
 # prefixes are useful for testing the wrapper, but share their initial bytes with W3.
 CALIBRATION = ("cg_source-8", "cg_binary-8", "source-small")
@@ -206,6 +207,21 @@ def manifest():
     if sha(path.read_bytes()) != SPLIT_DIGEST:
         raise ValueError("split digest mismatch")
     return read(path)["corpora"]
+
+
+def price_inputs():
+    """Narrow the original collection allowlist after checking for shared subranges."""
+    candidates = guard(manifest())
+    path = EVIDENCE/"calibration/block_overlap.json"
+    if sha(path.read_bytes()) != OVERLAP_DIGEST:
+        raise ValueError("content overlap audit changed")
+    audit = read(path)
+    if audit["block_bytes"] != 4096 or audit["matches"].keys() != candidates.keys():
+        raise ValueError("incomplete block comparison")
+    accepted = {k: m for k, m in candidates.items() if not any(audit["matches"][k].values())}
+    if set(candidates) - set(accepted) != {"source-small"}:
+        raise ValueError("unexpected calibration exclusions")
+    return accepted
 
 
 if __name__ == "__main__":

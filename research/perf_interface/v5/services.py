@@ -10,9 +10,9 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import nnls
 
-from .calibrate import LAYOUTS, load_data, read_machine
+from .calibrate import LAYOUTS, pricing_data, read_machine
 from .detail import annotate, load_tiers
-from .inputs import EVIDENCE, MIB, guard, manifest, read, write
+from .inputs import EVIDENCE, MIB, guard, manifest, price_inputs, read, write
 from .observe import need
 from .search import samples as search_samples
 from .sweep import costs as sweep_costs
@@ -154,14 +154,14 @@ def search_cycles(book, stage, scan):
 def stage_data(cal: Path):
     tiers = load_tiers(cal / "copy_tiers.jsonl", guard(manifest()))
     aux = {}
-    for r in load_data(cal / "aux.jsonl"):
+    for r in pricing_data(cal / "aux.jsonl"):
         key = r["corpus"], r["route"], r["cb"]
         need(key not in aux, "duplicate supplement")
         aux[key] = r
     clock = read_machine(cal / "machine.tsv")["clock", 1, 1]
     ghz = statistics.median(y for x in clock for y in x)
     data = defaultdict(list)
-    for r in load_data(cal / "service.jsonl"):
+    for r in pricing_data(cal / "service.jsonl"):
         o = r["observation"]
         annotate(o, tiers)
         k = o["corpus"], o["route"], o["cb"]
@@ -233,9 +233,10 @@ def coefficients(rows):
 
 def fit(cal: Path):
     samples, ghz = stage_data(cal)
-    training = sorted(guard(manifest()))
+    training = sorted(price_inputs())
     book, folds, checks = {}, {k: {} for k in training}, {}
     for stage, rows in sorted(samples.items()):
+        need(all(item in training for item, *_ in rows), "unapproved label in service features")
         diagnostic = stage.endswith("_repeated")
         if not diagnostic:
             book[stage] = coefficients(rows)

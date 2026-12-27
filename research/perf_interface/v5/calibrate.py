@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from .inputs import MIB, ROOT, guard, manifest, read, sha, write
+from .inputs import MIB, ROOT, guard, manifest, price_inputs, read, sha, write
 from .observe import Probe, compact, need
 
 K = 1024
@@ -150,6 +150,14 @@ def load_data(path):
         if o.get("digest"):
             need(o["digest"] == allowed[o["corpus"]]["raw_sha256"], "disallowed identity")
         yield r
+
+
+def pricing_data(path):
+    """Keep original probe receipts intact. Filter before deriving any service price or fold."""
+    approved = price_inputs()
+    for r in load_data(path):
+        if r.get("observation", r)["corpus"] in approved:
+            yield r
 
 
 if __name__ == "__main__":

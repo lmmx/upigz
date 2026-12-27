@@ -7,9 +7,22 @@ import unittest
 from .calibrate import LAYOUTS, load_data, read_machine
 from .inputs import EVIDENCE, ROOT, TRAIN, VALIDATION, guard, manifest, read
 from .observe import Probe, scan_costs
+from .overlap import BLOCK, occurrences
 
 
 class IdentityTests(unittest.TestCase):
+    def test_block_overlap_at_any_training_offset(self):
+        chunk = bytes(range(256))*(BLOCK//256)
+        changed = chunk[:100]+b"X"+chunk[101:]  # different bytes between all filter anchors
+        self.assertNotEqual(chunk, changed)
+        targets = [("eval", chunk+bytes(BLOCK)+chunk+b"trailing"), ("short", b"hello")]
+        inputs = [("hit", b"a"*27+chunk+chunk), ("miss", changed), ("pad", bytes(BLOCK)),
+                  ("first", chunk), ("short", chunk[:-1])]
+        result = occurrences(targets, inputs)
+        self.assertEqual(result["evaluation"]["eval"], dict(full_blocks=3, nonzero=2, trailing_bytes=8))
+        for k, count in (("hit", 2), ("miss", 0), ("pad", 0), ("first", 2), ("short", 0)):
+            self.assertEqual(result["matches"][k], dict(eval=count, short=0))
+
     def test_split_is_pinned(self):
         m = manifest()
         self.assertEqual((len(m), len(guard(m)), len(VALIDATION)), (25, 11, 6))

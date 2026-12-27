@@ -1,0 +1,253 @@
+{
+  "block_bytes": 4096,
+  "evaluation": {
+    "binary": {
+      "full_blocks": 4255,
+      "nonzero": 4190,
+      "trailing_bytes": 0
+    },
+    "heldout-docs": {
+      "full_blocks": 8232,
+      "nonzero": 8231,
+      "trailing_bytes": 2048
+    },
+    "inter-96": {
+      "full_blocks": 24573,
+      "nonzero": 24573,
+      "trailing_bytes": 2355
+    },
+    "mixed-6": {
+      "full_blocks": 1536,
+      "nonzero": 1536,
+      "trailing_bytes": 0
+    },
+    "source": {
+      "full_blocks": 347,
+      "nonzero": 345,
+      "trailing_bytes": 2048
+    },
+    "stored-6": {
+      "full_blocks": 1536,
+      "nonzero": 1536,
+      "trailing_bytes": 0
+    },
+    "test5-dictionary": {
+      "full_blocks": 3072,
+      "nonzero": 3072,
+      "trailing_bytes": 0
+    },
+    "test5-events": {
+      "full_blocks": 6144,
+      "nonzero": 6144,
+      "trailing_bytes": 0
+    },
+    "test5-interleave": {
+      "full_blocks": 5376,
+      "nonzero": 5376,
+      "trailing_bytes": 0
+    },
+    "test5-noise": {
+      "full_blocks": 1536,
+      "nonzero": 1536,
+      "trailing_bytes": 0
+    },
+    "test5-object": {
+      "full_blocks": 3072,
+      "nonzero": 3072,
+      "trailing_bytes": 0
+    },
+    "test5-repeats": {
+      "full_blocks": 5120,
+      "nonzero": 5120,
+      "trailing_bytes": 0
+    },
+    "wd-256": {
+      "full_blocks": 65523,
+      "nonzero": 65523,
+      "trailing_bytes": 3087
+    },
+    "wd-64": {
+      "full_blocks": 16381,
+      "nonzero": 16381,
+      "trailing_bytes": 2355
+    }
+  },
+  "matches": {
+    "cal5-alphabet": {
+      "binary": 0,
+      "heldout-docs": 0,
+      "inter-96": 0,
+      "mixed-6": 0,
+      "source": 0,
+      "stored-6": 0,
+      "test5-dictionary": 0,
+      "test5-events": 0,
+      "test5-interleave": 0,
+      "test5-noise": 0,
+      "test5-object": 0,
+      "test5-repeats": 0,
+      "wd-256": 0,
+      "wd-64": 0
+    },
+    "cal5-fast": {
+      "binary": 0,
+      "heldout-docs": 0,
+      "inter-96": 0,
+      "mixed-6": 0,
+      "source": 0,
+      "stored-6": 0,
+      "test5-dictionary": 0,
+      "test5-events": 0,
+      "test5-interleave": 0,
+      "test5-noise": 0,
+      "test5-object": 0,
+      "test5-repeats": 0,
+      "wd-256": 0,
+      "wd-64": 0
+    },
+    "cal5-index": {
+      "binary": 0,
+      "heldout-docs": 0,
+      "inter-96": 0,
+      "mixed-6": 0,
+      "source": 0,
+      "stored-6": 0,
+      "test5-dictionary": 0,
+      "test5-events": 0,
+      "test5-interleave": 0,
+      "test5-noise": 0,
+      "test5-object": 0,
+      "test5-repeats": 0,
+      "wd-256": 0,
+      "wd-64": 0
+    },
+    "cal5-interleaved": {
+      "binary": 0,
+      "heldout-docs": 0,
+      "inter-96": 0,
+      "mixed-6": 0,
+      "source": 0,
+      "stored-6": 0,
+      "test5-dictionary": 0,
+      "test5-events": 0,
+      "test5-interleave": 0,
+      "test5-noise": 0,
+      "test5-object": 0,
+      "test5-repeats": 0,
+      "wd-256": 0,
+      "wd-64": 0
+    },
+    "cal5-long": {
+      "binary": 0,
+      "heldout-docs": 0,
+      "inter-96": 0,
+      "mixed-6": 0,
+      "source": 0,
+      "stored-6": 0,
+      "test5-dictionary": 0,
+      "test5-events": 0,
+      "test5-interleave": 0,
+      "test5-noise": 0,
+      "test5-object": 0,
+      "test5-repeats": 0,
+      "wd-256": 0,
+      "wd-64": 0
+    },
+    "cal5-packets": {
+      "binary": 0,
+      "heldout-docs": 0,
+      "inter-96": 0,
+      "mixed-6": 0,
+      "source": 0,
+      "stored-6": 0,
+      "test5-dictionary": 0,
+      "test5-events": 0,
+      "test5-interleave": 0,
+      "test5-noise": 0,
+      "test5-object": 0,
+      "test5-repeats": 0,
+      "wd-256": 0,
+      "wd-64": 0
+    },
+    "cal5-prose": {
+      "binary": 0,
+      "heldout-docs": 0,
+      "inter-96": 0,
+      "mixed-6": 0,
+      "source": 0,
+      "stored-6": 0,
+      "test5-dictionary": 0,
+      "test5-events": 0,
+      "test5-interleave": 0,
+      "test5-noise": 0,
+      "test5-object": 0,
+      "test5-repeats": 0,
+      "wd-256": 0,
+      "wd-64": 0
+    },
+    "cal5-stored": {
+      "binary": 0,
+      "heldout-docs": 0,
+      "inter-96": 0,
+      "mixed-6": 0,
+      "source": 0,
+      "stored-6": 0,
+      "test5-dictionary": 0,
+      "test5-events": 0,
+      "test5-interleave": 0,
+      "test5-noise": 0,
+      "test5-object": 0,
+      "test5-repeats": 0,
+      "wd-256": 0,
+      "wd-64": 0
+    },
+    "cg_binary-8": {
+      "binary": 0,
+      "heldout-docs": 0,
+      "inter-96": 0,
+      "mixed-6": 0,
+      "source": 0,
+      "stored-6": 0,
+      "test5-dictionary": 0,
+      "test5-events": 0,
+      "test5-interleave": 0,
+      "test5-noise": 0,
+      "test5-object": 0,
+      "test5-repeats": 0,
+      "wd-256": 0,
+      "wd-64": 0
+    },
+    "cg_source-8": {
+      "binary": 0,
+      "heldout-docs": 0,
+      "inter-96": 0,
+      "mixed-6": 0,
+      "source": 0,
+      "stored-6": 0,
+      "test5-dictionary": 0,
+      "test5-events": 0,
+      "test5-interleave": 0,
+      "test5-noise": 0,
+      "test5-object": 0,
+      "test5-repeats": 0,
+      "wd-256": 0,
+      "wd-64": 0
+    },
+    "source-small": {
+      "binary": 0,
+      "heldout-docs": 0,
+      "inter-96": 0,
+      "mixed-6": 0,
+      "source": 142,
+      "stored-6": 0,
+      "test5-dictionary": 0,
+      "test5-events": 0,
+      "test5-interleave": 0,
+      "test5-noise": 0,
+      "test5-object": 0,
+      "test5-repeats": 0,
+      "wd-256": 0,
+      "wd-64": 0
+    }
+  }
+}

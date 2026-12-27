@@ -4,10 +4,12 @@ from __future__ import annotations
 import math
 import unittest
 from collections import Counter
+from unittest.mock import patch
 
+from .calibrate import load_data
 from .design import Cell, DIRECT, HT, M3, SPLIT, STREAM, CALL, W5, W6, local, physical
 from .geometry import features
-from .inputs import MIB, VALIDATION, guard, manifest
+from .inputs import MIB, VALIDATION, guard, manifest, price_inputs
 from .machine import clock, l3_service, machines, pairing, probes, random_rate
 from .services import CAL, branch_mix, cycles, fit, search_cycles
 
@@ -20,7 +22,8 @@ class PricingTests(unittest.TestCase):
 
     def test_price_source(self):
         h = self.prices
-        self.assertEqual(set(h["calibration"]), set(guard(manifest())))
+        self.assertEqual(set(h["calibration"]), set(guard(manifest())) - {"source-small"})
+        self.assertEqual(set(h["calibration"]), set(price_inputs()))
         self.assertEqual(set(h["calibration"]), h["leave_one_out"].keys())
         for stage, check in h["checks"].items():
             self.assertGreater(check["n"], 0)
@@ -31,6 +34,17 @@ class PricingTests(unittest.TestCase):
             for coeff in book.values():
                 self.assertTrue(min(coeff.values()) >= 0 and math.isfinite(sum(coeff.values())) and
                                 sum(coeff.values()) > 0)
+
+    def test_excluded_rows_supply_no_price(self):
+        def censored(path):
+            for r in load_data(path):
+                if r.get("observation", r)["corpus"] == "source-small":
+                    yield {"corpus": "source-small"}  # omit every service, coefficient and time
+                else:
+                    yield r
+        with patch("v5.calibrate.load_data", censored):
+            self.assertEqual(fit(CAL), self.prices)
+            self.assertEqual(machines(probes()), (self.vm, self.i9))
 
     def test_machine(self):
         self.assertEqual(self.i9["small_cycles"], [3359, 3190])
