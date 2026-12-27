@@ -44,3 +44,31 @@ insufficient to prove absolute accuracy. A discrepancy in the control
 would justify caution about the CPU-based partition. It would not
 justify a correction to any observed or predicted decoder time. The
 clock control runs only here, without an i9 experiment.
+
+## Rust completion check
+
+The C experiment at CP48 found neither process clock below the worker
+sum by more than 10 µs in 960 trials. It joins pthreads. The
+[W3 first pass](https://github.com/lmmx/upigz/blob/15649f7fc58b0f9084284c0b9db5b4b7fe17ee64/research/integration_candidate/src/m3a/pipeline.rs#L239-L274)
+instead leaves completion to `std::thread::scope`. The follow-up changes
+only the join operation in a separate [Rust test](checks/scope.rs).
+Retain the child’s original getrusage wrapper.
+
+Use 48 shuffled blocks, seed 150185, a new local process for every
+combination of implicit scope completion or explicit join, one or four
+workers, and 2¹⁸, 2²⁰ or 2²² iterations per lane split across two phases.
+Verify the wrapping product for every lane. Record elapsed time, summed
+worker wall times and the caller's process CPU time immediately at return.
+Read the process clock again once only the caller is listed under
+`/proc/self/task`. Record the entire wall interval enclosing both
+reads. Also keep total child CPU time from the parent, including startup
+and exit. A total over worker wall times can exceed actual CPU demand.
+
+Count cases where process CPU increases by more than **five times**
+the elapsed time between the two readings plus 10 µs. Five is the
+entire CPU mask, even though the VM quota is lower. A larger increase
+cannot be explained by new CPU consumption within that delay alone.
+Such an observation would implicate reporting time or a counter
+inconsistency. Compare the two join modes and preserve every sample.
+This is a measurement diagnostic only. No value enters pricing,
+changes a clock or changes the decoder under test.
