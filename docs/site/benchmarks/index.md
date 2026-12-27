@@ -1,54 +1,80 @@
 ---
-description: "upigz's figures so far, from the research host: the parallel single-member decoder against rapidgzip and igzip, and the single-thread kernel against libdeflate."
+description: "Research-host (4-vCPU cloud VM) baselines for upigz: parallel single-member Wikidata and zbMATH races, single-thread kernel parity, and physical i9 qualification status."
 ---
 
 # Benchmarks
 
-Every figure on this page comes from the research host, a shared 4-vCPU cloud VM (a Sapphire
-Rapids-class Xeon at 2.1 GHz, 4 real cores, no hardware PMU), and is copied unchanged from the
-journals. **They are indicative only.** The i9-10900K workstation, with 10 cores and 20
-threads, decides the real ranking, through registered recipes that don't exist yet.
+Every figure on this page comes from the **research host**, a shared 4-vCPU cloud VM (a Sapphire
+Rapids-class Xeon at 2.1 GHz, 4 real cores, no hardware PMU), copied unchanged from the journals
+and `runs/*.txt`. **They are indicative only.** They are never mixed with GitHub Actions CI
+runner history ([History](history.md)), the latest CI decoder snapshot
+([Alternatives](alternatives.md)), or physical i9-10900K qualification runs.
 
-How the figures are made:
+<div id="research-hero" data-src="../assets/data/results.json" markdown>
+Loading the research-host explorer…
+</div>
 
-- **Paired rounds.** Every arm runs from one harness binary, once a round in shuffled order;
-  the first round is dropped.
+How the research-host figures are made:
+
+- **Paired rounds.** Every arm runs from one harness binary (or shuffled CLI invocation), once a
+  round in shuffled order; round 0 is a warm-up and is dropped.
 - **Ratios** are the geometric mean of per-round time ratios, with a 95% t interval on the log
-  scale (`scripts/ratio.py`). Below 1 is faster. An A/A duplicate arm lands within about ±4%,
-  so the harness resolves differences of about 5%.
+  scale (`scripts/ratio.py`, `docs/scripts/figures.py`). Below `1.000` is faster. An A/A duplicate
+  arm lands within about ±4%, so the harness resolves differences of about 5%.
 - **Correctness first.** Every arm is checked byte-exact against the reference before timing.
 - **The build** targets `x86-64-v3` (AVX2 and BMI2, the i9's instruction set; no AVX-512).
+  **Safe default** (`cargo build --release`) and **unchecked research**
+  (`--features unchecked`) builds are labelled separately throughout.
 
 The corpora are 64 MiB each of real Wikidata JSON (the head of `latest-all.json.gz`), source
-code and binaries, as a single member at `gzip -6` and `-9`, as 1 MiB members (`m1M`) and as
-BGZF, and a 1.34 GB single-member Wikidata file for the parallel runs.
+code and binaries — as single members at `gzip -6` and `-9`, as 1 MiB members (`m1M`), and as
+BGZF — plus the 1.34 GB single-member Wikidata file and 10.77 GB single-member zbMATH Open KG
+tarball for the parallel races.
 
-## Parallel, end to end
+## Parallel, end to end (single member)
 
-On the 1.34 GB single-member Wikidata file (the real dump's head, recompressed with
-`gzip -6`): page-cache read, decode, CRC-32 and ISIZE checked, bytes to /dev/null. From
-[the second entry](../journal/kernel-and-parallel.md).
+Streaming `upigz zcat` to `/dev/null`: compressed file read upfront into memory, bounded in-flight
+chunks (`cap = T + 2`), `T` worker threads plus 1 coordinator/writer thread, CRC-32 and ISIZE
+checked against the trailer. By contrast, `rapidgzip 0.16.2 --verify` checks CRC on decoded
+output but exits `0` on truncated streams
+([truncation journal](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-truncation.md)).
 
-| | GB/s | time vs rapidgzip -P4 |
-|---|---|---|
-| **upigz -P4, 1 MiB chunks (unchecked build)** | **1.21** | **0.677 [0.616, 0.744]** |
-| **upigz -P4, 1 MiB chunks (safe build)** | **1.15** | **0.750 [0.698, 0.807]** (separate race) |
-| upigz -P3 | 0.94 | 0.864 [0.810, 0.921] |
-| rapidgzip 0.16.2 -P4 (default / `--verify`) | 0.80 / 0.82 | 1.000 / 0.980 |
-| igzip (ISA-L 2.31), 1 thread | 0.81 | 1.003 |
+### Wikidata JSON (1.34 GB single member, `gzip -6`)
+
+From [the second entry](../journal/kernel-and-parallel.md): 6 timed rounds (7 including warm-up).
+**Two separate races are shown below; do not compare absolute GB/s across them.**
+
+Thread sweep, **unchecked research build** (`runs/race-big4.txt`):
+
+| arm | build | GB/s | time vs rapidgzip -P4 [95% CI] |
+|---|---|---:|---:|
+| **upigz -P4, 1 MiB chunks** | unchecked | **1.21** | **0.677 [0.616, 0.744]** |
+| upigz -P4, 2 MiB chunks | unchecked | 1.12 | 0.711 [0.638, 0.792] |
+| upigz -P3, 2 MiB chunks | unchecked | 0.94 | 0.864 [0.810, 0.921] |
+| rapidgzip 0.16.2 -P4 (default / `--verify`) | — | 0.80 / 0.82 | 1.000 / 0.980 [0.884, 1.085] |
+| igzip (ISA-L 2.31), 1 thread | — | 0.81 | 1.003 [0.918, 1.096] |
+| upigz -P2, 2 MiB chunks | unchecked | 0.69 | 1.220 [1.132, 1.314] |
+
+Same-race **safe default vs unchecked** comparison (`runs/race-safe.txt`):
+
+| arm | build | GB/s | time vs rapidgzip -P4 [95% CI] |
+|---|---|---:|---:|
+| **upigz -P4, 1 MiB chunks** | **safe (default)** | **1.15** | **0.750 [0.698, 0.807]** |
+| upigz -P4, 1 MiB chunks | unchecked | 1.19 | 0.722 [0.658, 0.793] |
+| rapidgzip 0.16.2 -P4 | — | 0.86 | 1.000 |
 
 <figure class="bf-fig">
 --8<-- "docs/figures/parallel.svg"
-<figcaption>The same race as a chart, generated from <code>runs/race-big4.txt</code> by
-<code>docs/scripts/figures.py</code> (the numbers are in
-<a href="../assets/data/results.json"><code>results.json</code></a>). Six paired rounds; the
-time ratio is the geometric mean of per-round ratios, with a 95% interval.</figcaption>
+<figcaption>The unchecked thread sweep from <code>runs/race-big4.txt</code>, generated by
+<code>docs/scripts/figures.py</code> (<a href="../assets/data/results.json"><code>results.json</code></a>).
+Six timed paired rounds; whiskers/intervals are geometric-mean ratios with 95% t intervals.
+The safe default build was raced separately in <code>runs/race-safe.txt</code> (0.750× rapidgzip -P4).</figcaption>
 </figure>
 
 rapidgzip scales poorly on this host (its P2 is slower than its sequential P1 path), so the
-i9's 10 cores decide the real ranking.
+physical i9's 10 cores decide the real ranking.
 
-How the parallel decoder got there, upigz -P4 against rapidgzip -P4:
+How the parallel decoder got there (unchecked `upigz -P4` vs `rapidgzip -P4`):
 
 | time vs rapidgzip -P4 | version |
 |---|---|
@@ -59,25 +85,43 @@ How the parallel decoder got there, upigz -P4 against rapidgzip -P4:
 
 1. Every chunk's buffers were alive at once, and decode, then CRC, then write ran one after
    another. In memory, with warm buffers, it reached 1.69 GB/s.
-2. At most threads + 2 chunks in flight, recycled buffers, streamed output.
+2. At most `threads + 2` chunks in flight, recycled buffers, streamed output.
 3. A regression: it exposed a serial chain.
 4. The next window is derived before a chunk is queued, with separate cursors for windows and
    writes.
 
-## Single thread, in memory
+### zbMATH Open KG dump (10.77 GB single member, post-restart host)
 
-Time vs libdeflate 1.26.1, in the same binary. The upigz rows are from
+From [the zbMATH corpus journal](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-zbmath-corpus.md)
+(`runs/zbmath-race.txt`, 6 timed rounds after warm-up, shuffled, CRC checked, ISIZE checked
+modulo 2³²). Note that `upigz zcat` reads the entire 1.62 GB compressed tarball upfront,
+driving its 1,882.3 MiB peak RSS.
+
+| arm | build | GB/s | vs rapidgzip -P4 [95% CI] | vs igzip-1t [95% CI] | CPU s | peak RSS MiB |
+|---|---|---:|---:|---:|---:|---:|
+| **upigz -P4** | **safe (default)** | **1.49** | **0.766 [0.743, 0.788]** | 0.972 [0.951, 0.993] | 26.1 | 1882.3 |
+| upigz -P4 | unchecked | 1.65 | 0.695 [0.678, 0.713] | 0.883 [0.859, 0.907] | 23.4 | 1882.3 |
+| igzip 2.31, 1 thread | — | 1.45 | 0.788 [0.753, 0.824] | 1.000 | 7.4 | 13.4 |
+| rapidgzip 0.16.2 -P1 | — | 1.22 | 0.929 [0.910, 0.949] | 1.180 [1.139, 1.222] | 8.7 | 146.5 |
+| rapidgzip 0.16.2 -P4 | — | 1.12 | 1.000 | 1.269 [1.214, 1.327] | 33.7 | 596.2 |
+
+## Single thread, in memory (reused buffer, no CRC)
+
+Time vs libdeflate 1.26.1 in the same binary, decoding 64 MiB raw DEFLATE into a **reused
+preallocated buffer with no CRC** (distinct from streaming or fresh-output whole-file timing).
+The upigz rows are from
 [the kernel's parity entry](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-kernel-parity.md)
-(`runs/k1-*.txt`, 11 rounds), after #16. The ISA-L and zlib-rs rows are from the first race
-([the second entry](../journal/kernel-and-parallel.md), `runs/sota-*.txt`). Each is a ratio
-against libdeflate measured in its own binary, so they compare across the two runs.
+(`runs/k1-*.txt`, 10 timed rounds; 11 including warm-up), after `#16`. The ISA-L and zlib-rs rows
+are from the first race ([the second entry](../journal/kernel-and-parallel.md), `runs/sota-*.txt`,
+11 timed rounds; 12 including warm-up). Each is a ratio against libdeflate measured in its own
+binary.
 
-| | Wikidata -6 | source -6 | binary -6 |
-|---|---|---|---|
-| **upigz kernel, unchecked build** | **1.000** [0.986, 1.014] | **0.997** [0.961, 1.034] | **1.030** [0.984, 1.078] |
-| upigz kernel, safe build (the default) | 1.102 [1.086, 1.119] | 1.162 [1.112, 1.214] | 1.179 [1.096, 1.267] |
-| ISA-L 2.31 | 1.172 | 1.138 | 1.149 |
-| zlib-rs 0.6.8 | 1.366 | 1.410 | 1.391 |
+| | build | Wikidata -6 | source -6 | binary -6 |
+|---|---|---|---|---|
+| **upigz kernel** | unchecked | **1.000** [0.986, 1.014] | **0.997** [0.961, 1.034] | **1.030** [0.984, 1.078] |
+| upigz kernel | safe (default) | 1.102 [1.086, 1.119] | 1.162 [1.112, 1.214] | 1.179 [1.096, 1.267] |
+| ISA-L 2.31 (first race) | — | 1.172 | 1.138 | 1.149 |
+| zlib-rs 0.6.8 (first race) | — | 1.366 | 1.410 | 1.391 |
 
 <figure class="bf-fig">
 --8<-- "docs/figures/single-thread.svg"
@@ -98,67 +142,85 @@ binary):
 | **libdeflate's literal→match fallthrough** (no refill on the transition) | **1.21 / 1.13 / 1.15** |
 | **table build: libdeflate's doubling method for complete codes** | **1.07 / 1.09 / 1.09** |
 | generic (inlined) entry constructors, 4 precode symbols per refill | 1.06 / 1.08 / 1.14 (noisy run) |
-| **one `bzhi` for the extra bits** (#16; the host restarted, so a fresh baseline: 1.079 / 1.098 / 1.113) | **1.000 / 0.997 / 1.030** |
+| **one `bzhi` for the extra bits** (`#16`; post-restart baseline: 1.079 / 1.098 / 1.113) | **1.000 / 0.997 / 1.030** |
 
-## What the i9 run will decide
+## Physical i9 qualification status
 
-Everything above is from a 4-vCPU VM, where rapidgzip scales poorly. The i9-10900K workstation
-(10 cores, 20 threads, dual-channel DDR4) decides, through a recipe whose decision rule is
-registered before its data. The first recipe races upigz against rapidgzip at the same thread
-counts, and against igzip, on the single-member Wikidata file. It will settle two questions:
+Everything above is from a 4-vCPU cloud VM, where rapidgzip scales poorly. The physical
+i9-10900K workstation (10 cores, 20 threads, dual-channel DDR4) decides rankings and defaults
+through registered recipes ([the research charter](https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/README.md)):
 
-- **Does the lead hold with more cores?** On the VM upigz -P4 took 0.677× rapidgzip -P4's time.
-  At 8 and 10 threads both decoders are expected to approach the memory bandwidth limit, and
-  rapidgzip's design writes and rereads 16-bit symbols for every output byte.
-- **Where does upigz's own scaling stop?** The thread sweep shows the knee, and with it whether
-  the next lever is the 16-bit pass-1 kernel or memory traffic: the re-decode bet in the
-  [research charter's frontier](https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/FRONTIER.md).
+- **`bench-i9-race` (`REFUSED` before timing).** Registered in
+  [the i9 race's registration](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-i9-race-registration.md).
+  Attempt `20261122T160855Z` on
+  [`evidence`](https://github.com/lmmx/upigz/tree/66172b7e6474f88fcaad254f0eb663a89d81fdcb/i9-race)
+  (SHA-256 `12902a786ad8428f…`) was **`REFUSED`** because the build unconditionally required
+  `isa-l/igzip_lib.h`. Zero timed rounds exist.
+- **First i9 qualification screen (`INVALID`).** Attempt `20261227T002842Z` on
+  [`evidence`](https://github.com/lmmx/upigz/tree/3a53669aa42ea799c36e15e253e53deb7fa20e55/i9-qual)
+  (SHA-256 `679d950ef4713801…`) scored **`INVALID_AA_NOISE_GATE`** on both tracks (6/16 streaming
+  and 14/64 fresh A/A cells failed; 545/545 adversarial checks passed). That verdict stands.
+- **Overnight i9 qualification (`VALID_PASS`, single layout).** Attempt `20261227T013206Z` on
+  [`evidence`](https://github.com/lmmx/upigz/tree/832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba/i9-qual-overnight)
+  (SHA-256 `4ae1d2df8426e400…`, [result journal](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md))
+  passed with 80/80 A/A in `[0.987, 1.012]` and 545/545 exact checks, with streaming (`call_ms`),
+  fresh `call_ms`, and fresh `drop_inc_ms` reported separately. M3a's variability persists in
+  8/48 cells, all arms ran from one binary/process (single code layout), and `source 4T` saw a
+  `powersave` clock dip. Explore the full figures on
+  [History → Physical i9 qualification status](history.md#physical-i9-qualification-status).
+- **Stronger `#30` qualification (`bench-i9-physical`, running — not a result).** Started
+  `2026-12-27T05:58:36Z` at `93cec9df` ([PR #30](https://github.com/lmmx/upigz/pull/30): fresh
+  process per sample, two code layouts, balanced cycles, 67,536 timed processes). No data exists yet.
+- **Forecasts and dry runs are not results.** Analytical W3/W5 cost-model forecasts and cloud VM
+  functional dry runs on `research/*` branches are excluded from all benchmark charts and tables.
 
-The recipe is registered, with its rule, in [the i9 race's registration](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-i9-race-registration.md): `just submit bench-i9-race`, judged by `bench/i9_race.py`. It is VALID PASS if the 95% interval of time(upigz-P10) / time(rapidgzip-P10) lies wholly below 1.00, with an A/A control inside [0.95, 1.05]. It is queued for the workstation, and its result will be posted here.
+## Earlier: the first kernel and multi-member baselines
 
-## Earlier: the first kernel and the field
-
-These are from [the first entry](../journal/interleaved-inflate.md), before the kernel above: `ours-k1` is the first probe decoder.
+These are from [the first entry](../journal/interleaved-inflate.md), before the kernel above:
+`ours-k1` is the first probe decoder. **Single-member (`-6`, `-9`) and multi-member (`m1M`,
+`BGZF`) workloads are kept separate in every table.**
 
 In memory (raw DEFLATE, time vs libdeflate; GB/s for libdeflate):
 
-| file | libdeflate GB/s | zlib-rs | zlib-ng | ours-k1 | miniz_oxide |
-|---|---|---|---|---|---|
-| wikidata -6 | 1.131 | 1.35 | 1.43 | 1.81 | 1.86 |
-| wikidata -9 | 1.174 | 1.40 | 1.47 | 1.86 | 1.89 |
-| wikidata m1M | 1.210 | 1.33 | 1.46 | 1.75 | 1.88 |
-| wikidata BGZF | 1.053 | 1.38 | 1.43 | 1.79 | 1.98 |
-| source -6 | 0.686 | 1.36 | 1.52 | 1.74 | 2.02 |
-| source -9 | 0.683 | 1.36 | 1.57 | 1.76 | 2.09 |
-| source m1M | 0.692 | 1.32 | 1.47 | 1.72 | 2.00 |
-| source BGZF | 0.632 | 1.34 | 1.45 | 1.64 | 1.89 |
-| binary -6 | 0.574 | 1.37 | 1.49 | 1.67 | 2.02 |
-| binary -9 | 0.574 | 1.39 | 1.48 | 1.72 | 1.93 |
-| binary m1M | 0.583 | 1.33 | 1.40 | 1.62 | 1.96 |
-| binary BGZF | 0.553 | 1.37 | 1.45 | 1.61 | 1.97 |
+| file | layout | libdeflate GB/s | zlib-rs | zlib-ng | ours-k1 | miniz_oxide |
+|---|---|---:|---:|---:|---:|---:|
+| wikidata -6 | single member | 1.131 | 1.35 | 1.43 | 1.81 | 1.86 |
+| wikidata -9 | single member | 1.174 | 1.40 | 1.47 | 1.86 | 1.89 |
+| wikidata m1M | multi-member (1 MiB) | 1.210 | 1.33 | 1.46 | 1.75 | 1.88 |
+| wikidata BGZF | multi-member (64 KiB) | 1.053 | 1.38 | 1.43 | 1.79 | 1.98 |
+| source -6 | single member | 0.686 | 1.36 | 1.52 | 1.74 | 2.02 |
+| source -9 | single member | 0.683 | 1.36 | 1.57 | 1.76 | 2.09 |
+| source m1M | multi-member (1 MiB) | 0.692 | 1.32 | 1.47 | 1.72 | 2.00 |
+| source BGZF | multi-member (64 KiB) | 0.632 | 1.34 | 1.45 | 1.64 | 1.89 |
+| binary -6 | single member | 0.574 | 1.37 | 1.49 | 1.67 | 2.02 |
+| binary -9 | single member | 0.574 | 1.39 | 1.48 | 1.72 | 1.93 |
+| binary m1M | multi-member (1 MiB) | 0.583 | 1.33 | 1.40 | 1.62 | 1.96 |
+| binary BGZF | multi-member (64 KiB) | 0.553 | 1.37 | 1.45 | 1.61 | 1.97 |
 
-The command-line tools, end to end (page-cache read, inflate, CRC, write to /dev/null), GB/s,
+Command-line tools, end to end (page-cache read, inflate, CRC, write to `/dev/null`), GB/s,
 8 paired rounds (`scripts/cli_ab.py`):
 
-| file | igzip (ISA-L 2.31) | libdeflate-gunzip | rapidgzip -P1 | rapidgzip -P4 | pigz | gzip |
-|---|---|---|---|---|---|---|
-| wikidata -6 | **0.821** | 0.671 | 0.497 | 0.540 | 0.346 | 0.198 |
-| source -6 | 0.539 | 0.469 | 0.387 | **0.590** | 0.209 | 0.137 |
-| binary -6 | 0.469 | 0.416 | 0.353 | **0.488** | 0.186 | 0.128 |
-| wikidata BGZF | 0.856 | **1.060** | 0.513 | 0.883 | 0.324 | 0.198 |
-| wikidata m1M | 1.041 | **1.143** | 0.552 | 1.034 | 0.375 | 0.206 |
+| file | layout | igzip (ISA-L 2.31) | libdeflate-gunzip | rapidgzip -P1 | rapidgzip -P4 | pigz | gzip |
+|---|---|---:|---:|---:|---:|---:|---:|
+| wikidata -6 | single member | **0.821** | 0.671 | 0.497 | 0.540 | 0.346 | 0.198 |
+| source -6 | single member | 0.539 | 0.469 | 0.387 | **0.590** | 0.209 | 0.137 |
+| binary -6 | single member | 0.469 | 0.416 | 0.353 | **0.488** | 0.186 | 0.128 |
+| wikidata BGZF | multi-member (64 KiB) | 0.856 | **1.060** | 0.513 | 0.883 | 0.324 | 0.198 |
+| wikidata m1M | multi-member (1 MiB) | 1.041 | **1.143** | 0.552 | 1.034 | 0.375 | 0.206 |
 
-Across cores, in memory, 1 MiB members dealt round-robin to threads:
+**`libdeflate` across cores on independent 1 MiB members** (in memory, multi-member round-robin —
+not speculative single-member decoding):
 
 | | t1 | t2 | t3 | t4 |
-|---|---|---|---|---|
-| wikidata GB/s | 1.158 | 2.103 | **3.231** | 2.746 |
-| binary GB/s | 0.593 | 1.123 | 1.502 | 1.633 |
+|---|---:|---:|---:|---:|
+| wikidata m1M (GB/s) | 1.158 | 2.103 | **3.231** | 2.746 |
+| binary m1M (GB/s) | 0.593 | 1.123 | 1.502 | 1.633 |
 
 ## Interleaving within a thread (closed)
 
-Decoding K independent members round-robin in one thread, as time vs `ours-k1` (below 1 is
-faster). It doesn't pay on real data. From [the first entry](../journal/interleaved-inflate.md).
+Decoding `K` independent multi-member streams round-robin in one thread, as time vs `ours-k1`
+(below `1.000` is faster). It doesn't pay on real data. From
+[the first entry](../journal/interleaved-inflate.md).
 
 | file | k2 | k4 | A/A |
 |---|---|---|---|
@@ -180,7 +242,7 @@ On symbol-dense controls the mechanism exists:
 Real gzip data is match-dominated, which is why:
 
 | | symbols/byte | literal share of symbols | bytes from matches | mean match len | dist <8 |
-|---|---|---|---|---|---|
+|---|---:|---:|---:|---:|---:|
 | Wikidata | **0.121** | 0.695 | 91.6% | 24.7 | 1.4% |
 | source | 0.237 | 0.623 | 85.3% | 9.6 | 3.2% |
 | binary | 0.249 | 0.642 | 84.0% | 9.4 | 3.0% |
