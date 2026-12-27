@@ -7,12 +7,16 @@ Registered before any of its data. The rule below does not move once data exists
 - **Recipe:** `just bench-i9-physical` (`.just/i9-physical.just`), run unattended by the shared
   workstation runner. It refuses to run unless the candidate, the machinery, the plan and this file
   match `bench/i9-physical.frozen`.
-- **Attempts:** one, spent once the first batch starts. About four hours; the recipe stops at seven.
+- **Attempts:** one, spent once the first batch starts. About 5.2 hours; the recipe stops at eight.
 - **Authority:** Louis, 27 December 2026. A run that is INVALID through the measurement's precision
   or a defect in the machinery may be followed by a corrected experiment, registered and reviewed
   anew. A valid LOSS or STOP is final. An INVALID run is never repeated unchanged.
 - **Earlier results stand:** the first screen (attempt `20261227T002842Z`) is INVALID. The overnight
   run (`bench-i9-qual-overnight`) has its own registration and verdict. This run re-judges neither.
+
+**Before it is signalled** the plan is checked against the overnight run's spreads with `power.py
+--check`. It stands if at least 80% of simulated runs pass every A/A cell. Otherwise it is sized
+again, and registered and reviewed anew.
 
 The method, its sources and the precision budget are in
 [the method's journal](2026-12-27-physical-method.md); the terms are in `bench/physical/README.md`.
@@ -25,16 +29,18 @@ page backings (`calloc_4k`, `madv_hugepage`), as the call alone (`api`) and with
 release (`drop_inc`); and streaming with a reused scratch, after warm-up.
 
 The grid is the four corpora at 1, 4, 10 and 20 threads for each: 48 cells and 80 comparisons. The
-batches of each cell are in `bench/physical/plan.json`: 8,640 rounds, 51,840 timed processes.
+batches of each cell are in `bench/physical/plan.json`: 11,256 rounds, 67,536 timed processes.
 
 ## The rule
 
 1. **Validity.** All of these, or the run is INVALID and no ratio in it decides anything:
    - **machinery:** the run finished; its samples are exactly the registered grid, in order; every
-     decode had the pinned length and hash, after a SHA-256 check of every arm in every cell; no
-     time is missing or impossible; and the machine, executables and corpora never changed;
-   - **environment:** other work averaged at most 1 CPU over all batches, and exceeded 2 CPUs in at
-     most 10% of them;
+     arm in every cell passed a SHA-256 check first; every timed decode had the pinned length, and
+     every process one output with the pinned hash (the timed one, or in streaming one more decode
+     with the same scratch); no time is missing or impossible; and the machine, executables and
+     corpora never changed;
+   - **environment:** other work averaged at most 1 CPU over all batches, exceeded 2 CPUs in at
+     most 10% of them, and never made the run wait over an hour in all;
    - **A/A:** in every cell and measurement, in each layout, the 95% interval of `cand` over `same`
      lies inside [0.95, 1.05]. One miss in the 160 intervals makes the run INVALID.
 2. **Intervals** are Student's t on the means of whole cycles of paired log ratios.
@@ -48,10 +54,11 @@ batches of each cell are in `bench/physical/plan.json`: 8,640 rounds, 51,840 tim
      thread count gains at least twice as much. More is a loss;
    - a gain with any loss is **LOSS**, and a gain with none is **PASS**.
 4. **An A/A failure is classed,** as a description that never rescues the run:
-   - **BIAS:** the interval excludes 1. A program differs from itself, so the measurement is wrong.
-   - **DECODER:** it includes 1, and the candidate's samples spread at least twice as much as the
-     control's in the same rounds.
-   - **PRECISION:** it includes 1, and both spread. The rounds that would have sufficed are given.
+   - **BIAS:** 1 is excluded at a level corrected for all 160 intervals (99.97%). A program differs
+     from itself, so the measurement is wrong.
+   - **DECODER:** not so, and the candidate's samples spread at least twice as much as the control's
+     in the same rounds.
+   - **PRECISION:** not so, and both spread. The rounds that would have sufficed are given.
 5. **Reported, never judged here:** the candidate is *variable* in a cell if its 95th percentile is
    at least 10% above its median and that excess is at least twice the control's; peak memory over
    1.10 times the control's (weighed under PERFORMANCE-POLICY §2 before any adoption); intervals over

@@ -6,6 +6,7 @@ A grid that is not exactly the registered one is INVALID and is not scored. The 
 on every cell. Each mode has its own verdict, and nothing is averaged across them.
 """
 
+import functools
 import json
 import math
 import os
@@ -21,10 +22,6 @@ import panels  # noqa: E402
 
 CYCLE = panels.CYCLE
 AA = (0.95, 1.05)
-# Student's t at 97.5%, by degrees of freedom
-T95 = (12.706205, 4.302653, 3.182446, 2.776445, 2.570582, 2.446912, 2.364624, 2.306004, 2.262157, 2.228139,
-       2.200985, 2.178813, 2.160369, 2.144787, 2.131450, 2.119905, 2.109816, 2.100922, 2.093024, 2.085963,
-       2.079614, 2.073873, 2.068658, 2.063899, 2.059539, 2.055529, 2.051831, 2.048407, 2.045230, 2.042272)  # fmt: skip
 # The machine: CPUs kept busy by other work while decodes ran, over each batch
 OUTSIDE_MEAN, OUTSIDE_HIGH, OUTSIDE_SHARE = 1.0, 2.0, 0.10
 # The decoder's own variability (no part of a verdict)
@@ -33,11 +30,21 @@ UNSTEADY = 2.0  # a failed A/A cell is the candidate's if its samples spread thi
 RSS_MOST = 1.10
 
 
-def t95(df):
-    if df <= len(T95):
-        return T95[df - 1]
-    z = 1.959964  # Cornish-Fisher: within 0.0001 of the exact value beyond 30
-    return z + (z**3 + z) / (4 * df) + (5 * z**5 + 16 * z**3 + 3 * z) / (96 * df * df)
+@functools.lru_cache(maxsize=None)
+def t_at(df, level=0.05):
+    """Student's t: |t| exceeds it with chance `level`. By Simpson's rule on t = sqrt(df) tan(x)."""
+    norm = math.exp(math.lgamma((df + 1) / 2) - math.lgamma(df / 2)) / math.sqrt(math.pi)
+
+    def inside(x, n=2000):
+        h = x / n
+        y = [math.cos(i * h) ** (df - 1) for i in range(n + 1)]
+        return 2 * norm * h / 3 * (y[0] + y[-1] + 4 * sum(y[1::2]) + 2 * sum(y[2:-1:2]))
+
+    lo, hi = 0.0, math.pi / 2
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if inside(mid) < 1 - level else (lo, mid)
+    return math.sqrt(df) * math.tan(lo)
 
 
 def interval(logs, block=CYCLE):
@@ -46,7 +53,7 @@ def interval(logs, block=CYCLE):
     if len(logs) % block or len(logs) < 2 * block:
         raise ValueError(f"{len(logs)} rounds are not whole cycles")
     cycles = [fmean(logs[i : i + block]) for i in range(0, len(logs), block)]
-    mid, half = fmean(cycles), t95(len(cycles) - 1) * stdev(cycles) / math.sqrt(len(cycles))
+    mid, half = fmean(cycles), t_at(len(cycles) - 1) * stdev(cycles) / math.sqrt(len(cycles))
     return [math.exp(mid), math.exp(mid - half), math.exp(mid + half)]
 
 
@@ -89,6 +96,9 @@ def grid(plan, samples, batches):
                 raise ValueError(f"batch {b['index']} of {b['panel']}: the machine's {k} is not the first batch's")
     if any(not first[k] for k in kept[0]):
         raise ValueError("a batch without its machine record")
+    builds = {x: {first["executables"].get(a) for a in panels.ARMS if a.endswith(x)} for x in panels.LAYOUTS}
+    if any(len(v) != 1 or None in v for v in builds.values()) or builds["D"] == builds["J"]:
+        raise ValueError("the arms of a layout are not copies of one executable, or the layouts are not two")
     out = {}
     for p in plan["panels"]:
         n = panels.name(p)
@@ -110,7 +120,7 @@ def grid(plan, samples, batches):
                 raise ValueError(f"{where}: the release of the output was not timed")
             if (sum(s["api_ms"]) + sum(s["warm_ms"]) + s["drop_ms"]) / 1000 > s["wall"]:
                 raise ValueError(f"{where}: its spans are longer than the process")
-            if type(s["rss_kb"]) is not int or s["rss_kb"] <= 0 or s["others_s"] != s["others_s"]:
+            if type(s["rss_kb"]) is not int or s["rss_kb"] <= 0 or type(s["others_s"]) not in (int, float) or not math.isfinite(s["others_s"]):
                 raise ValueError(f"{where}: missing memory or load")
             arms[s["arm"]].append(s)
         out[n] = dict(arms)
@@ -136,20 +146,24 @@ def inside(c):
     return AA[0] <= c[1] and c[2] <= AA[1]
 
 
-def why(aa, ms):
-    """What kind of failure a failed A/A cell is, and the rounds that would have been enough."""
+def why(aa, ms, tests):
+    """What kind of failure a failed A/A cell is, and the rounds that would have been enough.
+    Of `tests` intervals some exclude 1 by chance, and a failed one is likely to, so a bias must
+    exclude it at a level at which noise does so anywhere in the grid in one run of twenty."""
     sd = {k: fmean(stdev([math.log(v) for v in ms[f"{k}-{x}"]]) for x in panels.LAYOUTS) for k in panels.KINDS}
     cand = math.sqrt((sd["cand"] ** 2 + sd["same"] ** 2) / 2)
     bad = [aa[x] for x in panels.LAYOUTS if not inside(aa[x])]
     n = len(aa["logs"])
-    if any(c[1] > 1 or c[2] < 1 for c in bad):
+    df = n // CYCLE - 1
+    wider = t_at(df, 0.05 / tests) / t_at(df)
+    if any(abs(math.log(c[0])) > wider * math.log(c[2] / c[1]) / 2 for c in bad):
         kind = "BIAS"  # one program differs from itself: the measurement is at fault
     elif cand >= UNSTEADY * sd["ctrl"]:
         kind = "DECODER"  # the control was steady in the same rounds: the candidate is not
     else:
         kind = "PRECISION"  # both arms spread: too few repetitions for this machine
     # with no true difference, an interval fits with chance 99.95% once t and z half-widths do
-    need = max((math.log(c[2] / c[1]) / 2 / t95(n // CYCLE - 1) * 5.5 / math.log(AA[1])) ** 2 * n for c in bad)
+    need = max((math.log(c[2] / c[1]) / 2 / t_at(df) * 5.5 / math.log(AA[1])) ** 2 * n for c in bad)
     return {"kind": kind, "cand_sd": cand, "ctrl_sd": sd["ctrl"], "rounds": n, "rounds_needed": math.ceil(need / 24) * 24}
 
 
@@ -162,7 +176,7 @@ def spread(calls):
     }  # fmt: skip
 
 
-def cell(plan, p, arms, metric):
+def cell(plan, p, arms, metric, tests):
     ms = {a: times(s, metric) for a, s in arms.items()}
     aa, ab = compare(ms, "cand", "same"), compare(ms, "cand", "ctrl")
     calls = {k: [v for x in panels.LAYOUTS for s in arms[f"{k}-{x}"] for v in (s["api_ms"] if metric == "api" else times([s], metric))] for k in panels.KINDS}
@@ -190,7 +204,7 @@ def cell(plan, p, arms, metric):
         "by_place": [math.exp(fmean(place[i])) for i in range(CYCLE)],
     }  # fmt: skip
     if not out["aa_pass"]:
-        out["why"] = why(aa, ms)
+        out["why"] = why(aa, ms, tests)
     del aa["logs"], ab["logs"]
     return out
 
@@ -238,7 +252,7 @@ def outside(samples):
         by[s["panel"], s["batch"]][0] += s["others_s"]
         by[s["panel"], s["batch"]][1] += s["wall"]
     load = [max(0.0, a) / b for a, b in by.values()]
-    mean = max(0.0, sum(a for a, _ in by.values())) / sum(b for _, b in by.values())
+    mean = sum(max(0.0, a) for a, _ in by.values()) / sum(b for _, b in by.values())
     high = sum(x > OUTSIDE_HIGH for x in load) / len(load)
     problems = [f"other work used {mean:.2f} CPUs on average"] if mean > OUTSIDE_MEAN else []
     if high > OUTSIDE_SHARE:
@@ -258,10 +272,8 @@ def score(plan, samples, batches):
         cells = grid(plan, samples, batches)
     except (ValueError, KeyError, TypeError, IndexError) as e:
         return {"outcome": f"INVALID (MACHINERY): {e if isinstance(e, ValueError) else repr(e)}", "cells": []}
-    out = []
-    for p in plan["panels"]:
-        for metric in ("api", "drop_inc") if p["mode"] == "oneshot" else ("api",):
-            out.append(cell(plan, p, cells[panels.name(p)], metric))
+    todo = [(p, m) for p in plan["panels"] for m in (("api", "drop_inc") if p["mode"] == "oneshot" else ("api",))]
+    out = [cell(plan, p, cells[panels.name(p)], m, len(panels.LAYOUTS) * len(todo)) for p, m in todo]
     problems, load = outside(samples)
     kinds = defaultdict(list)
     for c in out:
@@ -284,8 +296,8 @@ def score(plan, samples, batches):
     return {
         "outcome": text, "verdicts_if_valid": verdicts, "aa_failures": kinds, "outside": load, "variable": variable, "clock_mhz": clock(samples),
         "memory_over_1.10": sorted({f"{c['mode']} {c['how']} {label(c)} {c['rss_ratio']:.2f}" for c in out if c["rss_ratio"] > RSS_MOST}),
-        "package_c_max": max((b["package_c"] for b in batches if b["package_c"]), default=None),
-        "core_throttles": batches[-1]["core_throttles"] - batches[0]["core_throttles"], "cells": out,
+        "package_c_max": max((b["package_c"] for b in batches if b.get("package_c")), default=None),
+        "core_throttles": batches[-1].get("core_throttles", 0) - batches[0].get("core_throttles", 0), "cells": out,
     }  # fmt: skip
 
 
@@ -326,14 +338,35 @@ def markdown(r):
     return "\n".join(out)
 
 
+def unchecked(plan, rows):
+    """Why the exactness check before the run was not whole (None: it was)."""
+    want = [(panels.name(p), a) for p in plan["panels"] for a in panels.ARMS]
+    if [(r["panel"], r["arm"]) for r in rows] != want:
+        return f"the exactness check has {len(rows)} records, not one for each arm in each of {len(plan['panels'])} cells"
+    pins = [plan["corpora"][p["corpus"]] for p in plan["panels"] for _ in panels.ARMS]
+    bad = [r for r, c in zip(rows, pins, strict=True) if (r.get("sha256"), r.get("hash")) != (c["raw_sha256"], c["hash"])]
+    return f"{len(bad)} arms failed the exactness check" if bad else None
+
+
+def judge(d, registered):
+    """The report of the run in directory `d`."""
+    plan = panels.load(os.path.join(d, "plan.json"))
+    r = score(plan, lines(os.path.join(d, "samples.jsonl")), lines(os.path.join(d, "batches.jsonl")))
+    problem = unchecked(plan, lines(os.path.join(d, "exactness.jsonl")))
+    if not os.path.exists(os.path.join(d, "complete.txt")):
+        problem = "the run did not finish"
+    if problem:
+        r["outcome"] = f"INVALID (MACHINERY): {problem}. " + re.sub(r"^VALID: ", "", r["outcome"])
+    if plan != registered:
+        r["outcome"] = "NOT EVIDENCE (its plan is not the registered one): " + r["outcome"]
+    return r
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     d = sys.argv[1]
-    plan = panels.load(os.path.join(d, "plan.json"))
-    r = score(plan, lines(os.path.join(d, "samples.jsonl")), lines(os.path.join(d, "batches.jsonl")))
-    if not os.path.exists(os.path.join(d, "complete.txt")):
-        r["outcome"] = "INVALID (MACHINERY): the run did not finish. " + re.sub(r"^VALID: ", "", r["outcome"])
+    r = judge(d, panels.load(os.path.join(HERE, "plan.json")))
     with open(os.path.join(d, "report.json"), "w") as f:
         json.dump(r, f, indent=1)
     with open(os.path.join(d, "report.md"), "w") as f:

@@ -14,9 +14,10 @@ answers, is in [the method's journal](../../docs/journal/2026-12-27-physical-met
 | `run.py` | exactness first, then the batches: quiet-machine gate, pre-spin, one process at a time |
 | `score.py` | the validity checks and the verdicts, from the raw samples |
 | `power.py` | the number of batches each cell needs, from an earlier run's raw samples |
+| `regime.py` | the spread of a fresh process in this regime, from mibz2's raw i9 rounds |
 | `test_physical.py` | whole synthetic grids, valid and broken, and the runner with a stand-in process |
 
-    just bench-i9-physical        # the frozen qualification: the i9 only, about four hours
+    just bench-i9-physical        # the frozen qualification: the i9 only, about five hours
     just bench-i9-physical 1      # the whole recipe on six short cells: any machine, never evidence
     python3 bench/physical/test_physical.py
     python3 -I bench/physical/score.py RUN_DIR     # the score again, from a bundle's run/ directory
@@ -28,7 +29,8 @@ answers, is in [the method's journal](../../docs/journal/2026-12-27-physical-met
   boundaries). Six arms.
 - **Round:** one process of each arm, one after another.
 - **Cycle:** six rounds, in which every arm takes every place once. It is the unit of every interval.
-- **Batch:** four cycles of one cell, after a 2 s pause and one discarded round. The batches of all
+- **Batch:** four cycles of one cell, from new copies of the executables, after a 2 s
+  pause and one discarded round. The batches of all
   cells are interleaved over the whole run.
 - **Cell:** a mode, a corpus and a thread count.
 

@@ -237,6 +237,14 @@ fn list<T>(v: &[T], f: impl Fn(&T) -> String) -> String {
     format!("[{}]", v.iter().map(f).collect::<Vec<_>>().join(","))
 }
 
+/// This process's peak memory, in KB. (getrusage's peak starts at the parent's, the runner's.)
+fn peak_kb() -> u64 {
+    let s = std::fs::read_to_string("/proc/self/status").expect("/proc/self/status");
+    let v = s.lines().find_map(|l| l.strip_prefix("VmHWM:"));
+    v.and_then(|v| v.trim().trim_end_matches(" kB").parse().ok())
+        .expect("VmHWM")
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let [_, mode, arm, how, threads, chunk, file, raw] = a.as_slice() else {
@@ -306,7 +314,8 @@ fn main() {
     }
     let hash = hash.json();
     println!(
-        "{{\"read_ms\":{read_ms:.4},\"warm_ms\":{},\"api_ms\":{},\"cpu_ms\":{},\"minflt\":{},\"nivcsw\":{},\"drop_ms\":{drop_ms:.4},{hash}}}",
+        "{{\"rss_kb\":{},\"read_ms\":{read_ms:.4},\"warm_ms\":{},\"api_ms\":{},\"cpu_ms\":{},\"minflt\":{},\"nivcsw\":{},\"drop_ms\":{drop_ms:.4},{hash}}}",
+        peak_kb(),
         list(&warm, |x| format!("{x:.4}")),
         list(&calls, |x| format!("{:.4}", x.0)),
         list(&calls, |x| format!("{:.3}", x.1 .0)),

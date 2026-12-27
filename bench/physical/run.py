@@ -143,6 +143,10 @@ class Prespin:
             os.waitpid(pid, 0)
 
 
+class Busy(RuntimeError):
+    """Other work held the machine for too long."""
+
+
 class Runner:
     def __init__(self, a, plan):
         self.a, self.plan = a, plan
@@ -151,13 +155,20 @@ class Runner:
         os.sched_setaffinity(0, self.cpus)  # threads are the scheduler's to place, on every CPU
         self.samples = open(os.path.join(a.out, "samples.jsonl"), "w")
         self.batches = open(os.path.join(a.out, "batches.jsonl"), "w")
-        # one file for each arm, at paths of one length, so that `same` is not `cand` by its inode
         self.exe = {}
-        for arm in panels.ARMS:
-            self.exe[arm] = os.path.join(a.out, "bin", arm)
-            shutil.copy2(os.path.join(a.bin, arm[-1]), self.exe[arm])
+        self.copy()
         self.waited = 0.0
         self.spinner = Prespin(self.cpus)
+
+    def copy(self):
+        """One new file for each arm, at paths of one length. The kernel keeps a file's code in the
+        pages it was first read into, so one copy kept for the whole run could make `same` differ
+        from `cand` for all of it. New files for each batch draw those pages again."""
+        for arm in panels.ARMS:
+            self.exe[arm] = os.path.join(self.a.out, "bin", arm)
+            if os.path.exists(self.exe[arm]):
+                os.remove(self.exe[arm])
+            shutil.copy2(os.path.join(self.a.bin, arm[-1]), self.exe[arm])
 
     def left(self):
         s = self.deadline - time.monotonic()
@@ -183,7 +194,7 @@ class Runner:
         q.returncode = os.waitstatus_to_exitcode(status)
         cpu = ru.ru_utime + ru.ru_stime
         rec = {
-            "wall": wall, "cpu": cpu, "rss_kb": ru.ru_maxrss, "others_s": round(busy()["cpu"] - b0 - cpu, 3),
+            "wall": wall, "cpu": cpu, "others_s": round(busy()["cpu"] - b0 - cpu, 3),
             "termination": "success" if q.returncode == 0 else f"exit {q.returncode}",
             "err": err.decode(errors="replace")[-400:],
         }  # fmt: skip
@@ -216,7 +227,7 @@ class Runner:
                 return round(total, 3)
             self.waited += s
             if self.waited > self.plan["wait_seconds"]:
-                raise RuntimeError(f"the machine was busy for {self.waited:.0f} s in all")
+                raise Busy(f"the machine was busy for {self.waited:.0f} s in all")
             self.left()
 
     def settle(self, seconds=60, window=5):
@@ -236,6 +247,7 @@ class Runner:
 
     def batch(self, p, index):
         t = time.monotonic()
+        self.copy()
         before = self.gate()
         c = self.plan["corpora"][p["corpus"]]
         path = os.path.join(self.a.corpora, c["file"])
@@ -313,6 +325,11 @@ def main():
     r = Runner(a, plan)
     try:
         r.run()
+    except Exception as e:
+        kind = "ENVIRONMENT" if isinstance(e, Busy) else "MACHINERY"
+        with open(os.path.join(a.out, "stopped.txt"), "w") as f:
+            f.write(f"INVALID ({kind}): the run stopped: {' '.join(str(e).split())[:300]}\n")
+        raise
     finally:
         r.samples.close()
         r.batches.close()

@@ -5,7 +5,7 @@
  "rounds_per_batch": 24,
  "prespin_ms": 100,
  "wait_seconds": 3600,
- "budget_seconds": 25200,
+ "budget_seconds": 28800,
  "corpora": {
   "wd-256": {
    "file": "wd-256.json.gz",
@@ -50,336 +50,336 @@
    "how": "calloc_4k",
    "corpus": "binary",
    "threads": 1,
-   "batches": 8
+   "batches": 12
   },
   {
    "mode": "oneshot",
    "how": "calloc_4k",
    "corpus": "binary",
    "threads": 4,
-   "batches": 8
+   "batches": 12
   },
   {
    "mode": "oneshot",
    "how": "calloc_4k",
    "corpus": "binary",
    "threads": 10,
-   "batches": 8
+   "batches": 12
   },
   {
    "mode": "oneshot",
    "how": "calloc_4k",
    "corpus": "binary",
    "threads": 20,
-   "batches": 8
+   "batches": 12
   },
   {
    "mode": "oneshot",
    "how": "calloc_4k",
    "corpus": "source",
    "threads": 1,
-   "batches": 8
+   "batches": 12
   },
   {
    "mode": "oneshot",
    "how": "calloc_4k",
    "corpus": "source",
    "threads": 4,
-   "batches": 8
+   "batches": 12
   },
   {
    "mode": "oneshot",
    "how": "calloc_4k",
    "corpus": "source",
    "threads": 10,
-   "batches": 8
+   "batches": 12
   },
   {
    "mode": "oneshot",
    "how": "calloc_4k",
    "corpus": "source",
    "threads": 20,
-   "batches": 8
+   "batches": 12
   },
   {
    "mode": "oneshot",
    "how": "calloc_4k",
    "corpus": "wd-256",
    "threads": 1,
-   "batches": 4
-  },
-  {
-   "mode": "oneshot",
-   "how": "calloc_4k",
-   "corpus": "wd-256",
-   "threads": 4,
-   "batches": 4
-  },
-  {
-   "mode": "oneshot",
-   "how": "calloc_4k",
-   "corpus": "wd-256",
-   "threads": 10,
    "batches": 6
   },
   {
    "mode": "oneshot",
    "how": "calloc_4k",
    "corpus": "wd-256",
+   "threads": 4,
+   "batches": 6
+  },
+  {
+   "mode": "oneshot",
+   "how": "calloc_4k",
+   "corpus": "wd-256",
+   "threads": 10,
+   "batches": 7
+  },
+  {
+   "mode": "oneshot",
+   "how": "calloc_4k",
+   "corpus": "wd-256",
    "threads": 20,
-   "batches": 4
+   "batches": 6
   },
   {
    "mode": "oneshot",
    "how": "calloc_4k",
    "corpus": "wd-64",
    "threads": 1,
-   "batches": 4
+   "batches": 6
   },
   {
    "mode": "oneshot",
    "how": "calloc_4k",
    "corpus": "wd-64",
    "threads": 4,
-   "batches": 8
+   "batches": 12
   },
   {
    "mode": "oneshot",
    "how": "calloc_4k",
-   "corpus": "wd-64",
-   "threads": 10,
-   "batches": 27
-  },
-  {
-   "mode": "oneshot",
-   "how": "calloc_4k",
-   "corpus": "wd-64",
-   "threads": 20,
-   "batches": 27
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "binary",
-   "threads": 1,
-   "batches": 8
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "binary",
-   "threads": 4,
-   "batches": 8
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "binary",
-   "threads": 10,
-   "batches": 8
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "binary",
-   "threads": 20,
-   "batches": 8
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "source",
-   "threads": 1,
-   "batches": 8
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "source",
-   "threads": 4,
-   "batches": 8
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "source",
-   "threads": 10,
-   "batches": 8
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "source",
-   "threads": 20,
-   "batches": 8
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "wd-256",
-   "threads": 1,
-   "batches": 4
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "wd-256",
-   "threads": 4,
-   "batches": 4
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "wd-256",
-   "threads": 10,
-   "batches": 5
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "wd-256",
-   "threads": 20,
-   "batches": 17
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "wd-64",
-   "threads": 1,
-   "batches": 4
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
-   "corpus": "wd-64",
-   "threads": 4,
-   "batches": 8
-  },
-  {
-   "mode": "oneshot",
-   "how": "madv_hugepage",
    "corpus": "wd-64",
    "threads": 10,
    "batches": 28
   },
   {
    "mode": "oneshot",
+   "how": "calloc_4k",
+   "corpus": "wd-64",
+   "threads": 20,
+   "batches": 28
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "binary",
+   "threads": 1,
+   "batches": 12
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "binary",
+   "threads": 4,
+   "batches": 12
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "binary",
+   "threads": 10,
+   "batches": 12
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "binary",
+   "threads": 20,
+   "batches": 12
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "source",
+   "threads": 1,
+   "batches": 12
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "source",
+   "threads": 4,
+   "batches": 12
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "source",
+   "threads": 10,
+   "batches": 12
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "source",
+   "threads": 20,
+   "batches": 12
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "wd-256",
+   "threads": 1,
+   "batches": 6
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "wd-256",
+   "threads": 4,
+   "batches": 6
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "wd-256",
+   "threads": 10,
+   "batches": 6
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "wd-256",
+   "threads": 20,
+   "batches": 18
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "wd-64",
+   "threads": 1,
+   "batches": 6
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "wd-64",
+   "threads": 4,
+   "batches": 12
+  },
+  {
+   "mode": "oneshot",
+   "how": "madv_hugepage",
+   "corpus": "wd-64",
+   "threads": 10,
+   "batches": 29
+  },
+  {
+   "mode": "oneshot",
    "how": "madv_hugepage",
    "corpus": "wd-64",
    "threads": 20,
-   "batches": 17
+   "batches": 18
   },
   {
    "mode": "stream",
    "how": "2/3",
    "corpus": "binary",
    "threads": 1,
-   "batches": 3
+   "batches": 4
   },
   {
    "mode": "stream",
    "how": "4/6",
    "corpus": "binary",
    "threads": 4,
-   "batches": 3
+   "batches": 4
   },
   {
    "mode": "stream",
    "how": "8/8",
    "corpus": "binary",
-   "threads": 10,
-   "batches": 5
-  },
-  {
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "binary",
-   "threads": 20,
-   "batches": 4
-  },
-  {
-   "mode": "stream",
-   "how": "2/3",
-   "corpus": "source",
-   "threads": 1,
-   "batches": 3
-  },
-  {
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "source",
-   "threads": 4,
-   "batches": 3
-  },
-  {
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "source",
-   "threads": 10,
-   "batches": 4
-  },
-  {
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "source",
-   "threads": 20,
-   "batches": 4
-  },
-  {
-   "mode": "stream",
-   "how": "2/3",
-   "corpus": "wd-256",
-   "threads": 1,
-   "batches": 3
-  },
-  {
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "wd-256",
-   "threads": 4,
-   "batches": 3
-  },
-  {
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-256",
-   "threads": 10,
-   "batches": 3
-  },
-  {
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-256",
-   "threads": 20,
-   "batches": 3
-  },
-  {
-   "mode": "stream",
-   "how": "2/3",
-   "corpus": "wd-64",
-   "threads": 1,
-   "batches": 3
-  },
-  {
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "wd-64",
-   "threads": 4,
-   "batches": 4
-  },
-  {
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-64",
    "threads": 10,
    "batches": 6
   },
   {
    "mode": "stream",
    "how": "8/8",
+   "corpus": "binary",
+   "threads": 20,
+   "batches": 5
+  },
+  {
+   "mode": "stream",
+   "how": "2/3",
+   "corpus": "source",
+   "threads": 1,
+   "batches": 4
+  },
+  {
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "source",
+   "threads": 4,
+   "batches": 4
+  },
+  {
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "source",
+   "threads": 10,
+   "batches": 5
+  },
+  {
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "source",
+   "threads": 20,
+   "batches": 5
+  },
+  {
+   "mode": "stream",
+   "how": "2/3",
+   "corpus": "wd-256",
+   "threads": 1,
+   "batches": 4
+  },
+  {
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "wd-256",
+   "threads": 4,
+   "batches": 4
+  },
+  {
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "wd-256",
+   "threads": 10,
+   "batches": 4
+  },
+  {
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "wd-256",
+   "threads": 20,
+   "batches": 4
+  },
+  {
+   "mode": "stream",
+   "how": "2/3",
+   "corpus": "wd-64",
+   "threads": 1,
+   "batches": 4
+  },
+  {
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "wd-64",
+   "threads": 4,
+   "batches": 5
+  },
+  {
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "wd-64",
+   "threads": 10,
+   "batches": 7
+  },
+  {
+   "mode": "stream",
+   "how": "8/8",
    "corpus": "wd-64",
    "threads": 20,
-   "batches": 7
+   "batches": 8
   }
  ]
 }

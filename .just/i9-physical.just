@@ -1,13 +1,13 @@
 # The i9 qualification by mibz2's method (docs/journal/2026-12-27-i9-physical-registration.md, frozen
 # before any of its data): a fresh process for every sample, two code layouts, balanced cycles.
-# bench/physical/README.md describes the machinery. One attempt, unattended, in about four hours.
+# bench/physical/README.md describes the machinery. One attempt, unattended, in about five hours.
 # Needs objdump and gzip. The corpora come from the bench-data branch (bench/qual_corpus.py).
 # A DRY value checks the recipe itself, never evidence: six short cells on any machine:
 #   just bench-i9-physical 1
 bench-i9-physical DRY="":
     #!/usr/bin/env bash
     set -euo pipefail
-    start=$(date +%s); budget=25200
+    start=$(date +%s); budget=28800
     B=$PWD/target/i9-physical
     C=$PWD/target/i9-qual/corpus
     W=$B/$(date -u +%Y%m%dT%H%M%SZ)
@@ -19,6 +19,8 @@ bench-i9-physical DRY="":
       status=$?
       echo "$outcome" > "$W/outcome.txt"
       echo "bench-i9-physical: OUTCOME: $outcome"
+      # (bundle.sh leaves out files over 50 MB)
+      find "$W" -type f -size +45M -exec gzip {} +
       bash bench/bundle.sh "$W"
       case "$outcome" in
         "VALID: "*|"DRY: "*) exit 0 ;;
@@ -88,10 +90,12 @@ bench-i9-physical DRY="":
     [ "$s" -gt 0 ] || fail "the $budget s budget ran out before the first sample"
     echo "bench-i9-physical: preparation took $((budget - s)) s; the run has $s s"
     outcome="INVALID (MACHINERY): the run stopped before its last batch (see console.log)"
-    python3 -I bench/physical/run.py "$W/run" --plan bench/physical/plan.json --bin "$W/build" --corpora "$C" --seconds "$s" "${flags[@]}"
+    python3 -I bench/physical/run.py "$W/run" --plan bench/physical/plan.json --bin "$W/build" --corpora "$C" --seconds "$s" "${flags[@]}" \
+      || { [ -s "$W/run/stopped.txt" ] && outcome=$(cat "$W/run/stopped.txt"); exit 1; }
     rm -r "$W/run/bin" # (copies of build/D and build/J, whose digests every batch records)
     python3 -I bench/physical/score.py "$W/run" || { outcome="INVALID (MACHINERY): the scorer failed; the run's files are kept"; exit 1; }
     outcome=$(cat "$W/run/outcome.txt")
     cat "$W/run/report.md"
+    find "$W/run" -type f -size +45M -exec gzip {} +
     (cd "$W/run" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
     if [ -n "$dry" ]; then outcome="DRY: $outcome (six short cells, not evidence)"; fi

@@ -47,7 +47,7 @@ def small(**changes):
 MACHINE = {
     "host": "h", "kernel": "k", "machine": "x86_64", "cpus": [0, 1], "driver": "intel_pstate",
     "governor": "powersave", "epp": "performance", "turbo": True, "quota": "unlimited", "thp": "madvise",
-    "executables": dict.fromkeys(panels.ARMS, "x"),
+    "executables": {a: "build " + a[-1] for a in panels.ARMS},
 }  # fmt: skip
 
 
@@ -265,6 +265,12 @@ class Refused(unittest.TestCase):
         self.samples[7]["wall"] = 0.001
         self.refused("longer than the process")
 
+    def test_a_load_that_is_no_number(self):
+        for bad in (None, "0", float("nan")):
+            self.samples[7]["others_s"] = bad
+            with self.subTest(bad):
+                self.refused("load")
+
     def test_a_missing_field(self):
         del self.samples[7]["others_s"]
         self.refused("others_s")
@@ -282,6 +288,15 @@ class Refused(unittest.TestCase):
         self.batches[3]["machine"] = {**m, "executables": {**m["executables"], "cand-D": "y"}}
         self.refused("executables")
 
+    def test_arms_that_are_not_copies_of_one_build(self):
+        for arms, digest in ((["same-D"], "other"), (["cand-J", "same-J", "ctrl-J"], "build D")):
+            samples, batches = synthetic(self.plan, speed(8.0))
+            for b in batches:
+                b["machine"] = {**b["machine"], "executables": {**b["machine"]["executables"], **dict.fromkeys(arms, digest)}}
+            self.batches = batches
+            with self.subTest(arms):
+                self.refused("copies of one executable")
+
     def test_a_changed_corpus(self):
         m = self.batches[3]["machine"]
         self.batches[3]["machine"] = {**m, "files": dict.fromkeys(m["files"], "y")}
@@ -292,25 +307,35 @@ class Refused(unittest.TestCase):
             b["machine"] = {**b["machine"], "governor": None}
         self.refused("machine record")
 
-    def test_a_run_that_did_not_finish_is_not_valid(self):
+    def test_a_run_directory(self):
+        """An unfinished run, one not checked for exactness and one of another plan aren't VALID."""
+        c = self.plan["corpora"]
+        exact = [
+            {"panel": panels.name(p), "arm": a, "sha256": c[p["corpus"]]["raw_sha256"], "hash": c[p["corpus"]]["hash"]}
+            for p in self.plan["panels"]
+            for a in panels.ARMS
+        ]
         with tempfile.TemporaryDirectory() as d:
-            for name, rows in (("samples", self.samples), ("batches", self.batches)):
-                with open(os.path.join(d, name + ".jsonl"), "w") as f:
+
+            def write(name, rows):
+                with open(os.path.join(d, name), "w") as f:
                     f.writelines(json.dumps(r) + "\n" for r in rows)
-            with open(os.path.join(d, "plan.json"), "w") as f:
-                json.dump(self.plan, f)
-            argv, sys.argv = sys.argv, ["score.py", d]
-            try:
-                score.main()
-                with open(os.path.join(d, "outcome.txt")) as f:
-                    self.assertTrue(f.read().startswith("INVALID (MACHINERY): the run did not finish"))
-                with open(os.path.join(d, "complete.txt"), "w"):
-                    pass
-                score.main()
-                with open(os.path.join(d, "outcome.txt")) as f:
-                    self.assertTrue(f.read().startswith("VALID"))
-            finally:
-                sys.argv = argv
+
+            def outcome(registered=self.plan):
+                return score.judge(d, registered)["outcome"]
+
+            write("samples.jsonl", self.samples)
+            write("batches.jsonl", self.batches)
+            write("plan.json", [self.plan])
+            write("exactness.jsonl", exact)
+            self.assertTrue(outcome().startswith("INVALID (MACHINERY): the run did not finish"))
+            write("complete.txt", [])
+            self.assertTrue(outcome().startswith("VALID"), outcome())
+            self.assertTrue(outcome(FULL).startswith("NOT EVIDENCE"))
+            write("exactness.jsonl", exact[1:])
+            self.assertTrue(outcome().startswith("INVALID (MACHINERY): the exactness check has 23"))
+            write("exactness.jsonl", [{**exact[0], "sha256": "0"}, *exact[1:]])
+            self.assertTrue(outcome().startswith("INVALID (MACHINERY): 1 arms failed"))
 
 
 class Unfit(unittest.TestCase):
@@ -345,6 +370,36 @@ class Unfit(unittest.TestCase):
         bad = next(c for c in r["cells"] if not c["aa_pass"])
         self.assertGreater(bad["why"]["rounds_needed"], bad["why"]["rounds"])
 
+    def classes(self, sd, seeds):
+        """The classes of every A/A failure of grids with no bias in them, over many seeds."""
+        plan, got = small(), {"BIAS": 0, "DECODER": 0, "PRECISION": 0}
+        for seed in range(seeds):
+            r = score.score(plan, *synthetic(plan, speed(8.0), sd, seed=seed))
+            for k, v in r["aa_failures"].items():
+                got[k] += len(v)
+        return got
+
+    def test_noise_is_seldom_called_bias(self):
+        for noise in (0.10, 0.2):
+            got = self.classes(noise, 60)
+            self.assertGreater(got["PRECISION"], 60)
+            self.assertLessEqual(got["BIAS"], 6, got)
+            self.assertEqual(got["DECODER"], 0)
+
+    def test_an_unsteady_candidate_is_seldom_called_bias(self):
+        got = self.classes(lambda _, a: 0.03 if a[:4] == "ctrl" else 0.15, 60)
+        self.assertGreater(got["DECODER"], 60)
+        self.assertLessEqual(got["BIAS"], 6, got)
+        self.assertEqual(got["PRECISION"], 0)
+
+    def test_idle_batches_do_not_hide_a_busy_one(self):
+        plan = small()
+        samples, batches = synthetic(plan, speed(8.0))
+        for s in samples:
+            s["others_s"] = (1.9 if s["batch"] < 3 else -6) * s["wall"]
+        r = score.score(plan, samples, batches)
+        self.assertTrue(r["outcome"].startswith("INVALID (ENVIRONMENT)"), r["outcome"])
+
     def test_other_work_on_the_machine(self):
         plan = small()
         r = score.score(plan, *synthetic(plan, speed(8.0), others=1.4))
@@ -358,9 +413,9 @@ class Unfit(unittest.TestCase):
 
 
 class Statistics(unittest.TestCase):
-    def test_t_beyond_the_table(self):
-        for df, want in ((31, 2.039513), (40, 2.021075), (111, 1.981567), (1000, 1.962339)):
-            self.assertAlmostEqual(score.t95(df), want, delta=2e-4)
+    def test_students_t(self):
+        for df, level, want in ((1, 0.05, 12.7062), (11, 0.05, 2.20099), (40, 0.05, 2.02108), (111, 0.05, 1.98157), (10, 0.001, 4.58689), (30, 0.001, 3.64596)):
+            self.assertAlmostEqual(score.t_at(df, level), want, delta=1e-4)
 
     def test_an_interval_is_over_whole_cycles(self):
         with self.assertRaises(ValueError):
@@ -396,7 +451,7 @@ CHILD = """\
     what = open(os.path.join(os.path.dirname(sys.argv[6]), "fault")).read()
     if what == "crash" and arm == "same":
         sys.exit("it broke")
-    r = dict(read_ms=1, warm_ms=[0.01] * w, api_ms=[0.01] * n, cpu_ms=[0.01] * n, minflt=[1] * n, nivcsw=[0] * n)
+    r = dict(rss_kb=9, read_ms=1, warm_ms=[0.01] * w, api_ms=[0.01] * n, cpu_ms=[0.01] * n, minflt=[1] * n, nivcsw=[0] * n)
     r.update(drop_ms=0.01, hash="bad" if what == "hash" else "HASH", out_bytes=raw)
     if os.environ.get("PHYSICAL_SHA256"):
         r["sha256"] = "bad" if what == "sha" else "SHA"
@@ -407,13 +462,13 @@ CHILD = """\
 class Run(unittest.TestCase):
     """The runner, with a stand-in for the timed process."""
 
-    def go(self, d, fault="", seconds=300.0):
+    def go(self, d, fault="", seconds=300.0, gate=lambda _: 0.0):
         os.makedirs(os.path.join(d, "bin"))
         os.makedirs(os.path.join(d, "out", "bin"))
         for x in panels.LAYOUTS:
             path = os.path.join(d, "bin", x)
             with open(path, "w") as f:
-                f.write(textwrap.dedent(CHILD))
+                f.write(textwrap.dedent(CHILD) + f"# {x}\n")
             os.chmod(path, 0o755)
         with open(os.path.join(d, "fault"), "w") as f:
             f.write(fault)
@@ -426,7 +481,7 @@ class Run(unittest.TestCase):
         a = argparse.Namespace(out=os.path.join(d, "out"), bin=os.path.join(d, "bin"), corpora=d, seconds=seconds)
         r = run.Runner(a, plan)
         r.settle = lambda: None
-        r.gate = lambda: 0.0
+        r.gate = lambda: gate(r)
         try:
             r.run()
         finally:
@@ -442,6 +497,26 @@ class Run(unittest.TestCase):
             grid = score.grid(plan, *got)
             self.assertEqual({len(v) for arms in grid.values() for v in arms.values()}, {24})
             self.assertTrue(os.path.exists(os.path.join(out, "complete.txt")))
+
+    def test_every_batch_runs_new_copies(self):
+        seen = []
+        with tempfile.TemporaryDirectory() as d:
+            self.go(d, gate=lambda r: seen.append([os.stat(r.exe[a]).st_ctime_ns for a in panels.ARMS]) or 0.0)
+        self.assertEqual(len({tuple(x) for x in seen}), 4)
+
+    def test_a_busy_machine_is_the_environments_fault(self):
+        with tempfile.TemporaryDirectory() as d:
+
+            def gate(r):
+                r.plan["wait_seconds"] = -1
+                old, run.MAX_BUSY, run.SAMPLE_S = (run.MAX_BUSY, run.SAMPLE_S), -1, 0.01
+                try:
+                    return run.Runner.gate(r)
+                finally:
+                    run.MAX_BUSY, run.SAMPLE_S = old
+
+            with self.assertRaises(run.Busy):
+                self.go(d, gate=gate)
 
     def test_a_fault_ends_the_run_and_is_kept(self):
         for fault, says in (("crash", "NOT EXACT"), ("hash", "NOT EXACT"), ("sha", "NOT EXACT")):
