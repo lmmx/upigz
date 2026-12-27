@@ -131,7 +131,7 @@ fn cmd_cg(args: &[String]) {
 
     if show_stats {
         println!(
-            "STATS arm={} mode={} t={} cb={} repeat={} out={} call_us={} drop_us={} members={} chunks_found={} chunks_kept={} extinct={} extinct_stored={} direct_c0={} fp_rec={} spawned_max={} cv_waits={} cv_wakes={} notify_all={} affinity_hits={} finder_us={} c0_us={} w_max_us={} w_mean_us={} skew={:.3}",
+            "STATS arm={} mode={} t={} cb={} repeat={} out={} call_us={} drop_us={} members={} chunks_found={} chunks_kept={} extinct={} extinct_stored={} direct_c0={} rf_chunks={} fp_rec={} spawned_max={} cv_waits={} cv_wakes={} notify_all={} affinity_hits={} finder_us={} c0_us={} w_max_us={} w_mean_us={} skew={:.3}",
             arm.name(),
             mode,
             threads,
@@ -146,6 +146,7 @@ fn cmd_cg(args: &[String]) {
             last_st.extinct_chunks,
             last_st.extinct_by_stored,
             last_st.direct_c0_chunks,
+            last_st.ringfree_chunks,
             last_st.fp_recoveries,
             last_st.spawned_workers_max,
             last_st.cv_waits,
@@ -167,7 +168,21 @@ fn run_spectest(n_streams: usize) {
     let mut seed = 0x5736_59EC_7E57_0001u64;
     let mut checks = 0usize;
     let mut fail = 0usize;
-    let arms = [Arm::W6Candidate, Arm::W6M1, Arm::W6M2, Arm::W6M4, Arm::W6M5, Arm::W6M6a, Arm::W6M7];
+    let arms = [
+        Arm::W6Candidate,
+        Arm::W6M1,
+        Arm::W6M2,
+        Arm::W6M4,
+        Arm::W6M5,
+        Arm::W6M6a,
+        Arm::W6M7,
+        Arm::W6StreamHtSfTokLastDirect,
+        Arm::W6StreamHtSfTokLastSlab,
+        Arm::W6StreamHtSfTokDirect,
+        Arm::W6StreamHtSfTokSlab,
+        Arm::W6StreamHtSfTokAllDirect,
+        Arm::W6StreamHtSfTokAllSlab,
+    ];
     for i in 0..n_streams {
         let len = if i % 5 < 3 {
             (xorshift64(&mut seed) as usize) % 30000
@@ -273,7 +288,23 @@ fn run_w6_adversarial() {
     // 2. W6-specific malformed, multi-member, fake-header, stored-chain, and SWAR-edge tests across t in {1,2,3,4,8}
     let mut w6_checks = 0usize;
     let mut w6_fail = 0usize;
-    let test_arms = [Arm::W6Candidate, Arm::W6StreamHt, Arm::W6FreshW3Swar, Arm::W6M2, Arm::W6M2c, Arm::W6M4, Arm::W6M5, Arm::W6M6a, Arm::W6M7];
+    let test_arms = [
+        Arm::W6Candidate,
+        Arm::W6StreamHt,
+        Arm::W6FreshW3Swar,
+        Arm::W6M2,
+        Arm::W6M2c,
+        Arm::W6M4,
+        Arm::W6M5,
+        Arm::W6M6a,
+        Arm::W6M7,
+        Arm::W6StreamHtSfTokLastDirect,
+        Arm::W6StreamHtSfTokLastSlab,
+        Arm::W6StreamHtSfTokDirect,
+        Arm::W6StreamHtSfTokSlab,
+        Arm::W6StreamHtSfTokAllDirect,
+        Arm::W6StreamHtSfTokAllSlab,
+    ];
     let threads_set = [1usize, 2, 3, 4, 8];
 
     // Case A: Fake `1f 8b 08` gzip header embedded inside a real uncompressed stored payload!
@@ -541,10 +572,206 @@ fn cmd_zcat(args: &[String]) {
     }
 }
 
+fn cmd_sha(args: &[String]) {
+    if args.len() < 5 {
+        eprintln!("usage: sha <fresh|stream> <arm> <path> <chunk_bytes> <threads>");
+        std::process::exit(2);
+    }
+    let mode = &args[0];
+    let arm = Arm::parse(&args[1]).unwrap_or_else(|| {
+        eprintln!("unknown arm: {}", args[1]);
+        std::process::exit(2);
+    });
+    let path = &args[2];
+    let chunk_bytes: usize = args[3].parse().expect("chunk_bytes");
+    let threads: usize = args[4].parse().expect("threads");
+    let raw = std::fs::read(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
+    let padded = pad_input(&raw);
+    let padded_arc: Arc<[u8]> = Arc::from(padded.as_slice());
+    if mode == "fresh" {
+        let (out, n, _) = run_fresh(arm, &padded, raw.len(), threads, chunk_bytes)
+            .unwrap_or_else(|e| panic!("fresh fail arm={} t={threads} {path}: {e}", arm.name()));
+        println!("SHA {} {n}", sha256_hex(&out));
+    } else if mode == "stream" {
+        let mut out = Vec::new();
+        let mut pools = W6Pools::default();
+        let (n, _) = run_stream(
+            arm,
+            &padded,
+            Some(&padded_arc),
+            raw.len(),
+            threads,
+            chunk_bytes,
+            &mut out,
+            &mut pools,
+        )
+        .unwrap_or_else(|e| panic!("stream fail arm={} t={threads} {path}: {e}", arm.name()));
+        println!("SHA {} {n}", sha256_hex(&out));
+    } else {
+        eprintln!("unknown mode: {mode}");
+        std::process::exit(2);
+    }
+}
+
+fn cmd_price_sftok(args: &[String]) {
+    use upigz_w5_candidate::repairs::repaired_finder::FinderConfig;
+    use upigz_w5_candidate::repairs::repaired_gzip::parse_header_bounded;
+    use upigz_w6_candidate::swar_finder::find_chunks_swar;
+    use upigz_w6_candidate::tokens::{
+        advance_window, replay_prefix_bce_crc_stripe, resolve_phi_valid, RewindSize, RfSlabs,
+        RingLinear, TokenDecoder, TokenStream, WINDOW,
+    };
+
+    if args.len() < 3 {
+        eprintln!("usage: price-sftok <none|ctor_bridge|ctor_rf_direct|ctor_rf_slab|total_bridge|total_rf_direct|total_rf_slab> <path> <chunk_bytes>");
+        std::process::exit(2);
+    }
+    let mode = args[0].as_str();
+    let path = &args[1];
+    let chunk_bytes: usize = args[2].parse().expect("chunk_bytes");
+
+    let raw = std::fs::read(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
+    let padded = pad_input(&raw);
+    let body = parse_header_bounded(&padded[..raw.len()], 0, raw.len())
+        .unwrap_or_else(|e| panic!("parse header {path}: {e}"));
+    let fcfg = FinderConfig {
+        dyn_budget_bytes: 0,
+        stored_probe_bytes: 65_544,
+        member_aware: true,
+    };
+    let plan = find_chunks_swar(&padded, body, raw.len(), chunk_bytes, 1, fcfg);
+    let body_end = plan.provisional_body_end;
+
+    if mode == "none" {
+        println!(
+            "PRICE_NOOP bytes={} chunks={}",
+            raw.len(),
+            plan.starts.len().saturating_sub(2)
+        );
+        return;
+    }
+
+    let (is_rf, use_slab, do_replay) = match mode {
+        "ctor_bridge" => (false, false, false),
+        "ctor_rf_direct" => (true, false, false),
+        "ctor_rf_slab" => (true, true, false),
+        "total_bridge" => (false, false, true),
+        "total_rf_direct" => (true, false, true),
+        "total_rf_slab" => (true, true, true),
+        other => {
+            eprintln!("unknown price-sftok mode: {other}");
+            std::process::exit(2);
+        }
+    };
+
+    let mut dec = TokenDecoder::default();
+    let mut tok = TokenStream::default();
+    let mut ring = RingLinear::new(RewindSize::R192K);
+    let mut phi: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
+    let mut slabs = RfSlabs::default();
+    let mut prev_win: Box<[u8; WINDOW]> = vec![0u8; WINDOW].try_into().unwrap();
+    let mut next_win: Box<[u8; WINDOW]> = vec![0u8; WINDOW].try_into().unwrap();
+    let mut out_buf: Vec<u8> = Vec::new();
+
+    let mut ok_chunks = 0usize;
+    let mut err_chunks = 0usize;
+    let mut extinct_chunks = 0usize;
+    let mut extinct_stored = 0usize;
+    let mut prefix_b = 0u64;
+    let mut tail_b = 0u64;
+    let mut tok_b = 0u64;
+    let mut crc_sink = 0u32;
+
+    if plan.starts.len() >= 3 {
+        for k in 1..plan.starts.len() - 1 {
+            let start_bp = plan.starts[k];
+            let stop_bp = plan.starts[k + 1];
+            let res = if is_rf {
+                if use_slab {
+                    dec.run_start_ringfree::<true>(
+                        &padded,
+                        body_end,
+                        start_bp,
+                        stop_bp,
+                        &mut tok,
+                        &mut slabs,
+                    )
+                } else {
+                    dec.run_start_ringfree::<false>(
+                        &padded,
+                        body_end,
+                        start_bp,
+                        stop_bp,
+                        &mut tok,
+                        &mut slabs,
+                    )
+                }
+            } else {
+                dec.run_start::<true, true, false>(
+                    &padded,
+                    body_end,
+                    start_bp,
+                    stop_bp,
+                    &mut tok,
+                    &mut ring,
+                    &mut phi,
+                )
+            };
+            if res.is_err() {
+                err_chunks += 1;
+                continue;
+            }
+            if !tok.extinct {
+                tok.finalize_cmds();
+            } else {
+                extinct_chunks += 1;
+                if tok.extinct_by_stored {
+                    extinct_stored += 1;
+                }
+            }
+            ok_chunks += 1;
+            prefix_b += tok.prefix_len as u64;
+            tail_b += tok.tail_len as u64;
+            tok_b += tok.tok_bytes() as u64;
+
+            if do_replay {
+                let plen = tok.prefix_len;
+                if out_buf.len() < plen {
+                    out_buf.resize(plen, 0);
+                }
+                let p_crc = replay_prefix_bce_crc_stripe::<true, true>(
+                    &tok,
+                    &prev_win,
+                    WINDOW,
+                    &mut out_buf[..plen],
+                )
+                .unwrap_or_else(|e| panic!("price-sftok replay fail {path} chunk={k}: {e}"));
+                if tok.extinct {
+                    let t_crc = tok.finalize_tail_crc();
+                    let end = WINDOW + tok.tail_len;
+                    next_win.copy_from_slice(&tok.tail_buf[end - WINDOW..end]);
+                    crc_sink ^= p_crc ^ t_crc;
+                } else if is_rf {
+                    let _ = advance_window(&prev_win, WINDOW, &out_buf[..plen], &mut next_win);
+                    crc_sink ^= p_crc;
+                } else {
+                    let _ = resolve_phi_valid(&phi, &prev_win, WINDOW, tok.out_len, &mut next_win);
+                    crc_sink ^= p_crc;
+                }
+                std::mem::swap(&mut prev_win, &mut next_win);
+            }
+        }
+    }
+
+    println!(
+        "PRICE_OK mode={mode} ok_chunks={ok_chunks} err_chunks={err_chunks} extinct={extinct_chunks} extinct_stored={extinct_stored} prefix_b={prefix_b} tail_b={tail_b} tok_b={tok_b} crc={crc_sink:08x}"
+    );
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some(cmd) = args.first().map(String::as_str) else {
-        eprintln!("usage: upigz_w6_candidate <cg|verify|adversarial|spectest|zcat> ...");
+        eprintln!("usage: upigz_w6_candidate <cg|verify|adversarial|spectest|zcat|price-sftok|sha> ...");
         std::process::exit(2);
     };
     match cmd {
@@ -556,6 +783,8 @@ fn main() {
             run_spectest(n);
         }
         "zcat" => cmd_zcat(&args[1..]),
+        "price-sftok" => cmd_price_sftok(&args[1..]),
+        "sha" => cmd_sha(&args[1..]),
         other => {
             eprintln!("unknown subcommand: {other}");
             std::process::exit(2);

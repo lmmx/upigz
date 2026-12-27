@@ -31,7 +31,7 @@ use std::sync::Arc;
 
 use dispatch::{effective_chunk_bytes, select_path, ChunkPolicy, SelectedPath};
 use fresh_w6::{decode_fresh_w3_with_swar_finder, decode_fresh_w6, W6FreshConfig};
-use pipeline::{decode_stream_w6, decode_stream_w6_arc, W6PipeConfig, W6RunStats, W6StreamScratch};
+use pipeline::{decode_stream_w6, decode_stream_w6_arc, SfTokPolicy, W6PipeConfig, W6RunStats, W6StreamScratch};
 use upigz_w5_candidate::{
     pad_input as w5_pad_input, run_fresh as w5_run_fresh, run_stream as w5_run_stream,
     Arm as W5Arm, CandidatePools as W5CandidatePools,
@@ -65,6 +65,12 @@ pub enum Arm {
     W6M7,
     // Non-bypassed explicit W6-CP2 HT engines
     W6StreamHt,
+    W6StreamHtSfTokLastDirect,
+    W6StreamHtSfTokLastSlab,
+    W6StreamHtSfTokDirect,
+    W6StreamHtSfTokSlab,
+    W6StreamHtSfTokAllDirect,
+    W6StreamHtSfTokAllSlab,
     W6FreshW3Swar,
     // Composed W6-CP2 candidate
     W6Candidate,
@@ -92,6 +98,12 @@ impl Arm {
             Arm::W6M6b => "w6_m6b",
             Arm::W6M7 => "w6_m7",
             Arm::W6StreamHt => "w6_stream_ht",
+            Arm::W6StreamHtSfTokLastDirect => "w6_stream_ht_sftok_last_direct",
+            Arm::W6StreamHtSfTokLastSlab => "w6_stream_ht_sftok_last_slab",
+            Arm::W6StreamHtSfTokDirect => "w6_stream_ht_sftok_direct",
+            Arm::W6StreamHtSfTokSlab => "w6_stream_ht_sftok_slab",
+            Arm::W6StreamHtSfTokAllDirect => "w6_stream_ht_sftok_all_direct",
+            Arm::W6StreamHtSfTokAllSlab => "w6_stream_ht_sftok_all_slab",
             Arm::W6FreshW3Swar => "w6_fresh_w3_swar",
             Arm::W6Candidate => "w6_candidate",
         }
@@ -118,6 +130,12 @@ impl Arm {
             "w6_m6b" => Some(Arm::W6M6b),
             "w6_m7" => Some(Arm::W6M7),
             "w6_stream_ht" => Some(Arm::W6StreamHt),
+            "w6_stream_ht_sftok_last_direct" => Some(Arm::W6StreamHtSfTokLastDirect),
+            "w6_stream_ht_sftok_last_slab" => Some(Arm::W6StreamHtSfTokLastSlab),
+            "w6_stream_ht_sftok_direct" => Some(Arm::W6StreamHtSfTokDirect),
+            "w6_stream_ht_sftok_slab" => Some(Arm::W6StreamHtSfTokSlab),
+            "w6_stream_ht_sftok_all_direct" => Some(Arm::W6StreamHtSfTokAllDirect),
+            "w6_stream_ht_sftok_all_slab" => Some(Arm::W6StreamHtSfTokAllSlab),
             "w6_fresh_w3_swar" => Some(Arm::W6FreshW3Swar),
             "w6_candidate" => Some(Arm::W6Candidate),
             _ => None,
@@ -193,7 +211,14 @@ pub fn run_fresh(
                 Ok((out, n, st))
             }
         },
-        Arm::W6FreshW3Swar | Arm::W6StreamHt => {
+        Arm::W6FreshW3Swar
+        | Arm::W6StreamHt
+        | Arm::W6StreamHtSfTokLastDirect
+        | Arm::W6StreamHtSfTokLastSlab
+        | Arm::W6StreamHtSfTokDirect
+        | Arm::W6StreamHtSfTokSlab
+        | Arm::W6StreamHtSfTokAllDirect
+        | Arm::W6StreamHtSfTokAllSlab => {
             let (out, st) = decode_fresh_w3_with_swar_finder(padded, data_len, threads, chunk_bytes)?;
             let n = out.len() as u64;
             Ok((out, n, st))
@@ -300,6 +325,12 @@ pub fn run_stream<W: Write + Send>(
             }
         },
         Arm::W6StreamHt | Arm::W6FreshW3Swar => (W6PipeConfig::composed_cp2(), chunk_bytes),
+        Arm::W6StreamHtSfTokLastDirect => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::LastOnlyDirect), chunk_bytes),
+        Arm::W6StreamHtSfTokLastSlab => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::LastOnlySlab), chunk_bytes),
+        Arm::W6StreamHtSfTokDirect => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::SelectiveDirect), chunk_bytes),
+        Arm::W6StreamHtSfTokSlab => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::SelectiveSlab), chunk_bytes),
+        Arm::W6StreamHtSfTokAllDirect => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::AllSpecDirect), chunk_bytes),
+        Arm::W6StreamHtSfTokAllSlab => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::AllSpecSlab), chunk_bytes),
         Arm::W6M1 => (W6PipeConfig::m1_only(), chunk_bytes),
         Arm::W6M2 => (W6PipeConfig::m2_only(), chunk_bytes),
         Arm::W6M2c => (W6PipeConfig::m2c_only(), chunk_bytes),

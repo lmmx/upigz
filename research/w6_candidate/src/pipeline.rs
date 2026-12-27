@@ -21,8 +21,8 @@ use crate::swar_finder::{
     find_block_swar, find_chunks_swar, find_chunks_swar_after, scan_member_header_range,
 };
 use crate::tokens::{
-    replay_prefix_bce_crc_stripe, resolve_phi_valid, RewindSize, RingLinear, TokenDecoder,
-    TokenStream, WINDOW,
+    advance_window, replay_prefix_bce_crc_stripe, resolve_phi_valid, RewindSize, RfSlabs,
+    RingLinear, TokenDecoder, TokenStream, WINDOW,
 };
 use upigz_integration_candidate::fast_bce::Decoder as HeaderDecoder;
 use upigz_integration_candidate::m3a::finder::IN_PAD;
@@ -33,6 +33,32 @@ use upigz_w5_candidate::repairs::repaired_finder::{
 use upigz_w5_candidate::repairs::repaired_gzip::{
     parse_header_bounded, verify_deflate_end_bounded, verify_trailer_bounded,
 };
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SfTokPolicy {
+    Off,
+    LastOnlyDirect,
+    LastOnlySlab,
+    SelectiveDirect,
+    SelectiveSlab,
+    AllSpecDirect,
+    AllSpecSlab,
+}
+
+impl SfTokPolicy {
+    #[inline(always)]
+    pub const fn use_slab(self) -> bool {
+        matches!(
+            self,
+            SfTokPolicy::LastOnlySlab | SfTokPolicy::SelectiveSlab | SfTokPolicy::AllSpecSlab
+        )
+    }
+
+    #[inline(always)]
+    pub const fn is_on(self) -> bool {
+        !matches!(self, SfTokPolicy::Off)
+    }
+}
 
 #[derive(Clone, Copy, Debug)]
 pub struct W6PipeConfig {
@@ -45,6 +71,7 @@ pub struct W6PipeConfig {
     pub dyn_budget_bytes: usize,
     pub zero_copy_c0: bool,
     pub l2_affinity: bool,
+    pub sftok: SfTokPolicy,
 }
 
 impl W6PipeConfig {
@@ -60,6 +87,7 @@ impl W6PipeConfig {
             dyn_budget_bytes: 16 * 1024,
             zero_copy_c0: false,
             l2_affinity: false,
+            sftok: SfTokPolicy::Off,
         }
     }
 
@@ -123,6 +151,7 @@ impl W6PipeConfig {
             dyn_budget_bytes: 16 * 1024,
             zero_copy_c0: true,
             l2_affinity: true,
+            sftok: SfTokPolicy::Off,
         }
     }
 
@@ -141,6 +170,15 @@ impl W6PipeConfig {
             dyn_budget_bytes: 0,
             zero_copy_c0: true,
             l2_affinity: false,
+            sftok: SfTokPolicy::Off,
+        }
+    }
+
+    /// W6-CP2 streaming composition + SF-TOK (`RingFreeTok`) graft policy.
+    pub const fn composed_cp2_sftok(sftok: SfTokPolicy) -> Self {
+        Self {
+            sftok,
+            ..Self::composed_cp2()
         }
     }
 }
@@ -154,6 +192,7 @@ pub struct W6RunStats {
     pub extinct_chunks: usize,
     pub extinct_by_stored: usize,
     pub direct_c0_chunks: usize,
+    pub ringfree_chunks: usize,
     pub cv_waits: u64,
     pub cv_wakes: u64,
     pub notify_all_calls: u64,
@@ -191,6 +230,7 @@ struct TokenSlot {
     tok: TokenStream,
     ring: RingLinear,
     phi: Box<[u16; WINDOW]>,
+    rf_slabs: RfSlabs,
 }
 
 impl TokenSlot {
@@ -200,6 +240,7 @@ impl TokenSlot {
             tok: TokenStream::default(),
             ring: RingLinear::new(rewind),
             phi: vec![0u16; WINDOW].try_into().unwrap(),
+            rf_slabs: RfSlabs::default(),
         }
     }
 }
@@ -366,6 +407,7 @@ struct ReplayJob {
     slot: TokenSlot,
     window: Box<[u8; WINDOW]>,
     hist_len: usize,
+    needs_window_handoff: bool,
 }
 
 struct WriteJob {
@@ -385,6 +427,7 @@ struct StreamState {
     chunks_found: usize,
     extending_plan: bool,
     c0_active: bool,
+    waiting_rf_window: bool,
     next_p1_idx: usize,
     member_done_dispatch: bool,
     commit_queue: VecDeque<PendingCommit>,
@@ -412,6 +455,7 @@ struct StreamState {
     extinct_chunks: usize,
     extinct_by_stored: usize,
     direct_c0_chunks: usize,
+    ringfree_chunks: usize,
     tok_bytes: u64,
     // Synchronization telemetry
     idle_workers: usize,
@@ -428,7 +472,7 @@ enum PipeItem {
     ContinueFront(TokenSlot, u64),
     ExtendPlan(usize, usize),
     Replay(ReplayJob, Vec<u8>),
-    StartP1(u64, u64, TokenSlot),
+    StartP1(u64, u64, TokenSlot, bool),
     Done,
 }
 
@@ -480,6 +524,7 @@ fn append_chunk_plan(
 #[inline(always)]
 fn pipe_all_done(st: &StreamState, cap: usize) -> bool {
     !st.c0_active
+        && !st.waiting_rf_window
         && st.member_finished
         && !st.extending_plan
         && st.commit_queue.is_empty()
@@ -489,6 +534,38 @@ fn pipe_all_done(st: &StreamState, cap: usize) -> bool {
         && st.next_write_seq == st.next_seq
         && st.free_tok_pool.len() == cap
         && st.free_out_pool.len() == cap
+}
+
+/// Stream-agnostic selector assigning ring-free `SF-TOK` (`RingFreeTok`) chunks.
+/// Preserves Chunk 0 (`DirectC0`) and `(t - 2)` `BridgePhi` drain-tail chunks.
+#[inline]
+pub fn should_use_ringfree(
+    policy: SfTokPolicy,
+    idx: usize,
+    n_cur: usize,
+    threads: usize,
+    bounded_by_candidate: bool,
+) -> bool {
+    if idx == 0 {
+        return false;
+    }
+    match policy {
+        SfTokPolicy::Off => false,
+        SfTokPolicy::LastOnlyDirect | SfTokPolicy::LastOnlySlab => {
+            idx + 1 == n_cur && !bounded_by_candidate
+        }
+        SfTokPolicy::SelectiveDirect | SfTokPolicy::SelectiveSlab => {
+            if idx + 1 == n_cur && !bounded_by_candidate {
+                return true;
+            }
+            if threads < 3 || threads > 10 || n_cur <= threads + 2 {
+                return false;
+            }
+            let drain_start = n_cur.saturating_sub(1 + threads.saturating_sub(2));
+            idx < drain_start && (idx % threads == 0)
+        }
+        SfTokPolicy::AllSpecDirect | SfTokPolicy::AllSpecSlab => true,
+    }
 }
 
 #[inline]
@@ -537,7 +614,7 @@ fn signal_state_change(
     }
     // Compute runnable worker tasks before waking writer_cv so core 0 steals overflow work.
     let mut need = count_runnable_worker_tasks(st, cap);
-    if need == 0 && !st.c0_active {
+    if need == 0 && !st.c0_active && !st.waiting_rf_window {
         if let Some(front) = st.commit_queue.front() {
             if !st.continuing_front && !st.extending_plan && front.done.is_some() {
                 need = 1;
@@ -564,7 +641,7 @@ fn signal_state_change(
 
 fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAction, Option<u64>) {
     let mut matched_seq = None;
-    if st.c0_active {
+    if st.c0_active || st.waiting_rf_window {
         return (DrainAction::None, None);
     }
     while let Some(front) = st.commit_queue.front() {
@@ -588,6 +665,9 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
                 if let Some(Ok(sl)) = later.done.take() {
                     st.free_tok_pool.push(sl);
                 }
+            }
+            if slot.tok.ringfree {
+                st.ringfree_chunks += 1;
             }
             if !slot.tok.extinct {
                 slot.tok.finalize_cmds();
@@ -613,6 +693,7 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
                 slot,
                 window: win,
                 hist_len: hist,
+                needs_window_handoff: false,
             });
             st.member_finished = true;
             break;
@@ -654,6 +735,10 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
             return (DrainAction::ExtendPlan(resume_byte, skip_cand_upto), None);
         }
         if end_bp == next_bp {
+            let is_rf = slot.tok.ringfree;
+            if is_rf {
+                st.ringfree_chunks += 1;
+            }
             if !slot.tok.extinct {
                 slot.tok.finalize_cmds();
             } else {
@@ -667,6 +752,23 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
             st.member_tail_bytes += slot.tok.tail_len as u64;
             let win = st.prev_win.clone();
             let hist = st.cur_hist;
+            if is_rf && !slot.tok.extinct {
+                let seq = st.next_seq;
+                st.next_seq += 1;
+                st.chunks_kept += 1;
+                if match_start_bp == Some(entry_start_bp) {
+                    matched_seq = Some(seq);
+                }
+                st.waiting_rf_window = true;
+                st.replay_queue.push_back(ReplayJob {
+                    seq,
+                    slot,
+                    window: win,
+                    hist_len: hist,
+                    needs_window_handoff: true,
+                });
+                break;
+            }
             let new_hist = if slot.tok.extinct {
                 let end = WINDOW + slot.tok.tail_len;
                 st.next_win
@@ -694,6 +796,7 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
                 slot,
                 window: win,
                 hist_len: hist,
+                needs_window_handoff: false,
             });
         } else {
             entry.stop_bp = next_bp;
@@ -707,7 +810,7 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
 }
 
 #[inline]
-fn take_next_p1(st: &mut StreamState) -> Option<PipeItem> {
+fn take_next_p1(st: &mut StreamState, cfg: W6PipeConfig, threads: usize) -> Option<PipeItem> {
     let n_cur = st.starts.len() - 1;
     if !st.member_done_dispatch && st.next_p1_idx < n_cur {
         if let Some(mut slot) = st.free_tok_pool.pop() {
@@ -725,6 +828,13 @@ fn take_next_p1(st: &mut StreamState) -> Option<PipeItem> {
                 st.provisional_body_end,
                 st.bounded_by_candidate,
             );
+            let is_rf = should_use_ringfree(
+                cfg.sftok,
+                idx,
+                n_cur,
+                threads,
+                st.bounded_by_candidate,
+            );
             if st.next_p1_idx >= n_cur {
                 st.member_done_dispatch = true;
             }
@@ -733,7 +843,7 @@ fn take_next_p1(st: &mut StreamState) -> Option<PipeItem> {
                 stop_bp,
                 done: None,
             });
-            return Some(PipeItem::StartP1(start_bp, stop_bp, slot));
+            return Some(PipeItem::StartP1(start_bp, stop_bp, slot, is_rf));
         }
     }
     None
@@ -808,7 +918,18 @@ fn run_find_chunks(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn run_replay_item(mut rjob: ReplayJob, mut out_buf: Vec<u8>) -> (TokenSlot, Vec<u8>, usize, Vec<u8>, usize, Result<u32, Err>) {
+fn run_replay_item(
+    mut rjob: ReplayJob,
+    mut out_buf: Vec<u8>,
+) -> (
+    TokenSlot,
+    Vec<u8>,
+    usize,
+    Vec<u8>,
+    usize,
+    Option<(Box<[u8; WINDOW]>, usize)>,
+    Result<u32, Err>,
+) {
     let prefix_len = rjob.slot.tok.prefix_len;
     if out_buf.len() < prefix_len {
         out_buf.resize(prefix_len, 0);
@@ -819,8 +940,14 @@ fn run_replay_item(mut rjob: ReplayJob, mut out_buf: Vec<u8>) -> (TokenSlot, Vec
         rjob.hist_len,
         &mut out_buf[..prefix_len],
     );
+    let mut out_win = None;
     let (tail_buf, tail_len, final_r) = match r {
         Ok(prefix_crc) => {
+            if rjob.needs_window_handoff {
+                let mut nw: Box<[u8; WINDOW]> = vec![0u8; WINDOW].try_into().unwrap();
+                let nh = advance_window(&rjob.window, rjob.hist_len, &out_buf[..prefix_len], &mut nw);
+                out_win = Some((nw, nh));
+            }
             if rjob.slot.tok.extinct {
                 let tl = rjob.slot.tok.tail_len;
                 let tail_crc = rjob.slot.tok.finalize_tail_crc();
@@ -837,7 +964,7 @@ fn run_replay_item(mut rjob: ReplayJob, mut out_buf: Vec<u8>) -> (TokenSlot, Vec
         }
         Err(e) => (Vec::new(), 0, Err(e)),
     };
-    (rjob.slot, out_buf, prefix_len, tail_buf, tail_len, final_r)
+    (rjob.slot, out_buf, prefix_len, tail_buf, tail_len, out_win, final_r)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -886,7 +1013,7 @@ fn worker_loop_body(
                 if let Some(it) = take_next_replay(&mut st, cap) {
                     break it;
                 }
-                if let Some(it) = take_next_p1(&mut st) {
+                if let Some(it) = take_next_p1(&mut st, cfg, threads) {
                     break it;
                 }
                 if pipe_all_done(&st, cap) {
@@ -927,14 +1054,22 @@ fn worker_loop_body(
             }
             PipeItem::ContinueFront(mut slot, stop_bp) => {
                 let prev_bp = slot.tok.end_bitpos;
-                let r = slot.dec.run_continue::<true, true, false>(
-                    padded,
-                    body_end,
-                    stop_bp,
-                    &mut slot.tok,
-                    &mut slot.ring,
-                    &mut slot.phi,
-                );
+                let r = if slot.tok.ringfree {
+                    if cfg.sftok.use_slab() {
+                        slot.dec.run_continue_ringfree::<true>(padded, body_end, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
+                    } else {
+                        slot.dec.run_continue_ringfree::<false>(padded, body_end, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
+                    }
+                } else {
+                    slot.dec.run_continue::<true, true, false>(
+                        padded,
+                        body_end,
+                        stop_bp,
+                        &mut slot.tok,
+                        &mut slot.ring,
+                        &mut slot.phi,
+                    )
+                };
                 let mut st = shared.lock().unwrap();
                 st.continuing_front = false;
                 let mut start_bp_opt = None;
@@ -978,10 +1113,18 @@ fn worker_loop_body(
             }
             PipeItem::Replay(rjob, out_buf) => {
                 let seq = rjob.seq;
-                let (slot, mut out_buf, prefix_len, tail_buf, tail_len, final_r) =
+                let need_handoff = rjob.needs_window_handoff;
+                let (slot, mut out_buf, prefix_len, tail_buf, tail_len, out_win, final_r) =
                     run_replay_item(rjob, out_buf);
                 let mut st = shared.lock().unwrap();
                 st.free_tok_pool.push(slot);
+                if need_handoff {
+                    if let Some((nw, nh)) = out_win {
+                        st.prev_win = nw;
+                        st.cur_hist = nh;
+                    }
+                    st.waiting_rf_window = false;
+                }
                 match final_r {
                     Ok(crc) => {
                         st.write_map.insert(
@@ -1007,16 +1150,24 @@ fn worker_loop_body(
                 }
                 signal_state_change(&mut st, cfg, cap, worker_cv, writer_cv);
             }
-            PipeItem::StartP1(start_bp, stop_bp, mut slot) => {
-                let r = slot.dec.run_start::<true, true, false>(
-                    padded,
-                    body_end,
-                    start_bp,
-                    stop_bp,
-                    &mut slot.tok,
-                    &mut slot.ring,
-                    &mut slot.phi,
-                );
+            PipeItem::StartP1(start_bp, stop_bp, mut slot, is_rf) => {
+                let r = if is_rf {
+                    if cfg.sftok.use_slab() {
+                        slot.dec.run_start_ringfree::<true>(padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
+                    } else {
+                        slot.dec.run_start_ringfree::<false>(padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
+                    }
+                } else {
+                    slot.dec.run_start::<true, true, false>(
+                        padded,
+                        body_end,
+                        start_bp,
+                        stop_bp,
+                        &mut slot.tok,
+                        &mut slot.ring,
+                        &mut slot.phi,
+                    )
+                };
                 let mut st = shared.lock().unwrap();
                 let mut completed_ok = false;
                 if let Some(entry) = st
@@ -1350,7 +1501,7 @@ fn calling_thread_loop<W: Write>(
                 if let Some(it) = take_next_replay(&mut st, cap) {
                     break it;
                 }
-                if let Some(it) = take_next_p1(&mut st) {
+                if let Some(it) = take_next_p1(&mut st, cfg, threads) {
                     break it;
                 }
                 if pipe_all_done(&st, cap) {
@@ -1422,14 +1573,22 @@ fn calling_thread_loop<W: Write>(
             }
             PipeItem::ContinueFront(mut slot, stop_bp) => {
                 let prev_bp = slot.tok.end_bitpos;
-                let r = slot.dec.run_continue::<true, true, false>(
-                    padded,
-                    body_end,
-                    stop_bp,
-                    &mut slot.tok,
-                    &mut slot.ring,
-                    &mut slot.phi,
-                );
+                let r = if slot.tok.ringfree {
+                    if cfg.sftok.use_slab() {
+                        slot.dec.run_continue_ringfree::<true>(padded, body_end, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
+                    } else {
+                        slot.dec.run_continue_ringfree::<false>(padded, body_end, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
+                    }
+                } else {
+                    slot.dec.run_continue::<true, true, false>(
+                        padded,
+                        body_end,
+                        stop_bp,
+                        &mut slot.tok,
+                        &mut slot.ring,
+                        &mut slot.phi,
+                    )
+                };
                 let mut st = shared.lock().unwrap();
                 st.continuing_front = false;
                 let mut start_bp_opt = None;
@@ -1473,10 +1632,18 @@ fn calling_thread_loop<W: Write>(
             }
             PipeItem::Replay(rjob, out_buf) => {
                 let seq = rjob.seq;
-                let (slot, mut out_buf, prefix_len, tail_buf, tail_len, final_r) =
+                let need_handoff = rjob.needs_window_handoff;
+                let (slot, mut out_buf, prefix_len, tail_buf, tail_len, out_win, final_r) =
                     run_replay_item(rjob, out_buf);
                 let mut st = shared.lock().unwrap();
                 st.free_tok_pool.push(slot);
+                if need_handoff {
+                    if let Some((nw, nh)) = out_win {
+                        st.prev_win = nw;
+                        st.cur_hist = nh;
+                    }
+                    st.waiting_rf_window = false;
+                }
                 match final_r {
                     Ok(crc) => {
                         st.write_map.insert(
@@ -1502,16 +1669,24 @@ fn calling_thread_loop<W: Write>(
                 }
                 signal_state_change(&mut st, cfg, cap, worker_cv, writer_cv);
             }
-            PipeItem::StartP1(start_bp, stop_bp, mut slot) => {
-                let r = slot.dec.run_start::<true, true, false>(
-                    padded,
-                    body_end,
-                    start_bp,
-                    stop_bp,
-                    &mut slot.tok,
-                    &mut slot.ring,
-                    &mut slot.phi,
-                );
+            PipeItem::StartP1(start_bp, stop_bp, mut slot, is_rf) => {
+                let r = if is_rf {
+                    if cfg.sftok.use_slab() {
+                        slot.dec.run_start_ringfree::<true>(padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
+                    } else {
+                        slot.dec.run_start_ringfree::<false>(padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
+                    }
+                } else {
+                    slot.dec.run_start::<true, true, false>(
+                        padded,
+                        body_end,
+                        start_bp,
+                        stop_bp,
+                        &mut slot.tok,
+                        &mut slot.ring,
+                        &mut slot.phi,
+                    )
+                };
                 let mut st = shared.lock().unwrap();
                 let mut completed_ok = false;
                 if let Some(entry) = st
@@ -1577,6 +1752,7 @@ fn make_initial_stream_state(
         chunks_found: n_init,
         extending_plan: false,
         c0_active,
+        waiting_rf_window: false,
         next_p1_idx: if c0_active { 1 } else { 0 },
         member_done_dispatch: if c0_active { n_init <= 1 } else { n_init == 0 },
         commit_queue: VecDeque::with_capacity(cap),
@@ -1604,6 +1780,7 @@ fn make_initial_stream_state(
         extinct_chunks: 0,
         extinct_by_stored: 0,
         direct_c0_chunks: 0,
+        ringfree_chunks: 0,
         tok_bytes: 0,
         idle_workers: 0,
         writer_waiting: false,
@@ -2319,6 +2496,7 @@ fn accumulate_stats(stats: &mut W6RunStats, worker_us_all: &mut Vec<u64>, st: &S
     stats.extinct_chunks += st.extinct_chunks;
     stats.extinct_by_stored += st.extinct_by_stored;
     stats.direct_c0_chunks += st.direct_c0_chunks;
+    stats.ringfree_chunks += st.ringfree_chunks;
     stats.cv_waits += st.cv_waits;
     stats.cv_wakes += st.cv_wakes;
     stats.notify_all_calls += st.notify_all_calls;
@@ -2329,4 +2507,39 @@ fn accumulate_stats(stats: &mut W6RunStats, worker_us_all: &mut Vec<u64>, st: &S
     stats.tok_bytes += st.tok_bytes;
     stats.crc32_last = got_crc;
     worker_us_all.extend_from_slice(&st.worker_us);
+}
+
+#[cfg(test)]
+mod sftok_pipe_tests {
+    use super::*;
+
+    #[test]
+    fn selector_respects_c0_last_drain_tail_and_t_cap() {
+        // Off never selects any chunk.
+        for idx in 0..20 {
+            assert!(!should_use_ringfree(SfTokPolicy::Off, idx, 20, 4, false));
+        }
+        // LastOnly selects only idx == n-1 when not bounded_by_candidate.
+        assert!(!should_use_ringfree(SfTokPolicy::LastOnlyDirect, 0, 1, 4, false));
+        assert!(!should_use_ringfree(SfTokPolicy::LastOnlyDirect, 5, 10, 4, false));
+        assert!(should_use_ringfree(SfTokPolicy::LastOnlyDirect, 9, 10, 4, false));
+        assert!(!should_use_ringfree(SfTokPolicy::LastOnlyDirect, 9, 10, 4, true));
+        // Selective: never C0, keeps (t-2) drain-tail chunks on BridgePhi, clamps t <= 10.
+        assert!(!should_use_ringfree(SfTokPolicy::SelectiveDirect, 0, 12, 4, false));
+        assert!(should_use_ringfree(SfTokPolicy::SelectiveDirect, 4, 12, 4, false));
+        assert!(should_use_ringfree(SfTokPolicy::SelectiveDirect, 8, 12, 4, false));
+        assert!(!should_use_ringfree(SfTokPolicy::SelectiveDirect, 9, 12, 4, false));
+        assert!(!should_use_ringfree(SfTokPolicy::SelectiveDirect, 10, 12, 4, false));
+        assert!(should_use_ringfree(SfTokPolicy::SelectiveDirect, 11, 12, 4, false));
+        // At t = 20 (> 10), interior chunks disabled (only last chunk when unbounded).
+        assert!(!should_use_ringfree(SfTokPolicy::SelectiveSlab, 20, 40, 20, false));
+        assert!(should_use_ringfree(SfTokPolicy::SelectiveSlab, 39, 40, 20, false));
+        // AllSpec: never C0, selects all speculative chunks idx >= 1 regardless of thread count.
+        assert!(!should_use_ringfree(SfTokPolicy::AllSpecDirect, 0, 12, 4, false));
+        assert!(!should_use_ringfree(SfTokPolicy::AllSpecSlab, 0, 12, 20, true));
+        for idx in 1..12 {
+            assert!(should_use_ringfree(SfTokPolicy::AllSpecDirect, idx, 12, 4, false));
+            assert!(should_use_ringfree(SfTokPolicy::AllSpecSlab, idx, 12, 20, true));
+        }
+    }
 }
