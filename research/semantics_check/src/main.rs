@@ -691,6 +691,39 @@ fn main() {
     println!("dispatch_malformed_parity_cases={}", dr.dispatch_malformed_parity_cases);
     println!("dispatch_rewind_events={}", dr.dispatch_rewind_events);
     println!("dynamic_rfc: ALL CHECKS PASSED");
+    let cp = semantics_check::compositional::verify_all();
+    println!("--- compositional ---");
+    println!("bd_stored_probe_cases={}", cp.bd_stored_probe_cases);
+    println!("bd_dynamic_prefilter_cases={}", cp.bd_dynamic_prefilter_cases);
+    println!("bd_bounded_retry_cases={}", cp.bd_bounded_retry_cases);
+    println!("bd_bounded_retry_max_used={}", cp.bd_bounded_retry_max_used);
+    println!("bd_counterexample_cases={}", cp.bd_counterexample_cases);
+    println!("bd_suffix_indep_cases={}", cp.bd_suffix_indep_cases);
+    println!("bd_cursor_exact_cases={}", cp.bd_cursor_exact_cases);
+    println!("mm_embedded_lean_cases={}", cp.mm_embedded_lean_cases);
+    println!("mm_embedded_stored_cases={}", cp.mm_embedded_stored_cases);
+    println!("mm_embedded_dynamic_cases={}", cp.mm_embedded_dynamic_cases);
+    println!("mm_plan_stream_cases={}", cp.mm_plan_stream_cases);
+    println!("mm_prefix_inv_cases={}", cp.mm_prefix_inv_cases);
+    println!("mm_malformed_reject_cases={}", cp.mm_malformed_reject_cases);
+    println!("cp_stream_cases={}", cp.cp_stream_cases);
+    println!("cp_total_checkpoints={}", cp.cp_total_checkpoints);
+    println!("cp_max_gap_seen={}", cp.cp_max_gap_seen);
+    println!("cp_lookup_checks={}", cp.cp_lookup_checks);
+    println!("cp_short_history_bot_checks={}", cp.cp_short_history_bot_checks);
+    println!("cp_window_extract_checks={}", cp.cp_window_extract_checks);
+    println!("rr_stream_cases={}", cp.rr_stream_cases);
+    println!("rr_max_stream_bytes={}", cp.rr_max_stream_bytes);
+    println!("rr_w3_rewinds={}", cp.rr_w3_rewinds);
+    println!("rr_w5ht_rewinds={}", cp.rr_w5ht_rewinds);
+    println!("rr_zero_pad_checks={}", cp.rr_zero_pad_checks);
+    println!("rr_invalid_dist_checks={}", cp.rr_invalid_dist_checks);
+    println!("ps_valid_runs={}", cp.ps_valid_runs);
+    println!("ps_malformed_runs={}", cp.ps_malformed_runs);
+    println!("ps_total_steps={}", cp.ps_total_steps);
+    println!("ps_deadlock_counterexample_checks={}", cp.ps_deadlock_counterexample_checks);
+    println!("ps_split_2t_cases={}", cp.ps_split_2t_cases);
+    println!("compositional: ALL CHECKS PASSED");
 }
 
 #[cfg(test)]

@@ -2,6 +2,7 @@
 //!
 //! No dependency on `src/`, `build.rs`, or `csrc/isal_shim.c`.
 
+pub mod compositional;
 pub mod deflate;
 pub mod dynamic_rfc;
 pub mod strengthened;

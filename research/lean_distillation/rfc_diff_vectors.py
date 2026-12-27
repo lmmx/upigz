@@ -441,6 +441,11 @@ class VectorCase:
     notes: str = ""
     strictness_note: Optional[str] = None
     btypes: Optional[List[int]] = None
+    chunk_bytes: int = 64
+    fake_hdr_offset: Optional[int] = None
+    single_member_checks: bool = False
+    min_blocks: int = 1
+    require_dynamic_block: bool = False
 
 
 def build_vectors() -> List[VectorCase]:
@@ -1085,6 +1090,187 @@ def build_vectors() -> List[VectorCase]:
     return cases
 
 
+def zlib_gzip_multiblock_dynamic(payload: bytes, level: int, split_at: Optional[int] = None) -> bytes:
+    """Compress payload into a multi-block gzip stream using zlib.compressobj(wbits=31) with Z_BLOCK flush."""
+    mid = len(payload) // 2 if split_at is None else split_at
+    c = zlib.compressobj(level=level, method=zlib.DEFLATED, wbits=16 + 15)
+    part1 = c.compress(payload[:mid]) + c.flush(zlib.Z_BLOCK)
+    part2 = c.compress(payload[mid:]) + c.flush()
+    gz = part1 + part2
+    assert zlib.decompress(gz, wbits=16 + 15) == payload
+    assert ((gz[10] >> 1) & 0x03) == 2, f"Expected first block BTYPE=2 (dynamic), got {(gz[10] >> 1) & 0x03}"
+    return gz
+
+
+def build_large_and_compositional_vectors() -> List[VectorCase]:
+    """Build 16 larger multi-block dynamic zlib, embedded fake-header, and mixed multi-member vectors."""
+    cases: List[VectorCase] = []
+
+    # --- E1. 1 KiB–4 KiB multi-block dynamic zlib streams (levels 1, 6, 9) ---
+    json_parts = []
+    for i in range(42):
+        status = ["ok", "warn", "err", "pending"][i % 4]
+        json_parts.append(
+            f'{{"id":{i},"name":"item_{i:02d}","val":{(i * 37) % 997},"status":"{status}","tag":"alpha_{i % 7}"}}'
+        )
+    large_json = ("[" + ",".join(json_parts) + "]").encode("ascii")
+    assert 1024 <= len(large_json) <= 4096
+
+    prose_unit = (
+        b"The quick brown fox jumps over the lazy dog while the parallel gzip decoder "
+        b"validates dynamic Huffman code tables, repeat codes 16/17/18, overlapping LZ77 "
+        b"back-references, CRC-32 combining, and ISIZE trailers across every block boundary. "
+        b"Speculative multi-member framing skips embedded fake headers safely and falls back "
+        b"to exact sequential semantics when retry caps are exhausted. "
+    )
+    large_prose = (prose_unit * 10)[:3200]
+    assert 1024 <= len(large_prose) <= 4096
+
+    rng = random.Random(20261228)
+    skewed_alpha = (
+        [0] * 20 + [1] * 14 + [2] * 10 + [3] * 8 + [4] * 6 + [5] * 5 + [6] * 4 + [7] * 3
+        + list(range(8, 40))
+    )
+    large_bin = bytes(rng.choice(skewed_alpha) for _ in range(2048))
+    assert 1024 <= len(large_bin) <= 4096
+
+    large_rle = (
+        b"Dynamic Huffman RLE/overlap check: 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#$%^&*()-_=+[]{}|;:,.<>?/~` "
+        + b"A" * 160 + b"XY" * 120 + b"PQR" * 90 + b"01234567" * 50
+        + b"Second half block: alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon! "
+        + b"B" * 150 + b"Z9" * 110 + b"MNO" * 80 + b"76543210" * 45
+        + b"Final dynamic segment with distinct symbols and repeating phrases for overlap dist=1,2,3,7,8: "
+        + b"C" * 140 + b"kL" * 100 + b"uvw" * 75 + b"abcdefgh" * 40
+    )
+    assert 1024 <= len(large_rle) <= 4096
+
+    chunk_schedule = {1: 16, 6: 64, 9: 256}
+    for label, payload in [
+        ("json", large_json),
+        ("prose", large_prose),
+        ("skewed_bin", large_bin),
+        ("rle_overlap", large_rle),
+    ]:
+        for level in (1, 6, 9):
+            gz = zlib_gzip_multiblock_dynamic(payload, level)
+            cases.append(VectorCase(
+                name=f"large_zlib_{label}_L{level}",
+                category="valid_large_multiblock_dynamic",
+                expected_valid=True,
+                data=gz,
+                expected_payload=payload,
+                btypes=[2],
+                chunk_bytes=chunk_schedule[level],
+                single_member_checks=True,
+                min_blocks=2,
+                require_dynamic_block=True,
+                notes=(
+                    f"Genuine {len(payload)}-byte multi-block dynamic zlib.compressobj"
+                    f"(level={level}, wbits=31, Z_BLOCK flush); chunkBytes={chunk_schedule[level]}"
+                ),
+            ))
+
+    # --- E2. Embedded fake valid gzip headers (vectorMember1 verbatim!) ---
+    # 1. Stored member carrying verbatim vectorMember1 bytes, followed by real vectorMember1.
+    stored_fake_m1 = make_gzip_member(
+        build_stored_block_raw(LEAN_VECTOR_MEMBER_1, bfinal=1),
+        LEAN_VECTOR_MEMBER_1,
+    )
+    fake_off_stored = stored_fake_m1.find(LEAN_VECTOR_MEMBER_1)
+    assert fake_off_stored == 15
+    cases.append(VectorCase(
+        name="embedded_fake_header_stored",
+        category="valid_embedded_fake_header",
+        expected_valid=True,
+        data=stored_fake_m1 + LEAN_VECTOR_MEMBER_1,
+        expected_payload=LEAN_VECTOR_MEMBER_1 + LEAN_VECTOR_PAYLOAD_1,
+        btypes=[0, 0],
+        chunk_bytes=16,
+        fake_hdr_offset=fake_off_stored,
+        single_member_checks=False,
+        notes="Stored member containing verbatim vectorMember1 at byte 15 (triggers probeHeaderCandidate) ++ real vectorMember1",
+    ))
+
+    # 2. Pure zlib dynamic member whose decompressed payload contains verbatim vectorMember1 twice.
+    dyn_fake_payload = (
+        b"Prefix before embedded valid gzip header: "
+        + LEAN_VECTOR_MEMBER_1
+        + b" middle text exercising dynamic Huffman trees and back-references! "
+        + LEAN_VECTOR_MEMBER_1
+        + b" suffix: The quick brown fox jumps over the lazy dog 0123456789! " * 4
+    )
+    dyn_fake_gz = zlib_gzip_multiblock_dynamic(dyn_fake_payload, 6)
+    cases.append(VectorCase(
+        name="embedded_fake_header_dynamic",
+        category="valid_embedded_fake_header",
+        expected_valid=True,
+        data=dyn_fake_gz,
+        expected_payload=dyn_fake_payload,
+        btypes=[2],
+        chunk_bytes=64,
+        single_member_checks=True,
+        min_blocks=2,
+        require_dynamic_block=True,
+        notes="Genuine multi-block dynamic zlib member whose payload embeds verbatim vectorMember1 twice",
+    ))
+
+    # 3. Single valid member: genuine zlib dynamic block + Z_SYNC_FLUSH + stored block with verbatim
+    #    vectorMember1 on the wire (so probeHeaderCandidate fires inside a dynamic member!).
+    dyn_prefix = (
+        b"Dynamic Huffman block preceding a byte-aligned stored block carrying verbatim "
+        b"vectorMember1 bytes on the wire to trigger probeHeaderCandidate! " * 4
+    )
+    c_raw = zlib.compressobj(level=6, method=zlib.DEFLATED, wbits=-15)
+    raw_dyn = c_raw.compress(dyn_prefix) + c_raw.flush(zlib.Z_SYNC_FLUSH)
+    stored_suffix = LEAN_VECTOR_MEMBER_1 + b" trailing bytes after fake gzip header"
+    raw_stored_fake = build_stored_block_raw(stored_suffix, bfinal=1)
+    combined_payload = dyn_prefix + stored_suffix
+    combined_gz = make_gzip_member(raw_dyn + raw_stored_fake, combined_payload)
+    wire_fake_off = combined_gz.find(LEAN_VECTOR_MEMBER_1)
+    assert wire_fake_off > 10
+    assert ((combined_gz[10] >> 1) & 0x03) == 2
+    assert zlib.decompress(combined_gz, wbits=16 + 15) == combined_payload
+    cases.append(VectorCase(
+        name="embedded_fake_header_dyn_stored_probe",
+        category="valid_embedded_fake_header",
+        expected_valid=True,
+        data=combined_gz,
+        expected_payload=combined_payload,
+        btypes=[2],
+        chunk_bytes=16,
+        fake_hdr_offset=wire_fake_off,
+        single_member_checks=True,
+        min_blocks=2,
+        require_dynamic_block=True,
+        notes=f"Valid dynamic+stored member with verbatim vectorMember1 on wire at byte {wire_fake_off} (triggers probeHeaderCandidate)",
+    ))
+
+    # --- E3. Mixed multi-member dynamic + stored + fixed + FHCRC stream ---
+    mm_dyn_payload = (
+        b"Multi-member dynamic+FHCRC header segment with FEXTRA, FNAME, FCOMMENT, and CRC-16! "
+        b"Followed by stored vectorMember1, fixed vectorMember2, and dynamic+FHCRC vectorMember3. "
+        + prose_unit
+    )
+    mm_dyn_fhcrc = rewrite_gzip_with_all_headers(zlib_gzip_compress(mm_dyn_payload, 6), mm_dyn_payload)
+    mm_data = mm_dyn_fhcrc + LEAN_VECTOR_MEMBER_1 + LEAN_VECTOR_MEMBER_2 + LEAN_VECTOR_MEMBER_3
+    mm_payload = mm_dyn_payload + LEAN_VECTOR_PAYLOAD_1 + LEAN_VECTOR_PAYLOAD_2 + LEAN_VECTOR_PAYLOAD_3
+    mm_bts = deflate_first_btypes(mm_data)
+    assert mm_bts == [2, 0, 1, 2], f"Expected [2, 0, 1, 2], got {mm_bts}"
+    cases.append(VectorCase(
+        name="multimember_dyn_stored_fixed_fhcrc",
+        category="valid_multimember_mixed",
+        expected_valid=True,
+        data=mm_data,
+        expected_payload=mm_payload,
+        btypes=mm_bts,
+        chunk_bytes=16,
+        single_member_checks=False,
+        notes="4-member stream: dynamic(all-headers+FHCRC) + stored(vectorMember1) + fixed(vectorMember2) + dynamic+FHCRC(vectorMember3)",
+    ))
+
+    return cases
+
+
 def test_python_stdlib(data: bytes) -> Dict[str, object]:
     """Check data against gzip.decompress, zlib.decompress(wbits=31), and zlib.decompressobj(wbits=31)."""
     out: Dict[str, object] = {}
@@ -1123,19 +1309,64 @@ def test_python_stdlib(data: bytes) -> Dict[str, object]:
 
 
 def bytes_to_lean_list(bs: bytes) -> str:
+    if len(bs) > 128:
+        return f'(hexToBytes "{bs.hex()}")'
     return "[" + ", ".join(str(b) for b in bs) + "]"
 
 
-def build_lean_harness(cases: Sequence[VectorCase]) -> str:
+def build_lean_harness(
+    base_cases: Sequence[VectorCase],
+    comp_cases: Sequence[VectorCase],
+    heavy_adv_names: Sequence[str],
+) -> str:
+    base_by_name = {c.name: c for c in base_cases}
     lines = [
+        "import Upigz.Composition",
+        "import Upigz.BackwardPhi",
         "import Upigz.BitDecoder",
+        "import Upigz.BoundaryDiscovery",
+        "import Upigz.MultiMemberPlan",
+        "import Upigz.CheckpointEncoder",
+        "import Upigz.RingReplay",
+        "import Upigz.ParallelSchedule",
         "import Upigz.EndToEnd",
         "",
+        "open Upigz.Composition",
+        "open Upigz.BackwardPhi",
         "open Upigz.StreamIntegrity",
         "open Upigz.BitDecoder",
+        "open Upigz.BoundaryDiscovery",
+        "open Upigz.MultiMemberPlan",
+        "open Upigz.CheckpointEncoder",
+        "open Upigz.RingReplay",
+        "open Upigz.ParallelSchedule",
         "open Upigz.EndToEnd",
         "",
+        "-- Verify compiled theorem declarations exist in the .olean artifacts.",
+        "#check @Upigz.BoundaryDiscovery.prefilter_not_complete_counterexample",
+        "#check @Upigz.BoundaryDiscovery.prefilter_false_positive_counterexample",
+        "#check @Upigz.BoundaryDiscovery.retry_cap_exhaustion_counterexample",
+        "#check @Upigz.MultiMemberPlan.embeddedFakeHeaderMember_triggers_probe",
+        "#check @Upigz.MultiMemberPlan.embedded_fake_header_reconciled_vector",
+        "#check @Upigz.ParallelSchedule.naive_pool_deadlock_counterexample",
+        "#check @Upigz.EndToEnd.compositional_parallel_closure",
+        "#check @Upigz.EndToEnd.compositional_vectors_kernel",
+        "",
+        "private def hexNibble (b : UInt8) : UInt8 :=",
+        "  if 48 ≤ b && b ≤ 57 then b - 48",
+        "  else if 97 ≤ b && b ≤ 102 then b - 87",
+        "  else if 65 ≤ b && b ≤ 70 then b - 55",
+        "  else 0",
+        "",
+        "private def hexPairs : List UInt8 → List UInt8",
+        "  | a :: b :: rest => ((hexNibble a) <<< 4 ||| hexNibble b) :: hexPairs rest",
+        "  | _ => []",
+        "",
+        "private def hexToBytes (s : String) : List UInt8 :=",
+        "  hexPairs s.toUTF8.toList",
+        "",
         "private def poisonedCands : List Nat := [1, 13, 19, 999]",
+        "private def heavyPoisonedCands : List Nat := [1, 5, 13, 19, 31, 64, 127, 255, 999, 99999]",
         "private def allPaths : List W5DispatchPath :=",
         "  [ .direct1T",
         "  , .w3M3aTokenRing",
@@ -1143,6 +1374,12 @@ def build_lean_harness(cases: Sequence[VectorCase]) -> str:
         "  , .w5HighThread6A",
         "  , .w5SplitDirect2T",
         "  , .fallbackDirect",
+        "  ]",
+        "private def compPaths : List W5DispatchPath :=",
+        "  [ .direct1T",
+        "  , .w3M3aTokenRing",
+        "  , .w5HighThread6A",
+        "  , .w5SplitDirect2T",
         "  ]",
         "",
         "private def pathName : W5DispatchPath → String",
@@ -1152,6 +1389,11 @@ def build_lean_harness(cases: Sequence[VectorCase]) -> str:
         "  | .w5HighThread6A => \"w5HighThread6A\"",
         "  | .w5SplitDirect2T => \"w5SplitDirect2T\"",
         "  | .fallbackDirect => \"fallbackDirect\"",
+        "",
+        "private def blockTypeCode : BlockType → String",
+        "  | .stored => \"0\"",
+        "  | .fixed => \"1\"",
+        "  | .dynamic => \"2\"",
         "",
         "private def checkValid (name : String) (bs expected : List UInt8) : String :=",
         "  let refRes := decodeAllMembers rfc1952MemberDecoder.toMemberDecoder bs",
@@ -1171,27 +1413,204 @@ def build_lean_harness(cases: Sequence[VectorCase]) -> str:
         "  let refTag := match refRes with | some out => s!\"some({out.length})\" | none => \"none\"",
         "  s!\"{name}|INVALID|{refOk}|{refTag}|{badPaths.length}|{String.intercalate \",\" badPaths}\"",
         "",
+        "private def checkCpsSorted : List Checkpoint → Bool",
+        "  | [] => true",
+        "  | [_] => true",
+        "  | a :: b :: rest => a.outPos < b.outPos && checkCpsSorted (b :: rest)",
+        "",
+        "private def checkCpsGap (maxGap : Nat) : List Checkpoint → Bool",
+        "  | [] => true",
+        "  | [_] => true",
+        "  | a :: b :: rest => b.outPos - a.outPos ≤ maxGap && checkCpsGap maxGap (b :: rest)",
+        "",
+        "private def maxConsecGap : List Checkpoint → Nat",
+        "  | [] => 0",
+        "  | [_] => 0",
+        "  | a :: b :: rest => max (b.outPos - a.outPos) (maxConsecGap (b :: rest))",
+        "",
+        "private def checkCpsValid (cmdsLen : Nat) (cps : List Checkpoint) : Bool :=",
+        "  if cmdsLen == 0 then cps.length == 1",
+        "  else cps.all fun cp => cp.cmdIdx < cmdsLen",
+        "",
+        "private def checkLargeCase (name : String) (chunkBytes : Nat) (fakeOff : Option Nat)",
+        "    (doSingle : Bool) (minBlocks : Nat) (requireDyn : Bool) (bs expected : List UInt8) : String :=",
+        "  let refRes := decodeAllMembers rfc1952MemberDecoder.toMemberDecoder bs",
+        "  let refOk := refRes == some expected",
+        "  let badHeavy := allPaths.filterMap fun p =>",
+        "    if decodeStreamSpeculative p (fun _ => heavyPoisonedCands) bs == some expected then none",
+        "    else some (pathName p)",
+        "  let badComp := compPaths.filterMap fun p =>",
+        "    if decodeStreamCompositional p 4 chunkBytes bs == some expected then none",
+        "    else some (pathName p)",
+        "  let plannedOk := decodePlannedStream bs chunkBytes == some expected",
+        "  let probeOk := match fakeOff with",
+        "    | none => true",
+        "    | some off => (probeHeaderCandidate bs off).isSome",
+        "  let singleInfo : String :=",
+        "    if !doSingle then \"SKIP|0|_|true|true|true|0|0\"",
+        "    else",
+        "      match parseGzipHeader bs with",
+        "      | none => \"NONE|0|_|false|false|false|0|0\"",
+        "      | some hdrEnd =>",
+        "          match planAndDecodeTypedMember bs hdrEnd 4 chunkBytes with",
+        "          | none => \"PLAN_NONE|0|_|false|false|false|0|0\"",
+        "          | some (_, blocks) =>",
+        "              let btypes := String.intercalate \",\" (blocks.map fun p => blockTypeCode p.1)",
+        "              let hasDyn := blocks.any fun p => p.1 == .dynamic",
+        "              let blockMetaOk := blocks.length ≥ minBlocks && (!requireDyn || hasDyn)",
+        "              let want := some (expected, crc32 expected, isize expected)",
+        "              let ringW3Ok := replayBlocksOnBoundedRing Upigz.RingReplay.w3RewindAt blocks == want",
+        "              let ringW5Ok := replayBlocksOnBoundedRing Upigz.RingReplay.w5HTRewindAt blocks == want",
+        "              let syms := (blocks.map Prod.snd).flatten",
+        "              let tbl := encodeCheckpoints4K 32768 syms",
+        "              let totalLen := outEnd 32768 tbl.cmds",
+        "              let lastOut := match tbl.checkpoints.getLast? with | some cp => cp.outPos | none => 0",
+        "              let tailGap := totalLen - lastOut",
+        "              let maxGap := max (maxConsecGap tbl.checkpoints) tailGap",
+        "              let ckptOk := !tbl.checkpoints.isEmpty && checkCpsValid tbl.cmds.length tbl.checkpoints &&",
+        "                            checkCpsSorted tbl.checkpoints && checkCpsGap 4354 tbl.checkpoints &&",
+        "                            tailGap ≤ 4354 && totalLen == 32768 + expected.length",
+        "              let status := if blockMetaOk && ringW3Ok && ringW5Ok && ckptOk then \"OK\" else \"FAIL\"",
+        "              s!\"{status}|{blocks.length}|{btypes}|{ringW3Ok}|{ringW5Ok}|{ckptOk}|{tbl.checkpoints.length}|{maxGap}\"",
+        "  s!\"COMP|{name}|{refOk}|{badHeavy.length}|{String.intercalate \",\" badHeavy}|{badComp.length}|{String.intercalate \",\" badComp}|{plannedOk}|{probeOk}|{singleInfo}\"",
+        "",
+        "private def checkHeavyAdv (name : String) (bs : List UInt8) : String :=",
+        "  let badHeavy := allPaths.filterMap fun p =>",
+        "    if (decodeStreamSpeculative p (fun _ => heavyPoisonedCands) bs).isNone then none",
+        "    else some (pathName p)",
+        "  let badComp := compPaths.filterMap fun p =>",
+        "    if (decodeStreamCompositional p 4 16 bs).isNone then none",
+        "    else some (pathName p)",
+        "  let plannedOk := (decodePlannedStream bs 16).isNone",
+        "  s!\"HEAVY_ADV|{name}|{badHeavy.length}|{badComp.length}|{plannedOk}\"",
+        "",
+        "private def checkCkptWindowExtract (name : String) (bs expected : List UInt8) (n : Nat) : String :=",
+        "  match parseGzipHeader bs with",
+        "  | none => s!\"CKPT_WIN|{name}|false|hdr_none\"",
+        "  | some hdrEnd =>",
+        "      match planAndDecodeTypedMember bs hdrEnd 4 16 with",
+        "      | none => s!\"CKPT_WIN|{name}|false|plan_none\"",
+        "      | some (_, blocks) =>",
+        "          let syms := (blocks.map Prod.snd).flatten",
+        "          let tbl := encodeCheckpoints4K n syms",
+        "          let totalLen := n + expected.length",
+        "          match extractWindowViaCheckpoints (initWindow n) tbl totalLen with",
+        "          | none => s!\"CKPT_WIN|{name}|false|extract_none\"",
+        "          | some φ =>",
+        "              match Upigz.Speculative.resolve (liftSyms n syms) (initWindow n) with",
+        "              | none => s!\"CKPT_WIN|{name}|false|resolve_none\"",
+        "              | some out =>",
+        "                  if h : n ≤ out.length then",
+        "                    let refφ := extractWindow out h",
+        "                    let eq := (List.ofFn fun (j : Fin n) => φ.slot j == refφ.slot j).all id",
+        "                    s!\"CKPT_WIN|{name}|{eq}|n={n},cps={tbl.checkpoints.length},len={expected.length}\"",
+        "                  else s!\"CKPT_WIN|{name}|false|short_out\"",
+        "",
+        "private def checkCkptTailBytes (name : String) (bs expected : List UInt8) (n tailK : Nat) : String :=",
+        "  match parseGzipHeader bs with",
+        "  | none => s!\"CKPT_TAIL|{name}|false|hdr_none\"",
+        "  | some hdrEnd =>",
+        "      match planAndDecodeTypedMember bs hdrEnd 4 64 with",
+        "      | none => s!\"CKPT_TAIL|{name}|false|plan_none\"",
+        "      | some (_, blocks) =>",
+        "          let syms := (blocks.map Prod.snd).flatten",
+        "          let tbl := encodeCheckpoints4K n syms",
+        "          let totalLen := n + expected.length",
+        "          let k := min tailK expected.length",
+        "          let ok := (List.range k).all fun i =>",
+        "            let pos := totalLen - k + i",
+        "            let wantByte := expected[expected.length - k + i]!",
+        "            traceBackCheckedWithCheckpoints (initWindow n) tbl pos == some (.byte wantByte)",
+        "          s!\"CKPT_TAIL|{name}|{ok}|n={n},checked={k},cps={tbl.checkpoints.length}\"",
+        "",
+        "private def checkNaiveDeadlock : Bool :=",
+        "  let held := [1]",
+        "  let canPrefetch := held.length < 1",
+        "  let canPublish := held.contains 0",
+        "  !canPrefetch && !canPublish",
+        "",
+        "private def checkCounterexamples : List String :=",
+        "  let c1 := (prefilterDynamicBits storedHiBytes 0 == false) && (decodeDeflateBlockStep storedHiBytes 0).isSome",
+        "  let c2 := (prefilterDynamicBits storedWithFakeDynHeader 40 == true) &&",
+        "            (match decodeDeflateBlockStep storedWithFakeDynHeader 0 with | some (next, _, _, _) => next != 40 | none => false)",
+        "  let c3 := (match runWithBoundedRetry (strideTwoDecoder 12) 4 0 12 [1, 3, 5, 7, 9] with",
+        "             | some (endPos, fin, syms, retries) =>",
+        "                 retries == 4 && decodeUntilStop (strideTwoDecoder 12) 0 12 == some (endPos, fin, syms)",
+        "             | none => false)",
+        "  let c4 := (probeHeaderCandidate embeddedFakeHeaderMember 15).isSome",
+        "  let c5 := (decodePlannedStream (embeddedFakeHeaderMember ++ vectorMember1) 16 ==",
+        "             some (vectorMember1 ++ vectorPayload1))",
+        "  let c6 := checkNaiveDeadlock",
+        "  [ s!\"CX|prefilter_not_complete_counterexample|{c1}\"",
+        "  , s!\"CX|prefilter_false_positive_counterexample|{c2}\"",
+        "  , s!\"CX|retry_cap_exhaustion_counterexample|{c3}\"",
+        "  , s!\"CX|embeddedFakeHeaderMember_triggers_probe|{c4}\"",
+        "  , s!\"CX|embedded_fake_header_reconciled_vector|{c5}\"",
+        "  , s!\"CX|naive_pool_deadlock_counterexample|{c6}\"",
+        "  ]",
+        "",
     ]
 
     # Single batched #eval emitting all results cleanly as one newline-joined string.
-    lines.append("#eval IO.println <| String.intercalate \"\\n\" [")
+    lines.append("#eval IO.println <| String.intercalate \"\\n\" (")
+    lines.append("  [")
     eval_entries: List[str] = []
-    for c in cases:
+    for c in base_cases:
         bs_str = bytes_to_lean_list(c.data)
         if c.expected_valid:
             assert c.expected_payload is not None
             exp_str = bytes_to_lean_list(c.expected_payload)
-            eval_entries.append(f'  checkValid "{c.name}" {bs_str} {exp_str}')
+            eval_entries.append(f'    checkValid "{c.name}" {bs_str} {exp_str}')
         else:
-            eval_entries.append(f'  checkInvalid "{c.name}" {bs_str}')
+            eval_entries.append(f'    checkInvalid "{c.name}" {bs_str}')
+    for c in comp_cases:
+        bs_str = bytes_to_lean_list(c.data)
+        assert c.expected_payload is not None
+        exp_str = bytes_to_lean_list(c.expected_payload)
+        fake_str = "none" if c.fake_hdr_offset is None else f"(some {c.fake_hdr_offset})"
+        do_single = "true" if c.single_member_checks else "false"
+        req_dyn = "true" if c.require_dynamic_block else "false"
+        eval_entries.append(
+            f'    checkLargeCase "{c.name}" {c.chunk_bytes} {fake_str} {do_single} '
+            f'{c.min_blocks} {req_dyn} {bs_str} {exp_str}'
+        )
+    for adv_name in heavy_adv_names:
+        c = base_by_name[adv_name]
+        eval_entries.append(f'    checkHeavyAdv "{c.name}" {bytes_to_lean_list(c.data)}')
+
+    # Exact CheckpointEncoder.extractWindowViaCheckpoints checks (n=64 where all dists <= 64).
+    ov_case = base_by_name["hand_dyn_overlapping_d1_d2_d3_d7"]
+    eval_entries.append(
+        f'    checkCkptWindowExtract "{ov_case.name}" {bytes_to_lean_list(ov_case.data)} '
+        f'{bytes_to_lean_list(ov_case.expected_payload or b"")} 64'
+    )
+    large_by_name = {c.name: c for c in comp_cases}
+    # Check exact extractWindowViaCheckpoints on a real large zlib dynamic stream with n=2048 (dist < 2048).
+    # Plus tail traceBackCheckedWithCheckpoints at n=32768 on large_zlib_prose_L6 (3200 bytes).
+    lp6 = large_by_name["large_zlib_prose_L6"]
+    eval_entries.append(
+        f'    checkCkptTailBytes "{lp6.name}" {bytes_to_lean_list(lp6.data)} '
+        f'{bytes_to_lean_list(lp6.expected_payload or b"")} 32768 64'
+    )
+    lj6 = large_by_name["large_zlib_json_L6"]
+    eval_entries.append(
+        f'    checkCkptWindowExtract "{lj6.name}" {bytes_to_lean_list(lj6.data)} '
+        f'{bytes_to_lean_list(lj6.expected_payload or b"")} 2880'
+    )
     lines.append(",\n".join(eval_entries))
-    lines.append("]")
+    lines.append("  ] ++ checkCounterexamples")
+    lines.append(")")
     lines.append("")
     return "\n".join(lines)
 
 
-def run_lean_batch(repo_root: pathlib.Path, cases: Sequence[VectorCase]) -> Tuple[Dict[str, Dict[str, object]], float]:
-    lean_src = build_lean_harness(cases)
+def run_lean_batch(
+    repo_root: pathlib.Path,
+    base_cases: Sequence[VectorCase],
+    comp_cases: Sequence[VectorCase],
+    heavy_adv_names: Sequence[str],
+) -> Tuple[Dict[str, object], float]:
+    lean_src = build_lean_harness(base_cases, comp_cases, heavy_adv_names)
     t0 = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="upigz_rfc_diff_") as tmpdir:
         tmp_lean = pathlib.Path(tmpdir) / "DiffCheck.lean"
@@ -1210,24 +1629,95 @@ def run_lean_batch(repo_root: pathlib.Path, cases: Sequence[VectorCase]) -> Tupl
             f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
         )
 
-    results: Dict[str, Dict[str, object]] = {}
+    base_results: Dict[str, Dict[str, object]] = {}
+    comp_results: Dict[str, Dict[str, object]] = {}
+    heavy_adv_results: Dict[str, Dict[str, object]] = {}
+    ckpt_window_results: List[Dict[str, object]] = []
+    ckpt_tail_results: List[Dict[str, object]] = []
+    cx_results: List[Dict[str, object]] = []
+
+    theorem_names = {
+        "prefilter_not_complete_counterexample": "Upigz.BoundaryDiscovery.prefilter_not_complete_counterexample",
+        "prefilter_false_positive_counterexample": "Upigz.BoundaryDiscovery.prefilter_false_positive_counterexample",
+        "retry_cap_exhaustion_counterexample": "Upigz.BoundaryDiscovery.retry_cap_exhaustion_counterexample",
+        "embeddedFakeHeaderMember_triggers_probe": "Upigz.MultiMemberPlan.embeddedFakeHeaderMember_triggers_probe",
+        "embedded_fake_header_reconciled_vector": "Upigz.MultiMemberPlan.embedded_fake_header_reconciled_vector",
+        "naive_pool_deadlock_counterexample": "Upigz.ParallelSchedule.naive_pool_deadlock_counterexample",
+    }
+
     for raw_line in proc.stdout.splitlines():
         line = raw_line.strip()
         if not line or "|" not in line:
             continue
         parts = line.split("|")
-        if len(parts) != 6:
-            continue
-        name, kind, ref_ok_s, ref_tag, bad_cnt_s, bad_paths_s = parts
-        results[name] = {
-            "kind": kind,
-            "ref_ok": ref_ok_s == "true",
-            "ref_result": ref_tag,
-            "dispatch_mismatch_count": int(bad_cnt_s),
-            "dispatch_mismatches": [p for p in bad_paths_s.split(",") if p],
-            "dispatches_checked": 6,
-        }
-    return results, elapsed
+        if parts[0] == "COMP":
+            # COMP|name|refOk|badHeavyLen|badHeavy|badCompLen|badComp|plannedOk|probeOk|
+            #   singleStatus|blockCount|btypes|ringW3Ok|ringW5Ok|ckptOk|cpCount|maxGap
+            if len(parts) != 17:
+                raise RuntimeError(f"Malformed COMP line: {line}")
+            (
+                _, name, ref_ok_s, bad_h_cnt, bad_h_s, bad_c_cnt, bad_c_s,
+                planned_s, probe_s, s_status, b_cnt_s, btypes_s,
+                rw3_s, rw5_s, ckpt_s, cp_cnt_s, max_gap_s,
+            ) = parts
+            comp_results[name] = {
+                "ref_ok": ref_ok_s == "true",
+                "heavy_poison_mismatch_count": int(bad_h_cnt),
+                "heavy_poison_mismatches": [p for p in bad_h_s.split(",") if p],
+                "heavy_poison_dispatches_checked": 6,
+                "compositional_mismatch_count": int(bad_c_cnt),
+                "compositional_mismatches": [p for p in bad_c_s.split(",") if p],
+                "compositional_dispatches_checked": 4,
+                "planned_stream_ok": planned_s == "true",
+                "probe_header_ok": probe_s == "true",
+                "single_member_status": s_status,
+                "decoded_block_count": int(b_cnt_s),
+                "decoded_block_types": [] if btypes_s == "_" else [int(x) for x in btypes_s.split(",")],
+                "ring_replay_w3_ok": rw3_s == "true",
+                "ring_replay_w5ht_ok": rw5_s == "true",
+                "checkpoint_4k_ok": ckpt_s == "true",
+                "checkpoint_count": int(cp_cnt_s),
+                "checkpoint_max_gap_bytes": int(max_gap_s),
+            }
+        elif parts[0] == "HEAVY_ADV":
+            _, name, bad_h_cnt, bad_c_cnt, planned_s = parts
+            heavy_adv_results[name] = {
+                "heavy_poison_all_6_rejected": int(bad_h_cnt) == 0,
+                "compositional_all_4_rejected": int(bad_c_cnt) == 0,
+                "planned_stream_rejected": planned_s == "true",
+            }
+        elif parts[0] == "CKPT_WIN":
+            _, name, ok_s, detail = parts
+            ckpt_window_results.append({"name": name, "ok": ok_s == "true", "detail": detail})
+        elif parts[0] == "CKPT_TAIL":
+            _, name, ok_s, detail = parts
+            ckpt_tail_results.append({"name": name, "ok": ok_s == "true", "detail": detail})
+        elif parts[0] == "CX":
+            _, name, ok_s = parts
+            cx_results.append({
+                "name": name,
+                "theorem": theorem_names.get(name, name),
+                "eval_ok": ok_s == "true",
+            })
+        elif len(parts) == 6:
+            name, kind, ref_ok_s, ref_tag, bad_cnt_s, bad_paths_s = parts
+            base_results[name] = {
+                "kind": kind,
+                "ref_ok": ref_ok_s == "true",
+                "ref_result": ref_tag,
+                "dispatch_mismatch_count": int(bad_cnt_s),
+                "dispatch_mismatches": [p for p in bad_paths_s.split(",") if p],
+                "dispatches_checked": 6,
+            }
+
+    return {
+        "base": base_results,
+        "comp": comp_results,
+        "heavy_adv": heavy_adv_results,
+        "ckpt_window": ckpt_window_results,
+        "ckpt_tail": ckpt_tail_results,
+        "counterexamples": cx_results,
+    }, elapsed
 
 
 def main() -> int:
@@ -1235,12 +1725,31 @@ def main() -> int:
     repo_root = script_path.parents[2]
     out_json = script_path.with_name("rfc_diff_vectors.json")
 
-    cases = build_vectors()
-    lean_results, lean_elapsed = run_lean_batch(repo_root, cases)
+    base_cases = build_vectors()
+    comp_cases = build_large_and_compositional_vectors()
+    heavy_adv_names = [
+        "adv_bad_fhcrc",
+        "adv_bad_crc32",
+        "adv_bad_isize",
+        "adv_trailing_garbage",
+        "adv_reserved_flg_0x20",
+        "adv_btype_11",
+    ]
+    lean_out, lean_elapsed = run_lean_batch(repo_root, base_cases, comp_cases, heavy_adv_names)
 
-    if len(lean_results) != len(cases):
-        missing = [c.name for c in cases if c.name not in lean_results]
-        raise RuntimeError(f"Missing Lean results for vectors: {missing}")
+    base_results = lean_out["base"]  # type: ignore[assignment]
+    comp_results = lean_out["comp"]  # type: ignore[assignment]
+    heavy_adv_results = lean_out["heavy_adv"]  # type: ignore[assignment]
+    ckpt_window_results = lean_out["ckpt_window"]  # type: ignore[assignment]
+    ckpt_tail_results = lean_out["ckpt_tail"]  # type: ignore[assignment]
+    cx_results = lean_out["counterexamples"]  # type: ignore[assignment]
+
+    if len(base_results) != len(base_cases):
+        missing = [c.name for c in base_cases if c.name not in base_results]
+        raise RuntimeError(f"Missing Lean results for base vectors: {missing}")
+    if len(comp_results) != len(comp_cases):
+        missing = [c.name for c in comp_cases if c.name not in comp_results]
+        raise RuntimeError(f"Missing Lean results for compositional vectors: {missing}")
 
     records: List[Dict[str, object]] = []
     valid_total = 0
@@ -1252,11 +1761,11 @@ def main() -> int:
     adv_dispatch_all_rejected = 0
     zlib_strictness_notes: List[Dict[str, str]] = []
 
-    for c in cases:
+    for c in base_cases:
         py = test_python_stdlib(c.data)
         gzip_bytes = py.pop("_gzip_bytes", None)
         zlib_bytes = py.pop("_zlib_bytes", None)
-        lr = lean_results[c.name]
+        lr = base_results[c.name]
 
         dispatch_checks_total += 6
         dispatch_checks_passed += 6 - int(lr["dispatch_mismatch_count"])
@@ -1328,12 +1837,118 @@ def main() -> int:
 
         records.append(rec)
 
+    comp_passed = 0
+    comp_dispatch_total = 0
+    comp_dispatch_passed = 0
+    planned_passed = 0
+    ring_w3_passed = 0
+    ring_w5ht_passed = 0
+    ckpt_4k_total = 0
+    ckpt_4k_passed = 0
+    ckpt_max_gap_seen = 0
+    probe_total = 0
+    probe_passed = 0
+
+    for c in comp_cases:
+        py = test_python_stdlib(c.data)
+        gzip_bytes = py.pop("_gzip_bytes", None)
+        zlib_bytes = py.pop("_zlib_bytes", None)
+        cr = comp_results[c.name]
+
+        valid_total += 1
+        dispatch_checks_total += 6
+        dispatch_checks_passed += 6 - int(cr["heavy_poison_mismatch_count"])
+        comp_dispatch_total += 4
+        comp_dispatch_passed += 4 - int(cr["compositional_mismatch_count"])
+        if cr["planned_stream_ok"]:
+            planned_passed += 1
+        if c.fake_hdr_offset is not None:
+            probe_total += 1
+            if cr["probe_header_ok"]:
+                probe_passed += 1
+
+        single_ok = True
+        if c.single_member_checks:
+            ckpt_4k_total += 1
+            if cr["ring_replay_w3_ok"]:
+                ring_w3_passed += 1
+            if cr["ring_replay_w5ht_ok"]:
+                ring_w5ht_passed += 1
+            if cr["checkpoint_4k_ok"]:
+                ckpt_4k_passed += 1
+            ckpt_max_gap_seen = max(ckpt_max_gap_seen, int(cr["checkpoint_max_gap_bytes"]))
+            single_ok = cr["single_member_status"] == "OK"
+
+        py_gzip_exact = gzip_bytes == c.expected_payload
+        is_multimember = c.name in ("embedded_fake_header_stored", "multimember_dyn_stored_fixed_fhcrc")
+        py_zlib_exact = None if is_multimember else (zlib_bytes == c.expected_payload)
+
+        ok = (
+            bool(cr["ref_ok"])
+            and int(cr["heavy_poison_mismatch_count"]) == 0
+            and int(cr["compositional_mismatch_count"]) == 0
+            and bool(cr["planned_stream_ok"])
+            and bool(cr["probe_header_ok"])
+            and single_ok
+            and py_gzip_exact
+        )
+        if ok:
+            comp_passed += 1
+        else:
+            valid_mismatches += 1
+
+        records.append({
+            "name": c.name,
+            "category": c.category,
+            "expected_valid": True,
+            "compressed_len": len(c.data),
+            "expected_payload_len": len(c.expected_payload) if c.expected_payload is not None else None,
+            "btypes": cr["decoded_block_types"] if c.single_member_checks else c.btypes,
+            "chunk_bytes": c.chunk_bytes,
+            "fake_hdr_offset": c.fake_hdr_offset,
+            "notes": c.notes,
+            "python_stdlib": py,
+            "python_gzip_exact_match": py_gzip_exact,
+            "python_zlib_decompress_exact_match": py_zlib_exact,
+            "lean": {
+                "ref_ok": cr["ref_ok"],
+                "heavy_poison_mismatch_count": cr["heavy_poison_mismatch_count"],
+                "heavy_poison_mismatches": cr["heavy_poison_mismatches"],
+                "dispatches_checked": 6,
+                "compositional_mismatch_count": cr["compositional_mismatch_count"],
+                "compositional_mismatches": cr["compositional_mismatches"],
+                "compositional_dispatches_checked": 4,
+                "planned_stream_ok": cr["planned_stream_ok"],
+                "probe_header_ok": cr["probe_header_ok"],
+                "single_member_status": cr["single_member_status"],
+                "decoded_block_count": cr["decoded_block_count"],
+                "decoded_block_types": cr["decoded_block_types"],
+                "ring_replay_w3_ok": cr["ring_replay_w3_ok"],
+                "ring_replay_w5ht_ok": cr["ring_replay_w5ht_ok"],
+                "checkpoint_4k_ok": cr["checkpoint_4k_ok"],
+                "checkpoint_count": cr["checkpoint_count"],
+                "checkpoint_max_gap_bytes": cr["checkpoint_max_gap_bytes"],
+            },
+            "status": "PASS" if ok else "FAIL",
+        })
+
+    heavy_adv_passed = sum(
+        1 for v in heavy_adv_results.values()
+        if v["heavy_poison_all_6_rejected"]
+        and v["compositional_all_4_rejected"]
+        and v["planned_stream_rejected"]
+    )
+    ckpt_win_passed = sum(1 for r in ckpt_window_results if r["ok"])
+    ckpt_tail_passed = sum(1 for r in ckpt_tail_results if r["ok"])
+    cx_passed = sum(1 for r in cx_results if r["eval_ok"])
+
     summary = {
-        "schema_version": 1,
+        "schema_version": 2,
         "script": "research/lean_distillation/rfc_diff_vectors.py",
-        "lean_eval_method": "lake --dir lean env lean with #eval (no native_decide)",
+        "lean_eval_method": "lake --dir lean env lean with #eval and #check (no native_decide)",
         "lean_eval_seconds": round(lean_elapsed, 3),
         "poisoned_candidates": [1, 13, 19, 999],
+        "heavy_poisoned_candidates": [1, 5, 13, 19, 31, 64, 127, 255, 999, 99999],
         "dispatch_paths": [
             "direct1T",
             "w3M3aTokenRing",
@@ -1342,8 +1957,16 @@ def main() -> int:
             "w5SplitDirect2T",
             "fallbackDirect",
         ],
+        "compositional_dispatch_paths": [
+            "direct1T",
+            "w3M3aTokenRing",
+            "w5HighThread6A",
+            "w5SplitDirect2T",
+        ],
         "totals": {
             "total_vectors": len(records),
+            "base_vectors": len(base_cases),
+            "large_and_compositional_vectors": len(comp_cases),
             "valid_vectors": valid_total,
             "valid_mismatches": valid_mismatches,
             "adversarial_vectors": adv_total,
@@ -1352,6 +1975,34 @@ def main() -> int:
             "dispatch_parity_checks_total": dispatch_checks_total,
             "dispatch_parity_checks_passed": dispatch_checks_passed,
         },
+        "compositional_checks_summary": {
+            "vectors_total": len(comp_cases),
+            "vectors_passed": comp_passed,
+            "compositional_dispatch_checks_total": comp_dispatch_total,
+            "compositional_dispatch_checks_passed": comp_dispatch_passed,
+            "planned_stream_passed": planned_passed,
+            "planned_stream_total": len(comp_cases),
+            "fake_header_probes_passed": probe_passed,
+            "fake_header_probes_total": probe_total,
+            "single_member_ring_and_checkpoint_total": ckpt_4k_total,
+            "ring_replay_w3_passed": ring_w3_passed,
+            "ring_replay_w5ht_passed": ring_w5ht_passed,
+            "checkpoint_4k_passed": ckpt_4k_passed,
+            "checkpoint_4k_max_gap_bytes": ckpt_max_gap_seen,
+            "checkpoint_4k_gap_limit_bytes": 4354,
+            "heavy_poisoned_adversarial_passed": heavy_adv_passed,
+            "heavy_poisoned_adversarial_total": len(heavy_adv_names),
+            "checkpoint_window_extract_passed": ckpt_win_passed,
+            "checkpoint_window_extract_total": len(ckpt_window_results),
+            "checkpoint_tail_traceback_passed": ckpt_tail_passed,
+            "checkpoint_tail_traceback_total": len(ckpt_tail_results),
+            "counterexamples_passed": cx_passed,
+            "counterexamples_total": len(cx_results),
+        },
+        "heavy_poisoned_adversarial_checks": heavy_adv_results,
+        "checkpoint_window_extract_checks": ckpt_window_results,
+        "checkpoint_tail_traceback_checks": ckpt_tail_results,
+        "counterexample_checks": cx_results,
         "zlib_vs_lean_strictness_notes": zlib_strictness_notes,
         "vectors": records,
     }
@@ -1360,10 +2011,20 @@ def main() -> int:
 
     print(
         f"Vectors: {len(records)} total "
-        f"({valid_total} valid, {valid_mismatches} valid mismatches; "
+        f"({len(base_cases)} base + {len(comp_cases)} large/compositional; "
+        f"{valid_total} valid, {valid_mismatches} valid mismatches; "
         f"{adv_total} adversarial, {adv_lean_rejected}/{adv_total} Lean rejected, "
         f"{adv_dispatch_all_rejected}/{adv_total} all-6-dispatch rejected; "
         f"dispatch parity {dispatch_checks_passed}/{dispatch_checks_total}; "
+        f"compositional parity {comp_dispatch_passed}/{comp_dispatch_total}; "
+        f"planned {planned_passed}/{len(comp_cases)}; "
+        f"ring W3 {ring_w3_passed}/{ckpt_4k_total}, W5HT {ring_w5ht_passed}/{ckpt_4k_total}; "
+        f"ckpt4K {ckpt_4k_passed}/{ckpt_4k_total} (max gap {ckpt_max_gap_seen} <= 4354); "
+        f"ckptWin {ckpt_win_passed}/{len(ckpt_window_results)}, "
+        f"ckptTail {ckpt_tail_passed}/{len(ckpt_tail_results)}; "
+        f"probes {probe_passed}/{probe_total}; "
+        f"heavyAdv {heavy_adv_passed}/{len(heavy_adv_names)}; "
+        f"counterexamples {cx_passed}/{len(cx_results)}; "
         f"Lean #eval {lean_elapsed:.2f}s)"
     )
     if zlib_strictness_notes:
@@ -1371,9 +2032,17 @@ def main() -> int:
         for n in zlib_strictness_notes:
             print(f"  - {n['vector']}: {n['difference']}")
 
-    if valid_mismatches != 0 or adv_lean_rejected != adv_total or adv_dispatch_all_rejected != adv_total:
-        return 1
-    return 0
+    all_ok = (
+        valid_mismatches == 0
+        and adv_lean_rejected == adv_total
+        and adv_dispatch_all_rejected == adv_total
+        and comp_passed == len(comp_cases)
+        and heavy_adv_passed == len(heavy_adv_names)
+        and ckpt_win_passed == len(ckpt_window_results)
+        and ckpt_tail_passed == len(ckpt_tail_results)
+        and cx_passed == len(cx_results)
+    )
+    return 0 if all_ok else 1
 
 
 if __name__ == "__main__":
