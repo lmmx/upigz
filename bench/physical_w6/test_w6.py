@@ -83,8 +83,8 @@ class Plan(unittest.TestCase):
 class Rule(unittest.TestCase):
     def test_faster_everywhere_passes(self):
         r = result(lambda p: 0.8)
-        self.assertTrue(r["outcome"].startswith("VALID: 3 of 3 decided"), r["outcome"])
-        self.assertEqual(verdicts(r), {"stream": "PASS", "stored": "PASS", "guard": "PASS"})
+        self.assertTrue(r["outcome"].startswith("VALID: 4 of 4 decided"), r["outcome"])
+        self.assertEqual(verdicts(r), {"stream": "PASS", "single": "PASS", "stored": "PASS", "guard": "PASS"})
         self.assertIn("## stream stream: PASS", w6.markdown(r))
         self.assertNotIn("W5", w6.markdown(r))
 
@@ -93,6 +93,15 @@ class Rule(unittest.TestCase):
             self.assertEqual(verdicts(result(lambda p: 1.0 if p["ctrl"].startswith(loser) else 0.8, "stream")), {"stream": "STOP"})
             one = lambda p: 1.1 if p["ctrl"].startswith(loser) and (p["corpus"], p["threads"]) == ("wd-64", 10) else 0.8  # noqa: E731
             self.assertEqual(verdicts(result(one, "stream")), {"stream": "LOSS"})
+
+    def test_one_thread_ahead_on_stored_files_is_said_and_costs_streaming_nothing(self):
+        for ratio, want in ((1.0, "STOP"), (1.5, "LOSS")):
+            r = result(lambda p: ratio if (p["route"], p["corpus"]) == ("single", "mixed-6") else 0.8, "stream", "single")
+            self.assertEqual(verdicts(r), {"stream": "PASS", "single": want})
+
+    def test_streaming_meets_w3_and_w5_in_the_same_cells(self):
+        cells = lambda x: {(p["corpus"], p["threads"]) for p in FULL["panels"] if p["route"] == "stream" and p["ctrl"].startswith(x)}  # noqa: E731
+        self.assertEqual(cells(w6.M3A) - cells(budget.HIGH), set())
 
     def test_m1_must_not_win(self):
         for ratio, want in ((1.0, "PASS"), (1.05, "LOSS")):
@@ -121,7 +130,7 @@ class Rule(unittest.TestCase):
     def test_stored_without_its_guard_is_held(self):
         self.assertEqual(verdicts(result(lambda p: 0.5, "stored")), {"stored": "HELD"})
         noisy = lambda p, a: 0.3 if p["route"] == "guard" else 0.004  # noqa: E731
-        self.assertEqual(verdicts(result(lambda p: 0.5, sd=noisy)), {"stream": "PASS", "stored": "HELD", "guard": "INVALID"})
+        self.assertEqual(verdicts(result(lambda p: 0.5, sd=noisy)), {"stream": "PASS", "single": "PASS", "stored": "HELD", "guard": "INVALID"})
 
     def test_a_void_run_has_no_passes_in_it(self):
         r = result(lambda p: 0.8, others=1.4)

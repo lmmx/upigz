@@ -7,7 +7,8 @@ Each cell has a candidate and a control (DECODER:THREADS:CHUNK_KIB) and names th
 make. The runner, the statistics and the report are W5's and bench/physical's. What differs is here:
 the decisions, what the exactness check must show of the candidate's path, and the rule.
 
-- `stream`: streaming. Faster than every control, by the performance policy.
+- `stream`: streaming. Faster than every control on many threads, by the performance policy.
+- `single`: streaming files with stored blocks, against one thread. It bounds what `stream` may claim.
 - `stored`: fresh output on files with stored blocks. Faster than W3's decoder in every cell.
 - `guard`: fresh output on every other file. Not slower than W3's. `stored` counts only with it.
 """
@@ -26,7 +27,7 @@ import w5  # noqa: E402  (it puts bench/physical on the path, and its own names 
 panels, run, score = w5.panels, w5.run, w5.score
 decoder, name, policy = w5.decoder, w5.name, w5.versus
 
-MODE = {"stream": "stream", "stored": "oneshot", "guard": "oneshot"}
+MODE = {"stream": "stream", "single": "stream", "stored": "oneshot", "guard": "oneshot"}
 CANDIDATE, M3A, M1 = "w6_retained", "w3_m3a_lin_composed", "w3_m1_lin_composed"
 CRATES = ("upigz_integration_candidate", "upigz_w5_candidate", "upigz_w6_retained")
 PLAN = os.path.join(HERE, "plan.json")
@@ -39,7 +40,7 @@ def dry(plan):
     """One short cell of each decision: it checks the machinery on any machine."""
     first = {}
     for p in plan["panels"]:
-        if p["corpus"] in ("binary", "source", "stored-6"):
+        if p["corpus"] in ("binary", "source", "stored-6", "mixed-6"):
             first.setdefault(p["route"], {**p, "batches": 2})
     return {**plan, "rounds_per_batch": 2 * panels.CYCLE, "panels": list(first.values())}
 
@@ -94,7 +95,7 @@ def versus(cells, against):
     gains = [score.label(c) for c in cells if score.faster(c["ab"])]
     lost = [score.label(c) for c in cells if score.slower(c["ab"])]
     listed = []
-    if route == "stored":
+    if route in ("single", "stored"):
         verdict = "LOSS" if lost else "PASS" if len(gains) == len(cells) else "STOP"
     else:
         first = [c for c in cells if c["primary"]]

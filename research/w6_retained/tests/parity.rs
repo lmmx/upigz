@@ -262,6 +262,25 @@ fn the_new_code_runs_where_it_should() {
     }
 }
 
+/// Each member is one block, its last (swar_finder's own test checks that each is found).
+#[test]
+fn many_small_members_are_exact() {
+    watchdog();
+    let mut r = Rng(23);
+    let (mut gz, mut raw) = (Vec::new(), Vec::new());
+    for _ in 0..256 {
+        let one = text(&mut r, 20_000);
+        gz.extend(member(&one, 6));
+        raw.extend(one);
+    }
+    assert!(oracle(&gz).as_deref() == Ok(&raw[..]));
+    for fresh in [true, false] {
+        let mut pools = Pools::default();
+        let out = decode(Arm::W6Retained, fresh, &gz, 4, 65_536, &mut pools).unwrap();
+        assert!(out == raw, "fresh {fresh}");
+    }
+}
+
 #[test]
 fn every_kind_of_damage_is_an_error() {
     watchdog();

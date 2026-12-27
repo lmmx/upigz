@@ -146,6 +146,21 @@ fn fixed_huff_prefix_ok(padded: &[u8], body: usize, data_len: usize) -> bool {
 }
 
 #[inline(always)]
+/// W3's strict check of the dynamic header at byte `body`, for a block that may be a member's last.
+/// `header_ok` refuses one, as its own finder must. A small member is one such block, and a member
+/// that isn't seen costs a search of the rest of the file for every member before it.
+fn dynamic_header_ok(dec: &mut Decoder, padded: &[u8], body: usize) -> bool {
+    if padded[body] & 1 == 0 {
+        return dec.header_ok(padded, body as u64 * 8);
+    }
+    // The longest header is 17 + 19 * 3 + 316 * 14 bits, and the decoder reads 8 bytes at a time
+    let mut head = [0u8; 640];
+    let n = head.len().min(padded.len() - body);
+    head[..n].copy_from_slice(&padded[body..body + n]);
+    head[0] &= !1;
+    dec.header_ok(&head, 0)
+}
+
 fn valid_member_body_start(dec: &mut Decoder, padded: &[u8], body: usize, data_len: usize) -> bool {
     if body >= data_len.saturating_sub(8) || body >= padded.len() {
         return false;
@@ -171,7 +186,7 @@ fn valid_member_body_start(dec: &mut Decoder, padded: &[u8], body: usize, data_l
             if ((w >> 3) & 31) > 29 || ((w >> 8) & 31) > 29 {
                 return false;
             }
-            precode_complete(padded, bp) && dec.header_ok(padded, bp)
+            precode_complete(padded, bp) && dynamic_header_ok(dec, padded, body)
         }
         _ => false,
     }
@@ -738,6 +753,26 @@ mod tests {
                 let b = find_stored_block_swar(&buf, 0, (buf.len() as u64) * 8, buf.len());
                 assert_eq!(a, b, "mismatch random trial={trial}");
             }
+        }
+    }
+
+    /// A member of one dynamic block, its last, is found. If it weren't, each member of a file of
+    /// small ones would search the rest of the file.
+    #[test]
+    fn a_member_of_one_block_is_found() {
+        let text: Vec<u8> = (0..20_000u32).flat_map(|i| format!("{} ", i * i % 977).into_bytes()).collect();
+        let body = miniz_oxide::deflate::compress_to_vec(&text, 6);
+        assert_eq!(body[0] & 7, 0b101, "not one dynamic block");
+        for before in [0usize, 5, 1000] {
+            let mut gz = vec![0x55u8; before];
+            gz.extend([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3]);
+            gz.extend(&body);
+            gz.extend([0; 8]);
+            let n = gz.len();
+            gz.extend([0; 64]);
+            assert_eq!(scan_member_header_range(&mut Decoder::default(), &gz, n, 0, n, None), Some(before));
+            gz[before + 10 + 3] ^= 0xff; // (its code lengths no longer fit together)
+            assert_eq!(scan_member_header_range(&mut Decoder::default(), &gz, n, 0, n, None), None);
         }
     }
 }

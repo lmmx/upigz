@@ -3,7 +3,7 @@
 # both used unchanged. bench/physical_w6/README.md says what it adds. One attempt, unattended.
 # Needs objdump and gzip. Three of the corpora are made here (bench/w6_corpus.py); the others come from
 # the bench-data and research/w5-bench-data branches. Each is checked by its pinned digests.
-# A DRY value checks the recipe itself, never evidence: three short cells on any machine:
+# A DRY value checks the recipe itself, never evidence: four short cells on any machine:
 #   just bench-i9-w6 1
 bench-i9-w6 DRY="":
     #!/usr/bin/env bash
@@ -108,4 +108,4 @@ bench-i9-w6 DRY="":
     cat "$W/run/report.md"
     find "$W/run" -type f -size +45M -exec gzip {} +
     (cd "$W/run" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
-    if [ -n "$dry" ]; then outcome="DRY: $outcome (three short cells, not evidence)"; fi
+    if [ -n "$dry" ]; then outcome="DRY: $outcome (four short cells, not evidence)"; fi

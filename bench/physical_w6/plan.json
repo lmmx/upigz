@@ -89,7 +89,7 @@
    "threads": 4,
    "cand": "w6_retained:4:1024",
    "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -99,7 +99,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -109,7 +109,7 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -119,7 +119,7 @@
    "threads": 4,
    "cand": "w6_retained:4:1024",
    "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -129,7 +129,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -149,7 +149,7 @@
    "threads": 4,
    "cand": "w6_retained:4:256",
    "ctrl": "w3_m3a_lin_composed:4:256",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -159,7 +159,7 @@
    "threads": 10,
    "cand": "w6_retained:10:256",
    "ctrl": "w3_m3a_lin_composed:10:256",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -169,7 +169,7 @@
    "threads": 20,
    "cand": "w6_retained:20:256",
    "ctrl": "w3_m3a_lin_composed:20:256",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -179,7 +179,7 @@
    "threads": 4,
    "cand": "w6_retained:4:1024",
    "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -189,7 +189,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -199,7 +199,7 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -209,7 +209,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w3_m1_lin_composed:10:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -229,7 +229,17 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w3_m1_lin_composed:20:1024",
-   "batches": 4
+   "batches": 3
+  },
+  {
+   "route": "stream",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "wd-256",
+   "threads": 4,
+   "cand": "w6_retained:4:1024",
+   "ctrl": "w5_highthread:4:1024",
+   "batches": 3
   },
   {
    "route": "stream",
@@ -239,7 +249,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w5_highthread:10:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -249,7 +259,17 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w5_highthread:20:1024",
-   "batches": 4
+   "batches": 3
+  },
+  {
+   "route": "stream",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "wd-64",
+   "threads": 4,
+   "cand": "w6_retained:4:1024",
+   "ctrl": "w5_highthread:4:1024",
+   "batches": 3
   },
   {
    "route": "stream",
@@ -259,7 +279,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w5_highthread:10:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -270,6 +290,16 @@
    "cand": "w6_retained:20:1024",
    "ctrl": "w5_highthread:20:1024",
    "batches": 4
+  },
+  {
+   "route": "stream",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "binary",
+   "threads": 4,
+   "cand": "w6_retained:4:256",
+   "ctrl": "w5_highthread:4:256",
+   "batches": 3
   },
   {
    "route": "stream",
@@ -279,7 +309,7 @@
    "threads": 10,
    "cand": "w6_retained:10:256",
    "ctrl": "w5_highthread:10:256",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -289,7 +319,17 @@
    "threads": 20,
    "cand": "w6_retained:20:256",
    "ctrl": "w5_highthread:20:256",
-   "batches": 4
+   "batches": 3
+  },
+  {
+   "route": "stream",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "heldout-docs",
+   "threads": 4,
+   "cand": "w6_retained:4:1024",
+   "ctrl": "w5_highthread:4:1024",
+   "batches": 3
   },
   {
    "route": "stream",
@@ -299,7 +339,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w5_highthread:10:1024",
-   "batches": 4
+   "batches": 3
   },
   {
    "route": "stream",
@@ -309,7 +349,17 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w5_highthread:20:1024",
-   "batches": 4
+   "batches": 3
+  },
+  {
+   "route": "stream",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "mixed-6",
+   "threads": 4,
+   "cand": "w6_retained:4:1024",
+   "ctrl": "w5_highthread:4:1024",
+   "batches": 5
   },
   {
    "route": "stream",
@@ -319,7 +369,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w5_highthread:10:1024",
-   "batches": 4
+   "batches": 5
   },
   {
    "route": "stream",
@@ -329,7 +379,17 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w5_highthread:20:1024",
-   "batches": 4
+   "batches": 5
+  },
+  {
+   "route": "stream",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "inter-96",
+   "threads": 4,
+   "cand": "w6_retained:4:1024",
+   "ctrl": "w5_highthread:4:1024",
+   "batches": 5
   },
   {
    "route": "stream",
@@ -339,7 +399,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w5_highthread:10:1024",
-   "batches": 4
+   "batches": 5
   },
   {
    "route": "stream",
@@ -349,7 +409,47 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w5_highthread:20:1024",
-   "batches": 4
+   "batches": 5
+  },
+  {
+   "route": "single",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "mixed-6",
+   "threads": 4,
+   "cand": "w6_retained:4:1024",
+   "ctrl": "w5_direct_1t:1:1024",
+   "batches": 5
+  },
+  {
+   "route": "single",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "inter-96",
+   "threads": 4,
+   "cand": "w6_retained:4:1024",
+   "ctrl": "w5_direct_1t:1:1024",
+   "batches": 5
+  },
+  {
+   "route": "single",
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "inter-96",
+   "threads": 10,
+   "cand": "w6_retained:10:1024",
+   "ctrl": "w5_direct_1t:1:1024",
+   "batches": 5
+  },
+  {
+   "route": "single",
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "inter-96",
+   "threads": 20,
+   "cand": "w6_retained:20:1024",
+   "ctrl": "w5_direct_1t:1:1024",
+   "batches": 5
   },
   {
    "route": "stored",
@@ -359,7 +459,7 @@
    "threads": 4,
    "cand": "w6_retained:4:1024",
    "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 4
+   "batches": 8
   },
   {
    "route": "stored",
@@ -369,7 +469,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 4
+   "batches": 8
   },
   {
    "route": "stored",
@@ -379,7 +479,7 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 4
+   "batches": 24
   },
   {
    "route": "stored",
@@ -389,7 +489,7 @@
    "threads": 4,
    "cand": "w6_retained:4:1024",
    "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 4
+   "batches": 8
   },
   {
    "route": "stored",
@@ -399,7 +499,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 4
+   "batches": 8
   },
   {
    "route": "stored",
@@ -409,7 +509,7 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 4
+   "batches": 24
   },
   {
    "route": "stored",
@@ -419,7 +519,7 @@
    "threads": 4,
    "cand": "w6_retained:4:1024",
    "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 4
+   "batches": 8
   },
   {
    "route": "stored",
@@ -429,7 +529,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 4
+   "batches": 11
   },
   {
    "route": "stored",
@@ -439,7 +539,7 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 4
+   "batches": 13
   },
   {
    "route": "stored",
@@ -449,7 +549,7 @@
    "threads": 4,
    "cand": "w6_retained:4:1024",
    "ctrl": "w5_direct_1t:1:1024",
-   "batches": 4
+   "batches": 8
   },
   {
    "route": "stored",
@@ -459,7 +559,7 @@
    "threads": 4,
    "cand": "w6_retained:4:1024",
    "ctrl": "w5_direct_1t:1:1024",
-   "batches": 4
+   "batches": 8
   },
   {
    "route": "stored",
@@ -469,7 +569,7 @@
    "threads": 4,
    "cand": "w6_retained:4:1024",
    "ctrl": "w5_direct_1t:1:1024",
-   "batches": 4
+   "batches": 8
   },
   {
    "route": "stored",
@@ -479,7 +579,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w5_direct_1t:1:1024",
-   "batches": 4
+   "batches": 11
   },
   {
    "route": "stored",
@@ -489,7 +589,7 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w5_direct_1t:1:1024",
-   "batches": 4
+   "batches": 13
   },
   {
    "route": "stored",
@@ -499,7 +599,7 @@
    "threads": 4,
    "cand": "w6_retained:4:1024",
    "ctrl": "w5_highthread:4:1024",
-   "batches": 4
+   "batches": 8
   },
   {
    "route": "stored",
@@ -509,7 +609,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w5_highthread:10:1024",
-   "batches": 4
+   "batches": 11
   },
   {
    "route": "stored",
@@ -519,7 +619,17 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w5_highthread:20:1024",
-   "batches": 4
+   "batches": 13
+  },
+  {
+   "route": "stored",
+   "mode": "oneshot",
+   "how": "calloc_4k",
+   "corpus": "inter-96",
+   "threads": 4,
+   "cand": "w6_retained:4:1024",
+   "ctrl": "w5_split_direct_2t:2:1024",
+   "batches": 8
   },
   {
    "route": "guard",
@@ -539,7 +649,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 4
+   "batches": 7
   },
   {
    "route": "guard",
@@ -569,7 +679,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 4
+   "batches": 8
   },
   {
    "route": "guard",
@@ -579,7 +689,7 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 4
+   "batches": 9
   },
   {
    "route": "guard",
@@ -599,7 +709,7 @@
    "threads": 10,
    "cand": "w6_retained:10:256",
    "ctrl": "w3_m3a_lin_composed:10:256",
-   "batches": 4
+   "batches": 5
   },
   {
    "route": "guard",
@@ -609,7 +719,7 @@
    "threads": 20,
    "cand": "w6_retained:20:256",
    "ctrl": "w3_m3a_lin_composed:20:256",
-   "batches": 4
+   "batches": 17
   },
   {
    "route": "guard",
@@ -629,7 +739,7 @@
    "threads": 10,
    "cand": "w6_retained:10:1024",
    "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 4
+   "batches": 5
   },
   {
    "route": "guard",
@@ -639,7 +749,7 @@
    "threads": 20,
    "cand": "w6_retained:20:1024",
    "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 4
+   "batches": 17
   },
   {
    "route": "guard",
@@ -649,7 +759,7 @@
    "threads": 10,
    "cand": "w6_retained:10:64",
    "ctrl": "w3_m3a_lin_composed:10:64",
-   "batches": 4
+   "batches": 8
   },
   {
    "route": "guard",
@@ -659,7 +769,7 @@
    "threads": 20,
    "cand": "w6_retained:20:64",
    "ctrl": "w3_m3a_lin_composed:20:64",
-   "batches": 4
+   "batches": 8
   }
  ]
 }

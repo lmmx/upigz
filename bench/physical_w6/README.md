@@ -14,13 +14,13 @@ and the rule are in [the registration](../../docs/journal/2026-12-27-i9-w6-regis
 | `test_w6.py` | the grid, the path check, the rule and the corpora's pins |
 
     just bench-i9-w6        # the i9 only, once frozen
-    just bench-i9-w6 1      # the whole recipe on three short cells: any machine, never evidence
+    just bench-i9-w6 1      # the whole recipe on four short cells: any machine, never evidence
     python3 bench/physical_w6/test_w6.py
     python3 -I bench/physical_w6/w6.py score RUN_DIR     # the score again, from a bundle's run/
 
 ## The terms
 
-- **Decision:** `stream`, `stored` or `guard`. Each has its own verdict and its own A/A gate.
+- **Decision:** `stream`, `single`, `stored` or `guard`. Each has its own verdict and its own A/A gate.
 - **REPAIR:** `stored` beat W3's decoder in every cell, and not every other control.
 - **HELD:** `stored` would have read PASS or REPAIR, but `guard` did not pass.
 - **Path check:** before any timing, W6 must take its own path in every cell, in two chunks or more.

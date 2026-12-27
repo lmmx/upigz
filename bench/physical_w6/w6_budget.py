@@ -2,15 +2,18 @@
 
   python3 -I bench/physical_w6/w6_budget.py RUN_DIR [--write PLAN]
 
-RUN_DIR is the `run` directory of the bench-i9-physical bundle. As in bench/physical_w5/budget.py,
-which reads it, each cell is planned at the widest spread that either of #30's programs had in the
-nearest cells, stretched, and at no less than a floor. No i9 run has had a file with stored blocks,
-and theirs are short decodes, so those cells are stretched further and have a higher floor.
+RUN_DIR is the `run` directory of the bench-i9-physical bundle. The A/A gate compares the candidate
+with itself, so each cell is planned at the spread between processes that M3a, the candidate there,
+had in the nearest cell, stretched, and at no less than a floor. (M0's spread, 8.4% in one cell, is
+no guide.) W6's fresh decoder is M3a's with another finder. Its streaming decoder is new, so it is
+stretched more. No i9 run has had a file with stored blocks, so those cells have a higher floor.
 """
 
 import argparse
 import json
+import math
 import os
+import statistics
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,21 +21,27 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import w6  # noqa: E402  (it puts bench/physical_w5 and bench/physical on the path)
 
-import budget as w5_budget  # noqa: E402  (bench/physical_w5/budget.py)
 import power as base  # noqa: E402  (bench/physical/power.py)
 
 panels = w6.panels
-WIDER, FLOOR = 1.25, {"oneshot": 0.05, "stream": 0.03}
-WIDER_STORED, FLOOR_STORED = 1.5, {"oneshot": 0.08, "stream": 0.05}
+WIDER, FLOOR = {"oneshot": 1.25, "stream": 2.0}, {"oneshot": 0.05, "stream": 0.04}
+WIDER_STORED, FLOOR_STORED = {"oneshot": 1.5, "stream": 2.5}, {"oneshot": 0.08, "stream": 0.06}
 MISS, FITS = 0.02, 0.8
 STREAM = {4: "4/6", 10: "8/8", 20: "8/8"}  # untimed/timed calls of a process
 START_MS = {"wd-256": 190, "wd-64": 150, "binary": 135, "source": 130, "heldout-docs": 145, "stored-6": 125, "mixed-6": 125, "inter-96": 165}
 CHUNK = {"binary": 256, "source": 64}  # KiB; 1024 for the others
 STORED = ("stored-6", "mixed-6", "inter-96")
 MOST = ("wd-256", "wd-64", "binary", "heldout-docs")
-# the nearest corpus of #30's, and how many times as long a decode is planned to take
-LIKE = {"heldout-docs": ("binary", 2), "stored-6": ("binary", 3), "mixed-6": ("binary", 2), "inter-96": ("wd-64", 4)}
-HIGH, DIRECT = "w5_highthread", "w5_direct_1t"
+# the nearest corpus of #30's
+LIKE = {"heldout-docs": "binary", "stored-6": "binary", "mixed-6": "binary", "inter-96": "wd-64"}
+HIGH, DIRECT, SPLIT = "w5_highthread", "w5_direct_1t", "w5_split_direct_2t"
+
+
+# how many times M3a's decode of that corpus each decoder's is planned to take (cloud VM, rounded up)
+TIMES = {
+    "heldout-docs": {"": 2.5}, "stored-6": {"": 0.6, w6.M3A: 5, DIRECT: 0.3}, "mixed-6": {"": 0.7, w6.M3A: 3, DIRECT: 0.4},
+    "inter-96": {"": 2.5, w6.M3A: 9, DIRECT: 1.5},
+}  # fmt: skip
 
 
 def grid():
@@ -41,10 +50,11 @@ def grid():
     out = [("stream", c, t, w6.M3A, t, chunk(c)) for c in MOST for t in many]
     # where the overnight run had M1 level with M3a or ahead of it
     out += [("stream", c, t, w6.M1, t, chunk(c)) for c, t in (("wd-64", 10), ("wd-64", 20), ("wd-256", 20))]
-    out += [("stream", c, t, HIGH, t, chunk(c)) for c in (*MOST, "mixed-6", "inter-96") for t in (10, 20)]
+    out += [("stream", c, t, HIGH, t, chunk(c)) for c in (*MOST, "mixed-6", "inter-96") for t in many]
+    out += [("single", c, t, DIRECT, 1, 1024) for c, t in (("mixed-6", 4), ("inter-96", 4), ("inter-96", 10), ("inter-96", 20))]
     out += [("stored", c, t, w6.M3A, t, 1024) for c in STORED for t in many]
     out += [("stored", c, t, DIRECT, 1, 1024) for c, t in (("stored-6", 4), ("mixed-6", 4), ("inter-96", 4), ("inter-96", 10), ("inter-96", 20))]
-    out += [("stored", "inter-96", t, HIGH, t, 1024) for t in many]
+    out += [("stored", "inter-96", t, HIGH, t, 1024) for t in many] + [("stored", "inter-96", 4, SPLIT, 2, 1024)]
     out += [("guard", c, t, w6.M3A, t, chunk(c)) for c in MOST for t in many]
     out += [("guard", "source", t, w6.M3A, t, chunk("source")) for t in (10, 20)]
     return out
@@ -57,14 +67,27 @@ def panel(cell, batches):
     return {"route": route, "mode": mode, "how": how, "corpus": c, "threads": t, "cand": f"{w6.CANDIDATE}:{t}:{k}", "ctrl": f"{ctrl}:{ctrl_t}:{k}", "batches": batches}
 
 
+def observed(d):
+    """{(mode, corpus, threads): (M3a's widest spread of a sample over arms and layouts, its decode's ms)}"""
+    ms = {}
+    for s in w6.score.lines(os.path.join(d, "samples.jsonl")):
+        mode, how, rest = s["panel"].split("-", 2)
+        if how != "madv_hugepage" and s["arm"][:4] != "ctrl":
+            corpus, threads = rest.rsplit("-", 1)
+            for metric in ("api", "drop_inc") if mode == "oneshot" else ("api",):
+                ms.setdefault((mode, corpus, int(threads)), {}).setdefault((s["arm"], metric), []).extend(w6.score.times([s], metric))
+    return {k: (max(statistics.stdev([math.log(x) for x in v]) for v in a.values()), statistics.fmean(a["cand-D", "api"])) for k, a in ms.items()}
+
+
 def planned(cell, seen):
-    """(the nearest spread, the planned one, a decode's ms)"""
-    route, c, t, _, ctrl_t, _ = cell
-    mode, (like, times) = w6.MODE[route], LIKE.get(c, (c, 1))
-    near = [seen[mode, like, n] for n in {t, ctrl_t}]
-    widest, ms = max(s for s, _ in near), max(m for _, m in near) * times
+    """(the nearest spread, the planned one, the mean ms of a decode over a round's processes)"""
+    route, c, t, ctrl, ctrl_t, _ = cell
+    mode, like, times = w6.MODE[route], LIKE.get(c, c), TIMES.get(c, {"": 1})
+    ms = lambda arm, n: seen[mode, like, n][1] * times.get(arm, times[""])  # noqa: E731
+    widest = seen[mode, like, t][0]
     wider, floor = (WIDER_STORED, FLOOR_STORED) if c in STORED else (WIDER, FLOOR)
-    return widest, max(floor[mode], wider * widest), ms
+    # (#30 had no 2 threads: planned as 1. M1 and W5 are planned as M3a.)
+    return widest, max(floor[mode], wider[mode] * widest), (2 * ms("", t) + ms(ctrl, 1 if ctrl_t == 2 else ctrl_t)) / 3
 
 
 def main():
@@ -73,7 +96,7 @@ def main():
     ap.add_argument("--write", help="put the panels into this plan")
     ap.add_argument("--runs", type=int, default=400)
     a = ap.parse_args()
-    seen, cells = w5_budget.observed(a.run), grid()
+    seen, cells = observed(a.run), grid()
     tests = len(panels.LAYOUTS) * sum(2 if w6.MODE[c[0]] == "oneshot" else 1 for c in cells)
     out, plan, seconds, rounds = [], [], 0.0, 0
     print("| cell | control | nearest spread on the i9 | planned | rounds | cycles | minutes |\n|---|---|---:|---:|---:|---:|---:|")
