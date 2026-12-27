@@ -109,3 +109,34 @@ corresponding rise in elapsed or summed loop time would indicate that
 the act of observation affects the counter. This cannot establish the
 cause inside a particular kernel or estimate actual decoder CPU usage.
 Leave the raw decoder times untouched.
+
+## Elapsed-time comparison
+
+The CP50 intervention changes CPU reporting with little movement in elapsed
+time. As a post-freeze diagnosis, construct the following W3 comparison
+with **only** keys, layouts, predicted and measured elapsed times. Use
+all 160 matched W3 VM walls and all 320 primary i9 walls. No position
+is omitted. The original scores and transfer magnitudes are already
+known. Do not fit a price, select a scenario, change a forecast or test
+an adoption claim with this decomposition.
+
+For a fixed host, input, decoder, chunk and layout let
+E(t,m) = 100 ln(predicted time / measured time) at thread setting t
+and boundary m. Let s be streaming. Compare 1 to 4 on both machines.
+On the i9 also compare 1 to 10, 1 to 20 and 10 to 20. For each
+lower and higher thread setting a and b and each of the five boundaries
+report the following terms.
+
+* Base = E(a,s).
+* Stream scaling = E(b,s) − E(a,s).
+* Boundary = E(a,m) − E(a,s).
+* Interaction = E(b,m) − E(b,s) − E(a,m) + E(a,s).
+
+Check that the sum is E(b,m). Report geometric mean forecast and observed
+speedups from a to b, plus the error of this speedup in log units.
+Report means by decoder and overall. Use 4,096 whole-corpus resamples
+for percentile intervals on speedup error and interaction. No pairing
+of individual trials across different registered panels is assumed.
+The panels share inputs and arms, and the Wikidata prefixes overlap.
+These changes can include algorithm, frequency and allocation effects
+along with scheduling. They do not identify an isolated SMT price.

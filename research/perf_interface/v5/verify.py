@@ -46,14 +46,18 @@ def replay(tmp, reprice, scores):
         from xml.etree.ElementTree import parse
 
         from .baseline import compare as compare_cp11
+        from .clock_effect import check as check_effect
         from .cpu_clock import check as check_clocks
         from .figures import render
         from .portability import export as export_matched
         from .readback import compare as compare_ledgers, compare_qualification, scorecard
         from .residuals import diagnose
+        from .scope_clock import check as check_scope
         from .score import score
 
         check_clocks(EVIDENCE/"cpu_clock")
+        check_scope(EVIDENCE/"scope_clock")
+        check_effect(EVIDENCE/"clock_effect")
         score(tmp/"scores")
         compare_ledgers(tmp/"scores")
         compare_qualification(tmp/"scores")
