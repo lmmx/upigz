@@ -1,0 +1,264 @@
+========================================================================
+CORPUS: cg_wd-16 (gz=2399093 B, raw=16706190 B, ratio=6.964x, blocks=451)
+========================================================================
+
+--- [cg_wd-16 | chunk=256 KiB | n_chunks=10 | C0=11.3% | spec=14.13 MiB | last_chunk=0.1% of spec] ---
+  [DAC-64K] collapsed=8/9 (6A=0/9) | cov=90.65% (pre=9.35%, p0=0.00%, p1-8=0.00%, p9-16=18.40%, p17-32=31.42%, p33-64=31.31%, p65-128=9.51%) | ascii=100.0% | avg_|P|=34.7 max_|P|=85
+           pre_tok=0.0257 B/B (cmds=64653, rewinds=13) | trans_dac=8 trans_6a=0 recomp_scans=47 upg=14 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=22
+           DAC tainted=29.09% of DAC bytes | top8_cov=58.2% | top16_cov=83.2% | offs=[131182, 196652, 196634, 131144, 131146, 262182, 131138, 196857]
+  [DAC-160K] collapsed=8/9 (6A=0/9) | cov=87.80% (pre=12.20%, p0=0.00%, p1-8=0.00%, p9-16=17.31%, p17-32=36.52%, p33-64=27.34%, p65-128=6.63%) | ascii=100.0% | avg_|P|=37.8 max_|P|=128
+           pre_tok=0.0313 B/B (cmds=76926, rewinds=3) | trans_dac=8 trans_6a=0 recomp_scans=46 upg=9 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=17
+           DAC tainted=29.00% of DAC bytes | top8_cov=58.2% | top16_cov=83.2% | offs=[163633, 327078, 327099, 163560, 163521, 327136, 163528, 163534]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=506500, lits=1243855 B, tok=0.2207 B/B
+    K=  3: cmds= 415997 ( 17.9% saved) | inlined=  90504 (17.9% of matches) | tok=0.2146 B/B (-0.0061 B/B) | lr==0:47.6% lr1-8:40.2% lr9-32:9.3% lr>32:3.0%
+    K=  4: cmds= 363957 ( 28.1% saved) | inlined= 142544 (28.1% of matches) | tok=0.2146 B/B (-0.0061 B/B) | lr==0:48.8% lr1-8:38.2% lr9-32:4.6% lr>32:8.4%
+    K=  6: cmds= 316808 ( 37.5% saved) | inlined= 189693 (37.5% of matches) | tok=0.2190 B/B (-0.0017 B/B) | lr==0:44.4% lr1-8:38.5% lr9-32:6.2% lr>32:10.9%
+    K=  8: cmds= 301160 ( 40.5% saved) | inlined= 205341 (40.5% of matches) | tok=0.2225 B/B (+0.0018 B/B) | lr==0:41.5% lr1-8:39.9% lr9-32:6.6% lr>32:12.0%
+    K= 12: cmds= 286034 ( 43.5% saved) | inlined= 220467 (43.5% of matches) | tok=0.2293 B/B (+0.0086 B/B) | lr==0:41.6% lr1-8:38.4% lr9-32:6.4% lr>32:13.6%
+    K= 16: cmds= 282661 ( 44.2% saved) | inlined= 223841 (44.2% of matches) | tok=0.2316 B/B (+0.0109 B/B) | lr==0:41.5% lr1-8:38.4% lr9-32:6.2% lr>32:13.9%
+    K=258: cmds= 277068 ( 45.3% saved) | inlined= 229460 (45.3% of matches) | tok=0.2409 B/B (+0.0202 B/B) | lr==0:41.2% lr1-8:38.4% lr9-32:5.8% lr>32:14.6%
+  [DIAG] PPL lit_dirty_64B_lines=54.8% (126905/231537) | dist>=32:92.3% len<=32:79.4% both:71.7% dist==1:0.1% overlap:0.2% lr==0:45.8% same_dist:4.3%
+  [LEN ALL/CONC]: 3=18.5%/17.9% 4=12.3%/10.3% 5=8.7%/5.7% 6=5.6%/3.6% 7-8=5.1%/3.1% 9-16=15.5%/3.7% 17-32=13.7%/0.8% 33+=20.6%/0.3% 
+
+--- [cg_wd-16 | chunk=512 KiB | n_chunks=5 | C0=20.9% | spec=12.60 MiB | last_chunk=15.3% of spec] ---
+  [DAC-64K] collapsed=4/4 (6A=0/4) | cov=92.56% (pre=7.44%, p0=0.00%, p1-8=4.98%, p9-16=36.97%, p17-32=23.82%, p33-64=17.86%, p65-128=8.93%) | ascii=100.0% | avg_|P|=27.8 max_|P|=119
+           pre_tok=0.0182 B/B (cmds=38224, rewinds=11) | trans_dac=4 trans_6a=0 recomp_scans=46 upg=11 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=15
+           DAC tainted=26.22% of DAC bytes | top8_cov=67.2% | top16_cov=88.4% | offs=[131137, 131073, 327739, 393334]
+  [DAC-160K] collapsed=4/4 (6A=0/4) | cov=91.34% (pre=8.66%, p0=0.00%, p1-8=4.99%, p9-16=39.71%, p17-32=19.85%, p33-64=19.60%, p65-128=7.19%) | ascii=100.0% | avg_|P|=27.3 max_|P|=115
+           pre_tok=0.0211 B/B (cmds=44335, rewinds=3) | trans_dac=4 trans_6a=0 recomp_scans=43 upg=10 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=14
+           DAC tainted=26.07% of DAC bytes | top8_cov=67.7% | top16_cov=88.9% | offs=[163579, 163526, 327039, 490655]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=440537, lits=1105013 B, tok=0.2170 B/B
+    K=  3: cmds= 359099 ( 18.5% saved) | inlined=  81438 (18.5% of matches) | tok=0.2108 B/B (-0.0062 B/B) | lr==0:47.4% lr1-8:39.9% lr9-32:9.6% lr>32:3.1%
+    K=  4: cmds= 312231 ( 29.1% saved) | inlined= 128306 (29.1% of matches) | tok=0.2108 B/B (-0.0062 B/B) | lr==0:48.6% lr1-8:37.9% lr9-32:4.6% lr>32:8.8%
+    K=  6: cmds= 271095 ( 38.5% saved) | inlined= 169442 (38.5% of matches) | tok=0.2152 B/B (-0.0019 B/B) | lr==0:44.1% lr1-8:38.3% lr9-32:6.0% lr>32:11.6%
+    K=  8: cmds= 257474 ( 41.6% saved) | inlined= 183063 (41.6% of matches) | tok=0.2186 B/B (+0.0016 B/B) | lr==0:41.2% lr1-8:39.8% lr9-32:6.3% lr>32:12.7%
+    K= 12: cmds= 244732 ( 44.4% saved) | inlined= 195806 (44.4% of matches) | tok=0.2250 B/B (+0.0080 B/B) | lr==0:41.2% lr1-8:38.5% lr9-32:6.1% lr>32:14.2%
+    K= 16: cmds= 241771 ( 45.1% saved) | inlined= 198767 (45.1% of matches) | tok=0.2273 B/B (+0.0103 B/B) | lr==0:41.1% lr1-8:38.4% lr9-32:5.9% lr>32:14.6%
+    K=258: cmds= 236584 ( 46.3% saved) | inlined= 203979 (46.3% of matches) | tok=0.2372 B/B (+0.0202 B/B) | lr==0:40.8% lr1-8:38.4% lr9-32:5.4% lr>32:15.4%
+  [DIAG] PPL lit_dirty_64B_lines=53.9% (111362/206440) | dist>=32:92.4% len<=32:78.8% both:71.2% dist==1:0.1% overlap:0.2% lr==0:45.6% same_dist:4.3%
+  [LEN ALL/CONC]: 3=19.0%/18.5% 4=12.4%/10.6% 5=8.5%/5.8% 6=5.4%/3.6% 7-8=5.0%/3.1% 9-16=15.1%/3.6% 17-32=13.4%/0.8% 33+=21.2%/0.3% 
+
+--- [cg_wd-16 | chunk=1024 KiB | n_chunks=3 | C0=46.8% | spec=8.47 MiB | last_chunk=23.1% of spec] ---
+  [DAC-64K] collapsed=2/2 (6A=0/2) | cov=94.09% (pre=5.91%, p0=0.00%, p1-8=28.61%, p9-16=24.89%, p17-32=8.86%, p33-64=23.61%, p65-128=8.12%) | ascii=100.0% | avg_|P|=25.2 max_|P|=84
+           pre_tok=0.0128 B/B (cmds=17881, rewinds=6) | trans_dac=2 trans_6a=0 recomp_scans=31 upg=6 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=8
+           DAC tainted=27.03% of DAC bytes | top8_cov=67.8% | top16_cov=86.7% | offs=[131073, 393765]
+  [DAC-160K] collapsed=2/2 (6A=0/2) | cov=92.64% (pre=7.36%, p0=0.00%, p1-8=28.24%, p9-16=23.62%, p17-32=9.04%, p33-64=26.20%, p65-128=5.54%) | ascii=100.0% | avg_|P|=25.0 max_|P|=67
+           pre_tok=0.0160 B/B (cmds=22458, rewinds=2) | trans_dac=2 trans_6a=0 recomp_scans=30 upg=4 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=6
+           DAC tainted=26.85% of DAC bytes | top8_cov=68.2% | top16_cov=87.1% | offs=[163526, 490583]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=322033, lits=777052 B, tok=0.2325 B/B
+    K=  3: cmds= 265053 ( 17.7% saved) | inlined=  56980 (17.7% of matches) | tok=0.2261 B/B (-0.0064 B/B) | lr==0:47.1% lr1-8:40.9% lr9-32:9.1% lr>32:2.9%
+    K=  4: cmds= 232293 ( 27.9% saved) | inlined=  89740 (27.9% of matches) | tok=0.2261 B/B (-0.0064 B/B) | lr==0:48.3% lr1-8:39.1% lr9-32:4.3% lr>32:8.3%
+    K=  6: cmds= 200585 ( 37.7% saved) | inlined= 121448 (37.7% of matches) | tok=0.2310 B/B (-0.0015 B/B) | lr==0:43.5% lr1-8:39.5% lr9-32:6.0% lr>32:10.9%
+    K=  8: cmds= 190469 ( 40.9% saved) | inlined= 131564 (40.9% of matches) | tok=0.2348 B/B (+0.0023 B/B) | lr==0:40.6% lr1-8:41.0% lr9-32:6.4% lr>32:12.0%
+    K= 12: cmds= 180173 ( 44.1% saved) | inlined= 141861 (44.1% of matches) | tok=0.2426 B/B (+0.0100 B/B) | lr==0:40.7% lr1-8:39.4% lr9-32:6.2% lr>32:13.7%
+    K= 16: cmds= 177927 ( 44.7% saved) | inlined= 144107 (44.7% of matches) | tok=0.2451 B/B (+0.0126 B/B) | lr==0:40.5% lr1-8:39.4% lr9-32:6.0% lr>32:14.1%
+    K=258: cmds= 174054 ( 46.0% saved) | inlined= 148004 (46.0% of matches) | tok=0.2558 B/B (+0.0233 B/B) | lr==0:40.2% lr1-8:39.5% lr9-32:5.5% lr>32:14.8%
+  [DIAG] PPL lit_dirty_64B_lines=58.3% (80939/138775) | dist>=32:92.1% len<=32:80.1% both:72.2% dist==1:0.1% overlap:0.2% lr==0:45.4% same_dist:4.4%
+  [LEN ALL/CONC]: 3=18.1%/17.7% 4=12.0%/10.2% 5=9.0%/6.1% 6=5.6%/3.7% 7-8=5.1%/3.1% 9-16=15.9%/3.9% 17-32=14.5%/0.9% 33+=19.9%/0.3% 
+========================================================================
+CORPUS: cg_source-8 (gz=1333137 B, raw=8388608 B, ratio=6.292x, blocks=23)
+========================================================================
+
+--- [cg_source-8 | chunk=256 KiB | n_chunks=5 | C0=19.4% | spec=6.44 MiB | last_chunk=16.9% of spec] ---
+  [DAC-64K] collapsed=4/4 (6A=0/4) | cov=73.80% (pre=26.20%, p0=0.00%, p1-8=12.33%, p9-16=0.00%, p17-32=11.30%, p33-64=28.84%, p65-128=21.34%) | ascii=100.0% | avg_|P|=64.1 max_|P|=124
+           pre_tok=0.0620 B/B (cmds=91241, rewinds=23) | trans_dac=4 trans_6a=0 recomp_scans=17 upg=6 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=10
+           DAC tainted=17.16% of DAC bytes | top8_cov=44.6% | top16_cov=63.7% | offs=[131073, 393353, 524663, 721447]
+  [DAC-160K] collapsed=4/4 (6A=0/4) | cov=68.54% (pre=31.46%, p0=0.00%, p1-8=11.84%, p9-16=3.88%, p17-32=10.66%, p33-64=20.81%, p65-128=21.34%) | ascii=100.0% | avg_|P|=49.8 max_|P|=97
+           pre_tok=0.0741 B/B (cmds=109126, rewinds=9) | trans_dac=4 trans_6a=0 recomp_scans=16 upg=8 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=12
+           DAC tainted=16.16% of DAC bytes | top8_cov=47.2% | top16_cov=66.2% | offs=[163534, 490667, 654120, 817845]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=357367, lits=221026 B, tok=0.2442 B/B
+    K=  3: cmds= 338241 (  5.4% saved) | inlined=  19126 (5.4% of matches) | tok=0.2414 B/B (-0.0028 B/B) | lr==0:70.2% lr1-8:28.5% lr9-32:1.2% lr>32:0.0%
+    K=  4: cmds= 312882 ( 12.4% saved) | inlined=  44486 (12.4% of matches) | tok=0.2414 B/B (-0.0028 B/B) | lr==0:67.1% lr1-8:30.0% lr9-32:2.8% lr>32:0.1%
+    K=  6: cmds= 278992 ( 21.9% saved) | inlined=  78376 (21.9% of matches) | tok=0.2486 B/B (+0.0044 B/B) | lr==0:62.4% lr1-8:31.0% lr9-32:6.2% lr>32:0.3%
+    K=  8: cmds= 259268 ( 27.5% saved) | inlined=  98100 (27.5% of matches) | tok=0.2586 B/B (+0.0144 B/B) | lr==0:59.6% lr1-8:31.0% lr9-32:8.7% lr>32:0.8%
+    K= 12: cmds= 239726 ( 32.9% saved) | inlined= 117642 (32.9% of matches) | tok=0.2766 B/B (+0.0323 B/B) | lr==0:56.9% lr1-8:29.0% lr9-32:12.4% lr>32:1.7%
+    K= 16: cmds= 230987 ( 35.4% saved) | inlined= 126388 (35.4% of matches) | tok=0.2899 B/B (+0.0457 B/B) | lr==0:55.9% lr1-8:28.3% lr9-32:13.4% lr>32:2.4%
+    K=258: cmds= 215142 ( 39.8% saved) | inlined= 142492 (39.9% of matches) | tok=0.3768 B/B (+0.1325 B/B) | lr==0:55.2% lr1-8:28.1% lr9-32:13.1% lr>32:3.6%
+  [DIAG] PPL lit_dirty_64B_lines=45.4% (47912/105592) | dist>=32:95.3% len<=32:88.2% both:83.7% dist==1:0.4% overlap:0.5% lr==0:72.1% same_dist:1.8%
+  [LEN ALL/CONC]: 3=7.4%/5.4% 4=11.1%/7.1% 5=9.4%/5.4% 6=7.9%/4.1% 7-8=12.4%/5.5% 9-16=24.7%/7.9% 17-32=15.2%/3.0% 33+=11.8%/1.5% 
+
+--- [cg_source-8 | chunk=512 KiB | n_chunks=3 | C0=39.9% | spec=4.81 MiB | last_chunk=30.6% of spec] ---
+  [DAC-64K] collapsed=2/2 (6A=0/2) | cov=86.99% (pre=13.01%, p0=0.00%, p1-8=0.00%, p9-16=0.00%, p17-32=46.68%, p33-64=31.21%, p65-128=9.10%) | ascii=100.0% | avg_|P|=46.7 max_|P|=100
+           pre_tok=0.0342 B/B (cmds=37445, rewinds=8) | trans_dac=2 trans_6a=0 recomp_scans=15 upg=4 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=6
+           DAC tainted=14.16% of DAC bytes | top8_cov=49.9% | top16_cov=72.1% | offs=[393353, 262196]
+  [DAC-160K] collapsed=2/2 (6A=0/2) | cov=83.77% (pre=16.23%, p0=0.00%, p1-8=0.00%, p9-16=0.00%, p17-32=48.66%, p33-64=26.01%, p65-128=9.10%) | ascii=100.0% | avg_|P|=40.8 max_|P|=74
+           pre_tok=0.0422 B/B (cmds=46056, rewinds=3) | trans_dac=2 trans_6a=0 recomp_scans=15 upg=4 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=6
+           DAC tainted=13.73% of DAC bytes | top8_cov=50.5% | top16_cov=73.0% | offs=[490667, 327242]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=260131, lits=154427 B, tok=0.2371 B/B
+    K=  3: cmds= 245668 (  5.6% saved) | inlined=  14463 (5.6% of matches) | tok=0.2342 B/B (-0.0029 B/B) | lr==0:71.2% lr1-8:27.6% lr9-32:1.2% lr>32:0.0%
+    K=  4: cmds= 225851 ( 13.2% saved) | inlined=  34280 (13.2% of matches) | tok=0.2342 B/B (-0.0029 B/B) | lr==0:67.8% lr1-8:29.2% lr9-32:2.9% lr>32:0.1%
+    K=  6: cmds= 198201 ( 23.8% saved) | inlined=  61930 (23.8% of matches) | tok=0.2421 B/B (+0.0050 B/B) | lr==0:62.2% lr1-8:30.4% lr9-32:7.0% lr>32:0.3%
+    K=  8: cmds= 181447 ( 30.2% saved) | inlined=  78684 (30.2% of matches) | tok=0.2536 B/B (+0.0165 B/B) | lr==0:58.6% lr1-8:30.3% lr9-32:10.3% lr>32:0.8%
+    K= 12: cmds= 165087 ( 36.5% saved) | inlined=  95044 (36.5% of matches) | tok=0.2736 B/B (+0.0365 B/B) | lr==0:54.8% lr1-8:27.8% lr9-32:15.4% lr>32:1.9%
+    K= 16: cmds= 157910 ( 39.3% saved) | inlined= 102221 (39.3% of matches) | tok=0.2883 B/B (+0.0512 B/B) | lr==0:53.1% lr1-8:26.8% lr9-32:17.3% lr>32:2.9%
+    K=258: cmds= 146478 ( 43.7% saved) | inlined= 113737 (43.7% of matches) | tok=0.3554 B/B (+0.1183 B/B) | lr==0:50.4% lr1-8:25.9% lr9-32:17.7% lr>32:6.0%
+  [DIAG] PPL lit_dirty_64B_lines=43.2% (34025/78752) | dist>=32:95.5% len<=32:87.5% both:83.1% dist==1:0.4% overlap:0.5% lr==0:73.1% same_dist:1.6%
+  [LEN ALL/CONC]: 3=7.2%/5.6% 4=10.9%/7.6% 5=9.3%/6.0% 6=7.9%/4.7% 7-8=12.6%/6.4% 9-16=24.8%/9.0% 17-32=14.8%/3.3% 33+=12.5%/1.1% 
+
+--- [cg_source-8 | chunk=1024 KiB | n_chunks=2 | C0=76.7% | spec=1.87 MiB | last_chunk=100.0% of spec] ---
+  [DAC-64K] collapsed=1/1 (6A=0/1) | cov=73.23% (pre=26.77%, p0=0.00%, p1-8=0.00%, p9-16=0.00%, p17-32=21.36%, p33-64=40.15%, p65-128=11.71%) | ascii=100.0% | avg_|P|=47.7 max_|P|=118
+           pre_tok=0.0614 B/B (cmds=26119, rewinds=7) | trans_dac=1 trans_6a=0 recomp_scans=5 upg=2 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=3
+           DAC tainted=13.51% of DAC bytes | top8_cov=46.0% | top16_cov=70.7% | offs=[524411]
+  [DAC-160K] collapsed=1/1 (6A=0/1) | cov=66.60% (pre=33.40%, p0=0.00%, p1-8=0.00%, p9-16=0.00%, p17-32=28.12%, p33-64=38.48%, p65-128=0.00%) | ascii=100.0% | avg_|P|=41.8 max_|P|=54
+           pre_tok=0.0753 B/B (cmds=31978, rewinds=3) | trans_dac=1 trans_6a=0 recomp_scans=4 upg=1 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=2
+           DAC tainted=11.94% of DAC bytes | top8_cov=49.8% | top16_cov=75.8% | offs=[654149]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=94992, lits=57429 B, tok=0.2233 B/B
+    K=  3: cmds=  90053 (  5.2% saved) | inlined=   4939 (5.2% of matches) | tok=0.2208 B/B (-0.0025 B/B) | lr==0:71.3% lr1-8:27.4% lr9-32:1.3% lr>32:0.0%
+    K=  4: cmds=  83668 ( 11.9% saved) | inlined=  11324 (11.9% of matches) | tok=0.2208 B/B (-0.0025 B/B) | lr==0:68.4% lr1-8:28.9% lr9-32:2.7% lr>32:0.1%
+    K=  6: cmds=  75186 ( 20.9% saved) | inlined=  19806 (20.9% of matches) | tok=0.2270 B/B (+0.0037 B/B) | lr==0:63.8% lr1-8:30.2% lr9-32:5.8% lr>32:0.3%
+    K=  8: cmds=  70061 ( 26.2% saved) | inlined=  24931 (26.2% of matches) | tok=0.2360 B/B (+0.0127 B/B) | lr==0:60.7% lr1-8:30.3% lr9-32:8.4% lr>32:0.6%
+    K= 12: cmds=  65251 ( 31.3% saved) | inlined=  29741 (31.3% of matches) | tok=0.2512 B/B (+0.0279 B/B) | lr==0:57.7% lr1-8:28.5% lr9-32:12.5% lr>32:1.3%
+    K= 16: cmds=  63003 ( 33.7% saved) | inlined=  31989 (33.7% of matches) | tok=0.2630 B/B (+0.0397 B/B) | lr==0:56.5% lr1-8:27.6% lr9-32:13.9% lr>32:2.0%
+    K=258: cmds=  59436 ( 37.4% saved) | inlined=  35588 (37.5% of matches) | tok=0.3234 B/B (+0.1000 B/B) | lr==0:54.8% lr1-8:26.7% lr9-32:14.3% lr>32:4.2%
+  [DIAG] PPL lit_dirty_64B_lines=41.9% (12809/30605) | dist>=32:95.0% len<=32:86.0% both:81.2% dist==1:0.4% overlap:0.5% lr==0:73.1% same_dist:2.0%
+  [LEN ALL/CONC]: 3=7.2%/5.2% 4=10.5%/6.7% 5=8.9%/5.1% 6=7.3%/3.8% 7-8=11.6%/5.4% 9-16=24.4%/7.4% 17-32=16.1%/2.7% 33+=14.0%/1.1% 
+========================================================================
+CORPUS: cg_binary-8 (gz=3500892 B, raw=8388608 B, ratio=2.396x, blocks=181)
+========================================================================
+
+--- [cg_binary-8 | chunk=256 KiB | n_chunks=13 | C0=8.0% | spec=7.36 MiB | last_chunk=4.8% of spec] ---
+  [DAC-64K] collapsed=7/12 (6A=7/12) | cov=42.83% (pre=57.17%, p0=42.83%, p1-8=0.00%, p9-16=0.00%, p17-32=0.00%, p33-64=0.00%, p65-128=0.00%) | ascii=100.0% | avg_|P|=0.0 max_|P|=0
+           pre_tok=0.3697 B/B (cmds=486081, rewinds=57) | trans_dac=0 trans_6a=7 recomp_scans=0 upg=0 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=7
+           DAC offs=[65547, 196621, 327703, 262164, 327710, 65554, 655434]
+  [DAC-160K] collapsed=7/12 (6A=7/12) | cov=37.79% (pre=62.21%, p0=37.66%, p1-8=0.00%, p9-16=0.00%, p17-32=0.13%, p33-64=0.00%, p65-128=0.00%) | ascii=100.0% | avg_|P|=0.1 max_|P|=29
+           pre_tok=0.4039 B/B (cmds=533034, rewinds=20) | trans_dac=1 trans_6a=7 recomp_scans=0 upg=0 to_6a=0 | traps=1 (dead=0 remap=0 fb=1) epochs=8
+           DAC tainted=0.02% of DAC bytes | top8_cov=75.9% | top16_cov=95.9% | offs=[163523, 327056, 327112, 327037, 163520, 163523, 654118]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=823254, lits=1419458 B, tok=0.6105 B/B
+    K=  3: cmds= 704333 ( 14.4% saved) | inlined= 118927 (14.4% of matches) | tok=0.5951 B/B (-0.0154 B/B) | lr==0:30.6% lr1-8:63.7% lr9-32:5.4% lr>32:0.3%
+    K=  4: cmds= 596116 ( 27.6% saved) | inlined= 227158 (27.6% of matches) | tok=0.5951 B/B (-0.0154 B/B) | lr==0:26.7% lr1-8:62.7% lr9-32:9.9% lr>32:0.8%
+    K=  6: cmds= 474022 ( 42.4% saved) | inlined= 349265 (42.4% of matches) | tok=0.6175 B/B (+0.0070 B/B) | lr==0:22.3% lr1-8:59.7% lr9-32:15.1% lr>32:2.9%
+    K=  8: cmds= 402544 ( 51.1% saved) | inlined= 420833 (51.1% of matches) | tok=0.6488 B/B (+0.0382 B/B) | lr==0:19.8% lr1-8:58.2% lr9-32:17.2% lr>32:4.8%
+    K= 12: cmds= 344466 ( 58.2% saved) | inlined= 479434 (58.2% of matches) | tok=0.6970 B/B (+0.0865 B/B) | lr==0:19.2% lr1-8:58.7% lr9-32:16.3% lr>32:5.8%
+    K= 16: cmds= 312880 ( 62.0% saved) | inlined= 511537 (62.1% of matches) | tok=0.7413 B/B (+0.1308 B/B) | lr==0:19.9% lr1-8:61.0% lr9-32:13.9% lr>32:5.3%
+    K=258: cmds= 280658 ( 65.9% saved) | inlined= 542760 (65.9% of matches) | tok=0.8788 B/B (+0.2683 B/B) | lr==0:20.0% lr1-8:64.7% lr9-32:13.0% lr>32:2.3%
+  [DIAG] PPL lit_dirty_64B_lines=90.6% (109296/120611) | dist>=32:86.1% len<=32:98.9% both:85.2% dist==1:0.4% overlap:0.7% lr==0:33.4% same_dist:9.8%
+  [LEN ALL/CONC]: 3=17.6%/14.4% 4=20.5%/13.1% 5=15.6%/8.7% 6=11.0%/6.2% 7-8=13.2%/8.7% 9-16=16.7%/11.0% 17-32=4.4%/3.0% 33+=1.1%/0.8% 
+
+--- [cg_binary-8 | chunk=512 KiB | n_chunks=7 | C0=14.2% | spec=6.86 MiB | last_chunk=8.9% of spec] ---
+  [DAC-64K] collapsed=6/6 (6A=6/6) | cov=70.86% (pre=29.14%, p0=70.84%, p1-8=0.00%, p9-16=0.00%, p17-32=0.02%, p33-64=0.00%, p65-128=0.00%) | ascii=100.0% | avg_|P|=0.0 max_|P|=24
+           pre_tok=0.1908 B/B (cmds=232709, rewinds=25) | trans_dac=1 trans_6a=6 recomp_scans=0 upg=0 to_6a=0 | traps=1 (dead=0 remap=0 fb=1) epochs=7
+           DAC tainted=0.00% of DAC bytes | top8_cov=96.3% | top16_cov=100.0% | offs=[589844, 196621, 720953, 196626, 196622, 65538]
+  [DAC-160K] collapsed=6/6 (6A=6/6) | cov=65.92% (pre=34.08%, p0=65.44%, p1-8=0.00%, p9-16=0.00%, p17-32=0.00%, p33-64=0.48%, p65-128=0.00%) | ascii=100.0% | avg_|P|=0.3 max_|P|=42
+           pre_tok=0.2209 B/B (cmds=273285, rewinds=8) | trans_dac=1 trans_6a=6 recomp_scans=0 upg=0 to_6a=0 | traps=2 (dead=1 remap=0 fb=1) epochs=8
+           DAC tainted=0.04% of DAC bytes | top8_cov=74.4% | top16_cov=96.5% | offs=[654086, 327056, 817598, 163518, 163523, 163520]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=760368, lits=1281640 B, tok=0.6006 B/B
+    K=  3: cmds= 640955 ( 15.7% saved) | inlined= 119418 (15.7% of matches) | tok=0.5840 B/B (-0.0166 B/B) | lr==0:31.0% lr1-8:63.0% lr9-32:5.6% lr>32:0.3%
+    K=  4: cmds= 518526 ( 31.8% saved) | inlined= 241865 (31.8% of matches) | tok=0.5840 B/B (-0.0166 B/B) | lr==0:26.7% lr1-8:61.0% lr9-32:11.3% lr>32:1.1%
+    K=  6: cmds= 361939 ( 52.4% saved) | inlined= 398475 (52.4% of matches) | tok=0.6150 B/B (+0.0144 B/B) | lr==0:21.4% lr1-8:54.9% lr9-32:18.8% lr>32:4.9%
+    K=  8: cmds= 277036 ( 63.6% saved) | inlined= 483519 (63.6% of matches) | tok=0.6548 B/B (+0.0542 B/B) | lr==0:18.1% lr1-8:51.8% lr9-32:21.5% lr>32:8.6%
+    K= 12: cmds= 204095 ( 73.2% saved) | inlined= 557269 (73.3% of matches) | tok=0.7199 B/B (+0.1193 B/B) | lr==0:17.9% lr1-8:51.5% lr9-32:19.6% lr>32:11.0%
+    K= 16: cmds= 166839 ( 78.1% saved) | inlined= 595210 (78.3% of matches) | tok=0.7761 B/B (+0.1755 B/B) | lr==0:19.6% lr1-8:55.3% lr9-32:15.3% lr>32:9.7%
+    K=258: cmds= 127162 ( 83.3% saved) | inlined= 633265 (83.3% of matches) | tok=0.9486 B/B (+0.3480 B/B) | lr==0:20.4% lr1-8:64.4% lr9-32:13.5% lr>32:1.8%
+  [DIAG] PPL lit_dirty_64B_lines=90.0% (101215/112469) | dist>=32:85.6% len<=32:98.9% both:84.7% dist==1:0.5% overlap:0.8% lr==0:33.7% same_dist:10.0%
+  [LEN ALL/CONC]: 3=17.4%/15.7% 4=20.0%/16.1% 5=15.4%/11.9% 6=11.0%/8.7% 7-8=13.5%/11.2% 9-16=17.2%/14.7% 17-32=4.5%/4.0% 33+=1.1%/1.0% 
+
+--- [cg_binary-8 | chunk=1024 KiB | n_chunks=4 | C0=28.0% | spec=5.76 MiB | last_chunk=15.0% of spec] ---
+  [DAC-64K] collapsed=3/3 (6A=3/3) | cov=82.64% (pre=17.36%, p0=82.64%, p1-8=0.00%, p9-16=0.00%, p17-32=0.00%, p33-64=0.00%, p65-128=0.00%) | ascii=100.0% | avg_|P|=0.0 max_|P|=0
+           pre_tok=0.0967 B/B (cmds=102700, rewinds=13) | trans_dac=0 trans_6a=3 recomp_scans=0 upg=0 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=3
+           DAC offs=[393296, 327854, 327690]
+  [DAC-160K] collapsed=3/3 (6A=3/3) | cov=81.05% (pre=18.95%, p0=81.05%, p1-8=0.00%, p9-16=0.00%, p17-32=0.00%, p33-64=0.00%, p65-128=0.00%) | ascii=100.0% | avg_|P|=0.0 max_|P|=0
+           pre_tok=0.1053 B/B (cmds=111599, rewinds=4) | trans_dac=0 trans_6a=3 recomp_scans=0 upg=0 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=3
+           DAC offs=[490600, 327047, 327048]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=630613, lits=1055050 B, tok=0.5922 B/B
+    K=  3: cmds= 533033 ( 15.5% saved) | inlined=  97579 (15.5% of matches) | tok=0.5760 B/B (-0.0162 B/B) | lr==0:30.9% lr1-8:63.2% lr9-32:5.6% lr>32:0.3%
+    K=  4: cmds= 411143 ( 34.8% saved) | inlined= 219486 (34.8% of matches) | tok=0.5760 B/B (-0.0161 B/B) | lr==0:26.4% lr1-8:59.5% lr9-32:12.8% lr>32:1.4%
+    K=  6: cmds= 247864 ( 60.7% saved) | inlined= 382791 (60.7% of matches) | tok=0.6144 B/B (+0.0222 B/B) | lr==0:21.0% lr1-8:48.9% lr9-32:21.8% lr>32:8.3%
+    K=  8: cmds= 166508 ( 73.6% saved) | inlined= 464266 (73.6% of matches) | tok=0.6600 B/B (+0.0678 B/B) | lr==0:16.8% lr1-8:42.2% lr9-32:25.5% lr>32:15.6%
+    K= 12: cmds=  97986 ( 84.5% saved) | inlined= 533736 (84.6% of matches) | tok=0.7327 B/B (+0.1405 B/B) | lr==0:16.5% lr1-8:36.6% lr9-32:24.6% lr>32:22.3%
+    K= 16: cmds=  64967 ( 89.7% saved) | inlined= 567493 (90.0% of matches) | tok=0.7924 B/B (+0.2002 B/B) | lr==0:20.3% lr1-8:38.6% lr9-32:17.5% lr>32:23.6%
+    K=258: cmds=  29560 ( 95.3% saved) | inlined= 601151 (95.3% of matches) | tok=0.9705 B/B (+0.3783 B/B) | lr==0:23.7% lr1-8:54.8% lr9-32:13.1% lr>32:8.4%
+  [DIAG] PPL lit_dirty_64B_lines=89.5% (84456/94396) | dist>=32:86.0% len<=32:98.8% both:85.1% dist==1:0.5% overlap:0.8% lr==0:33.8% same_dist:9.8%
+  [LEN ALL/CONC]: 3=16.0%/15.5% 4=20.0%/19.3% 5=15.6%/15.1% 6=11.3%/10.8% 7-8=13.7%/12.9% 9-16=17.7%/16.4% 17-32=4.6%/4.3% 33+=1.2%/1.1% 
+========================================================================
+CORPUS: source-small (gz=238727 B, raw=860160 B, ratio=3.603x, blocks=5)
+========================================================================
+
+--- [source-small | chunk=64 KiB | n_chunks=2 | C0=50.3% | spec=0.41 MiB | last_chunk=100.0% of spec] ---
+  [DAC-64K] collapsed=1/1 (6A=0/1) | cov=8.04% (pre=91.96%, p0=0.00%, p1-8=0.00%, p9-16=0.00%, p17-32=0.00%, p33-64=0.00%, p65-128=8.04%) | ascii=100.0% | avg_|P|=125.0 max_|P|=125
+           pre_tok=0.4190 B/B (cmds=39427, rewinds=5) | trans_dac=1 trans_6a=0 recomp_scans=0 upg=0 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=1
+           DAC tainted=29.46% of DAC bytes | top8_cov=86.2% | top16_cov=90.4% | offs=[393437]
+  [DAC-160K] collapsed=0/1 (6A=0/1) | cov=0.00% (pre=100.00%, p0=0.00%, p1-8=0.00%, p9-16=0.00%, p17-32=0.00%, p33-64=0.00%, p65-128=0.00%) | ascii=0.0% | avg_|P|=0.0 max_|P|=0
+           pre_tok=0.4417 B/B (cmds=41595, rewinds=2) | trans_dac=0 trans_6a=0 recomp_scans=0 upg=0 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=0
+           DAC offs=[]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=41595, lits=22584 B, tok=0.4417 B/B
+    K=  3: cmds=  40511 (  2.6% saved) | inlined=   1084 (2.6% of matches) | tok=0.4391 B/B (-0.0025 B/B) | lr==0:70.2% lr1-8:29.2% lr9-32:0.6% lr>32:0.0%
+    K=  4: cmds=  39184 (  5.8% saved) | inlined=   2411 (5.8% of matches) | tok=0.4391 B/B (-0.0025 B/B) | lr==0:68.6% lr1-8:30.5% lr9-32:0.9% lr>32:0.0%
+    K=  6: cmds=  37754 (  9.2% saved) | inlined=   3841 (9.2% of matches) | tok=0.4437 B/B (+0.0021 B/B) | lr==0:66.7% lr1-8:31.3% lr9-32:1.9% lr>32:0.1%
+    K=  8: cmds=  37163 ( 10.7% saved) | inlined=   4432 (10.7% of matches) | tok=0.4484 B/B (+0.0067 B/B) | lr==0:66.1% lr1-8:31.2% lr9-32:2.6% lr>32:0.1%
+    K= 12: cmds=  36631 ( 11.9% saved) | inlined=   4964 (11.9% of matches) | tok=0.4561 B/B (+0.0145 B/B) | lr==0:65.4% lr1-8:30.7% lr9-32:3.8% lr>32:0.1%
+    K= 16: cmds=  36482 ( 12.3% saved) | inlined=   5113 (12.3% of matches) | tok=0.4598 B/B (+0.0181 B/B) | lr==0:65.2% lr1-8:30.5% lr9-32:4.1% lr>32:0.1%
+    K=258: cmds=  36120 ( 13.2% saved) | inlined=   5478 (13.2% of matches) | tok=0.5114 B/B (+0.0698 B/B) | lr==0:65.0% lr1-8:30.2% lr9-32:4.3% lr>32:0.5%
+  [DIAG] PPL lit_dirty_64B_lines=74.3% (4966/6685) | dist>=32:96.6% len<=32:97.4% both:94.2% dist==1:0.8% overlap:0.8% lr==0:71.4% same_dist:0.8%
+  [LEN ALL/CONC]: 3=7.2%/2.6% 4=15.0%/3.2% 5=15.4%/2.1% 6=12.9%/1.3% 7-8=18.2%/1.4% 9-16=21.7%/1.6% 17-32=7.1%/0.5% 33+=2.6%/0.3% 
+
+--- [source-small | chunk=128 KiB | n_chunks=2 | C0=71.5% | spec=0.23 MiB | last_chunk=100.0% of spec] ---
+  [DAC-64K] collapsed=0/1 (6A=0/1) | cov=0.00% (pre=100.00%, p0=0.00%, p1-8=0.00%, p9-16=0.00%, p17-32=0.00%, p33-64=0.00%, p65-128=0.00%) | ascii=0.0% | avg_|P|=0.0 max_|P|=0
+           pre_tok=0.3665 B/B (cmds=19512, rewinds=3) | trans_dac=0 trans_6a=0 recomp_scans=0 upg=0 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=0
+           DAC offs=[]
+  [DAC-160K] collapsed=0/1 (6A=0/1) | cov=0.00% (pre=100.00%, p0=0.00%, p1-8=0.00%, p9-16=0.00%, p17-32=0.00%, p33-64=0.00%, p65-128=0.00%) | ascii=0.0% | avg_|P|=0.0 max_|P|=0
+           pre_tok=0.3665 B/B (cmds=19512, rewinds=1) | trans_dac=0 trans_6a=0 recomp_scans=0 upg=0 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=0
+           DAC offs=[]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=19512, lits=11900 B, tok=0.3665 B/B
+    K=  3: cmds=  18772 (  3.8% saved) | inlined=    740 (3.8% of matches) | tok=0.3635 B/B (-0.0030 B/B) | lr==0:68.3% lr1-8:30.9% lr9-32:0.8% lr>32:0.0%
+    K=  4: cmds=  17918 (  8.2% saved) | inlined=   1594 (8.2% of matches) | tok=0.3635 B/B (-0.0030 B/B) | lr==0:66.1% lr1-8:32.5% lr9-32:1.4% lr>32:0.0%
+    K=  6: cmds=  17051 ( 12.6% saved) | inlined=   2461 (12.6% of matches) | tok=0.3684 B/B (+0.0019 B/B) | lr==0:63.6% lr1-8:33.7% lr9-32:2.7% lr>32:0.1%
+    K=  8: cmds=  16648 ( 14.7% saved) | inlined=   2864 (14.7% of matches) | tok=0.3740 B/B (+0.0074 B/B) | lr==0:62.4% lr1-8:33.6% lr9-32:3.9% lr>32:0.1%
+    K= 12: cmds=  16329 ( 16.3% saved) | inlined=   3183 (16.3% of matches) | tok=0.3821 B/B (+0.0156 B/B) | lr==0:61.4% lr1-8:32.9% lr9-32:5.5% lr>32:0.2%
+    K= 16: cmds=  16248 ( 16.7% saved) | inlined=   3264 (16.7% of matches) | tok=0.3855 B/B (+0.0190 B/B) | lr==0:61.1% lr1-8:32.8% lr9-32:5.8% lr>32:0.2%
+    K=258: cmds=  16149 ( 17.2% saved) | inlined=   3364 (17.2% of matches) | tok=0.4211 B/B (+0.0545 B/B) | lr==0:60.9% lr1-8:32.7% lr9-32:6.0% lr>32:0.3%
+  [DIAG] PPL lit_dirty_64B_lines=64.3% (2467/3835) | dist>=32:94.8% len<=32:95.3% both:90.4% dist==1:1.4% overlap:1.6% lr==0:70.0% same_dist:1.3%
+  [LEN ALL/CONC]: 3=8.3%/3.8% 4=14.9%/4.4% 5=13.4%/2.8% 6=10.1%/1.7% 7-8=14.5%/2.1% 9-16=22.3%/2.1% 17-32=11.8%/0.3% 33+=4.7%/0.2% 
+========================================================================
+CORPUS: cal_wd-2 (gz=276331 B, raw=1958817 B, ratio=7.089x, blocks=15)
+========================================================================
+
+--- [cal_wd-2 | chunk=64 KiB | n_chunks=4 | C0=31.2% | spec=1.29 MiB | last_chunk=18.7% of spec] ---
+  [DAC-64K] collapsed=3/3 (6A=0/3) | cov=56.22% (pre=43.78%, p0=0.00%, p1-8=0.00%, p9-16=0.00%, p17-32=0.00%, p33-64=17.11%, p65-128=39.11%) | ascii=100.0% | avg_|P|=86.0 max_|P|=112
+           pre_tok=0.1064 B/B (cmds=23200, rewinds=6) | trans_dac=3 trans_6a=0 recomp_scans=1 upg=0 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=3
+           DAC tainted=34.92% of DAC bytes | top8_cov=45.5% | top16_cov=69.1% | offs=[328029, 196660, 65553]
+  [DAC-160K] collapsed=3/3 (6A=0/3) | cov=39.34% (pre=60.66%, p0=0.00%, p1-8=0.00%, p9-16=0.00%, p17-32=0.00%, p33-64=17.17%, p65-128=22.17%) | ascii=100.0% | avg_|P|=60.5 max_|P|=67
+           pre_tok=0.1398 B/B (cmds=29808, rewinds=2) | trans_dac=3 trans_6a=0 recomp_scans=0 upg=0 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=3
+           DAC tainted=33.58% of DAC bytes | top8_cov=48.0% | top16_cov=71.7% | offs=[327257, 327127, 163546]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=48378, lits=116077 B, tok=0.2296 B/B
+    K=  3: cmds=  39904 ( 17.5% saved) | inlined=   8474 (17.5% of matches) | tok=0.2233 B/B (-0.0063 B/B) | lr==0:48.2% lr1-8:39.8% lr9-32:9.4% lr>32:2.7%
+    K=  4: cmds=  35407 ( 26.8% saved) | inlined=  12971 (26.8% of matches) | tok=0.2233 B/B (-0.0063 B/B) | lr==0:49.8% lr1-8:37.4% lr9-32:5.5% lr>32:7.3%
+    K=  6: cmds=  30787 ( 36.4% saved) | inlined=  17591 (36.4% of matches) | tok=0.2281 B/B (-0.0015 B/B) | lr==0:46.1% lr1-8:36.5% lr9-32:7.7% lr>32:9.7%
+    K=  8: cmds=  29223 ( 39.6% saved) | inlined=  19155 (39.6% of matches) | tok=0.2319 B/B (+0.0023 B/B) | lr==0:43.5% lr1-8:37.6% lr9-32:8.2% lr>32:10.8%
+    K= 12: cmds=  27606 ( 42.9% saved) | inlined=  20772 (42.9% of matches) | tok=0.2400 B/B (+0.0103 B/B) | lr==0:43.8% lr1-8:35.9% lr9-32:7.9% lr>32:12.5%
+    K= 16: cmds=  27226 ( 43.7% saved) | inlined=  21153 (43.7% of matches) | tok=0.2428 B/B (+0.0132 B/B) | lr==0:43.8% lr1-8:35.8% lr9-32:7.7% lr>32:12.8%
+    K=258: cmds=  26630 ( 45.0% saved) | inlined=  21755 (45.0% of matches) | tok=0.2538 B/B (+0.0241 B/B) | lr==0:43.6% lr1-8:35.7% lr9-32:7.2% lr>32:13.4%
+  [DIAG] PPL lit_dirty_64B_lines=56.4% (11878/21068) | dist>=32:92.4% len<=32:79.2% both:71.6% dist==1:0.1% overlap:0.2% lr==0:46.3% same_dist:4.2%
+  [LEN ALL/CONC]: 3=19.1%/17.5% 4=11.9%/9.3% 5=9.3%/5.9% 6=5.6%/3.7% 7-8=5.4%/3.2% 9-16=14.5%/4.1% 17-32=13.3%/1.0% 33+=20.8%/0.3% 
+
+--- [cal_wd-2 | chunk=128 KiB | n_chunks=3 | C0=52.5% | spec=0.89 MiB | last_chunk=0.6% of spec] ---
+  [DAC-64K] collapsed=1/2 (6A=0/2) | cov=64.15% (pre=35.85%, p0=0.00%, p1-8=0.00%, p9-16=0.00%, p17-32=11.27%, p33-64=0.00%, p65-128=52.88%) | ascii=100.0% | avg_|P|=80.2 max_|P|=93
+           pre_tok=0.0858 B/B (cmds=12362, rewinds=4) | trans_dac=1 trans_6a=0 recomp_scans=2 upg=1 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=2
+           DAC tainted=32.38% of DAC bytes | top8_cov=48.8% | top16_cov=71.8% | offs=[327716]
+  [DAC-160K] collapsed=1/2 (6A=0/2) | cov=64.22% (pre=35.78%, p0=0.00%, p1-8=0.00%, p9-16=0.00%, p17-32=11.33%, p33-64=0.00%, p65-128=52.89%) | ascii=100.0% | avg_|P|=80.1 max_|P|=93
+           pre_tok=0.0855 B/B (cmds=12302, rewinds=1) | trans_dac=1 trans_6a=0 recomp_scans=2 upg=1 to_6a=0 | traps=0 (dead=0 remap=0 fb=0) epochs=2
+           DAC tainted=32.35% of DAC bytes | top8_cov=48.8% | top16_cov=71.8% | offs=[327086]
+  [CCIR Concrete Short-Match Coalescing (ALL spec chunks, fresh-compatible)]:
+    Baseline M3a: cmds=33073, lits=82231 B, tok=0.2308 B/B
+    K=  3: cmds=  26952 ( 18.5% saved) | inlined=   6121 (18.5% of matches) | tok=0.2242 B/B (-0.0066 B/B) | lr==0:48.2% lr1-8:38.8% lr9-32:10.3% lr>32:2.7%
+    K=  4: cmds=  23576 ( 28.7% saved) | inlined=   9497 (28.7% of matches) | tok=0.2242 B/B (-0.0066 B/B) | lr==0:50.3% lr1-8:35.9% lr9-32:5.5% lr>32:8.3%
+    K=  6: cmds=  20806 ( 37.1% saved) | inlined=  12267 (37.1% of matches) | tok=0.2283 B/B (-0.0025 B/B) | lr==0:47.2% lr1-8:35.0% lr9-32:7.0% lr>32:10.7%
+    K=  8: cmds=  19800 ( 40.1% saved) | inlined=  13273 (40.1% of matches) | tok=0.2319 B/B (+0.0011 B/B) | lr==0:44.4% lr1-8:36.5% lr9-32:7.3% lr>32:11.7%
+    K= 12: cmds=  18807 ( 43.1% saved) | inlined=  14266 (43.1% of matches) | tok=0.2390 B/B (+0.0082 B/B) | lr==0:44.8% lr1-8:35.0% lr9-32:6.8% lr>32:13.4%
+    K= 16: cmds=  18581 ( 43.8% saved) | inlined=  14492 (43.8% of matches) | tok=0.2415 B/B (+0.0107 B/B) | lr==0:44.8% lr1-8:35.0% lr9-32:6.5% lr>32:13.7%
+    K=258: cmds=  18251 ( 44.8% saved) | inlined=  14827 (44.8% of matches) | tok=0.2505 B/B (+0.0197 B/B) | lr==0:44.7% lr1-8:35.0% lr9-32:6.1% lr>32:14.1%
+  [DIAG] PPL lit_dirty_64B_lines=57.4% (8332/14525) | dist>=32:92.5% len<=32:77.5% both:70.0% dist==1:0.1% overlap:0.2% lr==0:46.3% same_dist:3.8%
+  [LEN ALL/CONC]: 3=19.9%/18.5% 4=12.6%/10.2% 5=8.9%/5.2% 6=5.0%/3.2% 7-8=5.3%/3.0% 9-16=13.6%/3.7% 17-32=12.2%/0.8% 33+=22.5%/0.3% 
+
+Wrote cal_enum_results.json successfully (all byte-exact assertions passed!).

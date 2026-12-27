@@ -1,0 +1,68 @@
+=== CONSTRUCTOR-FIRST CFAR v2 FORECAST (config = s64k_c512k_bf, t=4) ===
+
+Corpus           CB Mode   |  Dir1T  W3obs  W5obs  W5mod | IBP/DIOP |    vsW3    vsW5   AlgoΔ | Gap/1T |  ColdW
+---------------------------------------------------------------------------------------------------------------
+cg_wd-16       128K stream |   5.83  13.87  13.29  13.22 |    12.03 |  -13.3%   -9.5%   -9.0% |  2.06x |  1.085
+cg_wd-16       128K fresh  |   5.83  12.85  12.85  13.22 |    12.17 |   -5.3%   -5.3%   -7.9% |  2.09x |  1.197
+cg_wd-16       256K stream |   5.83    -      -    12.54 |     9.96 |     -       -    -20.5% |  1.71x |  1.023
+cg_wd-16       256K fresh  |   5.83    -      -    12.54 |    10.12 |     -       -    -19.3% |  1.74x |  1.125
+cg_wd-16       512K stream |   5.83    -      -    11.57 |     8.79 |     -       -    -24.0% |  1.51x |  1.014
+cg_wd-16       512K fresh  |   5.83    -      -    11.57 |     8.90 |     -       -    -23.1% |  1.53x |  1.116
+cg_wd-16      1024K stream |   5.83  12.83  10.70   9.98 |     7.59 |  -40.8%  -29.0%  -24.0% |  1.30x |  1.007
+cg_wd-16      1024K fresh  |   5.83  11.81  11.81   9.98 |     7.65 |  -35.2%  -35.2%  -23.4% |  1.31x |  1.068
+cg_source-8    128K stream |   6.17  21.29  20.87  17.33 |    15.16 |  -28.8%  -27.4%  -12.5% |  2.46x |  1.085
+cg_source-8    128K fresh  |   6.17  20.27  20.27  17.33 |    15.30 |  -24.5%  -24.5%  -11.7% |  2.48x |  1.210
+cg_source-8    256K stream |   6.17    -      -    14.86 |    12.05 |     -       -    -18.9% |  1.95x |  1.050
+cg_source-8    256K fresh  |   6.17    -      -    14.86 |    12.19 |     -       -    -18.0% |  1.97x |  1.151
+cg_source-8    512K stream |   6.17    -      -    12.50 |    10.20 |     -       -    -18.4% |  1.65x |  1.021
+cg_source-8    512K fresh  |   6.17    -      -    12.50 |    10.33 |     -       -    -17.4% |  1.67x |  1.098
+cg_source-8   1024K stream |   6.17  15.08  10.52   8.90 |     8.23 |  -45.4%  -21.7%   -7.5% |  1.33x |  1.014
+cg_source-8   1024K fresh  |   6.17  14.06  14.06   8.90 |     8.28 |  -41.1%  -41.1%   -6.9% |  1.34x |  1.062
+cg_binary-8    128K stream |  14.06  39.84  38.45  31.10 |    31.33 |  -21.4%  -18.5%   +0.7% |  2.23x |  1.480
+cg_binary-8    128K fresh  |  14.06  38.82  38.82  31.10 |    31.44 |  -19.0%  -19.0%   +1.1% |  2.24x |  1.616
+cg_binary-8    256K stream |  14.06    -      -    25.82 |    26.00 |     -       -     +0.7% |  1.85x |  1.340
+cg_binary-8    256K fresh  |  14.06    -      -    25.82 |    26.18 |     -       -     +1.4% |  1.86x |  1.459
+cg_binary-8    512K stream |  14.06    -      -    20.56 |    20.66 |     -       -     +0.4% |  1.47x |  1.164
+cg_binary-8    512K fresh  |  14.06    -      -    20.56 |    20.90 |     -       -     +1.6% |  1.49x |  1.246
+cg_binary-8   1024K stream |  14.06  30.27  20.43  17.24 |    17.29 |  -42.9%  -15.4%   +0.3% |  1.23x |  1.070
+cg_binary-8   1024K fresh  |  14.06  29.25  29.25  17.24 |    17.52 |  -40.1%  -40.1%   +1.6% |  1.25x |  1.153
+source-small    64K stream |  10.57    -      -    28.41 |    28.90 |     -       -     +1.7% |  2.73x |  1.208
+source-small    64K fresh  |  10.57    -      -    28.41 |    28.91 |     -       -     +1.8% |  2.74x |  1.216
+source-small   128K stream |  10.57  49.01  40.85  24.69 |    24.79 |  -49.4%  -39.3%   +0.4% |  2.35x |  1.105
+source-small   128K fresh  |  10.57  47.99  47.99  24.69 |    24.82 |  -48.3%  -48.3%   +0.5% |  2.35x |  1.201
+cal_wd-2        64K stream |   5.46    -      -    15.07 |    14.62 |     -       -     -3.0% |  2.68x |  1.073
+cal_wd-2        64K fresh  |   5.46    -      -    15.07 |    14.75 |     -       -     -2.2% |  2.70x |  1.220
+cal_wd-2       128K stream |   5.46  15.42  13.48  12.50 |    11.76 |  -23.7%  -12.8%   -5.9% |  2.16x |  1.041
+cal_wd-2       128K fresh  |   5.46  14.40  14.40  12.50 |    11.84 |  -17.8%  -17.8%   -5.3% |  2.17x |  1.109
+
+=== STAGE-BY-STAGE BREAKDOWN AT 1024 KiB (cg_wd-16, cg_source-8, cg_binary-8) & 128 KiB (small) ===
+
+cg_wd-16 (1024K, stream): TOTAL = 126.81M Ir (7.59 Ir/B)
+  C0_direct=40.21M | PA(p1+p2)=6.27M | census+enc=1.13M | PB_p1=47.95M | PB_p2_lut=15.13M | compact=1.48M | PC_p1=0.00M | DIOP_copy=0.00M | blks=5.47M | finder+par=9.17M
+
+cg_wd-16 (1024K, fresh): TOTAL = 127.78M Ir (7.65 Ir/B)
+  C0_direct=40.21M | PA(p1+p2)=6.27M | census+enc=1.13M | PB_p1=47.95M | PB_p2_lut=15.74M | compact=1.48M | PC_p1=0.00M | DIOP_copy=0.36M | blks=5.47M | finder+par=9.17M
+
+cg_source-8 (1024K, stream): TOTAL = 69.05M Ir (8.23 Ir/B)
+  C0_direct=40.72M | PA(p1+p2)=7.13M | census+enc=0.70M | PB_p1=7.91M | PB_p2_lut=4.57M | compact=0.16M | PC_p1=0.00M | DIOP_copy=0.00M | blks=0.28M | finder+par=7.57M
+
+cg_source-8 (1024K, fresh): TOTAL = 69.46M Ir (8.28 Ir/B)
+  C0_direct=40.72M | PA(p1+p2)=7.13M | census+enc=0.70M | PB_p1=7.91M | PB_p2_lut=4.84M | compact=0.16M | PC_p1=0.00M | DIOP_copy=0.14M | blks=0.28M | finder+par=7.57M
+
+cg_binary-8 (1024K, stream): TOTAL = 145.01M Ir (17.29 Ir/B)
+  C0_direct=34.43M | PA(p1+p2)=28.33M | census+enc=0.37M | PB_p1=0.00M | PB_p2_lut=0.00M | compact=0.00M | PC_p1=68.22M | DIOP_copy=0.00M | blks=2.19M | finder+par=11.46M
+
+cg_binary-8 (1024K, fresh): TOTAL = 147.01M Ir (17.52 Ir/B)
+  C0_direct=34.43M | PA(p1+p2)=28.33M | census+enc=0.37M | PB_p1=0.00M | PB_p2_lut=0.00M | compact=0.00M | PC_p1=68.22M | DIOP_copy=1.99M | blks=2.19M | finder+par=11.46M
+
+source-small (128K, stream): TOTAL = 21.32M Ir (24.79 Ir/B)
+  C0_direct=6.77M | PA(p1+p2)=4.90M | census+enc=0.08M | PB_p1=0.00M | PB_p2_lut=0.00M | compact=0.00M | PC_p1=0.00M | DIOP_copy=0.00M | blks=0.06M | finder+par=9.50M
+
+source-small (128K, fresh): TOTAL = 21.35M Ir (24.82 Ir/B)
+  C0_direct=6.77M | PA(p1+p2)=4.90M | census+enc=0.08M | PB_p1=0.00M | PB_p2_lut=0.00M | compact=0.00M | PC_p1=0.00M | DIOP_copy=0.03M | blks=0.06M | finder+par=9.50M
+
+cal_wd-2 (128K, stream): TOTAL = 23.04M Ir (11.76 Ir/B)
+  C0_direct=5.21M | PA(p1+p2)=4.29M | census+enc=0.57M | PB_p1=3.32M | PB_p2_lut=1.90M | compact=0.08M | PC_p1=0.00M | DIOP_copy=0.00M | blks=0.18M | finder+par=7.49M
+
+cal_wd-2 (128K, fresh): TOTAL = 23.19M Ir (11.84 Ir/B)
+  C0_direct=5.21M | PA(p1+p2)=4.29M | census+enc=0.57M | PB_p1=3.32M | PB_p2_lut=2.01M | compact=0.08M | PC_p1=0.00M | DIOP_copy=0.05M | blks=0.18M | finder+par=7.49M

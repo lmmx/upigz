@@ -1,0 +1,257 @@
+=== CORPUS: cg_wd-16.json.gz (gz=2399093 B, raw=16706190 B, blocks=451) ===
+  [chunk=128 KiB | n_chunks=18 | spec_chunks=17 | C0_raw=1029280 B (6.2%) | spec_raw=15676910 B (93.8%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=38.8% ghost_u8=61.2% direct_conc=0.0% | collapsed=17/17 (avg_off=357531B, avg_K0=87.0, K_wt=78.2, K_end=30.5) extinct=0/17
+      prefix: cmds=218423 lits=514435 u16_rewinds=77 | segs=35 (ghost_segs=18) scans=238 dead_col=1 evac_col=0 evac_32k=0 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:40.4% >64:59.6% | ghost_density=31.8%
+      32B-blocks: zero=7.7% <=4:1.9% <=8:1.5% <=16:5.1% <=32:39.9% <=64:25.4% gen256:18.5% | peak_tok=209082B peak_gbuf=921417B
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=38.8% ghost_u8=61.2% direct_conc=0.0% | collapsed=17/17 (avg_off=357531B, avg_K0=87.0, K_wt=53.1, K_end=30.5) extinct=0/17
+      prefix: cmds=218423 lits=514435 u16_rewinds=77 | segs=54 (ghost_segs=37) scans=291 dead_col=1 evac_col=0 evac_32k=19 recomp=19 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:2.7% <=32:33.6% <=64:43.9% >64:19.9% | ghost_density=31.8%
+      32B-blocks: zero=7.7% <=4:2.3% <=8:5.6% <=16:17.1% <=32:38.3% <=64:20.0% gen256:9.0% | peak_tok=209082B peak_gbuf=950082B
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=7.12% (1116890B, 48367cmds) | K_tail=1158.1/ch heap_pk=3513 | S3: hops=472216 (intra=35593) merges=14928 blk_vis=14038/33571 (41.8%) cmds_scan=27.67% (148572) pages4k=90.6% (481/531) | anchor_mem=23709B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=7.14% (1119567B, 48479cmds) | K_tail=1156.6/ch heap_pk=3506 | S3: hops=471609 (intra=87560) merges=14914 blk_vis=9343/16790 (55.6%) cmds_scan=38.58% (207187) pages4k=90.6% (481/531) | anchor_mem=11863B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=14.25% (2233979B, 90831cmds) | K_tail=451.7/ch heap_pk=2272 | S3: hops=357820 (intra=25485) merges=5253 blk_vis=11941/33571 (35.6%) cmds_scan=23.04% (123744) pages4k=82.7% (439/531) | anchor_mem=23709B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=14.28% (2238344B, 90943cmds) | K_tail=450.4/ch heap_pk=2272 | S3: hops=357476 (intra=66811) merges=5231 blk_vis=8137/16790 (48.5%) cmds_scan=32.86% (176474) pages4k=82.7% (439/531) | anchor_mem=11863B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=14.34% (2248118B, 91199cmds) | K_tail=445.1/ch heap_pk=2226 | S3: hops=356605 (intra=114123) merges=5146 blk_vis=5109/8399 (60.8%) cmds_scan=44.14% (237042) pages4k=82.5% (438/531) | anchor_mem=5940B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=28.47% (4462991B, 162719cmds) | K_tail=153.7/ch heap_pk=1324 | S3: hops=247497 (intra=15349) merges=1302 blk_vis=9425/33571 (28.1%) cmds_scan=17.96% (96444) pages4k=69.5% (369/531) | anchor_mem=23709B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=28.52% (4471132B, 162847cmds) | K_tail=153.5/ch heap_pk=1321 | S3: hops=246650 (intra=40813) merges=1301 blk_vis=6507/16790 (38.8%) cmds_scan=25.92% (139206) pages4k=69.3% (368/531) | anchor_mem=11863B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=28.61% (4485695B, 163071cmds) | K_tail=153.5/ch heap_pk=1321 | S3: hops=245859 (intra=72452) merges=1301 blk_vis=4148/8399 (49.4%) cmds_scan=35.34% (189793) pages4k=69.3% (368/531) | anchor_mem=5940B
+  [chunk=256 KiB | n_chunks=10 | spec_chunks=9 | C0_raw=1888063 B (11.3%) | spec_raw=14818127 B (88.7%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=8.8% ghost_u8=91.2% direct_conc=0.0% | collapsed=8/9 (avg_off=161591B, avg_K0=73.1, K_wt=74.2, K_end=14.6) extinct=0/9
+      prefix: cmds=62337 lits=114193 u16_rewinds=13 | segs=17 (ghost_segs=8) scans=44 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:21.4% >64:78.6% | ghost_density=29.2%
+      32B-blocks: zero=8.4% <=4:1.5% <=8:0.5% <=16:11.6% <=32:40.5% <=64:33.2% gen256:4.2% | peak_tok=79226B peak_gbuf=2282149B
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=8.8% ghost_u8=91.2% direct_conc=0.0% | collapsed=8/9 (avg_off=161591B, avg_K0=73.1, K_wt=37.3, K_end=14.6) extinct=0/9
+      prefix: cmds=62337 lits=114193 u16_rewinds=13 | segs=31 (ghost_segs=22) scans=127 dead_col=0 evac_col=0 evac_32k=14 recomp=14 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:21.6% <=32:35.9% <=64:31.2% >64:11.3% | ghost_density=29.2%
+      32B-blocks: zero=8.5% <=4:5.3% <=8:9.6% <=16:23.1% <=32:34.2% <=64:17.1% gen256:2.1% | peak_tok=79226B peak_gbuf=2347685B
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=3.60% (534121B, 22932cmds) | K_tail=1145.7/ch heap_pk=3295 | S3: hops=459895 (intra=42856) merges=7933 blk_vis=11922/31660 (37.7%) cmds_scan=24.62% (124681) pages4k=94.4% (471/499) | anchor_mem=42225B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=3.61% (534408B, 22948cmds) | K_tail=1142.0/ch heap_pk=3295 | S3: hops=459861 (intra=119895) merges=7900 blk_vis=8131/15832 (51.4%) cmds_scan=34.95% (177027) pages4k=94.4% (471/499) | anchor_mem=21121B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=7.16% (1061088B, 44148cmds) | K_tail=512.8/ch heap_pk=1626 | S3: hops=399081 (intra=39261) merges=3257 blk_vis=10863/31660 (34.3%) cmds_scan=22.15% (112173) pages4k=90.4% (451/499) | anchor_mem=42225B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=7.17% (1061988B, 44196cmds) | K_tail=512.8/ch heap_pk=1626 | S3: hops=399077 (intra=111557) merges=3257 blk_vis=7519/15832 (47.5%) cmds_scan=31.92% (161692) pages4k=90.4% (451/499) | anchor_mem=21121B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=7.21% (1068633B, 44292cmds) | K_tail=511.7/ch heap_pk=1626 | S3: hops=397217 (intra=175622) merges=3250 blk_vis=4808/7918 (60.7%) cmds_scan=43.35% (219582) pages4k=90.4% (451/499) | anchor_mem=10569B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=14.24% (2110189B, 75508cmds) | K_tail=173.1/ch heap_pk=743 | S3: hops=304495 (intra=25509) merges=830 blk_vis=9621/31660 (30.4%) cmds_scan=19.37% (98128) pages4k=84.6% (422/499) | anchor_mem=42225B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=14.26% (2112538B, 75556cmds) | K_tail=173.1/ch heap_pk=743 | S3: hops=304472 (intra=77282) merges=830 blk_vis=6759/15832 (42.7%) cmds_scan=28.30% (143349) pages4k=84.6% (422/499) | anchor_mem=21121B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=14.29% (2117659B, 75652cmds) | K_tail=173.1/ch heap_pk=743 | S3: hops=304350 (intra=127307) merges=830 blk_vis=4370/7918 (55.2%) cmds_scan=38.91% (197092) pages4k=84.6% (422/499) | anchor_mem=10569B
+  [chunk=512 KiB | n_chunks=5 | spec_chunks=4 | C0_raw=3494205 B (20.9%) | spec_raw=13211985 B (79.1%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=5.7% ghost_u8=94.3% direct_conc=0.0% | collapsed=4/4 (avg_off=187660B, avg_K0=128.8, K_wt=101.9, K_end=11.0) extinct=0/4
+      prefix: cmds=28917 lits=63841 u16_rewinds=8 | segs=14 (ghost_segs=10) scans=34 dead_col=2 evac_col=4 evac_32k=4 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:0.0% >64:100.0% | ghost_density=26.6%
+      32B-blocks: zero=9.0% <=4:0.6% <=8:0.5% <=16:14.1% <=32:6.5% <=64:10.0% gen256:59.3% | peak_tok=77618B peak_gbuf=4363257B
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=5.7% ghost_u8=94.3% direct_conc=0.0% | collapsed=4/4 (avg_off=187660B, avg_K0=128.8, K_wt=29.8, K_end=11.0) extinct=0/4
+      prefix: cmds=28917 lits=63841 u16_rewinds=8 | segs=26 (ghost_segs=22) scans=111 dead_col=2 evac_col=4 evac_32k=16 recomp=12 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:4.7% <=16:41.6% <=32:25.9% <=64:17.2% >64:10.6% | ghost_density=26.6%
+      32B-blocks: zero=9.0% <=4:11.2% <=8:22.1% <=16:27.1% <=32:19.1% <=64:6.7% gen256:4.9% | peak_tok=77618B peak_gbuf=4461561B
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=2.00% (264500B, 10537cmds) | K_tail=1060.5/ch heap_pk=1645 | S3: hops=352229 (intra=31692) merges=3073 blk_vis=8817/27535 (32.0%) cmds_scan=20.52% (90407) pages4k=94.7% (408/431) | anchor_mem=82617B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=2.00% (264862B, 10553cmds) | K_tail=1060.5/ch heap_pk=1645 | S3: hops=352227 (intra=96485) merges=3073 blk_vis=6095/13768 (44.3%) cmds_scan=29.95% (131926) pages4k=94.7% (408/431) | anchor_mem=41316B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=3.98% (525474B, 18361cmds) | K_tail=641.2/ch heap_pk=1219 | S3: hops=312183 (intra=27936) merges=1733 blk_vis=8415/27535 (30.6%) cmds_scan=19.48% (85808) pages4k=92.8% (400/431) | anchor_mem=82617B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=3.99% (527027B, 18393cmds) | K_tail=639.8/ch heap_pk=1219 | S3: hops=311959 (intra=84652) merges=1733 blk_vis=5863/13768 (42.6%) cmds_scan=28.57% (125846) pages4k=92.8% (400/431) | anchor_mem=41316B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=4.01% (529286B, 18457cmds) | K_tail=634.2/ch heap_pk=1197 | S3: hops=311709 (intra=136739) merges=1711 blk_vis=3863/6885 (56.1%) cmds_scan=39.35% (173373) pages4k=92.8% (400/431) | anchor_mem=20667B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=7.94% (1049220B, 32793cmds) | K_tail=270.0/ch heap_pk=774 | S3: hops=251937 (intra=19690) merges=595 blk_vis=7818/27535 (28.4%) cmds_scan=17.93% (78971) pages4k=89.6% (386/431) | anchor_mem=82617B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=7.95% (1049984B, 32825cmds) | K_tail=270.0/ch heap_pk=774 | S3: hops=251934 (intra=63213) merges=595 blk_vis=5506/13768 (40.0%) cmds_scan=26.57% (117057) pages4k=89.6% (386/431) | anchor_mem=41316B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=7.95% (1050734B, 32857cmds) | K_tail=270.0/ch heap_pk=774 | S3: hops=251934 (intra=105347) merges=595 blk_vis=3666/6885 (53.2%) cmds_scan=37.00% (163002) pages4k=89.6% (386/431) | anchor_mem=20667B
+  [chunk=1024 KiB | n_chunks=3 | spec_chunks=2 | C0_raw=7824710 B (46.8%) | spec_raw=8881480 B (53.2%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=5.9% ghost_u8=94.1% direct_conc=0.0% | collapsed=2/2 (avg_off=260323B, avg_K0=79.5, K_wt=82.2, K_end=10.5) extinct=0/2
+      prefix: cmds=17816 lits=41579 u16_rewinds=6 | segs=4 (ghost_segs=2) scans=19 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:0.0% >64:100.0% | ghost_density=27.0%
+      32B-blocks: zero=9.0% <=4:1.0% <=8:0.8% <=16:33.2% <=32:10.0% <=64:24.9% gen256:21.2% | peak_tok=84993B peak_gbuf=6735813B
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=5.9% ghost_u8=94.1% direct_conc=0.0% | collapsed=2/2 (avg_off=260323B, avg_K0=79.5, K_wt=25.0, K_end=10.5) extinct=0/2
+      prefix: cmds=17816 lits=41579 u16_rewinds=6 | segs=11 (ghost_segs=9) scans=57 dead_col=0 evac_col=0 evac_32k=7 recomp=7 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:32.3% <=16:24.9% <=32:10.3% <=64:23.7% >64:8.8% | ghost_density=27.0%
+      32B-blocks: zero=9.0% <=4:15.4% <=8:31.6% <=16:12.3% <=32:20.7% <=64:9.7% gen256:1.2% | peak_tok=84993B peak_gbuf=6866885B
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=1.48% (131552B, 5537cmds) | K_tail=2057.5/ch heap_pk=2575 | S3: hops=81644 (intra=11456) merges=3263 blk_vis=4625/20128 (23.0%) cmds_scan=14.45% (46535) pages4k=92.4% (291/315) | anchor_mem=120780B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=1.49% (131907B, 5553cmds) | K_tail=2057.5/ch heap_pk=2575 | S3: hops=81637 (intra=25113) merges=3263 blk_vis=3302/10064 (32.8%) cmds_scan=21.76% (70070) pages4k=92.4% (291/315) | anchor_mem=60396B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=2.96% (262754B, 11185cmds) | K_tail=657.0/ch heap_pk=1219 | S3: hops=61497 (intra=9237) merges=924 blk_vis=4323/20128 (21.5%) cmds_scan=13.35% (43006) pages4k=90.8% (286/315) | anchor_mem=120780B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=2.96% (262754B, 11185cmds) | K_tail=657.0/ch heap_pk=1219 | S3: hops=61497 (intra=21098) merges=924 blk_vis=3133/10064 (31.1%) cmds_scan=20.40% (65696) pages4k=90.8% (286/315) | anchor_mem=60396B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=2.98% (265043B, 11249cmds) | K_tail=646.0/ch heap_pk=1197 | S3: hops=61277 (intra=30018) merges=902 blk_vis=2196/5033 (43.6%) cmds_scan=29.29% (94321) pages4k=90.8% (286/315) | anchor_mem=30210B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=5.91% (525157B, 17569cmds) | K_tail=94.5/ch heap_pk=121 | S3: hops=29059 (intra=4165) merges=69 blk_vis=4039/20128 (20.1%) cmds_scan=12.34% (39730) pages4k=88.9% (280/315) | anchor_mem=120780B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=5.93% (526446B, 17585cmds) | K_tail=94.5/ch heap_pk=121 | S3: hops=29040 (intra=8748) merges=69 blk_vis=2966/10064 (29.5%) cmds_scan=19.09% (61487) pages4k=88.9% (280/315) | anchor_mem=60396B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=5.97% (530647B, 17649cmds) | K_tail=94.5/ch heap_pk=121 | S3: hops=28974 (intra=12701) merges=69 blk_vis=2099/5033 (41.7%) cmds_scan=27.80% (89528) pages4k=88.9% (280/315) | anchor_mem=30210B
+=== CORPUS: cg_source-8.tar.gz (gz=1333137 B, raw=8388608 B, blocks=23) ===
+  [chunk=128 KiB | n_chunks=8 | spec_chunks=7 | C0_raw=851165 B (10.1%) | spec_raw=7537443 B (89.9%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=36.5% ghost_u8=63.5% direct_conc=0.0% | collapsed=7/7 (avg_off=393443B, avg_K0=127.7, K_wt=120.8, K_end=39.1) extinct=0/7
+      prefix: cmds=139857 lits=87163 u16_rewinds=35 | segs=15 (ghost_segs=8) scans=46 dead_col=0 evac_col=1 evac_32k=1 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:0.0% >64:100.0% | ghost_density=19.9%
+      32B-blocks: zero=13.0% <=4:5.2% <=8:2.2% <=16:6.2% <=32:8.3% <=64:12.5% gen256:52.6% | peak_tok=122191B peak_gbuf=852877B
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=36.5% ghost_u8=63.5% direct_conc=0.0% | collapsed=7/7 (avg_off=393443B, avg_K0=127.7, K_wt=96.7, K_end=39.1) extinct=0/7
+      prefix: cmds=139857 lits=87163 u16_rewinds=35 | segs=21 (ghost_segs=14) scans=61 dead_col=0 evac_col=1 evac_32k=7 recomp=6 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:4.7% <=32:5.5% <=64:21.4% >64:68.5% | ghost_density=19.9%
+      32B-blocks: zero=13.0% <=4:6.2% <=8:4.5% <=16:7.3% <=32:14.2% <=64:15.5% gen256:39.3% | peak_tok=122191B peak_gbuf=885645B
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=6.11% (460400B, 27709cmds) | K_tail=1427.3/ch heap_pk=3058 | S3: hops=220074 (intra=22705) merges=5639 blk_vis=13761/24807 (55.5%) cmds_scan=38.69% (153556) pages4k=93.1% (364/391) | anchor_mem=42538B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=6.11% (460706B, 27741cmds) | K_tail=1425.1/ch heap_pk=3058 | S3: hops=219973 (intra=37960) merges=5628 blk_vis=8606/12406 (69.4%) cmds_scan=51.30% (203570) pages4k=93.1% (364/391) | anchor_mem=21279B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=12.20% (919784B, 52573cmds) | K_tail=672.9/ch heap_pk=2358 | S3: hops=164318 (intra=16760) merges=2285 blk_vis=12320/24807 (49.7%) cmds_scan=33.79% (134085) pages4k=86.7% (339/391) | anchor_mem=42538B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=12.21% (920437B, 52605cmds) | K_tail=672.9/ch heap_pk=2358 | S3: hops=164304 (intra=27734) merges=2285 blk_vis=7854/12406 (63.3%) cmds_scan=45.85% (181944) pages4k=86.7% (339/391) | anchor_mem=21279B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=12.27% (924647B, 52797cmds) | K_tail=669.4/ch heap_pk=2358 | S3: hops=164022 (intra=41984) merges=2269 blk_vis=4591/6205 (74.0%) cmds_scan=57.58% (228518) pages4k=86.7% (339/391) | anchor_mem=10649B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=24.36% (1836366B, 103133cmds) | K_tail=448.4/ch heap_pk=1966 | S3: hops=110826 (intra=11415) merges=1375 blk_vis=9840/24807 (39.7%) cmds_scan=26.23% (104095) pages4k=74.2% (290/391) | anchor_mem=42538B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=24.40% (1839460B, 103229cmds) | K_tail=447.9/ch heap_pk=1966 | S3: hops=110738 (intra=18366) merges=1372 blk_vis=6463/12406 (52.1%) cmds_scan=36.68% (145580) pages4k=74.2% (290/391) | anchor_mem=21279B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=24.44% (1842095B, 103357cmds) | K_tail=447.0/ch heap_pk=1966 | S3: hops=110598 (intra=28044) merges=1366 blk_vis=3850/6205 (62.0%) cmds_scan=47.22% (187413) pages4k=74.2% (290/391) | anchor_mem=10649B
+  [chunk=256 KiB | n_chunks=5 | spec_chunks=4 | C0_raw=1630854 B (19.4%) | spec_raw=6757754 B (80.6%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=25.2% ghost_u8=74.8% direct_conc=0.0% | collapsed=4/4 (avg_off=426243B, avg_K0=125.5, K_wt=125.9, K_end=27.8) extinct=0/4
+      prefix: cmds=86590 lits=51316 u16_rewinds=22 | segs=8 (ghost_segs=4) scans=28 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:0.0% >64:100.0% | ghost_density=17.3%
+      32B-blocks: zero=22.2% <=4:0.7% <=8:0.6% <=16:5.8% <=32:11.4% <=64:12.7% gen256:46.6% | peak_tok=142710B peak_gbuf=1619358B
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=25.2% ghost_u8=74.8% direct_conc=0.0% | collapsed=4/4 (avg_off=426243B, avg_K0=125.5, K_wt=68.3, K_end=27.8) extinct=0/4
+      prefix: cmds=86590 lits=51316 u16_rewinds=22 | segs=14 (ghost_segs=10) scans=44 dead_col=0 evac_col=0 evac_32k=6 recomp=6 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:15.4% <=16:2.9% <=32:16.8% <=64:27.9% >64:37.0% | ghost_density=17.3%
+      32B-blocks: zero=22.2% <=4:6.8% <=8:3.3% <=16:10.0% <=32:18.0% <=64:20.4% gen256:19.3% | peak_tok=142710B peak_gbuf=1717662B
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=3.90% (263720B, 14727cmds) | K_tail=1017.2/ch heap_pk=1313 | S3: hops=105506 (intra=16049) merges=2314 blk_vis=9667/22338 (43.3%) cmds_scan=29.39% (105019) pages4k=95.7% (336/351) | anchor_mem=67026B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=3.91% (264086B, 14743cmds) | K_tail=1017.2/ch heap_pk=1313 | S3: hops=105453 (intra=26105) merges=2314 blk_vis=6401/11170 (57.3%) cmds_scan=40.42% (144435) pages4k=95.7% (336/351) | anchor_mem=33522B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=7.77% (525038B, 29751cmds) | K_tail=418.2/ch heap_pk=675 | S3: hops=76367 (intra=10592) merges=684 blk_vis=8768/22338 (39.3%) cmds_scan=26.02% (92986) pages4k=91.5% (321/351) | anchor_mem=67026B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=7.79% (526725B, 29783cmds) | K_tail=417.0/ch heap_pk=675 | S3: hops=76290 (intra=17656) merges=680 blk_vis=5938/11170 (53.2%) cmds_scan=36.66% (131028) pages4k=91.5% (321/351) | anchor_mem=33522B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=7.82% (528698B, 29879cmds) | K_tail=413.0/ch heap_pk=660 | S3: hops=76172 (intra=25104) merges=666 blk_vis=3736/5586 (66.9%) cmds_scan=48.86% (174623) pages4k=91.5% (321/351) | anchor_mem=16770B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=15.55% (1050700B, 58791cmds) | K_tail=165.8/ch heap_pk=258 | S3: hops=51124 (intra=6759) merges=161 blk_vis=7243/22338 (32.4%) cmds_scan=20.83% (74422) pages4k=83.5% (293/351) | anchor_mem=67026B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=15.57% (1052109B, 58839cmds) | K_tail=165.5/ch heap_pk=257 | S3: hops=51111 (intra=11275) merges=161 blk_vis=5082/11170 (45.5%) cmds_scan=30.39% (108620) pages4k=83.5% (293/351) | anchor_mem=33522B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=15.60% (1054195B, 58935cmds) | K_tail=165.0/ch heap_pk=256 | S3: hops=51035 (intra=16265) merges=160 blk_vis=3291/5586 (58.9%) cmds_scan=41.77% (149256) pages4k=83.5% (293/351) | anchor_mem=16770B
+  [chunk=512 KiB | n_chunks=3 | spec_chunks=2 | C0_raw=3348517 B (39.9%) | spec_raw=5040091 B (60.1%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=11.7% ghost_u8=88.3% direct_conc=0.0% | collapsed=2/2 (avg_off=294992B, avg_K0=106.0, K_wt=117.5, K_end=21.0) extinct=0/2
+      prefix: cmds=32794 lits=19838 u16_rewinds=7 | segs=4 (ghost_segs=2) scans=9 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:0.0% >64:100.0% | ghost_density=14.3%
+      32B-blocks: zero=17.3% <=4:0.4% <=8:0.1% <=16:1.8% <=32:2.5% <=64:18.4% gen256:59.5% | peak_tok=93602B peak_gbuf=3203913B
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=11.7% ghost_u8=88.3% direct_conc=0.0% | collapsed=2/2 (avg_off=294992B, avg_K0=106.0, K_wt=51.9, K_end=21.0) extinct=0/2
+      prefix: cmds=32794 lits=19838 u16_rewinds=7 | segs=8 (ghost_segs=6) scans=26 dead_col=0 evac_col=0 evac_32k=4 recomp=4 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:52.5% <=64:32.6% >64:14.9% | ghost_density=14.3%
+      32B-blocks: zero=17.3% <=4:7.2% <=8:6.7% <=16:13.4% <=32:30.1% <=64:14.1% gen256:11.2% | peak_tok=93602B peak_gbuf=3269449B
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=2.60% (131206B, 7651cmds) | K_tail=1019.5/ch heap_pk=1067 | S3: hops=76820 (intra=10413) merges=1008 blk_vis=7604/16259 (46.8%) cmds_scan=31.39% (81647) pages4k=97.3% (248/255) | anchor_mem=97566B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=2.60% (131206B, 7651cmds) | K_tail=1019.5/ch heap_pk=1067 | S3: hops=76820 (intra=16960) merges=1008 blk_vis=5037/8130 (62.0%) cmds_scan=43.72% (113739) pages4k=97.3% (248/255) | anchor_mem=48792B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=5.21% (262605B, 14179cmds) | K_tail=608.5/ch heap_pk=675 | S3: hops=63079 (intra=8410) merges=524 blk_vis=7206/16259 (44.3%) cmds_scan=29.29% (76188) pages4k=94.5% (241/255) | anchor_mem=97566B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=5.23% (263572B, 14211cmds) | K_tail=601.0/ch heap_pk=660 | S3: hops=63043 (intra=13741) merges=510 blk_vis=4833/8130 (59.4%) cmds_scan=41.43% (107782) pages4k=94.5% (241/255) | anchor_mem=48792B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=5.24% (264248B, 14243cmds) | K_tail=600.0/ch heap_pk=658 | S3: hops=62984 (intra=19811) merges=509 blk_vis=2999/4065 (73.8%) cmds_scan=54.42% (141569) pages4k=94.5% (241/255) | anchor_mem=24402B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=10.41% (524815B, 27635cmds) | K_tail=282.5/ch heap_pk=306 | S3: hops=47355 (intra=6089) merges=175 blk_vis=6447/16259 (39.7%) cmds_scan=25.60% (66596) pages4k=89.4% (228/255) | anchor_mem=97566B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=10.44% (526189B, 27651cmds) | K_tail=282.0/ch heap_pk=306 | S3: hops=47328 (intra=10135) merges=175 blk_vis=4427/8130 (54.5%) cmds_scan=37.16% (96676) pages4k=89.4% (228/255) | anchor_mem=48792B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=10.46% (527081B, 27683cmds) | K_tail=282.0/ch heap_pk=306 | S3: hops=47309 (intra=14811) merges=175 blk_vis=2789/4065 (68.6%) cmds_scan=49.65% (129152) pages4k=89.4% (228/255) | anchor_mem=24402B
+  [chunk=1024 KiB | n_chunks=2 | spec_chunks=1 | C0_raw=6429900 B (76.7%) | spec_raw=1958708 B (23.3%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=26.8% ghost_u8=73.2% direct_conc=0.0% | collapsed=1/1 (avg_off=524411B, avg_K0=118.0, K_wt=118.0, K_end=17.0) extinct=0/1
+      prefix: cmds=26119 lits=15865 u16_rewinds=7 | segs=2 (ghost_segs=1) scans=9 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:0.0% >64:100.0% | ghost_density=13.5%
+      32B-blocks: zero=17.9% <=4:1.2% <=8:3.3% <=16:9.7% <=32:1.6% <=64:33.1% gen256:33.2% | peak_tok=120341B peak_gbuf=1467065B
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=26.8% ghost_u8=73.2% direct_conc=0.0% | collapsed=1/1 (avg_off=524411B, avg_K0=118.0, K_wt=49.4, K_end=17.0) extinct=0/1
+      prefix: cmds=26119 lits=15865 u16_rewinds=7 | segs=4 (ghost_segs=3) scans=14 dead_col=0 evac_col=0 evac_32k=2 recomp=2 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:29.5% <=64:52.2% >64:18.3% | ghost_density=13.5%
+      32B-blocks: zero=17.7% <=4:6.1% <=8:10.8% <=16:14.2% <=32:23.3% <=64:19.1% gen256:8.7% | peak_tok=120341B peak_gbuf=1532601B
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=3.36% (65829B, 3648cmds) | K_tail=1067.0/ch heap_pk=1067 | S3: hops=34749 (intra=5657) merges=559 blk_vis=2886/5937 (48.6%) cmds_scan=33.74% (32047) pages4k=96.8% (90/93) | anchor_mem=71256B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=3.38% (66176B, 3664cmds) | K_tail=1064.0/ch heap_pk=1064 | S3: hops=34716 (intra=8742) merges=559 blk_vis=1872/2969 (63.1%) cmds_scan=45.49% (43209) pages4k=96.8% (90/93) | anchor_mem=35640B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=6.70% (131169B, 7360cmds) | K_tail=675.0/ch heap_pk=675 | S3: hops=27001 (intra=4668) merges=328 blk_vis=2659/5937 (44.8%) cmds_scan=30.34% (28823) pages4k=92.5% (86/93) | anchor_mem=71256B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=6.71% (131373B, 7376cmds) | K_tail=675.0/ch heap_pk=675 | S3: hops=26997 (intra=7195) merges=328 blk_vis=1756/2969 (59.1%) cmds_scan=41.85% (39755) pages4k=92.5% (86/93) | anchor_mem=35640B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=6.71% (131373B, 7376cmds) | K_tail=675.0/ch heap_pk=675 | S3: hops=26997 (intra=9960) merges=328 blk_vis=1069/1485 (72.0%) cmds_scan=53.86% (51166) pages4k=92.5% (86/93) | anchor_mem=17832B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=13.40% (262553B, 15600cmds) | K_tail=258.0/ch heap_pk=258 | S3: hops=16909 (intra=3097) merges=86 blk_vis=2191/5937 (36.9%) cmds_scan=24.19% (22976) pages4k=83.9% (78/93) | anchor_mem=71256B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=13.40% (262553B, 15600cmds) | K_tail=258.0/ch heap_pk=258 | S3: hops=16909 (intra=4629) merges=86 blk_vis=1505/2969 (50.7%) cmds_scan=34.65% (32913) pages4k=83.9% (78/93) | anchor_mem=35640B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=13.53% (264948B, 15632cmds) | K_tail=256.0/ch heap_pk=256 | S3: hops=16892 (intra=6354) merges=85 blk_vis=941/1485 (63.4%) cmds_scan=45.95% (43651) pages4k=83.9% (78/93) | anchor_mem=17832B
+=== CORPUS: cg_binary-8.tar.gz (gz=3500892 B, raw=8388608 B, blocks=181) ===
+  [chunk=128 KiB | n_chunks=24 | spec_chunks=23 | C0_raw=435170 B (5.2%) | spec_raw=7953438 B (94.8%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=79.2% ghost_u8=0.0% direct_conc=20.8% | collapsed=0/23 (avg_off=0B, avg_K0=0.0, K_wt=0.0, K_end=0.0) extinct=10/23
+      prefix: cmds=682873 lits=1234355 u16_rewinds=79 | segs=33 (ghost_segs=0) scans=206 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=79.2% ghost_u8=0.0% direct_conc=20.8% | collapsed=0/23 (avg_off=0B, avg_K0=0.0, K_wt=0.0, K_end=0.0) extinct=10/23
+      prefix: cmds=682873 lits=1234355 u16_rewinds=79 | segs=33 (ghost_segs=0) scans=206 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=18.98% (1509905B, 165226cmds) | K_tail=924.2/ch heap_pk=2578 | S3: hops=178550 (intra=26284) merges=10838 blk_vis=16426/52888 (31.1%) cmds_scan=22.28% (188461) pages4k=52.2% (438/839) | anchor_mem=27605B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=19.01% (1511840B, 165418cmds) | K_tail=922.2/ch heap_pk=2570 | S3: hops=178211 (intra=36209) merges=10807 blk_vis=9884/26450 (37.4%) cmds_scan=28.45% (240674) pages4k=52.1% (437/839) | anchor_mem=13812B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=37.93% (3016384B, 326154cmds) | K_tail=289.5/ch heap_pk=821 | S3: hops=76682 (intra=10860) merges=2479 blk_vis=9525/52888 (18.0%) cmds_scan=12.14% (102662) pages4k=35.2% (295/839) | anchor_mem=27605B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=37.98% (3020694B, 326346cmds) | K_tail=289.4/ch heap_pk=819 | S3: hops=76618 (intra=15422) merges=2478 blk_vis=6074/26450 (23.0%) cmds_scan=16.47% (139364) pages4k=35.2% (295/839) | anchor_mem=13812B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=38.07% (3027790B, 326826cmds) | K_tail=288.5/ch heap_pk=816 | S3: hops=76428 (intra=20206) merges=2463 blk_vis=3525/13230 (26.6%) cmds_scan=20.68% (174938) pages4k=35.2% (295/839) | anchor_mem=6914B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=75.02% (5967019B, 644090cmds) | K_tail=33.3/ch heap_pk=283 | S3: hops=9177 (intra=2077) merges=122 blk_vis=1246/52888 (2.4%) cmds_scan=1.52% (12835) pages4k=7.2% (60/839) | anchor_mem=27605B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=75.04% (5968040B, 644202cmds) | K_tail=33.2/ch heap_pk=283 | S3: hops=9171 (intra=2901) merges=119 blk_vis=888/26450 (3.4%) cmds_scan=2.18% (18457) pages4k=7.2% (60/839) | anchor_mem=13812B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=75.07% (5970557B, 644458cmds) | K_tail=33.1/ch heap_pk=283 | S3: hops=9129 (intra=3505) merges=119 blk_vis=565/13230 (4.3%) cmds_scan=3.03% (25613) pages4k=7.2% (60/839) | anchor_mem=6914B
+  [chunk=256 KiB | n_chunks=13 | spec_chunks=12 | C0_raw=669882 B (8.0%) | spec_raw=7718726 B (92.0%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=55.8% ghost_u8=0.0% direct_conc=44.2% | collapsed=0/12 (avg_off=0B, avg_K0=0.0, K_wt=0.0, K_end=0.0) extinct=7/12
+      prefix: cmds=474586 lits=896796 u16_rewinds=57 | segs=19 (ghost_segs=0) scans=147 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=55.8% ghost_u8=0.0% direct_conc=44.2% | collapsed=0/12 (avg_off=0B, avg_K0=0.0, K_wt=0.0, K_end=0.0) extinct=7/12
+      prefix: cmds=474586 lits=896796 u16_rewinds=57 | segs=19 (ghost_segs=0) scans=147 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=10.20% (787222B, 87286cmds) | K_tail=975.2/ch heap_pk=1654 | S3: hops=134533 (intra=21743) merges=6440 blk_vis=15383/51458 (29.9%) cmds_scan=20.51% (168889) pages4k=54.9% (444/809) | anchor_mem=51470B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=10.22% (788885B, 87446cmds) | K_tail=973.5/ch heap_pk=1654 | S3: hops=134431 (intra=28404) merges=6429 blk_vis=9769/25732 (38.0%) cmds_scan=27.59% (227134) pages4k=54.9% (444/809) | anchor_mem=25744B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=20.39% (1573556B, 171702cmds) | K_tail=331.2/ch heap_pk=666 | S3: hops=76537 (intra=10502) merges=1925 blk_vis=11321/51458 (22.0%) cmds_scan=14.38% (118373) pages4k=44.7% (362/809) | anchor_mem=51470B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=20.40% (1574374B, 171798cmds) | K_tail=330.8/ch heap_pk=666 | S3: hops=76490 (intra=14326) merges=1920 blk_vis=7539/25732 (29.3%) cmds_scan=20.35% (167555) pages4k=44.7% (362/809) | anchor_mem=25744B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=20.42% (1575960B, 171990cmds) | K_tail=330.3/ch heap_pk=665 | S3: hops=76372 (intra=18564) merges=1917 blk_vis=4518/12871 (35.1%) cmds_scan=26.57% (218717) pages4k=44.7% (362/809) | anchor_mem=12883B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=40.77% (3146597B, 340150cmds) | K_tail=134.8/ch heap_pk=361 | S3: hops=33633 (intra=4935) merges=508 blk_vis=5566/51458 (10.8%) cmds_scan=6.90% (56792) pages4k=26.7% (216/809) | anchor_mem=51470B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=40.78% (3147436B, 340246cmds) | K_tail=134.8/ch heap_pk=361 | S3: hops=33623 (intra=6823) merges=508 blk_vis=3904/25732 (15.2%) cmds_scan=10.12% (83307) pages4k=26.7% (216/809) | anchor_mem=25744B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=40.80% (3149257B, 340438cmds) | K_tail=134.8/ch heap_pk=361 | S3: hops=33616 (intra=8675) merges=508 blk_vis=2477/12871 (19.2%) cmds_scan=13.90% (114440) pages4k=26.6% (215/809) | anchor_mem=12883B
+  [chunk=512 KiB | n_chunks=7 | spec_chunks=6 | C0_raw=1190766 B (14.2%) | spec_raw=7197842 B (85.8%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=28.3% ghost_u8=0.0% direct_conc=71.7% | collapsed=0/6 (avg_off=0B, avg_K0=0.0, K_wt=0.0, K_end=0.0) extinct=6/6
+      prefix: cmds=225509 lits=430876 u16_rewinds=26 | segs=12 (ghost_segs=0) scans=63 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=28.3% ghost_u8=0.0% direct_conc=71.7% | collapsed=0/6 (avg_off=0B, avg_K0=0.0, K_wt=0.0, K_end=0.0) extinct=6/6
+      prefix: cmds=225509 lits=430876 u16_rewinds=26 | segs=12 (ghost_segs=0) scans=63 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=5.48% (394396B, 44368cmds) | K_tail=931.8/ch heap_pk=1512 | S3: hops=60403 (intra=16075) merges=3136 blk_vis=6217/47526 (13.1%) cmds_scan=8.99% (68322) pages4k=34.0% (254/746) | anchor_mem=95064B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=5.55% (399304B, 44432cmds) | K_tail=929.7/ch heap_pk=1500 | S3: hops=60300 (intra=20117) merges=3124 blk_vis=4142/23764 (17.4%) cmds_scan=12.23% (92972) pages4k=34.0% (254/746) | anchor_mem=47540B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=10.96% (788536B, 85600cmds) | K_tail=168.5/ch heap_pk=586 | S3: hops=30841 (intra=6998) merges=540 blk_vis=4574/47526 (9.6%) cmds_scan=6.19% (47078) pages4k=29.1% (217/746) | anchor_mem=95064B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=10.96% (788949B, 85648cmds) | K_tail=167.7/ch heap_pk=581 | S3: hops=30831 (intra=9195) merges=535 blk_vis=3242/23764 (13.6%) cmds_scan=9.02% (68587) pages4k=29.1% (217/746) | anchor_mem=47540B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=10.98% (790322B, 85808cmds) | K_tail=167.2/ch heap_pk=578 | S3: hops=30801 (intra=11317) merges=533 blk_vis=2091/11883 (17.6%) cmds_scan=12.56% (95479) pages4k=28.7% (214/746) | anchor_mem=23778B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=21.86% (1573326B, 166544cmds) | K_tail=70.3/ch heap_pk=225 | S3: hops=16808 (intra=4695) merges=168 blk_vis=2503/47526 (5.3%) cmds_scan=3.28% (24925) pages4k=20.1% (150/746) | anchor_mem=95064B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=21.87% (1573833B, 166608cmds) | K_tail=70.3/ch heap_pk=225 | S3: hops=16805 (intra=5925) merges=168 blk_vis=1913/23764 (8.0%) cmds_scan=4.98% (37853) pages4k=20.1% (150/746) | anchor_mem=47540B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=21.88% (1574688B, 166704cmds) | K_tail=70.3/ch heap_pk=225 | S3: hops=16805 (intra=7011) merges=168 blk_vis=1328/11883 (11.2%) cmds_scan=7.48% (56885) pages4k=20.1% (150/746) | anchor_mem=23778B
+  [chunk=1024 KiB | n_chunks=4 | spec_chunks=3 | C0_raw=2347390 B (28.0%) | spec_raw=6041218 B (72.0%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=17.0% ghost_u8=0.0% direct_conc=83.0% | collapsed=0/3 (avg_off=0B, avg_K0=0.0, K_wt=0.0, K_end=0.0) extinct=3/3
+      prefix: cmds=99893 lits=167586 u16_rewinds=13 | segs=6 (ghost_segs=0) scans=40 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=17.0% ghost_u8=0.0% direct_conc=83.0% | collapsed=0/3 (avg_off=0B, avg_K0=0.0, K_wt=0.0, K_end=0.0) extinct=3/3
+      prefix: cmds=99893 lits=167586 u16_rewinds=13 | segs=6 (ghost_segs=0) scans=40 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=3.27% (197815B, 22021cmds) | K_tail=505.0/ch heap_pk=1085 | S3: hops=18181 (intra=5638) merges=781 blk_vis=2001/39415 (5.1%) cmds_scan=3.41% (21511) pages4k=14.4% (89/617) | anchor_mem=157672B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=3.28% (198012B, 22037cmds) | K_tail=504.0/ch heap_pk=1082 | S3: hops=18159 (intra=7438) merges=779 blk_vis=1324/19709 (6.7%) cmds_scan=4.69% (29595) pages4k=14.4% (89/617) | anchor_mem=78848B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=6.53% (394679B, 42085cmds) | K_tail=51.3/ch heap_pk=142 | S3: hops=9314 (intra=2339) merges=58 blk_vis=1338/39415 (3.4%) cmds_scan=2.17% (13675) pages4k=11.0% (68/617) | anchor_mem=157672B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=6.54% (394800B, 42101cmds) | K_tail=51.3/ch heap_pk=142 | S3: hops=9314 (intra=3537) merges=58 blk_vis=914/19709 (4.6%) cmds_scan=3.11% (19626) pages4k=11.0% (68/617) | anchor_mem=78848B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=6.54% (395060B, 42133cmds) | K_tail=51.3/ch heap_pk=142 | S3: hops=9314 (intra=4600) merges=58 blk_vis=581/9855 (5.9%) cmds_scan=4.27% (26927) pages4k=11.0% (68/617) | anchor_mem=39432B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=13.02% (786690B, 87109cmds) | K_tail=22.7/ch heap_pk=59 | S3: hops=5098 (intra=1516) merges=27 blk_vis=663/39415 (1.7%) cmds_scan=1.09% (6849) pages4k=7.0% (43/617) | anchor_mem=157672B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=13.02% (786819B, 87125cmds) | K_tail=22.7/ch heap_pk=59 | S3: hops=5098 (intra=2203) merges=27 blk_vis=467/19709 (2.4%) cmds_scan=1.55% (9776) pages4k=7.0% (43/617) | anchor_mem=78848B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=13.03% (787464B, 87189cmds) | K_tail=22.7/ch heap_pk=59 | S3: hops=5095 (intra=2732) merges=27 blk_vis=312/9855 (3.2%) cmds_scan=2.22% (14008) pages4k=7.0% (43/617) | anchor_mem=39432B
+=== CORPUS: source-small.tar.gz (gz=238727 B, raw=860160 B, blocks=5) ===
+  [chunk=64 KiB | n_chunks=2 | spec_chunks=1 | C0_raw=432326 B (50.3%) | spec_raw=427834 B (49.7%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=92.0% ghost_u8=8.0% direct_conc=0.0% | collapsed=1/1 (avg_off=393437B, avg_K0=125.0, K_wt=125.0, K_end=100.0) extinct=0/1
+      prefix: cmds=39427 lits=21565 u16_rewinds=5 | segs=2 (ghost_segs=1) scans=7 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:0.0% >64:100.0% | ghost_density=29.5%
+      32B-blocks: zero=19.2% <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:0.0% gen256:80.8% | peak_tok=179273B peak_gbuf=67165B
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=92.0% ghost_u8=8.0% direct_conc=0.0% | collapsed=1/1 (avg_off=393437B, avg_K0=125.0, K_wt=125.0, K_end=100.0) extinct=0/1
+      prefix: cmds=39427 lits=21565 u16_rewinds=5 | segs=2 (ghost_segs=1) scans=7 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:0.0% >64:100.0% | ghost_density=29.5%
+      32B-blocks: zero=19.2% <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:0.0% gen256:80.8% | peak_tok=179273B peak_gbuf=67165B
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=15.32% (65563B, 4875cmds) | K_tail=1902.0/ch heap_pk=1902 | S3: hops=17844 (intra=1588) merges=1199 blk_vis=1666/2600 (64.1%) cmds_scan=44.89% (18673) pages4k=87.8% (36/41) | anchor_mem=31212B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=15.35% (65692B, 4891cmds) | K_tail=1895.0/ch heap_pk=1895 | S3: hops=17818 (intra=2487) merges=1196 blk_vis=1019/1300 (78.4%) cmds_scan=58.73% (24427) pages4k=87.8% (36/41) | anchor_mem=15612B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=30.70% (131329B, 9787cmds) | K_tail=941.0/ch heap_pk=941 | S3: hops=9267 (intra=570) merges=480 blk_vis=1374/2600 (52.8%) cmds_scan=35.61% (14811) pages4k=78.0% (32/41) | anchor_mem=31212B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=30.70% (131329B, 9787cmds) | K_tail=941.0/ch heap_pk=941 | S3: hops=9267 (intra=1072) merges=480 blk_vis=869/1300 (66.8%) cmds_scan=48.51% (20179) pages4k=78.0% (32/41) | anchor_mem=15612B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=30.70% (131329B, 9787cmds) | K_tail=941.0/ch heap_pk=941 | S3: hops=9267 (intra=1657) merges=480 blk_vis=482/650 (74.2%) cmds_scan=60.08% (24989) pages4k=78.0% (32/41) | anchor_mem=7812B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=61.29% (262204B, 21355cmds) | K_tail=178.0/ch heap_pk=178 | S3: hops=2145 (intra=37) merges=23 blk_vis=795/2600 (30.6%) cmds_scan=19.29% (8023) pages4k=48.8% (20/41) | anchor_mem=31212B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=61.33% (262392B, 21371cmds) | K_tail=178.0/ch heap_pk=178 | S3: hops=2139 (intra=76) merges=23 blk_vis=531/1300 (40.8%) cmds_scan=27.77% (11552) pages4k=48.8% (20/41) | anchor_mem=15612B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=61.33% (262392B, 21371cmds) | K_tail=178.0/ch heap_pk=178 | S3: hops=2139 (intra=126) merges=23 blk_vis=304/650 (46.8%) cmds_scan=36.16% (15040) pages4k=48.8% (20/41) | anchor_mem=7812B
+  [chunk=128 KiB | n_chunks=2 | spec_chunks=1 | C0_raw=614763 B (71.5%) | spec_raw=245397 B (28.5%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=100.0% ghost_u8=0.0% direct_conc=0.0% | collapsed=0/1 (avg_off=0B, avg_K0=0.0, K_wt=0.0, K_end=0.0) extinct=0/1
+      prefix: cmds=19512 lits=11900 u16_rewinds=3 | segs=1 (ghost_segs=0) scans=3 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=100.0% ghost_u8=0.0% direct_conc=0.0% | collapsed=0/1 (avg_off=0B, avg_K0=0.0, K_wt=0.0, K_end=0.0) extinct=0/1
+      prefix: cmds=19512 lits=11900 u16_rewinds=3 | segs=1 (ghost_segs=0) scans=3 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=26.71% (65539B, 4872cmds) | K_tail=1904.0/ch heap_pk=1904 | S3: hops=15469 (intra=1546) merges=1177 blk_vis=803/1220 (65.8%) cmds_scan=50.43% (9839) pages4k=75.0% (15/20) | anchor_mem=14652B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=26.76% (65665B, 4888cmds) | K_tail=1896.0/ch heap_pk=1896 | S3: hops=15442 (intra=2392) merges=1174 blk_vis=438/610 (71.8%) cmds_scan=59.85% (11678) pages4k=75.0% (15/20) | anchor_mem=7332B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=53.48% (131229B, 9784cmds) | K_tail=941.0/ch heap_pk=941 | S3: hops=6885 (intra=539) merges=457 blk_vis=509/1220 (41.7%) cmds_scan=30.74% (5998) pages4k=50.0% (10/20) | anchor_mem=14652B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=53.48% (131229B, 9784cmds) | K_tail=941.0/ch heap_pk=941 | S3: hops=6885 (intra=977) merges=457 blk_vis=288/610 (47.2%) cmds_scan=38.02% (7419) pages4k=50.0% (10/20) | anchor_mem=7332B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=53.48% (131229B, 9784cmds) | K_tail=941.0/ch heap_pk=941 | S3: hops=6885 (intra=1517) merges=457 blk_vis=149/305 (48.9%) cmds_scan=43.42% (8472) pages4k=50.0% (10/20) | anchor_mem=3672B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=100.00% (245397B, 19512cmds) | K_tail=0.0/ch heap_pk=0 | S3: hops=0 (intra=0) merges=0 blk_vis=0/1220 (0.0%) cmds_scan=0.00% (0) pages4k=0.0% (0/20) | anchor_mem=14652B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=100.00% (245397B, 19512cmds) | K_tail=0.0/ch heap_pk=0 | S3: hops=0 (intra=0) merges=0 blk_vis=0/610 (0.0%) cmds_scan=0.00% (0) pages4k=0.0% (0/20) | anchor_mem=7332B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=100.00% (245397B, 19512cmds) | K_tail=0.0/ch heap_pk=0 | S3: hops=0 (intra=0) merges=0 blk_vis=0/305 (0.0%) cmds_scan=0.00% (0) pages4k=0.0% (0/20) | anchor_mem=3672B
+=== CORPUS: cal_wd-2.json.gz (gz=276331 B, raw=1958817 B, blocks=15) ===
+  [chunk=64 KiB | n_chunks=4 | spec_chunks=3 | C0_raw=610543 B (31.2%) | spec_raw=1348274 B (68.8%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=41.8% ghost_u8=58.2% direct_conc=0.0% | collapsed=3/3 (avg_off=187974B, avg_K0=88.0, K_wt=86.5, K_end=49.7) extinct=0/3
+      prefix: cmds=22300 lits=47778 u16_rewinds=6 | segs=6 (ghost_segs=3) scans=11 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:32.8% >64:67.2% | ghost_density=35.1%
+      32B-blocks: zero=7.1% <=4:1.7% <=8:0.9% <=16:6.5% <=32:33.2% <=64:44.4% gen256:6.3% | peak_tok=61459B peak_gbuf=372914B
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=41.8% ghost_u8=58.2% direct_conc=0.0% | collapsed=3/3 (avg_off=187974B, avg_K0=88.0, K_wt=86.5, K_end=49.7) extinct=0/3
+      prefix: cmds=22300 lits=47778 u16_rewinds=6 | segs=6 (ghost_segs=3) scans=13 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:32.8% >64:67.2% | ghost_density=35.1%
+      32B-blocks: zero=7.1% <=4:1.7% <=8:0.9% <=16:6.5% <=32:33.2% <=64:44.4% gen256:6.3% | peak_tok=61459B peak_gbuf=372914B
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=14.62% (197099B, 5978cmds) | K_tail=2746.0/ch heap_pk=2995 | S3: hops=98996 (intra=5730) merges=6809 blk_vis=1581/3025 (52.3%) cmds_scan=36.97% (17884) pages4k=89.6% (43/48) | anchor_mem=12112B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=14.62% (197099B, 5978cmds) | K_tail=2746.0/ch heap_pk=2995 | S3: hops=98996 (intra=14833) merges=6809 blk_vis=963/1514 (63.6%) cmds_scan=48.72% (23572) pages4k=89.6% (43/48) | anchor_mem=6068B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=29.33% (395396B, 12298cmds) | K_tail=1495.3/ch heap_pk=1697 | S3: hops=53434 (intra=3385) merges=3381 blk_vis=1245/3025 (41.2%) cmds_scan=27.97% (13533) pages4k=77.1% (37/48) | anchor_mem=12112B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=29.35% (395756B, 12314cmds) | K_tail=1495.3/ch heap_pk=1697 | S3: hops=53393 (intra=8647) merges=3381 blk_vis=782/1514 (51.7%) cmds_scan=38.48% (18614) pages4k=77.1% (37/48) | anchor_mem=6068B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=29.57% (398624B, 12410cmds) | K_tail=1493.7/ch heap_pk=1694 | S3: hops=52842 (intra=15037) merges=3378 blk_vis=466/757 (61.6%) cmds_scan=47.83% (23141) pages4k=77.1% (37/48) | anchor_mem=3040B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=57.67% (777617B, 28346cmds) | K_tail=301.0/ch heap_pk=875 | S3: hops=15294 (intra=1023) merges=576 blk_vis=566/3025 (18.7%) cmds_scan=12.00% (5804) pages4k=43.8% (21/48) | anchor_mem=12112B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=57.67% (777617B, 28346cmds) | K_tail=301.0/ch heap_pk=875 | S3: hops=15294 (intra=2568) merges=576 blk_vis=379/1514 (25.0%) cmds_scan=17.70% (8563) pages4k=43.8% (21/48) | anchor_mem=6068B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=57.67% (777617B, 28346cmds) | K_tail=301.0/ch heap_pk=875 | S3: hops=15294 (intra=4701) merges=576 blk_vis=242/757 (32.0%) cmds_scan=23.31% (11275) pages4k=43.8% (21/48) | anchor_mem=3040B
+  [chunk=128 KiB | n_chunks=3 | spec_chunks=2 | C0_raw=1029268 B (52.5%) | spec_raw=929549 B (47.5%)]
+    [M1 GhostU8-mid64] VERIFIED=OK | prefix_tok=35.9% ghost_u8=64.1% direct_conc=0.0% | collapsed=1/2 (avg_off=327716B, avg_K0=93.0, K_wt=93.0, K_end=10.0) extinct=0/2
+      prefix: cmds=12362 lits=30345 u16_rewinds=4 | segs=3 (ghost_segs=1) scans=7 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:0.0% >64:100.0% | ghost_density=32.4%
+      32B-blocks: zero=8.1% <=4:3.9% <=8:13.0% <=16:6.1% <=32:26.5% <=64:24.6% gen256:17.8% | peak_tok=78168B peak_gbuf=629050B
+    [M1 GhostU8-mid64-rc] VERIFIED=OK | prefix_tok=35.9% ghost_u8=64.1% direct_conc=0.0% | collapsed=1/2 (avg_off=327716B, avg_K0=93.0, K_wt=93.0, K_end=10.0) extinct=0/2
+      prefix: cmds=12362 lits=30345 u16_rewinds=4 | segs=3 (ghost_segs=1) scans=9 dead_col=0 evac_col=0 evac_32k=0 recomp=0 fallback=0
+      seg_K_tiers: <=4:0.0% <=8:0.0% <=16:0.0% <=32:0.0% <=64:0.0% >64:100.0% | ghost_density=32.4%
+      32B-blocks: zero=8.1% <=4:3.9% <=8:13.0% <=16:6.1% <=32:26.5% <=64:24.6% gen256:17.8% | peak_tok=78168B peak_gbuf=629050B
+    [M2 TailPhi-bwd T= 64K S=16] VERIFIED=OK | tail_ring=7.67% (71294B, 2577cmds) | K_tail=1418.5/ch heap_pk=2837 | S3: hops=37601 (intra=1756) merges=2321 blk_vis=881/2068 (42.6%) cmds_scan=28.68% (9486) pages4k=90.9% (30/33) | anchor_mem=12420B
+    [M2 TailPhi-bwd T= 64K S=32] VERIFIED=OK | tail_ring=7.67% (71294B, 2577cmds) | K_tail=1418.5/ch heap_pk=2837 | S3: hops=37601 (intra=4447) merges=2321 blk_vis=588/1035 (56.8%) cmds_scan=39.49% (13060) pages4k=90.9% (30/33) | anchor_mem=6222B
+    [M2 TailPhi-bwd T=128K S=16] VERIFIED=OK | tail_ring=14.73% (136933B, 4705cmds) | K_tail=994.0/ch heap_pk=1988 | S3: hops=20169 (intra=1091) merges=1592 blk_vis=752/2068 (36.4%) cmds_scan=23.63% (7815) pages4k=84.8% (28/33) | anchor_mem=12420B
+    [M2 TailPhi-bwd T=128K S=32] VERIFIED=OK | tail_ring=14.79% (137480B, 4721cmds) | K_tail=994.0/ch heap_pk=1988 | S3: hops=20152 (intra=2664) merges=1592 blk_vis=521/1035 (50.3%) cmds_scan=33.76% (11164) pages4k=84.8% (28/33) | anchor_mem=6222B
+    [M2 TailPhi-bwd T=128K S=64] VERIFIED=OK | tail_ring=14.79% (137480B, 4721cmds) | K_tail=994.0/ch heap_pk=1988 | S3: hops=20152 (intra=5323) merges=1592 blk_vis=331/518 (63.9%) cmds_scan=46.61% (15416) pages4k=84.8% (28/33) | anchor_mem=3120B
+    [M2 TailPhi-bwd T=256K S=16] VERIFIED=OK | tail_ring=28.88% (268431B, 10657cmds) | K_tail=25.0/ch heap_pk=50 | S3: hops=3532 (intra=329) merges=6 blk_vis=500/2068 (24.2%) cmds_scan=14.77% (4885) pages4k=66.7% (22/33) | anchor_mem=12420B
+    [M2 TailPhi-bwd T=256K S=32] VERIFIED=OK | tail_ring=28.92% (268864B, 10673cmds) | K_tail=25.0/ch heap_pk=50 | S3: hops=3528 (intra=687) merges=6 blk_vis=375/1035 (36.2%) cmds_scan=22.37% (7399) pages4k=66.7% (22/33) | anchor_mem=6222B
+    [M2 TailPhi-bwd T=256K S=64] VERIFIED=OK | tail_ring=28.92% (268864B, 10673cmds) | K_tail=25.0/ch heap_pk=50 | S3: hops=3528 (intra=1111) merges=6 blk_vis=251/518 (48.5%) cmds_scan=33.44% (11061) pages4k=66.7% (22/33) | anchor_mem=3120B

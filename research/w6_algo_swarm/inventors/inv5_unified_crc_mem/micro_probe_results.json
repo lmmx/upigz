@@ -1,0 +1,230 @@
+{
+  "cachegrind_config": "--I1=32768,8,64 --D1=32768,8,64 --LL=20971520,20,64",
+  "target_cpu": "x86-64-v3",
+  "forbid_unsafe": true,
+  "stripe_resolve_crc_kernels": {
+    "fused_m1_16k": {
+      "size_bytes": 2097152,
+      "ir_per_byte": 0.4497,
+      "dr_per_byte": 0.0943,
+      "dw_per_byte": 0.0314,
+      "d1mr_per_kb": 16.071,
+      "d1mw_per_kb": 0.0,
+      "dlmr": 11,
+      "dlmw": 0,
+      "bcm": 318
+    },
+    "fused_m4_16k": {
+      "size_bytes": 2097152,
+      "ir_per_byte": 0.662,
+      "dr_per_byte": 0.0946,
+      "dw_per_byte": 0.0314,
+      "d1mr_per_kb": 16.071,
+      "d1mw_per_kb": 0.0,
+      "dlmr": 11,
+      "dlmw": 0,
+      "bcm": 320
+    },
+    "fused_m8_16k": {
+      "size_bytes": 2097152,
+      "ir_per_byte": 0.9613,
+      "dr_per_byte": 0.1889,
+      "dw_per_byte": 0.0319,
+      "d1mr_per_kb": 16.072,
+      "d1mw_per_kb": 0.0,
+      "dlmr": 11,
+      "dlmw": 0,
+      "bcm": 316
+    },
+    "fused_m16_16k": {
+      "size_bytes": 2097152,
+      "ir_per_byte": 1.622,
+      "dr_per_byte": 0.315,
+      "dw_per_byte": 0.0638,
+      "d1mr_per_kb": 16.071,
+      "d1mw_per_kb": 0.0,
+      "dlmr": 10,
+      "dlmw": 0,
+      "bcm": 451
+    },
+    "fused_m24_16k": {
+      "size_bytes": 2097152,
+      "ir_per_byte": 2.2828,
+      "dr_per_byte": 0.441,
+      "dw_per_byte": 0.0957,
+      "d1mr_per_kb": 16.071,
+      "d1mw_per_kb": 0.0,
+      "dlmr": 10,
+      "dlmw": 0,
+      "bcm": 588
+    },
+    "fused_m32_16k": {
+      "size_bytes": 2097152,
+      "ir_per_byte": 2.9435,
+      "dr_per_byte": 0.5671,
+      "dw_per_byte": 0.1276,
+      "d1mr_per_kb": 16.072,
+      "d1mw_per_kb": 0.0,
+      "dlmr": 11,
+      "dlmw": 0,
+      "bcm": 717
+    },
+    "fused_lut256_16k": {
+      "size_bytes": 2097152,
+      "ir_per_byte": 3.4885,
+      "dr_per_byte": 2.0629,
+      "dw_per_byte": 1.0001,
+      "d1mr_per_kb": 16.071,
+      "d1mw_per_kb": 0.0,
+      "dlmr": 10,
+      "dlmw": 0,
+      "bcm": 316
+    },
+    "fused_lut256_64k": {
+      "size_bytes": 2097152,
+      "ir_per_byte": 3.4855,
+      "dr_per_byte": 2.0626,
+      "dw_per_byte": 1.0,
+      "d1mr_per_kb": 32.178,
+      "d1mw_per_kb": 0.0,
+      "dlmr": 11,
+      "dlmw": 0,
+      "bcm": 121
+    },
+    "gf2_basis_30pct": {
+      "size_bytes": 2097152,
+      "ir_per_byte": 7.5058,
+      "dr_per_byte": 1.6002,
+      "dw_per_byte": 0.004,
+      "d1mr_per_kb": 74.231,
+      "d1mw_per_kb": 2.04,
+      "dlmr": 5,
+      "dlmw": 4093,
+      "bcm": 409595
+    }
+  },
+  "per_call_window_slab_kernels": {
+    "u16_to_u8_conv": {
+      "ir_per_call": 184479.0,
+      "dr_per_call": 43705.9,
+      "dw_per_call": 34105.8,
+      "d1mr_per_call": 1027.3,
+      "d1mw_per_call": 546.0
+    },
+    "slab_copy_32k": {
+      "ir_per_call": 33414.1,
+      "dr_per_call": 32716.2,
+      "dw_per_call": 33365.4,
+      "d1mr_per_call": 517.0,
+      "d1mw_per_call": 524.8
+    }
+  },
+  "ring_match_copy_kernels": {
+    "avg_len_8": {
+      "u16_384k": {
+        "ir_per_byte": 5.8743,
+        "dr_per_byte": 1.4024,
+        "dw_per_byte": 0.8433,
+        "d1mr_per_kb": 73.618,
+        "d1mw_per_kb": 38.52,
+        "dlmw": 6135,
+        "bcm": 258471
+      },
+      "u16_192k": {
+        "ir_per_byte": 6.468,
+        "dr_per_byte": 1.9958,
+        "dw_per_byte": 1.4366,
+        "d1mr_per_kb": 82.677,
+        "d1mw_per_kb": 48.046,
+        "dlmw": 3073,
+        "bcm": 258564
+      },
+      "u8_160k": {
+        "ir_per_byte": 5.6175,
+        "dr_per_byte": 1.099,
+        "dw_per_byte": 0.7183,
+        "d1mr_per_kb": 30.737,
+        "d1mw_per_kb": 20.017,
+        "dlmw": 2561,
+        "bcm": 263518
+      }
+    },
+    "avg_len_19": {
+      "u16_384k": {
+        "ir_per_byte": 3.0318,
+        "dr_per_byte": 0.8244,
+        "dw_per_byte": 0.5748,
+        "d1mr_per_kb": 44.941,
+        "d1mw_per_kb": 38.519,
+        "dlmw": 6136,
+        "bcm": 186832
+      },
+      "u16_192k": {
+        "ir_per_byte": 3.6255,
+        "dr_per_byte": 1.4178,
+        "dw_per_byte": 1.1681,
+        "d1mr_per_kb": 54.056,
+        "d1mw_per_kb": 48.044,
+        "dlmw": 3074,
+        "bcm": 186894
+      },
+      "u8_160k": {
+        "ir_per_byte": 2.7093,
+        "dr_per_byte": 0.6318,
+        "dw_per_byte": 0.4555,
+        "d1mr_per_kb": 18.184,
+        "d1mw_per_kb": 20.016,
+        "dlmw": 2561,
+        "bcm": 163259
+      }
+    },
+    "avg_len_26": {
+      "u16_384k": {
+        "ir_per_byte": 2.5102,
+        "dr_per_byte": 0.7186,
+        "dw_per_byte": 0.534,
+        "d1mr_per_kb": 39.117,
+        "d1mw_per_kb": 38.52,
+        "dlmw": 6136,
+        "bcm": 150238
+      },
+      "u16_192k": {
+        "ir_per_byte": 3.1039,
+        "dr_per_byte": 1.312,
+        "dw_per_byte": 1.1273,
+        "d1mr_per_kb": 48.292,
+        "d1mw_per_kb": 48.044,
+        "dlmw": 3074,
+        "bcm": 150320
+      },
+      "u8_160k": {
+        "ir_per_byte": 2.0187,
+        "dr_per_byte": 0.5137,
+        "dw_per_byte": 0.3882,
+        "d1mr_per_kb": 15.203,
+        "d1mw_per_kb": 20.015,
+        "dlmw": 2562,
+        "bcm": 133224
+      }
+    }
+  },
+  "prior_isolated_measurements_run1": {
+    "crc32_only_ir_b": 0.298,
+    "memcpy_only_ir_b": 0.11,
+    "lut256_inplace_ir_b": 3.188,
+    "lut256_copy_ir_b": 3.375,
+    "lut256_copy_dlmw_2mib": 32769,
+    "lut256_inplace_dlmw_2mib": 0,
+    "simd_m1_ir_b": 0.148,
+    "simd_m4_ir_b": 0.391,
+    "simd_m8_ir_b": 0.656,
+    "simd_m16_select_ir_b": 1.188,
+    "fused_m16_select_crc_ir_b": 1.486,
+    "census_abort_ir_per_call": 4241.9,
+    "census_hit_ir_per_call": 225886.7,
+    "phi_u8_ir_per_call": 111270.1,
+    "phi_u8_d1mr_per_call": 515.0,
+    "phi_u16_ir_per_call": 184455.5,
+    "phi_u16_d1mr_per_call": 7689.2
+  }
+}

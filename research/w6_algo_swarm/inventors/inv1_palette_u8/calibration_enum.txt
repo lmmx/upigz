@@ -1,0 +1,143 @@
+=== WINDOW_FREE_CENSUS cg_wd-16.json.gz (chunk=256K, spec_chunks=9) ===
+  c#1 (1.58M): @32K:K=4604/F=181 @64K:K=2867/F=183 @96K:K=160/F=192 @128K:K=46/F=183 @192K:K=30/F=178 @256K:K=29/F=197 @384K:K=28/F=180 @512K:K=28/F=184
+  c#2 (1.85M): @32K:K=4820/F=186 @64K:K=2636/F=183 @96K:K=1988/F=190 @128K:K=1435/F=181 @192K:K=84/F=180 @256K:K=54/F=186 @384K:K=42/F=197 @512K:K=40/F=192
+  c#3 (2.33M): @32K:K=3166/F=182 @64K:K=1419/F=186 @96K:K=907/F=181 @128K:K=621/F=182 @192K:K=75/F=186 @256K:K=40/F=186 @384K:K=40/F=180 @512K:K=40/F=178
+  c#4 (1.86M): @32K:K=4479/F=186 @64K:K=614/F=177 @96K:K=84/F=186 @128K:K=71/F=180 @192K:K=60/F=182 @256K:K=59/F=178 @384K:K=47/F=189 @512K:K=47/F=186
+  c#5 (1.53M): @32K:K=4797/F=185 @64K:K=195/F=179 @96K:K=78/F=183 @128K:K=47/F=184 @192K:K=37/F=178 @256K:K=37/F=178 @384K:K=25/F=178 @512K:K=21/F=201
+  c#6 (1.55M): @32K:K=4214/F=187 @64K:K=1330/F=181 @96K:K=748/F=187 @128K:K=733/F=189 @192K:K=282/F=183 @256K:K=45/F=182 @384K:K=23/F=191 @512K:K=20/F=181
+  c#7 (1.66M): @32K:K=4120/F=183 @64K:K=213/F=181 @96K:K=94/F=176 @128K:K=85/F=181 @192K:K=83/F=179 @256K:K=81/F=190 @384K:K=31/F=179 @512K:K=15/F=178
+  c#8 (1.75M): @32K:K=5382/F=179 @64K:K=2684/F=193 @96K:K=890/F=223 @128K:K=871/F=179 @192K:K=85/F=180 @256K:K=81/F=183 @384K:K=79/F=186 @512K:K=77/F=176
+  c#9 (0.01M): 
+=== WINDOW_FREE_CENSUS cg_wd-16.json.gz (chunk=1024K, spec_chunks=2) ===
+  c#1 (6.52M): @32K:K=4991/F=183 @64K:K=2682/F=190 @96K:K=1757/F=183 @128K:K=84/F=186 @192K:K=46/F=180 @256K:K=44/F=178 @384K:K=43/F=185 @512K:K=40/F=182
+  c#2 (1.95M): @32K:K=3401/F=190 @64K:K=586/F=233 @96K:K=555/F=180 @128K:K=526/F=172 @192K:K=235/F=187 @256K:K=233/F=186 @384K:K=71/F=180 @512K:K=67/F=181
+=== WINDOW_FREE_CENSUS cg_source-8.tar.gz (chunk=256K, spec_chunks=4) ===
+  c#1 (1.64M): @32K:K=3729/F=170 @64K:K=260/F=190 @96K:K=153/F=183 @128K:K=122/F=183 @192K:K=52/F=172 @256K:K=30/F=161 @384K:K=27/F=169 @512K:K=21/F=165
+  c#2 (1.82M): @32K:K=3068/F=168 @64K:K=1055/F=164 @96K:K=667/F=170 @128K:K=430/F=178 @192K:K=340/F=172 @256K:K=226/F=164 @384K:K=100/F=165 @512K:K=73/F=165
+  c#3 (1.90M): @32K:K=5057/F=169 @64K:K=992/F=177 @96K:K=761/F=179 @128K:K=602/F=181 @192K:K=413/F=172 @256K:K=356/F=172 @384K:K=229/F=165 @512K:K=123/F=169
+  c#4 (1.09M): @32K:K=3956/F=170 @64K:K=2076/F=166 @96K:K=1894/F=167 @128K:K=1722/F=164 @192K:K=1623/F=172 @256K:K=1600/F=169 @384K:K=1564/F=169 @512K:K=1542/F=173
+=== WINDOW_FREE_CENSUS cg_source-8.tar.gz (chunk=512K, spec_chunks=2) ===
+  c#1 (3.34M): @32K:K=3068/F=168 @64K:K=1055/F=164 @96K:K=667/F=170 @128K:K=430/F=178 @192K:K=340/F=172 @256K:K=226/F=164 @384K:K=100/F=165 @512K:K=73/F=165
+  c#2 (1.47M): @32K:K=4025/F=169 @64K:K=1298/F=160 @96K:K=595/F=169 @128K:K=347/F=171 @192K:K=190/F=176 @256K:K=79/F=175 @384K:K=58/F=167 @512K:K=45/F=163
+=== WINDOW_FREE_CENSUS cg_binary-8.tar.gz (chunk=256K, spec_chunks=12) ===
+  c#1 (0.50M): @32K:K=1898/F=0 @64K:K=621/F=0 @96K:K=476/F=0 @128K:K=399/F=0 @192K:K=316/F=0 @256K:K=235/F=0 @384K:K=127/F=0
+  c#2 (0.47M): @32K:K=3964/F=0 @64K:K=1386/F=0 @96K:K=832/F=0 @128K:K=582/F=0 @192K:K=359/F=0 @256K:K=257/F=0 @384K:K=125/F=0
+  c#3 (0.79M): @32K:K=2473/F=8 @64K:K=0/F=49 @96K:K=0/F=0 @128K:K=0/F=0 @192K:K=0/F=0 @256K:K=0/F=0 @384K:K=0/F=0 @512K:K=0/F=7
+  c#4 (0.76M): @32K:K=3554/F=0 @64K:K=988/F=0 @96K:K=380/F=0 @128K:K=9/F=0 @192K:K=0/F=37 @256K:K=0/F=0 @384K:K=0/F=158 @512K:K=0/F=161
+  c#5 (0.66M): @32K:K=1558/F=0 @64K:K=246/F=0 @96K:K=190/F=0 @128K:K=157/F=0 @192K:K=103/F=0 @256K:K=5/F=0 @384K:K=0/F=0 @512K:K=0/F=0
+  c#6 (0.48M): @32K:K=4860/F=0 @64K:K=1751/F=0 @96K:K=856/F=0 @128K:K=567/F=0 @192K:K=369/F=0 @256K:K=294/F=0 @384K:K=186/F=0
+  c#7 (0.63M): @32K:K=3760/F=0 @64K:K=1403/F=0 @96K:K=902/F=0 @128K:K=646/F=0 @192K:K=367/F=0 @256K:K=0/F=164 @384K:K=0/F=0 @512K:K=0/F=9
+  c#8 (0.64M): @32K:K=954/F=0 @64K:K=259/F=0 @96K:K=223/F=1 @128K:K=99/F=89 @192K:K=27/F=2 @256K:K=3/F=1 @384K:K=0/F=0 @512K:K=0/F=0
+  c#9 (0.59M): @32K:K=5094/F=0 @64K:K=2040/F=0 @96K:K=1236/F=0 @128K:K=767/F=0 @192K:K=442/F=0 @256K:K=276/F=0 @384K:K=160/F=0 @512K:K=92/F=0
+  c#10 (0.69M): @32K:K=1788/F=41 @64K:K=0/F=31 @96K:K=0/F=0 @128K:K=0/F=0 @192K:K=0/F=0 @256K:K=0/F=172 @384K:K=0/F=0 @512K:K=0/F=1
+  c#11 (0.78M): @32K:K=4933/F=3 @64K:K=399/F=0 @96K:K=276/F=3 @128K:K=128/F=0 @192K:K=37/F=0 @256K:K=18/F=0 @384K:K=6/F=0 @512K:K=1/F=0
+  c#12 (0.36M): @32K:K=2889/F=0 @64K:K=952/F=0 @96K:K=457/F=0 @128K:K=374/F=0 @192K:K=220/F=0 @256K:K=131/F=0
+=== WINDOW_FREE_CENSUS cg_binary-8.tar.gz (chunk=512K, spec_chunks=6) ===
+  c#1 (1.26M): @32K:K=3964/F=0 @64K:K=1386/F=0 @96K:K=832/F=0 @128K:K=582/F=0 @192K:K=359/F=0 @256K:K=257/F=0 @384K:K=125/F=0 @512K:K=104/F=0
+  c#2 (1.42M): @32K:K=3554/F=0 @64K:K=988/F=0 @96K:K=380/F=0 @128K:K=9/F=0 @192K:K=0/F=37 @256K:K=0/F=0 @384K:K=0/F=158 @512K:K=0/F=161
+  c#3 (1.09M): @32K:K=4860/F=0 @64K:K=1751/F=0 @96K:K=856/F=0 @128K:K=567/F=0 @192K:K=369/F=0 @256K:K=294/F=0 @384K:K=186/F=0 @512K:K=147/F=0
+  c#4 (1.17M): @32K:K=588/F=0 @64K:K=106/F=1 @96K:K=73/F=0 @128K:K=62/F=4 @192K:K=24/F=161 @256K:K=7/F=2 @384K:K=0/F=0 @512K:K=0/F=0
+  c#5 (1.31M): @32K:K=3808/F=0 @64K:K=1568/F=0 @96K:K=143/F=10 @128K:K=67/F=42 @192K:K=0/F=0 @256K:K=0/F=0 @384K:K=0/F=13 @512K:K=0/F=0
+  c#6 (0.61M): @32K:K=6411/F=0 @64K:K=0/F=192 @96K:K=0/F=193 @128K:K=0/F=192 @192K:K=0/F=19 @256K:K=0/F=0 @384K:K=0/F=0 @512K:K=0/F=0
+=== WINDOW_FREE_CENSUS source-small.tar.gz (chunk=64K, spec_chunks=1) ===
+  c#1 (0.41M): @32K:K=7313/F=165 @64K:K=3461/F=164 @96K:K=1943/F=154 @128K:K=1499/F=163 @192K:K=931/F=158 @256K:K=364/F=144 @384K:K=125/F=164
+=== WINDOW_FREE_CENSUS cal_wd-2.json.gz (chunk=64K, spec_chunks=3) ===
+  c#1 (0.53M): @32K:K=5598/F=214 @64K:K=2704/F=209 @96K:K=1146/F=184 @128K:K=906/F=183 @192K:K=725/F=196 @256K:K=397/F=185 @384K:K=45/F=178 @512K:K=19/F=181
+  c#2 (0.51M): @32K:K=5383/F=187 @64K:K=3093/F=182 @96K:K=2197/F=190 @128K:K=1674/F=183 @192K:K=94/F=181 @256K:K=66/F=184 @384K:K=66/F=178 @512K:K=66/F=186
+  c#3 (0.24M): @32K:K=4541/F=183 @64K:K=112/F=181 @96K:K=74/F=184 @128K:K=67/F=187 @192K:K=67/F=179
+
+=== FULL PDAC CALIBRATION ENUMERATION (ALL BYTE-EXACT + CRC-32 VERIFIED) ===
+
+--- CONFIG: pdac_k128_s16_p64k_nocomp ---
+  cg_wd-16.json.gz   ck= 128K | sc=17 | dir= 60.3% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=60.3) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.091B/B rewinds=78
+  cg_wd-16.json.gz   ck= 256K | sc= 9 | dir= 90.6% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=90.6) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.026B/B rewinds=13
+  cg_wd-16.json.gz   ck= 512K | sc= 4 | dir= 92.6% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=92.6) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.018B/B rewinds=11
+  cg_wd-16.json.gz   ck=1024K | sc= 2 | dir= 94.1% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=94.1) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.013B/B rewinds=6
+  cg_source-8.tar.gz ck= 128K | sc= 7 | dir= 59.1% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=59.1) | coll= 2 remap= 1 bail= 1 comp= 0/ 0 | tok=0.097B/B rewinds=39
+  cg_source-8.tar.gz ck= 256K | sc= 4 | dir= 73.8% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=73.8) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.062B/B rewinds=23
+  cg_source-8.tar.gz ck= 512K | sc= 2 | dir= 87.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=87.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.034B/B rewinds=8
+  cg_source-8.tar.gz ck=1024K | sc= 1 | dir= 73.2% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=73.2) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.061B/B rewinds=7
+  cg_binary-8.tar.gz ck= 128K | sc=23 | dir= 19.2% (K0=19.2 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 1 remap= 0 bail= 1 comp= 0/ 0 | tok=0.507B/B rewinds=78
+  cg_binary-8.tar.gz ck= 256K | sc=12 | dir= 42.8% (K0=42.8 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.370B/B rewinds=57
+  cg_binary-8.tar.gz ck= 512K | sc= 6 | dir= 70.9% (K0=70.8 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 1 remap= 0 bail= 1 comp= 0/ 0 | tok=0.191B/B rewinds=25
+  cg_binary-8.tar.gz ck=1024K | sc= 3 | dir= 82.6% (K0=82.6 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.097B/B rewinds=13
+  source-small.tar.gz ck=  64K | sc= 1 | dir=  8.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 8.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.419B/B rewinds=5
+  source-small.tar.gz ck= 128K | sc= 1 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.367B/B rewinds=3
+  cal_wd-2.json.gz   ck=  64K | sc= 3 | dir= 56.2% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=56.2) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.106B/B rewinds=6
+  cal_wd-2.json.gz   ck= 128K | sc= 2 | dir= 64.1% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=64.1) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.086B/B rewinds=4
+
+--- CONFIG: pdac_k128_s16_p32k_comp256k ---
+  cg_wd-16.json.gz   ck= 128K | sc=17 | dir= 61.7% (K0= 0.0 K1..8= 0.0 K9..16= 1.0 K17..128=60.7) | coll= 0 remap= 0 bail= 0 comp= 1/29 | tok=0.088B/B rewinds=87
+  cg_wd-16.json.gz   ck= 256K | sc= 9 | dir= 91.5% (K0= 0.0 K1..8= 0.0 K9..16=18.8 K17..128=72.7) | coll= 0 remap= 0 bail= 0 comp= 4/48 | tok=0.024B/B rewinds=16
+  cg_wd-16.json.gz   ck= 512K | sc= 4 | dir= 93.0% (K0= 0.0 K1..8= 5.2 K9..16=37.2 K17..128=50.6) | coll= 0 remap= 0 bail= 0 comp= 5/44 | tok=0.017B/B rewinds=13
+  cg_wd-16.json.gz   ck=1024K | sc= 2 | dir= 94.1% (K0= 0.0 K1..8=28.6 K9..16=24.9 K17..128=40.6) | coll= 0 remap= 0 bail= 0 comp= 3/22 | tok=0.013B/B rewinds=7
+  cg_source-8.tar.gz ck= 128K | sc= 7 | dir= 60.4% (K0= 0.0 K1..8= 0.0 K9..16= 2.0 K17..128=58.4) | coll= 2 remap= 1 bail= 1 comp= 1/12 | tok=0.094B/B rewinds=43
+  cg_source-8.tar.gz ck= 256K | sc= 4 | dir= 74.3% (K0= 0.0 K1..8=12.3 K9..16= 0.0 K17..128=62.0) | coll= 0 remap= 0 bail= 0 comp= 1/14 | tok=0.060B/B rewinds=26
+  cg_source-8.tar.gz ck= 512K | sc= 2 | dir= 88.3% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=88.3) | coll= 0 remap= 0 bail= 0 comp= 0/16 | tok=0.031B/B rewinds=8
+  cg_source-8.tar.gz ck=1024K | sc= 1 | dir= 73.2% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=73.2) | coll= 0 remap= 0 bail= 0 comp= 0/ 5 | tok=0.061B/B rewinds=8
+  cg_binary-8.tar.gz ck= 128K | sc=23 | dir= 22.5% (K0=22.5 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 1 remap= 0 bail= 1 comp= 0/ 0 | tok=0.492B/B rewinds=79
+  cg_binary-8.tar.gz ck= 256K | sc=12 | dir= 44.5% (K0=44.4 K1..8= 0.0 K9..16= 0.0 K17..128= 0.1) | coll= 1 remap= 0 bail= 1 comp= 0/ 0 | tok=0.361B/B rewinds=57
+  cg_binary-8.tar.gz ck= 512K | sc= 6 | dir= 72.7% (K0=72.2 K1..8= 0.0 K9..16= 0.0 K17..128= 0.5) | coll= 2 remap= 0 bail= 1 comp= 0/ 0 | tok=0.181B/B rewinds=26
+  cg_binary-8.tar.gz ck=1024K | sc= 3 | dir= 83.7% (K0=83.7 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.089B/B rewinds=14
+  source-small.tar.gz ck=  64K | sc= 1 | dir=  8.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 8.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.419B/B rewinds=6
+  source-small.tar.gz ck= 128K | sc= 1 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.367B/B rewinds=3
+  cal_wd-2.json.gz   ck=  64K | sc= 3 | dir= 58.6% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=58.6) | coll= 0 remap= 0 bail= 0 comp= 0/ 2 | tok=0.100B/B rewinds=7
+  cal_wd-2.json.gz   ck= 128K | sc= 2 | dir= 64.1% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=64.1) | coll= 0 remap= 0 bail= 0 comp= 0/ 2 | tok=0.086B/B rewinds=5
+
+--- CONFIG: pdac_k64_s16_p32k_comp256k ---
+  cg_wd-16.json.gz   ck= 128K | sc=17 | dir= 54.2% (K0= 0.0 K1..8= 0.0 K9..16= 0.8 K17..128=53.5) | coll= 0 remap= 0 bail= 0 comp= 2/24 | tok=0.105B/B rewinds=103
+  cg_wd-16.json.gz   ck= 256K | sc= 9 | dir= 84.9% (K0= 0.0 K1..8= 0.0 K9..16=18.4 K17..128=66.5) | coll= 0 remap= 0 bail= 0 comp= 4/44 | tok=0.040B/B rewinds=31
+  cg_wd-16.json.gz   ck= 512K | sc= 4 | dir= 87.3% (K0= 0.0 K1..8= 4.7 K9..16=38.0 K17..128=44.7) | coll= 0 remap= 0 bail= 0 comp= 5/40 | tok=0.033B/B rewinds=24
+  cg_wd-16.json.gz   ck=1024K | sc= 2 | dir= 87.8% (K0= 0.0 K1..8=28.2 K9..16=24.9 K17..128=34.7) | coll= 0 remap= 0 bail= 0 comp= 3/20 | tok=0.029B/B rewinds=16
+  cg_source-8.tar.gz ck= 128K | sc= 7 | dir= 29.2% (K0= 0.0 K1..8= 0.0 K9..16= 2.0 K17..128=27.2) | coll= 0 remap= 0 bail= 0 comp= 1/ 6 | tok=0.169B/B rewinds=79
+  cg_source-8.tar.gz ck= 256K | sc= 4 | dir= 53.9% (K0= 0.0 K1..8=11.4 K9..16= 3.9 K17..128=38.7) | coll= 0 remap= 0 bail= 0 comp= 2/ 9 | tok=0.113B/B rewinds=47
+  cg_source-8.tar.gz ck= 512K | sc= 2 | dir= 79.8% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=79.8) | coll= 0 remap= 0 bail= 0 comp= 0/14 | tok=0.053B/B rewinds=15
+  cg_source-8.tar.gz ck=1024K | sc= 1 | dir= 66.5% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=66.5) | coll= 0 remap= 0 bail= 0 comp= 0/ 4 | tok=0.076B/B rewinds=10
+  cg_binary-8.tar.gz ck= 128K | sc=23 | dir= 22.5% (K0=22.5 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 1 remap= 0 bail= 1 comp= 0/ 0 | tok=0.492B/B rewinds=79
+  cg_binary-8.tar.gz ck= 256K | sc=12 | dir= 44.5% (K0=44.4 K1..8= 0.0 K9..16= 0.0 K17..128= 0.1) | coll= 1 remap= 0 bail= 1 comp= 0/ 0 | tok=0.361B/B rewinds=57
+  cg_binary-8.tar.gz ck= 512K | sc= 6 | dir= 72.7% (K0=72.2 K1..8= 0.0 K9..16= 0.0 K17..128= 0.5) | coll= 2 remap= 0 bail= 1 comp= 0/ 0 | tok=0.181B/B rewinds=26
+  cg_binary-8.tar.gz ck=1024K | sc= 3 | dir= 83.7% (K0=83.7 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.089B/B rewinds=14
+  source-small.tar.gz ck=  64K | sc= 1 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.442B/B rewinds=6
+  source-small.tar.gz ck= 128K | sc= 1 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.367B/B rewinds=3
+  cal_wd-2.json.gz   ck=  64K | sc= 3 | dir= 19.5% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=19.5) | coll= 0 remap= 0 bail= 0 comp= 0/ 1 | tok=0.182B/B rewinds=15
+  cal_wd-2.json.gz   ck= 128K | sc= 2 | dir= 21.7% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128=21.7) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.182B/B rewinds=11
+
+--- CONFIG: pdac_k16_s16_p32k_nocomp ---
+  cg_wd-16.json.gz   ck= 128K | sc=17 | dir=  1.8% (K0= 0.0 K1..8= 0.0 K9..16= 1.8 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.216B/B rewinds=226
+  cg_wd-16.json.gz   ck= 256K | sc= 9 | dir= 20.6% (K0= 0.0 K1..8= 0.0 K9..16=20.6 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.172B/B rewinds=176
+  cg_wd-16.json.gz   ck= 512K | sc= 4 | dir= 45.1% (K0= 0.0 K1..8= 0.0 K9..16=45.1 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.125B/B rewinds=109
+  cg_wd-16.json.gz   ck=1024K | sc= 2 | dir= 54.9% (K0= 0.0 K1..8= 0.0 K9..16=54.9 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.099B/B rewinds=61
+  cg_source-8.tar.gz ck= 128K | sc= 7 | dir=  4.2% (K0= 0.0 K1..8= 0.0 K9..16= 4.2 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.231B/B rewinds=107
+  cg_source-8.tar.gz ck= 256K | sc= 4 | dir= 15.2% (K0= 0.0 K1..8= 0.0 K9..16=15.2 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.208B/B rewinds=86
+  cg_source-8.tar.gz ck= 512K | sc= 2 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.237B/B rewinds=76
+  cg_source-8.tar.gz ck=1024K | sc= 1 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.223B/B rewinds=29
+  cg_binary-8.tar.gz ck= 128K | sc=23 | dir= 22.5% (K0=22.5 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.492B/B rewinds=80
+  cg_binary-8.tar.gz ck= 256K | sc=12 | dir= 44.1% (K0=44.1 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.364B/B rewinds=58
+  cg_binary-8.tar.gz ck= 512K | sc= 6 | dir= 72.2% (K0=72.2 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.183B/B rewinds=27
+  cg_binary-8.tar.gz ck=1024K | sc= 3 | dir= 83.7% (K0=83.7 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.089B/B rewinds=14
+  source-small.tar.gz ck=  64K | sc= 1 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.442B/B rewinds=6
+  source-small.tar.gz ck= 128K | sc= 1 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.367B/B rewinds=3
+  cal_wd-2.json.gz   ck=  64K | sc= 3 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.230B/B rewinds=19
+  cal_wd-2.json.gz   ck= 128K | sc= 2 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.231B/B rewinds=14
+
+--- CONFIG: baseline_6a_k0_p64k ---
+  cg_wd-16.json.gz   ck= 128K | sc=17 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.221B/B rewinds=230
+  cg_wd-16.json.gz   ck= 256K | sc= 9 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.221B/B rewinds=222
+  cg_wd-16.json.gz   ck= 512K | sc= 4 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.217B/B rewinds=200
+  cg_wd-16.json.gz   ck=1024K | sc= 2 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.233B/B rewinds=135
+  cg_source-8.tar.gz ck= 128K | sc= 7 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.243B/B rewinds=112
+  cg_source-8.tar.gz ck= 256K | sc= 4 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.244B/B rewinds=102
+  cg_source-8.tar.gz ck= 512K | sc= 2 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.237B/B rewinds=76
+  cg_source-8.tar.gz ck=1024K | sc= 1 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.223B/B rewinds=29
+  cg_binary-8.tar.gz ck= 128K | sc=23 | dir= 19.2% (K0=19.2 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.507B/B rewinds=79
+  cg_binary-8.tar.gz ck= 256K | sc=12 | dir= 42.8% (K0=42.8 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.370B/B rewinds=57
+  cg_binary-8.tar.gz ck= 512K | sc= 6 | dir= 70.9% (K0=70.9 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.191B/B rewinds=26
+  cg_binary-8.tar.gz ck=1024K | sc= 3 | dir= 82.6% (K0=82.6 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.097B/B rewinds=13
+  source-small.tar.gz ck=  64K | sc= 1 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.442B/B rewinds=6
+  source-small.tar.gz ck= 128K | sc= 1 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.367B/B rewinds=3
+  cal_wd-2.json.gz   ck=  64K | sc= 3 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.230B/B rewinds=19
+  cal_wd-2.json.gz   ck= 128K | sc= 2 | dir=  0.0% (K0= 0.0 K1..8= 0.0 K9..16= 0.0 K17..128= 0.0) | coll= 0 remap= 0 bail= 0 comp= 0/ 0 | tok=0.231B/B rewinds=14
+
+ALL ADVERSARIAL EDGE-CASE VERIFICATIONS PASSED (short_history, malformed dist, overlap, live remap, <32K bailout, re-entry, >=32K stored K=0)!
+
+Wrote exact calibration enumeration JSON to /home/antigravity/lmmx/upigz/research/w6_algo_swarm/inventors/inv1_palette_u8/calibration_enum.json

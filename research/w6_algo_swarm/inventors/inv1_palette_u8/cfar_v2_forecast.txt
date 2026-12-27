@@ -1,0 +1,35 @@
+=== MODEL A: W5-ANCHORED PURE-ALGORITHMIC DELTA FORECAST (4T STREAM, ZERO PHANTOM CREDIT) ===
+
+Corpus           Ck |  Dir1T W3_M3a  W5_HT | PDAC_S    dW5%    dW3%  xDir | Sav_cmd Sav_rw Add_xl Add_nv | TokB/B_W5->PD
+----------------------------------------------------------------------------------------------------------------------------------
+cg_wd-16       128K |   5.83  13.87  13.29 |  12.35   -7.1%  -10.9% 2.12x |   1.20   1.73   1.28   0.71 | 0.208->0.082
+cg_wd-16      1024K |   5.83  12.83  10.70 |   8.83  -17.4%  -31.2% 1.52x |   1.13   1.61   0.73   0.14 | 0.124->0.007
+cg_source-8    128K |   6.17  21.29  20.87 |  19.35   -7.3%   -9.1% 3.13x |   1.80   1.59   1.19   0.68 | 0.219->0.084
+cg_source-8   1024K |   6.17  15.08  10.52 |   9.97   -5.2%  -33.9% 1.62x |   0.52   0.52   0.38   0.10 | 0.052->0.014
+cg_binary-8    128K |  14.06  39.84  38.45 |  38.53   +0.2%   -3.3% 2.74x |   0.13   0.05   0.00   0.27 | 0.480->0.467
+cg_binary-8   1024K |  14.06  30.27  20.43 |  20.40   -0.1%  -32.6% 1.45x |   0.05   0.02   0.00   0.04 | 0.070->0.064
+source-small   128K |  10.57  49.01  40.85 |  40.85   +0.0%  -16.6% 3.87x |   0.00   0.00   0.00   0.00 | 0.105->0.105
+cal_wd-2       128K |   5.46  15.42  13.48 |  12.93   -4.1%  -16.2% 2.37x |   0.70   0.88   0.68   0.36 | 0.110->0.041
+
+=== MODEL B: FRESH MODE (4T) — PDAC + SPLIT-SLICE FRESH vs W5 RETAINED W3 FRESH ===
+
+Corpus           Ck | Dir1T_F W5_RetW3 | PDAC_F  vsW5_F  xDir |  4T_WS LLC? | DRAM_W: W3->PDAC
+--------------------------------------------------------------------------------------------------
+cg_wd-16       128K |    5.54    12.76 |  11.01  -13.7% 1.99x |   3.5M  YES |  1.221 ->  1.082
+cg_wd-16      1024K |    5.54    11.81 |   6.94  -41.2% 1.25x |  25.6M   NO |  1.233 ->  1.507
+cg_source-8    128K |    5.86    19.84 |  16.75  -15.6% 2.86x |   3.0M  YES |  1.243 ->  1.084
+cg_source-8   1024K |    5.86    14.05 |   7.43  -47.1% 1.27x |   5.5M  YES |  1.223 ->  1.014
+cg_binary-8    128K |   13.36    38.49 |  35.43   -7.9% 2.65x |   0.9M  YES |  1.507 ->  1.467
+cg_binary-8   1024K |   13.36    29.24 |  17.00  -41.9% 1.27x |   9.0M  YES |  1.097 ->  1.064
+source-small   128K |   10.04    45.58 |  36.67  -19.5% 3.65x |   0.0M  YES |  1.367 ->  1.105
+cal_wd-2       128K |    5.19    14.34 |  10.61  -26.0% 2.05x |   2.3M  YES |  1.231 ->  1.041
+
+=== SWEET-SPOT 256K & 512K CHUNK STATS (EXACT ENUMERATION + LLC WORKING SET) ===
+  cg_wd-16     256K | spec_direct= 91.5% (K<=16:  18.8%) | tok=0.196->0.021 B/B | xlate_net=1.63 novel=0.42 Ir/B | 4T_WS= 8.6M (LLC-FIT)
+  cg_wd-16     512K | spec_direct= 93.0% (K<=16:  42.4%) | tok=0.172->0.014 B/B | xlate_net=1.26 novel=0.28 Ir/B | 4T_WS=16.0M (SPILL)
+  cg_source-8  256K | spec_direct= 74.3% (K<=16:  12.3%) | tok=0.197->0.049 B/B | xlate_net=1.18 novel=0.38 Ir/B | 4T_WS= 6.1M (LLC-FIT)
+  cg_source-8  512K | spec_direct= 88.3% (K<=16:   0.0%) | tok=0.142->0.019 B/B | xlate_net=1.18 novel=0.22 Ir/B | 4T_WS=12.0M (LLC-FIT)
+  cg_binary-8  256K | spec_direct= 44.5% (K<=16:  44.4%) | tok=0.340->0.332 B/B | xlate_net=0.00 novel=0.21 Ir/B | 4T_WS= 2.9M (LLC-FIT)
+  cg_binary-8  512K | spec_direct= 72.7% (K<=16:  72.2%) | tok=0.164->0.155 B/B | xlate_net=0.01 novel=0.17 Ir/B | 4T_WS= 4.9M (LLC-FIT)
+
+Wrote /home/antigravity/lmmx/upigz/research/w6_algo_swarm/inventors/inv1_palette_u8/cfar_v2_forecast.json

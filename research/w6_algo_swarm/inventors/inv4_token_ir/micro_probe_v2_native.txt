@@ -1,0 +1,9 @@
+2pass_cmp16 (|P|<=32)   :   2.10 GB/s | 0.477 ns/B
+cmp16+cmp8 (|P|<=24)    :   2.68 GB/s | 0.373 ns/B
+u16_wild_base (K=0)     :   0.58 GB/s | 1.730 ns/B (cmds=250000)
+u16_wild_k4   (K=4)     :   0.42 GB/s | 2.387 ns/B (cmds=158717)
+u16_wild_k6   (K=6)     :   0.36 GB/s | 2.745 ns/B (cmds=92727)
+u16_wild_k8   (K=8)     :   0.38 GB/s | 2.630 ns/B (cmds=61118)
+u8_wild_base  (K=0)     :   0.69 GB/s | 1.440 ns/B (cmds=250000)
+u8_wild_k6    (K=6)     :   0.52 GB/s | 1.932 ns/B (cmds=90139)
+u8_wild_k8    (K=8)     :   0.57 GB/s | 1.763 ns/B (cmds=57630)

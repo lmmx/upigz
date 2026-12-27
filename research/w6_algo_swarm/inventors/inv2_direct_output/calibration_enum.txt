@@ -1,0 +1,87 @@
+=== CORPUS: cg_wd-16.json.gz (gz=2399093 B, raw=16706190 B, ratio=6.964x, blocks=451) ===
+  [chunk=128 KiB | n_chunks=18 | C0=0.98 MiB (6.2%) | spec=14.95 MiB]
+    DIOP(fresh,4T): in_out=94.3%, spill=5.7% (950084 B), self_ov=75.2%, bridge_4t=5.5% (917364 B) | cold_writes=1.112 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=39.7% PB=60.3% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.8/59.5% | cmds=224784 rew=78 cens=95(652.6K ent) comp_sc=29 comp=1 coll=0 fb=0 segs=18 | aux=397K
+    IBP[s64k_c512k_bf]: PA=39.7% PB=60.3% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.8/59.5% | cmds=224784 rew=78 cens=95(652.6K ent) comp_sc=12 comp=1 coll=0 fb=0 segs=18 | aux=397K
+    IBP[s32k_c256k_bf]: PA=38.3% PB=61.7% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/1.0/60.7% | cmds=215533 rew=166 cens=183(741.6K ent) comp_sc=29 comp=1 coll=0 fb=0 segs=18 | aux=334K
+  [chunk=256 KiB | n_chunks=10 | C0=1.80 MiB (11.3%) | spec=14.13 MiB]
+    DIOP(fresh,4T): in_out=95.1%, spill=4.9% (813295 B), self_ov=85.0%, bridge_4t=5.3% (888923 B) | cold_writes=1.102 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=9.4% PB=90.6% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/18.4/72.2% | cmds=64653 rew=13 cens=21(274.7K ent) comp_sc=47 comp=4 coll=0 fb=0 segs=12 | aux=270K
+    IBP[s64k_c512k_bf]: PA=9.4% PB=90.6% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/16.6/74.0% | cmds=64653 rew=13 cens=21(274.7K ent) comp_sc=22 comp=4 coll=0 fb=0 segs=12 | aux=270K
+    IBP[s32k_c256k_bf]: PA=8.5% PB=91.5% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/18.8/72.7% | cmds=60868 rew=30 cens=38(308.7K ent) comp_sc=48 comp=4 coll=0 fb=0 segs=12 | aux=207K
+  [chunk=512 KiB | n_chunks=5 | C0=3.33 MiB (20.9%) | spec=12.60 MiB]
+    DIOP(fresh,4T): in_out=96.0%, spill=4.0% (668556 B), self_ov=90.7%, bridge_4t=6.2% (1035120 B) | cold_writes=1.102 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=7.4% PB=92.6% PC=0.0% | exec_tiers(<=8/<=16/lut256)=5.0/37.0/50.6% | cmds=38224 rew=11 cens=15(185.6K ent) comp_sc=46 comp=5 coll=0 fb=0 segs=9 | aux=282K
+    IBP[s64k_c512k_bf]: PA=7.4% PB=92.6% PC=0.0% | exec_tiers(<=8/<=16/lut256)=3.0/35.0/54.6% | cmds=38224 rew=11 cens=15(185.6K ent) comp_sc=22 comp=5 coll=0 fb=0 segs=9 | aux=282K
+    IBP[s32k_c256k_bf]: PA=7.0% PB=93.0% PC=0.0% | exec_tiers(<=8/<=16/lut256)=5.2/37.2/50.6% | cmds=36092 rew=24 cens=28(214.2K ent) comp_sc=46 comp=5 coll=0 fb=0 segs=9 | aux=210K
+  [chunk=1024 KiB | n_chunks=3 | C0=7.46 MiB (46.8%) | spec=8.47 MiB]
+    DIOP(fresh,4T): in_out=97.0%, spill=3.0% (499108 B), self_ov=93.9%, bridge_4t=3.1% (518694 B) | cold_writes=1.061 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=5.9% PB=94.1% PC=0.0% | exec_tiers(<=8/<=16/lut256)=28.6/24.9/40.6% | cmds=17881 rew=6 cens=8(67.3K ent) comp_sc=31 comp=3 coll=0 fb=0 segs=5 | aux=277K
+    IBP[s64k_c512k_bf]: PA=5.9% PB=94.1% PC=0.0% | exec_tiers(<=8/<=16/lut256)=28.6/24.9/40.6% | cmds=17881 rew=6 cens=8(67.3K ent) comp_sc=15 comp=3 coll=0 fb=0 segs=5 | aux=277K
+    IBP[s32k_c256k_bf]: PA=5.9% PB=94.1% PC=0.0% | exec_tiers(<=8/<=16/lut256)=28.6/24.9/40.6% | cmds=17898 rew=14 cens=16(88.2K ent) comp_sc=31 comp=3 coll=0 fb=0 segs=5 | aux=213K
+=== CORPUS: cg_source-8.tar.gz (gz=1333137 B, raw=8388608 B, ratio=6.292x, blocks=23) ===
+  [chunk=128 KiB | n_chunks=8 | C0=0.81 MiB (10.1%) | spec=7.19 MiB]
+    DIOP(fresh,4T): in_out=96.3%, spill=3.7% (312851 B), self_ov=82.8%, bridge_4t=8.7% (728442 B) | cold_writes=1.124 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=40.0% PB=60.0% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/3.8/56.2% | cmds=154962 rew=39 cens=46(325.5K ent) comp_sc=13 comp=2 coll=2 fb=0 segs=11 | aux=312K
+    IBP[s64k_c512k_bf]: PA=40.0% PB=60.0% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/3.3/56.7% | cmds=154962 rew=39 cens=46(325.5K ent) comp_sc=6 comp=1 coll=2 fb=0 segs=10 | aux=312K
+    IBP[s32k_c256k_bf]: PA=39.2% PB=60.8% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.4/60.4% | cmds=151726 rew=83 cens=90(450.2K ent) comp_sc=13 comp=1 coll=2 fb=0 segs=10 | aux=248K
+  [chunk=256 KiB | n_chunks=5 | C0=1.56 MiB (19.4%) | spec=6.44 MiB]
+    DIOP(fresh,4T): in_out=97.1%, spill=2.9% (242261 B), self_ov=91.2%, bridge_4t=7.2% (605564 B) | cold_writes=1.101 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=26.2% PB=73.8% PC=0.0% | exec_tiers(<=8/<=16/lut256)=12.3/0.0/61.5% | cmds=91241 rew=23 cens=27(177.6K ent) comp_sc=17 comp=1 coll=0 fb=0 segs=5 | aux=332K
+    IBP[s64k_c512k_bf]: PA=26.2% PB=73.8% PC=0.0% | exec_tiers(<=8/<=16/lut256)=8.4/0.0/65.4% | cmds=91241 rew=23 cens=27(177.6K ent) comp_sc=7 comp=1 coll=0 fb=0 segs=5 | aux=332K
+    IBP[s32k_c256k_bf]: PA=25.7% PB=74.3% PC=0.0% | exec_tiers(<=8/<=16/lut256)=12.3/0.0/62.0% | cmds=88911 rew=49 cens=53(241.9K ent) comp_sc=17 comp=1 coll=0 fb=0 segs=5 | aux=268K
+  [chunk=512 KiB | n_chunks=3 | C0=3.19 MiB (39.9%) | spec=4.81 MiB]
+    DIOP(fresh,4T): in_out=97.1%, spill=2.9% (242264 B), self_ov=95.2%, bridge_4t=4.8% (406346 B) | cold_writes=1.077 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=13.0% PB=87.0% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/87.0% | cmds=37445 rew=8 cens=10(82.1K ent) comp_sc=15 comp=0 coll=0 fb=0 segs=2 | aux=306K
+    IBP[s64k_c512k_bf]: PA=13.0% PB=87.0% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/87.0% | cmds=37445 rew=8 cens=10(82.1K ent) comp_sc=7 comp=0 coll=0 fb=0 segs=2 | aux=306K
+    IBP[s32k_c256k_bf]: PA=11.7% PB=88.3% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/88.3% | cmds=33880 rew=16 cens=18(91.5K ent) comp_sc=16 comp=0 coll=0 fb=0 segs=2 | aux=231K
+  [chunk=1024 KiB | n_chunks=2 | C0=6.13 MiB (76.7%) | spec=1.87 MiB]
+    DIOP(fresh,4T): in_out=97.6%, spill=2.4% (201034 B), self_ov=97.6%, bridge_4t=2.4% (201034 B) | cold_writes=1.048 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=26.8% PB=73.2% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/73.2% | cmds=26119 rew=7 cens=8(43.4K ent) comp_sc=5 comp=0 coll=0 fb=0 segs=1 | aux=311K
+    IBP[s64k_c512k_bf]: PA=26.8% PB=73.2% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/73.2% | cmds=26119 rew=7 cens=8(43.4K ent) comp_sc=2 comp=0 coll=0 fb=0 segs=1 | aux=311K
+    IBP[s32k_c256k_bf]: PA=26.8% PB=73.2% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/73.2% | cmds=26141 rew=15 cens=16(61.8K ent) comp_sc=5 comp=0 coll=0 fb=0 segs=1 | aux=247K
+=== CORPUS: cg_binary-8.tar.gz (gz=3500892 B, raw=8388608 B, ratio=2.396x, blocks=181) ===
+  [chunk=128 KiB | n_chunks=24 | C0=0.42 MiB (5.2%) | spec=7.58 MiB]
+    DIOP(fresh,4T): in_out=92.1%, spill=7.9% (662782 B), self_ov=65.7%, bridge_4t=5.7% (477117 B) | cold_writes=1.136 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=80.8% PB=0.0% PC=19.2% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=694383 rew=79 cens=89(113.2K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=427K
+    IBP[s64k_c512k_bf]: PA=80.8% PB=0.0% PC=19.2% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=694383 rew=79 cens=89(113.2K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=427K
+    IBP[s32k_c256k_bf]: PA=77.5% PB=0.0% PC=22.5% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=673752 rew=171 cens=181(159.5K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=363K
+  [chunk=256 KiB | n_chunks=13 | C0=0.64 MiB (8.0%) | spec=7.36 MiB]
+    DIOP(fresh,4T): in_out=93.1%, spill=6.9% (579566 B), self_ov=82.7%, bridge_4t=5.0% (419999 B) | cold_writes=1.119 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=57.2% PB=0.0% PC=42.8% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=486081 rew=57 cens=64(90.3K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=587K
+    IBP[s64k_c512k_bf]: PA=57.2% PB=0.0% PC=42.8% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=486081 rew=57 cens=64(90.3K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=587K
+    IBP[s32k_c256k_bf]: PA=55.9% PB=0.1% PC=44.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.1% | cmds=476939 rew=121 cens=129(129.7K ent) comp_sc=0 comp=0 coll=3 fb=1 segs=3 | aux=523K
+  [chunk=512 KiB | n_chunks=7 | C0=1.14 MiB (14.2%) | spec=6.86 MiB]
+    DIOP(fresh,4T): in_out=95.8%, spill=4.2% (353099 B), self_ov=91.1%, bridge_4t=4.0% (335173 B) | cold_writes=1.082 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=29.1% PB=0.0% PC=70.9% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=232601 rew=26 cens=32(47.8K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=728K
+    IBP[s64k_c512k_bf]: PA=29.1% PB=0.0% PC=70.9% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=232601 rew=26 cens=32(47.8K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=728K
+    IBP[s32k_c256k_bf]: PA=27.8% PB=0.0% PC=72.2% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=223007 rew=55 cens=61(101.6K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=664K
+  [chunk=1024 KiB | n_chunks=4 | C0=2.24 MiB (28.0%) | spec=5.76 MiB]
+    DIOP(fresh,4T): in_out=97.3%, spill=2.7% (222684 B), self_ov=94.3%, bridge_4t=5.7% (480405 B) | cold_writes=1.084 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=17.4% PB=0.0% PC=82.6% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=102700 rew=13 cens=16(22.5K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=411K
+    IBP[s64k_c512k_bf]: PA=17.4% PB=0.0% PC=82.6% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=102700 rew=13 cens=16(22.5K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=411K
+    IBP[s32k_c256k_bf]: PA=16.3% PB=0.0% PC=83.7% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=95081 rew=27 cens=30(79.2K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=326K
+=== CORPUS: source-small.tar.gz (gz=238727 B, raw=860160 B, ratio=3.603x, blocks=5) ===
+  [chunk=64 KiB | n_chunks=2 | C0=0.41 MiB (50.3%) | spec=0.41 MiB]
+    DIOP(fresh,4T): in_out=99.6%, spill=0.4% (3317 B), self_ov=99.6%, bridge_4t=0.4% (3317 B) | cold_writes=1.008 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=92.0% PB=8.0% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/8.0% | cmds=39427 rew=5 cens=6(38.4K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=1 | aux=368K
+    IBP[s64k_c512k_bf]: PA=92.0% PB=8.0% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/8.0% | cmds=39427 rew=5 cens=6(38.4K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=1 | aux=368K
+    IBP[s32k_c256k_bf]: PA=92.0% PB=8.0% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/8.0% | cmds=39441 rew=11 cens=12(51.8K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=1 | aux=304K
+  [chunk=128 KiB | n_chunks=2 | C0=0.59 MiB (71.5%) | spec=0.23 MiB]
+    DIOP(fresh,4T): in_out=95.2%, spill=4.8% (41572 B), self_ov=95.2%, bridge_4t=4.8% (41572 B) | cold_writes=1.097 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=100.0% PB=0.0% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=19512 rew=3 cens=3(5.4K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=280K
+    IBP[s64k_c512k_bf]: PA=100.0% PB=0.0% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=19512 rew=3 cens=3(5.4K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=280K
+    IBP[s32k_c256k_bf]: PA=100.0% PB=0.0% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/0.0% | cmds=19512 rew=7 cens=7(9.4K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=0 | aux=216K
+=== CORPUS: cal_wd-2.json.gz (gz=276331 B, raw=1958817 B, ratio=7.089x, blocks=15) ===
+  [chunk=64 KiB | n_chunks=4 | C0=0.58 MiB (31.2%) | spec=1.29 MiB]
+    DIOP(fresh,4T): in_out=95.7%, spill=4.3% (85158 B), self_ov=85.3%, bridge_4t=10.3% (201855 B) | cold_writes=1.146 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=43.8% PB=56.2% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/56.2% | cmds=23200 rew=6 cens=9(99.3K ent) comp_sc=1 comp=0 coll=0 fb=0 segs=3 | aux=259K
+    IBP[s64k_c512k_bf]: PA=43.8% PB=56.2% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/56.2% | cmds=23200 rew=6 cens=9(99.3K ent) comp_sc=0 comp=0 coll=0 fb=0 segs=3 | aux=259K
+    IBP[s32k_c256k_bf]: PA=41.4% PB=58.6% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/58.6% | cmds=22051 rew=14 cens=17(113.7K ent) comp_sc=2 comp=0 coll=0 fb=0 segs=3 | aux=187K
+  [chunk=128 KiB | n_chunks=3 | C0=0.98 MiB (52.5%) | spec=0.89 MiB]
+    DIOP(fresh,4T): in_out=96.6%, spill=3.4% (65690 B), self_ov=93.2%, bridge_4t=3.4% (67349 B) | cold_writes=1.068 B/B (vs 1.00 ideal)
+    IBP[s64k_c256k_bf]: PA=35.9% PB=64.1% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/64.1% | cmds=12362 rew=4 cens=5(33.4K ent) comp_sc=2 comp=0 coll=0 fb=0 segs=1 | aux=269K
+    IBP[s64k_c512k_bf]: PA=35.9% PB=64.1% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/64.1% | cmds=12362 rew=4 cens=5(33.4K ent) comp_sc=1 comp=0 coll=0 fb=0 segs=1 | aux=269K
+    IBP[s32k_c256k_bf]: PA=35.9% PB=64.1% PC=0.0% | exec_tiers(<=8/<=16/lut256)=0.0/0.0/64.1% | cmds=12372 rew=9 cens=10(56.2K ent) comp_sc=2 comp=0 coll=0 fb=0 segs=1 | aux=205K
+
+Wrote exact calibration enumeration JSON to /home/antigravity/lmmx/upigz/research/w6_algo_swarm/inventors/inv2_direct_output/calibration_enum.json

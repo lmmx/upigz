@@ -1,0 +1,65 @@
+=== PHI NATIVE BENCH (../scratch_dumps/wd16_1024.bin, 2 chunks, 8881480 B) ===
+  ring_384k             : 5.579 ms (0.628 ns/B, 1.59 GB/s)
+  tp_adaptive_128k_s16  : 2.170 ms (0.244 ns/B, 4.09 GB/s)
+  tp_adaptive_256k_s16  : 2.624 ms (0.295 ns/B, 3.38 GB/s)
+  [adaptive_128k bails: 1/2]
+  [adaptive_256k bails: 1/2]
+=== PHI NATIVE BENCH (../scratch_dumps/wd16_256.bin, 9 chunks, 14818127 B) ===
+  ring_384k             : 6.896 ms (0.465 ns/B, 2.15 GB/s)
+  tp_adaptive_128k_s16  : 7.905 ms (0.533 ns/B, 1.87 GB/s)
+  tp_adaptive_256k_s16  : 9.326 ms (0.629 ns/B, 1.59 GB/s)
+  [adaptive_128k bails: 7/9]
+  [adaptive_256k bails: 6/9]
+=== PHI NATIVE BENCH (../scratch_dumps/src8_512.bin, 2 chunks, 5040091 B) ===
+  ring_384k             : 3.041 ms (0.603 ns/B, 1.66 GB/s)
+  tp_adaptive_128k_s16  : 3.136 ms (0.622 ns/B, 1.61 GB/s)
+  tp_adaptive_256k_s16  : 4.992 ms (0.991 ns/B, 1.01 GB/s)
+  [adaptive_128k bails: 2/2]
+  [adaptive_256k bails: 2/2]
+=== PHI NATIVE BENCH (../scratch_dumps/bin8_1024.bin, 3 chunks, 6041218 B) ===
+  ring_384k             : 6.268 ms (1.038 ns/B, 0.96 GB/s)
+  tp_adaptive_128k_s16  : 0.867 ms (0.143 ns/B, 6.97 GB/s)
+  tp_adaptive_256k_s16  : 1.163 ms (0.193 ns/B, 5.19 GB/s)
+  [adaptive_128k bails: 0/3]
+  [adaptive_256k bails: 0/3]
+=== PHI NATIVE BENCH (../scratch_dumps/bin8_512.bin, 6 chunks, 7197842 B) ===
+  ring_384k             : 9.629 ms (1.338 ns/B, 0.75 GB/s)
+  tp_adaptive_128k_s16  : 4.751 ms (0.660 ns/B, 1.52 GB/s)
+  tp_adaptive_256k_s16  : 3.437 ms (0.478 ns/B, 2.09 GB/s)
+  [adaptive_128k bails: 2/6]
+  [adaptive_256k bails: 0/6]
+=== PHI NATIVE BENCH (../scratch_dumps/wd2_64.bin, 3 chunks, 1348274 B) ===
+  ring_384k             : 0.638 ms (0.473 ns/B, 2.11 GB/s)
+  tp_adaptive_128k_s16  : 0.913 ms (0.677 ns/B, 1.48 GB/s)
+  tp_adaptive_256k_s16  : 0.818 ms (0.607 ns/B, 1.65 GB/s)
+  [adaptive_128k bails: 3/3]
+  [adaptive_256k bails: 1/3]
+=== PHI NATIVE BENCH (../scratch_dumps/srcsmall_64.bin, 1 chunks, 427834 B) ===
+  ring_384k             : 0.341 ms (0.798 ns/B, 1.25 GB/s)
+  tp_adaptive_128k_s16  : 0.395 ms (0.923 ns/B, 1.08 GB/s)
+  tp_adaptive_256k_s16  : 0.451 ms (1.055 ns/B, 0.95 GB/s)
+  [adaptive_128k bails: 1/1]
+  [adaptive_256k bails: 0/1]
+
+=== ADAPTIVE TAILPHI (k_max=320, hop_budget=start_cmd/6) CACHEGRIND ===
+  wd1024   ring_384k          | Ir= 28,738,845 (3.236/B) D1mr= 162,120 D1mw= 336,029 DLmw= 4,856 Bcm= 606,349
+  wd1024   tp_adaptive_128k   | Ir= 12,626,705 (1.422/B) D1mr=  62,182 D1mw=  96,115 DLmw= 4,993 Bcm= 205,600
+  wd1024   tp_adaptive_256k   | Ir= 15,391,092 (1.733/B) D1mr=  74,130 D1mw= 107,478 DLmw= 4,981 Bcm= 243,690
+  wd256    ring_384k          | Ir= 45,908,990 (3.098/B) D1mr= 283,574 D1mw= 568,753 DLmw= 5,529 Bcm= 954,067
+  wd256    tp_adaptive_128k   | Ir= 55,472,168 (3.744/B) D1mr= 313,980 D1mw= 566,892 DLmw= 5,737 Bcm=1,007,723
+  wd256    tp_adaptive_256k   | Ir= 53,381,752 (3.602/B) D1mr= 312,218 D1mw= 528,416 DLmw= 5,681 Bcm= 938,199
+  src512   ring_384k          | Ir= 18,112,565 (3.594/B) D1mr= 105,946 D1mw= 192,390 DLmw= 4,940 Bcm= 283,645
+  src512   tp_adaptive_128k   | Ir= 19,294,528 (3.828/B) D1mr= 115,662 D1mw= 204,800 DLmw= 4,957 Bcm= 304,734
+  src512   tp_adaptive_256k   | Ir= 29,388,639 (5.831/B) D1mr= 134,378 D1mw= 211,258 DLmw= 5,068 Bcm= 421,203
+  bin1024  ring_384k          | Ir= 46,808,724 (7.748/B) D1mr= 192,620 D1mw= 231,875 DLmw= 5,138 Bcm= 692,609
+  bin1024  tp_adaptive_128k   | Ir=  7,794,574 (1.290/B) D1mr=  39,571 D1mw=  33,667 DLmw= 1,104 Bcm=  88,239
+  bin1024  tp_adaptive_256k   | Ir= 10,508,922 (1.740/B) D1mr=  59,387 D1mw=  57,158 DLmw= 1,097 Bcm= 123,062
+  bin512   ring_384k          | Ir= 56,769,880 (7.887/B) D1mr= 237,774 D1mw= 279,317 DLmw= 4,788 Bcm= 847,312
+  bin512   tp_adaptive_128k   | Ir= 29,979,619 (4.165/B) D1mr= 139,444 D1mw= 143,213 DLmw= 4,895 Bcm= 378,194
+  bin512   tp_adaptive_256k   | Ir= 22,413,284 (3.114/B) D1mr= 123,572 D1mw= 116,435 DLmw=   807 Bcm= 269,878
+  wd2_64   ring_384k          | Ir=  4,449,325 (3.300/B) D1mr=  32,994 D1mw=  55,476 DLmw= 4,629 Bcm=  91,039
+  wd2_64   tp_adaptive_128k   | Ir=  6,105,231 (4.528/B) D1mr=  47,632 D1mw=  74,609 DLmw= 4,647 Bcm=  97,223
+  wd2_64   tp_adaptive_256k   | Ir=  5,903,159 (4.378/B) D1mr=  51,427 D1mw=  67,897 DLmw= 4,652 Bcm=  93,537
+  srcsm_64 ring_384k          | Ir=  2,487,552 (5.814/B) D1mr=  19,653 D1mw=  17,477 DLmw= 6,131 Bcm=  31,313
+  srcsm_64 tp_adaptive_128k   | Ir=  2,979,044 (6.963/B) D1mr=  23,922 D1mw=  23,169 DLmw= 6,151 Bcm=  37,714
+  srcsm_64 tp_adaptive_256k   | Ir=  3,169,250 (7.408/B) D1mr=  20,209 D1mw=  19,084 DLmw= 2,087 Bcm=  41,195

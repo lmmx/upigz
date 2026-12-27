@@ -1,0 +1,453 @@
+{
+  "n_bytes": 4194304,
+  "native_bench": [
+    "NATIVE crc_only                   |  25.27 GB/s | 0.040 ns/B | acc=0",
+    "NATIVE k4_eqor_inplace            |   3.12 GB/s | 0.320 ns/B | acc=0",
+    "NATIVE k8_eqor_inplace            |   5.51 GB/s | 0.182 ns/B | acc=0",
+    "NATIVE k16_eqor_inplace           |   4.08 GB/s | 0.245 ns/B | acc=0",
+    "NATIVE k16_eqor_copy              |   3.68 GB/s | 0.272 ns/B | acc=0",
+    "NATIVE k24_eqor_inplace           |   2.83 GB/s | 0.354 ns/B | acc=0",
+    "NATIVE k32_eqor_inplace           |   2.51 GB/s | 0.399 ns/B | acc=0",
+    "NATIVE scalar256_u1_inplace       |   3.23 GB/s | 0.309 ns/B | acc=0",
+    "NATIVE scalar256_copy_u1          |   3.50 GB/s | 0.286 ns/B | acc=0",
+    "NATIVE scalar256_u8_inplace       |   3.40 GB/s | 0.294 ns/B | acc=0",
+    "NATIVE scalar256_copy_u8          |   3.75 GB/s | 0.266 ns/B | acc=0",
+    "NATIVE fused16k_crc_k8_inplace    |   5.13 GB/s | 0.195 ns/B | acc=0",
+    "NATIVE fused16k_crc_k16_inplace   |   3.67 GB/s | 0.273 ns/B | acc=0",
+    "NATIVE fused16k_crc_k16_copy      |   3.42 GB/s | 0.292 ns/B | acc=0",
+    "NATIVE fused16k_crc_s256_u1       |   3.82 GB/s | 0.262 ns/B | acc=0",
+    "NATIVE fused16k_crc_s256_copy_u1  |   3.32 GB/s | 0.301 ns/B | acc=0"
+  ],
+  "byte_kernels": {
+    "crc_only": {
+      "delta": {
+        "Ir": 1245606,
+        "I1mr": 45,
+        "ILmr": 44,
+        "Dr": 262183,
+        "D1mr": 65558,
+        "DLmr": 5,
+        "Dw": 26,
+        "D1mw": 3,
+        "DLmw": 0,
+        "Bc": 32802,
+        "Bcm": 23,
+        "Bi": 1,
+        "Bim": 1
+      },
+      "ir_per_byte": 0.297,
+      "dr_per_byte": 0.0625,
+      "dw_per_byte": 0.0
+    },
+    "k4_eqor": {
+      "delta": {
+        "Ir": 22934154,
+        "I1mr": 42,
+        "ILmr": 41,
+        "Dr": 4430379,
+        "D1mr": 65563,
+        "DLmr": 11,
+        "Dw": 4194318,
+        "D1mw": 2,
+        "DLmw": 0,
+        "Bc": 4325391,
+        "Bcm": 250673,
+        "Bi": 236052,
+        "Bim": 211045
+      },
+      "ir_per_byte": 5.4679,
+      "dr_per_byte": 1.0563,
+      "dw_per_byte": 1.0
+    },
+    "k8_eqor": {
+      "delta": {
+        "Ir": 2752626,
+        "I1mr": 12,
+        "ILmr": 12,
+        "Dr": 524319,
+        "D1mr": 65560,
+        "DLmr": 9,
+        "Dw": 131078,
+        "D1mw": 3,
+        "DLmw": 0,
+        "Bc": 131095,
+        "Bcm": 15,
+        "Bi": 2,
+        "Bim": 2
+      },
+      "ir_per_byte": 0.6563,
+      "dr_per_byte": 0.125,
+      "dw_per_byte": 0.0313
+    },
+    "k16_eqor": {
+      "delta": {
+        "Ir": 4849734,
+        "I1mr": 12,
+        "ILmr": 12,
+        "Dr": 2621470,
+        "D1mr": 65561,
+        "DLmr": 9,
+        "Dw": 131085,
+        "D1mw": 2,
+        "DLmw": 0,
+        "Bc": 131081,
+        "Bcm": 13,
+        "Bi": 0,
+        "Bim": 0
+      },
+      "ir_per_byte": 1.1563,
+      "dr_per_byte": 0.625,
+      "dw_per_byte": 0.0313
+    },
+    "k16_eqor_copy": {
+      "delta": {
+        "Ir": 5111934,
+        "I1mr": 17,
+        "ILmr": 17,
+        "Dr": 2621474,
+        "D1mr": 65564,
+        "DLmr": 12,
+        "Dw": 131088,
+        "D1mw": 65538,
+        "DLmw": 65536,
+        "Bc": 131098,
+        "Bcm": 5,
+        "Bi": 1,
+        "Bim": 1
+      },
+      "ir_per_byte": 1.2188,
+      "dr_per_byte": 0.625,
+      "dw_per_byte": 0.0313
+    },
+    "k24_eqor": {
+      "delta": {
+        "Ir": 6946908,
+        "I1mr": 16,
+        "ILmr": 16,
+        "Dr": 4718631,
+        "D1mr": 65567,
+        "DLmr": 14,
+        "Dw": 131093,
+        "D1mw": 2,
+        "DLmw": 1,
+        "Bc": 131082,
+        "Bcm": 13,
+        "Bi": 0,
+        "Bim": 0
+      },
+      "ir_per_byte": 1.6563,
+      "dr_per_byte": 1.125,
+      "dw_per_byte": 0.0313
+    },
+    "k32_eqor": {
+      "delta": {
+        "Ir": 39761389,
+        "I1mr": 14,
+        "ILmr": 14,
+        "Dr": 5612056,
+        "D1mr": 65553,
+        "DLmr": 2,
+        "Dw": 4194341,
+        "D1mw": 2,
+        "DLmw": 0,
+        "Bc": 8519691,
+        "Bcm": 1264418,
+        "Bi": 944921,
+        "Bim": 885941
+      },
+      "ir_per_byte": 9.4799,
+      "dr_per_byte": 1.338,
+      "dw_per_byte": 1.0
+    },
+    "scalar256_u1": {
+      "delta": {
+        "Ir": 9306214,
+        "I1mr": 17,
+        "ILmr": 16,
+        "Dr": 8388628,
+        "D1mr": 65552,
+        "DLmr": 1,
+        "Dw": 262154,
+        "D1mw": 3,
+        "DLmw": 0,
+        "Bc": 131095,
+        "Bcm": 12,
+        "Bi": 1,
+        "Bim": 1
+      },
+      "ir_per_byte": 2.2188,
+      "dr_per_byte": 2.0,
+      "dw_per_byte": 0.0625
+    },
+    "scalar256_copy_u1": {
+      "delta": {
+        "Ir": 9306150,
+        "I1mr": 14,
+        "ILmr": 14,
+        "Dr": 8388609,
+        "D1mr": 65554,
+        "DLmr": 2,
+        "Dw": 262151,
+        "D1mw": 65539,
+        "DLmw": 65536,
+        "Bc": 131073,
+        "Bcm": 6,
+        "Bi": 1,
+        "Bim": 1
+      },
+      "ir_per_byte": 2.2188,
+      "dr_per_byte": 2.0,
+      "dw_per_byte": 0.0625
+    },
+    "scalar256_u8": {
+      "delta": {
+        "Ir": 14155894,
+        "I1mr": 13,
+        "ILmr": 13,
+        "Dr": 8388631,
+        "D1mr": 65552,
+        "DLmr": 1,
+        "Dw": 4194310,
+        "D1mw": 3,
+        "DLmw": 0,
+        "Bc": 524317,
+        "Bcm": 15,
+        "Bi": 2,
+        "Bim": 2
+      },
+      "ir_per_byte": 3.375,
+      "dr_per_byte": 2.0,
+      "dw_per_byte": 1.0
+    },
+    "scalar256_copy_u8": {
+      "delta": {
+        "Ir": 15204425,
+        "I1mr": 14,
+        "ILmr": 14,
+        "Dr": 8388617,
+        "D1mr": 65554,
+        "DLmr": 2,
+        "Dw": 4194312,
+        "D1mw": 65539,
+        "DLmw": 65536,
+        "Bc": 524295,
+        "Bcm": 1,
+        "Bi": 2,
+        "Bim": 2
+      },
+      "ir_per_byte": 3.625,
+      "dr_per_byte": 2.0,
+      "dw_per_byte": 1.0
+    },
+    "fused16k_crc_k8": {
+      "delta": {
+        "Ir": 4017610,
+        "I1mr": 54,
+        "ILmr": 53,
+        "Dr": 791598,
+        "D1mr": 65822,
+        "DLmr": 14,
+        "Dw": 131616,
+        "D1mw": 2,
+        "DLmw": 0,
+        "Bc": 165934,
+        "Bcm": 568,
+        "Bi": 2,
+        "Bim": 2
+      },
+      "ir_per_byte": 0.9579,
+      "dr_per_byte": 0.1887,
+      "dw_per_byte": 0.0314
+    },
+    "fused16k_crc_k16": {
+      "delta": {
+        "Ir": 6119539,
+        "I1mr": 57,
+        "ILmr": 56,
+        "Dr": 2891040,
+        "D1mr": 65824,
+        "DLmr": 15,
+        "Dw": 133919,
+        "D1mw": 2,
+        "DLmw": 0,
+        "Bc": 165902,
+        "Bcm": 565,
+        "Bi": 1,
+        "Bim": 1
+      },
+      "ir_per_byte": 1.459,
+      "dr_per_byte": 0.6893,
+      "dw_per_byte": 0.0319
+    },
+    "fused16k_crc_k16_copy": {
+      "delta": {
+        "Ir": 6386847,
+        "I1mr": 58,
+        "ILmr": 57,
+        "Dr": 2891809,
+        "D1mr": 67610,
+        "DLmr": 13,
+        "Dw": 134179,
+        "D1mw": 65541,
+        "DLmw": 65538,
+        "Bc": 166681,
+        "Bcm": 545,
+        "Bi": 2,
+        "Bim": 2
+      },
+      "ir_per_byte": 1.5227,
+      "dr_per_byte": 0.6895,
+      "dw_per_byte": 0.032
+    },
+    "fused16k_crc_s256_u1": {
+      "delta": {
+        "Ir": 10571677,
+        "I1mr": 58,
+        "ILmr": 57,
+        "Dr": 8653862,
+        "D1mr": 65811,
+        "DLmr": 3,
+        "Dw": 263968,
+        "D1mw": 5,
+        "DLmw": 2,
+        "Bc": 166425,
+        "Bcm": 565,
+        "Bi": 2,
+        "Bim": 2
+      },
+      "ir_per_byte": 2.5205,
+      "dr_per_byte": 2.0632,
+      "dw_per_byte": 0.0629
+    },
+    "fused16k_crc_s256_copy_u1": {
+      "delta": {
+        "Ir": 10572317,
+        "I1mr": 58,
+        "ILmr": 57,
+        "Dr": 8653323,
+        "D1mr": 67090,
+        "DLmr": 4,
+        "Dw": 262936,
+        "D1mw": 65541,
+        "DLmw": 65537,
+        "Bc": 166921,
+        "Bcm": 559,
+        "Bi": 2,
+        "Bim": 2
+      },
+      "ir_per_byte": 2.5206,
+      "dr_per_byte": 2.0631,
+      "dw_per_byte": 0.0627
+    }
+  },
+  "event_kernels": {
+    "probe_win_fail": {
+      "reps": 100,
+      "per_call": {
+        "Ir": 6972.99,
+        "I1mr": 0.18,
+        "ILmr": 0.18,
+        "Dr": 783.22,
+        "D1mr": 0.82,
+        "DLmr": 0.06,
+        "Dw": 847.39,
+        "D1mw": 20.79,
+        "DLmw": 10.41,
+        "Bc": 1838.57,
+        "Bcm": 1.53,
+        "Bi": 1.04,
+        "Bim": 0.04
+      }
+    },
+    "probe_win_hit64": {
+      "reps": 100,
+      "per_call": {
+        "Ir": 416661.57,
+        "I1mr": 0.22,
+        "ILmr": 0.21,
+        "Dr": 65549.28,
+        "D1mr": 1028.67,
+        "DLmr": 0.05,
+        "Dw": 783.35,
+        "D1mw": 34.68,
+        "DLmw": 10.41,
+        "Bc": 77269.52,
+        "Bcm": 6.59,
+        "Bi": 1.05,
+        "Bim": 0.06
+      }
+    },
+    "probe_win_k0": {
+      "reps": 100,
+      "per_call": {
+        "Ir": 8896.07,
+        "I1mr": 0.21,
+        "ILmr": 0.21,
+        "Dr": 2709.53,
+        "D1mr": 1037.05,
+        "DLmr": 0.03,
+        "Dw": 681.38,
+        "D1mw": 21.63,
+        "DLmw": 19.3,
+        "Bc": 1681.96,
+        "Bcm": 1.48,
+        "Bi": 0.06,
+        "Bim": 0.06
+      }
+    },
+    "patch_lit": {
+      "reps": 1000,
+      "per_call": {
+        "Ir": 25033.84,
+        "I1mr": 0.02,
+        "ILmr": 0.02,
+        "Dr": 4984.03,
+        "D1mr": 0.03,
+        "DLmr": 0.01,
+        "Dw": 881.67,
+        "D1mw": 0.15,
+        "DLmw": 0.15,
+        "Bc": 5904.43,
+        "Bcm": 20.03,
+        "Bi": 0.0,
+        "Bim": 0.0
+      }
+    },
+    "remap_32k_vec": {
+      "reps": 200,
+      "per_call": {
+        "Ir": 8039.02,
+        "I1mr": 0.14,
+        "ILmr": 0.14,
+        "Dr": 1026.59,
+        "D1mr": 17.38,
+        "DLmr": 0.03,
+        "Dw": 1206.48,
+        "D1mw": 3.85,
+        "DLmw": 2.58,
+        "Bc": 1357.73,
+        "Bcm": 8.39,
+        "Bi": 0.03,
+        "Bim": 0.03
+      }
+    },
+    "extract_phi": {
+      "reps": 100,
+      "per_call": {
+        "Ir": 80876.98,
+        "I1mr": 0.14,
+        "ILmr": 0.14,
+        "Dr": 65542.13,
+        "D1mr": 513.93,
+        "DLmr": 0.09,
+        "Dw": 5084.23,
+        "D1mw": 1042.64,
+        "DLmw": 15.47,
+        "Bc": 3033.5,
+        "Bcm": 1.48,
+        "Bi": 0.07,
+        "Bim": 0.06
+      }
+    }
+  }
+}

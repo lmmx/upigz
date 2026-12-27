@@ -1,0 +1,35 @@
+=== TOTAL DELTA (mode - noop): wd1024 (8,881,480 B) ===
+  ring_384k          | Ir= 28,736,907 (3.236/B) Dr= 6,154,604 Dw= 5,154,143 D1mr= 162,565 D1mw= 336,025 DLmr=     2 DLmw= 4,866 Bcm= 606,570
+  ring_192k          | Ir= 34,112,230 (3.841/B) Dr=11,527,172 Dw=10,526,383 D1mr= 248,099 D1mw= 420,189 DLmr=     2 DLmw=   962 Bcm= 606,765
+  tp_128k_bsearch    | Ir= 15,187,040 (1.710/B) Dr= 4,063,645 Dw= 2,240,524 D1mr=  29,645 D1mw=  23,053 DLmr=     2 DLmw=   317 Bcm= 164,112
+  tp_128k_bucket     | Ir= 14,944,149 (1.683/B) Dr= 4,076,715 Dw= 2,249,482 D1mr=  32,998 D1mw=  23,280 DLmr=     2 DLmw=   380 Bcm= 157,091
+  tp_256k_bsearch    | Ir= 10,013,161 (1.127/B) Dr= 3,034,101 Dw= 2,120,415 D1mr=  39,459 D1mw=  39,129 DLmr=     2 DLmw=    45 Bcm= 132,874
+  tp_256k_bucket     | Ir=  9,792,919 (1.103/B) Dr= 3,047,607 Dw= 2,129,203 D1mr=  42,652 D1mw=  39,366 DLmr=     2 DLmw=   122 Bcm= 126,632
+=== TOTAL DELTA (mode - noop): bin1024 (6,041,218 B) ===
+  ring_384k          | Ir= 46,809,417 (7.748/B) Dr= 7,045,163 Dw= 4,961,934 D1mr= 193,183 D1mw= 231,861 DLmr=     2 DLmw= 5,148 Bcm= 692,699
+  ring_192k          | Ir= 50,346,280 (8.334/B) Dr=10,580,254 Dw= 8,496,810 D1mr= 249,389 D1mw= 287,271 DLmr=     2 DLmw=   992 Bcm= 692,876
+  tp_128k_bsearch    | Ir=  7,627,939 (1.263/B) Dr= 1,993,778 Dw= 1,588,429 D1mr=  35,897 D1mw=  33,531 DLmr=     2 DLmw=    38 Bcm=  90,245
+  tp_128k_bucket     | Ir=  7,756,125 (1.284/B) Dr= 2,039,933 Dw= 1,591,947 D1mr=  39,612 D1mw=  33,627 DLmr=     2 DLmw=    54 Bcm=  88,523
+  tp_256k_bsearch    | Ir= 10,359,743 (1.715/B) Dr= 2,758,679 Dw= 2,356,820 D1mr=  56,050 D1mw=  57,042 DLmr=     2 DLmw=    14 Bcm= 123,773
+  tp_256k_bucket     | Ir= 10,488,190 (1.736/B) Dr= 2,791,487 Dw= 2,360,125 D1mr=  59,427 D1mw=  57,130 DLmr=     2 DLmw=    47 Bcm= 123,161
+=== TOTAL DELTA (mode - noop): bin512 (7,197,842 B) ===
+  ring_384k          | Ir= 56,770,888 (7.887/B) Dr= 8,521,098 Dw= 6,001,852 D1mr= 237,909 D1mw= 279,279 DLmr=     0 DLmw= 4,798 Bcm= 847,409
+  ring_192k          | Ir= 61,093,967 (8.488/B) Dr=12,841,942 Dw=10,322,436 D1mr= 306,234 D1mw= 347,000 DLmr=     0 DLmw=   961 Bcm= 847,596
+  tp_128k_bsearch    | Ir= 19,109,961 (2.655/B) Dr= 4,953,915 Dw= 3,690,212 D1mr=  81,107 D1mw=  69,374 DLmr=     1 DLmw=   167 Bcm= 242,159
+  tp_128k_bucket     | Ir= 19,357,644 (2.689/B) Dr= 5,084,168 Dw= 3,692,352 D1mr=  88,664 D1mw=  69,573 DLmr=     1 DLmw=   205 Bcm= 234,609
+  tp_256k_bsearch    | Ir= 22,157,291 (3.078/B) Dr= 6,036,491 Dw= 5,013,348 D1mr= 118,135 D1mw= 116,232 DLmr=     1 DLmw=    62 Bcm= 274,094
+  tp_256k_bucket     | Ir= 22,342,687 (3.104/B) Dr= 6,115,267 Dw= 5,014,985 D1mr= 123,452 D1mw= 116,380 DLmr=     1 DLmw=   105 Bcm= 270,522
+=== TOTAL DELTA (mode - noop): src512 (5,040,091 B) ===
+  ring_384k          | Ir= 18,111,649 (3.594/B) Dr= 3,624,463 Dw= 2,963,565 D1mr= 106,195 D1mw= 192,379 DLmr=     0 DLmw= 4,950 Bcm= 283,673
+  ring_192k          | Ir= 21,127,168 (4.192/B) Dr= 6,638,419 Dw= 5,977,337 D1mr= 153,839 D1mw= 239,587 DLmr=     0 DLmw=   982 Bcm= 283,734
+  tp_128k_bsearch    | Ir= 17,738,614 (3.520/B) Dr= 4,593,089 Dw= 2,508,173 D1mr=  33,522 D1mw=  23,076 DLmr=     1 DLmw=   208 Bcm= 228,664
+  tp_128k_bucket     | Ir= 17,331,866 (3.439/B) Dr= 4,633,925 Dw= 2,512,677 D1mr=  36,362 D1mw=  23,216 DLmr=     1 DLmw=   197 Bcm= 214,851
+  tp_256k_bsearch    | Ir= 15,430,858 (3.062/B) Dr= 4,289,848 Dw= 2,674,750 D1mr=  44,828 D1mw=  39,320 DLmr=     1 DLmw=   104 Bcm= 202,031
+  tp_256k_bucket     | Ir= 15,091,957 (2.994/B) Dr= 4,329,386 Dw= 2,679,177 D1mr=  47,484 D1mw=  39,457 DLmr=     1 DLmw=   128 Bcm= 190,203
+=== TOTAL DELTA (mode - noop): wd256 (14,818,127 B) ===
+  ring_384k          | Ir= 45,906,535 (3.098/B) Dr=10,250,568 Dw= 8,668,875 D1mr= 284,058 D1mw= 568,725 DLmr=     0 DLmw= 5,540 Bcm= 954,393
+  ring_192k          | Ir= 54,887,235 (3.704/B) Dr=19,226,648 Dw=17,644,414 D1mr= 427,147 D1mw= 709,353 DLmr=     0 DLmw=   996 Bcm= 954,714
+  tp_128k_bsearch    | Ir= 84,777,572 (5.721/B) Dr=22,930,548 Dw=11,844,562 D1mr= 109,607 D1mw=  97,617 DLmr=     1 DLmw=   500 Bcm= 754,557
+  tp_128k_bucket     | Ir= 84,157,840 (5.679/B) Dr=22,955,185 Dw=11,851,390 D1mr= 114,678 D1mw=  97,964 DLmr=     1 DLmw=   592 Bcm= 732,885
+  tp_256k_bsearch    | Ir= 70,647,225 (4.768/B) Dr=20,218,896 Dw=11,765,818 D1mr= 145,519 D1mw= 157,097 DLmr=     1 DLmw=   206 Bcm= 670,993
+  tp_256k_bucket     | Ir= 70,107,401 (4.731/B) Dr=20,241,983 Dw=11,772,276 D1mr= 149,985 D1mw= 157,400 DLmr=     1 DLmw=   283 Bcm= 652,364
