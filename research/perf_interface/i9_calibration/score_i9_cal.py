@@ -116,12 +116,69 @@ def score_bundle(bundle_dir: Path, frozen_path: Path) -> dict:
                 "branch_misses": ev.get("branch-misses", 0.0),
             }
 
+    # Compare observed default cells against frozen [low, central, high] prediction bands
+    frozen_by_cell = {c["cell"]: c for c in frozen.get("cells", []) if "cell" in c}
+    ghz_all = float(frozen.get("hardware_priors", {}).get("ghz_all_core", 4.9))
+    ghz_1 = float(frozen.get("hardware_priors", {}).get("ghz_1core", probe.get("ghz", 5.2)))
+    wd64_raw_bytes = 67098931.0
+    band_checks = {}
+    for cell_name, ev in perf_cells.items():
+        if not cell_name.endswith("_default"):
+            continue
+        base = cell_name[: -len("_default")]
+        fc = frozen_by_cell.get(base)
+        if not fc:
+            continue
+        cyc = ev.get("cycles", 0.0)
+        insns = ev.get("instructions", 0.0)
+        obs_ipc = insns / cyc if cyc > 0 else None
+        ghz_use = probe.get("ghz") or (ghz_1 if fc.get("threads", 1) <= 1 else ghz_all)
+        obs_wall_s = ev.get("duration_time")
+        if obs_wall_s is None and cyc > 0 and ghz_use > 0 and fc.get("corpus") == "wd-64":
+            obs_wall_s = cyc / (ghz_use * 1e9)
+        obs_gbs = (wd64_raw_bytes / obs_wall_s / 1e9) if (obs_wall_s and obs_wall_s > 0 and fc.get("corpus") == "wd-64") else None
+        lo = fc.get("gbs_call_low")
+        hi = fc.get("gbs_call_high")
+        in_band = None
+        if obs_gbs is not None and lo is not None and hi is not None:
+            in_band = bool(lo <= obs_gbs <= hi)
+        band_checks[base] = {
+            "obs_ipc": round(obs_ipc, 4) if obs_ipc is not None else None,
+            "prior_ipc_skylake": fc.get("ipc_prior_skylake"),
+            "obs_gbs_implied": round(obs_gbs, 3) if obs_gbs is not None else None,
+            "frozen_low_gbs": lo,
+            "frozen_central_gbs": fc.get("gbs_call_central"),
+            "frozen_high_gbs": hi,
+            "in_band": in_band,
+            "alignment_sensitive": alignment_flags.get(base, {}).get("sensitive"),
+        }
+
+    # Estimate dram_exposed from paired t=6 vs t=7 warm-pool LLC miss & cycle delta when present
+    dram_exposed_est = None
+    for prefix in ("w5_cand_stream", "w3_m3a_stream"):
+        c6 = perf_cells.get(f"{prefix}_t6_default")
+        c7 = perf_cells.get(f"{prefix}_t7_default")
+        if c6 and c7 and "LONGEST_LAT_CACHE.MISS" in c6 and "LONGEST_LAT_CACHE.MISS" in c7:
+            d_miss = c7["LONGEST_LAT_CACHE.MISS"] - c6["LONGEST_LAT_CACHE.MISS"]
+            d_cyc = c7.get("cycles", 0.0) - c6.get("cycles", 0.0)
+            if d_miss > 0 and d_cyc > 0:
+                dram_lat_cyc = (derived.get("dram_64m_med_ns", 82.0) or 82.0) * ghz_all
+                dram_exposed_est = {
+                    "source_pair": f"{prefix}_t6_vs_t7",
+                    "delta_llc_miss": d_miss,
+                    "delta_cycles": d_cyc,
+                    "exposed_fraction": round(max(0.0, min(1.5, d_cyc / (d_miss * dram_lat_cyc))), 4),
+                }
+                break
+
     return {
         "status": "SCORED",
         "frozen_schema": frozen.get("schema"),
         "derived_parameters": derived,
         "perf_summaries": exposures,
         "alignment_checks": alignment_flags,
+        "band_checks": band_checks,
+        "dram_exposed_estimate": dram_exposed_est,
         "frozen_targets_count": len(frozen.get("cells", [])),
     }
 

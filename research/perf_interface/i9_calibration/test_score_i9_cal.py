@@ -60,6 +60,37 @@ class ScoreI9CalTests(unittest.TestCase):
             self.assertFalse(res["alignment_checks"]["w3_m3a_t10"]["sensitive"])
             self.assertAlmostEqual(res["perf_summaries"]["w3_m3a_t10_default"]["ipc"], 2.5)
 
+    def test_score_against_frozen_predictions(self) -> None:
+        frozen_path = Path(__file__).parent / "predictions_frozen.json"
+        if not frozen_path.exists():
+            self.skipTest("predictions_frozen.json not yet generated")
+        frozen = json.loads(frozen_path.read_text())
+        fc = next(c for c in frozen["cells"] if c["cell"] == "w5_cand_stream_t10")
+        target_gbs = fc["gbs_call_central"]
+        cyc_for_target = (67098931.0 / (target_gbs * 1e9)) * (4.9 * 1e9)
+        with tempfile.TemporaryDirectory() as td:
+            b = Path(td)
+            (b / "probe_idle.tsv").write_text(
+                "ghz\t4.90\nchase\tkib=2048\tmin_ns=11.0\tmed_ns=12.5\n"
+                "chase\tkib=65536\tmin_ns=79.0\tmed_ns=82.0\n"
+                "coherence_pingpong\troundtrip_half_ns=40.0\n"
+            )
+            (b / "perf_w5_cand_stream_t10_default.csv").write_text(
+                f"{cyc_for_target:.0f},,cycles\n{cyc_for_target * 2.5:.0f},,instructions\n"
+                "50000,,LONGEST_LAT_CACHE.MISS\n200000,,LONGEST_LAT_CACHE.REFERENCE\n"
+            )
+            (b / "perf_w5_cand_stream_t6_default.csv").write_text(
+                "50000000,,cycles\n120000000,,instructions\n40000,,LONGEST_LAT_CACHE.MISS\n"
+            )
+            (b / "perf_w5_cand_stream_t7_default.csv").write_text(
+                "58000000,,cycles\n135000000,,instructions\n80000,,LONGEST_LAT_CACHE.MISS\n"
+            )
+            res = score_bundle(b, frozen_path)
+            self.assertEqual(res["status"], "SCORED")
+            self.assertTrue(res["band_checks"]["w5_cand_stream_t10"]["in_band"])
+            self.assertIsNotNone(res["dram_exposed_estimate"])
+            self.assertGreater(res["dram_exposed_estimate"]["exposed_fraction"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
