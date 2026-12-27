@@ -66,8 +66,8 @@ bench-i9-qual-overnight DRY="":
 
     # 2. the machine: what is missing is said before anything is built
     for t in git taskset python3 gzip timeout cargo; do command -v "$t" >/dev/null || fail "$t is not installed"; done
-    events=cycles,instructions,cache-misses,dTLB-load-misses,page-faults
-    if ! perf stat -d -e "$events" -o "$W/perf-check.txt" -- python3 -c 'sum(range(10**7))' || grep -q "<not supported>\|<not counted>" <(grep -E 'cycles|instructions' "$W/perf-check.txt"); then
+    events=cycles,instructions,cache-misses,dTLB-load-misses,page-faults,task-clock,context-switches,cpu-migrations
+    if ! perf stat -x, -e "$events" -o "$W/perf-check.txt" -- python3 -c 'sum(range(10**7))' || grep -q "<not supported>\|<not counted>" <(grep -E 'cycles|instructions' "$W/perf-check.txt"); then
       [ -n "$dry" ] || fail "perf can't count cycles and instructions here (perf-check.txt)"
       flags+=(--no-perf); echo "bench-i9-qual-overnight: no counters on this machine (dry run only)"
     fi
@@ -102,7 +102,7 @@ bench-i9-qual-overnight DRY="":
     outcome="INVALID: the run stopped before its last epoch (see console.log)"
     python3 -I bench/i9_qual_overnight.py run "$W/run" --bin "$W/bin/upigz_qual" --corpora "$C" --seconds "$s" "${flags[@]}"
     [ -z "$dry" ] || flags=(--dry)
-    python3 -I bench/i9_qual_overnight.py analyse "$W/run" "${flags[@]}" || fail "the analysis failed; the run's files are kept"
+    python3 -I bench/i9_qual_overnight.py analyse "$W/run" "${flags[@]}" || { outcome="INVALID: the analysis failed; the run's files are kept"; exit 1; }
     outcome=$(cat "$W/run/outcome.txt")
     cat "$W/run/report.md"
     (cd "$W/run" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)

@@ -20,6 +20,7 @@ import math
 import os
 import random
 import re
+import signal
 import statistics
 import subprocess
 import sys
@@ -53,6 +54,7 @@ QUIET, QUIET_WAIT = 0.5, 1800  # wait before an epoch until outside load is belo
 
 # M3a's own variability (registration, "The decoder's variability")
 TAIL, TAIL_TIMES = 0.10, 2.0
+EARLY = 11  # the first attempt timed 11 rounds a start; the same rounds here are judged on their own too
 
 EVENTS = "cycles,instructions,cache-misses,dTLB-load-misses,page-faults,task-clock,context-switches,cpu-migrations"
 
@@ -287,8 +289,9 @@ def spread(x):
     }  # fmt: skip
 
 
-def environment(starts):
-    """Why the machine was not fit to measure on (empty: it was), and what it did."""
+def environment(starts, counters=True):
+    """Why the machine was not fit to measure on (empty: it was), and what it did. A start whose
+    clock was not counted is off the clock, unless the run was made without counters (dry)."""
     main = [s for s in starts if s["name"].startswith("e")]
     wall = sum(s["wall_s"] for s in main)
     mean = sum(s["outside_cpus"] * s["wall_s"] for s in main) / wall
@@ -303,13 +306,14 @@ def environment(starts):
         for t in THREADS:
             p = [s["perf"] for s in main if (s["track"], s["threads"]) == (track, t)]
             g = [i["cycles"] / i["task-clock"] / 1e6 for i in p if "cycles" in i and i.get("task-clock")]
+            n += len(p)
+            off += len(p) - len(g)
             if g:
                 mid = statistics.median(g)
                 off += sum(abs(x / mid - 1) > CLOCK_BAND for x in g)
-                n += len(g)
                 clocks[f"{track} {t}"] = {"median_ghz": mid, "min_ghz": min(g), "max_ghz": max(g)}
-    if n and off / n > CLOCK_SHARE:
-        problems.append(f"the clock was over {CLOCK_BAND:.0%} from its median in {off / n:.0%} of the starts")
+    if counters and off / n > CLOCK_SHARE:
+        problems.append(f"the clock was over {CLOCK_BAND:.0%} from its median, or not counted, in {off / n:.0%} of the starts")
     temps = [v for s in main for v in s["after"]["package_c"].values()]
     ends = main[0]["before"], main[-1]["after"]
     return problems, {
@@ -337,13 +341,18 @@ def analyse(args):
     out = args.out
     epochs, timed = (DRY_EPOCHS, DRY_TIMED) if args.dry else (EPOCHS, TIMED)
     raw = {c["key"]: c["raw_bytes"] for c in json.loads(read(os.path.join(out, "corpus_manifest.json")))["corpora"]}
-    singles, rows, bad, first = defaultdict(lambda: defaultdict(list)), {t: [] for t in TRACKS}, 0, defaultdict(list)
+    rows, bad, first = {t: [] for t in TRACKS}, 0, defaultdict(list)
+    singles, early, late, means = (defaultdict(lambda: defaultdict(list)) for _ in range(4))
     for e, track, t, _, _, _, rounds in schedule(epochs, timed):
         cells, b = load(os.path.join(out, f"e{e:02}-{track}-{t}.csv"))
         bad += b
         for (mode, corpus, metric, arm), ms in cells.items():
             bad += len(ms) != rounds
-            singles[track, mode, corpus, t, metric][arm] += ms[1:]
+            k = track, mode, corpus, t, metric
+            singles[k][arm] += ms[1:]
+            early[k][arm] += ms[1 : EARLY + 1]
+            late[k][arm] += ms[EARLY + 1 :]
+            means[k][arm].append(statistics.fmean(ms[1:]))
             if metric == "call_ms":
                 first[track, t, arm].append([v / statistics.median(ms[1:]) for v in ms])
             rows[track].append((e, track, corpus, t, arm, mode, metric, statistics.fmean(ms[1:])))
@@ -362,22 +371,36 @@ def analyse(args):
         )  # fmt: skip
         with open(os.path.join(out, f"summary_{track}.json"), "w") as f:
             json.dump(summary[track], f, indent=1)
-    problems, env = environment([json.loads(x) for x in read(os.path.join(out, "starts.jsonl")).split("\n")])
+    starts = [json.loads(x) for x in read(os.path.join(out, "starts.jsonl")).split("\n")]
+    problems, env = environment(starts, counters=not args.dry or any(s["perf"] for s in starts))
     if bad:
         problems.append(f"{bad} rows failed, were the wrong length or were missing")
 
-    figures, unsteady = [], []
-    for (track, mode, corpus, t, metric), arms in sorted(singles.items()):
-        cell = {"track": track, "alloc_mode": mode, "corpus": corpus, "threads": t, "metric": metric}
-        cell["arms"] = {a: {**spread(x), "gb_s": raw[corpus] / statistics.fmean(x) / 1e6} for a, x in arms.items()}
-        cell["variability"] = variability(arms)
-        if metric == "call_ms" and cell["variability"]["variable"]:
-            unsteady.append(f"{track} {mode} {corpus} {t}T")
+    figures, unsteady = [], {"early": [], "all": [], "late": []}
+    for k, arms in sorted(singles.items()):
+        cell = dict(zip(("track", "alloc_mode", "corpus", "threads", "metric"), k, strict=True))
+        cell["arms"] = {a: {**spread(x), "gb_s": raw[cell["corpus"]] / statistics.fmean(x) / 1e6} for a, x in arms.items()}
+        for a, x in means[k].items():
+            # how much starts differ, and how much they would if only single decodes varied
+            cell["arms"][a]["start_cv"] = statistics.stdev(x) / statistics.fmean(x)
+            cell["arms"][a]["start_cv_expected"] = cell["arms"][a]["cv"] / math.sqrt(timed[cell["threads"]])
+        cell["variability"] = {"early": variability(early[k]), "all": variability(arms)}
+        if late[k][M3A[0]]:
+            cell["variability"]["late"] = variability(late[k])
+        for when, v in cell["variability"].items():
+            if cell["metric"] == "call_ms" and v["variable"]:
+                unsteady[when].append(f"{cell['track']} {cell['alloc_mode']} {cell['corpus']} {cell['threads']}T")
         figures.append(cell)
     ages = {}
     for (track, t, arm), x in first.items():
         ages[f"{track} {t} {arm}"] = [statistics.fmean(r[i] for r in x) for i in range(timed[t] + 1)]
-    diagnostics = diagnose(out)
+    # nothing that goes wrong in the diagnostics may cost the verdict, and nothing may hide it
+    stopped = read(os.path.join(out, "diagnostics-stopped.txt"))
+    try:
+        diagnostics, readings = diagnose(out, starts)
+    except Exception as err:
+        diagnostics, readings = [], []
+        stopped = f"{stopped} The diagnostics could not be analysed: {err!r}".strip()
     huge = [
         f"{c['corpus']} {c['threads']}T" for c in figures
         if c["alloc_mode"] == "madv_hugepage" and c["metric"] == "call_ms"
@@ -385,13 +408,17 @@ def analyse(args):
     ]  # fmt: skip
     result = i9_qual_verdict.outcome(summary["stream"], summary["fresh"])
     if problems:
-        result = "INVALID: " + "; ".join(problems) + ". " + result
+        result = "INVALID: " + "; ".join(problems) + f" (without that, the tracks alone would read: {result})"
     n = sum(c["metric"] == "call_ms" for c in figures)
-    result += f". M3a's own variability: {'PERSISTS in' if unsteady else 'not found in any of'} "
-    result += f"{len(unsteady)} of {n} cells" if unsteady else f"{n} cells"
+    found = unsteady["early"] or unsteady["all"]
+    result += f". M3a's own variability: {'PERSISTS' if found else 'not found'}, in {len(unsteady['early'])} of {n} cells "
+    result += f"over each start's first {EARLY} timed rounds and {len(unsteady['all'])} of {n} over all of them"
+    if stopped:
+        result += ". DIAGNOSTICS STOPPED: " + " ".join(stopped.split())
     report = {
         "outcome": result, "environment_problems": problems, "environment": env, "variable_cells": unsteady,
         "madv_hugepage_over_1.5x": huge, "figures": figures, "round_age": ages, "diagnostics": diagnostics,
+        "diagnostic_readings": readings, "diagnostics_stopped": stopped,
     }  # fmt: skip
     with open(os.path.join(out, "report.json"), "w") as f:
         json.dump(report, f, indent=1)
@@ -402,12 +429,16 @@ def analyse(args):
     print(result)
 
 
-def diagnose(out):
-    """The tail of each arm group under each diagnostic setting, by track and corpus."""
+def diagnose(out, starts):
+    """The tail of each arm group under each diagnostic setting, by track and corpus, from the starts
+    that ended well; and whether each setting cuts M3a's tail to under half (registered reading)."""
     got = defaultdict(lambda: defaultdict(list))
-    for path in sorted(glob.glob(os.path.join(out, "d[0-9]*.csv"))):
-        label, track = re.fullmatch(r"d\d+-(.*)-(stream|fresh)\.csv", os.path.basename(path)).groups()
-        for (_, corpus, metric, arm), ms in load(path)[0].items():
+    for name in (s["name"] for s in starts if s["name"].startswith("d") and s["exit"] == 0):
+        label, track = re.fullmatch(r"d\d+-(.*)-(stream|fresh)", name).groups()
+        cells, bad = load(os.path.join(out, name + ".csv"))
+        if bad:
+            raise ValueError(f"{name}: {bad} rows failed or were the wrong length")
+        for (_, corpus, metric, arm), ms in cells.items():
             if metric == "call_ms" and len(ms) > 2:
                 got[track, corpus, label][arm] += ms[1:]
     rows = []
@@ -415,7 +446,15 @@ def diagnose(out):
         if set(M3A + STEADY) <= set(arms):
             mid = statistics.median(v for a in M3A for v in arms[a])
             rows.append({"track": track, "corpus": corpus, "setting": label, "m3a_p50_ms": mid, **variability(arms)})
-    return rows
+    tail = {(d["track"], d["corpus"], d["setting"]): d["m3a_tail"] for d in rows}
+    readings = []
+    for (track, corpus, label), x in tail.items():
+        base = tail.get((track, corpus, "default-" + label.rsplit("-", 1)[1]))
+        if not label.startswith("default") and base is not None:
+            # a cell without the tail to begin with says nothing about its cause
+            says = "no tail to explain" if base < TAIL else "supported" if x < base / 2 else "not supported"
+            readings.append({"track": track, "corpus": corpus, "setting": label, "default_tail": base, "tail": x, "reads": says})
+    return rows, readings
 
 
 def markdown(rep, summary):
@@ -428,23 +467,36 @@ def markdown(rep, summary):
                 ratio[kind, track, c["alloc_mode"], c["corpus"], c["threads"], c["metric"]] = c
     for track, metric in (("stream", "call_ms"), ("fresh", "call_ms"), ("fresh", "drop_inc_ms")):
         out += [f"## {track}, {metric}", ""]
-        out += ["| corpus | backing | threads | M3a GB/s | M0 GB/s | M1 GB/s | M3a / M0 (95%) | A/A (95%) | M3a p50 / p95 / p99 / max ms | M0 p50 / p95 / p99 / max ms | M3a CV | M0 CV | variable |"]  # fmt: skip
-        out += ["|---|---|" + "---:|" * 10 + "---|"]
+        out += ["| corpus | backing | threads | M3a GB/s | M0 GB/s | M1 GB/s | M0 master GB/s | M3a / M0 (95%) | A/A (95%) | M3a p50 / p95 / p99 / max ms | M0 p50 / p95 / p99 / max ms | M3a CV | M0 CV | variable |"]  # fmt: skip
+        out += ["|---|---|" + "---:|" * 11 + "---|"]
         for c in rep["figures"]:
             if (c["track"], c["metric"]) != (track, metric):
                 continue
             k = (track, c["alloc_mode"], c["corpus"], c["threads"], metric)
             ab, aa = ratio.get(("comparisons", *k)), ratio.get(("aa_results", *k))
-            a, b, m1 = (c["arms"][x] for x in (M3A[0], CONTROL, "m1_lin_composed"))
+            a, b, m1, m0 = (c["arms"][x] for x in (M3A[0], CONTROL, "m1_lin_composed", "m0_master"))
             ci = [f"{x['gm']:.3f} [{x['ci_low']:.3f}, {x['ci_high']:.3f}]" if x else "-" for x in (ab, aa)]
             tails = [" / ".join(f"{x[q]:.1f}" for q in ("p50", "p95", "p99", "max")) for x in (a, b)]
-            flag = "yes" if c["variability"]["variable"] else ""
-            out += [f"| {c['corpus']} | {c['alloc_mode']} | {c['threads']} | {a['gb_s']:.2f} | {b['gb_s']:.2f} | {m1['gb_s']:.2f} | {ci[0]} | {ci[1]}{'' if aa and aa['aa_pass'] else ' FAIL'} | {tails[0]} | {tails[1]} | {a['cv']:.1%} | {b['cv']:.1%} | {flag} |"]  # fmt: skip
+            flag = ", ".join(w for w, v in c["variability"].items() if v["variable"])
+            out += [f"| {c['corpus']} | {c['alloc_mode']} | {c['threads']} | {a['gb_s']:.2f} | {b['gb_s']:.2f} | {m1['gb_s']:.2f} | {m0['gb_s']:.2f} | {ci[0]} | {ci[1]}{'' if aa and aa['aa_pass'] else ' FAIL'} | {tails[0]} | {tails[1]} | {a['cv']:.1%} | {b['cv']:.1%} | {flag} |"]  # fmt: skip
         out += [""]
+    out += ["`variable` names the rounds of each start in which M3a is variable by the registered rule: "]
+    out[-1] += f"early (timed rounds 1 to {EARLY}, as many as the first attempt had), all, or late (the rest)."
+    out += ["", "## Between starts: the spread of epoch means, measured / expected from single decodes alone", ""]
+    out += ["| track | metric | corpus | backing | threads | " + " | ".join(ARMS) + " |", "|---|---|---|---|" + "---:|" * 7]
+    for c in rep["figures"]:
+        x = [f"{c['arms'][a]['start_cv']:.1%} / {c['arms'][a]['start_cv_expected']:.1%}" for a in ARMS]
+        out += [f"| {c['track']} | {c['metric']} | {c['corpus']} | {c['alloc_mode']} | {c['threads']} | {' | '.join(x)} |"]
+    out += [""]
     out += ["## Diagnostics (no part of the verdict): p95 / p50 - 1 of single decodes", ""]
     out += ["| track | corpus | setting | M3a p50 ms | M3a tail | steadier arms' tail |", "|---|---|---|---:|---:|---:|"]
     for d in rep["diagnostics"]:
         out += [f"| {d['track']} | {d['corpus']} | {d['setting']} | {d['m3a_p50_ms']:.2f} | {d['m3a_tail']:.1%} | {d['steady_tail']:.1%} |"]  # fmt: skip
+    out += ["", "| track | corpus | setting | default's tail | its tail | the explanation is |", "|---|---|---|---:|---:|---|"]
+    for d in rep["diagnostic_readings"]:
+        out += [f"| {d['track']} | {d['corpus']} | {d['setting']} | {d['default_tail']:.1%} | {d['tail']:.1%} | {d['reads']} |"]
+    if rep["diagnostics_stopped"]:
+        out += ["", f"**The diagnostics stopped:** {rep['diagnostics_stopped']}"]
     return "\n".join([*out, "", "## The machine", "", "```", json.dumps(rep["environment"], indent=1), "```", ""])
 
 
@@ -452,10 +504,10 @@ def markdown(rep, summary):
 
 
 def power(args):
-    """How often every A/A cell would pass, resampling the first attempt's M3a decodes.
+    """How often every A/A cell would pass, from the spread of the first attempt's M3a decodes.
 
-    Each cell's 33 timed M3a decodes are taken as they fell, slow ones included; `wider` stretches
-    their logs about their mean, and `start` adds a random offset to each arm in each epoch (the
+    A cell's 33 timed M3a decodes, slow ones included, give the standard deviation of one decode, and
+    an epoch's mean is drawn from its normal limit; `wider` stretches their logs about their mean, and `start` adds a random offset to each arm in each epoch (the
     first attempt was one start, so it can't show how much starts differ)."""
     cells = defaultdict(list)
     for name in ("track_b_stream.csv", "track_a_fresh.csv"):
@@ -466,14 +518,13 @@ def power(args):
     rng, runs = random.Random(1), args.runs
     print(f"{len(cells)} cells, {runs} simulated runs, {EPOCHS} epochs of {TIMED} timed rounds")
     print("wider  start sd  runs with every cell passing  widest half-interval (median run)")
-    for wider, start in ((1, 0), (1, 0.02), (1.5, 0.02), (1.5, 0.03), (2, 0.03)):
+    for wider, start in ((1, 0), (1, 0.02), (1.5, 0.02), (1.5, 0.03), (2, 0.03), (1, 0.04), (1, 0.05)):
         ok, widest = 0, []
         moments = {}
         for k, x in cells.items():
             m = statistics.fmean(x)
             y = [math.exp(wider * (v - m)) for v in x]
             mu = statistics.fmean(y)
-            # a mean of n resampled decodes, by its normal limit; the epochs are drawn one by one
             moments[k] = statistics.pstdev(y) / mu / math.sqrt(TIMED[k[2]])
         for _ in range(runs):
             good, half = True, 0
@@ -505,6 +556,7 @@ def main():
     p.add_argument("screen")
     p.add_argument("--runs", type=int, default=400)
     args = ap.parse_args()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so that a stopped run stops its harness too
     {"run": run, "analyse": analyse, "power": power}[args.cmd](args)
 
 

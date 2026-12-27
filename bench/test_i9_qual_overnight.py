@@ -74,14 +74,16 @@ class Analysis(unittest.TestCase):
                         for metric in ("call_ms", "drop_inc_ms")[: 1 + (track == "fresh")]:
                             v = ms(a, t, e, r) * rng.uniform(0.999, 1.001)
                             f.write(f"{r},{track},{c},1,{t},{a},{mode},{metric},{v},0,0,0,0,0,0,0,true\n")
-            rec = {"name": name, "track": track, "threads": t, "wall_s": 5, "outside_cpus": outside, "before": m, "after": m}
-            rec["perf"] = {"cycles": clock * 1e6 * 1000, "task-clock": 1000}
+            rec = {"name": name, "track": track, "threads": t, "wall_s": 5, "exit": 0, "outside_cpus": outside, "before": m, "after": m}
+            rec["perf"] = {"cycles": clock * 1e6 * 1000, "task-clock": 1000} if clock else {}
             with open(os.path.join(out, "starts.jsonl"), "a") as f:
                 f.write(json.dumps(rec) + "\n")
 
-    def outcome(self, ms, **kw):
+    def outcome(self, ms, after=None, **kw):
         with tempfile.TemporaryDirectory() as out:
             self.write(out, ms, **kw)
+            if after:
+                after(out)
             q.analyse(Namespace(out=out, dry=True))
             with open(os.path.join(out, "report.json")) as f:
                 return json.load(f)
@@ -89,7 +91,7 @@ class Analysis(unittest.TestCase):
     def test_a_steady_gain_passes(self):
         rep = self.outcome(lambda a, *_: 50 if a in q.M3A else 100)
         self.assertTrue(rep["outcome"].startswith("VALID: Track B's registered rule: PASS"), rep["outcome"])
-        self.assertIn("not found in any of 48 cells", rep["outcome"])
+        self.assertIn("not found, in 0 of 48 cells", rep["outcome"])
         self.assertAlmostEqual(rep["figures"][0]["arms"][q.M3A[0]]["gb_s"], 0.02, places=3)
 
     def test_a_biased_copy_fails_the_unchanged_gate(self):
@@ -99,7 +101,7 @@ class Analysis(unittest.TestCase):
     def test_a_slow_mode_of_every_m3a_arm_is_a_finding_and_not_a_failure(self):
         rep = self.outcome(lambda a, t, e, r: (65 if (e + r) % 4 == 0 and t == 10 else 50) if a in q.M3A else 100)
         self.assertTrue(rep["outcome"].startswith("VALID: "), rep["outcome"])
-        self.assertIn("PERSISTS in 12 of 48 cells", rep["outcome"])
+        self.assertIn("PERSISTS, in 12 of 48 cells", rep["outcome"])
 
     def test_the_warm_up_round_is_not_timed(self):
         rep = self.outcome(lambda a, t, e, r: 999 if r == 0 else 50 if a in q.M3A else 100)
@@ -108,6 +110,48 @@ class Analysis(unittest.TestCase):
     def test_other_work_on_the_machine_makes_it_invalid(self):
         rep = self.outcome(lambda a, *_: 50 if a in q.M3A else 100, outside=1.5)
         self.assertTrue(rep["outcome"].startswith("INVALID: other work used 1.50 CPUs"), rep["outcome"])
+        self.assertNotIn("VALID: Track B's registered rule", rep["outcome"].split("(")[0])
+
+    def test_a_clock_that_was_not_counted_is_off(self):
+        m = {"package_c": {}, "core_throttles": 0, "package_throttles": 0}
+        one = {"name": "e", "wall_s": 1, "outside_cpus": 0, "before": m, "after": m}
+        good = {"cycles": 4.5e9, "task-clock": 1000}
+        starts = [{**one, "track": tr, "threads": t, "perf": good} for tr in q.TRACKS for t in q.THREADS for _ in range(5)]
+        self.assertEqual(q.environment(starts)[0], [])
+        for s in starts[:5]:
+            s["perf"] = {}
+        self.assertIn("not counted, in 12% of the starts", q.environment(starts)[0][0])
+        self.assertEqual(q.environment(starts, counters=False)[0], [])
+
+    def test_a_broken_diagnostic_is_reported_and_costs_nothing(self):
+        def after(out):
+            for name, status in (("d1-default-10-stream", 0), ("d1-default-10-fresh", 1)):
+                with open(os.path.join(out, name + ".csv"), "w") as f:
+                    f.write("round,track,corpus,arm,alloc_mode,metric,ms,madvise_rc,status,exact\n0,stream,wd-64,m1")
+                with open(os.path.join(out, "starts.jsonl"), "a") as f:
+                    f.write(json.dumps({"name": name, "exit": status, "perf": {}}) + "\n")
+            with open(os.path.join(out, "diagnostics-stopped.txt"), "w") as f:
+                f.write("d1-default-10-fresh exited 1: wrong length\n")
+
+        rep = self.outcome(lambda a, *_: 50 if a in q.M3A else 100, after)
+        self.assertTrue(rep["outcome"].startswith("VALID: Track B's registered rule: PASS"), rep["outcome"])
+        self.assertIn("DIAGNOSTICS STOPPED: d1-default-10-fresh exited 1: wrong length", rep["outcome"])
+        self.assertIn("could not be analysed", rep["diagnostics_stopped"])
+
+    def test_the_diagnostics_reading(self):
+        with tempfile.TemporaryDirectory() as out:
+            starts = []
+            for label in ("default-10", "one-a-core-10", "quarter-chunks-10"):
+                name = f"d1-{label}-stream"
+                starts.append({"name": name, "exit": 0})
+                with open(os.path.join(out, name + ".csv"), "w") as f:
+                    f.write("round,track,corpus,arm,alloc_mode,metric,ms,madvise_rc,status,exact\n")
+                    for r in range(21):
+                        for a in q.ARMS:
+                            slow = r % 5 == 0 and a in q.M3A and label != "one-a-core-10"
+                            f.write(f"{r},stream,wd-64,{a},stream_bounded,call_ms,{130 if slow else 100},0,0,true\n")
+            _, readings = q.diagnose(out, starts)
+        self.assertEqual([d["reads"] for d in readings], ["supported", "not supported"])
 
 
 if __name__ == "__main__":

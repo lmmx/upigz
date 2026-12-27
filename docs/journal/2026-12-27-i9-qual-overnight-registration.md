@@ -20,16 +20,20 @@ re-judge the first screen, whose verdict stands: **INVALID**, attempt `20261227T
 It was judged on 11 rounds of single decodes. All 545 adversarial checks passed, all output was
 exact, and 6 of 16 streaming and 14 of 64 fresh A/A cells failed. From its raw rounds:
 
-- **The noise follows M3a.** At 10 threads, streaming, single decodes varied by 5 to 7% in the
-  three identical M3a arms and by about 1% in M1 and M0, in the same shuffled rounds.
+- **The noise follows M3a.** Streaming at 10 threads, in the same shuffled rounds, the coefficient
+  of variation of single decodes was 4 to 9% in the three identical M3a arms on `wd-64`, `binary`
+  and `source`, against 0.5 to 1.0% for M1 and 1.0 to 3.1% for M0. On `wd-256` it was 1.6, 2.2 and
+  6.1% for M3a, against 2.0 and 0.5%.
 - **On `wd-64`, fresh output, it is a slow tail.** With `calloc_4k` at 10 and 20 threads, about
   two thirds of the decodes lie within 4% of the median. Of the rest, 12 of 33 and 7 of 33 are 8 to
   28% above it. M1's slowest, on the same ten chunks, is 1% above its median. The slow ones come in
   early and late rounds and after different arms, and all have the same page-fault count.
+  `madv_hugepage` shows a similar tail.
 - **In streaming some of it is warm-up.** M3a's buffers go on growing for several rounds, because
-  each decode hands them to different chunks: its page faults fall from about 90,000 in the first
-  round to under 4,000 from the sixth, where M0's stop after one. On `wd-64` at 10 threads
-  the four slow decodes are in rounds 1 and 2.
+  each decode hands them to different chunks. Summed over the four corpora at 20 threads, an M3a
+  arm takes 46,000 to 68,000 page faults in round 0, about 20,000 in round 1 and still thousands in
+  round 5. M0 takes 232,000 in round 0 and under 20 a round after it. On `wd-64` at 10 threads the
+  four slowest decodes are in rounds 1 and 2.
 - **No sign of bias.** The A/A means differ by up to 6%, but every one of the 80 intervals
   includes 1.
 
@@ -71,6 +75,12 @@ measures both, and reports them apart.
 - **A sample** is one arm's arithmetic mean over one start's timed rounds: the time to decode the
   file that many times, slow decodes included. It replaces the first screen's single decode, whose
   few milliseconds on `source` and `binary` were the weakest measurements. No decode is dropped.
+- **What that changes in the claim.** The gate's limits are the same, but passing it now says that
+  identical arms' long-run means agree within 5%, not that single decodes do. That is the reason
+  variability is judged separately below. The intervals are also narrower, so a smaller Wikidata
+  loss counts as beyond noise. And the mix of rounds differs: with 36 timed rounds a start in place
+  of 11, M3a's slow first rounds weigh less at 10 and 20 threads, which favours it slightly, and
+  with 4 at 1 thread they weigh more.
 - **Order.** Each round decodes all six arms, so A/A and A/B pairs are interleaved. The harness's
   shuffle has a fixed seed, so repeated starts would replay one sequence. The arms' starting order
   therefore follows a Latin square over each six epochs, which puts every arm in every place of
@@ -78,9 +88,9 @@ measures both, and reports them apart.
 
 ## The repetition budget
 
-Fixed from the first screen's data alone, with `bench/i9_qual_overnight.py power`. It resamples all
-33 timed M3a decodes of each cell, slow ones included, and applies the unchanged gate to 36
-samples. One start could not show how much starts differ, so a random offset for each arm in
+Fixed from the first screen's data alone, with `bench/i9_qual_overnight.py power`. It takes the
+standard deviation of all 33 timed M3a decodes of each cell, slow ones included, draws each epoch's
+mean from the normal limit that implies, and applies the unchanged gate to 36 samples. One start could not show how much starts differ, so a random offset for each arm in
 each epoch is assumed.
 
 | spread of single decodes | assumed spread between starts | runs with every A/A cell inside the gate |
@@ -90,8 +100,15 @@ each epoch is assumed.
 | 1.5 times as measured | 2% | 100% |
 | 1.5 times as measured | 3% | 100% |
 | 2 times as measured | 3% | 94% |
+| as measured | 4% | 89% |
+| as measured | 5% | 21% |
 
-A lasting bias between two identical arms would still fail the gate, as it should.
+So the run can still come back INVALID if identical arms differ by 4% or more from one start to the
+next, for instance if an arm kept one speed for a whole start. The first screen argues against that,
+because its slow decodes are mixed in with fast ones, but one start can't rule it out. The report
+gives each arm's spread between starts beside what single decodes alone would produce, so such a
+failure would be recognised as the decoder's. A lasting bias between two identical arms would still
+fail the gate, as it should.
 
 ## The rule
 
@@ -101,7 +118,7 @@ A lasting bias between two identical arms would still fail the gate, as it shoul
    - **outside load:** CPU time used by anything but the harness averages at most 1 of the 20
      CPUs, and exceeds 2 in at most 10% of the starts;
    - **clock:** cycles over task time is within 10% of its median for that track and thread count
-     in at least 90% of the starts.
+     in at least 90% of the starts. A start whose clock was not counted is not within it.
 2. **Each track's verdict** is `analyze_qual.py`'s, and **Track B's pass** is
    `bench/i9_qual_verdict.py`'s. Both files are unchanged: a gain on Wikidata beyond noise, no
    Wikidata loss beyond noise, the 5% and 10% limits on secondary losses, and the 2x rule.
@@ -122,8 +139,12 @@ Reported for every cell and arm, on single decodes: mean, standard deviation, th
 mean time by round since the start.
 
 **M3a is variable in a cell** if its three arms' pooled 95th percentile is at least 10% above their
-median, and that excess is at least twice the larger of M1's and M0's. The variability **persists**
-if any cell is variable by `call_ms`. This never changes the verdict above, in either direction. It
+median, and that excess is at least twice the larger of M1's and M0's. The rule is applied twice: to
+timed rounds 1 to 11 of each start, which are the rounds the first screen had, and to all of them,
+because 36 rounds could dilute a slow start-up out of sight. The variability **persists** if either
+finds any cell variable by `call_ms`, and both counts are given. For comparison, the first screen's
+data has 9 variable cells of 48: 5 streaming and 4 fresh. The rounds after the 11th are listed too,
+as the steady state. This never changes the verdict above, in either direction. It
 is stated beside it, as a finding about the decoder.
 
 **Diagnostics,** after the last epoch, are no part of the verdict: 4 interleaved passes of 40
@@ -134,7 +155,10 @@ timed rounds over all four corpora, both tracks (`calloc_4k`), at
 - 10 and 20 threads with chunks a quarter the size. If the excess falls below half, too few chunks
   is supported as the reason one slow chunk shows.
 
-If neither falls, the cause stays unknown and is reported so.
+The report works this out for each cell; one whose default excess is under 10% says nothing about
+the cause. If neither falls, the cause stays unknown and is reported so. If the diagnostics stop
+early, the verdict stands and the outcome line says so: a decode that fails there is a correctness
+finding about the decoder.
 
 ## Throughput
 
