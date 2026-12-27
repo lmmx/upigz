@@ -697,9 +697,13 @@ pub fn combine(log: &crate::log::Log, lat: &crate::latency::Latency, lat_l1: &cr
                 let _ = writeln!(s, "{st}\t-\t{cpi}\t-\t-\t-\t-\t-\t-\tstage not in log");
                 continue;
             };
-            let x = &lat.stages[si].1;
+            let Some((_, x)) = lat.stages.iter().find(|(name, _)| name == st) else {
+                let _ = writeln!(s, "{st}\t-\t{cpi}\t-\t-\t-\t-\t-\t-\tstage has no memory accesses in log");
+                continue;
+            };
+            let x1 = lat_l1.stages.iter().find(|(name, _)| name == st).map(|(_, v)| v.cycles).unwrap_or(0.0);
             let recs = log.recs.iter().filter(|r| usize::from(r.stage) == si).count() as f64;
-            (x.cycles, lat_l1.stages[si].1.cycles, recs, x.loads as f64)
+            (x.cycles, x1, recs, x.loads as f64)
         };
         let iters: f64 = match n.as_str() {
             "records" => recs,

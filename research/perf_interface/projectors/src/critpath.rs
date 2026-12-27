@@ -252,18 +252,6 @@ enum Stage {
     CrcCommit,
 }
 
-impl Stage {
-    fn name(self) -> &'static str {
-        match self {
-            Stage::Finder => "finder",
-            Stage::Pass1 => "pass1",
-            Stage::Window => "window",
-            Stage::Pass2 => "pass2",
-            Stage::CrcCommit => "crc_commit",
-        }
-    }
-}
-
 #[derive(Clone, Debug)]
 struct Task {
     chunk: usize,
@@ -370,9 +358,13 @@ pub fn project(dag: &DagSpec, p: &CritParams) -> CritReport {
         if active_workers <= p.physical_cores || p.physical_cores == 0 {
             1.0
         } else {
-            (active_workers as f64) / eff_workers.max(1.0)
+            let extra = (active_workers - p.physical_cores) as f64;
+            let max_extra = p.physical_cores as f64;
+            let eff_active = p.physical_cores as f64 * (1.0 + (p.smt_gain - 1.0) * (extra / max_extra).min(1.0));
+            ((active_workers as f64) / eff_active.max(1.0)).max(1.0)
         }
     };
+    let _ = eff_workers;
 
     // Build task graph: 5 slots per chunk (Finder, Pass1, Window, Pass2, CrcCommit)
     let mut tasks: Vec<Task> = Vec::with_capacity(n * 5);

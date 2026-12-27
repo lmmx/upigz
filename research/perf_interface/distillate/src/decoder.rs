@@ -1028,7 +1028,7 @@ pub fn record(
                         if emit_log {
                             log.copy((regs.inp, src), (regs.out, member_out.len() + chunk_win_out_len), len, 64, ST_STORED, NONE);
                         }
-                        if chunk_is_direct {
+                        if chunk_is_direct || (arm.uses_6a(is_fresh) && chunk_extinct) {
                             chunk_bytes_out.extend_from_slice(slice);
                             chunk_win_out_len += len;
                         } else {
@@ -1068,8 +1068,27 @@ pub fn record(
                                 live_ring_pos = (live_ring_pos + 1) & (WINDOW - 1);
                             }
                             chunk_win_out_len += len;
-                            if chunk_win_out_len >= WINDOW && marker_alive == 0 {
+                            if !chunk_is_direct && arm.uses_6a(is_fresh) && !chunk_extinct && chunk_win_out_len >= WINDOW && marker_alive == 0 {
                                 chunk_extinct = true;
+                                ops.extinct_6a_chunks += 1;
+                                ch.extinct_6a = true;
+                                if arm.uses_tokens() {
+                                    pack_literal_run(&mut pending_lits, &mut tok_cmds, &mut ops, &mut ch, &mut log, regs);
+                                    if pending_lits > 0 {
+                                        tok_cmds.push(TokenCmd { lit_run: pending_lits as u32, length: 0, dist: 0 });
+                                        pending_lits = 0;
+                                        ops.token_cmds += 1;
+                                        ops.sentinel_cmds += 1;
+                                        ch.token_cmds += 1;
+                                    }
+                                    for j in (ring_cursor - WINDOW)..ring_cursor {
+                                        let v = ring_u16[j];
+                                        if v >= 256 {
+                                            return Err("6A extinction invariant violation: live marker in ring".into());
+                                        }
+                                        chunk_bytes_out.push(v as u8);
+                                    }
+                                }
                             }
                         }
                         bits.bitpos = (src + len) * 8;
@@ -1139,10 +1158,15 @@ pub fn record(
                                                 tok_cmds.push(TokenCmd { lit_run: pending_lits as u32, length: 0, dist: 0 });
                                                 pending_lits = 0;
                                                 ops.token_cmds += 1;
+                                                ops.sentinel_cmds += 1;
                                                 ch.token_cmds += 1;
                                             }
                                             for j in (ring_cursor - WINDOW)..ring_cursor {
-                                                chunk_bytes_out.push(ring_u16[j] as u8);
+                                                let v = ring_u16[j];
+                                                if v >= 256 {
+                                                    return Err("6A extinction invariant violation: live marker in ring".into());
+                                                }
+                                                chunk_bytes_out.push(v as u8);
                                             }
                                         }
                                     }
@@ -1286,10 +1310,15 @@ pub fn record(
                                             tok_cmds.push(TokenCmd { lit_run: pending_lits as u32, length: 0, dist: 0 });
                                             pending_lits = 0;
                                             ops.token_cmds += 1;
+                                            ops.sentinel_cmds += 1;
                                             ch.token_cmds += 1;
                                         }
                                         for j in (ring_cursor - WINDOW)..ring_cursor {
-                                            chunk_bytes_out.push(ring_u16[j] as u8);
+                                            let v = ring_u16[j];
+                                            if v >= 256 {
+                                                return Err("6A extinction invariant violation: live marker in ring".into());
+                                            }
+                                            chunk_bytes_out.push(v as u8);
                                         }
                                     }
                                 }

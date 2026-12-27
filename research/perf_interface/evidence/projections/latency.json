@@ -1,0 +1,4258 @@
+{
+  "master_fast_u8_stream_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/master_fast_u8_stream_cal_wd2.dstl",
+        "# latency: 923076 records; 688462 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "688462 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "2381574 cycles (486.0 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "2.61"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3953,
+          "L2": 0,
+          "L3": 19,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 450.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 653883,
+          "stores": 229984,
+          "L1": 642911,
+          "L2": 4329,
+          "L3": 6643,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 452.0
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30607,
+          "stores": 0,
+          "L1": 0,
+          "L2": 0,
+          "L3": 30607,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 33.8
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/master_fast_u8_stream_cal_wd2.dstl",
+        "# latency: 923076 records; 688462 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "688462 loads",
+        "span": "4 loads, 355 cycles (0.1 us)",
+        "estimate": "2735339 cycles (781.5 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "3.17"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3953,
+          "L2": 1,
+          "L3": 18,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 730.2
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 653883,
+          "stores": 229984,
+          "L1": 646746,
+          "L2": 3801,
+          "L3": 3336,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 732.8
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30607,
+          "stores": 0,
+          "L1": 0,
+          "L2": 16790,
+          "L3": 13817,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 48.4
+        }
+      }
+    }
+  },
+  "master_par_m0_stream_t4_cb128k_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/master_par_m0_stream_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1500000 records; 1055352 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "1055352 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "3589289 cycles (732.5 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "1.96"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 298,
+          "stores": 0,
+          "L1": 2,
+          "L2": 0,
+          "L3": 296,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 0.3
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 0,
+          "L3": 20,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 469.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 653883,
+          "stores": 229984,
+          "L1": 638271,
+          "L2": 7542,
+          "L3": 8070,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 470.7
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 12,
+          "L2": 475,
+          "L3": 537,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 248.2
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 380092,
+          "stores": 209521,
+          "L1": 373224,
+          "L2": 249,
+          "L3": 6619,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 260.8
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 16083,
+          "stores": 0,
+          "L1": 0,
+          "L2": 0,
+          "L3": 16083,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 17.8
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.6
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/master_par_m0_stream_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1500000 records; 1055352 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "1055352 loads",
+        "span": "4 loads, 355 cycles (0.1 us)",
+        "estimate": "4406947 cycles (1259.1 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "2.33"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 298,
+          "stores": 0,
+          "L1": 2,
+          "L2": 253,
+          "L3": 43,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 0.2
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 1,
+          "L3": 19,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 815.7
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 653883,
+          "stores": 229984,
+          "L1": 643254,
+          "L2": 3454,
+          "L3": 7175,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 818.0
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 99,
+          "L2": 397,
+          "L3": 528,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 424.8
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 380092,
+          "stores": 209521,
+          "L1": 373416,
+          "L2": 3410,
+          "L3": 3266,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 439.0
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 16083,
+          "stores": 0,
+          "L1": 0,
+          "L2": 12581,
+          "L3": 3502,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 14.9
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 1.6
+        }
+      }
+    }
+  },
+  "master_par_m0_fresh_t4_cb128k_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/master_par_m0_fresh_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1500000 records; 1035119 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "1035119 loads",
+        "span": "4 loads, 789 cycles (0.2 us)",
+        "estimate": "6585186 cycles (1343.9 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "4.74"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 298,
+          "stores": 0,
+          "L1": 2,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 296,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 2.1
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 0,
+          "L3": 2,
+          "DRAM": 18,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 789.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 653883,
+          "stores": 229984,
+          "L1": 638323,
+          "L2": 7614,
+          "L3": 1435,
+          "DRAM": 6511,
+          "span_loads": 4,
+          "span_us": 0.2,
+          "active_us": 788.8
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 12,
+          "L2": 475,
+          "L3": 537,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 429.1
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 359859,
+          "stores": 198123,
+          "L1": 353353,
+          "L2": 243,
+          "L3": 4709,
+          "DRAM": 1554,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 348.3
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 16083,
+          "stores": 0,
+          "L1": 0,
+          "L2": 0,
+          "L3": 16083,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 17.8
+        },
+        "alloc_touch": {
+          "stage": "alloc_touch",
+          "loads": 0,
+          "stores": 31631,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 594.8
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.7
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/master_par_m0_fresh_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1500000 records; 1035119 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "1035119 loads",
+        "span": "4 loads, 1195 cycles (0.3 us)",
+        "estimate": "7906659 cycles (2259.0 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "5.63"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 298,
+          "stores": 0,
+          "L1": 2,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 296,
+          "span_loads": 1,
+          "span_us": 0.2,
+          "active_us": 3.4
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 1,
+          "L3": 1,
+          "DRAM": 18,
+          "span_loads": 2,
+          "span_us": 0.2,
+          "active_us": 1333.0
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 653883,
+          "stores": 229984,
+          "L1": 643341,
+          "L2": 3487,
+          "L3": 544,
+          "DRAM": 6511,
+          "span_loads": 4,
+          "span_us": 0.3,
+          "active_us": 1331.3
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 99,
+          "L2": 417,
+          "L3": 508,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 689.3
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 359859,
+          "stores": 198123,
+          "L1": 353541,
+          "L2": 3213,
+          "L3": 1551,
+          "DRAM": 1554,
+          "span_loads": 2,
+          "span_us": 0.2,
+          "active_us": 597.5
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 16083,
+          "stores": 0,
+          "L1": 0,
+          "L2": 13858,
+          "L3": 2225,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 11.4
+        },
+        "alloc_touch": {
+          "stage": "alloc_touch",
+          "loads": 0,
+          "stores": 31631,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 1000.1
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 1.7
+        }
+      }
+    }
+  },
+  "w3_m0_bl_stream_t4_cb128k_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w3_m0_bl_stream_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1500000 records; 1055979 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "1055979 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "3589460 cycles (732.5 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "1.98"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 609,
+          "L2": 581,
+          "L3": 808,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 1.1
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 0,
+          "L3": 20,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 470.3
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 653883,
+          "stores": 229984,
+          "L1": 638271,
+          "L2": 7542,
+          "L3": 8070,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 470.7
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 12,
+          "L2": 475,
+          "L3": 537,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 248.2
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 379019,
+          "stores": 208894,
+          "L1": 372171,
+          "L2": 249,
+          "L3": 6599,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 260.1
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 16083,
+          "stores": 0,
+          "L1": 0,
+          "L2": 0,
+          "L3": 16083,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 17.8
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.6
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w3_m0_bl_stream_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1500000 records; 1055979 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "1055979 loads",
+        "span": "4 loads, 355 cycles (0.1 us)",
+        "estimate": "4409528 cycles (1259.9 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "2.36"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 1133,
+          "L2": 310,
+          "L3": 555,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 2.0
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 1,
+          "L3": 19,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 817.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 653883,
+          "stores": 229984,
+          "L1": 643254,
+          "L2": 3427,
+          "L3": 7202,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 818.2
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 99,
+          "L2": 397,
+          "L3": 528,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 425.0
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 379019,
+          "stores": 208894,
+          "L1": 372363,
+          "L2": 3399,
+          "L3": 3257,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 437.9
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 16083,
+          "stores": 0,
+          "L1": 0,
+          "L2": 12581,
+          "L3": 3502,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 14.9
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 1.6
+        }
+      }
+    }
+  },
+  "w3_m1_lin_stream_t4_cb128k_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w3_m1_lin_stream_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1434257 records; 1052687 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "1052687 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "3613028 cycles (737.4 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "2.62"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 609,
+          "L2": 581,
+          "L3": 808,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 1.1
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 6050,
+          "stores": 7098,
+          "L1": 6019,
+          "L2": 0,
+          "L3": 31,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 719.7
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 611083,
+          "L2": 3581,
+          "L3": 6147,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 491.2
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 39609,
+          "L2": 19704,
+          "L3": 2431,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 249.3
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 12,
+          "L2": 475,
+          "L3": 537,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 268.7
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 330452,
+          "stores": 115303,
+          "L1": 324401,
+          "L2": 2635,
+          "L3": 3416,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 228.2
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 0,
+          "L3": 30607,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 512.3
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.6
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w3_m1_lin_stream_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1434257 records; 1052687 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "1052687 loads",
+        "span": "4 loads, 355 cycles (0.1 us)",
+        "estimate": "3868541 cycles (1105.3 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "2.51"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 1133,
+          "L2": 409,
+          "L3": 456,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 1.7
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 6050,
+          "stores": 7098,
+          "L1": 6019,
+          "L2": 14,
+          "L3": 17,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 1095.4
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 613139,
+          "L2": 3990,
+          "L3": 3682,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 782.7
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 42512,
+          "L2": 18566,
+          "L3": 666,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 385.3
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 99,
+          "L2": 919,
+          "L3": 6,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 400.3
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 330452,
+          "stores": 115303,
+          "L1": 326599,
+          "L2": 2858,
+          "L3": 995,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 312.5
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 26595,
+          "L3": 4012,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 719.4
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.2
+        }
+      }
+    }
+  },
+  "w3_m3a_base_stream_t4_cb128k_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w3_m3a_base_stream_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1232434 records; 802431 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "802431 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "2810756 cycles (573.6 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "3.13"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 298,
+          "stores": 0,
+          "L1": 2,
+          "L2": 0,
+          "L3": 296,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 0.3
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 0,
+          "L3": 20,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 490.9
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 610890,
+          "L2": 3691,
+          "L3": 6230,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 492.0
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 250.1
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 39159,
+          "L2": 19837,
+          "L3": 2748,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 250.1
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 12,
+          "L2": 475,
+          "L3": 537,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 269.5
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 78298,
+          "L2": 1098,
+          "L3": 4578,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 64.5
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 0,
+          "L3": 30607,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 349.3
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.6
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w3_m3a_base_stream_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1232434 records; 802431 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "802431 loads",
+        "span": "4 loads, 355 cycles (0.1 us)",
+        "estimate": "3111674 cycles (889.0 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "3.14"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 298,
+          "stores": 0,
+          "L1": 2,
+          "L2": 221,
+          "L3": 75,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 0.3
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 2,
+          "L3": 18,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 804.7
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 613121,
+          "L2": 3419,
+          "L3": 4271,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 806.3
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 401.4
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 42072,
+          "L2": 19003,
+          "L3": 669,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 401.4
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 99,
+          "L2": 852,
+          "L3": 73,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 417.6
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 79341,
+          "L2": 3555,
+          "L3": 1078,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 73.7
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 26047,
+          "L3": 4560,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 498.1
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.4
+        }
+      }
+    }
+  },
+  "w3_m3a_comp_stream_t4_cb128k_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w3_m3a_comp_stream_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1234134 records; 804131 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "804131 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "2814374 cycles (574.4 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "3.15"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 609,
+          "L2": 581,
+          "L3": 808,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 1.1
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 0,
+          "L3": 20,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 491.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 610890,
+          "L2": 3691,
+          "L3": 6230,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 492.0
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 250.1
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 39159,
+          "L2": 19837,
+          "L3": 2748,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 250.1
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 12,
+          "L2": 475,
+          "L3": 537,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 269.5
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 78298,
+          "L2": 1098,
+          "L3": 4578,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 64.5
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 0,
+          "L3": 30607,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 349.3
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.6
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w3_m3a_comp_stream_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1234134 records; 804131 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "804131 loads",
+        "span": "4 loads, 355 cycles (0.1 us)",
+        "estimate": "3118996 cycles (891.1 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "3.18"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 1133,
+          "L2": 278,
+          "L3": 587,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 2.1
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 2,
+          "L3": 18,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 806.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 613121,
+          "L2": 3369,
+          "L3": 4321,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 806.4
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 401.4
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 42072,
+          "L2": 19000,
+          "L3": 672,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 401.4
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 99,
+          "L2": 848,
+          "L3": 77,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 417.8
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 79341,
+          "L2": 3542,
+          "L3": 1091,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 73.9
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 26047,
+          "L3": 4560,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 498.3
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.4
+        }
+      }
+    }
+  },
+  "w3_m3a_comp_fresh_t4_cb128k_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w3_m3a_comp_fresh_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1264741 records; 804131 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "804131 loads",
+        "span": "4 loads, 789 cycles (0.2 us)",
+        "estimate": "5249238 cycles (1071.3 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "4.77"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 609,
+          "L2": 581,
+          "L3": 0,
+          "DRAM": 808,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 5.7
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 0,
+          "L3": 2,
+          "DRAM": 18,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 784.8
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 610890,
+          "L2": 3691,
+          "L3": 2228,
+          "DRAM": 4002,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 780.1
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 398.2
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 39159,
+          "L2": 19837,
+          "L3": 2008,
+          "DRAM": 740,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 398.2
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 12,
+          "L2": 475,
+          "L3": 537,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 420.4
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 78298,
+          "L2": 1098,
+          "L3": 4577,
+          "DRAM": 1,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 64.6
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 0,
+          "L3": 30607,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 497.5
+        },
+        "alloc_touch": {
+          "stage": "alloc_touch",
+          "loads": 0,
+          "stores": 30607,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 204.1
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.6
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w3_m3a_comp_fresh_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1264741 records; 804131 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "804131 loads",
+        "span": "4 loads, 1195 cycles (0.3 us)",
+        "estimate": "6133331 cycles (1752.4 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "5.67"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 1133,
+          "L2": 57,
+          "L3": 0,
+          "DRAM": 808,
+          "span_loads": 1,
+          "span_us": 0.2,
+          "active_us": 9.0
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 2,
+          "L3": 0,
+          "DRAM": 18,
+          "span_loads": 2,
+          "span_us": 0.2,
+          "active_us": 1343.7
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 613121,
+          "L2": 3325,
+          "L3": 363,
+          "DRAM": 4002,
+          "span_loads": 4,
+          "span_us": 0.2,
+          "active_us": 1335.3
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 674.5
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 42072,
+          "L2": 18932,
+          "L3": 0,
+          "DRAM": 740,
+          "span_loads": 1,
+          "span_us": 0.2,
+          "active_us": 674.5
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 99,
+          "L2": 857,
+          "L3": 68,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 692.2
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 79341,
+          "L2": 3542,
+          "L3": 1090,
+          "DRAM": 1,
+          "span_loads": 2,
+          "span_us": 0.2,
+          "active_us": 74.0
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 27101,
+          "L3": 3506,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 768.8
+        },
+        "alloc_touch": {
+          "stage": "alloc_touch",
+          "loads": 0,
+          "stores": 30607,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 325.2
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.5
+        }
+      }
+    }
+  },
+  "w5_direct_1t_stream_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_direct_1t_stream_cal_wd2.dstl",
+        "# latency: 923076 records; 688462 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "688462 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "2258190 cycles (460.9 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "1.87"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3953,
+          "L2": 0,
+          "L3": 19,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 447.9
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 653883,
+          "stores": 229984,
+          "L1": 642911,
+          "L2": 6218,
+          "L3": 4754,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 449.4
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30607,
+          "stores": 0,
+          "L1": 0,
+          "L2": 25959,
+          "L3": 4648,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 11.3
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_direct_1t_stream_cal_wd2.dstl",
+        "# latency: 923076 records; 688462 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "688462 loads",
+        "span": "4 loads, 40 cycles (0.0 us)",
+        "estimate": "2195769 cycles (627.4 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "2.08"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3953,
+          "L2": 19,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 615.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 653883,
+          "stores": 229984,
+          "L1": 646746,
+          "L2": 7137,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 617.6
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30607,
+          "stores": 0,
+          "L1": 0,
+          "L2": 30607,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 9.6
+        }
+      }
+    }
+  },
+  "w5_direct_1t_fresh_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_direct_1t_fresh_cal_wd2.dstl",
+        "# latency: 953683 records; 688462 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "688462 loads",
+        "span": "4 loads, 462 cycles (0.1 us)",
+        "estimate": "4796537 cycles (978.9 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "4.44"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3953,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 19,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 738.8
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 653883,
+          "stores": 229984,
+          "L1": 642911,
+          "L2": 4329,
+          "L3": 2344,
+          "DRAM": 4299,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 740.7
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30607,
+          "stores": 0,
+          "L1": 0,
+          "L2": 0,
+          "L3": 30607,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 33.8
+        },
+        "alloc_touch": {
+          "stage": "alloc_touch",
+          "loads": 0,
+          "stores": 30607,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 204.1
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_direct_1t_fresh_cal_wd2.dstl",
+        "# latency: 953683 records; 688462 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "688462 loads",
+        "span": "4 loads, 775 cycles (0.2 us)",
+        "estimate": "5966832 cycles (1704.8 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "5.34"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3953,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 19,
+          "span_loads": 2,
+          "span_us": 0.2,
+          "active_us": 1327.7
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 653883,
+          "stores": 229984,
+          "L1": 646746,
+          "L2": 2046,
+          "L3": 792,
+          "DRAM": 4299,
+          "span_loads": 4,
+          "span_us": 0.2,
+          "active_us": 1330.6
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30607,
+          "stores": 0,
+          "L1": 0,
+          "L2": 16790,
+          "L3": 13817,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 48.4
+        },
+        "alloc_touch": {
+          "stage": "alloc_touch",
+          "loads": 0,
+          "stores": 30607,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 325.2
+        }
+      }
+    }
+  },
+  "w5_split_2t_stream_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_split_2t_stream_cal_wd2.dstl",
+        "# latency: 1234134 records; 804131 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "804131 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "2814374 cycles (574.4 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "3.15"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 609,
+          "L2": 581,
+          "L3": 808,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 1.1
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 0,
+          "L3": 20,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 491.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 610890,
+          "L2": 3691,
+          "L3": 6230,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 492.0
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 250.1
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 39159,
+          "L2": 19837,
+          "L3": 2748,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 250.1
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 12,
+          "L2": 475,
+          "L3": 537,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 269.5
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 78298,
+          "L2": 1098,
+          "L3": 4578,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 64.5
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 0,
+          "L3": 30607,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 349.3
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.6
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_split_2t_stream_cal_wd2.dstl",
+        "# latency: 1234134 records; 804131 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "804131 loads",
+        "span": "4 loads, 355 cycles (0.1 us)",
+        "estimate": "3118996 cycles (891.1 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "3.18"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 1133,
+          "L2": 278,
+          "L3": 587,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 2.1
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 2,
+          "L3": 18,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 806.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 613121,
+          "L2": 3369,
+          "L3": 4321,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 806.4
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 401.4
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 42072,
+          "L2": 19000,
+          "L3": 672,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 401.4
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 99,
+          "L2": 848,
+          "L3": 77,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 417.8
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 79341,
+          "L2": 3542,
+          "L3": 1091,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 73.9
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 26047,
+          "L3": 4560,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 498.3
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.4
+        }
+      }
+    }
+  },
+  "w5_ht_stream_t4_cb128k_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_ht_stream_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1234134 records; 804131 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "804131 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "2814374 cycles (574.4 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "3.15"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 609,
+          "L2": 581,
+          "L3": 808,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 1.1
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 0,
+          "L3": 20,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 491.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 610890,
+          "L2": 3691,
+          "L3": 6230,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 492.0
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 250.1
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 39159,
+          "L2": 19837,
+          "L3": 2748,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 250.1
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 12,
+          "L2": 475,
+          "L3": 537,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 269.5
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 78298,
+          "L2": 1098,
+          "L3": 4578,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 64.5
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 0,
+          "L3": 30607,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 349.3
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.6
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_ht_stream_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1234134 records; 804131 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "804131 loads",
+        "span": "4 loads, 355 cycles (0.1 us)",
+        "estimate": "3118996 cycles (891.1 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "3.18"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 1133,
+          "L2": 278,
+          "L3": 587,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 2.1
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 2,
+          "L3": 18,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 806.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 613121,
+          "L2": 3369,
+          "L3": 4321,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 806.4
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 401.4
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 42072,
+          "L2": 19000,
+          "L3": 672,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 401.4
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 99,
+          "L2": 848,
+          "L3": 77,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 417.8
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 79341,
+          "L2": 3542,
+          "L3": 1091,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 73.9
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 26047,
+          "L3": 4560,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 498.3
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.4
+        }
+      }
+    }
+  },
+  "w5_ht_fresh_t4_cb128k_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_ht_fresh_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1264741 records; 804131 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "804131 loads",
+        "span": "4 loads, 789 cycles (0.2 us)",
+        "estimate": "5249238 cycles (1071.3 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "4.77"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 609,
+          "L2": 581,
+          "L3": 0,
+          "DRAM": 808,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 5.7
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 0,
+          "L3": 2,
+          "DRAM": 18,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 784.8
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 610890,
+          "L2": 3691,
+          "L3": 2228,
+          "DRAM": 4002,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 780.1
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 398.2
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 39159,
+          "L2": 19837,
+          "L3": 2008,
+          "DRAM": 740,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 398.2
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 12,
+          "L2": 475,
+          "L3": 537,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 420.4
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 78298,
+          "L2": 1098,
+          "L3": 4577,
+          "DRAM": 1,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 64.6
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 0,
+          "L3": 30607,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 497.5
+        },
+        "alloc_touch": {
+          "stage": "alloc_touch",
+          "loads": 0,
+          "stores": 30607,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 204.1
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.6
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_ht_fresh_t4_cb128k_cal_wd2.dstl",
+        "# latency: 1264741 records; 804131 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "804131 loads",
+        "span": "4 loads, 1195 cycles (0.3 us)",
+        "estimate": "6133331 cycles (1752.4 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "5.67"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 1133,
+          "L2": 57,
+          "L3": 0,
+          "DRAM": 808,
+          "span_loads": 1,
+          "span_us": 0.2,
+          "active_us": 9.0
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 2,
+          "L3": 0,
+          "DRAM": 18,
+          "span_loads": 2,
+          "span_us": 0.2,
+          "active_us": 1343.7
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 613121,
+          "L2": 3325,
+          "L3": 363,
+          "DRAM": 4002,
+          "span_loads": 4,
+          "span_us": 0.2,
+          "active_us": 1335.3
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 674.5
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 42072,
+          "L2": 18932,
+          "L3": 0,
+          "DRAM": 740,
+          "span_loads": 1,
+          "span_us": 0.2,
+          "active_us": 674.5
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 99,
+          "L2": 857,
+          "L3": 68,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 692.2
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 79341,
+          "L2": 3542,
+          "L3": 1090,
+          "DRAM": 1,
+          "span_loads": 2,
+          "span_us": 0.2,
+          "active_us": 74.0
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 27101,
+          "L3": 3506,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 768.8
+        },
+        "alloc_touch": {
+          "stage": "alloc_touch",
+          "loads": 0,
+          "stores": 30607,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 325.2
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.5
+        }
+      }
+    }
+  },
+  "w5_spsc_2t_stream_cal_wd2": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_spsc_2t_stream_cal_wd2.dstl",
+        "# latency: 1234134 records; 804131 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "804131 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "2814374 cycles (574.4 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "3.15"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 609,
+          "L2": 581,
+          "L3": 808,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 1.1
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 0,
+          "L3": 20,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 491.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 610890,
+          "L2": 3691,
+          "L3": 6230,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 492.0
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 250.1
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 39159,
+          "L2": 19837,
+          "L3": 2748,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 250.1
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 12,
+          "L2": 475,
+          "L3": 537,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 269.5
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 78298,
+          "L2": 1098,
+          "L3": 4578,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 64.5
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 0,
+          "L3": 30607,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 349.3
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.6
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_spsc_2t_stream_cal_wd2.dstl",
+        "# latency: 1234134 records; 804131 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "804131 loads",
+        "span": "4 loads, 355 cycles (0.1 us)",
+        "estimate": "3118996 cycles (891.1 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "3.18"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 1998,
+          "stores": 0,
+          "L1": 1133,
+          "L2": 278,
+          "L3": 587,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 2.1
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 3972,
+          "stores": 4630,
+          "L1": 3952,
+          "L2": 2,
+          "L3": 18,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 806.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 620811,
+          "stores": 114681,
+          "L1": 613121,
+          "L2": 3369,
+          "L3": 4321,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 806.4
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 115303,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 401.4
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 61744,
+          "stores": 143975,
+          "L1": 42072,
+          "L2": 19000,
+          "L3": 672,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 401.4
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 99,
+          "L2": 848,
+          "L3": 77,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 417.8
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 83974,
+          "stores": 50901,
+          "L1": 79341,
+          "L2": 3542,
+          "L3": 1091,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 73.9
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 30608,
+          "stores": 0,
+          "L1": 1,
+          "L2": 26047,
+          "L3": 4560,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 498.3
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.4
+        }
+      }
+    }
+  },
+  "master_fast_u8_stream_src_small": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/master_fast_u8_stream_src_small.dstl",
+        "# latency: 666691 records; 531328 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "531328 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "1909267 cycles (389.6 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "1.92"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 1770,
+          "stores": 1554,
+          "L1": 1762,
+          "L2": 0,
+          "L3": 8,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 286.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 516118,
+          "stores": 133809,
+          "L1": 501881,
+          "L2": 9921,
+          "L3": 4316,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 374.6
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 13440,
+          "stores": 0,
+          "L1": 0,
+          "L2": 0,
+          "L3": 13440,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 14.9
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/master_fast_u8_stream_src_small.dstl",
+        "# latency: 666691 records; 531328 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "531328 loads",
+        "span": "4 loads, 46 cycles (0.0 us)",
+        "estimate": "1799827 cycles (514.2 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "1.73"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 1770,
+          "stores": 1554,
+          "L1": 1762,
+          "L2": 8,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 390.2
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 516118,
+          "stores": 133809,
+          "L1": 510181,
+          "L2": 5937,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 509.8
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 13440,
+          "stores": 0,
+          "L1": 0,
+          "L2": 13440,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 4.2
+        }
+      }
+    }
+  },
+  "w3_m3a_comp_stream_src_small": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w3_m3a_comp_stream_src_small.dstl",
+        "# latency: 666691 records; 531328 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "531328 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "1909267 cycles (389.6 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "1.92"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 1770,
+          "stores": 1554,
+          "L1": 1762,
+          "L2": 0,
+          "L3": 8,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 286.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 516118,
+          "stores": 133809,
+          "L1": 501881,
+          "L2": 9921,
+          "L3": 4316,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 374.6
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 13440,
+          "stores": 0,
+          "L1": 0,
+          "L2": 0,
+          "L3": 13440,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 14.9
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w3_m3a_comp_stream_src_small.dstl",
+        "# latency: 666691 records; 531328 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "531328 loads",
+        "span": "4 loads, 46 cycles (0.0 us)",
+        "estimate": "1799827 cycles (514.2 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "1.73"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 1770,
+          "stores": 1554,
+          "L1": 1762,
+          "L2": 8,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 390.2
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 516118,
+          "stores": 133809,
+          "L1": 510181,
+          "L2": 5937,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 509.8
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 13440,
+          "stores": 0,
+          "L1": 0,
+          "L2": 13440,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 4.2
+        }
+      }
+    }
+  },
+  "w5_direct_1t_stream_src_small": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_direct_1t_stream_src_small.dstl",
+        "# latency: 666691 records; 531328 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "531328 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "1848185 cycles (377.2 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "1.49"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 1770,
+          "stores": 1554,
+          "L1": 1762,
+          "L2": 0,
+          "L3": 8,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 284.0
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 516118,
+          "stores": 133809,
+          "L1": 501881,
+          "L2": 10524,
+          "L3": 3713,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 371.9
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 13440,
+          "stores": 0,
+          "L1": 0,
+          "L2": 11293,
+          "L3": 2147,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 5.1
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_direct_1t_stream_src_small.dstl",
+        "# latency: 666691 records; 531328 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "531328 loads",
+        "span": "4 loads, 46 cycles (0.0 us)",
+        "estimate": "1799816 cycles (514.2 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "1.73"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 1770,
+          "stores": 1554,
+          "L1": 1762,
+          "L2": 8,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 390.2
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 516118,
+          "stores": 133809,
+          "L1": 510180,
+          "L2": 5938,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 509.8
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 13440,
+          "stores": 0,
+          "L1": 6,
+          "L2": 13434,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 4.2
+        }
+      }
+    }
+  },
+  "w5_ht_stream_stored": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_ht_stream_stored.dstl",
+        "# latency: 258594 records; 193054 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "193054 loads",
+        "span": "1 loads, 392 cycles (0.1 us)",
+        "estimate": "1708025 cycles (348.6 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "9.48"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 61978,
+          "stores": 0,
+          "L1": 10773,
+          "L2": 0,
+          "L3": 51181,
+          "DRAM": 24,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 57.8
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 65536,
+          "stores": 0,
+          "L1": 0,
+          "L2": 0,
+          "L3": 65521,
+          "DRAM": 15,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 72.5
+        },
+        "stored_copy": {
+          "stage": "stored_copy",
+          "loads": 65540,
+          "stores": 65540,
+          "L1": 7,
+          "L2": 0,
+          "L3": 65510,
+          "DRAM": 23,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 218.3
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_ht_stream_stored.dstl",
+        "# latency: 258594 records; 193054 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "193054 loads",
+        "span": "1 loads, 175 cycles (0.1 us)",
+        "estimate": "3352260 cycles (957.8 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "12.88"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 61978,
+          "stores": 0,
+          "L1": 10773,
+          "L2": 1536,
+          "L3": 49669,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 157.2
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 65536,
+          "stores": 0,
+          "L1": 0,
+          "L2": 0,
+          "L3": 65536,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 204.9
+        },
+        "stored_copy": {
+          "stage": "stored_copy",
+          "loads": 65540,
+          "stores": 65540,
+          "L1": 7,
+          "L2": 0,
+          "L3": 65533,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 595.9
+        }
+      }
+    }
+  },
+  "w5_ht_stream_multimember": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_ht_stream_multimember.dstl",
+        "# latency: 1500000 records; 1107041 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "1107041 loads",
+        "span": "4 loads, 135 cycles (0.0 us)",
+        "estimate": "3794493 cycles (774.4 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "1.80"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 11034,
+          "stores": 7063,
+          "L1": 10995,
+          "L2": 1,
+          "L3": 38,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 723.7
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 1075526,
+          "stores": 385896,
+          "L1": 1060096,
+          "L2": 6841,
+          "L3": 8589,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 774.4
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 20481,
+          "stores": 0,
+          "L1": 1,
+          "L2": 4812,
+          "L3": 15668,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 723.4
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmptxrcrq_h/w5_ht_stream_multimember.dstl",
+        "# latency: 1500000 records; 1107041 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "1107041 loads",
+        "span": "4 loads, 40 cycles (0.0 us)",
+        "estimate": "3590715 cycles (1025.9 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "1.69"
+      },
+      "stages": {
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 11034,
+          "stores": 7063,
+          "L1": 10995,
+          "L2": 39,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 957.5
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 1075526,
+          "stores": 385896,
+          "L1": 1065390,
+          "L2": 10136,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.0,
+          "active_us": 1025.9
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 20481,
+          "stores": 0,
+          "L1": 1,
+          "L2": 20480,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 957.0
+        }
+      }
+    }
+  },
+  "w3_m3a_comp_stream_bin8": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmp4frmyqwu/w3_m3a_comp_stream_bin8.dstl",
+        "# latency: 12000000 records; 7750291 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "7750291 loads",
+        "span": "4 loads, 411 cycles (0.1 us)",
+        "estimate": "27039400 cycles (5518.2 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "1.90"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 2191,
+          "stores": 0,
+          "L1": 571,
+          "L2": 773,
+          "L3": 846,
+          "DRAM": 1,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 1.2
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 82274,
+          "stores": 45428,
+          "L1": 82004,
+          "L2": 0,
+          "L3": 268,
+          "DRAM": 2,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 5452.6
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 6193180,
+          "stores": 745456,
+          "L1": 6104766,
+          "L2": 36562,
+          "L3": 51664,
+          "DRAM": 188,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 5516.7
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 1431227,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 3864.8
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 686276,
+          "stores": 1586869,
+          "L1": 502436,
+          "L2": 173917,
+          "L3": 9923,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 3864.8
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 64,
+          "L2": 367,
+          "L3": 593,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 1703.3
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 710075,
+          "stores": 440216,
+          "L1": 671063,
+          "L2": 14324,
+          "L3": 24683,
+          "DRAM": 5,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 527.4
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 75271,
+          "stores": 0,
+          "L1": 0,
+          "L2": 0,
+          "L3": 75266,
+          "DRAM": 5,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 2272.5
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.6
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmp4frmyqwu/w3_m3a_comp_stream_bin8.dstl",
+        "# latency: 12000000 records; 7750291 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "7750291 loads",
+        "span": "4 loads, 361 cycles (0.1 us)",
+        "estimate": "35984901 cycles (10281.4 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "2.05"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 2191,
+          "stores": 0,
+          "L1": 1278,
+          "L2": 66,
+          "L3": 847,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 2.8
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 82274,
+          "stores": 45428,
+          "L1": 82004,
+          "L2": 0,
+          "L3": 270,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 10165.2
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 6193180,
+          "stores": 745456,
+          "L1": 6126549,
+          "L2": 17611,
+          "L3": 49020,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 10278.0
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 1431227,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 7256.8
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 686276,
+          "stores": 1586869,
+          "L1": 542725,
+          "L2": 142843,
+          "L3": 708,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 7256.8
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 90,
+          "L2": 341,
+          "L3": 593,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 3062.2
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 710075,
+          "stores": 440216,
+          "L1": 682234,
+          "L2": 3669,
+          "L3": 24172,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 1288.1
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 75271,
+          "stores": 0,
+          "L1": 0,
+          "L2": 6065,
+          "L3": 69206,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 4464.1
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 1.7
+        }
+      }
+    }
+  },
+  "w5_ht_stream_bin8": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmp4frmyqwu/w5_ht_stream_bin8.dstl",
+        "# latency: 10962479 records; 8043718 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "8043718 loads",
+        "span": "4 loads, 462 cycles (0.1 us)",
+        "estimate": "28541774 cycles (5824.9 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "1.92"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 2191,
+          "stores": 0,
+          "L1": 571,
+          "L2": 773,
+          "L3": 832,
+          "DRAM": 15,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 1.3
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 99562,
+          "stores": 55532,
+          "L1": 99234,
+          "L2": 0,
+          "L3": 317,
+          "DRAM": 11,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 5677.3
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 7440669,
+          "stores": 2182319,
+          "L1": 7293924,
+          "L2": 88272,
+          "L3": 56819,
+          "DRAM": 1654,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 5744.0
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 248793,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 3728.3
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 119305,
+          "stores": 275416,
+          "L1": 91531,
+          "L2": 25221,
+          "L3": 2553,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 3728.3
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 2048,
+          "stores": 512,
+          "L1": 64,
+          "L2": 367,
+          "L3": 1616,
+          "DRAM": 1,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 4108.4
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 248869,
+          "stores": 156186,
+          "L1": 237059,
+          "L2": 3099,
+          "L3": 8711,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.0,
+          "active_us": 2482.0
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 131074,
+          "stores": 0,
+          "L1": 2,
+          "L2": 2557,
+          "L3": 128071,
+          "DRAM": 444,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 4186.0
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 3,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 2419.5
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmp4frmyqwu/w5_ht_stream_bin8.dstl",
+        "# latency: 10962479 records; 8043718 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "8043718 loads",
+        "span": "4 loads, 373 cycles (0.1 us)",
+        "estimate": "36761309 cycles (10503.2 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "2.41"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 2191,
+          "stores": 0,
+          "L1": 1278,
+          "L2": 66,
+          "L3": 847,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 2.8
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 99562,
+          "stores": 55532,
+          "L1": 99234,
+          "L2": 0,
+          "L3": 328,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 10262.4
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 7440669,
+          "stores": 2182319,
+          "L1": 7348850,
+          "L2": 34258,
+          "L3": 57561,
+          "DRAM": 0,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 10381.4
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 248793,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 6761.1
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 119305,
+          "stores": 275416,
+          "L1": 97074,
+          "L2": 21113,
+          "L3": 1118,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 6761.1
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 2048,
+          "stores": 512,
+          "L1": 90,
+          "L2": 341,
+          "L3": 1617,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 7466.8
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 248869,
+          "stores": 156186,
+          "L1": 239565,
+          "L2": 2443,
+          "L3": 6861,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 4535.8
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 131074,
+          "stores": 0,
+          "L1": 2,
+          "L2": 25149,
+          "L3": 105923,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 7581.3
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 3,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 4437.7
+        }
+      }
+    }
+  },
+  "w5_ht_fresh_bin8": {
+    "i9": {
+      "comments": [
+        "# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmp4frmyqwu/w5_ht_fresh_bin8.dstl",
+        "# latency: 12000000 records; 7672543 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "7672543 loads",
+        "span": "4 loads, 789 cycles (0.2 us)",
+        "estimate": "46857624 cycles (9562.8 us at 4.9 GHz)",
+        "mean L1 misses in flight while any": "2.86"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 2191,
+          "stores": 0,
+          "L1": 571,
+          "L2": 773,
+          "L3": 0,
+          "DRAM": 847,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 6.0
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 82274,
+          "stores": 45428,
+          "L1": 82004,
+          "L2": 0,
+          "L3": 2,
+          "DRAM": 268,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 8671.5
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 6125607,
+          "stores": 745456,
+          "L1": 6037905,
+          "L2": 36469,
+          "L3": 3279,
+          "DRAM": 47954,
+          "span_loads": 4,
+          "span_us": 0.1,
+          "active_us": 8682.5
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 1405589,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 5938.1
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 676101,
+          "stores": 1559183,
+          "L1": 493909,
+          "L2": 172316,
+          "L3": 9293,
+          "DRAM": 583,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 5938.1
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 64,
+          "L2": 367,
+          "L3": 593,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.0,
+          "active_us": 2806.1
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 710075,
+          "stores": 440216,
+          "L1": 671063,
+          "L2": 14324,
+          "L3": 24667,
+          "DRAM": 21,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 527.8
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 75271,
+          "stores": 0,
+          "L1": 0,
+          "L2": 0,
+          "L3": 75247,
+          "DRAM": 24,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 3373.1
+        },
+        "alloc_touch": {
+          "stage": "alloc_touch",
+          "loads": 0,
+          "stores": 131072,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 873.8
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 0.7
+        }
+      }
+    },
+    "vm": {
+      "comments": [
+        "# machine research VM (Xeon): L1 5.425 L2 17.5 L3 175.0 cycles, DRAM 595.0 cycles, 3.5 GHz, DRAM exposed 1",
+        "## log 0: /tmp/tmp4frmyqwu/w5_ht_fresh_bin8.dstl",
+        "# latency: 12000000 records; 7672543 loads; fill buffers 16, load buffer 192, store buffer 114, 2 loads + 1 stores a cycle; resolution 8.5%"
+      ],
+      "summary": {
+        "work": "7672543 loads",
+        "span": "4 loads, 1195 cycles (0.3 us)",
+        "estimate": "60850382 cycles (17385.8 us at 3.5 GHz)",
+        "mean L1 misses in flight while any": "3.14"
+      },
+      "stages": {
+        "finder": {
+          "stage": "finder",
+          "loads": 2191,
+          "stores": 0,
+          "L1": 1278,
+          "L2": 66,
+          "L3": 0,
+          "DRAM": 847,
+          "span_loads": 1,
+          "span_us": 0.2,
+          "active_us": 9.3
+        },
+        "hdr_build": {
+          "stage": "hdr_build",
+          "loads": 82274,
+          "stores": 45428,
+          "L1": 82004,
+          "L2": 0,
+          "L3": 2,
+          "DRAM": 268,
+          "span_loads": 2,
+          "span_us": 0.2,
+          "active_us": 15963.8
+        },
+        "huff_decode": {
+          "stage": "huff_decode",
+          "loads": 6125607,
+          "stores": 745456,
+          "L1": 6059675,
+          "L2": 17464,
+          "L3": 514,
+          "DRAM": 47954,
+          "span_loads": 4,
+          "span_us": 0.2,
+          "active_us": 15983.1
+        },
+        "tok_construct": {
+          "stage": "tok_construct",
+          "loads": 0,
+          "stores": 1405589,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 10991.3
+        },
+        "ring_copy": {
+          "stage": "ring_copy",
+          "loads": 676101,
+          "stores": 1559183,
+          "L1": 533953,
+          "L2": 141440,
+          "L3": 125,
+          "DRAM": 583,
+          "span_loads": 1,
+          "span_us": 0.2,
+          "active_us": 10991.3
+        },
+        "history_win": {
+          "stage": "history_win",
+          "loads": 1024,
+          "stores": 512,
+          "L1": 90,
+          "L2": 341,
+          "L3": 593,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 5042.6
+        },
+        "replay_resolve": {
+          "stage": "replay_resolve",
+          "loads": 710075,
+          "stores": 440216,
+          "L1": 682234,
+          "L2": 3669,
+          "L3": 24172,
+          "DRAM": 0,
+          "span_loads": 2,
+          "span_us": 0.1,
+          "active_us": 1288.1
+        },
+        "crc": {
+          "stage": "crc",
+          "loads": 75271,
+          "stores": 0,
+          "L1": 0,
+          "L2": 6065,
+          "L3": 69206,
+          "DRAM": 0,
+          "span_loads": 1,
+          "span_us": 0.1,
+          "active_us": 6440.8
+        },
+        "alloc_touch": {
+          "stage": "alloc_touch",
+          "loads": 0,
+          "stores": 131072,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 1392.6
+        },
+        "handoff_sync": {
+          "stage": "handoff_sync",
+          "loads": 0,
+          "stores": 1,
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "DRAM": 0,
+          "span_loads": 0,
+          "span_us": 0.0,
+          "active_us": 1.8
+        }
+      }
+    }
+  }
+}

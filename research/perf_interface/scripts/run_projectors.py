@@ -281,11 +281,16 @@ def run_critpath_suite() -> dict:
                 continue
             cp_out[fname] = {}
             for impl_k, arm, mode, t_list in [
-                ("w3", "m3a_lin_composed", "stream", [1, 2, 4, 10]),
-                ("w3", "m3a_lin_composed", "fresh", [1, 2, 4, 10]),
+                ("master", "par_m0", "stream", [1, 2, 4, 8, 10, 20]),
+                ("master", "par_m0", "fresh", [1, 2, 4, 8, 10, 20]),
+                ("w3", "m3a_lin_composed", "stream", [1, 2, 4, 8, 10, 20]),
+                ("w3", "m3a_lin_composed", "fresh", [1, 2, 4, 8, 10, 20]),
                 ("w5", "direct_1t", "stream", [1]),
-                ("w5", "highthread", "stream", [4, 10]),
-                ("w5", "highthread", "fresh", [4, 10]),
+                ("w5", "direct_1t", "fresh", [1]),
+                ("w5", "split_direct_2t", "stream", [2]),
+                ("w5", "decoupled_spsc_2t", "stream", [2]),
+                ("w5", "highthread", "stream", [4, 8, 10, 20]),
+                ("w5", "highthread", "fresh", [4, 8, 10, 20]),
             ]:
                 for t in t_list:
                     dag = td_p / "run.dag"
@@ -296,12 +301,14 @@ def run_critpath_suite() -> dict:
                     ], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
                     if r.returncode != 0:
                         continue
-                    cp_mode = "streaming_reused" if mode == "stream" else "fresh_calloc_4k"
-                    res = json.loads(subprocess.check_output([
-                        str(PROJECTORS), "critpath", "--mode", cp_mode, "--json", str(dag),
-                    ], text=True))
-                    key = f"{impl_k}_{arm}_{mode}_t{t}"
-                    cp_out[fname][key] = res
+                    cp_modes = ["streaming_reused"] if mode == "stream" else ["fresh_calloc_4k", "madv_hugepage", "map_hugetlb"]
+                    for cp_mode in cp_modes:
+                        res = json.loads(subprocess.check_output([
+                            str(PROJECTORS), "critpath", "--mode", cp_mode, "--json", str(dag),
+                        ], text=True))
+                        lbl_mode = res.get("mode", cp_mode)
+                        key = f"{impl_k}_{arm}_{lbl_mode}_t{t}"
+                        cp_out[fname][key] = res
             print(f"  [{fname:24s}] projected {len(cp_out[fname])} DAG configs")
     (EV / "critpath.json").write_text(json.dumps(cp_out, indent=2) + "\n")
     return cp_out
@@ -431,12 +438,61 @@ def measure_active_workers_vm() -> dict:
     return out
 
 
+def refresh_bin_and_critpath() -> None:
+    print("=== Refreshing 6A ON/OFF cg_binary-8 projections & critpath.json ===")
+    fp_all = json.loads((EV / "footprint.json").read_text())
+    cc_all = json.loads((EV / "cache.json").read_text())
+    lat_all = json.loads((EV / "latency.json").read_text())
+    bin_configs = [
+        ("w3_m3a_comp_stream_bin8", "w3", "m3a_lin_composed", "stream", 4, 1048576, "cg_binary-8.tar.gz"),
+        ("w5_ht_stream_bin8", "w5", "highthread", "stream", 4, 1048576, "cg_binary-8.tar.gz"),
+        ("w5_ht_fresh_bin8", "w5", "highthread", "fresh", 4, 1048576, "cg_binary-8.tar.gz"),
+    ]
+    with tempfile.TemporaryDirectory() as td:
+        td_p = Path(td)
+        for label, impl_k, arm, mode, t, cb, fname in bin_configs:
+            dstl = td_p / f"{label}.dstl"
+            sum_txt = subprocess.check_output([
+                str(DISTILLATE), "record", "--impl", impl_k, "--arm", arm, "--mode", mode,
+                "--threads", str(t), "--chunk-bytes", str(cb),
+                "--input", str(CORP / fname), "--out", str(dstl),
+                "--max-recs", "12000000",
+            ], text=True)
+            meta = json.loads(sum_txt)
+            fp_txt = subprocess.check_output([str(PROJECTORS), "footprint", str(dstl)], text=True)
+            fp_all[label] = {"meta": meta["cost_ops"], "truncated": meta["truncated"], "footprint": parse_footprint(fp_txt)}
+            passes = "2" if mode == "stream" else "1"
+            cc_i9 = subprocess.check_output([str(PROJECTORS), "cache", "--machine", "i9", "--passes", passes, str(dstl)], text=True)
+            cc_vm = subprocess.check_output([str(PROJECTORS), "cache", "--machine", "vm", "--passes", passes, str(dstl)], text=True)
+            cc_all[label] = {"i9": parse_cache(cc_i9), "vm": parse_cache(cc_vm)}
+            lt_i9 = subprocess.check_output([str(PROJECTORS), "latency", "--machine", "i9", "--passes", passes, str(dstl)], text=True)
+            lt_vm = subprocess.check_output([str(PROJECTORS), "latency", "--machine", "vm", "--passes", passes, str(dstl)], text=True)
+            lat_all[label] = {"i9": parse_latency(lt_i9), "vm": parse_latency(lt_vm)}
+            all_c = cc_all[label]["i9"]["stages"].get("ALL", {})
+            print(f"  [{label:26s}] extinct_6a={meta['cost_ops']['extinct_6a_chunks']} DRAM={all_c.get('DRAM',0)} L2m_ld={all_c.get('load_rec_L2miss',0)}")
+    cc_all["i9_multicore_sweep_note"] = (
+        "i9_multicore_sweep_cal_wd2 records the representative per-core ALL row (log c-1) of c identical logs "
+        "sharing a 20 MiB i9 L3; aggregate shared-L3 DRAM traffic is c * DRAM_per_core."
+    )
+    (EV / "footprint.json").write_text(json.dumps(fp_all, indent=2) + "\n")
+    (EV / "cache.json").write_text(json.dumps(cc_all, indent=2) + "\n")
+    (EV / "latency.json").write_text(json.dumps(lat_all, indent=2) + "\n")
+    run_critpath_suite()
+
+
 def main() -> int:
     import sys as _sys
     global sys
     sys = _sys
-    run_distillate_projectors()
-    run_core_projector()
+    args = sys.argv[1:]
+    if "--refresh-bin-and-critpath" in args:
+        refresh_bin_and_critpath()
+        print(f"REFRESHED 6A BIN8 & CRITPATH -> {EV}")
+        return 0
+    only_tail = "--only-tail" in args
+    if not only_tail:
+        run_distillate_projectors()
+        run_core_projector()
     run_compute_and_combine()
     run_critpath_suite()
     measure_active_workers_vm()

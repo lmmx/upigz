@@ -30,7 +30,7 @@ Valgrind Lackey (`--trace-mem=yes --basic-counts=yes`) was streamed directly int
 - D1 misses agree to **−0.143% to +0.020%** (bar: ±1.5%).
 - LL data misses agree to **−1.601% to −0.121%** at 256 KiB (bar: ±3%; residual explained by
   `LLi` instruction-cache lines sharing Cachegrind's unified LL, which data-only `dstl 1` excludes)
-  and **+0.006% to +0.017%** at 20 MiB (i9 L3 capacity, where instruction conflicts vanish).
+  and **+0.0055% to +0.0175%** at 20 MiB (i9 L3 capacity, where instruction conflicts vanish).
 
 ## Check B — Semantic Distillate vs Real Compiled Binary (Lackey `decode` Stage)
 
@@ -87,8 +87,8 @@ Volatile marker stores isolated the exact `decode` stage inside the compiled bin
 | `w5_ht_fresh_t4_wd16` | 20.34 | 20.74 | 1.0194× | 16403.91 | 444.55 |
 
 Note: `UPIGZ_EVENTS=1` adds two `Instant::now()` calls, two `SeqCst` atomic marker stores, and one
-`stderr` summary print per decode (`~1–3 ms` fixed overhead on 15–30 ms decodes, i.e., **+0.7% to
-+7.7%** on `cg_wd-16` wall time, and **≤1.06% `Ir` / ≤0.05% `D1m` / ≤0.27% `LLdm`**). On
+`stderr` summary print per decode (`0.13–1.75 ms` traced minus uninstrumented wall delta on 15–30 ms decodes, i.e., **+0.7% to
++7.7%** on `cg_wd-16` wall time, and **≤1.06% `Ir` / ≤0.055% `D1m` / ≤0.27% `LLdm`**). On
 `w5_ht_fresh_t4_wd16`, `drop_us = 444.55 µs` is cleanly separated from `call_us = 16,403.91 µs`
 (2.7% drop overhead on 16 MiB fresh output).
 
