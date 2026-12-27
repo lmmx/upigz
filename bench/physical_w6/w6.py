@@ -116,6 +116,10 @@ def control(c):
     return arm, "" if chunk == CHUNK.get(c["corpus"], 1024) else f" in {chunk} KiB chunks"
 
 
+def against(p):
+    return "".join(control(p))
+
+
 def decide(cells):
     """One decision. Every control and every metric counts. `stored` is a REPAIR when it beats W3's
     decoder everywhere and some other control not: the fault is mended, but it isn't the fastest."""
@@ -123,7 +127,7 @@ def decide(cells):
     for c in cells:
         parts[*control(c), c["metric"]].append(c)
         if not c["aa_pass"]:
-            failed[c["why"]["kind"]].append(f"{score.label(c)} vs {''.join(control(c))} {c['metric']}")
+            failed[c["why"]["kind"]].append(f"{score.label(c)} vs {c['against']} {c['metric']}")
     got = {k: versus(v, k[0]) for k, v in parts.items()}
     kinds = {v["verdict"] for v in got.values()}
     verdict = "LOSS" if "LOSS" in kinds else "STOP" if "STOP" in kinds else "PASS"
@@ -156,7 +160,7 @@ def markdown(r):
 
 
 # W5's runner and scorer look these up in its own module, and bench/physical's in theirs
-for f in (check, misrouted, versus, decide, hold, said, markdown):
+for f in (check, misrouted, against, versus, decide, hold, said, markdown):
     setattr(w5, f.__name__, f)
 w5.PLAN, w5.__doc__ = PLAN, __doc__
 panels.dry, run.branches = dry, branches

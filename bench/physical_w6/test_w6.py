@@ -167,7 +167,7 @@ class Path(unittest.TestCase):
             self.assertEqual(w6.misrouted(p, arm, rec) is None, ok, (arm, rec))
 
     def test_w5s_runner_uses_these_rules(self):
-        for f in ("check", "misrouted", "versus", "decide", "hold", "markdown"):
+        for f in ("check", "misrouted", "against", "versus", "decide", "hold", "markdown"):
             self.assertIs(getattr(w6.w5, f), getattr(w6, f))
         self.assertIs(w6.run.Runner, w6.w5.Runner)
         self.assertIs(w6.run.branches, w6.branches)
