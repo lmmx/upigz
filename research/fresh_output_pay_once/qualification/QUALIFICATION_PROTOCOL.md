@@ -25,18 +25,20 @@
 
 | Existing / Running Run | Owned Scope | Overlap With This 22-Cell Plan |
 |---|---|---|
-| `bench-i9-w6` (`ready/bench-i9-w6`, `15649f7f`) | `stream` (42 cells), `single` (4 cells), `stored` (`stored-6`, `mixed-6`, `inter-96`, 18 cells), `guard` (17 cells: W3 + `swar_finder`) | **ZERO** streaming cells; **ZERO** `stored-6`/`mixed-6`/`inter-96` cells; `bench-i9-w6` excludes `t = 2` and excludes multi-member corpora. Queue this run **only after** `bench-i9-w6` finishes and its bundle is read. |
-| `bench-i9-w5` (`2489e911`) | `t = 1` single-member fresh/stream, `t = 2` vs older baselines, `high` streaming | **ZERO** `t = 1` single-member cells; **ZERO** streaming cells. |
+| `bench-i9-w6` (`ready/bench-i9-w6`, `15649f7f`) | `stream` (42 cells), `single` (4 cells), `stored` (`stored-6`, `mixed-6`, `inter-96`, 18 cells), `guard` (17 cells: W3 + `swar_finder`) | **ZERO mechanism overlap:** zero streaming cells; zero `stored-6`/`mixed-6`/`inter-96` cells; `bench-i9-w6` excludes `t = 2` and multi-member corpora. *(13 `(oneshot, calloc_4k, corpus, t)` tuples appear as W6 `guard` cells testing `swar_finder` on unmodified W3.)* Queue this run **only after** `bench-i9-w6` finishes and its bundle is read. |
+| `bench-i9-w5` (`2489e911`) | `t = 1` single-member fresh/stream, `t = 2` vs older baselines, `high` streaming | **ZERO** `t = 1` single-member cells; **ZERO** streaming cells. *(2 `t = 2` tuples appear as W5 `split` cells.)* |
 | `bench-i9-physical` (`269128ff`, completed) | W3 `m3a_lin_composed` vs `m0_branchless_composed` | Reused as variance/anchor receipt only; never re-run. |
 
 ---
 
 ## 2. Measurement Recipe, Build & Two-Layout Pinning
 
-Reuses `bench/physical/{panels,run,score,clock,mibz2/coop_measure}.py` and `bench/physical_w5/w5.py` unchanged via a thin `bench/physical_pay_once/` adapter and `child/` binary (wired by the main project after `bench-i9-w6` completes):
+Reuses `bench/physical/{panels,run,score,clock,mibz2/coop_measure}.py` and `bench/physical_w5/w5.py` unchanged via a thin `bench/physical_pay_once/` adapter and `child/` binary (wired by the main project after `bench-i9-w6` completes). **Adapter integration checklist:**
+- Replace local worktree paths in `research/fresh_output_pay_once/Cargo.toml:8-9` (`/home/antigravity/wt/ref-w6-ready/research/{w5_candidate,integration_candidate}`) with repo-relative paths (`../../../research/{w5_candidate,integration_candidate}`), and replace `REF_BENCH_PHYS`, `RECEIPT_RUN`, and `CORPORA_DIR` in `qualification/pay_once_budget.py:21,27-28` if re-running budget planning.
+- Override `panels.name(p)` to include `route` and `ctrl` (mirroring `bench/physical_w6/w6.py`, because `wd-64` carries dual controls at `t = 2, 10, 20`) and populate `corpora[k]["hash"]` (the 64-bit `Hash` digest required by `score.py:117,364`). Do **not** call `panels.check()` or `score.py` directly on unmodified `plan_frozen.json`.
 
 - **Arms (6 per round):** `cand`, `same` (independent copy of candidate executable for A/A), `ctrl`, each in layout **`D`** and layout **`J`**.
-- **Cycle / batch structure:** 1 process per arm per round; 6 balanced rounds per cycle (every arm visits every round position once); 4 cycles (`24` rounds) per batch with fresh executable copies, 2 s inter-batch pause, and 1 discarded warm-up round per batch; batches interleaved across all 22 cells.
+- **Cycle / batch structure:** 1 process per arm per round; 6 balanced rounds per cycle (every arm visits every round position once); 4 cycles (`24` rounds) per batch with fresh executable copies, 2 s inter-batch pause *(budgeted conservatively at `2.5 s` in `pay_once_budget.py:217-218`)*, and 1 discarded warm-up round per batch; batches interleaved across all 22 cells.
 - **Fresh process per sample:** one decode per process into freshly allocated `calloc_4k` output; file read, `pad_input`, SHA-256/hash verification, and startup are outside all timed regions. `api` times the decode (and internal output allocation); `drop_inc` adds caller `drop(out)`.
 - **Compiler & layout flags (`rust-toolchain.toml` tree `2531363066597da03db142233145f41d1ce1d143`, `.cargo` tree `1854a3f087a94d3d653b4b6e5c832e899b262079`):**
   - Profile: `opt-level = 3`, `lto = "fat"`, `codegen-units = 1`, `debug = "line-tables-only"`, `#![forbid(unsafe_code)]`.
@@ -110,7 +112,7 @@ Anchored to valid i9 receipt `269128ff` (`oneshot calloc_4k`, widest M3a log-SD 
    - Governor, EPP, turbo flag, THP setting (`always [madvise] never`), kernel version, package temperature, and core throttle count recorded per batch.
    - Quiet-machine gate: outside load averages `<= 1.0 CPU`, `<= 10%` of batches exceed `2.0 CPU`, total wait `<= 3600 s`.
 4. **A/A failure classification (descriptive only; never rescues a failed run):**
-   - **`BIAS`**: `1.0` excluded at Bonferroni-corrected `99.98%` (`1 - 0.05/88`). Voids the **entire run**.
+   - **`BIAS`**: `1.0` excluded at Bonferroni-corrected `99.94%` (`1 - 0.05/88 = 0.999432`, matching `score.py:172`). Voids the **entire run**.
    - **`CLOCK`**: `>= 2%` of candidate and `>= 2%` of control processes exceed `1.5x` their arm's median CPU time.
    - **`DECODER`**: candidate sample spread `>= 2x` control spread in the same rounds.
    - **`PRECISION`**: residual spread on both arms; reports rounds that would have sufficed.
@@ -127,7 +129,7 @@ All machinery, exactness, routing, environment, and per-decision A/A intervals (
 
 ### Per-Decision Verdicts (separately for `api` and `drop_inc`)
 - **`fresh_ht` (14 cells):**
-  - **Gain:** Wikidata cell (`wd-256` or `wd-64`, `t >= 4`) has `ratio < 1.0` in **both** layouts and pooled 95% CI strictly `< 1.0`. No gain -> **`STOP`**.
+  - **Gain:** At least one Wikidata cell (`wd-256` or `wd-64`, `t >= 4`; note `wd-64 t = 10, 20` carry dual controls `:1024` and `:256`, matching `score.py:245`) has `ratio < 1.0` in **both** layouts and pooled 95% CI strictly `< 1.0`. No gain -> **`STOP`**.
   - **Loss:** Any Wikidata cell has pooled or ordinary-`D` 95% CI strictly `> 1.0`; OR on secondary corpora (`binary`, `heldout-docs`, `source`), `max(pooled, D) > 1.05` (or `> 1.10` when every Wikidata cell at the same `t` gains `>= 2x` as much).
   - Gain with any loss -> **`LOSS`**; gain with no loss -> **`PASS`**.
 - **`fresh_2t` (3 cells):**
