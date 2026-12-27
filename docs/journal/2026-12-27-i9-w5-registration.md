@@ -23,8 +23,8 @@ verdict.
 |---|---|---|---|---|
 | `direct` | on one thread | fresh, streaming | all five corpora, 1 thread | `w3_fast_bce_direct`: W3's direct decoder. On a cloud VM it is 1.5 times as fast as M3a at one thread |
 | `split` | in two halves | fresh, streaming | wd-256, wd-64, binary, heldout-docs, 2 threads | M3a on two threads; and W5's own `direct` on one, since a second thread must pay for itself |
-| `high` | in chunks | streaming | the same four, at 4, 10 and 20 threads | M3a; and M1 at wd-64 on 10 and 20 threads and wd-256 on 20, where the overnight run had M1 level or ahead |
-| `bypass` | on one thread, for an input of under two chunks | fresh, streaming | source, at 10 and 20 threads | M3a in the 64 KiB chunks it was qualified with |
+| `high` | in chunks | streaming | the same four, at 4, 10 and 20 threads | M3a in the chunks it was qualified with; M3a in 256 KiB chunks on wd-256 and wd-64, against W5 in the same; and M1 at wd-64 on 10 and 20 threads and wd-256 on 20, where the overnight run had M1 level or ahead |
+| `bypass` | on one thread, for an input of under two chunks | fresh, streaming | source, at 10 and 20 threads | M3a in the 64 KiB chunks it was qualified with, and in 16 KiB |
 
 **Fresh output at three threads or more is not a W5 route.** W5's closure kept W3's M3a there, because
 its own version still wrote more cache lines to memory. W5's dispatcher calls the same function as W3
@@ -36,8 +36,18 @@ which its closure's report shows in a table and its handoff leaves out. So it is
 
 ## What was chosen, and why
 
-- **Chunks.** W5 and its control get the same chunk, the one W3 was qualified with: 1 MiB, and 256 KiB
-  for `binary`. `bypass` compares W5's default (1 MiB) with W3's best for `source` (64 KiB).
+- **Chunks.** W5 and its control get the same chunk, the one W3 was qualified with: 1 MiB, and 256 KiB for
+  `binary`. `heldout-docs` wasn't in that qualification and gets the 1 MiB default. `bypass` compares W5's
+  default (1 MiB) with W3 in 64 KiB.
+- **M3a's faster chunks are a control of their own.** In the overnight run M3a streamed Wikidata much faster
+  in 256 KiB chunks than in 1 MiB: 32.0 ms against 40.8 on wd-256 at 10 threads and 33.2 against 42.7 at 20,
+  and 9.3 against 12.5 and 9.8 against 14.9 on wd-64. There it also beats M1. On `source`, 16 KiB was 18 to
+  28% faster than 64. So `high` meets M3a with both in 256 KiB, at 4 threads too, where nothing was
+  measured, and `bypass` meets M3a in 16 KiB. Each is judged apart, so a gain in 1 MiB chunks can't stand in
+  for one here. If W5 wins in 1 MiB and not in 256 KiB, `high` doesn't pass.
+- **`split` keeps the qualified chunks.** The overnight run has no smaller chunks at two threads. On a 4-CPU
+  VM, 256 KiB took M3a from 6% less time to 6% more on the two Wikidata files. `binary` in 64 KiB was slower
+  for M3a at 10 and 20 threads.
 - **No 64 KiB `source` cell for `high`.** With that chunk W5's dispatcher would decode `source`
   in parallel. On cloud VMs that took 2.5 to 3 times as long as W5's own `direct`, so nobody should
   ship it.
@@ -75,8 +85,8 @@ which its closure's report shows in a table and its handoff leaves out. So it is
    - `source`, `binary` and `heldout-docs`: up to 5% slower is accepted and listed; up to 10% if every
      Wikidata cell at that thread count gains at least twice as much; more is a **LOSS**;
    - otherwise **PASS**.
-   - Against M1, whose cells are few and picked because it is strong: any cell slower beyond noise is a
-     LOSS, and anything else a PASS.
+   - Against M3a in other chunks the same rule applies, to those cells alone. Against M1, whose cells are
+     few and picked because it is strong: any cell slower beyond noise is a LOSS, and anything else a PASS.
    - `bypass` has no Wikidata cell: PASS if every cell is faster, LOSS if any is slower beyond noise,
      else STOP.
 4. **A decision passes only against every one of its controls,** and in fresh output only on both
@@ -90,7 +100,8 @@ which its closure's report shows in a table and its handoff leaves out. So it is
 
 **What a PASS can be by luck.** One gaining Wikidata cell is enough, as in the policy. With no true
 difference, simulated runs still read PASS about 10% of the time for `high` (six Wikidata cells against M3a)
-and 5% for streaming `direct`. A PASS on one cell at a small gain is to be read with that in mind.
+and 4 to 5% for streaming `direct`. Meeting M3a in 256 KiB as well makes it rarer for `high`. A PASS on one
+cell at a small gain is to be read with that in mind.
 
 ## The precision budget
 
@@ -102,25 +113,27 @@ and 5% for streaming `direct`. A PASS on one cell at a small gain is to be read 
   streaming, 1.1 to 2.8% fresh, and 6.1% for `source` at 10 and 20 threads. M0's is left out, because M0 is
   in no cell here and only W5's own two arms decide the gate. (M0 had one unsteady cell, `binary` at 4
   threads.)
-- **Stretched by 1.6,** because W5 has never run there. On a 4-CPU VM, with 30 processes of each, W5's
-  spread was up to 1.6 times W3's in the same cell. The two-thread cells were the worst: 1.1 to 1.6 times.
+- **Stretched by 1.8,** because W5 has never run there. On a 4-CPU VM, with 30 processes of each, W5's
+  spread was up to 1.6 times W3's in the same cell, and up to 1.8 when the reviewer repeated it, at two
+  threads. With so few processes that is a rough figure, and the samples weren't kept.
 - **At least 5% fresh and 3% streaming,** and at least 96 rounds a cell, which is #30's own least.
-- **Then enough rounds** that all 120 A/A intervals pass with a 98% chance, if the spreads are as planned.
+- **Then enough rounds** that all 144 A/A intervals pass with a 98% chance, if the spreads are as planned.
   `heldout-docs` has no cell in #30 and is planned as `binary`.
 
-That gives **45 cells, 4,680 rounds and 28,080 timed processes: about 4.0 hours**, in a budget of 8. The
+That gives **55 cells, 6,336 rounds and 38,016 timed processes: about 5.0 hours**, in a budget of 8. The
 same estimate gave #30 5.2 hours, and it took 4.6 with its builds. Most cells could spread by more than
-planned: in simulation every cell passes in 97% of runs at 1.15 times the planned spread, 81% at 1.25 and
-14% at 1.5. #30 had no measurable extra variance between batches when streaming, and 0.4% in fresh output.
-If each batch did shift W5's two copies by 1%, 97% of runs would pass; by 2%, 35%. A miss costs only its own
+planned: in simulation every cell passes in 96% of runs at 1.15 times the planned spread, 80% at 1.25 and
+12% at 1.5. #30 had no measurable extra variance between batches when streaming, and 0.4% in fresh output.
+If each batch did shift W5's two copies by 1%, 99% of runs would pass; by 2%, 32%. A miss costs only its own
 decision.
 
 **Variability is a result here, not only a nuisance.** M3a's slowest processes were far from its median in 9 of
 #30's 48 cells. Two of those are cells of this grid: streaming `wd-64` at 4 and 20 threads. The report gives
 W5's tail beside M3a's in each. It changes no verdict.
 
-**The controls are still the strongest.** #30 measured M3a against M0 alone, so it doesn't rank M1. The
-overnight run is still the only one with M1 ahead of M3a, streaming `wd-64` at 10 and 20 threads.
+**#30 doesn't change the controls.** It measured M3a against M0 alone, in the qualified chunks. M1 and the
+smaller chunks were last measured in the overnight run, a long-lived process for each decoder, so which
+control is the strongest is itself measured again here.
 
 ## The decisions it settles (PERFORMANCE-POLICY §4a)
 
@@ -128,16 +141,17 @@ overnight run is still the only one with M1 ahead of M3a, streaming `wd-64` at 1
 |---|---|---|---|
 | `direct`, each mode | W5's `direct` replaces W3's in the adoption candidate | W3's stays | nothing is concluded |
 | `split`, each mode | two threads split, once any memory growth is accepted (below) | two threads use the faster of its two controls | nothing is concluded |
-| `high` | W5's streaming may replace M3a at 4 threads or more, once its memory is accepted (below) | M3a stays; if only M1 won, M1's cells are looked at next | nothing is concluded |
+| `high` | W5's streaming may replace M3a at 4 threads or more, in either chunk size, once its memory is accepted (below). Which size becomes the default is not decided here | M3a stays; if only M1 won, M1's cells are looked at next | nothing is concluded |
 | `bypass`, each mode | inputs of up to 387,871 compressed bytes decode on one thread. Above that M3a stays: W5's 2 MiB threshold is not adopted | the dispatcher loses the bypass | nothing is concluded |
 
 - **HELD:** nothing is adopted. Whether the ratios still favour the route against W3's own one-thread
   decoder is worked out from this run's figures and brought to Louis.
 - **Memory.** `high` is expected to use more than M3a: 31 to 44% more on wd-256 at 4 and 10 threads and 34
-  to 73% more on `binary` at any, 14 to 57 MB, on cloud VMs. PERFORMANCE-POLICY §2(4) can't accept that by
-  rule, since more than one corpus grows by over 10%. So a PASS only makes the route eligible. The
-  Coordinator may accept the memory if in every cell the growth is at most 64 MB, and on Wikidata its
-  percentage is at most twice the gain. Otherwise the trade is Louis's to make. The same holds for `split`.
+  to 73% more on `binary` at any, 14 to 57 MB, on cloud VMs. At 4 threads the reviewer also saw 40% more on
+  wd-64 and 46% on heldout-docs. PERFORMANCE-POLICY §2(4) can't accept that by rule, since more than one
+  corpus grows by over 10%. So a PASS only makes the route eligible. The Coordinator may accept the memory
+  if in every cell the growth is at most 64 MB, and on Wikidata its percentage is at most twice the gain.
+  Otherwise the trade is Louis's to make. The same holds for `split`.
 - **What is expected:** fresh `split` may well fail. The closure's own cloud timings have it at 1.120 [0.980,
   1.281] of M3a on wd-64 and 1.028 [0.957, 1.104] on wd-256, which its report doesn't mention.
 - **Why each condition:** each control is the decoder that would otherwise run in that cell. The thread

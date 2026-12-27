@@ -28,6 +28,10 @@ import score  # noqa: E402
 ROUTES = {"direct": "Direct1t", "split": "SplitDirect2t", "high": "HighThread", "bypass": "Direct1t"}
 CANDIDATE = "w5_candidate"  # W5's own dispatcher: what is measured is what would ship
 PLAN = os.path.join(HERE, "plan.json")
+M3A = "w3_m3a_lin_composed"
+# The chunks, in KiB, that M3a was qualified with; and for heldout-docs, which it never was, the default.
+# In other chunks it is a control of its own
+CHUNK = {"wd-256": 1024, "wd-64": 1024, "binary": 256, "source": 64, "heldout-docs": 1024}
 # A slow process is put down to the clock only if the candidate has at most twice the control's
 # share of them (the condition of #30's third review, made part of the rule)
 CLOCK_ALIKE = 2.0
@@ -36,6 +40,12 @@ CLOCK_ALIKE = 2.0
 def decoder(s):
     arm, threads, chunk = s.split(":")
     return arm, int(threads), int(chunk)
+
+
+def against(p):
+    """The control a cell counts towards: a route must pass against each on its own."""
+    arm, _, chunk = decoder(p["ctrl"])
+    return arm if arm != M3A or chunk == CHUNK[p["corpus"]] else f"{arm} in {chunk} KiB chunks"
 
 
 plain = panels.name
@@ -177,7 +187,7 @@ def judge_all(plan, samples, batches):
     cells = []
     for p, m in todo:
         c = score.cell(plan, p, grid[name(p)], m, len(panels.LAYOUTS) * len(todo))
-        c.update(route=p["route"], against=decoder(p["ctrl"])[0], cand=p["cand"], ctrl=p["ctrl"])
+        c.update(route=p["route"], against=against(p), cand=p["cand"], ctrl=p["ctrl"])
         low = c["low_clock"]
         if not c["aa_pass"] and c["why"]["kind"] == "CLOCK" and low["cand"] > CLOCK_ALIKE * low["ctrl"]:
             c["why"]["kind"] = "DECODER"
@@ -266,7 +276,7 @@ def judge(d, registered):
     if problem:
         for x in r["decisions"].values():
             x["verdict"] = "INVALID"
-        r["outcome"] = f"INVALID (MACHINERY): {problem}. " + re.sub(r"^VALID: ", "", r["outcome"])
+        r["outcome"] = f"INVALID (MACHINERY): {problem}"
     if plan != registered:
         r["outcome"] = "NOT EVIDENCE (its plan is not the registered one): " + r["outcome"]
     return r
