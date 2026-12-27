@@ -1,0 +1,23 @@
+# The qualified M3a (research/integration_candidate, untouched) with its adoption faults mended.
+[package]
+edition = "2021"
+name = "upigz_m3a_repaired"
+publish = false
+version = "0.1.0"
+
+[dependencies]
+crc32fast = "1"
+upigz_integration_candidate = { path = "../integration_candidate" }
+
+[dev-dependencies]
+miniz_oxide = "0"
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+
+[profile.test]
+opt-level = 2
+
+[workspace]
