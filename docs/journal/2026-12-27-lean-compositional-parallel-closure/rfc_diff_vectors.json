@@ -1,0 +1,2647 @@
+{
+  "schema_version": 2,
+  "script": "research/lean_distillation/rfc_diff_vectors.py",
+  "lean_eval_method": "lake --dir lean env lean with #eval and #check (no native_decide)",
+  "lean_eval_seconds": 34.021,
+  "poisoned_candidates": [
+    1,
+    13,
+    19,
+    999
+  ],
+  "heavy_poisoned_candidates": [
+    1,
+    5,
+    13,
+    19,
+    31,
+    64,
+    127,
+    255,
+    999,
+    99999
+  ],
+  "dispatch_paths": [
+    "direct1T",
+    "w3M3aTokenRing",
+    "w5HighThreadTokenRing",
+    "w5HighThread6A",
+    "w5SplitDirect2T",
+    "fallbackDirect"
+  ],
+  "compositional_dispatch_paths": [
+    "direct1T",
+    "w3M3aTokenRing",
+    "w5HighThread6A",
+    "w5SplitDirect2T"
+  ],
+  "totals": {
+    "total_vectors": 72,
+    "base_vectors": 56,
+    "large_and_compositional_vectors": 16,
+    "valid_vectors": 44,
+    "valid_mismatches": 0,
+    "adversarial_vectors": 28,
+    "adversarial_lean_rejected": 28,
+    "adversarial_all_dispatches_rejected": 28,
+    "dispatch_parity_checks_total": 432,
+    "dispatch_parity_checks_passed": 432
+  },
+  "compositional_checks_summary": {
+    "vectors_total": 16,
+    "vectors_passed": 16,
+    "compositional_dispatch_checks_total": 64,
+    "compositional_dispatch_checks_passed": 64,
+    "planned_stream_passed": 16,
+    "planned_stream_total": 16,
+    "fake_header_probes_passed": 2,
+    "fake_header_probes_total": 2,
+    "single_member_ring_and_checkpoint_total": 14,
+    "ring_replay_w3_passed": 14,
+    "ring_replay_w5ht_passed": 14,
+    "checkpoint_4k_passed": 14,
+    "checkpoint_4k_max_gap_bytes": 3272,
+    "checkpoint_4k_gap_limit_bytes": 4354,
+    "heavy_poisoned_adversarial_passed": 6,
+    "heavy_poisoned_adversarial_total": 6,
+    "checkpoint_window_extract_passed": 2,
+    "checkpoint_window_extract_total": 2,
+    "checkpoint_tail_traceback_passed": 1,
+    "checkpoint_tail_traceback_total": 1,
+    "counterexamples_passed": 6,
+    "counterexamples_total": 6
+  },
+  "heavy_poisoned_adversarial_checks": {
+    "adv_bad_fhcrc": {
+      "heavy_poison_all_6_rejected": true,
+      "compositional_all_4_rejected": true,
+      "planned_stream_rejected": true
+    },
+    "adv_bad_crc32": {
+      "heavy_poison_all_6_rejected": true,
+      "compositional_all_4_rejected": true,
+      "planned_stream_rejected": true
+    },
+    "adv_bad_isize": {
+      "heavy_poison_all_6_rejected": true,
+      "compositional_all_4_rejected": true,
+      "planned_stream_rejected": true
+    },
+    "adv_trailing_garbage": {
+      "heavy_poison_all_6_rejected": true,
+      "compositional_all_4_rejected": true,
+      "planned_stream_rejected": true
+    },
+    "adv_reserved_flg_0x20": {
+      "heavy_poison_all_6_rejected": true,
+      "compositional_all_4_rejected": true,
+      "planned_stream_rejected": true
+    },
+    "adv_btype_11": {
+      "heavy_poison_all_6_rejected": true,
+      "compositional_all_4_rejected": true,
+      "planned_stream_rejected": true
+    }
+  },
+  "checkpoint_window_extract_checks": [
+    {
+      "name": "hand_dyn_overlapping_d1_d2_d3_d7",
+      "ok": true,
+      "detail": "n=64,cps=1,len=35"
+    },
+    {
+      "name": "large_zlib_json_L6",
+      "ok": true,
+      "detail": "n=2880,cps=1,len=2879"
+    }
+  ],
+  "checkpoint_tail_traceback_checks": [
+    {
+      "name": "large_zlib_prose_L6",
+      "ok": true,
+      "detail": "n=32768,checked=64,cps=1"
+    }
+  ],
+  "counterexample_checks": [
+    {
+      "name": "prefilter_not_complete_counterexample",
+      "theorem": "Upigz.BoundaryDiscovery.prefilter_not_complete_counterexample",
+      "eval_ok": true
+    },
+    {
+      "name": "prefilter_false_positive_counterexample",
+      "theorem": "Upigz.BoundaryDiscovery.prefilter_false_positive_counterexample",
+      "eval_ok": true
+    },
+    {
+      "name": "retry_cap_exhaustion_counterexample",
+      "theorem": "Upigz.BoundaryDiscovery.retry_cap_exhaustion_counterexample",
+      "eval_ok": true
+    },
+    {
+      "name": "embeddedFakeHeaderMember_triggers_probe",
+      "theorem": "Upigz.MultiMemberPlan.embeddedFakeHeaderMember_triggers_probe",
+      "eval_ok": true
+    },
+    {
+      "name": "embedded_fake_header_reconciled_vector",
+      "theorem": "Upigz.MultiMemberPlan.embedded_fake_header_reconciled_vector",
+      "eval_ok": true
+    },
+    {
+      "name": "naive_pool_deadlock_counterexample",
+      "theorem": "Upigz.ParallelSchedule.naive_pool_deadlock_counterexample",
+      "eval_ok": true
+    }
+  ],
+  "zlib_vs_lean_strictness_notes": [
+    {
+      "vector": "adv_bad_fhcrc",
+      "difference": "Python gzip.decompress ACCEPTED this vector (len=0), whereas Lean rejected it."
+    },
+    {
+      "vector": "adv_trailing_garbage",
+      "difference": "Python zlib.decompress(wbits=31) ACCEPTED this vector (len=2), whereas Lean rejected it. Python zlib.decompressobj(wbits=31) reached eof=True with unused_data=1 byte(s) (streaming API leaves trailing bytes unconsumed), whereas Lean decodeAllMembers rejects trailing garbage."
+    },
+    {
+      "vector": "adv_reserved_flg_0x20",
+      "difference": "Python gzip.decompress ACCEPTED this vector (len=2), whereas Lean rejected it."
+    },
+    {
+      "vector": "adv_reserved_flg_0x40",
+      "difference": "Python gzip.decompress ACCEPTED this vector (len=2), whereas Lean rejected it."
+    },
+    {
+      "vector": "adv_reserved_flg_0x80",
+      "difference": "Python gzip.decompress ACCEPTED this vector (len=2), whereas Lean rejected it."
+    }
+  ],
+  "vectors": [
+    {
+      "name": "zlib_prose_L1",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 206,
+      "expected_payload_len": 258,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib.compressobj(level=1, wbits=31), first-block BTYPE=[2]",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 258,
+        "gzip_crc32": "0x1f8ac439",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 258,
+        "zlib_decompress_crc32": "0x1f8ac439",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(258)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_prose_L6",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 206,
+      "expected_payload_len": 258,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib.compressobj(level=6, wbits=31), first-block BTYPE=[2]",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 258,
+        "gzip_crc32": "0x1f8ac439",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 258,
+        "zlib_decompress_crc32": "0x1f8ac439",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(258)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_prose_L9",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 206,
+      "expected_payload_len": 258,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib.compressobj(level=9, wbits=31), first-block BTYPE=[2]",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 258,
+        "gzip_crc32": "0x1f8ac439",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 258,
+        "zlib_decompress_crc32": "0x1f8ac439",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(258)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_json_L1",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 136,
+      "expected_payload_len": 232,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib.compressobj(level=1, wbits=31), first-block BTYPE=[2]",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 232,
+        "gzip_crc32": "0x8b48bc7d",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 232,
+        "zlib_decompress_crc32": "0x8b48bc7d",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(232)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_json_L6",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 134,
+      "expected_payload_len": 232,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib.compressobj(level=6, wbits=31), first-block BTYPE=[2]",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 232,
+        "gzip_crc32": "0x8b48bc7d",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 232,
+        "zlib_decompress_crc32": "0x8b48bc7d",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(232)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_json_L9",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 134,
+      "expected_payload_len": 232,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib.compressobj(level=9, wbits=31), first-block BTYPE=[2]",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 232,
+        "gzip_crc32": "0x8b48bc7d",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 232,
+        "zlib_decompress_crc32": "0x8b48bc7d",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(232)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_skewed_bin_L1",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 156,
+      "expected_payload_len": 220,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib.compressobj(level=1, wbits=31), first-block BTYPE=[2]",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 220,
+        "gzip_crc32": "0xadee597c",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 220,
+        "zlib_decompress_crc32": "0xadee597c",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(220)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_skewed_bin_L6",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 156,
+      "expected_payload_len": 220,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib.compressobj(level=6, wbits=31), first-block BTYPE=[2]",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 220,
+        "gzip_crc32": "0xadee597c",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 220,
+        "zlib_decompress_crc32": "0xadee597c",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(220)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_skewed_bin_L9",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 156,
+      "expected_payload_len": 220,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib.compressobj(level=9, wbits=31), first-block BTYPE=[2]",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 220,
+        "gzip_crc32": "0xadee597c",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 220,
+        "zlib_decompress_crc32": "0xadee597c",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(220)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_rle_overlap_L1",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 205,
+      "expected_payload_len": 600,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib.compressobj(level=1, wbits=31), first-block BTYPE=[2]",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 600,
+        "gzip_crc32": "0xa28b686f",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 600,
+        "zlib_decompress_crc32": "0xa28b686f",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(600)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_rle_overlap_L6",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 205,
+      "expected_payload_len": 600,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib.compressobj(level=6, wbits=31), first-block BTYPE=[2]",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 600,
+        "gzip_crc32": "0xa28b686f",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 600,
+        "zlib_decompress_crc32": "0xa28b686f",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(600)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_rle_overlap_L9",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 205,
+      "expected_payload_len": 600,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib.compressobj(level=9, wbits=31), first-block BTYPE=[2]",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 600,
+        "gzip_crc32": "0xa28b686f",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 600,
+        "zlib_decompress_crc32": "0xa28b686f",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(600)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_multimember_L1_L6_L9",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 496,
+      "expected_payload_len": 710,
+      "btypes": [
+        2,
+        2,
+        2
+      ],
+      "notes": "3 concatenated real zlib dynamic members across levels 1, 6, 9",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 710,
+        "gzip_crc32": "0x633de56f",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 258,
+        "zlib_decompress_crc32": "0x1f8ac439",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 290
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(710)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": null,
+      "status": "PASS"
+    },
+    {
+      "name": "zlib_all_headers_fhcrc",
+      "category": "valid_zlib_dynamic",
+      "expected_valid": true,
+      "compressed_len": 247,
+      "expected_payload_len": 258,
+      "btypes": [
+        2
+      ],
+      "notes": "Real zlib dynamic stream with FEXTRA + FNAME + FCOMMENT + FHCRC all enabled",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 258,
+        "gzip_crc32": "0x1f8ac439",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 258,
+        "zlib_decompress_crc32": "0x1f8ac439",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(258)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "hand_dyn_repeat_16",
+      "category": "valid_handcrafted_dynamic",
+      "expected_valid": true,
+      "compressed_len": 32,
+      "expected_payload_len": 3,
+      "btypes": [
+        2
+      ],
+      "notes": "Explicit precode repeat symbol 16 (copies len=3 six times across 98..103)",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 3,
+        "gzip_crc32": "0x324985db",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 3,
+        "zlib_decompress_crc32": "0x324985db",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(3)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "hand_dyn_repeat_17",
+      "category": "valid_handcrafted_dynamic",
+      "expected_valid": true,
+      "compressed_len": 44,
+      "expected_payload_len": 1,
+      "btypes": [
+        2
+      ],
+      "notes": "Explicit precode repeat symbol 17 (3..10 zeros, no code 18)",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 1,
+        "gzip_crc32": "0xe8b7be43",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 1,
+        "zlib_decompress_crc32": "0xe8b7be43",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(1)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "hand_dyn_repeat_18",
+      "category": "valid_handcrafted_dynamic",
+      "expected_valid": true,
+      "compressed_len": 32,
+      "expected_payload_len": 1,
+      "btypes": [
+        2
+      ],
+      "notes": "Explicit precode repeat symbol 18 (11..138 zeros, including max run 138)",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 1,
+        "gzip_crc32": "0xd3d99e8b",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 1,
+        "zlib_decompress_crc32": "0xd3d99e8b",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(1)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "hand_dyn_cross_hlit_hdist_repeat16",
+      "category": "valid_handcrafted_dynamic",
+      "expected_valid": true,
+      "compressed_len": 32,
+      "expected_payload_len": 5,
+      "btypes": [
+        2
+      ],
+      "notes": "Repeat-16 crosses HLIT|HDIST boundary (covers litLen[257] and dist[0..3])",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 5,
+        "gzip_crc32": "0xd7346f94",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 5,
+        "zlib_decompress_crc32": "0xd7346f94",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(5)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "hand_dyn_cross_hlit_hdist_repeat17",
+      "category": "valid_handcrafted_dynamic",
+      "expected_valid": true,
+      "compressed_len": 32,
+      "expected_payload_len": 2,
+      "btypes": [
+        2
+      ],
+      "notes": "Repeat-17 crosses HLIT|HDIST boundary (zeroes litLen[257] and dist[0..2])",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 2,
+        "gzip_crc32": "0x078a19d7",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 2,
+        "zlib_decompress_crc32": "0x078a19d7",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(2)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "hand_dyn_single_sym_eob_only",
+      "category": "valid_handcrafted_dynamic",
+      "expected_valid": true,
+      "compressed_len": 30,
+      "expected_payload_len": 0,
+      "btypes": [
+        2
+      ],
+      "notes": "RFC 1951 single-symbol len-1 lit/len tree (EOB 256 only, empty payload) + empty dist tree",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 0,
+        "gzip_crc32": "0x00000000",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 0,
+        "zlib_decompress_crc32": "0x00000000",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(0)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "hand_dyn_empty_dist_tree",
+      "category": "valid_handcrafted_dynamic",
+      "expected_valid": true,
+      "compressed_len": 31,
+      "expected_payload_len": 3,
+      "btypes": [
+        2
+      ],
+      "notes": "Dynamic block with all-zero (empty) distance tree, literals only",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 3,
+        "gzip_crc32": "0xeb8eba67",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 3,
+        "zlib_decompress_crc32": "0xeb8eba67",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(3)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "hand_dyn_single_sym_dist_len1",
+      "category": "valid_handcrafted_dynamic",
+      "expected_valid": true,
+      "compressed_len": 33,
+      "expected_payload_len": 5,
+      "btypes": [
+        2
+      ],
+      "notes": "Single-symbol length-1 distance tree (RFC 1951 \u00a73.2.7), dist=1 overlapping match",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 5,
+        "gzip_crc32": "0xfb5b61eb",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 5,
+        "zlib_decompress_crc32": "0xfb5b61eb",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(5)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "hand_dyn_max_codelen_15",
+      "category": "valid_handcrafted_dynamic",
+      "expected_valid": true,
+      "compressed_len": 47,
+      "expected_payload_len": 3,
+      "btypes": [
+        2
+      ],
+      "notes": "Kraft-complete dynamic lit/len tree hitting exact RFC 1951 max code length 15",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 3,
+        "gzip_crc32": "0x0680006f",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 3,
+        "zlib_decompress_crc32": "0x0680006f",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(3)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "hand_dyn_overlapping_d1_d2_d3_d7",
+      "category": "valid_handcrafted_dynamic",
+      "expected_valid": true,
+      "compressed_len": 45,
+      "expected_payload_len": 35,
+      "btypes": [
+        2
+      ],
+      "notes": "Handcrafted dynamic block with explicit overlapping matches at dist=1, 2, 3, 7",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 35,
+        "gzip_crc32": "0x733dfa38",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 35,
+        "zlib_decompress_crc32": "0x733dfa38",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(35)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "lean_vectorMember1_stored",
+      "category": "valid_lean_reference",
+      "expected_valid": true,
+      "compressed_len": 25,
+      "expected_payload_len": 2,
+      "btypes": [
+        0
+      ],
+      "notes": "Exact BitDecoder.vectorMember1 (stored block BTYPE=00)",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 2,
+        "gzip_crc32": "0x4d170e0e",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 2,
+        "zlib_decompress_crc32": "0x4d170e0e",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(2)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "lean_vectorMember2_fixed",
+      "category": "valid_lean_reference",
+      "expected_valid": true,
+      "compressed_len": 23,
+      "expected_payload_len": 5,
+      "btypes": [
+        1
+      ],
+      "notes": "Exact BitDecoder.vectorMember2 (fixed Huffman BTYPE=01, overlapping match)",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 5,
+        "gzip_crc32": "0xd7346f94",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 5,
+        "zlib_decompress_crc32": "0xd7346f94",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(5)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "lean_vectorMember3_dynamic_fhcrc",
+      "category": "valid_lean_reference",
+      "expected_valid": true,
+      "compressed_len": 35,
+      "expected_payload_len": 5,
+      "btypes": [
+        2
+      ],
+      "notes": "Exact BitDecoder.vectorMember3 (dynamic Huffman BTYPE=10 + FHCRC)",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 5,
+        "gzip_crc32": "0x334f71ec",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 5,
+        "zlib_decompress_crc32": "0x334f71ec",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(5)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "status": "PASS"
+    },
+    {
+      "name": "lean_three_member_concat",
+      "category": "valid_lean_reference",
+      "expected_valid": true,
+      "compressed_len": 83,
+      "expected_payload_len": 12,
+      "btypes": [
+        0,
+        1,
+        2
+      ],
+      "notes": "Exact concatenation vectorMember1 ++ vectorMember2 ++ vectorMember3",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 12,
+        "gzip_crc32": "0x1c3ece57",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 2,
+        "zlib_decompress_crc32": "0x4d170e0e",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 58
+      },
+      "lean": {
+        "kind": "VALID",
+        "ref_ok": true,
+        "ref_result": "some(12)",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": null,
+      "status": "PASS"
+    },
+    {
+      "name": "adv_oversubscribed_precode",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 29,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Precode tree has 3 symbols of length 1 (Kraft sum = 3/2 > 1)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid code lengths set",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid code lengths set",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid code lengths set"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_oversubscribed_litlen",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 32,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "LitLen tree has 3 symbols of length 1 (Kraft sum = 3/2 > 1)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid literal/lengths set",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid literal/lengths set",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid literal/lengths set"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_oversubscribed_dist",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 32,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Dist tree has 3 symbols of length 1 (Kraft sum = 3/2 > 1)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid distances set",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid distances set",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid distances set"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_incomplete_precode",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 29,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Precode tree has only 1 symbol of length 1 (Kraft sum = 1/2 < 1)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid code lengths set",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid code lengths set",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid code lengths set"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_incomplete_litlen",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 31,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "LitLen tree has 2 symbols of length 2 (Kraft sum = 1/2 < 1)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid literal/lengths set",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid literal/lengths set",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid literal/lengths set"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_incomplete_dist",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 32,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Dist tree has 2 symbols of length 2 (Kraft sum = 1/2 < 1)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid distances set",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid distances set",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid distances set"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_missing_eob_256",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 31,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Complete litLen tree with code length 0 for EOB symbol 256",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid code -- missing end-of-block",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid code -- missing end-of-block",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid code -- missing end-of-block"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_hlit_287",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 32,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Invalid HLIT=287 (> 286)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: too many length or distance symbols",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: too many length or distance symbols",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: too many length or distance symbols"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_hlit_288",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 32,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Invalid HLIT=288 (> 286)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: too many length or distance symbols",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: too many length or distance symbols",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: too many length or distance symbols"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_hdist_31",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 32,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Invalid HDIST=31 (> 30)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: too many length or distance symbols",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: too many length or distance symbols",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: too many length or distance symbols"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_hdist_32",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 32,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Invalid HDIST=32 (> 30)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: too many length or distance symbols",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: too many length or distance symbols",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: too many length or distance symbols"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_repeat16_at_index_0",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 28,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Repeat code 16 emitted before any previous code length exists",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid bit length repeat",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid bit length repeat",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid bit length repeat"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_repeat16_overflow",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 32,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Repeat code 16 overflows HLIT+HDIST=258 (257 + 3 = 260)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid bit length repeat",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid bit length repeat",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid bit length repeat"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_repeat17_overflow",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 32,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Repeat code 17 overflows HLIT+HDIST=258 (257 + 3 = 260)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid bit length repeat",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid bit length repeat",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid bit length repeat"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_repeat18_overflow",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 32,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Repeat code 18 overflows HLIT+HDIST=258 (257 + 11 = 268)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid bit length repeat",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid bit length repeat",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid bit length repeat"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_reserved_litlen_286",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 21,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Fixed Huffman reserved lit/len symbol 286 (8-bit MSB code 198)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid literal/length code",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid literal/length code",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid literal/length code"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_reserved_litlen_287",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 21,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Fixed Huffman reserved lit/len symbol 287 (8-bit MSB code 199)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid literal/length code",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid literal/length code",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid literal/length code"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_reserved_dist_30",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 22,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Fixed Huffman reserved distance code 30",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid distance code",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid distance code",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid distance code"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_reserved_dist_31",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 22,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Fixed Huffman reserved distance code 31",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid distance code",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid distance code",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid distance code"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_btype_11",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 20,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Reserved DEFLATE block header BTYPE=11",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "error: Error -3 while decompressing data: invalid block type",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: invalid block type",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: invalid block type"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_bad_fhcrc",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 32,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "1-bit flip in RFC 1952 FHCRC CRC-16 field",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 0,
+        "gzip_crc32": "0x00000000",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: header crc mismatch",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: header crc mismatch"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS",
+      "strictness_note": "Python gzip.decompress ACCEPTED this vector (len=0), whereas Lean rejected it."
+    },
+    {
+      "name": "adv_bad_crc32",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 25,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "1-bit flip in trailer CRC-32",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "BadGzipFile: CRC check failed",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: incorrect data check",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: incorrect data check"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_bad_isize",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 25,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Trailer ISIZE mismatch (3 != 2)",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "BadGzipFile: Incorrect length of data produced",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: incorrect length check",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: incorrect length check"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_truncated_trailer",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 24,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "7-byte truncated gzip trailer",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "EOFError: Compressed file ended before the end-of-stream marker was reached",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -5 while decompressing data: incomplete or truncated stream",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_eof": false,
+        "zlib_dobj_unused_len": 0
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "adv_trailing_garbage",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 26,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "1 trailing garbage byte after complete gzip member",
+      "python_stdlib": {
+        "gzip_ok": false,
+        "gzip_err": "BadGzipFile: Not a gzipped file (b'\\xff')",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 2,
+        "zlib_decompress_crc32": "0x4d170e0e",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 1
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS",
+      "strictness_note": "Python zlib.decompress(wbits=31) ACCEPTED this vector (len=2), whereas Lean rejected it. Python zlib.decompressobj(wbits=31) reached eof=True with unused_data=1 byte(s) (streaming API leaves trailing bytes unconsumed), whereas Lean decodeAllMembers rejects trailing garbage."
+    },
+    {
+      "name": "adv_reserved_flg_0x20",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 25,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Reserved RFC 1952 header flag bit 0x20 set",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 2,
+        "gzip_crc32": "0x4d170e0e",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: unknown header flags set",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: unknown header flags set"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS",
+      "strictness_note": "Python gzip.decompress ACCEPTED this vector (len=2), whereas Lean rejected it."
+    },
+    {
+      "name": "adv_reserved_flg_0x40",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 25,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Reserved RFC 1952 header flag bit 0x40 set",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 2,
+        "gzip_crc32": "0x4d170e0e",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: unknown header flags set",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: unknown header flags set"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS",
+      "strictness_note": "Python gzip.decompress ACCEPTED this vector (len=2), whereas Lean rejected it."
+    },
+    {
+      "name": "adv_reserved_flg_0x80",
+      "category": "adversarial_malformed",
+      "expected_valid": false,
+      "compressed_len": 25,
+      "expected_payload_len": null,
+      "btypes": null,
+      "notes": "Reserved RFC 1952 header flag bit 0x80 set",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 2,
+        "gzip_crc32": "0x4d170e0e",
+        "zlib_decompress_ok": false,
+        "zlib_decompress_err": "error: Error -3 while decompressing data: unknown header flags set",
+        "zlib_dobj_ok": false,
+        "zlib_dobj_err": "error: Error -3 while decompressing data: unknown header flags set"
+      },
+      "lean": {
+        "kind": "INVALID",
+        "ref_ok": true,
+        "ref_result": "none",
+        "dispatch_mismatch_count": 0,
+        "dispatch_mismatches": [],
+        "dispatches_checked": 6
+      },
+      "status": "PASS",
+      "strictness_note": "Python gzip.decompress ACCEPTED this vector (len=2), whereas Lean rejected it."
+    },
+    {
+      "name": "large_zlib_json_L1",
+      "category": "valid_large_multiblock_dynamic",
+      "expected_valid": true,
+      "compressed_len": 623,
+      "expected_payload_len": 2879,
+      "btypes": [
+        2,
+        2
+      ],
+      "chunk_bytes": 16,
+      "fake_hdr_offset": null,
+      "notes": "Genuine 2879-byte multi-block dynamic zlib.compressobj(level=1, wbits=31, Z_BLOCK flush); chunkBytes=16",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 2879,
+        "gzip_crc32": "0x39f28130",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 2879,
+        "zlib_decompress_crc32": "0x39f28130",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          2
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 2879
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "large_zlib_json_L6",
+      "category": "valid_large_multiblock_dynamic",
+      "expected_valid": true,
+      "compressed_len": 523,
+      "expected_payload_len": 2879,
+      "btypes": [
+        2,
+        2
+      ],
+      "chunk_bytes": 64,
+      "fake_hdr_offset": null,
+      "notes": "Genuine 2879-byte multi-block dynamic zlib.compressobj(level=6, wbits=31, Z_BLOCK flush); chunkBytes=64",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 2879,
+        "gzip_crc32": "0x39f28130",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 2879,
+        "zlib_decompress_crc32": "0x39f28130",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          2
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 2879
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "large_zlib_json_L9",
+      "category": "valid_large_multiblock_dynamic",
+      "expected_valid": true,
+      "compressed_len": 520,
+      "expected_payload_len": 2879,
+      "btypes": [
+        2,
+        2
+      ],
+      "chunk_bytes": 256,
+      "fake_hdr_offset": null,
+      "notes": "Genuine 2879-byte multi-block dynamic zlib.compressobj(level=9, wbits=31, Z_BLOCK flush); chunkBytes=256",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 2879,
+        "gzip_crc32": "0x39f28130",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 2879,
+        "zlib_decompress_crc32": "0x39f28130",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          2
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 2879
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "large_zlib_prose_L1",
+      "category": "valid_large_multiblock_dynamic",
+      "expected_valid": true,
+      "compressed_len": 323,
+      "expected_payload_len": 3200,
+      "btypes": [
+        2,
+        1
+      ],
+      "chunk_bytes": 16,
+      "fake_hdr_offset": null,
+      "notes": "Genuine 3200-byte multi-block dynamic zlib.compressobj(level=1, wbits=31, Z_BLOCK flush); chunkBytes=16",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 3200,
+        "gzip_crc32": "0xa4b28cbe",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 3200,
+        "zlib_decompress_crc32": "0xa4b28cbe",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          1
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 3200
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "large_zlib_prose_L6",
+      "category": "valid_large_multiblock_dynamic",
+      "expected_valid": true,
+      "compressed_len": 317,
+      "expected_payload_len": 3200,
+      "btypes": [
+        2,
+        1
+      ],
+      "chunk_bytes": 64,
+      "fake_hdr_offset": null,
+      "notes": "Genuine 3200-byte multi-block dynamic zlib.compressobj(level=6, wbits=31, Z_BLOCK flush); chunkBytes=64",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 3200,
+        "gzip_crc32": "0xa4b28cbe",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 3200,
+        "zlib_decompress_crc32": "0xa4b28cbe",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          1
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 3200
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "large_zlib_prose_L9",
+      "category": "valid_large_multiblock_dynamic",
+      "expected_valid": true,
+      "compressed_len": 317,
+      "expected_payload_len": 3200,
+      "btypes": [
+        2,
+        1
+      ],
+      "chunk_bytes": 256,
+      "fake_hdr_offset": null,
+      "notes": "Genuine 3200-byte multi-block dynamic zlib.compressobj(level=9, wbits=31, Z_BLOCK flush); chunkBytes=256",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 3200,
+        "gzip_crc32": "0xa4b28cbe",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 3200,
+        "zlib_decompress_crc32": "0xa4b28cbe",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          1
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 3200
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "large_zlib_skewed_bin_L1",
+      "category": "valid_large_multiblock_dynamic",
+      "expected_valid": true,
+      "compressed_len": 1279,
+      "expected_payload_len": 2048,
+      "btypes": [
+        2,
+        2
+      ],
+      "chunk_bytes": 16,
+      "fake_hdr_offset": null,
+      "notes": "Genuine 2048-byte multi-block dynamic zlib.compressobj(level=1, wbits=31, Z_BLOCK flush); chunkBytes=16",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 2048,
+        "gzip_crc32": "0xffd724df",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 2048,
+        "zlib_decompress_crc32": "0xffd724df",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          2
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 2048
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "large_zlib_skewed_bin_L6",
+      "category": "valid_large_multiblock_dynamic",
+      "expected_valid": true,
+      "compressed_len": 1276,
+      "expected_payload_len": 2048,
+      "btypes": [
+        2,
+        2
+      ],
+      "chunk_bytes": 64,
+      "fake_hdr_offset": null,
+      "notes": "Genuine 2048-byte multi-block dynamic zlib.compressobj(level=6, wbits=31, Z_BLOCK flush); chunkBytes=64",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 2048,
+        "gzip_crc32": "0xffd724df",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 2048,
+        "zlib_decompress_crc32": "0xffd724df",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          2
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 2048
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "large_zlib_skewed_bin_L9",
+      "category": "valid_large_multiblock_dynamic",
+      "expected_valid": true,
+      "compressed_len": 1276,
+      "expected_payload_len": 2048,
+      "btypes": [
+        2,
+        2
+      ],
+      "chunk_bytes": 256,
+      "fake_hdr_offset": null,
+      "notes": "Genuine 2048-byte multi-block dynamic zlib.compressobj(level=9, wbits=31, Z_BLOCK flush); chunkBytes=256",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 2048,
+        "gzip_crc32": "0xffd724df",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 2048,
+        "zlib_decompress_crc32": "0xffd724df",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          2
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 2048
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "large_zlib_rle_overlap_L1",
+      "category": "valid_large_multiblock_dynamic",
+      "expected_valid": true,
+      "compressed_len": 400,
+      "expected_payload_len": 3272,
+      "btypes": [
+        2,
+        1
+      ],
+      "chunk_bytes": 16,
+      "fake_hdr_offset": null,
+      "notes": "Genuine 3272-byte multi-block dynamic zlib.compressobj(level=1, wbits=31, Z_BLOCK flush); chunkBytes=16",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 3272,
+        "gzip_crc32": "0xca6e1c94",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 3272,
+        "zlib_decompress_crc32": "0xca6e1c94",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          1
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 3272
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "large_zlib_rle_overlap_L6",
+      "category": "valid_large_multiblock_dynamic",
+      "expected_valid": true,
+      "compressed_len": 392,
+      "expected_payload_len": 3272,
+      "btypes": [
+        2,
+        1
+      ],
+      "chunk_bytes": 64,
+      "fake_hdr_offset": null,
+      "notes": "Genuine 3272-byte multi-block dynamic zlib.compressobj(level=6, wbits=31, Z_BLOCK flush); chunkBytes=64",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 3272,
+        "gzip_crc32": "0xca6e1c94",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 3272,
+        "zlib_decompress_crc32": "0xca6e1c94",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          1
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 3272
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "large_zlib_rle_overlap_L9",
+      "category": "valid_large_multiblock_dynamic",
+      "expected_valid": true,
+      "compressed_len": 392,
+      "expected_payload_len": 3272,
+      "btypes": [
+        2,
+        1
+      ],
+      "chunk_bytes": 256,
+      "fake_hdr_offset": null,
+      "notes": "Genuine 3272-byte multi-block dynamic zlib.compressobj(level=9, wbits=31, Z_BLOCK flush); chunkBytes=256",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 3272,
+        "gzip_crc32": "0xca6e1c94",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 3272,
+        "zlib_decompress_crc32": "0xca6e1c94",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          1
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 3272
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "embedded_fake_header_stored",
+      "category": "valid_embedded_fake_header",
+      "expected_valid": true,
+      "compressed_len": 73,
+      "expected_payload_len": 27,
+      "btypes": [
+        0,
+        0
+      ],
+      "chunk_bytes": 16,
+      "fake_hdr_offset": 15,
+      "notes": "Stored member containing verbatim vectorMember1 at byte 15 (triggers probeHeaderCandidate) ++ real vectorMember1",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 27,
+        "gzip_crc32": "0x26c27926",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 25,
+        "zlib_decompress_crc32": "0x2dcc4072",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 25
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": null,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "SKIP",
+        "decoded_block_count": 0,
+        "decoded_block_types": [],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 0,
+        "checkpoint_max_gap_bytes": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "embedded_fake_header_dynamic",
+      "category": "valid_embedded_fake_header",
+      "expected_valid": true,
+      "compressed_len": 192,
+      "expected_payload_len": 419,
+      "btypes": [
+        2,
+        1
+      ],
+      "chunk_bytes": 64,
+      "fake_hdr_offset": null,
+      "notes": "Genuine multi-block dynamic zlib member whose payload embeds verbatim vectorMember1 twice",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 419,
+        "gzip_crc32": "0x0918ce5b",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 419,
+        "zlib_decompress_crc32": "0x0918ce5b",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 2,
+        "decoded_block_types": [
+          2,
+          1
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 419
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "embedded_fake_header_dyn_stored_probe",
+      "category": "valid_embedded_fake_header",
+      "expected_valid": true,
+      "compressed_len": 211,
+      "expected_payload_len": 635,
+      "btypes": [
+        2,
+        0,
+        0
+      ],
+      "chunk_bytes": 16,
+      "fake_hdr_offset": 140,
+      "notes": "Valid dynamic+stored member with verbatim vectorMember1 on wire at byte 140 (triggers probeHeaderCandidate)",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 635,
+        "gzip_crc32": "0x96615dfe",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 635,
+        "zlib_decompress_crc32": "0x96615dfe",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 0
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": true,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "OK",
+        "decoded_block_count": 3,
+        "decoded_block_types": [
+          2,
+          0,
+          0
+        ],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 1,
+        "checkpoint_max_gap_bytes": 635
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "multimember_dyn_stored_fixed_fhcrc",
+      "category": "valid_multimember_mixed",
+      "expected_valid": true,
+      "compressed_len": 496,
+      "expected_payload_len": 566,
+      "btypes": [
+        2,
+        0,
+        1,
+        2
+      ],
+      "chunk_bytes": 16,
+      "fake_hdr_offset": null,
+      "notes": "4-member stream: dynamic(all-headers+FHCRC) + stored(vectorMember1) + fixed(vectorMember2) + dynamic+FHCRC(vectorMember3)",
+      "python_stdlib": {
+        "gzip_ok": true,
+        "gzip_len": 566,
+        "gzip_crc32": "0x661263cd",
+        "zlib_decompress_ok": true,
+        "zlib_decompress_len": 554,
+        "zlib_decompress_crc32": "0xf1ec90a3",
+        "zlib_dobj_ok": true,
+        "zlib_dobj_eof": true,
+        "zlib_dobj_unused_len": 83
+      },
+      "python_gzip_exact_match": true,
+      "python_zlib_decompress_exact_match": null,
+      "lean": {
+        "ref_ok": true,
+        "heavy_poison_mismatch_count": 0,
+        "heavy_poison_mismatches": [],
+        "dispatches_checked": 6,
+        "compositional_mismatch_count": 0,
+        "compositional_mismatches": [],
+        "compositional_dispatches_checked": 4,
+        "planned_stream_ok": true,
+        "probe_header_ok": true,
+        "single_member_status": "SKIP",
+        "decoded_block_count": 0,
+        "decoded_block_types": [],
+        "ring_replay_w3_ok": true,
+        "ring_replay_w5ht_ok": true,
+        "checkpoint_4k_ok": true,
+        "checkpoint_count": 0,
+        "checkpoint_max_gap_bytes": 0
+      },
+      "status": "PASS"
+    }
+  ]
+}

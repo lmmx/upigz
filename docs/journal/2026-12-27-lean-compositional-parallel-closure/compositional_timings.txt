@@ -1,0 +1,38 @@
+✔ [534/553] Built Upigz.BitPack (912ms)
+✔ [535/553] Built Zip.Spec.LZ77 (4.6s)
+✔ [537/553] Built Upigz.Speculative (1.3s)
+✔ [538/553] Built Upigz.Huffman (5.9s)
+✔ [539/553] Built Upigz.StreamIntegrity (5.6s)
+✔ [540/553] Built Upigz.TokenReplay (3.3s)
+✔ [541/553] Built Upigz.Composition (7.0s)
+✔ [542/553] Built Upigz.Wave5Composition (8.4s)
+✔ [543/553] Built Upigz.BackwardPhi (8.8s)
+✔ [544/553] Built Upigz.RingLinear (9.3s)
+✔ [545/553] Built Upigz.CheckpointEncoder (8.4s)
+✔ [546/553] Built Upigz.ParallelSchedule (9.3s)
+✔ [547/553] Built Upigz.CostSemantics (9.1s)
+✔ [548/553] Built Upigz.RingReplay (5.8s)
+✔ [549/553] Built Upigz.BitDecoder (26s)
+✔ [550/553] Built Upigz.MultiMemberPlan (6.5s)
+✔ [551/553] Built Upigz.BoundaryDiscovery (13s)
+✔ [552/553] Built Upigz.EndToEnd (11s)
+Build completed successfully (553 jobs).
+WALL_MS=66255
+=== PER-MODULE EMPIRICAL HEARTBEAT CEILINGS ===
+  Upigz.BitPack: max_decl_heartbeats <=5000
+  Upigz.Speculative: max_decl_heartbeats <=5000
+  Upigz.Composition: max_decl_heartbeats <=10000
+  Upigz.TokenReplay: max_decl_heartbeats <=5000
+  Upigz.RingLinear: max_decl_heartbeats <=5000
+  Upigz.BackwardPhi: max_decl_heartbeats <=5000
+  Upigz.StreamIntegrity: max_decl_heartbeats <=5000
+  Upigz.Wave5Composition: max_decl_heartbeats <=5000
+  Upigz.Huffman: max_decl_heartbeats <=5000
+  Upigz.BitDecoder: max_decl_heartbeats <=50000
+  Upigz.CostSemantics: max_decl_heartbeats <=5000
+  Upigz.BoundaryDiscovery: max_decl_heartbeats <=50000
+  Upigz.MultiMemberPlan: max_decl_heartbeats <=5000
+  Upigz.CheckpointEncoder: max_decl_heartbeats <=5000
+  Upigz.RingReplay: max_decl_heartbeats <=10000
+  Upigz.ParallelSchedule: max_decl_heartbeats <=5000
+  Upigz.EndToEnd: max_decl_heartbeats <=5000
