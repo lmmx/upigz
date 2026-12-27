@@ -7,6 +7,7 @@ import Upigz.TokenReplay
 import Upigz.RingLinear
 import Upigz.BackwardPhi
 import Upigz.StreamIntegrity
+import Upigz.Wave5Composition
 
 open Lean Meta
 

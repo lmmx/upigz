@@ -23,7 +23,8 @@ lean_lib Upigz where
     `Upigz.TokenReplay,
     `Upigz.RingLinear,
     `Upigz.BackwardPhi,
-    `Upigz.StreamIntegrity
+    `Upigz.StreamIntegrity,
+    `Upigz.Wave5Composition
   ]
   leanOptions := #[
     ⟨`autoImplicit, false⟩,
