@@ -9,4 +9,6 @@
 //! - Keeps streaming/reused performance strictly separate from fresh-output measurements.
 
 pub mod census;
+pub mod pay_once;
+pub mod pay_once_kernels;
 pub mod proc_metrics;
