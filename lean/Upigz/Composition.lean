@@ -1,40 +1,34 @@
+import Mathlib.Algebra.Group.Action.Defs
+import Mathlib.Algebra.BigOperators.Group.List.Basic
+import Zip.Spec.LZ77
 import Upigz.Speculative
 
 /-!
-# Chunk composition, boundary necessity/sufficiency, and fallback merging
+# Composition, Window-Map Monoid, Minimality, Extinction, Short-History, and Chaining
 
-This module builds on `Upigz.Speculative` (kept unchanged) and proves the exact information
-required to compose speculative DEFLATE chunks across the 32 KiB history boundary:
+Extends `Upigz.Speculative` with the full algebraic foundation for parallel speculative DEFLATE:
 
-* `WindowSym n`: symbolic window values (`bot | byte b | ref w`), unifying an unknown `n`-byte
-  history, short histories (`o_k < n`), and chunks shorter than `n`.
-* `WindowMap n`: the endomorphism monoid over `n`-slot symbolic windows, with `id`, `comp`,
-  `applyFn`, `apply`, and `applyList`. Proves `comp_assoc`, `id_comp`, `comp_id`, `applyFn_comp`,
-  `apply_comp_of_valid`, `apply_comp_of_total`, and `apply_comp`.
-* `resolve_suffix_window` / `resolveLZ77_suffix_window`: proves
-  `resolveLZ77 syms (P ++ W) = (P ++ ·) <$> resolveLZ77 syms W` whenever every reference in
-  `syms` satisfies `dist ≤ W.length` (the missing link from `#20`).
-* **Necessary & Sufficient Boundary Theorem**: chunk continuation depends only on `WindowMap n`
+* **Window-map endomorphism monoid and partial-history action** (`WindowSym`, `WindowMap`,
+  `Monoid (WindowMap n)`, `MulAction (WindowMap n) (Fin n → Option UInt8)`): composition,
+  associativity, identities, slot-wise homomorphism `applyFn_comp`, multi-chunk product action
+  `applyFn_list_prod`, and partial-history `apply_comp` laws.
+* **Suffix-window reduction** (`resolve_suffix_window`, `resolveLZ77_suffix_window`,
+  `resolveLZ77_suffix_window_deflate`): resolves against `W` alone when every distance is `≤ W.length`.
+* **Necessary & sufficient boundary theorem, `activeDom`, and minimality**
   (`continuation_depends_only_on_windowMap`, `resolve_compose_windowMap`,
-  `resolve_compose_extractWindow`), downstream resolution observes only `activeDom Φ`
-  (`applyFn_depends_only_on_activeDom`, `apply_depends_only_on_activeDom`,
-  `continuation_apply_depends_only_on_activeDom`, `activeDom_necessary`), and `WindowMap n` is
-  minimal (`windowMap_minimal`).
-* **Zero-Marker Absorption Theorem** (`dead_marker_invariant`): once all `n` window slots hold
-  only `byte`, no literal or valid `dist ≤ n` copy can produce `ref` or `bot`, and `activeDom`
-  is empty (`dead_marker_activeDom_empty`, `dead_marker_comp`).
-* **Short-History / Malformed-Distance Exactness Theorem** (`short_history_exactness`,
-  `short_history_exactness_from_markers`): speculative decode plus final `apply` over a
-  `bot`-padded short history of length `k ≤ n` succeeds with the exact bytes iff sequential
-  `resolveLZ77` succeeds from `W` (when matches have `len ≥ 1`, as in DEFLATE `3..=258`).
-  Also includes `short_history_len_zero_counterexample` showing why `len ≥ 1` is needed.
-* **Chaining & Fallback Merge Lemma** (`chaining_certifies_boundary`,
-  `false_positive_rejected`, `fallback_merge_exact`, `fallback_merge_resolve_exact`,
-  `pipeline_soundness_by_induction`): formalizes obligation (b) across arbitrary
-  `stored`/`fixed`/`dynamic` block types.
+  `resolve_compose_extractWindow`, `applyFn_depends_only_on_activeDom`,
+  `apply_depends_only_on_activeDom`, `continuation_apply_depends_only_on_activeDom`,
+  `activeDom_necessary`, `windowMap_minimal`, `windowMap_minimal_deflate`).
+* **Zero-marker absorption / extinction** (`dead_marker_step_literal`, `dead_marker_step_copy`,
+  `dead_marker_invariant`, `dead_marker_activeDom_empty`, `dead_marker_comp`).
+* **Short-history / malformed-distance exactness** (`short_history_exactness`,
+  `short_history_exactness_from_markers`, `short_history_len_zero_counterexample`).
+* **Chaining & fallback merge** (`isTrueBoundary_iff_boundaryAt`, `boundaryAt_mono`,
+  `trueBoundary_step_gap`, `decodeUntilStop_mono`, `decodeUntilStop_boundary_spec`,
+  `chaining_certifies_boundary`, `false_positive_rejected`, `fallback_merge_exact`,
+  `fallback_merge_resolve_exact`, `pipeline_soundness_by_induction`).
 
-All proofs use standard Lean axioms only (`propext`, `Quot.sound`, and `Classical.choice`
-where pulled in by core library lemmas; see `research/CHARTER-AXIONS.txt`), with zero `sorry`.
+All proofs use standard Lean axioms only, with zero `sorry`.
 -/
 
 namespace Upigz.Composition
@@ -45,7 +39,7 @@ open Upigz.Speculative
 /-! ## 1. Symbolic window alphabet and `WindowMap` endomorphism monoid -/
 
 /-- A symbolic byte in an `n`-slot sliding window:
-    * `bot` — absent/uninitialized history position (e.g. before stream start when `o_k < n`);
+    * `bot` — absent/uninitialized history position;
     * `byte b` — concrete byte produced inside the chunk;
     * `ref w` — reference to slot `w` (`0` is `n` bytes back, `n - 1` is `1` byte back) of the
       chunk's incoming window. -/
@@ -136,22 +130,17 @@ theorem WindowSym.subst_comp {n : Nat} (ψ φ : WindowMap n) (s : WindowSym n) :
 /-- Associativity of `WindowMap` composition. -/
 theorem WindowMap.comp_assoc {n : Nat} (χ ψ φ : WindowMap n) :
     (χ.comp ψ).comp φ = χ.comp (ψ.comp φ) := by
-  ext j
-  simp only [WindowMap.comp]
-  exact WindowSym.subst_comp ψ φ (χ.slot j)
+  ext j; exact WindowSym.subst_comp ψ φ (χ.slot j)
 
 /-- Left identity of `WindowMap` composition. -/
 theorem WindowMap.id_comp {n : Nat} (φ : WindowMap n) :
     (WindowMap.id n).comp φ = φ := by
-  ext j
-  rfl
+  ext j; rfl
 
 /-- Right identity of `WindowMap` composition. -/
 theorem WindowMap.comp_id {n : Nat} (φ : WindowMap n) :
     φ.comp (WindowMap.id n) = φ := by
-  ext j
-  simp only [WindowMap.comp]
-  exact WindowSym.subst_id (φ.slot j)
+  ext j; exact WindowSym.subst_id (φ.slot j)
 
 theorem WindowSym.apply_subst {n : Nat} (φ : WindowMap n) (H : Fin n → Option UInt8)
     (s : WindowSym n) :
@@ -160,86 +149,116 @@ theorem WindowSym.apply_subst {n : Nat} (φ : WindowMap n) (H : Fin n → Option
 
 theorem WindowMap.applyFn_id {n : Nat} (H : Fin n → Option UInt8) :
     (WindowMap.id n).applyFn H = H := by
-  funext j
-  rfl
+  funext j; rfl
 
 /-- Unconditional homomorphism law for partial-history application. -/
 theorem WindowMap.applyFn_comp {n : Nat} (ψ φ : WindowMap n) (H : Fin n → Option UInt8) :
     (ψ.comp φ).applyFn H = ψ.applyFn (φ.applyFn H) := by
-  funext j
-  simp only [WindowMap.applyFn, WindowMap.comp]
-  exact WindowSym.apply_subst φ H (ψ.slot j)
+  funext j; exact WindowSym.apply_subst φ H (ψ.slot j)
 
-private theorem mapM_eq_some_iff_forall {α β : Type} (f : α → Option β) :
+/-- Standard Mathlib `Monoid` structure on `WindowMap n` under composition. -/
+instance WindowMap.instMonoid (n : Nat) : Monoid (WindowMap n) where
+  one := WindowMap.id n
+  mul := WindowMap.comp
+  mul_assoc := WindowMap.comp_assoc
+  one_mul := WindowMap.id_comp
+  mul_one := WindowMap.comp_id
+
+/-- Standard Mathlib `MulAction` of `WindowMap n` on partial histories `Fin n → Option UInt8`. -/
+instance WindowMap.instMulAction (n : Nat) : MulAction (WindowMap n) (Fin n → Option UInt8) where
+  smul := WindowMap.applyFn
+  one_smul := WindowMap.applyFn_id
+  mul_smul := WindowMap.applyFn_comp
+
+/-- Multi-chunk action law expressed via Mathlib's `List.prod`. -/
+theorem WindowMap.applyFn_list_prod {n : Nat} (φs : List (WindowMap n))
+    (H : Fin n → Option UInt8) :
+    φs.prod.applyFn H = φs.foldr WindowMap.applyFn H := by
+  induction φs with
+  | nil => exact WindowMap.applyFn_id H
+  | cons φ rest ih =>
+      simp only [List.prod_cons, List.foldr_cons]
+      change (φ.comp rest.prod).applyFn H = φ.applyFn (rest.foldr WindowMap.applyFn H)
+      rw [WindowMap.applyFn_comp, ih]
+
+private theorem option_mapM_eq_some_iff {α β : Type} (f : α → Option β) :
     ∀ (xs : List α) (ys : List β),
       xs.mapM f = some ys ↔
         xs.length = ys.length ∧ ∀ (i : Nat) (h1 : i < xs.length) (h2 : i < ys.length),
           f xs[i] = some ys[i]
   | [], [] => by simp
   | [], _ :: _ => by simp
-  | x :: xs, [] => by
-      simp only [List.mapM_cons, bind, Option.bind, List.length_cons, List.length_nil]
-      constructor
-      · intro h
-        cases hfx : f x with
-        | none => simp [hfx] at h
-        | some b =>
-            simp only [hfx] at h
-            cases hxs : xs.mapM f with
-            | none => simp [hxs] at h
-            | some bs => simp [hxs] at h
-      · rintro ⟨hlen, _⟩
-        omega
-  | x :: xs, y :: ys => by
-      simp only [List.mapM_cons, bind, Option.bind]
+  | x :: xs, ys => by
+      rw [List.mapM_cons]
       cases hfx : f x with
       | none =>
+          change none = some ys ↔ _
           constructor
-          · intro h; contradiction
-          · rintro ⟨_, hall⟩
-            have h0 := hall 0 (by simp) (by simp)
-            simp only [List.getElem_cons_zero, hfx] at h0
-            contradiction
+          · intro h; cases h
+          · intro ⟨hlen, hall⟩
+            have h0 : 0 < ys.length := by rw [List.length_cons] at hlen; omega
+            have := hall 0 (Nat.zero_lt_succ _) h0
+            cases ys with
+            | nil => cases h0
+            | cons y ys' => simp [hfx] at this
       | some b =>
           cases hrest : xs.mapM f with
           | none =>
+              change none = some ys ↔ _
               constructor
-              · intro h; contradiction
-              · rintro ⟨hlen, hall⟩
-                simp only [List.length_cons, Nat.add_right_cancel_iff] at hlen
-                have hiff := (mapM_eq_some_iff_forall f xs ys).mpr ⟨hlen, fun i h1 h2 => by
-                  have := hall (i + 1) (by simp [h1]) (by simp [h2])
-                  simpa using this⟩
-                rw [hrest] at hiff
-                contradiction
+              · intro h; cases h
+              · intro ⟨hlen, hall⟩
+                cases ys with
+                | nil => rw [List.length_cons, List.length_nil] at hlen; cases hlen
+                | cons y ys' =>
+                    have htail := (option_mapM_eq_some_iff f xs ys').mpr
+                      ⟨by simpa using hlen, fun i h1 h2 => by
+                        have := hall (i + 1) (Nat.succ_lt_succ h1) (Nat.succ_lt_succ h2)
+                        simpa using this⟩
+                    rw [hrest] at htail; cases htail
           | some bs =>
+              change some (b :: bs) = some ys ↔ _
+              simp only [Option.some.injEq]
               constructor
-              · intro h
-                rcases h with ⟨rfl, rfl⟩
-                obtain ⟨hlen, hall⟩ := (mapM_eq_some_iff_forall f xs ys).mp hrest
+              · rintro rfl
+                obtain ⟨hlen, hall⟩ := (option_mapM_eq_some_iff f xs bs).mp hrest
                 refine ⟨by simp [hlen], fun i h1 h2 => ?_⟩
                 cases i with
                 | zero => simpa using hfx
-                | succ j => exact hall j (by simpa using h1) (by simpa using h2)
+                | succ j => exact hall j (Nat.lt_of_succ_lt_succ h1) (Nat.lt_of_succ_lt_succ h2)
               · rintro ⟨hlen, hall⟩
-                have hby : b = y := by
-                  have := hall 0 (by simp) (by simp)
-                  simp only [List.getElem_cons_zero, hfx, Option.some.injEq] at this
-                  exact this
-                have hbs : bs = ys := by
-                  have hiff := (mapM_eq_some_iff_forall f xs ys).mpr
-                    ⟨by simpa using hlen, fun i h1 h2 => by
-                      have := hall (i + 1) (by simp [h1]) (by simp [h2])
-                      simpa using this⟩
-                  rw [hrest] at hiff
-                  exact Option.some.inj hiff
-                simp [hby, hbs]
+                cases ys with
+                | nil => rw [List.length_cons, List.length_nil] at hlen; cases hlen
+                | cons y ys' =>
+                    have hby : b = y := by
+                      have h0 := hall 0 (Nat.zero_lt_succ _) (Nat.zero_lt_succ _)
+                      simpa [hfx] using h0
+                    have hbs : bs = ys' := Option.some.inj <| hrest.symm.trans <|
+                      (option_mapM_eq_some_iff f xs ys').mpr
+                        ⟨by simpa using hlen, fun i h1 h2 => by
+                          have := hall (i + 1) (Nat.succ_lt_succ h1) (Nat.succ_lt_succ h2)
+                          simpa using this⟩
+                    simp [hby, hbs]
 
-private theorem mapM_map_option {α β γ : Type} (g : α → β) (f : β → Option γ) :
-    ∀ (xs : List α), (xs.map g).mapM f = xs.mapM (fun a => f (g a))
-  | [] => rfl
-  | x :: xs => by
-      simp only [List.map_cons, List.mapM_cons, mapM_map_option g f xs]
+private theorem mapM_isSome_of_forall {α β : Type} (f : α → Option β) :
+    ∀ (xs : List α), (∀ x ∈ xs, f x ≠ none) → ∃ ys, xs.mapM f = some ys
+  | [], _ => ⟨[], rfl⟩
+  | x :: xs, hall => by
+      cases hfx : f x with
+      | none => exact absurd hfx (hall x List.mem_cons_self)
+      | some b =>
+          obtain ⟨bs, hbs⟩ := mapM_isSome_of_forall f xs
+            (fun y hy => hall y (List.mem_cons_of_mem _ hy))
+          exact ⟨b :: bs, by simp [hfx, hbs]⟩
+
+/-- `WindowMap.apply` equals `mapM id` over the materialized slot-wise action `φ.applyFn H`. -/
+theorem WindowMap.apply_eq_mapM_applyFn {n : Nat} (φ : WindowMap n) (H : Fin n → Option UInt8) :
+    φ.apply H = (List.ofFn (φ.applyFn H)).mapM _root_.id := by
+  unfold WindowMap.apply WindowMap.applyFn
+  have : List.ofFn (fun j => (φ.slot j).apply H) = (List.ofFn φ.slot).map (WindowSym.apply H) := by
+    apply List.ext_getElem <;> simp
+  rw [this, List.mapM_map]
+  rfl
 
 theorem WindowMap.apply_eq_some_iff {n : Nat} (φ : WindowMap n)
     (H : Fin n → Option UInt8) (W' : List UInt8) :
@@ -247,17 +266,12 @@ theorem WindowMap.apply_eq_some_iff {n : Nat} (φ : WindowMap n)
       W'.length = n ∧ ∀ (j : Fin n) (h : j.val < W'.length),
         (φ.slot j).apply H = some W'[j.val] := by
   unfold WindowMap.apply
-  rw [mapM_eq_some_iff_forall]
+  rw [option_mapM_eq_some_iff]
   constructor
   · rintro ⟨hlen, hall⟩
-    have hWlen : W'.length = n := by simp [hlen.symm]
-    refine ⟨hWlen, fun j h => ?_⟩
-    have := hall j.val (by simp [j.isLt]) h
-    simpa using this
+    exact ⟨by simp [hlen.symm], fun j h => by simpa using hall j.val (by simp [j.isLt]) h⟩
   · rintro ⟨hWlen, hall⟩
-    refine ⟨by simp [hWlen], fun i h1 h2 => ?_⟩
-    have hi : i < n := by simpa using h1
-    simpa using hall ⟨i, hi⟩ h2
+    exact ⟨by simp [hWlen], fun i h1 h2 => by simpa using hall ⟨i, by simpa using h1⟩ h2⟩
 
 theorem WindowMap.winFn_of_apply {n : Nat} (φ : WindowMap n)
     (H : Fin n → Option UInt8) (W' : List UInt8) (h : φ.apply H = some W') :
@@ -272,39 +286,19 @@ theorem WindowMap.winFn_of_apply {n : Nat} (φ : WindowMap n)
 theorem WindowMap.apply_comp_of_valid {n : Nat} (ψ φ : WindowMap n)
     (H : Fin n → Option UInt8) (W' : List UInt8) (h : φ.apply H = some W') :
     ψ.apply (winFn n W') = (ψ.comp φ).apply H := by
-  rw [WindowMap.winFn_of_apply φ H W' h]
-  unfold WindowMap.apply
-  have hcomp : List.ofFn (ψ.comp φ).slot = (List.ofFn ψ.slot).map (WindowSym.subst φ) := by
-    apply List.ext_getElem <;> simp [WindowMap.comp]
-  rw [hcomp, mapM_map_option]
-  have hfn : (fun s => (s.subst φ).apply H) = WindowSym.apply (φ.applyFn H) :=
-    funext fun s => WindowSym.apply_subst φ H s
-  rw [hfn]
-
-private theorem mapM_isSome_of_forall {α β : Type} (f : α → Option β) :
-    ∀ (xs : List α), (∀ x ∈ xs, f x ≠ none) → ∃ ys, xs.mapM f = some ys
-  | [], _ => ⟨[], rfl⟩
-  | x :: xs, hall => by
-      have hx := hall x List.mem_cons_self
-      cases hfx : f x with
-      | none => exact absurd hfx hx
-      | some b =>
-          obtain ⟨bs, hbs⟩ := mapM_isSome_of_forall f xs
-            (fun y hy => hall y (List.mem_cons_of_mem _ hy))
-          exact ⟨b :: bs, by simp [hfx, hbs]⟩
+  rw [WindowMap.apply_eq_mapM_applyFn, WindowMap.apply_eq_mapM_applyFn,
+    WindowMap.winFn_of_apply φ H W' h, WindowMap.applyFn_comp]
 
 /-- `apply_comp` when every slot of `φ` is defined under `H`. -/
 theorem WindowMap.apply_comp_of_total {n : Nat} (ψ φ : WindowMap n)
     (H : Fin n → Option UInt8) (hdef : ∀ w : Fin n, (φ.slot w).apply H ≠ none) :
     (φ.apply H).bind (fun W' => ψ.apply (winFn n W')) = (ψ.comp φ).apply H := by
-  have hall : ∀ s ∈ List.ofFn φ.slot, s.apply H ≠ none := by
-    intro s hs
+  obtain ⟨W', hW'⟩ := mapM_isSome_of_forall (WindowSym.apply H) (List.ofFn φ.slot) fun s hs => by
     obtain ⟨w, rfl⟩ := List.mem_ofFn.mp hs
     exact hdef w
-  obtain ⟨W', hW'⟩ := mapM_isSome_of_forall (WindowSym.apply H) (List.ofFn φ.slot) hall
-  have hW'' : φ.apply H = some W' := hW'
-  rw [hW'']
-  exact WindowMap.apply_comp_of_valid ψ φ H W' hW''
+  change (φ.apply H) = some W' at hW'
+  rw [hW']
+  exact WindowMap.apply_comp_of_valid ψ φ H W' hW'
 
 /-- `apply_comp` on concrete `n`-byte windows when `φ` contains no `bot`. -/
 theorem WindowMap.apply_comp {n : Nat} (ψ φ : WindowMap n) (W : List UInt8)
@@ -314,10 +308,8 @@ theorem WindowMap.apply_comp {n : Nat} (ψ φ : WindowMap n) (W : List UInt8)
   intro w
   cases hslot : φ.slot w with
   | bot => exact absurd hslot (hbf w)
-  | byte b => simp [WindowSym.apply]
-  | ref u =>
-      simp only [WindowSym.apply, winFn, List.getElem?_eq_getElem (by omega : u.val < W.length)]
-      simp
+  | byte _ => simp [WindowSym.apply]
+  | ref u => simp [WindowSym.apply, winFn, List.getElem?_eq_getElem (by omega : u.val < W.length)]
 
 /-- Initial symbolic window of `n` markers: slot `w` is `ref w`. -/
 def initWindow (n : Nat) : List (WindowSym n) :=
@@ -334,13 +326,11 @@ theorem ofFn_extractWindow {n : Nat} (out : List (WindowSym n)) (h : n ≤ out.l
     List.ofFn (extractWindow out h).slot = out.drop (out.length - n) := by
   apply List.ext_getElem
   · simp [List.length_drop]; omega
-  · intro i h1 h2
-    simp only [extractWindow, List.getElem_ofFn, List.getElem_drop]
+  · intro i _ _; simp [extractWindow]
 
 theorem extractWindow_ofFn {n : Nat} (Φ : WindowMap n) :
     extractWindow (List.ofFn Φ.slot) (by simp) = Φ := by
-  ext j
-  simp [extractWindow]
+  ext j; simp [extractWindow]
 
 /-! ## 2. `resolve_suffix_window` (the missing link from `#20`) -/
 
@@ -352,72 +342,9 @@ def distsWithin {α : Type} (Wlen : Nat) (syms : List (Sym α)) : Prop :=
 def distsWithinLZ77 (Wlen : Nat) (syms : List LZ77Symbol) : Prop :=
   ∀ len dist, .reference len dist ∈ syms → dist ≤ Wlen
 
-private theorem getElem!_append_add {α : Type} [Inhabited α] (P W : List α) (k : Nat) :
-    (P ++ W)[P.length + k]! = W[k]! := by
-  rw [List.getElem!_eq_getElem?_getD, List.getElem!_eq_getElem?_getD,
-    List.getElem?_append_right (by omega)]
-  congr 2; omega
-
-private theorem copied_suffix_window {α : Type} [Inhabited α] (P W : List α) (len dist : Nat)
-    (hd : dist ≤ W.length) :
-    (List.ofFn fun (i : Fin len) =>
-      (P ++ W)[((P ++ W).length - dist) + (i.val % dist)]!)
-      = (List.ofFn fun (i : Fin len) => W[(W.length - dist) + (i.val % dist)]!) := by
-  apply List.ext_getElem (by simp)
-  intro i h1 h2
-  simp only [List.getElem_ofFn, List.length_append]
-  rw [show P.length + W.length - dist + (i % dist)
-        = P.length + (W.length - dist + (i % dist)) from by omega]
-  exact getElem!_append_add P W _
-
-/-- **Suffix-window theorem (generic alphabet).** When every reference in `syms` has
-    `dist ≤ W.length`, resolving `syms` from `P ++ W` equals resolving from `W` and prepending
-    `P` — including failure (`none`), since `dist = 0` fails on both sides. -/
-theorem resolve_suffix_window {α : Type} [Inhabited α] :
-    ∀ (syms : List (Sym α)) (P W : List α),
-      distsWithin W.length syms →
-      resolve syms (P ++ W) = (P ++ ·) <$> resolve syms W
-  | [], P, W, _ => by simp [resolve]
-  | .endOfBlock :: _, P, W, _ => by simp [resolve]
-  | .literal b :: rest, P, W, hdist => by
-      simp only [resolve]
-      have hrest : distsWithin (W ++ [b]).length rest := by
-        intro l d hm
-        have := hdist l d (List.mem_cons_of_mem _ hm)
-        simp only [List.length_append]
-        omega
-      have ih := resolve_suffix_window rest P (W ++ [b]) hrest
-      rwa [← List.append_assoc] at ih
-  | .reference len dist :: rest, P, W, hdist => by
-      have hdle : dist ≤ W.length := hdist len dist List.mem_cons_self
-      simp only [resolve]
-      by_cases hd0 : dist = 0
-      · subst hd0
-        simp
-      · have hnotW : ¬ (dist == 0 || dist > W.length) = true := by
-          simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, not_or]
-          exact ⟨hd0, by omega⟩
-        have hnotPW : ¬ (dist == 0 || dist > (P ++ W).length) = true := by
-          simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, not_or, List.length_append]
-          exact ⟨hd0, by omega⟩
-        rw [ite_eq_right hnotPW, ite_eq_right hnotW]
-        rw [copied_suffix_window P W len dist hdle]
-        let copied := List.ofFn fun (i : Fin len) => W[W.length - dist + i.val % dist]!
-        have hrest : distsWithin (W ++ copied).length rest := by
-          intro l d hm
-          have := hdist l d (List.mem_cons_of_mem _ hm)
-          simp only [List.length_append]
-          omega
-        have ih := resolve_suffix_window rest P (W ++ copied) hrest
-        change resolve rest (P ++ W ++ copied) = (P ++ ·) <$> resolve rest (W ++ copied)
-        rwa [← List.append_assoc] at ih
-
-/-- **Suffix-window theorem for lean-zip's `resolveLZ77`** (the missing link from `#20`). -/
-theorem resolveLZ77_suffix_window (syms : List LZ77Symbol) (P W : List UInt8)
-    (hdist : distsWithinLZ77 W.length syms) :
-    resolveLZ77 syms (P ++ W) = (P ++ ·) <$> resolveLZ77 syms W := by
-  rw [← resolve_byte, ← resolve_byte]
-  apply resolve_suffix_window
+/-- Lifting `LZ77Symbol` to `Sym UInt8` preserves `distsWithin`. -/
+theorem distsWithin_map_ofLZ77 {Wlen : Nat} {syms : List LZ77Symbol}
+    (h : distsWithinLZ77 Wlen syms) : distsWithin Wlen (syms.map ofLZ77) := by
   intro l d hm
   obtain ⟨s, hs, hmap⟩ := List.mem_map.mp hm
   cases s with
@@ -426,7 +353,60 @@ theorem resolveLZ77_suffix_window (syms : List LZ77Symbol) (P W : List UInt8)
   | reference l' d' =>
       simp only [ofLZ77, Sym.reference.injEq] at hmap
       obtain ⟨_, rfl⟩ := hmap
-      exact hdist l' d' hs
+      exact h l' d' hs
+
+/-- Lift a `LZ77Symbol` list to symbolic byte symbols. -/
+def liftSyms (n : Nat) (syms : List LZ77Symbol) : List (Sym (WindowSym n)) :=
+  (syms.map ofLZ77).map (Sym.map WindowSym.byte)
+
+/-- Lifting `LZ77Symbol` to `Sym (WindowSym n)` preserves `distsWithin`. -/
+theorem distsWithin_liftSyms {n Wlen : Nat} {syms : List LZ77Symbol}
+    (h : distsWithinLZ77 Wlen syms) : distsWithin Wlen (liftSyms n syms) := by
+  intro l d hm
+  obtain ⟨s, hs, hmap⟩ := List.mem_map.mp hm
+  cases s with
+  | literal _ => simp [Sym.map] at hmap
+  | endOfBlock => simp [Sym.map] at hmap
+  | reference l' d' =>
+      simp only [Sym.map, Sym.reference.injEq] at hmap
+      obtain ⟨_, rfl⟩ := hmap
+      exact distsWithin_map_ofLZ77 h l' d' hs
+
+/-- **Suffix-window theorem (generic alphabet).** When every reference in `syms` has
+    `dist ≤ W.length`, resolving `syms` from `P ++ W` equals resolving from `W` and prepending
+    `P` — including failure (`none`), since `dist = 0` fails on both sides. -/
+theorem resolve_suffix_window {α : Type} [Inhabited α] :
+    ∀ (syms : List (Sym α)) (P W : List α),
+      distsWithin W.length syms →
+      resolve syms (P ++ W) = (P ++ ·) <$> resolve syms W
+  | [], _, _, _ => by simp [resolve]
+  | .endOfBlock :: _, _, _, _ => by simp [resolve]
+  | .literal b :: rest, P, W, hdist => by
+      simp only [resolve]
+      have hrest : distsWithin (W ++ [b]).length rest := fun l d hm =>
+        Nat.le_trans (hdist l d (List.mem_cons_of_mem _ hm)) (by simp)
+      simpa only [List.append_assoc] using resolve_suffix_window rest P (W ++ [b]) hrest
+  | .reference len dist :: rest, P, W, hdist => by
+      have hdle : dist ≤ W.length := hdist len dist List.mem_cons_self
+      by_cases hd0 : dist = 0
+      · subst hd0
+        rw [resolve_reference_none len 0 rest (P ++ W) (Or.inl rfl),
+            resolve_reference_none len 0 rest W (Or.inl rfl)]
+        rfl
+      · rw [resolve_reference_valid len dist rest (P ++ W) hd0 (by simp; omega),
+            resolve_reference_valid len dist rest W hd0 hdle,
+            copied_suffix_window P W len dist hdle]
+        let copied := List.ofFn fun (i : Fin len) => W[W.length - dist + i.val % dist]!
+        have hrest : distsWithin (W ++ copied).length rest := fun l d hm =>
+          Nat.le_trans (hdist l d (List.mem_cons_of_mem _ hm)) (by simp)
+        simpa only [List.append_assoc] using resolve_suffix_window rest P (W ++ copied) hrest
+
+/-- **Suffix-window theorem for lean-zip's `resolveLZ77`** (the missing link from `#20`). -/
+theorem resolveLZ77_suffix_window (syms : List LZ77Symbol) (P W : List UInt8)
+    (hdist : distsWithinLZ77 W.length syms) :
+    resolveLZ77 syms (P ++ W) = (P ++ ·) <$> resolveLZ77 syms W := by
+  rw [← resolve_byte, ← resolve_byte]
+  exact resolve_suffix_window (syms.map ofLZ77) P W (distsWithin_map_ofLZ77 hdist)
 
 /-- Specialization of `resolveLZ77_suffix_window` to DEFLATE's 32 KiB window. -/
 theorem resolveLZ77_suffix_window_deflate (syms : List LZ77Symbol) (P W : List UInt8)
@@ -436,14 +416,13 @@ theorem resolveLZ77_suffix_window_deflate (syms : List LZ77Symbol) (P W : List U
 
 /-! ## 3. Necessary & Sufficient Boundary Theorem, `activeDom`, and Minimality -/
 
-/-- Lift a `LZ77Symbol` list to symbolic byte symbols. -/
-def liftSyms (n : Nat) (syms : List LZ77Symbol) : List (Sym (WindowSym n)) :=
-  (syms.map ofLZ77).map (Sym.map WindowSym.byte)
+private theorem liftSyms_map_subst {n : Nat} (Φ : WindowMap n) (syms : List LZ77Symbol) :
+    (liftSyms n syms).map (Sym.map (WindowSym.subst Φ)) = liftSyms n syms := by
+  unfold liftSyms
+  rw [List.map_map, List.map_map, List.map_map]
+  exact List.map_congr_left fun z _ => by cases z <;> rfl
 
-/-- **Chunk continuation depends only on `WindowMap` (prefix stripping).**
-    If chunk 1 produces `out₁` (`n ≤ out₁.length`) and `syms₂` only references distances `≤ n`,
-    then resolving `syms₂` from `out₁` produces the exact same continuation as resolving from
-    `List.ofFn (extractWindow out₁ _).slot`, prefixed by `out₁.take (out₁.length - n)`. -/
+/-- **Chunk continuation depends only on `WindowMap` (prefix stripping).** -/
 theorem continuation_depends_only_on_windowMap {n : Nat}
     (out₁ : List (WindowSym n)) (h₁ : n ≤ out₁.length) (syms₂ : List LZ77Symbol)
     (hdist : distsWithinLZ77 n syms₂) :
@@ -451,30 +430,10 @@ theorem continuation_depends_only_on_windowMap {n : Nat}
       (out₁.take (out₁.length - n) ++ ·) <$>
         resolve (liftSyms n syms₂) (List.ofFn (extractWindow out₁ h₁).slot) := by
   have hsplit : out₁.take (out₁.length - n) ++ List.ofFn (extractWindow out₁ h₁).slot = out₁ := by
-    rw [ofFn_extractWindow]
-    exact List.take_append_drop _ out₁
-  have hlen : (List.ofFn (extractWindow out₁ h₁).slot).length = n := by simp
+    rw [ofFn_extractWindow]; exact List.take_append_drop _ out₁
   have hsw := resolve_suffix_window (liftSyms n syms₂)
-    (out₁.take (out₁.length - n)) (List.ofFn (extractWindow out₁ h₁).slot) (by
-      rw [hlen]
-      intro l d hm
-      obtain ⟨s, hs, hmap⟩ := List.mem_map.mp hm
-      obtain ⟨z, hz, hzm⟩ := List.mem_map.mp hs
-      cases z with
-      | literal _ =>
-          simp only [ofLZ77] at hzm
-          subst hzm
-          simp [Sym.map] at hmap
-      | endOfBlock =>
-          simp only [ofLZ77] at hzm
-          subst hzm
-          simp [Sym.map] at hmap
-      | reference l' d' =>
-          simp only [ofLZ77, Sym.map] at hzm hmap
-          subst hzm
-          simp only [Sym.reference.injEq] at hmap
-          obtain ⟨_, rfl⟩ := hmap
-          exact hdist l' d' hz)
+    (out₁.take (out₁.length - n)) (List.ofFn (extractWindow out₁ h₁).slot)
+    (by rw [List.length_ofFn]; exact distsWithin_liftSyms hdist)
   rwa [hsplit] at hsw
 
 /-- **Symbolic composition theorem:** resolving `syms₂` from `List.ofFn Φ.slot` equals
@@ -485,12 +444,7 @@ theorem resolve_compose_windowMap {n : Nat} (Φ : WindowMap n) (syms₂ : List L
   have h := (resolve_map (WindowSym.subst Φ) (liftSyms n syms₂) (initWindow n)).symm
   have hinit : (initWindow n).map (WindowSym.subst Φ) = List.ofFn Φ.slot := by
     apply List.ext_getElem <;> simp [initWindow, WindowSym.subst]
-  have hsyms : (liftSyms n syms₂).map (Sym.map (WindowSym.subst Φ)) = liftSyms n syms₂ := by
-    unfold liftSyms
-    rw [List.map_map, List.map_map, List.map_map]
-    exact List.map_congr_left fun z _ => by cases z <;> rfl
-  rw [hinit, hsyms] at h
-  exact h
+  rwa [hinit, liftSyms_map_subst] at h
 
 /-- Corollary: composing the extracted `WindowMap` of chunk 2 with `Φ` gives the monoid
     product `Ψ.comp Φ`. -/
@@ -500,10 +454,8 @@ theorem resolve_compose_extractWindow {n : Nat} (Φ : WindowMap n) (syms₂ : Li
     let out₁₂ := out₂.map (WindowSym.subst Φ)
     resolve (liftSyms n syms₂) (List.ofFn Φ.slot) = some out₁₂ ∧
       extractWindow out₁₂ (by simpa [out₁₂] using h₂) = (extractWindow out₂ h₂).comp Φ := by
-  refine ⟨?_, ?_⟩
-  · rw [resolve_compose_windowMap, hres]; rfl
-  · ext j
-    simp [extractWindow, WindowMap.comp]
+  refine ⟨by rw [resolve_compose_windowMap, hres]; rfl, ?_⟩
+  ext j; simp [extractWindow, WindowMap.comp]
 
 /-- The **active domain** of a window map: incoming window slots referenced by at least one
     output slot of `Φ`. -/
@@ -516,8 +468,7 @@ def activeDomB {n : Nat} (Φ : WindowMap n) (w : Fin n) : Bool :=
 
 theorem activeDomB_eq_true_iff {n : Nat} (Φ : WindowMap n) (w : Fin n) :
     activeDomB Φ w = true ↔ activeDom Φ w := by
-  unfold activeDomB activeDom
-  simp [List.any_eq_true, List.mem_finRange]
+  simp [activeDomB, activeDom, List.any_eq_true, List.mem_finRange]
 
 /-- **Downstream resolution observes only `activeDom Φ` (slot-wise).** -/
 theorem applyFn_depends_only_on_activeDom {n : Nat} (Φ : WindowMap n)
@@ -528,120 +479,35 @@ theorem applyFn_depends_only_on_activeDom {n : Nat} (Φ : WindowMap n)
   unfold WindowMap.applyFn
   cases h : Φ.slot j with
   | bot => rfl
-  | byte b => rfl
+  | byte _ => rfl
   | ref w => exact hag w ⟨j, h⟩
-
-private theorem mapM_eq_of_forall {α β : Type} (f g : α → Option β) :
-    ∀ (xs : List α), (∀ x ∈ xs, f x = g x) → xs.mapM f = xs.mapM g
-  | [], _ => rfl
-  | x :: xs, h => by
-      simp only [List.mapM_cons, h x List.mem_cons_self,
-        mapM_eq_of_forall f g xs (fun y hy => h y (List.mem_cons_of_mem _ hy))]
 
 /-- **Downstream resolution observes only `activeDom Φ` (window application).** -/
 theorem apply_depends_only_on_activeDom {n : Nat} (Φ : WindowMap n)
     (H₁ H₂ : Fin n → Option UInt8)
     (hag : ∀ w : Fin n, activeDom Φ w → H₁ w = H₂ w) :
     Φ.apply H₁ = Φ.apply H₂ := by
-  unfold WindowMap.apply
-  apply mapM_eq_of_forall
-  intro s hs
-  obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hs
-  cases h : Φ.slot j with
-  | bot => rfl
-  | byte b => rfl
-  | ref w => exact hag w ⟨j, h⟩
+  rw [WindowMap.apply_eq_mapM_applyFn, WindowMap.apply_eq_mapM_applyFn,
+    applyFn_depends_only_on_activeDom Φ H₁ H₂ hag]
 
-private theorem liftSyms_no_ref {n : Nat} (syms₂ : List LZ77Symbol)
-    (sym : Sym (WindowSym n)) (hsym : sym ∈ liftSyms n syms₂)
-    (s : WindowSym n) (hs : sym = .literal s) (w : Fin n) (hw : s = .ref w) : False := by
-  unfold liftSyms at hsym
-  obtain ⟨x, hx, hxm⟩ := List.mem_map.mp hsym
-  obtain ⟨z, _, hzm⟩ := List.mem_map.mp hx
-  cases z with
-  | literal b =>
-      simp only [ofLZ77] at hzm
-      subst hzm
-      simp only [Sym.map] at hxm
-      subst hxm
-      simp only [Sym.literal.injEq] at hs
-      rw [← hs] at hw
-      contradiction
-  | endOfBlock =>
-      simp only [ofLZ77] at hzm; subst hzm; simp [Sym.map] at hxm; subst hxm; simp at hs
-  | reference l d =>
-      simp only [ofLZ77] at hzm; subst hzm; simp [Sym.map] at hxm; subst hxm; simp at hs
-
-/-- Any downstream continuation `syms₂` resolved after `Φ` observes only `H` on `activeDom Φ`. -/
+/-- Any downstream continuation `syms₂` resolved after `Φ` observes only `H` on `activeDom Φ`.
+    Distilled algebraically through `resolve_compose_windowMap` and `applyFn_depends_only_on_activeDom`. -/
 theorem continuation_apply_depends_only_on_activeDom {n : Nat} (Φ : WindowMap n)
     (syms₂ : List LZ77Symbol) (H₁ H₂ : Fin n → Option UInt8)
     (hag : ∀ w : Fin n, activeDom Φ w → H₁ w = H₂ w) :
     (resolve (liftSyms n syms₂) (List.ofFn Φ.slot)).bind (List.mapM (WindowSym.apply H₁)) =
       (resolve (liftSyms n syms₂) (List.ofFn Φ.slot)).bind (List.mapM (WindowSym.apply H₂)) := by
-  have h1 : ∀ (syms : List (Sym (WindowSym n))) (acc : List (WindowSym n)),
-      (∀ s ∈ acc, ∀ w, s = .ref w → activeDom Φ w) →
-      (∀ sym ∈ syms, ∀ s, sym = .literal s → ∀ w, s = .ref w → activeDom Φ w) →
-      (resolve syms acc).bind (List.mapM (WindowSym.apply H₁)) =
-        (resolve syms acc).bind (List.mapM (WindowSym.apply H₂)) := by
-    intro syms
-    induction syms with
-    | nil =>
-        intro acc hacc _
-        simp only [resolve, Option.bind_some]
-        apply mapM_eq_of_forall
-        intro s hs
-        cases s with
-        | bot => rfl
-        | byte b => rfl
-        | ref w => exact hag w (hacc (.ref w) hs w rfl)
-    | cons sym rest ih =>
-        intro acc hacc hsyms
-        cases sym with
-        | endOfBlock =>
-            simp only [resolve, Option.bind_some]
-            apply mapM_eq_of_forall
-            intro s hs
-            cases s with
-            | bot => rfl
-            | byte b => rfl
-            | ref w => exact hag w (hacc (.ref w) hs w rfl)
-        | literal b =>
-            simp only [resolve]
-            apply ih (acc ++ [b])
-            · intro s hs w hw
-              rcases List.mem_append.mp hs with h | h
-              · exact hacc s h w hw
-              · simp only [List.mem_singleton] at h
-                exact hsyms (.literal b) List.mem_cons_self s (by rw [h]) w hw
-            · intro sym' hsym'
-              exact hsyms sym' (List.mem_cons_of_mem _ hsym')
-        | reference len dist =>
-            simp only [resolve]
-            split
-            · rfl
-            · rename_i h
-              have hd : dist ≠ 0 ∧ dist ≤ acc.length := by
-                simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, not_or, Nat.not_lt] at h
-                exact h
-              apply ih
-              · intro s hs w hw
-                rcases List.mem_append.mp hs with hmem | hmem
-                · exact hacc s hmem w hw
-                · obtain ⟨i, hi⟩ := List.mem_ofFn.mp hmem
-                  have hlt : acc.length - dist + i.val % dist < acc.length := by
-                    have := Nat.mod_lt i.val (Nat.pos_of_ne_zero hd.1)
-                    omega
-                  have heq : acc[acc.length - dist + i.val % dist] = s := by
-                    rw [← hi, getElem!_pos acc _ hlt]
-                  exact hacc s (heq ▸ List.getElem_mem hlt) w hw
-              · intro sym' hsym'
-                exact hsyms sym' (List.mem_cons_of_mem _ hsym')
-  apply h1
-  · intro s hs w hw
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hs
-    exact ⟨j, hw⟩
-  · intro sym hsym s hs w hw
-    exact (liftSyms_no_ref syms₂ sym hsym s hs w hw).elim
+  rw [resolve_compose_windowMap Φ syms₂]
+  cases resolve (liftSyms n syms₂) (initWindow n) with
+  | none => rfl
+  | some out =>
+      simp only [Option.map_some, Option.bind_some, List.mapM_map]
+      have hfn : (WindowSym.apply H₁ ∘ WindowSym.subst Φ) =
+          (WindowSym.apply H₂ ∘ WindowSym.subst Φ) := by
+        funext s
+        simp only [Function.comp_apply, WindowSym.apply_subst,
+          applyFn_depends_only_on_activeDom Φ H₁ H₂ hag]
+      rw [hfn]
 
 /-- **Necessity of `activeDom`:** if `w ∈ activeDom Φ`, then changing `H` at `w` changes
     `Φ.applyFn H`. -/
@@ -654,42 +520,38 @@ theorem activeDom_necessary {n : Nat} (Φ : WindowMap n) (w : Fin n) (hw : activ
   simp only [WindowMap.applyFn, hj, WindowSym.apply] at this
   exact hne this
 
-/-- Helper: any two distinct `WindowSym n` values are separated by some partial history `H`. -/
+private theorem uint8_ne_add_one (b : UInt8) : b ≠ b + 1 := by
+  intro hb
+  have h1 : b.toNat = (b + 1).toNat := congrArg UInt8.toNat hb
+  simp only [UInt8.toNat_add, UInt8.toNat_ofNat] at h1
+  omega
+
+/-- Helper: any two distinct `WindowSym n` values are separated by a total history `H`
+    (always returning `some _`). -/
 private theorem windowSym_separated {n : Nat} (x y : WindowSym n) (hne : x ≠ y) :
-    ∃ H : Fin n → Option UInt8, x.apply H ≠ y.apply H := by
+    ∃ H : Fin n → Option UInt8, (∀ u, (H u).isSome = true) ∧ x.apply H ≠ y.apply H := by
   cases x with
   | bot =>
       cases y with
       | bot => exact absurd rfl hne
-      | byte b => exact ⟨fun _ => some 0, by simp [WindowSym.apply]⟩
-      | ref w => exact ⟨fun _ => some 0, by simp [WindowSym.apply]⟩
+      | byte _ | ref _ => exact ⟨fun _ => some 0, fun _ => rfl, by simp [WindowSym.apply]⟩
   | byte b₁ =>
       cases y with
-      | bot => exact ⟨fun _ => some 0, by simp [WindowSym.apply]⟩
-      | byte b₂ =>
-          refine ⟨fun _ => some 0, ?_⟩
-          intro hb
-          simp only [WindowSym.apply, Option.some.injEq] at hb
-          exact hne (congrArg WindowSym.byte hb)
-      | ref w =>
-          refine ⟨fun _ => some (b₁ + 1), ?_⟩
-          intro hb
-          simp only [WindowSym.apply, Option.some.injEq] at hb
-          have h1 : b₁.toNat = (b₁ + 1).toNat := congrArg UInt8.toNat hb
-          simp only [UInt8.toNat_add, UInt8.toNat_ofNat] at h1
-          omega
+      | bot => exact ⟨fun _ => some 0, fun _ => rfl, by simp [WindowSym.apply]⟩
+      | byte _ =>
+          exact ⟨fun _ => some 0, fun _ => rfl, fun hb => hne (congrArg WindowSym.byte (Option.some.inj hb))⟩
+      | ref _ =>
+          exact ⟨fun _ => some (b₁ + 1), fun _ => rfl,
+            fun hb => uint8_ne_add_one b₁ (Option.some.inj hb)⟩
   | ref w₁ =>
       cases y with
-      | bot => exact ⟨fun _ => some 0, by simp [WindowSym.apply]⟩
+      | bot => exact ⟨fun _ => some 0, fun _ => rfl, by simp [WindowSym.apply]⟩
       | byte b =>
-          refine ⟨fun _ => some (b + 1), ?_⟩
-          intro hb
-          simp only [WindowSym.apply, Option.some.injEq] at hb
-          have h1 : (b + 1).toNat = b.toNat := congrArg UInt8.toNat hb
-          simp only [UInt8.toNat_add, UInt8.toNat_ofNat] at h1
-          omega
+          exact ⟨fun _ => some (b + 1), fun _ => rfl,
+            fun hb => uint8_ne_add_one b (Option.some.inj hb).symm⟩
       | ref w₂ =>
-          refine ⟨fun u => if u = w₁ then some 0 else some 1, ?_⟩
+          refine ⟨fun u => if u = w₁ then some 0 else some 1,
+            fun u => by dsimp only; split <;> rfl, ?_⟩
           have hwne : w₁ ≠ w₂ := fun hw => hne (congrArg WindowSym.ref hw)
           simp [WindowSym.apply, Ne.symm hwne]
 
@@ -698,18 +560,25 @@ private theorem windowSym_separated {n : Nat} (x y : WindowSym n) (hne : x ≠ y
 private theorem windowMap_exists_ne {n : Nat} (Φ Ψ : WindowMap n) (hne : Φ ≠ Ψ) :
     ∃ j : Fin n, Φ.slot j ≠ Ψ.slot j := by
   cases h : (List.finRange n).find? (fun j => decide (Φ.slot j ≠ Ψ.slot j)) with
-  | some j =>
-      refine ⟨j, ?_⟩
-      have := List.find?_some h
-      simpa using this
+  | some j => exact ⟨j, by simpa using List.find?_some h⟩
   | none =>
-      exfalso
-      apply hne
-      ext j
-      have hmem : j ∈ List.finRange n := List.mem_finRange j
-      have := List.find?_eq_none.mp h j hmem
-      simp only [decide_eq_true_eq] at this
-      exact Decidable.of_not_not this
+      exfalso; apply hne; ext j
+      have := List.find?_eq_none.mp h j (List.mem_finRange j)
+      exact Decidable.of_not_not (by simpa [decide_eq_true_eq] using this)
+
+private theorem copy_ref_resolve {n len : Nat} (j : Fin n) (f : Fin n → WindowSym n) :
+    let d := n - j.val
+    resolve (liftSyms n [.reference len d]) (List.ofFn f) =
+      some (List.ofFn f ++ List.ofFn fun (i : Fin len) => (List.ofFn f)[j.val + i.val % d]!) := by
+  intro d
+  simp only [liftSyms, List.map_cons, List.map_nil, ofLZ77, Sym.map]
+  rw [resolve_reference_valid len d [] (List.ofFn f) (by omega) (by simp; omega)]
+  have hsub : (List.ofFn f).length - d = j.val := by simp [d]; omega
+  simp only [resolve]
+  congr 2
+  apply List.ext_getElem (by simp)
+  intro i _ _
+  simp only [List.getElem_ofFn, hsub]
 
 /-- **Minimality Theorem for `WindowMap n`.** Any two distinct window maps `Φ ≠ Ψ` are
     distinguished by a single valid 1-byte continuation `syms₂ = [.reference 1 (n - j.val)]`
@@ -723,64 +592,101 @@ theorem windowMap_minimal {n : Nat} (Φ Ψ : WindowMap n) (hne : Φ ≠ Ψ) :
       (resolve (liftSyms n syms₂) (List.ofFn Ψ.slot)).bind (fun out =>
         (out.drop n).mapM (WindowSym.apply H)) := by
   obtain ⟨j, hj⟩ := windowMap_exists_ne Φ Ψ hne
-  obtain ⟨H, hH⟩ := windowSym_separated (Φ.slot j) (Ψ.slot j) hj
+  obtain ⟨H, _, hH⟩ := windowSym_separated (Φ.slot j) (Ψ.slot j) hj
   let d := n - j.val
   have hdpos : 0 < d := by omega
   have hdle : d ≤ n := by omega
   refine ⟨[.reference 1 d], H, ?_, ?_, ?_⟩
   · intro l' d' hm
     simp only [List.mem_singleton, LZ77Symbol.reference.injEq] at hm
-    obtain ⟨_, rfl⟩ := hm
-    exact hdle
+    obtain ⟨_, rfl⟩ := hm; exact hdle
   · intro l' d' hm
     simp only [List.mem_singleton, LZ77Symbol.reference.injEq] at hm
-    obtain ⟨rfl, rfl⟩ := hm
-    exact ⟨hdpos, by omega⟩
-  · have hnot : ¬ (d == 0 || d > n) = true := by
-      simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, not_or]
-      exact ⟨by omega, by omega⟩
-    have hidx : n - d = j.val := by omega
-    simp only [liftSyms, List.map_cons, List.map_nil, ofLZ77, Sym.map, resolve,
-      List.length_ofFn, hidx]
-    rw [ite_eq_right hnot, ite_eq_right hnot]
+    obtain ⟨rfl, rfl⟩ := hm; exact ⟨hdpos, by omega⟩
+  · rw [copy_ref_resolve (len := 1) j Φ.slot, copy_ref_resolve (len := 1) j Ψ.slot]
     simp only [Option.bind_some]
     rw [List.drop_left' (by simp : (List.ofFn Φ.slot).length = n),
         List.drop_left' (by simp : (List.ofFn Ψ.slot).length = n)]
-    have hcopy : ∀ (f : Fin n → WindowSym n),
+    have h1 : ∀ (f : Fin n → WindowSym n),
         (List.ofFn fun (i : Fin 1) => (List.ofFn f)[j.val + i.val % d]!) = [f j] := by
       intro f
       simp only [List.ofFn_succ, List.ofFn_zero, Fin.val_zero, Nat.zero_mod, Nat.add_zero]
-      rw [getElem!_pos (List.ofFn f) j.val (by simp)]
-      simp
-    rw [hcopy Φ.slot, hcopy Ψ.slot]
-    simp only [List.mapM_cons, List.mapM_nil, bind, Option.bind, pure]
-    cases h1 : (Φ.slot j).apply H <;> cases h2 : (Ψ.slot j).apply H
-    · exact absurd (by rw [h1, h2]) hH
-    · simp
-    · simp
-    · simp only [ne_eq, Option.some.injEq, List.cons.injEq, and_true]
-      intro hb
-      exact hH (by rw [h1, h2, hb])
+      rw [getElem!_pos (List.ofFn f) j.val (by simp [j.isLt]), List.getElem_ofFn]
+    rw [h1 Φ.slot, h1 Ψ.slot]
+    simp only [List.mapM_cons, List.mapM_nil]
+    cases hΦ : (Φ.slot j).apply H <;> cases hΨ : (Ψ.slot j).apply H <;> simp_all
+
+/-- **RFC 1951 Minimality Theorem for bot-free `WindowMap n`:** strengthens the separating
+    witness to `len = 3` (inside DEFLATE's `3 ≤ len ≤ 258` match-length range; addresses
+    Pass A finding #3). Requires `isBotFree` because a trailing `.bot` in an adjacent copied
+    slot masks the difference at index `0` under fail-fast `mapM`. -/
+theorem windowMap_minimal_deflate {n : Nat} (Φ Ψ : WindowMap n)
+    (hΦbf : Φ.isBotFree) (hΨbf : Ψ.isBotFree) (hne : Φ ≠ Ψ) :
+    ∃ (syms₂ : List LZ77Symbol) (H : Fin n → Option UInt8),
+      distsWithinLZ77 n syms₂ ∧
+      (∀ l d, .reference l d ∈ syms₂ → 0 < d ∧ 3 ≤ l ∧ l ≤ 258) ∧
+      (resolve (liftSyms n syms₂) (List.ofFn Φ.slot)).bind (fun out =>
+        (out.drop n).mapM (WindowSym.apply H)) ≠
+      (resolve (liftSyms n syms₂) (List.ofFn Ψ.slot)).bind (fun out =>
+        (out.drop n).mapM (WindowSym.apply H)) := by
+  obtain ⟨j, hj⟩ := windowMap_exists_ne Φ Ψ hne
+  obtain ⟨H, hHtot, hH⟩ := windowSym_separated (Φ.slot j) (Ψ.slot j) hj
+  let d := n - j.val
+  have hdpos : 0 < d := by omega
+  have hdle : d ≤ n := by omega
+  refine ⟨[.reference 3 d], H, ?_, ?_, ?_⟩
+  · intro l' d' hm
+    simp only [List.mem_singleton, LZ77Symbol.reference.injEq] at hm
+    obtain ⟨_, rfl⟩ := hm; exact hdle
+  · intro l' d' hm
+    simp only [List.mem_singleton, LZ77Symbol.reference.injEq] at hm
+    obtain ⟨rfl, rfl⟩ := hm; exact ⟨hdpos, by omega, by omega⟩
+  · rw [copy_ref_resolve (len := 3) j Φ.slot, copy_ref_resolve (len := 3) j Ψ.slot]
+    simp only [Option.bind_some]
+    rw [List.drop_left' (by simp : (List.ofFn Φ.slot).length = n),
+        List.drop_left' (by simp : (List.ofFn Ψ.slot).length = n)]
+    have hdef : ∀ (f : Fin n → WindowSym n), (∀ w, f w ≠ .bot) →
+        ((List.ofFn fun (i : Fin 3) => (List.ofFn f)[j.val + i.val % d]!).mapM
+          (WindowSym.apply H)).bind List.head? = (f j).apply H := by
+      intro f hbf
+      have hall : ∀ s ∈ (List.ofFn fun (i : Fin 3) => (List.ofFn f)[j.val + i.val % d]!),
+          s.apply H ≠ none := by
+        intro s hs
+        obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hs
+        have hlt : j.val + i.val % d < n := by
+          have := Nat.mod_lt i.val hdpos; omega
+        rw [getElem!_pos (List.ofFn f) _ (by simp [hlt]), List.getElem_ofFn]
+        cases hfw : f ⟨j.val + i.val % d, hlt⟩ with
+        | bot => exact absurd hfw (hbf _)
+        | byte _ => simp [WindowSym.apply]
+        | ref u =>
+            simp only [WindowSym.apply]
+            intro hnone
+            have := hHtot u
+            simp [hnone] at this
+      obtain ⟨ys, hys⟩ := mapM_isSome_of_forall (WindowSym.apply H) _ hall
+      rw [hys]
+      obtain ⟨hlen, hget⟩ := (option_mapM_eq_some_iff _ _ _).mp hys
+      have h0 : 0 < ys.length := by simp at hlen; omega
+      have hhead : ys.head? = some ys[0] := by
+        cases ys with
+        | nil => cases h0
+        | cons _ _ => rfl
+      simp only [Option.bind_some, hhead]
+      have hg0 := hget 0 (by simp) h0
+      rw [← hg0]
+      simp only [List.getElem_ofFn, Nat.zero_mod, Nat.add_zero]
+      rw [getElem!_pos (List.ofFn f) j.val (by simp [j.isLt]), List.getElem_ofFn]
+    intro heq
+    have := congrArg (fun o => o.bind List.head?) heq
+    rw [hdef Φ.slot hΦbf, hdef Ψ.slot hΨbf] at this
+    exact hH this
 
 /-! ## 4. Zero-Marker Absorption Theorem (`dead_marker_invariant`) -/
 
 /-- All symbols in the last `n` positions of `acc` are concrete bytes. -/
 def tailAllBytes {n : Nat} (acc : List (WindowSym n)) : Prop :=
   ∀ i : Nat, (hi : acc.length - n ≤ i) → (h : i < acc.length) → acc[i].isByte
-
-private theorem resolve_extends_generic {α : Type} [Inhabited α] :
-    ∀ (syms : List (Sym α)) (acc out : List α),
-      resolve syms acc = some out → acc <+: out
-  | [], acc, out, h => by simp [resolve] at h; subst h; exact List.prefix_refl _
-  | .literal b :: rest, acc, out, h => by
-      simp only [resolve] at h
-      exact (List.prefix_append _ _).trans (resolve_extends_generic rest _ _ h)
-  | .endOfBlock :: _, acc, out, h => by simp [resolve] at h; subst h; exact List.prefix_refl _
-  | .reference len dist :: rest, acc, out, h => by
-      simp only [resolve] at h
-      split at h
-      · contradiction
-      · exact (List.prefix_append _ _).trans (resolve_extends_generic rest _ _ h)
 
 /-- **Literal step preserves zero-marker tail.** -/
 theorem dead_marker_step_literal {n : Nat} (acc : List (WindowSym n)) (b : UInt8)
@@ -789,12 +695,9 @@ theorem dead_marker_step_literal {n : Nat} (acc : List (WindowSym n)) (b : UInt8
   intro i hi hlt
   simp only [List.length_append, List.length_singleton] at hi hlt
   by_cases h : i < acc.length
-  · rw [List.getElem_append_left h]
-    exact ht i (by omega) h
-  · have heq : i = acc.length := by omega
-    subst heq
-    rw [List.getElem_append_right (by omega)]
-    simp [WindowSym.isByte]
+  · rw [List.getElem_append_left h]; exact ht i (by omega) h
+  · have : i = acc.length := by omega
+    subst this; rw [List.getElem_append_right (by omega)]; simp [WindowSym.isByte]
 
 /-- **Valid copy step (`0 < dist ≤ n`) preserves zero-marker tail and copies only bytes.** -/
 theorem dead_marker_step_copy {n : Nat} (acc : List (WindowSym n)) (len dist : Nat)
@@ -806,95 +709,90 @@ theorem dead_marker_step_copy {n : Nat} (acc : List (WindowSym n)) (len dist : N
     intro s hs
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hs
     have hlt : acc.length - dist + i.val % dist < acc.length := by
-      have := Nat.mod_lt i.val (Nat.pos_of_ne_zero hd0)
-      omega
+      have := Nat.mod_lt i.val (Nat.pos_of_ne_zero hd0); omega
     rw [getElem!_pos acc _ hlt]
     exact ht _ (by omega) hlt
-  refine ⟨hcopy, ?_⟩
-  intro i hi hlt
+  refine ⟨hcopy, fun i hi hlt => ?_⟩
   by_cases h : i < acc.length
   · rw [List.getElem_append_left h]
-    exact ht i (by
-      have hlen := List.length_append (as := acc) (bs := copied)
-      omega) h
+    exact ht i (by have := List.length_append (as := acc) (bs := copied); omega) h
   · rw [List.getElem_append_right (by omega)]
-    exact hcopy _ (List.getElem_mem (by
-      simp only [List.length_append] at hlt
-      omega))
+    exact hcopy _ (List.getElem_mem (by simp only [List.length_append] at hlt; omega))
 
 /-- **Zero-Marker Absorption Theorem (`dead_marker_invariant`).**
-    Once the last `n` slots of `acc` contain only `byte`, no sequence of literals or valid
-    `dist ≤ n` back-references can produce `ref` or `bot`, and the final `WindowMap` stays
-    purely `byte`. -/
-theorem dead_marker_invariant {n : Nat} :
-    ∀ (syms : List LZ77Symbol) (acc out : List (WindowSym n)),
-      n ≤ acc.length →
-      tailAllBytes acc →
-      distsWithinLZ77 n syms →
-      resolve (liftSyms n syms) acc = some out →
-      n ≤ out.length ∧
-        (∀ s ∈ out.drop acc.length, s.isByte) ∧
-        tailAllBytes out
-  | [], acc, out, hn, ht, _, hres => by
-      simp only [liftSyms, List.map_nil, resolve, Option.some.injEq] at hres
-      subst hres
-      exact ⟨hn, by simp, ht⟩
-  | .endOfBlock :: _, acc, out, hn, ht, _, hres => by
-      simp only [liftSyms, List.map_cons, ofLZ77, Sym.map, resolve, Option.some.injEq] at hres
-      subst hres
-      exact ⟨hn, by simp, ht⟩
-  | .literal b :: rest, acc, out, hn, ht, hdist, hres => by
-      simp only [liftSyms, List.map_cons, ofLZ77, Sym.map, resolve] at hres
-      have ht' := dead_marker_step_literal acc b ht
-      have hrest : distsWithinLZ77 n rest := fun l d hm => hdist l d (List.mem_cons_of_mem _ hm)
-      obtain ⟨houtn, hdrop, htail⟩ :=
-        dead_marker_invariant rest (acc ++ [.byte b]) out (by simp; omega) ht' hrest
-          (show resolve (liftSyms n rest) (acc ++ [.byte b]) = some out from hres)
-      refine ⟨houtn, ?_, htail⟩
-      obtain ⟨t, ht_eq⟩ := resolve_extends_generic _ _ _ hres
-      have hdrop_eq : out.drop acc.length = .byte b :: t := by
-        rw [← ht_eq, List.append_assoc, List.drop_left]
-        rfl
-      intro s hs
-      rw [hdrop_eq] at hs
-      rcases List.mem_cons.mp hs with rfl | hts
-      · exact trivial
-      · apply hdrop s
-        rw [← ht_eq, List.drop_left]
-        exact hts
-  | .reference len dist :: rest, acc, out, hn, ht, hdist, hres => by
-      have hdle : dist ≤ n := hdist len dist List.mem_cons_self
-      simp only [liftSyms, List.map_cons, ofLZ77, Sym.map, resolve] at hres
-      split at hres
-      · contradiction
-      · rename_i h
-        have hd : dist ≠ 0 ∧ dist ≤ acc.length := by
-          simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, not_or, Nat.not_lt] at h
-          exact h
-        let copied := List.ofFn fun (i : Fin len) => acc[acc.length - dist + i.val % dist]!
-        obtain ⟨hcopy, ht'⟩ := dead_marker_step_copy acc len dist ht hd.1 hdle hd.2
-        have hrest : distsWithinLZ77 n rest := fun l d hm => hdist l d (List.mem_cons_of_mem _ hm)
-        obtain ⟨houtn, hdrop, htail⟩ :=
-          dead_marker_invariant rest (acc ++ copied) out (by simp; omega) ht' hrest hres
-        refine ⟨houtn, ?_, htail⟩
-        obtain ⟨t, ht_eq⟩ := resolve_extends_generic _ _ _ hres
-        have hdrop_eq : out.drop acc.length = copied ++ t := by
-          rw [← ht_eq, List.append_assoc, List.drop_left]
-        intro s hs
-        rw [hdrop_eq] at hs
-        rcases List.mem_append.mp hs with hc | hts
-        · exact hcopy s hc
-        · apply hdrop s
-          rw [← ht_eq, List.drop_left]
-          exact hts
+    Distilled algebraically through `resolve_suffix_window` and `resolve_map WindowSym.byte`:
+    stripping the prefix leaves a pure-byte suffix window, so naturality forces every newly
+    emitted symbol to be `.byte _`. -/
+theorem dead_marker_invariant {n : Nat} (syms : List LZ77Symbol)
+    (acc out : List (WindowSym n))
+    (hn : n ≤ acc.length) (ht : tailAllBytes acc) (hdist : distsWithinLZ77 n syms)
+    (hres : resolve (liftSyms n syms) acc = some out) :
+    n ≤ out.length ∧ (∀ s ∈ out.drop acc.length, s.isByte) ∧ tailAllBytes out := by
+  let P := acc.take (acc.length - n)
+  let W := acc.drop (acc.length - n)
+  have hPW : P ++ W = acc := List.take_append_drop _ acc
+  have hWlen : W.length = n := by simp [W, List.length_drop]; omega
+  let toByte : WindowSym n → UInt8
+    | .byte b => b
+    | _ => 0
+  have hWbytes : W = (W.map toByte).map WindowSym.byte := by
+    apply List.ext_getElem (by simp)
+    intro i h1 h2
+    simp only [List.getElem_map]
+    have hbi : W[i].isByte := by
+      simp only [W, List.getElem_drop]
+      exact ht (acc.length - n + i) (by omega) (by rw [hWlen] at h1; omega)
+    cases h : W[i] with
+    | bot | ref _ => simp [h, WindowSym.isByte] at hbi
+    | byte b => simp [toByte]
+  have hsw := resolve_suffix_window (liftSyms n syms) P W
+    (by rw [hWlen]; exact distsWithin_liftSyms hdist)
+  rw [hPW, hres] at hsw
+  cases hresW : resolve (liftSyms n syms) W with
+  | none => rw [hresW] at hsw; simp at hsw
+  | some outW =>
+      rw [hresW] at hsw
+      simp only [Functor.map, Option.map_some, Option.some.injEq] at hsw
+      have hrm := resolve_map (WindowSym.byte (n := n)) (syms.map ofLZ77) (W.map toByte)
+      have hmap_eq : (syms.map ofLZ77).map (Sym.map WindowSym.byte) = liftSyms n syms := rfl
+      rw [hmap_eq, ← hWbytes, hresW] at hrm
+      cases hresB : resolve (syms.map ofLZ77) (W.map toByte) with
+      | none => rw [hresB] at hrm; simp at hrm
+      | some outB =>
+          rw [hresB] at hrm
+          simp only [Option.map_some, Option.some.injEq] at hrm
+          have hP_len : P.length = acc.length - n := by simp [P, List.length_take]
+          have hdrop_eq : out.drop acc.length = (outB.drop n).map WindowSym.byte := by
+            rw [hsw, ← hrm, List.drop_append]
+            have hPle : P.length ≤ acc.length := by omega
+            have hPdrop : P.drop acc.length = [] := List.drop_eq_nil_iff.mpr hPle
+            rw [hPdrop, List.nil_append, show acc.length - P.length = n by omega, List.map_drop]
+          have hlen_outB : n ≤ outB.length := by
+            have := resolve_length_ge (syms.map ofLZ77) (W.map toByte) outB hresB
+            simpa [hWlen] using this
+          have htail_outW : ∀ s ∈ outW, s.isByte := by
+            intro s hs
+            rw [← hrm] at hs
+            obtain ⟨b, _, rfl⟩ := List.mem_map.mp hs
+            trivial
+          refine ⟨?_, ?_, ?_⟩
+          · have := resolve_length_ge (liftSyms n syms) acc out hres; omega
+          · intro s hs
+            rw [hdrop_eq] at hs
+            obtain ⟨b, _, rfl⟩ := List.mem_map.mp hs
+            trivial
+          · intro i hi hlt
+            subst hsw
+            have hP_lt : P.length ≤ i := by
+              rw [List.length_append, ← hrm, List.length_map] at hi
+              omega
+            rw [List.getElem_append_right hP_lt]
+            exact htail_outW _ (List.getElem_mem (by rw [List.length_append] at hlt; omega))
 
 /-- Corollary: a `WindowMap` satisfying `allBytes` has an empty `activeDom`. -/
 theorem dead_marker_activeDom_empty {n : Nat} (Φ : WindowMap n) (hb : Φ.allBytes) :
     ∀ w : Fin n, ¬ activeDom Φ w := by
-  intro w ⟨j, hj⟩
-  have := hb j
-  rw [hj] at this
-  exact this
+  intro w ⟨j, hj⟩; have := hb j; rw [hj] at this; exact this
 
 /-- Corollary: once `Φ.allBytes`, composing with any bot-free `Ψ` remains `allBytes`. -/
 theorem dead_marker_comp {n : Nat} (Φ Ψ : WindowMap n) (hb : Φ.allBytes) (hbf : Ψ.isBotFree) :
@@ -903,7 +801,7 @@ theorem dead_marker_comp {n : Nat} (Φ Ψ : WindowMap n) (hb : Φ.allBytes) (hbf
   simp only [WindowMap.comp]
   cases h : Ψ.slot j with
   | bot => exact absurd h (hbf j)
-  | byte b => simp [WindowSym.subst, WindowSym.isByte]
+  | byte _ => simp [WindowSym.subst, WindowSym.isByte]
   | ref w => exact hb w
 
 /-! ## 5. Short-History / Malformed-Distance Exactness Theorem -/
@@ -937,8 +835,7 @@ private theorem mapM_bot_none {n : Nat} (H : Fin n → Option UInt8) :
       simp only [List.mapM_cons]
       rcases List.mem_cons.mp h with rfl | hx
       · simp [WindowSym.apply]
-      · rw [mapM_bot_none H xs hx]
-        cases WindowSym.apply H x <;> rfl
+      · rw [mapM_bot_none H xs hx]; cases WindowSym.apply H x <;> rfl
 
 private theorem short_history_aux {n k : Nat} (hk : k ≤ n) (W : List UInt8) (hW : W.length = k) :
     ∀ (syms : List LZ77Symbol) (accS : List (WindowSym n)) (accB : List UInt8),
@@ -949,184 +846,124 @@ private theorem short_history_aux {n k : Nat} (hk : k ≤ n) (W : List UInt8) (h
         = resolveLZ77 syms accB
   | [], accS, accB, _, hmap => by
       simp only [liftSyms, List.map_nil, resolve, Option.bind_some, resolveLZ77]
-      rw [List.drop_left' (List.length_replicate ..)]
-      exact hmap
+      rw [List.drop_left' (List.length_replicate ..)]; exact hmap
   | .endOfBlock :: _, accS, accB, _, hmap => by
       simp only [liftSyms, List.map_cons, ofLZ77, Sym.map, resolve, Option.bind_some, resolveLZ77]
-      rw [List.drop_left' (List.length_replicate ..)]
-      exact hmap
+      rw [List.drop_left' (List.length_replicate ..)]; exact hmap
   | .literal b :: rest, accS, accB, hne, hmap => by
       simp only [liftSyms, List.map_cons, ofLZ77, Sym.map, resolve, resolveLZ77, List.append_assoc]
-      change (resolve (liftSyms n rest)
-          (List.replicate (n - k) (.bot : WindowSym n) ++ (accS ++ [.byte b]))).bind
-          (fun out => (out.drop (n - k)).mapM (WindowSym.apply (shortHistFn n W))) =
-        resolveLZ77 rest (accB ++ [b])
-      have hrest_ne : nonEmptyRefs rest := fun l d hm => hne l d (List.mem_cons_of_mem _ hm)
-      have hmap' : (accS ++ [WindowSym.byte b]).mapM (WindowSym.apply (shortHistFn n W)) = some (accB ++ [b]) := by
-        rw [List.mapM_append, hmap]
-        simp [WindowSym.apply]
-      exact short_history_aux hk W hW rest (accS ++ [.byte b]) (accB ++ [b]) hrest_ne hmap'
+      have hmap' : (accS ++ [WindowSym.byte b]).mapM (WindowSym.apply (shortHistFn n W)) =
+          some (accB ++ [b]) := by rw [List.mapM_append, hmap]; simp [WindowSym.apply]
+      exact short_history_aux hk W hW rest (accS ++ [.byte b]) (accB ++ [b])
+        (fun l d hm => hne l d (List.mem_cons_of_mem _ hm)) hmap'
   | .reference len dist :: rest, accS, accB, hne, hmap => by
       have hlen_pos : len ≥ 1 := hne len dist List.mem_cons_self
-      have hlen_eq : accS.length = accB.length :=
-        ((mapM_eq_some_iff_forall _ accS accB).mp hmap).1
-      have hget : ∀ (i : Nat) (h1 : i < accS.length) (h2 : i < accB.length),
-          accS[i].apply (shortHistFn n W) = some accB[i] :=
-        ((mapM_eq_some_iff_forall _ accS accB).mp hmap).2
-      simp only [liftSyms, List.map_cons, ofLZ77, Sym.map, resolve, resolveLZ77]
+      obtain ⟨hlen_eq, hget⟩ := (option_mapM_eq_some_iff _ accS accB).mp hmap
+      let pad := List.replicate (n - k) (.bot : WindowSym n)
+      simp only [liftSyms, List.map_cons, ofLZ77, Sym.map, resolveLZ77]
       by_cases hd0 : dist = 0
-      · subst hd0; simp
+      · subst hd0
+        rw [resolve_reference_none len 0 _ (pad ++ accS) (Or.inl rfl)]
+        simp
       · by_cases hdB : dist ≤ accB.length
         · have hdS : dist ≤ accS.length := by omega
+          rw [resolve_reference_valid len dist _ (pad ++ accS) hd0 (by simp [pad]; omega)]
           have hnotB : ¬ (dist == 0 || dist > accB.length) = true := by
-            simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, not_or]
-            exact ⟨hd0, by omega⟩
-          have hnotN : ¬ (dist == 0 || dist > (List.replicate (n - k) (.bot : WindowSym n) ++ accS).length) = true := by
-            simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, not_or,
-              List.length_append, List.length_replicate]
-            exact ⟨hd0, by omega⟩
-          rw [ite_eq_right hnotN, ite_eq_right hnotB]
+            rw [ref_invalid_iff]; exact fun h => h.elim hd0 (by omega)
+          rw [ite_eq_right hnotB, copied_suffix_window pad accS len dist hdS]
           let copiedS := List.ofFn fun (i : Fin len) => accS[accS.length - dist + i.val % dist]!
           let copiedB := List.ofFn fun (i : Fin len) => accB[accB.length - dist + i.val % dist]!
-          have hcopied_eq :
-              (List.ofFn fun (i : Fin len) =>
-                (List.replicate (n - k) (.bot : WindowSym n) ++ accS)[
-                  (List.replicate (n - k) (.bot : WindowSym n) ++ accS).length - dist +
-                    i.val % dist]!) = copiedS :=
-            copied_suffix_window (List.replicate (n - k) .bot) accS len dist hdS
-          rw [hcopied_eq]
-          change (resolve (liftSyms n rest)
-              (List.replicate (n - k) (.bot : WindowSym n) ++ accS ++ copiedS)).bind _ =
-            resolveLZ77 rest (accB ++ copiedB)
           rw [List.append_assoc]
           apply short_history_aux hk W hW rest (accS ++ copiedS) (accB ++ copiedB)
-          · intro l d hm; exact hne l d (List.mem_cons_of_mem _ hm)
-          · rw [List.mapM_append, hmap]
-            have hcmap : copiedS.mapM (WindowSym.apply (shortHistFn n W)) = some copiedB := by
-              rw [mapM_eq_some_iff_forall]
-              refine ⟨by simp [copiedS, copiedB], fun i h1 h2 => ?_⟩
-              simp only [copiedS, copiedB, List.getElem_ofFn]
-              have hltS : accS.length - dist + i % dist < accS.length := by
-                have := Nat.mod_lt i (Nat.pos_of_ne_zero hd0); omega
-              have hltB : accB.length - dist + i % dist < accB.length := by omega
-              rw [getElem!_pos accS _ hltS, getElem!_pos accB _ hltB]
-              have heq_idx : accS.length - dist + i % dist = accB.length - dist + i % dist := by omega
-              simpa [heq_idx] using hget (accS.length - dist + i % dist) hltS (by omega)
-            rw [hcmap]
-            rfl
-        · have hposB : (dist == 0 || dist > accB.length) = true := by
-            simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq]
-            right; omega
+            (fun l d hm => hne l d (List.mem_cons_of_mem _ hm))
+          rw [List.mapM_append, hmap]
+          have hcmap : copiedS.mapM (WindowSym.apply (shortHistFn n W)) = some copiedB := by
+            rw [option_mapM_eq_some_iff]
+            refine ⟨by simp [copiedS, copiedB], fun i h1 h2 => ?_⟩
+            simp only [copiedS, copiedB, List.getElem_ofFn]
+            have hltS : accS.length - dist + i % dist < accS.length := by
+              have := Nat.mod_lt i (Nat.pos_of_ne_zero hd0); omega
+            have hltB : accB.length - dist + i % dist < accB.length := by omega
+            rw [getElem!_pos accS _ hltS, getElem!_pos accB _ hltB]
+            simpa [show accS.length - dist + i % dist = accB.length - dist + i % dist by omega]
+              using hget (accS.length - dist + i % dist) hltS (by omega)
+          rw [hcmap]; rfl
+        · have hposB : (dist == 0 || dist > accB.length) = true :=
+            (ref_invalid_iff dist accB.length).mpr (Or.inr (by omega))
           rw [ite_eq_left hposB]
-          let pad := List.replicate (n - k) (.bot : WindowSym n)
           by_cases hdN : dist ≤ (pad ++ accS).length
-          · have hnotN : ¬ (dist == 0 || dist > (pad ++ accS).length) = true := by
-              simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, not_or]
-              exact ⟨hd0, by omega⟩
-            change (if dist == 0 || dist > (pad ++ accS).length then none
-              else resolve (liftSyms n rest)
-                (pad ++ accS ++ List.ofFn fun (i : Fin len) =>
-                  (pad ++ accS)[(pad ++ accS).length - dist + i.val % dist]!)).bind _ = none
-            rw [ite_eq_right hnotN]
+          · rw [resolve_reference_valid len dist _ (pad ++ accS) hd0 hdN]
             let copiedN := List.ofFn fun (i : Fin len) =>
               (pad ++ accS)[(pad ++ accS).length - dist + i.val % dist]!
             have hbot_in : (.bot : WindowSym n) ∈ copiedN := by
-              have hpad_len : (pad ++ accS).length = pad.length + accS.length :=
-                List.length_append
-              have hlt_pad : (pad ++ accS).length - dist < pad.length := by omega
-              have hmem : copiedN[0]'(by simp [copiedN]; omega) ∈ copiedN :=
-                List.getElem_mem _
+              have hlt_pad : (pad ++ accS).length - dist < pad.length := by
+                rw [List.length_append] at hdN ⊢; omega
+              have hmem : copiedN[0]'(by simp [copiedN]; omega) ∈ copiedN := List.getElem_mem _
               have heq : copiedN[0]'(by simp [copiedN]; omega) = .bot := by
                 simp only [copiedN, List.getElem_ofFn, Nat.zero_mod, Nat.add_zero]
-                rw [getElem!_pos (pad ++ accS) _ (by omega)]
-                rw [List.getElem_append_left hlt_pad]
+                rw [getElem!_pos (pad ++ accS) _ (by omega),
+                  List.getElem_append_left hlt_pad]
                 simp [pad]
               rwa [heq] at hmem
+            change (resolve (liftSyms n rest) (pad ++ accS ++ copiedN)).bind
+              (fun out => (out.drop (n - k)).mapM (WindowSym.apply (shortHistFn n W))) = none
             cases hres : resolve (liftSyms n rest) (pad ++ accS ++ copiedN) with
             | none => rfl
             | some out =>
-                obtain ⟨t, ht⟩ := resolve_extends_generic _ _ _ hres
+                simp only [Option.bind_some]
+                obtain ⟨t, ht⟩ := resolve_extends _ _ _ hres
                 have hbot_drop : (.bot : WindowSym n) ∈ out.drop (n - k) := by
                   rw [← ht, List.append_assoc, List.append_assoc,
                     List.drop_left' (List.length_replicate ..)]
                   exact List.mem_append_right _ (List.mem_append_left _ hbot_in)
                 exact mapM_bot_none (shortHistFn n W) (out.drop (n - k)) hbot_drop
-          · have hposN : (dist == 0 || dist > (pad ++ accS).length) = true := by
-              simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq]
-              right; omega
-            change (if dist == 0 || dist > (pad ++ accS).length then none else _).bind _ = none
-            rw [ite_eq_left hposN]
-            rfl
+          · rw [resolve_reference_none len dist _ (pad ++ accS) (Or.inr (by omega))]; rfl
 
-/-- **Short-History / Malformed-Distance Exactness Theorem** (starting from `shortInitWindow`).
-    Speculative decode over `bot`-padded short history `shortInitWindow n k` followed by
-    dropping the `n - k` padding and applying `shortHistFn n W` succeeds with the exact bytes
-    iff sequential `resolveLZ77` succeeds from `W` (length `k ≤ n`). -/
+/-- **Short-History / Malformed-Distance Exactness Theorem** (starting from `shortInitWindow`). -/
 theorem short_history_exactness {n k : Nat} (hk : k ≤ n) (syms : List LZ77Symbol)
     (W : List UInt8) (hW : W.length = k) (hne : nonEmptyRefs syms) :
     (resolve (liftSyms n syms) (shortInitWindow n k hk)).bind
       (fun out => (out.drop (n - k)).mapM (WindowSym.apply (shortHistFn n W)))
       = resolveLZ77 syms W := by
   unfold shortInitWindow
-  apply short_history_aux hk W hW syms
-  · intro l d hm; exact hne l d hm
-  · rw [mapM_eq_some_iff_forall]
-    refine ⟨by simp [hW], fun i h1 h2 => ?_⟩
-    simp only [List.getElem_ofFn, WindowSym.apply, shortHistFn]
-    have hnot : ¬ (n - k + i < n - W.length) := by omega
-    rw [ite_eq_right hnot]
-    have hidx : n - k + i - (n - W.length) = i := by omega
-    rw [hidx, List.getElem?_eq_getElem h2]
+  apply short_history_aux hk W hW syms _ _ hne
+  rw [option_mapM_eq_some_iff]
+  refine ⟨by simp [hW], fun i _ h2 => ?_⟩
+  simp only [List.getElem_ofFn, WindowSym.apply, shortHistFn]
+  rw [ite_eq_right (by omega : ¬ n - k + i < n - W.length),
+    show n - k + i - (n - W.length) = i by omega, List.getElem?_eq_getElem h2]
 
 /-- **Short-History Exactness from the standard full marker window `initWindow n`.**
-    Starting from `initWindow n`, discarding the `n - k` padding slots and applying
-    `shortHistFn n W` yields the exact same `Option (List UInt8)` as `resolveLZ77 syms W`. -/
+    Distilled through `WindowMap` masking (`resolve_compose_windowMap` + `WindowSym.apply_subst`). -/
 theorem short_history_exactness_from_markers {n k : Nat} (hk : k ≤ n) (syms : List LZ77Symbol)
     (W : List UInt8) (hW : W.length = k) (hne : nonEmptyRefs syms) :
     (resolve (liftSyms n syms) (initWindow n)).bind
       (fun out => (out.drop (n - k)).mapM (WindowSym.apply (shortHistFn n W)))
       = resolveLZ77 syms W := by
-  let mask : WindowSym n → WindowSym n
-    | .bot => .bot
-    | .byte b => .byte b
-    | .ref w => if w.val < n - k then .bot else .ref w
-  have hinit : (initWindow n).map mask = shortInitWindow n k hk := by
-    apply List.ext_getElem
-    · simp
-    · intro i h1 h2
-      simp only [initWindow, shortInitWindow, List.getElem_map, List.getElem_ofFn, mask]
-      by_cases hi : i < n - k
-      · rw [ite_eq_left hi, List.getElem_append_left (by simp [hi])]
-        simp
-      · rw [ite_eq_right hi, List.getElem_append_right (by simp; omega)]
-        simp only [List.length_replicate, List.getElem_ofFn, WindowSym.ref.injEq, Fin.ext_iff]
-        omega
-  have hsyms : (liftSyms n syms).map (Sym.map mask) = liftSyms n syms := by
-    unfold liftSyms
-    rw [List.map_map, List.map_map, List.map_map]
-    exact List.map_congr_left fun z _ => by cases z <;> rfl
-  have hrm := resolve_map mask (liftSyms n syms) (initWindow n)
-  rw [hsyms, hinit] at hrm
-  rw [← short_history_exactness hk syms W hW hne, ← hrm]
+  let maskMap : WindowMap n := ⟨fun w => if w.val < n - k then .bot else .ref w⟩
+  have hmask_fn : maskMap.applyFn (shortHistFn n W) = shortHistFn n W := by
+    funext w; simp only [WindowMap.applyFn, maskMap]
+    by_cases hw : w.val < n - k
+    · simp [hw, WindowSym.apply, shortHistFn, show w.val < n - W.length by omega]
+    · simp [hw, WindowSym.apply]
+  have hlist : List.ofFn maskMap.slot = shortInitWindow n k hk := by
+    apply List.ext_getElem (by simp)
+    intro i _ _
+    simp only [List.getElem_ofFn, maskMap, shortInitWindow]
+    by_cases hi : i < n - k
+    · rw [ite_eq_left hi, List.getElem_append_left (by simp [hi])]; simp
+    · rw [ite_eq_right hi, List.getElem_append_right (by simp; omega)]
+      simp only [List.length_replicate, List.getElem_ofFn, WindowSym.ref.injEq, Fin.ext_iff]; omega
+  rw [← short_history_exactness hk syms W hW hne, ← hlist, resolve_compose_windowMap maskMap syms]
   cases resolve (liftSyms n syms) (initWindow n) with
   | none => rfl
   | some out =>
-      simp only [Option.map_some, Option.bind_some]
-      rw [← List.map_drop, mapM_map_option]
-      congr 1
-      funext s
-      cases s with
-      | bot => rfl
-      | byte b => rfl
-      | ref w =>
-          simp only [mask, WindowSym.apply, shortHistFn]
-          by_cases hw : w.val < n - k
-          · rw [ite_eq_left hw, ite_eq_left (by omega)]
-          · rw [ite_eq_right hw]
+      simp only [Option.map_some, Option.bind_some, ← List.map_drop, List.mapM_map]
+      congr 1; funext s
+      simp only [Function.comp_apply, WindowSym.apply_subst, hmask_fn]
 
 /-- Counterexample showing why `nonEmptyRefs` (`len ≥ 1`, satisfied by DEFLATE `3..=258`) is
-    necessary: a zero-length reference with `k < dist ≤ n` fails in sequential `resolveLZ77`
-    but copies zero symbols in speculative decode, leaving no `bot` behind. -/
+    necessary. -/
 theorem short_history_len_zero_counterexample :
     let syms : List LZ77Symbol := [.reference 0 2]
     let W : List UInt8 := [42]
@@ -1177,15 +1014,14 @@ theorem isTrueBoundary_iff_boundaryAt (d : BlockDecoder) (start s : Nat) :
   · intro h
     induction h with
     | base => exact ⟨0, rfl⟩
-    | @step p next bt syms _ hst ih =>
+    | @step _ _ _ _ _ hst ih =>
         obtain ⟨k, hk⟩ := ih
         exact ⟨k + 1, by simp [boundaryAt, hk, hst]⟩
   · rintro ⟨k, hk⟩
     induction k generalizing s with
     | zero =>
         simp only [boundaryAt, Option.some.injEq] at hk
-        subst hk
-        exact isTrueBoundary.base
+        subst hk; exact isTrueBoundary.base
     | succ k ih =>
         unfold boundaryAt at hk
         cases hprev : boundaryAt d start k with
@@ -1209,42 +1045,29 @@ theorem boundaryAt_mono (d : BlockDecoder) (start : Nat) :
       boundaryAt d start j = some b →
       a ≤ b
   | i, j, a, b, hij, hi, hj => by
-      have aux : ∀ (k : Nat) (x : Nat),
-          boundaryAt d start i = some a →
-          boundaryAt d start (i + k) = some x →
-          a ≤ x := by
-        intro k
-        induction k with
-        | zero =>
-            intro x h1 h2
-            simp only [Nat.add_zero] at h2
-            rw [h1] at h2
-            have := Option.some.inj h2
-            omega
-        | succ k ih =>
-            intro x h1 h2
-            have hstep : i + (k + 1) = (i + k) + 1 := by omega
-            rw [hstep] at h2
-            unfold boundaryAt at h2
-            cases hp : boundaryAt d start (i + k) with
-            | none => simp [hp] at h2
+      induction j generalizing b with
+      | zero =>
+          have : i = 0 := by omega
+          subst this; rw [hi] at hj; cases hj; omega
+      | succ j ih =>
+          by_cases heq : i = j + 1
+          · subst heq; rw [hi] at hj; cases hj; omega
+          · unfold boundaryAt at hj
+            cases hp : boundaryAt d start j with
+            | none => simp [hp] at hj
             | some p =>
-                simp only [hp] at h2
+                simp only [hp] at hj
                 cases hs : d.step p with
-                | none => simp [hs] at h2
+                | none => simp [hs] at hj
                 | some res =>
                     obtain ⟨next, bf, bt, syms⟩ := res
                     cases bf with
-                    | true => simp [hs] at h2
+                    | true => simp [hs] at hj
                     | false =>
-                        simp only [hs, Option.some.injEq] at h2
-                        subst h2
-                        have hle1 := ih p h1 hp
-                        have hlt2 := d.progress p next false bt syms hs
+                        simp only [hs, Option.some.injEq] at hj; subst hj
+                        have := ih p (by omega) hp
+                        have := d.progress p next false bt syms hs
                         omega
-      have hk : j = i + (j - i) := by omega
-      rw [hk] at hj
-      exact aux (j - i) b hi hj
 
 /-- No true boundary lies strictly inside a block `[p, next)`. -/
 theorem trueBoundary_step_gap (d : BlockDecoder) (start : Nat)
@@ -1255,8 +1078,7 @@ theorem trueBoundary_step_gap (d : BlockDecoder) (start : Nat)
     q ≤ p ∨ next ≤ q := by
   obtain ⟨k, hk⟩ := (isTrueBoundary_iff_boundaryAt d start p).mp hp
   obtain ⟨m, hm⟩ := (isTrueBoundary_iff_boundaryAt d start q).mp hq
-  have hk1 : boundaryAt d start (k + 1) = some next := by
-    simp [boundaryAt, hk, hstep]
+  have hk1 : boundaryAt d start (k + 1) = some next := by simp [boundaryAt, hk, hstep]
   by_cases hmk : m ≤ k
   · exact Or.inl (boundaryAt_mono d start hmk hm hk)
   · exact Or.inr (boundaryAt_mono d start (by omega) hk1 hm)
@@ -1280,67 +1102,72 @@ decreasing_by
   have := d.progress _ _ _ _ _ ‹d.step _ = _›
   omega
 
-/-- `decodeUntilStop` never moves backward. -/
-theorem decodeUntilStop_mono (d : BlockDecoder) :
-    ∀ (p stop endPos : Nat) (fin : Bool) (syms : List LZ77Symbol),
-      decodeUntilStop d p stop = some (endPos, fin, syms) → p ≤ endPos
-  | p, stop, endPos, fin, syms, hd => by
+/-- Single induction principle for successful `decodeUntilStop` runs; discharges
+    `mono`, `boundary_spec`, `false_positive_rejected`, and `fallback_merge_exact`
+    without repeating well-founded unfolding or termination proofs. -/
+private theorem decodeUntilStop_ind (d : BlockDecoder) (stop : Nat)
+    (motive : Nat → Nat → Bool → List LZ77Symbol → Prop)
+    (hbase : ∀ p, p ≥ stop → motive p p false [])
+    (hfin : ∀ p next bt bsyms, ¬ p ≥ stop → d.step p = some (next, true, bt, bsyms) →
+      motive p next true bsyms)
+    (hstep : ∀ p next bt bsyms endPos fin rest, ¬ p ≥ stop →
+      d.step p = some (next, false, bt, bsyms) →
+      decodeUntilStop d next stop = some (endPos, fin, rest) →
+      motive next endPos fin rest →
+      motive p endPos fin (bsyms ++ rest)) :
+    ∀ p endPos fin syms, decodeUntilStop d p stop = some (endPos, fin, syms) →
+      motive p endPos fin syms
+  | p, endPos, fin, syms, hd => by
       rw [decodeUntilStop] at hd
       by_cases hge : p ≥ stop
       · rw [dite_eq_left hge] at hd
         simp only [Option.some.injEq, Prod.mk.injEq] at hd
-        omega
+        obtain ⟨rfl, rfl, rfl⟩ := hd
+        exact hbase p hge
       · rw [dite_eq_right hge] at hd
         split at hd
         · contradiction
-        · rename_i next bt bsyms hstep
+        · rename_i next bt bsyms hs
           simp only [Option.some.injEq, Prod.mk.injEq] at hd
-          have := d.progress p next true bt bsyms hstep
-          omega
-        · rename_i next bt bsyms hstep
+          obtain ⟨rfl, rfl, rfl⟩ := hd
+          exact hfin p next bt bsyms hge hs
+        · rename_i next bt bsyms hs
           cases hrec : decodeUntilStop d next stop with
           | none => simp [hrec] at hd
           | some r =>
               obtain ⟨e, f, rest⟩ := r
               simp only [hrec, Option.some.injEq, Prod.mk.injEq] at hd
-              have h1 := d.progress p next false bt bsyms hstep
-              have h2 := decodeUntilStop_mono d next stop e f rest hrec
-              omega
-termination_by p stop _ _ _ => stop - p
+              obtain ⟨rfl, rfl, rfl⟩ := hd
+              exact hstep p next bt bsyms e f rest hge hs hrec
+                (decodeUntilStop_ind d stop motive hbase hfin hstep next e f rest hrec)
+termination_by p _ _ _ => stop - p
 decreasing_by
   have := d.progress _ _ _ _ _ ‹d.step _ = _›
   omega
 
+/-- `decodeUntilStop` never moves backward. -/
+theorem decodeUntilStop_mono (d : BlockDecoder)
+    (p stop endPos : Nat) (fin : Bool) (syms : List LZ77Symbol)
+    (hd : decodeUntilStop d p stop = some (endPos, fin, syms)) : p ≤ endPos :=
+  decodeUntilStop_ind d stop (fun q e _ _ => q ≤ e)
+    (fun _ _ => Nat.le_refl _)
+    (fun q next bt bsyms _ hs => Nat.le_of_lt (d.progress q next true bt bsyms hs))
+    (fun q next bt bsyms _ _ _ _ hs _ ih => Nat.le_trans (Nat.le_of_lt (d.progress q next false bt bsyms hs)) ih)
+    p endPos fin syms hd
+
 /-- Every successful non-final `decodeUntilStop` stops at a true boundary `≥ stop`. -/
-theorem decodeUntilStop_boundary_spec (d : BlockDecoder) (start : Nat) :
-    ∀ (p stop endPos : Nat) (syms : List LZ77Symbol),
-      isTrueBoundary d start p →
-      decodeUntilStop d p stop = some (endPos, false, syms) →
-      isTrueBoundary d start endPos ∧ stop ≤ endPos
-  | p, stop, endPos, syms, hp, hdec => by
-      rw [decodeUntilStop] at hdec
-      by_cases hge : p ≥ stop
-      · rw [dite_eq_left hge] at hdec
-        simp only [Option.some.injEq, Prod.mk.injEq] at hdec
-        obtain ⟨rfl, _, _⟩ := hdec
-        exact ⟨hp, hge⟩
-      · rw [dite_eq_right hge] at hdec
-        split at hdec
-        · contradiction
-        · simp at hdec
-        · rename_i next bt bsyms hstep
-          cases hrec : decodeUntilStop d next stop with
-          | none => simp [hrec] at hdec
-          | some r =>
-              obtain ⟨e, f, rest⟩ := r
-              simp only [hrec, Option.some.injEq, Prod.mk.injEq] at hdec
-              obtain ⟨rfl, rfl, _⟩ := hdec
-              exact decodeUntilStop_boundary_spec d start next stop e rest
-                (isTrueBoundary.step hp hstep) hrec
-termination_by p stop _ _ => stop - p
-decreasing_by
-  have := d.progress _ _ _ _ _ ‹d.step _ = _›
-  omega
+theorem decodeUntilStop_boundary_spec (d : BlockDecoder) (start : Nat)
+    (p stop endPos : Nat) (syms : List LZ77Symbol)
+    (hp : isTrueBoundary d start p)
+    (hdec : decodeUntilStop d p stop = some (endPos, false, syms)) :
+    isTrueBoundary d start endPos ∧ stop ≤ endPos := by
+  have := decodeUntilStop_ind d stop
+    (fun q e f _ => f = false → isTrueBoundary d start q → isTrueBoundary d start e ∧ stop ≤ e)
+    (fun q hge _ hq => ⟨hq, hge⟩)
+    (fun _ _ _ _ _ _ hf => by cases hf)
+    (fun _ _ _ _ _ _ _ _ hs _ ih hf hq => ih hf (isTrueBoundary.step hq hs))
+    p endPos false syms hdec
+  exact this rfl hp
 
 /-- **Chaining Lemma (certification):** if chunk `k` starts at a true boundary `p` and
     deterministic decoding stops at `endPos = s`, then `s` is certified to be a true boundary. -/
@@ -1353,40 +1180,6 @@ theorem chaining_certifies_boundary (d : BlockDecoder) (start p s endPos : Nat)
   have ⟨hb, _⟩ := decodeUntilStop_boundary_spec d start p s endPos syms hp hdec
   rwa [heq] at hb
 
-private theorem false_positive_rejected_aux (d : BlockDecoder) (start : Nat) :
-    ∀ (p s endPos : Nat) (syms : List LZ77Symbol),
-      isTrueBoundary d start p →
-      decodeUntilStop d p s = some (endPos, false, syms) →
-      p < s →
-      endPos ≠ s →
-      ¬ isTrueBoundary d start s
-  | p, s, endPos, syms, hp, hdec, hplt, hne, hs => by
-      rw [decodeUntilStop] at hdec
-      rw [dite_eq_right (by omega : ¬ p ≥ s)] at hdec
-      split at hdec
-      · contradiction
-      · simp at hdec
-      · rename_i next bt bsyms hstep
-        cases hrec : decodeUntilStop d next s with
-        | none => simp [hrec] at hdec
-        | some r =>
-            obtain ⟨e, f, rest⟩ := r
-            simp only [hrec, Option.some.injEq, Prod.mk.injEq] at hdec
-            obtain ⟨rfl, rfl, _⟩ := hdec
-            rcases trueBoundary_step_gap d start hp hstep hs with hle | hge
-            · omega
-            · by_cases hns : next = s
-              · subst hns
-                rw [decodeUntilStop, dite_eq_left (Nat.le_refl next)] at hrec
-                simp only [Option.some.injEq, Prod.mk.injEq] at hrec
-                exact hne hrec.1.symm
-              · exact false_positive_rejected_aux d start next s e rest
-                  (isTrueBoundary.step hp hstep) hrec (by omega) hne hs
-termination_by p s _ _ => s - p
-decreasing_by
-  have := d.progress _ _ _ _ _ ‹d.step _ = _›
-  omega
-
 /-- **Chaining Lemma (false-positive rejection):** if `p < s` is a true boundary and
     `decodeUntilStop d p s` returns `some (endPos, false, syms)` with `endPos ≠ s`,
     then `s` is NOT a true block boundary. -/
@@ -1396,55 +1189,49 @@ theorem false_positive_rejected (d : BlockDecoder) (start p s endPos : Nat)
     (hplt : p < s)
     (hdec : decodeUntilStop d p s = some (endPos, false, syms))
     (hne : endPos ≠ s) :
-    ¬ isTrueBoundary d start s :=
-  false_positive_rejected_aux d start p s endPos syms hp hdec hplt hne
+    ¬ isTrueBoundary d start s := by
+  have h := decodeUntilStop_ind d s
+    (fun q e f _ => f = false → isTrueBoundary d start q → q < s → e ≠ s → ¬ isTrueBoundary d start s)
+    (fun _ hge _ _ hlt => by omega)
+    (fun _ _ _ _ _ _ hf => by cases hf)
+    (fun q next bt bsyms e _ _ _ hst hrec ih hf hq hqlt hne' hs => by
+      rcases trueBoundary_step_gap d start hq hst hs with hle | hge
+      · omega
+      · by_cases hns : next = s
+        · subst hns
+          rw [decodeUntilStop, dite_eq_left (Nat.le_refl next)] at hrec
+          simp only [Option.some.injEq, Prod.mk.injEq] at hrec
+          exact hne' hrec.1.symm
+        · exact ih hf (isTrueBoundary.step hq hst) (by omega) hne' hs)
+    p endPos false syms hdec
+  exact h rfl hp hplt hne
 
-/-- **Fallback Merge Lemma (obligation (b)):** if chunk `k` starts at `p`, stops at `endPos`
-    for candidate `s` (even when `endPos ≠ s` because `s` was a false positive), and merging
-    extends decoding from `endPos` to any later stop `s₂ ≥ endPos`, the concatenated result
-    equals decoding directly from `p` to `s₂` — across arbitrary stored/fixed/dynamic blocks. -/
-theorem fallback_merge_exact (d : BlockDecoder) :
-    ∀ (p s endPos s₂ end₂ : Nat) (fin₂ : Bool) (syms₁ syms₂ : List LZ77Symbol),
-      decodeUntilStop d p s = some (endPos, false, syms₁) →
-      endPos ≤ s₂ →
-      decodeUntilStop d endPos s₂ = some (end₂, fin₂, syms₂) →
-      decodeUntilStop d p s₂ = some (end₂, fin₂, syms₁ ++ syms₂)
-  | p, s, endPos, s₂, end₂, fin₂, syms₁, syms₂, h1, hle, h2 => by
-      rw [decodeUntilStop] at h1
-      by_cases hge : p ≥ s
-      · rw [dite_eq_left hge] at h1
-        simp only [Option.some.injEq, Prod.mk.injEq] at h1
-        obtain ⟨rfl, _, rfl⟩ := h1
-        simpa using h2
-      · rw [dite_eq_right hge] at h1
-        split at h1
-        · contradiction
-        · simp at h1
-        · rename_i next bt bsyms hstep
-          cases hrec : decodeUntilStop d next s with
-          | none => simp [hrec] at h1
-          | some r =>
-              obtain ⟨e, f, rest⟩ := r
-              simp only [hrec, Option.some.injEq, Prod.mk.injEq] at h1
-              obtain ⟨rfl, rfl, rfl⟩ := h1
-              have hp_lt_next := d.progress p next false bt bsyms hstep
-              have hnext_le_e := decodeUntilStop_mono d next s e false rest hrec
-              rw [decodeUntilStop, dite_eq_right (by omega : ¬ p ≥ s₂)]
-              split
-              · rename_i h'
-                rw [hstep] at h'; contradiction
-              · rename_i _ _ _ h'
-                rw [hstep] at h'; simp at h'
-              · rename_i nx' bt' sy' h'
-                rw [hstep] at h'
-                simp only [Option.some.injEq, Prod.mk.injEq] at h'
-                obtain ⟨rfl, _, rfl, rfl⟩ := h'
-                rw [fallback_merge_exact d next s e s₂ end₂ fin₂ rest syms₂ hrec hle h2]
-                simp [List.append_assoc]
-termination_by p s _ _ _ _ _ _ => s - p
-decreasing_by
-  have := d.progress _ _ _ _ _ ‹d.step _ = _›
-  omega
+/-- **Fallback Merge Lemma (obligation (b)).** -/
+theorem fallback_merge_exact (d : BlockDecoder)
+    (p s endPos s₂ end₂ : Nat) (fin₂ : Bool) (syms₁ syms₂ : List LZ77Symbol)
+    (h1 : decodeUntilStop d p s = some (endPos, false, syms₁))
+    (hle : endPos ≤ s₂)
+    (h2 : decodeUntilStop d endPos s₂ = some (end₂, fin₂, syms₂)) :
+    decodeUntilStop d p s₂ = some (end₂, fin₂, syms₁ ++ syms₂) := by
+  have h := decodeUntilStop_ind d s
+    (fun q e f sy => f = false → e ≤ s₂ → decodeUntilStop d e s₂ = some (end₂, fin₂, syms₂) →
+      decodeUntilStop d q s₂ = some (end₂, fin₂, sy ++ syms₂))
+    (fun _ _ _ _ h2' => by simpa using h2')
+    (fun _ _ _ _ _ _ hf => by cases hf)
+    (fun q next bt bsyms e f rest _ hst hrec ih hf hele h2' => by
+      subst hf
+      have hq_lt_next := d.progress q next false bt bsyms hst
+      have hnext_le_e := decodeUntilStop_mono d next s e false rest hrec
+      rw [decodeUntilStop, dite_eq_right (by omega : ¬ q ≥ s₂)]
+      split
+      · rename_i h'; rw [hst] at h'; contradiction
+      · rename_i _ _ _ h'; rw [hst] at h'; simp at h'
+      · rename_i nx' bt' sy' h'
+        rw [hst] at h'; simp only [Option.some.injEq, Prod.mk.injEq] at h'
+        obtain ⟨rfl, _, rfl, rfl⟩ := h'
+        rw [ih rfl hele h2', List.append_assoc])
+    p endPos false syms₁ h1
+  exact h rfl hle h2
 
 /-- Corollary: `fallback_merge_exact` preserves exact `resolveLZ77` semantics when `syms₁`
     contains no internal `endOfBlock`. -/
@@ -1461,10 +1248,7 @@ theorem fallback_merge_resolve_exact (d : BlockDecoder)
   simp only [Option.bind_some]
   exact resolveLZ77_append_eobFree syms₁ syms₂ W heob
 
-/-- **Pipeline soundness by induction over candidate starts.**
-    Given a starting true boundary `p` and a list of heuristic candidates `cs`,
-    accept a candidate only when `endPos = s`; otherwise merge it into the current chunk.
-    Returns the final true boundary and the exact concatenated symbol stream. -/
+/-- **Pipeline soundness by induction over candidate starts.** -/
 def runChunked (d : BlockDecoder) (p : Nat) :
     List Nat → Option (Nat × Bool × List LZ77Symbol)
   | [] => some (p, false, [])
@@ -1489,8 +1273,7 @@ theorem pipeline_soundness_by_induction (d : BlockDecoder) (start : Nat) :
   | [], p, endFinal, syms, hp, hrun => by
       simp only [runChunked, Option.some.injEq, Prod.mk.injEq] at hrun
       obtain ⟨rfl, _, rfl⟩ := hrun
-      refine ⟨hp, ?_⟩
-      rw [decodeUntilStop, dite_eq_left (Nat.le_refl p)]
+      exact ⟨hp, by rw [decodeUntilStop, dite_eq_left (Nat.le_refl p)]⟩
   | s :: rest, p, endFinal, syms, hp, hrun => by
       unfold runChunked at hrun
       cases hdec : decodeUntilStop d p s with

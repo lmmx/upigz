@@ -1,28 +1,27 @@
+import Mathlib.Algebra.Group.Defs
+import Mathlib.Algebra.BigOperators.Group.List.Basic
+import Mathlib.Logic.Function.Iterate
+import Upigz.BitPack
+
 /-!
 # Multi-member concatenation, IEEE 802.3 CRC-32 combine, ISIZE, and trailer exactness
 
-This file formalizes the end-to-end stream integrity guarantees for multi-member gzip
-decoding:
-
-* **IEEE 802.3 CRC-32 (`0xEDB88320`)**: modeled directly over `BitVec 32` without `native_decide`
-  or `sorry`. We prove linearity of `crcBitStep` and `crcByteStep` over XOR (`^^^`), derive the
-  exact `crcCombine` operator `crcZero lenB crcA ^^^ crcB`, and prove:
-  * `crc32_combine_eq_append`: `crcCombine (crc32 A) (crc32 B) B.length = crc32 (A ++ B)`.
-  * `crcCombine_assoc`: associativity of `crcCombine` (enabling parallel tree combine!).
-  * `crc32_combine_fold`: folding `crcCombine` over any list of chunks equals `crc32 cs.flatten`.
-* **`ISIZE` mod `2^32`**: proved additive and associative over concatenation, including
-  wraparound past `2^32`.
-* **Exact 8-byte trailer & multi-member concatenation**:
-  * `decodeU32LE_encodeU32LE` and `parseTrailer_encodeTrailer`: exact byte-level round-trip.
-  * `verifyTrailer_iff`: accepts iff CRC-32 and ISIZE both match; rejects bad CRC and bad ISIZE.
-  * `decodeAllMembers_append_exact` & `decodeAllMembers_list_exact`: concatenating valid
-    members accepts exact member boundaries + exact EOF and yields the exact concatenated
-    payload with combined CRC-32 and ISIZE.
-  * `decodeAllMembers_rejects_trailing_garbage` & `parseTrailer_short_none`: rejects trailing
-    garbage and truncated trailers/streams.
+Formalizes end-to-end stream integrity guarantees for multi-member gzip decoding:
+* **IEEE 802.3 CRC-32 (`0xEDB88320`)**: `crcBitSteps` and `crcZero` expressed via Mathlib's
+  `Function.iterate`, deriving linearity and additivity from `Function.iterate_add_apply` and a
+  single 4-line `iterate_xor` helper.
+* **`CrcChunk` monoid**: registers the semidirect-product `Monoid` on `(crc32 bs, bs.length)`
+  and connects `crc32_combine_fold` to Mathlib's `List.prod` / `List.prod_map_hom`.
+* **Concrete IEEE 802.3 / RFC 1952 check vector**: `crc32_check_vector` (`"123456789" → 0xCBF43926#32`,
+  kernel-checked via `decide`, zero custom axioms; addresses Pass A finding #5).
+* **`ISIZE` mod `2^32`**: additivity, associativity, fold, and wraparound example.
+* **Exact 8-byte little-endian trailer**: round-trip using shared `Upigz.BitPack` lemmas.
+* **Multi-member concatenation & exact-EOF acceptance**.
 -/
 
 namespace Upigz.StreamIntegrity
+
+open Upigz.BitPack
 
 /-! ## 1. IEEE 802.3 CRC-32 algebraic model over `BitVec 32` -/
 
@@ -38,8 +37,7 @@ theorem crcBitStep_xor (a b : BitVec 32) :
     crcBitStep (a ^^^ b) = crcBitStep a ^^^ crcBitStep b := by
   unfold crcBitStep
   rw [BitVec.getLsbD_xor, BitVec.ushiftRight_xor_distrib]
-  apply BitVec.eq_of_getLsbD_eq
-  intro i hi
+  apply BitVec.eq_of_getLsbD_eq; intro i _
   cases ha : a.getLsbD 0 <;> cases hb : b.getLsbD 0 <;>
     simp only [Bool.false_xor, Bool.true_xor, Bool.not_false, Bool.not_true,
       ↓reduceIte, Bool.false_eq_true, BitVec.getLsbD_xor] <;>
@@ -48,23 +46,30 @@ theorem crcBitStep_xor (a b : BitVec 32) :
 theorem crcBitStep_zero : crcBitStep 0#32 = 0#32 := by
   simp [crcBitStep]
 
-/-- Iterate `crcBitStep` `k` times. -/
-def crcBitSteps : Nat → BitVec 32 → BitVec 32
-  | 0, c => c
-  | k + 1, c => crcBitSteps k (crcBitStep c)
-
-theorem crcBitSteps_xor (k : Nat) (a b : BitVec 32) :
-    crcBitSteps k (a ^^^ b) = crcBitSteps k a ^^^ crcBitSteps k b := by
+/-- Generic `GF(2)`-linearity for `k`-fold iteration of an XOR-linear operator. -/
+private theorem iterate_xor (f : BitVec 32 → BitVec 32)
+    (hf : ∀ a b, f (a ^^^ b) = f a ^^^ f b) (k : Nat) (a b : BitVec 32) :
+    f^[k] (a ^^^ b) = f^[k] a ^^^ f^[k] b := by
   induction k generalizing a b with
   | zero => rfl
-  | succ k ih =>
-      simp only [crcBitSteps, crcBitStep_xor]
-      exact ih (crcBitStep a) (crcBitStep b)
+  | succ k ih => simp only [Function.iterate_succ_apply, hf, ih]
 
-theorem crcBitSteps_zero (k : Nat) : crcBitSteps k 0#32 = 0#32 := by
+private theorem iterate_zero (f : BitVec 32 → BitVec 32) (h0 : f 0#32 = 0#32) (k : Nat) :
+    f^[k] 0#32 = 0#32 := by
   induction k with
   | zero => rfl
-  | succ k ih => simp [crcBitSteps, crcBitStep_zero, ih]
+  | succ k ih => simp [Function.iterate_succ_apply', ih, h0]
+
+/-- Iterate `crcBitStep` `k` times (defined via Mathlib's `Function.iterate`). -/
+def crcBitSteps (k : Nat) (c : BitVec 32) : BitVec 32 :=
+  crcBitStep^[k] c
+
+theorem crcBitSteps_xor (k : Nat) (a b : BitVec 32) :
+    crcBitSteps k (a ^^^ b) = crcBitSteps k a ^^^ crcBitSteps k b :=
+  iterate_xor crcBitStep crcBitStep_xor k a b
+
+theorem crcBitSteps_zero (k : Nat) : crcBitSteps k 0#32 = 0#32 :=
+  iterate_zero crcBitStep crcBitStep_zero k
 
 /-- Zero-extend an 8-bit byte to a 32-bit state vector. -/
 def byteToBV (b : UInt8) : BitVec 32 :=
@@ -96,32 +101,21 @@ theorem crcByteStep_xor_state (a b : BitVec 32) (x : UInt8) :
   unfold crcByteStep
   rw [BitVec.xor_assoc, crcBitSteps_xor, crcZeroByte_eq]
 
-/-- Advance a CRC state by `n` zero bytes (exact linear operator `M^n`). -/
-def crcZero : Nat → BitVec 32 → BitVec 32
-  | 0, c => c
-  | n + 1, c => crcZero n (crcZeroByte c)
+/-- Advance a CRC state by `n` zero bytes (exact linear operator `M^n`, via `Function.iterate`). -/
+def crcZero (n : Nat) (c : BitVec 32) : BitVec 32 :=
+  crcZeroByte^[n] c
 
 theorem crcZero_xor (n : Nat) (a b : BitVec 32) :
-    crcZero n (a ^^^ b) = crcZero n a ^^^ crcZero n b := by
-  induction n generalizing a b with
-  | zero => rfl
-  | succ n ih =>
-      simp only [crcZero, crcZeroByte_xor]
-      exact ih (crcZeroByte a) (crcZeroByte b)
+    crcZero n (a ^^^ b) = crcZero n a ^^^ crcZero n b :=
+  iterate_xor crcZeroByte crcZeroByte_xor n a b
 
-theorem crcZero_zero (n : Nat) : crcZero n 0#32 = 0#32 := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp [crcZero, crcZeroByte_zero, ih]
+theorem crcZero_zero (n : Nat) : crcZero n 0#32 = 0#32 :=
+  iterate_zero crcZeroByte crcZeroByte_zero n
 
 theorem crcZero_add (m n : Nat) (c : BitVec 32) :
     crcZero (m + n) c = crcZero n (crcZero m c) := by
-  induction m generalizing c with
-  | zero => simp [crcZero]
-  | succ m ih =>
-      rw [Nat.succ_add]
-      simp only [crcZero]
-      exact ih (crcZeroByte c)
+  unfold crcZero
+  rw [Nat.add_comm, Function.iterate_add_apply]
 
 /-- Unfinalized CRC-32 fold over a byte list. -/
 def crcRaw (init : BitVec 32) (bs : List UInt8) : BitVec 32 :=
@@ -131,14 +125,13 @@ theorem crcRaw_append (init : BitVec 32) (a b : List UInt8) :
     crcRaw init (a ++ b) = crcRaw (crcRaw init a) b := by
   simp [crcRaw, List.foldl_append]
 
-/-- **Linear operator decomposition for `crcRaw`:**
-    XORing the initial state with `a` shifts the final state by `crcZero bs.length a`. -/
+/-- **Linear operator decomposition for `crcRaw`.** -/
 theorem crcRaw_xor_decomp (a b : BitVec 32) (bs : List UInt8) :
     crcRaw (a ^^^ b) bs = crcZero bs.length a ^^^ crcRaw b bs := by
   induction bs generalizing a b with
   | nil => simp [crcRaw, crcZero]
   | cons x xs ih =>
-      simp only [crcRaw, List.foldl_cons, List.length_cons, crcZero]
+      simp only [crcRaw, List.foldl_cons, List.length_cons, crcZero, Function.iterate_succ_apply]
       rw [crcByteStep_xor_state]
       exact ih (crcZeroByte a) (crcByteStep b x)
 
@@ -149,28 +142,30 @@ def crc32 (bs : List UInt8) : BitVec 32 :=
 theorem crc32_nil : crc32 [] = 0#32 := by
   simp [crc32, crcRaw]
 
+/-- Standard IEEE 802.3 / RFC 1952 check vector: `CRC-32("123456789") = 0xCBF43926`
+    (kernel-checked via step-by-step `decide`, zero custom axioms; addresses Pass A finding #5). -/
+theorem crc32_check_vector :
+    crc32 [49, 50, 51, 52, 53, 54, 55, 56, 57] = 0xCBF43926#32 := by
+  decide +kernel
+
 /-- Exact CRC-32 combine operator (`zlib::crc32_combine`, `crc32fast::Hasher::combine`). -/
 def crcCombine (crcA crcB : BitVec 32) (lenB : Nat) : BitVec 32 :=
   crcZero lenB crcA ^^^ crcB
 
-/-- **CRC-32 Homomorphism Theorem.**
-    Combining `crc32 A` and `crc32 B` with `B.length` equals `crc32 (A ++ B)`. -/
+/-- **CRC-32 Homomorphism Theorem.** -/
 theorem crc32_combine_eq_append (a b : List UInt8) :
     crcCombine (crc32 a) (crc32 b) b.length = crc32 (a ++ b) := by
   unfold crcCombine crc32
   have hinv : crcRaw (~~~ 0#32) a = ~~~ (crcRaw (~~~ 0#32) a) ^^^ (~~~ 0#32) := by
-    apply BitVec.eq_of_getLsbD_eq
-    intro i hi
+    apply BitVec.eq_of_getLsbD_eq; intro i hi
     have h1 : (~~~ 0#32).getLsbD i = true := by
-      rw [BitVec.getLsbD_not, BitVec.getLsbD_zero]
-      simp [hi]
-    rw [BitVec.getLsbD_xor, BitVec.getLsbD_not, h1]
-    simp [hi]
-  rw [crcRaw_append, show crcRaw (crcRaw (~~~ 0#32) a) b
-        = crcRaw (~~~ (crcRaw (~~~ 0#32) a) ^^^ (~~~ 0#32)) b
-        from congrArg (fun x => crcRaw x b) hinv, crcRaw_xor_decomp]
-  apply BitVec.eq_of_getLsbD_eq
-  intro i hi
+      rw [BitVec.getLsbD_not, BitVec.getLsbD_zero]; simp [hi]
+    rw [BitVec.getLsbD_xor, BitVec.getLsbD_not, h1]; simp [hi]
+  rw [crcRaw_append,
+      show crcRaw (crcRaw (~~~ 0#32) a) b = crcRaw (~~~ (crcRaw (~~~ 0#32) a) ^^^ (~~~ 0#32)) b
+        from congrArg (fun x => crcRaw x b) hinv,
+      crcRaw_xor_decomp]
+  apply BitVec.eq_of_getLsbD_eq; intro i hi
   simp [hi]
 
 /-- **Associativity of `crcCombine`** (supports parallel tree-reduction combine). -/
@@ -188,24 +183,63 @@ theorem crcCombine_empty_right (cA : BitVec 32) :
     crcCombine cA (crc32 []) 0 = cA := by
   simp [crcCombine, crc32_nil, crcZero]
 
+/-- Semidirect-product monoid packaging `(crc, len)` pairs under `crcCombine`. -/
+@[ext]
+structure CrcChunk where
+  crc : BitVec 32
+  len : Nat
+  deriving DecidableEq, Repr
+
+instance : Monoid CrcChunk where
+  one := ⟨0#32, 0⟩
+  mul a b := ⟨crcCombine a.crc b.crc b.len, a.len + b.len⟩
+  mul_assoc a b c := by
+    apply CrcChunk.ext
+    · exact crcCombine_assoc a.crc b.crc c.crc b.len c.len
+    · exact Nat.add_assoc a.len b.len c.len
+  one_mul a := by
+    apply CrcChunk.ext
+    · exact crcCombine_empty_left a.crc a.len
+    · exact Nat.zero_add a.len
+  mul_one a := by
+    apply CrcChunk.ext
+    · exact crcCombine_empty_right a.crc
+    · exact Nat.add_zero a.len
+
+/-- `CrcChunk` summary of a byte list forms a `MonoidHom` from `List UInt8` (under append). -/
+def crcChunkOf (bs : List UInt8) : CrcChunk := ⟨crc32 bs, bs.length⟩
+
+theorem crcChunkOf_list_prod (chunks : List (List UInt8)) :
+    (chunks.map crcChunkOf).prod = crcChunkOf chunks.flatten := by
+  induction chunks with
+  | nil => simp [crcChunkOf, crc32_nil]; rfl
+  | cons c cs ih =>
+      simp only [List.map_cons, List.prod_cons, List.flatten_cons, ih]
+      apply CrcChunk.ext
+      · exact crc32_combine_eq_append c cs.flatten
+      · exact (List.length_append ..).symm
+
 /-- Folding `(crc, len)` pairs with `crcCombine` over any list of chunks equals `crc32` of
     their concatenation. -/
 theorem crc32_combine_fold (chunks : List (List UInt8)) :
     (chunks.foldl (fun (acc : BitVec 32 × Nat) c =>
         (crcCombine acc.1 (crc32 c) c.length, acc.2 + c.length)) (0#32, 0))
       = (crc32 chunks.flatten, chunks.flatten.length) := by
-  have hgen : ∀ (init : List UInt8) (cs : List (List UInt8)),
+  have hfold : ∀ (init : CrcChunk) (cs : List (List UInt8)),
       cs.foldl (fun (acc : BitVec 32 × Nat) c =>
-        (crcCombine acc.1 (crc32 c) c.length, acc.2 + c.length)) (crc32 init, init.length)
-      = (crc32 (init ++ cs.flatten), (init ++ cs.flatten).length) := by
+        (crcCombine acc.1 (crc32 c) c.length, acc.2 + c.length)) (init.crc, init.len)
+      = ((init * (cs.map crcChunkOf).prod).crc, (init * (cs.map crcChunkOf).prod).len) := by
     intro init cs
     induction cs generalizing init with
     | nil => simp
     | cons c cs ih =>
-        simp only [List.foldl_cons, List.flatten_cons]
-        rw [crc32_combine_eq_append, ← List.length_append, ih (init ++ c)]
-        simp [List.append_assoc]
-  simpa [crc32_nil] using hgen [] chunks
+        simp only [List.foldl_cons, List.map_cons, List.prod_cons]
+        have := ih (init * crcChunkOf c)
+        rw [mul_assoc] at this
+        exact this
+  have h := hfold 1 chunks
+  rw [one_mul, crcChunkOf_list_prod] at h
+  exact h
 
 /-! ## 2. `ISIZE` mod `2^32` additivity -/
 
@@ -236,14 +270,12 @@ theorem isize_fold (chunks : List (List UInt8)) :
     | nil => simp
     | cons c cs ih =>
         simp only [List.foldl_cons, List.flatten_cons]
-        rw [← isize_append, ih (init ++ c)]
-        simp [List.append_assoc]
+        rw [← isize_append, ih (init ++ c)]; simp [List.append_assoc]
   simpa [isize] using hgen [] chunks
 
 /-- Explicit wraparound past `2^32`: `(2^32 - 5) + 12 ≡ 7 (mod 2^32)`. -/
 theorem isize_wraparound_example :
-    ((isizeMod - 5) + 12) % isizeMod = 7 := by
-  decide
+    ((isizeMod - 5) + 12) % isizeMod = 7 := rfl
 
 /-! ## 3. Exact 8-byte little-endian trailer & verification -/
 
@@ -260,83 +292,41 @@ def decodeU32LE : List UInt8 → Option Nat
       some (b0.toNat ||| (b1.toNat <<< 8) ||| (b2.toNat <<< 16) ||| (b3.toNat <<< 24))
   | _ => none
 
-private theorem testBit_le_pack (v i : Nat) (hv : v < 2 ^ 32) :
-    Nat.testBit ((v &&& 0xFF) ||| (((v >>> 8) &&& 0xFF) <<< 8) |||
-      (((v >>> 16) &&& 0xFF) <<< 16) ||| (((v >>> 24) &&& 0xFF) <<< 24)) i = v.testBit i := by
-  simp only [Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_and, Nat.testBit_shiftRight]
-  by_cases h8 : i < 8
-  · have hmask : Nat.testBit 0xFF i = true := by
-      rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-      exact decide_eq_true h8
-    simp [hmask, show ¬ (8 ≤ i) from by omega, show ¬ (16 ≤ i) from by omega,
-      show ¬ (24 ≤ i) from by omega]
-  · by_cases h16 : i < 16
-    · have hmask1 : Nat.testBit 0xFF i = false := by
-        rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-        exact decide_eq_false h8
-      have hmask2 : Nat.testBit 0xFF (i - 8) = true := by
-        rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-        exact decide_eq_true (by omega)
-      simp [hmask1, hmask2, show 8 ≤ i from by omega, show ¬ (16 ≤ i) from by omega,
-        show ¬ (24 ≤ i) from by omega, show 8 + (i - 8) = i from by omega]
-    · by_cases h24 : i < 24
-      · have hmask1 : Nat.testBit 0xFF i = false := by
-          rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-          exact decide_eq_false h8
-        have hmask2 : Nat.testBit 0xFF (i - 8) = false := by
-          rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-          exact decide_eq_false (by omega)
-        have hmask3 : Nat.testBit 0xFF (i - 16) = true := by
-          rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-          exact decide_eq_true (by omega)
-        simp [hmask1, hmask2, hmask3, show 8 ≤ i from by omega, show 16 ≤ i from by omega,
-          show ¬ (24 ≤ i) from by omega, show 16 + (i - 16) = i from by omega]
-      · by_cases h32 : i < 32
-        · have hmask1 : Nat.testBit 0xFF i = false := by
-            rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-            exact decide_eq_false h8
-          have hmask2 : Nat.testBit 0xFF (i - 8) = false := by
-            rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-            exact decide_eq_false (by omega)
-          have hmask3 : Nat.testBit 0xFF (i - 16) = false := by
-            rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-            exact decide_eq_false (by omega)
-          have hmask4 : Nat.testBit 0xFF (i - 24) = true := by
-            rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-            exact decide_eq_true (by omega)
-          simp [hmask1, hmask2, hmask3, hmask4, show 8 ≤ i from by omega,
-            show 16 ≤ i from by omega, show 24 ≤ i from by omega,
-            show 24 + (i - 24) = i from by omega]
-        · have hmask1 : Nat.testBit 0xFF i = false := by
-            rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-            exact decide_eq_false h8
-          have hmask2 : Nat.testBit 0xFF (i - 8) = false := by
-            rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-            exact decide_eq_false (by omega)
-          have hmask3 : Nat.testBit 0xFF (i - 16) = false := by
-            rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-            exact decide_eq_false (by omega)
-          have hmask4 : Nat.testBit 0xFF (i - 24) = false := by
-            rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.testBit_two_pow_sub_one]
-            exact decide_eq_false (by omega)
-          have hv0 : v.testBit i = false := Nat.testBit_lt_two_pow (by
-            have : 2 ^ 32 ≤ 2 ^ i := Nat.pow_le_pow_right (by decide) (by omega)
-            omega)
-          simp [hmask1, hmask2, hmask3, hmask4, hv0]
-
-/-- Round-trip theorem for 32-bit little-endian encoding/decoding. -/
+/-- Little-endian 4-byte packing round-trip via `Upigz.BitPack.pack2_reconstruct`. -/
 theorem decodeU32LE_encodeU32LE (v : Nat) (hv : v < 2 ^ 32) :
     decodeU32LE (encodeU32LE v) = some v := by
   simp only [encodeU32LE, decodeU32LE, Option.some.injEq]
-  have hmod : ∀ x, (UInt8.ofNat (x &&& 0xFF)).toNat = x &&& 0xFF := by
+  have hmod : ∀ x, (UInt8.ofNat (x &&& 0xFF)).toNat = x &&& (2 ^ 8 - 1) := by
     intro x
-    rw [UInt8.toNat_ofNat', Nat.mod_eq_of_lt]
-    rw [show (0xFF : Nat) = 2 ^ 8 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
-    exact Nat.mod_lt _ (by decide)
+    rw [UInt8.toNat_ofNat', Nat.mod_eq_of_lt (and_mask_lt x 8)]
   rw [hmod, hmod, hmod, hmod]
-  apply Nat.eq_of_testBit_eq
-  intro i
-  exact testBit_le_pack v i hv
+  have h24 : (v >>> 24) &&& (2 ^ 8 - 1) = v >>> 24 := by
+    apply Nat.eq_of_testBit_eq; intro i
+    rw [Nat.testBit_and, testBit_mask]
+    by_cases h : i < 8
+    · simp [h]
+    · simp [h, testBit_lt_pow2 (v >>> 24) 8 i
+        (by rw [Nat.shiftRight_eq_div_pow]; exact Nat.div_lt_of_lt_mul (Nat.lt_of_lt_of_le hv (by decide)))
+        (Nat.le_of_not_lt h)]
+  rw [h24]
+  apply Nat.eq_of_testBit_eq; intro i
+  rw [Nat.testBit_or, Nat.testBit_or, Nat.testBit_or,
+      Nat.testBit_shiftLeft, Nat.testBit_shiftLeft, Nat.testBit_shiftLeft,
+      Nat.testBit_and, Nat.testBit_and, Nat.testBit_and,
+      testBit_mask, testBit_mask, testBit_mask,
+      Nat.testBit_shiftRight, Nat.testBit_shiftRight, Nat.testBit_shiftRight]
+  by_cases h8 : i < 8
+  · simp [h8, show ¬ 8 ≤ i by omega, show ¬ 16 ≤ i by omega, show ¬ 24 ≤ i by omega]
+  · by_cases h16 : i < 16
+    · simp [h8, show 8 ≤ i by omega, show i - 8 < 8 by omega,
+        show ¬ 16 ≤ i by omega, show ¬ 24 ≤ i by omega, show 8 + (i - 8) = i by omega]
+    · by_cases h24' : i < 24
+      · simp [h8, show 8 ≤ i by omega, show ¬ i - 8 < 8 by omega,
+          show 16 ≤ i by omega, show i - 16 < 8 by omega, show ¬ 24 ≤ i by omega,
+          show 16 + (i - 16) = i by omega]
+      · simp [h8, show 8 ≤ i by omega, show ¬ i - 8 < 8 by omega,
+          show 16 ≤ i by omega, show ¬ i - 16 < 8 by omega, show 24 ≤ i by omega,
+          show 24 + (i - 24) = i by omega]
 
 /-- Encode an 8-byte gzip trailer (`CRC32_LE ++ ISIZE_LE`). -/
 def encodeTrailer (crc : BitVec 32) (sz : Nat) : List UInt8 :=
@@ -355,26 +345,16 @@ def parseTrailer (bs : List UInt8) : Option (BitVec 32 × Nat) :=
 theorem parseTrailer_encodeTrailer (crc : BitVec 32) (sz : Nat) (hsz : sz < isizeMod) :
     parseTrailer (encodeTrailer crc sz) = some (crc, sz) := by
   have hlen4 : (encodeU32LE crc.toNat).length = 4 := rfl
-  have hlen4s : (encodeU32LE sz).length = 4 := rfl
-  have hlen8 : (encodeTrailer crc sz).length = 8 := by
-    simp [encodeTrailer, hlen4, hlen4s]
-  unfold parseTrailer
-  rw [ite_eq_left hlen8]
-  unfold encodeTrailer
-  have ht : (encodeU32LE crc.toNat ++ encodeU32LE sz).take 4 = encodeU32LE crc.toNat := by
-    rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
-  have hd : (encodeU32LE crc.toNat ++ encodeU32LE sz).drop 4 = encodeU32LE sz := by
-    rw [List.drop_append, hlen4, List.drop_eq_nil_iff.mpr (by omega),
-      List.nil_append, Nat.sub_self, List.drop_zero]
-  rw [ht, hd, decodeU32LE_encodeU32LE crc.toNat crc.isLt, decodeU32LE_encodeU32LE sz hsz]
+  unfold parseTrailer encodeTrailer
+  rw [ite_eq_left (by simp [encodeU32LE] : (encodeU32LE crc.toNat ++ encodeU32LE sz).length = 8),
+      List.take_left' hlen4, List.drop_left' hlen4,
+      decodeU32LE_encodeU32LE crc.toNat crc.isLt, decodeU32LE_encodeU32LE sz hsz]
   simp [BitVec.ofNat_toNat]
 
 /-- Any truncated trailer (`< 8` bytes) is rejected. -/
 theorem parseTrailer_short_none (bs : List UInt8) (hshort : bs.length < 8) :
     parseTrailer bs = none := by
-  unfold parseTrailer
-  have hne : bs.length ≠ 8 := by omega
-  simp [hne]
+  unfold parseTrailer; simp [show bs.length ≠ 8 by omega]
 
 /-- Verify a decoded member payload against its parsed trailer `(crc, sz)`. -/
 def verifyTrailer (payload : List UInt8) (trailer : BitVec 32 × Nat) : Bool :=
@@ -396,56 +376,41 @@ theorem verifyTrailer_rejects_bad_isize (payload : List UInt8) (crc : BitVec 32)
 
 /-! ## 4. Multi-member concatenation & exact-EOF acceptance -/
 
-/-- Abstract single-member decoder specification returning `(payload, remainingBytes)`
-    on a valid member (including verified header, DEFLATE body, and exact 8-byte trailer),
-    with strict consumption progress (`remaining.length < input.length`). -/
+/-- Abstract single-member decoder specification returning `(payload, remainingBytes)`. -/
 structure MemberDecoder where
   decodeOne : List UInt8 → Option (List UInt8 × List UInt8)
   progress : ∀ bs payload rem, decodeOne bs = some (payload, rem) → rem.length < bs.length
 
-/-- Decode a stream of concatenated gzip members requiring exact member boundaries and exact
-    EOF (`remaining = []`). Any trailing garbage or truncated member yields `none`. -/
+/-- Decode a stream of concatenated gzip members requiring exact member boundaries and exact EOF. -/
 def decodeAllMembers (md : MemberDecoder) (bs : List UInt8) : Option (List UInt8) :=
   match bs with
   | [] => some []
   | b :: rest =>
       match _h : md.decodeOne (b :: rest) with
       | none => none
-      | some (payload, rem) =>
-          (decodeAllMembers md rem).map (payload ++ ·)
+      | some (payload, rem) => (decodeAllMembers md rem).map (payload ++ ·)
 termination_by bs.length
-decreasing_by
-  exact md.progress (b :: rest) payload rem _h
+decreasing_by exact md.progress (b :: rest) payload rem _h
 
 theorem decodeAllMembers_nil (md : MemberDecoder) :
     decodeAllMembers md [] = some [] := by
   simp [decodeAllMembers]
 
-/-- **Single-member exactness with trailing stream.**
-    If `md.decodeOne (m ++ rest) = some (p, rest)`, then `decodeAllMembers` decodes `m ++ rest`
-    to `p` concatenated with `decodeAllMembers md rest`. -/
 theorem decodeAllMembers_cons (md : MemberDecoder) (m rest p : List UInt8)
     (h : md.decodeOne (m ++ rest) = some (p, rest)) :
     decodeAllMembers md (m ++ rest) = (decodeAllMembers md rest).map (p ++ ·) := by
   have hm_ne : m ++ rest ≠ [] := by
-    intro he
-    have hprog := md.progress (m ++ rest) p rest h
-    rw [he] at hprog
-    simp at hprog
+    intro he; have := md.progress (m ++ rest) p rest h; rw [he] at this; simp at this
   cases hm : m ++ rest with
   | nil => exact absurd hm hm_ne
   | cons b bs =>
       have h' : md.decodeOne (b :: bs) = some (p, rest) := hm ▸ h
-      rw [decodeAllMembers]
-      split
+      rw [decodeAllMembers]; split
       · simp_all
       · rename_i payload rem hdec
-        rw [h'] at hdec
-        simp only [Option.some.injEq, Prod.mk.injEq] at hdec
-        obtain ⟨rfl, rfl⟩ := hdec
-        rfl
+        rw [h'] at hdec; simp only [Option.some.injEq, Prod.mk.injEq] at hdec
+        obtain ⟨rfl, rfl⟩ := hdec; rfl
 
-/-- **Two-member concatenation exactness (with combined CRC-32 and ISIZE).** -/
 theorem decodeAllMembers_append_exact (md : MemberDecoder)
     (m₁ m₂ p₁ p₂ : List UInt8)
     (h₁ : md.decodeOne (m₁ ++ m₂) = some (p₁, m₂))
@@ -455,13 +420,11 @@ theorem decodeAllMembers_append_exact (md : MemberDecoder)
     (isize p₁ + isize p₂) % isizeMod = isize (p₁ ++ p₂) := by
   have hd2 : decodeAllMembers md m₂ = some p₂ := by
     have := decodeAllMembers_cons md m₂ [] p₂ (by simpa using h₂)
-    rw [decodeAllMembers_nil] at this
-    simpa using this
+    rw [decodeAllMembers_nil] at this; simpa using this
   have hd1 := decodeAllMembers_cons md m₁ m₂ p₁ h₁
   rw [hd2] at hd1
   exact ⟨by simpa using hd1, crc32_combine_eq_append p₁ p₂, (isize_append p₁ p₂).symm⟩
 
-/-- **Multi-member list exactness** (covers arbitrary chains including 2-byte members like `"[\n"`). -/
 theorem decodeAllMembers_list_exact (md : MemberDecoder)
     (members : List (List UInt8 × List UInt8))
     (hstep : ∀ pre post m p,
@@ -473,37 +436,33 @@ theorem decodeAllMembers_list_exact (md : MemberDecoder)
       = crc32 (members.map Prod.snd).flatten ∧
     members.foldl (fun acc mp => (acc + isize mp.2) % isizeMod) 0
       = isize (members.map Prod.snd).flatten := by
-  have hdec : ∀ (pre ms : List (List UInt8 × List UInt8)),
+  have hdec : ∀ (ms : List (List UInt8 × List UInt8)),
       (∀ pre' post' m p,
         ms = pre' ++ (m, p) :: post' →
         md.decodeOne (m ++ (post'.map Prod.fst).flatten) = some (p, (post'.map Prod.fst).flatten)) →
       decodeAllMembers md (ms.map Prod.fst).flatten = some (ms.map Prod.snd).flatten := by
-    intro _ ms
+    intro ms
     induction ms with
-    | nil =>
-        intro _
-        exact decodeAllMembers_nil md
+    | nil => intro _; exact decodeAllMembers_nil md
     | cons mp rest ih =>
-        intro hs
-        obtain ⟨m, p⟩ := mp
+        intro hs; obtain ⟨m, p⟩ := mp
         simp only [List.map_cons, List.flatten_cons]
-        have h1 := hs [] rest m p rfl
-        rw [decodeAllMembers_cons md m _ p h1]
-        have hrest := ih (fun pre' post' m' p' heq => by
-          have := hs ((m, p) :: pre') post' m' p' (by simp [heq])
-          exact this)
-        simp [hrest]
-  refine ⟨hdec [] members hstep, ?_, ?_⟩
+        rw [decodeAllMembers_cons md m _ p (hs [] rest m p rfl),
+            ih (fun pre' post' m' p' heq => hs ((m, p) :: pre') post' m' p' (by simp [heq]))]
+        simp
+  refine ⟨hdec members hstep, ?_, ?_⟩
   · have hcf := crc32_combine_fold (members.map Prod.snd)
-    rw [List.foldl_map] at hcf
-    exact congrArg Prod.fst hcf
+    rw [List.foldl_map] at hcf; exact congrArg Prod.fst hcf
   · have hif := isize_fold (members.map Prod.snd)
-    rw [List.foldl_map] at hif
-    exact hif
+    rw [List.foldl_map] at hif; exact hif
 
-/-- **Trailing garbage rejection.**
-    If `validMembers` parses cleanly down to `garbage` (where `garbage ≠ []` and
-    `md.decodeOne garbage = none`), then `decodeAllMembers` rejects the entire stream. -/
+theorem decodeAllMembers_rejects_truncated (md : MemberDecoder) (bs : List UInt8)
+    (hne : bs ≠ []) (hbad : md.decodeOne bs = none) :
+    decodeAllMembers md bs = none := by
+  cases bs with
+  | nil => exact absurd rfl hne
+  | cons _ _ => rw [decodeAllMembers]; split <;> simp_all
+
 theorem decodeAllMembers_rejects_trailing_garbage (md : MemberDecoder)
     (members : List (List UInt8 × List UInt8)) (garbage : List UInt8)
     (hgarbage_ne : garbage ≠ [])
@@ -515,36 +474,14 @@ theorem decodeAllMembers_rejects_trailing_garbage (md : MemberDecoder)
     decodeAllMembers md ((members.map Prod.fst).flatten ++ garbage) = none := by
   induction members with
   | nil =>
-      simp only [List.map_nil, List.flatten_nil, List.nil_append]
-      cases garbage with
-      | nil => exact absurd rfl hgarbage_ne
-      | cons b bs =>
-          rw [decodeAllMembers]
-          split
-          · rfl
-          · simp_all
+      simpa using decodeAllMembers_rejects_truncated md garbage hgarbage_ne hgarbage_bad
   | cons mp rest ih =>
       obtain ⟨m, p⟩ := mp
       simp only [List.map_cons, List.flatten_cons, List.append_assoc]
       have h1 := hstep [] rest m p rfl
       simp only [List.append_assoc] at h1
-      rw [decodeAllMembers_cons md m _ p h1]
-      have hrest := ih (fun pre' post' m' p' heq => by
-        exact hstep ((m, p) :: pre') post' m' p' (by simp [heq]))
-      simp [hrest]
-
-/-- **Truncated-stream rejection.**
-    Any non-empty stream that fails `md.decodeOne` (e.g., truncated header, block, or trailer)
-    is rejected cleanly with `none`. -/
-theorem decodeAllMembers_rejects_truncated (md : MemberDecoder) (bs : List UInt8)
-    (hne : bs ≠ []) (hbad : md.decodeOne bs = none) :
-    decodeAllMembers md bs = none := by
-  cases bs with
-  | nil => exact absurd rfl hne
-  | cons b rest =>
-      rw [decodeAllMembers]
-      split
-      · rfl
-      · simp_all
+      rw [decodeAllMembers_cons md m _ p h1,
+          ih (fun pre' post' m' p' heq => hstep ((m, p) :: pre') post' m' p' (by simp [heq]))]
+      simp
 
 end Upigz.StreamIntegrity

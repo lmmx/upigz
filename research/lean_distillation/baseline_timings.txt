@@ -1,0 +1,11 @@
+✔ [2/10] Built Upigz.StreamIntegrity (3.3s)
+✔ [3/10] Built Zip.Spec.LZ77 (5.3s)
+✔ [5/10] Built Upigz.Speculative (1.3s)
+✔ [6/10] Built Upigz.TokenReplay (6.8s)
+✔ [7/10] Built Upigz.Composition (8.2s)
+✔ [8/10] Built Upigz.BackwardPhi (3.4s)
+✔ [9/10] Built Upigz.RingLinear (5.1s)
+Build completed successfully (10 jobs).
+WALL_MS=21323
+no such file or directory (error code: 2)
+  file: ../research/lean_distillation/AuditEnv.lean

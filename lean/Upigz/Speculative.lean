@@ -176,4 +176,74 @@ theorem speculative_resolve (syms : List LZ77Symbol) (W : List UInt8) (hW : W.le
   them by differential testing (`spectest`) and byte-exact checks, not by proof.
 -/
 
+/-- `Sym.map` preserves identity. -/
+theorem Sym.map_id {α : Type} (s : Sym α) : Sym.map id s = s := by
+  cases s <;> rfl
+
+/-- `Sym.map` preserves composition. -/
+theorem Sym.map_comp {α β γ : Type} (g : β → γ) (f : α → β) (s : Sym α) :
+    Sym.map g (Sym.map f s) = Sym.map (g ∘ f) s := by
+  cases s <;> rfl
+
+/-- Invalid reference condition unfolds to `dist = 0 ∨ acc.length < dist`. -/
+theorem ref_invalid_iff (dist len : Nat) :
+    (dist == 0 || dist > len) = true ↔ dist = 0 ∨ len < dist := by
+  simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq]
+
+/-- Valid reference unfolds `resolve` to overlapping modular copy and continuation. -/
+theorem resolve_reference_valid {α : Type} [Inhabited α] (len dist : Nat)
+    (rest : List (Sym α)) (acc : List α) (hd0 : dist ≠ 0) (hdle : dist ≤ acc.length) :
+    resolve (.reference len dist :: rest) acc =
+      resolve rest (acc ++ List.ofFn fun (i : Fin len) => acc[acc.length - dist + i.val % dist]!) := by
+  have hnot : ¬ (dist == 0 || dist > acc.length) = true := by
+    rw [ref_invalid_iff]; exact fun h => h.elim hd0 (by omega)
+  simp only [resolve, hnot, Bool.false_eq_true, ↓reduceIte]
+
+/-- Invalid reference (`dist = 0` or `dist > acc.length`) fails immediately with `none`. -/
+theorem resolve_reference_none {α : Type} [Inhabited α] (len dist : Nat)
+    (rest : List (Sym α)) (acc : List α) (h : dist = 0 ∨ acc.length < dist) :
+    resolve (.reference len dist :: rest) acc = none := by
+  have hbad : (dist == 0 || dist > acc.length) = true := (ref_invalid_iff dist acc.length).mpr h
+  simp only [resolve, hbad, ↓reduceIte]
+
+/-- Successful `resolve` only extends the accumulator (`acc <+: out`). -/
+theorem resolve_extends {α : Type} [Inhabited α] :
+    ∀ (syms : List (Sym α)) (acc out : List α),
+      resolve syms acc = some out → acc <+: out
+  | [], acc, out, h => by simp [resolve] at h; subst h; exact List.prefix_refl _
+  | .literal b :: rest, acc, out, h => by
+      simp only [resolve] at h
+      exact (List.prefix_append _ _).trans (resolve_extends rest _ _ h)
+  | .endOfBlock :: _, acc, out, h => by simp [resolve] at h; subst h; exact List.prefix_refl _
+  | .reference len dist :: rest, acc, out, h => by
+      simp only [resolve] at h
+      split at h
+      · contradiction
+      · exact (List.prefix_append _ _).trans (resolve_extends rest _ _ h)
+
+/-- Successful `resolve` never shrinks the accumulator length. -/
+theorem resolve_length_ge {α : Type} [Inhabited α] (syms : List (Sym α)) (acc out : List α)
+    (h : resolve syms acc = some out) : acc.length ≤ out.length :=
+  (resolve_extends syms acc out h).length_le
+
+/-- Indexing into `P ++ W` at `P.length + k` reads `W[k]!`. -/
+theorem getElem!_append_add {α : Type} [Inhabited α] (P W : List α) (k : Nat) :
+    (P ++ W)[P.length + k]! = W[k]! := by
+  rw [List.getElem!_eq_getElem?_getD, List.getElem!_eq_getElem?_getD,
+    List.getElem?_append_right (by omega)]
+  congr 2; omega
+
+/-- An overlapping copy with `dist ≤ W.length` depends only on the suffix `W`, ignoring `P`. -/
+theorem copied_suffix_window {α : Type} [Inhabited α] (P W : List α) (len dist : Nat)
+    (hd : dist ≤ W.length) :
+    (List.ofFn fun (i : Fin len) =>
+      (P ++ W)[((P ++ W).length - dist) + (i.val % dist)]!)
+      = (List.ofFn fun (i : Fin len) => W[(W.length - dist) + (i.val % dist)]!) := by
+  apply List.ext_getElem (by simp)
+  intro i _ _
+  simp only [List.getElem_ofFn, List.length_append]
+  rw [show P.length + W.length - dist + (i % dist)
+        = P.length + (W.length - dist + (i % dist)) from by omega]
+  exact getElem!_append_add P W _
+
 end Upigz.Speculative

@@ -1,0 +1,142 @@
+{
+  "upigz": {
+    "summary": {
+      "modules": 6,
+      "total_lines": 4084,
+      "code_lines": 3275,
+      "non_blank_non_linecomment": 3752,
+      "theorems_public": 136,
+      "theorems_private": 36,
+      "theorems_total": 172,
+      "def_like": 102,
+      "distinct_mathlib_imports": [],
+      "distinct_mathlib_import_count": 0,
+      "flags": {}
+    },
+    "files": [
+      {
+        "path": "lean/Upigz/BackwardPhi.lean",
+        "total_lines": 520,
+        "code_lines": 407,
+        "non_blank_non_linecomment": 477,
+        "theorems_public": 15,
+        "theorems_private": 4,
+        "theorems_total": 19,
+        "def_like": 13,
+        "imports": [
+          "Zip.Spec.LZ77",
+          "Upigz.Speculative",
+          "Upigz.Composition"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/Composition.lean",
+        "total_lines": 1518,
+        "code_lines": 1260,
+        "non_blank_non_linecomment": 1412,
+        "theorems_public": 48,
+        "theorems_private": 13,
+        "theorems_total": 61,
+        "def_like": 32,
+        "imports": [
+          "Upigz.Speculative"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/RingLinear.lean",
+        "total_lines": 441,
+        "code_lines": 343,
+        "non_blank_non_linecomment": 404,
+        "theorems_public": 14,
+        "theorems_private": 5,
+        "theorems_total": 19,
+        "def_like": 9,
+        "imports": [
+          "Zip.Spec.LZ77",
+          "Upigz.Speculative",
+          "Upigz.Composition"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/Speculative.lean",
+        "total_lines": 179,
+        "code_lines": 99,
+        "non_blank_non_linecomment": 154,
+        "theorems_public": 6,
+        "theorems_private": 0,
+        "theorems_total": 6,
+        "def_like": 9,
+        "imports": [
+          "Zip.Spec.LZ77"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/StreamIntegrity.lean",
+        "total_lines": 550,
+        "code_lines": 413,
+        "non_blank_non_linecomment": 486,
+        "theorems_public": 36,
+        "theorems_private": 1,
+        "theorems_total": 37,
+        "def_like": 19,
+        "imports": [],
+        "mathlib_imports": [],
+        "flags": {}
+      },
+      {
+        "path": "lean/Upigz/TokenReplay.lean",
+        "total_lines": 876,
+        "code_lines": 753,
+        "non_blank_non_linecomment": 819,
+        "theorems_public": 17,
+        "theorems_private": 13,
+        "theorems_total": 30,
+        "def_like": 20,
+        "imports": [
+          "Zip.Spec.LZ77",
+          "Upigz.Speculative"
+        ],
+        "mathlib_imports": [],
+        "flags": {}
+      }
+    ]
+  },
+  "vendored_zip": {
+    "summary": {
+      "modules": 1,
+      "total_lines": 642,
+      "code_lines": 503,
+      "non_blank_non_linecomment": 596,
+      "theorems_public": 25,
+      "theorems_private": 7,
+      "theorems_total": 32,
+      "def_like": 6,
+      "distinct_mathlib_imports": [],
+      "distinct_mathlib_import_count": 0,
+      "flags": {}
+    },
+    "files": [
+      {
+        "path": "lean/Zip/Spec/LZ77.lean",
+        "total_lines": 642,
+        "code_lines": 503,
+        "non_blank_non_linecomment": 596,
+        "theorems_public": 25,
+        "theorems_private": 7,
+        "theorems_total": 32,
+        "def_like": 6,
+        "imports": [],
+        "mathlib_imports": [],
+        "flags": {}
+      }
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import Mathlib.Data.List.Induction
 import Zip.Spec.LZ77
 import Upigz.Speculative
 import Upigz.Composition
@@ -5,31 +6,18 @@ import Upigz.Composition
 /-!
 # Demand-driven backward `Φ_k` resolution (M3b / M3c)
 
-This file models demand-driven backward resolution over offset-indexed LZ77 commands
-and coarse checkpoint tables (`(cmdIdx, outPos)`), as used by M3b and M3c:
+Models demand-driven backward resolution over offset-indexed LZ77 commands and coarse
+checkpoint tables `(cmdIdx, outPos)`:
+* `remap_match_lt`: every valid match remap strictly decreases `pos`.
+* `traceBack_eq_forward` / `traceBack_phi_eq_extractWindow`: exactness against forward
+  execution and `extractWindow`.
+* `traceBack_eq_resolve` / `traceBack_short_history`: unified corollaries of
+  `traceBack_eq_resolve_init`.
+* `traceBack_skip_after` / `traceBack_jump_before_checkpoint` / `traceBack_checkpoint_jump`:
+  unified corollaries of `traceBack_take`.
 
-* An initial window of length `n` occupies virtual output coordinates `[0 .. n)`.
-  Each command `c : OffsetCmd` covers `[c.outStart .. c.outStart + c.outLen)`.
-* `traceBack` resolves any target position `pos` by scanning commands backwards:
-  * If `c.outStart ≤ pos < c.outStart + c.outLen`:
-    * `lits bs`: immediately returns `WindowSym.byte bs[pos - c.outStart]!`.
-    * `matchCmd len dist`: remaps `pos ↦ c.outStart - dist + (pos - c.outStart) % dist`
-      (exact modular overlap semantics!).
-  * If `pos < c.outStart`: skips `c` unchanged.
-  * When no earlier commands remain and `pos < n`: returns `init ⟨pos, _⟩`
-    (supporting both `initWindow n` and `shortInitWindow n k`!).
-
-Main theorems:
-* `remap_match_lt`: every valid match remap strictly decreases `pos` (in fact `< c.outStart ≤ pos`),
-  proving termination of position-driven backward jumps.
-* `traceBack_eq_forward`: for every valid command sequence and every `pos < out.length`,
-  `traceBack` returns the exact same `WindowSym n` as forward evaluation `execOffsetCmds`.
-* `traceBack_phi_eq_extractWindow`: evaluating `traceBack` at `[out.length - n .. out.length)`
-  equals the exact final `WindowMap n` produced by forward speculative decoding.
-* `traceBack_eq_resolve`: connecting `offsetCmdsOfSyms` directly to `Upigz.Speculative.resolve`.
-* `traceBack_skip_after` & `traceBack_checkpoint_jump`: jumping via a valid checkpoint
-  `(cmdIdx, outPos)` with `outPos ≤ pos` skips all commands with `outStart > pos` and produces
-  the exact same `WindowSym n`!
+Uses Mathlib's `List.reverseRecOn` (replacing bespoke `list_rev_ind`) and shared helpers from
+`Upigz.Speculative`. All proofs use standard Lean axioms only, with zero `sorry`.
 -/
 
 namespace Upigz.BackwardPhi
@@ -88,7 +76,7 @@ def execForward {n : Nat} : List (OffsetCmd) → List (WindowSym n) → Option (
   | c :: rest, acc => (stepForward acc c).bind (execForward rest)
 
 /-- Validity predicate: contiguous `outStart` offsets starting at `cursor`, with valid match
-    distances (`0 < dist ≤ cursor`, or optionally `dist ≤ n`). -/
+    distances (`0 < dist ≤ cursor`). -/
 def validCmds : Nat → List OffsetCmd → Prop
   | _, [] => True
   | cursor, c :: rest =>
@@ -114,28 +102,23 @@ theorem execForward_length {n : Nat} :
       | lits bs =>
           have hlen : (acc ++ bs.map WindowSym.byte).length = acc.length + c.outLen := by
             simp [OffsetCmd.outLen, hk]
-          have hrest' : validCmds (acc ++ bs.map WindowSym.byte).length rest := by
-            rw [hlen]; exact hrest
-          obtain ⟨out, hout, hlen_out⟩ := execForward_length rest (acc ++ bs.map WindowSym.byte) hrest'
+          obtain ⟨out, hout, hlen_out⟩ := execForward_length rest (acc ++ bs.map WindowSym.byte) (hlen ▸ hrest)
           exact ⟨out, by simpa using hout, by rw [hlen_out, hlen]⟩
       | matchCmd len dist =>
           have hkd : 0 < dist ∧ dist ≤ acc.length := by rwa [hk] at hkind
           have hnot : ¬ (dist == 0 || dist > acc.length) = true := by
-            simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, not_or, Nat.not_lt]
-            exact ⟨by omega, hkd.2⟩
+            rw [ref_invalid_iff]; exact fun h => h.elim (by omega) (by omega)
           simp only [hnot, Bool.false_eq_true, ↓reduceIte, Option.bind_some]
           let copied := List.ofFn fun (i : Fin len) => acc[acc.length - dist + i.val % dist]!
           have hlen : (acc ++ copied).length = acc.length + c.outLen := by
             simp [copied, OffsetCmd.outLen, hk]
-          have hrest' : validCmds (acc ++ copied).length rest := by
-            rw [hlen]; exact hrest
-          obtain ⟨out, hout, hlen_out⟩ := execForward_length rest (acc ++ copied) hrest'
+          obtain ⟨out, hout, hlen_out⟩ := execForward_length rest (acc ++ copied) (hlen ▸ hrest)
           exact ⟨out, hout, by rw [hlen_out, hlen]⟩
 
 theorem execForward_append {n : Nat} :
     ∀ (a b : List OffsetCmd) (acc : List (WindowSym n)),
       execForward (a ++ b) acc = (execForward a acc).bind (execForward b)
-  | [], b, acc => by simp [execForward]
+  | [], _, _ => by simp [execForward]
   | c :: cs, b, acc => by
       simp only [List.cons_append, execForward]
       cases stepForward acc c with
@@ -151,12 +134,24 @@ theorem stepForward_extends {n : Nat} (acc acc' : List (WindowSym n)) (c : Offse
   | lits bs =>
       simp only [hk, Option.some.injEq] at hstep
       exact ⟨bs.map WindowSym.byte, hstep.symm⟩
-  | matchCmd len dist =>
+  | matchCmd _ _ =>
       simp only [hk] at hstep
       split at hstep
       · contradiction
-      · simp only [Option.some.injEq] at hstep
-        exact ⟨_, hstep.symm⟩
+      · simp only [Option.some.injEq] at hstep; exact ⟨_, hstep.symm⟩
+
+private theorem execForward_extends {n : Nat} :
+    ∀ (cmds : List OffsetCmd) (acc out : List (WindowSym n)),
+      execForward cmds acc = some out → acc <+: out
+  | [], acc, out, h => by simp [execForward] at h; subst h; exact List.prefix_refl _
+  | c :: rest, acc, out, h => by
+      simp only [execForward] at h
+      cases hstep : stepForward acc c with
+      | none => rw [hstep] at h; contradiction
+      | some acc' =>
+          rw [hstep, Option.bind_some] at h
+          obtain ⟨suf, rfl⟩ := stepForward_extends acc acc' c hstep
+          exact (List.prefix_append _ _).trans (execForward_extends rest _ out h)
 
 theorem stepForward_getElem_lt {n : Nat} (acc acc' : List (WindowSym n)) (c : OffsetCmd)
     (hstep : stepForward acc c = some acc') (pos : Nat) (hlt : pos < acc.length) :
@@ -165,27 +160,17 @@ theorem stepForward_getElem_lt {n : Nat} (acc acc' : List (WindowSym n)) (c : Of
   rw [getElem!_pos (acc ++ suf) pos (by rw [List.length_append]; omega),
     getElem!_pos acc pos hlt, List.getElem_append_left hlt]
 
-theorem execForward_getElem_lt {n : Nat} :
-    ∀ (cmds : List OffsetCmd) (acc out : List (WindowSym n)),
-      execForward cmds acc = some out →
-      ∀ pos, pos < acc.length → out[pos]! = acc[pos]!
-  | [], acc, out, h, pos, _ => by simp [execForward] at h; subst h; rfl
-  | c :: rest, acc, out, h, pos, hlt => by
-      simp only [execForward] at h
-      cases hstep : stepForward acc c with
-      | none => rw [hstep] at h; contradiction
-      | some acc' =>
-          rw [hstep] at h
-          simp only [Option.bind_some] at h
-          obtain ⟨suf, hacc'⟩ := stepForward_extends acc acc' c hstep
-          have hlen_le : acc.length ≤ acc'.length := by rw [hacc', List.length_append]; omega
-          rw [execForward_getElem_lt rest acc' out h pos (by omega)]
-          exact stepForward_getElem_lt acc acc' c hstep pos hlt
+theorem execForward_getElem_lt {n : Nat} (cmds : List OffsetCmd) (acc out : List (WindowSym n))
+    (h : execForward cmds acc = some out) (pos : Nat) (hlt : pos < acc.length) :
+    out[pos]! = acc[pos]! := by
+  obtain ⟨suf, rfl⟩ := execForward_extends cmds acc out h
+  rw [getElem!_pos (acc ++ suf) pos (by rw [List.length_append]; omega),
+    getElem!_pos acc pos hlt, List.getElem_append_left hlt]
 
 /-! ## Demand-driven backward tracing -/
 
-/-- Trace `pos` backwards through a reversed command list (`revCmds` has the latest command
-    at the head). Returns `init[pos]!` once all commands are skipped/exhausted. -/
+/-- Trace `pos` backwards through a reversed command list. Note (Pass A finding #7): `.bot`
+    conflates short-history absent slots with invalid-distance / out-of-range errors. -/
 def traceBackRev {n : Nat} (init : List (WindowSym n)) : List OffsetCmd → Nat → WindowSym n
   | [], pos => init[pos]!
   | c :: rest, pos =>
@@ -205,132 +190,87 @@ def traceBack {n : Nat} (init : List (WindowSym n)) (cmds : List OffsetCmd) (pos
     WindowSym n :=
   traceBackRev init cmds.reverse pos
 
-private theorem list_rev_ind {α : Type} {motive : List α → Prop}
-    (nil : motive [])
-    (snoc : ∀ (xs : List α) (x : α), motive xs → motive (xs ++ [x])) :
-    ∀ l, motive l := by
-  intro l
-  have hrev : ∀ (r : List α), motive r.reverse := by
-    intro r
-    induction r with
-    | nil => exact nil
-    | cons x xs ih =>
-        rw [List.reverse_cons]
-        exact snoc xs.reverse x ih
-  simpa using hrev l.reverse
+private theorem validCmds_split :
+    ∀ (cursor : Nat) (a b : List OffsetCmd),
+      validCmds cursor (a ++ b) →
+      validCmds cursor a ∧ validCmds (outEnd cursor a) b
+  | _, [], _, h => ⟨trivial, h⟩
+  | cursor, x :: xs, b, ⟨h1, h2, h3⟩ => by
+      obtain ⟨ha, hb⟩ := validCmds_split (cursor + x.outLen) xs b h3
+      exact ⟨⟨h1, h2, ha⟩, hb⟩
 
-private theorem validCmds_snoc :
-    ∀ (cur : Nat) (cs : List OffsetCmd) (c : OffsetCmd),
-      validCmds cur (cs ++ [c]) →
-      validCmds cur cs ∧
-      c.outStart = outEnd cur cs ∧
-      (match c.kind with
-       | .lits _ => True
-       | .matchCmd _ dist => 0 < dist ∧ dist ≤ outEnd cur cs)
-  | cur, [], c, h => by simpa [validCmds, outEnd] using h
-  | cur, x :: xs, c, h => by
-      simp only [List.cons_append, validCmds, outEnd] at h ⊢
-      obtain ⟨h1, h2, h3⟩ := h
-      obtain ⟨ha, hb, hc⟩ := validCmds_snoc (cur + x.outLen) xs c h3
-      exact ⟨⟨h1, h2, ha⟩, hb, hc⟩
-
-/-- **Exactness Theorem (`traceBack_eq_forward`).**
-    For any valid command list `cmds` starting from `init` and any index `pos < out.length`,
-    `traceBack init cmds pos` equals `out[pos]!`, the exact output of forward speculative
-    execution. -/
+/-- **Exactness Theorem (`traceBack_eq_forward`).** Uses Mathlib's `List.reverseRecOn` and
+    `validCmds_split` (eliminating bespoke `list_rev_ind` and `validCmds_snoc`). -/
 theorem traceBack_eq_forward {n : Nat} (init : List (WindowSym n)) (cmds : List OffsetCmd)
     (hvalid : validCmds init.length cmds) :
     ∀ out, execForward cmds init = some out →
       ∀ pos, pos < out.length → traceBack init cmds pos = out[pos]! := by
-  have haux : ∀ (prefixCmds : List OffsetCmd),
-      ∀ (acc : List (WindowSym n)),
+  have haux : ∀ (prefixCmds : List OffsetCmd) (acc : List (WindowSym n)),
       validCmds init.length prefixCmds →
       execForward prefixCmds init = some acc →
       ∀ pos, pos < acc.length → traceBackRev init prefixCmds.reverse pos = acc[pos]! := by
     intro prefixCmds
-    refine list_rev_ind (motive := fun prefixCmds =>
-      ∀ (acc : List (WindowSym n)),
-      validCmds init.length prefixCmds →
-      execForward prefixCmds init = some acc →
-      ∀ pos, pos < acc.length → traceBackRev init prefixCmds.reverse pos = acc[pos]!) ?_ ?_ prefixCmds
+    refine List.reverseRecOn prefixCmds ?_ ?_
     · intro acc _ hex pos _
-      simp [execForward] at hex
-      subst hex
-      simp [traceBackRev]
+      simp [execForward] at hex; subst hex; simp [traceBackRev]
     · intro cs c ih acc hval hex pos hpos
-      have hval_split := validCmds_snoc init.length cs c hval
-      obtain ⟨accPrev, hexPrev, hlenPrev⟩ := execForward_length cs init hval_split.1
+      obtain ⟨hval_cs, hval_c, hkind_c, _⟩ := validCmds_split init.length cs [c] hval
+      obtain ⟨accPrev, hexPrev, hlenPrev⟩ := execForward_length cs init hval_cs
       rw [execForward_append, hexPrev, Option.bind_some] at hex
       simp only [execForward] at hex
       cases hstep : stepForward accPrev c with
       | none => rw [hstep] at hex; contradiction
       | some acc' =>
-          rw [hstep] at hex
-          simp only [Option.bind_some, Option.some.injEq] at hex
-          subst hex
-          have hstart_eq : c.outStart = accPrev.length := by rw [hval_split.2.1, hlenPrev]
+          rw [hstep, Option.bind_some, Option.some.injEq] at hex; subst hex
+          have hstart_eq : c.outStart = accPrev.length := by rw [hval_c, hlenPrev]
           rw [List.reverse_append, List.reverse_singleton, List.singleton_append]
           simp only [traceBackRev]
           by_cases hlt : pos < c.outStart
           · simp only [hlt, ↓reduceIte]
             have hpos_prev : pos < accPrev.length := by omega
-            rw [ih accPrev hval_split.1 hexPrev pos hpos_prev]
+            rw [ih accPrev hval_cs hexPrev pos hpos_prev]
             exact (stepForward_getElem_lt accPrev acc' c hstep pos hpos_prev).symm
           · simp only [hlt, ↓reduceIte]
             unfold stepForward at hstep
             cases hk : c.kind with
             | lits bs =>
-                simp only [hk, Option.some.injEq] at hstep
-                subst hstep
+                simp only [hk, Option.some.injEq] at hstep; subst hstep
                 have hlen_c : c.outLen = bs.length := by simp [OffsetCmd.outLen, hk]
                 have hwin : pos < c.outStart + c.outLen := by
-                  rw [List.length_append, List.length_map] at hpos
-                  omega
+                  rw [List.length_append, List.length_map] at hpos; omega
                 simp only [hwin, ↓reduceIte]
                 rw [getElem!_pos (accPrev ++ bs.map WindowSym.byte) pos hpos,
-                  List.getElem_append_right (by omega),
-                  List.getElem_map, getElem!_pos bs (pos - c.outStart) (by
-                    rw [hlen_c] at hwin; omega)]
+                  List.getElem_append_right (by omega), List.getElem_map,
+                  getElem!_pos bs (pos - c.outStart) (by omega)]
                 congr 1; simp [hstart_eq]
             | matchCmd len dist =>
                 simp only [hk] at hstep
-                have hkind : 0 < dist ∧ dist ≤ outEnd init.length cs := by
-                  have := hval_split.2.2; rwa [hk] at this
+                have hkind : 0 < dist ∧ dist ≤ outEnd init.length cs := by rwa [hk] at hkind_c
                 have hnot : ¬ (dist == 0 || dist > accPrev.length) = true := by
-                  simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, not_or, Nat.not_lt]
-                  exact ⟨by omega, by omega⟩
+                  rw [ref_invalid_iff]; exact fun h => h.elim (by omega) (by omega)
                 have hnot_c : ¬ (dist == 0 || dist > c.outStart) = true := by rwa [hstart_eq]
-                rw [ite_eq_right hnot] at hstep
-                simp only [Option.some.injEq] at hstep
-                subst hstep
+                rw [ite_eq_right hnot, Option.some.injEq] at hstep; subst hstep
                 have hlen_c : c.outLen = len := by simp [OffsetCmd.outLen, hk]
                 have hwin : pos < c.outStart + c.outLen := by
-                  rw [List.length_append, List.length_ofFn] at hpos
-                  omega
+                  rw [List.length_append, List.length_ofFn] at hpos; omega
                 simp only [hwin, ↓reduceIte, hnot_c, Bool.false_eq_true]
                 have hsrc_lt : remapMatch c.outStart dist pos < accPrev.length := by
                   rw [← hstart_eq]
                   exact (remap_match_lt c.outStart dist pos (by omega) hkind.1 (by omega)).1
-                rw [ih accPrev hval_split.1 hexPrev _ hsrc_lt]
-                rw [getElem!_pos (accPrev ++ List.ofFn fun (i : Fin len) =>
-                    accPrev[accPrev.length - dist + i.val % dist]!) pos hpos,
-                  List.getElem_append_right (by omega),
-                  List.getElem_ofFn]
-                unfold remapMatch
-                rw [hstart_eq]
+                rw [ih accPrev hval_cs hexPrev _ hsrc_lt,
+                  getElem!_pos _ pos hpos, List.getElem_append_right (by omega), List.getElem_ofFn]
+                unfold remapMatch; rw [hstart_eq]
   intro out hex pos hpos
   exact haux cmds out hvalid hex pos hpos
 
-/-- Corollary: evaluating `traceBack` at the final `n` positions equals the exact
-    `extractWindow` `WindowMap n` from forward speculative decoding. -/
+/-- Corollary: evaluating `traceBack` at the final `n` positions equals `extractWindow`. -/
 theorem traceBack_phi_eq_extractWindow {n : Nat} (init : List (WindowSym n))
     (cmds : List OffsetCmd) (hvalid : validCmds init.length cmds)
     (out : List (WindowSym n)) (hex : execForward cmds init = some out)
     (hn : n ≤ out.length) (j : Fin n) :
     traceBack init cmds (out.length - n + j.val) = (extractWindow out hn).slot j := by
   have hpos : out.length - n + j.val < out.length := by omega
-  rw [traceBack_eq_forward init cmds hvalid out hex _ hpos]
-  rw [getElem!_pos out _ hpos]
+  rw [traceBack_eq_forward init cmds hvalid out hex _ hpos, getElem!_pos out _ hpos]
   rfl
 
 /-! ## Connecting `OffsetCmd` directly to `List LZ77Symbol` and `resolve` -/
@@ -347,8 +287,8 @@ def offsetCmdsOfSyms (cursor : Nat) : List LZ77Symbol → List OffsetCmd
 theorem execForward_offsetCmdsOfSyms {n : Nat} :
     ∀ (syms : List LZ77Symbol) (acc : List (WindowSym n)),
       execForward (offsetCmdsOfSyms acc.length syms) acc = resolve (liftSyms n syms) acc
-  | [], acc => rfl
-  | .endOfBlock :: _, acc => rfl
+  | [], _ => rfl
+  | .endOfBlock :: _, _ => rfl
   | .literal b :: rest, acc => by
       simp only [offsetCmdsOfSyms, execForward, stepForward,
         Option.bind_some, liftSyms, List.map_cons, ofLZ77, Sym.map, resolve]
@@ -374,13 +314,24 @@ theorem validCmds_offsetCmdsOfSyms :
   | _, .endOfBlock :: _, _ => trivial
   | cursor, .literal _ :: rest, h => by
       simp only [offsetCmdsOfSyms, validCmds, OffsetCmd.outLen, List.length_singleton]
-      exact ⟨trivial, trivial, validCmds_offsetCmdsOfSyms (cursor + 1) rest (fun l d hm => by
-        have := h l d (List.mem_cons_of_mem _ hm); omega)⟩
+      exact ⟨trivial, trivial, validCmds_offsetCmdsOfSyms (cursor + 1) rest
+        (fun l d hm => by have := h l d (List.mem_cons_of_mem _ hm); omega)⟩
   | cursor, .reference len dist :: rest, h => by
       simp only [offsetCmdsOfSyms, validCmds, OffsetCmd.outLen]
-      refine ⟨trivial, h len dist List.mem_cons_self, ?_⟩
-      exact validCmds_offsetCmdsOfSyms (cursor + len) rest (fun l d hm => by
-        have := h l d (List.mem_cons_of_mem _ hm); omega)
+      exact ⟨trivial, h len dist List.mem_cons_self, validCmds_offsetCmdsOfSyms (cursor + len) rest
+        (fun l d hm => by have := h l d (List.mem_cons_of_mem _ hm); omega)⟩
+
+/-- Shared `resolve` bridge for any `n`-element initial window (`initWindow n` or `shortInitWindow n k`). -/
+private theorem traceBack_eq_resolve_init {n : Nat} (init : List (WindowSym n)) (hlen : init.length = n)
+    (syms : List LZ77Symbol)
+    (hdist : ∀ len dist, .reference len dist ∈ syms → 0 < dist ∧ dist ≤ n)
+    (out : List (WindowSym n)) (hres : resolve (liftSyms n syms) init = some out)
+    (pos : Nat) (hpos : pos < out.length) :
+    traceBack init (offsetCmdsOfSyms n syms) pos = out[pos]! :=
+  traceBack_eq_forward init (offsetCmdsOfSyms n syms)
+    (by rw [hlen]; exact validCmds_offsetCmdsOfSyms n syms hdist) out
+    (by have h := execForward_offsetCmdsOfSyms (n := n) syms init; rwa [hlen, hres] at h)
+    pos hpos
 
 /-- **Exactness against `Upigz.Speculative.resolve`.** -/
 theorem traceBack_eq_resolve {n : Nat} (syms : List LZ77Symbol)
@@ -388,36 +339,17 @@ theorem traceBack_eq_resolve {n : Nat} (syms : List LZ77Symbol)
     (out : List (WindowSym n))
     (hres : resolve (liftSyms n syms) (initWindow n) = some out)
     (pos : Nat) (hpos : pos < out.length) :
-    traceBack (initWindow n) (offsetCmdsOfSyms n syms) pos = out[pos]! := by
-  have hlen : (initWindow n).length = n := by simp [initWindow]
-  have hval : validCmds (initWindow n).length (offsetCmdsOfSyms n syms) := by
-    rw [hlen]; exact validCmds_offsetCmdsOfSyms n syms hdist
-  have hex : execForward (offsetCmdsOfSyms n syms) (initWindow n) = some out := by
-    have h1 := execForward_offsetCmdsOfSyms (n := n) syms (initWindow n)
-    rw [hlen] at h1
-    rw [h1]
-    exact hres
-  exact traceBack_eq_forward (initWindow n) (offsetCmdsOfSyms n syms) hval out hex pos hpos
+    traceBack (initWindow n) (offsetCmdsOfSyms n syms) pos = out[pos]! :=
+  traceBack_eq_resolve_init (initWindow n) (by simp) syms hdist out hres pos hpos
 
-/-- Short-history corollary (`shortInitWindow n k`): positions `< n - k` return `.bot`,
-    positions in `[n - k .. n)` return `.ref w`, and literals return `.byte b`. -/
+/-- Short-history corollary (`shortInitWindow n k`). -/
 theorem traceBack_short_history {n k : Nat} (hk : k ≤ n) (syms : List LZ77Symbol)
     (hdist : ∀ len dist, .reference len dist ∈ syms → 0 < dist ∧ dist ≤ n)
     (out : List (WindowSym n))
     (hres : resolve (liftSyms n syms) (shortInitWindow n k hk) = some out)
     (pos : Nat) (hpos : pos < out.length) :
-    traceBack (shortInitWindow n k hk) (offsetCmdsOfSyms n syms) pos = out[pos]! := by
-  have hlen : (shortInitWindow n k hk).length = n := by
-    simp [shortInitWindow]
-    omega
-  have hval : validCmds (shortInitWindow n k hk).length (offsetCmdsOfSyms n syms) := by
-    rw [hlen]; exact validCmds_offsetCmdsOfSyms n syms hdist
-  have hex : execForward (offsetCmdsOfSyms n syms) (shortInitWindow n k hk) = some out := by
-    have h1 := execForward_offsetCmdsOfSyms (n := n) syms (shortInitWindow n k hk)
-    rw [hlen] at h1
-    rw [h1]
-    exact hres
-  exact traceBack_eq_forward (shortInitWindow n k hk) (offsetCmdsOfSyms n syms) hval out hex pos hpos
+    traceBack (shortInitWindow n k hk) (offsetCmdsOfSyms n syms) pos = out[pos]! :=
+  traceBack_eq_resolve_init (shortInitWindow n k hk) (by simp) syms hdist out hres pos hpos
 
 /-! ## Checkpoint Jump Soundness (M3c) -/
 
@@ -438,83 +370,56 @@ theorem traceBack_skip_after {n : Nat} (init : List (WindowSym n))
     (before after : List OffsetCmd) (pos : Nat)
     (hafter : ∀ c ∈ after, pos < c.outStart) :
     traceBack init (before ++ after) pos = traceBack init before pos := by
-  unfold traceBack
-  rw [List.reverse_append]
-  have hrev : ∀ c ∈ after.reverse, pos < c.outStart := fun c hc =>
-    hafter c (List.mem_reverse.mp hc)
+  unfold traceBack; rw [List.reverse_append]
+  have hrev : ∀ c ∈ after.reverse, pos < c.outStart := fun c hc => hafter c (List.mem_reverse.mp hc)
   generalize after.reverse = rAfter at hrev
   induction rAfter with
   | nil => simp
   | cons c cs ih =>
-      have hlt : pos < c.outStart := hrev c List.mem_cons_self
-      simp only [List.cons_append, traceBackRev, hlt, ↓reduceIte]
+      simp only [List.cons_append, traceBackRev, hrev c List.mem_cons_self, ↓reduceIte]
       exact ih (fun c' hc' => hrev c' (List.mem_cons_of_mem _ hc'))
 
-/-- Every command after index `k` in a valid command list has `outStart ≥ outEnd initLen (cmds.take k)`. -/
 private theorem validCmds_drop_outStart_ge :
     ∀ (cursor : Nat) (cmds : List OffsetCmd),
-      validCmds cursor cmds →
-      ∀ c ∈ cmds, cursor ≤ c.outStart
+      validCmds cursor cmds → ∀ c ∈ cmds, cursor ≤ c.outStart
   | _, [], _, _, h => nomatch h
   | cursor, x :: xs, ⟨hstart, _, hrest⟩, c, hc => by
       rcases List.mem_cons.mp hc with rfl | hmem
       · omega
-      · have := validCmds_drop_outStart_ge (cursor + x.outLen) xs hrest c hmem
-        omega
+      · have := validCmds_drop_outStart_ge (cursor + x.outLen) xs hrest c hmem; omega
 
-private theorem validCmds_split :
-    ∀ (cursor : Nat) (a b : List OffsetCmd),
-      validCmds cursor (a ++ b) →
-      validCmds cursor a ∧ validCmds (outEnd cursor a) b
-  | _, [], b, h => ⟨trivial, h⟩
-  | cursor, x :: xs, b, ⟨h1, h2, h3⟩ => by
-      obtain ⟨ha, hb⟩ := validCmds_split (cursor + x.outLen) xs b h3
-      exact ⟨⟨h1, h2, ha⟩, hb⟩
+/-- **Prefix-truncation invariance (`traceBack_take`):** exact mathematical statement behind both
+    checkpoint jump theorems (addresses Pass A finding #2). -/
+theorem traceBack_take {n : Nat} (init : List (WindowSym n)) (cmds : List OffsetCmd) (k pos : Nat)
+    (hvalid : validCmds init.length cmds) (hcover : pos < outEnd init.length (cmds.take k)) :
+    traceBack init cmds pos = traceBack init (cmds.take k) pos := by
+  have hsplit := (List.take_append_drop k cmds).symm
+  rw [show traceBack init cmds pos = traceBack init (cmds.take k ++ cmds.drop k) pos
+        from congrArg (fun l => traceBack init l pos) hsplit]
+  apply traceBack_skip_after
+  have hdrop_val := (validCmds_split init.length (cmds.take k) (cmds.drop k) (hsplit ▸ hvalid)).2
+  intro c hc
+  exact Nat.lt_of_lt_of_le hcover (validCmds_drop_outStart_ge _ _ hdrop_val c hc)
 
-/-- **Checkpoint Jump Soundness (direct backward jump).**
-    If `cp` is a valid checkpoint for `cmds` with `pos < cp.outPos`, then jumping directly
-    to `cmds.take cp.cmdIdx` skips all commands at or after `cp.cmdIdx` and yields the exact
-    same `WindowSym n` as tracing the entire command list. -/
+/-- **Checkpoint Jump Soundness (direct backward jump).** -/
 theorem traceBack_jump_before_checkpoint {n : Nat} (init : List (WindowSym n))
     (cmds : List OffsetCmd) (cp : Checkpoint) (pos : Nat)
     (hvalid : validCmds init.length cmds)
     (hcp : cp.validFor init.length cmds)
     (hpos : pos < cp.outPos) :
-    traceBack init cmds pos = traceBack init (cmds.take cp.cmdIdx) pos := by
-  have hsplit := (List.take_append_drop cp.cmdIdx cmds).symm
-  rw [show traceBack init cmds pos
-        = traceBack init (cmds.take cp.cmdIdx ++ cmds.drop cp.cmdIdx) pos
-        from congrArg (fun l => traceBack init l pos) hsplit]
-  apply traceBack_skip_after
-  have hdrop_val : validCmds (outEnd init.length (cmds.take cp.cmdIdx)) (cmds.drop cp.cmdIdx) :=
-    (validCmds_split init.length (cmds.take cp.cmdIdx) (cmds.drop cp.cmdIdx) (hsplit ▸ hvalid)).2
-  intro c hc
-  have hge := validCmds_drop_outStart_ge _ _ hdrop_val c hc
-  have : cp.outPos ≤ c.outStart := hcp.2 ▸ hge
-  omega
+    traceBack init cmds pos = traceBack init (cmds.take cp.cmdIdx) pos :=
+  traceBack_take init cmds cp.cmdIdx pos hvalid (hcp.2 ▸ hpos)
 
 /-- **Checkpoint Jump Soundness (M3c forward-from-checkpoint + backward jump).**
-    Given a valid checkpoint `cp` with `cp.outPos ≤ pos`, scanning forward from `cp.cmdIdx`
-    to find the command at index `j` (`cp.cmdIdx ≤ j < cmds.length`) whose `outStart ≤ pos`
-    and whose successor starts strictly after `pos` (so all commands in `cmds.drop (j + 1)`
-    have `outStart > pos`), then tracing backwards from `cmds.take (j + 1)` produces the
-    exact same `WindowSym n` as full `traceBack init cmds pos`! -/
+    Note (Pass A finding #2): `_hcp`, `_hj_ge`, `_hj_lt` are retained for frozen-signature
+    compatibility; the conclusion follows directly from `traceBack_take`. -/
 theorem traceBack_checkpoint_jump {n : Nat} (init : List (WindowSym n))
     (cmds : List OffsetCmd) (cp : Checkpoint) (j pos : Nat)
     (hvalid : validCmds init.length cmds)
     (_hcp : cp.validFor init.length cmds)
     (_hj_ge : cp.cmdIdx ≤ j) (_hj_lt : j < cmds.length)
     (hcover : pos < outEnd init.length (cmds.take (j + 1))) :
-    traceBack init cmds pos = traceBack init (cmds.take (j + 1)) pos := by
-  have hsplit := (List.take_append_drop (j + 1) cmds).symm
-  rw [show traceBack init cmds pos
-        = traceBack init (cmds.take (j + 1) ++ cmds.drop (j + 1)) pos
-        from congrArg (fun l => traceBack init l pos) hsplit]
-  apply traceBack_skip_after
-  have hdrop_val : validCmds (outEnd init.length (cmds.take (j + 1))) (cmds.drop (j + 1)) :=
-    (validCmds_split init.length (cmds.take (j + 1)) (cmds.drop (j + 1)) (hsplit ▸ hvalid)).2
-  intro c hc
-  have hge := validCmds_drop_outStart_ge _ _ hdrop_val c hc
-  omega
+    traceBack init cmds pos = traceBack init (cmds.take (j + 1)) pos :=
+  traceBack_take init cmds (j + 1) pos hvalid hcover
 
 end Upigz.BackwardPhi
