@@ -6,6 +6,15 @@ pick scenarios. The [data](../evidence/v5/readback/attribution.json)
 retain the slices, including the entire invalid stored route and a
 separate result excluding it.
 
+**Limit on the VM results.** A [separate control](CLOCK_RESULTS.md)
+varied CPU clock reads around a fixed loop. Reported process CPU
+changed substantially with little change in wall time. A reporting
+error in U changes both work and concurrency terms, leaving their
+sum unchanged. The individual VM terms below describe the reported
+counter. They cannot establish the true division of costs. The i9
+counter has no equivalent independent check here. See the
+[wall-only contrasts](WALL_ONLY.md) for a check independent of U.
+
 ## Wall time
 
 Let X and Y be predicted and measured API walls, B modeled busy slot
@@ -57,12 +66,12 @@ absolute errors. W6 counts endpoint positions, preserving each opponent.
   concurrency contributions on W3 4 KiB calls (14.60 and 14.44). Their
   work contributions differ sharply (19.08 and 7.48). M0's streaming
   work mean of −0.28 conceals a median absolute contribution of 16.10.
-* **Most of the fresh VM gap appears when scheduling multiple threads.**
+* **The fresh VM gap grows at four threads.**
   On the 36 single-thread fresh calls the shortfall is 4.10 points,
   of which 0.04 comes from concurrency. For 78 four-thread calls the
   −10.42 work contribution offsets part of the 33.64 concurrency
-  contribution. A universal increase to the service price would
-  aggravate one of those errors.
+  contribution. Only their sum, 23.22 points, is independent of
+  the process clock. The sets of arms differ between thread counts.
 
 ## Ratios
 
@@ -93,8 +102,8 @@ Of 140 measured-close VM ratios, 110 have work and concurrency terms
 of opposite sign. On the two erroneous calls, both for `test5-noise`
 W6 256 versus 1,024 KiB, the terms reinforce. They contribute 21.58
 and 25.19 in the default layout, 21.62 and 27.84 with JCC alignment.
-Neither changing only the scheduling explanation nor changing only
-the work explanation accounts for the full error.
+The sums are robust to process CPU reporting error. A different
+reading could redistribute the entire split between the two terms.
 
 ## Replay
 

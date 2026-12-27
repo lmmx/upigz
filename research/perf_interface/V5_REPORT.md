@@ -5,7 +5,9 @@ failed on the primary i9 panel (27.12%), the W6 archive (22.30%) and
 six new VM inputs (15.59%). V5 usually gets the sign right when it
 chooses. It abstained on **every comparison it forecast within a factor
 of 1.10 of parity**. The evidence does not justify using it to choose
-among close W3, W5 and W6 implementations.
+among close W3, W5 and W6 implementations. The two supplementary
+VM panels on familiar inputs did clear the wall target (10.04% and
+10.23%). All their measured-close comparisons were abstentions.
 
 The isolated branch is `research/cfar-v5-cp11`, from
 [`6ca48382`](https://github.com/lmmx/upigz/commit/6ca483827a44195061bdb454105453ff86fd1160).
@@ -17,7 +19,8 @@ No i9 run was dispatched. No queue entry, tag or production change was made.
 
 [Replay instructions](v5/README.md#checking-the-published-results) ·
 [Cost derivation](v5/COSTS.md) · [All rankings](v5/RANKING.md) ·
-[Measured rows](evidence/v5/readback/README.md)
+[Matched transfer](v5/TRANSFER.md) · [Measured rows](evidence/v5/readback/README.md) ·
+[Scorecard](evidence/v5/readback/scorecard.json)
 
 ## What passed offline
 
@@ -76,6 +79,12 @@ These counts test the software only.
   The 316 VM, 288 primary W3 and 486 W6 exactness checks agree with
   the output identities. W6 route, chunk, recovery and direct C0 checks
   found no mismatch. A/A copies never enter accuracy scores.
+* **Further VM tests on familiar inputs.** A [matched W3 run](evidence/v5/matched_w3/)
+  and a [W3/W5/W6 run](evidence/v5/matched_waves/) add 1,728 and
+  2,112 processes. Both completed in a separate session after a
+  workspace disconnect. No partial attempt was scored. All 248 output
+  checks passed. These studies measure transfer and repeatability.
+  Keep them separate from the six new inputs.
 
 ## Wall accuracy
 
@@ -188,8 +197,10 @@ CPU per API wall. It locates errors without identifying a unique cause.
    [allocator sensitivity](v5/QUALIFICATION.md#one-wrong-configuration-counted-twice).
 2. **Scheduling.** The new VM median absolute wall error rises from
    5.57% at one thread to 21.23% at four, with different arm mixes.
-   On four-thread fresh calls, work contributes −10.42 points and
-   concurrency +33.64. The [placement controls](v5/PLACEMENT_RESULTS.md)
+   The [clock control](v5/CLOCK_RESULTS.md) shows that process CPU
+   can depend on whether workers sample a CPU clock before exit.
+   The VM work and concurrency terms cannot establish how much of
+   this miss comes from scheduling. The [i9 placement controls](v5/PLACEMENT_RESULTS.md)
    show a W3 case with ten useful chunks where twenty workers lose
    despite a predicted tie. Idle workers awakened to check queues
    are a candidate for missing work.
@@ -201,18 +212,38 @@ CPU per API wall. It locates errors without identifying a unique cause.
    median signed forecast error remains around −21%. The [batch and
    thermal sensitivity check](v5/STABILITY.md) found no called sign
    change from omitting any one marked physical batch.
+4. **Machine transfer.** On the [same 160 W3 wall positions](v5/TRANSFER.md)
+   at one and four threads, median error rises from 10.04% [8.83, 10.94]
+   on the VM to 24.93% on the i9. Both the local forecast and the
+   predicted i9 / VM time ratio are too low on every row. Even with
+   one thread the transfer error is 19.05% on M0 and 7.59% on M3a.
+5. **Scaling on fresh output.** The [elapsed-time comparison](v5/WALL_ONLY.md)
+   shows a split at ten i9 threads. Relative to t1, streaming speeds
+   up 3.85× versus 3.58× predicted. Fresh THP calls speed up 3.58×
+   versus 4.27× predicted. The fresh gap is present before release.
 
-The supplementary VM runs on familiar inputs, `matched_w3` and
-`matched_waves`, lack complete receipts after a workspace disconnect.
-Their forecasts remain sealed. No partial block was scored. This
-prevents the planned matched VM-to-i9 transfer decomposition. The
-main VM trial and the archived studies are independent of those
-runs. The final post-disconnect replay wrappers still need a native
-integration run. Their tabular results were independently checked
-against the archived data.
+On the second [familiar-input VM study](v5/TRANSFER.md), v5 reached
+10.23% median absolute wall error [6.37, 12.02]. It was right on all
+54 calls out of 186 pairs, all low-thread controls or bypasses. It
+abstained on all 118 measured-close pairs. The forced winner matched
+the median on all 12 streaming triples, seven with a resolved winner.
+The frozen rule picked none. This result does not change the primary
+wall or close-ranking verdict.
 
-For a future version, measure idle wake and queue work separately
-from useful work, map first touches to allocation lifetimes and
-isolate the retained suffix cost by chunk size. Use new calibration
-data and a fresh test split. No residual, ablation or selection from
-this report changes v5.
+For a future version, check CPU accounting on each machine before
+attributing work. Measure idle wake and queue work separately from
+useful work, map first touches to allocation lifetimes and isolate
+the retained suffix cost by chunk size. Use new calibration data and
+a fresh test split. No residual, ablation or selection from this
+report changes v5.
+
+## Verification
+
+With the [pinned archive objects](v5/README.md#checking-the-published-results)
+available locally, run `python3 -m v5.verify --reprice --scores` from
+`research/perf_interface`. The replay reproduced 27 frozen files,
+15 audit files and both synthetic scorer summaries byte for byte.
+It checked all seven studies, nine readback tables, the matched and
+scaling results and 4,224 clock controls. The separate Python and
+Rust suites passed all 119 tests. Without the archives, use
+`python3 -m v5.verify --reprice` to check the model and scorer alone.

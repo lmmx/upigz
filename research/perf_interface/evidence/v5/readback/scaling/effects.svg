@@ -1,0 +1,301 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="957" viewBox="0 0 1170 957" role="img">
+  <title>W3   /   how the error changes as threads increase</title>
+  <desc>Speedup is lower-thread time divided by higher-thread time. Values are geometric means over both arms and layouts.</desc>
+  <rect x="0" y="0" width="1170" height="957" fill="white" />
+  <text x="30" y="40" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="23" font-weight="bold" text-anchor="start">W3   /   how the error changes as threads increase</text>
+  <text x="30" y="66" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="14" font-weight="normal" text-anchor="start">Speedup is lower-thread time divided by higher-thread time. Values are geometric means over both arms and layouts.</text>
+  <text x="30" y="101" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="start">Horizontal lines show 95% whole-corpus resampling intervals for the speedup error.</text>
+  <text x="439" y="130" font-family="DejaVu Sans, Arial, sans-serif" fill="#075995" font-size="13" font-weight="bold" text-anchor="start">Too little speedup</text>
+  <text x="1015" y="130" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">Too much speedup</text>
+  <rect x="20" y="169" width="1130" height="145" fill="#f3f7f9" />
+  <rect x="20" y="459" width="1130" height="145" fill="#f3f7f9" />
+  <rect x="20" y="749" width="1130" height="145" fill="#f3f7f9" />
+  <text x="442.0" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">-30</text>
+  <line x1="442.0" y1="169" x2="442.0" y2="894" stroke="#d6dfe4" stroke-width="1" />
+  <text x="537.0" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">-20</text>
+  <line x1="537.0" y1="169" x2="537.0" y2="894" stroke="#d6dfe4" stroke-width="1" />
+  <text x="632.0" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">-10</text>
+  <line x1="632.0" y1="169" x2="632.0" y2="894" stroke="#d6dfe4" stroke-width="1" />
+  <text x="727.0" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="bold" text-anchor="middle">0</text>
+  <line x1="727.0" y1="169" x2="727.0" y2="894" stroke="#4f6372" stroke-width="1.6" />
+  <text x="822.0" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">10</text>
+  <line x1="822.0" y1="169" x2="822.0" y2="894" stroke="#d6dfe4" stroke-width="1" />
+  <text x="917.0" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">20</text>
+  <line x1="917.0" y1="169" x2="917.0" y2="894" stroke="#d6dfe4" stroke-width="1" />
+  <text x="1012.0" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">30</text>
+  <line x1="1012.0" y1="169" x2="1012.0" y2="894" stroke="#d6dfe4" stroke-width="1" />
+  <text x="28" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="bold" text-anchor="start">Host</text>
+  <text x="87" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="bold" text-anchor="start">Threads</text>
+  <text x="177" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="bold" text-anchor="start">Boundary</text>
+  <text x="340" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="bold" text-anchor="end">Forecast</text>
+  <text x="421" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="bold" text-anchor="end">Observed</text>
+  <text x="1130" y="155" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="bold" text-anchor="end">Log error</text>
+  <line x1="20" y1="169" x2="1150" y2="169" stroke="#d6dfe4" stroke-width="1" />
+  <text x="28" y="188" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">VM</text>
+  <text x="87" y="188" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">1 → 4</text>
+  <text x="177" y="188" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Stream</text>
+  <text x="340" y="188" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.99×</text>
+  <text x="421" y="188" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.80×</text>
+  <line x1="768.342" y1="184" x2="809.694" y2="184" stroke="#bc481f" stroke-width="2" />
+  <line x1="768.342" y1="181" x2="768.342" y2="187" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="809.694" y1="181" x2="809.694" y2="187" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="789.018" cy="184" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+6.528 [+4.352, +8.705]</title>
+  </circle>
+  <text x="1130" y="188" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+6.5</text>
+  <text x="177" y="217" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">4 KiB call</text>
+  <text x="340" y="217" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.96×</text>
+  <text x="421" y="217" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.79×</text>
+  <line x1="721.823" y1="213" x2="844.635" y2="213" stroke="#bc481f" stroke-width="2" />
+  <line x1="721.823" y1="210" x2="721.823" y2="216" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="844.635" y1="210" x2="844.635" y2="216" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="783.229" cy="213" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+5.919 [-0.545, +12.383]</title>
+  </circle>
+  <text x="1130" y="217" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+5.9</text>
+  <text x="177" y="246" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">4 KiB inclusive</text>
+  <text x="340" y="246" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.87×</text>
+  <text x="421" y="246" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.74×</text>
+  <line x1="701.811" y1="242" x2="836.127" y2="242" stroke="#bc481f" stroke-width="2" />
+  <line x1="701.811" y1="239" x2="701.811" y2="245" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="836.127" y1="239" x2="836.127" y2="245" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="768.969" cy="242" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+4.418 [-2.651, +11.487]</title>
+  </circle>
+  <text x="1130" y="246" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+4.4</text>
+  <text x="177" y="275" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">THP call</text>
+  <text x="340" y="275" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.98×</text>
+  <text x="421" y="275" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.74×</text>
+  <line x1="774.12" y1="271" x2="834.338" y2="271" stroke="#bc481f" stroke-width="2" />
+  <line x1="774.12" y1="268" x2="774.12" y2="274" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="834.338" y1="268" x2="834.338" y2="274" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="808.131" cy="271" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+8.540 [+4.960, +11.299]</title>
+  </circle>
+  <text x="1130" y="275" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+8.5</text>
+  <text x="177" y="304" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">THP inclusive</text>
+  <text x="340" y="304" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.98×</text>
+  <text x="421" y="304" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.73×</text>
+  <line x1="774.398" y1="300" x2="833.996" y2="300" stroke="#bc481f" stroke-width="2" />
+  <line x1="774.398" y1="297" x2="774.398" y2="303" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="833.996" y1="297" x2="833.996" y2="303" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="808.1" cy="300" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+8.537 [+4.989, +11.263]</title>
+  </circle>
+  <text x="1130" y="304" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+8.5</text>
+  <line x1="20" y1="314" x2="1150" y2="314" stroke="#d6dfe4" stroke-width="1" />
+  <text x="28" y="333" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">i9</text>
+  <text x="87" y="333" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">1 → 4</text>
+  <text x="177" y="333" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Stream</text>
+  <text x="340" y="333" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.78×</text>
+  <text x="421" y="333" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.49×</text>
+  <line x1="769.178" y1="329" x2="896.352" y2="329" stroke="#bc481f" stroke-width="2" />
+  <line x1="769.178" y1="326" x2="769.178" y2="332" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="896.352" y1="326" x2="896.352" y2="332" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="832.765" cy="329" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+11.133 [+4.440, +17.826]</title>
+  </circle>
+  <text x="1130" y="333" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+11.1</text>
+  <text x="177" y="362" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">4 KiB call</text>
+  <text x="340" y="362" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.92×</text>
+  <text x="421" y="362" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.48×</text>
+  <line x1="857.497" y1="358" x2="917.149" y2="358" stroke="#bc481f" stroke-width="2" />
+  <line x1="857.497" y1="355" x2="857.497" y2="361" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="917.149" y1="355" x2="917.149" y2="361" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="882.259" cy="358" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+16.343 [+13.737, +20.016]</title>
+  </circle>
+  <text x="1130" y="362" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+16.3</text>
+  <text x="177" y="391" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">4 KiB inclusive</text>
+  <text x="340" y="391" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.84×</text>
+  <text x="421" y="391" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.37×</text>
+  <line x1="880.215" y1="387" x2="922.761" y2="387" stroke="#bc481f" stroke-width="2" />
+  <line x1="880.215" y1="384" x2="880.215" y2="390" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="922.761" y1="384" x2="922.761" y2="390" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="896.876" cy="387" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+17.882 [+16.128, +20.606]</title>
+  </circle>
+  <text x="1130" y="391" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+17.9</text>
+  <text x="177" y="420" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">THP call</text>
+  <text x="340" y="420" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.87×</text>
+  <text x="421" y="420" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.43×</text>
+  <line x1="860.114" y1="416" x2="926.678" y2="416" stroke="#bc481f" stroke-width="2" />
+  <line x1="860.114" y1="413" x2="860.114" y2="419" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="926.678" y1="413" x2="926.678" y2="419" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="885.131" cy="416" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+16.645 [+14.012, +21.019]</title>
+  </circle>
+  <text x="1130" y="420" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+16.6</text>
+  <text x="177" y="449" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">THP inclusive</text>
+  <text x="340" y="449" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.87×</text>
+  <text x="421" y="449" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">2.43×</text>
+  <line x1="860.987" y1="445" x2="927.925" y2="445" stroke="#bc481f" stroke-width="2" />
+  <line x1="860.987" y1="442" x2="860.987" y2="448" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="927.925" y1="442" x2="927.925" y2="448" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="886.137" cy="445" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+16.751 [+14.104, +21.150]</title>
+  </circle>
+  <text x="1130" y="449" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+16.8</text>
+  <line x1="20" y1="459" x2="1150" y2="459" stroke="#d6dfe4" stroke-width="1" />
+  <text x="28" y="478" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">i9</text>
+  <text x="87" y="478" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">1 → 10</text>
+  <text x="177" y="478" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Stream</text>
+  <text x="340" y="478" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">3.58×</text>
+  <text x="421" y="478" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">3.85×</text>
+  <line x1="529.631" y1="474" x2="786.43" y2="474" stroke="#075995" stroke-width="2" />
+  <line x1="529.631" y1="471" x2="529.631" y2="477" stroke="#075995" stroke-width="1.5" />
+  <line x1="786.43" y1="471" x2="786.43" y2="477" stroke="#075995" stroke-width="1.5" />
+  <circle cx="658.03" cy="474" r="4.5" fill="#075995" stroke="white" stroke-width="0.7">
+    <title>-7.260 [-20.776, +6.256]</title>
+  </circle>
+  <text x="1130" y="478" font-family="DejaVu Sans, Arial, sans-serif" fill="#075995" font-size="13" font-weight="bold" text-anchor="end">-7.3</text>
+  <text x="177" y="507" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">4 KiB call</text>
+  <text x="340" y="507" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4.59×</text>
+  <text x="421" y="507" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4.05×</text>
+  <line x1="773.463" y1="503" x2="941.11" y2="503" stroke="#bc481f" stroke-width="2" />
+  <line x1="773.463" y1="500" x2="773.463" y2="506" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="941.11" y1="500" x2="941.11" y2="506" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="844.8" cy="503" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+12.400 [+4.891, +22.538]</title>
+  </circle>
+  <text x="1130" y="507" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+12.4</text>
+  <text x="177" y="536" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">4 KiB inclusive</text>
+  <text x="340" y="536" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4.33×</text>
+  <text x="421" y="536" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">3.70×</text>
+  <line x1="814.575" y1="532" x2="955.252" y2="532" stroke="#bc481f" stroke-width="2" />
+  <line x1="814.575" y1="529" x2="814.575" y2="535" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="955.252" y1="529" x2="955.252" y2="535" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="874.959" cy="532" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+15.575 [+9.218, +24.026]</title>
+  </circle>
+  <text x="1130" y="536" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+15.6</text>
+  <text x="177" y="565" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">THP call</text>
+  <text x="340" y="565" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4.27×</text>
+  <text x="421" y="565" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">3.58×</text>
+  <line x1="838.691" y1="561" x2="965.755" y2="561" stroke="#bc481f" stroke-width="2" />
+  <line x1="838.691" y1="558" x2="838.691" y2="564" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="965.755" y1="558" x2="965.755" y2="564" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="894.12" cy="561" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+17.592 [+11.757, +25.132]</title>
+  </circle>
+  <text x="1130" y="565" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+17.6</text>
+  <text x="177" y="594" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">THP inclusive</text>
+  <text x="340" y="594" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4.26×</text>
+  <text x="421" y="594" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">3.56×</text>
+  <line x1="840.06" y1="590" x2="967.198" y2="590" stroke="#bc481f" stroke-width="2" />
+  <line x1="840.06" y1="587" x2="840.06" y2="593" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="967.198" y1="587" x2="967.198" y2="593" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="895.517" cy="590" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+17.739 [+11.901, +25.284]</title>
+  </circle>
+  <text x="1130" y="594" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+17.7</text>
+  <line x1="20" y1="604" x2="1150" y2="604" stroke="#d6dfe4" stroke-width="1" />
+  <text x="28" y="623" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">i9</text>
+  <text x="87" y="623" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">1 → 20</text>
+  <text x="177" y="623" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Stream</text>
+  <text x="340" y="623" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">3.55×</text>
+  <text x="421" y="623" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">3.77×</text>
+  <line x1="522.291" y1="619" x2="820.766" y2="619" stroke="#075995" stroke-width="2" />
+  <line x1="522.291" y1="616" x2="522.291" y2="622" stroke="#075995" stroke-width="1.5" />
+  <line x1="820.766" y1="616" x2="820.766" y2="622" stroke="#075995" stroke-width="1.5" />
+  <circle cx="671.529" cy="619" r="4.5" fill="#075995" stroke="white" stroke-width="0.7">
+    <title>-5.839 [-21.548, +9.870]</title>
+  </circle>
+  <text x="1130" y="623" font-family="DejaVu Sans, Arial, sans-serif" fill="#075995" font-size="13" font-weight="bold" text-anchor="end">-5.8</text>
+  <text x="177" y="652" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">4 KiB call</text>
+  <text x="340" y="652" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4.76×</text>
+  <text x="421" y="652" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4.19×</text>
+  <line x1="757.793" y1="648" x2="954.207" y2="648" stroke="#bc481f" stroke-width="2" />
+  <line x1="757.793" y1="645" x2="757.793" y2="651" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="954.207" y1="645" x2="954.207" y2="651" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="848.467" cy="648" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+12.786 [+3.241, +23.917]</title>
+  </circle>
+  <text x="1130" y="652" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+12.8</text>
+  <text x="177" y="681" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">4 KiB inclusive</text>
+  <text x="340" y="681" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4.47×</text>
+  <text x="421" y="681" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">3.81×</text>
+  <line x1="814.544" y1="677" x2="957.676" y2="677" stroke="#bc481f" stroke-width="2" />
+  <line x1="814.544" y1="674" x2="814.544" y2="680" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="957.676" y1="674" x2="957.676" y2="680" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="877.429" cy="677" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+15.835 [+9.215, +24.282]</title>
+  </circle>
+  <text x="1130" y="681" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+15.8</text>
+  <text x="177" y="710" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">THP call</text>
+  <text x="340" y="710" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4.36×</text>
+  <text x="421" y="710" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">3.44×</text>
+  <line x1="914.239" y1="706" x2="990.198" y2="706" stroke="#bc481f" stroke-width="2" />
+  <line x1="914.239" y1="703" x2="914.239" y2="709" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="990.198" y1="703" x2="990.198" y2="709" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="952.88" cy="706" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+23.777 [+19.709, +27.705]</title>
+  </circle>
+  <text x="1130" y="710" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+23.8</text>
+  <text x="177" y="739" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">THP inclusive</text>
+  <text x="340" y="739" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4.35×</text>
+  <text x="421" y="739" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">3.42×</text>
+  <line x1="915.406" y1="735" x2="991.227" y2="735" stroke="#bc481f" stroke-width="2" />
+  <line x1="915.406" y1="732" x2="915.406" y2="738" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="991.227" y1="732" x2="991.227" y2="738" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="953.736" cy="735" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+23.867 [+19.832, +27.813]</title>
+  </circle>
+  <text x="1130" y="739" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+23.9</text>
+  <line x1="20" y1="749" x2="1150" y2="749" stroke="#d6dfe4" stroke-width="1" />
+  <text x="28" y="768" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">i9</text>
+  <text x="87" y="768" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">10 → 20</text>
+  <text x="177" y="768" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Stream</text>
+  <text x="340" y="768" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">0.99×</text>
+  <text x="421" y="768" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">0.98×</text>
+  <line x1="691.515" y1="764" x2="768.643" y2="764" stroke="#bc481f" stroke-width="2" />
+  <line x1="691.515" y1="761" x2="691.515" y2="767" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="768.643" y1="761" x2="768.643" y2="767" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="740.498" cy="764" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+1.421 [-3.735, +4.383]</title>
+  </circle>
+  <text x="1130" y="768" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+1.4</text>
+  <text x="177" y="797" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">4 KiB call</text>
+  <text x="340" y="797" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">1.04×</text>
+  <text x="421" y="797" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">1.03×</text>
+  <line x1="696.083" y1="793" x2="770.437" y2="793" stroke="#bc481f" stroke-width="2" />
+  <line x1="696.083" y1="790" x2="696.083" y2="796" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="770.437" y1="790" x2="770.437" y2="796" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="730.667" cy="793" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+0.386 [-3.254, +4.572]</title>
+  </circle>
+  <text x="1130" y="797" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+0.4</text>
+  <text x="177" y="826" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">4 KiB inclusive</text>
+  <text x="340" y="826" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">1.03×</text>
+  <text x="421" y="826" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">1.03×</text>
+  <line x1="697.839" y1="822" x2="764.979" y2="822" stroke="#bc481f" stroke-width="2" />
+  <line x1="697.839" y1="819" x2="697.839" y2="825" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="764.979" y1="819" x2="764.979" y2="825" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="729.47" cy="822" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+0.260 [-3.070, +3.998]</title>
+  </circle>
+  <text x="1130" y="826" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+0.3</text>
+  <text x="177" y="855" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">THP call</text>
+  <text x="340" y="855" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">1.02×</text>
+  <text x="421" y="855" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">0.96×</text>
+  <line x1="726.994" y1="851" x2="844.525" y2="851" stroke="#bc481f" stroke-width="2" />
+  <line x1="726.994" y1="848" x2="726.994" y2="854" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="844.525" y1="848" x2="844.525" y2="854" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="785.76" cy="851" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+6.185 [-0.001, +12.371]</title>
+  </circle>
+  <text x="1130" y="855" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+6.2</text>
+  <text x="177" y="884" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">THP inclusive</text>
+  <text x="340" y="884" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">1.02×</text>
+  <text x="421" y="884" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">0.96×</text>
+  <line x1="726.785" y1="880" x2="843.653" y2="880" stroke="#bc481f" stroke-width="2" />
+  <line x1="726.785" y1="877" x2="726.785" y2="883" stroke="#bc481f" stroke-width="1.5" />
+  <line x1="843.653" y1="877" x2="843.653" y2="883" stroke="#bc481f" stroke-width="1.5" />
+  <circle cx="785.219" cy="880" r="4.5" fill="#bc481f" stroke="white" stroke-width="0.7">
+    <title>+6.128 [-0.023, +12.279]</title>
+  </circle>
+  <text x="1130" y="884" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="bold" text-anchor="end">+6.1</text>
+  <line x1="20" y1="894" x2="1150" y2="894" stroke="#d6dfe4" stroke-width="1" />
+  <text x="28" y="928" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="start">Log error = 100 × ln(forecast speedup / observed speedup). Each row uses 16 comparisons on four inputs. No CPU counter enters.</text>
+</svg>

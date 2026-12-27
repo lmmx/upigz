@@ -39,10 +39,11 @@ supplement](W6_SUPPLEMENT.md) document the study boundaries.
 ```sh
 python3 -m v5.readback --keep /tmp/cfar-readback
 python3 -m v5.verify --scores
-python3 -m v5.score /tmp/cfar-scores --selection published
+python3 -m v5.score /tmp/cfar-scores
 python3 -m v5.baseline /tmp/cfar-scores /tmp/cfar-cp11
 python3 -m v5.residuals /tmp/cfar-scores /tmp/cfar-residuals
 python3 -m v5.figures /tmp/cfar-scores /tmp/cfar-cp11 /tmp/cfar-figures
+python3 -m v5.portability /tmp/cfar-scores /tmp/cfar-matched
 ```
 
 The first command checks six compact tables from the VM receipt,
@@ -50,26 +51,22 @@ primary W3 and W6. It checks each key and the pre-rounded decisions,
 with a small numerical tolerance for ten-digit presentation.
 `--scores` also replays the three [earlier tables](QUALIFICATION.md)
 and checks the 480 primary and 128 earlier published medians.
-It may be combined with `--reprice`.
-The last four commands keep detailed results, including the CP11
-comparison, per-wall residuals, hardware comparisons and Python plots
-for W3 and the new VM inputs. W6 preserves multiple opponents per
-key. Its separate analysis is under `/tmp/cfar-scores/retained/`
-in `residuals.json` and `diagnostics.json`.
-`--selection i9` reads only archives. No command above submits a job,
-times a decoder, changes the queue or fetches Git objects.
+It verifies the [scorecard](../evidence/v5/readback/scorecard.json),
+the [clock controls](CLOCK_RESULTS.md), the [elapsed-time
+comparison](WALL_ONLY.md) and the [matched transfer](TRANSFER.md),
+including independent resampling within each host. It may be combined with `--reprice`.
 
-The published readback explicitly excludes the two supplementary VM
-studies on familiar inputs. The workspace disconnected during
-`matched_w3` and complete receipts for that study and `matched_waves`
-were unavailable at publication. All prices and schedules remain in the
-seal. Never score an incomplete block or fill it with synthetic data.
-By default, `v5.residuals` writes a transfer status of `UNMEASURED`
-and no transfer table. To reproduce the full pre-freeze design,
-use `--selection all` on `v5.score`, `v5.residuals` and `v5.figures`.
-That selection needs both complete extra receipts at scoring time.
-It adds the matched transfer decomposition and familiar-input
-streaming triangles. A missing input raises an error.
+The last five commands keep detailed results for the seven studies,
+the CP11 comparison, residuals, plots and transfer ledgers. W6
+preserves multiple opponents per key. Its separate analysis is under
+`/tmp/cfar-scores/retained/` in `residuals.json` and `diagnostics.json`.
+The full design is the default and requires both supplementary VM
+receipts. `--selection i9` on `v5.score` reads only archives.
+For the five-study subset that predated the two complete supplementary
+runs, use `--selection published` on `v5.score`, `v5.residuals` and
+`v5.figures`. Omit `v5.portability` for that subset. Its transfer result
+is `UNMEASURED` by construction. No command above submits a job, times
+a decoder, changes the queue or fetches Git objects.
 
 See the [worked costs](COSTS.md) and [ranking results](RANKING.md).
 An [independent reader](STABILITY.md) reconstructs the main point
@@ -91,6 +88,11 @@ for view in primary retained vm; do
     diff -u "evidence/v5/readback/$view.svg" "/tmp/cfar-views/$view.svg"
 done
 ```
+
+The three [clock control checks](CLOCK_RESULTS.md#replay-without-measuring-anything)
+and `python3 -m v5.wall_only /tmp/cfar-scaling` can also run without
+a benchmark or historical Git objects. All of these checks use the
+recorded VM environment and compiler metadata where relevant.
 
 ## Reproducing the independent inputs
 

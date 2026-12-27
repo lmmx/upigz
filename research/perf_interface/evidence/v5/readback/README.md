@@ -19,6 +19,33 @@ a given key. No historical observation is a model feature.
 | [earlier_aa.tsv](earlier_aa.tsv) | 256 | Both earlier M3a A/A replicas, in both studies |
 | [placement.tsv](placement.tsv) | 36 | Ten versus twenty threads and the one-logical-CPU-per-core control |
 
+The [scorecard](scorecard.json) gives exact headline scores, corpus
+intervals and decision counts for all seven studies, CP11 on primary
+W3 and the producer-valid W6 subset. The label `rank` includes every
+measured pair in each study. Only the primary W3 / CP11 rows also
+register 138 missing pair positions. [CP11 coverage](cp11.tsv) uses
+both the primary and W6 archives. The 80% conditional hit criterion
+and the 15% wall criterion are separate. A skipped decision carries
+no estimated decision cost.
+
+The [matched transfer results](../../../v5/TRANSFER.md) use the
+[matched walls](matched/walls.tsv) (388), [pairs](matched/pairs.tsv)
+(266) and [A/A controls](matched/aa.tsv) (116). Each of the 160 rows
+in [transfer.tsv](matched/transfer.tsv) compares the same W3 wall on
+the VM and i9. [directions.tsv](matched/directions.tsv) holds 80 W3
+and 32 W6 ratios observed directly on both hosts. Its forecast and
+measurement columns are ratios of ratios, i9 over VM. Only matching
+ordered endpoints and layouts can enter. The measurement interval
+covers timing uncertainty on both machines. The columns ending in
+`_log` and `log_error` use 100 times natural log. The matched tables
+use up to eleven significant digits.
+
+The [elapsed-time analysis](../../../v5/WALL_ONLY.md) reads the
+two wall tables using only the identities and elapsed-time columns.
+[effects.tsv](scaling/effects.tsv) holds 75 rows, with the two arms
+reported separately and together for each thread transition and
+boundary. [effects.svg](scaling/effects.svg) shows the combined rows.
+
 The [primary W3](primary.svg), [W6 archive](retained.svg) and
 [new VM](vm.svg) figures use these tables. The
 [attribution data](attribution.json) partition wall and ratio errors
@@ -41,7 +68,10 @@ boundary. The `retained` rows use the zero-based panel number in the
 [W6 plan](../../../v5/registration_w6.json). Keep this number when
 joining an endpoint to its opponent. For aggregate W6 **wall** errors,
 take the median of the panel medians for each key, layout and timing
-protocol, giving 374 positions. The process counters cover the API only.
+protocol, giving 374 positions. The process counters cover the API only. [VM clock controls](../../../v5/CLOCK_RESULTS.md)
+show that individual work and concurrency terms can be distorted by
+how worker CPU is recorded. Wall accuracy and ratio rankings use only
+elapsed time.
 Inclusive rows repeat the API counters. `occupied_slots` is modeled busy
 slot time per API wall. `producer_verdict` is the original route decision,
 independent of model performance. The entire stored route is invalid for
@@ -61,7 +91,8 @@ The earlier studies use a single layout. The two qualification replicas
 are distinct. Read [QUALIFICATION.md](../../../v5/QUALIFICATION.md)
 for statistical units, counter boundaries and the warmup rule. Run
 `OPENBLAS_NUM_THREADS=1 python3 -m v5.verify --scores` to check all
-nine Python tables, including the 128 earlier published medians.
+nine original Python tables, the 128 earlier published medians,
+the matched subset and the scorecard.
 The [placement diagnostic](../../../v5/PLACEMENT_RESULTS.md) separately
 checks the restricted CPU starts. See the [replay instructions](../../../v5/README.md#checking-the-published-results)
 to regenerate the figures and JSON analyses.

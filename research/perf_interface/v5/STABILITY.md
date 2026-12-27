@@ -54,6 +54,8 @@ such as exactness and A/A qualification.
   relative factors divide to give the wall error factor, row by row.
   Their separately computed medians need not obey this identity. Inclusive
   release times have no matching CPU counter and are excluded here.
+  [Clock controls](CLOCK_RESULTS.md) show sensitivity to worker clock
+  reads on the VM. Use the VM CPU split as an accounting check only.
   A removal is a separately rescheduled forecast. Its savings cannot
   be added to another removal or used to choose a replacement model.
 

@@ -4,6 +4,11 @@
 > **DO NOT RUN OR QUEUE WHILE FROZEN W3 QUALIFICATION (PR `#24`, commits `ce34024c` / `e08462a3`) IS PENDING OR ACTIVE.**
 > This directory is **not** wired into `Justfile` or `bench/workstation-queue.txt`.
 
+The availability statements below describe CP11. The [v5 results](../V5_REPORT.md)
+also use the later W6 archive at `8f1a13e9`, which includes W5 controls.
+That archive did not run this PMU protocol. [Replay both layouts
+offline](#cfar-v5-offline-replay) to check the grid and scorer.
+
 ## Purpose
 
 The CFAR performance interface (`research/perf_interface/`) validates cache simulation accuracy

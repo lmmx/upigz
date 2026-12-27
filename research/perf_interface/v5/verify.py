@@ -54,6 +54,7 @@ def replay(tmp, reprice, scores):
         from .residuals import diagnose
         from .scope_clock import check as check_scope
         from .score import score
+        from .wall_only import export as export_scaling
 
         check_clocks(EVIDENCE/"cpu_clock")
         check_scope(EVIDENCE/"scope_clock")
@@ -70,6 +71,8 @@ def replay(tmp, reprice, scores):
              and (tmp/"residuals/transfer.tsv").is_file(), "incomplete transfer evidence")
         export_matched(tmp/"scores", tmp/"matched")
         identical(EVIDENCE/"readback/matched", tmp/"matched")
+        export_scaling(tmp/"scaling")
+        identical(EVIDENCE/"readback/scaling", tmp/"scaling")
         for name, count in (("walls", 42), ("vm", 157), ("matched_waves", 58)):
             plot = parse(tmp/"figures"/(name+".svg"))
             need(len(plot.findall(".//{*}circle")) == count, "incomplete "+name+" figure")

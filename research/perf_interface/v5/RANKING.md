@@ -11,7 +11,9 @@ There is no demonstrated general ability to choose between close arms.
 The [direct pairs](../evidence/v5/readback/pairs.tsv) contain all the
 observations behind the first four sections. The [protocol](VALIDATION.md)
 and [W6 supplement](W6_SUPPLEMENT.md) fix the rules and units.
-Each row gets one vote, including each code layout. The same prediction
+The [familiar-input supplement](TRANSFER.md) compares the same
+alternatives on two machines and reports the two additional local
+studies separately. Each row gets one vote, including each code layout. The same prediction
 is used for both layouts. A/A copies never contribute votes.
 
 ## Definitions and denominators
@@ -173,8 +175,11 @@ is omitted. All 52 frozen VM scenarios favor the same wrong chunk size. The fore
 
 The smaller chunks create 24 surviving chunks instead of six. The
 model expects about 11% more busy work and enough additional
-parallelism to win. Measured process CPU rises about 38% with nearly
-unchanged CPU per wall. See [attribution](ATTRIBUTION.md) and the
+parallelism to win. Reported process CPU rises about 38% with nearly
+unchanged CPU per wall. The [VM clock controls](CLOCK_RESULTS.md)
+show that this reading is sensitive to short worker lifetimes. It
+cannot identify the relative work penalty. The two wall-time losses
+are independent of this limitation. See [attribution](ATTRIBUTION.md) and the
 [omission check](STABILITY.md). The Wilson interval for the 6/8
 quarter-size W6 calls is wide. The 75% point result fails the 80%
 directional criterion on that family. The corpus interval is [25%, 100%].
