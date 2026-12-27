@@ -14,7 +14,9 @@ pub type Err = &'static str;
 
 // Fast-loop memory access. Safe (bounds-checked) by default; with the research-only
 // `unchecked` feature they skip the check. Safety argument for the unchecked forms, all in
-// the fast loop: pos <= in_end = inp.len() - 8, so the 8-byte refill is in bounds;
+// the fast loop: pos is nonzero after the block header, so pos <= in_end leaves at least
+// 15 bytes. A match can refill twice in one iteration: the first advances by at most 7
+// bytes and the second reads 8. The loop checks the margin again after the initial refill.
 // o <= out_end = limit - OUT_MARGIN at the top of an iteration, so up to 3 literal stores and a
 // match (<= 258 bytes plus at most 39 bytes of word overshoot) stay below limit + 16 <=
 // out.len(); dst <= o is checked before any copy, so sources start at >= 0 and stay below the
@@ -869,7 +871,7 @@ impl Decoder {
         let dist: &[u32; DIST_ENOUGH] = &self.dist;
         let inp = b.inp;
         let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
-        let in_end = inp.len().saturating_sub(8);
+        let in_end = inp.len().saturating_sub(8 + 7);
         let out_end = limit.saturating_sub(OUT_MARGIN);
         const LM: u64 = (1 << LB) - 1;
         const DM: u64 = (1 << DB) - 1;
@@ -1125,4 +1127,32 @@ impl Decoder {
         b.bc = bc;
         Ok(Body::End(o))
     }
+}
+
+#[test]
+fn truncated_match_returns_input_overrun() {
+    // Fixed block: 'A', 'B', a length-3 match at distance 2, then 16 literals.
+    // At 16 bytes the first refill fits, but the second needs bytes 11..19.
+    let mut input = vec![
+        0x73, 0x74, 0x02, 0x42, 0x03, 0x43, 0x23, 0x63, 0x13, 0x53, 0x33, 0x73, 0x0b, 0xcb, 0xc4,
+        0xa4, 0xe4, 0x94, 0xd4, 0x34, 0x00,
+    ];
+    let mut decoder = Decoder::default();
+    let mut out = [0; 512 + SLACK];
+    let mut symbols = Vec::<u16>::new();
+    for cut in 0..input.len() {
+        let prefix = &input[..cut];
+        assert_eq!(
+            decoder.decode(prefix, 0, &mut out, 512),
+            Err("input overrun")
+        );
+        assert_eq!(
+            decoder.run(prefix, 0, &mut symbols, 0, u64::MAX).err(),
+            Some("input overrun")
+        );
+    }
+    let end = input.len();
+    input.extend([0; 16]);
+    assert_eq!(decoder.decode(&input, 0, &mut out, 512), Ok((21, end)));
+    assert_eq!(&out[..21], b"ABABA0123456789abcdef");
 }
