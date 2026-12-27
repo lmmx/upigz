@@ -10,18 +10,19 @@
 
 | Item | Branch / Ref / Path | Exact Commit / Tree / SHA-256 |
 |---|---|---|
-| Qualification-ready branch (this handoff) | `origin/research/pay-once-qualification-ready` | Branched from CP9 `0c109680`, merged `ready/bench-i9-w6` `15649f7f`, adapter `44b60f3`, draft freeze `d760cf3` |
+| Qualification-ready branch (this handoff) | `origin/research/pay-once-qualification-ready` | Branched from CP9 `0c109680`, merged `ready/bench-i9-w6` `15649f7f`, adapter `44b60f3`, draft freeze `d760cf3`, docs `6389b31`, pin sync `1aea582` |
 | Research branch (untouched) | `origin/research/fresh-output-pay-once` | Remains at CP9 `0c109680` |
 | Preserved frozen forecast | `FROZEN_FORECAST.md`, `frozen_forecast.json` | Byte-identical to CP3 `7f1ede6` (`0`-byte diff) |
 | Reconciliation & 6-miss resolution | [RECONCILIATION_AND_MISSES.md](RECONCILIATION_AND_MISSES.md) | Anchored to `269128ff` and `832366c2` |
 | Frozen qualification protocol | [qualification/QUALIFICATION_PROTOCOL.md](qualification/QUALIFICATION_PROTOCOL.md) | 22 cells, 3 decisions (`fresh_ht`, `fresh_2t`, `fresh_mm`), `88` A/A intervals |
 | Frozen plan & budget | [qualification/plan_frozen.json](qualification/plan_frozen.json) | `167` batches, `4,008` rounds, `24,048` processes, est. `1.32 h` (`8.0 h` cap) |
-| Freeze manifest verifier | [qualification/freeze_manifest.py](qualification/freeze_manifest.py) | `python3 -I research/fresh_output_pay_once/qualification/freeze_manifest.py --verify` (`ALL SHA-256 MATCH (9 frozen files)`) |
+| Freeze manifest verifier | [qualification/freeze_manifest.py](qualification/freeze_manifest.py) | `python3 -I research/fresh_output_pay_once/qualification/freeze_manifest.py --verify` (`ALL SHA-256 MATCH (9 frozen files)`; corpora verified separately by `qual_corpus.py`, `w5_corpus.py`, `pay_once_corpus.py`, and `run.py:213,254`) |
 | Runnable adapter & plan | `bench/physical_pay_once/{pay_once.py,plan.json,test_pay_once.py,child/}` | Portable repo-relative deps, route-aware cell IDs, `Hash` pins, routing/`spills == 0` gates |
 | Deterministic corpus builder | `bench/pay_once_corpus.py` | Reproduces `mm-lead2b-wd64.gz`, `mm-10x-wd.gz`, `mm-bgzf-64k.gz` byte-for-byte from `wd-64.json.gz` |
-| Recipe & machinery digest | `.just/i9-pay-once.just`, `bench/i9-pay-once-digest.sh` | Digest `a9e072cd19233f573095517a0bea26fa80111b7ae5c8491ad8e08b7f51440bde` |
+| Recipe & machinery digest | `.just/i9-pay-once.just`, `bench/i9-pay-once-digest.sh` | Updated in `bench/i9-pay-once.frozen` after test additions |
 | Draft freeze manifest | `bench/i9-pay-once.frozen` | `status draft` (refuses non-dry execution until W6 readback and owner approval) |
 | Independent audit (CP7–CP9) | [audits/independent_review_qualification.md](audits/independent_review_qualification.md) | `PASS WITH WARNINGS` (`0` blockers; all 6 warnings resolved) |
+| Independent audit (adapter branch) | [audits/independent_review_adapter.md](audits/independent_review_adapter.md) | `PASS WITH WARNINGS` (`0` blockers, `5` warnings, `5` nits; addressed below) |
 | Qualified W3 control tree | `research/integration_candidate` | `8214dcd680ab678a146ca40c05cb01e6cdfd2cc3` (from `ce34024c`) |
 | Repaired W5 control tree | `research/w5_candidate` | `2489e911ca014cb21ed9cf23f42ccc74ce19f220` (`#32` `230aa59`) |
 | Running W6 reference tree | `research/w6_retained` (`ready/bench-i9-w6`) | `e01e3cb34bc0a8c3971bcacab17685fa069718ba` |
@@ -32,7 +33,7 @@
 
 ## 2. Implemented Adapter & End-to-End `DRY=1` Verification Receipt
 
-The runnable adapter lives on `research/pay-once-qualification-ready` and leaves `src/`, root `Cargo.toml`, `bench/physical/`, `bench/physical_w5/`, `bench/physical_w6/`, `bench/workstation-queue.txt`, `research/integration_candidate/`, `research/w5_candidate/`, `research/w6_retained/`, `.cargo/`, `rust-toolchain.toml`, `src/pay_once.rs`, and `src/pay_once_kernels.rs` untouched.
+The runnable adapter lives on `research/pay-once-qualification-ready` and leaves `src/`, root `Cargo.toml`, `bench/physical/`, `bench/physical_w5/`, `bench/physical_w6/`, `research/integration_candidate/`, `research/w5_candidate/`, `research/w6_retained/`, `.cargo/`, `rust-toolchain.toml`, `src/pay_once.rs`, and `src/pay_once_kernels.rs` untouched vs `15649f7f`, and leaves `bench/workstation-queue.txt` untouched vs `0c109680` (vs `15649f7f`, `bench/workstation-queue.txt:17` carries inherited commit `0fda0ae` from the `0c109680` side of the merge).
 
 1. **Portable paths:**
    - `research/fresh_output_pay_once/Cargo.toml` uses `../w5_candidate` and `../integration_candidate`.
@@ -44,18 +45,18 @@ The runnable adapter lives on `research/pay-once-qualification-ready` and leaves
    - Uses `w5.name(p)` for unique route-aware cell IDs across all 22 cells (including dual controls on `wd-64` at `t = 2, 10, 20`).
    - Enforces `oneshot` + `calloc_4k` only, exact `Hash` parity across all 8 corpora, exact `path` / `members` / `chunks_kept` routing, and `spills == 0` during pre-flight `PHYSICAL_SHA256=1`.
    - Scores `api` and `drop_inc` separately across `fresh_ht`, `fresh_2t`, and `fresh_mm`; `markdown()` delegates to `w5.markdown` with `W5` renamed to `pay_once_fresh` (preserving empty-`cells` handling and lowercase control names).
-   - Preserves `w5.versus` / `score.py:257` behavior on `fresh_ht` (including `wd-64` quarter-chunk `256 KiB` control: zero gains yields `STOP` with `losses` recorded; mixed gain and loss yields `LOSS`).
+   - Preserves `w5.versus` / `score.py:257` behavior on `fresh_ht` (including `wd-64` quarter-chunk `256 KiB` control: zero gains yields `STOP` with `losses` recorded; mixed gain and loss yields `LOSS`). **Review note:** any post-run `fresh_ht: STOP` verdict must be inspected against `against["w3_m3a_lin_composed in 256 KiB chunks, ..."]["losses"]` because zero-gain dual `:256` regressions produce `STOP` rather than `LOSS`.
 3. **Unit test & pre-flight gate results:**
    - `bench/physical/test_physical.py`: `58/58` OK (`35.946s`).
    - `bench/physical_w5/test_w5.py`: `29/29` OK (`3.113s`).
-   - `bench/physical_pay_once/test_pay_once.py`: `14/14` OK (`0.795s`, 0 warnings).
-   - `research/fresh_output_pay_once/qualification/freeze_manifest.py --verify`: `ALL SHA-256 MATCH (9 frozen files)`.
-   - `cargo test --release --locked -- --test-threads=1`: `16/16` OK (`4.92s`). *Note:* running tests in parallel previously hit a 1/15 scheduling contention flake in `tests/parity_and_adversarial.rs:946` (`fake_embedded_gzip_and_back_to_back_headers_exact`, `chunks_kept=1` when Worker 0 finishes the ~2 MiB compressed tail before Worker 1 wakes; output bytes exact). `.just/i9-pay-once.just` passes `-- --test-threads=1` without modifying frozen `src/` or `tests/`.
+   - `bench/physical_pay_once/test_pay_once.py`: `15/15` OK (expanded after review to cover `BIAS` global invalidation and `pay_once_corpus` determinism/corruption checks; `14/14` ran inside the `DRY=1` run below).
+   - `research/fresh_output_pay_once/qualification/freeze_manifest.py --verify`: `ALL SHA-256 MATCH (9 frozen files)` (note: checks the 9 `files_sha256` entries; the 8 corpora are verified separately by `qual_corpus.py`, `w5_corpus.py`, `pay_once_corpus.py`, and `run.py:213,254`).
+   - `cargo test --release --locked -- --test-threads=1`: `16/16` OK (`4.92s`). *Note:* running tests in parallel previously hit a 1/15 scheduling contention flake in `tests/parity_and_adversarial.rs:874` (`fake_embedded_gzip_and_back_to_back_headers_exact`, assertion at line `946`: `chunks_kept=1` when Worker 0 finishes the ~2 MiB compressed tail before Worker 1 wakes; output bytes exact). `.just/i9-pay-once.just` passes `-- --test-threads=1` without modifying frozen `src/` or `tests/`.
 4. **Full `DRY=1` recipe execution (`.just/i9-pay-once.just`, `20261227T162156Z`):**
    - `bench/pay_once_corpus.py make` generated all 3 multi-member corpora byte-for-byte against `plan_frozen.json`.
    - Dual release LTO builds verified (`target-cpu=x86-64-v3`, `-C lto`, `codegen-units=1`, `opt-level=3`):
      - `build/D` SHA-256 `c94a2b7fdc5342f75dc09c4d8577f3a665798b81f38d12f5cf201728d97a85d0` — `objdump` branches: `15,496` total, `2,031` crossing 32 bytes.
-     - `build/J` SHA-256 `5905fe19530e961e4c5adf4278973c5dc132012aef97a90248a9f167b081fecf` — `objdump` branches: `15,496` total, `10` crossing 32 bytes.
+     - `build/J` SHA-256 `5905fe19530e961e4c5adf4278973c5dc132012aef97a90248a9f167b081fecf` — `objdump` branches: `15,496` total, `10` crossing 32 bytes (`0.49%` of `D`, satisfying `bench/physical/run.py:322`'s `j <= d / 20` gate; `QUALIFICATION_PROTOCOL.md:47`'s shorthand "zero" reflects the target rather than `run.py`'s threshold).
    - Pre-flight exactness gate: `18 decodes, every one the pinned SHA-256` (3 cells × 6 arms; routing and `spills == 0` gates passed).
    - Dry cells executed (3 cells × 2 batches × 12 rounds × 6 arms = `432` timed processes, `120 s` prep), scored, and bundled (`20261227T162156Z.tar.gz`, `2.9M`, temporary build/run outputs deleted afterward):
      - `DRY: NOT EVIDENCE (its plan is not the registered one): VALID: 1 of 3 decided: fresh_ht oneshot INVALID; fresh_2t oneshot PASS [api PASS, drop_inc PASS]; fresh_mm oneshot INVALID (three short cells, not evidence)` (short 24-round VM cells validate machinery only).

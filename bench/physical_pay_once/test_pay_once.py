@@ -200,11 +200,11 @@ class Rule(unittest.TestCase):
 
     def test_fresh_2t_requires_beating_both_w5_and_w3(self):
         # Verify both controls block PASS independently (tie -> STOP, regression -> LOSS).
-        for ctrl, want_loss in ((pay_once.SPLIT2, "LOSS"), (pay_once.M3A, "LOSS")):
+        for ctrl in (pay_once.SPLIT2, pay_once.M3A):
             r_stop = result(lambda p: 1.0 if p["ctrl"].startswith(ctrl) else 0.8, "fresh_2t", seed=2)
             self.assertEqual(verdicts(r_stop), {"fresh_2t": "STOP"}, (ctrl, r_stop["decisions"]))
             r_loss = result(lambda p: 1.08 if p["ctrl"].startswith(ctrl) else 0.8, "fresh_2t")
-            self.assertEqual(verdicts(r_loss), {"fresh_2t": want_loss})
+            self.assertEqual(verdicts(r_loss), {"fresh_2t": "LOSS"})
 
     def test_separate_api_and_drop_inc_verdicts(self):
         plan = small("fresh_2t")
@@ -217,13 +217,22 @@ class Rule(unittest.TestCase):
         self.assertEqual(d["by_metric"], {"api": "PASS", "drop_inc": "LOSS"})
         self.assertEqual(d["verdict"], "LOSS")
 
-    def test_aa_failure_isolates_decision_and_env_voids_all(self):
+    def test_aa_failure_isolates_decision_and_env_and_bias_void_all(self):
         noisy = lambda p, a: 0.3 if p["route"] == "fresh_mm" else 0.004  # noqa: E731
         r = result(lambda p: 0.8, sd=noisy)
         self.assertEqual(verdicts(r), {"fresh_ht": "PASS", "fresh_2t": "PASS", "fresh_mm": "INVALID"})
         r_env = result(lambda p: 0.8, others=1.4)
         self.assertTrue(r_env["outcome"].startswith("INVALID (ENVIRONMENT)"), r_env["outcome"])
         self.assertEqual(set(verdicts(r_env).values()), {"INVALID"})
+        # BIAS in one decision (same != cand) must void all three decisions
+        plan = small(*pay_once.ROUTES)
+        samples, batches = phys.synthetic(plan, lambda p, a: 10.0 if a.startswith("ctrl") else 8.0, 0.004)
+        for s in samples:
+            if s["panel"].startswith("fresh_mm-") and s["arm"].startswith("same"):
+                s["api_ms"] = [v * 1.12 for v in s["api_ms"]]
+        r_bias = pay_once.judge_all(plan, samples, batches)
+        self.assertTrue(r_bias["outcome"].startswith("INVALID (BIAS)"), r_bias["outcome"])
+        self.assertEqual(set(verdicts(r_bias).values()), {"INVALID"})
 
     def test_peak_memory_reported_on_over_threshold(self):
         plan = small("fresh_mm")
@@ -232,6 +241,22 @@ class Rule(unittest.TestCase):
             s["rss_kb"] = 100_000 if s["arm"].startswith("ctrl") else 120_000
         r = pay_once.judge_all(plan, samples, batches)
         self.assertIn("peak memory +20%, to be weighed", r["outcome"])
+
+    def test_corpus_builder_determinism_and_problem_check(self):
+        import tempfile
+
+        a = pay_once_corpus.gzip_unix6(b"[\n")
+        b = pay_once_corpus.gzip_unix6(b"[\n")
+        self.assertEqual(a, b)
+        self.assertEqual(a[4:8], b"\x00\x00\x00\x00")  # mtime = 0
+        self.assertEqual(a[9], 3)  # Unix OS byte
+        with tempfile.TemporaryDirectory() as td:
+            pins = pay_once_corpus.CORPORA["mm-bgzf-64k"]
+            path = os.path.join(td, pins[0])
+            self.assertEqual(pay_once_corpus.problem(path, pins), "missing")
+            with open(path, "wb") as f:
+                f.write(b"corrupt")
+            self.assertTrue(pay_once_corpus.problem(path, pins).startswith("compressed "))
 
 
 class Child(unittest.TestCase):
