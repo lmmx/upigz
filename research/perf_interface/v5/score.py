@@ -65,14 +65,17 @@ def announce(label, result):
           r["called"], "calls,", r["abstain"], "abstentions,", r["missing"], "missing", flush=True)
 
 
-def score(out, selection="all", receipt=None):
+def score(out, selection="published", receipt=None):
     need(receipt is None or selection in STUDIES, "select one VM study for a custom receipt")
+    if selection == "published":
+        print("Scoring the new VM inputs and historical i9 archives. Use --selection all for both extra VM studies.",
+              flush=True)
     out.mkdir(parents=True)
     for study in STUDIES:
-        if selection in (study, "all"):
+        if selection in (study, "all") or (selection == "published" and study == "vm"):
             source = receipt or EVIDENCE/("validation" if study == "vm" else study)
             announce(study, local(out/study, source, study))
-    if selection in ("i9", "all"):
+    if selection in ("i9", "all", "published"):
         from .w6 import score as score_w6
         panel = Panel("i9")
         announce("primary", historical(out/"primary", primary(panel), "primary"))
@@ -85,6 +88,7 @@ def score(out, selection="all", receipt=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--selection", choices=(*STUDIES, "i9", "all"), default="all")
+    parser.add_argument("--selection", choices=(*STUDIES, "i9", "published", "all"), default="published",
+                        help="published uses the new VM inputs and archives, all also needs the two matched VM studies")
     parser.add_argument("--receipt", type=Path)
     score(**vars(parser.parse_args()))

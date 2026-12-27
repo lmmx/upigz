@@ -56,3 +56,30 @@ such as exactness and A/A qualification.
   release times have no matching CPU counter and are excluded here.
   A removal is a separately rescheduled forecast. Its savings cannot
   be added to another removal or used to choose a replacement model.
+
+## Interpreting the cost checks
+
+* `critical_path` gives the mean share of each mechanism over the API
+  positions. Occupancy, elapsed time on the limiting path and the
+  minimum time under solo prices are different quantities. The slot,
+  worker restriction and precedence increments sum to the bound.
+  The separate cost shares sum to the simulated API time.
+* `band_outside_15pct` counts walls where even the nearest point of
+  the sensitivity band misses the strict target for that individual
+  cell. This count cannot substitute for the median criterion.
+* `hardware` compares the W3 wall at 20 versus 10 threads, THP versus
+  4 KiB, and fresh 4 KiB calls versus stream. Observed and forecast
+  ratios use the second condition divided by the first. CPU and
+  concurrency ratios use first over second on the API subset.
+  These changes cross panels, with no paired sampling claim.
+* `relative_stream_cost` applies the occupied-time and concurrency
+  identity to the W6 streaming pairs. Its entries are medians of
+  row-level signed errors in percent. The `wrong_signs` subset uses
+  forced central signs even when the model abstained.
+* With both archives selected, `overlap` compares W3 M3a observations
+  that recur as W6 controls. Require the identical decoder, chunk size,
+  corpus, thread count, layout, API boundary and warmup protocol.
+  The change uses the later wall divided by the earlier wall. For W6
+  candidates with several opponents, the span is the largest divided
+  by the smallest panel median, less one. Neither diagnostic changes
+  the forecasts or creates an extra trial.

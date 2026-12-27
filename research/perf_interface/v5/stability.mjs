@@ -200,6 +200,10 @@ function absolute(rows) {
     const rank = .9 * (ordered.length - 1), i = Math.floor(rank);
     const mean = f => rows.reduce((acc, v) => acc + f(v), 0) / rows.length;
     return {
+        measured_above_band: rows.filter(r => r.observed > r.forecast.high).length,
+        measured_below_band: rows.filter(r => r.observed < r.forecast.low).length,
+        band_outside_15pct: rows.filter(r => r.forecast.high <= .85 * r.observed ||
+            r.forecast.low >= 1.15 * r.observed).length,
         n: rows.length, median_wall_pct: median(ordered), signed_pct: median(residuals),
         p90_wall_pct: ordered[i] + (rank - i) * (ordered[Math.ceil(rank)] - ordered[i]),
         throughput_mape_pct: mean(w => ae(w.observed, w.forecast.central)),
@@ -289,6 +293,111 @@ function misses(rows) {
     }));
 }
 
+// Only API durations enter this partition. Service is counted once, at
+// the first constraint on the simulated critical path. A minimum possible
+// schedule at solo prices is a separate lower bound, not another charge.
+function pathCosts(api) {
+    const fractions = fn => api.reduce((s, r) => s + fn(r) / r.forecast.central, 0) * 100 / api.length;
+    const costs = Object.fromEntries(Object.keys(api[0].path.mechanism).sort().map(k =>
+        [k, fractions(r => r.path.mechanism[k])]));
+    const total = d => Object.values(d).reduce((a, b) => a + b, 0);
+    check(Math.abs(total(costs) - 100) < 1e-6, "bad service accounting");
+    const lower = Object.fromEntries(["slot_floor_ns", "affinity_increment_ns", "precedence_increment_ns"]
+        .map(k => [k, fractions(r => r.path.totals[k])]));
+    check(Math.abs(total(lower) - fractions(r => r.path.totals.phase_bound_ns)) < 1e-6, "bad bound");
+    return {n: api.length, mean_wall_share_pct: costs, lower_bound_shares_pct: lower, lower_pct: total(lower)};
+}
+
+// In a stream ratio B/A, wall = occupied time / occupied slots.
+// Apply the same decomposition to observed process CPU and CPU/wall.
+function relativeCost(rows) {
+    const occupancy = r => r.path.totals.busy_ns / r.cpu;
+    const concurrency = r => occupancy(r) * r.observed / r.forecast.central;
+    const work = r => occupancy(r.b) / occupancy(r.a);
+    const slots = r => concurrency(r.b) / concurrency(r.a);
+    for (const r of rows) {
+        check(!r.a.inclusive && Math.abs(work(r) / slots(r) - r.x / r.y) < 1e-8, "bad ratio decomposition");
+    }
+    return {
+        n: rows.length, forced_correct: rows.filter(r => r.hit).length,
+        signed_error_pct: med(rows, r => pct(r.x / r.y)),
+        occupied_time_ratio_error_pct: med(rows, r => pct(work(r))),
+        concurrency_ratio_error_pct: med(rows, r => pct(slots(r))),
+    };
+}
+
+function streamCost(rows) {
+    return {all: relativeCost(rows), wrong_signs: relativeCost(rows.filter(r => !r.hit))};
+}
+
+// Descriptive cross-panel changes. The two measurements are not paired
+// processes. Do not score them as registered contrasts or assign a paired CI.
+function hardware(rows, scenarios) {
+    const byKey = new Map(rows.map(r => [code(r.key, r.layout), r]));
+    const compare = (a, other) => {
+        const b = byKey.get(code(other, a.layout));
+        check(b && a.forecast.raw_bytes === b.forecast.raw_bytes, "unmatched hardware control");
+        return {a, b, x: b.forecast.central / a.forecast.central, y: b.observed / a.observed};
+    };
+    function report(changes) {
+        const altered = name => {
+            const i = scenarios.findIndex(s => s.name === name);
+            check(i > 0, "missing scenario");
+            return med(changes, r => r.b.forecast.scenario_ns[i] / r.a.forecast.scenario_ns[i]);
+        };
+        const api = changes.filter(r => !r.a.inclusive);
+        return {
+            n: changes.length, predicted: med(changes, r => r.x), observed: med(changes, r => r.y),
+            predicted_ties: changes.filter(r => r.x === 1).length,
+            forced_hits: changes.filter(r => r.x !== 1 && side(r.x) === side(r.y)).length,
+            n_api: api.length,
+            cpu_a_over_b: med(api, r => r.a.cpu / r.b.cpu),
+            measured_concurrency_a_over_b: med(api, r => r.a.cpu / r.a.observed / (r.b.cpu / r.b.observed)),
+            no_smt: altered("no_smt"), no_scheduling: altered("no_scheduling"),
+            no_page_or_release: altered("no_page_or_release"),
+        };
+    }
+    const workers = rows.filter(w => w.t === 20).map(w => compare(w, w.key.replace("/20/", "/10/")));
+    const huge = rows.filter(w => w.boundary.startsWith("fresh_thp"))
+        .map(w => compare(w, w.key.replace("fresh_thp", "fresh_4k")));
+    const fresh = rows.filter(w => w.boundary === "fresh_4k_call")
+        .map(w => compare(w, w.key.replace("fresh_4k_call", "streaming")));
+    check(workers.length === 80 && huge.length === 128 && fresh.length === 64, "incomplete changes");
+    return {
+        t20_vs_t10: report(workers), by_input: split(workers, r => r.a.corpus, report),
+        thp_vs_4k: report(huge), fresh_vs_stream: report(fresh),
+    };
+}
+
+function repeated(primary, retained) {
+    const key = w => code(w.key, w.layout, w.how);
+    const earlier = new Map(primary.map(r => [key(r.a), r.a]));
+    const shared = retained.map(r => r.b).filter(w => earlier.has(key(w))).map(w => {
+        const a = earlier.get(key(w));
+        check(a.forecast.central === w.forecast.central, "different prices for repeated controls");
+        return {boundary: a.boundary, drift: pct(w.observed / a.observed),
+            early: pct(a.forecast.central / a.observed), late: pct(w.forecast.central / w.observed)};
+    });
+    check(shared.length === 62, "changed W3 readback overlap");
+    function report(items) {
+        return {
+            n: items.length, median_change_pct: med(items, r => r.drift),
+            median_abs_change_pct: med(items, r => Math.abs(r.drift)),
+            max_abs_change_pct: Math.max(...items.map(r => Math.abs(r.drift))),
+            earlier_bias_pct: med(items, r => r.early), later_bias_pct: med(items, r => r.late),
+        };
+    }
+    const candidates = [...groups(retained.map(r => r.a), key).values()].filter(g => g.length > 1);
+    const ranges = candidates.map(g => {
+        const v = g.map(w => w.observed);
+        return pct(Math.max(...v) / Math.min(...v));
+    });
+    return {
+        w3_repeated: {all: report(shared), by_boundary: split(shared, r => r.boundary, report)},
+        w6_multiple_opponents: {n: ranges.length, median_span_pct: median(ranges), max_span_pct: Math.max(...ranges)},
+    };
+}
+
 function summarize(study, counts, walls, measured, scenarios) {
     const rows = [...walls.values()].filter(w => !w.same);
     const individual = unique(rows);
@@ -307,9 +416,17 @@ function summarize(study, counts, walls, measured, scenarios) {
             boundary: split(api, w => w.boundary, component),
             decoder: split(api, w => w.decoder, component),
         },
+        critical_path: {
+            all: pathCosts(api),
+            workers: split(api, w => w.t, pathCosts),
+            boundary: split(api, w => w.boundary, pathCosts),
+        },
         ablations: changes(individual, measured, scenarios),
     };
+    if (study === "w3") result.hardware = hardware(rows, scenarios);
     if (study === "w6") {
+        const stream = measured.filter(r => r.a.route === "stream");
+        result.relative_stream_cost = split(stream, r => r.a.t, streamCost);
         result.by_route = split(measured, r => r.a.route, v => ({
             wall: absolute(unique(v.flatMap(r => [r.a, r.b]))),
             rank: decisions(v),
@@ -397,12 +514,14 @@ function reproduce(study) {
     const {trials, plan, outcomes} = source(study, seal);
     const records = base => [...lines(product(base + ".jsonl"))];
     return analyze(study, records("walls"), records("paths"), records("pairs"),
-        JSON.parse(product("scenarios.json")).scenarios, trials, plan, outcomes).result;
+        JSON.parse(product("scenarios.json")).scenarios, trials, plan, outcomes);
 }
 
 const selected = process.argv.slice(2);
 check(selected.every(k => Object.hasOwn(receipts, k)), "choose from vm w3 w6");
 const studyNames = selected.length ? selected : ["vm", "w3", "w6"];
-const results = Object.fromEntries(studyNames.map(k => [k, reproduce(k)]));
+const data = Object.fromEntries(studyNames.map(k => [k, reproduce(k)]));
+const results = Object.fromEntries(studyNames.map(k => [k, data[k].result]));
+if (data.w3 && data.w6) results.overlap = repeated(data.w3.measured, data.w6.measured);
 console.log(JSON.stringify({freeze, receipts, results},
     (_, x) => typeof x === "number" ? Number(x.toPrecision(10)) : x, 2));
