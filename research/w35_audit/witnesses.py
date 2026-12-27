@@ -83,6 +83,19 @@ def vectors():
         assert gzip.decompress(large) == payload + tail
         assert len(bad + large) == 131072 - delta
         yield ("below.gz" if delta else "threshold.gz"), bad + large
+    # Reach the member-aware path with an embedded decoy inside a nonfinal
+    # block. The real continuation is still inside the original member.
+    decoy = bytes(12) + inner
+    continued = member(stored(decoy, False) + pack(empty), decoy)
+    assert gzip.decompress(continued + large) == decoy + payload + tail
+    assert len(continued + large) >= 131072
+    yield "replan.gz", continued + large
+    yield "late.gz", large + bad + inner
+    # Member 2 has the correct trailer *if* window carry were permitted.
+    first = member(pack("110" + "01110001" + "0" * 7), b"A")
+    assert gzip.decompress(first) == b"A"
+    yield "reference_only.gz", member(pack(ref), b"AAA")
+    yield "reset.gz", first + member(pack(ref), b"AAA")
     yield "empty.gz", b""
     yield "bad_crc.gz", member(pack(lit), b"\x06")[:-8] + bytes(4) + struct.pack("<I", 1)
 

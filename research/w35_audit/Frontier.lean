@@ -446,6 +446,26 @@ theorem typed_replan :
     decodeMemberCompositional .w5SplitDirect2T 4 16 nested =
       some (nestedPayload, []) := by decide +kernel
 
+/-- A valid one-byte member followed by a match with no history.
+    The second trailer matches AAA if the previous A leaks across. -/
+def firstA : Bytes :=
+  [31,139,8,0,0,0,0,0,0,255,115,4,0,139,158,217,211,1,0,0,0]
+
+def needsA : Bytes :=
+  [31,139,8,0,0,0,0,0,0,255,3,2,0,167,49,160,102,3,0,0,0]
+
+theorem reset_separates :
+    decodeGzipMemberOne (firstA ++ needsA) = some ([65], needsA) ∧
+    decodeGzipMemberOne needsA = none ∧
+    raw needsA 80 [65] = some (102, [65,65,65]) ∧
+    needsA.drop 13 = encodeTrailer (crc32 [65,65,65]) 3 ∧
+    ∀ (path : W5DispatchPath) (retries size : Nat),
+      decodeStreamCompositional path retries size (firstA ++ needsA) = none := by
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
+  intro path retries size
+  rw [decodeStreamCompositional_eq_rfc1952]
+  decide +kernel
+
 end W35Audit
 #print axioms W35Audit.typed_terminal
 

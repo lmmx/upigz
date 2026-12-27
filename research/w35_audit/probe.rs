@@ -9,6 +9,12 @@ fn main() {
         for t in [1, 3] {
             let fresh = decode_fresh_w5_candidate(&padded, n, t, 65536).map(|(out, len, _)| {
                 assert_eq!(len as usize, out.len());
+                if file == "reset.gz" {
+                    assert_eq!(out, b"AAAA");
+                }
+                if file == "replan.gz" {
+                    assert_eq!(out, std::fs::read("expected").unwrap());
+                }
                 if file == "threshold.gz" {
                     assert_eq!(out[0], b'A');
                     assert_eq!(out.len(), 131014);
@@ -30,9 +36,32 @@ fn main() {
                 "{file} t={t} fresh={fresh:?} stream={stream:?} wrote={}",
                 sink.len()
             );
-            if file == "threshold.gz" {
-                assert_eq!(fresh.is_ok(), t == 3);
-                assert!(stream.is_err());
+            match file.as_str() {
+                "reset.gz" => {
+                    assert_eq!(fresh.unwrap(), 4);
+                    assert!(stream.is_err());
+                    assert_eq!(sink, b"A");
+                }
+                "threshold.gz" | "late.gz" => {
+                    assert_eq!(fresh.is_ok(), t == 3);
+                    assert!(stream.is_err());
+                }
+                "replan.gz" => {
+                    let expected = std::fs::read("expected").unwrap();
+                    assert_eq!(sink, expected);
+                    assert_eq!(fresh.unwrap(), expected.len() as u64);
+                    assert_eq!(stream.unwrap(), expected.len() as u64);
+                }
+                "fake_header.gz" => {
+                    assert_eq!(fresh.unwrap(), 20);
+                    assert_eq!(stream.unwrap(), 20);
+                }
+                _ => {
+                    assert!(fresh.is_err() && stream.is_err());
+                    if file == "bad_crc.gz" {
+                        assert_eq!(sink, [6]);
+                    }
+                }
             }
         }
     }

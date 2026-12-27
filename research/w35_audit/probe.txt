@@ -6,6 +6,14 @@ below.gz t=1 fresh=Err("incomplete code") stream=Err("incomplete code") wrote=0
 below.gz t=3 fresh=Err("incomplete code") stream=Err("incomplete code") wrote=0
 threshold.gz t=1 fresh=Err("incomplete code") stream=Err("incomplete code") wrote=0
 threshold.gz t=3 fresh=Ok(131014) stream=Err("incomplete code") wrote=0
+late.gz t=1 fresh=Err("incomplete code") stream=Err("incomplete code") wrote=131012
+late.gz t=3 fresh=Ok(131013) stream=Err("incomplete code") wrote=131012
+reference_only.gz t=1 fresh=Err("distance too far back") stream=Err("distance too far back") wrote=0
+reference_only.gz t=3 fresh=Err("distance too far back") stream=Err("distance too far back") wrote=0
+reset.gz t=1 fresh=Ok(4) stream=Err("distance too far back") wrote=1
+reset.gz t=3 fresh=Ok(4) stream=Err("distance too far back") wrote=1
+replan.gz t=1 fresh=Ok(131044) stream=Ok(131044) wrote=131044
+replan.gz t=3 fresh=Ok(131044) stream=Ok(131044) wrote=131044
 fake_header.gz t=1 fresh=Ok(20) stream=Ok(20) wrote=20
 fake_header.gz t=3 fresh=Ok(20) stream=Ok(20) wrote=20
 bad_crc.gz t=1 fresh=Err("CRC-32 mismatch") stream=Err("CRC-32 mismatch") wrote=1

@@ -42,3 +42,43 @@ See [the captured stdout](probe.txt). Rust 1.99.1, W5
   **alias** uses 284 + 31, **normal** uses 285. Both expand to 259 A bytes
   under zlib. These cases separate acceptance conventions from the wire
   tables. Python is a cross-check, never a definition of validity.
+
+## Member reset is load-bearing
+
+`reset.gz` concatenates the two lines below, with no separator.
+
+```text
+1f8b08000000000000ff7304008b9ed9d301000000
+1f8b08000000000000ff030200a731a06603000000
+```
+
+The first member emits A. The second starts with length 3 at distance 1,
+then EOB. Its trailer describes AAA. This is deliberately invalid at a gzip
+member start regardless of incomplete-tree conventions. The second member
+alone (`reference_only.gz`) fails in both modes. Concatenation yields
+`Ok(4)` with the exact bytes AAAA in fresh and an error after one A in
+stream, at t=1 and t=3 (both select direct at this input size).
+The Lean theorem `reset_separates` checks both the leaking calculation and
+rejection under every modeled compositional path.
+
+The fixed-code example is minimal for this mechanism. Each member needs
+10 header and 8 trailer bytes. The first needs nonempty output, at least
+3 + 8 + 7 bits from empty history. The second needs a reference, at least
+3 + 7 + 5 + 7 bits. Both round to 3 bytes. Stored cannot shorten either,
+and a dynamic header alone needs at least 3 + 14 + 12 bits.
+
+At W5 `src/lowthread/direct_1t.rs:1343-1385`, output is retained across
+members. Lines 881–897 and 942 give the body an absolute output index
+initially equal to the member base. Lines 517 and 648 check distance
+against that index. The required available length is the difference
+from the member base, capped at 32768. Correct per-member checksum
+initialization does not restore the history invariant.
+
+`late.gz` moves the incomplete member after valid data and adds an empty
+member. Stream fails after 131012 bytes and three-thread fresh succeeds.
+`replan.gz` places a decoy at byte 27 inside a nonfinal stored block and
+includes a large valid second member. Both modes return the expected
+131044 bytes. The probe compares against Python gzip for this positive
+case. This is an output test, with no assertion about internal branch
+execution. `replan_exercised` and `typed_replan` separately check actual
+branch execution in Lean with a similar nested member.

@@ -12,4 +12,5 @@ mkdir -p "$pkg/examples"
 cp research/w35_audit/probe.rs "$pkg/examples/audit.rs"
 python3 research/w35_audit/witnesses.py "$pkg" >/dev/null
 cd "$pkg"
-cargo run --quiet --locked --example audit -- empty.gz incomplete.gz below.gz threshold.gz fake_header.gz bad_crc.gz
+python3 -c 'import gzip, pathlib; pathlib.Path("expected").write_bytes(gzip.open("replan.gz").read())'
+cargo run --quiet --locked --example audit -- empty.gz incomplete.gz below.gz threshold.gz late.gz reference_only.gz reset.gz replan.gz fake_header.gz bad_crc.gz
