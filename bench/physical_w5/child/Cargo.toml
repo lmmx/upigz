@@ -1,0 +1,22 @@
+# One timed process of the W5 physical benchmark (bench/physical_w5/README.md). A crate of its own,
+# so that the W5 closure crate and the qualified W3 crate are measured without a byte of either
+# changing. The release profile is theirs.
+[package]
+edition = "2021"
+name = "upigz_physical_w5_child"
+publish = false
+version = "0.1.0"
+
+[[bin]]
+name = "child"
+path = "src/main.rs"
+
+[dependencies]
+upigz_w5_candidate = { path = "../../../research/w5_candidate" }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+
+[workspace]

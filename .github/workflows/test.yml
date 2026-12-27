@@ -85,6 +85,8 @@ jobs:
         run: python3 bench/test_i9_qual_overnight.py
       - name: The physical benchmark's plan, runner and scorer
         run: python3 bench/physical/test_physical.py
+      - name: W5's grid, routing check and rule
+        run: python3 bench/physical_w5/test_w5.py
 
   # bench/physical end to end: the frozen recipe on six short cells, corpora and both builds
   # included. The timings of a shared runner mean nothing, so only the machinery is judged.
@@ -104,3 +106,21 @@ jobs:
           cat target/i9-physical/*/outcome.txt
           ! grep -q MACHINERY target/i9-physical/*/outcome.txt
           test -s target/i9-physical/*/run/complete.txt
+
+  # The same for W5's recipe: seven short cells, one of each route and mode
+  physical-w5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: extractions/setup-just@v3
+      - name: The recipe, dry
+        # (the toolchain action sets CARGO_INCREMENTAL, which the recipe refuses)
+        run: env -u CARGO_INCREMENTAL just bench-i9-w5 1
+      - name: Its samples were a whole and sound grid
+        run: |
+          cat target/i9-w5/*/outcome.txt
+          ! grep -q MACHINERY target/i9-w5/*/outcome.txt
+          test -s target/i9-w5/*/run/complete.txt
