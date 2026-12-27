@@ -51,10 +51,10 @@ From the journals (`docs/journal/`, 2026-11-22; the frontier is
   - **Set the identity in the clone, never globally:** `git config user.name "Louis Maddox"` and
     `git config user.email louismmx@gmail.com`, without `--global`. Leave out any co-author or
     session trailer your harness asks for.
-  - **Before each push:** `python3 .github/check_ai_attribution.py range origin/master..HEAD`.
+  - **Before each push:** `python3 .github/attribution/check_ai_attribution.py range origin/master..HEAD`.
   - **Before each merge:** the `no-ai-attribution` status is green on the head, always. Pass the
     merge's title and message explicitly, after
-    `python3 .github/check_ai_attribution.py message` has passed on that text (stdin).
+    `python3 .github/attribution/check_ai_attribution.py message` has passed on that text (stdin).
   - **Journal commits without a PR:** `just push-direct`, never a plain push to master.
   - **PR bodies:** leave the footer out. One your harness appends anyway is stripped by the gate.
   - **The gate,** and what it takes to change it:

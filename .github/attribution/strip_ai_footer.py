@@ -14,15 +14,23 @@ Usage: strip_ai_footer.py < body > stripped   (exit 0 always)
 import re
 import sys
 
-TOOLS = "Claude|Anthropic|ChatGPT|GPT|OpenAI|Codex|Gemini|Copilot|Cursor|Devin"
+# A name on its own: not `Jean-Claude`, not `Cursory`
+TOOLS = (
+    r"(?<![\w-])(Claude|Anthropic|ChatGPT|GPT|OpenAI|Codex|Gemini|Copilot|Cursor|Devin AI)(?![a-z])"
+)
+# A person can be called Claude, so a co-author needs more than the first name
+COAUTHOR = (
+    r"(?<![\w-])(Claude(?= *(<|\[|\d|$|(Code|Opus|Sonnet|Haiku|Fable|AI|Agent)\b))"
+    r"|Anthropic|ChatGPT|GPT|OpenAI|Codex|Gemini|(GitHub )?Copilot|Cursor|Devin AI)(?![a-z])"
+)
 
 # The one pattern: check_ai_attribution.py imports it.
 PATTERN = re.compile(
-    r"\b[a-z]+-session(-id|-url)?:"
+    r"\b(claude|codex|chatgpt|openai|gemini|copilot|cursor|agent|ai)-session(-id|-url)?:"
     r"|claude\.ai/(code|chat|share)|chatgpt\.com/(codex|c|share)\b"
     r"|noreply@(anthropic|openai)\.com"
-    rf"|\b(co-authored|assisted|generated)-by:.*({TOOLS})"
-    rf"|generated (with|by) \[?({TOOLS})"
+    rf"|\b(co-authored|assisted|generated)-by:.*{COAUTHOR}"
+    rf"|generated (with|by|using) \[?{TOOLS}"
     r"|🤖",
     re.IGNORECASE,
 )
