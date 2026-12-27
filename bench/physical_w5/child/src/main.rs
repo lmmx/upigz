@@ -30,8 +30,8 @@ mod sys;
 use std::io::{self, Write};
 use std::time::Instant;
 use upigz_w5_candidate::{
-    pad_input, run_fresh, run_fresh_split_stats, run_stream, run_stream_split_stats, select_path,
-    Arm, CandidatePools, SelectedPath,
+    pad_input, run_fresh, run_fresh_split_stats, run_stream, run_stream_ht_stats,
+    run_stream_split_stats, select_path, Arm, CandidatePools, SelectedPath,
 };
 
 /// mibz2's output hash (examples/ab.rs, `Hash`): four lanes of a multiply-rotate over 8-byte
@@ -160,12 +160,23 @@ fn peak_kb() -> u64 {
 }
 
 /// What the dispatcher chose for this input, as JSON fields: the path, and for a split how
-/// many splits held and how many were given up. One more decode, never in a timed process.
+/// many splits held and how many were given up, for chunks how many were kept. One more decode, never in a timed process.
 fn census(d: Decoder, mode: &str, padded: &[u8], len: usize) -> String {
     let path = match d.arm {
         Arm::W5Candidate => select_path(d.threads, len, d.chunk),
         _ => return format!(",\"path\":\"{}\"", d.arm.name()),
     };
+    if path == SelectedPath::HighThread && mode == "stream" {
+        let (mut sink, mut pools) = (Count(0), CandidatePools::default());
+        let st = run_stream_ht_stats(
+            d.arm, padded, len, d.threads, d.chunk, &mut sink, &mut pools,
+        )
+        .expect("the chunks' census");
+        return format!(
+            ",\"path\":\"{path:?}\",\"chunks_kept\":{},\"fp_recoveries\":{}",
+            st.chunks_kept, st.fp_recoveries
+        );
+    }
     if path != SelectedPath::SplitDirect2t {
         return format!(",\"path\":\"{path:?}\"");
     }

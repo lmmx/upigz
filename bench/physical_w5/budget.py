@@ -29,6 +29,7 @@ panels, score = w5.panels, w5.score
 WIDER = 1.25  # W5's own spread is not known: a quarter more than the widest near it
 FLOOR = {"oneshot": 0.05, "stream": 0.03}
 MISS = 0.02
+FITS = 0.8  # the most of the recipe's time budget that the prediction may take
 STREAM = {1: "2/3", 2: "3/4", 4: "4/6", 10: "8/8", 20: "8/8"}  # untimed/timed calls of a process
 START_MS = {"wd-256": 190, "wd-64": 150, "binary": 135, "source": 130, "heldout-docs": 145}
 M3A, M1, DIRECT, W3_DIRECT = "w3_m3a_lin_composed", "w3_m1_lin_composed", "w5_direct_1t", "w3_fast_bce_direct"
@@ -66,8 +67,10 @@ def observed(d):
         mode, how, rest = s["panel"].split("-", 2)
         if how != "madv_hugepage":
             corpus, threads = rest.rsplit("-", 1)  # (a corpus may have a dash)
-            ms.setdefault((mode, corpus, int(threads)), {}).setdefault(s["arm"], []).append(statistics.fmean(s["api_ms"]))
-    return {k: (max(statistics.stdev([math.log(x) for x in v]) for v in a.values()), statistics.fmean(a["cand-D"])) for k, a in ms.items()}
+            at = ms.setdefault((mode, corpus, int(threads)), {})
+            for metric in ("api", "drop_inc") if mode == "oneshot" else ("api",):
+                at.setdefault((s["arm"], metric), []).extend(score.times([s], metric))
+    return {k: (max(statistics.stdev([math.log(x) for x in v]) for v in a.values()), statistics.fmean(a["cand-D", "api"])) for k, a in ms.items()}
 
 
 def main():
@@ -78,10 +81,11 @@ def main():
     a = ap.parse_args()
     seen, cells = observed(a.run), grid()
     tests = len(panels.LAYOUTS) * sum(2 if c[1] == "oneshot" else 1 for c in cells)
-    out, plan, seconds = [], [], 0.0
+    out, plan, seconds, rounds = [], [], 0.0, 0
     print("| cell | control | nearest spread on the i9 | planned | rounds | cycles | minutes |\n|---|---|---:|---:|---:|---:|---:|")
     for route, mode, corpus, t, chunk, ctrl in cells:
-        near = [seen[mode, LIKE.get(corpus, corpus), n] for n in NEAR[t]]
+        # (`bypass` meets a control on many threads with a decoder on one)
+        near = [seen[mode, LIKE.get(corpus, corpus), n] for n in NEAR[t] + ((1,) if route == "bypass" else ())]
         widest, ms = max(s for s, _ in near), max(m for _, m in near) * (2 if corpus == "heldout-docs" else 1)
         sd = max(FLOOR[mode], WIDER * widest)
         n = base.rounds_for(sd, MISS / tests, 24)
@@ -89,10 +93,11 @@ def main():
         calls = sum(map(int, how.split("/"))) + 1 if mode == "stream" else 1
         s = (n + n // 24) * panels.CYCLE * (START_MS[corpus] + calls * ms) / 1000 + 2.5 * n / 24
         seconds += s
-        plan.append((sd, n))
+        plan += [(sd, n)] * (2 if mode == "oneshot" else 1)  # (as two metrics are judged)
+        rounds += n
         out.append({"route": route, "mode": mode, "how": how, "corpus": corpus, "threads": t, "cand": f"{w5.CANDIDATE}:{t}:{chunk}", "ctrl": ctrl, "batches": n // 24})
         print(f"| {route} {mode} {corpus} {t} | {ctrl} | {widest:.1%} | {sd:.1%} | {n} | {n // panels.CYCLE} | {s / 60:.1f} |")
-    print(f"\n{len(cells)} cells, {tests} A/A intervals, {sum(n for _, n in plan)} rounds, {sum(n for _, n in plan) * panels.CYCLE} timed processes, about {seconds / 3600:.1f} hours")
+    print(f"\n{len(cells)} cells, {tests} A/A intervals, {rounds} rounds, {rounds * panels.CYCLE} timed processes, about {seconds / 3600:.1f} hours")
     print("\n| spread, against the plan's | shared by a batch | lasting difference between copies | runs with every A/A cell inside |\n|---:|---:|---:|---:|")
     for more, shared, copies in ((0.8, 0, 0), (1, 0, 0), (1, 0.02, 0), (1, 0.05, 0), (1, 0, 0.01), (1, 0, 0.02), (1.15, 0, 0), (1.25, 0, 0), (1.5, 0, 0)):
         ok = base.simulate([(more * sd, n) for sd, n in plan], a.runs, shared, copies)
@@ -100,6 +105,8 @@ def main():
     if a.write:
         with open(a.write) as f:
             p = json.load(f)
+        if seconds > FITS * p["budget_seconds"]:
+            sys.exit(f"{seconds / 3600:.1f} hours don't fit the recipe's {p['budget_seconds'] / 3600:g} with room to spare")
         p["panels"] = out
         with open(a.write, "w") as f:
             f.write(json.dumps(p, indent=1) + "\n")

@@ -84,6 +84,8 @@ def misrouted(p, arm, r):
         return f"{arm} on {name(p)} took {r.get('path')}, not {want}"
     if want == "SplitDirect2t" and not r.get("split_hits"):
         return f"{arm} on {name(p)} never split its input"
+    if want == "HighThread" and r.get("chunks_kept", 0) < 2:
+        return f"{arm} on {name(p)} decoded its input in one chunk"
     return None
 
 
@@ -146,7 +148,24 @@ def decide(cells):
         if not c["aa_pass"]:
             failed[c["why"]["kind"]].append(f"{score.label(c)} vs {c['against']} {c['metric']}")
     verdict = "LOSS" if "LOSS" in kinds else "STOP" if "STOP" in kinds else "PASS"
-    return {"verdict": "INVALID" if failed else verdict, "verdict_if_valid": verdict, "aa_failures": failed, "against": got}
+    # peak memory never fails a route here, but a PASS that costs over 10% more says so
+    memory = max(c["rss_ratio"] for c in cells)
+    return {"verdict": "INVALID" if failed else verdict, "verdict_if_valid": verdict, "memory": memory, "aa_failures": failed, "against": got}
+
+
+def hold(decisions):
+    """`split` met W5's own one-thread decoder and `bypass` runs it. Unless that one passed in the
+    same mode, W3's may be the faster, which neither has met: their PASS is held."""
+    for k, d in decisions.items():
+        route, mode = k.split()
+        first = decisions.get(f"direct {mode}")
+        if route in ("split", "bypass") and d["verdict"] == "PASS" and first and first["verdict"] != "PASS":
+            d["verdict"] = "HELD"
+
+
+def said(d):
+    weigh = d["verdict"] in ("PASS", "HELD") and d["memory"] > score.RSS_MOST
+    return d["verdict"] + (f" (peak memory {d['memory'] - 1:+.0%}, to be weighed)" if weigh else "")
 
 
 def judge_all(plan, samples, batches):
@@ -167,9 +186,10 @@ def judge_all(plan, samples, batches):
     for c in cells:
         by[f"{c['route']} {c['mode']}"].append(c)
     decisions = {k: decide(v) for k, v in by.items()}
+    hold(decisions)
     problems, load_ = score.outside(samples)
     biased = [k for k, d in decisions.items() if "BIAS" in d["aa_failures"]]
-    named = "; ".join(f"{k} {d['verdict']}" for k, d in decisions.items())
+    named = "; ".join(f"{k} {said(d)}" for k, d in decisions.items())
     if problems:
         text = "INVALID (ENVIRONMENT): " + "; ".join(problems)
     elif biased:
@@ -179,6 +199,9 @@ def judge_all(plan, samples, batches):
     else:
         n = sum(not d["aa_failures"] for d in decisions.values())
         text = f"VALID: {n} of {len(decisions)} decided: " + named
+    if not text.startswith("VALID"):
+        for d in decisions.values():
+            d["verdict"] = "INVALID"
     variable = [f"{name_of(c)}" for c in cells if c["variable"] and c["metric"] == "api"]
     return {
         "outcome": text, "decisions": decisions, "outside": load_, "variable": variable, "clock_mhz": score.clock(samples),
@@ -203,7 +226,7 @@ def markdown(r):
     if not r["outcome"].startswith("VALID"):
         out += ["The ratios below are descriptions. They decide nothing.", ""]
     for k, d in r["decisions"].items():
-        out += [f"## {k}: {d['verdict']}", ""]
+        out += [f"## {k}: {said(d)}", ""]
         if d["aa_failures"]:
             out += [f"The A/A gate failed, so nothing is decided (it would have read {d['verdict_if_valid']}):"]
             out += [f"- {kind}: {', '.join(v)}" for kind, v in sorted(d["aa_failures"].items())]
@@ -241,6 +264,8 @@ def judge(d, registered):
     if not os.path.exists(os.path.join(d, "complete.txt")):
         problem = "the run did not finish"
     if problem:
+        for x in r["decisions"].values():
+            x["verdict"] = "INVALID"
         r["outcome"] = f"INVALID (MACHINERY): {problem}. " + re.sub(r"^VALID: ", "", r["outcome"])
     if plan != registered:
         r["outcome"] = "NOT EVIDENCE (its plan is not the registered one): " + r["outcome"]

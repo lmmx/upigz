@@ -29,4 +29,6 @@ As in bench/physical, and:
 - **Decoder:** `NAME:THREADS:CHUNK_KIB`, a name from the W5 crate. A cell's control may use other
   threads or chunks than W5 does, where that is its better setting.
 - **Routing check:** before any timing, W5's dispatcher must take the registered path in every
-  cell, and split its input where the route is `split`.
+  cell, and really split its input (`split`) or cut it into chunks (`high`).
+- **HELD:** a PASS of `split` or `bypass` that waits, because W5's one-thread decoder, which both
+  rest on, did not pass in the same mode.

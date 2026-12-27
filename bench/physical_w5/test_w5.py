@@ -145,6 +145,28 @@ class Rule(unittest.TestCase):
     def test_other_work_voids_the_run(self):
         self.assertTrue(result(speed(lambda p: 0.8), others=1.4)["outcome"].startswith("INVALID (ENVIRONMENT)"))
 
+    def test_a_void_run_has_no_passes_in_it(self):
+        for r in (result(speed(lambda p: 0.8), others=1.4), result(lambda p, a: 11.0 if a.startswith("same") and p["route"] == "high" else 10.0)):
+            self.assertEqual({d["verdict"] for d in r["decisions"].values()}, {"INVALID"})
+            self.assertNotIn(": PASS\n", w5.markdown(r))
+
+    def test_memory_is_named_beside_a_pass(self):
+        plan = small()
+        samples, batches = phys.synthetic(plan, speed(lambda p: 0.8), 0.01)
+        for s in samples:
+            if s["panel"].startswith("high") and s["arm"][:4] != "ctrl":
+                s["rss_kb"] = 150_000
+        r = w5.judge_all(plan, samples, batches)
+        self.assertIn("high stream PASS (peak memory +50%, to be weighed)", r["outcome"])
+        self.assertIn("split stream PASS;", r["outcome"])
+
+    def test_two_routes_are_held_unless_direct_passes(self):
+        plan = small()
+        plan["panels"] += [cell("direct", "stream", "wd-256", 1, "w3_fast_bce_direct:1:1024"), cell("bypass", "stream", "source", 10, f"{W3}:10:64")]
+        for ratio, want in ((0.8, "PASS"), (1.0, "HELD"), (1.1, "HELD")):
+            d = result(speed(lambda p: ratio if p["route"] == "direct" else 0.8), plan)["decisions"]
+            self.assertEqual([d[k]["verdict"] for k in ("split stream", "bypass stream", "high stream", "split oneshot")], [want, want, "PASS", "PASS"])
+
     def test_a_broken_grid_is_not_scored(self):
         plan = small()
         samples, batches = phys.synthetic(plan, 10.0)
@@ -180,6 +202,9 @@ class Routing(unittest.TestCase):
             ("ctrl-D", {"path": "SplitDirect2t", "split_hits": 1}, False),
         ):
             self.assertEqual(w5.misrouted(split, arm, rec) is None, ok, (arm, rec))
+        high = cell("high", "stream", "binary", 4, f"{W3}:4:256")
+        for kept in (0, 1, 2):
+            self.assertEqual(w5.misrouted(high, "cand-D", {"path": "HighThread", "chunks_kept": kept}) is None, kept == 2)
 
     def test_every_arm_has_arguments_of_one_length(self):
         seen = []
