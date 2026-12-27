@@ -74,13 +74,14 @@ journal and releases rely on. So:
 - **A green status can be out of date.** After an edit to the title or body, the old one stands
   until the new run starts. With a merge conflict GitHub starts no run at all, so an edit then
   leaves the old one in place. Re-running the asking workflow doesn't renew it: ask by hand.
-- **A PR from before the check may not ask by itself.** GitHub runs the asking workflow from its
-  test merge of the PR, and doesn't always remake that merge when master moves. #23 was edited
-  after the check had landed and started nothing. A push to the PR remakes it; or ask by hand. A
-  PR between two old branches never asks until it is moved to master.
+- **A PR opened before `attribution-request.yml` reached master may not ask by itself.** GitHub
+  runs that workflow from its test merge of the PR, and doesn't always remake the merge when
+  master moves. #23 was edited after the file had landed and started nothing. A push to the PR
+  remakes it; or ask by hand. A PR between two old branches doesn't ask until one of them has the
+  file, or the PR is moved to master.
 - **A job can be named `no-ai-attribution`** and pass, beside the status. The status is the one
-  listed by `gh api repos/lmmx/upigz/commits/<sha>/status`. The check fails a PR with a workflow
-  file that contains that name, but a workflow can build the name so that it isn't found.
+  listed by `gh api repos/lmmx/upigz/commits/<sha>/status`. The check fails a PR with another
+  workflow file that contains that name, but a workflow can build the name so that it isn't found.
 - **The merge message is judged only by the audit,** unless it is checked first:
   `printf '%s\n\n%s\n' "$TITLE" "$MESSAGE" | python3 .github/attribution/check_ai_attribution.py message`.
 - **A push whose last message says `[skip ci]` gets no audit.** Check 1 refuses such a message.
