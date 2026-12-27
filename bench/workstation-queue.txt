@@ -14,3 +14,4 @@
 #
 # recipe                       branch                    what it measures
 bench-i9-race                master                    upigz vs rapidgzip 0.16.2 (4/8/10/20 threads) and igzip, single-member Wikidata; docs/journal/2026-11-22-i9-race-registration.md
+bench-i9-physical            claude/project-thread-hry29m expect=6h  M3a against the repaired M0 by mibz2's method: fresh processes, two layouts, balanced cycles, one attempt (#30); docs/journal/2026-12-27-i9-physical-registration.md
