@@ -2,7 +2,6 @@
 """The attribution gate: no AI attribution in commits, PR titles or bodies, or merge messages.
 
   check_ai_attribution.py ci                 in Actions (.github/workflows/no-ai-attribution.yml)
-  check_ai_attribution.py direct COMMIT      before a direct push: what `ci` will ask of it
   check_ai_attribution.py range A..B         before a push: the commits' identities and messages
   check_ai_attribution.py message < message  before a merge: the title and message it will use
 
@@ -54,10 +53,11 @@ SHA = re.compile(r"[0-9a-f]{40}")
 MASTER = "refs/remotes/origin/master"
 CONTEXT = "no-ai-attribution"
 # The whole directory: Python would import a module added beside the scripts
-GATE = (".github/workflows/no-ai-attribution.yml", ".github/attribution/")
-# What may reach master without a PR
-DOCS = ("docs/journal/", "docs/site/", "docs/JOURNAL.md")
-RELEASE = {"Cargo.toml", "Cargo.lock", "CHANGELOG.md"}
+GATE = (
+    ".github/workflows/no-ai-attribution.yml",
+    ".github/workflows/attribution-request.yml",
+    ".github/attribution/",
+)
 
 
 class Unreadable(Exception):
@@ -196,27 +196,15 @@ def changed_paths(sha):
 def gate_problems(sha):
     """Changes that would weaken the gate for the PRs after this one."""
     problems = [
-        f"changes the gate itself ({p}): only the owner lands that (docs/ops/attribution-gate.md)"
+        f"changes the gate itself ({p}): needs the owner's word (docs/ops/attribution-gate.md)"
         for p in changed_paths(sha)
         if p.startswith(GATE)
     ]
     listing = run("git", "ls-tree", "-r", "-z", "--name-only", sha, "--", ".github/workflows/")
     for path in listing.split("\0"):
         if path and path not in GATE and CONTEXT in run("git", "show", f"{sha}:{path}"):
-            problems.append(f"another workflow names the required status {CONTEXT}: {path}")
+            problems.append(f"another workflow names the status {CONTEXT}: {path}")
     return problems
-
-
-def direct_problems(sha):
-    """What may reach master without a PR: documentation, or a release's own commits."""
-    if run("git", "rev-list", "--count", f"{sha}..{MASTER}", "--").strip() != "0":
-        return ["master has moved on: rebase, then ask again"]
-    paths = changed_paths(sha)
-    fmt = "--format=%an%x00%ae%n%cn%x00%ce"
-    people = set(run("git", "log", fmt, f"{MASTER}..{sha}", "--").splitlines())
-    if people == {"\0".join(ACTIONS)} and all(p in RELEASE for p in paths):
-        return []
-    return [f"needs a PR (not documentation): {p}" for p in paths if not p.startswith(DOCS)]
 
 
 def ci(env):
@@ -228,21 +216,19 @@ def ci(env):
         count, problems = commit_problems(revs, strict=False)
         print(f"landed on master: {count} commit(s) in {revs}")
         return problems
-    if asked not in ("pull_request_target", "workflow_dispatch"):
+    if asked not in ("pull_request", "workflow_dispatch"):
         raise Unreadable(f"no rule for the event {asked!r}")
     # The status belongs to the commit, whichever PR asked. So it covers every open PR at that
     # commit, and everything the commit would bring to master, whatever a PR's base is.
     pulls = open_pulls(repo, sha)
-    if asked == "pull_request_target":
-        pulls[int(env["PR"])] = env["HEAD_REPO"] != repo
+    if asked == "pull_request" and not pulls:
+        raise Unreadable(f"no open PR has the head {sha}")
     strict = not pulls or not all(pulls.values())
     count, problems = commit_problems(f"{MASTER}..{sha}", strict)
     problems += gate_problems(sha)
     for number in pulls:
         problems += pull_problems(repo, number)
-    if not pulls:
-        problems += direct_problems(sha)
-    where = ", ".join(f"PR #{n}" for n in pulls) or "no PR: a direct commit"
+    where = ", ".join(f"PR #{n}" for n in pulls) or "no PR"
     print(f"{where}: {count} commit(s) in {MASTER}..{sha}")
     return problems
 
@@ -254,11 +240,6 @@ def main(argv, env):
         elif len(argv) == 2 and argv[0] == "range":
             count, problems = commit_problems(argv[1], strict=True)
             print(f"{count} commit(s) in {argv[1]}")
-        elif len(argv) == 2 and argv[0] == "direct":
-            sha = run("git", "rev-parse", "--verify", f"{argv[1]}^{{commit}}").strip()
-            count, problems = commit_problems(f"{MASTER}..{sha}", strict=True)
-            problems += gate_problems(sha) + direct_problems(sha)
-            print(f"{count} commit(s) in {MASTER}..{sha}")
         elif argv == ["message"]:
             message = sys.stdin.buffer.read().decode()
             if not message.strip():
