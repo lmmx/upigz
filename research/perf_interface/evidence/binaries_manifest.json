@@ -1,5 +1,5 @@
 {
-  "schema": "upigz-binaries-manifest-v1",
+  "schema": "upigz-binaries-manifest-v2",
   "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "rustflags": "-C target-cpu=x86-64-v3",
   "profile": "release (lto=fat, codegen-units=1, debug=line-tables-only)",
@@ -30,7 +30,21 @@
       "path": "/home/antigravity/wt/ref-w5/target/release/upigz_w5_candidate",
       "size_bytes": 8487344,
       "sha256": "4b046661ec6e43584c480f66664c2d029e0d73dbf71d1647c229c2e57323c5ea",
-      "note": "safe, W5 integration candidate"
+      "note": "safe, historical pre-closure W5 CP3b baseline (96a08150)"
+    },
+    "w5_candidate_cc8d": {
+      "commit": "cc8d264347bedfdbda8453a08cd823c16d9fecdf",
+      "path": "/home/antigravity/wt/ref-w5-cc8d/target/release/upigz_w5_candidate",
+      "size_bytes": 8749456,
+      "sha256": "a8c0b8b10e16103aebfbc53d3ff6aa66226a8890a31cb223a5bf2b587a4108f9",
+      "note": "safe, corrected W5 CP4 closure candidate (retains W3 m3a_lin_composed for fresh t>=3)"
+    },
+    "traced_w5_cc8d": {
+      "commit": "cc8d264347bedfdbda8453a08cd823c16d9fecdf",
+      "path": "/home/antigravity/wt/traced-w5-cc8d/target/release/upigz_w5_candidate",
+      "size_bytes": 8774608,
+      "sha256": "fd75b031214a23579704b966ed9c79e18d9461c001652bf18f7c854586f9d1df",
+      "note": "throwaway traced build of cc8d2643 (UPIGZ_MARKS / UPIGZ_EVENTS only)"
     }
   }
 }

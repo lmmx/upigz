@@ -296,13 +296,154 @@ fn emit_mark_end() {
     main_rs.write_text(txt)
 
 
+def patch_w5_cc8d(wt: Path) -> None:
+    main_rs = wt / "research/w5_candidate/src/main.rs"
+    txt = main_rs.read_text()
+    safe_helper = """
+static PERF_MARK_START: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static PERF_MARK_END: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+#[inline(never)]
+fn emit_mark_start() {
+    if std::env::var_os("UPIGZ_MARKS").is_some() {
+        let p = (&PERF_MARK_START as *const std::sync::atomic::AtomicU64) as usize;
+        eprintln!("stage 0 before\\nstage 1 decode\\nstage 2 after\\nmark {p:#x} 1");
+    }
+    PERF_MARK_START.store(1, std::sync::atomic::Ordering::SeqCst);
+}
+#[inline(never)]
+fn emit_mark_end() {
+    if std::env::var_os("UPIGZ_MARKS").is_some() {
+        let p = (&PERF_MARK_END as *const std::sync::atomic::AtomicU64) as usize;
+        eprintln!("mark {p:#x} 2");
+    }
+    PERF_MARK_END.store(2, std::sync::atomic::Ordering::SeqCst);
+}
+"""
+    anchor = "fn cmd_cg(args: &[String]) {"
+    old_block = """    if mode == "fresh" {
+        if is_split {
+            let (out, st) = run_fresh_split_stats(arm, &padded, raw.len(), threads, chunk_bytes)
+                .expect("fresh split");
+            assert_eq!(out.len() as u64, st.out_bytes);
+            println!(
+                "cg fresh {arm_name} t={threads} bytes={} split_hits={} barrier_syncs={} prefix_bytes={} suffix_a_bytes={} suffix_b_bytes={} extinct_hits_a={} extinct_hits_b={} fp_fallbacks={} c1_fallbacks={}",
+                st.out_bytes, st.split_hits, st.barrier_syncs, st.prefix_bytes, st.suffix_a_bytes,
+                st.suffix_b_bytes, st.extinct_hits_a, st.extinct_hits_b, st.fp_fallbacks, st.c1_fallbacks
+            );
+        } else if is_ht_fresh {
+            let (out, st) = run_fresh_ht_stats(&padded, raw.len(), threads, chunk_bytes)
+                .expect("fresh ht");
+            assert_eq!(out.len() as u64, st.out_bytes);
+            println!(
+                "cg fresh {arm_name} t={threads} bytes={} chunks_found={} chunks_kept={} extinct_chunks={} fp_recoveries={}",
+                st.out_bytes, st.chunks_found, st.chunks_kept, st.extinct_chunks, st.fp_recoveries
+            );
+        } else {
+            let (out, n) = run_fresh(arm, &padded, raw.len(), threads, chunk_bytes).expect("fresh");
+            assert_eq!(out.len() as u64, n);
+            println!("cg fresh {arm_name} t={threads} bytes={n}");
+        }
+    } else if mode == "stream" {
+        let mut sink = CountingSink(0);
+        let mut pools = CandidatePools::default();
+        if is_split {
+            let st = run_stream_split_stats(arm, &padded, raw.len(), threads, chunk_bytes, &mut sink, &mut pools)
+                .expect("stream split");
+            println!(
+                "cg stream {arm_name} t={threads} bytes={} split_hits={} barrier_syncs={} prefix_bytes={} suffix_a_bytes={} suffix_b_bytes={} extinct_hits_a={} extinct_hits_b={} fp_fallbacks={} c1_fallbacks={}",
+                st.out_bytes, st.split_hits, st.barrier_syncs, st.prefix_bytes, st.suffix_a_bytes,
+                st.suffix_b_bytes, st.extinct_hits_a, st.extinct_hits_b, st.fp_fallbacks, st.c1_fallbacks
+            );
+        } else if is_ht_stream {
+            let st = run_stream_ht_stats(arm, &padded, raw.len(), threads, chunk_bytes, &mut sink, &mut pools)
+                .expect("stream ht");
+            println!(
+                "cg stream {arm_name} t={threads} bytes={} chunks_found={} chunks_kept={} extinct_chunks={} fp_recoveries={}",
+                st.out_bytes, st.chunks_found, st.chunks_kept, st.extinct_chunks, st.fp_recoveries
+            );
+        } else {
+            let n = run_stream(arm, &padded, raw.len(), threads, chunk_bytes, &mut sink, &mut pools)
+                .expect("stream");
+            println!("cg stream {arm_name} t={threads} bytes={n}");
+        }
+    } else {"""
+    new_block = """    if mode == "fresh" {
+        let t0 = Instant::now();
+        emit_mark_start();
+        let (out, n, stats_str) = if is_split {
+            let (out, st) = run_fresh_split_stats(arm, &padded, raw.len(), threads, chunk_bytes)
+                .expect("fresh split");
+            (out, st.out_bytes, format!(" split_hits={} barrier_syncs={} prefix_bytes={} suffix_a_bytes={} suffix_b_bytes={} extinct_hits_a={} extinct_hits_b={} fp_fallbacks={} c1_fallbacks={}",
+                st.split_hits, st.barrier_syncs, st.prefix_bytes, st.suffix_a_bytes,
+                st.suffix_b_bytes, st.extinct_hits_a, st.extinct_hits_b, st.fp_fallbacks, st.c1_fallbacks))
+        } else if is_ht_fresh {
+            let (out, st) = run_fresh_ht_stats(&padded, raw.len(), threads, chunk_bytes)
+                .expect("fresh ht");
+            (out, st.out_bytes, format!(" chunks_found={} chunks_kept={} extinct_chunks={} fp_recoveries={}",
+                st.chunks_found, st.chunks_kept, st.extinct_chunks, st.fp_recoveries))
+        } else {
+            let (out, n) = run_fresh(arm, &padded, raw.len(), threads, chunk_bytes).expect("fresh");
+            (out, n, String::new())
+        };
+        emit_mark_end();
+        let t1 = Instant::now();
+        assert_eq!(out.len() as u64, n);
+        drop(out);
+        let t2 = Instant::now();
+        if std::env::var_os("UPIGZ_EVENTS").is_some() {
+            eprintln!("event mode=fresh arm={arm_name} t={threads} bytes={n} call_us={:.2} drop_us={:.2} total_us={:.2}",
+                (t1 - t0).as_secs_f64() * 1e6, (t2 - t1).as_secs_f64() * 1e6, (t2 - t0).as_secs_f64() * 1e6);
+        }
+        println!("cg fresh {arm_name} t={threads} bytes={n}{stats_str}");
+    } else if mode == "stream" {
+        let mut sink = CountingSink(0);
+        let mut pools = CandidatePools::default();
+        let t0 = Instant::now();
+        emit_mark_start();
+        let (n, stats_str) = if is_split {
+            let st = run_stream_split_stats(arm, &padded, raw.len(), threads, chunk_bytes, &mut sink, &mut pools)
+                .expect("stream split");
+            (st.out_bytes, format!(" split_hits={} barrier_syncs={} prefix_bytes={} suffix_a_bytes={} suffix_b_bytes={} extinct_hits_a={} extinct_hits_b={} fp_fallbacks={} c1_fallbacks={}",
+                st.split_hits, st.barrier_syncs, st.prefix_bytes, st.suffix_a_bytes,
+                st.suffix_b_bytes, st.extinct_hits_a, st.extinct_hits_b, st.fp_fallbacks, st.c1_fallbacks))
+        } else if is_ht_stream {
+            let st = run_stream_ht_stats(arm, &padded, raw.len(), threads, chunk_bytes, &mut sink, &mut pools)
+                .expect("stream ht");
+            (st.out_bytes, format!(" chunks_found={} chunks_kept={} extinct_chunks={} fp_recoveries={}",
+                st.chunks_found, st.chunks_kept, st.extinct_chunks, st.fp_recoveries))
+        } else {
+            let n = run_stream(arm, &padded, raw.len(), threads, chunk_bytes, &mut sink, &mut pools)
+                .expect("stream");
+            (n, String::new())
+        };
+        emit_mark_end();
+        let t1 = Instant::now();
+        if std::env::var_os("UPIGZ_EVENTS").is_some() {
+            eprintln!("event mode=stream arm={arm_name} t={threads} bytes={n} call_us={:.2} drop_us=0.00 total_us={:.2}",
+                (t1 - t0).as_secs_f64() * 1e6, (t1 - t0).as_secs_f64() * 1e6);
+        }
+        println!("cg stream {arm_name} t={threads} bytes={n}{stats_str}");
+    } else {"""
+    assert old_block in txt, "cg block missing in W5 cc8d2643 main.rs"
+    txt = txt.replace(anchor, safe_helper + "\n" + anchor).replace(old_block, new_block)
+    main_rs.write_text(txt)
+
+
 def main() -> int:
+    import sys
+    only = None
+    if "--only" in sys.argv:
+        only = sys.argv[sys.argv.index("--only") + 1]
     specs = [
         ("traced-master", "7e092a6ea42377f0f127aa970f9f35c1b10dabfc", patch_master, "Cargo.toml"),
         ("traced-w3", "ca4c8a7ccd3d912e8ec756021af84e4e25f09c7d", patch_w3, "research/integration_candidate/Cargo.toml"),
         ("traced-w5", "96a08150cda708c32002a90ea0023eeb57172a30", patch_w5, "research/w5_candidate/Cargo.toml"),
+        ("traced-w5-cc8d", "cc8d264347bedfdbda8453a08cd823c16d9fecdf", patch_w5_cc8d, "research/w5_candidate/Cargo.toml"),
     ]
     for name, sha, patch_fn, manifest in specs:
+        if only and name != only:
+            continue
         wt = WT / name
         print(f"[traced] preparing {wt} @ {sha[:8]}")
         reset_wt(wt, sha)

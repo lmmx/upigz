@@ -119,6 +119,7 @@ mod tests {
                 win_coh_lines: 512,
                 tok_coh_lines: 24_000,
                 direct: id == 0,
+                member_id: 0,
             })
             .collect();
         DagSpec {

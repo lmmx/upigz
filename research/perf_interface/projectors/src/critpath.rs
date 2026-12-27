@@ -72,6 +72,8 @@ pub struct ChunkSpec {
     pub tok_coh_lines: u64,
     /// True if chunk is processed directly to bytes in pass 1 (no pass 2).
     pub direct: bool,
+    /// Gzip member index (0-based). Real binaries decode members sequentially with fresh history.
+    pub member_id: usize,
 }
 
 #[derive(Clone, Debug)]
@@ -151,11 +153,16 @@ impl DagSpec {
                     _ => {}
                 }
             } else {
-                // chunk: id gz_bytes raw_bytes finder_us pass1_us win_us pass2_us crc_us win_coh_lines tok_coh_lines direct
+                // chunk: id gz_bytes raw_bytes finder_us pass1_us win_us pass2_us crc_us win_coh_lines tok_coh_lines direct [member_id]
                 let p: Vec<&str> = line.split_whitespace().collect();
                 if p.len() < 11 {
                     return Err(format!("chunk line needs 11 fields, got {}: {line}", p.len()));
                 }
+                let member_id = if p.len() >= 12 {
+                    p[11].parse().map_err(|e| format!("member_id: {e}"))?
+                } else {
+                    0
+                };
                 chunks.push(ChunkSpec {
                     id: p[0].parse().map_err(|e| format!("id: {e}"))?,
                     gz_bytes: p[1].parse().map_err(|e| format!("gz_bytes: {e}"))?,
@@ -168,6 +175,7 @@ impl DagSpec {
                     win_coh_lines: p[8].parse().map_err(|e| format!("win_coh_lines: {e}"))?,
                     tok_coh_lines: p[9].parse().map_err(|e| format!("tok_coh_lines: {e}"))?,
                     direct: matches!(p[10], "1" | "true"),
+                    member_id,
                 });
             }
         }
@@ -451,54 +459,117 @@ pub fn project(dag: &DagSpec, p: &CritParams) -> CritReport {
 
     let mut total_sync_lock_us = 0.0;
     let mut total_coherence_us = 0.0;
-    let mut finder_all_ids = Vec::with_capacity(n);
+    // Track member boundaries: real binaries decode gzip members sequentially with empty history.
+    let mut member_finder_ids: std::collections::HashMap<usize, Vec<usize>> =
+        std::collections::HashMap::new();
+    let mut member_chunk_count: std::collections::HashMap<usize, usize> =
+        std::collections::HashMap::new();
     for k in 0..n {
-        finder_all_ids.push(idx(k, Stage::Finder));
+        let mid = dag.chunks[k].member_id;
+        member_finder_ids
+            .entry(mid)
+            .or_default()
+            .push(idx(k, Stage::Finder));
+        *member_chunk_count.entry(mid).or_insert(0) += 1;
     }
 
     for k in 0..n {
         let c = &dag.chunks[k];
-        // Pass1 depends on finder (all finders in barrier mode, own finder in pipelined mode)
-        if dag.finder_mode == FinderMode::Barrier {
-            for &fid in &finder_all_ids {
-                if dag.chunks[fid / 5].finder_us > 0.0 {
-                    tasks[idx(k, Stage::Pass1)].preds.push((fid, 0.0));
-                }
-            }
-        } else {
-            tasks[idx(k, Stage::Pass1)].preds.push((idx(k, Stage::Finder), 0.0));
+        let same_member_prev = k > 0 && dag.chunks[k - 1].member_id == c.member_id;
+        let m_chunks = *member_chunk_count.get(&c.member_id).unwrap_or(&1);
+
+        // Real binaries wait for the previous member's trailer CRC/ISIZE commit before starting
+        // chunk discovery / decode of the next member.
+        if k > 0 && !same_member_prev {
+            tasks[idx(k, Stage::Finder)]
+                .preds
+                .push((idx(k - 1, Stage::CrcCommit), 0.0));
         }
 
-        // Window k depends on Pass1 k and (if k > 0) Window k-1
-        let lock_win = if dag.workers > 1 && c.win_us > 0.0 { p.lock_us } else { 0.0 };
-        let coh_win = if dag.workers > 1 { coh_us(c.win_coh_lines) } else { 0.0 };
-        tasks[idx(k, Stage::Window)].preds.push((idx(k, Stage::Pass1), lock_win));
+        // Pass1 depends on finder (all finders in the SAME member in barrier mode, own finder in pipelined mode)
+        if dag.finder_mode == FinderMode::Barrier {
+            if let Some(fids) = member_finder_ids.get(&c.member_id) {
+                for &fid in fids {
+                    if dag.chunks[fid / 5].finder_us > 0.0 {
+                        tasks[idx(k, Stage::Pass1)].preds.push((fid, 0.0));
+                    }
+                }
+            }
+            if k > 0 && !same_member_prev {
+                tasks[idx(k, Stage::Pass1)]
+                    .preds
+                    .push((idx(k - 1, Stage::CrcCommit), 0.0));
+            }
+        } else {
+            tasks[idx(k, Stage::Pass1)]
+                .preds
+                .push((idx(k, Stage::Finder), 0.0));
+        }
+
+        // Window k depends on Pass1 k and (if same member) Window k-1
+        let lock_win = if dag.workers > 1 && m_chunks > 1 && c.win_us > 0.0 {
+            p.lock_us
+        } else {
+            0.0
+        };
+        let coh_win = if dag.workers > 1 && same_member_prev {
+            coh_us(c.win_coh_lines)
+        } else {
+            0.0
+        };
+        tasks[idx(k, Stage::Window)]
+            .preds
+            .push((idx(k, Stage::Pass1), lock_win));
         total_sync_lock_us += lock_win;
-        if k > 0 {
-            tasks[idx(k, Stage::Window)].preds.push((idx(k - 1, Stage::Window), coh_win));
+        if same_member_prev {
+            tasks[idx(k, Stage::Window)]
+                .preds
+                .push((idx(k - 1, Stage::Window), coh_win));
             total_coherence_us += coh_win;
         }
 
-        // Pass2 k depends on Pass1 k and (if k > 0 and not direct) Window k-1
-        let lock_p2 = if dag.workers > 1 && !c.direct && c.pass2_us > 0.0 { p.lock_us } else { 0.0 };
-        let coh_tok = if dag.workers > 1 && !c.direct { coh_us(c.tok_coh_lines) } else { 0.0 };
-        tasks[idx(k, Stage::Pass2)].preds.push((idx(k, Stage::Pass1), lock_p2));
+        // Pass2 k depends on Pass1 k and (if same member and not direct) Window k-1
+        let lock_p2 = if dag.workers > 1 && m_chunks > 1 && !c.direct && c.pass2_us > 0.0 {
+            p.lock_us
+        } else {
+            0.0
+        };
+        let coh_tok = if dag.workers > 1 && same_member_prev && !c.direct {
+            coh_us(c.tok_coh_lines)
+        } else {
+            0.0
+        };
+        tasks[idx(k, Stage::Pass2)]
+            .preds
+            .push((idx(k, Stage::Pass1), lock_p2));
         total_sync_lock_us += lock_p2;
-        if k > 0 && !c.direct {
-            tasks[idx(k, Stage::Pass2)].preds.push((idx(k - 1, Stage::Window), coh_tok));
+        if same_member_prev && !c.direct {
+            tasks[idx(k, Stage::Pass2)]
+                .preds
+                .push((idx(k - 1, Stage::Window), coh_tok));
             total_coherence_us += coh_tok;
         }
 
         // Ordered CRC/commit k depends on Pass2 k (or Pass1 k) and previous commit k-1.
-        // On a 1-chunk stream there is no pipeline overlap between window extraction and commit.
-        let lock_c = if dag.workers > 1 && n > 1 && c.crc_us > 0.0 { p.lock_us } else { 0.0 };
-        tasks[idx(k, Stage::CrcCommit)].preds.push((idx(k, Stage::Pass2), lock_c));
-        if n == 1 {
-            tasks[idx(k, Stage::CrcCommit)].preds.push((idx(k, Stage::Window), 0.0));
+        // On a 1-chunk member there is no pipeline overlap between window extraction and commit.
+        let lock_c = if dag.workers > 1 && m_chunks > 1 && c.crc_us > 0.0 {
+            p.lock_us
+        } else {
+            0.0
+        };
+        tasks[idx(k, Stage::CrcCommit)]
+            .preds
+            .push((idx(k, Stage::Pass2), lock_c));
+        if m_chunks == 1 {
+            tasks[idx(k, Stage::CrcCommit)]
+                .preds
+                .push((idx(k, Stage::Window), 0.0));
         }
         total_sync_lock_us += lock_c;
         if k > 0 {
-            tasks[idx(k, Stage::CrcCommit)].preds.push((idx(k - 1, Stage::CrcCommit), 0.0));
+            tasks[idx(k, Stage::CrcCommit)]
+                .preds
+                .push((idx(k - 1, Stage::CrcCommit), 0.0));
         }
     }
 
@@ -844,4 +915,25 @@ pub fn format_json(r: &CritReport) -> String {
         r.total_coherence_us, r.total_sync_lock_us, r.cp_finder_us, r.cp_pass1_us,
         r.cp_window_us, r.cp_pass2_us, r.cp_crc_us, r.cp_coherence_us, r.cp_wait_us, cav
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn multimember_serializes_across_members() {
+        let mut s = String::from(
+            "dag 1\nname mm10\nworkers 4\nextra_coordinator 0\ncap 6\nfinder_mode barrier\nspawn_us 0.0\nchunks\n",
+        );
+        for m in 0..10 {
+            s.push_str(&format!("{m} 10000 30000 5.0 50.0 0.0 20.0 5.0 0 0 0 {m}\n"));
+        }
+        s.push_str("end\n");
+        let dag = DagSpec::parse(&s).expect("parse mm10 dag");
+        let rep = project(&dag, &CritParams::default());
+        assert_eq!(rep.peak_active_workers, 1);
+        assert!((rep.mean_active_workers - 1.0).abs() < 1e-6, "got {}", rep.mean_active_workers);
+        assert!((rep.decode_wall_us - 800.0).abs() < 1e-6, "got {}", rep.decode_wall_us);
+    }
 }

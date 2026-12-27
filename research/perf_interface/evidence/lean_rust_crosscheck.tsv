@@ -1,24 +1,35 @@
-corpus	impl	arm	mode	threads	exact_verified	thm_output_conservation	thm_crc_eq	thm_token_m3a_vs_m0	thm_ring_rewind_192k	thm_6a_no_extinct_fresh	thm_pages_4k	extinct_6a_chunks	ring_rewinds	tok_bytes	first_touch_pages	status
-source-small.tar.gz	master	fast_u8	stream	1	True	True	True	True	True	True	True	0	0	0	0	PASS
-source-small.tar.gz	w3	m3a_lin_composed	stream	1	True	True	True	True	True	True	True	0	0	0	0	PASS
-source-small.tar.gz	w5	direct_1t	stream	1	True	True	True	True	True	True	True	0	0	0	0	PASS
-source-small.tar.gz	w5	direct_1t	fresh	1	True	True	True	True	True	True	True	0	0	0	210	PASS
-cal_wd-2.json.gz	master	par_m0	stream	4	True	True	True	True	True	True	True	0	0	0	0	PASS
-cal_wd-2.json.gz	w3	m3a_lin_composed	stream	4	True	True	True	True	True	True	True	0	0	0	0	PASS
-cal_wd-2.json.gz	w3	m3a_lin_composed	fresh	4	True	True	True	True	True	True	True	0	0	0	479	PASS
-cal_wd-2.json.gz	w3	m3a_lin_composed	stream	4	True	True	True	True	True	True	True	0	14	214523	0	PASS
-cal_wd-2.json.gz	w5	direct_1t	stream	1	True	True	True	True	True	True	True	0	0	0	0	PASS
-cal_wd-2.json.gz	w5	split_direct_2t	stream	2	True	True	True	True	True	True	True	0	0	0	0	PASS
-cal_wd-2.json.gz	w5	highthread	stream	4	True	True	True	True	True	True	True	0	0	0	0	PASS
-cal_wd-2.json.gz	w5	highthread	fresh	4	True	True	True	True	True	True	True	0	0	0	479	PASS
-cg_wd-16.json.gz	w5	highthread	stream	4	True	True	True	True	True	True	True	0	135	2065184	0	PASS
-heldout-stored.gz	w3	m3a_lin_composed	stream	4	True	True	True	True	True	True	True	0	0	0	0	PASS
-heldout-stored.gz	w5	highthread	stream	4	True	True	True	True	True	True	True	0	0	0	0	PASS
-heldout-stored.gz	w5	highthread	fresh	4	True	True	True	True	True	True	True	0	0	0	1024	PASS
-heldout-multimember.gz	w3	m3a_lin_composed	stream	4	True	True	True	True	True	True	True	0	0	0	0	PASS
-heldout-multimember.gz	w5	highthread	stream	4	True	True	True	True	True	True	True	0	0	0	0	PASS
-heldout-multimember.gz	w5	highthread	fresh	4	True	True	True	True	True	True	True	0	0	0	513	PASS
-binary.tar.gz	w3	m3a_lin_composed	stream	4	True	True	True	True	True	True	True	0	225	5704008	0	PASS
-binary.tar.gz	w5	highthread	stream	4	True	True	True	True	True	True	True	4	24	821633	0	PASS
-binary.tar.gz	w5	highthread	fresh	4	True	True	True	True	True	True	True	0	225	5704008	4255	PASS
-binary.tar.gz	w5	split_direct_2t	stream	2	True	True	True	True	True	True	True	1	4	153504	0	PASS
+corpus	impl	arm	resolved_impl	resolved_arm	dispatch_role	mode	threads	chunk_bytes	exact_verified	thm_output_conservation	thm_crc_eq	thm_token_m3a_vs_m0	thm_ring_rewind_bound	thm_6a_direct_after_death	chk_6a_gated_off_fresh	thm_pages_4k	extinct_6a_chunks	ring_rewinds	ring_stride_max	tok_bytes	first_touch_pages	row_status
+source-small.tar.gz	master	fast_u8	master	fast_u8	control	stream	1	1048576	True	PASS	PASS	N/A	N/A	N/A	N/A	PASS	0	0	0	0	0	PASS
+source-small.tar.gz	w3	m3a_lin_composed	w3	m3a_lin_composed	control	stream	1	1048576	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	13	65214	381270	0	PASS
+source-small.tar.gz	w3	w3_fast_bce_direct	w3	w3_fast_bce_direct	control	stream	1	1048576	True	PASS	PASS	N/A	N/A	N/A	N/A	PASS	0	0	0	0	0	PASS
+source-small.tar.gz	w5	direct_1t	w5	direct_1t	selected	stream	1	1048576	True	PASS	PASS	N/A	N/A	N/A	N/A	PASS	0	0	0	0	0	PASS
+source-small.tar.gz	w5	direct_1t	w5	direct_1t	selected	fresh	1	1048576	True	PASS	PASS	N/A	N/A	N/A	N/A	PASS	0	0	0	0	210	PASS
+cal_wd-2.json.gz	master	par_m0	master	par_m0	control	stream	4	1048576	True	PASS	PASS	N/A	N/A	N/A	N/A	PASS	0	0	0	0	0	PASS
+cal_wd-2.json.gz	w3	m3a_lin_composed	w3	m3a_lin_composed	control	stream	4	1048576	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	30	65214	422666	0	PASS
+cal_wd-2.json.gz	w3	m3a_lin_composed	w3	m3a_lin_composed	control	fresh	4	1048576	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	30	65214	422666	479	PASS
+cal_wd-2.json.gz	w3	m3a_lin_composed	w3	m3a_lin_composed	control	stream	4	131072	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	29	65214	422666	0	PASS
+cal_wd-2.json.gz	w5	w5_candidate	w5	highthread	selected	stream	4	131072	True	PASS	PASS	PASS	PASS	PASS	N/A	PASS	1	5	163518	227090	0	PASS
+cal_wd-2.json.gz	w5	w5_candidate	w3	m3a_lin_composed	selected	fresh	4	131072	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	29	65214	422666	479	PASS
+cal_wd-2.json.gz	w5	direct_1t	w5	direct_1t	selected	stream	1	1048576	True	PASS	PASS	N/A	N/A	N/A	N/A	PASS	0	0	0	0	0	PASS
+cal_wd-2.json.gz	w5	split_direct_2t	w5	split_direct_2t	selected	stream	2	1048576	True	PASS	PASS	N/A	N/A	N/A	N/A	PASS	0	0	0	0	0	PASS
+cal_wd-2.json.gz	w5	highthread	w5	highthread	selected	stream	4	131072	True	PASS	PASS	PASS	PASS	PASS	N/A	PASS	1	5	163518	227090	0	PASS
+cal_wd-2.json.gz	w5	highthread	w5	highthread	ablation	fresh	4	131072	True	PASS	PASS	PASS	PASS	N/A	PASS	PASS	0	11	163518	422666	479	PASS
+cg_wd-16.json.gz	w5	w5_candidate	w5	highthread	selected	stream	4	1048576	True	PASS	PASS	PASS	PASS	PASS	N/A	PASS	1	53	163518	2077751	0	PASS
+cg_wd-16.json.gz	w5	w5_candidate	w3	m3a_lin_composed	selected	fresh	4	1048576	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	254	65214	3676044	4079	PASS
+cg_wd-16.json.gz	w5	highthread	w5	highthread	ablation	fresh	4	1048576	True	PASS	PASS	PASS	PASS	N/A	PASS	PASS	0	100	163518	3676044	4079	PASS
+heldout-stored.gz	w3	m3a_lin_composed	w3	m3a_lin_composed	control	stream	4	1048576	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	0	65214	4194564	0	PASS
+heldout-stored.gz	w5	w5_candidate	w5	highthread	selected	stream	4	1048576	True	PASS	PASS	PASS	PASS	PASS	N/A	PASS	4	0	163518	262152	0	PASS
+heldout-stored.gz	w5	w5_candidate	w3	m3a_lin_composed	selected	fresh	4	1048576	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	0	65214	4194564	1024	PASS
+heldout-stored.gz	w5	highthread	w5	highthread	ablation	fresh	4	1048576	True	PASS	PASS	PASS	PASS	N/A	PASS	PASS	0	0	163518	4194564	1024	PASS
+heldout-multimember.gz	w3	m3a_lin_composed	w3	m3a_lin_composed	control	stream	4	1048576	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	32	65214	1055985	0	PASS
+heldout-multimember.gz	w5	w5_candidate	w5	direct_1t	selected	stream	4	1048576	True	PASS	PASS	N/A	N/A	N/A	N/A	PASS	0	0	0	0	0	PASS
+heldout-multimember.gz	w5	w5_candidate	w5	direct_1t	selected	fresh	4	1048576	True	PASS	PASS	N/A	N/A	N/A	N/A	PASS	0	0	0	0	513	PASS
+cg_binary-8.tar.gz	w3	m3a_lin_composed	w3	m3a_lin_composed	control	stream	4	1048576	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	125	65214	5095875	0	PASS
+cg_binary-8.tar.gz	w5	w5_candidate	w5	highthread	selected	stream	4	1048576	True	PASS	PASS	N/A	PASS	PASS	N/A	PASS	4	4	163518	544036	0	PASS
+cg_binary-8.tar.gz	w5	w5_candidate	w3	m3a_lin_composed	selected	fresh	4	1048576	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	125	65214	5095875	2048	PASS
+cg_binary-8.tar.gz	w5	highthread	w5	highthread	ablation	fresh	4	1048576	True	PASS	PASS	PASS	PASS	N/A	PASS	PASS	0	50	163518	5095875	2048	PASS
+binary.tar.gz	w3	m3a_lin_composed	w3	m3a_lin_composed	control	stream	4	1048576	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	262	65214	7255313	0	PASS
+binary.tar.gz	w5	w5_candidate	w5	highthread	selected	stream	4	1048576	True	PASS	PASS	N/A	PASS	PASS	N/A	PASS	5	9	163518	832619	0	PASS
+binary.tar.gz	w5	w5_candidate	w3	m3a_lin_composed	selected	fresh	4	1048576	True	PASS	PASS	PASS	PASS	N/A	N/A	PASS	0	262	65214	7255313	4255	PASS
+binary.tar.gz	w5	highthread	w5	highthread	ablation	fresh	4	1048576	True	PASS	PASS	PASS	PASS	N/A	PASS	PASS	0	102	163518	7255313	4255	PASS
+binary.tar.gz	w5	split_direct_2t	w5	split_direct_2t	selected	stream	2	1048576	True	PASS	PASS	N/A	PASS	PASS	N/A	PASS	1	4	65214	153504	0	PASS

@@ -35,12 +35,12 @@ DISTILLATE = ROOT / "distillate" / "target" / "release" / "upigz_distillate"
 UNINST = {
     "master": Path("/home/antigravity/wt/ref-master/target-safe/release/upigz"),
     "w3": Path("/home/antigravity/wt/ref-w3/target/release/upigz_integration_candidate"),
-    "w5": Path("/home/antigravity/wt/ref-w5/target/release/upigz_w5_candidate"),
+    "w5": Path("/home/antigravity/wt/ref-w5-cc8d/target/release/upigz_w5_candidate"),
 }
 TRACED = {
     "master": Path("/home/antigravity/wt/traced-master/target/release/upigz"),
     "w3": Path("/home/antigravity/wt/traced-w3/target/release/upigz_integration_candidate"),
-    "w5": Path("/home/antigravity/wt/traced-w5/target/release/upigz_w5_candidate"),
+    "w5": Path("/home/antigravity/wt/traced-w5-cc8d/target/release/upigz_w5_candidate"),
 }
 
 
@@ -186,41 +186,55 @@ def parse_proj_footprint(txt: str) -> dict:
 def run_check_a_and_b() -> tuple[dict, dict]:
     print("=== CHECK A & B: Lackey <-> Cachegrind <-> projectors <-> Semantic Distillate ===")
     cases = [
-        # (label, impl, arm_sem, cg_cmd_traced, cg_cmd_uninst, corpus_file)
+        # (label, impl, arm_sem, cg_cmd_traced, cg_cmd_uninst, corpus_file, chunk_bytes)
         (
             "master_fast_u8_src_small",
             "master", "fast_u8",
             [str(TRACED["master"]), "zcat", str(CORP / "source-small.tar.gz"), "1", "1024"],
             [str(UNINST["master"]), "zcat", str(CORP / "source-small.tar.gz"), "1", "1024"],
-            "source-small.tar.gz",
+            "source-small.tar.gz", 1048576,
         ),
         (
             "w3_m3a_stream_t1_src_small",
             "w3", "m3a_lin_composed",
             [str(TRACED["w3"]), "cg", "stream", "m3a_lin_composed", str(CORP / "source-small.tar.gz"), "1048576", "1"],
             [str(UNINST["w3"]), "cg", "stream", "m3a_lin_composed", str(CORP / "source-small.tar.gz"), "1048576", "1"],
-            "source-small.tar.gz",
+            "source-small.tar.gz", 1048576,
+        ),
+        (
+            "w3_fast_bce_direct_stream_src_small",
+            "w3", "w3_fast_bce_direct",
+            [str(TRACED["w5"]), "cg", "stream", "w3_fast_bce_direct", str(CORP / "source-small.tar.gz"), "1048576", "1"],
+            [str(UNINST["w5"]), "cg", "stream", "w3_fast_bce_direct", str(CORP / "source-small.tar.gz"), "1048576", "1"],
+            "source-small.tar.gz", 1048576,
         ),
         (
             "w5_direct_1t_stream_src_small",
             "w5", "direct_1t",
             [str(TRACED["w5"]), "cg", "stream", "w5_direct_1t", str(CORP / "source-small.tar.gz"), "1048576", "1"],
             [str(UNINST["w5"]), "cg", "stream", "w5_direct_1t", str(CORP / "source-small.tar.gz"), "1048576", "1"],
-            "source-small.tar.gz",
+            "source-small.tar.gz", 1048576,
         ),
         (
             "w5_direct_1t_stream_cal_wd2",
             "w5", "direct_1t",
             [str(TRACED["w5"]), "cg", "stream", "w5_direct_1t", str(CORP / "cal_wd-2.json.gz"), "1048576", "1"],
             [str(UNINST["w5"]), "cg", "stream", "w5_direct_1t", str(CORP / "cal_wd-2.json.gz"), "1048576", "1"],
-            "cal_wd-2.json.gz",
+            "cal_wd-2.json.gz", 1048576,
         ),
         (
             "w3_m3a_stream_t1_cal_wd2",
             "w3", "m3a_lin_composed",
             [str(TRACED["w3"]), "cg", "stream", "m3a_lin_composed", str(CORP / "cal_wd-2.json.gz"), "131072", "1"],
             [str(UNINST["w3"]), "cg", "stream", "m3a_lin_composed", str(CORP / "cal_wd-2.json.gz"), "131072", "1"],
-            "cal_wd-2.json.gz",
+            "cal_wd-2.json.gz", 131072,
+        ),
+        (
+            "w5_ht_stream_t1_cal_wd2",
+            "w5", "highthread",
+            [str(TRACED["w5"]), "cg", "stream", "w5_highthread", str(CORP / "cal_wd-2.json.gz"), "131072", "1"],
+            [str(UNINST["w5"]), "cg", "stream", "w5_highthread", str(CORP / "cal_wd-2.json.gz"), "131072", "1"],
+            "cal_wd-2.json.gz", 131072,
         ),
     ]
 
@@ -228,7 +242,7 @@ def run_check_a_and_b() -> tuple[dict, dict]:
     check_b_rows = []
     with tempfile.TemporaryDirectory() as td:
         td_p = Path(td)
-        for label, impl_k, arm_sem, cmd_tr, cmd_un, fname in cases:
+        for label, impl_k, arm_sem, cmd_tr, cmd_un, fname, cb in cases:
             print(f"  [{label}] running Cachegrind (default LL + 20 MiB LL)...")
             cg_def, _ = run_cachegrind(cmd_tr, "32768,8,64", "262144,4,64")
             cg_20m, _ = run_cachegrind(cmd_tr, "32768,8,64", "20971520,20,64")
@@ -284,13 +298,15 @@ def run_check_a_and_b() -> tuple[dict, dict]:
             check_a_rows.append(row_a)
             print(f"    CHECK A: Ir_diff={ir_diff_pct:+.3f}% D1_diff={d1_diff_pct:+.3f}% LL256K_diff={ll_diff_pct:+.3f}% LL20M_diff={ll20_diff_pct:+.3f}%")
 
-            # Check B: semantic distillate vs real binary Lackey `decode` stage (if marks captured)
+            # Check B: semantic distillate vs real binary Lackey `decode` stage (untruncated, matched chunk_bytes)
             sem_dstl = td_p / f"{label}.sem.dstl"
             sem_sum = json.loads(subprocess.check_output([
                 str(DISTILLATE), "record", "--impl", impl_k, "--arm", arm_sem,
-                "--mode", "stream", "--threads", "1", "--chunk-bytes", "1048576",
+                "--mode", "stream", "--threads", "1", "--chunk-bytes", str(cb),
                 "--input", str(CORP / fname), "--out", str(sem_dstl),
+                "--max-recs", "0",
             ], text=True))
+            assert not sem_sum["truncated"], f"Check B trace truncated: {label}"
             fp_sem = parse_proj_footprint(subprocess.check_output([str(PROJECTORS), "footprint", str(sem_dstl)], text=True))
             use_stage_opt = ["--only", "decode"] if lk_sum["stage_recs"].get("decode", 0) > 1000 else []
             fp_lk = parse_proj_footprint(subprocess.check_output([str(PROJECTORS), "footprint"] + use_stage_opt + [str(lackey_dstl)], text=True))
@@ -301,11 +317,17 @@ def run_check_a_and_b() -> tuple[dict, dict]:
 
             sem_all = fp_sem.get("ALL", {})
             lk_all = fp_lk.get("ALL", {})
+            sem_lines = int(sem_all.get("lines", "0"))
+            lk_lines = int(lk_all.get("lines", "0"))
+            line_diff_pct = (sem_lines - lk_lines) / max(1, lk_lines) * 100.0
             row_b = {
                 "label": label,
+                "chunk_bytes": cb,
+                "truncated": sem_sum["truncated"],
                 "lackey_stage_isolated": bool(use_stage_opt),
-                "sem_lines": int(sem_all.get("lines", "0")),
-                "lk_lines": int(lk_all.get("lines", "0")),
+                "sem_lines": sem_lines,
+                "lk_lines": lk_lines,
+                "line_diff_pct": round(line_diff_pct, 2),
                 "sem_pages": int(sem_all.get("pages", "0")),
                 "lk_pages": int(lk_all.get("pages", "0")),
                 "sem_line_acc": int(sem_all.get("line_acc", "0")),
@@ -319,21 +341,23 @@ def run_check_a_and_b() -> tuple[dict, dict]:
                 "sem_cost_ops": sem_sum["cost_ops"],
             }
             check_b_rows.append(row_b)
-            print(f"    CHECK B: lines sem={row_b['sem_lines']} lk={row_b['lk_lines']} (isolated={row_b['lackey_stage_isolated']}) | acc sem={row_b['sem_line_acc']} lk={row_b['lk_line_acc']}")
+            print(f"    CHECK B: lines sem={sem_lines} lk={lk_lines} ({line_diff_pct:+.2f}%) (iso={row_b['lackey_stage_isolated']}) | acc sem={row_b['sem_line_acc']} lk={row_b['lk_line_acc']}")
 
-    out_a = {"schema": "check-a-simulator-v1", "rows": check_a_rows}
-    out_b = {"schema": "check-b-semantic-vs-lackey-v1", "rows": check_b_rows}
+    out_a = {"schema": "check-a-simulator-v2", "w5_commit": "cc8d2643", "rows": check_a_rows}
+    out_b = {"schema": "check-b-semantic-vs-lackey-v2", "w5_commit": "cc8d2643", "rows": check_b_rows}
     (EV / "check_a_simulator.json").write_text(json.dumps(out_a, indent=2) + "\n")
     (EV / "check_b_semantic_vs_lackey.json").write_text(json.dumps(out_b, indent=2) + "\n")
     return out_a, out_b
 
 
 def run_check_c() -> dict:
-    print("=== CHECK C: Instrumentation Distortion (Uninstrumented vs Traced) ===")
+    print("=== CHECK C: Instrumentation Distortion (Uninstrumented vs Traced, w5=cc8d2643) ===")
     cg_cases = [
         ("w3_m3a_stream_t1_wd16", "w3", ["cg", "stream", "m3a_lin_composed", str(CORP / "cg_wd-16.json.gz"), "1048576", "1"]),
         ("w3_m3a_fresh_t1_wd16", "w3", ["cg", "fresh", "m3a_lin_composed", str(CORP / "cg_wd-16.json.gz"), "1048576", "1"]),
         ("w5_direct_1t_stream_wd16", "w5", ["cg", "stream", "w5_direct_1t", str(CORP / "cg_wd-16.json.gz"), "1048576", "1"]),
+        ("w5_cand_stream_t4_wd16", "w5", ["cg", "stream", "w5_candidate", str(CORP / "cg_wd-16.json.gz"), "1048576", "4"]),
+        ("w5_cand_fresh_t4_wd16", "w5", ["cg", "fresh", "w5_candidate", str(CORP / "cg_wd-16.json.gz"), "1048576", "4"]),
         ("w5_ht_stream_t4_wd16", "w5", ["cg", "stream", "w5_highthread", str(CORP / "cg_wd-16.json.gz"), "1048576", "4"]),
         ("w5_direct_1t_stream_src8", "w5", ["cg", "stream", "w5_direct_1t", str(CORP / "cg_source-8.tar.gz"), "1048576", "1"]),
         ("w5_direct_1t_stream_bin8", "w5", ["cg", "stream", "w5_direct_1t", str(CORP / "cg_binary-8.tar.gz"), "1048576", "1"]),

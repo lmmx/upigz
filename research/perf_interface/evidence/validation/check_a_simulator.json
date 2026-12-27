@@ -1,18 +1,19 @@
 {
-  "schema": "check-a-simulator-v1",
+  "schema": "check-a-simulator-v2",
+  "w5_commit": "cc8d2643",
   "rows": [
     {
       "label": "master_fast_u8_src_small",
       "lackey_I": 12299666,
-      "cg_Ir": 12295213,
-      "ir_diff_pct": 0.0362,
+      "cg_Ir": 12295237,
+      "ir_diff_pct": 0.036,
       "cg_D1m": 65892,
       "proj_D1m": 65798,
       "d1_diff_pct": -0.1427,
       "cg_LLdm_256k": 50430,
       "proj_LLdm_256k": 50369,
       "ll_256k_diff_pct": -0.121,
-      "cg_LLi_256k": 2156,
+      "cg_LLi_256k": 2158,
       "cg_LLdm_20m": 36174,
       "proj_LLdm_20m": 36176,
       "ll_20m_diff_pct": 0.0055,
@@ -29,9 +30,9 @@
     },
     {
       "label": "w3_m3a_stream_t1_src_small",
-      "lackey_I": 21074296,
-      "cg_Ir": 21071233,
-      "ir_diff_pct": 0.0145,
+      "lackey_I": 21073502,
+      "cg_Ir": 21071310,
+      "ir_diff_pct": 0.0104,
       "cg_D1m": 174782,
       "proj_D1m": 174785,
       "d1_diff_pct": 0.0017,
@@ -43,92 +44,144 @@
       "proj_LLdm_20m": 40487,
       "ll_20m_diff_pct": 0.0148,
       "stage_insns": {
-        "before": 578752,
-        "decode": 20487437,
-        "after": 8107
+        "before": 578754,
+        "decode": 20486771,
+        "after": 7977
       },
       "stage_recs": {
         "before": 593965,
-        "decode": 8577026,
-        "after": 3755
+        "decode": 8576970,
+        "after": 3678
+      }
+    },
+    {
+      "label": "w3_fast_bce_direct_stream_src_small",
+      "lackey_I": 11383870,
+      "cg_Ir": 11381759,
+      "ir_diff_pct": 0.0185,
+      "cg_D1m": 69098,
+      "proj_D1m": 69096,
+      "d1_diff_pct": -0.0029,
+      "cg_LLdm_256k": 56164,
+      "proj_LLdm_256k": 56139,
+      "ll_256k_diff_pct": -0.0445,
+      "cg_LLi_256k": 2228,
+      "cg_LLdm_20m": 24603,
+      "proj_LLdm_20m": 24611,
+      "ll_20m_diff_pct": 0.0325,
+      "stage_insns": {
+        "before": 584799,
+        "decode": 10793054,
+        "after": 6017
+      },
+      "stage_recs": {
+        "before": 595902,
+        "decode": 3267726,
+        "after": 2668
       }
     },
     {
       "label": "w5_direct_1t_stream_src_small",
-      "lackey_I": 11303995,
-      "cg_Ir": 11302180,
-      "ir_diff_pct": 0.0161,
-      "cg_D1m": 79778,
-      "proj_D1m": 79794,
-      "d1_diff_pct": 0.0201,
-      "cg_LLdm_256k": 35794,
-      "proj_LLdm_256k": 35221,
-      "ll_256k_diff_pct": -1.6008,
-      "cg_LLi_256k": 2402,
-      "cg_LLdm_20m": 28652,
-      "proj_LLdm_20m": 28657,
-      "ll_20m_diff_pct": 0.0175,
+      "lackey_I": 9679808,
+      "cg_Ir": 9677605,
+      "ir_diff_pct": 0.0228,
+      "cg_D1m": 64383,
+      "proj_D1m": 64388,
+      "d1_diff_pct": 0.0078,
+      "cg_LLdm_256k": 20518,
+      "proj_LLdm_256k": 19968,
+      "ll_256k_diff_pct": -2.6806,
+      "cg_LLi_256k": 2212,
+      "cg_LLdm_20m": 14105,
+      "proj_LLdm_20m": 14114,
+      "ll_20m_diff_pct": 0.0638,
       "stage_insns": {
-        "before": 1500890,
-        "decode": 9792054,
-        "after": 11051
+        "before": 584891,
+        "decode": 9089245,
+        "after": 5672
       },
       "stage_recs": {
-        "before": 1534962,
-        "decode": 2160835,
-        "after": 5009
+        "before": 595921,
+        "decode": 2024861,
+        "after": 2496
       }
     },
     {
       "label": "w5_direct_1t_stream_cal_wd2",
-      "lackey_I": 13053614,
-      "cg_Ir": 13051789,
-      "ir_diff_pct": 0.014,
-      "cg_D1m": 120198,
-      "proj_D1m": 120212,
-      "d1_diff_pct": 0.0116,
-      "cg_LLdm_256k": 37683,
-      "proj_LLdm_256k": 37351,
-      "ll_256k_diff_pct": -0.881,
-      "cg_LLi_256k": 2401,
-      "cg_LLdm_20m": 29826,
-      "proj_LLdm_20m": 29830,
-      "ll_20m_diff_pct": 0.0134,
+      "lackey_I": 11315564,
+      "cg_Ir": 11313370,
+      "ir_diff_pct": 0.0194,
+      "cg_D1m": 104603,
+      "proj_D1m": 104694,
+      "d1_diff_pct": 0.087,
+      "cg_LLdm_256k": 22236,
+      "proj_LLdm_256k": 22014,
+      "ll_256k_diff_pct": -0.9984,
+      "cg_LLi_256k": 2212,
+      "cg_LLdm_20m": 15283,
+      "proj_LLdm_20m": 15288,
+      "ll_20m_diff_pct": 0.0327,
       "stage_insns": {
-        "before": 1538460,
-        "decode": 11504093,
-        "after": 11061
+        "before": 622465,
+        "decode": 10687417,
+        "after": 5682
       },
       "stage_recs": {
-        "before": 1610163,
-        "decode": 2944791,
-        "after": 5012
+        "before": 671123,
+        "decode": 2858767,
+        "after": 2499
       }
     },
     {
       "label": "w3_m3a_stream_t1_cal_wd2",
-      "lackey_I": 30213066,
-      "cg_Ir": 30209537,
-      "ir_diff_pct": 0.0117,
+      "lackey_I": 30212952,
+      "cg_Ir": 30209614,
+      "ir_diff_pct": 0.011,
       "cg_D1m": 308022,
-      "proj_D1m": 308000,
-      "d1_diff_pct": -0.0071,
+      "proj_D1m": 307993,
+      "d1_diff_pct": -0.0094,
       "cg_LLdm_256k": 123893,
-      "proj_LLdm_256k": 123647,
-      "ll_256k_diff_pct": -0.1986,
+      "proj_LLdm_256k": 123641,
+      "ll_256k_diff_pct": -0.2034,
       "cg_LLi_256k": 3385,
       "cg_LLdm_20m": 58886,
       "proj_LLdm_20m": 58891,
       "ll_20m_diff_pct": 0.0085,
       "stage_insns": {
-        "before": 616341,
-        "decode": 29588659,
+        "before": 616343,
+        "decode": 29588543,
         "after": 8066
       },
       "stage_recs": {
         "before": 669168,
-        "decode": 13971779,
+        "decode": 13971704,
         "after": 3718
+      }
+    },
+    {
+      "label": "w5_ht_stream_t1_cal_wd2",
+      "lackey_I": 26420556,
+      "cg_Ir": 26418728,
+      "ir_diff_pct": 0.0069,
+      "cg_D1m": 234209,
+      "proj_D1m": 234303,
+      "d1_diff_pct": 0.0401,
+      "cg_LLdm_256k": 156810,
+      "proj_LLdm_256k": 156705,
+      "ll_256k_diff_pct": -0.067,
+      "cg_LLi_256k": 3296,
+      "cg_LLdm_20m": 66266,
+      "proj_LLdm_20m": 66270,
+      "ll_20m_diff_pct": 0.006,
+      "stage_insns": {
+        "before": 622425,
+        "decode": 25790570,
+        "after": 7561
+      },
+      "stage_recs": {
+        "before": 671115,
+        "decode": 10164233,
+        "after": 3311
       }
     }
   ]

@@ -33,7 +33,7 @@ BRANCH_PROF = ROOT / "projectors" / "tools" / "branch_profile.py"
 REFS = {
     "master": Path("/home/antigravity/wt/ref-master/target-safe/release/upigz"),
     "w3": Path("/home/antigravity/wt/ref-w3/target/release/upigz_integration_candidate"),
-    "w5": Path("/home/antigravity/wt/ref-w5/target/release/upigz_w5_candidate"),
+    "w5": Path("/home/antigravity/wt/ref-w5-cc8d/target/release/upigz_w5_candidate"),
 }
 
 
@@ -113,7 +113,7 @@ def parse_latency(txt: str) -> dict:
 
 
 def run_distillate_projectors() -> tuple[dict, dict, dict]:
-    print("=== Running Footprint, Cache, and Latency Projectors ===")
+    print("=== Running Footprint, Cache, and Latency Projectors (UNTRUNCATED --max-recs 0) ===")
     configs = [
         # (label, impl, arm, mode, t, cb, corpus)
         ("master_fast_u8_stream_cal_wd2", "master", "fast_u8", "stream", 1, 1048576, "cal_wd-2.json.gz"),
@@ -124,17 +124,27 @@ def run_distillate_projectors() -> tuple[dict, dict, dict]:
         ("w3_m3a_base_stream_t4_cb128k_cal_wd2", "w3", "m3a_lin_base", "stream", 4, 131072, "cal_wd-2.json.gz"),
         ("w3_m3a_comp_stream_t4_cb128k_cal_wd2", "w3", "m3a_lin_composed", "stream", 4, 131072, "cal_wd-2.json.gz"),
         ("w3_m3a_comp_fresh_t4_cb128k_cal_wd2", "w3", "m3a_lin_composed", "fresh", 4, 131072, "cal_wd-2.json.gz"),
+        ("w3_fast_bce_direct_stream_cal_wd2", "w3", "w3_fast_bce_direct", "stream", 1, 1048576, "cal_wd-2.json.gz"),
         ("w5_direct_1t_stream_cal_wd2", "w5", "direct_1t", "stream", 1, 1048576, "cal_wd-2.json.gz"),
         ("w5_direct_1t_fresh_cal_wd2", "w5", "direct_1t", "fresh", 1, 1048576, "cal_wd-2.json.gz"),
         ("w5_split_2t_stream_cal_wd2", "w5", "split_direct_2t", "stream", 2, 131072, "cal_wd-2.json.gz"),
+        ("w5_cand_stream_t4_cb128k_cal_wd2", "w5", "w5_candidate", "stream", 4, 131072, "cal_wd-2.json.gz"),
+        ("w5_cand_fresh_t4_cb128k_cal_wd2", "w5", "w5_candidate", "fresh", 4, 131072, "cal_wd-2.json.gz"),
         ("w5_ht_stream_t4_cb128k_cal_wd2", "w5", "highthread", "stream", 4, 131072, "cal_wd-2.json.gz"),
         ("w5_ht_fresh_t4_cb128k_cal_wd2", "w5", "highthread", "fresh", 4, 131072, "cal_wd-2.json.gz"),
         ("w5_spsc_2t_stream_cal_wd2", "w5", "decoupled_spsc_2t", "stream", 2, 131072, "cal_wd-2.json.gz"),
         ("master_fast_u8_stream_src_small", "master", "fast_u8", "stream", 1, 1048576, "source-small.tar.gz"),
         ("w3_m3a_comp_stream_src_small", "w3", "m3a_lin_composed", "stream", 1, 1048576, "source-small.tar.gz"),
+        ("w3_fast_bce_direct_stream_src_small", "w3", "w3_fast_bce_direct", "stream", 1, 1048576, "source-small.tar.gz"),
         ("w5_direct_1t_stream_src_small", "w5", "direct_1t", "stream", 1, 1048576, "source-small.tar.gz"),
+        ("w3_m3a_comp_stream_stored", "w3", "m3a_lin_composed", "stream", 4, 1048576, "heldout-stored.gz"),
         ("w5_ht_stream_stored", "w5", "highthread", "stream", 4, 1048576, "heldout-stored.gz"),
+        ("w5_cand_fresh_stored", "w5", "w5_candidate", "fresh", 4, 1048576, "heldout-stored.gz"),
         ("w5_ht_stream_multimember", "w5", "highthread", "stream", 4, 1048576, "heldout-multimember.gz"),
+        ("w3_m3a_comp_stream_bin8", "w3", "m3a_lin_composed", "stream", 4, 1048576, "cg_binary-8.tar.gz"),
+        ("w5_ht_stream_bin8", "w5", "highthread", "stream", 4, 1048576, "cg_binary-8.tar.gz"),
+        ("w5_ht_fresh_bin8", "w5", "highthread", "fresh", 4, 1048576, "cg_binary-8.tar.gz"),
+        ("w5_cand_fresh_bin8", "w5", "w5_candidate", "fresh", 4, 1048576, "cg_binary-8.tar.gz"),
     ]
     fp_all, cc_all, lat_all = {}, {}, {}
     with tempfile.TemporaryDirectory() as td:
@@ -145,24 +155,35 @@ def run_distillate_projectors() -> tuple[dict, dict, dict]:
                 str(DISTILLATE), "record", "--impl", impl_k, "--arm", arm, "--mode", mode,
                 "--threads", str(t), "--chunk-bytes", str(cb),
                 "--input", str(CORP / fname), "--out", str(dstl),
-                "--max-recs", "1500000",
+                "--max-recs", "0",
             ], text=True)
             meta = json.loads(sum_txt)
+            assert not meta["truncated"], f"TRUNCATED TRACE FORBIDDEN: {label}"
             fp_txt = subprocess.check_output([str(PROJECTORS), "footprint", str(dstl)], text=True)
-            fp_all[label] = {"meta": meta["cost_ops"], "truncated": meta["truncated"], "footprint": parse_footprint(fp_txt)}
+            fp_all[label] = {
+                "meta": meta["cost_ops"],
+                "resolved_impl": meta["resolved_impl"],
+                "resolved_arm": meta["resolved_arm"],
+                "dispatch_role": meta["dispatch_role"],
+                "finder_kind": meta["finder_kind"],
+                "truncated": meta["truncated"],
+                "total_records": meta["total_records"],
+                "footprint": parse_footprint(fp_txt),
+            }
 
             passes = "2" if mode == "stream" else "1"
             cc_i9 = subprocess.check_output([str(PROJECTORS), "cache", "--machine", "i9", "--passes", passes, str(dstl)], text=True)
             cc_vm = subprocess.check_output([str(PROJECTORS), "cache", "--machine", "vm", "--passes", passes, str(dstl)], text=True)
-            cc_all[label] = {"i9": parse_cache(cc_i9), "vm": parse_cache(cc_vm)}
+            cc_all[label] = {"i9": parse_cache(cc_i9), "vm": parse_cache(cc_vm), "truncated": False}
 
             lt_i9 = subprocess.check_output([str(PROJECTORS), "latency", "--machine", "i9", "--passes", passes, str(dstl)], text=True)
             lt_vm = subprocess.check_output([str(PROJECTORS), "latency", "--machine", "vm", "--passes", passes, str(dstl)], text=True)
-            lat_all[label] = {"i9": parse_latency(lt_i9), "vm": parse_latency(lt_vm)}
+            lat_all[label] = {"i9": parse_latency(lt_i9), "vm": parse_latency(lt_vm), "truncated": False}
             all_fp = fp_all[label]["footprint"]["stages"].get("ALL", {})
-            print(f"  [{label:40s}] lines={all_fp.get('lines',0):>7} KiB={all_fp.get('KiB',0):>7.1f} pages={all_fp.get('pages',0):>5} med_r={all_fp.get('median_reuse','-')} p90_r={all_fp.get('p90_reuse','-')}")
+            print(f"  [{label:40s}] recs={meta['total_records']:>9} lines={all_fp.get('lines',0):>7} KiB={all_fp.get('KiB',0):>7.1f} role={meta['dispatch_role']}")
+            dstl.unlink(missing_ok=True)
 
-    # Multi-core shared-L3 contention projection (i9 20 MiB L3) for representative cal_wd-2 traces
+    # Multi-core shared-L3 contention projection (i9 20 MiB L3) for representative cal_wd-2 traces (untruncated!)
     print("  [multi-core i9 20 MiB L3 contention sweep]")
     l3_sweep = {}
     with tempfile.TemporaryDirectory() as td:
@@ -170,23 +191,31 @@ def run_distillate_projectors() -> tuple[dict, dict, dict]:
         for arm_lbl, impl_k, arm, mode in [
             ("master_par_m0_stream", "master", "par_m0", "stream"),
             ("w3_m3a_comp_stream", "w3", "m3a_lin_composed", "stream"),
+            ("w5_cand_stream", "w5", "w5_candidate", "stream"),
+            ("w5_cand_fresh", "w5", "w5_candidate", "fresh"),
             ("w5_ht_stream", "w5", "highthread", "stream"),
-            ("w5_ht_fresh", "w5", "highthread", "fresh"),
+            ("w5_ht_fresh_ablation", "w5", "highthread", "fresh"),
         ]:
             dstl = td_p / f"{arm_lbl}.dstl"
-            subprocess.check_output([
+            meta = json.loads(subprocess.check_output([
                 str(DISTILLATE), "record", "--impl", impl_k, "--arm", arm, "--mode", mode,
                 "--threads", "4", "--chunk-bytes", "131072",
                 "--input", str(CORP / "cal_wd-2.json.gz"), "--out", str(dstl),
-                "--max-recs", "1200000",
-            ], text=True)
+                "--max-recs", "0",
+            ], text=True))
+            assert not meta["truncated"], f"TRUNCATED SWEEP TRACE FORBIDDEN: {arm_lbl}"
             passes = "2" if mode == "stream" else "1"
             l3_sweep[arm_lbl] = {}
             for cores in [1, 4, 10]:
                 args = [str(PROJECTORS), "cache", "--machine", "i9", "--passes", passes, "--cores", str(cores)] + [str(dstl)] * cores
                 out = subprocess.check_output(args, text=True)
                 l3_sweep[arm_lbl][str(cores)] = parse_cache(out)
+            dstl.unlink(missing_ok=True)
     cc_all["i9_multicore_sweep_cal_wd2"] = l3_sweep
+    cc_all["i9_multicore_sweep_note"] = (
+        "i9_multicore_sweep_cal_wd2 records the representative per-core ALL row (log c-1) of c identical "
+        "untruncated logs sharing a 20 MiB i9 L3; aggregate shared-L3 DRAM traffic is c * DRAM_per_core."
+    )
 
     (EV / "footprint.json").write_text(json.dumps(fp_all, indent=2) + "\n")
     (EV / "cache.json").write_text(json.dumps(cc_all, indent=2) + "\n")
@@ -227,7 +256,7 @@ def run_core_projector() -> dict:
             "w5",
             REFS["w5"],
             ["cg", "stream", "w5_direct_1t", str(CORP / "cal_wd-2.json.gz"), "1048576", "1"],
-            [r"upigz_w5_candidate::lowthread::direct_1t::DirectDecoder.*body_u8", r"upigz_w5_candidate::highthread::tokens::TokenDecoder.*body_tokens", r"upigz_w5_candidate::highthread::tokens::TokenDecoder.*body_direct_u8", r"upigz_w5_candidate::lowthread::tokens_6a::TokenDecoder.*body_tokens"],
+            [r"upigz_w5_candidate::lowthread::direct_1t::DirectDecoder.*body_u8", r"upigz_w5_candidate::highthread::tokens::TokenDecoder.*body_tokens", r"upigz_w5_candidate::highthread::tokens::TokenDecoder.*body_direct_u8", r"upigz_w5_candidate::lowthread::tokens_6a::TokenDecoder.*body_tokens", r"upigz_integration_candidate::fast_bce::Decoder.*decode"],
         ),
     ]
     core_out = {}
@@ -244,7 +273,7 @@ def run_core_projector() -> dict:
             ] + cli_args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
             ptxt = subprocess.check_output([sys.executable, str(BRANCH_PROF), str(cg_out), str(binary)], text=True)
             probs.write_text(ptxt)
-            syms = find_symbols(binary, pats)[:6]
+            syms = find_symbols(binary, pats)[:8]
             print(f"  [{label}] analyzing {len(syms)} symbols on skylake & sapphirerapids...")
             core_out[label] = {"symbols": syms, "models": {}}
             for cpu in ["skylake", "sapphirerapids"]:
@@ -270,7 +299,7 @@ def run_core_projector() -> dict:
 
 
 def run_critpath_suite() -> dict:
-    print("=== Running Critical-Path & Active-Worker DAG Projector ===")
+    print("=== Running Critical-Path & Active-Worker DAG Projector (native multi-member barriers) ===")
     corpora_keys = ["source-small.tar.gz", "cal_wd-2.json.gz", "cg_wd-16.json.gz", "cg_source-8.tar.gz", "cg_binary-8.tar.gz", "heldout-small-1m.tar.gz", "heldout-tiny-64k.tar.gz", "heldout-multimember.gz", "heldout-stored.gz", "source.tar.gz", "binary.tar.gz", "wd-64.json.gz"]
     cp_out = {}
     with tempfile.TemporaryDirectory() as td:
@@ -285,12 +314,17 @@ def run_critpath_suite() -> dict:
                 ("master", "par_m0", "fresh", [1, 2, 4, 8, 10, 20]),
                 ("w3", "m3a_lin_composed", "stream", [1, 2, 4, 8, 10, 20]),
                 ("w3", "m3a_lin_composed", "fresh", [1, 2, 4, 8, 10, 20]),
+                ("w3", "w3_fast_bce_direct", "stream", [1]),
+                ("w5", "w5_candidate", "stream", [1, 2, 4, 8, 10, 20]),
+                ("w5", "w5_candidate", "fresh", [1, 2, 4, 8, 10, 20]),
                 ("w5", "direct_1t", "stream", [1]),
                 ("w5", "direct_1t", "fresh", [1]),
                 ("w5", "split_direct_2t", "stream", [2]),
+                ("w5", "split_direct_2t_barrier", "stream", [2]),
                 ("w5", "decoupled_spsc_2t", "stream", [2]),
                 ("w5", "highthread", "stream", [4, 8, 10, 20]),
                 ("w5", "highthread", "fresh", [4, 8, 10, 20]),
+                ("w5", "highthread_barrier", "stream", [4, 10]),
             ]:
                 for t in t_list:
                     dag = td_p / "run.dag"
@@ -315,7 +349,7 @@ def run_critpath_suite() -> dict:
 
 
 def run_compute_and_combine() -> tuple[dict, dict]:
-    print("=== Running Compute & Combine Projectors ===")
+    print("=== Running Compute & Combine Projectors (UNTRUNCATED --max-recs 0) ===")
     comp_out = {}
     comb_out = {}
     with tempfile.TemporaryDirectory() as td:
@@ -324,6 +358,8 @@ def run_compute_and_combine() -> tuple[dict, dict]:
             ("master_fast_u8_stream_src_small", "master", "fast_u8", "stream", 1, 1048576, "source-small.tar.gz"),
             ("w3_m3a_comp_stream_cal_wd2", "w3", "m3a_lin_composed", "stream", 4, 131072, "cal_wd-2.json.gz"),
             ("w5_direct_1t_stream_cal_wd2", "w5", "direct_1t", "stream", 1, 1048576, "cal_wd-2.json.gz"),
+            ("w5_cand_stream_cal_wd2", "w5", "w5_candidate", "stream", 4, 131072, "cal_wd-2.json.gz"),
+            ("w5_cand_fresh_cal_wd2", "w5", "w5_candidate", "fresh", 4, 131072, "cal_wd-2.json.gz"),
             ("w5_ht_stream_cal_wd2", "w5", "highthread", "stream", 4, 131072, "cal_wd-2.json.gz"),
             ("w5_ht_fresh_cal_wd2", "w5", "highthread", "fresh", 4, 131072, "cal_wd-2.json.gz"),
         ]:
@@ -332,11 +368,11 @@ def run_compute_and_combine() -> tuple[dict, dict]:
                 str(DISTILLATE), "record", "--impl", impl_k, "--arm", arm, "--mode", mode,
                 "--threads", str(t), "--chunk-bytes", str(cb),
                 "--input", str(CORP / fname), "--out", str(dstl),
-                "--max-recs", "1200000",
+                "--max-recs", "0",
             ], text=True))
+            assert not meta["truncated"], f"TRUNCATED COMPUTE TRACE FORBIDDEN: {label}"
             o = meta["cost_ops"]
             passes = "2" if mode == "stream" else "1"
-            # Supply first-order stage instruction hints derived from CostOps
             huff_insns = max(1, int(o["lit_syms"] * 8 + o["match_syms"] * 22 + o["blocks_dynamic"] * 15000))
             replay_insns = max(1, int(o["replay_match_copies"] * 12 + o["marker_substs"] * 6 + (o["output_bytes"] // 4)))
             crc_insns = max(1, int(o["crc_bytes"] * 0.45))
@@ -347,7 +383,7 @@ def run_compute_and_combine() -> tuple[dict, dict]:
                 "--stage-insns", f"crc={crc_insns}",
                 str(dstl),
             ], text=True)
-            comp_out[label] = {"raw": c_txt, "cost_ops": o}
+            comp_out[label] = {"raw": c_txt, "cost_ops": o, "truncated": False}
             comb_txt = subprocess.check_output([
                 str(PROJECTORS), "combine", "--machine", "i9", "--passes", passes,
                 "--core", f"huff_decode=11.0:{max(1, o['lit_syms'] + o['match_syms'])}",
@@ -355,8 +391,9 @@ def run_compute_and_combine() -> tuple[dict, dict]:
                 "--core", f"crc=0.12:{max(1, o['crc_bytes'])}",
                 str(dstl),
             ], text=True)
-            comb_out[label] = {"raw": comb_txt}
+            comb_out[label] = {"raw": comb_txt, "truncated": False}
             print(f"  [{label:34s}] compute+combine OK")
+            dstl.unlink(missing_ok=True)
     (EV / "compute.json").write_text(json.dumps(comp_out, indent=2) + "\n")
     (EV / "combine.json").write_text(json.dumps(comb_out, indent=2) + "\n")
     return comp_out, comb_out

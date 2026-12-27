@@ -1,18 +1,30 @@
 {
   "master_fast_u8_stream_src_small": {
-    "raw": "## log 0: /tmp/tmppky5sy4d/master_fast_u8_stream_src_small.dstl\n# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at 4.9 GHz\nstage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant\nhuff_decode\t133809\t11.00\t300.4\t374.6\t45.8\t374.6\t346.2\t13.72\tmemory\nreplay_resolve\t-\t6\t-\t-\t-\t-\t-\t-\tstage has no memory accesses in log\ncrc\t860160\t0.12\t21.1\t14.9\t13.5\t21.1\t34.6\t0.08\tcore (misses not hidden would add >25%)\n"
+    "raw": "## log 0: /tmp/tmpxgsgv535/master_fast_u8_stream_src_small.dstl\n# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at 4.9 GHz\nstage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant\nhuff_decode\t133809\t11.00\t300.4\t418.1\t48.0\t418.1\t348.4\t15.31\tmemory\nreplay_resolve\t-\t6\t-\t-\t-\t-\t-\t-\tstage has no memory accesses in log\ncrc\t860160\t0.12\t21.1\t14.9\t13.5\t21.1\t34.6\t0.08\tcore (misses not hidden would add >25%)\n",
+    "truncated": false
   },
   "w3_m3a_comp_stream_cal_wd2": {
-    "raw": "## log 0: /tmp/tmppky5sy4d/w3_m3a_comp_stream_cal_wd2.dstl\n# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at 4.9 GHz\nstage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant\nhuff_decode\t229984\t11.00\t516.3\t492.0\t88.3\t516.3\t604.6\t10.48\tcore\nreplay_resolve\t33073\t6.00\t40.5\t55.2\t21.9\t55.2\t62.4\t8.18\tmemory\ncrc\t1958817\t0.12\t48.0\t17.8\t16.2\t48.0\t64.1\t0.04\tcore (misses not hidden would add >25%)\n"
+    "raw": "## log 0: /tmp/tmpxgsgv535/w3_m3a_comp_stream_cal_wd2.dstl\n# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at 4.9 GHz\nstage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant\nhuff_decode\t229984\t11.00\t516.3\t864.5\t177.7\t864.5\t694.0\t18.42\tmemory\nreplay_resolve\t64227\t6.00\t78.6\t608.5\t146.4\t608.5\t225.0\t46.43\tmemory\ncrc\t1958817\t0.12\t48.0\t514.7\t135.8\t514.7\t183.8\t1.29\tmemory\n",
+    "truncated": false
   },
   "w5_direct_1t_stream_cal_wd2": {
-    "raw": "## log 0: /tmp/tmppky5sy4d/w5_direct_1t_stream_cal_wd2.dstl\n# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at 4.9 GHz\nstage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant\nhuff_decode\t229984\t11.00\t516.3\t449.4\t50.3\t516.3\t566.5\t9.57\tcore\nreplay_resolve\t-\t6\t-\t-\t-\t-\t-\t-\tstage has no memory accesses in log\ncrc\t1958817\t0.12\t48.0\t11.3\t8.2\t48.0\t56.2\t0.03\tcore\n"
+    "raw": "## log 0: /tmp/tmpxgsgv535/w5_direct_1t_stream_cal_wd2.dstl\n# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at 4.9 GHz\nstage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant\nhuff_decode\t229984\t11.00\t516.3\t551.2\t62.6\t551.2\t578.9\t11.74\tmemory\nreplay_resolve\t-\t6\t-\t-\t-\t-\t-\t-\tstage has no memory accesses in log\ncrc\t1958817\t0.12\t48.0\t1.6\t1.3\t48.0\t49.3\t0.00\tcore\n",
+    "truncated": false
+  },
+  "w5_cand_stream_cal_wd2": {
+    "raw": "## log 0: /tmp/tmpxgsgv535/w5_cand_stream_cal_wd2.dstl\n# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at 4.9 GHz\nstage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant\nhuff_decode\t229984\t11.00\t516.3\t668.7\t122.6\t668.7\t638.9\t14.25\tmemory\nreplay_resolve\t35609\t6.00\t43.6\t496.3\t117.0\t496.3\t160.6\t68.29\tmemory\ncrc\t1958817\t0.12\t48.0\t506.6\t129.6\t506.6\t177.6\t1.27\tmemory\n",
+    "truncated": false
+  },
+  "w5_cand_fresh_cal_wd2": {
+    "raw": "## log 0: /tmp/tmpxgsgv535/w5_cand_fresh_cal_wd2.dstl\n# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at 4.9 GHz\nstage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant\nhuff_decode\t229984\t11.00\t516.3\t1134.1\t447.3\t1134.1\t963.5\t24.16\tmemory\nreplay_resolve\t64227\t6.00\t78.6\t727.2\t265.0\t727.2\t343.6\t55.48\tmemory\ncrc\t1958817\t0.12\t48.0\t633.3\t254.5\t633.3\t302.4\t1.58\tmemory\n",
+    "truncated": false
   },
   "w5_ht_stream_cal_wd2": {
-    "raw": "## log 0: /tmp/tmppky5sy4d/w5_ht_stream_cal_wd2.dstl\n# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at 4.9 GHz\nstage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant\nhuff_decode\t229984\t11.00\t516.3\t492.0\t88.3\t516.3\t604.6\t10.48\tcore\nreplay_resolve\t33073\t6.00\t40.5\t55.2\t21.9\t55.2\t62.4\t8.18\tmemory\ncrc\t1958817\t0.12\t48.0\t17.8\t16.2\t48.0\t64.1\t0.04\tcore (misses not hidden would add >25%)\n"
+    "raw": "## log 0: /tmp/tmpxgsgv535/w5_ht_stream_cal_wd2.dstl\n# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at 4.9 GHz\nstage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant\nhuff_decode\t229984\t11.00\t516.3\t668.7\t122.6\t668.7\t638.9\t14.25\tmemory\nreplay_resolve\t35609\t6.00\t43.6\t496.3\t117.0\t496.3\t160.6\t68.29\tmemory\ncrc\t1958817\t0.12\t48.0\t506.6\t129.6\t506.6\t177.6\t1.27\tmemory\n",
+    "truncated": false
   },
   "w5_ht_fresh_cal_wd2": {
-    "raw": "## log 0: /tmp/tmppky5sy4d/w5_ht_fresh_cal_wd2.dstl\n# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at 4.9 GHz\nstage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant\nhuff_decode\t229984\t11.00\t516.3\t780.1\t376.4\t780.1\t892.7\t16.62\tmemory\nreplay_resolve\t33073\t6.00\t40.5\t40.4\t16.0\t40.5\t56.5\t5.98\tcore (misses not hidden would add >25%)\ncrc\t1958817\t0.12\t48.0\t17.8\t16.2\t48.0\t64.2\t0.04\tcore (misses not hidden would add >25%)\n"
-  },
-  "_note": "Fixed --core CPIs (huff_decode=11.0, replay_resolve=6.0, crc=0.12) demonstrate the combine overlap/serial projector; CP4 reconciliation joins core.json llvm-mca-18 outputs directly."
+    "raw": "## log 0: /tmp/tmpxgsgv535/w5_ht_fresh_cal_wd2.dstl\n# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at 4.9 GHz\nstage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant\nhuff_decode\t229984\t11.00\t516.3\t1119.3\t436.3\t1119.3\t952.6\t23.85\tmemory\nreplay_resolve\t64227\t6.00\t78.6\t716.9\t256.6\t716.9\t335.3\t54.70\tmemory\ncrc\t1958817\t0.12\t48.0\t623.0\t246.1\t623.0\t294.0\t1.56\tmemory\n",
+    "truncated": false
+  }
 }
