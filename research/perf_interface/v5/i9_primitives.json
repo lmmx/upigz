@@ -1,0 +1,95 @@
+{
+  "schema": "cfar-v5-independent-i9-v1",
+  "repository": "https://github.com/lmmx/mibz2",
+  "revision": "48b9d0e9b3f21e2de0da6d155372022973d15e5e",
+  "blobs": {
+    "research/explorations/model-calibration/results/queue-fit-default.tsv": "61f9ac90e1c647215d4019e247af3e1dc49091c6",
+    "docs/journal/2026-12-23-contended-first-touch.md": "b32029d15e98ee137c2a026e53b733bbe73d1f94",
+    "research/cost-map/calibrate_i9.py": "15634540a3b5018c855deef2923333d64dfe381b",
+    "research/composition-probes/i9-bandwidth-budget/README.md": "7424597c358b0d774753e53ce07e4d297b7137e4"
+  },
+  "measurements": {
+    "l3": {
+      "source": "queue-fit-default.tsv, columns 1, 2, 4 and 5. Concurrent unrelated pointer chases, not decoder traffic.",
+      "workers": [
+        1,
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "ghz": [
+        5.294,
+        5.289,
+        4.992,
+        4.894,
+        4.892,
+        4.881
+      ],
+      "inflight": [
+        0.97,
+        8.65,
+        24.12,
+        39.49,
+        54.96,
+        71.04
+      ],
+      "ns": [
+        11.02,
+        11.3,
+        11.91,
+        12.92,
+        15.64,
+        24.55
+      ]
+    },
+    "dram": {
+      "source": "i9-bandwidth-budget README lines 122-131 and 145-164 plus calibrate_i9.py lines 913-934 and 983. Attempt 2 for bandwidth. Only the one-chain latency uses attempt 1, whose read loop was invalid.",
+      "read_gbs": {
+        "1": 21.07,
+        "4": 35.8,
+        "10": 32.95,
+        "20": 30.9
+      },
+      "write_gbs": {
+        "1": 16.79,
+        "10": 16.14
+      },
+      "chase_gbs_10t": {
+        "1": 7.1,
+        "4": 13.75,
+        "32": 22.8
+      },
+      "chase4_gbs_1t": 2.97,
+      "chase1_ns_1t": 81
+    },
+    "page": {
+      "source": "2026-12-23-contended-first-touch.md lines 17-35 and 40-47. Paced shared mapping, page size 4096 B. Traffic is from the unpaced microbenchmark.",
+      "workers": [
+        1,
+        10
+      ],
+      "fresh_kernel_cycles": [
+        3725,
+        4270
+      ],
+      "fresh_copy_cycles": [
+        1013,
+        1053
+      ],
+      "populated_copy_cycles": [
+        1379,
+        2133
+      ],
+      "fresh_kib_per_page": [
+        1.05,
+        4.12
+      ],
+      "populated_kib_per_page": [
+        4.01,
+        3.99
+      ]
+    }
+  }
+}

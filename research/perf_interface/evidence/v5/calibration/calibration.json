@@ -1,0 +1,54 @@
+{
+  "build": {
+    "binaries": {
+      "default": {
+        "flags": "-C target-cpu=x86-64-v3",
+        "sha256": "d3eb70c5d5bed9ec22ecdecb36f231be89c0dcd58becad52b536a68093c4624b"
+      },
+      "jcc32": {
+        "flags": "-C target-cpu=x86-64-v3 -C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+        "sha256": "8ff06e499b084312a758e329588b005b64ffa7b2cdb97b4f7f3d4ff68065c8d3"
+      }
+    },
+    "blocks_sha256": "88a6fb92f443e4ee22dba75928c3d2ef8fe90c1c193cf2f5e3fd06403b7cd24b",
+    "master": "7e092a6ea42377f0f127aa970f9f35c1b10dabfc",
+    "ref": "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  },
+  "host": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_max": "400000 100000",
+    "kernel": "6.18.64",
+    "l2_shared": {
+      "0": "0-1",
+      "1": "0-1",
+      "2": "2-3",
+      "3": "2-3",
+      "4": "4"
+    },
+    "os": "Linux",
+    "thp": "always [madvise] never"
+  },
+  "machine_sha256": "c8d3a2d47072e20ac876860f87880faf58208d382485faa16452b0aad6ff3f20",
+  "other_cpu": 2,
+  "pairs": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      4
+    ]
+  ],
+  "reps": 9,
+  "solo_cpu": 4
+}
