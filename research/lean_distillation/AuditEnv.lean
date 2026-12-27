@@ -9,6 +9,8 @@ import Upigz.BackwardPhi
 import Upigz.StreamIntegrity
 import Upigz.Wave5Composition
 import Upigz.BitDecoder
+import Upigz.Huffman
+import Upigz.CostSemantics
 
 open Lean Meta
 

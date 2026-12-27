@@ -25,7 +25,9 @@ lean_lib Upigz where
     `Upigz.BackwardPhi,
     `Upigz.StreamIntegrity,
     `Upigz.Wave5Composition,
-    `Upigz.BitDecoder
+    `Upigz.BitDecoder,
+    `Upigz.Huffman,
+    `Upigz.CostSemantics
   ]
   leanOptions := #[
     ⟨`autoImplicit, false⟩,
