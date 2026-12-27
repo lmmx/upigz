@@ -641,6 +641,39 @@ fn main() {
     println!("w2_concat_garbage_rejected={}", w2.concat_garbage_rejected);
     println!("w2_concat_trunc_rejected={}", w2.concat_trunc_rejected);
     println!("w2_concat_corrupt_rejected={}", w2.concat_corrupt_rejected);
+    let st = semantics_check::strengthened::verify_all();
+    println!("--- strengthened ---");
+    println!("w5_direct_after_death_cases={}", st.w5_direct_after_death_cases);
+    println!("w5_window_indep_cases={}", st.w5_window_indep_cases);
+    println!("w5_crc_combine_cases={}", st.w5_crc_combine_cases);
+    println!("w5_split_direct_cases={}", st.w5_split_direct_cases);
+    println!("w5_l2_copy_sweep_cases={}", st.w5_l2_copy_sweep_cases);
+    println!("w5_l2_copy_random_cases={}", st.w5_l2_copy_random_cases);
+    println!("w5_zero_pad_cases={}", st.w5_zero_pad_cases);
+    println!("ring_tight_bound_cases={}", st.ring_tight_bound_cases);
+    println!("ring_len_bound_cases={}", st.ring_len_bound_cases);
+    println!("ring_items_large_cases={}", st.ring_items_large_cases);
+    println!("ring_items_fuzz_cases={}", st.ring_items_fuzz_cases);
+    println!("phi_checkpoint_search_cases={}", st.phi_checkpoint_search_cases);
+    println!("phi_checked_valid_cases={}", st.phi_checked_valid_cases);
+    println!("phi_checked_bot_cases={}", st.phi_checked_bot_cases);
+    println!("phi_checked_invalid_dist_cases={}", st.phi_checked_invalid_dist_cases);
+    println!("phi_checked_oob_cases={}", st.phi_checked_oob_cases);
+    println!("tr_canonical_cases={}", st.tr_canonical_cases);
+    println!("tr_lit0_noop_cases={}", st.tr_lit0_noop_cases);
+    println!("tr_exact_lit_need_cases={}", st.tr_exact_lit_need_cases);
+    println!("tr_exact_reject_cases={}", st.tr_exact_reject_cases);
+    println!("tr_decode_roundtrip_cases={}", st.tr_decode_roundtrip_cases);
+    println!("comp_pipeline_cases={}", st.comp_pipeline_cases);
+    println!("comp_window_map_cases={}", st.comp_window_map_cases);
+    println!("si_u32_le_cases={}", st.si_u32_le_cases);
+    println!("si_trailer_cases={}", st.si_trailer_cases);
+    println!("bd_diff_cases={}", st.bd_diff_cases);
+    println!("bd_reserved_reject_cases={}", st.bd_reserved_reject_cases);
+    println!("bd_vector_checks={}", st.bd_vector_checks);
+    println!("bd_rfc1952_header_cases={}", st.bd_rfc1952_header_cases);
+    println!("bd_rfc1952_reject_cases={}", st.bd_rfc1952_reject_cases);
+    println!("strengthened: ALL CHECKS PASSED");
 }
 
 #[cfg(test)]
@@ -792,5 +825,73 @@ mod tests {
         assert_eq!(rep.concat_garbage_rejected, 12);
         assert!(rep.concat_trunc_rejected > 150);
         assert_eq!(rep.concat_corrupt_rejected, 24);
+    }
+
+    #[test]
+    fn test_strengthened_wave5_composition() {
+        let mut rng = semantics_check::strengthened::StRng(0xE111_F222_0333_1444);
+        let mut rep = semantics_check::strengthened::StrengthenedReport::default();
+        semantics_check::strengthened::verify_wave5_composition(&mut rng, &mut rep);
+        assert_eq!(rep.w5_direct_after_death_cases, 300);
+        assert_eq!(rep.w5_window_indep_cases, 300);
+        assert_eq!(rep.w5_crc_combine_cases, 300);
+        assert_eq!(rep.w5_split_direct_cases, 200);
+        assert_eq!(rep.w5_l2_copy_sweep_cases, 32 * 256);
+        assert_eq!(rep.w5_l2_copy_random_cases, 300);
+        assert!(rep.w5_zero_pad_cases > 1000);
+    }
+
+    #[test]
+    fn test_strengthened_ring_linear() {
+        let mut rng = semantics_check::strengthened::StRng(0xE222_F333_0444_1555);
+        let mut rep = semantics_check::strengthened::StrengthenedReport::default();
+        semantics_check::strengthened::verify_ring_linear(&mut rng, &mut rep);
+        assert!(rep.ring_tight_bound_cases > 500);
+        assert_eq!(rep.ring_len_bound_cases, 250);
+        assert_eq!(rep.ring_items_large_cases, 4);
+        assert_eq!(rep.ring_items_fuzz_cases, 13 * 20);
+    }
+
+    #[test]
+    fn test_strengthened_backward_phi() {
+        let mut rng = semantics_check::strengthened::StRng(0xE333_F444_0555_1666);
+        let mut rep = semantics_check::strengthened::StrengthenedReport::default();
+        semantics_check::strengthened::verify_backward_phi(&mut rng, &mut rep);
+        assert_eq!(rep.phi_checkpoint_search_cases, 150);
+        assert!(rep.phi_checked_valid_cases > 10_000);
+        assert!(rep.phi_checked_bot_cases > 80);
+        assert_eq!(rep.phi_checked_invalid_dist_cases, 4);
+        assert_eq!(rep.phi_checked_oob_cases, 600);
+    }
+
+    #[test]
+    fn test_strengthened_token_replay() {
+        let mut rng = semantics_check::strengthened::StRng(0xE444_F555_0666_1777);
+        let mut rep = semantics_check::strengthened::StrengthenedReport::default();
+        semantics_check::strengthened::verify_token_replay(&mut rng, &mut rep);
+        assert_eq!(rep.tr_canonical_cases, 408);
+        assert_eq!(rep.tr_lit0_noop_cases, 50);
+        assert_eq!(rep.tr_exact_lit_need_cases, 408);
+        assert_eq!(rep.tr_exact_reject_cases, 400);
+        assert_eq!(rep.tr_decode_roundtrip_cases, 400);
+    }
+
+    #[test]
+    fn test_strengthened_composition_stream_and_bitdecoder() {
+        let mut rng = semantics_check::strengthened::StRng(0xE555_F666_0777_1888);
+        let mut rep = semantics_check::strengthened::StrengthenedReport::default();
+        semantics_check::strengthened::verify_composition_stream_and_bitdecoder(
+            &mut rng,
+            &mut rep,
+        );
+        assert_eq!(rep.comp_pipeline_cases, 80);
+        assert_eq!(rep.comp_window_map_cases, 240);
+        assert_eq!(rep.si_u32_le_cases, 10);
+        assert_eq!(rep.si_trailer_cases, 200);
+        assert_eq!(rep.bd_diff_cases, 81);
+        assert_eq!(rep.bd_reserved_reject_cases, 6);
+        assert_eq!(rep.bd_vector_checks, 3);
+        assert_eq!(rep.bd_rfc1952_header_cases, 17);
+        assert!(rep.bd_rfc1952_reject_cases > 25);
     }
 }
