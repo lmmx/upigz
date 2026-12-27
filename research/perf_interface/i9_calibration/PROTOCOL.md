@@ -43,14 +43,14 @@ The overnight W3 physical i9-10900K receipt (`832366c2b57ebe953a8b0fdd9d0577ffa3
 | 6 | `munmap_ns_per_byte(t)` | TLB shootdown scales with physical active cores (`832366c2` observed `0.049–0.060 ns/B` 4K, `0.0016–0.0019 ns/B` THP) | `0.025 / 0.045 / 0.070 ns/B` (provisional) | `alloc_drop` `drop_ns_b` (`t ∈ {1, 2, 4, 10}`) |
 | 7 | `freq_ghz(t)` & `smt_factor(20)` | Thermal/all-core turbo curve & Comet Lake HT gain on upigz loops (`832366c2` saw `4.89 GHz` all-core & `t=10→20` stream collapse) | `5.2 GHz` (1T) / `4.9 GHz` (all-core), SMT `1.22×` | `ghz` in `probe_idle.tsv` + `cycles / wall` at `t ∈ {1, 10, 20}` |
 
-## Exact `cc8d2643` Selected-Path & Ablation Mapping (`wd-64`, `cb=1 MiB`)
+## Legacy v2 `cc8d2643` Selected-Path & Ablation Mapping (`wd-64`, `cb=1 MiB`)
 
-Every cell in `run_i9_cal.sh` and `predictions_frozen.json` (`upigz-i9-cal-frozen-predictions-v2`)
+Each legacy cell in `legacy_v2/` and `predictions_frozen.json` (`upigz-i9-cal-frozen-predictions-v2`)
 carries an explicit `dispatch_role` and `actual_resolved_path`:
 
 | Cell label | CLI arm | `mode` / `t` | `actual_resolved_path` (`cc8d2643`) | `dispatch_role` |
 |---|---|---|---|---|
-| `master_fast_u8_t1` | `zcat` | `stream` / `1` | `master/fast_u8` | `control` |
+| `master_fast_u8_t1` | `master_fast_u8` | `stream` / `1` | `master/fast_u8` | `control` |
 | `w3_fast_bce_direct_stream_t1` | `w3_fast_bce_direct` | `stream` / `1` | `w3/w3_fast_bce_direct` | `control` |
 | `w3_m3a_stream_t{1,4,6,7,10,20}` | `m3a_lin_composed` | `stream` / `1..20` | `w3/m3a_lin_composed` | `control` |
 | `w3_m3a_fresh_t10` | `m3a_lin_composed` | `fresh` / `10` | `w3/m3a_lin_composed` | `control` |
@@ -65,9 +65,9 @@ carries an explicit `dispatch_role` and `actual_resolved_path`:
 ## Pre-registered Rules (Frozen Before Data — Hardened in CP11)
 
 1. **Refusal gates:** `run_i9_cal.sh` refuses to run if `kernel.perf_event_paranoid > 1`, `perf` is
-   absent, `python3` is absent, or `cg_wd-16.json.gz` / `wd-64.json.gz` are missing. It records
+   absent, `python3` is absent, or any required corpus or layout is missing. It records
    exact SHA-256 digests of all present corpora (`wd-64`, `cg_wd-16`, plus `wd-256`, `source`,
-   `binary` when present) and `git rev-parse HEAD`.
+   `binary`) and `git rev-parse HEAD`.
 2. **Actual call/drop wall time ONLY (CP11):** `run_i9_cal.sh` records `duration_time`, saves
    stdout to `stdout_<cell>.txt`, and writes `wall_<cell>.json` (`call_wall_s`, `drop_wall_s`,
    `drop_inc_wall_s`, `raw_bytes`, `threads`, `chunk_bytes`, `boundary`). `score_i9_cal.py`
@@ -81,7 +81,7 @@ carries an explicit `dispatch_role` and `actual_resolved_path`:
 4. **Independent Comet Lake-S TAGE/ITTAGE calibration (CP11):** `run_i9_cal.sh` Step 1b runs
    `upigz_distillate core-branch-probe --out core_branch_probe_i9.json` so `br_prng50` and
    `ind_prng8` calibrate physical i9-10900K mispredict penalties directly (zero Genson VM prices).
-5. **Alignment sensitivity check:** Every `perf` cell is measured in `default` and `jcc32`. Any
+5. **Alignment sensitivity check:** Every planned `perf` cell is measured in `default` and `jcc32`. Any
    cell where `|cycles(jcc32)/cycles(default) - 1| > 0.085` is flagged as alignment-sensitive by
    `score_i9_cal.py` and excluded from tight parameter point-fitting.
 6. **Mixed contrasts & frozen Gates G1–G4 (CP11):** See `rank_abstention_gates_frozen.{json,md}`
@@ -105,3 +105,72 @@ carries an explicit `dispatch_role` and `actual_resolved_path`:
   `ready/*` tag (`ready/bench-i9-race`, `ready/bench-i9-w6`).
 - **Status:** **`PREPARED ONLY — NOT DISPATCHED, NOT QUEUED, NOT TAGGED`**.
 
+
+## CP12 resolves Peer 7 W1
+
+Use these commands from `research/perf_interface` for the **offline** check.
+
+```sh
+bash i9_calibration/run_i9_cal.sh --dry-run
+python3 -m unittest discover -s i9_calibration -v
+```
+
+The shell takes this path before reading workstation state. It never invokes a decoder,
+`perf`, a probe, a bundler, Git or a queue. Add `--out NEW_DIR` to retain the synthetic
+bundles, then use rule 9 on `NEW_DIR/v4`. Without it the fixtures are temporary. The
+summary is [checked in](../evidence/i9_grid_dry_run.json). The synthetic timing rule
+is deliberately unrelated to the forecast. Its G2 failure tests the negative case.
+A separate round trip from frozen central throughputs tests the positive case.
+Neither test measures predictive accuracy.
+
+| Grid | Distinct commands per layout | Scored rows per layout | Paired tests per layout |
+|---|---:|---:|---:|
+| v2 controls and ablations | 20 | 20 | 0 |
+| v3 schema replay, synthetic only | 126 | 208 | 0 |
+| v4 mixed | 147 | 223 | 149 |
+
+`grid.plan` is the single source of filenames for fixtures and measurement. It groups
+by decoder, corpus, chunk, threads, backing and layout. For example, the W6 fresh
+command at `wd-64`, 1 MiB and four threads writes the same observation under both
+`w6_fresh_w3_swar_wd-64_1024k_t4_fresh_4k_call` and
+`w6_fresh_w3_swar_wd-64_1024k_t4_fresh_4k_drop`, with the appropriate boundary
+in each wall file. Each name also carries its layout suffix. The 71 stream commands
+and 76 fresh commands (44 calloc and 32 THP) cover all 223 rows. Only W3 uses
+`madv_hugepage` here. No W6 or W5 heap allocation is relabelled as THP. Some v3
+projections are hypothetical, so the live path has no v3 loop.
+
+The scorer checks both layouts, all pairs, duplicate keys, PMU scheduling columns,
+finite values, output identity, wall metadata, and equality of the two fresh
+records apart from key and boundary. It compares a drop prediction to throughput
+including the actual release. A missing, extra or ambiguous join invalidates the
+grid. `grid.json` identifies fixture versus measured bundles and binds the forecast
+by SHA-256 of canonical JSON. The primary `gates` and `band_checks` fields are
+for default. The corresponding `jcc32_*` fields are independent checks. An
+unmeasured pair never counts as a measured abstention.
+
+### Decoder checks before any future approved measurement
+
+The wrapper uses local Git objects `15649f7f` (W3 qualification, W5 and retained
+W6 crates) and `7e092a6` (safe master byte kernel). The W5 code in this tree
+includes the later direct-decoder distance check. Its dispatch rules are those
+of `cc8d2643`. This is a separate research binary, with a different code layout
+from the registration. No frozen source is edited. With the objects available,
+the following commands build and test each path on `cg_wd-16` using a mock
+counter handshake. The corpus directory must contain the pinned calibration file.
+
+```sh
+export CFAR_CHILD_DIR="$PWD/target/cfar-children"
+python3 i9_calibration/build_child.py "$CFAR_CHILD_DIR"
+python3 -m unittest discover -s i9_calibration -v
+```
+
+The physical entry point now takes a corpus directory, an output parent and
+a child directory. It still requires explicit prior authorization. There is no
+15-minute runtime guarantee for this expanded grid. The child times one API call
+after two warm stream calls, or the first fresh allocation plus decode. It checks
+a SHA-256 outside the timed regions, times release separately, and gates the PMU
+on the call through the `perf stat` control FIFO. Startup, scratch warm-up, hashing
+and output release are excluded from call counters. A single sample only exercises
+the instrument. It cannot establish a ranking on noisy hardware. Actual PMU
+support, multiplexing and control behavior on the i9 are unverified. The original
+t=6/7 diagnostic and W5 selected-versus-ablation rows live under `legacy_v2/`.

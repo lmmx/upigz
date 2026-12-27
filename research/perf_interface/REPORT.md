@@ -161,3 +161,13 @@ Using `frozen_primitive_prices_v2.json` (**0 hardcoded shared primitives**), unr
 - **Peer 7 (`audits/peer7_i9cal_tage_gates_audit.md`):** `PASS WITH WARNINGS` (`0` blockers, `4` warnings, `2` info — verified zero `cycles / GHz` fallback, PMU scheduling/missing/zero-cell rejection, zero Genson VM price literals, `14/14` unmodified frozen decoder traces, Phase 1 frozen strictly prior to `269128ff` read, exact reproduction of `cand-D 33/80 MAPE 28.35%` / `all-320 186/320 MAPE 29.11%` / `G2 78/80`, `0`-byte diff on all preserved CP4/CP9/CP10 files, clean attribution). Addressed `W2` (`wd-256/256K` cells added to `run_i9_cal.sh`), `W3` (`call_wall_s is not None` guard), and `W4` (non-negativity on all required PMU events + edge-case tests). `W1` (label mapping between `run_i9_cal.sh` filenames and `predictions_frozen_v4_contrasts.json` keys) remains documented as a pre-dispatch requirement before any physical i9 calibration run.
 
 
+
+## CP12 — complete offline i9 grid
+
+Peer 7 W1 is resolved by [one measurement plan and a strict grid join](i9_calibration/PROTOCOL.md#cp12-resolves-peer-7-w1).
+Both layouts scored all 20 v2, 208 v3 and 223 v4 cells in the
+[synthetic replay](evidence/i9_grid_dry_run.json). Each v4 layout accounts for all
+149 pairs (110 directions, 39 abstentions). The positive round trip passed G1–G4
+and the unrelated fixture failed G2 as intended. Both compiled wrappers passed
+calibration-only byte checks and mock counter control on the VM. No i9 dispatch,
+queue change, tag or physical result is implied.

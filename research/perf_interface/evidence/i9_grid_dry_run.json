@@ -1,0 +1,153 @@
+{
+  "v2": {
+    "alignment_pairs": 20,
+    "forecast_sha256": "e87a326473ea25b535a9cdf9f2029d97dc672c58b0dcd08d5af21790bc35142f",
+    "kind": "synthetic",
+    "layouts": {
+      "default": {
+        "abstentions": 0,
+        "boundaries": {
+          "fresh_4k_call": 5,
+          "streaming": 15
+        },
+        "cells": 20,
+        "contrasts": 0,
+        "directions_exercised": 0,
+        "gate_status": {
+          "G1_validity_and_pmu": "PASS",
+          "G2_directional_rank": "UNMEASURED",
+          "G3_abstention_accounting": "PASS",
+          "G4_boundary_monotonicity": "PASS"
+        },
+        "unmeasured": 0
+      },
+      "jcc32": {
+        "abstentions": 0,
+        "boundaries": {
+          "fresh_4k_call": 5,
+          "streaming": 15
+        },
+        "cells": 20,
+        "contrasts": 0,
+        "directions_exercised": 0,
+        "gate_status": {
+          "G1_validity_and_pmu": "PASS",
+          "G2_directional_rank": "UNMEASURED",
+          "G3_abstention_accounting": "PASS",
+          "G4_boundary_monotonicity": "PASS"
+        },
+        "unmeasured": 0
+      }
+    },
+    "processes": 40,
+    "status": "SCORED"
+  },
+  "v3": {
+    "alignment_pairs": 208,
+    "forecast_sha256": "20234bee5c8530becad54b647d9a4fb123d2d795efc04e1549a2f44e753619b7",
+    "kind": "synthetic",
+    "layouts": {
+      "default": {
+        "abstentions": 0,
+        "boundaries": {
+          "fresh_4k_call": 40,
+          "fresh_4k_drop": 40,
+          "fresh_thp_call": 40,
+          "fresh_thp_drop": 40,
+          "streaming": 48
+        },
+        "cells": 208,
+        "contrasts": 0,
+        "directions_exercised": 0,
+        "gate_status": {
+          "G1_validity_and_pmu": "PASS",
+          "G2_directional_rank": "UNMEASURED",
+          "G3_abstention_accounting": "PASS",
+          "G4_boundary_monotonicity": "PASS"
+        },
+        "unmeasured": 0
+      },
+      "jcc32": {
+        "abstentions": 0,
+        "boundaries": {
+          "fresh_4k_call": 40,
+          "fresh_4k_drop": 40,
+          "fresh_thp_call": 40,
+          "fresh_thp_drop": 40,
+          "streaming": 48
+        },
+        "cells": 208,
+        "contrasts": 0,
+        "directions_exercised": 0,
+        "gate_status": {
+          "G1_validity_and_pmu": "PASS",
+          "G2_directional_rank": "UNMEASURED",
+          "G3_abstention_accounting": "PASS",
+          "G4_boundary_monotonicity": "PASS"
+        },
+        "unmeasured": 0
+      }
+    },
+    "processes": 252,
+    "status": "SCORED"
+  },
+  "v4": {
+    "alignment_pairs": 223,
+    "forecast_sha256": "250f626994dd17909d8cb34b4cef66f3ccb53eeadae04b5d59a915c3654398b8",
+    "kind": "synthetic",
+    "layouts": {
+      "default": {
+        "abstentions": 39,
+        "boundaries": {
+          "fresh_4k_call": 44,
+          "fresh_4k_drop": 44,
+          "fresh_thp_call": 32,
+          "fresh_thp_drop": 32,
+          "streaming": 71
+        },
+        "cells": 223,
+        "central_roundtrip": {
+          "all_four_gates": "PASS",
+          "direction_hits": 110,
+          "in_band": 223
+        },
+        "contrasts": 149,
+        "directions_exercised": 110,
+        "gate_status": {
+          "G1_validity_and_pmu": "PASS",
+          "G2_directional_rank": "FAIL",
+          "G3_abstention_accounting": "PASS",
+          "G4_boundary_monotonicity": "PASS"
+        },
+        "unmeasured": 0
+      },
+      "jcc32": {
+        "abstentions": 39,
+        "boundaries": {
+          "fresh_4k_call": 44,
+          "fresh_4k_drop": 44,
+          "fresh_thp_call": 32,
+          "fresh_thp_drop": 32,
+          "streaming": 71
+        },
+        "cells": 223,
+        "central_roundtrip": {
+          "all_four_gates": "PASS",
+          "direction_hits": 110,
+          "in_band": 223
+        },
+        "contrasts": 149,
+        "directions_exercised": 110,
+        "gate_status": {
+          "G1_validity_and_pmu": "PASS",
+          "G2_directional_rank": "FAIL",
+          "G3_abstention_accounting": "PASS",
+          "G4_boundary_monotonicity": "PASS"
+        },
+        "unmeasured": 0
+      }
+    },
+    "processes": 294,
+    "status": "SCORED"
+  }
+}
