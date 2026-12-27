@@ -41,6 +41,8 @@ python3 -m v5.readback --keep /tmp/cfar-readback
 python3 -m v5.verify --scores
 python3 -m v5.score /tmp/cfar-scores --selection published
 python3 -m v5.baseline /tmp/cfar-scores /tmp/cfar-cp11
+python3 -m v5.residuals /tmp/cfar-scores /tmp/cfar-residuals
+python3 -m v5.figures /tmp/cfar-scores /tmp/cfar-cp11 /tmp/cfar-figures
 ```
 
 The first command checks six compact tables from the VM receipt,
@@ -49,7 +51,11 @@ with a small numerical tolerance for ten-digit presentation.
 `--scores` also replays the three [earlier tables](QUALIFICATION.md)
 and checks the 480 primary and 128 earlier published medians.
 It may be combined with `--reprice`.
-The last two commands save detailed score and CP11 comparisons.
+The last four commands keep detailed results, including the CP11
+comparison, per-wall residuals, hardware comparisons and Python plots
+for W3 and the new VM inputs. W6 preserves multiple opponents per
+key. Its separate analysis is under `/tmp/cfar-scores/retained/`
+in `residuals.json` and `diagnostics.json`.
 `--selection i9` reads only archives. No command above submits a job,
 times a decoder, changes the queue or fetches Git objects.
 
@@ -58,9 +64,12 @@ studies on familiar inputs. The workspace disconnected during
 `matched_w3` and complete receipts for that study and `matched_waves`
 were unavailable at publication. All prices and schedules remain in the
 seal. Never score an incomplete block or fill it with synthetic data.
-`--selection all` still requires both completed extra receipts, as do
-`v5.residuals` and the full local-triangle `v5.figures` command in the
-pre-freeze design.
+By default, `v5.residuals` writes a transfer status of `UNMEASURED`
+and no transfer table. To reproduce the full pre-freeze design,
+use `--selection all` on `v5.score`, `v5.residuals` and `v5.figures`.
+That selection needs both complete extra receipts at scoring time.
+It adds the matched transfer decomposition and familiar-input
+streaming triangles. A missing input raises an error.
 
 See the [worked costs](COSTS.md) and [ranking results](RANKING.md).
 An [independent reader](STABILITY.md) reconstructs the main point

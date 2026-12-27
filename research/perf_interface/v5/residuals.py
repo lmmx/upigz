@@ -194,19 +194,25 @@ def mechanisms(panel, rows):
     return {k: {a: shares(r) for a, r in groups(rows, k).items()} for k in ("arm", "boundary", "t")}
 
 
-def diagnose(score, dest):
+def diagnose(score, dest, selection="published"):
+    """Read single-position panels only. W6 keeps opponent-specific diagnostics in retained/."""
+    need(selection in ("published", "all"), "unknown score selection")
+    panels = PANELS if selection == "all" else ("vm", "primary", "secondary", "qualification_chunks")
+    for name in panels:
+        for file in ("provenance.json", "walls.jsonl", "pairs.jsonl"):
+            need((score/name/file).is_file(), f"missing {name}/{file} for {selection}")
     dest.mkdir(parents=True)
     panel = Panel("i9")
     walls = {}
-    for name in PANELS:
+    for name in panels:
         d = score/name
         data = panel if name not in STUDIES else Panel(name)
         need(read(d/"provenance.json")["seal"] == data.seal, "foreign forecast")
         rows = list(records(d/"walls.jsonl"))
         pairs = list(records(d/"pairs.jsonl"))
         walls[name] = rows
-        if not rows:
-            continue
+        need(rows and pairs and len({(p["id"], p["layout"]) for p in pairs}) == len(pairs),
+             f"empty panel or duplicate pair in {name}")
         by_key = index(rows)
         info = dict(critical=mechanisms(data, rows), all=counterfactuals(pairs, by_key))
         bounds = list(floors(data, rows))
@@ -219,13 +225,18 @@ def diagnose(score, dest):
             columns(dest/(name+"_occupancy.tsv"), occupancy)
             info["occupancy"] = slices(occupancy, ["occupied_time_error_pct", "concurrency_error_pct", "wall_error_pct"])
         write(dest/(name+".json"), precision(info))
-    transfer = list(matched_errors(walls["matched_w3"], walls["primary"]))
-    need(len(transfer) == 160, "incomplete transfer diagnosis")
-    detail = slices(transfer, ["vm_error_pct", "transfer_error_pct", "i9_error_pct"])
-    detail["opposing_errors"] = sum(r["opposed"] for r in transfer)
-    detail["larger_transfer_errors"] = sum(r["transfer_larger"] for r in transfer)
-    columns(dest/"transfer.tsv", transfer)
-    write(dest/"transfer.json", precision(detail))
+    if selection == "all":
+        transfer = list(matched_errors(walls["matched_w3"], walls["primary"]))
+        need(len(transfer) == 160, "incomplete transfer diagnosis")
+        detail = slices(transfer, ["vm_error_pct", "transfer_error_pct", "i9_error_pct"])
+        detail["opposing_errors"] = sum(r["opposed"] for r in transfer)
+        detail["larger_transfer_errors"] = sum(r["transfer_larger"] for r in transfer)
+        columns(dest/"transfer.tsv", transfer)
+        write(dest/"transfer.json", precision(detail))
+    else:
+        # No imputation. The published scores lack a same-input VM measurement.
+        write(dest/"transfer.json", dict(status="UNMEASURED", n=0, requires="matched_w3"))
+        print("Matched VM-to-i9 transfer unmeasured in the published studies.", flush=True)
     changes = list(hardware(walls["primary"]))
     need(len(changes) == 272, "incomplete i9 mode or thread comparison")
     columns(dest/"hardware.tsv", changes)
@@ -236,4 +247,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("score", type=Path)
     parser.add_argument("dest", type=Path)
+    parser.add_argument("--selection", choices=("published", "all"), default="published",
+                        help="all requires both supplemental VM studies and computes matched transfer")
     diagnose(**vars(parser.parse_args()))

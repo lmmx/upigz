@@ -8,7 +8,8 @@ from .audit import expanded_dry_run, verify_panel
 from .baseline import rescore
 from .design import STUDIES, Cell, is_replica
 from .evaluate import Measurements
-from .figures import deltas, walls
+from .figures import deltas, render, walls
+from .forecast import lines
 from .frozen import DEFAULT, Panel, records
 from .inputs import read
 from .metrics import panel_report
@@ -62,6 +63,19 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual(fixture["correct"], fixture["directions"] if key == "central_roundtrip" else 0)
             self.assertEqual(fixture["abstained"]+fixture["directions"], 1086)
 
+    def test_incomplete_supplements(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder/"vm").mkdir()
+            for filename in ("provenance.json", "walls.jsonl", "pairs.jsonl"):
+                (folder/"vm"/filename).touch()
+            with self.assertRaisesRegex(ValueError, "missing matched_w3"):
+                diagnose(folder, folder/"residuals", selection="all")
+            with self.assertRaisesRegex(ValueError, "missing matched_waves"):
+                render(folder, folder, folder/"plots", selection="all")
+            self.assertFalse((folder/"residuals").exists())
+            self.assertFalse((folder/"plots").exists())
+
     def test_observation_counts(self):
         vm, i9 = Panel("vm"), Panel("i9")
         cases = [("vm", vm, 454, 404, 0, 36), ("primary", i9, 320, 160, 138, 160),
@@ -88,16 +102,27 @@ class EndToEnd(unittest.TestCase):
                         old, calls = rescore(records(dest/"walls.jsonl"), records(dest/"pairs.jsonl"))
                         result = panel_report(old, calls, "synthetic-cp11", missing)
                         self.assertEqual((result["wall"]["n"], result["rank"]["expected"]), (320, 298))
+                        lines(Path(tmp)/"walls.jsonl", old)
                         walls(old, records(dest/"walls.jsonl"), Path(tmp)/"wall.svg")
                         self.assertEqual(len(ET.parse(Path(tmp)/"wall.svg").findall(".//{*}circle")), 42)
                         self.assertEqual([(c["key"], c["layout"], c["observed_ns"]) for c in old],
                                          [(c["key"], c["layout"], c["observed_ns"])
                                           for c in records(dest/"walls.jsonl")])
             dest = Path(tmp)/"residuals"
-            diagnose(Path(tmp), dest)
+            diagnose(Path(tmp), dest, selection="all")
             self.assertEqual(read(dest/"transfer.json")["all"]["vm_error_pct"]["n"], 160)
             self.assertEqual(read(dest/"hardware.json")["t20_vs_t10"]["all"]["n"], 80)
             self.assertEqual(read(dest/"primary.json")["bounds"]["all"]["n"], 192)
+            # Even if supplementary scores exist, only an explicit all can use them.
+            public = Path(tmp)/"published"
+            diagnose(Path(tmp), public)
+            self.assertEqual(read(public/"transfer.json"), dict(status="UNMEASURED", n=0, requires="matched_w3"))
+            self.assertFalse((public/"transfer.tsv").exists())
+            self.assertEqual(read(public/"hardware.json"), read(dest/"hardware.json"))
+            self.assertFalse((public/"matched_waves.json").exists())
+            plot = Path(tmp)/"plots"
+            render(Path(tmp), Path(tmp), plot)
+            self.assertEqual({p.name for p in plot.iterdir()}, {"walls.svg", "vm.svg"})
             for study, count in (("vm", 17), ("matched_waves", 6)):
                 path = Path(tmp)/(study+".svg")
                 deltas(records(Path(tmp)/study/"pairs.jsonl"), path, study == "matched_waves")

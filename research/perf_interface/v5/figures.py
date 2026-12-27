@@ -191,10 +191,14 @@ def deltas(pairs, path, familiar=False):
     p.save(path)
 
 
-def render(scores, baseline, out):
+def render(scores, baseline, out, selection="published"):
+    need(selection in ("published", "all"), "unknown score selection")
+    studies = ("vm", "matched_waves") if selection == "all" else ("vm",)
+    for study in studies:
+        need((scores/study/"pairs.jsonl").is_file(), f"missing {study}/pairs.jsonl for {selection}")
     out.mkdir(parents=True)
     walls(records(baseline/"walls.jsonl"), records(scores/"primary/walls.jsonl"), out/"walls.svg")
-    for study in ("vm", "matched_waves"):
+    for study in studies:
         deltas(records(scores/study/"pairs.jsonl"), out/(study+".svg"), study == "matched_waves")
 
 
@@ -202,4 +206,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for field in ("scores", "baseline", "out"):
         p.add_argument(field, type=Path)
+    p.add_argument("--selection", choices=("published", "all"), default="published",
+                   help="all adds the supplemental matched_waves triangle")
     render(**vars(p.parse_args()))

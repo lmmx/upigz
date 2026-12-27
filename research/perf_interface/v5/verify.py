@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .audit import audit
 from .frozen import DEFAULT, digest, verify
-from .inputs import EVIDENCE, ROOT
+from .inputs import EVIDENCE, ROOT, read
 from .observe import need
 
 
@@ -43,15 +43,26 @@ def replay(tmp, reprice, scores):
     grids()
     if scores:
         # Receipts live in the local Git object database. No lazy fetch.
+        from xml.etree.ElementTree import parse
+
         from .baseline import compare as compare_cp11
+        from .figures import render
         from .readback import compare as compare_ledgers, compare_qualification
+        from .residuals import diagnose
         from .score import score
 
         score(tmp/"scores", selection="published")
         compare_ledgers(tmp/"scores")
         compare_qualification(tmp/"scores")
         compare_cp11(tmp/"scores", tmp/"cp11")
-        print("CP11 primary and earlier publication checks passed", flush=True)
+        diagnose(tmp/"scores", tmp/"residuals")
+        render(tmp/"scores", tmp/"cp11", tmp/"figures")
+        need(read(tmp/"residuals/transfer.json") == dict(status="UNMEASURED", n=0, requires="matched_w3")
+             and not (tmp/"residuals/transfer.tsv").exists(), "unexpected transfer evidence")
+        for name, count in (("walls", 42), ("vm", 157)):
+            plot = parse(tmp/"figures"/(name+".svg"))
+            need(len(plot.findall(".//{*}circle")) == count, "incomplete "+name+" figure")
+        print("CP11 publications, residuals and published VM and W3 plot checks passed", flush=True)
 
 
 if __name__ == "__main__":
