@@ -1087,6 +1087,33 @@ def build_vectors() -> List[VectorCase]:
             notes=f"Reserved RFC 1952 header flag bit 0x{rflag:02X} set",
         ))
 
+    # 20. Multi-member adversarial cases (member 1 valid, member 2 corrupted/truncated).
+    cases.append(VectorCase(
+        name="adv_mm_truncated_member2",
+        category="adversarial_malformed",
+        expected_valid=False,
+        data=LEAN_VECTOR_MEMBER_1 + LEAN_VECTOR_MEMBER_2[:-3],
+        notes="Valid member 1 followed by member 2 truncated by 3 trailer bytes",
+    ))
+    m2_bad_crc = bytearray(LEAN_VECTOR_MEMBER_2)
+    m2_bad_crc[-8] ^= 0xFF
+    cases.append(VectorCase(
+        name="adv_mm_bad_crc_member2",
+        category="adversarial_malformed",
+        expected_valid=False,
+        data=LEAN_VECTOR_MEMBER_1 + bytes(m2_bad_crc),
+        notes="Valid member 1 followed by member 2 with flipped CRC-32 byte",
+    ))
+    m2_bad_isize = bytearray(LEAN_VECTOR_MEMBER_2)
+    m2_bad_isize[-1] ^= 0x01
+    cases.append(VectorCase(
+        name="adv_mm_bad_isize_member2",
+        category="adversarial_malformed",
+        expected_valid=False,
+        data=LEAN_VECTOR_MEMBER_1 + bytes(m2_bad_isize),
+        notes="Valid member 1 followed by member 2 with corrupted ISIZE byte",
+    ))
+
     return cases
 
 
@@ -1268,6 +1295,222 @@ def build_large_and_compositional_vectors() -> List[VectorCase]:
         notes="4-member stream: dynamic(all-headers+FHCRC) + stored(vectorMember1) + fixed(vectorMember2) + dynamic+FHCRC(vectorMember3)",
     ))
 
+    # --- E4. Genuine >65 KiB 3-block dynamic Huffman RLE extinction stream ---
+    def _write_dyn_block(
+        bw: BitWriter,
+        bfinal: int,
+        lit_syms: Sequence[int],
+        dist_count: int,
+        tokens: Sequence[Tuple[str, int, int]],
+    ) -> None:
+        # Build Kraft-complete canonical lengths (balanced binary tree of leaves).
+        l_used = sorted(set(lit_syms) | {256})
+        l_depths = [1, 1]
+        while len(l_depths) < len(l_used):
+            l_depths.sort()
+            d = l_depths.pop(0)
+            l_depths.extend([d + 1, d + 1])
+        lit_lens = [0] * max(258, max(l_used) + 1)
+        for s, d in zip(l_used, l_depths):
+            lit_lens[s] = d
+        if dist_count == 1:
+            dist_lens = [1]
+        else:
+            d_depths = [1, 1]
+            while len(d_depths) < dist_count:
+                d_depths.sort()
+                d = d_depths.pop(0)
+                d_depths.extend([d + 1, d + 1])
+            dist_lens = d_depths
+        cl_tokens = encode_lens_rle(lit_lens + dist_lens)
+        pre_lens = make_balanced_pre_lens([sym for sym, _, _ in cl_tokens])
+        hclen = pre_lens_hclen(pre_lens)
+        pre_tbl = canonical_codes(pre_lens, max_bits=7)
+        lit_tbl = canonical_codes(lit_lens, max_bits=15)
+        dist_tbl = canonical_codes(dist_lens, max_bits=15)
+        bw.write_bit(bfinal)
+        bw.write_lsb(2, 2)
+        bw.write_lsb(len(lit_lens) - 257, 5)
+        bw.write_lsb(len(dist_lens) - 1, 5)
+        bw.write_lsb(hclen - 4, 4)
+        for i in range(hclen):
+            bw.write_lsb(pre_lens[CL_ORDER[i]], 3)
+        for sym, ebits, eval_ in cl_tokens:
+            code, clen = pre_tbl[sym]
+            bw.write_msb(code, clen)
+            if ebits:
+                bw.write_lsb(eval_, ebits)
+        for kind, a, b in tokens:
+            if kind == "lit":
+                code, clen = lit_tbl[a]
+                bw.write_msb(code, clen)
+            elif kind == "eob":
+                code, clen = lit_tbl[256]
+                bw.write_msb(code, clen)
+            elif kind == "ref":
+                length, dist = a, b
+                lsym = 285 if length == 258 else next(
+                    257 + idx
+                    for idx, (base, ebits) in enumerate(LENGTH_TABLE)
+                    if base <= length <= base + (1 << ebits) - 1
+                )
+                lbase, lebits = LENGTH_TABLE[lsym - 257]
+                code, clen = lit_tbl[lsym]
+                bw.write_msb(code, clen)
+                if lebits:
+                    bw.write_lsb(length - lbase, lebits)
+                dsym = next(
+                    idx
+                    for idx, (base, ebits) in enumerate(DIST_TABLE)
+                    if base <= dist <= base + (1 << ebits) - 1
+                )
+                dbase, debits = DIST_TABLE[dsym]
+                dcode, dclen = dist_tbl[dsym]
+                bw.write_msb(dcode, dclen)
+                if debits:
+                    bw.write_lsb(dist - dbase, debits)
+
+    bw34 = BitWriter()
+    p0_toks: List[Tuple[str, int, int]] = []
+    p0_chunks: List[bytes] = []
+    for i in range(128):
+        ch = 65 + (i % 16)
+        p0_toks.append(("lit", ch, 0))
+        p0_toks.append(("ref", 257, 1))
+        p0_chunks.append(bytes([ch]) * 258)
+    p0_toks.append(("eob", 0, 0))
+    p0_out = b"".join(p0_chunks)
+    assert len(p0_out) == 33024
+    _write_dyn_block(bw34, 0, list(range(65, 81)) + [284], 1, p0_toks)
+
+    p1_head = b"BLK1-MID"
+    p1_tail = b"END1"
+    p1_toks: List[Tuple[str, int, int]] = (
+        [("lit", x, 0) for x in p1_head]
+        + [("ref", 200, 32768)]
+        + [("lit", ord("!"), 0)]
+        + [("ref", 200, 10)]
+        + [("lit", x, 0) for x in p1_tail]
+        + [("eob", 0, 0)]
+    )
+    buf34 = bytearray(p0_out)
+    buf34.extend(p1_head)
+    s1 = len(buf34) - 32768
+    for j in range(200):
+        buf34.append(buf34[s1 + (j % 32768)])
+    buf34.append(ord("!"))
+    s2 = len(buf34) - 10
+    for j in range(200):
+        buf34.append(buf34[s2 + (j % 10)])
+    buf34.extend(p1_tail)
+    p1_out = bytes(buf34[len(p0_out):])
+    assert len(p1_out) == 413
+    p1_lits = list(set(p1_head) | {ord("!")} | set(p1_tail))
+    _write_dyn_block(bw34, 0, p1_lits + [283], 30, p1_toks)
+
+    p2_head = b"BLK2-TAIL"
+    p2_tail = b"DONE"
+    p2_toks: List[Tuple[str, int, int]] = (
+        [("lit", x, 0) for x in p2_head]
+        + [("ref", 200, 413)]
+        + [("ref", 100, 1000)]
+        + [("lit", x, 0) for x in p2_tail]
+        + [("eob", 0, 0)]
+    )
+    p2_start = len(buf34)
+    buf34.extend(p2_head)
+    s3 = len(buf34) - 413
+    for j in range(200):
+        buf34.append(buf34[s3 + (j % 413)])
+    s4 = len(buf34) - 1000
+    for j in range(100):
+        buf34.append(buf34[s4 + (j % 1000)])
+    buf34.extend(p2_tail)
+    p2_out = bytes(buf34[p2_start:])
+    assert len(p2_out) == 313
+    p34_out = bytes(buf34)
+    assert len(p34_out) == 33750
+    p2_lits = list(set(p2_head) | set(p2_tail))
+    _write_dyn_block(bw34, 1, p2_lits + [279, 283], 20, p2_toks)
+
+    gz34 = make_gzip_member(bw34.to_bytes(), p34_out)
+    assert zlib.decompress(gz34, wbits=31) == p34_out
+    cases.append(VectorCase(
+        name="large_3block_rle_34k_extinction",
+        category="valid_large_extinction",
+        expected_valid=True,
+        data=gz34,
+        expected_payload=p34_out,
+        btypes=[2, 2, 2],
+        chunk_bytes=64,
+        single_member_checks=True,
+        min_blocks=3,
+        require_dynamic_block=True,
+        notes=(
+            f"Genuine 3-block dynamic striped-RLE stream ({len(p34_out)} B uncompressed, "
+            f"{len(gz34)} B compressed); block 0 >32 KiB (marker extinction, 9 checkpoints), "
+            f"block 1 uses dist=32768 & overlap dist=10, block 2 uses dist=413 & dist=1000"
+        ),
+    ))
+    ext34_p1_bytes = p1_out
+    ext34_p2_bytes = p2_out
+    _ = (ext34_p1_bytes, ext34_p2_bytes)
+
+    # --- E5. 6-member heterogeneous stream with in-window fake header at byte 23 >= scanStart=18 ---
+    inwin_payload = b"A" * 8 + LEAN_VECTOR_MEMBER_1
+    inwin_member = make_gzip_member(
+        build_stored_block_raw(inwin_payload, bfinal=1),
+        inwin_payload,
+    )
+    inwin_fake_off = inwin_member.find(LEAN_VECTOR_MEMBER_1)
+    assert inwin_fake_off == 23
+    m6_fixed_payload = b"fixed-block-payload-6"
+    m6_fixed = make_gzip_member(
+        make_fixed_block_raw(
+            [(48 + b, 8) for b in m6_fixed_payload] + [(0, 7)],
+            bfinal=1,
+        ),
+        m6_fixed_payload,
+    )
+    m6_rle_payload = b"R" * 128 + b"S" * 128 + b"T" * 64 + prose_unit
+    m6_rle_gz = zlib_gzip_compress(m6_rle_payload, 6)
+    mm6_data = (
+        mm_dyn_fhcrc
+        + LEAN_VECTOR_MEMBER_1
+        + LEAN_VECTOR_MEMBER_2
+        + inwin_member
+        + m6_fixed
+        + m6_rle_gz
+    )
+    mm6_payload = (
+        mm_dyn_payload
+        + LEAN_VECTOR_PAYLOAD_1
+        + LEAN_VECTOR_PAYLOAD_2
+        + inwin_payload
+        + m6_fixed_payload
+        + m6_rle_payload
+    )
+    inwin_global_off = len(mm_dyn_fhcrc) + len(LEAN_VECTOR_MEMBER_1) + len(LEAN_VECTOR_MEMBER_2) + inwin_fake_off
+    assert mm6_data[inwin_global_off : inwin_global_off + len(LEAN_VECTOR_MEMBER_1)] == LEAN_VECTOR_MEMBER_1
+    assert zlib.decompress(inwin_member, wbits=31) == inwin_payload
+    assert gzip.decompress(mm6_data) == mm6_payload
+    cases.append(VectorCase(
+        name="multimember_6_mixed_fhcrc_fakehdr",
+        category="valid_multimember_mixed",
+        expected_valid=True,
+        data=mm6_data,
+        expected_payload=mm6_payload,
+        btypes=deflate_first_btypes(mm6_data),
+        chunk_bytes=16,
+        fake_hdr_offset=inwin_global_off,
+        single_member_checks=False,
+        notes=(
+            f"6-member stream: dynamic(all-headers+FHCRC) + stored + fixed + "
+            f"in-window fake-header stored (local off={inwin_fake_off} >= 18, global off={inwin_global_off}) + "
+            f"fixed + dynamic RLE"
+        ),
+    ))
+
     return cases
 
 
@@ -1330,6 +1573,8 @@ def build_lean_harness(
         "import Upigz.RingReplay",
         "import Upigz.ParallelSchedule",
         "import Upigz.EndToEnd",
+        "import Upigz.IndependentSpec",
+        "import Upigz.ScheduledDecode",
         "",
         "open Upigz.Composition",
         "open Upigz.BackwardPhi",
@@ -1341,6 +1586,8 @@ def build_lean_harness(
         "open Upigz.RingReplay",
         "open Upigz.ParallelSchedule",
         "open Upigz.EndToEnd",
+        "open Upigz.IndependentSpec",
+        "open Upigz.ScheduledDecode",
         "",
         "-- Verify compiled theorem declarations exist in the .olean artifacts.",
         "#check @Upigz.BoundaryDiscovery.prefilter_not_complete_counterexample",
@@ -1351,6 +1598,19 @@ def build_lean_harness(
         "#check @Upigz.ParallelSchedule.naive_pool_deadlock_counterexample",
         "#check @Upigz.EndToEnd.compositional_parallel_closure",
         "#check @Upigz.EndToEnd.compositional_vectors_kernel",
+        "#check @Upigz.EndToEnd.replayTypedBlocksSplit2T_matches_pipelined_and_barrier",
+        "#check @Upigz.EndToEnd.split2T_checkpoint_extinction_kernel",
+        "#check @Upigz.IndependentSpec.decodeGzipMemberOne_iff_GzipMemberRel",
+        "#check @Upigz.IndependentSpec.decodeAllMembers_iff_GzipStreamRel",
+        "#check @Upigz.IndependentSpec.GzipMemberRel_exact_consumption",
+        "#check @Upigz.IndependentSpec.GzipStreamRel_concat_members",
+        "#check @Upigz.ScheduledDecode.scheduledMember_terminal_eq_rfc1952",
+        "#check @Upigz.ScheduledDecode.scheduledMember_terminates_fair",
+        "#check @Upigz.ScheduledDecode.selectW5Dispatch_scheduled_eq_rfc1952",
+        "#check @Upigz.ScheduledDecode.scheduled_multimember_composition_and_publication",
+        "#check @Upigz.ScheduledDecode.gap_closure_unified_theorem",
+        "#check @Upigz.ScheduledDecode.inWindowFakeHeaderMember_hits_scanner",
+        "#check @Upigz.ScheduledDecode.scheduled_vectors_kernel",
         "",
         "private def hexNibble (b : UInt8) : UInt8 :=",
         "  if 48 ≤ b && b ≤ 57 then b - 48",
@@ -1358,15 +1618,15 @@ def build_lean_harness(
         "  else if 65 ≤ b && b ≤ 70 then b - 55",
         "  else 0",
         "",
-        "private def hexPairs : List UInt8 → List UInt8",
-        "  | a :: b :: rest => ((hexNibble a) <<< 4 ||| hexNibble b) :: hexPairs rest",
-        "  | _ => []",
+        "private def hexPairsTR : List UInt8 → List UInt8 → List UInt8",
+        "  | a :: b :: rest, acc => hexPairsTR rest (((hexNibble a) <<< 4 ||| hexNibble b) :: acc)",
+        "  | _, acc => acc.reverse",
         "",
         "private def hexToBytes (s : String) : List UInt8 :=",
-        "  hexPairs s.toUTF8.toList",
+        "  hexPairsTR s.toUTF8.toList []",
         "",
         "private def poisonedCands : List Nat := [1, 13, 19, 999]",
-        "private def heavyPoisonedCands : List Nat := [1, 5, 13, 19, 31, 64, 127, 255, 999, 99999]",
+        "private def heavyPoisonedCands : List Nat := [1, 3, 5, 13, 18, 19, 23, 31, 64, 127, 255, 999, 99999]",
         "private def allPaths : List W5DispatchPath :=",
         "  [ .direct1T",
         "  , .w3M3aTokenRing",
@@ -1549,6 +1809,49 @@ def build_lean_harness(
         "  , s!\"CX|naive_pool_deadlock_counterexample|{c6}\"",
         "  ]",
         "",
+        "private def checkScheduled (name : String) (chunkBytes : Nat) (bs expected : List UInt8) : String :=",
+        "  let b1 := compPaths.filterMap fun p => if decodeStreamScheduled 1 (by decide) p 4 chunkBytes bs == some expected then none else some s!\"{pathName p}@cap1\"",
+        "  let b2 := compPaths.filterMap fun p => if decodeStreamScheduled 2 (by decide) p 4 chunkBytes bs == some expected then none else some s!\"{pathName p}@cap2\"",
+        "  let b4 := compPaths.filterMap fun p => if decodeStreamScheduled 4 (by decide) p 4 chunkBytes bs == some expected then none else some s!\"{pathName p}@cap4\"",
+        "  let bad := b1 ++ b2 ++ b4",
+        "  s!\"SCHED|{name}|{bad.length}|{String.intercalate \",\" bad}\"",
+        "",
+        "private def checkScheduledInvalid (name : String) (chunkBytes : Nat) (bs : List UInt8) : String :=",
+        "  let b1 := compPaths.filterMap fun p => if (decodeStreamScheduled 1 (by decide) p 4 chunkBytes bs).isNone then none else some s!\"{pathName p}@cap1\"",
+        "  let b2 := compPaths.filterMap fun p => if (decodeStreamScheduled 2 (by decide) p 4 chunkBytes bs).isNone then none else some s!\"{pathName p}@cap2\"",
+        "  let b4 := compPaths.filterMap fun p => if (decodeStreamScheduled 4 (by decide) p 4 chunkBytes bs).isNone then none else some s!\"{pathName p}@cap4\"",
+        "  let bad := b1 ++ b2 ++ b4",
+        "  s!\"SCHED|{name}|{bad.length}|{String.intercalate \",\" bad}\"",
+        "",
+        "private def checkExtinction34k (bs p1 p2 : List UInt8) : String :=",
+        "  let p0 := ((List.range 128).map fun i => List.replicate 258 (UInt8.ofNat (65 + i % 16))).flatten",
+        "  let expected := p0 ++ p1 ++ p2",
+        "  match parseGzipHeader bs with",
+        "  | none => \"EXT34K|false|hdr_none|0|0|false|false|false\"",
+        "  | some hdrEnd =>",
+        "      match planAndDecodeTypedMember bs hdrEnd 4 64 with",
+        "      | none => \"EXT34K|false|plan_none|0|0|false|false|false\"",
+        "      | some (_, blocks) =>",
+        "          match blocks with",
+        "          | (_, cP) :: (_, cA) :: _ =>",
+        "              let allDyn := blocks.length == 3 && blocks.all fun p => p.1 == .dynamic",
+        "              let φP_ok := match extractChunkWindowMap4K? 32768 cP with | some φ => isAllBytesB φ | none => false",
+        "              let dsA_ok := Upigz.Wave5Composition.directSuffixDecode cA (Upigz.RingLinear.tailN 32768 p0) == some p1",
+        "              let schedOk := decodeMemberScheduled 4 (by decide) .w5SplitDirect2T 4 64 bs == some (expected, [])",
+        "              let syms := (blocks.map Prod.snd).flatten",
+        "              let tbl := encodeCheckpoints4K 32768 syms",
+        "              let totalLen := outEnd 32768 tbl.cmds",
+        "              let lastOut := match tbl.checkpoints.getLast? with | some cp => cp.outPos | none => 0",
+        "              let tailGap := totalLen - lastOut",
+        "              let maxGap := max (maxConsecGap tbl.checkpoints) tailGap",
+        "              let ckptOk := tbl.checkpoints.length ≥ 9 && checkCpsValid tbl.cmds.length tbl.checkpoints &&",
+        "                            checkCpsSorted tbl.checkpoints && checkCpsGap 4354 tbl.checkpoints &&",
+        "                            tailGap ≤ 4354 && totalLen == 32768 + expected.length",
+        "              let expLenOk := expected.length == 33750 && allDyn",
+        "              let ok := expLenOk && φP_ok && dsA_ok && schedOk && ckptOk",
+        "              s!\"EXT34K|{ok}|len={expected.length},blks={blocks.length}|{tbl.checkpoints.length}|{maxGap}|{φP_ok}|{dsA_ok}|{schedOk}\"",
+        "          | _ => s!\"EXT34K|false|blks={blocks.length}|0|0|false|false|false\"",
+        "",
     ]
 
     # Single batched #eval emitting all results cleanly as one newline-joined string.
@@ -1564,6 +1867,8 @@ def build_lean_harness(
         else:
             eval_entries.append(f'    checkInvalid "{c.name}" {bs_str}')
     for c in comp_cases:
+        if c.name == "large_3block_rle_34k_extinction":
+            continue
         bs_str = bytes_to_lean_list(c.data)
         assert c.expected_payload is not None
         exp_str = bytes_to_lean_list(c.expected_payload)
@@ -1596,6 +1901,35 @@ def build_lean_harness(
     eval_entries.append(
         f'    checkCkptWindowExtract "{lj6.name}" {bytes_to_lean_list(lj6.data)} '
         f'{bytes_to_lean_list(lj6.expected_payload or b"")} 2880'
+    )
+    # ScheduledDecode checks across 4 core paths and cap in {1, 2, 4}.
+    for sname in [
+        "multimember_dyn_stored_fixed_fhcrc",
+        "multimember_6_mixed_fhcrc_fakehdr",
+        "embedded_fake_header_stored",
+        "embedded_fake_header_dyn_stored_probe",
+    ]:
+        sc = large_by_name[sname]
+        eval_entries.append(
+            f'    checkScheduled "{sc.name}" {sc.chunk_bytes} '
+            f'{bytes_to_lean_list(sc.data)} {bytes_to_lean_list(sc.expected_payload or b"")}'
+        )
+    for bad_name in [
+        "adv_mm_truncated_member2",
+        "adv_mm_bad_crc_member2",
+        "adv_mm_bad_isize_member2",
+    ]:
+        bc = base_by_name[bad_name]
+        eval_entries.append(
+            f'    checkScheduledInvalid "{bc.name}" 16 {bytes_to_lean_list(bc.data)}'
+        )
+    ext34 = large_by_name["large_3block_rle_34k_extinction"]
+    assert ext34.expected_payload is not None
+    ext34_p1 = ext34.expected_payload[33024:33437]
+    ext34_p2 = ext34.expected_payload[33437:]
+    eval_entries.append(
+        f'    checkExtinction34k {bytes_to_lean_list(ext34.data)} '
+        f'{bytes_to_lean_list(ext34_p1)} {bytes_to_lean_list(ext34_p2)}'
     )
     lines.append(",\n".join(eval_entries))
     lines.append("  ] ++ checkCounterexamples")
@@ -1635,6 +1969,8 @@ def run_lean_batch(
     ckpt_window_results: List[Dict[str, object]] = []
     ckpt_tail_results: List[Dict[str, object]] = []
     cx_results: List[Dict[str, object]] = []
+    sched_results: List[Dict[str, object]] = []
+    ext34k_result: Optional[Dict[str, object]] = None
 
     theorem_names = {
         "prefilter_not_complete_counterexample": "Upigz.BoundaryDiscovery.prefilter_not_complete_counterexample",
@@ -1692,6 +2028,26 @@ def run_lean_batch(
         elif parts[0] == "CKPT_TAIL":
             _, name, ok_s, detail = parts
             ckpt_tail_results.append({"name": name, "ok": ok_s == "true", "detail": detail})
+        elif parts[0] == "SCHED":
+            _, name, bad_cnt_s, bad_s = parts
+            sched_results.append({
+                "name": name,
+                "ok": int(bad_cnt_s) == 0,
+                "checks_total": 12,
+                "mismatches": [p for p in bad_s.split(",") if p],
+            })
+        elif parts[0] == "EXT34K":
+            _, ok_s, detail, cp_cnt_s, max_gap_s, phi_p_s, ds_a_s, sched_ok_s = parts
+            ext34k_result = {
+                "name": "large_3block_rle_34k_extinction",
+                "ok": ok_s == "true",
+                "detail": detail,
+                "checkpoint_count": int(cp_cnt_s),
+                "checkpoint_max_gap_bytes": int(max_gap_s),
+                "phi_p_all_bytes": phi_p_s == "true",
+                "direct_suffix_a_ok": ds_a_s == "true",
+                "scheduled_split2t_ok": sched_ok_s == "true",
+            }
         elif parts[0] == "CX":
             _, name, ok_s = parts
             cx_results.append({
@@ -1717,6 +2073,8 @@ def run_lean_batch(
         "ckpt_window": ckpt_window_results,
         "ckpt_tail": ckpt_tail_results,
         "counterexamples": cx_results,
+        "scheduled": sched_results,
+        "ext34k": ext34k_result,
     }, elapsed
 
 
@@ -1734,6 +2092,9 @@ def main() -> int:
         "adv_trailing_garbage",
         "adv_reserved_flg_0x20",
         "adv_btype_11",
+        "adv_mm_truncated_member2",
+        "adv_mm_bad_crc_member2",
+        "adv_mm_bad_isize_member2",
     ]
     lean_out, lean_elapsed = run_lean_batch(repo_root, base_cases, comp_cases, heavy_adv_names)
 
@@ -1743,13 +2104,18 @@ def main() -> int:
     ckpt_window_results = lean_out["ckpt_window"]  # type: ignore[assignment]
     ckpt_tail_results = lean_out["ckpt_tail"]  # type: ignore[assignment]
     cx_results = lean_out["counterexamples"]  # type: ignore[assignment]
+    sched_results = lean_out["scheduled"]  # type: ignore[assignment]
+    ext34k_result = lean_out["ext34k"]  # type: ignore[assignment]
 
     if len(base_results) != len(base_cases):
         missing = [c.name for c in base_cases if c.name not in base_results]
         raise RuntimeError(f"Missing Lean results for base vectors: {missing}")
-    if len(comp_results) != len(comp_cases):
-        missing = [c.name for c in comp_cases if c.name not in comp_results]
+    comp_non_34k = [c for c in comp_cases if c.name != "large_3block_rle_34k_extinction"]
+    if len(comp_results) != len(comp_non_34k):
+        missing = [c.name for c in comp_non_34k if c.name not in comp_results]
         raise RuntimeError(f"Missing Lean results for compositional vectors: {missing}")
+    if ext34k_result is None:
+        raise RuntimeError("Missing Lean EXT34K result")
 
     records: List[Dict[str, object]] = []
     valid_total = 0
@@ -1853,9 +2219,34 @@ def main() -> int:
         py = test_python_stdlib(c.data)
         gzip_bytes = py.pop("_gzip_bytes", None)
         zlib_bytes = py.pop("_zlib_bytes", None)
+        valid_total += 1
+        py_gzip_exact = gzip_bytes == c.expected_payload
+        if c.name == "large_3block_rle_34k_extinction":
+            ok = bool(ext34k_result["ok"]) and py_gzip_exact
+            if ext34k_result["ok"]:
+                comp_passed += 1
+            else:
+                valid_mismatches += 1
+            ckpt_max_gap_seen = max(ckpt_max_gap_seen, int(ext34k_result["checkpoint_max_gap_bytes"]))
+            records.append({
+                "name": c.name,
+                "category": c.category,
+                "expected_valid": True,
+                "compressed_len": len(c.data),
+                "expected_payload_len": len(c.expected_payload) if c.expected_payload is not None else None,
+                "btypes": c.btypes,
+                "chunk_bytes": c.chunk_bytes,
+                "fake_hdr_offset": None,
+                "notes": c.notes,
+                "python_stdlib": py,
+                "python_gzip_exact_match": py_gzip_exact,
+                "python_zlib_decompress_exact_match": zlib_bytes == c.expected_payload,
+                "lean": ext34k_result,
+                "status": "PASS" if ok else "FAIL",
+            })
+            continue
         cr = comp_results[c.name]
 
-        valid_total += 1
         dispatch_checks_total += 6
         dispatch_checks_passed += 6 - int(cr["heavy_poison_mismatch_count"])
         comp_dispatch_total += 4
@@ -1879,8 +2270,11 @@ def main() -> int:
             ckpt_max_gap_seen = max(ckpt_max_gap_seen, int(cr["checkpoint_max_gap_bytes"]))
             single_ok = cr["single_member_status"] == "OK"
 
-        py_gzip_exact = gzip_bytes == c.expected_payload
-        is_multimember = c.name in ("embedded_fake_header_stored", "multimember_dyn_stored_fixed_fhcrc")
+        is_multimember = c.name in (
+            "embedded_fake_header_stored",
+            "multimember_dyn_stored_fixed_fhcrc",
+            "multimember_6_mixed_fhcrc_fakehdr",
+        )
         py_zlib_exact = None if is_multimember else (zlib_bytes == c.expected_payload)
 
         ok = (
@@ -1941,14 +2335,15 @@ def main() -> int:
     ckpt_win_passed = sum(1 for r in ckpt_window_results if r["ok"])
     ckpt_tail_passed = sum(1 for r in ckpt_tail_results if r["ok"])
     cx_passed = sum(1 for r in cx_results if r["eval_ok"])
+    sched_passed = sum(1 for r in sched_results if r["ok"])
 
     summary = {
-        "schema_version": 2,
+        "schema_version": 3,
         "script": "research/lean_distillation/rfc_diff_vectors.py",
         "lean_eval_method": "lake --dir lean env lean with #eval and #check (no native_decide)",
         "lean_eval_seconds": round(lean_elapsed, 3),
         "poisoned_candidates": [1, 13, 19, 999],
-        "heavy_poisoned_candidates": [1, 5, 13, 19, 31, 64, 127, 255, 999, 99999],
+        "heavy_poisoned_candidates": [1, 3, 5, 13, 18, 19, 23, 31, 64, 127, 255, 999, 99999],
         "dispatch_paths": [
             "direct1T",
             "w3M3aTokenRing",
@@ -1981,7 +2376,7 @@ def main() -> int:
             "compositional_dispatch_checks_total": comp_dispatch_total,
             "compositional_dispatch_checks_passed": comp_dispatch_passed,
             "planned_stream_passed": planned_passed,
-            "planned_stream_total": len(comp_cases),
+            "planned_stream_total": len(comp_non_34k),
             "fake_header_probes_passed": probe_passed,
             "fake_header_probes_total": probe_total,
             "single_member_ring_and_checkpoint_total": ckpt_4k_total,
@@ -1998,7 +2393,12 @@ def main() -> int:
             "checkpoint_tail_traceback_total": len(ckpt_tail_results),
             "counterexamples_passed": cx_passed,
             "counterexamples_total": len(cx_results),
+            "scheduled_decode_passed": sched_passed,
+            "scheduled_decode_total": len(sched_results),
+            "extinction_34k_ok": bool(ext34k_result["ok"]),
         },
+        "scheduled_decode_checks": sched_results,
+        "extinction_34k_check": ext34k_result,
         "heavy_poisoned_adversarial_checks": heavy_adv_results,
         "checkpoint_window_extract_checks": ckpt_window_results,
         "checkpoint_tail_traceback_checks": ckpt_tail_results,
@@ -2017,13 +2417,15 @@ def main() -> int:
         f"{adv_dispatch_all_rejected}/{adv_total} all-6-dispatch rejected; "
         f"dispatch parity {dispatch_checks_passed}/{dispatch_checks_total}; "
         f"compositional parity {comp_dispatch_passed}/{comp_dispatch_total}; "
-        f"planned {planned_passed}/{len(comp_cases)}; "
+        f"planned {planned_passed}/{len(comp_non_34k)}; "
         f"ring W3 {ring_w3_passed}/{ckpt_4k_total}, W5HT {ring_w5ht_passed}/{ckpt_4k_total}; "
         f"ckpt4K {ckpt_4k_passed}/{ckpt_4k_total} (max gap {ckpt_max_gap_seen} <= 4354); "
         f"ckptWin {ckpt_win_passed}/{len(ckpt_window_results)}, "
         f"ckptTail {ckpt_tail_passed}/{len(ckpt_tail_results)}; "
         f"probes {probe_passed}/{probe_total}; "
         f"heavyAdv {heavy_adv_passed}/{len(heavy_adv_names)}; "
+        f"scheduled {sched_passed}/{len(sched_results)}; "
+        f"ext34k {'PASS' if ext34k_result['ok'] else 'FAIL'} (cps={ext34k_result['checkpoint_count']}, maxGap={ext34k_result['checkpoint_max_gap_bytes']}); "
         f"counterexamples {cx_passed}/{len(cx_results)}; "
         f"Lean #eval {lean_elapsed:.2f}s)"
     )
@@ -2041,6 +2443,8 @@ def main() -> int:
         and ckpt_win_passed == len(ckpt_window_results)
         and ckpt_tail_passed == len(ckpt_tail_results)
         and cx_passed == len(cx_results)
+        and sched_passed == len(sched_results)
+        and bool(ext34k_result["ok"])
     )
     return 0 if all_ok else 1
 

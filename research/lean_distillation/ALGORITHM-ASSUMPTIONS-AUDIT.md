@@ -1,8 +1,9 @@
 # Algorithm Assumptions Audit & Layer Reconciliation
 
-This document audits the checked Lean 4 reference formalization (`lean/Upigz/`, 17 modules,
-`research/lean-proof-distillation` over base `2ea22c7409a11d2beba384b589d9e7afed464957`, including
-direct `extractChunkWindowMap4K?` wiring in `EndToEnd.lean`) against:
+This document audits the checked Lean 4 reference formalization (`lean/Upigz/`, 19 modules,
+`research/lean-proof-distillation` over base `4b6a97c`, adding `IndependentSpec.lean`,
+`ScheduledDecode.lean`, and direct checkpoint/extinction/`directSuffixDecode` wiring in
+`EndToEnd.replayTypedBlocksSplit2T`) against:
 
 1. Shipped repository Rust sources (`src/fast.rs`, `src/inflate.rs`, `src/main.rs`, `src/par.rs`).
 2. Reviewed Wave 3 candidate (`ca4c8a7c:research/integration_candidate/...`).
@@ -81,151 +82,129 @@ This table separates what RFC 1951/1952 permits from what our Lean reference dec
 
 ---
 
-## 4. Differential Verification Receipt (`rfc_diff_vectors.json`, schema v2)
+## 4. Differential Verification Receipt (`rfc_diff_vectors.json`, schema v3)
 
 Executed via `python3 research/lean_distillation/rfc_diff_vectors.py` (using `lake --dir lean env lean`
 with `#eval` and `#check` — zero `native_decide`), cross-checking Python stdlib (`gzip.decompress`,
 `zlib.decompress(wbits=31)`, `zlib.decompressobj(wbits=31)`) against:
 
-- `decodeAllMembers rfc1952MemberDecoder.toMemberDecoder` (all 72 vectors),
-- `decodeStreamSpeculative` across **all 6** `W5DispatchPath`s (`[1, 13, 19, 999]` on all 56 base vectors; heavily poisoned `[1, 5, 13, 19, 31, 64, 127, 255, 999, 99999]` on all 16 large/compositional vectors + 6 representative adversarial vectors),
+- `decodeAllMembers rfc1952MemberDecoder.toMemberDecoder` (all 77 vectors),
+- `decodeStreamSpeculative` across **all 6** `W5DispatchPath`s (`[1, 13, 19, 999]` on all 59 base vectors; heavily poisoned 13-offset list `[1, 3, 5, 13, 18, 19, 23, 31, 64, 127, 255, 999, 99999]` on 17 large/compositional vectors + 9 representative adversarial vectors),
 - `EndToEnd.decodeStreamCompositional` (`maxRetries = 4`, varied `chunkBytes ∈ {16, 64, 256}`) across `.direct1T`, `.w3M3aTokenRing`, `.w5HighThread6A`, and `.w5SplitDirect2T`,
 - `MultiMemberPlan.decodePlannedStream` (varied `chunkBytes ∈ {16, 64, 256}`) and `probeHeaderCandidate`,
 - `RingReplay.replayBlocksOnBoundedRing` at both `w3RewindAt = 97982` and `w5HTRewindAt = 196286`,
 - `CheckpointEncoder.encodeCheckpoints4K` (validity, sortedness, gap bound `≤ 4354`), `extractWindowViaCheckpoints`, and `traceBackCheckedWithCheckpoints`,
-- All 6 explicit counterexample / fake-header theorem witnesses (`#check` + `#eval`).
+- `ScheduledDecode.decodeStreamScheduled` across 4 core paths (`direct1T`, `w3M3aTokenRing`, `w5HighThread6A`, `w5SplitDirect2T`) and `cap ∈ {1, 2, 4}` (12 checks per stream) on 4 valid multi-member / fake-header streams and 3 multi-member adversarial streams,
+- `EXT34K` (`large_3block_rle_34k_extinction`): genuine 3-block dynamic striped-RLE stream (`33,750` B uncompressed, block 0 = `33,024` B `> 32 KiB`, block 1 uses `dist=32768` & overlap `dist=10`, block 2 uses `dist=413` & `dist=1000`), verifying `extractChunkWindowMap4K? 32768 cP` → `isAllBytesB φP = true`, `directSuffixDecode cA (tailN 32768 p0) == some p1`, `decodeMemberScheduled 4 _ .w5SplitDirect2T 4 64 bs == some (expected, [])`, and `encodeCheckpoints4K 32768` emitting **9 checkpoints** with max gap `4128 ≤ 4354` B,
+- Headline `#check`s across `BoundaryDiscovery`, `MultiMemberPlan`, `ParallelSchedule`, `EndToEnd`, `IndependentSpec`, and `ScheduledDecode`, plus all 6 explicit counterexample / fake-header witnesses.
 
 Receipt totals:
 
-- **Total vectors:** `72` (`56` base [`28` valid + `28` adversarial] + `16` large/compositional valid)
-- **Valid vectors:** `44` total, **`0` mismatches** (all 28 original vectors preserved verbatim + 12 genuine 1 KiB–3.3 KiB multi-block dynamic `zlib` streams across levels `1, 6, 9` [`json` & `skewed_bin` decoded as `[2, 2]`, `prose` & `rle_overlap` as `[2, 1]`] + 3 embedded fake-header streams [`embedded_fake_header_stored` `[0, 0]` with `fake_off=15`, `embedded_fake_header_dynamic` `[2, 1]`, `embedded_fake_header_dyn_stored_probe` `[2, 0, 0]` with `fake_off=140`] + 1 mixed 4-member stream `multimember_dyn_stored_fixed_fhcrc` `[2, 0, 1, 2]`)
-- **Speculative dispatch parity checks:** **`432 / 432`** (`72 × 6` paths, all matching)
-- **Compositional dispatch parity checks (`decodeStreamCompositional`, `maxRetries = 4`):** **`64 / 64`** (`16 × 4` paths, all matching)
-- **Planned multi-member checks (`decodePlannedStream`):** **`16 / 16`**
-- **Fake-header wire probe triggers (`probeHeaderCandidate`):** **`2 / 2`** (`embedded_fake_header_stored` at byte `15`, `embedded_fake_header_dyn_stored_probe` at byte `140`)
+- **Total vectors:** `77` (`59` base [`28` valid + `31` adversarial] + `18` large/compositional valid)
+- **Valid vectors:** `46` total, **`0` mismatches** (all 28 original vectors + 12 genuine 1 KiB–3.3 KiB multi-block dynamic `zlib` streams across levels `1, 6, 9` + 3 embedded fake-header streams + `multimember_dyn_stored_fixed_fhcrc` `[2, 0, 1, 2]` + `multimember_6_mixed_fhcrc_fakehdr` with in-window fake header at local offset `23 ≥ 18` + `large_3block_rle_34k_extinction` `[2, 2, 2]`)
+- **Speculative dispatch parity checks:** **`456 / 456`** (`(59 + 17) × 6` paths, all matching)
+- **Compositional dispatch parity checks (`decodeStreamCompositional`, `maxRetries = 4`):** **`68 / 68`** (`17 × 4` paths, all matching)
+- **Planned multi-member checks (`decodePlannedStream`):** **`17 / 17`**
+- **Fake-header wire probe triggers (`probeHeaderCandidate`):** **`3 / 3`** (`embedded_fake_header_stored` at byte `15`, `embedded_fake_header_dyn_stored_probe` at byte `140`, `multimember_6_mixed_fhcrc_fakehdr` at in-window local offset `23 ≥ scanStart = 18`)
 - **Bounded-ring block replay (`RingReplay.replayBlocksOnBoundedRing`):** **`14 / 14`** at `w3RewindAt = 97982` **and** **`14 / 14`** at `w5HTRewindAt = 196286` (exact output bytes, `crc32`, and `isize`)
-- **4 KiB checkpoint encoder (`encodeCheckpoints4K`):** **`14 / 14`** valid, non-empty, sorted, max gap **`3272 ≤ 4354`** bytes (note: since payloads are 0.4–3.3 KiB `< 4096`, each stream emits 1 initial checkpoint; arbitrary multi-checkpoint streams are proved generally by `encodeCheckpoints4K_deflate_gap_bound`)
-- **Checkpointed window extraction (`extractWindowViaCheckpoints`):** **`2 / 2`** (`hand_dyn_overlapping_d1_d2_d3_d7` at `n = 64`, `large_zlib_json_L6` at `n = 2880`); **tail traceback (`traceBackCheckedWithCheckpoints`):** **`1 / 1`** (`large_zlib_prose_L6`, 64 trailing bytes at `n = 32768`)
-- **Adversarial rejection:** **`28 / 28`** rejected by Lean reference decoder, **`28 / 28`** rejected by all 6 speculative dispatch paths; **`6 / 6`** heavily poisoned adversarial vectors (`[1, 5, 13, 19, 31, 64, 127, 255, 999, 99999]`) rejected by all 6 speculative paths, all 4 compositional paths, and `decodePlannedStream`
-- **Explicit counterexample/theorem checks:** **`6 / 6`** (`#check` + `#eval`: `prefilter_not_complete_counterexample`, `prefilter_false_positive_counterexample`, `retry_cap_exhaustion_counterexample`, `embeddedFakeHeaderMember_triggers_probe`, `embedded_fake_header_reconciled_vector`, `naive_pool_deadlock_counterexample`)
-- **Lean `#eval` runtime:** **`34.02s`**
-- **Explicit `zlib` / `gzip` vs Lean strictness differences (5 documented, not hidden):**
+- **4 KiB checkpoint encoder (`encodeCheckpoints4K`):** **`14 / 14`** base single-member checks (plus `EXT34K` verified separately with `9` checkpoints), max gap **`4128 ≤ 4354`** bytes
+- **Checkpointed window extraction (`extractWindowViaCheckpoints`):** **`2 / 2`**; **tail traceback (`traceBackCheckedWithCheckpoints`):** **`1 / 1`**
+- **Scheduled concrete pipeline checks (`ScheduledDecode.decodeStreamScheduled`, 4 paths × `cap ∈ {1, 2, 4}`):** **`7 / 7`** streams (`84 / 84` path×cap checks: 4 valid multi-member / fake-header streams + 3 adversarial multi-member streams)
+- **34 KiB dynamic extinction & `Split-Direct 2T` check (`EXT34K`):** **`PASS`** (`9` checkpoints, max gap `4128 ≤ 4354`, `φP` all-bytes `true`, `directSuffixDecode cA` `true`, `decodeMemberScheduled .w5SplitDirect2T` `true`)
+- **Adversarial rejection:** **`31 / 31`** rejected by Lean reference decoder, **`31 / 31`** rejected by all 6 speculative dispatch paths; **`9 / 9`** heavily poisoned adversarial vectors (13 poisoned offsets) rejected by all 6 speculative paths, all 4 compositional paths, and `decodePlannedStream`
+- **Explicit counterexample/theorem checks:** **`6 / 6`** (`#check` + `#eval`)
+- **Lean `#eval` runtime:** **`59.78s`**
+- **Rust `semantics_check` twin (`CARGO_TARGET_DIR=/tmp/upigz-semcheck-target`):** `26/26` unit tests + all 5 suites `ALL CHECKS PASSED`, including a `67,126`-byte 3-block dynamic extinction stream (`phi_p` & `phi_a` both all-bytes), in-window fake header at offset `23 ≥ 18`, and non-oracle `ScheduledDecode` (`cap ∈ {1, 2, 4}`, `18` valid + `12` malformed runs).
+- **Explicit `zlib` / `gzip` vs Lean strictness differences (8 documented, not hidden):**
   - `adv_bad_fhcrc`: Python `gzip.decompress` accepted (ignores `FHCRC`), whereas `zlib` and Lean reject.
   - `adv_reserved_flg_0x20`, `adv_reserved_flg_0x40`, `adv_reserved_flg_0x80`: Python `gzip.decompress` accepted (does not reject reserved `FLG` bits), whereas `zlib` and Lean reject.
-  - `adv_trailing_garbage`: `zlib.decompress(wbits=31)` accepted (`len=2`) and `zlib.decompressobj(wbits=31)` reached `eof=True` with `unused_data=1` (streaming API leaves trailing bytes unconsumed), whereas `gzip.decompress` and Lean `decodeAllMembers` reject trailing garbage.
+  - `adv_trailing_garbage`: `zlib.decompress(wbits=31)` accepted (`len=2`) and `zlib.decompressobj(wbits=31)` reached `eof=True` with `unused_data=1`.
+  - `adv_mm_truncated_member2`, `adv_mm_bad_crc_member2`, `adv_mm_bad_isize_member2`: single-shot `zlib.decompress(wbits=31)` / `decompressobj` accepted member 1 (`len=2`) leaving member 2 unconsumed (`unused_data ∈ {20, 23}`), whereas `gzip.decompress` and Lean `decodeAllMembers` / `decodeStreamScheduled` reject the stream.
 
 ---
 
-## 5. Module-by-Module Audit of All 17 `Upigz` Lean Modules
+## 5. Module-by-Module Audit of All 19 `Upigz` Lean Modules
 
-Line and theorem counts below are purely inventory metadata from the current tree (`19,468` lines;
-`audit.py`: `517` public / `236` private / `753` total source theorems; `AuditEnv.lean`: `556`
-elaborated public theorems; zero `sorry`, zero `admit`,
-zero `native_decide`, zero `bv_decide`, zero custom `axiom` declarations in executable proof code).
+Line and theorem counts below match `python3 research/lean_distillation/audit.py --repo-root .` verbatim
+(`23,430` total lines, `20,255` code lines; `584` public / `252` private / `836` total source theorems;
+`368` definition-like declarations; `5` distinct Mathlib imports; zero `sorry`, zero `admit`, zero
+`native_decide`, zero `bv_decide`, zero custom `axiom` declarations in executable proof code).
+Elaborated constant/axiom counts are recorded in `research/lean_distillation/gapclosure_axioms.txt`.
 
 | Module (`lean/Upigz/`) | Lines | Public Theorems | What It Proves | Exact Remaining Assumptions / Hypotheses / Scope Boundaries |
 |---|---:|---:|---|---|
 | `BitPack.lean` | 60 | 8 | Pure `Nat` bitfield packing/unpacking (`(hi <<< k) \|\|\| lo`) lemmas (`pack2_shiftRight`, `pack2_and_mask`, `pack2_lt`, `pack2_reconstruct`). | Pure `Nat` arithmetic only; does not model fixed-width machine overflow or Rust shifts. |
-| `Speculative.lean` | 249 | 15 | Generic `resolve` over arbitrary inhabited alphabet `α`, exact equality `resolve_byte` against `Deflate.Spec.resolveLZ77`, naturality `resolve_map`, marker-substitution theorem `speculative_resolve`, `copied_suffix_window`. | Assumes symbol stream is already decoded; does not prove equivalence to `lean-zip`'s `Deflate.Spec.decode.go`. |
+| `Speculative.lean` | 249 | 15 | Generic `resolve` over arbitrary inhabited alphabet `α`, exact equality `resolve_byte` against `Deflate.Spec.resolveLZ77`, naturality `resolve_map`, marker-substitution theorem `speculative_resolve`, `copied_suffix_window`. | Assumes symbol stream is already decoded; does not prove equivalence to unvendored `lean-zip` `Deflate.Spec.decode.go`. |
 | `Composition.lean` | 1789 | 70 | `WindowMap n` endomorphism monoid & `MulAction`, suffix-window reduction, `activeDom` minimality, marker extinction (`dead_marker_*`), short-history exactness, `decodeUntilStop` monotonicity, chaining, false-positive rejection, fallback merge. | Parameterized by abstract `BlockDecoder` interface; does not bound candidate-finder miss rate or FP density (see `BoundaryDiscovery` counterexamples). |
 | `TokenReplay.lean` | 976 | 33 | 32-bit packed `TokenCmd` bijection (`packCmd`/`unpackCmd`), multi-sentinel `flushLits`, `replayTokens` exact equivalence to `resolveLZ77`, `encodeSymbols` literal need & 8-byte zero-pad invariance. | Pure `List`/`Nat` model; does not verify Rust `Vec` capacity growth, AVX2 unaligned loads, or `lp > lits_safe` scalar-tail branching. |
-| `RingLinear.lean` | 599 | 24 | Linear-rewind ring (`rewindIfFull`, `runRing`, `runRingItems`) preserves trailing `n`-entry window identically to unbounded `resolve`/`resolveLZ77` for any `rewindAt ≥ n`, including overlapping copies and multiple rewinds; length ceiling `max r.length (rewindAt + 258)`. | `runRingItems` is now wired via `RingReplay.runRingItemsEmit` (for stored blocks & token replay); assumes caller provides `n ≤ r.length` and `distsWithinLZ77 n`. |
-| `BackwardPhi.lean` | 859 | 26 | Demand-driven backward resolution (`traceBack`, `traceBackChecked`), `remap_match_lt`, checkpoint jumps (`selectCheckpoint`, `traceBack_via_checkpoint_search`), separation of errors (`none`) from legitimate short-history `some .bot`. | `EndToEnd.decodeMemberSpeculative_windowMap_and_backwardPhi` still references total `traceBack`; `CheckpointEncoder` provides concrete 4 KiB checkpoint emission and Option-valued `traceBackCheckedWithCheckpoints`, wired directly into `EndToEnd.replayTypedBlocks6AAux` via `extractChunkWindowMap4K?` and proved in `decodeMemberCompositional_checkpoint_and_windowMap` (and `compositional_parallel_closure`). |
+| `RingLinear.lean` | 599 | 24 | Linear-rewind ring (`rewindIfFull`, `runRing`, `runRingItems`) preserves trailing `n`-entry window identically to unbounded `resolve`/`resolveLZ77` for any `rewindAt ≥ n`, including overlapping copies and multiple rewinds; length ceiling `max r.length (rewindAt + 258)`. | Assumes caller provides `n ≤ r.length` and `distsWithinLZ77 n`. |
+| `BackwardPhi.lean` | 859 | 26 | Demand-driven backward resolution (`traceBack`, `traceBackChecked`), `remap_match_lt`, checkpoint jumps (`selectCheckpoint`, `traceBack_via_checkpoint_search`), separation of errors (`none`) from legitimate short-history `some .bot`. | `EndToEnd.decodeMemberSpeculative_windowMap_and_backwardPhi` still references total `traceBack`; `CheckpointEncoder` + `EndToEnd.replayTypedBlocks6AAux` / `replayTypedBlocksSplit2T` use Option-valued `traceBackCheckedWithCheckpoints`. |
 | `StreamIntegrity.lean` | 652 | 43 | IEEE 802.3 CRC-32 (`0xEDB88320`) `GF(2)` linearity, `CrcChunk` monoid & `crcCombine` associativity/equivalence to append, kernel-checked `"123456789" → 0xCBF43926#32`, `ISIZE` mod `2^32` fold, 8-byte LE trailer round-trip, multi-member `decodeAllMembers` exact concatenation. | Algebraic bit-serial CRC-32 model; does not refine `crc32fast`'s PCLMULQDQ or slicing-by-8 tables. `MemberDecoder` is abstract here (instantiated in `BitDecoder.lean`). |
 | `Wave5Composition.lean` | 625 | 28 | Wave 5 composition invariants bridging `WindowMap.allBytes`, `DirectAfterDeath` (`6A`), `Split-Direct 2T` 3-way `crcCombine` chaining, and `TokenReplay`. | Pure compositional theorems; does not model Rust weak-memory atomics, `std::thread::scope`, or `f* = 0.61` runtime selection overhead. |
 | `Huffman.lean` | 1053 | 24 | RFC 1951 §3.2.2/§3.2.7 `kraftCheck`, `validateLens` (strict precode; single-symbol len-1 exception for lit/len & dist; empty allowed for dist; EOB `256` required), canonical assignment, `PrefixFree`, and MSB-first `decodeHuff` soundness & determinism. | Pure linear-entry `HuffTable` lookup; does not prove equivalence to two-level `LB = 11`/`DB = 8` bit-reversed lookup tables (`build_opt_inline_rfc`) in Rust. |
-| `BitDecoder.lean` | 3674 | 97 | Bit reader primitives (LSB/MSB), stored (`00`), fixed (`01`), and dynamic (`10`) Huffman decoders, cross-boundary `HLIT\|HDIST` repeats, `parseGzipHeader` + `verifyGzipFHCRC`, `decodeGzipMemberOne`, `rfc1952MemberDecoder : VerifiedMemberDecoder`, exact consumption, concatenation, kernel-checked 3-member + negative vectors. | Does **not** interpret `MTIME`, `XFL`, or `OS` metadata; does **not** constrain unused padding bits in the final partial byte before the trailer (`(endBit + 7) / 8`); not proved equivalent to `lean-zip`'s `Deflate.Spec.decode.go`. |
-| `CostSemantics.lean` | 615 | 27 | `CostOps` commutative monoid (17 fields), `ParCost` work-span algebra, `resolveLZ77WithCost` noninterference, `token_stream_exact_size`, `m3a_vs_m0_aux_traffic_delta`, `encodeSymbols_cost_bridge`, bounded rewind counts (`runRingRewinds_w3_bound`, `runRingRewinds_w5_ht_bound`), `DirectAfterDeath` cost saving. | Abstract integer operation counts only; does not model CPU microarchitecture, L1/L2/L3 cache hierarchy, memory bandwidth, or wall-clock latency. |
-| `BoundaryDiscovery.lean` | 1845 | 17 | Concrete bit-level probes (`prefilterDynamicBits`, `probeStoredBlock`), bounded retry with deterministic exact fallback (`runWithBoundedRetry`, `runWithBoundedRetryPartitions`, `runWithBoundedRetry_retries_le`, `runWithBoundedRetry_sound`, `runWithBoundedRetry_eq_decodeDeflateStream`, `runWithBoundedRetry_none_iff`), bit-level suffix independence (`bitEqFrom`, `decodeDeflateBlockStep_suffix_only`, `decodeUntilStop_suffix_only`, `genuine_start_exact_cursor`), and **3 explicit counterexamples** (`prefilter_not_complete_counterexample`, `prefilter_false_positive_counterexample`, `retry_cap_exhaustion_counterexample`). | Proves **no** heuristic completeness and **no** false-positive density bound (both are explicitly disproved by counterexample); proves exactness and bounded retry cost only. |
-| `MultiMemberPlan.lean` | 928 | 14 | Speculative multi-member header scanner & chunk planner (`MemberChunkPlan`, `probeHeaderCandidate`, `findNextHeaderCandidate`, `buildMemberChunkPlan`), reconciliation loop (`reconcileChunkPlan`, `planAndDecodeMember`, `decodePlannedMember`, `decodePlannedStream`), `probeHeaderCandidate_prefix_invariant`, `reconcileChunkPlan_eq_decodeDeflateStream`, `decodePlannedStream_eq_rfc1952`, `fake_embedded_header_cannot_commit`, plus kernel-checked `embeddedFakeHeaderMember` (`embeddedFakeHeaderMember_triggers_probe`, `embedded_fake_header_reconciled_vector`). | Models deterministic sequential/planned reconciliation; does not model parallel OS-thread speculative prefetch racing or Rust unchecked arithmetic in W3's `m3a/gzip.rs`. |
-| `CheckpointEncoder.lean` | 668 | 14 | Concrete stride-parameterized checkpoint encoder mirroring `m3b_ctor` (`encodeCheckpoints`, `encodeCheckpoints4K` with `checkpointStride4K = 4096`), `encodeCheckpoints_all_valid`, `encodeCheckpoints_checkpoints_nonempty`, `encodeCheckpoints_sorted`, `encodeCheckpoints4K_deflate_gap_bound` (`≤ 4354` bytes), Option-valued `traceBackCheckedWithCheckpoints` (`_eq_resolve`, `_out_of_range_none`, `_short_history_bot`), and `extractWindowViaCheckpoints` (`_eq_extractWindow`, `_4k_sound`). | Pure functional model; does not refine Rust heap representation or cache locality of `m3b_ctor`. |
-| `RingReplay.lean` | 950 | 24 | Rolling bounded linear-ring replay (`RingSync` covering warm-up + steady-state, `pushStoredRing`, `runRingItemsEmit`, `replayTokensOnRing`, `replayChunkOnBoundedRing`, `replayBlocksOnBoundedRing`), `replayTokensOnRing_zero_pad_invariance`, `replayBlocksOnBoundedRing_eq_resolveLZ77`, instantiated at both `w3RewindAt = 97982` and `w5HTRewindAt = 196286`. | Pure `List UInt8` ring state; does not refine Rust `Vec<u16>` capacity, SIMD/SWAR overlapping copies, or `IN_PAD` buffer safety. |
-| `ParallelSchedule.lean` | 1014 | 23 | Sequentially consistent bounded-queue out-of-order pipeline (`PipeConfig`, `PipeState`, `PipeStep`, `PipeInv`), `pipeInv_init`, `pipeInv_preserved`, `pipeInv_queue_bound`, `pipe_deadlock_free`, `pipe_step_decreases_rank`, `pipe_terminates_fair`, `pipe_ordered_publication_sound`, `pipe_malformed_fails_cleanly`, **credit-reservation counterexample** `naive_pool_deadlock_counterexample`, and 2T `SplitDirect` equivalence (`split2T_pipelined_eq_barrier`, `split2T_matches_pipe_terminal`). | Sequentially consistent small-step interleaving under **fair scheduling** over an abstract `PipeConfig` chunk oracle; no adversarial OS starvation guarantee, no bit-level worker interleaving, no weak-memory (`Relaxed`/`Acquire`/`Release`), `Mutex`/`Condvar`, or `std::thread::scope` panic/join refinement. |
-| `EndToEnd.lean` | 2912 | 30 | Composes all 16 other `Upigz` modules: `selectW5Dispatch`, speculative pipeline (`decodeMemberSpeculative_eq_rfc1952`, `decodeStreamSpeculative_eq_rfc1952`, `probeGzipHeader_fake_immune`), **direct `replayTokensOnRing` wiring** inside `replayChunkTokenRing` (`:859-873`), **direct `extractChunkWindowMap4K?` wiring** (`CheckpointEncoder.encodeCheckpoints4K` → `extractWindowViaCheckpoints` → `traceBackCheckedWithCheckpoints` → `BackwardPhi.traceBackChecked`) inside `replayTypedBlocks6AAux` (`:2249-2275`), rolling bounded-ring compositional pipeline (`decodeMemberCompositional`, `decodeStreamCompositional`, `decodeStreamCompositional_eq_rfc1952`, `selectW5Dispatch_compositional_eq_rfc1952`), `decodeMemberCompositional_checkpoint_and_windowMap` (`:2826-2896`), `replayTypedBlocksSplit2T`, unified **`compositional_parallel_closure`** (`:2705-2792`), and kernel-checked **`compositional_vectors_kernel`** (`:2800-2818`) + **`checkpoint_window_extract_kernel`** (`:2902-2910`). | See Sections 6 & 7 below for exact remaining assumptions (`replayChunkTokenRing` legacy fallback when `¬ distsWithinB window c`; `replayTypedBlocks6AAux` gating `directSuffixDecode` on `isAllBytesB`; non-compositional `decodeMemberSpeculative_windowMap_and_backwardPhi` still citing total `traceBack`; Layer-2/Layer-4 boundaries). |
+| `BitDecoder.lean` | 3674 | 97 | Bit reader primitives (LSB/MSB), stored (`00`), fixed (`01`), and dynamic (`10`) Huffman decoders, cross-boundary `HLIT\|HDIST` repeats, `parseGzipHeader` + `verifyGzipFHCRC`, `decodeGzipMemberOne`, `rfc1952MemberDecoder : VerifiedMemberDecoder`, exact consumption, concatenation, kernel-checked 3-member + negative vectors. | Does **not** interpret `MTIME`, `XFL`, or `OS` metadata; does **not** constrain unused padding bits in the final partial byte before the trailer (`(endBit + 7) / 8`). Equivalence to internal declarative `IndependentSpec` is proved; unvendored external `lean-zip` `Deflate.Spec.decode.go` remains external. |
+| `CostSemantics.lean` | 615 | 27 | `CostOps` commutative monoid (17 fields), `ParCost` work-span algebra, `resolveLZ77WithCost` noninterference, `token_stream_exact_size`, `m3a_vs_m0_aux_traffic_delta`, `encodeSymbols_cost_bridge`, bounded rewind counts (`runRingRewinds_w3_bound`, `runRingRewinds_w5_ht_bound`), `DirectAfterDeath` cost saving. | Abstract integer operation counts only; does not model CPU microarchitecture, cache hierarchy, memory bandwidth, or wall-clock latency. |
+| `BoundaryDiscovery.lean` | 1845 | 17 | Concrete bit-level probes (`prefilterDynamicBits`, `probeStoredBlock`), bounded retry with deterministic exact fallback (`runWithBoundedRetry`, `runWithBoundedRetryPartitions`, `runWithBoundedRetry_retries_le`, `runWithBoundedRetry_sound`, `runWithBoundedRetry_eq_decodeDeflateStream`, `runWithBoundedRetry_none_iff`), bit-level suffix independence (`bitEqFrom`, `decodeDeflateBlockStep_suffix_only`, `decodeUntilStop_suffix_only`, `genuine_start_exact_cursor`), and **3 explicit counterexamples**. | Proves **no** heuristic completeness and **no** false-positive density bound (both disproved by counterexample). |
+| `MultiMemberPlan.lean` | 930 | 14 | Speculative multi-member header scanner & chunk planner (`MemberChunkPlan`, `probeHeaderCandidate`, `findNextHeaderCandidate`, `buildMemberChunkPlan`), reconciliation loop (`reconcileChunkPlan`, `planAndDecodeMember`, `decodePlannedMember`, `decodePlannedStream`), `fake_embedded_header_cannot_commit`, `embeddedFakeHeaderMember_triggers_probe`, and `embedded_fake_header_reconciled_vector` (docstring corrected to clarify `scanStart = 18 > 15`). | Models deterministic planned reconciliation; does not model parallel OS-thread speculative prefetch racing or Rust unchecked arithmetic in W3's `m3a/gzip.rs`. |
+| `CheckpointEncoder.lean` | 668 | 14 | Concrete stride-parameterized checkpoint encoder (`encodeCheckpoints`, `encodeCheckpoints4K` with `checkpointStride4K = 4096`), `encodeCheckpoints_all_valid`, `encodeCheckpoints_checkpoints_nonempty`, `encodeCheckpoints_sorted`, `encodeCheckpoints4K_deflate_gap_bound` (`≤ 4354` bytes), Option-valued `traceBackCheckedWithCheckpoints`, and `extractWindowViaCheckpoints`. | Pure functional model; does not refine Rust heap representation or cache locality of `m3b_ctor`. |
+| `RingReplay.lean` | 950 | 24 | Rolling bounded linear-ring replay (`RingSync`, `pushStoredRing`, `runRingItemsEmit`, `replayTokensOnRing`, `replayChunkOnBoundedRing`, `replayBlocksOnBoundedRing`), `replayTokensOnRing_zero_pad_invariance`, `replayBlocksOnBoundedRing_eq_resolveLZ77`, instantiated at `w3RewindAt = 97982` and `w5HTRewindAt = 196286`. | Pure `List UInt8` ring state; does not refine Rust `Vec<u16>` capacity, SIMD/SWAR overlapping copies, or `IN_PAD` buffer safety. |
+| `ParallelSchedule.lean` | 1014 | 23 | Sequentially consistent bounded-queue out-of-order pipeline (`PipeConfig`, `PipeState`, `PipeStep`, `PipeInv`), `pipeInv_init`, `pipeInv_preserved`, `pipeInv_queue_bound`, `pipe_deadlock_free`, `pipe_step_decreases_rank`, `pipe_terminates_fair`, `pipe_ordered_publication_sound`, `pipe_malformed_fails_cleanly`, `naive_pool_deadlock_counterexample`, and `split2T_pipelined_eq_barrier`. | Generic `PipeConfig` oracle model; instantiated concretely without oracle assumptions in `ScheduledDecode.lean`. Still requires fair scheduling for liveness; no weak-memory / `Mutex` / `Condvar` refinement. |
+| `EndToEnd.lean` | 3209 | 42 | Composes the decoder, replay, checkpoint, discovery, and scheduling stack: `selectW5Dispatch`, speculative & compositional pipelines, direct `replayTokensOnRing` wiring, direct `extractChunkWindowMap4K?` wiring in `replayTypedBlocks6AAux`, **real checkpointed `isAllBytesB` + `directSuffixDecode` + `crcCombine` wiring in `replayTypedBlocksSplit2T`** (with bounded-ring fallback), `replayTypedBlocksSplit2T_matches_pipelined_and_barrier`, `split2T_checkpoint_extinction_kernel`, `compositional_parallel_closure`, and `compositional_vectors_kernel`. | `replayChunkTokenRing` retains legacy fallback when `¬ distsWithinB window c`; `replayTypedBlocks6AAux` and `replayTypedBlocksSplit2T` gate `directSuffixDecode` on `window ≤ ring.length && distsWithinB && isAllBytesB`; non-compositional `decodeMemberSpeculative_windowMap_and_backwardPhi` still references total `traceBack`. |
+| `IndependentSpec.lean` | 2442 | 37 | Independent **fuel-free inductive/relational** RFC 1951/1952 specification over a flat bit stream (`TakesBits`, `lsbVal`, `msbVal`, `kraftWeightedSum`, `HuffCodeRel`, closed-form canonical `fixedLitLenEntries`/`fixedDistEntries`, verbatim `rfcLengthTable`/`rfcDistTable`, `StoredBlockRel`, `HuffBodyRel`, `FixedBlockRel`, `ValidLensRel`, `CodeLengthsRel`, `DynamicHeaderRel`, `DynamicBlockRel`, `DeflateBlockRel`, `DeflateStreamRel`, `GzipHeaderRel`, `GzipMemberRel`, `GzipStreamRel`), bidirectional `↔` equivalences (`decodeGzipMemberOne_iff_GzipMemberRel`, `decodeAllMembers_iff_GzipStreamRel`), determinism, exact consumption, and multi-member concatenation. | Internal independent declarative/relational specification inside this repo; does **not** prove equivalence to unvendored external `lean-zip` `Deflate.Spec.decode.go` (which is not present in `lean/Zip/Spec/`). `ReadPrecodeLensRel` wraps `readPrecodeLens`. |
+| `ScheduledDecode.lean` | 1221 | 18 | Concrete **non-oracle** scheduled pipeline connecting `ParallelSchedule` directly to `EndToEnd`: per-chunk segmentizers across all 6 dispatch paths (`replayTypedBlocksToSegments`, `replayTypedBlocksToSegments_flatten`, `replayBlocksSplit2TToSegments_len3`), concrete `memberPipeChunks`/`memberPipeConfig`, real trailer check directly against `st.foldedCrc`/`st.foldedIsize` (`finalizeScheduledMember`), `scheduledMember_terminal_eq_rfc1952`, `scheduledMember_terminal_iff_independentSpec`, `scheduledMember_terminates_fair`, `scheduledMember_split2T_matches_pipelined_and_barrier`, computable out-of-order executor (`schedStep`, `runPipeToTerminal`), `decodeMemberScheduled` / `decodeStreamScheduled`, `selectW5Dispatch_scheduled_eq_rfc1952` (`cap = threads + 2`), `scheduled_multimember_composition_and_publication`, `gap_closure_unified_theorem`, and kernel witnesses (`inWindowFakeHeaderMember_hits_scanner`, `scheduled_vectors_kernel`). | Liveness (`scheduledMember_terminates_fair`) still assumes a **fair scheduler** (no adversarial OS starvation). Models sequentially consistent small-step interleavings over concrete decoded segments, **not** Rust weak-memory atomics, `Mutex`/`Condvar`, or `std::thread::scope`. |
 
 ---
 
-## 6. Previously Open Category I Obligations — Now **CLOSED** (with Explicit Counterexamples)
+## 6. Previously Open Obligations — Now **CLOSED** (with Explicit Counterexamples)
 
-All five mathematical obligations from the prior audit (covering prior items #2, #3, #4, #5, #8, and #9)
-are now **CLOSED** at Layer 1 and bundled into `Upigz.EndToEnd.compositional_parallel_closure` (and
-kernel-checked on concrete vectors in `Upigz.EndToEnd.compositional_vectors_kernel`):
+All prior Category I compositional obligations **and** the three follow-on gap-closure obligations are
+now **CLOSED** at Layer 1 and bundled into `Upigz.ScheduledDecode.gap_closure_unified_theorem` (alongside
+`Upigz.EndToEnd.compositional_parallel_closure`):
 
 1. **CLOSED — Bounded FP retry cap (`max_fp_retries = 4`), bit-level boundary probes, and suffix independence (`Upigz.BoundaryDiscovery`):**
-   - Closed by `runWithBoundedRetry_retries_le`, `runWithBoundedRetry_sound`,
-     `runWithBoundedRetry_eq_decodeDeflateStream`, `runWithBoundedRetry_none_iff`,
-     `decodeDeflateBlockStep_suffix_only`, `decodeUntilStop_suffix_only`, and
-     `genuine_start_exact_cursor`.
-   - **Explicit counterexamples (no false completeness or FP-density claims):**
-     - `prefilter_not_complete_counterexample`: `prefilterDynamicBits` returns `false` on valid stored block `storedHiBytes`.
-     - `prefilter_false_positive_counterexample`: `prefilterDynamicBits` returns `true` at non-boundary bit offset `40` inside `storedWithFakeDynHeader`.
-     - `retry_cap_exhaustion_counterexample`: for any `maxRetries`, `maxRetries + 1` odd false-positive candidates exhaust the cap and fall back cleanly to exact `decodeUntilStop`.
+   - With explicit counterexamples `prefilter_not_complete_counterexample`, `prefilter_false_positive_counterexample`, and `retry_cap_exhaustion_counterexample`.
 2. **CLOSED — Speculative multi-member header scanner & chunk-plan reconciliation (`Upigz.MultiMemberPlan`):**
-   - Closed by `probeHeaderCandidate_prefix_invariant`, `reconcileChunkPlan_eq_decodeDeflateStream`,
-     `decodePlannedMember_eq_rfc1952`, `decodePlannedStream_eq_rfc1952`, and
-     `fake_embedded_header_cannot_commit`.
-   - **Explicit embedded fake-header vectors:** `embeddedFakeHeaderMember_triggers_probe` (valid `vectorMember1` at byte `15` triggers `probeHeaderCandidate bs 15 = some 25`) and `embedded_fake_header_reconciled_vector` (matches `decodeAllMembers` identically; note `buildMemberChunkPlan` uses `scanStart = max (bodyByte + 8) skipCandUpto = 18 > 15`, so byte `15` is skipped rather than scanned in that vector, whereas `embedded_fake_header_dyn_stored_probe` in `rfc_diff_vectors.json` places a valid fake header at byte `140` inside `scanStart = 18 ≤ 140 < 203` and is actively scanned and reconciled).
+   - Including `embeddedFakeHeaderMember_triggers_probe` (offset `15`), `embedded_fake_header_reconciled_vector` (docstring corrected: `scanStart = 18 > 15`), `inWindowFakeHeaderMember_hits_scanner` (local offset `23 ≥ 18`), `embedded_fake_header_dyn_stored_probe` (offset `140`), and `multimember_6_mixed_fhcrc_fakehdr` (in-window local offset `23 ≥ 18`).
 3. **CLOSED — Concrete 4 KiB checkpoint emission (`m3b_ctor`) & Option-valued `traceBackChecked` wiring (`Upigz.CheckpointEncoder`):**
-   - Closed by `encodeCheckpoints4K`, `encodeCheckpoints_all_valid`, `encodeCheckpoints_checkpoints_nonempty`,
-     `encodeCheckpoints_sorted`, `encodeCheckpoints4K_deflate_gap_bound` (`≤ 4096 + 258 = 4354` bytes),
-     `traceBackCheckedWithCheckpoints_eq_resolve`, `traceBackCheckedWithCheckpoints_out_of_range_none`,
-     `traceBackCheckedWithCheckpoints_short_history_bot`, and `extractWindowViaCheckpoints_4k_sound`.
-   - *(Note: prior Category I item #8 on `Option`-valued `traceBackChecked` is closed here in `CheckpointEncoder`, wired directly into `EndToEnd.replayTypedBlocks6AAux` via `extractChunkWindowMap4K?`, proved in `decodeMemberCompositional_checkpoint_and_windowMap` and `compositional_parallel_closure`, and kernel-executed in `checkpoint_window_extract_kernel`; the older `EndToEnd.decodeMemberSpeculative_windowMap_and_backwardPhi` helper continues to reference total `BackwardPhi.traceBack`.)*
-4. **CLOSED — Rolling bounded linear-ring replay & `runRingItemsEmit` stored-block dispatch (`Upigz.RingReplay` + `EndToEnd.replayChunkTokenRing`):**
-   - Closed by `RingReplay.runRingItemsEmit`, `replayTokensOnRing_sync_eq_resolveLZ77`,
-     `replayChunkOnBoundedRing_eq_resolveLZ77`, `replayBlocksOnBoundedRing_w3_eq_resolveLZ77` (`w3RewindAt = 97982`),
-     and `replayBlocksOnBoundedRing_w5ht_eq_resolveLZ77` (`w5HTRewindAt = 196286`), plus direct
-     `RingReplay.replayTokensOnRing` wiring inside `EndToEnd.replayChunkTokenRing` (`:859-873`).
-   - *(Note: prior Category I item #9 on `runRingItems` stored-block integration is closed here.)*
-5. **CLOSED (abstract SC model) — Bounded-queue deadlock freedom, fair termination, ordered publication & 2T `SplitDirect` equivalence (`Upigz.ParallelSchedule`):**
-   - Closed by `pipeInv_preserved`, `pipeInv_queue_bound`, `pipe_deadlock_free`,
-     `pipe_step_decreases_rank`, `pipe_terminates_fair`, `pipe_ordered_publication_sound`,
-     `pipe_malformed_fails_cleanly`, `split2T_pipelined_eq_barrier`, and `split2T_matches_pipe_terminal`.
-   - **Explicit counterexample:** **`naive_pool_deadlock_counterexample`** shows that an unreserved shared pool (`poolCap = 1, numChunks = 2`) deadlocks in 1 step at `⟨0, [1]⟩`, proving credit reservation (`dispatched - nextWrite < cap`) is load-bearing.
+   - Wired directly into both `EndToEnd.replayTypedBlocks6AAux` and `EndToEnd.replayTypedBlocksSplit2T`.
+4. **CLOSED — Rolling bounded linear-ring replay & `runRingItemsEmit` stored-block dispatch (`Upigz.RingReplay` + `EndToEnd.replayChunkTokenRing`).**
+5. **CLOSED — Real `Split-Direct 2T` checkpointed extinction & `directSuffixDecode` wiring (`EndToEnd.replayTypedBlocksSplit2T`):**
+   - Upgraded body (exact signature preserved) runs `extractChunkWindowMap4K?` + `isAllBytesB` + `directSuffixDecode` on both middle `(btA, cA)` and suffix `rest`, threading `crcP`/`szP`/`crcA`/`szA` via `crcCombine`, with bounded-ring fallback when extinction/window preconditions do not hold. Proved in `replayTypedBlocksSplit2T_eq_resolveLZ77` and `replayTypedBlocksSplit2T_matches_pipelined_and_barrier`, and kernel-checked in `split2T_checkpoint_extinction_kernel`.
+6. **CLOSED — Independent fuel-free relational RFC 1951/1952 specification (`Upigz.IndependentSpec`):**
+   - Direct flat-bit relational specification (`TakesBits`, `kraftWeightedSum`, `HuffCodeRel`, canonical fixed tables, verbatim RFC length/distance tables, inductive grammar relations `StoredBlockRel`..`GzipStreamRel`) with bidirectional `↔` equivalences (`decodeGzipMemberOne_iff_GzipMemberRel`, `decodeAllMembers_iff_GzipStreamRel`), determinism, exact consumption, and multi-member concatenation.
+7. **CLOSED (SC model) — Concrete non-oracle scheduled pipeline & real trailer publication (`Upigz.ScheduledDecode`):**
+   - Eliminates `PipeConfig.chunks` oracle assumptions by constructing `memberPipeChunks` directly from `parseGzipHeader` + `planAndDecodeTypedMember` + `replayTypedBlocksToSegments` across all 6 dispatch paths, validating the trailer directly against `st.foldedCrc`/`st.foldedIsize` (`finalizeScheduledMember`), providing a computable out-of-order bounded-queue executor (`schedStep`, `runPipeToTerminal`, `decodeMemberScheduled`, `decodeStreamScheduled`), and proving schedule independence, exact consumption, W5 dispatch (`cap = threads + 2`), and multi-member `crcCombine`/`isize` publication (`scheduled_multimember_composition_and_publication`).
+8. **CLOSED (validation) — Genuine `>32 KiB` extinction & in-window fake-header tests (`rfc_diff_vectors.json` schema v3, Rust `semantics_check`):**
+   - Lean `#eval` validates `large_3block_rle_34k_extinction` (`33,750` B, 9 checkpoints, max gap `4128 ≤ 4354`, `φP` all-bytes, `directSuffixDecode`, `decodeMemberScheduled .w5SplitDirect2T`), `multimember_6_mixed_fhcrc_fakehdr` (in-window fake header at local offset `23 ≥ 18`), 13 poisoned offsets, and `ScheduledDecode` across 4 paths × `cap ∈ {1, 2, 4}`. Rust `semantics_check` validates a `67,126`-byte 3-block dynamic extinction stream (both `φP` and `φA` all-bytes) alongside the in-window fake-header and non-oracle scheduled checks.
 
 ---
 
-## 7. Category I — Remaining Mathematical / Formalization Obligations
+## 7. Category I — Honest Remaining Mathematical / Scope Assumptions
 
-The following Layer-1 specification/formalization gaps remain **open** and are **not** claimed closed:
+The following obligations remain **open** and are explicitly distinguished from what is closed:
 
-1. **Cross-equivalence to `lean-zip`'s `Deflate.Spec.decode.go`:**
-   `lean/Zip/Spec/LZ77.lean` supplies `resolveLZ77`, not `Deflate.Spec.decode.go`. `Upigz.BitDecoder`
-   implements RFC 1951 directly; formal equivalence against an external reference bit-decoder
-   (`lean-zip`'s `Deflate.Spec.decode.go`) remains unproved.
-2. **`MTIME` / `XFL` / `OS` metadata & absent `FHCRC` on shipped `src/main.rs`:**
-   `BitDecoder.parseGzipHeader` skips `MTIME`/`XFL`/`OS` without modeling their semantics (permitted by
-   RFC 1952 on decompression). Separately, shipped `src/main.rs:45-47` skips `FHCRC` without validating
-   it (unlike Lean, W3, and W5).
-3. **Strict vs permissive incomplete-tree delta vs shipped `src/fast.rs`:**
-   Lean (`Huffman.lean:67-90`) and W5 (`cc8d2643`) enforce RFC 1951 §3.2.7 completeness with single-symbol
-   len-1 and empty-distance exceptions. Shipped `src/fast.rs:229-231,767-768` (`dynamic_header`) allows
-   multi-symbol incomplete trees via `build_slow`, while `src/fast.rs:848-850` (`dynamic_header_strict`)
-   rejects valid single-symbol len-1 / empty-distance trees.
-4. **Fair-scheduling assumption & abstract `PipeConfig` chunk oracle (`ParallelSchedule.lean`):**
-   `pipe_terminates_fair` requires a fair scheduler (no adversarial OS thread starvation guarantee), and
-   `PipeConfig` abstracts decoded chunks as an immutable oracle (`chunks : List (Option (List UInt8))`)
-   rather than proving a full bit-level worker-interleaving refinement connecting individual worker
-   `decodeBlock` steps to `PipeStep`.
-5. **`replayChunkTokenRing` legacy fallback branch (`EndToEnd.lean:862-873`):**
-   When `¬ distsWithinB window c` (unreachable for valid RFC 1951 streams, where distances are bounded by
-   `window = 32768`), `replayChunkTokenRing` falls back to unbounded `replayTokens` rather than
-   `RingReplay.replayTokensOnRing`.
-6. **`replayTypedBlocks6AAux` gating `directSuffixDecode` on `isAllBytesB` (`EndToEnd.lean:2257-2275`):**
-   The `6A` direct-after-death switch triggers only when `window ≤ ring'.length && distsWithinB window tailSyms`
-   **and** `extractChunkWindowMap4K? window c` (via `CheckpointEncoder.encodeCheckpoints4K` → `traceBackCheckedWithCheckpoints`) succeeds with `isAllBytesB φ = true`; below 32 KiB output
-   (or when `φ` retains a symbolic marker), it continues rolling `replayChunkOnBoundedRing` instead.
-7. **W3 fresh-HT member-`k` header check (`9104fcea:research/w5_candidate/src/lib.rs:334-345,356,374`):**
-   `check_bounds` validates member 0 with `research/w5_candidate/src/repairs/repaired_gzip.rs`
-   (`parse_header_bounded`), while members `k ≥ 1` on the retained W3 fresh-HT arm rely on W3's
-   `m3a::gzip::parse_header` (unchecked `usize` additions).
-8. **Final-byte unused padding bits unconstrained (`BitDecoder.lean:2476`):**
-   `trailerPos := (endBit + 7) / 8` does not constrain unused padding bits in the final partial byte
-   before the gzip trailer (matching RFC 1951/1952 and `verify_deflate_end_bounded`).
-9. **Heuristic completeness & FP-density bounds (explicitly unclaimed):**
-   Neither `prefilterDynamicBits` completeness nor a worst-case FP-density bound is claimed or possible
-   in general (disproved by `prefilter_not_complete_counterexample`,
-   `prefilter_false_positive_counterexample`, and `retry_cap_exhaustion_counterexample`).
+1. **External unvendored `lean-zip` `Deflate.Spec.decode.go` equivalence:**
+   `lean/Zip/Spec/LZ77.lean` supplies `resolveLZ77`, not `Deflate.Spec.decode.go`. `IndependentSpec.lean`
+   proves bidirectional equivalence between `BitDecoder` and an *internal* fuel-free declarative/relational
+   RFC 1951/1952 specification, **not** against an external unvendored `lean-zip` bit decoder.
+2. **Fair-scheduling liveness assumption (`ParallelSchedule.lean`, `ScheduledDecode.lean`):**
+   `scheduledMember_terminates_fair` requires an explicit fair scheduler (`sched`) guaranteeing progress on
+   non-terminal states; it provides no adversarial OS thread-starvation guarantee.
+3. **`ReadPrecodeLensRel` in `IndependentSpec.lean`:**
+   `ReadPrecodeLensRel` currently delegates to `BitDecoder.readPrecodeLens` rather than re-specifying the
+   19-entry `CL_ORDER` loop as an inductive relation.
+4. **RFC 1951/1952 validity vs project/stdlib rejection policy (`MTIME`/`XFL`/`OS`, `FHCRC`, incomplete trees, padding bits):**
+   - `parseGzipHeader` skips `MTIME`/`XFL`/`OS` (permitted by RFC 1952 on decompression).
+   - Final partial-byte padding bits before `(endBit + 7) / 8` remain unconstrained.
+   - Shipped `src/main.rs:45-47` skips `FHCRC` and reserved-flag validation; shipped `src/fast.rs` / `src/inflate.rs` decode paths accept multi-symbol incomplete trees via `build_slow`, while `dynamic_header_strict` over-strictly rejects valid single-symbol len-1 / empty-dist trees.
+5. **Minor internal fallbacks (`EndToEnd.lean`):**
+   - `replayChunkTokenRing` retains a legacy fallback to unbounded `replayTokens` when `¬ distsWithinB window c` (unreachable for valid RFC 1951 streams).
+   - `replayTypedBlocks6AAux` and `replayTypedBlocksSplit2T` gate `directSuffixDecode` on `window ≤ ring.length && distsWithinB && isAllBytesB`, falling back to `replayChunkOnBoundedRing` / `replayBlocksOnBoundedRingGo` otherwise.
+   - Non-compositional `decodeMemberSpeculative_windowMap_and_backwardPhi` still references total `BackwardPhi.traceBack`.
+6. **W3 fresh-HT member-`k` header check (`9104fcea:research/w5_candidate/src/lib.rs:334-345,356,374`):**
+   `check_bounds` validates member 0 with `repaired_gzip::parse_header_bounded`, while members `k ≥ 1` on the retained W3 fresh-HT arm rely on W3's `m3a::gzip::parse_header` (unchecked `usize` additions).
+7. **Heuristic completeness & FP-density bounds (explicitly unclaimed):**
+   Neither `prefilterDynamicBits` completeness nor a worst-case FP-density bound holds in general (disproved by `prefilter_not_complete_counterexample`, `prefilter_false_positive_counterexample`, and `retry_cap_exhaustion_counterexample`).
 
 ---
 

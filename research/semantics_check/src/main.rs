@@ -723,6 +723,10 @@ fn main() {
     println!("ps_total_steps={}", cp.ps_total_steps);
     println!("ps_deadlock_counterexample_checks={}", cp.ps_deadlock_counterexample_checks);
     println!("ps_split_2t_cases={}", cp.ps_split_2t_cases);
+    println!("gc_extinction_67k_cases={}", cp.gc_extinction_67k_cases);
+    println!("gc_in_window_fake_hdr_cases={}", cp.gc_in_window_fake_hdr_cases);
+    println!("gc_scheduled_member_cases={}", cp.gc_scheduled_member_cases);
+    println!("gc_scheduled_malformed_cases={}", cp.gc_scheduled_malformed_cases);
     println!("compositional: ALL CHECKS PASSED");
 }
 

@@ -112,6 +112,11 @@ pub struct CompositionalReport {
     pub ps_total_steps: usize,
     pub ps_deadlock_counterexample_checks: usize,
     pub ps_split_2t_cases: usize,
+    // 6. Gap closure (67K extinction, in-window fake header, non-oracle ScheduledDecode)
+    pub gc_extinction_67k_cases: usize,
+    pub gc_in_window_fake_hdr_cases: usize,
+    pub gc_scheduled_member_cases: usize,
+    pub gc_scheduled_malformed_cases: usize,
 }
 
 // =========================================================================
@@ -2126,6 +2131,286 @@ pub fn verify_parallel_schedule(rng: &mut CompRng, rep: &mut CompositionalReport
     }
 }
 
+fn direct_suffix_decode(tail_syms: &[LZ77Symbol], mid_win: &[u8]) -> Option<Vec<u8>> {
+    let full = resolve_lz77(tail_syms, mid_win)?;
+    Some(full[mid_win.len()..].to_vec())
+}
+
+fn is_all_bytes(phi: &WindowMap) -> bool {
+    phi.slots.iter().all(|s| matches!(s, WindowSym::Byte(_)))
+}
+
+fn member_pipe_chunks_split2t(
+    bs: &[u8],
+    chunk_bytes: usize,
+) -> (Vec<Option<Vec<u8>>>, Option<(usize, u32, u32)>) {
+    let Some(hdr_end) = parse_gzip_header(bs) else {
+        return (vec![None], None);
+    };
+    let dec = Rfc1951FullDecoder { data: bs };
+    let mut blocks: Vec<(BlockType, Vec<LZ77Symbol>)> = Vec::new();
+    let mut bit_pos = hdr_end * 8;
+    let end_bit = loop {
+        let Some(step) = dec.step(bit_pos) else {
+            return (vec![None], None);
+        };
+        blocks.push((step.btype, step.syms));
+        bit_pos = step.next_bitpos;
+        if step.bfinal {
+            break bit_pos;
+        }
+    };
+    let tp = (end_bit + 7) / 8;
+    if tp + 8 > bs.len() {
+        return (vec![None], None);
+    }
+    let Some((want_crc, want_size)) = parse_trailer(&bs[tp..tp + 8]) else {
+        return (vec![None], None);
+    };
+    let _ = chunk_bytes;
+    let segs: Option<Vec<Vec<u8>>> = match blocks.as_slice() {
+        [] => Some(Vec::new()),
+        [(bt, syms)] => {
+            replay_chunk_on_bounded_ring(W5_HT_REWIND_AT, &[], 0, 0, *bt, syms)
+                .map(|(_, seg, _, _, _, _)| vec![seg])
+        }
+        [(bt_p, c_p), (bt_a, c_a), rest @ ..] => {
+            replay_chunk_on_bounded_ring(W5_HT_REWIND_AT, &[], 0, 0, *bt_p, c_p).and_then(
+                |(ring_p, p_out, crc_p, sz_p, _, _)| {
+                    let tbl_p = encode_checkpoints_4k(DEFLATE_WINDOW, c_p);
+                    let len_p = out_end(DEFLATE_WINDOW, &tbl_p.cmds);
+                    let phi_p = extract_window_via_checkpoints(&init_window(DEFLATE_WINDOW), &tbl_p, len_p);
+                    let step_a = if ring_p.len() >= DEFLATE_WINDOW
+                        && dists_within_lz77(DEFLATE_WINDOW, c_a)
+                        && phi_p.as_ref().is_some_and(is_all_bytes)
+                    {
+                        let win_p = &ring_p[ring_p.len() - DEFLATE_WINDOW..];
+                        direct_suffix_decode(c_a, win_p).map(|a_out| {
+                            let mut comb = win_p.to_vec();
+                            comb.extend_from_slice(&a_out);
+                            let ring_a = comb[comb.len() - DEFLATE_WINDOW..].to_vec();
+                            let crc_a = crc_combine_fast(crc_p, crc32(&a_out), a_out.len() as u64);
+                            let sz_a = sz_p.wrapping_add(a_out.len() as u32);
+                            (ring_a, a_out, crc_a, sz_a)
+                        })
+                    } else {
+                        replay_chunk_on_bounded_ring(W5_HT_REWIND_AT, &ring_p, crc_p, sz_p, *bt_a, c_a)
+                            .map(|(ra, a, ca, sa, _, _)| (ra, a, ca, sa))
+                    };
+                    step_a.and_then(|(ring_a, a_out, _crc_a, _sz_a)| {
+                        let tail_syms: Vec<LZ77Symbol> =
+                            rest.iter().flat_map(|(_, s)| s.iter().copied()).collect();
+                        let tbl_a = encode_checkpoints_4k(DEFLATE_WINDOW, c_a);
+                        let len_a = out_end(DEFLATE_WINDOW, &tbl_a.cmds);
+                        let phi_a =
+                            extract_window_via_checkpoints(&init_window(DEFLATE_WINDOW), &tbl_a, len_a);
+                        let b_out = if ring_a.len() >= DEFLATE_WINDOW
+                            && dists_within_lz77(DEFLATE_WINDOW, &tail_syms)
+                            && phi_a.as_ref().is_some_and(is_all_bytes)
+                        {
+                            let win_a = &ring_a[ring_a.len() - DEFLATE_WINDOW..];
+                            direct_suffix_decode(&tail_syms, win_a)
+                        } else {
+                            let mut r = ring_a;
+                            let mut c = _crc_a;
+                            let mut s = _sz_a;
+                            let mut buf = Vec::new();
+                            let mut ok = true;
+                            for (bt, syms) in rest {
+                                match replay_chunk_on_bounded_ring(W5_HT_REWIND_AT, &r, c, s, *bt, syms) {
+                                    Some((rn, seg, cn, sn, _, _)) => {
+                                        r = rn;
+                                        c = cn;
+                                        s = sn;
+                                        buf.extend_from_slice(&seg);
+                                    }
+                                    None => {
+                                        ok = false;
+                                        break;
+                                    }
+                                }
+                            }
+                            if ok { Some(buf) } else { None }
+                        };
+                        b_out.map(|b| vec![p_out, a_out, b])
+                    })
+                },
+            )
+        }
+    };
+    match segs {
+        Some(vs) => (vs.into_iter().map(Some).collect(), Some((tp + 8, want_crc, want_size))),
+        None => (vec![None], Some((tp + 8, want_crc, want_size))),
+    }
+}
+
+fn finalize_scheduled_member<'a>(
+    bs: &'a [u8],
+    trailer: Option<(usize, u32, u32)>,
+    st: &PipeState,
+) -> Option<(Vec<u8>, &'a [u8])> {
+    if st.failed {
+        return None;
+    }
+    let (consumed, want_crc, want_size) = trailer?;
+    if st.folded_crc == want_crc && st.folded_isize == want_size {
+        let out: Vec<u8> = st.published.iter().flat_map(|s| s.iter().copied()).collect();
+        Some((out, &bs[consumed..]))
+    } else {
+        None
+    }
+}
+
+pub fn verify_gap_closure(rng: &mut CompRng, rep: &mut CompositionalReport) {
+    // 1. >32 KiB 3-block dynamic RLE extinction stream (Split-Direct 2T + 6A + 4 KiB checkpoints)
+    let mut bw = BitWriter::default();
+    let mut c_p = Vec::new();
+    for &b in b"BLK0-0123456789!A" {
+        c_p.push(LZ77Symbol::Literal(b));
+    }
+    for _ in 0..128 {
+        c_p.push(LZ77Symbol::Reference { len: 258, dist: 1 });
+    }
+    write_dynamic_block(&mut bw, false, &c_p);
+
+    let mut c_a = Vec::new();
+    for &b in b"BLK1-abcdefghij!B" {
+        c_a.push(LZ77Symbol::Literal(b));
+    }
+    for _ in 0..128 {
+        c_a.push(LZ77Symbol::Reference { len: 258, dist: 1 });
+    }
+    write_dynamic_block(&mut bw, false, &c_a);
+
+    let mut c_b = Vec::new();
+    for &b in b"BLK2-END" {
+        c_b.push(LZ77Symbol::Literal(b));
+    }
+    for _ in 0..4 {
+        c_b.push(LZ77Symbol::Reference { len: 258, dist: 10 });
+    }
+    for &b in b"DONE" {
+        c_b.push(LZ77Symbol::Literal(b));
+    }
+    write_dynamic_block(&mut bw, true, &c_b);
+
+    let p0 = resolve_lz77(&c_p, &[]).unwrap();
+    let p01 = resolve_lz77(&c_a, &p0).unwrap();
+    let full = resolve_lz77(&c_b, &p01).unwrap();
+    let p1 = &p01[p0.len()..];
+    let p2 = &full[p01.len()..];
+    assert!(p0.len() > DEFLATE_WINDOW && p1.len() > DEFLATE_WINDOW && full.len() > 65536);
+    assert_eq!(full.len(), 67126);
+
+    let gz67 = wrap_gzip(&bw.finish(), &full);
+    let tbl_p = encode_checkpoints_4k(DEFLATE_WINDOW, &c_p);
+    let tbl_a = encode_checkpoints_4k(DEFLATE_WINDOW, &c_a);
+    let tbl_all = encode_checkpoints_4k(DEFLATE_WINDOW, &[c_p.clone(), c_a.clone(), c_b.clone()].concat());
+    assert!(tbl_all.checkpoints.len() >= 15);
+    assert!(verify_checkpoint_table_invariants(&tbl_all, CHECKPOINT_STRIDE_4K) <= CHECKPOINT_4K_GAP_BOUND);
+
+    let phi_p = extract_window_via_checkpoints(&init_window(DEFLATE_WINDOW), &tbl_p, out_end(DEFLATE_WINDOW, &tbl_p.cmds)).unwrap();
+    let phi_a = extract_window_via_checkpoints(&init_window(DEFLATE_WINDOW), &tbl_a, out_end(DEFLATE_WINDOW, &tbl_a.cmds)).unwrap();
+    assert!(is_all_bytes(&phi_p));
+    assert!(is_all_bytes(&phi_a));
+    assert_eq!(direct_suffix_decode(&c_a, &p0[p0.len() - DEFLATE_WINDOW..]).unwrap(), p1);
+    assert_eq!(direct_suffix_decode(&c_b, &p1[p1.len() - DEFLATE_WINDOW..]).unwrap(), p2);
+
+    let r_pipe = run_split_2t_pipelined(&p0, p1, p2);
+    let r_barr = run_split_2t_barrier(&p0, p1, p2);
+    assert_eq!(r_pipe, r_barr);
+    assert_eq!(r_pipe.bytes, full);
+    assert_eq!(r_pipe.crc, crc32(&full));
+    assert_eq!(r_pipe.size, full.len() as u32);
+
+    let (r_out, r_crc, r_sz, _, _) = replay_blocks_on_bounded_ring(
+        W5_HT_REWIND_AT,
+        &[
+            (BlockType::Dynamic, c_p),
+            (BlockType::Dynamic, c_a),
+            (BlockType::Dynamic, c_b),
+        ],
+    )
+    .unwrap();
+    assert_eq!(r_out, full);
+    assert_eq!(r_crc, crc32(&full));
+    assert_eq!(r_sz, full.len() as u32);
+    rep.gc_extinction_67k_cases += 1;
+
+    // 2. In-window fake gzip header at local byte offset 23 >= scanStart = 18
+    let mut inwin_payload = vec![b'A'; 8];
+    inwin_payload.extend_from_slice(VECTOR_MEMBER_1);
+    let inwin_raw = encode_stored_block_vec(true, &inwin_payload);
+    let inwin_member = wrap_gzip(&inwin_raw, &inwin_payload);
+    let mut stream = inwin_member.clone();
+    stream.extend_from_slice(VECTOR_MEMBER_1);
+    assert_eq!(find_next_header_candidate(&stream, 18, stream.len() - 8), Some(23));
+    assert!(probe_header_candidate(&stream, 23).is_some());
+    let mut want_inwin = inwin_payload.clone();
+    want_inwin.extend_from_slice(VECTOR_PAYLOAD_1);
+    assert_eq!(decode_planned_stream(&stream, 16), Some(want_inwin.clone()));
+    assert_eq!(decode_all_members(&stream), Some(want_inwin.clone()));
+    rep.gc_in_window_fake_hdr_cases += 1;
+
+    // 3. Concrete non-oracle scheduled pipeline execution (cap in {1, 2, 4})
+    let valid_members: Vec<(&str, &[u8], Vec<u8>)> = vec![
+        ("gz67", &gz67, full.clone()),
+        ("inwin_m", &inwin_member, inwin_payload.clone()),
+        ("vec1", VECTOR_MEMBER_1, VECTOR_PAYLOAD_1.to_vec()),
+        ("vec2", VECTOR_MEMBER_2, VECTOR_PAYLOAD_2.to_vec()),
+        ("vec3", VECTOR_MEMBER_3, VECTOR_PAYLOAD_3.to_vec()),
+    ];
+    for &cap in &[1usize, 2, 4] {
+        for (_name, mbytes, want_pay) in &valid_members {
+            let (chunks, trailer) = member_pipe_chunks_split2t(mbytes, 16);
+            let cfg = PipeConfig { cap, chunks };
+            let (st, _) = run_random_pipe(&cfg, rng);
+            assert!(st.in_flight_count() <= cap);
+            let res = finalize_scheduled_member(mbytes, trailer, &st);
+            assert_eq!(res, Some((want_pay.clone(), &[][..])));
+            assert_eq!(res, decode_gzip_member_one(mbytes));
+            rep.gc_scheduled_member_cases += 1;
+        }
+        // Multi-member scheduled drain on inwin_member ++ VECTOR_MEMBER_1
+        let mut rem: &[u8] = &stream;
+        let mut acc = Vec::new();
+        while !rem.is_empty() {
+            let (chunks, trailer) = member_pipe_chunks_split2t(rem, 16);
+            let cfg = PipeConfig { cap, chunks };
+            let (st, _) = run_random_pipe(&cfg, rng);
+            let (pay, next_rem) = finalize_scheduled_member(rem, trailer, &st).unwrap();
+            acc.extend_from_slice(&pay);
+            rem = next_rem;
+        }
+        assert_eq!(acc, want_inwin);
+        rep.gc_scheduled_member_cases += 1;
+
+        // Malformed inputs fail cleanly
+        let mut bad_crc = VECTOR_MEMBER_1.to_vec();
+        bad_crc[17] ^= 0xFF;
+        let mut bad_fhcrc = VECTOR_MEMBER_3.to_vec();
+        bad_fhcrc[10] ^= 0x01;
+        let mut trailing = VECTOR_MEMBER_1.to_vec();
+        trailing.push(0x00);
+        for bad in [&bad_crc[..], &bad_fhcrc[..], &VECTOR_MEMBER_1[..VECTOR_MEMBER_1.len() - 2]] {
+            let (chunks, trailer) = member_pipe_chunks_split2t(bad, 16);
+            let cfg = PipeConfig { cap, chunks };
+            let (st, _) = run_random_pipe(&cfg, rng);
+            assert!(finalize_scheduled_member(bad, trailer, &st).is_none());
+            assert!(decode_gzip_member_one(bad).is_none());
+            rep.gc_scheduled_malformed_cases += 1;
+        }
+        // Trailing byte stream rejects at member 2
+        let (chunks1, tr1) = member_pipe_chunks_split2t(&trailing, 16);
+        let (st1, _) = run_random_pipe(&PipeConfig { cap, chunks: chunks1 }, rng);
+        let (_p1, rem1) = finalize_scheduled_member(&trailing, tr1, &st1).unwrap();
+        let (chunks2, tr2) = member_pipe_chunks_split2t(rem1, 16);
+        let (st2, _) = run_random_pipe(&PipeConfig { cap, chunks: chunks2 }, rng);
+        assert!(finalize_scheduled_member(rem1, tr2, &st2).is_none());
+        rep.gc_scheduled_malformed_cases += 1;
+    }
+}
+
 pub fn verify_all() -> CompositionalReport {
     let mut rng = CompRng(0xC0DE_5EED_2026_0007);
     let mut rep = CompositionalReport::default();
@@ -2134,6 +2419,7 @@ pub fn verify_all() -> CompositionalReport {
     verify_checkpoint_encoder(&mut rng, &mut rep);
     verify_ring_replay(&mut rng, &mut rep);
     verify_parallel_schedule(&mut rng, &mut rep);
+    verify_gap_closure(&mut rng, &mut rep);
     rep
 }
 
@@ -2203,5 +2489,16 @@ mod tests {
         assert!(rep.ps_total_steps > 1000);
         assert_eq!(rep.ps_deadlock_counterexample_checks, 1);
         assert_eq!(rep.ps_split_2t_cases, 100);
+    }
+
+    #[test]
+    fn test_gap_closure_extinction_and_scheduled() {
+        let mut rng = CompRng(0xC600_0001_0002_0003);
+        let mut rep = CompositionalReport::default();
+        verify_gap_closure(&mut rng, &mut rep);
+        assert_eq!(rep.gc_extinction_67k_cases, 1);
+        assert_eq!(rep.gc_in_window_fake_hdr_cases, 1);
+        assert_eq!(rep.gc_scheduled_member_cases, 18);
+        assert_eq!(rep.gc_scheduled_malformed_cases, 12);
     }
 }
