@@ -33,7 +33,9 @@ lean_lib Upigz where
     `Upigz.CheckpointEncoder,
     `Upigz.RingReplay,
     `Upigz.ParallelSchedule,
-    `Upigz.EndToEnd
+    `Upigz.EndToEnd,
+    `Upigz.ScheduledDecode,
+    `Upigz.IndependentSpec
   ]
   leanOptions := #[
     ⟨`autoImplicit, false⟩,

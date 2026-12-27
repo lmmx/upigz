@@ -594,7 +594,7 @@ decreasing_by
   have := (rfc1951BlockDecoder bs).progress _ _ _ _ _ hs
   omega
 
-private theorem decodeDeflateStreamLoop_invariants (bs : List UInt8) :
+theorem decodeDeflateStreamLoop_invariants (bs : List UInt8) :
     ∀ {fuel bitPos endPos : Nat} {syms : List LZ77Symbol},
       decodeDeflateStreamLoop bs fuel bitPos = some (endPos, syms) →
       (∀ x ∈ syms, x ≠ .endOfBlock) ∧
@@ -1591,7 +1591,7 @@ private theorem decodeTypedUntilStopLoop_eq_of_sufficient_fuel (bs : List UInt8)
                           next stop (by omega) (by omega) (by omega)
                         simp only [hrec]
 
-private theorem decodeTypedUntilStop_step_eq (bs : List UInt8) (p stop : Nat)
+theorem decodeTypedUntilStop_step_eq (bs : List UInt8) (p stop : Nat)
     (hlt : ¬ p ≥ stop) :
     decodeTypedUntilStop bs p stop =
       match (rfc1951BlockDecoder bs).step p with
@@ -1663,7 +1663,7 @@ decreasing_by
   omega
 
 /-- Exact splitting law for `decodeTypedUntilStop` at any intermediate cursor `s ≤ stop`. -/
-private theorem decodeTypedUntilStop_split_le (bs : List UInt8) (p s stop : Nat) (hle : s ≤ stop) :
+theorem decodeTypedUntilStop_split_le (bs : List UInt8) (p s stop : Nat) (hle : s ≤ stop) :
     match decodeTypedUntilStop bs p s with
     | none => decodeTypedUntilStop bs p stop = none
     | some (e₁, true, b₁) => decodeTypedUntilStop bs p stop = some (e₁, true, b₁)
@@ -1712,7 +1712,7 @@ decreasing_by
   have := (rfc1951BlockDecoder bs).progress _ _ _ _ _ hs
   omega
 
-private theorem decodeTypedUntilStop_invariants (bs : List UInt8) (p stop endPos : Nat)
+theorem decodeTypedUntilStop_invariants (bs : List UInt8) (p stop endPos : Nat)
     (fin : Bool) (blocks : List (BlockType × List LZ77Symbol))
     (hd : decodeTypedUntilStop bs p stop = some (endPos, fin, blocks)) :
     ∀ blk ∈ blocks,
@@ -2070,7 +2070,7 @@ private theorem typedPlanFuelOk_step {bs : List UInt8} {fuel endBit chunkBytes :
             omega
           · omega
 
-private theorem decodeUntilStop_ge_stop_of_false (d : BlockDecoder) (stop x e : Nat)
+theorem decodeUntilStop_ge_stop_of_false (d : BlockDecoder) (stop x e : Nat)
     (sy : List LZ77Symbol)
     (hx : decodeUntilStop d x stop = some (e, false, sy)) :
     e ≥ stop := by
@@ -2099,7 +2099,7 @@ decreasing_by
   have := d.progress _ _ _ _ _ hst
   omega
 
-private theorem decodeTypedUntilStop_eof_eq_decodeDeflateStream (bs : List UInt8) (p : Nat) :
+theorem decodeTypedUntilStop_eof_eq_decodeDeflateStream (bs : List UInt8) (p : Nat) :
     (match decodeTypedUntilStop bs p (bs.length * 8) with
      | some (finalBit, true, tailBlocks) => some (finalBit, (tailBlocks.map Prod.snd).flatten)
      | _ => none) =
@@ -2274,7 +2274,7 @@ def replayTypedBlocks6AAux (rewindAt : Nat) (ring : List UInt8) (crc : BitVec 32
             (replayTypedBlocks6AAux rewindAt ring' crc' sz' rest).map
               fun (tail, cf, sf) => (seg ++ tail, cf, sf)
 
-private theorem replayTypedBlocks6AAux_eq_resolveLZ77 (rewindAt : Nat) (hrew : window ≤ rewindAt) :
+theorem replayTypedBlocks6AAux_eq_resolveLZ77 (rewindAt : Nat) (hrew : window ≤ rewindAt) :
     ∀ (blocks : List (BlockType × List LZ77Symbol))
       (ring hist : List UInt8) (crc : BitVec 32) (sz : Nat),
       RingReplay.RingSync window ring hist →
@@ -2379,7 +2379,7 @@ private theorem replayTypedBlocks6AAux_eq_resolveLZ77 (rewindAt : Nat) (hrew : w
           · rw [ite_eq_right hcond]
             exact hrec_eq
 
-private theorem replayBlocksOnBoundedRingGo_sync (rewindAt : Nat) (hrew : window ≤ rewindAt) :
+theorem replayBlocksOnBoundedRingGo_sync (rewindAt : Nat) (hrew : window ≤ rewindAt) :
     ∀ (blocks : List (BlockType × List LZ77Symbol))
       (ring hist : List UInt8) (crc : BitVec 32) (sz : Nat),
       RingReplay.RingSync window ring hist →
@@ -2450,7 +2450,7 @@ def replayTypedBlocksSplit2T (blocks : List (BlockType × List LZ77Symbol)) :
                   let res := ParallelSchedule.runSplit2TPipelined pOut aOut bOut
                   some (res.bytes, res.crc, res.size)
 
-private theorem replayTypedBlocksSplit2T_eq_resolveLZ77
+theorem replayTypedBlocksSplit2T_eq_resolveLZ77
     (blocks : List (BlockType × List LZ77Symbol))
     (heob : ∀ p ∈ blocks, ∀ s ∈ p.2, s ≠ .endOfBlock)
     (hdist : ∀ p ∈ blocks, distsWithinLZ77 window p.2) :

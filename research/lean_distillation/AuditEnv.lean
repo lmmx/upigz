@@ -17,6 +17,8 @@ import Upigz.CheckpointEncoder
 import Upigz.RingReplay
 import Upigz.ParallelSchedule
 import Upigz.EndToEnd
+import Upigz.ScheduledDecode
+import Upigz.IndependentSpec
 
 open Lean Meta
 
