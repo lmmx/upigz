@@ -150,4 +150,37 @@ OPENBLAS_NUM_THREADS=1 python3 -m v5.services /tmp/hot.json --calibration "$EV/c
 To recalculate the service checks from committed data, omit the calibration
 argument. Run `OPENBLAS_NUM_THREADS=1 python3 -m unittest v5.test_services` for
 the pricing and panel tests. They require NumPy and SciPy (2.3.5 and 1.17
-in the analysis environment) and the pinned plan object.
+in the analysis environment). The registration files are byte-for-byte copies
+of the two plan objects above. Replaying the predictions needs no external checkout.
+
+## Dynamic paths and scheduling
+
+[MODEL.md](MODEL.md) documents the equations and the per-path schedules.
+Add the untimed isolated speculative parse to the new evidence directory.
+
+```sh
+python3 -m v5.build "$CFAR_PROBES" --source discard --default-only
+python3 -m v5.discard "$CFAR_PROBES" "$CFAR_CORPORA" --evidence "$EV"
+```
+
+To rebuild the dynamic paths as well, collect with Lackey on the same calibration
+binaries. This can take hours. Put the GNU tools and llvm-mca-19 on PATH.
+If Valgrind needs a separate libc debug tree, supply the debug root with
+the optional debug flag. The spool and destination must be disposable.
+
+```sh
+python3 -m v5.trace "$CFAR_PROBES" "$CFAR_CORPORA" /tmp/cfar-spool /tmp/cfar-full.json
+python3 -m v5.replay "$EV/calibration/windows.json.gz" "$EV/calibration/trace.json" \
+  --capture "$CFAR_PROBES" /tmp/cfar-spool
+cmp /tmp/cfar-full.json "$EV/calibration/trace.json"
+```
+
+Reprojecting the archived samples only requires LLVM 19.1.7 and the local
+Rust projectors. The archive stores both the AT&T form for MCA and the Intel
+form for the symbolic address checker. No VM benchmark is executed in replay.
+
+```sh
+python3 -m v5.replay evidence/v5/calibration/windows.json.gz /tmp/reprojected.json
+cmp evidence/v5/calibration/trace.json /tmp/reprojected.json
+OPENBLAS_NUM_THREADS=1 python3 -m unittest discover -s v5 -t .
+```

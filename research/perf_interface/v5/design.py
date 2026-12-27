@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from collections import Counter, defaultdict
 
 from i9_calibration.grid import FROZEN, plan
-from .inputs import MIB, PIN, VALIDATION, git_bytes, manifest, read
+from .inputs import MIB, ROOT, VALIDATION, manifest, read, sha
 from .observe import need
 
 M3 = "w3_m3a_lin_composed"
@@ -28,6 +28,10 @@ DECODERS = (M3, M0, M1, BCE, MASTER, W5, HT, DIRECT, SPLIT, W6)
 REPEATS = 12
 SEED = 150181
 VM_WARM, VM_TIMED = 2, 3
+REGISTRATION = {
+    "w5": "837d27d275dafb7ed4b1312cc5a21545f5e86f5320ccbd7ebd668149da56d12c",
+    "w6": "39ad841e1c6fb85724d32d107f328beb56cf51d22b6cf4660be1ba5daa11873a",
+}
 
 
 @dataclass(order=True, frozen=True)
@@ -140,7 +144,10 @@ class Grid:
                               Cell.decode(lookup[p["cell_b"]]), p["id"])
 
     def panels(self, wave):
-        registration = json.loads(git_bytes(PIN, f"bench/physical_{wave}/plan.json"))
+        # Exact plan snapshots at PIN. Repricing a clean clone needs no benchmark checkout.
+        data = (ROOT / f"v5/registration_{wave}.json").read_bytes()
+        need(sha(data) == REGISTRATION[wave], "changed registration")
+        registration = json.loads(data)
         m = manifest()
         for name, spec in registration["corpora"].items():
             for k in ("raw_bytes", "raw_sha256", "gz_sha256"):

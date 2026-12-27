@@ -55,7 +55,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("--default-only", action="store_true")
-    parser.add_argument("--source", choices=("kernels", "aux", "search", "detail", "sweep"), default="kernels")
+    parser.add_argument("--source", choices=("kernels", "aux", "search", "detail", "sweep", "discard"), default="kernels")
     args = parser.parse_args()
     build(args.out.resolve(), ("default",) if args.default_only else ("default", "jcc32"),
           args.source)

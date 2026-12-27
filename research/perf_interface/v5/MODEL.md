@@ -1,0 +1,170 @@
+# How CFAR v5 prices one call
+
+The forecast takes a pinned decoder revision, input bytes, thread limit, chunk
+size, boundary and machine description. It has no argument for a prior wall
+measurement, a previous prediction or a target speedup. The
+[evaluation contract](../V5_PROTOCOL.md) separates the calibration labels from
+the validation inputs. The [reproduction notes](README.md) give the commands.
+
+## Three independent inputs to the calculation
+
+1. The semantic pass supplies byte counts, work counts, actual chunk and search
+   boundaries, and buffer sizes. For discarded candidates an additional isolated
+   probe tries the parse at exactly the rejected bit until the next candidate.
+   Partial tokens on error count too. The discarded P1 service uses the fraction
+   of token bytes relative to the containing chunk, floored at one invocation.
+   It gets no window, replay, CRC or output credit. This assumes the worker
+   actually starts every speculative job. A worker can lose that race.
+2. The hot price of a service on the analysis VM is the dot product of
+   nonnegative unit costs and semantic counts. Work outside the timed primitive
+   gets separate charges. The two layouts have one geometric-mean central price.
+   The model does not predict an alignment winner. The two layouts remain
+   separate tests.
+3. Separate probes supply clock, page, memory and coordination rates. A trace of
+   **calibration** kernels supplies processor transfer. The same stage can be
+   executed in several kernels. Give each input a single vote by taking medians
+   within input first. The physical hardware inputs and their qualifications
+   are in [i9_primitives.json](i9_primitives.json). Only those hardware numbers
+   are from the target machine.
+
+## Core and critical path
+
+Capture executed instruction addresses and accesses with Lackey and fold
+them once in Rust. Preserve calls and indirect branches in the branch counts.
+Sample up to eight 2,048-instruction windows per symbol per run with a seeded
+reservoir. Clear incomplete windows upon leaving a symbol. Long uninterrupted
+paths therefore have better coverage than call-heavy, short loops. No time
+under instrumentation becomes a price. Store the retained PC sequences and
+their disassembly so that the architecture calculation can be repeated.
+
+For each window, LLVM MCA 19.1.7 estimates throughput and the latency of each
+instruction on Zen 4, Skylake and a width-two Skylake thread. Jump destinations
+become local assembly labels. Instructions remain in executed order. The
+separate symbolic dependency checker walks the same sequence with register,
+address, flags and provable store-forwarding edges, including the projector's
+11-cycle failed-forward penalty. Compute both the longest chain with unlimited
+dispatch and the completion interval with finite dispatch and reorder buffer.
+Use 320, 224 and 112 entries respectively, with dispatch widths 6, 4 and 2
+micro-ops. These are architectural assumptions. LLVM's optimistic alias model
+and the symbolic check cannot recover all dynamic aliases.
+
+Let I be the issue floor in cycles per instruction. This takes the maximum
+of dispatch after eligible compare/branch fusion, other limiting LLVM resources,
+two loads, one store and one taken branch per core cycle. Let E be I plus
+the excess of MCA execution time over the reported throughput bound. Let D
+be the larger of the symbolic chain and finite interval. Core cost is
+max(E, D). Charge only max(0, D − E) to the additional dependency constraint.
+The raw chain is also reported. Branch cost uses the CP11 branch projectors,
+TAGE for the guest, the Haswell-family predictor proxy for Comet Lake,
+ITTAGE for indirects and RSB misses on returns. The VM conditional penalty
+comes from the long-pattern probe. The i9 assumption is 16 cycles per miss.
+A single recovery penalty covers the three classes.
+
+## Memory, overlap and SMT
+
+The same folded trace feeds three cache simulations. The i9 has 32 KiB L1D,
+256 KiB L2 and 20 MiB last-level cache. The guest uses a 1 MiB L2 and a
+32 MiB last-level proxy. A paired sibling gets half the i9 private capacities.
+Use LRU, the stream prefetcher and the existing CFAR hierarchy. A miss with
+no adjacent line seen within 128 instructions is classified as irregular.
+Group irregular misses at the same level within 128 instructions, or 64
+for a sibling. A fill group has at most 16, 12 or 6 concurrent lines on
+the VM, solo i9 or paired i9 respectively. Charge one excess latency over
+L1 per group, divided by the instruction count. The retained counts also
+permit the counterfactual of one wave per miss. Grouping is an estimate
+of overlap, not a measured dependence graph of cache misses.
+
+For a measured hot service C in VM cycles and projected per-instruction
+costs P, the target price of component j is
+
+    C × P(target, j) / sum(P(VM, k) for every component k).
+
+On the VM the components sum to exactly C. This avoids charging both the
+observed service and a full analytical CPI. For a service without a suitable
+symbol use the explicit source proxy in transfer.py or preserve solo cycles
+and share issue bandwidth equally. In particular the window, initialization,
+refill, CRC and concatenation primitives are cycle-neutral on transfer.
+The first-pass price of a retained direct suffix is separated from the
+prefix using its own feature terms and CPU profile.
+
+At n active workers on 10 physical cores, assume spreading. The fraction
+sharing a core is clamp(2(n−10)/n, 0, 1). If a solo thread needs S slots per
+instruction on the limiting shared resource over a duration C, the occupancy
+is u = S/C. Two independent occupancies collide for u² of the slots. Bound
+the paired duration below by 2S and by the width-two computation. Add the
+incremental private-cache cost of the paired simulation. The collision rule,
+placement assumption and narrower buffer model are structural estimates.
+Guest twin controls do not identify physical hyperthreading.
+
+The event loop recomputes the active clock, occupancy and service demand after
+every arrival and completion. For the i9, interpolate unloaded-to-loaded LLC
+latency against outstanding-lines / measured-latency up to peak service.
+Apply only the additional wait to uncovered LLC waves. Use the lines-per-ns
+maximum as a separate ceiling. For irregular DRAM demand, interpolate the
+pointer-chase bandwidth at the estimated number of independent chains per
+worker. For streaming traffic, normalized capacity consumed is read bytes /
+read GB/s + logical write bytes / write GB/s, in ns. The ordinary-write
+primitive already includes the cost of acquiring lines for writing. Weight
+first writes by the independent fresh/populated traffic ratio. Apply each
+roof using max-min bandwidth sharing. Compute-limited tasks release unused
+capacity to their peers. The roofs can overlap CPU and page service and
+one another.
+
+The footprint estimate includes the padded source payload, active rings,
+word or token storage, output, saved history and retained tail backing.
+A fresh barrier holds all intermediates. For reused slots use per-slot
+high-water marks. Estimate the displaced fraction by max(0, 1 − LLC/footprint).
+This uniform-reference approximation does not resolve exact LRU order or
+which NUMA page was obtained. Add the retained input's cold fraction, real
+initialized word lengths, compact-token traffic, replay zero-fill and writes.
+Expected distinct history lines under uniform sampling are
+512 × (1 − (511/512)^cross). No history byte is a second unit of decoded
+output. This calculation is a traffic budget, not claimed PMU counts.
+
+## Wall time, buffers and first touch
+
+A phase launches workers with separate issue, readiness and join costs.
+The caller can become available before all worker entry points have run.
+Each task has predecessors, priority, thread eligibility and optional
+credits for a token or output slot. P1 returns its credit at replay completion,
+and the writer returns an output credit on ordered retirement. The event
+loop runs to the next worker arrival or first completion and preserves each
+job's unfinished fraction. Serial window commits, barriers, idle wakeups,
+broadcast demand and cache-line transfers are priced independently.
+A worker parked longer than the measured wake latency pays it on redispatch.
+The broadcast surcharge spreads excess measured CPU service over sleepers.
+Full lock convoying, kernel scheduling tails and adaptive placement remain
+unmodeled.
+
+| Path | Scope and dependency structure |
+|---|---|
+| W3 M0 | Search, then two parallel passes separated by the serial history chain. Streaming repeats the barrier per batch of t+2. |
+| W3 M1 | Dry first pass, history resolution and a second decode. Streaming batches the latter two. |
+| W3 M3a | Streaming uses t workers and a caller writer. Commit precedes replay. Fresh retains both pass barriers. |
+| W5 high | Caller also decodes. All streaming chunks can produce tokens, with direct suffix work after marker extinction. The explicit fresh ablation disables extinction. The W5 selector retains W3 on high-thread fresh calls. |
+| W6 | The streaming scope covers header stripes, block search, direct C0 on the caller and bounded replay. Retire surplus finder workers. Fresh uses W3 tokens with a parallel header and the stored-first finder. |
+| Direct and split | Select by the frozen bypasses. Split overlaps prefix decode with a search and two serial tail parses, then overlaps the two replays. Stream retains a worker across superchunks. |
+| BCE and master | Separate checksum after direct byte decode. |
+
+Rings are priced by element count and element size. In particular the W5
+allocation with the R192K label has 196,608 **u16 elements** plus slack.
+W6 uses 98,304 u16 elements. A pooled output cleared by its writer needs
+a zero refill on subsequent resize. A retained, already-long M0 output does
+not. The byte-counting sink has no payload copy cost.
+
+For new backing, take the differential between first and populated writes.
+Charge the page to the chunk containing its first byte. Round a THP mapping
+up to 2 MiB, following the aligned allocator. Failed promotion, overlapping
+first faults from different workers and partial shootdowns are uncertainties.
+Token and word vector lifetimes supply auxiliary page counts and release
+costs. Auxiliary teardown is inside the API. The observed boundary called
+drop is **API plus output release**, using a separate per-byte price.
+The THP and teardown transfer from the guest is provisional.
+
+The critical-stage and critical-mechanism tables are two partitions of the
+same realized wall. Walk backward from completion via the event that
+made each dispatched job runnable. Sum the uncovered launch and join time
+and the elapsed intervals on that chain. Assert that each partition adds
+back to the wall. Report the dependency-only DAG bound at solo turbo and
+the sum of hot work separately. A removal experiment reruns scheduling,
+so marginal savings are not additive.

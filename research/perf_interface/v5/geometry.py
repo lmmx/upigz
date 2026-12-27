@@ -50,7 +50,9 @@ def load(path):
 def features(evidence=EVIDENCE):
     """Join additional untimed counters. Keep calibration data out of this path."""
     from .detail import annotate, load_tiers
+    from .discard import annotate as discarded
     observations = load(evidence / "geometry.jsonl")
+    discarded(observations, evidence / "discard.json")
     names = {name for name, _, _ in observations}
     m = manifest()
     need(all(m[name]["split"] != "calibration" for name in names), "calibration name in grid")
