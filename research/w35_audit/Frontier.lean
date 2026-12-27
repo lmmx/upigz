@@ -466,6 +466,19 @@ theorem reset_separates :
   rw [decodeStreamCompositional_eq_rfc1952]
   decide +kernel
 
+open Upigz.BackwardPhi Upigz.CheckpointEncoder
+
+/-- Force the second 4 KiB checkpoint, then follow a distance-one
+    reference back across it. One initial marker keeps evaluation small. -/
+theorem cross_checkpoint :
+    let xs : Symbols := [.literal 65] ++ List.replicate 16 (.reference 258 1) ++
+      [.reference 3 1]
+    let tbl := encodeCheckpoints4K 1 xs
+    tbl.checkpoints = [⟨0,1⟩, ⟨17,4130⟩] ∧
+    selectCheckpoint 1 tbl.checkpoints 4132 = ⟨17,4130⟩ ∧
+    traceBackCheckedWithCheckpoints (initWindow 1) tbl 4132 = some (.byte 65) ∧
+    traceBackCheckedWithCheckpoints (initWindow 1) tbl 4133 = none := by decide +kernel
+
 end W35Audit
 #print axioms W35Audit.typed_terminal
 
