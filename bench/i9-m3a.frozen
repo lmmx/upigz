@@ -5,8 +5,8 @@
 # the same commit as w3.
 # machinery: what bench/i9-m3a-digest.sh prints for the recipe, machinery, plan and registration.
 status draft
-repaired 7c4761334992030e5554e3ebc23246fcbad9a1ac
+repaired 4af5749488968dac4521e632793467a3e5f2915f
 w3 8214dcd680ab678a146ca40c05cb01e6cdfd2cc3
 cargo 1854a3f087a94d3d653b4b6e5c832e899b262079
 toolchain 2531363066597da03db142233145f41d1ce1d143
-machinery 0c7de0c46b0b58b88c1db21e4bed6fb5a99a025253836dc76217c609aadc2754
+machinery e56504465c3c4afe1ac654f512748172a4497a7294132db9470ed6f71e139bcc
