@@ -159,7 +159,7 @@ def make_synthetic_corpora(tmpdir: Path) -> list[tuple[str, Path, int]]:
     buf = bytearray()
     with dyn_p.open("wb") as f:
         comp = zlib.compressobj(level=6, wbits=16 + 15)
-        for i in range(1_100_000):
+        for i in range(1_300_000):
             w = words[rng.randrange(256)]
             if i % 5 == 0:
                 buf.extend(f'{{"id":{i},"k":"{w}","x":{rng.getrandbits(24):06x}}}\n'.encode())
@@ -212,7 +212,10 @@ def run_cachegrind(args: list[str], ll_spec: str) -> tuple[dict, dict]:
             f"--cachegrind-out-file={cg_out}",
             str(BIN),
         ] + args
-        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
+        try:
+            p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True, timeout=60)
+        except subprocess.TimeoutExpired as e:
+            raise RuntimeError(f"CACHEGRIND TIMEOUT (60s): {args}\nstderr={e.stderr}") from e
         cg = {}
         with cg_out.open() as f:
             for line in f:
@@ -241,10 +244,25 @@ def run_cg_pair(job: tuple[str, Path, int, str, str, int]) -> dict:
 
 
 def run_wait4(args: list[str]) -> dict:
+    import threading
     t0 = time.perf_counter_ns()
     p = subprocess.Popen([str(BIN)] + args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    _, status, rusage = os.wait4(p.pid, 0)
+    timed_out = threading.Event()
+    def _kill():
+        timed_out.set()
+        try:
+            p.kill()
+        except OSError:
+            pass
+    timer = threading.Timer(30.0, _kill)
+    timer.start()
+    try:
+        _, status, rusage = os.wait4(p.pid, 0)
+    finally:
+        timer.cancel()
     t1 = time.perf_counter_ns()
+    if timed_out.is_set():
+        raise RuntimeError(f"WAIT4 TIMEOUT (30s): {args}")
     out, err = p.communicate()
     if status != 0:
         raise RuntimeError(f"cmd failed ({status}): {args}\n{err}")
@@ -368,8 +386,8 @@ def main() -> None:
             for fut in as_completed(futs_cg):
                 cg_rows.append(fut.result())
                 done_cg += 1
-                if done_cg % 25 == 0 or done_cg == len(cg_jobs):
-                    print(f"  CG progress: {done_cg}/{len(cg_jobs)} ({time.perf_counter() - t_all:.1f}s)")
+                if done_cg % 10 == 0 or done_cg == len(cg_jobs):
+                    print(f"  CG progress: {done_cg}/{len(cg_jobs)} ({time.perf_counter() - t_all:.1f}s)", flush=True)
             for fut, j in futs_par.items():
                 cg20m, st = fut.result()
                 parity_rows.append({

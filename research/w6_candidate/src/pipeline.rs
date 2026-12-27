@@ -199,8 +199,7 @@ struct PoolJob {
     shared: Arc<Mutex<StreamState>>,
     worker_cv: Arc<Condvar>,
     writer_cv: Arc<Condvar>,
-    remaining: Arc<AtomicUsize>,
-    done_cv: Arc<Condvar>,
+    done: Arc<(Mutex<usize>, Condvar)>,
 }
 
 struct PoolShared {
@@ -253,8 +252,7 @@ impl PersistentPool {
                                         shared: Arc::clone(&j.shared),
                                         worker_cv: Arc::clone(&j.worker_cv),
                                         writer_cv: Arc::clone(&j.writer_cv),
-                                        remaining: Arc::clone(&j.remaining),
-                                        done_cv: Arc::clone(&j.done_cv),
+                                        done: Arc::clone(&j.done),
                                     };
                                 }
                             }
@@ -279,9 +277,13 @@ impl PersistentPool {
                         let mut st = job.shared.lock().unwrap();
                         st.worker_us.push(elapsed);
                     }
-                    if job.remaining.fetch_sub(1, Ordering::AcqRel) == 1 {
-                        let _g = job.shared.lock().unwrap();
-                        job.done_cv.notify_one();
+                    let done = Arc::clone(&job.done);
+                    drop(job);
+                    let (dlk, dcv) = &*done;
+                    let mut rem = dlk.lock().unwrap();
+                    *rem -= 1;
+                    if *rem == 0 {
+                        dcv.notify_one();
                     }
                 }
             }));
@@ -475,11 +477,13 @@ fn pipe_all_done(st: &StreamState, cap: usize) -> bool {
 fn count_runnable_worker_tasks(st: &StreamState, cap: usize) -> usize {
     let mut avail_replay = 0usize;
     let out_avail = st.free_out_pool.len();
-    for r in &st.replay_queue {
-        if r.seq < st.next_write_seq + cap as u64 {
-            avail_replay += 1;
-            if avail_replay >= out_avail {
-                break;
+    if out_avail > 0 {
+        for r in &st.replay_queue {
+            if r.seq < st.next_write_seq + cap as u64 {
+                avail_replay += 1;
+                if avail_replay >= out_avail {
+                    break;
+                }
             }
         }
     }
@@ -515,7 +519,7 @@ fn signal_state_change(
     }
     // Compute runnable worker tasks before waking writer_cv so core 0 steals overflow work.
     let mut need = count_runnable_worker_tasks(st, cap);
-    if need == 0 {
+    if need == 0 && !st.c0_active {
         if let Some(front) = st.commit_queue.front() {
             if !st.continuing_front && !st.extending_plan && front.done.is_some() {
                 need = 1;
@@ -718,21 +722,24 @@ fn take_next_p1(st: &mut StreamState) -> Option<PipeItem> {
 }
 
 #[inline]
-fn take_next_replay(st: &mut StreamState, cap: usize, preferred_seq: Option<u64>) -> Option<(PipeItem, bool)> {
-    if let Some(pref) = preferred_seq {
-        if pref < st.next_write_seq + cap as u64 && !st.free_out_pool.is_empty() {
-            if let Some(pos) = st.replay_queue.iter().position(|r| r.seq == pref) {
-                let rjob = st.replay_queue.remove(pos).unwrap();
-                let out_buf = st.free_out_pool.pop().unwrap();
-                return Some((PipeItem::Replay(rjob, out_buf), true));
-            }
+fn take_preferred_replay(st: &mut StreamState, cap: usize, pref: u64) -> Option<PipeItem> {
+    if pref < st.next_write_seq + cap as u64 && !st.free_out_pool.is_empty() {
+        if let Some(pos) = st.replay_queue.iter().position(|r| r.seq == pref) {
+            let rjob = st.replay_queue.remove(pos).unwrap();
+            let out_buf = st.free_out_pool.pop().unwrap();
+            return Some(PipeItem::Replay(rjob, out_buf));
         }
     }
+    None
+}
+
+#[inline]
+fn take_next_replay(st: &mut StreamState, cap: usize) -> Option<PipeItem> {
     if let Some(front_r) = st.replay_queue.front() {
         if front_r.seq < st.next_write_seq + cap as u64 {
             if let Some(out_buf) = st.free_out_pool.pop() {
                 let rjob = st.replay_queue.pop_front().unwrap();
-                return Some((PipeItem::Replay(rjob, out_buf), false));
+                return Some(PipeItem::Replay(rjob, out_buf));
             }
         }
     }
@@ -858,7 +865,7 @@ fn worker_loop_body(
                     signal_state_change(&mut st, cfg, cap, worker_cv, writer_cv);
                     break PipeItem::Done;
                 }
-                if let Some((it, _)) = take_next_replay(&mut st, cap, None) {
+                if let Some(it) = take_next_replay(&mut st, cap) {
                     break it;
                 }
                 if let Some(it) = take_next_p1(&mut st) {
@@ -941,7 +948,7 @@ fn worker_loop_body(
                         }
                         DrainAction::None => {
                             if let Some(seq) = mseq {
-                                if let Some((it, true)) = take_next_replay(&mut st, cap, Some(seq)) {
+                                if let Some(it) = take_preferred_replay(&mut st, cap, seq) {
                                     st.affinity_hits += 1;
                                     pending_item = Some(it);
                                 }
@@ -1023,7 +1030,7 @@ fn worker_loop_body(
                         }
                         DrainAction::None => {
                             if let Some(seq) = mseq {
-                                if let Some((it, true)) = take_next_replay(&mut st, cap, Some(seq)) {
+                                if let Some(it) = take_preferred_replay(&mut st, cap, seq) {
                                     st.affinity_hits += 1;
                                     pending_item = Some(it);
                                 }
@@ -1322,7 +1329,7 @@ fn calling_thread_loop<W: Write>(
                         break PipeItem::Write(job);
                     }
                 }
-                if let Some((it, _)) = take_next_replay(&mut st, cap, None) {
+                if let Some(it) = take_next_replay(&mut st, cap) {
                     break it;
                 }
                 if let Some(it) = take_next_p1(&mut st) {
@@ -1436,7 +1443,7 @@ fn calling_thread_loop<W: Write>(
                         }
                         DrainAction::None => {
                             if let Some(seq) = mseq {
-                                if let Some((it, true)) = take_next_replay(&mut st, cap, Some(seq)) {
+                                if let Some(it) = take_preferred_replay(&mut st, cap, seq) {
                                     st.affinity_hits += 1;
                                     pending_item = Some(it);
                                 }
@@ -1518,7 +1525,7 @@ fn calling_thread_loop<W: Write>(
                         }
                         DrainAction::None => {
                             if let Some(seq) = mseq {
-                                if let Some((it, true)) = take_next_replay(&mut st, cap, Some(seq)) {
+                                if let Some(it) = take_preferred_replay(&mut st, cap, seq) {
                                     st.affinity_hits += 1;
                                     pending_item = Some(it);
                                 }
@@ -1717,8 +1724,7 @@ fn decode_stream_w6_impl(
                 .as_ref()
                 .map(|p| p.num_workers)
                 .unwrap_or(0);
-            let remaining = Arc::new(AtomicUsize::new(active_pool_workers));
-            let done_cv = Arc::new(Condvar::new());
+            let done = Arc::new((Mutex::new(active_pool_workers), Condvar::new()));
             if let Some(pool) = scratch.persistent_pool.as_mut() {
                 let arc_in = padded_arc
                     .as_ref()
@@ -1736,8 +1742,7 @@ fn decode_stream_w6_impl(
                     shared: Arc::clone(&shared),
                     worker_cv: Arc::clone(&worker_cv),
                     writer_cv: Arc::clone(&writer_cv),
-                    remaining: Arc::clone(&remaining),
-                    done_cv: Arc::clone(&done_cv),
+                    done: Arc::clone(&done),
                 });
             }
             if cfg.zero_copy_c0 {
@@ -1778,9 +1783,10 @@ fn decode_stream_w6_impl(
                 &writer_cv,
             );
             {
-                let mut g = shared.lock().unwrap();
-                while remaining.load(Ordering::Acquire) > 0 {
-                    g = done_cv.wait(g).unwrap();
+                let (dlk, dcv) = &*done;
+                let mut rem = dlk.lock().unwrap();
+                while *rem > 0 {
+                    rem = dcv.wait(rem).unwrap();
                 }
             }
             if let Some(pool) = scratch.persistent_pool.as_mut() {
