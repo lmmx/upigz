@@ -4,6 +4,19 @@ The [evaluation plan](../V5_PROTOCOL.md) precedes this work. All commands below 
 `research/perf_interface`. They use local Git objects, a disposable build directory and
 a Linux x86-64 analysis VM. No workstation recipe or submission is involved.
 
+## Checking a completed release
+
+Run `OPENBLAS_NUM_THREADS=1 python3 -m v5.verify` with Python 3.12, NumPy
+2.3.5 and SciPy 1.17.0. This checks the seal, regenerates the accounting
+ledgers and repeats both scorer dry runs. It compares every product byte for
+byte in temporary storage. Add `--reprice` to rederive the prices and every
+prediction from the saved calibration and input geometry. Add `--scores`
+to reread the three VM samples and both historical archives and regenerate
+the comparisons and residual tables. Only the latter step requires the
+historical Git objects referenced in [VALIDATION.md](VALIDATION.md).
+The options can be combined. The verifier never launches a decoder, runs
+hardware probes, requests a benchmark or fetches data.
+
 ## Reproducing the independent inputs
 
 The corpus manifest pins both hashes, both sizes, the name and the split. Rebuild with

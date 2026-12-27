@@ -155,6 +155,18 @@ W6 uses 98,304 u16 elements. A pooled output cleared by its writer needs
 a zero refill on subsequent resize. A retained, already-long M0 output does
 not. The byte-counting sink has no payload copy cost.
 
+The W5 low-thread split path used by both W5 and W6 has a single 98,304-word
+token ring. It uses the high-thread W5 token kernels as a service proxy.
+Across streaming superchunks, retain one rolling C0 buffer and separate
+high-water marks for the caller and worker slots. For a fresh split,
+`lowthread/split_direct_2t.rs` creates the output with capacity and then
+resizes it before spawning. The pinned default build has a call to
+`memset` at `0x161996` before the first thread launch. Charge one serial
+refill and all output first writes there. The two decode phases write to
+populated storage. Require the preallocation bound to cover the entire
+output on this grid. Base-page counts and release prices use payload bytes,
+ignoring allocator alignment and the 322-byte copy margin.
+
 For new backing, take the differential between first and populated writes.
 Charge a 4 KiB page to the chunk containing its first byte. For THP, round
 the mapping up to 2 MiB, following the aligned allocator. Split each job's

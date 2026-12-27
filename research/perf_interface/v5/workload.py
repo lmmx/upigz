@@ -117,6 +117,8 @@ class Builder(Stages):
         # Core 0 decodes through S1. Core 1 searches, then parses [S1,mid) and
         # [mid,end) in sequence. During replay Core 1 resolves W(mid) while
         # Core 0 replays the first portion. The stream worker survives superchunks.
+        if self.cell.fresh:
+            self.split_zero()
         self.lut()
         count = len(self.o["splits"])
         need(len(self.scans) == count and self.n == 3*count, "unsupported retry or single-tail split")

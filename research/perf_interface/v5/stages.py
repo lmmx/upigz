@@ -43,6 +43,9 @@ class Stages:
         self.m, self.s = context.m, context.s
         self.arm = arm = cell.path(observation["gz"])
         self.k = tag(arm, cell.stream)
+        # The low-thread token worker owns one 98,304-word ring. Its stream
+        # uses a different layout from the high-thread W5 service proxy.
+        self.ring = 192*K if arm == SPLIT else RINGS.get(self.k, 0)
         self.chunks = observation["chunks"]
         self.n = len(self.chunks)
         self.scans = observation["scans"]
@@ -79,19 +82,22 @@ class Stages:
         if self.arm in (BCE, MASTER):
             return self.miss(footprint+self.o["raw"])
         k = self.k
-        footprint += RINGS[k]*self.active
+        footprint += self.ring*(1 if self.arm == SPLIT else self.active)
         # Recycled vectors track the largest size previously used in each slot.
         # A fresh call retains all chunk results for the replay barrier.
         slots = self.n if self.cell.fresh else min(self.cap, self.n)
         if self.arm == SPLIT:
-            slots = min(2, self.n)
+            slots = 2
+            if self.cell.stream:
+                footprint += ROLL  # one retained C0 buffer across all superchunks
         peaks = [0] * slots
         for i, c in enumerate(self.chunks):
             if self.arm == W6 and self.cell.stream and i == 0:
                 footprint += ROLL
                 continue
             if self.arm == SPLIT and i % 3 == 0:
-                footprint += ROLL if self.cell.stream else c["raw"]
+                if self.cell.fresh:
+                    footprint += c["raw"]
                 continue
             if k == "m0":
                 size = c["m0_init"] + c["raw"] + 3*W
@@ -99,8 +105,12 @@ class Stages:
                 size = c["raw"] + 3*W
             else:
                 t = c[TOKENS[k]]
-                size = token_bytes(t)+t["raw"]+t.get("tail_alloc", 0)+3*W
-            peaks[i % slots] = max(peaks[i % slots], size)
+                output = c["raw"] if self.cell.fresh else t["raw"]
+                size = token_bytes(t)+output+t.get("tail_alloc", 0)+3*W
+            # The same prefix slot always belongs to the caller. The other
+            # is retained by the worker, independent of superchunk parity.
+            slot = i % 3 - 1 if self.arm == SPLIT else i % slots
+            peaks[slot] = max(peaks[slot], size)
         footprint += sum(peaks)
         self.plan.metadata["live_bytes"] = footprint
         return self.miss(footprint)
@@ -117,12 +127,29 @@ class Stages:
         w.cold += count
         w.write += count
 
+    def refill(self, w, n):
+        x = dict(raw_byte=n, invocation=1, beyond_l2=max(0, n-1024*K), beyond_4m=max(0, n-4096*K))
+        w.add("refill", dots(x, self.book["refill"]))
+
+    def split_zero(self):
+        """Vec::with_capacity + resize is a serial memset before the first split scope."""
+        n = self.plan.output
+        need(self.arm == SPLIT and self.cell.fresh and not self.cell.thp, "wrong split backing")
+        need(64*K <= n <= min(512*1024*K, self.o["gz"]*32), "preallocation cannot cover the output")
+        w = Work("split_zero", write=n, cold=n, small=pages(0, n, PAGE))
+        self.refill(w, n)
+        self.pages["output"] += w.small
+        self.plan.serial(w)
+
     def output(self, w, i, size, passes=1):
         c = self.chunks[i]
         if self.cell.stream:
             w.write += size*passes*self.spill
             return
         need(size == c["raw"], "fresh output must cover a complete chunk")
+        if self.arm == SPLIT:
+            w.write += size*self.spill  # already zeroed, no second page installation
+            return
         unit = HUGE_PAGE if self.cell.thp else PAGE
         page_count = pages(c["offset"], size, unit)
         if self.cell.thp:
@@ -187,7 +214,7 @@ class Stages:
             cost = max(0., cost-suffix)
         w.add(k+"_p1", cost)
         if starter and (self.cell.fresh or k == "m1"):
-            self.auxiliary(w, RINGS[k])
+            self.auxiliary(w, self.ring)
         if k == "m0":
             # seed_markers clears, then run<u16> grows the initialized length.
             size = c["m0_init"]
@@ -270,9 +297,7 @@ class Stages:
             w.add(k+"_replay", self.cost(k+"_replay", i))
             if self.cell.stream and n and self.arm != SPLIT:
                 # Writer clears these pooled vectors. Resize zeros exactly the replay prefix.
-                w.add("refill", dots({"raw_byte": n, "invocation": 1,
-                                      "beyond_l2": max(0, n-1024*K), "beyond_4m": max(0, n-4096*K)},
-                                     self.book["refill"]))
+                self.refill(w, n)
                 self.output(w, i, n, passes=2)
             else:
                 self.output(w, i, c["raw"] if self.cell.fresh else n)

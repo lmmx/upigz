@@ -9,7 +9,7 @@ from .geometry import features
 from .inputs import manifest
 from .machine import HUGE_PAGE, PAGE, machines, probes
 from .services import CAL, fit
-from .stages import RINGS, pages
+from .stages import RINGS, ROLL, W, pages, token_bytes
 from .transfer import PROXY, UNTRACED, none_profile
 from .workload import build
 
@@ -83,6 +83,27 @@ class BuilderTests(unittest.TestCase):
             self.assertEqual(sum(x.name == "replay" for x in s.phases), k)
         self.assertFalse(any(x.spawn for x in self.make(M0, 1).phases))
         self.assertEqual(sum(x.spawn for x in self.make(M3, 1).phases), 1)
+
+    def test_split_first_write_and_reuse(self):
+        for d in (W6, W5, SPLIT):
+            p = self.make(d, t=2, boundary=CALL)
+            self.assertEqual(p.route, SPLIT)
+            first = p.phases[0].items[0].work
+            self.assertEqual((first.label, first.cold, first.write), ("split_zero", p.output, p.output))
+            self.assertEqual(first.small, pages(0, p.output, PAGE))
+            self.assertEqual(first.hot[0][0], "refill")
+            self.assertFalse(any(x.work.small for phase in p.phases[1:] for x in phase.items))
+            self.assertEqual(self.ctx.run(p, True)["totals"]["small_output_pages"], first.small)
+        # A single rolling buffer and a single low-thread ring are retained.
+        plan = self.make(SPLIT, t=2, name="wd-256")
+        o = self.observations["wd-256", "split", 8*1024*1024]
+        self.assertGreater(len(o["splits"]), 1)
+        expected = o["gz"]+ROLL+192*1024
+        for side in (1, 2):
+            tokens = [c["ht5"] for c in o["chunks"][side::3]]
+            expected += max(token_bytes(t)+t["raw"]+t.get("tail_alloc", 0)+3*W for t in tokens)
+        self.assertEqual(plan.metadata["live_bytes"], expected)
+        self.assertFalse(any(x.work.small for phase in plan.phases for x in phase.items))
 
     def test_selection(self):
         for arm in (W5, W6):
