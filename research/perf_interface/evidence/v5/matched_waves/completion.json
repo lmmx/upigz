@@ -1,0 +1,19 @@
+{
+  "measurement_ns": 475533443610,
+  "sha256": {
+    "exact.jsonl": "72c959420673427d862950a4aadbeb8ce3928a118a4d826f6f6975b13d80f80e",
+    "experiment.json": "6bdfdb39b4e1a34c14b63c46a10b74e90c99040ad1c77695f358c13e5259f2e1",
+    "trials.jsonl": "aca4ef0226de7256453cee1dca8ad71a945683347ed32363d59721a93bfd3ac8"
+  },
+  "usage": {
+    "burst_usec": 0,
+    "nice_usec": 0,
+    "nr_bursts": 0,
+    "nr_periods": 4755,
+    "nr_throttled": 82,
+    "system_usec": 100229564,
+    "throttled_usec": 280007,
+    "usage_usec": 1008485358,
+    "user_usec": 908255794
+  }
+}
