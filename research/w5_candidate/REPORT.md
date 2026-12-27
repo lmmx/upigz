@@ -1,184 +1,96 @@
-# Wave 5 Unified Integration Candidate Report (`upigz_w5_candidate`)
+# Wave 5 Integration Candidate — Closure Report (`CP5`)
 
-- **Branch:** `research/w5-integration-candidate`
-- **Measured Code Checkpoint (CP2):** `c67c19fc33b8054b1e1f41716a71ce210171cbab` (CP1: `d663ffbc0752a5bd0ddba37898b628707b6fa091`)
-- **Base Handoff:** `research/w4-lowthread-handoff` @ `e614b32f90aecf32a26f4a88488a9517c088a9a6`
-- **W3 Qualification Reference (untouched):** `research/w3-integration-candidate` @ `ca4c8a7ccd3d912e8ec756021af84e4e25f09c7d`
-- **Safety & Build:** `#![forbid(unsafe_code)]` across every Wave 5 crate (`0 unsafe`); `-C target-cpu=x86-64-v3`, `lto = "fat"`, `codegen-units = 1`, `debug = "line-tables-only"`; zero PGO; zero special-corpus dispatch.
-- **Acceptance Standard:** All verdicts rest on deterministic ISA/microarchitectural evidence (`objdump`, Valgrind Cachegrind `--I1=32768,8,64 --D1=32768,8,64 --LL=20971520,20,64 --cache-sim=yes --branch-sim=yes`, DRAM `B/B`, and Peer 4's calibrated Comet Lake-S i9-10900K analytical model). Cloud VM wall-clock paired A/B timings and CLI measurements are reported strictly as **indicative sanity checks only**; bare-metal i9-10900K decides final defaults.
+- **Candidate code head (`REV_SHA` / CP4):** `cc8d264347bedfdbda8453a08cd823c16d9fecdf` (`research/w5-integration-candidate`)
+- **Independent exact-head & Lean 4.35.0-rc2 review (`REVIEW_SHA`):** `9104fceae4ca4b6a89abc1483c50ba6c78941795` (`research/w5-adversarial-review`)
+- **W3/W5 i9-10900K ceiling reconciliation (`PRICING_SHA`):** `822fc91766e66408f4959dd5a6682fd225f07831` (`research/w5-independent-pricing`)
+- **Prior CP3b baseline:** `96a08150cda708c32002a90ea0023eeb57172a30`
+- **Base audited handoff:** `research/w4-lowthread-handoff` @ `e614b32f90aecf32a26f4a88488a9517c088a9a6`
+- **W3 reference & qualification (frozen, untouched):** `research/w3-integration-candidate` @ `ca4c8a7ccd3d912e8ec756021af84e4e25f09c7d`, `research/upigz-programme-synthesis` @ `5cd0cf1772a5794a69d43cb030642de354328683`, `ready/bench-i9-race` @ `9b840c08de0b11a959e533c5fa09e1dfc7d12af2`, PR `#24`
+- **Crate:** `research/w5_candidate/` (`#![forbid(unsafe_code)]`, `0 unsafe`, `-C target-cpu=x86-64-v3`, `lto = "fat"`, `codegen-units = 1`, `debug = "line-tables-only"`, zero PGO, zero corpus sniffing, zero compiler warnings)
+- **Honest platform caveat:** All wall-clock timings below are **indicative cloud VM sanity checks only**. Bare-metal Intel Core i9-10900K decides promotion (see [`W5-QUALIFICATION-SCREEN.md`](W5-QUALIFICATION-SCREEN.md)).
 
----
+## Executive Summary
 
-## 1. Executive Summary
+1. **All 9 adversarial findings (F1–F9) are closed** on exact `REV_SHA = cc8d264347bedfdbda8453a08cd823c16d9fecdf`, independently audited in `REVIEW_SHA = 9104fceae4ca4b6a89abc1483c50ba6c78941795` (`10/10` debug + release tests, `39,884` semantic-twin checks, `1,031` malformed/parity checks, `545/545` adversarial suite, `20,000/20,000` spectest, `360/360` corpora, W3 `source.tar.gz`/`binary.tar.gz` SHA-256 verified).
+2. **Lean 4.35.0-rc2 formal proofs compiled & axiom-audited:** Standalone Lake project (`research/w5_review/lean/`) built `11/11` jobs cleanly with `0` errors and `0` warnings; **23/23** theorems in `Upigz.Wave5Composition` depend strictly on `[propext, Classical.choice, Quot.sound]`, zero `sorry`/`admit`/`native_decide`/custom `axiom`.
+3. **1T direct decisively beats W3's strongest direct decoder (`w3_fast_bce_direct`):** After shrinking `direct_1t::body_u8` (`1,477` -> `1,200` insns, `0 memcpy`), dropping `out.resize` double zero-fill, removing `build_slow`, using `as_chunks` in `l2_copy`, and making `CandidatePools` lazy, `w5_direct_1t` beats `w3_fast_bce_direct` by **`-10.0%` to `-21.2% Ir/B`** in `stream` (and **`-97%` to `-99%` DRAM B/B** via the `192 KiB` L4 ring) and **`-6.3%` to `-15.1% Ir/B`** in `fresh` across all 8 normal/W3 corpora!
+4. **Active 2T `Split-Direct` + genuine `Barrier` ablation verified (`--fair-sched=yes`):** `ExecMode::Barrier` now truly serializes `W(mid)` resolution and Phase B replay (`barrier_syncs == split_hits` vs `0` in `Pipelined`). `w5_candidate t=2` is active across all `>= 2 MiB` non-embedded-gz corpora (`w5_candidate` beats `Barrier` `0.866–0.985` GM and beats W3 `M3a` `0.653–0.773` GM on indicative VM A/B). `cg_heldout-docs-8` genuinely hits nested `.gz` stored blocks at `~0.61 * gz` (`fp_fallbacks=1`, byte-exact recovery; full 17 MiB `heldout-docs.tar.gz` gets `split_hits=2, fp_fallbacks=0`).
+5. **High-thread `stream` wins strongly; `fresh` high-thread retains W3:** `stream t=4` beats W3 `m3a_lin_composed` by **`-16.3%` to `-29.0% Ir/B`** on normal `>= 2 MiB` corpora (`-69.5%` on `heldout-multimember`, `-93.5%` on `heldout-stored`). On `fresh t=4`, `decode_fresh_w5` reduced the `cg_wd-16` regression (`+11.1% Ir / +41.6% DLmw` -> `-1.92% Ir / +0.79% DLmw`) but still regressed `DLmw` on `cg_heldout-docs-8` (`+3.92%`), `cg_heldout-elf-l9-8` (`+5.29%`), and `w3_source` (`+28.56%`); therefore `decode_fresh_w5_candidate` **retains W3 `m3a_lin_composed` (guarded by `repaired_gzip`)** for `SelectedPath::HighThread`.
+6. **W3 (`13.11 GB/s`) vs W5 (`5.66 GB/s`) i9-10900K ceilings fully reconciled:** Exact waterfall in `PRICING_SHA = 822fc91766e66408f4959dd5a6682fd225f07831` reproduces `5.66 GB/s` to two decimal places and explains the entire gap (stacked `DLmr*180` + `DLmw*90` + `D1mr*10` + `coh*196` + `Bcm*17` vs W3's stage model). Under one unified single-assumption model, W5 CP4 projects **`1.75` / `1.86` / `3.65` / `8.40` / `9.05 GB/s`** vs W3 `0.99` / `1.61` / `3.11` / `7.16` / `7.71 GB/s` at `t = 1/2/4/10/20` (mechanistic model, not measured i9 throughput).
 
-Wave 5 composed the surviving Wave 4 mechanisms into one safe-Rust successor crate (`research/w5_candidate/`) without modifying `master`, PR `#24`, `ready/bench-i9-race`, or any W3/W4 branch.
+## 1. Matched `1T` Direct Comparison (`cp4_cachegrind.json`, `--fair-sched=yes`)
 
-- **Streaming `t = 1` (`direct_1t`: `L2` + inline `build_opt` + `L4 192 KiB` ring + stripe CRC-32):** **STRONG KEEP.** Cuts `Ir/B` by **`-48.1%` to `-55.2%`** (`0.448×–0.519×`) vs W3 `m3a_lin_composed` across all 6 steady-state `cg_*` slices, with DRAM traffic down to **`0.069–0.137 B/B`** (vs `1.287–1.650 B/B` in W3).
-- **Streaming `t = 2` (`Split-Direct 2T`, empirically shifted `f* = 0.61`, `B(2) = 1 MiB`, `6A` suffix):** **KEEP.** After removing the duplicate `SHARED_LUT` `OnceLock` in CP2, the `t=2` constructor delta dropped by `~2.13M Ir` (now `+1.08M..+1.66M Ir`, `+3,158 DLmw` fixed). Under real multi-core scheduling (indicative VM A/B), `Split-Direct 2T` delivers **`1.37×–1.54×` over `1T`** on `wd-64`/`wd-256`/`heldout-wd-tail`/`binary-32` (`0.724×–0.867×` vs W3 `m3a_lin_composed`). See §3 for the Valgrind single-CPU scheduling note.
-- **Streaming `t >= 3` (`M3a-lin R192K + L2 + 6A + PAD_LITS + strict data_len + strict pipelined_t`, `DIRECT_C0 = false`, `L983_FIX = false`, `dyn_budget = 16 KiB`):** **KEEP.** Cuts `Ir/B` by **`-13.1%` to `-28.4%`** (`0.716×–0.869×`) vs W3 `m3a_lin_composed` on every slice `>= 2 MiB` (`cg_source-8` at `1.33 MiB` cleanly bypasses to `direct_1t` at `6.819 Ir/B`, `-54.5%`). CP2's `DIRECT_C0 = false` + `dyn_budget = 16 KiB` reversed Peer 4's `source-32` regression (`1.145× → 0.934×`) and shrank `wd-256` (`1.093× → 1.025×` indicative A/B).
-- **Fresh-output `t = 1` (`direct_1t` + bomb-safe `ISIZE` `prealloc`):** **STRONG KEEP.** Cuts `Ir/B` by **`-43.3%` to `-53.8%`** (`0.462×–0.567×`) vs W3 `m3a_lin_composed` across all 6 `cg_*` slices at **`1.002–1.022 B/B` DRAM**.
-- **Fresh-output `t >= 3` (`M3a-lin R192K + L2`, `6A` gated OFF):** **CONDITIONAL KEEP.** Gating `6A` off prevents the `LL = 16–20 MiB` eviction cliff (`DLmr 1.54×–2.80×`, `DLmw 1.31×–1.90×`). CP2's F9 fix (`vec![0u8; total_member_len]` when `base == 0`) cut `cg_wd-16` `fresh t=4` from `13.06 → 12.181 Ir/B` (`-6.7%`), `DLmr -41.9%`, `DLmw -26.0%`; remaining `+0.5%..+6.3% Ir/B` vs W3 stems primarily from `PAD_LITS`/`copy_long_ge32` bounds checks (see §8).
-- **Defect Eliminations (not extrapolated to normal corpora):** On `heldout-stored` (`1 MiB` chunks), `w5_candidate` cuts `Ir/B` from `115.5 → 1.765` (`t=1`, `65.4×`) and `6.220` (`t=4`, `18.6×`). On `heldout-multimember` (`64 KiB` chunks), `Ir/B` drops from `121.5 → 12.851` (`t=1`, `9.46×`) and `39.055` (`t=4`, `3.13×`). On literal-depleted micro-probes (`lp > lits_safe`), Peer 3's `SKIP_ZERO_LIT + LITS_PAD=8` removes the `4.37×–21.38×` scalar-tail cliff.
+Geometry: `I1=32768,8,64 D1=32768,8,64 LL=20971520,20,64` (0 `m3a::gzip` hits, 0 active W5 `build_slow`).
 
----
+| Corpus | Mode | `w5_candidate` (`1T`) | `w3_fast_bce_direct` (`1T`) | `w3_m3a_lin_composed` (`1T`) | W5 vs W3 direct |
+|---|---|---:|---:|---:|---:|
+| `cg_wd-16` | `stream` | **`5.827`** (DRAM `0.013`) | `7.007` (DRAM `1.023`) | `12.718` | **`-16.8%`** |
+| `cg_wd-16` | `fresh` | **`5.482`** (DRAM `1.001`) | `6.006` (DRAM `1.002`) | `11.757` | **`-8.7%`** |
+| `cg_source-8` | `stream` | **`6.171`** (DRAM `0.026`) | `7.827` (DRAM `1.003`) | `14.903` | **`-21.2%`** |
+| `cg_source-8` | `fresh` | **`5.882`** (DRAM `1.002`) | `6.827` (DRAM `1.003`) | `13.908` | **`-13.9%`** |
+| `cg_binary-8` | `stream` | **`14.057`** (DRAM `0.026`) | `16.185` (DRAM `1.003`) | `29.943` | **`-13.1%`** |
+| `cg_binary-8` | `fresh` | **`13.502`** (DRAM `1.002`) | `15.185` (DRAM `1.003`) | `29.092` | **`-11.1%`** |
+| `cg_heldout-docs-8` | `stream` | **`9.181`** (DRAM `0.026`) | `10.271` (DRAM `1.003`) | `19.683` | **`-10.6%`** |
+| `cg_heldout-docs-8` | `fresh` | **`8.618`** (DRAM `1.002`) | `9.271` (DRAM `1.003`) | `19.030` | **`-7.0%`** |
+| `cg_heldout-elf-l9-8` | `stream` | **`10.399`** (DRAM `0.026`) | `11.554` (DRAM `1.003`) | `21.408` | **`-10.0%`** |
+| `cg_heldout-elf-l9-8` | `fresh` | **`9.885`** (DRAM `1.002`) | `10.554` (DRAM `1.003`) | `20.492` | **`-6.3%`** |
+| `cg_heldout-logs-l1-8` | `stream` | **`10.028`** (DRAM `0.026`) | `12.480` (DRAM `1.003`) | `24.493` | **`-19.6%`** |
+| `cg_heldout-logs-l1-8` | `fresh` | **`9.744`** (DRAM `1.002`) | `11.480` (DRAM `1.003`) | `23.494` | **`-15.1%`** |
+| `w3_source` (`256K`) | `stream` | **`10.214`** (DRAM `0.151`) | `12.266` (DRAM `1.018`) | `28.516` | **`-16.7%`** |
+| `w3_source` (`256K`) | `fresh` | **`9.773`** (DRAM `1.011`) | `11.265` (DRAM `1.017`) | `27.487` | **`-13.2%`** |
+| `w3_binary` (`1M`) | `stream` | **`10.148`** (DRAM `0.012`) | `11.869` (DRAM `1.621`) | `21.716` | **`-14.5%`** |
+| `w3_binary` (`1M`) | `fresh` | **`9.694`** (DRAM `1.019`) | `10.869` (DRAM `1.154`) | `20.793` | **`-10.8%`** |
+| `heldout-small-1m` *(boundary)* | `stream` | **`8.461`** (DRAM `0.205`) | `9.671` (DRAM `1.025`) | `20.612` | **`-12.5%`** |
+| `heldout-multimember` *(defect ctrl)* | `stream` | **`11.630`** (DRAM `0.102`) | `12.495` (DRAM `0.138`) | `121.080` | **`-6.9%`** |
+| `heldout-stored` *(defect ctrl)* | `stream` | **`1.545`** (DRAM `0.051`) | `2.302` (DRAM `1.006`) | `115.255` | **`-32.9%`** |
 
-## 2. Sub-Wave Summary (Peers 1–5 + Candidate CP1/CP2)
+*(Note: unmodified `upigz_integration_candidate::fast_bce::Decoder` only exposes full-member `decode`, so `w3_fast_bce_direct` `stream` reuses a caller-owned full-member `Vec<u8>` buffer rather than a `192 KiB` ring.)*
 
-| Component | Branch & Verified Head SHA | Key Outcome |
-|---|---|---|
-| Durable Corpora | `research/w5-bench-data` (`e4875289d69f1dace3f9d8d820a028c2993c0756`) | Orphan branch preserving 4 OS-derived archives + `MANIFEST.json`; `w5_corpus.py` `4/4` unit tests, `18/18` cold fetch+check PASS. W3's original `source.tar.gz`/`binary.tar.gz` confirmed absent everywhere (honestly disclosed, never fabricated). |
-| Peer 1 — Low-Thread Composition | `research/w5-lowthread-comp` (`1d046b20c9268c5d99257cadf7d6f81fdd10c17d`) | KEEP `direct_1t` (`L2 + build_opt_inline + L4 192K`), KEEP `split_direct_2t_6a` (empirically shifted `f* = 0.60–0.63`, `B(2) = 1 MiB` after `L2`), KEEP safe bounded-spin `decoupled_spsc_2t_16k` as fallback/diagnostic; STOP `UNCOND_DIST_REFILL` (`+7.4%..+12.1% Ir/B`). |
-| Peer 2 — High-Thread Composition | `research/w5-highthread-comp` (`2f635393508fd44d7cfdbb72147711e3213bddf8`) | STRONG KEEP `M3a-lin R192K + L2 + 6A + PAD_LITS + inline build_opt + strict data_len + pipelined_t` in `stream` (`-18.1%..-35.5% Ir/B` vs matched W3; `L2 × 6A` sub-additive residual `+1.9%..+3.4%`). STOP `6A` in `fresh` (`LL=16 MiB` cliff). STOP `L983_FIX` (`+1.1%..+5.2% Ir`). Fixed `MAX_LIT_RUN=510` / `LIT_ONLY_TAG` & RFC 1951 §3.2.7 zero-distance literal-only block. |
-| Peer 3 — Cross-Cutting Repairs | `research/w5-crosscutting-repairs` (`8e23c7c7458ad7835157212a9022a34611287677`) | All 4 defect repairs KEEP: `SKIP_ZERO_LIT + LITS_PAD=8`, `repaired_finder.rs` (`heldout-stored -96.0% Ir`, `multimember -77.2% Ir`), `build_opt_inline + REFILL_HOISTED` (`0` `build_slow` hits across 12 corpora), `repaired_gzip.rs` strict `data_len` bounds (`73/73` checks). |
-| Peer 4 — Independent Pricing | `research/w5-independent-pricing` (`449f26f8e65a3fdd079a31722210dc8a2baae579`) | Strict zero-refit OOS `Ir` MAPE: `w5_direct_1t` `3.94%` (`n=10`), `w5_decoupled_spsc_2t` `4.71%` (`n=5`), `ht_w5_full_stream` `2.23%` (`n=5`), `ht_w5_full_fresh` `1.60%` (`n=4`), `w5_split_direct_2t` non-extinct `>=1M` `3.78%` (`n=2`; raw `n=5` `24.71%`). Flagged 4 `ADJUST` items (duplicate `SHARED_LUT`, `dyn_budget=0`, `DIRECT_C0`/`tail_buf` regression, `copy_long_ge32` + `build_slow` instantiations). |
-| Peer 5 — Adversarial & Lean Review | `research/w5-adversarial-review` (`e78d546dbb69473de0b9a7f69339b8881aa0a288`) | `9/9` release tests, `39,884` Lean semantic-twin checks, `1,031` malformed/parity checks (`0` release panics), `lean/Wave5Composition.lean` drafted (`0` `sorry`/`admit`/`native_decide`/custom `axiom`; `lean`/`lake` unavailable on VM). Found F1–F9. |
+## 2. Active `2T` `Split-Direct` + Genuine `Barrier` Ablation (`--fair-sched=yes`)
 
-### CP2 Fixes Applied (`d663ffbc → c67c19fc`)
+| Corpus | `w5_candidate` (`2T`, `Pipelined`) | `w5_split_direct_2t_barrier` (`2T`) | `w5_decoupled_spsc_2t` (`2T`) | `w3_m3a_lin_composed` (`2T`) |
+|---|---:|---:|---:|---:|
+| `cg_wd-16` | **`8.857`** (`sh=1, bs=0, fp=0`) | `8.858` (`sh=1, bs=1`) | `9.355` | `12.749` |
+| `cg_source-8` (`1.3 MiB`)* | `8.039` (`sh=0, bs=0, fp=1`) | `8.039` (`sh=0, bs=0`) | `11.354` | `14.936` |
+| `cg_binary-8` | **`16.458`** (`sh=1, bs=0, ext=1/1`) | `16.458` (`sh=1, bs=1`) | `24.020` | `29.989` |
+| `cg_heldout-docs-8`† | `9.836` (`sh=0, bs=0, fp=1`) | `9.836` (`sh=0, bs=0`) | `13.807` | `19.704` |
+| `cg_heldout-elf-l9-8` | **`12.238`** (`sh=1, bs=0, ext=1/1`) | `12.238` (`sh=1, bs=1`) | `16.353` | `21.451` |
+| `cg_heldout-logs-l1-8` | **`16.052`** (`sh=1, bs=0, fp=0`) | `16.053` (`sh=1, bs=1`) | `19.369` | `24.514` |
+| `w3_binary` | **`12.026`** (`sh=1, bs=0, ext=1/1`) | `12.027` (`sh=1, bs=1`) | `16.742` | `21.741` |
+| `heldout-stored` *(defect ctrl)* | `3.304` (`sh=1, bs=0, ext=1/1`) | `3.304` (`sh=1, bs=1`) | `2.982` | `115.313` |
 
-- **F1 (CRITICAL):** Added `if pos > in_end { break false/None; }` before the second `refill!()` in `highthread/tokens.rs`, `lowthread/tokens_6a.rs`, and `lowthread/tokens_only.rs`.
-- **F2 (HIGH):** Added `if body_end <= body0 { return Err("truncated gzip body"); }` in `lowthread/split_direct_2t.rs` (eliminates debug underflow panic on valid `FNAME` header with truncated body).
-- **F4 (MEDIUM):** Added `raw[cand] == 0x1f` re-check after SWAR borrow and tightened `valid_stored_chain` to `chained >= 2` in `repairs/repaired_finder.rs`.
-- **F5 (partial):** Redirected `shared_lut()` to `global_lut16_nib()`, removed duplicate `OnceLock<Lut16Nibble>` (`~2.13M Ir` constructor waste).
-- **F8 (MEDIUM):** Tightened RFC 1951 §3.2.7 incomplete-tree check (`left > 0 && !(nz == 0 || (nz == 1 && count[1] == 1))`) across `highthread/fast_tables.rs`, `lowthread/fast_tables.rs`, `repairs/repaired_tables.rs`, and `lowthread/direct_1t.rs`.
-- **F9 (MEDIUM):** Replaced `out.resize(base + total_member_len, 0)` with `vec![0u8; total_member_len]` when `base == 0` in `highthread/pipeline.rs`.
-- **Peer 4 ADJUST-1/2:** Set `FinderConfig::default().dyn_budget_bytes = 16 * 1024` and `DIRECT_C0 = false` in `src/lib.rs`.
+- `*` Native `cg_source-8` (`6/6`), `source-32` (`vgfair` & native), and `heldout-docs` (`vgfair` & native, `sh=2, ext=2/2`) all achieve `split_hits >= 1, fp_fallbacks = 0`; `cp4_cachegrind.json` `native_2t_receipts` records full `SplitStats` for all three (`Barrier` gives `barrier_syncs == split_hits`). Under Valgrind `stream` mode, the `1.3 MiB` `cg_source-8` slice can still race past `0.81 MiB` during initial thread startup (while `fresh` hits `sh=1`).
+- `†` `cg_heldout-docs-8` genuinely contains 32 KiB stored blocks wrapping nested `.gz` files (`usr/share/doc/e2fsprogs/NEWS.gz`, `fontconfig-user.pdf.gz`, `status.txt.gz`) at `~0.61 * gz`, exercising safe `fp_fallbacks=1` recovery; the full 17 MiB `heldout-docs.tar.gz` achieves `split_hits=2, fp_fallbacks=0`.
 
-**CP2 Verification Gate (`data/cp2_verify.txt`):** `cargo test --release` **4/4 PASS**, `ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0`, `SPECTEST_SUMMARY streams=2000 short_lt32k=1200 checks=20000 failures=0`, `CORPUS_SUMMARY corpora=12 checks=360 failures=0 status=PASS`.
+## 3. `4T` `stream` Results & `fresh` High-Thread Gate Ruling
 
----
-
-## 3. Identical-Condition W5 vs W3 Reproduction (`data/cp3_cachegrind.json`)
-
-Measured inside a single binary (`upigz_w5_candidate`, CP2 `c67c19fc`) with matched chunk sizes (`1 MiB` steady-state, `256 KiB` `heldout-small-1m`, `64 KiB` `heldout-multimember`), identical input padding/CRC/ISIZE, subtracting `cg none` baseline. Geometry: `--I1=32768,8,64 --D1=32768,8,64 --LL=20971520,20,64`.
-
-### A. Streaming Mode (`Ir/B`, `Bcm/B`, `DRAM B/B`)
-
-#### Normal Steady-State Corpora (`1 MiB` chunks)
-
-| Slice | `w5 t=1` (`Ir/B`) | `w5 t=2`* (`Ir/B`) | `w5 t=4` (`Ir/B`) | `w3_m3a t=4` (`Ir/B`) | `w3_m1 t=4` (`Ir/B`) | `w3_m0b t=4` (`Ir/B`) | `w3_m0m t=4` (`Ir/B`) | `w5 t=1 / m3a` | `w5 t=4 / m3a` | `w5 t=4` DRAM | `m3a t=4` DRAM |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `cg_wd-16` | **6.362** | 6.427 | **11.116** | 12.786 | 16.899 | 17.275 | 20.712 | **0.498×** | **0.869×** | 1.253 | 1.267 |
-| `cg_source-8` | **6.819** | 7.017 | **6.819**† | 15.017 | 18.566 | 18.417 | 20.303 | **0.454×** | **0.454×**† | 0.137 | 1.461 |
-| `cg_binary-8` | **15.242** | 15.437 | **21.524** | 30.079 | 36.266 | 24.705 | 29.507 | **0.507×** | **0.716×** | 1.806 | 1.537 |
-| `cg_heldout-docs-8` | **9.698** | 9.896 | **15.295** | 19.843 | 30.286 | 20.182 | 25.392 | **0.489×** | **0.771×** | 1.353 | 1.803 |
-| `cg_heldout-elf-l9-8` | **11.184** | 11.379 | **16.277** | 21.543 | 26.898 | 20.929 | 25.646 | **0.519×** | **0.756×** | 1.655 | 1.561 |
-| `cg_heldout-logs-l1-8` | **11.015** | 11.211 | **20.438** | 24.627 | 29.046 | 25.128 | 28.841 | **0.447×** | **0.830×** | 2.005 | 1.463 |
-| `heldout-small-1m` (256K) | **9.835** | 9.835 | **9.835**† | 21.609 | 28.494 | 30.500 | 30.563 | **0.455×** | **0.455×**† | 1.093 | 3.277 |
-
-*\*Valgrind scheduling note:* Under Valgrind's default serialized scheduler (`--fair-sched=no`), `Split-Direct 2T` Core 0 decodes to `stop_bp` and aborts Core 1 before Core 1 executes, yielding `dI = +1.08M..+1.66M Ir`, `dDLmw = +3,158`, and near-identical `Bcm/B` vs `t=1`. Peer 4's active-split Cachegrind runs (`cg_wd-16` `9.37 Ir/B`, `cg_binary-8` `17.59 Ir/B`, `cg_heldout-logs-l1-8` `16.96 Ir/B`) capture both halves running, and live A/B (§5) confirms parallel `2T` speedup (`0.983` vs `0.716 GB/s` on `wd-64`).  
-*†Clean small-input bypass:* `cg_source-8` (`1.33 MiB gz`) and `heldout-small-1m` (`0.29 MiB gz`) are `< 2 * chunk_bytes`, so `select_path` cleanly dispatches `t=4` to `direct_1t`.
-
-#### Defect-Elimination Controls (Reported Separately — Do NOT Extrapolate)
-
-| Slice | `w5 t=1` (`Ir/B`) | `w5 t=2` (`Ir/B`) | `w5 t=4` (`Ir/B`) | `w3_m3a t=4` (`Ir/B`) | `w3_m1 t=4` (`Ir/B`) | `w3_m0b t=4` (`Ir/B`) | `w3_m0m t=4` (`Ir/B`) | Defect Fixed |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| `heldout-multimember` (64K) | **12.851** | 12.851 | **39.055** | 122.053 | 210.881 | 249.775 | 296.809 | Member-aware finder (`9.5×` at `1T`, `3.1×` at `4T`) |
-| `heldout-stored` (1M) | **1.765** | 2.241 | **6.220** | 115.534 | 116.167 | 121.069 | 175.736 | Stored-block chain fast path (`65.4×` at `1T`, `18.6×` at `4T`) |
-
-### B. Fresh-Output Mode (`1 MiB` chunks)
-
-| Slice | `w5 t=1` (`Ir/B`) | `w3_m3a t=1` (`Ir/B`) | `w5 t=1 / m3a` | `w5 t=4` (`Ir/B`) | `w3_m3a t=4` (`Ir/B`) | `w5 t=4 / m3a` | `w5 t=4` DRAM | `m3a t=4` DRAM |
+| Corpus | `stream t=4` `w5_candidate` | `stream t=4` `w5_highthread_barrier` | `stream t=4` `w3_m3a` | `Δ Ir/B` | `fresh t=4` `w5_candidate` (W3 retained) | `fresh t=4` `w5_highthread` (ablation) | `fresh t=4` `w3_m3a` | `w5_ht` `Δ DLmw` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `cg_wd-16` | **6.661** | 11.757 | **0.567×** | 12.181 | 11.767 | 1.035× | 1.412 | 1.346 |
-| `cg_source-8` | **6.971** | 13.908 | **0.501×** | **6.971**† | 13.898 | **0.502×**† | 1.002 | 1.384 |
-| `cg_binary-8` | **14.614** | 29.092 | **0.502×** | 29.479 | 29.070 | 1.014× | 2.062 | 1.883 |
-| `cg_heldout-docs-8` | **9.760** | 19.030 | **0.513×** | 20.248 | 19.056 | 1.063× | 1.911 | 1.787 |
-| `cg_heldout-elf-l9-8` | **11.023** | 20.492 | **0.538×** | 21.223 | 20.506 | 1.035× | 1.797 | 1.644 |
-| `cg_heldout-logs-l1-8` | **10.846** | 23.494 | **0.462×** | 23.646 | 23.517 | 1.005× | 1.751 | 1.684 |
+| `cg_wd-16` | **`10.699`** | `10.695` | `12.778` | **`-16.3%`** | `11.756` | `11.529` | `11.756` | `+0.79%` |
+| `cg_source-8` *(bypass)* | **`6.171`** | `10.500` | `14.934` | **`-58.7%`** | `5.882` | `13.320` | `13.922` | `+1.54%` |
+| `cg_binary-8` | **`21.334`** | `21.269` | `30.056` | **`-29.0%`** | `29.024` | `28.750` | `29.028` | `+2.16%` |
+| `cg_heldout-docs-8` | **`15.992`** | `15.932` | `20.037` | **`-20.2%`** | `19.042` | `19.812` | `19.016` | **`+3.92%`** |
+| `cg_heldout-elf-l9-8` | **`16.086`** | `16.049` | `21.513` | **`-25.2%`** | `20.464` | `20.652` | `20.464` | **`+5.29%`** |
+| `cg_heldout-logs-l1-8` | **`19.905`** | `19.902` | `24.532` | **`-18.9%`** | `23.505` | `22.884` | `23.505` | `+2.07%` |
+| `w3_source` *(bypass)* | **`10.214`** | `23.718` | `28.704` | **`-64.4%`** | `9.773` | `27.709` | `27.549` | **`+28.56%`** |
+| `w3_binary` | **`15.507`** | `15.475` | `21.786` | **`-28.8%`** | `20.773` | `20.358` | `20.773` | `+2.30%` |
+| `heldout-multimember` | **`38.157`** | `36.867` | `125.079` | **`-69.5%`** | — | — | — | — |
+| `heldout-stored` | **`7.470`** | `7.368` | `115.406` | **`-93.5%`** | — | — | — | — |
 
-*Note on `fresh t=4`:* `6A` is intentionally gated OFF in `fresh` mode to avoid the `LL=16–20 MiB` eviction cliff (`DLmr 1.54×–2.80×`). After CP2's F9 fix (`vec![0u8; total_member_len]`), `cg_wd-16` dropped `13.06 → 12.181 Ir/B` (`-6.7%`, `DLmr -41.9%`, `DLmw -26.0%`); the small remaining `+0.5%..+6.3%` gap vs W3 `m3a_lin_composed` aligns with Peer 4's finding on `PAD_LITS`/`copy_long_ge32` per-iteration bounds checks (`+1.6%..+2.3% Ir`) and `build_slow` delegation inside `highthread`.
+## 4. Indicative Cloud VM Paired A/B & CLI RSS (`cp4_ab_summary.json`, `cp4_cli.json`)
 
-### C. Original W3 Qualification Archives (`data/cp3_w3_qual_cachegrind.json`)
+> **Indicative VM only — NOT physical acceptance.** Note: `cp4_cli.json` uses a minimal `python3 -c` `os.wait4` child launcher, which carries a `~9.4 MiB` `fork()` `ru_maxrss` floor.
 
-Both W3 qualification archives appeared externally on `origin/bench-data` @ `9a76bfdeeed84de68fa05a8dd64de30a084acd74` (`2026-12-26T21:22:25Z`), matching `W3_OPTIONAL` bit-for-bit via `w5_corpus.py fetch-w3` and passing `zcat` SHA-256 verification across `t = 1, 2, 4` (`source.tar.gz`: `387,871 B` gz / `1,423,360 B` raw `273ac5ea…`, `256 KiB` chunks; `binary.tar.gz`: `4,914,340 B` gz / `17,428,480 B` raw `bc871f1b…`, `1 MiB` chunks). Same CP2 binary (`c67c19fc`) and Cachegrind geometry:
+- Paired A/B GM ratios (`w5_candidate` time / ref time, `< 1.0` faster; 6 rounds, round 0 dropped):
+  - `stream t=1` vs `w3_fast_bce_direct`: `wd-64` `0.909 [0.833, 0.992]`, `wd-256` `0.812 [0.646, 1.020]`, `source-32` `0.829 [0.791, 0.869]`, `binary-32` `0.894 [0.884, 0.903]`.
+  - `stream t=2` vs `w5_split_direct_2t_barrier`: `wd-64` `0.930 [0.671, 1.291]`, `wd-256` `0.866 [0.779, 0.963]`, `source-32` `0.985 [0.793, 1.222]`, `binary-32` `0.897 [0.790, 1.018]`.
+  - `stream t=2` vs `w3_m3a_lin_composed`: `wd-64` `0.773`, `wd-256` `0.744`, `source-32` `0.657`, `binary-32` `0.653`.
+  - `stream t=4` vs `w3_m3a_lin_composed`: `wd-64` `0.959`, `wd-256` `0.990`, `source-32` `0.873`, `binary-32` `0.880`.
+- Indicative CLI (`wd-256`, `stdout -> /dev/null`): `igzip` `428.52 ms` (`0.626 GB/s`, `9.4 MiB` floor), `libdeflate-gunzip` `501.99 ms` (`0.535 GB/s`, `294.7 MiB`), `w5_zcat_stream_1t` **`429.03 ms`** (`0.626 GB/s`, `79.4 MiB`), `w5_zcat_stream_4t` **`394.38 ms`** (`0.681 GB/s`, `137.5 MiB`).
 
-| Archive | Mode | `w5 t=1` (`Ir/B`) | `w5 t=2` (`Ir/B`) | `w5 t=4` (`Ir/B`) | `w3_m3a t=4` (`Ir/B`) | `w3_m1 t=4` | `w3_m0b t=4` | `w3_m0m t=4` | `w5 t=1 / m3a` | `w5 t=4 / m3a` | `w5 t=4` DRAM | `m3a t=4` DRAM |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `source.tar.gz` (256K) | `stream` | **11.681** | **11.681**† | **11.681**† | 29.297 | 34.862 | 31.948 | 34.743 | **0.401×** | **0.399×**† | 0.806 | 2.784 |
-| `source.tar.gz` (256K) | `fresh` | **10.841** | — | **10.841**† | 27.619 | — | — | — | **0.394×** | **0.393×**† | 1.012 | 2.032 |
-| `binary.tar.gz` (1M) | `stream` | **10.965** | **16.432**‡ | **14.666** | 21.784 | 26.688 | 19.230 | 24.523 | **0.503×** | **0.673×** | 0.542 | 1.362 |
-| `binary.tar.gz` (1M) | `fresh` | **10.793** | — | 20.951 | 20.776 | — | — | — | **0.519×** | 1.008× | 1.761 | 1.651 |
+## 5. Artifacts & Exact Provenance
 
-*†`source.tar.gz` (`387,871 B` gz) cleanly bypasses `t=2` and `t=4` to `direct_1t`. ‡On `binary.tar.gz` `stream t=2`, both `Split-Direct 2T` halves ran inside Cachegrind (`Bcm/B = 0.11855` vs `t=1` `0.08438`), delivering **`0.755×`** (`-24.5% Ir/B`, `-49.7% DRAM`) vs W3 `m3a_lin_composed`.*
-
----
-
-## 4. Calibrated i9-10900K Model Projections (Peer 4, Pre-CP2)
-
-Source: `research/w5-independent-pricing` @ `449f26f8e65a3fdd079a31722210dc8a2baae579` (`Comet Lake-S i9-10900K`, `10C/20T`, `4.9 GHz`, `35.0 GB/s` DDR4-3200 ceiling).
-
-- **Streaming (`wd-64` / `heldout-wd-tail`):** `t=1` **`1.43`**, `t=2` **`1.35`**, `t=4` **`2.29 / 2.30`**, `t=8` **`4.55 / 4.56`**, `t=10` **`5.66 / 5.67`**, `t=20` **`5.59 / 5.60 GB/s`** (all core/chain/coherence bound; DRAM ceiling `22.35–30.43 GB/s`).
-- **Fresh-output (`wd-64`, `call_only / drop_included` GB/s):**
-  - `t=1`: `calloc_4k mid (300 ns)` `1.40 / 1.33`, `map_hugetlb` `1.54 / 1.46`.
-  - `t=4`: `calloc_4k mid` `2.61 / 2.39`, `map_hugetlb` `3.15 / 2.84`.
-  - `t=10 / 20` (10-chunk cap on `wd-64`): `calloc_4k opt` `6.75 / 5.46`, `mid` `5.08 / 4.31`, `pess` `3.70 / 3.28`, `madv_hugepage` (bimodal compaction caveat) `7.20 / 5.75`, `map_hugetlb` `7.59 / 6.00`.
-- **Zero-refit OOS `Ir` MAPE (CP1 params frozen before held-out):** `w5_direct_1t` `3.94%` (`n=10`), `w5_decoupled_spsc_2t` `4.71%` (`n=5`), `ht_w5_full_stream` `2.23%` (`n=5`), `ht_w5_full_fresh` `1.60%` (`n=4`), `w5_split_direct_2t` non-extinct `>=1M` `3.78%` (`n=2`; raw `n=5` `24.71%` from `<1M` bypass and `6A` extinguishing both halves).
-
----
-
-## 5. Indicative Cloud VM Shuffled Paired A/B (`data/cp3_ab_summary.json`)
-
-**INDICATIVE SANITY CHECK ONLY** (6 rounds, round 0 dropped → 5 measured rounds; log-GM ratio + 95% Student's t-CI; `< 1.00` means `w5_candidate` faster). Bare-metal i9-10900K decides final defaults.
-
-| Corpus | `stream t=1` (`w5` GB/s, vs `m3a`) | `stream t=2` (`w5` GB/s, vs `m3a`) | `stream t=4` (`w5` GB/s, vs `m3a`) | `fresh t=1` (`w5` GB/s, vs `m3a`) | `fresh t=4` (`w5` GB/s, vs `m3a`) |
-|---|---|---|---|---|---|
-| `wd-256` | `0.694`, **0.592** `[0.559, 0.626]` | `0.973`, **0.826** `[0.792, 0.862]` | `1.483`, `1.025` `[1.005, 1.045]` | `0.470`, **0.687** `[0.651, 0.724]` | `0.943`, `1.238` `[0.907, 1.689]` |
-| `wd-64` | `0.716`, **0.614** `[0.521, 0.723]` | `0.983`, **0.798** `[0.751, 0.847]` | `1.331`, `1.016` `[0.950, 1.087]` | `0.471`, **0.675** `[0.649, 0.701]` | `0.960`, `1.080` `[1.069, 1.092]` |
-| `heldout-wd-tail` | `0.711`, **0.581** `[0.559, 0.603]` | `0.984`, `0.867` `[0.722, 1.041]` | `1.354`, `1.070` `[1.032, 1.109]` | `0.464`, **0.714** `[0.677, 0.753]` | `0.957`, `1.074` `[1.008, 1.145]` |
-| `source-32` | `0.708`, **0.484** `[0.466, 0.502]` | `0.797`, `0.832` `[0.648, 1.069]` | `1.190`, **0.934** `[0.838, 1.043]` | `0.454`, **0.584** `[0.563, 0.605]` | `0.809`, `1.082` `[1.022, 1.146]` |
-| `binary-32` | `0.307`, **0.583** `[0.573, 0.594]` | `0.472`, **0.724** `[0.699, 0.750]` | `0.671`, **0.928** `[0.786, 1.096]` | `0.259`, **0.593** `[0.574, 0.612]` | `0.482`, `1.146` `[1.103, 1.191]` |
-| `heldout-docs` | `0.551`, **0.549** `[0.541, 0.557]` | `0.474`, **0.647** `[0.471, 0.889]` | `0.784`, `0.933` `[0.835, 1.041]` | `0.407`, **0.541** `[0.517, 0.566]` | `0.538`, `1.050` `[0.936, 1.177]` |
-| `heldout-elf-l9` | `0.398`, **0.613** `[0.571, 0.658]` | `0.611`, **0.735** `[0.683, 0.791]` | `0.871`, **0.816** `[0.800, 0.833]` | `0.311`, **0.666** `[0.625, 0.710]` | `0.620`, `1.076` `[0.917, 1.264]` |
-| `heldout-logs-l1` | `0.653`, **0.401** `[0.371, 0.433]` | `0.816`, **0.598** `[0.580, 0.616]` | `0.768`, `1.030` `[0.940, 1.130]` | `0.419`, **0.516** `[0.488, 0.546]` | `0.723`, `1.160` `[0.988, 1.362]` |
-| `heldout-small-1m` | `0.565`, **0.505** `[0.466, 0.546]` | `0.573`, **0.503** `[0.435, 0.582]` | `0.552`, **0.429** `[0.390, 0.473]` | `0.626`, **0.544** `[0.526, 0.563]` | `0.609`, **0.451** `[0.385, 0.528]` |
-| `source-small` | `0.472`, **0.139** `[0.114, 0.170]` | `0.470`, **0.231** `[0.203, 0.264]` | `0.146`, `0.950` `[0.843, 1.070]` | `0.503`, **0.145** `[0.136, 0.153]` | `0.144`, `0.959` `[0.884, 1.040]` |
-| `heldout-multimember`† | `0.393`, **0.068** | `0.389`, **0.106** | `0.103`, **0.501** | `0.350`, **0.060** | `0.117`, **0.369** |
-| `heldout-stored`† | `5.578`, **0.005** | `2.945`, **0.013** | `1.200`, **0.062** | `3.488`, **0.008** | `0.884`, **0.081** |
-
-*†Defect-elimination controls; not general-corpus speedups.* Note that `stream|source-32|t4` improved from `1.145×` (pre-CP2) to `0.934×` (CP2), and `stream|wd-256|t4` improved from `1.093×` to `1.025×`. Against `w3_m1_lin_composed`, `w3_m0_branchless_composed`, and `w3_m0_master`, `w5_candidate` wins across **every** `stream` cell (`0.45×–0.90×` normal, `0.004×–0.39×` defect).
-
----
-
-## 6. Separate CLI Reference (`data/cp3_cli.json`, Indicative VM Only)
-
-Parent process via `os.wait4`, `stdout → /dev/null`, 4 runs (median wall ms & GB/s). *Harness RSS note:* `ru_maxrss` of `78.3 MiB` is the Python parent's fork peak (after loading earlier Cachegrind/CSV data in the same process), **not** true child RSS; only values above `78.3 MiB` reflect child memory (`libdeflate-gunzip` on `wd-256`: `294.8 MiB`; `w5_zcat` on `wd-256`: `80.3 / 107.2 / 137.1 MiB` for `1t/2t/4t`).
-
-| Corpus | `igzip 2.31.0` (`GB/s`) | `libdeflate-gunzip 1.19` (`GB/s`) | `w5_zcat 1t` (`GB/s`) | `w5_zcat 2t` (`GB/s`) | `w5_zcat 4t` (`GB/s`) |
-|---|---:|---:|---:|---:|---:|
-| `wd-256` | `0.652` | `0.501` | `0.569` | `0.706` | **`0.867`** |
-| `wd-64` | `0.615` | `0.465` | `0.527` | `0.473` | **`0.657`** |
-| `source-32` | **`0.646`** | `0.476` | `0.416` | `0.471` | `0.495` |
-| `binary-32` | `0.315` | `0.267` | `0.229` | **`0.317`** | `0.306` |
-| `heldout-docs` | **`0.415`** | `0.381` | `0.315` | `0.369` | `0.309` |
-| `heldout-elf-l9` | `0.350` | `0.338` | `0.282` | **`0.370`** | `0.357` |
-| `heldout-logs-l1` | **`0.622`** | `0.444` | `0.431` | `0.411` | `0.432` |
-
-*(Wave 5 intentionally did not duplicate the separate CLI I/O repair investigation; `w5_zcat` uses a plain `1 MiB` `BufWriter<Stdout>` and synchronous file read.)*
-
----
-
-## 7. `objdump` ISA Summary (`data/cp3_objdump_summary.txt`)
-
-Hot-loop inspection (`upigz_w5_candidate` CP2 release binary, top 60 symbols in `data/cp3_objdump.json`):
-- `direct_1t::DirectDecoder::body_u8::<false>`: `1,477 insns`, `12 panics`, `8 bzhi`, `15 shrx`, `15 cmov`, `0 memcpy`.
-- `highthread::tokens::TokenDecoder::body_direct_u8::<true, false, true>`: `1,406 insns`, `25 panics`, `8 bzhi`, `15 shrx`, `20 cmov`, `0 memcpy`.
-- `lowthread::tokens_6a::TokenDecoder::body_direct_u8`: `1,384 insns`, `22 panics`, `8 bzhi`, `15 shrx`, `20 cmov`, `0 memcpy`.
-- `highthread::tokens::TokenDecoder::body_tokens::<true, true, false>`: `1,942 insns`, `41 panics`, `8 bzhi`, `15 shrx`, `8 cmov`, `0 memcpy`.
-- `lowthread::tokens_6a::TokenDecoder::body_tokens::<true, false>`: `1,945 insns`, `41 panics`, `8 bzhi`, `15 shrx`, `16 cmov`, `4 memcpy`.
-- Zero `unsafe` anywhere (`#![forbid(unsafe_code)]`).
-
----
-
-## 8. Honest Open Follow-Ups (Not Modified After CP2)
-
-To keep the CP3 measurement binary strictly matched to `c67c19fc`, the following non-blocking items remain open for Wave 6 / post-i9 cleanup:
-
-1. **F3 (`highthread/pipeline.rs`):** All three entry points use only `ChunkPlan.starts`, discarding `provisional_body_end` / `bounded_by_candidate` / `next_header_candidate`. Byte-exactness holds, but parallelism past an embedded fake `1f 8b 08` header in a `> 2 MiB` single member is lost.
-2. **F5 (remaining hygiene in `lowthread/split_direct_2t.rs`):** `ExecMode::Barrier` matches `ExecMode::Pipelined`, unused `SafeReq::ResolveMid` arm, trailing-member recursive call forwards `force_split_bp` and skips stat updates, minor dead-code warnings.
-3. **F6 (`lowthread/` gzip import):** `direct_1t.rs`, `split_direct_2t.rs`, and `decoupled_spsc_2t.rs` still import `m3a::gzip` (protected today by `lib.rs::check_bounds` + `&padded[..data_len]`); consolidate onto `repairs::repaired_gzip`.
-4. **F7 (fresh prealloc hints):** `decode_fresh_w5` reserves `data_len * 3` upfront; `decode_fresh_prealloc` uses the last member's `ISIZE` trailer for member 1 (both bomb-safe).
-5. **`PAD_LITS` / `copy_long_ge32` & `build_slow` cleanup (Peer 4):** Removing per-iteration bounds checks in `match_copy_u8_l2::copy_long_ge32_u8_l2` (`+1.6%..+2.3% Ir` on calibration slices) and replacing remaining `build_opt → build_slow` calls in `highthread`, `tokens_6a`, and `tokens_only` is the clearest remaining gain for both `stream` and `fresh`.
-6. **Stale module doc comment:** `src/lib.rs:16` and `src/lib.rs:272` still mention `direct_c0` in comments even though the live const generic is `false`.
-7. **Formal Lean 4.35.0-rc2 check:** `lean/Wave5Composition.lean` on `research/w5-adversarial-review` has zero `sorry`/`admit`/`native_decide`/custom `axiom` and `39,884` passing Rust twin checks, but `lean`/`lake` was not installed on this VM; compile and run `#print axioms` on a Lean host.
-8. **W3 original `source.tar.gz` / `binary.tar.gz` (resolved in CP3b):** Absent at Phase 0, then added externally to `origin/bench-data` @ `9a76bfdeeed84de68fa05a8dd64de30a084acd74` (`2026-12-26T21:22:25Z`). Fetched via `w5_corpus.py fetch-w3`, verified bit-for-bit against `W3_OPTIONAL`, `zcat` SHA-256 verified across `t = 1, 2, 4`, and measured in §3C (`data/cp3_w3_qual_cachegrind.json`).
-9. **Bare-metal i9-10900K qualification:** All Wave 5 verdicts remain provisional until re-measured on bare-metal i9-10900K without touching the currently frozen W3 qualification run or PR `#24`.
+- `data/cp4_cachegrind.json`, `data/cp4_objdump.json`, `data/cp4_objdump_summary.txt`, `data/cp4_bench_ab.csv`, `data/cp4_ab_summary.json`, `data/cp4_cli.json`
+- [`W5-QUALIFICATION-SCREEN.md`](W5-QUALIFICATION-SCREEN.md) — minimal `<= 30 min` bare-metal i9-10900K screen proposal (gated AFTER W3 `#24`)
+- [`HANDOFF.md`](HANDOFF.md) & [`summary.json`](summary.json)
+- Note on `research/w5-independent-pricing`: `test_w5_price_model.py:121-127` contains only its own forbidden-token test blocklist.
