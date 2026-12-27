@@ -1,0 +1,13 @@
+id	corpus	title	pred_d_ir	obs_d_ir	obs_d_ir_pct	obs_d_lldm	obs_wall_a_ms	obs_wall_b_ms	obs_d_wall_ms	obs_d_wall_pct	classification
+D1	cg_wd-16	M0 u16 -> M3a split-lane tokens (cg_wd-16, t=4)	-151057583.2	-130601043	-37.86	-1782460	42.438	18.794	-23.644	-55.71	algorithmic-realized
+D2	cg_wd-16	M1 re-decode -> M3a tokens (cg_wd-16, t=4)	-57669195.9	-67781943	-24.02	25214	30.011	21.835	-8.176	-27.24	algorithmic-realized
+D3	cg_wd-16	M3a base -> M3a composed (cg_wd-16, t=4)	0.0	-74494506	-25.79	13825	22.294	19.59	-2.704	-12.13	machine-realized
+D4	cg_heldout-docs-8	W3 m3a t=1 -> W5 direct_1t (cg_heldout-docs-8)	-100723487.7	-85525504	-51.29	-198372	24.075	13.459	-10.616	-44.1	algorithmic-realized
+D5	cg_wd-16	W5 direct_1t stream -> fresh (cg_wd-16; wall wd-64)	0.0	5985896	5.65	248847	58.216	90.506	32.29	55.47	machine-realized
+D6	cg_heldout-elf-l9-8	W3 m3a t=2 -> W5 split_direct_2t (elf-l9-8)	-109297097.4	-86243277	-47.48	-184401	16.751	12.491	-4.26	-25.43	algorithmic-realized
+D7	cg_binary-8	W5 ht stream(6A ON)->fresh(6A OFF) (cg_binary-8)	13515869.5	65533519	38.31	147857	15.875	16.251	0.376	2.37	algorithmic-absorbed-by-microarch
+D8	cg_wd-16	W5 split_direct_2t -> decoupled_spsc_2t (wd-16)	66885038.0	52068539	48.66	-3534	16.707	16.298	-0.409	-2.45	algorithmic-absorbed-by-microarch
+D9	cg_wd-16	master fast_u8 safe -> unchecked (cg_wd-16, t=1)	0.0	-36331295	-27.72	-27	26.198	26.076	-0.122	-0.47	algorithmic-absorbed-by-microarch
+D10	heldout-stored	W3 -> W5 finder/dispatch (heldout-stored, t=4)	1321468.8	-471627724	-93.92	31433	37.912	10.442	-27.47	-72.46	residual-unmodeled
+D10b	heldout-multimember	W3 -> W5 dispatch (heldout-multimember, t=4)	-10486453.1	-27256265	-50.31	-4411	10.904	6.242	-4.662	-42.75	algorithmic-realized
+D11	wd-64	Fresh call_only -> drop_included munmap/TLB (wd-64)	0.0	0	0.0	0	41.189	43.091	1.902	4.62	machine-realized
