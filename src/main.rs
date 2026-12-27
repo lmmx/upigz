@@ -186,7 +186,11 @@ impl Isal {
 // ---- arms ------------------------------------------------------------------------------
 
 enum Arm {
-    Ours { k: usize, b: usize, rolled: bool },
+    Ours {
+        k: usize,
+        b: usize,
+        rolled: bool,
+    },
     Fast(fast::Decoder),
     FastBase(fast_base::Decoder),
     Libdeflate(libdeflater::Decompressor),

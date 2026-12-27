@@ -77,3 +77,9 @@ jobs:
         run: python3 bench/test_run_queue_multi.py
       - name: The two-arm verdict
         run: python3 bench/test_two_arm.py
+      - name: The i9 qualification screen's verdict
+        run: python3 bench/test_i9_qual_verdict.py
+      - name: The i9 qualification screen's corpora
+        run: python3 bench/test_qual_corpus.py
+      - name: The overnight i9 qualification's schedule and analysis
+        run: python3 bench/test_i9_qual_overnight.py

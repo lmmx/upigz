@@ -1,6 +1,8 @@
 import ".just/bench.just"
 import ".just/commit.just"
 import ".just/docs.just"
+import ".just/i9-qual.just"
+import ".just/i9-qual-overnight.just"
 import ".just/submit.just"
 import ".just/python.just"
 import ".just/quality.just"
