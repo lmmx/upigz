@@ -775,6 +775,70 @@ def extractChunkWindowMap? (n : Nat) (c : List LZ77Symbol) : Option (WindowMap n
   | some out =>
       if h : n ≤ out.length then some (extractWindow out h) else none
 
+/-- Executable 4 KiB checkpointed extraction of a chunk's symbolic `WindowMap n`, routing
+    directly through `CheckpointEncoder.encodeCheckpoints4K` →
+    `CheckpointEncoder.extractWindowViaCheckpoints` →
+    `CheckpointEncoder.traceBackCheckedWithCheckpoints` →
+    `BackwardPhi.traceBackChecked`. -/
+def extractChunkWindowMap4K? (n : Nat) (c : List LZ77Symbol) : Option (WindowMap n) :=
+  let tbl := CheckpointEncoder.encodeCheckpoints4K n c
+  CheckpointEncoder.extractWindowViaCheckpoints (initWindow n) tbl (outEnd n tbl.cmds)
+
+/-- For distance-bounded chunks, checkpointed backward extraction `extractChunkWindowMap4K?`
+    equals forward symbolic extraction `extractChunkWindowMap?`. -/
+theorem extractChunkWindowMap4K?_eq_extractChunkWindowMap? {n : Nat} (c : List LZ77Symbol)
+    (hdist : ∀ len dist, .reference len dist ∈ c → 0 < dist ∧ dist ≤ n) :
+    extractChunkWindowMap4K? n c = extractChunkWindowMap? n c := by
+  unfold extractChunkWindowMap4K? extractChunkWindowMap?
+  set tbl := CheckpointEncoder.encodeCheckpoints4K n c
+  have hcmds : tbl.cmds = offsetCmdsOfSyms n c :=
+    CheckpointEncoder.encodeCheckpoints_cmds_eq CheckpointEncoder.checkpointStride4K n c
+  have hinit_len : (initWindow n).length = n := by simp [initWindow]
+  have hvalid : validCmds (initWindow n).length tbl.cmds := by
+    rw [hinit_len, hcmds]; exact validCmds_offsetCmdsOfSyms n c hdist
+  obtain ⟨out, hex, hlen_out⟩ := execForward_length tbl.cmds (initWindow n) hvalid
+  have hres : resolve (liftSyms n c) (initWindow n) = some out := by
+    have h := execForward_offsetCmdsOfSyms (n := n) c (initWindow n)
+    rw [hinit_len, ← hcmds] at h
+    exact h.symm.trans hex
+  rw [hres]
+  have hout_len : out.length = outEnd n tbl.cmds :=
+    hlen_out.trans (congrArg (fun k => outEnd k tbl.cmds) hinit_len)
+  dsimp only
+  by_cases hn : n ≤ out.length
+  · rw [dite_eq_left hn]
+    have hcp := CheckpointEncoder.extractWindowViaCheckpoints_4k_sound
+      (initWindow n) hinit_len c hdist out hres hn
+    change CheckpointEncoder.extractWindowViaCheckpoints (initWindow n) tbl (outEnd n tbl.cmds) =
+      some (extractWindow out hn)
+    rw [← hout_len]
+    exact hcp
+  · rw [dite_eq_right hn]
+    unfold CheckpointEncoder.extractWindowViaCheckpoints
+    have hnot : ¬ n ≤ outEnd n tbl.cmds := by omega
+    rw [ite_eq_right hnot]
+
+/-- A successful `extractChunkWindowMap4K?` on a valid EOB-free, positive-distance-bounded chunk
+    certifies `chunkWindowMap n c φ` (and `isAllBytesB φ = true` implies `φ.allBytes`). -/
+theorem extractChunkWindowMap4K?_chunkWindowMap {n : Nat} {c : List LZ77Symbol}
+    {φ : WindowMap n}
+    (hdist : ∀ len dist, .reference len dist ∈ c → 0 < dist ∧ dist ≤ n)
+    (heob : ∀ x ∈ c, x ≠ .endOfBlock)
+    (h : extractChunkWindowMap4K? n c = some φ) :
+    chunkWindowMap n c φ ∧ (isAllBytesB φ = true → φ.allBytes) := by
+  have hdistW : distsWithinLZ77 n c := fun l d hm => (hdist l d hm).2
+  rw [extractChunkWindowMap4K?_eq_extractChunkWindowMap? c hdist] at h
+  unfold extractChunkWindowMap? at h
+  cases hres : resolve (liftSyms n c) (initWindow n) with
+  | none => simp [hres] at h
+  | some out =>
+      simp only [hres] at h
+      split at h
+      · rename_i hn
+        simp only [Option.some.injEq] at h
+        exact ⟨⟨hdistW, heob, out, hn, hres, h⟩, (isAllBytesB_eq_true_iff φ).mp⟩
+      · simp at h
+
 private theorem ringSync_tailN_self (n : Nat) (acc : List UInt8) :
     RingReplay.RingSync n (tailN n acc) acc := by
   by_cases h : n ≤ acc.length
@@ -2178,7 +2242,10 @@ theorem planAndDecodeTypedMember_spec (bs : List UInt8) (hdrEnd maxRetries chunk
 
 /-- `6A Direct-After-Death` replay carrying ONLY the rolling bounded `(ring, crc, sz)` state
     (starting from `[]`, never an unbounded `acc`) until a block achieves `φ.allBytes`
-    marker extinction, then executing `directSuffixDecode` on the tail using `tailN window ring`. -/
+    marker extinction (extracted via `extractChunkWindowMap4K?`, routing through
+    `CheckpointEncoder.encodeCheckpoints4K` → `extractWindowViaCheckpoints` →
+    `traceBackCheckedWithCheckpoints` → `BackwardPhi.traceBackChecked`), then executing
+    `directSuffixDecode` on the tail using `tailN window ring`. -/
 def replayTypedBlocks6AAux (rewindAt : Nat) (ring : List UInt8) (crc : BitVec 32) (sz : Nat) :
     List (BlockType × List LZ77Symbol) → Option (List UInt8 × BitVec 32 × Nat)
   | [] => some ([], crc, sz)
@@ -2188,7 +2255,7 @@ def replayTypedBlocks6AAux (rewindAt : Nat) (ring : List UInt8) (crc : BitVec 32
       | some (ring', seg, crc', sz') =>
           let tailSyms := (rest.map Prod.snd).flatten
           if window ≤ ring'.length && distsWithinB window tailSyms then
-            match extractChunkWindowMap? window c with
+            match extractChunkWindowMap4K? window c with
             | some φ =>
                 if isAllBytesB φ then
                   match directSuffixDecode tailSyms (tailN window ring') with
@@ -2275,7 +2342,7 @@ private theorem replayTypedBlocks6AAux_eq_resolveLZ77 (rewindAt : Nat) (hrew : w
             have htail_eq : tailN window ring' = tailN window mid := hsync'.2.1
             have hWlen : (tailN window mid).length = window := by
               unfold tailN; rw [List.length_drop]; omega
-            cases hex : extractChunkWindowMap? window c with
+            cases hex : extractChunkWindowMap4K? window c with
             | none => exact hrec_eq
             | some φ =>
                 dsimp only
@@ -2494,8 +2561,10 @@ theorem replayTypedBlocksWithMode_eq_resolveLZ77 (path : W5DispatchPath)
     2. `planAndDecodeTypedMember` (`MultiMemberPlan` + fake-header reconciliation +
        `BoundaryDiscovery` bounded-retry candidate stepping preserving `BlockType`),
     3. `replayTypedBlocksWithMode` (rolling bounded ring + `pushStoredRing` for `.stored` +
-       `replayTokensOnRing` with 8B zero-pad for `.fixed`/`.dynamic` + 6A `directSuffixDecode` +
-       3-way `crcCombine` via `ParallelSchedule.runSplit2TPipelined`),
+       `replayTokensOnRing` with 8B zero-pad for `.fixed`/`.dynamic` + 6A `directSuffixDecode`
+       gated by `extractChunkWindowMap4K?` / `CheckpointEncoder.encodeCheckpoints4K` /
+       `traceBackCheckedWithCheckpoints` + 3-way `crcCombine` via
+       `ParallelSchedule.runSplit2TPipelined`),
     4. byte-aligned 8-byte trailer bounds check, `parseTrailer`, and exact trailer match. -/
 def decodeMemberCompositional (path : W5DispatchPath) (maxRetries chunkBytes : Nat)
     (bs : List UInt8) : Option (List UInt8 × List UInt8) :=
@@ -2746,6 +2815,98 @@ theorem compositional_vectors_kernel :
       some (vectorMember1 ++ vectorPayload1) ∧
     decodeStreamCompositional .w3M3aTokenRing 4 16
       (vectorMember3.set 10 145) = none := by
+  decide +kernel
+
+/-- Connects every block produced by `planAndDecodeTypedMember` directly to:
+    1. `CheckpointEncoder.encodeCheckpoints4K` (`≤ 4354` byte gap bound, unconditionally via
+       `decodeDeflateStreamLoop_invariants`),
+    2. `CheckpointEncoder.traceBackCheckedWithCheckpoints` exactness against `resolve`, and
+    3. `extractChunkWindowMap4K?` exactness and `chunkWindowMap` soundness (plus ordered
+       `WindowMap` composition via `pipeline_windowMap_sound`). -/
+theorem decodeMemberCompositional_checkpoint_and_windowMap
+    {bs : List UInt8} {hdrEnd endBit maxRetries chunkBytes : Nat}
+    {blocks : List (BlockType × List LZ77Symbol)}
+    (hplan : planAndDecodeTypedMember bs hdrEnd maxRetries chunkBytes = some (endBit, blocks)) :
+    (∀ blk ∈ blocks,
+      let tbl := CheckpointEncoder.encodeCheckpoints4K window blk.2
+      let hne : tbl.checkpoints ≠ [] :=
+        CheckpointEncoder.encodeCheckpoints_checkpoints_nonempty
+          CheckpointEncoder.checkpointStride4K window blk.2
+      tbl.checkpoints.IsChain (fun cp₁ cp₂ => cp₂.outPos - cp₁.outPos ≤ 4354) ∧
+      outEnd window tbl.cmds - (tbl.checkpoints.getLast hne).outPos ≤ 4354) ∧
+    (∀ blk ∈ blocks, ∀ (out : List (WindowSym window)),
+      resolve (liftSyms window blk.2) (initWindow window) = some out →
+      ∀ (pos : Nat), pos < out.length →
+        CheckpointEncoder.traceBackCheckedWithCheckpoints (initWindow window)
+          (CheckpointEncoder.encodeCheckpoints4K window blk.2) pos = some out[pos]!) ∧
+    (∀ blk ∈ blocks, ∀ (out : List (WindowSym window)),
+      resolve (liftSyms window blk.2) (initWindow window) = some out →
+      ∀ (hw : window ≤ out.length),
+        extractChunkWindowMap4K? window blk.2 = some (extractWindow out hw) ∧
+        chunkWindowMap window blk.2 (extractWindow out hw)) ∧
+    (∀ (blksWithMaps : List (List LZ77Symbol × WindowMap window)),
+      blksWithMaps.map Prod.fst = blocks.map Prod.snd →
+      (∀ p ∈ blksWithMaps, extractChunkWindowMap4K? window p.1 = some p.2) →
+      chunkWindowMap window (blocks.map Prod.snd).flatten
+        (blksWithMaps.map Prod.snd).reverse.prod) := by
+  have hspec := planAndDecodeTypedMember_spec bs hdrEnd maxRetries chunkBytes
+  rw [hplan] at hspec
+  obtain ⟨hdef, hwf⟩ := hspec
+  have hrbAll :
+      ∀ len dist, .reference len dist ∈ (blocks.map Prod.snd).flatten →
+        3 ≤ len ∧ len ≤ 258 ∧ 1 ≤ dist ∧ dist ≤ window :=
+    (decodeDeflateStreamLoop_invariants bs (by simpa [decodeDeflateStream] using hdef)).2
+  have hrbBlk :
+      ∀ blk ∈ blocks, ∀ len dist, .reference len dist ∈ blk.2 →
+        3 ≤ len ∧ len ≤ 258 ∧ 1 ≤ dist ∧ dist ≤ window := by
+    intro blk hblk l d hm
+    exact hrbAll l d (List.mem_flatten.mpr ⟨blk.2, List.mem_map.mpr ⟨blk, hblk, rfl⟩, hm⟩)
+  have hdist' : ∀ blk ∈ blocks, ∀ len dist, .reference len dist ∈ blk.2 → 0 < dist ∧ dist ≤ window := by
+    intro blk hblk l d hm
+    have ⟨_, _, h1, h2⟩ := hrbBlk blk hblk l d hm
+    exact ⟨Nat.lt_of_lt_of_le Nat.zero_lt_one h1, h2⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro blk hblk
+    exact CheckpointEncoder.encodeCheckpoints4K_deflate_gap_bound window blk.2
+      (fun l d hm => (hrbBlk blk hblk l d hm).2.1)
+  · intro blk hblk out hres pos hpos
+    have hinit_len : (initWindow window).length = window := List.length_ofFn
+    exact CheckpointEncoder.traceBackCheckedWithCheckpoints_eq_resolve
+      CheckpointEncoder.checkpointStride4K (initWindow window) hinit_len
+      blk.2 (hdist' blk hblk) out hres pos hpos
+  · intro blk hblk out hres hw
+    have hex : extractChunkWindowMap4K? window blk.2 = some (extractWindow out hw) := by
+      rw [extractChunkWindowMap4K?_eq_extractChunkWindowMap? blk.2 (hdist' blk hblk)]
+      unfold extractChunkWindowMap?
+      rw [hres]
+      dsimp only
+      rw [dite_eq_left hw]
+    exact ⟨hex, ⟨(hwf blk hblk).2, (hwf blk hblk).1, out, hw, hres, rfl⟩⟩
+  · intro blksWithMaps hmap hex
+    have hcw : ∀ p ∈ blksWithMaps, chunkWindowMap window p.1 p.2 := by
+      intro p hp
+      have hmem : p.1 ∈ blocks.map Prod.snd := hmap ▸ List.mem_map.mpr ⟨p, hp, rfl⟩
+      obtain ⟨blk, hblk, hfst⟩ := List.mem_map.mp hmem
+      have hwfB := hwf blk hblk
+      have hdistB := hdist' blk hblk
+      rw [hfst] at hwfB hdistB
+      exact (extractChunkWindowMap4K?_chunkWindowMap hdistB hwfB.1 (hex p hp)).1
+    have hpipe := pipeline_windowMap_sound blksWithMaps hcw
+    rw [hmap] at hpipe
+    exact hpipe.1
+
+/-- Direct kernel-checked execution (`decide +kernel`) of `extractChunkWindowMap4K?`
+    (`CheckpointEncoder.encodeCheckpoints4K` → `extractWindowViaCheckpoints` →
+    `traceBackCheckedWithCheckpoints` → `BackwardPhi.traceBackChecked`) on a concrete
+    chunk mixing symbolic window references, literals, and an overlapping match (`len = 4 > dist = 2`). -/
+theorem checkpoint_window_extract_kernel :
+    let syms : List LZ77Symbol := [.reference 3 5, .literal 65, .reference 4 2]
+    ((extractChunkWindowMap4K? 8 syms).map fun φ => List.ofFn φ.slot) =
+      some [.ref ⟨3, by decide⟩, .ref ⟨4, by decide⟩, .ref ⟨5, by decide⟩, .byte 65,
+            .ref ⟨5, by decide⟩, .byte 65, .ref ⟨5, by decide⟩, .byte 65] ∧
+    (extractChunkWindowMap4K? 8 syms).map (fun φ => isAllBytesB φ) = some false ∧
+    (extractChunkWindowMap4K? 8 (List.replicate 8 (.literal 90))).map
+      (fun φ => isAllBytesB φ) = some true := by
   decide +kernel
 
 end Upigz.EndToEnd
