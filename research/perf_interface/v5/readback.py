@@ -1,0 +1,138 @@
+"""Verify the compact three-study ledgers with the CP28 readers and bootstrap."""
+from __future__ import annotations
+
+import argparse
+import csv
+import math
+import os
+import tempfile
+from pathlib import Path
+
+from . import score, w6
+from .baseline import check_primary
+from .frozen import Panel, records, verify
+from .inputs import EVIDENCE, read
+from .observe import need
+from .receipts import primary
+
+TABLES = {
+    "walls": (1238, ("study", "panel", "layout", "key")),
+    "aa": (428, ("study", "panel", "layout", "key")),
+    "pairs": (796, ("study", "id", "layout")),
+    "exploratory": (84, ("method", "id", "layout")),
+    "cp11": (252, ("id", "layout")),
+    "cp11_missing": (46, ("id", "layout")),
+}
+
+
+def check_table(directory, name, rows):
+    expected, fields = TABLES[name]
+
+    def key(row):
+        return tuple(str(row[k]) for k in fields)
+
+    with (directory/(name+".tsv")).open(newline="") as f:
+        data = list(csv.DictReader(f, delimiter="\t"))
+    saved = {key(r): r for r in data}
+    need(len(saved) == len(data) == expected, "wrong size or duplicate in "+name)
+    for r in rows:
+        ix = key(r)
+        need(ix in saved, f"missing or duplicate {name} {ix}")
+        old = saved.pop(ix)
+        need(old.keys() == r.keys(), f"changed columns in {name}")
+        for k, x in r.items():
+            if isinstance(x, float):
+                # Compact ledgers have ten significant digits. The primary
+                # reader exports eleven. Never round a directional decision.
+                same = math.isclose(float(old[k]), x, rel_tol=2e-9, abs_tol=1e-9)
+            else:
+                same = old[k] == str(x)
+            need(same, f"{name} {ix} {k} {old[k]} differs from {x}")
+    need(not saved, f"orphan rows in {name}")
+    print(f"{name} {expected} rows verified", flush=True)
+
+
+def origin(study, r):
+    if study != "retained":
+        return dict(study=study, panel="-", producer_verdict="-", producer_aa="-")
+    return dict(study=study, panel=r["panel"], producer_verdict=r["producer_verdict"],
+                producer_aa="PASS" if r["producer_aa_pass"] else r["producer_failure"])
+
+
+def contrast(r):
+    lo, hi = r["measured_ci95"]
+    action = ("HIT" if r["hit"] else "MISS") if r["called"] else "SKIP"
+    return dict(id=r["id"], layout=r["layout"], a=r["a"], b=r["b"],
+                band_lo=r["low"], predicted=r["predicted"], band_hi=r["high"], verdict=r["verdict"],
+                ci_lo=lo, observed=r["observed"], ci_hi=hi, measured_close=int(r["close"]),
+                resolved=int(bool(r["resolved"])), forced_hit=int(r["forced_hit"]), decision=action)
+
+
+def tables(source):
+    walls, pairs, controls, unpaired = [], [], [], []
+    seal = verify()
+    for study in ("vm", "primary", "retained"):
+        d = source/study
+        need(read(d/"provenance.json")["seal"] == seal, "foreign study "+study)
+        for r in records(d/"walls.jsonl"):
+            lo, hi = r["measured_ci95"]
+            c = r["counters"]
+            walls.append(dict(origin(study, r), layout=r["layout"], key=r["key"],
+                              band_lo_ns=r["band_ns"][0], predicted_ns=r["predicted_ns"],
+                              band_hi_ns=r["band_ns"][1], ci_lo_ns=lo, observed_ns=r["observed_ns"],
+                              ci_hi_ns=hi, api_cpu_ns=c["cpu_ns"], minflt=c["minflt"],
+                              release_ns=c.get("release_ns", 0), occupied_slots=r["predicted_busy"]))
+        for r in records(d/"pairs.jsonl"):
+            need(r["matched"], "unpaired observation in primary register")
+            pairs.append(dict(origin(study, r), **contrast(r)))
+        for r in records(d/"aa.jsonl"):
+            lo, hi = r["measured_ci95"]
+            controls.append(dict(origin(study, r), layout=r["layout"], key=r["key"],
+                                 ci_lo=lo, observed=r["observed"], ci_hi=hi))
+    d = source/"retained"
+    for method in ("w5_w3", "w5_w3_indirect", "quarter"):
+        for r in records(d/(method+".jsonl")):
+            need(not r["matched"] and r["panel_a"] != r["panel_b"], "cross-panel pair is not independent")
+            unpaired.append(dict(contrast(r), method=method, panel_a=r["panel_a"], panel_b=r["panel_b"]))
+    common = []
+    for a, b in zip(records(d/"cp11_direct.jsonl"), records(d/"v5_direct.jsonl"), strict=True):
+        need(all(a[k] == b[k] for k in ("id", "a", "b", "layout", "observed", "measured_ci95")),
+             "different archived comparisons for v4 and v5")
+        lo, hi = b["measured_ci95"]
+        common.append(dict(id=b["id"], layout=b["layout"], receipt_id=b["matched_id"],
+                           v4_low=a["low"], v4_ratio=a["predicted"], v4_high=a["high"], v4_verdict=a["verdict"],
+                           v5_low=b["low"], v5_ratio=b["predicted"], v5_high=b["high"], v5_verdict=b["verdict"],
+                           ci_lo=lo, observed=b["observed"], ci_hi=hi))
+    return dict(walls=walls, pairs=pairs, aa=controls, exploratory=unpaired, cp11=common,
+                cp11_missing=list(records(d/"missing_direct.jsonl")))
+
+
+def compare(source, ledgers=EVIDENCE/"readback"):
+    check_primary(source/"primary", list(records(source/"primary/walls.jsonl")))
+    for name, rows in tables(source).items():
+        check_table(ledgers, name, rows)
+
+
+def replay(dest):
+    dest.mkdir(parents=True)
+    score.local(dest/"vm", EVIDENCE/"validation")
+    panel = Panel("i9")
+    score.historical(dest/"primary", primary(panel), "primary")
+    w6.score(panel, dest/"primary", dest/"retained")
+    compare(dest)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--keep", type=Path, help="also save the detailed output in this new directory")
+    choice.add_argument("--from-scores", type=Path, help="compare an existing detailed output directory")
+    args = parser.parse_args()
+    os.environ["GIT_NO_LAZY_FETCH"] = "1"
+    if args.keep:
+        replay(args.keep)
+    elif args.from_scores:
+        compare(args.from_scores)
+    else:
+        with tempfile.TemporaryDirectory() as temp:
+            replay(Path(temp)/"scores")
