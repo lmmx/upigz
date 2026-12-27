@@ -1,92 +1,81 @@
-# No AI attribution in this repository's history or PR metadata (CLAUDE.md, "Attribution").
-# Adapted from lmmx/mibz2's check of the same name. A squash merge composes master's commit from
-# the PR's commit messages, and a merge commit brings the PR's commits themselves, so a trailer
-# on any PR commit reaches master.
+# The attribution verdict: no AI attribution in this repository's history or PR metadata
+# (CLAUDE.md, "Attribution"; docs/ops/attribution-gate.md). Adapted from lmmx/mibz2's check.
 #
-# - On a PR: every commit it introduces, and its title and body, read live from the API: the
-#   event's payload goes stale once a footer is stripped, and a re-run replays it.
-# - On a push to master: every commit the push introduces, not only the last, since merge commits
-#   are used here as well as squashes.
+# The verdict is the commit status `no-ai-attribution` on the commit judged. It is a status, not
+# this job's own check, because GitHub shows a workflow_run job on master's commit, and because a
+# job a PR adds under the same name can't stand in for a status.
 #
-# Cloud agent sessions can only write PR bodies through a path that appends a footer, so the job
-# strips it first (.github/strip_ai_footer.py), then checks. It is one job because an edit made
-# with GITHUB_TOKEN starts no new run. A fork's PR has a read-only token: its footer is not
-# stripped, and the check fails until it is removed by hand.
+# - workflow_run: a PR, or a commit pushed to direct/**, asked for a verdict
+#   (attribution-request.yml). GitHub takes this file from master, whatever the PR changes.
+# - workflow_dispatch: the same for one commit. A release workflow needs it, since a push made
+#   with GITHUB_TOKEN starts no workflow. It also repeats a verdict that was lost.
+# - push to master: every commit the push introduced, after the fact.
 #
-# The job is meant to be a required check (docs/ops/attribution-gate.md). So it has no `paths`
-# filter and no `if`: a skipped job counts as passed, and a run that never starts blocks the PR.
-# .github/test_ai_attribution.py holds it to that.
+# The commits judged are read as data. Nothing of theirs is checked out or run.
 name: no AI attribution
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, edited]
+  workflow_run:
+    workflows: [attribution request]
+    # at the start of the asking run: its outcome doesn't matter, only the commit
+    types: [requested]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "the full 40-character commit to judge"
+        required: true
+        type: string
   push:
     branches: [master]
 
 permissions:
   contents: read
-  pull-requests: write
+  pull-requests: write # to strip an integration's footer from a PR's body
+  statuses: write
 
 concurrency:
-  group: no-ai-attribution-${{ github.event.pull_request.number || github.sha }}
+  group: no-ai-attribution-${{ github.event.workflow_run.head_sha || inputs.sha || github.sha }}
   cancel-in-progress: true
 
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+  SHA: ${{ github.event.workflow_run.head_sha || inputs.sha || github.sha }}
+  RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
 jobs:
-  no-ai-attribution:
+  verdict:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # First: an edit must not leave the last verdict standing if this run is cut short
+      - name: Pending
+        run: |
+          gh api "repos/$REPO/statuses/$SHA" --silent -f context=no-ai-attribution \
+            -f state=pending -f description="Checking" -f target_url="$RUN"
       - uses: actions/checkout@v6
         with:
+          ref: master
           fetch-depth: 0
-      # A PR is judged by its base's copy of the scripts, so it can't relax the check it has to
-      # pass. A base from before the gate has none: then the PR's own.
-      - name: The gate's scripts
+          persist-credentials: false
+      - name: Judge
+        id: judge
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          set -euo pipefail
-          mkdir "$RUNNER_TEMP/gate"
-          for f in strip_ai_footer.py check_ai_attribution.py; do
-            if [ -n "$BASE" ] && [ -n "$(git ls-tree "$BASE" -- ".github/$f")" ]; then
-              git show "$BASE:.github/$f" > "$RUNNER_TEMP/gate/$f"
-              echo "$f: the base's"
-            else
-              cp ".github/$f" "$RUNNER_TEMP/gate/$f"
-              echo "$f: the checkout's"
-            fi
-          done
-      - name: Strip an integration footer from the PR body
-        env:
-          PR: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          [ -n "$PR" ] || { echo "a push: no PR body"; exit 0; }
-          tmp=$(mktemp -d)
-          gh api "repos/$REPO/pulls/$PR" --jq '.body // ""' > "$tmp/body"
-          python3 "$RUNNER_TEMP/gate/strip_ai_footer.py" < "$tmp/body" > "$tmp/stripped"
-          if cmp -s "$tmp/body" "$tmp/stripped"; then
-            echo "no footer in the PR body"
-            exit 0
-          fi
-          jq -Rs '{body: .}' "$tmp/stripped" > "$tmp/patch.json"
-          if gh api -X PATCH "repos/$REPO/pulls/$PR" --input "$tmp/patch.json" > /dev/null; then
-            echo "stripped the footer from the PR body"
-          else
-            echo "::warning::could not edit the PR body (a fork's read-only token?); strip the footer by hand"
-          fi
-      - name: Check every introduced commit, and the PR's title and body
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          # what asked: pull_request or push for a workflow_run; else this run's own event
+          ASKED: ${{ github.event.workflow_run.event || github.event_name }}
+          LANDED: ${{ github.event_name == 'push' }}
           BEFORE: ${{ github.event.before }}
-          AFTER: ${{ github.event.after }}
-          PR: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
-        run: python3 "$RUNNER_TEMP/gate/check_ai_attribution.py" ci
+        run: |
+          set -euo pipefail
+          git fetch --quiet --no-tags origin "$SHA"
+          python3 .github/check_ai_attribution.py ci
+      # A cancelled run leaves its pending status, for the run that replaced it
+      - name: Verdict
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOME: ${{ steps.judge.outcome }}
+        run: |
+          state=failure description="AI attribution, or not checkable: see the run"
+          if [ "$OUTCOME" = success ]; then state=success description="No AI attribution"; fi
+          gh api "repos/$REPO/statuses/$SHA" --silent -f context=no-ai-attribution \
+            -f state="$state" -f description="$description" -f target_url="$RUN"

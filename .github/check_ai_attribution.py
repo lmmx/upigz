@@ -2,6 +2,7 @@
 """The attribution gate: no AI attribution in commits, PR titles or bodies, or merge messages.
 
   check_ai_attribution.py ci                 in Actions (.github/workflows/no-ai-attribution.yml)
+  check_ai_attribution.py direct COMMIT      before a direct push: what `ci` will ask of it
   check_ai_attribution.py range A..B         before a push: the commits' identities and messages
   check_ai_attribution.py message < message  before a merge: the title and message it will use
 
@@ -18,7 +19,7 @@ import re
 import subprocess
 import sys
 
-from strip_ai_footer import PATTERN
+from strip_ai_footer import PATTERN, strip
 
 OWNER = {
     ("Louis Maddox", "louismmx@gmail.com"),
@@ -27,9 +28,10 @@ OWNER = {
     ("Louis Maddox", "2979452+lmmx@users.noreply.github.com"),
     ("lmmx", "lmmx@users.noreply.github.com"),
 }
+ACTIONS = ("github-actions[bot]", "41898282+github-actions[bot]@users.noreply.github.com")
 # Automation, not agents: release and benchmark commits, and pre-commit.ci's fixes and updates
 BOTS = {
-    ("github-actions[bot]", "41898282+github-actions[bot]@users.noreply.github.com"),
+    ACTIONS,
     ("pre-commit-ci[bot]", "66853113+pre-commit-ci[bot]@users.noreply.github.com"),
 }
 # GitHub commits a merge or a web edit; it never authors one
@@ -48,14 +50,27 @@ SKIP_CI = re.compile(
 )
 SHA = re.compile(r"[0-9a-f]{40}")
 
+MASTER = "origin/master"
+CONTEXT = "no-ai-attribution"
+GATE = {
+    ".github/workflows/no-ai-attribution.yml",
+    ".github/workflows/attribution-request.yml",
+    ".github/check_ai_attribution.py",
+    ".github/strip_ai_footer.py",
+}
+# What may reach master without a PR
+DOCS = ("docs/journal/", "docs/site/", "docs/JOURNAL.md")
+RELEASE = {"Cargo.toml", "Cargo.lock", "CHANGELOG.md"}
+
 
 class Unreadable(Exception):
     """The metadata could not be read, so nothing can be said of it."""
 
 
-def run(*cmd):
+def run(*cmd, stdin=None):
+    data = None if stdin is None else stdin.encode()
     try:
-        return subprocess.run(cmd, check=True, capture_output=True).stdout.decode()
+        return subprocess.run(cmd, check=True, capture_output=True, input=data).stdout.decode()
     except (OSError, subprocess.CalledProcessError, UnicodeDecodeError) as e:
         err = getattr(e, "stderr", None) or b""
         raise Unreadable(f"{' '.join(cmd[:4])}: {e} {err.decode(errors='replace')}") from e
@@ -82,6 +97,13 @@ def identity_problems(role, name, email, strict):
     return []
 
 
+def full_sha(env, name):
+    value = env[name]
+    if not SHA.fullmatch(value):
+        raise Unreadable(f"{name} is not a commit: {value!r}")
+    return value
+
+
 def commit_problems(revs, strict):
     """(commits checked, problems) over every commit of `revs`, a git range or one commit."""
     if run("git", "rev-parse", "--is-shallow-repository").strip() != "false":
@@ -106,43 +128,107 @@ def commit_problems(revs, strict):
     return len(commits), problems
 
 
-def live_pr(repo, number):
-    """The PR's title and body now: the event's payload goes stale once the footer is stripped."""
+def open_pulls(repo, sha):
+    """The open PRs whose head is `sha`, each as (number, from a fork)."""
+    found, page = [], 1
+    while True:
+        batch = api(f"repos/{repo}/pulls?state=open&per_page=100&page={page}")
+        if not isinstance(batch, list):
+            raise Unreadable("the open pull requests are not a list")
+        for pull in batch:
+            if pull["head"]["sha"] == sha:
+                head_repo = pull["head"]["repo"] or {}  # null: a fork since deleted
+                found.append((pull["number"], head_repo.get("full_name") != repo))
+        if len(batch) < 100:
+            return found
+        page += 1
+
+
+def api(path, *args, stdin=None):
     try:
-        pull = json.loads(run("gh", "api", f"repos/{repo}/pulls/{number}"))
-        title, body = pull["title"], pull["body"] or ""
-    except (ValueError, KeyError, TypeError) as e:
-        raise Unreadable(f"PR #{number}: {e!r}") from e
+        return json.loads(run("gh", "api", path, *args, stdin=stdin))
+    except ValueError as e:
+        raise Unreadable(f"{path}: {e}") from e
+
+
+def live_pull(repo, number):
+    """The PR's title and body now: an event's payload goes stale once the footer is stripped."""
+    pull = api(f"repos/{repo}/pulls/{number}")
+    title, body = pull["title"], pull["body"] or ""
     if not isinstance(title, str) or not isinstance(body, str) or not title:
         raise Unreadable(f"PR #{number}: no title")
     return title, body
 
 
-def sha(env, name):
-    value = env.get(name, "")
-    if not SHA.fullmatch(value):
-        raise Unreadable(f"{name} is not a commit: {value!r}")
-    return value
+def pull_problems(repo, number):
+    """Strip an integration's footer from the PR's body, then judge its title and body."""
+    path = f"repos/{repo}/pulls/{number}"
+    _, body = live_pull(repo, number)
+    if strip(body) != body:
+        api(path, "-X", "PATCH", "--input", "-", stdin=json.dumps({"body": strip(body)}))
+        print(f"PR #{number}: stripped the footer from its body")
+    title, body = live_pull(repo, number)
+    return [f"PR #{number} title: {p}" for p in message_problems(title)] + [
+        f"PR #{number} body: {p}" for p in text_problems(body)
+    ]
+
+
+def changed_paths(sha):
+    """The paths `sha` changes on master since the two parted."""
+    diff = run("git", "diff", "--no-renames", "--name-only", "-z", f"{MASTER}...{sha}", "--")
+    return [p for p in diff.split("\0") if p]
+
+
+def gate_problems(sha):
+    """Changes that would weaken the gate for the PRs after this one."""
+    problems = [
+        f"changes the gate itself ({p}): only the owner lands that (docs/ops/attribution-gate.md)"
+        for p in changed_paths(sha)
+        if p in GATE
+    ]
+    listing = run("git", "ls-tree", "-r", "-z", "--name-only", sha, "--", ".github/workflows/")
+    for path in listing.split("\0"):
+        if path and path not in GATE and CONTEXT in run("git", "show", f"{sha}:{path}"):
+            problems.append(f"another workflow names the required status {CONTEXT}: {path}")
+    return problems
+
+
+def direct_problems(sha):
+    """What may reach master without a PR: documentation, or a release's own commits."""
+    paths = changed_paths(sha)
+    fmt = "--format=%an%x00%ae%n%cn%x00%ce"
+    people = set(run("git", "log", fmt, f"{MASTER}..{sha}", "--").splitlines())
+    if people == {"\0".join(ACTIONS)} and all(p in RELEASE for p in paths):
+        return []
+    return [f"needs a PR (not documentation): {p}" for p in paths if not p.startswith(DOCS)]
 
 
 def ci(env):
-    event = env.get("EVENT")
-    if event == "pull_request":
-        revs = f"{sha(env, 'BASE')}..{sha(env, 'HEAD')}"
-        strict = env.get("HEAD_REPO") == env["REPO"]
-        title, body = live_pr(env["REPO"], env["PR"])
-        problems = [f"PR title: {p}" for p in message_problems(title)]
-        problems += [f"PR body: {p}" for p in text_problems(body)]
-    elif event == "push":
-        before, after = sha(env, "BEFORE"), sha(env, "AFTER")
+    repo, sha, asked = env["REPO"], full_sha(env, "SHA"), env["ASKED"]
+    if env["LANDED"] == "true":
+        before = full_sha(env, "BEFORE")
         # all zeros: the push created the branch, so all of its history is new
-        revs = after if set(before) == {"0"} else f"{before}..{after}"
-        strict, problems = False, []
-    else:
-        raise Unreadable(f"no rule for the event {event!r}")
-    count, found = commit_problems(revs, strict)
-    print(f"{event}: {count} commit(s) in {revs}")
-    return problems + found
+        revs = sha if set(before) == {"0"} else f"{before}..{sha}"
+        count, problems = commit_problems(revs, strict=False)
+        print(f"landed on master: {count} commit(s) in {revs}")
+        return problems
+    if asked not in ("pull_request", "push", "workflow_dispatch"):
+        raise Unreadable(f"no rule for the event {asked!r}")
+    # The status belongs to the commit, whichever PR or push asked. So it covers every open PR
+    # at that commit, and everything the commit would bring to master, whatever a PR's base is.
+    pulls = open_pulls(repo, sha)
+    if asked == "pull_request" and not pulls:
+        raise Unreadable(f"no open PR has the head {sha}")
+    strict = asked != "pull_request" or not all(fork for _, fork in pulls)
+    count, problems = commit_problems(f"{MASTER}..{sha}", strict)
+    problems += gate_problems(sha)
+    for number, _ in pulls:
+        problems += pull_problems(repo, number)
+    if not pulls:
+        problems += direct_problems(sha)
+    where = ", ".join(f"PR #{n}" for n, _ in pulls) or "no PR: a direct commit"
+    print(f"{where}: {count} commit(s) in {MASTER}..{sha}")
+    return problems
 
 
 def main(argv, env):
@@ -152,6 +238,11 @@ def main(argv, env):
         elif len(argv) == 2 and argv[0] == "range":
             count, problems = commit_problems(argv[1], strict=True)
             print(f"{count} commit(s) in {argv[1]}")
+        elif len(argv) == 2 and argv[0] == "direct":
+            sha = run("git", "rev-parse", "--verify", f"{argv[1]}^{{commit}}").strip()
+            count, problems = commit_problems(f"{MASTER}..{sha}", strict=True)
+            problems += gate_problems(sha) + direct_problems(sha)
+            print(f"{count} commit(s) in {MASTER}..{sha}")
         elif argv == ["message"]:
             message = sys.stdin.buffer.read().decode()
             if not message.strip():
@@ -160,8 +251,8 @@ def main(argv, env):
         else:
             print(__doc__, file=sys.stderr)
             return 2
-    except (Unreadable, KeyError, UnicodeDecodeError) as e:
-        print(f"::error::attribution metadata unreadable, so the check fails: {str(e).strip()}")
+    except (Unreadable, KeyError, TypeError, UnicodeDecodeError) as e:
+        print(f"::error::attribution metadata unreadable, so the check fails: {e!r}")
         return 2
     for p in problems:
         print(f"::error::{p}")

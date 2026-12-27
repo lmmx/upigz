@@ -17,5 +17,5 @@ what was there before the gate. Nothing found here was edited.
   #9 is an issue, and #23 is pre-commit.ci's and is clean. The merges copied no PR body into a
   commit message.
 
-The merged PRs' bodies stay as they are. The gate strips an open PR's the next time it runs on
+The merged PRs' bodies stay as they are. The gate strips an open PR's the next time it judges
 that PR. Comments and reviews were not audited, and the gate doesn't read them.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests of the attribution gate; run with python3 .github/test_ai_attribution.py.
 
-The commits are real ones, in a scratch repository, with a stand-in for `gh`.
+The commits are real ones, in scratch repositories, with a stand-in for `gh`.
 """
 
 import contextlib
@@ -97,21 +97,77 @@ class Text(unittest.TestCase):
                 self.assertEqual(gate.text_problems(strip(given)), [])
 
 
-class Commits(unittest.TestCase):
+GH = """#!{python}
+import json, os, sys
+here = os.path.dirname(os.path.abspath(__file__))
+args = sys.argv[1:]
+with open(here + "/log", "a") as log:
+    log.write(" ".join(args) + "\\n")
+state = json.load(open(here + "/state"))
+assert args[0] == "api", args
+path = next(a for a in args[1:] if a.startswith("repos/")).removeprefix("repos/lmmx/upigz/")
+if path in state.get("broken", {{}}):
+    print(state["broken"][path])
+    sys.exit(0 if state["broken"][path] else 1)
+if path.startswith("pulls?"):
+    page = int(path.rpartition("=")[2])
+    print(json.dumps(state["pulls"][100 * (page - 1) : 100 * page]))
+elif path.startswith("pulls/"):
+    pull = next(p for p in state["pulls"] if str(p["number"]) == path[6:])
+    if "PATCH" in args:
+        pull.update(json.load(sys.stdin))
+        json.dump(state, open(here + "/state", "w"))
+    print(json.dumps(pull))
+elif "/statuses?" in path:
+    print(state["verdicts"].pop(0) if state["verdicts"] else "none")
+    json.dump(state, open(here + "/state", "w"))
+elif path.endswith("/dispatches"):
+    pass
+else:
+    sys.exit("gh: 404 " + path)
+"""
+
+
+class Repository(unittest.TestCase):
+    """A scratch repository: master as origin/master, and HEAD ahead of it."""
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.addCleanup(os.chdir, os.getcwd())
         self.tmp = Path(tmp.name)
-        (self.tmp / "repo").mkdir()
-        os.chdir(self.tmp / "repo")
+        self.bin = self.tmp / "bin"
+        self.bin.mkdir()
+        (self.bin / "gh").write_text(GH.format(python=sys.executable))
+        (self.bin / "gh").chmod(0o755)
+        self.github(pulls=[])
         # no global or system configuration: no signing, no identity of the machine's
-        clean = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
-        patch = mock.patch.dict(os.environ, clean)
+        env = {
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PATH": f"{self.bin}:{os.environ['PATH']}",
+        }
+        patch = mock.patch.dict(os.environ, env)
         patch.start()
         self.addCleanup(patch.stop)
+        for name in ("GITHUB_ACTIONS", "GITHUB_REPOSITORY"):
+            os.environ.pop(name, None)
+        (self.tmp / "repo").mkdir()
+        os.chdir(self.tmp / "repo")
         self.git("init", "-q", "-b", "master")
+        for path in [*gate.GATE, "scripts/push_direct.sh"]:
+            self.write(path, (HERE.parent / path).read_text())
+        self.write("src/lib.rs", "// code\n")
         self.base = self.commit("Initial commit")
+        self.land()
+
+    def github(self, **state):
+        (self.bin / "state").write_text(json.dumps(state))
+
+    def body(self, number=7):
+        state = json.loads((self.bin / "state").read_text())
+        return next(p["body"] for p in state["pulls"] if p["number"] == number)
 
     def git(self, *args, **env):
         out = subprocess.run(
@@ -119,75 +175,78 @@ class Commits(unittest.TestCase):
         )
         return out.stdout.decode().strip()
 
-    def commit(self, message, author=LOUIS, committer=None, *args):
+    def write(self, path, text):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(text)
+
+    def commit(self, message, author=LOUIS, committer=None, paths=(), amend=False):
+        """A commit of everything changed, and of a line more in each of `paths`"""
         committer = committer or author
+        for path in paths:
+            self.write(path, (Path(path).read_text() if Path(path).exists() else "") + "more\n")
+        self.git("add", "-A")
+        args = ["commit", "-q", "--allow-empty", "--cleanup=verbatim", "-m", message]
         self.git(
-            "commit",
-            "-q",
-            "--allow-empty",
-            "--cleanup=verbatim",
-            "-m",
-            message,
             *args,
+            *(["--amend", "--reset-author"] if amend else []),
             GIT_AUTHOR_NAME=author[0],
             GIT_AUTHOR_EMAIL=author[1],
             GIT_COMMITTER_NAME=committer[0],
             GIT_COMMITTER_EMAIL=committer[1],
         )
+        return self.head()
+
+    def head(self):
         return self.git("rev-parse", "HEAD")
+
+    def land(self):
+        self.git("update-ref", "refs/remotes/origin/master", "HEAD")
+
+    def reset(self):
+        self.git("reset", "-q", "--hard", self.base)
 
     def main(self, argv, env=None):
         with contextlib.redirect_stdout(io.StringIO()) as out:
             code = gate.main(argv, env or {})
         return code, out.getvalue()
 
-    def push(self, before=None, after=None):
-        env = {
-            "EVENT": "push",
-            "BEFORE": before or self.base,
-            "AFTER": after or self.git("rev-parse", "HEAD"),
-        }
+    def judge(self, asked, **env):
+        env = {"REPO": REPO, "SHA": self.head(), "ASKED": asked, "LANDED": "false", **env}
         return self.main(["ci"], env)
 
-    def pr(self, title="ci: a gate", body="Adds a gate.", fork=False, reply=None):
-        """The check on a PR from the base to HEAD, whose live metadata `gh` answers with"""
-        (self.tmp / "bin").mkdir(exist_ok=True)
-        answer = self.tmp / "answer"
-        answer.write_text(json.dumps({"title": title, "body": body}) if reply is None else reply)
-        gh = self.tmp / "bin" / "gh"
-        gh.write_text(
-            f'#!/bin/sh\n[ "$2" = repos/{REPO}/pulls/7 ] && [ -s "{answer}" ] && cat "{answer}"\n'
-        )
-        gh.chmod(0o755)
-        env = {
-            "EVENT": "pull_request",
-            "BASE": self.base,
-            "HEAD": self.git("rev-parse", "HEAD"),
-            "REPO": REPO,
-            "HEAD_REPO": "someone/upigz" if fork else REPO,
-            "PR": "7",
-        }
-        with mock.patch.dict(os.environ, {"PATH": f"{self.tmp / 'bin'}:{os.environ['PATH']}"}):
-            return self.main(["ci"], env)
+    def pull(self, number=7, title="ci: a gate", body="Adds a gate.", fork=False, sha=None):
+        repo = {"full_name": "someone/upigz" if fork else REPO}
+        head = {"sha": sha or self.head(), "repo": repo}
+        return {"number": number, "title": title, "body": body, "head": head}
 
+    def pr(self, **pull):
+        self.github(pulls=[self.pull(**pull)])
+        return self.judge("pull_request")
+
+    def pushed(self, before=None, **env):
+        return self.judge("push", LANDED="true", BEFORE=before or self.base, **env)
+
+
+class PullRequests(Repository):
     def test_valid_commits_pass(self):
         for m in GOOD_MESSAGES:
-            self.commit(m)
+            self.commit(m, paths=["src/lib.rs"])
         self.commit("site: a squash (#18)", MERGER, GITHUB)
         self.commit("bench: a record", ACTIONS)
         self.commit("chore(pre-commit): autoupdate hooks", PRE_COMMIT, GITHUB)
         self.commit("chore(team-state): a receipt", ("lmmx", MERGER[1]))
         self.assertEqual(self.pr()[0], 0, self.pr()[1])
-        self.assertEqual(self.push()[0], 0)
+        self.assertEqual(self.pushed()[0], 0)
         self.assertEqual(self.main(["range", f"{self.base}..HEAD"])[0], 0)
 
     def test_bad_messages_fail(self):
         for m in BAD_MESSAGES:
             with self.subTest(m):
-                self.git("reset", "-q", "--hard", self.base)
+                self.reset()
                 self.commit(m)
+                self.commit("fix: a clean commit on top")
                 self.assertEqual(self.pr()[0], 1)
-                self.assertEqual(self.push()[0], 1)
+                self.assertEqual(self.pushed()[0], 1)
 
     def test_ai_identities_fail_everywhere(self):
         for who in [
@@ -199,31 +258,179 @@ class Commits(unittest.TestCase):
         ]:
             for author, committer in [(who, LOUIS), (LOUIS, who)]:
                 with self.subTest(author=author, committer=committer):
-                    self.git("reset", "-q", "--hard", self.base)
+                    self.reset()
                     self.commit("fix: x", author, committer)
                     self.assertEqual(self.pr()[0], 1)
                     self.assertEqual(self.pr(fork=True)[0], 1)
-                    self.assertEqual(self.push()[0], 1)
+                    self.assertEqual(self.pushed()[0], 1)
 
     def test_an_unknown_identity_passes_only_from_a_fork(self):
         self.commit("fix: x", STRANGER)
         self.assertEqual(self.pr()[0], 1)
         self.assertEqual(self.pr(fork=True)[0], 0)
-        self.assertEqual(self.push()[0], 0)
+        self.assertEqual(self.pushed()[0], 0)
+        # the same commit is also a branch of this repository
+        self.github(pulls=[self.pull(1, fork=True), self.pull(2)])
+        self.assertEqual(self.judge("pull_request")[0], 1)
 
     def test_github_commits_but_never_authors(self):
         self.commit("fix: x", GITHUB, GITHUB)
         self.assertEqual(self.pr()[0], 1)
 
+    def test_the_title_and_body(self):
+        self.commit("fix: x")
+        self.assertEqual(self.pr(body=None)[0], 0)
+        self.assertEqual(self.pr(title="fix: x 🤖")[0], 1)
+        self.assertEqual(self.pr(title="fix: x [skip ci]")[0], 1)
+
+    def test_a_footer_is_stripped_then_judged(self):
+        self.commit("fix: x")
+        self.assertEqual(self.pr(body=f"Adds a gate.\n\n{FOOTER}")[0], 0)
+        self.assertEqual(self.body(), "Adds a gate.\n")
+
+    def test_every_pr_at_the_commit_is_judged(self):
+        self.commit("fix: x")
+        others = [self.pull(n, sha="f" * 40) for n in range(100, 220)]
+        self.github(pulls=[*others, self.pull(1), self.pull(2, title="Generated by Claude")])
+        code, out = self.judge("pull_request")
+        self.assertEqual(code, 1)
+        self.assertIn("PR #2 title", out)
+        # a push of that commit to direct/** can't replace the verdict with a clean one
+        self.assertEqual(self.judge("push")[0], 1)
+
+    def test_the_base_branch_does_not_narrow_the_range(self):
+        bad = self.commit("fix: x", CLAUDE)  # already on the PR's base, a branch, not on master
+        self.commit("fix: y")
+        code, out = self.pr()
+        self.assertEqual(code, 1)
+        self.assertIn(bad[:12], out)
+
+
+class Tampering(Repository):
+    """A PR against the gate, judged by master's copy of it."""
+
+    def master_judges(self):
+        """no-ai-attribution.yml's Judge step: master checked out, the PR's commit only fetched"""
+        sha = self.head()
+        self.github(pulls=[self.pull()])
+        self.git("checkout", "-q", "--detach", "origin/master")
+        env = {"REPO": REPO, "SHA": sha, "ASKED": "pull_request", "LANDED": "false"}
+        script = [sys.executable, ".github/check_ai_attribution.py", "ci"]
+        out = subprocess.run(script, capture_output=True, env={**os.environ, **env})
+        self.git("checkout", "-q", "master")
+        return out.returncode, out.stdout.decode()
+
+    def test_each_way_to_weaken_it_fails(self):
+        def always_passes():
+            self.write(".github/check_ai_attribution.py", "print('clean')\n")
+
+        def no_pattern():
+            path = Path(".github/strip_ai_footer.py")
+            path.write_text(path.read_text().replace("PATTERN = re.compile(", "PATTERN = _never("))
+
+        def never_runs():
+            path = Path(".github/workflows/no-ai-attribution.yml")
+            path.write_text(path.read_text().replace("  verdict:\n", "  verdict:\n    if: false\n"))
+
+        def removed():
+            self.git("rm", "-q", ".github/workflows/no-ai-attribution.yml")
+
+        def never_asks():
+            self.git("rm", "-q", ".github/workflows/attribution-request.yml")
+
+        def renamed():
+            self.git("mv", ".github/check_ai_attribution.py", ".github/old.py")
+
+        def an_impostor():
+            text = "on: pull_request\njobs:\n  no-ai-attribution:\n    steps: [{run: true}]\n"
+            self.write(".github/workflows/other.yml", text)
+
+        for tamper in [
+            always_passes,
+            no_pattern,
+            never_runs,
+            removed,
+            never_asks,
+            renamed,
+            an_impostor,
+        ]:
+            for author in [LOUIS, CLAUDE]:
+                with self.subTest(tamper=tamper.__name__, author=author):
+                    self.reset()
+                    tamper()
+                    self.commit("ci: tidy", author)
+                    code, out = self.master_judges()
+                    self.assertEqual(code, 1, out)
+                    if author == LOUIS:
+                        self.assertRegex(out, "changes the gate itself|another workflow names")
+
+    def test_a_clean_pr_passes(self):
+        self.write(".github/workflows/other.yml", "on: pull_request\n")
+        self.commit("ci: a workflow")
+        self.assertEqual(self.master_judges()[0], 0)
+
+    def test_a_branch_from_before_a_gate_change_passes(self):
+        self.commit("ci: the owner's change to the gate", paths=[".github/strip_ai_footer.py"])
+        self.land()
+        self.reset()
+        self.commit("fix: x", paths=["src/lib.rs"])
+        self.assertEqual(self.pr()[0], 0)
+
+
+class Direct(Repository):
+    """Commits that reach master without a PR."""
+
+    def test_journal_commits_pass(self):
+        self.commit("docs(journal): x", paths=["docs/journal/2026-12-26-x.md"])
+        self.commit("docs: y", paths=["docs/JOURNAL.md", "docs/site/blog/y.md"])
+        self.assertEqual(self.judge("push")[0], 0)
+        self.assertEqual(self.judge("workflow_dispatch")[0], 0)
+        self.assertEqual(self.main(["direct", "HEAD"])[0], 0)
+
+    def test_bad_journal_commits_fail(self):
+        for m in BAD_MESSAGES:
+            with self.subTest(m):
+                self.reset()
+                self.commit(m, paths=["docs/journal/x.md"])
+                self.assertEqual(self.judge("push")[0], 1)
+        self.reset()
+        self.commit("docs(journal): x", CLAUDE, paths=["docs/journal/x.md"])
+        self.assertEqual(self.judge("push")[0], 1)
+
+    def test_anything_else_needs_a_pr(self):
+        for path in ["src/lib.rs", "docs/team/RULES.md", ".github/workflows/x.yml", "Cargo.toml"]:
+            with self.subTest(path):
+                self.reset()
+                self.commit("docs(journal): x", paths=["docs/journal/x.md", path])
+                code, out = self.judge("push")
+                self.assertEqual(code, 1)
+                self.assertIn(f"needs a PR (not documentation): {path}", out)
+                self.assertEqual(self.pr()[0], 0)
+
+    def test_the_release_route(self):
+        release = ["Cargo.toml", "Cargo.lock", "CHANGELOG.md"]
+        self.commit("chore(release): v0.1.0", ACTIONS, paths=release)
+        self.assertEqual(self.judge("workflow_dispatch")[0], 0)
+        self.commit("chore(release): and code", ACTIONS, paths=["src/lib.rs"])
+        self.assertEqual(self.judge("workflow_dispatch")[0], 1)
+        self.reset()
+        self.commit("chore(release): v0.1.0", LOUIS, paths=release)
+        self.assertEqual(self.judge("workflow_dispatch")[0], 1)
+
+
+class Landed(Repository):
+    """A push to master, after the fact."""
+
     def test_a_push_is_checked_whole(self):
         bad = self.commit(BAD_MESSAGES[0])
         self.commit("fix: y")
         self.commit("fix: z")
-        code, out = self.push()
+        self.land()
+        code, out = self.pushed()
         self.assertEqual(code, 1)
         self.assertIn(bad[:12], out)
         # the last commit alone is clean
-        self.assertEqual(self.push(before=self.git("rev-parse", "HEAD^"))[0], 0)
+        self.assertEqual(self.pushed(before=self.git("rev-parse", "HEAD^"))[0], 0)
 
     def test_a_merge_commits_second_parent_is_checked(self):
         self.git("checkout", "-q", "-b", "topic")
@@ -236,56 +443,52 @@ class Commits(unittest.TestCase):
             "GIT_COMMITTER_EMAIL": GITHUB[1],
         }
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #7", "topic", **who)
-        code, out = self.push()
+        code, out = self.pushed()
         self.assertEqual(code, 1)
         self.assertIn(bad[:12], out)
 
     def test_a_new_branch_is_checked_from_its_root(self):
-        self.git("reset", "-q", "--hard", self.base)
-        self.git(
-            "commit",
-            "-q",
-            "--amend",
-            "--allow-empty",
-            "-m",
-            BAD_MESSAGES[0],
-            GIT_COMMITTER_NAME=LOUIS[0],
-            GIT_COMMITTER_EMAIL=LOUIS[1],
-        )
+        self.commit(BAD_MESSAGES[0], amend=True)
         self.commit("fix: y")
-        self.assertEqual(self.push(before="0" * 40)[0], 1)
+        self.assertEqual(self.pushed(before="0" * 40)[0], 1)
 
-    def test_the_title_and_body(self):
-        self.commit("fix: x")
-        self.assertEqual(self.pr(body=None)[0], 0)
-        self.assertEqual(self.pr(title="fix: x 🤖")[0], 1)
-        self.assertEqual(self.pr(title="fix: x [skip ci]")[0], 1)
-        self.assertEqual(self.pr(body=f"Adds a gate.\n\n{FOOTER}")[0], 1)
-        self.assertEqual(self.pr(body=strip(f"Adds a gate.\n\n{FOOTER}"))[0], 0)
 
-    def test_unreadable_metadata_fails(self):
+class Unreadable(Repository):
+    """What can't be read is never clean."""
+
+    def test_github(self):
         self.commit("fix: x")
-        for reply in ["", "not json", "{}", "[]", "null", '{"title": null, "body": ""}']:
-            with self.subTest(reply):
-                self.assertEqual(self.pr(reply=reply)[0], 2)
+        listing = "pulls?state=open&per_page=100&page=1"
+        for path, replies in {
+            listing: ["", "not json", "{}", "null", '[{"number": 7}]'],
+            "pulls/7": ["", "not json", "{}", "[]", "null", '{"title": null, "body": ""}'],
+        }.items():
+            for reply in replies:
+                with self.subTest(path, reply=reply):
+                    self.github(pulls=[self.pull()], broken={path: reply})
+                    self.assertEqual(self.judge("pull_request")[0], 2)
+        self.github(pulls=[])
+        self.assertEqual(self.judge("pull_request")[0], 2)
+
+    def test_commits(self):
+        self.commit("fix: x")
         missing = "1" * 40
-        self.assertEqual(self.push(before=missing)[0], 2)
-        self.assertEqual(self.push(after=missing)[0], 2)
-        self.assertEqual(self.push(before="", after=self.base)[0], 2)
-        self.assertEqual(
-            self.push(before=self.git("rev-parse", "HEAD"))[0], 2
-        )  # nothing introduced
-        self.assertEqual(self.main(["ci"], {"EVENT": "schedule"})[0], 2)
+        self.assertEqual(self.pushed(before=missing)[0], 2)
+        self.assertEqual(self.pushed(SHA=missing)[0], 2)
+        self.assertEqual(self.pushed(before="HEAD")[0], 2)
+        self.assertEqual(self.pushed(before=self.head())[0], 2)  # nothing introduced
+        self.assertEqual(self.judge("push", SHA=missing)[0], 2)
+        self.assertEqual(self.judge("push", SHA=self.base)[0], 2)
+        self.assertEqual(self.judge("schedule")[0], 2)
         self.assertEqual(self.main(["ci"], {})[0], 2)
 
-    def test_a_shallow_clone_fails(self):
+    def test_a_shallow_clone(self):
         self.commit("fix: x")
         self.commit("fix: y")
-        self.git(
-            "clone", "-q", "--depth", "2", f"file://{self.tmp}/repo", str(self.tmp / "shallow")
-        )
+        source = f"file://{self.tmp}/repo"
+        self.git("clone", "-q", "--depth", "2", source, str(self.tmp / "shallow"))
         os.chdir(self.tmp / "shallow")
-        self.assertEqual(self.push(before=self.git("rev-parse", "HEAD^"))[0], 2)
+        self.assertEqual(self.pushed(before=self.git("rev-parse", "HEAD^"))[0], 2)
 
     def test_a_merge_message(self):
         for message, want in [(GOOD_MESSAGES[0], 0), (BAD_MESSAGES[0], 1), (" \n", 2)]:
@@ -294,37 +497,90 @@ class Commits(unittest.TestCase):
                 self.assertEqual(self.main(["message"])[0], want)
 
 
-class Workflow(unittest.TestCase):
-    """What would let a PR past the required check without a word."""
+class PushDirect(Repository):
+    """scripts/push_direct.sh against a scratch origin."""
 
     def setUp(self):
-        self.dir = HERE / "workflows"
-        text = (self.dir / "no-ai-attribution.yml").read_text()
-        self.text = re.sub(r"^\s*#.*\n", "", text, flags=re.M)
+        super().setUp()
+        self.git("clone", "-q", "--bare", ".", str(self.tmp / "origin"))
+        self.git("remote", "add", "origin", str(self.tmp / "origin"))
 
-    def test_it_always_runs(self):
-        self.assertIn("types: [opened, synchronize, reopened, edited]", self.text)
-        self.assertRegex(self.text, r"push:\n    branches: \[master\]\n")
-        self.assertNotRegex(
-            self.text, r"(?m)^\s*(- )?(if|paths|paths-ignore|branches-ignore|continue-on-error):"
-        )
-        self.assertIn("fetch-depth: 0", self.text)
+    def run_it(self, verdicts, **env):
+        self.github(pulls=[], verdicts=verdicts)
+        env = {**os.environ, "PUSH_DIRECT_PAUSE": "0", "PUSH_DIRECT_TRIES": "4", **env}
+        out = subprocess.run(["bash", "scripts/push_direct.sh"], capture_output=True, env=env)
+        refs = self.git("ls-remote", "--heads", "origin").split("\n")
+        self.assertEqual(len(refs), 1, "the direct/ branch is gone")
+        return out.returncode, refs[0].split()[0]
 
-    def test_no_other_job_has_its_name(self):
-        named = r"(?m)^\s*(no-ai-attribution:|name:\s*[\"']?no-ai-attribution\b)"
-        self.assertEqual(len(re.findall(named, self.text)), 1)
-        for f in self.dir.iterdir():
-            if f.name != "no-ai-attribution.yml":
-                self.assertNotRegex(f.read_text(), named, f.name)
+    def test_a_journal_commit_lands_as_it_is(self):
+        sha = self.commit("docs(journal): x", paths=["docs/journal/x.md"])
+        self.assertEqual(self.run_it(["none", "pending", "success"]), (0, sha))
+        self.assertNotIn("dispatches", (self.bin / "log").read_text())
+
+    def test_a_release_asks_for_its_verdict(self):
+        sha = self.commit("chore(release): v0.1.0", ACTIONS, paths=["Cargo.toml", "CHANGELOG.md"])
+        self.assertEqual(self.run_it(["success"], GITHUB_ACTIONS="true"), (0, sha))
+        self.assertIn(f"-f ref=master -f inputs[sha]={sha}", (self.bin / "log").read_text())
+
+    def test_master_stays_without_a_pass(self):
+        self.commit("docs(journal): x", paths=["docs/journal/x.md"])
+        for verdicts in [["pending", "failure"], ["error"], ["pending"] * 9, []]:
+            with self.subTest(verdicts):
+                self.assertEqual(self.run_it(verdicts), (1, self.base))
+
+    def test_nothing_is_pushed_that_would_fail(self):
+        self.commit("docs(journal): x", CLAUDE, paths=["docs/journal/x.md"])
+        self.assertEqual(self.run_it(["success"]), (1, self.base))
+        self.assertFalse((self.bin / "log").exists())
+
+    def test_master_moved(self):
+        self.commit("docs(journal): x", paths=["docs/journal/x.md"])
+        self.git("push", "-q", "origin", "HEAD:refs/heads/master")
+        moved = self.head()
+        self.reset()
+        self.commit("docs(journal): y", paths=["docs/journal/y.md"])
+        self.assertEqual(self.run_it(["success"]), (1, moved))
+
+
+class Workflows(unittest.TestCase):
+    """What the gate relies on in the two workflows and the proposed ruleset."""
+
+    def read(self, name):
+        text = (HERE / "workflows" / name).read_text()
+        return re.sub(r"^\s*#.*\n", "", text, flags=re.M)
+
+    def test_the_verdict(self):
+        text = self.read("no-ai-attribution.yml")
+        name = re.search(r"(?m)^name: (.+)$", self.read("attribution-request.yml")).group(1)
+        self.assertIn(f"workflows: [{name}]\n", text)
+        self.assertIn("ref: master\n          fetch-depth: 0", text)
+        self.assertEqual(text.count(f"-f context={gate.CONTEXT} "), 2)
+        self.assertNotRegex(text, r"(?m)^    if:|paths:|continue-on-error|pull_request_target")
+        # untrusted text never reaches a shell: only identifiers are interpolated, and only in env
+        for line in text.split("\n"):
+            if "${{" in line:
+                self.assertRegex(line, r"^\s*(group|[A-Z_]+|if): ")
+
+    def test_the_request(self):
+        text = self.read("attribution-request.yml")
+        self.assertIn("types: [opened, synchronize, reopened, edited]", text)
+        self.assertIn("permissions: {}", text)
+        self.assertNotIn("paths", text)
+
+    def test_nothing_else_names_the_status(self):
+        for f in (HERE / "workflows").iterdir():
+            if f".github/workflows/{f.name}" not in gate.GATE:
+                self.assertNotIn(gate.CONTEXT, f.read_text(), f.name)
 
     def test_the_proposed_ruleset_requires_it(self):
         ruleset = json.loads((HERE.parent / "docs/ops/attribution-ruleset.json").read_text())
-        checks = [
-            r["parameters"]["required_status_checks"]
-            for r in ruleset["rules"]
-            if r["type"] == "required_status_checks"
-        ]
-        self.assertEqual(checks, [[{"context": "no-ai-attribution", "integration_id": 15368}]])
+        (rule,) = ruleset["rules"]
+        self.assertEqual(rule["type"], "required_status_checks")
+        self.assertEqual(
+            rule["parameters"]["required_status_checks"],
+            [{"context": gate.CONTEXT, "integration_id": 15368}],
+        )
         self.assertEqual(ruleset["bypass_actors"], [])
 
 

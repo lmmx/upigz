@@ -66,3 +66,7 @@ commit msg *args:
     
     # Commit the changes
     git commit -m "{{msg}}" {{args}}
+
+# land HEAD's documentation or release commits on master without a PR, through the attribution gate
+push-direct:
+    bash scripts/push_direct.sh
