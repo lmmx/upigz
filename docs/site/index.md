@@ -31,7 +31,7 @@ it and what it doesn't do yet.
 
 - [Getting started](getting-started/index.md): building upigz and running its parallel `zcat`.
 - [Benchmarks](benchmarks/index.md): the research host's figures, single thread and parallel.
-- [History](benchmarks/history.md): CI benchmark history (safe build) and physical i9 qualification status.
+- [History](benchmarks/history.md): CI benchmark history (safe build) and physical i9 qualification results and status.
 - [Alternatives](benchmarks/alternatives.md): latest CI comparison against other gzip decoders.
 - [Journals](journal/index.md): the research record, entry by entry.
 - [Blog](blog/index.md): what the experiments find, as they find it.

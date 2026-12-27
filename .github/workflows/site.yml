@@ -81,10 +81,11 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-      # The benchmark's records (data only): none yet before master's first Benchmark run
+      # The benchmark's records (data only) and workstation evidence bundles
       - name: Benchmark history
         run: |
           git fetch -q origin bench-results:refs/remotes/origin/bench-results || echo "no bench-results branch yet"
+          git fetch -q origin evidence:refs/remotes/origin/evidence || echo "no evidence branch yet"
           python3 docs/scripts/bench_history.py
       - uses: astral-sh/setup-uv@v8.1.0
       - name: Version the site's own assets
@@ -97,6 +98,8 @@ jobs:
       # the charts and results.json must match runs/ (docs/scripts/figures.py)
       - name: Check the result charts are up to date
         run: python3 docs/scripts/figures.py --check
+      - name: Check benchmark history and figure generation tests
+        run: python3 -m unittest docs/scripts/test_bench_history.py
       # --strict fails on broken links, anchors and cross-references
       - name: Build
         run: uv run --no-project -p 3.13 ${DOCS_WITH} zensical build --clean --strict

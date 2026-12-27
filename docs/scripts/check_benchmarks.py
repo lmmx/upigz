@@ -288,17 +288,78 @@ def check_history(browser, base_url, output, layout, theme):
     if layout in ("desktop", "mobile") and theme == "default":
         save_shot(page, "#bench-hero", output, "history-abs-runners", layout, theme)
 
-    # 3. Physical i9 qualification (pending: ZERO chart SVGs)
+    # 3. Physical i9 qualification (reconciled W3 evidence: REFUSED, INVALID, VALID_PASS + #30 running)
     select_radio(hero, "View", "Physical i9 qualification")
-    expect(hero.locator(".bh-hero-focus")).to_contain_text(
-        "No verified physical i9-10900K measurements exist yet"
-    )
-    expect(hero.locator(".bh-hero-chart svg")).to_have_count(0)
+    expect(hero).to_contain_text("VALID_PASS")
+    expect(hero).to_contain_text("20261227T013206Z")
+    expect(hero).to_contain_text("832366c2")
+    expect(hero).to_contain_text("4ae1d2df8426e400")
     expect(hero).to_contain_text("REFUSED")
     expect(hero).to_contain_text("20261122T160855Z")
-    check_layout(page, "#bench-hero", layout, theme, "hist-i9-pending")
+    expect(hero).to_contain_text("INVALID")
+    expect(hero).to_contain_text("20261227T002842Z")
+    expect(hero).to_contain_text("#30 running")
+    expect(hero).to_contain_text("single layout")
+    expect(hero).to_contain_text("8/48")
+
+    # Streaming (call_ms) default on wd-256
+    run = data["i9_qualification"]["runs"][0]
+    stream_t = next(t for t in run["tracks"] if t["id"] == "stream")
+    wd256_m3a = next(
+        s for s in stream_t["workloads"]["wd-256"]["series"] if s["arm"] == "m3a_lin_composed"
+    )
+    exp_stream_10 = next(p["gbps"] for p in wd256_m3a["points"] if p["requested_threads"] == 10)
+    expect(
+        hero.locator('.bh-scaling-point[data-series="m3a_lin_composed"][data-x="10"]')
+    ).to_have_attribute("data-value", f"{exp_stream_10:.4f}")
+    check_layout(page, "#bench-hero", layout, theme, "hist-i9-stream")
     if layout in ("desktop", "mobile") and theme == "default":
-        save_shot(page, "#bench-hero", output, "history-i9-pending", layout, theme)
+        save_shot(page, "#bench-hero", output, "history-i9-stream", layout, theme)
+
+    # Fresh output (call_ms) calloc_4k
+    select_radio(hero, "Measurement", "Fresh output (call_ms)")
+    select_radio(hero, "Backing", "calloc_4k")
+    fc_t = next(t for t in run["tracks"] if t["id"] == "fresh_call")
+    fc_m3a = next(
+        s
+        for s in fc_t["workloads"]["wd-256"]["series"]
+        if s["backing"] == "calloc_4k" and s["arm"] == "m3a_lin_composed"
+    )
+    exp_fc_20 = next(p["gbps"] for p in fc_m3a["points"] if p["requested_threads"] == 20)
+    expect(
+        hero.locator('.bh-scaling-point[data-series="m3a_lin_composed"][data-x="20"]')
+    ).to_have_attribute("data-value", f"{exp_fc_20:.4f}")
+    check_layout(page, "#bench-hero", layout, theme, "hist-i9-fresh-call")
+    if layout in ("desktop", "mobile") and theme == "default":
+        save_shot(page, "#bench-hero", output, "history-i9-fresh-call", layout, theme)
+
+    # Fresh output (drop_inc_ms) calloc_4k
+    select_radio(hero, "Measurement", "Fresh output (drop_inc_ms)")
+    fd_t = next(t for t in run["tracks"] if t["id"] == "fresh_drop")
+    fd_m3a = next(
+        s
+        for s in fd_t["workloads"]["wd-256"]["series"]
+        if s["backing"] == "calloc_4k" and s["arm"] == "m3a_lin_composed"
+    )
+    exp_fd_20 = next(p["gbps"] for p in fd_m3a["points"] if p["requested_threads"] == 20)
+    expect(
+        hero.locator('.bh-scaling-point[data-series="m3a_lin_composed"][data-x="20"]')
+    ).to_have_attribute("data-value", f"{exp_fd_20:.4f}")
+    check_layout(page, "#bench-hero", layout, theme, "hist-i9-fresh-drop")
+    if layout == "desktop" and theme == "default":
+        save_shot(page, "#bench-hero", output, "history-i9-fresh-drop", layout, theme)
+
+    # Paired M3a / M0 time ratio on wd-64 (variable cells)
+    select_radio(hero, "Workload", "wd-64")
+    select_radio(hero, "Figure", "M3a / M0 time ratio")
+    exp_rat_10 = fd_t["workloads"]["wd-64"]["comparisons"]["calloc_4k"]["10"]["m3a_vs_m0"][0]
+    expect(
+        hero.locator('.bh-scaling-point[data-series="m3a_vs_m0"][data-x="10"]')
+    ).to_have_attribute("data-value", f"{exp_rat_10:.4f}")
+    expect(hero.locator(".bh-hero-chart svg")).to_contain_text("10")
+    check_layout(page, "#bench-hero", layout, theme, "hist-i9-ratio")
+    if layout == "desktop" and theme == "default":
+        save_shot(page, "#bench-hero", output, "history-i9-ratio", layout, theme)
 
     # Keyboard navigation & legacy localStorage migration
     select_radio(hero, "View", "Chained CI changes")
@@ -312,8 +373,25 @@ def check_history(browser, base_url, output, layout, theme):
         )
     ).to_have_attribute("aria-checked", "true")
 
-    # Synthetic verified physical i9 route check (accepts valid physical_i9, rejects cloud/forecast)
+    # Route-mocked pending/empty-runs state (zero chart SVGs) and cloud/forecast rejection check
     if layout == "desktop" and theme == "default":
+        pending_mock = dict(data)
+        pending_mock["i9_qualification"] = dict(data["i9_qualification"])
+        pending_mock["i9_qualification"]["status"] = "pending"
+        pending_mock["i9_qualification"]["runs"] = []
+        page.route(
+            "**/assets/bench-history.json",
+            lambda route: route.fulfill(
+                content_type="application/json", body=json.dumps(pending_mock)
+            ),
+        )
+        page.reload(wait_until="networkidle")
+        expect(hero.locator(".bh-hero-focus")).to_contain_text(
+            "No verified physical i9-10900K measurements exist yet"
+        )
+        expect(hero.locator(".bh-hero-chart svg")).to_have_count(0)
+        page.unroute("**/assets/bench-history.json")
+
         mock = dict(data)
         mock["i9_qualification"] = dict(data["i9_qualification"])
         mock["i9_qualification"]["status"] = "verified"
@@ -336,7 +414,7 @@ def check_history(browser, base_url, output, layout, theme):
         ).to_have_attribute("data-value", "4.4400")
         expect(hero).not_to_contain_text("cloud-vm-rejected")
         expect(hero).not_to_contain_text("w5-model-rejected")
-        select_radio(hero, "Track", "Fresh output")
+        select_radio(hero, "Measurement", "Fresh output")
         expect(hero.locator(".bh-ovl-series")).to_have_count(1)
         expect(hero.locator(".bh-scaling-point").first).to_have_attribute("data-value", "3.8500")
         check_layout(page, "#bench-hero", layout, theme, "hist-i9-synthetic")

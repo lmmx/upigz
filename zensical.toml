@@ -125,7 +125,7 @@ https://lmmx.github.io/upigz/.
 ]
 "Benchmarks" = [
   { "benchmarks/index.md" = "Research-host (4-vCPU cloud VM) baselines for upigz: parallel single-member Wikidata and zbMATH races, single-thread kernel parity, and physical i9 qualification status." },
-  { "benchmarks/history.md" = "upigz's CI benchmark history (chained paired PR changes and runner-specific absolutes) plus physical i9-10900K qualification status." },
+  { "benchmarks/history.md" = "upigz's CI benchmark history (chained paired PR changes and runner-specific absolutes) plus physical i9-10900K qualification results and status." },
   { "benchmarks/alternatives.md" = "upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals." },
 ]
 "Journals" = [

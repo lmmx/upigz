@@ -8,7 +8,7 @@ Every figure on this page comes from the **research host**, a shared 4-vCPU clou
 Rapids-class Xeon at 2.1 GHz, 4 real cores, no hardware PMU), copied unchanged from the journals
 and `runs/*.txt`. **They are indicative only.** They are never mixed with GitHub Actions CI
 runner history ([History](history.md)), the latest CI decoder snapshot
-([Alternatives](alternatives.md)), or future physical i9-10900K qualification runs.
+([Alternatives](alternatives.md)), or physical i9-10900K qualification runs.
 
 <div id="research-hero" data-src="../assets/data/results.json" markdown>
 Loading the research-host explorer…
@@ -150,17 +150,27 @@ Everything above is from a 4-vCPU cloud VM, where rapidgzip scales poorly. The p
 i9-10900K workstation (10 cores, 20 threads, dual-channel DDR4) decides rankings and defaults
 through registered recipes ([the research charter](https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/README.md)):
 
-- **`bench-i9-race` (registered, first attempt refused before timing).** Registered in
-  [the i9 race's registration](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-i9-race-registration.md)
-  (`just submit bench-i9-race`, judged by `bench/i9_race.py`: `VALID PASS` requires the 95%
-  interval of `time(upigz-P10) / time(rapidgzip-P10)` wholly below `1.00` with A/A inside
-  `[0.95, 1.05]`). The archived attempt `20261122T160855Z` on
-  [`evidence`](https://github.com/lmmx/upigz/tree/evidence/i9-race) was **`REFUSED`** because the
-  build unconditionally required `isa-l/igzip_lib.h`. Zero timed rounds exist.
-- **Two-track qualification (streaming vs fresh output).** Track B (bounded-memory streaming,
-  `call_ms`) and Track A (fresh whole-output allocation, `call_ms` and `drop_inc_ms` across
-  `calloc_4k`, `madv_hugepage`, `map_hugetlb`) are strictly separated. No verified physical i9
-  qualification data exists yet; see [History → Physical i9 qualification status](history.md#physical-i9-qualification-status).
+- **`bench-i9-race` (`REFUSED` before timing).** Registered in
+  [the i9 race's registration](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-i9-race-registration.md).
+  Attempt `20261122T160855Z` on
+  [`evidence`](https://github.com/lmmx/upigz/tree/66172b7e6474f88fcaad254f0eb663a89d81fdcb/i9-race)
+  (SHA-256 `12902a786ad8428f…`) was **`REFUSED`** because the build unconditionally required
+  `isa-l/igzip_lib.h`. Zero timed rounds exist.
+- **First i9 qualification screen (`INVALID`).** Attempt `20261227T002842Z` on
+  [`evidence`](https://github.com/lmmx/upigz/tree/3a53669aa42ea799c36e15e253e53deb7fa20e55/i9-qual)
+  (SHA-256 `679d950ef4713801…`) scored **`INVALID_AA_NOISE_GATE`** on both tracks (6/16 streaming
+  and 14/64 fresh A/A cells failed; 545/545 adversarial checks passed). That verdict stands.
+- **Overnight i9 qualification (`VALID_PASS`, single layout).** Attempt `20261227T013206Z` on
+  [`evidence`](https://github.com/lmmx/upigz/tree/832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba/i9-qual-overnight)
+  (SHA-256 `4ae1d2df8426e400…`, [result journal](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md))
+  passed with 80/80 A/A in `[0.987, 1.012]` and 545/545 exact checks, with streaming (`call_ms`),
+  fresh `call_ms`, and fresh `drop_inc_ms` reported separately. M3a's variability persists in
+  8/48 cells, all arms ran from one binary/process (single code layout), and `source 4T` saw a
+  `powersave` clock dip. Explore the full figures on
+  [History → Physical i9 qualification status](history.md#physical-i9-qualification-status).
+- **Stronger `#30` qualification (`bench-i9-physical`, running — not a result).** Started
+  `2026-12-27T05:58:36Z` at `93cec9df` ([PR #30](https://github.com/lmmx/upigz/pull/30): fresh
+  process per sample, two code layouts, balanced cycles, 67,536 timed processes). No data exists yet.
 - **Forecasts and dry runs are not results.** Analytical W3/W5 cost-model forecasts and cloud VM
   functional dry runs on `research/*` branches are excluded from all benchmark charts and tables.
 

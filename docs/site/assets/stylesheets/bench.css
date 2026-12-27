@@ -273,6 +273,44 @@
   color: var(--bh-s8);
   background: color-mix(in srgb, var(--bh-s8) 12%, transparent);
 }
+.bh-root .bh-badge-invalid {
+  border-color: var(--bh-s2);
+  color: var(--bh-s2);
+  background: color-mix(in srgb, var(--bh-s2) 12%, transparent);
+}
+.bh-root .bh-badge-running {
+  border-color: var(--bh-s7);
+  color: var(--bh-s7);
+  background: color-mix(in srgb, var(--bh-s7) 12%, transparent);
+}
+.bh-hero .bh-receipt {
+  margin: 0.3rem 0 0.45rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--bh-grid);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bh-grid) 18%, transparent);
+  font-size: 0.65rem;
+  line-height: 1.45;
+  color: var(--bh-ink-2);
+  overflow-wrap: anywhere;
+}
+.bh-hero .bh-receipt strong {
+  color: var(--md-default-fg-color);
+}
+.bh-hero .bh-receipt code {
+  font-size: 0.64rem;
+}
+.bh-hero .bh-var-tag {
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 600;
+  padding: 0.05rem 0.32rem;
+  border-radius: 4px;
+  border: 1px solid var(--bh-s4);
+  color: var(--md-default-fg-color);
+  background: color-mix(in srgb, var(--bh-s4) 22%, transparent);
+  white-space: nowrap;
+}
 
 /* Summary lead, live readout, and explicit Focus / Reset controls */
 .bh-hero .bh-hero-focus,

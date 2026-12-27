@@ -63,6 +63,7 @@
     i9Build: "all",
     i9Timing: null,
     i9Backing: null,
+    i9Metric: "gbps",
     i9Scale: "abs",
   };
 
@@ -287,6 +288,7 @@
       noteText = null,
       uidPrefix = "ovl",
       discrete = false,
+      refLine = null,
       onPin = null,
     } = cfg;
     const body = el("div", { class: "bh-hero-chart" }, box);
@@ -305,6 +307,7 @@
     const vals = allPts.flatMap((p) => [p.lo ?? p.y, p.hi ?? p.y]);
     if (yMinZero) vals.push(0);
     if (yIncludeZero) vals.push(0);
+    if (refLine !== null) vals.push(refLine);
     let lo = Math.min(...vals), hi = Math.max(...vals);
     if (yMinZero) lo = 0;
     const W = Math.max(260, Math.round(body.clientWidth) || 700);
@@ -348,6 +351,9 @@
     for (const v of yt) {
       svg("line", { x1: M.l, x2: right, y1: yOf(v), y2: yOf(v), class: v === 0 && !yMinZero ? "bh-zero" : "bh-grid" }, s);
       svg("text", { x: M.l - 6, y: yOf(v) + 4, class: "bh-tick", "text-anchor": "end" }, s).textContent = fmtTick(v);
+    }
+    if (refLine !== null) {
+      svg("line", { x1: M.l, x2: right, y1: yOf(refLine), y2: yOf(refLine), class: "bh-zero" }, s);
     }
     // Unit label clamped inside [4, W - 4]
     const uStr = narrow && shortUnit ? shortUnit : yUnit;
@@ -1208,6 +1214,134 @@
   const isVerifiedI9 = (r) => r && r.valid === true && r.host_class === "physical_i9"
     && !["model_forecast", "cost_model", "dry_run", "cloud_dry_run", "estimate"].includes(String(r.kind || "").toLowerCase());
 
+  const i9OutcomeBadge = (outcome) => {
+    const o = String(outcome || "").toUpperCase();
+    if (o === "VALID_PASS" || o === "PASS") return "bh-badge-safe";
+    if (o === "INVALID") return "bh-badge-invalid";
+    return "bh-badge-refused";
+  };
+
+  function renderI9AttemptsAndTracks(iq, box) {
+    if ((iq.attempts || []).length) {
+      const h = el("h3", { class: "bh-runner-title", text: "Archived workstation attempts" }, box);
+      const anyValid = iq.attempts.some((a) => String(a.outcome || "").toUpperCase() === "VALID_PASS");
+      el("span", {
+        class: `bh-badge ${anyValid ? "bh-badge-safe" : "bh-badge-refused"}`,
+        text: anyValid ? "All outcomes preserved" : "No timing produced",
+      }, h);
+      const tbl = el("table", { class: "bh-meta-table" }, el("div", { class: "bh-scroll" }, box));
+      const hr = el("tr", {}, el("thead", {}, tbl));
+      for (const col of ["Attempt", "Date", "Outcome", "Commit", "Receipt / SHA-256", "Reason", "Links"]) el("th", { text: col }, hr);
+      const tb = el("tbody", {}, tbl);
+      for (const a of iq.attempts) {
+        const tr = el("tr", {}, tb);
+        el("td", { class: "bh-nowrap", text: a.id || a.recipe }, tr);
+        el("td", { class: "bh-nowrap", text: a.date || "–" }, tr);
+        const ot = el("td", { class: "bh-nowrap" }, tr);
+        el("span", { class: `bh-badge ${i9OutcomeBadge(a.outcome)}`, text: a.outcome || "REFUSED" }, ot);
+        el("td", { class: "bh-nowrap", text: a.head ? a.head.slice(0, 7) : "–", title: a.head || "" }, tr);
+        const rc = el("td", { class: "bh-nowrap" }, tr);
+        if (a.evidence_commit || a.sha256) {
+          const ev = a.evidence_commit ? a.evidence_commit.slice(0, 8) : "–";
+          const dg = a.sha256 ? a.sha256.slice(0, 12) : "–";
+          const span = el("code", { text: `${ev} · ${dg}…` }, rc);
+          if (a.sha256) span.title = `evidence ${a.evidence_commit || ""} sha256 ${a.sha256}`;
+        } else {
+          rc.textContent = "–";
+        }
+        el("td", { text: a.reason || "–" }, tr);
+        const lk = el("td", { class: "bh-nowrap" }, tr);
+        const parts = [];
+        if (a.bundle_url) parts.push([a.bundle_url, "evidence"]);
+        if (a.registration_url) parts.push([a.registration_url, "registration"]);
+        if (a.journal_url) parts.push([a.journal_url, "journal"]);
+        parts.forEach(([href, txt], i) => {
+          if (i) lk.append(" · ");
+          el("a", { href, text: txt }, lk);
+        });
+      }
+    }
+
+    if ((iq.tracks || []).length) {
+      el("h3", { class: "bh-runner-title", text: "Qualification contracts & current queue" }, box);
+      const tbl = el("table", { class: "bh-meta-table" }, el("div", { class: "bh-scroll" }, box));
+      const hr = el("tr", {}, el("thead", {}, tbl));
+      for (const col of ["Track", "Status", "Output / timing contract", "Builds", "Threads"]) el("th", { text: col }, hr);
+      const tb = el("tbody", {}, tbl);
+      for (const t of iq.tracks) {
+        const tr = el("tr", {}, tb);
+        const nt = el("td", { class: "bh-nowrap" }, tr);
+        if (t.registration_url) el("a", { href: t.registration_url, text: t.name }, nt);
+        else nt.textContent = t.name;
+        const stTd = el("td", { class: "bh-nowrap" }, tr);
+        if (String(t.status || "").toLowerCase().startsWith("running")) {
+          el("span", { class: "bh-badge bh-badge-running", text: t.status }, stTd);
+          if (t.started_utc) stTd.append(el("div", { text: `started ${t.started_utc}` }));
+        } else {
+          stTd.textContent = t.status;
+        }
+        const om = el("td", { text: t.output_mode }, tr);
+        if (t.note) om.append(` ${t.note}`);
+        el("td", { text: (t.builds || []).join("; ") }, tr);
+        el("td", { class: "bh-nowrap", text: (t.threads || []).join(", ") }, tr);
+      }
+    }
+  }
+
+  function renderI9CellTable(run, track, backing, box) {
+    const d = el("details", { class: "bh-table" }, box);
+    el("summary", {
+      text: `All cells: ${track.label || track.id} · ${backing} (${Object.keys(track.workloads || {}).length} corpora × 4 thread counts)`,
+    }, d);
+    const t = el("table", {}, el("div", { class: "bh-scroll" }, d));
+    const hr = el("tr", {}, el("thead", {}, t));
+    for (const h of ["corpus", "threads", "M3a GB/s", "M0 GB/s", "M1 GB/s", "M0 master", "M3a / M0 (95% CI)", "A/A (95% CI)", "M3a p50 / p95 / p99 ms", "M3a CV", "notes"]) {
+      el("th", { text: h }, hr);
+    }
+    const tb = el("tbody", {}, t);
+    for (const [corpus, wl] of Object.entries(track.workloads || {})) {
+      const comps = (wl.comparisons || {})[backing] || {};
+      const byArm = new Map();
+      for (const sr of wl.series || []) {
+        if (sr.backing !== backing) continue;
+        byArm.set(sr.arm, new Map((sr.points || []).map((p) => [String(p.requested_threads), p])));
+      }
+      const ts = [...new Set([...Object.keys(comps), ...([...byArm.values()].flatMap((m) => [...m.keys()]))])].sort((a, b) => Number(a) - Number(b));
+      for (const tn of ts) {
+        const tr = el("tr", {}, tb);
+        const m3a = byArm.get("m3a_lin_composed")?.get(tn);
+        const m0 = byArm.get("m0_branchless_composed")?.get(tn);
+        const m1 = byArm.get("m1_lin_composed")?.get(tn);
+        const mast = byArm.get("m0_master")?.get(tn);
+        const c = comps[tn];
+        el("td", { class: "bh-nowrap", text: corpus }, tr);
+        el("td", { class: "bh-nowrap", text: `${tn}T` }, tr);
+        el("td", { class: "bh-nowrap", text: m3a ? m3a.gbps.toFixed(2) : "–" }, tr);
+        el("td", { class: "bh-nowrap", text: m0 ? m0.gbps.toFixed(2) : "–" }, tr);
+        el("td", { class: "bh-nowrap", text: m1 ? m1.gbps.toFixed(2) : "–" }, tr);
+        el("td", { class: "bh-nowrap", text: mast ? mast.gbps.toFixed(2) : "–" }, tr);
+        el("td", { class: "bh-nowrap", text: c?.m3a_vs_m0 ? `${c.m3a_vs_m0[0].toFixed(3)} [${c.m3a_vs_m0[1].toFixed(3)}, ${c.m3a_vs_m0[2].toFixed(3)}]` : "–" }, tr);
+        el("td", { class: "bh-nowrap", text: c?.aa ? `${c.aa[0].toFixed(3)} [${c.aa[1].toFixed(3)}, ${c.aa[2].toFixed(3)}]` : "–" }, tr);
+        el("td", { class: "bh-nowrap", text: m3a?.p50_ms !== undefined ? `${m3a.p50_ms.toFixed(1)} / ${m3a.p95_ms.toFixed(1)} / ${m3a.p99_ms.toFixed(1)}` : "–" }, tr);
+        el("td", { class: "bh-nowrap", text: m3a?.cv !== undefined ? `${(m3a.cv * 100).toFixed(1)}%` : "–" }, tr);
+        const notes = el("td", {}, tr);
+        const tags = [];
+        if (c?.variable_all) tags.push(c.variable_late ? "variable (early & late)" : "variable (mostly warm-up)");
+        if (c?.clock_caveat) tags.push("clock dip");
+        if (c?.madv_over_1_5x) tags.push("madv > 1.5×");
+        if (m1 && m3a && m1.gbps > m3a.gbps * 1.005) tags.push("M1 faster");
+        if (tags.length) {
+          tags.forEach((tg, i) => {
+            if (i) notes.append(" ");
+            el("span", { class: "bh-var-tag", text: tg }, notes);
+          });
+        } else {
+          notes.textContent = "–";
+        }
+      }
+    }
+  }
+
   function renderI9View(data, box, submenu, change) {
     const iq = data.i9_qualification || { status: "pending", machine: "Intel Core i9-10900K", attempts: [], tracks: [], runs: [] };
     const verified = (iq.runs || []).filter(isVerifiedI9);
@@ -1223,44 +1357,7 @@
       el("strong", { text: "Strict evidence gate · " }, call);
       call.append("This view accepts only valid, SHA-256-verified runs executed on the physical i9-10900K workstation. GitHub Actions runners, the 4-vCPU cloud research VM, cloud VM dry runs, and W3/W5 analytical cost-model forecasts are excluded and never plotted as results (RULES C5). No release scaling curves exist because upigz has no releases yet.");
 
-      if ((iq.attempts || []).length) {
-        const h = el("h3", { class: "bh-runner-title", text: "Archived workstation attempts" }, box);
-        el("span", { class: "bh-badge bh-badge-refused", text: "No timing produced" }, h);
-        const tbl = el("table", { class: "bh-meta-table" }, el("div", { class: "bh-scroll" }, box));
-        const hr = el("tr", {}, el("thead", {}, tbl));
-        for (const col of ["Attempt", "Date", "Outcome", "Commit", "Reason", "Links"]) el("th", { text: col }, hr);
-        const tb = el("tbody", {}, tbl);
-        for (const a of iq.attempts) {
-          const tr = el("tr", {}, tb);
-          el("td", { class: "bh-nowrap", text: a.id || a.recipe }, tr);
-          el("td", { class: "bh-nowrap", text: a.date || "–" }, tr);
-          const ot = el("td", { class: "bh-nowrap" }, tr);
-          el("span", { class: "bh-badge bh-badge-refused", text: a.outcome || "REFUSED" }, ot);
-          el("td", { class: "bh-nowrap", text: a.head ? a.head.slice(0, 7) : "–" }, tr);
-          el("td", { text: a.reason || "–" }, tr);
-          const lk = el("td", { class: "bh-nowrap" }, tr);
-          if (a.bundle_url) { el("a", { href: a.bundle_url, text: "evidence" }, lk); lk.append(" · "); }
-          if (a.registration_url) el("a", { href: a.registration_url, text: "registration" }, lk);
-        }
-      }
-
-      if ((iq.tracks || []).length) {
-        el("h3", { class: "bh-runner-title", text: "Registered & prepared qualification contracts" }, box);
-        const tbl = el("table", { class: "bh-meta-table" }, el("div", { class: "bh-scroll" }, box));
-        const hr = el("tr", {}, el("thead", {}, tbl));
-        for (const col of ["Track", "Status", "Output / timing contract", "Builds", "Threads"]) el("th", { text: col }, hr);
-        const tb = el("tbody", {}, tbl);
-        for (const t of iq.tracks) {
-          const tr = el("tr", {}, tb);
-          const nt = el("td", { class: "bh-nowrap" }, tr);
-          if (t.registration_url) el("a", { href: t.registration_url, text: t.name }, nt);
-          else nt.textContent = t.name;
-          el("td", { class: "bh-nowrap", text: t.status }, tr);
-          el("td", { text: t.output_mode }, tr);
-          el("td", { text: (t.builds || []).join("; ") }, tr);
-          el("td", { class: "bh-nowrap", text: (t.threads || []).join(", ") }, tr);
-        }
-      }
+      renderI9AttemptsAndTracks(iq, box);
 
       const cards = el("div", { class: "bh-status-grid" }, box);
       for (const [title, body] of [
@@ -1276,35 +1373,36 @@
       return;
     }
 
-    // Verified physical i9 runs exist: expose full separated controls & shared-axes overlay
+    // Verified physical i9 runs exist: separate streaming, fresh call, and fresh drop_inc views
     const tracks = [...new Set(verified.flatMap((r) => (r.tracks || []).map((t) => t.id)))];
     if (!tracks.includes(state.i9Track)) state.i9Track = tracks[0];
-    makeRadiogroup(submenu, "Track", tracks.map((id) => {
-      const label = id === "stream" ? "Streaming" : id === "fresh" ? "Fresh output" : id;
-      return [id, label];
-    }), state.i9Track, (v, id) => change(() => { state.i9Track = v; }, id), { prefix: "i9-track" });
+    const trackLabelOf = (id) => {
+      const hit = verified.flatMap((r) => r.tracks || []).find((t) => t.id === id);
+      if (hit?.label) return hit.label;
+      if (id === "stream") return "Streaming (call_ms)";
+      if (id === "fresh_call") return "Fresh output (call_ms)";
+      if (id === "fresh_drop") return "Fresh output (drop_inc_ms)";
+      if (id === "fresh") return "Fresh output";
+      return id;
+    };
+    makeRadiogroup(submenu, "Measurement", tracks.map((id) => [id, trackLabelOf(id)]), state.i9Track, (v, id) => change(() => { state.i9Track = v; }, id), { prefix: "i9-track" });
 
     const trackItems = verified.flatMap((r) => (r.tracks || []).filter((t) => t.id === state.i9Track).map((t) => ({ run: r, track: t })));
     const workloads = [...new Set(trackItems.flatMap((x) => Object.keys(x.track.workloads || {})))];
     if (!workloads.includes(state.i9Workload)) state.i9Workload = workloads[0];
-    makeRadiogroup(submenu, "Workload", workloads.map((w) => {
-      const sample = trackItems.find((x) => x.track.workloads?.[w])?.track.workloads[w];
-      const kind = sample?.workload_class ? ` (${sample.workload_class})` : "";
-      return [w, `${w}${kind}`];
-    }), state.i9Workload, (v, id) => change(() => { state.i9Workload = v; }, id), { prefix: "i9-workload" });
+    makeRadiogroup(submenu, "Workload", workloads.map((w) => [w, w]), state.i9Workload, (v, id) => change(() => { state.i9Workload = v; }, id), { prefix: "i9-workload" });
 
-    const wItems = trackItems.map((x) => ({ run: x.run, wl: x.track.workloads?.[state.i9Workload] })).filter((x) => x.wl);
-    const seriesAll = wItems.flatMap((x) => (x.wl.series || []).map((sr) => ({ run: x.run, wl: x.wl, sr })));
-    const timings = [...new Set(seriesAll.map((x) => x.sr.timing).filter(Boolean))];
-    if (timings.length && !timings.includes(state.i9Timing)) state.i9Timing = timings[0];
-    if (timings.length) {
-      makeRadiogroup(submenu, "Timing", timings.map((t) => [t, t]), state.i9Timing, (v, id) => change(() => { state.i9Timing = v; }, id), { prefix: "i9-timing" });
-    }
+    const wItems = trackItems.map((x) => ({ run: x.run, track: x.track, wl: x.track.workloads?.[state.i9Workload] })).filter((x) => x.wl);
+    const seriesAll = wItems.flatMap((x) => (x.wl.series || []).map((sr) => ({ run: x.run, track: x.track, wl: x.wl, sr })));
     const backings = [...new Set(seriesAll.map((x) => x.sr.backing).filter(Boolean))];
     if (backings.length && !backings.includes(state.i9Backing)) state.i9Backing = backings[0];
-    if (backings.length) {
+    if (backings.length > 1) {
       makeRadiogroup(submenu, "Backing", backings.map((b) => [b, b]), state.i9Backing, (v, id) => change(() => { state.i9Backing = v; }, id), { prefix: "i9-backing" });
+    } else if (backings.length === 1) {
+      state.i9Backing = backings[0];
+      el("span", { class: "bh-single-pill", text: backings[0] === "stream_bounded" ? "stream_bounded (reused scratch)" : backings[0] }, submenu);
     }
+
     const builds = [...new Set(seriesAll.map((x) => x.sr.build).filter(Boolean))];
     if (builds.length > 1) {
       makeRadiogroup(submenu, "Build", [["all", "All builds"], ...builds.map((b) => [b, b])], state.i9Build, (v, id) => change(() => { state.i9Build = v; }, id), { prefix: "i9-build" });
@@ -1312,53 +1410,222 @@
       state.i9Build = "all";
     }
 
+    const activeBacking = backings.length ? state.i9Backing : null;
+    const compMap = activeBacking ? (wItems[0]?.wl?.comparisons?.[activeBacking] || {}) : {};
+    const hasComparisons = Object.keys(compMap).length > 0;
+    if (!hasComparisons || !["gbps", "ratio"].includes(state.i9Metric)) state.i9Metric = "gbps";
+    if (hasComparisons) {
+      makeRadiogroup(submenu, "Figure", [
+        ["gbps", "Throughput (GB/s)"],
+        ["ratio", "M3a / M0 time ratio"],
+      ], state.i9Metric, (v, id) => change(() => { state.i9Metric = v; }, id), { prefix: "i9-metric" });
+    }
+
     const filtered = seriesAll.filter(({ sr }) =>
-      (!timings.length || sr.timing === state.i9Timing)
-      && (!backings.length || sr.backing === state.i9Backing)
+      (!activeBacking || sr.backing === activeBacking)
       && (state.i9Build === "all" || sr.build === state.i9Build));
+    const activeRun = wItems[0]?.run || verified[0];
+    const activeTrack = wItems[0]?.track;
+    const activeWl = wItems[0]?.wl;
+
+    // Status badges and exact receipt strip
+    const lead = el("p", { class: "bh-hero-focus" }, box);
+    el("span", { class: "bh-badge bh-badge-safe", text: `${activeRun.verdict || "VALID_PASS"} · single layout` }, lead);
+    if (activeRun.limitations?.variability) {
+      lead.append(" ");
+      el("span", { class: "bh-badge bh-badge-pending", text: `${activeRun.limitations.variability.all_count}/${activeRun.limitations.variability.total_cells} cells variable` }, lead);
+    }
+    const runningTrack = (iq.tracks || []).find((t) => String(t.status || "").toLowerCase().startsWith("running"));
+    if (runningTrack) {
+      lead.append(" ");
+      el("span", { class: "bh-badge bh-badge-running", text: "#30 running · not a result" }, lead);
+    }
+    lead.append(" ");
+    el("strong", { text: `${trackLabelOf(state.i9Track)} · ${activeWl?.workload_class || state.i9Workload}` }, lead);
+    lead.append(state.i9Metric === "ratio" ? " — paired M3a / M0 time ratio (below 1.00 is faster)." : " — decoded bytes over mean time (up is faster).");
+
+    if (activeRun.bundle_sha256 || activeRun.validity) {
+      const rec = el("div", { class: "bh-receipt" }, box);
+      el("strong", { text: "Exact receipt: " }, rec);
+      el("code", { text: activeRun.id }, rec);
+      if (activeRun.evidence_commit) {
+        rec.append(" · evidence ");
+        el("code", { text: activeRun.evidence_commit.slice(0, 8), title: activeRun.evidence_commit }, rec);
+      }
+      if (activeRun.bundle_sha256) {
+        rec.append(" · sha256 ");
+        el("code", { text: `${activeRun.bundle_sha256.slice(0, 16)}…`, title: activeRun.bundle_sha256 }, rec);
+      }
+      if (activeRun.candidate) {
+        rec.append(` · candidate ${activeRun.candidate.slice(0, 8)} vs ${activeRun.control_arm || "m0"}`);
+      }
+      if (activeRun.validity) {
+        const v = activeRun.validity;
+        rec.append(` · A/A ${v.aa_pass}/${v.aa_total} [${v.aa_ci_low_min.toFixed(3)}, ${v.aa_ci_high_max.toFixed(3)}] · exact ${v.adversarial_pass}/${v.adversarial_total} · max ${v.package_c_max} °C · ${v.throttles} throttles`);
+      }
+      const rLinks = [];
+      if (activeRun.bundle_url) rLinks.push([activeRun.bundle_url, "evidence"]);
+      if (activeRun.registration_url) rLinks.push([activeRun.registration_url, "registration"]);
+      if (activeRun.journal_url) rLinks.push([activeRun.journal_url, "journal"]);
+      if (rLinks.length) {
+        rec.append(" · ");
+        rLinks.forEach(([href, txt], i) => {
+          if (i) rec.append(" · ");
+          el("a", { href, text: txt }, rec);
+        });
+      }
+    }
 
     const threadNums = [...new Set(filtered.flatMap(({ sr }) => (sr.points || []).map((p) => Number(p.requested_threads))))].sort((a, b) => a - b);
-    const colors = rampColors(box, filtered.length);
-    const lead = el("p", { class: "bh-hero-focus" }, box);
-    el("span", { class: "bh-badge bh-badge-safe", text: "Verified physical i9" }, lead);
-    lead.append(" ");
-    el("strong", { text: `${state.i9Track === "fresh" ? "Fresh output" : "Streaming"} · ${state.i9Workload}` }, lead);
-    lead.append(` · ${filtered.length} verified series across ${threadNums.join(", ")} requested threads. Up is faster.`);
+    const anns = [];
+    if (state.i9Workload === "source" && threadNums.includes(4)) {
+      anns.push({ xKey: 4, label: "4T: clock dip (ratios hold)", shortLabel: "4T clock dip" });
+    }
+    const varTs = threadNums.filter((t) => compMap[String(t)]?.variable_all);
+    if (varTs.length) {
+      const vt = varTs[0];
+      anns.push({ xKey: vt, label: varTs.length === 1 ? `${vt}T: M3a variable` : `variable: ${varTs.join("/")}T`, shortLabel: `var ${varTs.join("/")}T` });
+    }
 
-    overlayChart(box, {
-      xTicks: threadNums.map((t) => ({ key: t, label: `${t}T` })),
-      xLabel: "Requested threads",
-      yUnit: "GB/s (physical i9-10900K)",
-      shortUnit: "GB/s",
-      fmtY: (v) => v.toFixed(2),
-      yMinZero: true,
-      discrete: threadNums.length <= 4,
-      seriesList: filtered.map(({ run, sr }, j) => {
-        const byT = new Map((sr.points || []).map((p) => [Number(p.requested_threads), p]));
-        return {
-          key: `${run.id}:${sr.arm}:${sr.build || ""}`,
-          label: `${sr.arm}${sr.build ? ` (${sr.build})` : ""}`,
-          color: colors[j],
+    if (state.i9Metric === "ratio" && hasComparisons) {
+      const ratioSeries = [
+        {
+          key: "m3a_vs_m0",
+          label: "M3a / M0 (95% CI)",
+          shortLabel: "M3a / M0",
+          color: "var(--bh-s1)",
           points: threadNums.map((t) => {
-            const p = byT.get(t);
-            if (!p) return null;
-            const active = p.active_workers !== undefined ? ` · ${p.active_workers} active workers` : "";
+            const c = compMap[String(t)];
+            if (!c?.m3a_vs_m0) return null;
+            const [gm, lo, hi] = c.m3a_vs_m0;
+            const flags = [
+              c.variable_all ? (c.variable_late ? "VARIABLE (persists)" : "VARIABLE (mostly warm-up)") : null,
+              c.clock_caveat ? "clock blind spot (paired ratio holds)" : null,
+              c.madv_over_1_5x ? "madv_hugepage > 1.5× rule" : null,
+            ].filter(Boolean).join(" · ");
             return {
               x: t,
               label: `${t}T requested`,
-              y: p.gbps,
-              lo: p.lo ?? p.gbps,
-              hi: p.hi ?? p.gbps,
-              text: `${p.gbps.toFixed(2)} GB/s${active}${sr.build ? ` · ${sr.build} build` : ""}${sr.timing ? ` · ${sr.timing}` : ""}${sr.backing ? ` · ${sr.backing}` : ""}`,
-              aria: `${sr.arm} at ${t} requested threads: ${p.gbps.toFixed(2)} GB/s`,
+              y: gm,
+              lo,
+              hi,
+              text: `${gm.toFixed(3)}× [${lo.toFixed(3)}, ${hi.toFixed(3)}] (${c.n_starts} starts${c.verdict ? `, ${c.verdict}` : ""})${flags ? ` · ${flags}` : ""}`,
+              aria: `M3a / M0 at ${t} requested threads: ${gm.toFixed(3)}`,
             };
           }),
-        };
-      }),
-      ariaLabel: `Verified physical i9-10900K ${state.i9Track} throughput on ${state.i9Workload}`,
-      uidPrefix: "i9-ovl",
-      noteText: "Verified physical i9-10900K runs only; cloud runners, dry runs and cost-model forecasts are excluded.",
-    });
+        },
+        {
+          key: "aa",
+          label: "A/A control (95% CI)",
+          shortLabel: "A/A",
+          color: "var(--bh-s3)",
+          points: threadNums.map((t) => {
+            const c = compMap[String(t)];
+            if (!c?.aa) return null;
+            const [gm, lo, hi] = c.aa;
+            return {
+              x: t,
+              label: `${t}T requested`,
+              y: gm,
+              lo,
+              hi,
+              text: `A/A ${gm.toFixed(3)}× [${lo.toFixed(3)}, ${hi.toFixed(3)}] (${c.n_starts} starts; gate [0.95, 1.05])`,
+              aria: `A/A at ${t} requested threads: ${gm.toFixed(3)}`,
+            };
+          }),
+        },
+      ];
+      overlayChart(box, {
+        xTicks: threadNums.map((t) => ({ key: t, label: `${t}T` })),
+        xLabel: "Requested threads (unpinned; scheduler places workers)",
+        yUnit: "time ratio vs M0 (below 1.00 is faster)",
+        shortUnit: "ratio vs M0 (<1 faster)",
+        fmtY: (v) => `${v.toFixed(2)}×`,
+        yMinZero: false,
+        refLine: 1.0,
+        discrete: threadNums.length <= 4,
+        annotations: anns,
+        seriesList: ratioSeries,
+        ariaLabel: `Physical i9-10900K paired M3a / M0 ratio for ${trackLabelOf(state.i9Track)} on ${state.i9Workload}`,
+        uidPrefix: "i9-rat",
+      });
+    } else {
+      const armColor = {
+        candidate: "var(--bh-s1)",
+        control: "var(--bh-s3)",
+        reference: "var(--bh-s4)",
+        baseline: "var(--bh-ink-2)",
+      };
+      const fallbackColors = rampColors(box, filtered.length);
+      overlayChart(box, {
+        xTicks: threadNums.map((t) => ({ key: t, label: `${t}T` })),
+        xLabel: "Requested threads (unpinned; scheduler places workers)",
+        yUnit: "GB/s (physical i9-10900K, single layout)",
+        shortUnit: "GB/s (i9, 1 layout)",
+        fmtY: (v) => v.toFixed(2),
+        yMinZero: true,
+        discrete: threadNums.length <= 4,
+        annotations: anns,
+        seriesList: filtered.map(({ run, sr }, j) => {
+          const byT = new Map((sr.points || []).map((p) => [Number(p.requested_threads), p]));
+          const skey = run.id === "i9-qual-overnight/20261227T013206Z" ? sr.arm : `${run.id}:${sr.arm}:${sr.build || ""}`;
+          return {
+            key: skey,
+            label: sr.label || `${sr.arm}${sr.build ? ` (${sr.build})` : ""}`,
+            shortLabel: sr.label || sr.arm,
+            color: armColor[sr.role] || fallbackColors[j],
+            points: threadNums.map((t) => {
+              const p = byT.get(t);
+              if (!p) return null;
+              const c = compMap[String(t)];
+              const parts = [`${p.gbps.toFixed(2)} GB/s`];
+              if (p.active_workers !== undefined) parts.push(`${p.active_workers} active workers`);
+              if (p.p50_ms !== undefined) parts.push(`p50 ${p.p50_ms.toFixed(1)} / p95 ${p.p95_ms.toFixed(1)} / p99 ${p.p99_ms.toFixed(1)} ms`);
+              if (p.cv !== undefined) parts.push(`CV ${(p.cv * 100).toFixed(1)}%`);
+              if (sr.role === "candidate" && c?.m3a_vs_m0) parts.push(`M3a/M0 ${c.m3a_vs_m0[0].toFixed(3)} [${c.m3a_vs_m0[1].toFixed(3)}, ${c.m3a_vs_m0[2].toFixed(3)}]`);
+              if (p.variable) parts.push(p.variable_late ? "VARIABLE (persists)" : "VARIABLE (mostly warm-up)");
+              if (p.clock_caveat) parts.push("clock dip: absolute GB/s understated");
+              if (c?.madv_over_1_5x) parts.push("madv_hugepage > 1.5× rule");
+              if (sr.build) parts.push(`${sr.build} build`);
+              if (sr.backing) parts.push(sr.backing);
+              return {
+                x: t,
+                label: `${t}T requested`,
+                y: p.gbps,
+                lo: p.lo ?? p.gbps,
+                hi: p.hi ?? p.gbps,
+                text: parts.join(" · "),
+                aria: `${sr.label || sr.arm} at ${t} requested threads: ${p.gbps.toFixed(2)} GB/s`,
+              };
+            }),
+          };
+        }),
+        ariaLabel: `Verified physical i9-10900K ${trackLabelOf(state.i9Track)} throughput on ${state.i9Workload}`,
+        uidPrefix: "i9-ovl",
+      });
+    }
+
+    // Limitations and running #30 callout
+    if (activeRun.limitations) {
+      const lim = activeRun.limitations;
+      const call = el("div", { class: "bh-callout bh-screen-callout" }, box);
+      el("strong", { text: "Limitations & caveats · " }, call);
+      call.append(`Variability persists in ${lim.variability.all_count}/${lim.variability.total_cells} cells (${lim.variability.late_count} late): fresh wd-64 at 10T/20T shows a ~1-in-5 slow decode (24–27% tail; drops to 5.3% one-a-core and 5.8%/3.1% quarter-chunks), while streaming wd-64 (4T/10T/20T) and binary (10T) are mostly warm-up. `);
+      call.append(`${lim.single_layout} `);
+      call.append(`${lim.clock_blind_spot} `);
+      if ((lim.madv_hugepage_over_1_5x || []).length) {
+        call.append(`madv_hugepage exceeds the 1.5× rule in ${lim.madv_hugepage_over_1_5x.join(" and ")}. `);
+      }
+      if (runningTrack) {
+        el("strong", { text: `Running now (not a result): ` }, call);
+        call.append(`${runningTrack.name} started ${runningTrack.started_utc} at ${runningTrack.head.slice(0, 8)} — ${runningTrack.note}`);
+      }
+    }
+
+    if (activeTrack && activeBacking && activeRun.bundle_sha256) {
+      renderI9CellTable(activeRun, activeTrack, activeBacking, box);
+    }
+    renderI9AttemptsAndTracks(iq, box);
   }
 
   // =========================================================================

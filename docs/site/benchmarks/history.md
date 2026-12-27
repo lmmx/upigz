@@ -1,5 +1,5 @@
 ---
-description: "upigz's CI benchmark history (chained paired PR changes and runner-specific absolutes) plus physical i9-10900K qualification status."
+description: "upigz's CI benchmark history (chained paired PR changes and runner-specific absolutes) plus physical i9-10900K qualification results and status."
 hide:
   - navigation
   - toc
@@ -10,9 +10,8 @@ hide:
 How upigz's safe default build changes commit by commit on `master`, measured on GitHub Actions
 runners (`.github/workflows/bench.yml`,
 [`bench/ci_bench.py`](https://github.com/lmmx/upigz/blob/master/bench/ci_bench.py)), with a
-separate view reserved for verified physical i9-10900K qualification runs. Interaction patterns
-follow lmmx/mibz2's History UX redesign, adapted strictly to upigz's own data and evidence
-boundaries.
+separate view for verified physical i9-10900K qualification runs. Interaction patterns follow
+lmmx/mibz2's History UX redesign, adapted strictly to upigz's own data and evidence boundaries.
 
 <div id="bench-history" data-src="../../assets/bench-history.json" markdown>
 Loading the benchmark history…
@@ -32,10 +31,11 @@ Loading the benchmark history…
   mixed with another runner model, another
   [bench meaning major](https://github.com/lmmx/upigz/blob/master/bench/CHANGELOG.md), or
   another corpus SHA-256.
-- **Physical i9 qualification**: accepts only valid, SHA-256-verified runs executed on the
-  physical i9-10900K workstation. **No verified physical i9 timings exist yet.** GitHub CI
-  runners, the 4-vCPU cloud research VM, cloud VM dry runs, and W3/W5 cost-model forecasts are
-  never mixed into this view or treated as results.
+- **Physical i9 qualification**: accepts only SHA-256-verified, valid runs executed on the
+  physical i9-10900K workstation, keeping **streaming (`call_ms`)**, **fresh output (`call_ms`)**,
+  and **fresh output (`drop_inc_ms`)** strictly separated. Preserves every returned outcome
+  (`REFUSED`, `INVALID`, `VALID_PASS`). GitHub CI runners, the 4-vCPU cloud research VM, cloud VM
+  dry runs, and W3/W5 cost-model forecasts are never mixed into this view or treated as results.
 
 ## Workload, builds, and timing boundaries
 
@@ -62,12 +62,37 @@ Loading the benchmark history…
 
 The i9-10900K workstation (10 physical cores / 20 threads, dual-channel DDR4) decides rankings
 and defaults under [the research charter](https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/README.md).
-The first registered run (`bench-i9-race`,
-[registration](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-i9-race-registration.md))
-was attempted once on 22 November 2026 (`20261122T160855Z` on
-[`evidence`](https://github.com/lmmx/upigz/tree/evidence/i9-race)) and **`REFUSED`** before
-timing because `csrc/isal_shim.c` unconditionally required `isa-l/igzip_lib.h`. Zero timed rounds
-were produced.
+Every returned attempt is preserved with its exact receipt on
+[`evidence`](https://github.com/lmmx/upigz/tree/evidence):
+
+| attempt | date | outcome | evidence commit | bundle SHA-256 | summary |
+|---|---|---|---|---|---|
+| `i9-race/20261122T160855Z` | 2026-11-22 | **`REFUSED`** | [`66172b7e`](https://github.com/lmmx/upigz/tree/66172b7e6474f88fcaad254f0eb663a89d81fdcb/i9-race) | `12902a786ad8428f960b7a53af7f4f7c2dfe2b14e15b8fe2ecc0b2f0af1a5162` | Safe build failed before timing: `csrc/isal_shim.c` required `isa-l/igzip_lib.h`. Zero timed rounds. ([registration](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-i9-race-registration.md)) |
+| `i9-qual/20261227T002842Z` | 2026-12-27 | **`INVALID`** | [`3a53669a`](https://github.com/lmmx/upigz/tree/3a53669aa42ea799c36e15e253e53deb7fa20e55/i9-qual) | `679d950ef4713801564b0e90049f2f16ad1d2fe7ff77f938e1dba657bb0660dc` | `INVALID_AA_NOISE_GATE` on both tracks (6/16 streaming and 14/64 fresh A/A cells failed; 545/545 adversarial checks passed). First screen verdict stands. ([PR #24](https://github.com/lmmx/upigz/pull/24)) |
+| `i9-qual-overnight/20261227T013206Z` | 2026-12-27 | **`VALID_PASS`** | [`832366c2`](https://github.com/lmmx/upigz/tree/832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba/i9-qual-overnight) | `4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907` | Both tracks `VALID_PASS`; 80/80 A/A in `[0.987, 1.012]`; 545/545 exact; M3a variability persists in 8/48 cells; single build / shared process. ([result journal](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md), [registration](https://github.com/lmmx/upigz/blob/1813c282e3ef6024529561edcab508c4bd121704/docs/journal/2026-12-27-i9-qual-overnight-registration.md)) |
+
+Key limitations of the overnight `VALID_PASS` run (`m3a_lin_composed` at `ce34024c` vs
+`m0_branchless_composed`, safe `#![forbid(unsafe_code)]`, 36 epochs, max 62 °C, 0 throttles,
+outside load 0.22 mean / 0.41 max):
+
+- **Variability persists in 8 of 48 cells** (8 early, 8 all, 4 late): fresh `wd-64` at 10 and
+  20 threads has a slow decode roughly 1 time in 5 (`p95` 24–27% above median; drops to 5.3%
+  with one CPU per core and 5.8%/3.1% with quarter-size chunks). Streaming `wd-64` (4T/10T/20T)
+  and `binary` (10T) are mostly warm-up.
+- **Single code layout, shared process:** all six arms ran from one binary build inside one
+  process, so this run does not test code-layout sensitivity or fresh-process isolation.
+- **Clock blind spot on `source` at 4 threads:** the `powersave` governor left cores near
+  4.68–4.80 GHz in stretches of epochs 13–28, slowing every arm alike up to 5.6×. Paired ratios
+  hold (`0.875`–`0.946`), while absolute `source` 4T GB/s (`0.22`–`0.35`) is understated.
+- **Allocation & reference caveats:** `madv_hugepage` exceeds the registered 1.5× rule in
+  `source 4T` and `wd-256 20T`. M1 (not part of the rule) is faster than M3a on streaming
+  `wd-64` at 10T/20T and fresh `madv_hugepage` `wd-256`.
+- **Stronger `#30` qualification is running (not a result):** `bench-i9-physical`
+  ([PR #30](https://github.com/lmmx/upigz/pull/30),
+  [registration](https://github.com/lmmx/upigz/blob/93cec9df852d993d9d2fed4f11ed6aa7dd4ab34f/docs/journal/2026-12-27-i9-physical-registration.md))
+  started on the i9 at `2026-12-27T05:58:36Z` at commit `93cec9df` (fresh process per sample,
+  two code layouts, balanced cycles, 11,256 rounds / 67,536 timed processes, ~5.2 hours). No
+  data exists for `#30` yet.
 
 Analytical W3/W5 cost-model forecasts and cloud VM dry runs prepared on `research/*` branches are
 planning and harness-verification artifacts, not benchmark results.
@@ -77,5 +102,6 @@ planning and harness-verification artifacts, not benchmark results.
 - CI results and paired links: [`bench-results`](https://github.com/lmmx/upigz/tree/bench-results)
   (`records.jsonl`, `links.jsonl`, `runs/<commit>.json`, `raw/<commit>.jsonl`).
 - Workstation bundles: [`evidence`](https://github.com/lmmx/upigz/tree/evidence).
+- Overnight result journal: [`docs/journal/2026-12-27-i9-qual-overnight-result.md`](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md).
 - Cloud research-host baselines and journals: [Benchmarks](index.md).
 - Latest CI comparison against other decoders: [Alternatives](alternatives.md).

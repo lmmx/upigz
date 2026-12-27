@@ -102,9 +102,35 @@ class TestBenchHistory(unittest.TestCase):
         self.assertEqual(len(data["links"]), 13)
         self.assertEqual(len(data["gaps"]), 0)
         self.assertEqual(data["default_cpu"], "EPYC 9V74")
-        self.assertEqual(data["i9_qualification"]["status"], "pending")
-        self.assertEqual(data["i9_qualification"]["runs"], [])
-        self.assertEqual(data["i9_qualification"]["attempts"][0]["outcome"], "REFUSED")
+
+        iq = data["i9_qualification"]
+        self.assertEqual(iq["status"], "verified")
+        self.assertEqual(len(iq["runs"]), 1)
+        self.assertEqual(iq["runs"][0]["id"], "i9-qual-overnight/20261227T013206Z")
+        self.assertEqual(
+            [(a["id"], a["outcome"]) for a in iq["attempts"]],
+            [
+                ("i9-race/20261122T160855Z", "REFUSED"),
+                ("i9-qual/20261227T002842Z", "INVALID"),
+                ("i9-qual-overnight/20261227T013206Z", "VALID_PASS"),
+            ],
+        )
+        self.assertEqual(
+            iq["attempts"][0]["evidence_commit"], "66172b7e6474f88fcaad254f0eb663a89d81fdcb"
+        )
+        self.assertEqual(
+            iq["attempts"][1]["evidence_commit"], "3a53669aa42ea799c36e15e253e53deb7fa20e55"
+        )
+        self.assertEqual(
+            iq["attempts"][2]["evidence_commit"], "832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba"
+        )
+        self.assertEqual(
+            iq["attempts"][2]["sha256"],
+            "4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907",
+        )
+        phys_track = next(t for t in iq["tracks"] if t["id"] == "i9_physical")
+        self.assertIn("running", phys_track["status"].lower())
+        self.assertIn("not a result", phys_track["status"].lower())
 
         # Verify PR #16 and #21 exact paired log ratios
         by_pr = {link["pr"]: i for i, link in enumerate(data["links"])}
@@ -123,6 +149,105 @@ class TestBenchHistory(unittest.TestCase):
         self.assertTrue(alt["parallel"]["rapidgzip"])
         for st in ("igzip", "libdeflate", "pigz", "gzip"):
             self.assertFalse(alt["parallel"][st])
+
+    def test_all_80_overnight_cells_match_raw_evidence(self):
+        import io
+        import subprocess
+        import tarfile
+
+        iq = bench_history.i9_qualification(evidence_ref="origin/evidence")
+        if iq["status"] != "verified":
+            self.skipTest("origin/evidence not available in this checkout")
+        run = iq["runs"][0]
+        raw = subprocess.check_output(
+            [
+                "git",
+                "-C",
+                str(ROOT),
+                "show",
+                "origin/evidence:i9-qual-overnight/20261227T013206Z.tar.gz",
+            ]
+        )
+        with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
+            rj = json.loads(tf.extractfile("20261227T013206Z/run/report.json").read().decode())
+            ss = json.loads(
+                tf.extractfile("20261227T013206Z/run/summary_stream.json").read().decode()
+            )
+            sf = json.loads(
+                tf.extractfile("20261227T013206Z/run/summary_fresh.json").read().decode()
+            )
+
+        self.assertEqual(run["validity"]["aa_pass"], 80)
+        self.assertEqual(run["validity"]["aa_total"], 80)
+        self.assertEqual(run["validity"]["adversarial_pass"], 545)
+        self.assertEqual(run["limitations"]["variability"]["all_count"], 8)
+        self.assertEqual(run["limitations"]["variability"]["late_count"], 4)
+        self.assertEqual(run["limitations"]["madv_hugepage_over_1_5x"], ["source 4T", "wd-256 20T"])
+
+        fig_map = {
+            (f["track"], f["alloc_mode"], f["metric"], f["corpus"], int(f["threads"])): f
+            for f in rj["figures"]
+        }
+        comp_map = {}
+        aa_map = {}
+        for s in (ss, sf):
+            for c in s["comparisons"]:
+                comp_map[
+                    (c["track"], c["alloc_mode"], c["metric"], c["corpus"], int(c["threads"]))
+                ] = c
+            for a in s["aa_results"]:
+                aa_map[
+                    (a["track"], a["alloc_mode"], a["metric"], a["corpus"], int(a["threads"]))
+                ] = a
+
+        checked = 0
+        for track in run["tracks"]:
+            for corpus, wl in track["workloads"].items():
+                for backing in wl["backings"]:
+                    for tn_str, comp_entry in wl["comparisons"][backing].items():
+                        key = (track["raw_track"], backing, track["timing"], corpus, int(tn_str))
+                        raw_c = comp_map[key]
+                        raw_a = aa_map[key]
+                        self.assertAlmostEqual(comp_entry["m3a_vs_m0"][0], raw_c["gm"], places=3)
+                        self.assertAlmostEqual(
+                            comp_entry["m3a_vs_m0"][1], raw_c["ci_low"], places=3
+                        )
+                        self.assertAlmostEqual(
+                            comp_entry["m3a_vs_m0"][2], raw_c["ci_high"], places=3
+                        )
+                        self.assertAlmostEqual(comp_entry["aa"][0], raw_a["gm"], places=3)
+                        raw_f = fig_map[key]
+                        for sr in wl["series"]:
+                            if sr["backing"] != backing:
+                                continue
+                            pt = next(
+                                p for p in sr["points"] if p["requested_threads"] == int(tn_str)
+                            )
+                            self.assertAlmostEqual(
+                                pt["gbps"], raw_f["arms"][sr["arm"]]["gb_s"], places=3
+                            )
+                        checked += 1
+        self.assertEqual(checked, 80)
+
+    def test_tampered_sha256_sidecar_rejected(self):
+        import subprocess
+
+        raw = subprocess.check_output(
+            [
+                "git",
+                "-C",
+                str(ROOT),
+                "show",
+                "origin/evidence:i9-qual-overnight/20261227T013206Z.tar.gz",
+            ]
+        )
+        attempt, run = bench_history._parse_evidence_tarball(
+            raw,
+            "i9-qual-overnight/20261227T013206Z.tar.gz",
+            expected_sha256="0" * 64,
+        )
+        self.assertIsNone(attempt)
+        self.assertIsNone(run)
 
     def test_i9_qualification_strict_gate(self):
         good = {
