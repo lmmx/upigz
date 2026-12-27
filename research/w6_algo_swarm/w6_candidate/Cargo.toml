@@ -1,0 +1,18 @@
+[package]
+name = "upigz_w6_candidate"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Wave 6 Unified Dual-IR (Hardened Palette-Direct + SF-TOK) safe-Rust parallel DEFLATE decoder."
+
+[dependencies]
+crc32fast = "1"
+miniz_oxide = "0"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = "line-tables-only"
