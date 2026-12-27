@@ -5,7 +5,7 @@ the corrections from it. It is frozen when Louis has settled
 the question under [The gate](#the-gate), and before either holdout is made.
 
 - **Target:** p95/p50 and p99 of one decode, with no loss in the median, memory or exactness.
-- **Decoder:** the repaired M3a (PR 34, `d83865a5`), with its scheduling as switches in `research/m3a_tail`.
+- **Decoder:** the repaired M3a (PR 34, `4dd7438c`), with its scheduling as switches in `research/m3a_tail`.
 - **In short:** on wd-64 at 20 threads in 1 MiB chunks, M3a's stream has 10 chunks and 20 workers, and wakes every
   sleeper 30 times. On the VM 176 wakeups a call find nothing to do. Not starting idle workers leaves 64, and waking
   only who has work leaves 2. The i9 run would ask what each is worth, for about 1.7 hours.
@@ -114,7 +114,7 @@ With builds and cool-downs, about 1.7 hours. The recipe stops at 2.5.
 
 **What is left out, and why:**
 - **256 KiB against 1 MiB in streaming** is PR 34's run, for speed and memory. Its samples keep every call, so this gate
-  reads its tails for nothing. Its 144 processes for each arm are fewer than here, and p99 will be loose.
+  reads its tails for nothing. Its 144 to 192 processes for each arm are mostly fewer than here, and p99 will be loose.
 - **Fresh 256 KiB elsewhere.** The overnight run already has its median slower: wd-64 at 10 threads 12.32 ms against 10.97, wd-256 at
   10 and 20 by 9% and 12%. A median that is worse can't pass. At wd-64 and 20 threads, cell 13, the runs disagree: the median is level in W6's
   (12.36 and 12.40 ms) and 7% lower overnight, and p95/p50 falls in both. The overnight calls were repeated in a warm process; W6's were each a process's first.

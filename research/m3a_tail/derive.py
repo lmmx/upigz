@@ -255,6 +255,21 @@ enum Work""",
         "use std::sync::{Condvar, Mutex};\n",
         "use std::sync::atomic::{AtomicUsize, Ordering};\nuse std::sync::{Condvar, Mutex};\n",
     ),
+    # the worker-panic test, on every setting
+    (
+        "        for threads in [2, 4, 10] {\n",
+        """        for (threads, b) in [2, 4, 10].into_iter().flat_map(|t| (0..8).map(move |b| (t, b))) {
+            let sched = Sched {
+                cap_workers: b & 1 > 0,
+                targeted: b & 2 > 0,
+                keep_len: b & 4 > 0,
+            };
+""",
+    ),
+    (
+        "                    Repairs::default(),\n                )\n                .map(|_| out)",
+        "                    Repairs::default(),\n                    sched,\n                    None,\n                )\n                .map(|_| out)",
+    ),
 ]
 
 FRESH = [

@@ -18,10 +18,11 @@ variable. `src/fresh.rs` only adds the probe.
 - `tests/schedule.rs` runs all eight settings on whole, damaged and many-member files, on gzip files stored inside
   gzip files (whose chunks start falsely), and with sinks that fail and panic. Each gives the repaired M3a's bytes in order, or
   refuses what it refuses, and always ends. The error's wording isn't compared.
+- A test inside `src/stream.rs` makes a worker panic, on all eight settings: the decode ends, and the next one is right.
 - `wake_model.py` tries every interleaving of the targeted wakeups on small cases (197,330 states): none hangs. It
   is a model written by hand, and leaves out false starts and errors, which the tests cover.
 - **An independent review** ran 31,565 more decodes, with refused threads and panics injected in the decoder: no hang, wrong
   byte or output out of order. With the probe off it could not tell the shipped setting from the repaired crate's time, to
   within the VM's 1 to 2%.
 - `src/bin/tail_probe.rs` counts wakeups and times the arms. `data/` has its output from a 4-CPU cloud VM, commit
-  `d83865a5` of the repaired crate. Four CPUs can count wakeups. They can't show what a wakeup costs on 20 threads.
+  `d83865a5` of the repaired crate, whose decoder is the same today. Four CPUs can count wakeups. They can't show what a wakeup costs on 20 threads.

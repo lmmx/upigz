@@ -89,6 +89,8 @@ jobs:
         run: python3 bench/physical_w5/test_w5.py
       - name: The repaired M3a's grid, path check and rule
         run: python3 bench/physical_m3a/test_m3a.py
+      - name: The latency gate
+        run: python3 bench/tail/test_gate.py
 
   # bench/physical end to end: the frozen recipe on six short cells, corpora and both builds
   # included. The timings of a shared runner mean nothing, so only the machinery is judged.
@@ -166,4 +168,22 @@ jobs:
         env:
           RUSTFLAGS: ${{ matrix.flags }}
           M3A_CASES: 400
+        run: cargo test --release --locked
+
+  # The same decoder with its scheduling as switches: every setting, in order and to an end
+  m3a-tail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          components: rustfmt
+      - name: The sources are what the edits give, and no wakeup order hangs
+        run: |
+          python3 research/m3a_tail/derive.py --check
+          python3 research/m3a_tail/wake_model.py
+      - name: Tests
+        working-directory: research/m3a_tail
+        env:
+          RUSTFLAGS: -C target-cpu=x86-64-v3
         run: cargo test --release --locked
