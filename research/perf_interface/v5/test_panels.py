@@ -109,19 +109,19 @@ class EndToEnd(unittest.TestCase):
                                          [(c["key"], c["layout"], c["observed_ns"])
                                           for c in records(dest/"walls.jsonl")])
             dest = Path(tmp)/"residuals"
-            diagnose(Path(tmp), dest, selection="all")
+            diagnose(Path(tmp), dest)
             self.assertEqual(read(dest/"transfer.json")["all"]["vm_error_pct"]["n"], 160)
             self.assertEqual(read(dest/"hardware.json")["t20_vs_t10"]["all"]["n"], 80)
             self.assertEqual(read(dest/"primary.json")["bounds"]["all"]["n"], 192)
-            # Even if supplementary scores exist, only an explicit all can use them.
+            # The original five-study selection must exclude the supplements.
             public = Path(tmp)/"published"
-            diagnose(Path(tmp), public)
+            diagnose(Path(tmp), public, selection="published")
             self.assertEqual(read(public/"transfer.json"), dict(status="UNMEASURED", n=0, requires="matched_w3"))
             self.assertFalse((public/"transfer.tsv").exists())
             self.assertEqual(read(public/"hardware.json"), read(dest/"hardware.json"))
             self.assertFalse((public/"matched_waves.json").exists())
             plot = Path(tmp)/"plots"
-            render(Path(tmp), Path(tmp), plot)
+            render(Path(tmp), Path(tmp), plot, selection="published")
             self.assertEqual({p.name for p in plot.iterdir()}, {"walls.svg", "vm.svg"})
             for study, count in (("vm", 17), ("matched_waves", 6)):
                 path = Path(tmp)/(study+".svg")

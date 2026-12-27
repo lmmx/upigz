@@ -194,7 +194,7 @@ def mechanisms(panel, rows):
     return {k: {a: shares(r) for a, r in groups(rows, k).items()} for k in ("arm", "boundary", "t")}
 
 
-def diagnose(score, dest, selection="published"):
+def diagnose(score, dest, selection="all"):
     """Read single-position panels only. W6 keeps opponent-specific diagnostics in retained/."""
     need(selection in ("published", "all"), "unknown score selection")
     panels = PANELS if selection == "all" else ("vm", "primary", "secondary", "qualification_chunks")
@@ -234,9 +234,9 @@ def diagnose(score, dest, selection="published"):
         columns(dest/"transfer.tsv", transfer)
         write(dest/"transfer.json", precision(detail))
     else:
-        # No imputation. The published scores lack a same-input VM measurement.
+        # The original five-study subset excludes the same-input VM measurements.
         write(dest/"transfer.json", dict(status="UNMEASURED", n=0, requires="matched_w3"))
-        print("Matched VM-to-i9 transfer unmeasured in the published studies.", flush=True)
+        print("Matched VM-to-i9 transfer excluded from this selection.", flush=True)
     changes = list(hardware(walls["primary"]))
     need(len(changes) == 272, "incomplete i9 mode or thread comparison")
     columns(dest/"hardware.tsv", changes)
@@ -247,6 +247,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("score", type=Path)
     parser.add_argument("dest", type=Path)
-    parser.add_argument("--selection", choices=("published", "all"), default="published",
+    parser.add_argument("--selection", choices=("published", "all"), default="all",
                         help="all requires both supplemental VM studies and computes matched transfer")
     diagnose(**vars(parser.parse_args()))

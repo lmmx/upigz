@@ -46,23 +46,30 @@ def replay(tmp, reprice, scores):
         from xml.etree.ElementTree import parse
 
         from .baseline import compare as compare_cp11
+        from .cpu_clock import check as check_clocks
         from .figures import render
-        from .readback import compare as compare_ledgers, compare_qualification
+        from .portability import export as export_matched
+        from .readback import compare as compare_ledgers, compare_qualification, scorecard
         from .residuals import diagnose
         from .score import score
 
-        score(tmp/"scores", selection="published")
+        check_clocks(EVIDENCE/"cpu_clock")
+        score(tmp/"scores")
         compare_ledgers(tmp/"scores")
         compare_qualification(tmp/"scores")
         compare_cp11(tmp/"scores", tmp/"cp11")
+        need(scorecard(tmp/"scores", tmp/"cp11") == read(EVIDENCE/"readback/scorecard.json"),
+             "one or more scorecard results changed")
         diagnose(tmp/"scores", tmp/"residuals")
         render(tmp/"scores", tmp/"cp11", tmp/"figures")
-        need(read(tmp/"residuals/transfer.json") == dict(status="UNMEASURED", n=0, requires="matched_w3")
-             and not (tmp/"residuals/transfer.tsv").exists(), "unexpected transfer evidence")
-        for name, count in (("walls", 42), ("vm", 157)):
+        need(read(tmp/"residuals/transfer.json")["all"]["vm_error_pct"]["n"] == 160
+             and (tmp/"residuals/transfer.tsv").is_file(), "incomplete transfer evidence")
+        export_matched(tmp/"scores", tmp/"matched")
+        identical(EVIDENCE/"readback/matched", tmp/"matched")
+        for name, count in (("walls", 42), ("vm", 157), ("matched_waves", 58)):
             plot = parse(tmp/"figures"/(name+".svg"))
             need(len(plot.findall(".//{*}circle")) == count, "incomplete "+name+" figure")
-        print("CP11 publications, residuals and published VM and W3 plot checks passed", flush=True)
+        print("CP11 publications, residuals, transfer and plot checks passed", flush=True)
 
 
 if __name__ == "__main__":

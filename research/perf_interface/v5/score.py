@@ -65,7 +65,7 @@ def announce(label, result):
           r["called"], "calls,", r["abstain"], "abstentions,", r["missing"], "missing", flush=True)
 
 
-def score(out, selection="published", receipt=None):
+def score(out, selection="all", receipt=None):
     need(receipt is None or selection in STUDIES, "select one VM study for a custom receipt")
     if selection == "published":
         print("Scoring the new VM inputs and historical i9 archives. Use --selection all for both extra VM studies.",
@@ -88,7 +88,7 @@ def score(out, selection="published", receipt=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--selection", choices=(*STUDIES, "i9", "published", "all"), default="published",
-                        help="published uses the new VM inputs and archives, all also needs the two matched VM studies")
+    parser.add_argument("--selection", choices=(*STUDIES, "i9", "published", "all"), default="all",
+                        help="all includes both matched VM studies, published reproduces the original five studies")
     parser.add_argument("--receipt", type=Path)
     score(**vars(parser.parse_args()))

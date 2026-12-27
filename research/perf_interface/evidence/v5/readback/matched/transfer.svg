@@ -1,0 +1,573 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="684" viewBox="0 0 1160 684" role="img">
+  <title>W3 wall errors   /   local forecast and transfer to the i9</title>
+  <desc>Each point is a matched wall and layout. Add the two log errors to obtain the i9 log error.</desc>
+  <rect x="0" y="0" width="1160" height="684" fill="white" />
+  <text x="30" y="40" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="23" font-weight="bold" text-anchor="start">W3 wall errors   /   local forecast and transfer to the i9</text>
+  <text x="30" y="66" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="14" font-weight="normal" text-anchor="start">Each point is a matched wall and layout. Add the two log errors to obtain the i9 log error.</text>
+  <circle cx="35" cy="99" r="4.5" fill="#075995" />
+  <text x="47" y="104" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">M3a</text>
+  <rect x="115" y="95" width="8" height="8" fill="#bc481f" />
+  <text x="135" y="104" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">M0</text>
+  <rect x="202" y="92" width="32" height="14" fill="#deefe6" />
+  <text x="245" y="104" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Less than 15% absolute i9 wall error</text>
+  <line x1="585" y1="99" x2="620" y2="99" stroke="#4f6372" stroke-width="1.4" stroke-dasharray="5 4" />
+  <text x="632" y="104" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Exact cancellation of the two errors</text>
+  <text x="30" y="661" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="start">Units are 100 × ln(forecast / measurement). Negative values indicate a forecast that is too fast.</text>
+  <text x="320.0" y="141" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="16" font-weight="bold" text-anchor="middle">1 thread</text>
+  <g transform="translate(47 369.0) rotate(-90)">
+    <text text-anchor="middle" font-size="14" fill="#182e40" font-family="DejaVu Sans, sans-serif">Transfer error</text>
+  </g>
+  <text x="320.0" y="621" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="14" font-weight="normal" text-anchor="middle">VM wall error</text>
+  <clipPath id="axes-1">
+    <rect x="108" y="157" width="424" height="424" />
+  </clipPath>
+  <polygon points="108.00,-10.82 108.00,-224.43 532.00,199.57 532.00,413.18" fill="#deefe6" clip-path="url(#axes-1)" />
+  <line x1="108.0" y1="157" x2="108.0" y2="581" stroke="#d6dfe4" stroke-width="0.9" />
+  <line x1="108" y1="581.0" x2="532" y2="581.0" stroke="#d6dfe4" stroke-width="0.9" />
+  <text x="108.0" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">-50</text>
+  <text x="98" y="585.0" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">-50</text>
+  <line x1="178.667" y1="157" x2="178.667" y2="581" stroke="#d6dfe4" stroke-width="0.9" />
+  <line x1="108" y1="510.333" x2="532" y2="510.333" stroke="#d6dfe4" stroke-width="0.9" />
+  <text x="178.667" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">-40</text>
+  <text x="98" y="514.333" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">-40</text>
+  <line x1="249.333" y1="157" x2="249.333" y2="581" stroke="#d6dfe4" stroke-width="0.9" />
+  <line x1="108" y1="439.667" x2="532" y2="439.667" stroke="#d6dfe4" stroke-width="0.9" />
+  <text x="249.333" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">-30</text>
+  <text x="98" y="443.667" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">-30</text>
+  <line x1="320.0" y1="157" x2="320.0" y2="581" stroke="#d6dfe4" stroke-width="0.9" />
+  <line x1="108" y1="369.0" x2="532" y2="369.0" stroke="#d6dfe4" stroke-width="0.9" />
+  <text x="320.0" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">-20</text>
+  <text x="98" y="373.0" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">-20</text>
+  <line x1="390.667" y1="157" x2="390.667" y2="581" stroke="#d6dfe4" stroke-width="0.9" />
+  <line x1="108" y1="298.333" x2="532" y2="298.333" stroke="#d6dfe4" stroke-width="0.9" />
+  <text x="390.667" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">-10</text>
+  <text x="98" y="302.333" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">-10</text>
+  <line x1="461.333" y1="157" x2="461.333" y2="581" stroke="#4f6372" stroke-width="1.2" />
+  <line x1="108" y1="227.667" x2="532" y2="227.667" stroke="#4f6372" stroke-width="1.2" />
+  <text x="461.333" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">0</text>
+  <text x="98" y="231.667" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">0</text>
+  <line x1="532.0" y1="157" x2="532.0" y2="581" stroke="#d6dfe4" stroke-width="0.9" />
+  <line x1="108" y1="157.0" x2="532" y2="157.0" stroke="#d6dfe4" stroke-width="0.9" />
+  <text x="532.0" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">10</text>
+  <text x="98" y="161.0" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">10</text>
+  <line x1="108.0" y1="-125.667" x2="532.0" y2="298.333" stroke="#4f6372" stroke-width="1.4" stroke-dasharray="5 4" clip-path="url(#axes-1)" />
+  <rect x="435.097" y="427.938" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/1/256/fresh_4k_call  default  VM -3.15, transfer -28.91, i9 -27.42%</title>
+  </rect>
+  <rect x="383.772" y="377.232" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/1/256/fresh_4k_call  jcc32  VM -10.41, transfer -21.73, i9 -27.49%</title>
+  </rect>
+  <rect x="439.407" y="432.731" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/1/256/fresh_4k_drop  default  VM -2.54, transfer -29.58, i9 -27.47%</title>
+  </rect>
+  <rect x="386.596" y="379.925" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/1/256/fresh_4k_drop  jcc32  VM -10.01, transfer -22.11, i9 -27.47%</title>
+  </rect>
+  <rect x="446.26" y="443.36" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/1/256/fresh_thp_call  default  VM -1.57, transfer -31.09, i9 -27.86%</title>
+  </rect>
+  <rect x="416.996" y="414.817" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/1/256/fresh_thp_call  jcc32  VM -5.71, transfer -27.05, i9 -27.93%</title>
+  </rect>
+  <rect x="446.197" y="443.452" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/1/256/fresh_thp_drop  default  VM -1.58, transfer -31.10, i9 -27.88%</title>
+  </rect>
+  <rect x="416.934" y="414.889" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/1/256/fresh_thp_drop  jcc32  VM -5.72, transfer -27.06, i9 -27.95%</title>
+  </rect>
+  <rect x="441.736" y="350.193" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/1/256/streaming  default  VM -2.21, transfer -17.90, i9 -18.22%</title>
+  </rect>
+  <rect x="442.086" y="350.016" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/1/256/streaming  jcc32  VM -2.16, transfer -17.88, i9 -18.16%</title>
+  </rect>
+  <circle cx="437.242" cy="281.52" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/1/256/fresh_4k_call  default  VM -3.41, transfer -7.62, i9 -10.44%</title>
+  </circle>
+  <circle cx="427.559" cy="280.369" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/1/256/fresh_4k_call  jcc32  VM -4.78, transfer -7.46, i9 -11.52%</title>
+  </circle>
+  <circle cx="443.12" cy="290.855" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/1/256/fresh_4k_drop  default  VM -2.58, transfer -8.94, i9 -10.88%</title>
+  </circle>
+  <circle cx="433.321" cy="289.38" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/1/256/fresh_4k_drop  jcc32  VM -3.96, transfer -8.73, i9 -11.92%</title>
+  </circle>
+  <circle cx="427.599" cy="269.84" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/1/256/fresh_thp_call  default  VM -4.77, transfer -5.97, i9 -10.18%</title>
+  </circle>
+  <circle cx="422.146" cy="273.973" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/1/256/fresh_thp_call  jcc32  VM -5.55, transfer -6.55, i9 -11.39%</title>
+  </circle>
+  <circle cx="427.555" cy="270.187" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/1/256/fresh_thp_drop  default  VM -4.78, transfer -6.02, i9 -10.23%</title>
+  </circle>
+  <circle cx="422.077" cy="274.271" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/1/256/fresh_thp_drop  jcc32  VM -5.56, transfer -6.60, i9 -11.44%</title>
+  </circle>
+  <circle cx="420.508" cy="235.513" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/1/256/streaming  default  VM -5.78, transfer -1.11, i9 -6.66%</title>
+  </circle>
+  <circle cx="421.554" cy="246.521" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/1/256/streaming  jcc32  VM -5.63, transfer -2.67, i9 -7.96%</title>
+  </circle>
+  <rect x="373.862" y="346.323" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/1/64/fresh_4k_call  default  VM -11.81, transfer -17.36, i9 -25.30%</title>
+  </rect>
+  <rect x="411.049" y="384.601" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/1/64/fresh_4k_call  jcc32  VM -6.55, transfer -22.77, i9 -25.42%</title>
+  </rect>
+  <rect x="375.434" y="347.49" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/1/64/fresh_4k_drop  default  VM -11.59, transfer -17.52, i9 -25.26%</title>
+  </rect>
+  <rect x="412.511" y="385.583" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/1/64/fresh_4k_drop  jcc32  VM -6.34, transfer -22.91, i9 -25.36%</title>
+  </rect>
+  <rect x="396.003" y="369.911" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/1/64/fresh_thp_call  default  VM -8.68, transfer -20.69, i9 -25.45%</title>
+  </rect>
+  <rect x="402.898" y="376.717" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/1/64/fresh_thp_call  jcc32  VM -7.70, transfer -21.66, i9 -25.44%</title>
+  </rect>
+  <rect x="395.6" y="369.856" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/1/64/fresh_thp_drop  default  VM -8.74, transfer -20.69, i9 -25.49%</title>
+  </rect>
+  <rect x="402.472" y="376.651" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/1/64/fresh_thp_drop  jcc32  VM -7.76, transfer -21.65, i9 -25.48%</title>
+  </rect>
+  <rect x="378.312" y="300.115" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/1/64/streaming  default  VM -11.18, transfer -10.82, i9 -19.75%</title>
+  </rect>
+  <rect x="381.419" y="304.458" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/1/64/streaming  jcc32  VM -10.74, transfer -11.43, i9 -19.89%</title>
+  </rect>
+  <circle cx="394.015" cy="286.137" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/1/64/fresh_4k_call  default  VM -9.53, transfer -8.27, i9 -16.31%</title>
+  </circle>
+  <circle cx="399.948" cy="296.256" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/1/64/fresh_4k_call  jcc32  VM -8.69, transfer -9.71, i9 -16.80%</title>
+  </circle>
+  <circle cx="396.1" cy="288.244" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/1/64/fresh_4k_drop  default  VM -9.23, transfer -8.57, i9 -16.31%</title>
+  </circle>
+  <circle cx="401.988" cy="298.275" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/1/64/fresh_4k_drop  jcc32  VM -8.40, transfer -9.99, i9 -16.80%</title>
+  </circle>
+  <circle cx="393.752" cy="285.453" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/1/64/fresh_thp_call  default  VM -9.56, transfer -8.18, i9 -16.26%</title>
+  </circle>
+  <circle cx="396.11" cy="292.959" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/1/64/fresh_thp_call  jcc32  VM -9.23, transfer -9.24, i9 -16.86%</title>
+  </circle>
+  <circle cx="393.205" cy="285.461" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/1/64/fresh_thp_drop  default  VM -9.64, transfer -8.18, i9 -16.32%</title>
+  </circle>
+  <circle cx="395.585" cy="292.949" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/1/64/fresh_thp_drop  jcc32  VM -9.30, transfer -9.24, i9 -16.92%</title>
+  </circle>
+  <circle cx="384.637" cy="278.028" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/1/64/streaming  default  VM -10.85, transfer -7.13, i9 -16.46%</title>
+  </circle>
+  <circle cx="380.716" cy="277.601" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/1/64/streaming  jcc32  VM -11.41, transfer -7.07, i9 -16.87%</title>
+  </circle>
+  <rect x="416.435" y="391.841" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/1/1024/fresh_4k_call  default  VM -5.79, transfer -23.80, i9 -25.61%</title>
+  </rect>
+  <rect x="274.556" y="251.635" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/1/1024/fresh_4k_call  jcc32  VM -25.86, transfer -3.96, i9 -25.79%</title>
+  </rect>
+  <rect x="420.929" y="397.972" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/1/1024/fresh_4k_drop  default  VM -5.15, transfer -24.67, i9 -25.78%</title>
+  </rect>
+  <rect x="280.62" y="259.099" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/1/1024/fresh_4k_drop  jcc32  VM -25.01, transfer -5.01, i9 -25.93%</title>
+  </rect>
+  <rect x="423.272" y="405.458" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/1/1024/fresh_thp_call  default  VM -4.82, transfer -25.73, i9 -26.32%</title>
+  </rect>
+  <rect x="390.907" y="376.705" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/1/1024/fresh_thp_call  jcc32  VM -9.40, transfer -21.66, i9 -26.70%</title>
+  </rect>
+  <rect x="423.353" y="405.622" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/1/1024/fresh_thp_drop  default  VM -4.81, transfer -25.75, i9 -26.33%</title>
+  </rect>
+  <rect x="390.982" y="376.858" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/1/1024/fresh_thp_drop  jcc32  VM -9.39, transfer -21.68, i9 -26.70%</title>
+  </rect>
+  <rect x="423.494" y="380.803" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/1/1024/streaming  default  VM -4.79, transfer -22.24, i9 -23.68%</title>
+  </rect>
+  <rect x="418.256" y="376.081" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/1/1024/streaming  jcc32  VM -5.53, transfer -21.57, i9 -23.74%</title>
+  </rect>
+  <circle cx="430.234" cy="293.716" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/1/1024/fresh_4k_call  default  VM -4.40, transfer -9.35, i9 -12.84%</title>
+  </circle>
+  <circle cx="411.997" cy="287.366" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/1/1024/fresh_4k_call  jcc32  VM -6.98, transfer -8.45, i9 -14.30%</title>
+  </circle>
+  <circle cx="439.685" cy="304.185" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/1/1024/fresh_4k_drop  default  VM -3.06, transfer -10.83, i9 -12.97%</title>
+  </circle>
+  <circle cx="420.41" cy="298.785" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/1/1024/fresh_4k_drop  jcc32  VM -5.79, transfer -10.06, i9 -14.66%</title>
+  </circle>
+  <circle cx="373.576" cy="238.294" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/1/1024/fresh_thp_call  default  VM -12.42, transfer -1.50, i9 -13.00%</title>
+  </circle>
+  <circle cx="395.299" cy="272.313" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/1/1024/fresh_thp_call  jcc32  VM -9.34, transfer -6.32, i9 -14.50%</title>
+  </circle>
+  <circle cx="373.795" cy="238.798" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/1/1024/fresh_thp_drop  default  VM -12.39, transfer -1.58, i9 -13.03%</title>
+  </circle>
+  <circle cx="395.61" cy="272.89" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/1/1024/fresh_thp_drop  jcc32  VM -9.30, transfer -6.40, i9 -14.53%</title>
+  </circle>
+  <circle cx="408.768" cy="240.562" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/1/1024/streaming  default  VM -7.44, transfer -1.82, i9 -8.85%</title>
+  </circle>
+  <circle cx="400.113" cy="245.791" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/1/1024/streaming  jcc32  VM -8.66, transfer -2.56, i9 -10.62%</title>
+  </circle>
+  <rect x="329.629" y="337.473" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/1/1024/fresh_4k_call  default  VM -18.07, transfer -16.10, i9 -28.95%</title>
+  </rect>
+  <rect x="264.435" y="276.215" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/1/1024/fresh_4k_call  jcc32  VM -27.30, transfer -7.44, i9 -29.34%</title>
+  </rect>
+  <rect x="336.214" y="345.78" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/1/1024/fresh_4k_drop  default  VM -17.14, transfer -17.28, i9 -29.12%</title>
+  </rect>
+  <rect x="271.191" y="284.644" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/1/1024/fresh_4k_drop  jcc32  VM -26.34, transfer -8.63, i9 -29.51%</title>
+  </rect>
+  <rect x="230.499" y="250.969" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/1/1024/fresh_thp_call  default  VM -32.10, transfer -3.86, i9 -30.21%</title>
+  </rect>
+  <rect x="285.803" y="308.126" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/1/1024/fresh_thp_call  jcc32  VM -24.27, transfer -11.95, i9 -30.39%</title>
+  </rect>
+  <rect x="230.613" y="251.166" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/1/1024/fresh_thp_drop  default  VM -32.08, transfer -3.89, i9 -30.21%</title>
+  </rect>
+  <rect x="285.874" y="308.285" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/1/1024/fresh_thp_drop  jcc32  VM -24.26, transfer -11.97, i9 -30.40%</title>
+  </rect>
+  <rect x="417.545" y="357.459" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/1/1024/streaming  default  VM -5.63, transfer -18.93, i9 -21.78%</title>
+  </rect>
+  <rect x="415.383" y="359.704" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/1/1024/streaming  jcc32  VM -5.94, transfer -19.25, i9 -22.27%</title>
+  </rect>
+  <circle cx="433.566" cy="300.807" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/1/1024/fresh_4k_call  default  VM -3.93, transfer -10.35, i9 -13.31%</title>
+  </circle>
+  <circle cx="428.395" cy="307.712" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/1/1024/fresh_4k_call  jcc32  VM -4.66, transfer -11.33, i9 -14.78%</title>
+  </circle>
+  <circle cx="443.514" cy="317.979" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/1/1024/fresh_4k_drop  default  VM -2.52, transfer -12.78, i9 -14.19%</title>
+  </circle>
+  <circle cx="438.058" cy="324.183" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/1/1024/fresh_4k_drop  jcc32  VM -3.29, transfer -13.66, i9 -15.59%</title>
+  </circle>
+  <circle cx="415.489" cy="280.966" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/1/1024/fresh_thp_call  default  VM -6.49, transfer -7.54, i9 -13.09%</title>
+  </circle>
+  <circle cx="409.599" cy="287.526" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/1/1024/fresh_thp_call  jcc32  VM -7.32, transfer -8.47, i9 -14.61%</title>
+  </circle>
+  <circle cx="415.477" cy="281.326" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/1/1024/fresh_thp_drop  default  VM -6.49, transfer -7.59, i9 -13.14%</title>
+  </circle>
+  <circle cx="409.615" cy="287.898" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/1/1024/fresh_thp_drop  jcc32  VM -7.32, transfer -8.52, i9 -14.65%</title>
+  </circle>
+  <circle cx="415.198" cy="247.013" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/1/1024/streaming  default  VM -6.53, transfer -2.74, i9 -8.85%</title>
+  </circle>
+  <circle cx="410.556" cy="256.562" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/1/1024/streaming  jcc32  VM -7.19, transfer -4.09, i9 -10.66%</title>
+  </circle>
+  <text x="882.0" y="141" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="16" font-weight="bold" text-anchor="middle">4 threads</text>
+  <g transform="translate(609 369.0) rotate(-90)">
+    <text text-anchor="middle" font-size="14" fill="#182e40" font-family="DejaVu Sans, sans-serif">Transfer error</text>
+  </g>
+  <text x="882.0" y="621" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="14" font-weight="normal" text-anchor="middle">VM wall error</text>
+  <clipPath id="axes-4">
+    <rect x="670" y="157" width="424" height="424" />
+  </clipPath>
+  <polygon points="670.00,-10.82 670.00,-224.43 1094.00,199.57 1094.00,413.18" fill="#deefe6" clip-path="url(#axes-4)" />
+  <line x1="670.0" y1="157" x2="670.0" y2="581" stroke="#d6dfe4" stroke-width="0.9" />
+  <line x1="670" y1="581.0" x2="1094" y2="581.0" stroke="#d6dfe4" stroke-width="0.9" />
+  <text x="670.0" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">-50</text>
+  <text x="660" y="585.0" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">-50</text>
+  <line x1="740.667" y1="157" x2="740.667" y2="581" stroke="#d6dfe4" stroke-width="0.9" />
+  <line x1="670" y1="510.333" x2="1094" y2="510.333" stroke="#d6dfe4" stroke-width="0.9" />
+  <text x="740.667" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">-40</text>
+  <text x="660" y="514.333" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">-40</text>
+  <line x1="811.333" y1="157" x2="811.333" y2="581" stroke="#d6dfe4" stroke-width="0.9" />
+  <line x1="670" y1="439.667" x2="1094" y2="439.667" stroke="#d6dfe4" stroke-width="0.9" />
+  <text x="811.333" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">-30</text>
+  <text x="660" y="443.667" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">-30</text>
+  <line x1="882.0" y1="157" x2="882.0" y2="581" stroke="#d6dfe4" stroke-width="0.9" />
+  <line x1="670" y1="369.0" x2="1094" y2="369.0" stroke="#d6dfe4" stroke-width="0.9" />
+  <text x="882.0" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">-20</text>
+  <text x="660" y="373.0" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">-20</text>
+  <line x1="952.667" y1="157" x2="952.667" y2="581" stroke="#d6dfe4" stroke-width="0.9" />
+  <line x1="670" y1="298.333" x2="1094" y2="298.333" stroke="#d6dfe4" stroke-width="0.9" />
+  <text x="952.667" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">-10</text>
+  <text x="660" y="302.333" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">-10</text>
+  <line x1="1023.333" y1="157" x2="1023.333" y2="581" stroke="#4f6372" stroke-width="1.2" />
+  <line x1="670" y1="227.667" x2="1094" y2="227.667" stroke="#4f6372" stroke-width="1.2" />
+  <text x="1023.333" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">0</text>
+  <text x="660" y="231.667" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">0</text>
+  <line x1="1094.0" y1="157" x2="1094.0" y2="581" stroke="#d6dfe4" stroke-width="0.9" />
+  <line x1="670" y1="157.0" x2="1094" y2="157.0" stroke="#d6dfe4" stroke-width="0.9" />
+  <text x="1094.0" y="599" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="middle">10</text>
+  <text x="660" y="161.0" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="12" font-weight="normal" text-anchor="end">10</text>
+  <line x1="670.0" y1="-125.667" x2="1094.0" y2="298.333" stroke="#4f6372" stroke-width="1.4" stroke-dasharray="5 4" clip-path="url(#axes-4)" />
+  <rect x="809.084" y="395.532" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/4/256/fresh_4k_call  default  VM -29.75, transfer -24.32, i9 -41.77%</title>
+  </rect>
+  <rect x="845.299" y="432.517" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/4/256/fresh_4k_call  jcc32  VM -24.63, transfer -29.55, i9 -41.83%</title>
+  </rect>
+  <rect x="822.694" y="415.074" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/4/256/fresh_4k_drop  default  VM -27.83, transfer -27.09, i9 -42.25%</title>
+  </rect>
+  <rect x="858.255" y="450.346" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/4/256/fresh_4k_drop  jcc32  VM -22.79, transfer -32.08, i9 -42.23%</title>
+  </rect>
+  <rect x="900.592" y="464.552" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/4/256/fresh_thp_call  default  VM -16.80, transfer -34.09, i9 -39.88%</title>
+  </rect>
+  <rect x="893.167" y="461.505" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/4/256/fresh_thp_call  jcc32  VM -17.85, transfer -33.66, i9 -40.26%</title>
+  </rect>
+  <rect x="900.697" y="465.326" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/4/256/fresh_thp_drop  default  VM -16.79, transfer -34.20, i9 -39.94%</title>
+  </rect>
+  <rect x="893.027" y="461.645" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/4/256/fresh_thp_drop  jcc32  VM -17.87, transfer -33.68, i9 -40.28%</title>
+  </rect>
+  <rect x="918.442" y="489.927" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/4/256/streaming  default  VM -14.28, transfer -37.68, i9 -40.52%</title>
+  </rect>
+  <rect x="921.734" y="506.875" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m0_branchless_composed/4/256/streaming  jcc32  VM -13.81, transfer -40.08, i9 -41.66%</title>
+  </rect>
+  <circle cx="948.348" cy="300.153" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/4/256/fresh_4k_call  default  VM -10.61, transfer -10.26, i9 -18.84%</title>
+  </circle>
+  <circle cx="884.806" cy="243.195" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/4/256/fresh_4k_call  jcc32  VM -19.60, transfer -2.20, i9 -19.59%</title>
+  </circle>
+  <circle cx="965.711" cy="336.393" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/4/256/fresh_4k_drop  default  VM -8.15, transfer -15.39, i9 -20.97%</title>
+  </circle>
+  <circle cx="902.708" cy="277.697" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/4/256/fresh_4k_drop  jcc32  VM -17.07, transfer -7.08, i9 -21.45%</title>
+  </circle>
+  <circle cx="959.521" cy="324.487" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/4/256/fresh_thp_call  default  VM -9.03, transfer -13.70, i9 -20.33%</title>
+  </circle>
+  <circle cx="932.756" cy="306.978" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/4/256/fresh_thp_call  jcc32  VM -12.82, transfer -11.22, i9 -21.37%</title>
+  </circle>
+  <circle cx="959.483" cy="325.905" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/4/256/fresh_thp_drop  default  VM -9.04, transfer -13.90, i9 -20.50%</title>
+  </circle>
+  <circle cx="932.738" cy="308.496" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/4/256/fresh_thp_drop  jcc32  VM -12.82, transfer -11.44, i9 -21.54%</title>
+  </circle>
+  <circle cx="947.884" cy="245.135" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/4/256/streaming  default  VM -10.68, transfer -2.47, i9 -12.32%</title>
+  </circle>
+  <circle cx="936.431" cy="242.562" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>binary/w3_m3a_lin_composed/4/256/streaming  jcc32  VM -12.30, transfer -2.11, i9 -13.42%</title>
+  </circle>
+  <rect x="911.98" y="485.2" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/4/64/fresh_4k_call  default  VM -15.19, transfer -37.01, i9 -40.67%</title>
+  </rect>
+  <rect x="894.772" y="467.665" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/4/64/fresh_4k_call  jcc32  VM -17.63, transfer -34.53, i9 -40.64%</title>
+  </rect>
+  <rect x="915.301" y="488.437" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/4/64/fresh_4k_drop  default  VM -14.72, transfer -37.47, i9 -40.66%</title>
+  </rect>
+  <rect x="896.629" y="469.161" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/4/64/fresh_4k_drop  jcc32  VM -17.36, transfer -34.74, i9 -40.61%</title>
+  </rect>
+  <rect x="904.676" y="494.44" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/4/64/fresh_thp_call  default  VM -16.23, transfer -38.32, i9 -42.04%</title>
+  </rect>
+  <rect x="871.99" y="459.901" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/4/64/fresh_thp_call  jcc32  VM -20.85, transfer -33.43, i9 -41.89%</title>
+  </rect>
+  <rect x="904.322" y="496.457" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/4/64/fresh_thp_drop  default  VM -16.28, transfer -38.60, i9 -42.23%</title>
+  </rect>
+  <rect x="871.609" y="460.869" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/4/64/fresh_thp_drop  jcc32  VM -20.90, transfer -33.57, i9 -42.00%</title>
+  </rect>
+  <rect x="878.407" y="387.854" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/4/64/streaming  default  VM -19.94, transfer -23.23, i9 -35.06%</title>
+  </rect>
+  <rect x="910.136" y="415.999" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m0_branchless_composed/4/64/streaming  jcc32  VM -15.45, transfer -27.22, i9 -34.73%</title>
+  </rect>
+  <circle cx="887.556" cy="368.388" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/4/64/fresh_4k_call  default  VM -19.21, transfer -19.91, i9 -32.38%</title>
+  </circle>
+  <circle cx="876.667" cy="358.974" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/4/64/fresh_4k_call  jcc32  VM -20.75, transfer -18.58, i9 -32.52%</title>
+  </circle>
+  <circle cx="892.237" cy="372.631" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/4/64/fresh_4k_drop  default  VM -18.55, transfer -20.51, i9 -32.34%</title>
+  </circle>
+  <circle cx="881.541" cy="363.403" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/4/64/fresh_4k_drop  jcc32  VM -20.06, transfer -19.21, i9 -32.48%</title>
+  </circle>
+  <circle cx="899.766" cy="384.17" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/4/64/fresh_thp_call  default  VM -17.49, transfer -22.15, i9 -32.72%</title>
+  </circle>
+  <circle cx="906.054" cy="391.647" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/4/64/fresh_thp_call  jcc32  VM -16.60, transfer -23.20, i9 -32.83%</title>
+  </circle>
+  <circle cx="899.272" cy="384.813" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/4/64/fresh_thp_drop  default  VM -17.56, transfer -22.24, i9 -32.83%</title>
+  </circle>
+  <circle cx="905.412" cy="391.815" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/4/64/fresh_thp_drop  jcc32  VM -16.69, transfer -23.23, i9 -32.91%</title>
+  </circle>
+  <circle cx="869.898" cy="283.384" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/4/64/streaming  default  VM -21.71, transfer -7.88, i9 -25.62%</title>
+  </circle>
+  <circle cx="871.936" cy="286.4" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>source/w3_m3a_lin_composed/4/64/streaming  jcc32  VM -21.42, transfer -8.31, i9 -25.72%</title>
+  </circle>
+  <rect x="959.46" y="508.322" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/4/1024/fresh_4k_call  default  VM -8.47, transfer -40.28, i9 -38.59%</title>
+  </rect>
+  <rect x="938.984" y="490.308" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/4/1024/fresh_4k_call  jcc32  VM -11.37, transfer -37.73, i9 -38.80%</title>
+  </rect>
+  <rect x="975.976" y="536.61" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/4/1024/fresh_4k_drop  default  VM -6.14, transfer -44.28, i9 -39.60%</title>
+  </rect>
+  <rect x="955.522" y="517.757" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/4/1024/fresh_4k_drop  jcc32  VM -9.03, transfer -41.62, i9 -39.74%</title>
+  </rect>
+  <rect x="840.552" y="403.695" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/4/1024/fresh_thp_call  default  VM -25.30, transfer -25.48, i9 -39.82%</title>
+  </rect>
+  <rect x="849.44" y="415.861" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/4/1024/fresh_thp_call  jcc32  VM -24.04, transfer -27.20, i9 -40.09%</title>
+  </rect>
+  <rect x="840.938" y="404.231" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/4/1024/fresh_thp_drop  default  VM -25.24, transfer -25.55, i9 -39.83%</title>
+  </rect>
+  <rect x="849.743" y="416.394" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/4/1024/fresh_thp_drop  jcc32  VM -24.00, transfer -27.27, i9 -40.11%</title>
+  </rect>
+  <rect x="933.18" y="336.438" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/4/1024/streaming  default  VM -12.19, transfer -15.96, i9 -24.53%</title>
+  </rect>
+  <rect x="930.596" y="334.411" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m0_branchless_composed/4/1024/streaming  jcc32  VM -12.56, transfer -15.67, i9 -24.59%</title>
+  </rect>
+  <circle cx="943.856" cy="301.243" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/4/1024/fresh_4k_call  default  VM -11.25, transfer -10.41, i9 -19.47%</title>
+  </circle>
+  <circle cx="920.694" cy="288.347" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/4/1024/fresh_4k_call  jcc32  VM -14.52, transfer -8.59, i9 -20.63%</title>
+  </circle>
+  <circle cx="980.654" cy="367.915" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/4/1024/fresh_4k_drop  default  VM -6.04, transfer -19.85, i9 -22.81%</title>
+  </circle>
+  <circle cx="958.344" cy="361.416" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/4/1024/fresh_4k_drop  jcc32  VM -9.20, transfer -18.93, i9 -24.51%</title>
+  </circle>
+  <circle cx="887.892" cy="246.243" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/4/1024/fresh_thp_call  default  VM -19.17, transfer -2.63, i9 -19.58%</title>
+  </circle>
+  <circle cx="912.094" cy="279.701" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/4/1024/fresh_thp_call  jcc32  VM -15.74, transfer -7.36, i9 -20.63%</title>
+  </circle>
+  <circle cx="888.469" cy="248.261" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/4/1024/fresh_thp_drop  default  VM -19.08, transfer -2.91, i9 -19.75%</title>
+  </circle>
+  <circle cx="912.859" cy="281.384" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/4/1024/fresh_thp_drop  jcc32  VM -15.63, transfer -7.60, i9 -20.73%</title>
+  </circle>
+  <circle cx="975.99" cy="272.983" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/4/1024/streaming  default  VM -6.70, transfer -6.41, i9 -12.29%</title>
+  </circle>
+  <circle cx="973.678" cy="281.433" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-256/w3_m3a_lin_composed/4/1024/streaming  jcc32  VM -7.03, transfer -7.61, i9 -13.61%</title>
+  </circle>
+  <rect x="893.54" y="480.728" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/4/1024/fresh_4k_call  default  VM -17.80, transfer -36.38, i9 -41.83%</title>
+  </rect>
+  <rect x="914.706" y="503.736" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/4/1024/fresh_4k_call  jcc32  VM -14.81, transfer -39.63, i9 -41.98%</title>
+  </rect>
+  <rect x="907.818" y="504.618" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/4/1024/fresh_4k_drop  default  VM -15.78, transfer -39.76, i9 -42.61%</title>
+  </rect>
+  <rect x="926.259" y="525.063" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/4/1024/fresh_4k_drop  jcc32  VM -13.17, transfer -42.65, i9 -42.78%</title>
+  </rect>
+  <rect x="724.072" y="327.566" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/4/1024/fresh_thp_call  default  VM -41.78, transfer -14.70, i9 -43.16%</title>
+  </rect>
+  <rect x="874.522" y="481.53" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/4/1024/fresh_thp_call  jcc32  VM -20.49, transfer -36.49, i9 -43.44%</title>
+  </rect>
+  <rect x="724.514" y="328.581" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/4/1024/fresh_thp_drop  default  VM -41.72, transfer -14.85, i9 -43.20%</title>
+  </rect>
+  <rect x="874.395" y="481.79" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/4/1024/fresh_thp_drop  jcc32  VM -20.51, transfer -36.53, i9 -43.47%</title>
+  </rect>
+  <rect x="926.23" y="338.701" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/4/1024/streaming  default  VM -13.17, transfer -16.28, i9 -25.51%</title>
+  </rect>
+  <rect x="920.6" y="335.417" width="8" height="8" fill="#bc481f" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m0_branchless_composed/4/1024/streaming  jcc32  VM -13.97, transfer -15.81, i9 -25.76%</title>
+  </rect>
+  <circle cx="990.6" cy="352.614" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/4/1024/fresh_4k_call  default  VM -4.63, transfer -17.68, i9 -20.00%</title>
+  </circle>
+  <circle cx="954.213" cy="328.849" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/4/1024/fresh_4k_call  jcc32  VM -9.78, transfer -14.32, i9 -21.42%</title>
+  </circle>
+  <circle cx="1008.708" cy="398.158" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/4/1024/fresh_4k_drop  default  VM -2.07, transfer -24.13, i9 -23.05%</title>
+  </circle>
+  <circle cx="983.237" cy="382.752" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/4/1024/fresh_4k_drop  jcc32  VM -5.67, transfer -21.95, i9 -24.13%</title>
+  </circle>
+  <circle cx="946.208" cy="302.412" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/4/1024/fresh_thp_call  default  VM -10.91, transfer -10.58, i9 -19.34%</title>
+  </circle>
+  <circle cx="949.304" cy="319.133" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/4/1024/fresh_thp_call  jcc32  VM -10.48, transfer -12.94, i9 -20.88%</title>
+  </circle>
+  <circle cx="945.012" cy="302.77" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/4/1024/fresh_thp_drop  default  VM -11.08, transfer -10.63, i9 -19.52%</title>
+  </circle>
+  <circle cx="949.226" cy="320.608" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/4/1024/fresh_thp_drop  jcc32  VM -10.49, transfer -13.15, i9 -21.05%</title>
+  </circle>
+  <circle cx="950.171" cy="279.711" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/4/1024/streaming  default  VM -10.35, transfer -7.36, i9 -16.24%</title>
+  </circle>
+  <circle cx="948.844" cy="289.85" r="4.5" fill="#075995" fill-opacity="0.78" stroke="white" stroke-width="0.6">
+    <title>wd-64/w3_m3a_lin_composed/4/1024/streaming  jcc32  VM -10.54, transfer -8.80, i9 -17.59%</title>
+  </circle>
+</svg>

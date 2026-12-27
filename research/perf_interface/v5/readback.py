@@ -71,10 +71,10 @@ def contrast(r):
                 resolved=int(bool(r["resolved"])), forced_hit=int(r["forced_hit"]), decision=action)
 
 
-def tables(source):
-    walls, pairs, controls, unpaired = [], [], [], []
+def endpoints(source, studies):
+    walls, pairs, controls = [], [], []
     seal = verify()
-    for study in ("vm", "primary", "retained"):
+    for study in studies:
         d = source/study
         need(read(d/"provenance.json")["seal"] == seal, "foreign study "+study)
         for r in records(d/"walls.jsonl"):
@@ -92,6 +92,12 @@ def tables(source):
             lo, hi = r["measured_ci95"]
             controls.append(dict(origin(study, r), layout=r["layout"], key=r["key"],
                                  ci_lo=lo, observed=r["observed"], ci_hi=hi))
+    return dict(walls=walls, pairs=pairs, aa=controls)
+
+
+def tables(source):
+    direct = endpoints(source, ("vm", "primary", "retained"))
+    unpaired = []
     d = source/"retained"
     for method in ("w5_w3", "w5_w3_indirect", "quarter"):
         for r in records(d/(method+".jsonl")):
@@ -106,7 +112,7 @@ def tables(source):
                            v4_low=a["low"], v4_ratio=a["predicted"], v4_high=a["high"], v4_verdict=a["verdict"],
                            v5_low=b["low"], v5_ratio=b["predicted"], v5_high=b["high"], v5_verdict=b["verdict"],
                            ci_lo=lo, observed=b["observed"], ci_hi=hi))
-    return dict(walls=walls, pairs=pairs, aa=controls, exploratory=unpaired, cp11=common,
+    return dict(direct, exploratory=unpaired, cp11=common,
                 cp11_missing=list(records(d/"missing_direct.jsonl")))
 
 
@@ -146,6 +152,38 @@ def compare_qualification(source, ledgers=EVIDENCE/"readback"):
     check_table(ledgers, "earlier_walls", walls)
     check_table(ledgers, "earlier_pairs", pairs)
     check_table(ledgers, "earlier_aa", controls)
+
+
+def scorecard(source, baseline):
+    """Keep the headline results, including missing coverage, without pooling panels."""
+    def select(report):
+        fields = ("wall", "rank", "measured_close", "forecast_close", "aa", "alignment")
+        return {k: report[k] for k in fields if k in report}
+
+    def study_card(d, summary):
+        card = select(summary)
+        actions = read(d/"decisions.json")
+        card["layout_changes"] = actions["layout"]
+        card["decision_cost_pct"] = actions["all"]["calls"]
+        card["order"] = {k: actions[k]["order"] for k in ("all", "measured_close", "forecast_close")}
+        if "stream_winners" in actions:
+            card["stream_winners"] = actions["stream_winners"]
+        return card
+
+    seal = verify()
+    cp11 = read(baseline/"summary.json")
+    result = {"seal": seal, "cp11_primary": select(cp11), "cp11_forecast_sha256": cp11["forecast_sha256"]}
+    for name in ("primary", "secondary", "qualification_chunks", "retained", "vm", "matched_w3", "matched_waves"):
+        directory = source/name
+        source_info = read(directory/"provenance.json")
+        need(source_info["seal"] == seal, "foreign score in "+name)
+        if name in ("vm", "matched_w3", "matched_waves"):
+            need(source_info["original_build"], "different VM build in "+name)
+        summary = read(directory/"summary.json")
+        result[name] = study_card(directory, summary)
+        if name == "retained":
+            result["retained_producer_valid"] = select(summary["producer_valid_routes"])
+    return result
 
 
 def replay(dest):

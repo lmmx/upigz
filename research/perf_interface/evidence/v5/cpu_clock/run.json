@@ -1,0 +1,39 @@
+{
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "binary_sha256": "8dee74f02fc2f0977694e8b248a16c3f614ad68c4eecc99c343f7db5a5c543ee",
+  "blocks": 48,
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "gcc",
+    "-std=c11",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-pthread"
+  ],
+  "host": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_max": "400000 100000",
+    "kernel": "6.18.64",
+    "l2_shared": {
+      "0": "0-1",
+      "1": "0-1",
+      "2": "2-3",
+      "3": "2-3",
+      "4": "4"
+    },
+    "os": "Linux",
+    "thp": "always [madvise] never"
+  },
+  "script_sha256": "cba046b216d14b169f09f8d7b5c5adc9a5aa87b335e1a9308d2d974415606f6f",
+  "seed": 150184,
+  "sha256": "b78f4a6c12265b166ed16bd34678d5962293503b6bc7e00233845f9db444b5f6",
+  "source_sha256": "69fcc5068adb1817482b53ed615e2705f897532a47d3fc3c0619becf75858ed7"
+}

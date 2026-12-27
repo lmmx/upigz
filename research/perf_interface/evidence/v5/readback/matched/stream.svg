@@ -1,0 +1,304 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="540" viewBox="0 0 1260 540" role="img">
+  <title>Streaming on the VM   /   familiar inputs</title>
+  <desc>Left of 1 favors the second decoder. Right favors the first. Ratios use matched output sizes and a log scale.</desc>
+  <rect x="0" y="0" width="1260" height="540" fill="white" />
+  <text x="30" y="40" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="23" font-weight="bold" text-anchor="start">Streaming on the VM   /   familiar inputs</text>
+  <text x="30" y="66" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="14" font-weight="normal" text-anchor="start">Left of 1 favors the second decoder. Right favors the first. Ratios use matched output sizes and a log scale.</text>
+  <line x1="30" y1="96" x2="62" y2="96" stroke="#075995" stroke-width="2" />
+  <circle cx="46" cy="96" r="4" fill="#075995" />
+  <text x="74" y="101" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">v5 call</text>
+  <line x1="178" y1="96" x2="210" y2="96" stroke="#8899a2" stroke-width="2" />
+  <circle cx="194" cy="96" r="4" fill="#8899a2" />
+  <text x="222" y="101" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">v5 abstention</text>
+  <line x1="370" y1="96" x2="402" y2="96" stroke="#007468" stroke-width="2" />
+  <circle cx="386" cy="96" r="4" fill="#007468" />
+  <text x="414" y="101" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Default</text>
+  <line x1="523" y1="96" x2="555" y2="96" stroke="#804f98" stroke-width="2" />
+  <circle cx="539" cy="96" r="4" fill="#804f98" />
+  <text x="567" y="101" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">JCC32</text>
+  <rect x="708" y="86" width="38" height="19" fill="#ebf1f6" />
+  <text x="756" y="101" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Within a factor of 1.10</text>
+  <text x="30" y="129" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="start">Each row shows one forecast with its sensitivity band, then two observations with matched 95% bootstrap intervals.</text>
+  <text x="30" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="bold" text-anchor="start">Input</text>
+  <text x="198" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="bold" text-anchor="end">KiB</text>
+  <text x="245" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="bold" text-anchor="end">t</text>
+  <text x="427" y="166" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="15" font-weight="bold" text-anchor="middle">W6 vs W5 high</text>
+  <rect x="406.888" y="218" width="40.223" height="264" fill="#ebf1f6" />
+  <line x1="285.0" y1="218" x2="285.0" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="285.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="middle">0.51</text>
+  <line x1="356.0" y1="218" x2="356.0" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="356.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="middle">0.714</text>
+  <line x1="427.0" y1="218" x2="427.0" y2="482" stroke="#8899a2" stroke-width="1.5" />
+  <text x="427.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="middle">1</text>
+  <line x1="498.0" y1="218" x2="498.0" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="498.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="middle">1.4</text>
+  <line x1="569.0" y1="218" x2="569.0" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="569.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="middle">1.96</text>
+  <line x1="22" y1="218" x2="1238" y2="218" stroke="#d6dfe4" stroke-width="1" />
+  <text x="30" y="244" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">binary</text>
+  <text x="198" y="244" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">256</text>
+  <text x="245" y="244" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4</text>
+  <line x1="405.484" y1="229" x2="477.888" y2="229" stroke="#8899a2" stroke-width="2" />
+  <circle cx="441.686" cy="229" r="3.8" fill="#8899a2">
+    <title>binary  256 KiB  t4  W6 vs W5 high  v5 1.0721 [0.9031, 1.2727]</title>
+  </circle>
+  <line x1="425.666" y1="240" x2="443.771" y2="240" stroke="#007468" stroke-width="1.5" />
+  <circle cx="436.292" cy="240" r="3" fill="#007468">
+    <title>binary  256 KiB  t4  W6 vs W5 high  D 1.0450 [0.9937, 1.0827]</title>
+  </circle>
+  <line x1="418.343" y1="251" x2="458.0" y2="251" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="437.662" cy="251" r="3" fill="#804f98">
+    <title>binary  256 KiB  t4  W6 vs W5 high  J 1.0518 [0.9598, 1.1582]</title>
+  </circle>
+  <line x1="22" y1="262" x2="1238" y2="262" stroke="#d6dfe4" stroke-width="1" />
+  <text x="30" y="288" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">source</text>
+  <text x="198" y="288" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">64</text>
+  <text x="245" y="288" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4</text>
+  <line x1="419.597" y1="273" x2="461.704" y2="273" stroke="#8899a2" stroke-width="2" />
+  <circle cx="440.65" cy="273" r="3.8" fill="#8899a2">
+    <title>source  64 KiB  t4  W6 vs W5 high  v5 1.0668 [0.9655, 1.1788]</title>
+  </circle>
+  <line x1="427.655" y1="284" x2="450.344" y2="284" stroke="#007468" stroke-width="1.5" />
+  <circle cx="437.787" cy="284" r="3" fill="#007468">
+    <title>source  64 KiB  t4  W6 vs W5 high  D 1.0524 [1.0031, 1.1170]</title>
+  </circle>
+  <line x1="426.797" y1="295" x2="448.292" y2="295" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="434.851" cy="295" r="3" fill="#804f98">
+    <title>source  64 KiB  t4  W6 vs W5 high  J 1.0379 [0.9990, 1.1062]</title>
+  </circle>
+  <line x1="22" y1="306" x2="1238" y2="306" stroke="#d6dfe4" stroke-width="1" />
+  <text x="30" y="332" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">wd-256</text>
+  <text x="198" y="332" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">256</text>
+  <text x="245" y="332" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4</text>
+  <line x1="382.092" y1="317" x2="475.895" y2="317" stroke="#8899a2" stroke-width="2" />
+  <circle cx="428.994" cy="317" r="3.8" fill="#8899a2">
+    <title>wd-256  256 KiB  t4  W6 vs W5 high  v5 1.0095 [0.8083, 1.2608]</title>
+  </circle>
+  <line x1="423.473" y1="328" x2="430.865" y2="328" stroke="#007468" stroke-width="1.5" />
+  <circle cx="426.966" cy="328" r="3" fill="#007468">
+    <title>wd-256  256 KiB  t4  W6 vs W5 high  D 0.9998 [0.9834, 1.0185]</title>
+  </circle>
+  <line x1="427.647" y1="339" x2="433.357" y2="339" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="429.922" cy="339" r="3" fill="#804f98">
+    <title>wd-256  256 KiB  t4  W6 vs W5 high  J 1.0139 [1.0031, 1.0306]</title>
+  </circle>
+  <line x1="22" y1="350" x2="1238" y2="350" stroke="#d6dfe4" stroke-width="1" />
+  <text x="30" y="376" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">wd-256</text>
+  <text x="198" y="376" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">1024</text>
+  <text x="245" y="376" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4</text>
+  <line x1="380.664" y1="361" x2="478.638" y2="361" stroke="#8899a2" stroke-width="2" />
+  <circle cx="429.651" cy="361" r="3.8" fill="#8899a2">
+    <title>wd-256  1024 KiB  t4  W6 vs W5 high  v5 1.0126 [0.8029, 1.2773]</title>
+  </circle>
+  <line x1="427.624" y1="372" x2="432.365" y2="372" stroke="#007468" stroke-width="1.5" />
+  <circle cx="431.374" cy="372" r="3" fill="#007468">
+    <title>wd-256  1024 KiB  t4  W6 vs W5 high  D 1.0209 [1.0030, 1.0257]</title>
+  </circle>
+  <line x1="425.394" y1="383" x2="438.26" y2="383" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="432.373" cy="383" r="3" fill="#804f98">
+    <title>wd-256  1024 KiB  t4  W6 vs W5 high  J 1.0258 [0.9924, 1.0548]</title>
+  </circle>
+  <line x1="22" y1="394" x2="1238" y2="394" stroke="#d6dfe4" stroke-width="1" />
+  <text x="30" y="420" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">wd-64</text>
+  <text x="198" y="420" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">256</text>
+  <text x="245" y="420" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4</text>
+  <line x1="383.216" y1="405" x2="472.608" y2="405" stroke="#8899a2" stroke-width="2" />
+  <circle cx="427.912" cy="405" r="3.8" fill="#8899a2">
+    <title>wd-64  256 KiB  t4  W6 vs W5 high  v5 1.0043 [0.8126, 1.2413]</title>
+  </circle>
+  <line x1="428.354" y1="416" x2="443.37" y2="416" stroke="#007468" stroke-width="1.5" />
+  <circle cx="432.316" cy="416" r="3" fill="#007468">
+    <title>wd-64  256 KiB  t4  W6 vs W5 high  D 1.0255 [1.0064, 1.0807]</title>
+  </circle>
+  <line x1="430.263" y1="427" x2="441.985" y2="427" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="433.344" cy="427" r="3" fill="#804f98">
+    <title>wd-64  256 KiB  t4  W6 vs W5 high  J 1.0305 [1.0156, 1.0736]</title>
+  </circle>
+  <line x1="22" y1="438" x2="1238" y2="438" stroke="#d6dfe4" stroke-width="1" />
+  <text x="30" y="464" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">wd-64</text>
+  <text x="198" y="464" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">1024</text>
+  <text x="245" y="464" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="end">4</text>
+  <line x1="393.03" y1="449" x2="472.99" y2="449" stroke="#8899a2" stroke-width="2" />
+  <circle cx="433.01" cy="449" r="3.8" fill="#8899a2">
+    <title>wd-64  1024 KiB  t4  W6 vs W5 high  v5 1.0289 [0.8513, 1.2435]</title>
+  </circle>
+  <line x1="414.716" y1="460" x2="429.23" y2="460" stroke="#007468" stroke-width="1.5" />
+  <circle cx="420.552" cy="460" r="3" fill="#007468">
+    <title>wd-64  1024 KiB  t4  W6 vs W5 high  D 0.9699 [0.9434, 1.0106]</title>
+  </circle>
+  <line x1="417.677" y1="471" x2="450.07" y2="471" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="436.35" cy="471" r="3" fill="#804f98">
+    <title>wd-64  1024 KiB  t4  W6 vs W5 high  J 1.0453 [0.9568, 1.1155]</title>
+  </circle>
+  <text x="752" y="166" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="15" font-weight="bold" text-anchor="middle">W5 high vs W3 M3a</text>
+  <rect x="731.888" y="218" width="40.223" height="264" fill="#ebf1f6" />
+  <line x1="610.0" y1="218" x2="610.0" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="610.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="middle">0.51</text>
+  <line x1="681.0" y1="218" x2="681.0" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="681.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="middle">0.714</text>
+  <line x1="752.0" y1="218" x2="752.0" y2="482" stroke="#8899a2" stroke-width="1.5" />
+  <text x="752.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="middle">1</text>
+  <line x1="823.0" y1="218" x2="823.0" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="823.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="middle">1.4</text>
+  <line x1="894.0" y1="218" x2="894.0" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="894.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="middle">1.96</text>
+  <line x1="720.634" y1="229" x2="786.033" y2="229" stroke="#8899a2" stroke-width="2" />
+  <circle cx="753.334" cy="229" r="3.8" fill="#8899a2">
+    <title>binary  256 KiB  t4  W5 high vs W3 M3a  v5 1.0063 [0.8619, 1.1750]</title>
+  </circle>
+  <line x1="749.012" y1="240" x2="772.511" y2="240" stroke="#007468" stroke-width="1.5" />
+  <circle cx="759.951" cy="240" r="3" fill="#007468">
+    <title>binary  256 KiB  t4  W5 high vs W3 M3a  D 1.0384 [0.9859, 1.1021]</title>
+  </circle>
+  <line x1="745.232" y1="251" x2="777.023" y2="251" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="752.503" cy="251" r="3" fill="#804f98">
+    <title>binary  256 KiB  t4  W5 high vs W3 M3a  J 1.0024 [0.9684, 1.1259]</title>
+  </circle>
+  <line x1="723.259" y1="273" x2="762.818" y2="273" stroke="#8899a2" stroke-width="2" />
+  <circle cx="743.038" cy="273" r="3.8" fill="#8899a2">
+    <title>source  64 KiB  t4  W5 high vs W3 M3a  v5 0.9584 [0.8727, 1.0526]</title>
+  </circle>
+  <line x1="754.904" y1="284" x2="774.018" y2="284" stroke="#007468" stroke-width="1.5" />
+  <circle cx="763.67" cy="284" r="3" fill="#007468">
+    <title>source  64 KiB  t4  W5 high vs W3 M3a  D 1.0569 [1.0139, 1.1100]</title>
+  </circle>
+  <line x1="753.363" y1="295" x2="769.515" y2="295" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="762.518" cy="295" r="3" fill="#804f98">
+    <title>source  64 KiB  t4  W5 high vs W3 M3a  J 1.0511 [1.0065, 1.0865]</title>
+  </circle>
+  <line x1="708.816" y1="317" x2="771.974" y2="317" stroke="#8899a2" stroke-width="2" />
+  <circle cx="740.395" cy="317" r="3.8" fill="#8899a2">
+    <title>wd-256  256 KiB  t4  W5 high vs W3 M3a  v5 0.9465 [0.8149, 1.0993]</title>
+  </circle>
+  <line x1="735.413" y1="328" x2="742.241" y2="328" stroke="#007468" stroke-width="1.5" />
+  <circle cx="739.283" cy="328" r="3" fill="#007468">
+    <title>wd-256  256 KiB  t4  W5 high vs W3 M3a  D 0.9415 [0.9244, 0.9548]</title>
+  </circle>
+  <line x1="734.217" y1="339" x2="741.651" y2="339" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="738.343" cy="339" r="3" fill="#804f98">
+    <title>wd-256  256 KiB  t4  W5 high vs W3 M3a  J 0.9373 [0.9192, 0.9521]</title>
+  </circle>
+  <line x1="709.124" y1="361" x2="775.862" y2="361" stroke="#8899a2" stroke-width="2" />
+  <circle cx="742.493" cy="361" r="3.8" fill="#8899a2">
+    <title>wd-256  1024 KiB  t4  W5 high vs W3 M3a  v5 0.9559 [0.8161, 1.1197]</title>
+  </circle>
+  <line x1="729.496" y1="372" x2="732.849" y2="372" stroke="#007468" stroke-width="1.5" />
+  <circle cx="730.89" cy="372" r="3" fill="#007468">
+    <title>wd-256  1024 KiB  t4  W5 high vs W3 M3a  D 0.9048 [0.8988, 0.9132]</title>
+  </circle>
+  <line x1="723.996" y1="383" x2="736.451" y2="383" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="731.124" cy="383" r="3" fill="#804f98">
+    <title>wd-256  1024 KiB  t4  W5 high vs W3 M3a  J 0.9058 [0.8757, 0.9290]</title>
+  </circle>
+  <line x1="710.278" y1="405" x2="772.387" y2="405" stroke="#8899a2" stroke-width="2" />
+  <circle cx="741.332" cy="405" r="3.8" fill="#8899a2">
+    <title>wd-64  256 KiB  t4  W5 high vs W3 M3a  v5 0.9507 [0.8206, 1.1014]</title>
+  </circle>
+  <line x1="731.324" y1="416" x2="750.212" y2="416" stroke="#007468" stroke-width="1.5" />
+  <circle cx="742.663" cy="416" r="3" fill="#007468">
+    <title>wd-64  256 KiB  t4  W5 high vs W3 M3a  D 0.9567 [0.9067, 0.9916]</title>
+  </circle>
+  <line x1="725.478" y1="427" x2="740.513" y2="427" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="735.353" cy="427" r="3" fill="#804f98">
+    <title>wd-64  256 KiB  t4  W5 high vs W3 M3a  J 0.9241 [0.8819, 0.9470]</title>
+  </circle>
+  <line x1="700.641" y1="449" x2="772.551" y2="449" stroke="#8899a2" stroke-width="2" />
+  <circle cx="736.596" cy="449" r="3.8" fill="#8899a2">
+    <title>wd-64  1024 KiB  t4  W5 high vs W3 M3a  v5 0.9296 [0.7840, 1.1023]</title>
+  </circle>
+  <line x1="733.65" y1="460" x2="737.734" y2="460" stroke="#007468" stroke-width="1.5" />
+  <circle cx="735.982" cy="460" r="3" fill="#007468">
+    <title>wd-64  1024 KiB  t4  W5 high vs W3 M3a  D 0.9269 [0.9167, 0.9346]</title>
+  </circle>
+  <line x1="720.499" y1="471" x2="742.334" y2="471" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="732.541" cy="471" r="3" fill="#804f98">
+    <title>wd-64  1024 KiB  t4  W5 high vs W3 M3a  J 0.9119 [0.8613, 0.9552]</title>
+  </circle>
+  <text x="1077" y="166" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="15" font-weight="bold" text-anchor="middle">W6 vs W3 M3a</text>
+  <rect x="1056.888" y="218" width="40.223" height="264" fill="#ebf1f6" />
+  <line x1="935.0" y1="218" x2="935.0" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="935.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="middle">0.51</text>
+  <line x1="1006.0" y1="218" x2="1006.0" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="1006.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="middle">0.714</text>
+  <line x1="1077.0" y1="218" x2="1077.0" y2="482" stroke="#8899a2" stroke-width="1.5" />
+  <text x="1077.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="middle">1</text>
+  <line x1="1148.0" y1="218" x2="1148.0" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="1148.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="middle">1.4</text>
+  <line x1="1219.0" y1="218" x2="1219.0" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="1219.0" y="197" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="middle">1.96</text>
+  <line x1="1043.033" y1="229" x2="1143.006" y2="229" stroke="#8899a2" stroke-width="2" />
+  <circle cx="1093.02" cy="229" r="3.8" fill="#8899a2">
+    <title>binary  256 KiB  t4  W6 vs W3 M3a  v5 1.0789 [0.8513, 1.3673]</title>
+  </circle>
+  <line x1="1078.061" y1="240" x2="1105.147" y2="240" stroke="#007468" stroke-width="1.5" />
+  <circle cx="1094.243" cy="240" r="3" fill="#007468">
+    <title>binary  256 KiB  t4  W6 vs W3 M3a  D 1.0851 [1.0050, 1.1427]</title>
+  </circle>
+  <line x1="1069.34" y1="251" x2="1115.082" y2="251" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="1088.166" cy="251" r="3" fill="#804f98">
+    <title>binary  256 KiB  t4  W6 vs W3 M3a  J 1.0543 [0.9643, 1.1978]</title>
+  </circle>
+  <line x1="1058.295" y1="273" x2="1105.081" y2="273" stroke="#8899a2" stroke-width="2" />
+  <circle cx="1081.688" cy="273" r="3.8" fill="#8899a2">
+    <title>source  64 KiB  t4  W6 vs W3 M3a  v5 1.0225 [0.9152, 1.1423]</title>
+  </circle>
+  <line x1="1088.09" y1="284" x2="1114.945" y2="284" stroke="#007468" stroke-width="1.5" />
+  <circle cx="1099.457" cy="284" r="3" fill="#007468">
+    <title>source  64 KiB  t4  W6 vs W3 M3a  D 1.1123 [1.0540, 1.1970]</title>
+  </circle>
+  <line x1="1088.68" y1="295" x2="1106.74" y2="295" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="1095.369" cy="295" r="3" fill="#804f98">
+    <title>source  64 KiB  t4  W6 vs W3 M3a  J 1.0910 [1.0569, 1.1514]</title>
+  </circle>
+  <line x1="990.22" y1="317" x2="1144.558" y2="317" stroke="#8899a2" stroke-width="2" />
+  <circle cx="1067.389" cy="317" r="3.8" fill="#8899a2">
+    <title>wd-256  256 KiB  t4  W6 vs W3 M3a  v5 0.9555 [0.6628, 1.3774]</title>
+  </circle>
+  <line x1="1059.994" y1="328" x2="1067.451" y2="328" stroke="#007468" stroke-width="1.5" />
+  <circle cx="1064.249" cy="328" r="3" fill="#007468">
+    <title>wd-256  256 KiB  t4  W6 vs W3 M3a  D 0.9414 [0.9226, 0.9558]</title>
+  </circle>
+  <line x1="1062.68" y1="339" x2="1070.031" y2="339" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="1066.265" cy="339" r="3" fill="#804f98">
+    <title>wd-256  256 KiB  t4  W6 vs W3 M3a  J 0.9504 [0.9344, 0.9675]</title>
+  </circle>
+  <line x1="990.701" y1="361" x2="1149.588" y2="361" stroke="#8899a2" stroke-width="2" />
+  <circle cx="1070.145" cy="361" r="3.8" fill="#8899a2">
+    <title>wd-256  1024 KiB  t4  W6 vs W3 M3a  v5 0.9680 [0.6643, 1.4106]</title>
+  </circle>
+  <line x1="1056.604" y1="372" x2="1062.973" y2="372" stroke="#007468" stroke-width="1.5" />
+  <circle cx="1060.264" cy="372" r="3" fill="#007468">
+    <title>wd-256  1024 KiB  t4  W6 vs W3 M3a  D 0.9238 [0.9079, 0.9357]</title>
+  </circle>
+  <line x1="1053.156" y1="383" x2="1064.077" y2="383" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="1061.497" cy="383" r="3" fill="#804f98">
+    <title>wd-256  1024 KiB  t4  W6 vs W3 M3a  J 0.9292 [0.8932, 0.9406]</title>
+  </circle>
+  <line x1="990.954" y1="405" x2="1143.534" y2="405" stroke="#8899a2" stroke-width="2" />
+  <circle cx="1067.244" cy="405" r="3.8" fill="#8899a2">
+    <title>wd-64  256 KiB  t4  W6 vs W3 M3a  v5 0.9548 [0.6651, 1.3707]</title>
+  </circle>
+  <line x1="1068.292" y1="416" x2="1081.368" y2="416" stroke="#007468" stroke-width="1.5" />
+  <circle cx="1072.979" cy="416" r="3" fill="#007468">
+    <title>wd-64  256 KiB  t4  W6 vs W3 M3a  D 0.9811 [0.9596, 1.0209]</title>
+  </circle>
+  <line x1="1062.069" y1="427" x2="1070.89" y2="427" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="1066.697" cy="427" r="3" fill="#804f98">
+    <title>wd-64  256 KiB  t4  W6 vs W3 M3a  J 0.9523 [0.9317, 0.9715]</title>
+  </circle>
+  <line x1="979.189" y1="449" x2="1156.023" y2="449" stroke="#8899a2" stroke-width="2" />
+  <circle cx="1067.606" cy="449" r="3.8" fill="#8899a2">
+    <title>wd-64  1024 KiB  t4  W6 vs W3 M3a  v5 0.9565 [0.6291, 1.4543]</title>
+  </circle>
+  <line x1="1048.869" y1="460" x2="1064.46" y2="460" stroke="#007468" stroke-width="1.5" />
+  <circle cx="1054.534" cy="460" r="3" fill="#007468">
+    <title>wd-64  1024 KiB  t4  W6 vs W3 M3a  D 0.8990 [0.8752, 0.9423]</title>
+  </circle>
+  <line x1="1047.884" y1="471" x2="1079.313" y2="471" stroke="#804f98" stroke-width="1.5" />
+  <circle cx="1066.891" cy="471" r="3" fill="#804f98">
+    <title>wd-64  1024 KiB  t4  W6 vs W3 M3a  J 0.9532 [0.8711, 1.0110]</title>
+  </circle>
+  <line x1="22" y1="482" x2="1238" y2="482" stroke="#d6dfe4" stroke-width="1" />
+  <text x="30" y="515" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="start">The two layouts share a single prediction. A band touching 1 yields no call. Each input label gives the compressed chunk setting in KiB and thread count t.</text>
+</svg>

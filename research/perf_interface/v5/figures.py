@@ -191,7 +191,7 @@ def deltas(pairs, path, familiar=False):
     p.save(path)
 
 
-def render(scores, baseline, out, selection="published"):
+def render(scores, baseline, out, selection="all"):
     need(selection in ("published", "all"), "unknown score selection")
     studies = ("vm", "matched_waves") if selection == "all" else ("vm",)
     for study in studies:
@@ -206,6 +206,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for field in ("scores", "baseline", "out"):
         p.add_argument(field, type=Path)
-    p.add_argument("--selection", choices=("published", "all"), default="published",
+    p.add_argument("--selection", choices=("published", "all"), default="all",
                    help="all adds the supplemental matched_waves triangle")
     render(**vars(p.parse_args()))
