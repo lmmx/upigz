@@ -26,7 +26,7 @@
     "tests/parity_and_adversarial.rs": "12f310293b8cda09753e1c9eb96670e0f4e2b8003df8f9dcca2b78d4b43da7ed",
     "FROZEN_FORECAST.md": "a472edb9112074c65f880262f2e53b315c7e99debeffe8ca4017a79bb5ff5167",
     "frozen_forecast.json": "a4faa1573c629c4317228188c1751d89d22d3bc3e25ef41485ad82ccbb5bb253",
-    "qualification/pay_once_budget.py": "54c8367203943133f2e647f3e349127f4c9953131e3a909f6b67df7c2b3c0b6d",
+    "qualification/pay_once_budget.py": "2930b63444da3f97a6328119ed7b1e2298559957ddbaa630d5dc746f82cf1c94",
     "qualification/plan_frozen.json": "ce9f93d511d343842bfc1aeeca446d404980b04d21fb60ef776479ee363a6e73",
     "qualification/QUALIFICATION_PROTOCOL.md": "6151209d7a36a447c160701ff48bace28f1e3540f91b41c9cf233688d3bd3ec3"
   },

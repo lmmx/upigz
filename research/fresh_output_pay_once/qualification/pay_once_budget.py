@@ -18,15 +18,14 @@ import os
 import statistics
 import sys
 
-REF_BENCH_PHYS = "/home/antigravity/wt/ref-w6-ready/bench/physical"
-sys.path.insert(0, REF_BENCH_PHYS)
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+sys.path.insert(0, os.path.join(REPO_ROOT, "bench", "physical"))
 sys.dont_write_bytecode = True
 import panels  # noqa: E402
 import power as base  # noqa: E402
 import score  # noqa: E402
 
-RECEIPT_RUN = "/home/antigravity/wt/receipt-269128ff/20261227T055836Z/run"
-CORPORA_DIR = "/home/antigravity/upigz-corpora"
 CAND = "pay_once_fresh"
 M3A = "w3_m3a_lin_composed"
 SPLIT2 = "w5_split_direct_2t"
@@ -147,10 +146,10 @@ def observed_269128ff(run_dir):
     return out
 
 
-def hash_corpora():
+def hash_corpora(corpora_dir):
     meta = {}
     for key, (fname, cb_kib, primary) in CORPORA_FILES.items():
-        p = os.path.join(CORPORA_DIR, fname)
+        p = os.path.join(corpora_dir, fname)
         gz = open(p, "rb").read()
         raw = gzip.decompress(gz)
         meta[key] = {
@@ -179,9 +178,14 @@ def mde_ratio(sd_sample, n_rounds, alpha=0.05, power=0.80):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--run", default=RECEIPT_RUN)
+    ap.add_argument("--run", required=True, help="path to extracted 269128ff run/ directory")
+    ap.add_argument(
+        "--corpora",
+        default=os.path.join(REPO_ROOT, "target", "i9-qual", "corpus"),
+        help="directory holding the 8 qualification .gz corpora",
+    )
     ap.add_argument("--write", default=None)
-    ap.add_argument("--runs", type=int, default=2000)
+    ap.add_argument("--runs", type=int, default=400)
     args = ap.parse_args()
 
     seen = observed_269128ff(args.run)
@@ -307,7 +311,7 @@ def main():
             "total_rounds": total_rounds,
             "total_timed_processes": total_rounds * panels.CYCLE,
             "est_hours": round(est_hours, 2),
-            "corpora": hash_corpora(),
+            "corpora": hash_corpora(args.corpora),
             "panels": plan_panels,
             "monte_carlo_stress": stress_rows,
         }

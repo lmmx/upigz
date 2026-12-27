@@ -1,0 +1,255 @@
+"""Tests of the pay-once fresh-output physical qualification adapter.
+
+  python3 bench/physical_pay_once/test_pay_once.py
+
+Covers plan parity with `research/fresh_output_pay_once/qualification/plan_frozen.json`, unique
+route-aware cell IDs, corpus SHA-256 pins, dry-plan coverage, bad-cell refusal, routing and spill
+gates, separate `api`/`drop_inc` decision rules, and verbatim Hash/timing/rusage parity with
+`bench/physical/child/src/main.rs`.
+"""
+
+import copy
+import json
+import os
+import re
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path[:0] = [HERE, os.path.join(ROOT, "bench"), os.path.join(ROOT, "bench", "physical")]
+sys.dont_write_bytecode = True
+import pay_once  # noqa: E402
+import pay_once_corpus  # noqa: E402
+import qual_corpus  # noqa: E402
+import test_physical as phys  # noqa: E402
+
+panels = pay_once.panels
+FULL = pay_once.load(pay_once.PLAN)
+FROZEN_PLAN_PATH = os.path.join(
+    ROOT, "research", "fresh_output_pay_once", "qualification", "plan_frozen.json"
+)
+
+
+def small(*routes):
+    plan = copy.deepcopy(FULL)
+    plan["panels"] = [{**p, "batches": 2} for p in FULL["panels"] if p["route"] in routes]
+    return plan
+
+
+def result(ratio, *routes, **k):
+    plan = small(*(routes or pay_once.ROUTES))
+    ms = lambda p, a: 10.0 if a.startswith("ctrl") else 10.0 * ratio(p)  # noqa: E731
+    return pay_once.judge_all(plan, *phys.synthetic(plan, ms, k.pop("sd", 0.01), **k))
+
+
+def verdicts(r):
+    return {k.split()[0]: d["verdict"] for k, d in r["decisions"].items()}
+
+
+class Plan(unittest.TestCase):
+    def test_exact_22_cell_parity_with_plan_frozen(self):
+        with open(FROZEN_PLAN_PATH) as f:
+            frozen = json.load(f)
+        self.assertEqual(len(FULL["panels"]), 22)
+        self.assertEqual(len(frozen["panels"]), 22)
+        self.assertEqual(sum(p["batches"] for p in FULL["panels"]), 167)
+        self.assertEqual(sum(p["batches"] * FULL["rounds_per_batch"] for p in FULL["panels"]), 4008)
+        self.assertEqual(
+            sum(p["batches"] * FULL["rounds_per_batch"] * panels.CYCLE for p in FULL["panels"]),
+            24048,
+        )
+        keys = ("route", "mode", "how", "corpus", "threads", "cand", "ctrl", "batches")
+        got = [{k: p[k] for k in keys} for p in FULL["panels"]]
+        want = [{k: p[k] for k in keys} for p in frozen["panels"]]
+        self.assertEqual(got, want)
+
+    def test_unique_route_aware_cell_ids(self):
+        ids = [pay_once.name(p) for p in FULL["panels"]]
+        self.assertEqual(len(set(ids)), len(FULL["panels"]))
+        # Dual controls on wd-64 at t=2, 10, 20 must remain distinct
+        self.assertEqual(
+            sum(1 for p in FULL["panels"] if p["corpus"] == "wd-64" and p["threads"] in (2, 10, 20)),
+            6,
+        )
+        self.assertEqual(panels.check(FULL) + pay_once.check(FULL), [])
+
+    def test_corpus_pins_match_builders_and_w5(self):
+        with open(os.path.join(ROOT, "bench", "physical_w5", "plan.json")) as f:
+            w5_plan = json.load(f)
+        for k in ("wd-256", "wd-64", "binary", "source", "heldout-docs"):
+            c = FULL["corpora"][k]
+            w = w5_plan["corpora"][k]
+            for field in ("file", "gz_sha256", "raw_sha256", "raw_bytes", "hash"):
+                self.assertEqual(c[field], w[field], (k, field))
+        for k, pins in qual_corpus.CORPORA.items():
+            c = FULL["corpora"][k]
+            self.assertEqual((c["file"], c["gz_sha256"], c["raw_bytes"], c["raw_sha256"]), (pins[0], *pins[2:]))
+        for k, pins in pay_once_corpus.CORPORA.items():
+            c = FULL["corpora"][k]
+            self.assertEqual((c["file"], c["gz_sha256"], c["raw_bytes"], c["raw_sha256"]), (pins[0], *pins[2:]))
+            self.assertRegex(c["hash"], r"^[0-9a-f]{16}$")
+
+    def test_dry_plan_covers_all_three_decisions(self):
+        plan = pay_once.dry(FULL)
+        self.assertEqual(panels.check(plan) + pay_once.check(plan), [])
+        self.assertEqual([p["route"] for p in plan["panels"]], list(pay_once.ROUTES))
+        self.assertEqual(len(plan["panels"]), 3)
+
+    def test_bad_cells_refused(self):
+        good = copy.deepcopy(FULL["panels"][0])
+        self.assertEqual(pay_once.check({"panels": [good]}), [])
+        for patch in (
+            {"route": "stream"},
+            {"mode": "stream"},
+            {"how": "madv_hugepage"},
+            {"cand": "w5_candidate:4:1024"},
+            {"cand": "pay_once_fresh:10:1024"},
+            {"ctrl": "pay_once_fresh:4:1024"},
+            {"ctrl": "unknown_arm:4:1024"},
+            {"threads": 2},  # fresh_ht requires >= 4
+        ):
+            self.assertTrue(pay_once.check({"panels": [{**good, **patch}]}), patch)
+        # Duplicate route-aware ID refused
+        self.assertTrue(pay_once.check({"panels": [good, copy.deepcopy(good)]}))
+
+
+class RoutingAndSpill(unittest.TestCase):
+    def _panel(self, route, corpus, threads, ctrl):
+        for p in FULL["panels"]:
+            if (
+                p["route"] == route
+                and p["corpus"] == corpus
+                and p["threads"] == threads
+                and p["ctrl"].startswith(ctrl)
+            ):
+                return p
+        raise AssertionError((route, corpus, threads, ctrl))
+
+    def test_single_scope_and_spill_gate(self):
+        p = self._panel("fresh_ht", "wd-64", 10, pay_once.M3A)
+        ok = {"path": "single_scope_pay_once", "members": 1, "chunks_kept": 39, "spills": 0}
+        self.assertIsNone(pay_once.misrouted(p, "cand-D", ok))
+        self.assertIsNone(pay_once.misrouted(p, "same-J", ok))
+        self.assertIsNotNone(pay_once.misrouted(p, "cand-D", {**ok, "spills": 1}))
+        self.assertIsNotNone(pay_once.misrouted(p, "cand-D", {k: v for k, v in ok.items() if k != "spills"}))
+        self.assertIsNotNone(pay_once.misrouted(p, "cand-D", {**ok, "chunks_kept": 1}))
+        self.assertIsNotNone(pay_once.misrouted(p, "cand-D", {**ok, "path": "shape2_parallel_calloc"}))
+        self.assertIsNone(pay_once.misrouted(p, "ctrl-D", {"path": pay_once.M3A}))
+        self.assertIsNotNone(pay_once.misrouted(p, "ctrl-D", {"path": "w5_direct_1t"}))
+
+    def test_multimember_routing_and_spill_gate(self):
+        lead = self._panel("fresh_mm", "mm-lead2b-wd64", 4, pay_once.M3A)
+        m10 = self._panel("fresh_mm", "mm-10x-wd", 4, pay_once.M3A)
+        bgzf = self._panel("fresh_mm", "mm-bgzf-64k", 4, pay_once.DIRECT1)
+        for p, rec, good in (
+            (lead, {"path": "shape1_peel_pay_once", "members": 2, "chunks_kept": 19, "spills": 0}, True),
+            (lead, {"path": "shape1_peel_pay_once", "members": 2, "chunks_kept": 19, "spills": 1}, False),
+            (lead, {"path": "shape1_peel_pay_once", "members": 2, "chunks_kept": 1, "spills": 0}, False),
+            (lead, {"path": "single_scope_pay_once", "members": 2, "chunks_kept": 19, "spills": 0}, False),
+            (m10, {"path": "shape2_parallel_calloc", "members": 10, "chunks_kept": 10, "spills": 0}, True),
+            (m10, {"path": "shape2_parallel_calloc", "members": 10, "chunks_kept": 9, "spills": 0}, False),
+            (bgzf, {"path": "shape2_parallel_calloc", "members": 128, "chunks_kept": 128, "spills": 0}, True),
+            (bgzf, {"path": "shape2_parallel_calloc", "members": 128, "chunks_kept": 128, "spills": 2}, False),
+            (bgzf, {"path": "shape2_parallel_calloc", "members": 127, "chunks_kept": 127, "spills": 0}, False),
+        ):
+            self.assertEqual(pay_once.misrouted(p, "cand-D", rec) is None, good, (p["corpus"], rec))
+        self.assertIsNone(pay_once.misrouted(bgzf, "ctrl-D", {"path": pay_once.DIRECT1}))
+
+
+class Rule(unittest.TestCase):
+    def test_faster_everywhere_passes_and_clean_markdown(self):
+        r = result(lambda p: 0.8)
+        self.assertTrue(r["outcome"].startswith("VALID: 3 of 3 decided"), r["outcome"])
+        self.assertEqual(verdicts(r), {"fresh_ht": "PASS", "fresh_2t": "PASS", "fresh_mm": "PASS"})
+        for d in r["decisions"].values():
+            self.assertEqual(d["by_metric"], {"api": "PASS", "drop_inc": "PASS"})
+        md = pay_once.markdown(r)
+        self.assertIn("## fresh_ht oneshot: PASS [api PASS, drop_inc PASS]", md)
+        self.assertIn("pay_once_fresh / control", md)
+        self.assertNotIn("W5 / control", md)
+        self.assertNotIn("W6 / control", md)
+        self.assertEqual(
+            pay_once.markdown({"outcome": "INVALID (MACHINERY): boom", "decisions": {}, "cells": []}),
+            "**INVALID (MACHINERY): boom**\n",
+        )
+
+    def test_quarter_chunk_control_judged_separately(self):
+        # Match w5.versus / score.py:257 verbatim: losing both :256 cells with zero gains yields
+        # STOP (with losses recorded); gaining one and losing one yields LOSS; gaining both PASS.
+        at_stop = lambda p: 1.05 if p["corpus"] == "wd-64" and p["ctrl"].endswith(":256") else 0.8  # noqa: E731
+        r = result(at_stop, "fresh_ht")
+        self.assertEqual(verdicts(r), {"fresh_ht": "STOP"})
+        ag = r["decisions"]["fresh_ht oneshot"]["against"]
+        self.assertEqual(ag[f"{pay_once.M3A}, api"]["verdict"], "PASS")
+        q_stop = ag[f"{pay_once.M3A} in 256 KiB chunks, api"]
+        self.assertEqual(q_stop["verdict"], "STOP")
+        self.assertEqual(sorted(q_stop["losses"]), ["wd-64 10T", "wd-64 20T"])
+
+        at_loss = lambda p: (  # noqa: E731
+            1.05
+            if p["corpus"] == "wd-64" and p["ctrl"].endswith(":256") and p["threads"] == 20
+            else 0.8
+        )
+        r_loss = result(at_loss, "fresh_ht")
+        self.assertEqual(verdicts(r_loss), {"fresh_ht": "LOSS"})
+        self.assertEqual(
+            r_loss["decisions"]["fresh_ht oneshot"]["against"][f"{pay_once.M3A} in 256 KiB chunks, api"]["verdict"],
+            "LOSS",
+        )
+
+    def test_fresh_2t_requires_beating_both_w5_and_w3(self):
+        # Verify both controls block PASS independently (tie -> STOP, regression -> LOSS).
+        for ctrl, want_loss in ((pay_once.SPLIT2, "LOSS"), (pay_once.M3A, "LOSS")):
+            r_stop = result(lambda p: 1.0 if p["ctrl"].startswith(ctrl) else 0.8, "fresh_2t", seed=2)
+            self.assertEqual(verdicts(r_stop), {"fresh_2t": "STOP"}, (ctrl, r_stop["decisions"]))
+            r_loss = result(lambda p: 1.08 if p["ctrl"].startswith(ctrl) else 0.8, "fresh_2t")
+            self.assertEqual(verdicts(r_loss), {"fresh_2t": want_loss})
+
+    def test_separate_api_and_drop_inc_verdicts(self):
+        plan = small("fresh_2t")
+        samples, batches = phys.synthetic(plan, lambda p, a: 10.0 if a.startswith("ctrl") else 8.0, 0.004)
+        for s in samples:
+            if not s["arm"].startswith("ctrl"):
+                s["drop_ms"] = 4.0  # api stays 0.8x PASS, drop_inc becomes 12/10 = 1.2x LOSS
+        r = pay_once.judge_all(plan, samples, batches)
+        d = r["decisions"]["fresh_2t oneshot"]
+        self.assertEqual(d["by_metric"], {"api": "PASS", "drop_inc": "LOSS"})
+        self.assertEqual(d["verdict"], "LOSS")
+
+    def test_aa_failure_isolates_decision_and_env_voids_all(self):
+        noisy = lambda p, a: 0.3 if p["route"] == "fresh_mm" else 0.004  # noqa: E731
+        r = result(lambda p: 0.8, sd=noisy)
+        self.assertEqual(verdicts(r), {"fresh_ht": "PASS", "fresh_2t": "PASS", "fresh_mm": "INVALID"})
+        r_env = result(lambda p: 0.8, others=1.4)
+        self.assertTrue(r_env["outcome"].startswith("INVALID (ENVIRONMENT)"), r_env["outcome"])
+        self.assertEqual(set(verdicts(r_env).values()), {"INVALID"})
+
+    def test_peak_memory_reported_on_over_threshold(self):
+        plan = small("fresh_mm")
+        samples, batches = phys.synthetic(plan, lambda p, a: 10.0 if a.startswith("ctrl") else 8.0, 0.004)
+        for s in samples:
+            s["rss_kb"] = 100_000 if s["arm"].startswith("ctrl") else 120_000
+        r = pay_once.judge_all(plan, samples, batches)
+        self.assertIn("peak memory +20%, to be weighed", r["outcome"])
+
+
+class Child(unittest.TestCase):
+    def test_timing_and_hashing_match_bench_physical_child_verbatim(self):
+        texts = []
+        for d in ("physical", "physical_pay_once"):
+            with open(os.path.join(ROOT, "bench", d, "child", "src", "main.rs")) as f:
+                texts.append(f.read().replace("#[allow(dead_code)]\nfn list", "fn list"))
+        for start, end in (
+            ("/// mibz2's output hash", "\n}\n\nimpl Write for Hash"),
+            ("fn ms(t: Instant)", '\n        .expect("VmHWM")\n}'),
+        ):
+            a, b = (
+                re.search(re.escape(start) + r".*?(?=" + re.escape(end) + r")", t, re.DOTALL)[0]
+                for t in texts
+            )
+            self.assertEqual(a, b, start)
+
+
+if __name__ == "__main__":
+    unittest.main()
