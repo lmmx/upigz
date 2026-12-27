@@ -11,6 +11,11 @@ import Upigz.Wave5Composition
 import Upigz.BitDecoder
 import Upigz.Huffman
 import Upigz.CostSemantics
+import Upigz.BoundaryDiscovery
+import Upigz.MultiMemberPlan
+import Upigz.CheckpointEncoder
+import Upigz.RingReplay
+import Upigz.ParallelSchedule
 import Upigz.EndToEnd
 
 open Lean Meta

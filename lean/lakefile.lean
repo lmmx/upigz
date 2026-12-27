@@ -28,6 +28,11 @@ lean_lib Upigz where
     `Upigz.BitDecoder,
     `Upigz.Huffman,
     `Upigz.CostSemantics,
+    `Upigz.BoundaryDiscovery,
+    `Upigz.MultiMemberPlan,
+    `Upigz.CheckpointEncoder,
+    `Upigz.RingReplay,
+    `Upigz.ParallelSchedule,
     `Upigz.EndToEnd
   ]
   leanOptions := #[
