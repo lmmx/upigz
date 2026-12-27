@@ -92,7 +92,7 @@ Each is one **decision**, with its own verdict. Threads are left to the schedule
 | | W5's decoder on one thread | inter-96 at 4, 10, 20; stored-6 and mixed-6 at 4 |
 | | W5's fresh decoder in chunks | inter-96 at 4, 10, 20 |
 | | W5's split on two threads | inter-96 at 4 |
-| `guard` | M3a | wd-256, wd-64, binary, heldout-docs at 4, 10, 20; source at 10 and 20; wd-64 at 20 in 256 KiB chunks too |
+| `guard` | M3a | wd-256, wd-64, binary, heldout-docs at 4, 10, 20; source at 10 and 20; also wd-64 at 20 in 256 KiB chunks, and source at 10 and 20 in 16 KiB |
 
 (Review: W5's streaming decoder at 4 threads, `single`, and the split are its additions.)
 
@@ -110,7 +110,10 @@ Each is one **decision**, with its own verdict. Threads are left to the schedule
 
   So M1, a control of the earlier version in three cells, is no longer the strongest in any, and is left
   out. M1 itself is slower in 256 KiB. `binary` is slower in 64 KiB. Fresh Wikidata is slower in 256 KiB
-  but for wd-64 at 20 threads (10.2 ms against 11.1), hence the one `guard` cell.
+  but for wd-64 at 20 threads (10.2 ms against 11.1). Fresh `source` is faster in 16 KiB than in 64: 2.42 ms
+  against 2.97 at 10 threads, and 2.27 against 2.97 at 20. Hence the three `guard` cells in smaller chunks.
+- **W6 in 1 MiB against M3a in 256 KiB** is reported and not judged. If 1 MiB suits W6 better, the comparison in
+  256 KiB can only be unkind to it.
 - **Not known:** whether 256 KiB suits W6, or heldout-docs, or any decoder at 4 threads, on the i9. No
   other size was tried there.
 - **`stored-6`** and **`mixed-6`** have the decoded bytes of W6's held-out `val2-stored-6` and
@@ -120,7 +123,8 @@ Each is one **decision**, with its own verdict. Threads are left to the schedule
 - **One thread beats W6 on small stored files,** where decoding is copying. On a cloud VM `stored-6`
   takes W5's one thread 2.9 ms, W6 5.7 on 4 threads, and M3a 69.6. So neither `stored` nor `single` is
   expected to read PASS, and W6 is not called the fastest on such files unless they do.
-- **Not covered:** 3 threads; files of several members, which no cell has; a stored file streamed against
+- **Not covered:** 3 threads; streaming a small file (no `stream` cell has `source`, which M3a streams 26 to
+  28% faster in 16 KiB than in 64); files of several members, which no cell has; a stored file streamed against
   M3a; `madv_hugepage`, which can't be asked for as the decoders allocate their own output; igzip,
   libdeflate and rapidgzip, which are the race's question; W5's routes against W3's.
 
@@ -146,7 +150,7 @@ Each is one **decision**, with its own verdict. Threads are left to the schedule
    - **REPAIR** if that holds against M3a and not against another control: the fault in W3's finder is
      mended, and another decoder is still the better one for some of these files;
    - **LOSS** if a cell is slower than M3a beyond noise, else **STOP**.
-5. **`guard`** in both metrics:
+5. **`guard`** in both metrics, the cells in smaller chunks judged apart, and all must pass:
    - **LOSS** if a Wikidata cell is slower beyond noise, or another file over 5% slower. No gain
      elsewhere buys an exception;
    - **PASS** if every Wikidata cell's pooled interval also ends at or below 1.05, else **STOP**.
@@ -162,7 +166,7 @@ re-run for that.
 
 | decision | PASS | otherwise |
 |---|---|---|
-| `stream` | eligible to replace M3a for streaming, at those of 4, 10 and 20 threads where a Wikidata cell gained against both M3a and W5 in 256 KiB chunks, in those chunks on such files, once its memory is accepted | M3a stays. If only W5 was not beaten, W5's own verdict against M3a decides |
+| `stream` | eligible to replace M3a for streaming, at those of 4, 10 and 20 threads where a Wikidata cell gained against both M3a and W5 in 256 KiB chunks, on files of `binary`'s size (4.9 MB compressed) or more. On Wikidata that is in 256 KiB chunks, and only at a thread count where W6's mean time there is no longer than M3a's in the faster of its two chunk sizes, read across this run's cells. Its memory must be accepted first | M3a stays. If only W5 was not beaten, W5's own verdict against M3a decides |
 | `single` | `stream`'s claim covers files with stored blocks | it leaves them out: one thread is as good or better there |
 | `stored` | eligible in fresh output. REPAIR too, said to be a repair | M3a keeps its finder. HELD: the figures go to Louis |
 | `guard` | `stored` counts | the finder is not adopted for fresh output as it is |
@@ -176,7 +180,7 @@ re-run for that.
 - **What is expected.** The guard is likely to fail, and `stored` then to be HELD: in fresh output the
   finder and the strict check add 2.2% to the instructions on `wd-64`, 4.0% on `heldout-docs`, 4.5% on
   `binary` and 1.0% on `source`. Streaming on `wd-64` at 4 threads was level with M3a on the VM. The
-  guard's 15 cells take about an hour. They are kept because Louis asked for
+  guard's 17 cells take about an hour. They are kept because Louis asked for
   the stored-block gain to be qualified, and without them it can't be.
 - **Why cheaper evidence won't do:** W6 has instruction counts and timings from cloud VMs with 4 CPUs.
   Its mechanisms are about wakeups among 10 and 20 threads and a 256 KiB cache.
@@ -220,7 +224,7 @@ From the i9 samples of `bench-i9-physical` (#30; evidence `269128ff8ae104b124a3a
   calls would show it: 2.6% on wd-256 at 10 threads and 1.7% in the other three cells at 10 and 20. The
   same method in 1 MiB gives 0.6 to 3.4%, where #30 had 0.5 to 2.5%. The wider of that and #30's 1 MiB figure is
   used, then stretched as above. At 4 threads there is only #30's.
-- **79 cells, 224 A/A intervals, 11496 rounds, 68976 timed processes, about 6.5 hours**, of the
+- **81 cells, 232 A/A intervals, 11880 rounds, 71280 timed processes, about 6.6 hours**, of the
   recipe's 8. #30's time, estimated the same way at 5.2 hours, was 4.6.
 
 | cell | control | nearest spread on the i9 | planned | rounds | cycles | minutes |
@@ -304,6 +308,8 @@ From the i9 samples of `bench-i9-physical` (#30; evidence `269128ff8ae104b124a3a
 | guard source 10 | w3_m3a_lin_composed | 6.1% | 7.6% | 192 | 32 | 3.0 |
 | guard source 20 | w3_m3a_lin_composed | 6.1% | 7.6% | 192 | 32 | 3.0 |
 | guard wd-64 20 | w3_m3a_lin_composed, 256 KiB | 6.7% | 8.4% | 216 | 36 | 4.0 |
+| guard source 10 | w3_m3a_lin_composed, 16 KiB | 6.1% | 7.6% | 192 | 32 | 3.0 |
+| guard source 20 | w3_m3a_lin_composed, 16 KiB | 6.1% | 7.6% | 192 | 32 | 3.0 |
 
 How it holds if the i9 is less kind than planned:
 
@@ -312,11 +318,11 @@ How it holds if the i9 is less kind than planned:
 | 0.8 times | 0% | 0% | 100% |
 | 1 times | 0% | 0% | 99% |
 | 1 times | 2% | 0% | 81% |
-| 1 times | 5% | 0% | 21% |
-| 1 times | 0% | 1% | 93% |
-| 1 times | 0% | 2% | 4% |
-| 1.15 times | 0% | 0% | 79% |
-| 1.25 times | 0% | 0% | 38% |
+| 1 times | 5% | 0% | 17% |
+| 1 times | 0% | 1% | 91% |
+| 1 times | 0% | 2% | 6% |
+| 1.15 times | 0% | 0% | 80% |
+| 1.25 times | 0% | 0% | 39% |
 | 1.5 times | 0% | 0% | 0% |
 
 The last rows are the risk: a W6 that spreads 1.25 times more than planned in every cell would most

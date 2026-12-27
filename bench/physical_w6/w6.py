@@ -105,7 +105,7 @@ def versus(cells, against):
             ratio = max(c["ab"]["pooled"][0], c["ab"]["D"][0])
             if not c["primary"] and ratio > 1:
                 (lost if ratio > SECONDARY else listed).append(f"{score.label(c)} {ratio - 1:+.1%}")
-        shown = first and all(c["ab"]["pooled"][2] <= MARGIN for c in first)
+        shown = all(c["ab"]["pooled"][2] <= MARGIN for c in first)  # (`source` in 16 KiB has no Wikidata beside it)
         verdict = "LOSS" if lost else "PASS" if shown else "STOP"
     return {"verdict": verdict, "gains": gains, "losses": lost, "accepted_losses": listed}
 

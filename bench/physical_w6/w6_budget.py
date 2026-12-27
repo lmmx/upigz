@@ -61,7 +61,8 @@ def grid():
     out += [("stored", "inter-96", t, HIGH, t, 1024) for t in many] + [("stored", "inter-96", 4, SPLIT, 2, 1024)]
     out += [("guard", c, t, w6.M3A, t, chunk(c)) for c in MOST for t in many]
     out += [("guard", "source", t, w6.M3A, t, chunk("source")) for t in (10, 20)]
-    out += [("guard", "wd-64", 20, w6.M3A, 20, 256)]  # the one fresh Wikidata cell faster so
+    # the fresh cells where the overnight run had M3a faster in a quarter of the usual chunk
+    out += [("guard", "wd-64", 20, w6.M3A, 20, 256)] + [("guard", "source", t, w6.M3A, t, 16) for t in (10, 20)]
     return out
 
 
@@ -117,7 +118,7 @@ def main():
         seconds, rounds = seconds + s, rounds + n
         plan += [(sd, n)] * (2 if p["mode"] == "oneshot" else 1)  # (as two metrics are judged)
         out.append(p)
-        print(f"| {route} {c} {t} | {ctrl}{', 256 KiB' if k == 256 and c != 'binary' else ''} | {widest:.1%} | {sd:.1%} | {n} | {n // panels.CYCLE} | {s / 60:.1f} |")
+        print(f"| {route} {c} {t} | {ctrl}{f', {k} KiB' if k != w6.CHUNK.get(c, 1024) else ''} | {widest:.1%} | {sd:.1%} | {n} | {n // panels.CYCLE} | {s / 60:.1f} |")
     print(f"\n{len(cells)} cells, {tests} A/A intervals, {rounds} rounds, {rounds * panels.CYCLE} timed processes, about {seconds / 3600:.1f} hours")
     print("\n| spread, against the plan's | shared by a batch | lasting difference between copies | runs with every A/A cell inside |\n|---:|---:|---:|---:|")
     for more, shared, copies in ((0.8, 0, 0), (1, 0, 0), (1, 0.02, 0), (1, 0.05, 0), (1, 0, 0.01), (1, 0, 0.02), (1.15, 0, 0), (1.25, 0, 0), (1.5, 0, 0)):

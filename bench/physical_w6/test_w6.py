@@ -127,6 +127,13 @@ class Rule(unittest.TestCase):
             v = verdicts(result(at(corpus, ratio), "stored", "guard"))
             self.assertEqual((v["guard"], v["stored"]), (want, "PASS" if want == "PASS" else "HELD"), (corpus, ratio))
 
+    def test_the_guard_in_smaller_chunks_is_judged_apart(self):
+        at = lambda x: lambda p: x if p["ctrl"].endswith(":16") else 0.99  # noqa: E731
+        for ratio, want in ((0.99, "PASS"), (1.03, "PASS"), (1.07, "LOSS")):
+            r = result(at(ratio), "guard")
+            self.assertEqual(verdicts(r), {"guard": want})
+            self.assertEqual(r["decisions"]["guard oneshot"]["against"][f"{w6.M3A} in 16 KiB chunks, api"]["verdict"], want)
+
     def test_a_guard_too_blurred_to_show_anything_is_no_pass(self):
         c = {"route": "guard", "primary": True, "corpus": "wd-64", "threads": 4, "ab": {"D": [1.01, 0.96, 1.06], "J": [1.01, 0.96, 1.06], "pooled": [1.01, 0.96, 1.06]}}
         self.assertEqual(w6.versus([c], w6.M3A)["verdict"], "STOP")

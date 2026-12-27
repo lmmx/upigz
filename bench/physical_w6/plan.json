@@ -870,6 +870,26 @@
    "cand": "w6_retained:20:256",
    "ctrl": "w3_m3a_lin_composed:20:256",
    "batches": 9
+  },
+  {
+   "route": "guard",
+   "mode": "oneshot",
+   "how": "calloc_4k",
+   "corpus": "source",
+   "threads": 10,
+   "cand": "w6_retained:10:16",
+   "ctrl": "w3_m3a_lin_composed:10:16",
+   "batches": 8
+  },
+  {
+   "route": "guard",
+   "mode": "oneshot",
+   "how": "calloc_4k",
+   "corpus": "source",
+   "threads": 20,
+   "cand": "w6_retained:20:16",
+   "ctrl": "w3_m3a_lin_composed:20:16",
+   "batches": 8
   }
  ]
 }
