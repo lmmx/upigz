@@ -887,10 +887,12 @@ def i9_qualification(
             sidecar_path = f"{path}.sha256"
             if sidecar_path in path_set:
                 sb = _read_bytes(evidence_store, evidence_ref, sidecar_path)
-                if sb is not None:
-                    toks = sb.decode("utf-8", errors="replace").strip().split()
-                    if toks:
-                        expected_sha = toks[0]
+                toks = (
+                    sb.decode("utf-8", errors="replace").strip().split() if sb is not None else []
+                )
+                if not toks or not re.fullmatch(r"[0-9a-fA-F]{64}", toks[0]):
+                    continue
+                expected_sha = toks[0]
             ev_commit = None if evidence_store is not None else _evidence_commit(evidence_ref, path)
             attempt, run = _parse_evidence_tarball(
                 raw,

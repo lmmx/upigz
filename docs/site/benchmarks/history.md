@@ -82,11 +82,13 @@ outside load 0.22 mean / 0.41 max):
 - **Single code layout, shared process:** all six arms ran from one binary build inside one
   process, so this run does not test code-layout sensitivity or fresh-process isolation.
 - **Clock blind spot on `source` at 4 threads:** the `powersave` governor left cores near
-  4.68–4.80 GHz in stretches of epochs 13–28, slowing every arm alike up to 5.6×. Paired ratios
-  hold (`0.875`–`0.946`), while absolute `source` 4T GB/s (`0.22`–`0.35`) is understated.
+  4.68–4.80 GHz in stretches of epochs 13–28 of the fresh track, slowing every arm alike up to
+  5.6×. Paired ratios hold (`0.875` streaming, `0.929`–`0.946` fresh), while absolute `source` 4T
+  GB/s (`0.22`–`0.35`) is understated.
 - **Allocation & reference caveats:** `madv_hugepage` exceeds the registered 1.5× rule in
   `source 4T` and `wd-256 20T`. M1 (not part of the rule) is faster than M3a on streaming
-  `wd-64` at 10T/20T and fresh `madv_hugepage` `wd-256`.
+  `wd-64` at 10T/20T and fresh `madv_hugepage` `wd-256` at 10T/20T, and ties on streaming `wd-256`
+  at 20T (`6.28` vs `6.29` GB/s).
 - **Stronger `#30` qualification is running (not a result):** `bench-i9-physical`
   ([PR #30](https://github.com/lmmx/upigz/pull/30),
   [registration](https://github.com/lmmx/upigz/blob/93cec9df852d993d9d2fed4f11ed6aa7dd4ab34f/docs/journal/2026-12-27-i9-physical-registration.md))
