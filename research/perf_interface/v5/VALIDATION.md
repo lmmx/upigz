@@ -118,7 +118,7 @@ or of per-process inclusive times. Bootstrap the **ratio of medians** using
 4,096 resamples of whole matched clusters, preserving all calls within a
 process. The VM cluster is a shuffled block and its mirror. For the primary
 physical panel use the original batch with all rounds and matched arms.
-Keep unmatched secondary data separate. Use the 2.5th and 97.5th percentiles
+Keep the secondary data separate. Use the 2.5th and 97.5th percentiles
 as a measurement interval. If fewer than two clusters are available,
 leave the interval unavailable. Report evidence for a direction only if the
 measurement interval excludes one. Show the raw sign as well. A measured
@@ -128,3 +128,22 @@ An A/A sample is a noise control. It cannot improve accuracy or change the
 price band. A forecast without an observation stays missing, even if its
 direction was an abstention. Counterfactual THP paths from the legacy v3 grid
 are schema projections only. Never treat them as dispatchable W6 configurations.
+
+### Earlier W3 qualification
+
+The producer at `15649f7f:bench/i9_qual_overnight.py` defines a balanced
+36-epoch qualification. Use its published epoch means, each from one
+harness start after discarding round zero. Take their median and resample
+whole matched six-epoch Latin squares. Compare M3a to M0 and M1, and report
+its two A/A copies separately. The archive's M0 master uses a different
+algorithm from the frozen single-thread master. It is outside these comparisons.
+
+The same producer defines four further diagnostic passes. If available,
+read their default and quarter-sized chunk runs for all four corpora, at
+10 and 20 threads, for stream, 4K call and 4K inclusive. Predict all
+24 M3a pairs, plus M1 and M0 as controls. A quarter is relative to that
+corpus's registered chunk size. Use all 40 timed rounds per start after
+discarding its first round. Resample whole matched passes. Treat these
+as exploratory with at most four clusters. Keep them separate from the
+36-epoch and two-layout readouts, including the four overlapping CP11
+Wikidata streaming pair identities. None can validate a W5 or W6 comparison.

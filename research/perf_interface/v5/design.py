@@ -178,6 +178,13 @@ def physical():
         for t in (1, 4, 10, 20):
             for b in (STREAM, CALL, DROP, HUGE, HUGE_DROP):
                 grid.contrast("secondary", "m3a_vs_m1", Cell(name, M3, t, kib, b), Cell(name, M1, t, kib, b))
+        # The qualification also registered separate diagnostic starts. Their
+        # default and quarter settings share a pass, not a process or an epoch.
+        for t in (10, 20):
+            for b in (STREAM, CALL, DROP):
+                for d in (M3, M0, M1):
+                    grid.contrast("qualification_chunks", "quarter_vs_default_"+d,
+                                  Cell(name, d, t, kib//4, b), Cell(name, d, t, kib, b))
         for t in (4, 10, 20):
             for k in ((1024, 256) if name.startswith("wd-") else (kib,)):
                 a, b, c = [Cell(name, d, t, k, STREAM) for d in (W6, HT, M3)]

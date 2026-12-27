@@ -141,8 +141,8 @@ OPENBLAS_NUM_THREADS=1 python3 -m v5.services /tmp/hot.json --calibration "$EV/c
   We inspected candidate bases and errors on calibration cases. Leave-one-input-out
   diagnostics on them are development checks. They are **not** a blind
   accuracy estimate. No row from an evaluation corpus enters a price fit.
-* The observation keys cover 100 route and size combinations, 1,574 surviving
-  chunks and 1,507 scan intervals. There are 15 rejected speculative starts
+* The observation keys cover 101 route and size combinations, 1,649 surviving
+  chunks and 1,581 scan intervals. There are 15 rejected speculative starts
   at 11 distinct pairs of corpus and bit offset. The pinned registrations and legacy
   cell maps specify the physical panels. No registration is submitted.
   The VM design fixes a separate six-input, two-layout panel.

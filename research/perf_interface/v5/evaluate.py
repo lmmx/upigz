@@ -23,8 +23,10 @@ def family(group):
         return "stream_triangle"
     if group in FRESH:
         return "fresh_high"
-    if group in QUARTER:
+    if group in QUARTER or group.startswith("quarter_vs_default_"):
         return "chunk_size"
+    if group == "w6_fresh_dynamic_guard":
+        return "fresh_high"
     return {"w3_m3a_vs_m0": "broad_anchor", "small_input_bypass_vs_w3": "bypass",
             "m3a_vs_m1": "secondary_control"}.get(group, "low_thread")
 
@@ -136,14 +138,16 @@ class Measurements:
         for (d, key, same), s in self.data.items():
             if same:
                 other = d, key, False
-                info = paired(self.data[other], s, "", self.matched, (samples[other], samples[d, key, True]))
-                aa.append(dict(key=key, layout=d, **info))
+                info = paired(self.data[other], s, "", self.matched, (samples[other], samples[d, key, same]))
+                aa.append(dict(key=key, layout=d, replica=int(same), **info))
         for ident in queries:
             q = self.panel.pairs[ident]
             for layout in self.layouts:
                 x, y = [(layout, q[k], False) for k in ("a", "b")]
                 if x not in self.data or y not in self.data:
-                    missing.append(dict(id=ident, layout=layout, group=q["group"]))
+                    c = Cell.decode(q["a"])
+                    missing.append(dict(id=ident, layout=layout, group=q["group"], boundary=c.boundary,
+                                        corpus=c.corpus, threads=c.t, a=q["a"], b=q["b"], verdict=q["verdict"]))
                     continue
                 pairs.append(dict(pair_row(q, layout, self.data[x], self.data[y],
                                            (samples[x], samples[y]), self.matched), family=family(q["group"])))
@@ -154,11 +158,20 @@ class Measurements:
         report = panel_report(rows, pairs, self.name, len(missing))
         report["missing_by_group"] = dict(Counter(p["group"] for p in missing))
         report["aa"] = aa_summary(aa)
+        report["aa_by_replica"] = {k: aa_summary(v) for k, v in groups(aa, "replica").items()}
         report["alignment"] = alignment_summary(rows)
         report["rank_by_family"] = {}
-        for k, v in groups(pairs, "family").items():
+        for field in ("group", "layout", "boundary", "corpus", "threads"):
+            by = groups(pairs, field)
+            for k, n in Counter(str(p[field]) for p in missing).items():
+                v = by.get(k, [])
+                report["rank_by_"+field][k] = rank_summary(v, len(v)+n, self.name+"/"+field+"/"+k)
+        by = groups(pairs, "family")
+        absent = Counter(family(q["group"]) for q in missing)
+        for k in sorted(set(by) | set(absent)):
+            v = by.get(k, [])
             report["rank_by_family"][k] = dict(
-                all=rank_summary(v, label=self.name+"/"+k),
+                all=rank_summary(v, len(v)+absent[k], self.name+"/"+k),
                 measured_close=rank_summary([p for p in v if p["close"]], label=self.name+"/"+k+"/close"),
                 forecast_close=rank_summary([p for p in v if p["predicted_close"]], label=self.name+"/"+k+"/near"))
         dest.mkdir(parents=True)

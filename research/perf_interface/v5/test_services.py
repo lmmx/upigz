@@ -56,7 +56,7 @@ class PricingTests(unittest.TestCase):
         self.assertEqual(branch_mix(100, 200), 100)
         self.assertEqual(branch_mix(200, 200), 0)
         obs = features()
-        self.assertEqual(len(obs), 100)
+        self.assertEqual(len(obs), 101)
         book = self.prices["cycles"]
         rejected = [(o["corpus"], s["hit"]) for o in obs.values() for s in o["scans"] if s["squash"]]
         self.assertEqual((len(rejected), len(set(rejected))), (15, 11))
@@ -84,11 +84,12 @@ class PanelTests(unittest.TestCase):
     def test_design(self):
         p, vm = physical(), local()
         self.assertEqual(p.summary()["legacy_labels"], {"v2": 20, "v3": 208, "v4": 223})
-        self.assertEqual((len(p.cells), len(vm.cells)), (587, 227))
+        self.assertEqual((len(p.cells), len(vm.cells)), (641, 227))
         self.assertEqual({c.corpus for c in vm.cells}, set(VALIDATION))
         self.assertFalse({c.corpus for c in p.cells} & set(VALIDATION))
         self.assertEqual(Counter(q["source"] for q in p.pairs), dict(
-            v4=149, secondary=80, triangle=54, registration_w5=72, registration_w6=116))
+            v4=149, secondary=80, triangle=54, registration_w5=72, registration_w6=116,
+            qualification_chunks=72))
         for panel in (p, vm):
             for c in panel.cells:
                 self.assertEqual(c, Cell.decode(c.key))
