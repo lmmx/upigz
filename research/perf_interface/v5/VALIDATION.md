@@ -251,8 +251,8 @@ the matched arm design of the registered comparisons.
 
 Compute modeled occupied slot time divided by measured process CPU time,
 and modeled mean busy slots divided by CPU time per API wall. The quotient
-of the two ratios is the wall error factor. This is arithmetic on medians,
-not a cycle counter. Exclude inclusive rows from this decomposition because
+of the two ratios is the wall error factor. The calculation uses medians
+of process clocks. Exclude inclusive rows from this decomposition because
 the process counters cover the API. Summarize all predeclared cost removals
 on both wall error and forced pair direction.
 

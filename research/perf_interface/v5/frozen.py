@@ -21,17 +21,19 @@ def products(path):
 
 
 def inputs():
-    names = ("inputs observe calibrate services aux search sweep headers detail discard geometry design "
-             "machine faults trace replay transfer engine stages workload uncertainty forecast frozen freeze build")
+    names = ("__init__ inputs observe calibrate services aux search sweep headers detail discard geometry design "
+             "machine micro faults trace replay transfer engine stages workload uncertainty forecast frozen freeze build")
     code = [ROOT/f"v5/{name}.py" for name in names.split()]
     code += [ROOT/"v5"/name for name in ("MODEL.md", "VALIDATION.md", "validate_vm.py",
                                         "metrics.py", "decision.py")]
     code.extend(p for p in (ROOT/"v5").iterdir() if p.suffix in (".rs", ".c", ".json"))
     code.extend(ROOT/f"corpus_split{suffix}.json" for suffix in ("", "_v2", "_v3", "_v5"))
-    code += [ROOT/"V5_PROTOCOL.md", ROOT/"distillate/src/branch_trace.rs"]
+    code += [ROOT/"V5_PROTOCOL.md", ROOT/"distillate/src/branch_trace.rs",
+             ROOT/"projectors/Cargo.toml", ROOT/"projectors/Cargo.lock"]
     code.extend((ROOT/"projectors/src").glob("*.rs"))
     code.extend(ROOT/"i9_calibration"/n for n in (
-        "grid.py", "build_child.py", "predictions_frozen.json", "predictions_frozen_v3.json",
+        "grid.py", "build_child.py", "child.rs", "run_i9_cal.sh", "score_i9_cal.py", "collect_grid.py",
+        "rank_abstention_gates_frozen.json", "predictions_frozen.json", "predictions_frozen_v3.json",
         "predictions_frozen_v4_contrasts.json"))
     code.extend(p for p in (EVIDENCE/"calibration").glob("*") if p.is_file())
     code.extend(EVIDENCE/k for k in ("geometry.jsonl", "copy_tiers.jsonl", "discard.json", "headers.json",

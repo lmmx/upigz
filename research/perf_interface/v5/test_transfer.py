@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 import unittest
 
+from .audit import profile_ledger
 from .engine import Context, Plan, Scenario, Work
 from .machine import machines, probes
 from .transfer import PARTS, microarchitecture, prices, project
@@ -34,6 +35,17 @@ class TransferTests(unittest.TestCase):
         p["zen"]["chain"]["cycles"] = 1124
         cpu, _ = microarchitecture(p, self.vm)
         self.assertAlmostEqual(sum(cpu[k] for k in ("issue", "dependency", "backend")), 1124/2048)
+
+    def test_charges_ledger(self):
+        item = dict(corpus="source-small", route="w3", profiles={"m3_p1": example(), "short": {"eligible": 0}})
+        rows = list(profile_ledger({"rows": [item]}, self.vm, self.i9))
+        self.assertEqual([r["machine"] for r in rows], ["vm", "i9", "smt"])
+        self.assertAlmostEqual(rows[0]["cycles_per_vm_cycle"], 1.)
+        self.assertAlmostEqual(rows[0]["raw_core_cpi"], 600/2048)
+        for r in rows:
+            self.assertAlmostEqual(r["total_paid_cpi"], sum(r[k+"_paid_cpi"] for k in PARTS))
+            self.assertGreater(r["serial_fill_extra_cpi"], 0.)
+            self.assertEqual((r["dram_irregular"], r["dram_waves"]), (40, 10))
 
     def test_normalization(self):
         p = project(example(), self.vm, self.i9)

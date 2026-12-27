@@ -213,3 +213,23 @@ the same curve with no coefficient update. Averaged equally over the
 additional worker was 5.26 and 6.87 percentage points respectively.
 These are local page experiments. They say nothing directly about how
 often a particular i9 kernel loses a THP allocation race.
+
+## Following a price into a decision
+
+The [model](MODEL.md) describes the equations. The [protocol](VALIDATION.md)
+gives the command sequence. From the interface root, run
+`python3 -m v5.audit /tmp/cfar-v5-audit` on the sealed forecasts.
+Follow a service through the output tables in this order.
+
+| File | What the numbers mean |
+|---|---|
+| `hot_units.tsv` | Measured VM cycles per feature unit. The bounds are the extrema across 11 leave-one-input-out fits. The three stage errors repeat for all features in the same service. Correlated features can trade weight between fits. |
+| `projected_cpi.tsv` | Per calibration input, route, symbol and machine, compare raw chain and finite-window bounds to issue and execution. Only the columns ending in `_paid_cpi` enter the total. The number of irregular misses divided by fill waves estimates effective overlap at each level. |
+| `service_per_1000_vm_cycles.tsv` | After normalization and medians, each 1,000 VM cycles purchases the displayed cost on a solo or paired core. The source column identifies proxies and services without dynamic coverage. |
+| `*_walls.tsv` | Critical costs in elapsed ns, modeled task counts, memory demand, busy slots and signed changes under individual removals. Only the `path_*` columns partition the central wall. |
+| `*_pairs.tsv` | Matched ratios, log-width contributions and the final call for both directions or abstention. |
+| `*_triangles.tsv` | Equal-chunk streaming W3, W5 and W6 forecasts and the three direct comparisons wherever all three arms run. |
+
+All these ledgers are available before evaluation. Use the price sheets in
+`evidence/v5/frozen/` for full precision at the saved 11 significant digits.
+The simulator uses unrounded internal values until serialization.

@@ -14,7 +14,7 @@ from .inputs import EVIDENCE, guard, manifest, read, write
 from .machine import HUGE_PAGE, PAGE
 from .observe import need
 from .trace import JOBS
-from .transfer import PARTS
+from .transfer import PARTS, microarchitecture, project
 from .uncertainty import A, B, ABSTAIN, CLOSE, FLOOR, contrast, direction, interval
 
 
@@ -191,6 +191,50 @@ def service_ledger(root):
             yield result
 
 
+def hot_ledger(services):
+    """Unit costs and the range of coefficients on complete-file omissions."""
+    for label, prices in sorted(services["cycles"].items()):
+        test = services["checks"][label]
+        for unit, cycles in sorted(prices.items()):
+            folds = [v[label].get(unit, 0.) for v in services["leave_one_out"].values()]
+            yield dict(service=label, unit=unit, vm_cycles=cycles, leave_one_min=min(folds), leave_one_max=max(folds),
+                       stage_rows=test["n"], stage_median_abs_pct=100*test["loco_median_abs"],
+                       stage_p90_abs_pct=100*test["loco_p90_abs"], stage_weighted_abs_pct=100*test["loco_wape"])
+
+
+def profile_ledger(trace, vm, i9):
+    """Retain the measured counts, individual constraints and their actual exposed costs.
+
+    The chain and issue bounds compete. Summing those raw bounds double-counts service.
+    The sibling projection receives an additional sharing constraint after the width-two pass.
+    """
+    for row in trace["rows"]:
+        for label, p in sorted(row["profiles"].items()):
+            if not p["eligible"]:
+                continue
+            transfer = project(p, vm, i9)
+            for name, model, code in (("vm", vm, "zen"), ("i9", i9, "skl"), ("smt", i9, "sibling")):
+                raw, demand = microarchitecture(p, model, name == "smt")
+                scale = transfer["host_cpi"]
+                paid = {k: transfer[name][k]*scale for k in PARTS}
+                sample, cache = p[code], p[name]
+                n = sample["instructions"]
+                path = dict(corpus=row["corpus"], route=row["route"], symbol=label, machine=name,
+                            instructions=p["ir"], sampled_instructions=n,
+                            raw_chain_cpi=sample["chain"]["cycles"]/n,
+                            finite_window_cpi=sample["chain"]["interval"]/n,
+                            resource_cpi=sample["resource_cycles"]/n, mca_cpi=sample["cycles"]/n,
+                            raw_core_cpi=sum(raw[k] for k in ("issue", "backend", "dependency")))
+                for i, k in enumerate(("l2", "l3", "dram"), 1):
+                    path[k+"_irregular"] = cache["irregular"][i]
+                    path[k+"_waves"] = cache["waves"][i]
+                    need(0 <= cache["waves"][i] <= cache["irregular"][i], "impossible fill overlap")
+                path.update({k+"_paid_cpi": v for k, v in paid.items()})
+                path.update(total_paid_cpi=sum(paid.values()), serial_fill_extra_cpi=demand["serialized"],
+                            cycles_per_vm_cycle=sum(paid.values())/scale)
+                yield path
+
+
 def trace_counts():
     trace = read(EVIDENCE/"calibration/trace.json")
     need(len(trace["rows"]) == len(JOBS) and
@@ -218,6 +262,11 @@ def trace_counts():
 def audit(dest, root=DEFAULT):
     dest.mkdir(parents=True)
     info = {"calibration_traces": trace_counts()}
+    machines = read(root/"machines.json")
+    profiles = list(profile_ledger(read(EVIDENCE/"calibration/trace.json"), machines["vm"], machines["i9"]))
+    need(len(profiles) == 3*info["calibration_traces"]["sampled_symbols"], "incomplete CPU decomposition")
+    columns(dest/"projected_cpi.tsv", profiles)
+    columns(dest/"hot_units.tsv", hot_ledger(read(root/"services.json")))
     columns(dest/"service_per_1000_vm_cycles.tsv", service_ledger(root))
     for target in (*STUDIES, "i9"):
         p = Panel(target, root)
