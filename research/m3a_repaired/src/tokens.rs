@@ -1,6 +1,6 @@
 //! M3a's pass 1, copied from `research/integration_candidate/src/m3a/tokens.rs` (the composed route only).
-//! The one change: the Huffman tables are built by [`build_opt`] in `tables.rs`, told which incomplete
-//! codes to allow. The tokens and their replay are the qualified crate's own, imported.
+//! Two changes: the Huffman tables are built by [`build_opt`] in `tables.rs`, told which incomplete
+//! codes to allow, and the fast loop stops where both of its refills are still in bounds. The tokens and their replay are the qualified crate's own, imported.
 
 use crate::tables::{
     build_opt, dist_entry, lit_entry, Allow, DB, DIST_ENOUGH, EOB, EXC, INVALID, LB, LIT,

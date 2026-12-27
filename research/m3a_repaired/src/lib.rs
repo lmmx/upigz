@@ -163,3 +163,17 @@ fn members(
     }
     Ok(stats)
 }
+
+/// Run `work` on `threads` threads, or on as many of them as the system allows, and here if it allows none.
+fn on_threads(threads: usize, work: impl Fn() + Sync) {
+    std::thread::scope(|sc| {
+        for i in 0..threads {
+            if std::thread::Builder::new().spawn_scoped(sc, &work).is_err() {
+                if i == 0 {
+                    work();
+                }
+                break;
+            }
+        }
+    });
+}

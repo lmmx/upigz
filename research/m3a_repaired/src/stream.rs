@@ -189,6 +189,14 @@ impl State<'_> {
 /// Ends the decode if its thread panics, so that no other thread waits for it for ever
 struct Alarm<'a, 'b>(&'a Mutex<State<'b>>, &'a Condvar);
 
+impl<'a, 'b> Alarm<'a, 'b> {
+    /// None if the thread is panicking already: then it is the caller that unwinds, and this decode is sound.
+    fn new(shared: &'a Mutex<State<'b>>, cv: &'a Condvar) -> Option<Self> {
+        // (`then_some` would make one regardless, and its drop would raise it)
+        (!std::thread::panicking()).then(|| Self(shared, cv))
+    }
+}
+
 impl Drop for Alarm<'_, '_> {
     fn drop(&mut self) {
         if std::thread::panicking() {
@@ -331,7 +339,7 @@ fn pipeline(
         }
     };
     let worker = || {
-        let _alarm = Alarm(&shared, &cv);
+        let _alarm = Alarm::new(&shared, &cv);
         loop {
             match take() {
                 Work::Done => break,
@@ -396,11 +404,15 @@ fn pipeline(
         }
     };
     std::thread::scope(|sc| {
-        for _ in 0..threads.min(cap) {
-            sc.spawn(worker);
+        let _alarm = Alarm::new(&shared, &cv);
+        // The system may refuse a thread. The ones that started are enough, if there is one.
+        let started = (0..threads.min(cap))
+            .take_while(|_| std::thread::Builder::new().spawn_scoped(sc, worker).is_ok())
+            .count();
+        if started == 0 {
+            shared.lock().unwrap().fatal = Some("no thread could be started");
         }
         // This thread writes, so that the sink needn't be `Send`
-        let _alarm = Alarm(&shared, &cv);
         loop {
             let mut st = shared.lock().unwrap();
             let mut job = loop {

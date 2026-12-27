@@ -97,23 +97,19 @@ fn pass1(
     let over = AtomicBool::new(false);
     let slots: Vec<Mutex<&mut Option<Result<Chunk, Err>>>> =
         results.iter_mut().map(Mutex::new).collect();
-    std::thread::scope(|sc| {
-        for _ in 0..threads.min(n - first) {
-            sc.spawn(|| {
-                let mut p = Pass1::new(repairs.strict_codes);
-                // (chunks are taken in order, so all before the one that ended are taken too)
-                while !over.load(Ordering::Relaxed) {
-                    let k = next.fetch_add(1, Ordering::Relaxed);
-                    if k >= n {
-                        break;
-                    }
-                    let c = p.chunk(padded, s, k);
-                    if ends(&c) {
-                        over.store(true, Ordering::Relaxed);
-                    }
-                    **slots[k].lock().unwrap() = Some(c);
-                }
-            });
+    crate::on_threads(threads.min(n - first), || {
+        let mut p = Pass1::new(repairs.strict_codes);
+        // (chunks are taken in order, so all before the one that ended are taken too)
+        while !over.load(Ordering::Relaxed) {
+            let k = next.fetch_add(1, Ordering::Relaxed);
+            if k >= n {
+                break;
+            }
+            let c = p.chunk(padded, s, k);
+            if ends(&c) {
+                over.store(true, Ordering::Relaxed);
+            }
+            **slots[k].lock().unwrap() = Some(c);
         }
     });
 }
@@ -157,11 +153,11 @@ fn stretch(
         let mut cur = results[k]
             .take()
             .expect("pass 1 decodes every chunk it is asked for")?;
+        let mut j = k + 1;
         let next = loop {
             if cur.tok.finished {
                 break None;
             }
-            let mut j = k + 1;
             while j < n && s[j] < cur.tok.end_bitpos {
                 results[j] = None;
                 stats.fp_recoveries += 1;
@@ -231,20 +227,16 @@ fn stretch(
         let failed = AtomicBool::new(false);
         let count = jobs.len();
         let slots: Vec<_> = jobs.into_iter().zip(&mut crcs).map(Mutex::new).collect();
-        std::thread::scope(|sc| {
-            for _ in 0..threads.min(count) {
-                sc.spawn(|| loop {
-                    let m = next.fetch_add(1, Ordering::Relaxed);
-                    if m >= count || failed.load(Ordering::Relaxed) {
-                        break;
-                    }
-                    let mut slot = slots[m].lock().unwrap();
-                    let ((tok, (window, hist), dst), crc) = &mut *slot;
-                    **crc = replay_u8_fast_bce_direct_crc_stripe(tok, window, *hist, dst);
-                    if crc.is_err() {
-                        failed.store(true, Ordering::Relaxed);
-                    }
-                });
+        crate::on_threads(threads.min(count), || loop {
+            let m = next.fetch_add(1, Ordering::Relaxed);
+            if m >= count || failed.load(Ordering::Relaxed) {
+                break;
+            }
+            let mut slot = slots[m].lock().unwrap();
+            let ((tok, (window, hist), dst), crc) = &mut *slot;
+            **crc = replay_u8_fast_bce_direct_crc_stripe(tok, window, *hist, dst);
+            if crc.is_err() {
+                failed.store(true, Ordering::Relaxed);
             }
         });
     }

@@ -13,7 +13,7 @@ const STORED_BLOCK: usize = 65_535 + 5 + 8;
 /// A stretch this short is never split. BGZF's members, and zlib's of one block, are shorter.
 const UNSPLIT: usize = 128 << 10;
 /// How much longer each stretch of one member is than the last
-const GROWTH: usize = 16;
+const GROWTH: usize = 4;
 
 /// How far ahead the finder may look, so that a file of many members isn't searched to its end for
 /// each of them. A member is decoded in stretches. The first is as long as the last member suggests,
@@ -150,18 +150,14 @@ pub fn find_chunks(
         let slots: Vec<std::sync::Mutex<&mut Option<u64>>> =
             found.iter_mut().map(std::sync::Mutex::new).collect();
         let next = AtomicUsize::new(1);
-        std::thread::scope(|sc| {
-            for _ in 0..threads.min(n - 1) {
-                sc.spawn(|| {
-                    let mut dec = Decoder::default();
-                    loop {
-                        let k = next.fetch_add(1, Ordering::Relaxed);
-                        if k >= n {
-                            break;
-                        }
-                        **slots[k].lock().unwrap() = find(&mut dec, k);
-                    }
-                });
+        crate::on_threads(threads.min(n - 1), || {
+            let mut dec = Decoder::default();
+            loop {
+                let k = next.fetch_add(1, Ordering::Relaxed);
+                if k >= n {
+                    break;
+                }
+                **slots[k].lock().unwrap() = find(&mut dec, k);
             }
         });
     }

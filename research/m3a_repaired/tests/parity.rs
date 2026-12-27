@@ -954,6 +954,32 @@ fn a_sink_that_panics_ends_the_decode() {
     }
 }
 
+/// A decode called while its thread unwinds is not the one that panicked.
+#[test]
+fn a_decode_while_unwinding_is_sound() {
+    struct Late<'a>(&'a std::sync::Mutex<Option<Got>>, &'a [u8]);
+    impl Drop for Late<'_> {
+        fn drop(&mut self) {
+            let gz = member(self.1, 6);
+            let got = decode(ALL, false, &gz, 3, 16_384, &mut Scratch::default());
+            *self.0.lock().unwrap_or_else(|e| e.into_inner()) = Some(got);
+        }
+    }
+    watchdog();
+    let raw = text(&mut Rng(0x5eed_000d), 300_000);
+    let got = std::sync::Mutex::new(None);
+    let unwound = catch_unwind(AssertUnwindSafe(|| {
+        let _late = Late(&got, &raw);
+        panic!("on purpose");
+    }));
+    assert!(unwound.is_err());
+    let got = got.into_inner().unwrap_or_else(|e| e.into_inner());
+    assert!(
+        got == Some(Ok(raw)),
+        "the decode took the caller's panic for its own"
+    );
+}
+
 #[test]
 fn a_scratch_serves_fewer_threads_and_other_repairs() {
     watchdog();
