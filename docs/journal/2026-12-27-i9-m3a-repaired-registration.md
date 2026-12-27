@@ -34,8 +34,8 @@ So no cell has a stored-block or many-member file, and W5 and W6 are not control
 
 - **Chunks in `guard`** are those of #30: 1 MiB, 256 KiB for `binary`, 64 KiB for `source`; 1 MiB for `heldout-docs`.
 - **`source-32` and `binary-32`** (6.6 and 14.7 MB compressed) stand for source and binary archives in `chunk`. #30's own
-  are 0.4 and 4.9 MB. The smaller of the two sets the 6 MiB floor, so every kind of file a new chunk would change has
-  a cell. They are W5's pinned corpora. Both can only stop a PASS.
+  are 0.4 and 4.9 MB. The smaller of the two sets the 6 MiB floor, so each of the policy's kinds that a new chunk
+  would change has a cell. All are `gzip -6`: other levels are not measured. They are W5's pinned corpora. Both can only stop a PASS.
 - **Smaller files are left at 1 MiB, unmeasured.** On the VM 256 KiB took 27% less time on 16 MiB of Wikidata, and 40 to 60%
   more on `source`.
 - **There is no `chunk` decision at 4 threads.** Streaming keeps 1 MiB there. W6's figures below predict a LOSS, by a
@@ -99,7 +99,7 @@ this run approves it. By the third review's simulation:
 | 1% | | 36 to 59% / 74% | 95% / 100% |
 | 2% | | about 0 / 1% | 6% / 91% |
 
-So a STOP most likely means a cost of 1 to 2%, not a failed run.
+So a STOP most likely means a real cost: about 1.5 to 3% in fresh output, and 2 to 3% in streaming.
 
 **Nothing is re-run,** a flagged Wikidata loss included, though §2 would allow one. That is deliberate: each such
 outcome below has an action.
@@ -117,8 +117,8 @@ outcome below has an action.
 
 - **If they differ:** `chunk10` alone sets 256 KiB for 10 to 19 threads, and `chunk20` alone for 20 or more. Under 10, and for
   smaller files, streaming keeps 1 MiB.
-- **What `guard` covers in streaming** is Wikidata and `heldout-docs` in 1 MiB, and `binary` in 256 KiB. `source`, and at 4
-  threads every other file, rest on the crate's instruction counts and tests.
+- **What `guard` covers in streaming** is Wikidata and `heldout-docs` in 1 MiB, and `binary` in 256 KiB. `source`,
+  `source-32`, `binary` and `binary-32` in 1 MiB, and at 4 threads every file but Wikidata, rest on the crate's instruction counts and tests.
 - **Adoption itself** is a separate change to `src/`, which this run does not make.
 
 ## Budget
