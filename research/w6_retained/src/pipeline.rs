@@ -1,0 +1,1712 @@
+//! The retained high-thread streaming pipeline: W6's `w6_stream_ht`, with the caller's chunks.
+//!
+//! - **Ring:** each worker's 16-bit ring is exactly 192 KiB, so it stays in a 256 KiB L2 cache.
+//! - **Wakeups:** workers and the writer wait on separate condition variables, and a state change
+//!   wakes as many workers as there is work for. No more workers start than there are chunks.
+//! - **Stored blocks:** chunk starts come from `swar_finder`, stored blocks first.
+//! - **Chunk 0** is decoded on the calling thread straight to the sink, with no tokens and no copy.
+//!
+//! Cut from `research/w6_candidate/src/pipeline.rs` at `08209bd1`: the persistent pool, the cache
+//! affinity, the adaptive chunks and the older settings are gone, and nothing else is changed.
+
+use std::collections::{BTreeMap, VecDeque};
+use std::io::Write;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Condvar, Mutex};
+use std::time::Instant;
+
+use crate::fast_tables::Err;
+use crate::swar_finder::{
+    find_block_swar, find_chunks_swar, find_chunks_swar_after, scan_member_header_range,
+};
+use crate::tokens::{
+    replay_prefix_bce_crc_stripe, resolve_phi_valid, RingLinear, TokenDecoder,
+    TokenStream, WINDOW,
+};
+use upigz_integration_candidate::fast_bce::Decoder as HeaderDecoder;
+use upigz_integration_candidate::m3a::finder::IN_PAD;
+use upigz_w5_candidate::lowthread::direct_1t::{DirectDecoder, DirectOutcome, ROLL_CAP};
+use upigz_w5_candidate::repairs::repaired_finder::{global_lut16_nib, ChunkPlan, FinderConfig};
+use upigz_w5_candidate::repairs::repaired_gzip::{
+    parse_header_bounded, verify_deflate_end_bounded, verify_trailer_bounded,
+};
+
+#[derive(Default, Clone, Debug)]
+pub struct RunStats {
+    pub members: usize,
+    pub chunks_found: usize,
+    pub chunks_kept: usize,
+    pub fp_recoveries: usize,
+    pub extinct_chunks: usize,
+    pub extinct_by_stored: usize,
+    pub direct_c0_chunks: usize,
+    pub cv_waits: u64,
+    pub cv_wakes: u64,
+    pub notify_all_calls: u64,
+    pub spawned_workers_max: usize,
+    pub finder_us: u64,
+    pub c0_us: u64,
+    pub worker_max_us: u64,
+    pub worker_mean_us: u64,
+    pub skew_ratio: f64,
+    pub out_bytes: u64,
+    pub prefix_bytes: u64,
+    pub tail_bytes: u64,
+    pub tok_bytes: u64,
+    pub crc32_last: u32,
+    pub cap: usize,
+}
+
+#[inline(always)]
+fn combine_prefix_tail_crc(prefix_crc: u32, prefix_len: usize, tail_crc: u32, tail_len: usize) -> u32 {
+    if tail_len == 0 {
+        return prefix_crc;
+    }
+    if prefix_len == 0 {
+        return tail_crc;
+    }
+    let mut h = crc32fast::Hasher::new_with_initial_len(prefix_crc, prefix_len as u64);
+    let rhs = crc32fast::Hasher::new_with_initial_len(tail_crc, tail_len as u64);
+    h.combine(&rhs);
+    h.finalize()
+}
+
+struct TokenSlot {
+    dec: TokenDecoder,
+    tok: TokenStream,
+    ring: RingLinear,
+    phi: Box<[u16; WINDOW]>,
+}
+
+impl TokenSlot {
+    fn new() -> Self {
+        Self {
+            dec: TokenDecoder::default(),
+            tok: TokenStream::default(),
+            ring: RingLinear::new(),
+            phi: vec![0u16; WINDOW].try_into().unwrap(),
+        }
+    }
+}
+
+#[derive(Default)]
+pub struct StreamScratch {
+    free_tok_pool: Vec<TokenSlot>,
+    free_out_pool: Vec<Vec<u8>>,
+    free_tail_pool: Vec<Vec<u8>>,
+    c0_dec: Option<DirectDecoder>,
+    c0_roll: Vec<u8>,
+}
+
+struct PendingCommit {
+    start_bp: u64,
+    stop_bp: u64,
+    done: Option<Result<TokenSlot, Err>>,
+}
+
+struct ReplayJob {
+    seq: u64,
+    slot: TokenSlot,
+    window: Box<[u8; WINDOW]>,
+    hist_len: usize,
+}
+
+struct WriteJob {
+    out_buf: Vec<u8>,
+    has_out_buf: bool,
+    prefix_len: usize,
+    tail_buf: Vec<u8>,
+    tail_len: usize,
+    crc: u32,
+}
+
+struct StreamState {
+    starts: Vec<u64>,
+    provisional_body_end: usize,
+    bounded_by_candidate: bool,
+    next_header_candidate: Option<usize>,
+    chunks_found: usize,
+    extending_plan: bool,
+    c0_active: bool,
+    next_p1_idx: usize,
+    member_done_dispatch: bool,
+    commit_queue: VecDeque<PendingCommit>,
+    continuing_front: bool,
+    next_seq: u64,
+    prev_win: Box<[u8; WINDOW]>,
+    next_win: Box<[u8; WINDOW]>,
+    cur_hist: usize,
+    replay_queue: VecDeque<ReplayJob>,
+    write_map: BTreeMap<u64, WriteJob>,
+    next_write_seq: u64,
+    writing: bool,
+    free_tok_pool: Vec<TokenSlot>,
+    free_out_pool: Vec<Vec<u8>>,
+    free_tail_pool: Vec<Vec<u8>>,
+    member_crc: crc32fast::Hasher,
+    member_out_bytes: u64,
+    member_prefix_bytes: u64,
+    member_tail_bytes: u64,
+    member_end_bitpos: Option<u64>,
+    member_finished: bool,
+    fatal: Option<Err>,
+    chunks_kept: usize,
+    fp_recoveries: usize,
+    extinct_chunks: usize,
+    extinct_by_stored: usize,
+    direct_c0_chunks: usize,
+    tok_bytes: u64,
+    // Synchronization telemetry
+    idle_workers: usize,
+    writer_waiting: bool,
+    cv_waits: u64,
+    cv_wakes: u64,
+    notify_all_calls: u64,
+    worker_us: Vec<u64>,
+}
+
+enum PipeItem {
+    Write(WriteJob),
+    ContinueFront(TokenSlot, u64),
+    ExtendPlan(usize, usize),
+    Replay(ReplayJob, Vec<u8>),
+    StartP1(u64, u64, TokenSlot),
+    Done,
+}
+
+enum DrainAction {
+    None,
+    ContinueFront(TokenSlot, u64),
+    ExtendPlan(usize, usize),
+}
+
+#[inline(always)]
+pub(crate) fn chunk_stop_bp(starts: &[u64], idx: usize, provisional_body_end: usize, bounded_by_candidate: bool) -> u64 {
+    let n = starts.len() - 1;
+    if idx + 1 < n {
+        starts[idx + 1]
+    } else if bounded_by_candidate {
+        (provisional_body_end as u64) * 8
+    } else {
+        u64::MAX
+    }
+}
+
+pub(crate) fn append_chunk_plan(
+    starts: &mut Vec<u64>,
+    provisional_body_end: &mut usize,
+    bounded_by_candidate: &mut bool,
+    next_header_candidate: &mut Option<usize>,
+    next_plan: ChunkPlan,
+) -> usize {
+    let sentinel = starts.pop();
+    debug_assert_eq!(sentinel, Some(u64::MAX));
+    let last_existing = starts.last().copied().unwrap_or(0);
+    let mut added = 0usize;
+    for &bp in next_plan.starts.iter().skip(1) {
+        if bp == u64::MAX {
+            break;
+        }
+        if bp > last_existing && bp > starts.last().copied().unwrap_or(0) {
+            starts.push(bp);
+            added += 1;
+        }
+    }
+    starts.push(u64::MAX);
+    *provisional_body_end = next_plan.provisional_body_end;
+    *bounded_by_candidate = next_plan.bounded_by_candidate;
+    *next_header_candidate = next_plan.next_header_candidate;
+    added
+}
+
+#[inline(always)]
+fn pipe_all_done(st: &StreamState, cap: usize) -> bool {
+    !st.c0_active
+        && st.member_finished
+        && !st.extending_plan
+        && st.commit_queue.is_empty()
+        && st.replay_queue.is_empty()
+        && st.write_map.is_empty()
+        && !st.writing
+        && st.next_write_seq == st.next_seq
+        && st.free_tok_pool.len() == cap
+        && st.free_out_pool.len() == cap
+}
+
+#[inline]
+fn count_runnable_worker_tasks(st: &StreamState, cap: usize) -> usize {
+    let mut avail_replay = 0usize;
+    let out_avail = st.free_out_pool.len();
+    if out_avail > 0 {
+        for r in &st.replay_queue {
+            if r.seq < st.next_write_seq + cap as u64 {
+                avail_replay += 1;
+                if avail_replay >= out_avail {
+                    break;
+                }
+            }
+        }
+    }
+    let n_cur = st.starts.len() - 1;
+    let avail_p1 = if !st.member_done_dispatch && st.next_p1_idx < n_cur {
+        (n_cur - st.next_p1_idx).min(st.free_tok_pool.len())
+    } else {
+        0
+    };
+    avail_replay + avail_p1
+}
+
+#[inline]
+fn signal_state_change(
+    st: &mut StreamState,
+    cap: usize,
+    worker_cv: &Condvar,
+    writer_cv: &Condvar,
+) {
+    if st.fatal.is_some() || pipe_all_done(st, cap) {
+        worker_cv.notify_all();
+        writer_cv.notify_one();
+        st.notify_all_calls += 1;
+        st.cv_wakes += st.idle_workers as u64 + u64::from(st.writer_waiting);
+        return;
+    }
+    // Compute runnable worker tasks before waking writer_cv so core 0 steals overflow work.
+    let mut need = count_runnable_worker_tasks(st, cap);
+    if need == 0 && !st.c0_active {
+        if let Some(front) = st.commit_queue.front() {
+            if !st.continuing_front && !st.extending_plan && front.done.is_some() {
+                need = 1;
+            }
+        }
+    }
+    // Wake writer if the exact next ordered write is ready OR runnable work exceeds idle workers.
+    if st.writer_waiting
+        && !st.writing
+        && (st.write_map.contains_key(&st.next_write_seq) || need > st.idle_workers)
+    {
+        writer_cv.notify_one();
+        st.cv_wakes += 1;
+    }
+    // Wake only as many idle workers as there is runnable work.
+    if st.idle_workers > 0 {
+        let wakes = need.min(st.idle_workers);
+        for _ in 0..wakes {
+            worker_cv.notify_one();
+        }
+        st.cv_wakes += wakes as u64;
+    }
+}
+
+fn drain_commits(st: &mut StreamState) -> DrainAction {
+    if st.c0_active {
+        return DrainAction::None;
+    }
+    while let Some(front) = st.commit_queue.front() {
+        if st.continuing_front || st.extending_plan || front.done.is_none() {
+            break;
+        }
+        let mut entry = st.commit_queue.pop_front().unwrap();
+        let mut slot = match entry.done.take().unwrap() {
+            Ok(sl) => sl,
+            Err(e) => {
+                st.fatal = Some(e);
+                return DrainAction::None;
+            }
+        };
+        let end_bp = slot.tok.end_bitpos;
+        if slot.tok.finished {
+            st.member_done_dispatch = true;
+            st.member_end_bitpos = Some(end_bp);
+            while let Some(mut later) = st.commit_queue.pop_front() {
+                if let Some(Ok(sl)) = later.done.take() {
+                    st.free_tok_pool.push(sl);
+                }
+            }
+            if !slot.tok.extinct {
+                slot.tok.finalize_cmds();
+            } else {
+                st.extinct_chunks += 1;
+                if slot.tok.extinct_by_stored {
+                    st.extinct_by_stored += 1;
+                }
+            }
+            st.tok_bytes += slot.tok.tok_bytes() as u64;
+            st.member_prefix_bytes += slot.tok.prefix_len as u64;
+            st.member_tail_bytes += slot.tok.tail_len as u64;
+            let win = st.prev_win.clone();
+            let hist = st.cur_hist;
+            let seq = st.next_seq;
+            st.next_seq += 1;
+            st.chunks_kept += 1;
+            st.replay_queue.push_back(ReplayJob {
+                seq,
+                slot,
+                window: win,
+                hist_len: hist,
+            });
+            st.member_finished = true;
+            break;
+        }
+
+        while let Some(next_q) = st.commit_queue.front() {
+            if next_q.start_bp < end_bp {
+                let mut skipped = st.commit_queue.pop_front().unwrap();
+                if let Some(Ok(sl)) = skipped.done.take() {
+                    st.free_tok_pool.push(sl);
+                }
+                st.fp_recoveries += 1;
+            } else {
+                break;
+            }
+        }
+        let n = st.starts.len() - 1;
+        while st.next_p1_idx < n && st.starts[st.next_p1_idx] < end_bp {
+            st.next_p1_idx += 1;
+            st.fp_recoveries += 1;
+        }
+        let next_bp = if let Some(next_q) = st.commit_queue.front() {
+            next_q.start_bp
+        } else if st.next_p1_idx < n {
+            st.starts[st.next_p1_idx]
+        } else {
+            u64::MAX
+        };
+        if next_bp == u64::MAX && st.bounded_by_candidate {
+            let resume_byte = st.provisional_body_end.max((end_bp / 8) as usize);
+            let skip_cand_upto = st
+                .next_header_candidate
+                .map(|c| c.saturating_add(1))
+                .unwrap_or(0)
+                .max(resume_byte.saturating_add(8));
+            entry.done = Some(Ok(slot));
+            st.commit_queue.push_front(entry);
+            st.extending_plan = true;
+            return DrainAction::ExtendPlan(resume_byte, skip_cand_upto);
+        }
+        if end_bp == next_bp {
+            if !slot.tok.extinct {
+                slot.tok.finalize_cmds();
+            } else {
+                st.extinct_chunks += 1;
+                if slot.tok.extinct_by_stored {
+                    st.extinct_by_stored += 1;
+                }
+            }
+            st.tok_bytes += slot.tok.tok_bytes() as u64;
+            st.member_prefix_bytes += slot.tok.prefix_len as u64;
+            st.member_tail_bytes += slot.tok.tail_len as u64;
+            let win = st.prev_win.clone();
+            let hist = st.cur_hist;
+            let new_hist = if slot.tok.extinct {
+                let end = WINDOW + slot.tok.tail_len;
+                st.next_win
+                    .copy_from_slice(&slot.tok.tail_buf[end - WINDOW..end]);
+                (st.cur_hist + slot.tok.out_len).min(WINDOW)
+            } else {
+                resolve_phi_valid(
+                    &slot.phi,
+                    &st.prev_win,
+                    st.cur_hist,
+                    slot.tok.out_len,
+                    &mut st.next_win,
+                )
+            };
+            std::mem::swap(&mut st.prev_win, &mut st.next_win);
+            st.cur_hist = new_hist;
+            let seq = st.next_seq;
+            st.next_seq += 1;
+            st.chunks_kept += 1;
+            st.replay_queue.push_back(ReplayJob {
+                seq,
+                slot,
+                window: win,
+                hist_len: hist,
+            });
+        } else {
+            entry.stop_bp = next_bp;
+            entry.done = None;
+            st.commit_queue.push_front(entry);
+            st.continuing_front = true;
+            return DrainAction::ContinueFront(slot, next_bp);
+        }
+    }
+    DrainAction::None
+}
+
+#[inline]
+fn take_next_p1(st: &mut StreamState) -> Option<PipeItem> {
+    let n_cur = st.starts.len() - 1;
+    if !st.member_done_dispatch && st.next_p1_idx < n_cur {
+        if let Some(mut slot) = st.free_tok_pool.pop() {
+            let idx = st.next_p1_idx;
+            st.next_p1_idx += 1;
+            if slot.tok.tail_buf.is_empty() {
+                if let Some(tb) = st.free_tail_pool.pop() {
+                    slot.tok.tail_buf = tb;
+                }
+            }
+            let start_bp = st.starts[idx];
+            let stop_bp = chunk_stop_bp(
+                &st.starts,
+                idx,
+                st.provisional_body_end,
+                st.bounded_by_candidate,
+            );
+            if st.next_p1_idx >= n_cur {
+                st.member_done_dispatch = true;
+            }
+            st.commit_queue.push_back(PendingCommit {
+                start_bp,
+                stop_bp,
+                done: None,
+            });
+            return Some(PipeItem::StartP1(start_bp, stop_bp, slot));
+        }
+    }
+    None
+}
+
+#[inline]
+fn take_next_replay(st: &mut StreamState, cap: usize) -> Option<PipeItem> {
+    if let Some(front_r) = st.replay_queue.front() {
+        if front_r.seq < st.next_write_seq + cap as u64 {
+            if let Some(out_buf) = st.free_out_pool.pop() {
+                let rjob = st.replay_queue.pop_front().unwrap();
+                return Some(PipeItem::Replay(rjob, out_buf));
+            }
+        }
+    }
+    None
+}
+
+/// The retained finder's settings: stored blocks first, and no dynamic search before them.
+pub(crate) const FINDER: FinderConfig = FinderConfig {
+    dyn_budget_bytes: 0,
+    stored_probe_bytes: 65_544,
+    member_aware: true,
+};
+
+#[allow(clippy::too_many_arguments)]
+fn run_replay_item(mut rjob: ReplayJob, mut out_buf: Vec<u8>) -> (TokenSlot, Vec<u8>, usize, Vec<u8>, usize, Result<u32, Err>) {
+    let prefix_len = rjob.slot.tok.prefix_len;
+    if out_buf.len() < prefix_len {
+        out_buf.resize(prefix_len, 0);
+    }
+    let r = replay_prefix_bce_crc_stripe::<true, true>(
+        &rjob.slot.tok,
+        &rjob.window,
+        rjob.hist_len,
+        &mut out_buf[..prefix_len],
+    );
+    let (tail_buf, tail_len, final_r) = match r {
+        Ok(prefix_crc) => {
+            if rjob.slot.tok.extinct {
+                let tl = rjob.slot.tok.tail_len;
+                let tail_crc = rjob.slot.tok.finalize_tail_crc();
+                let tb = if tl > 0 {
+                    std::mem::take(&mut rjob.slot.tok.tail_buf)
+                } else {
+                    Vec::new()
+                };
+                let crc = combine_prefix_tail_crc(prefix_crc, prefix_len, tail_crc, tl);
+                (tb, tl, Ok(crc))
+            } else {
+                (Vec::new(), 0, Ok(prefix_crc))
+            }
+        }
+        Err(e) => (Vec::new(), 0, Err(e)),
+    };
+    (rjob.slot, out_buf, prefix_len, tail_buf, tail_len, final_r)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn worker_loop_body(
+    padded: &[u8],
+    data_len: usize,
+    body_end: usize,
+    chunk_bytes: usize,
+    threads: usize,
+    cap: usize,
+    shared: &Mutex<StreamState>,
+    worker_cv: &Condvar,
+    writer_cv: &Condvar,
+) {
+    loop {
+        let item = {
+            let mut st = shared.lock().unwrap();
+            loop {
+                if st.fatal.is_some() {
+                    break PipeItem::Done;
+                }
+                let q_before = (st.next_seq, st.member_finished, st.fatal.is_some());
+                match drain_commits(&mut st) {
+                    DrainAction::ContinueFront(slot, stop_bp) => {
+                        signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                        break PipeItem::ContinueFront(slot, stop_bp);
+                    }
+                    DrainAction::ExtendPlan(resume_byte, skip_cand_upto) => {
+                        signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                        break PipeItem::ExtendPlan(resume_byte, skip_cand_upto);
+                    }
+                    DrainAction::None => {}
+                }
+                if q_before != (st.next_seq, st.member_finished, st.fatal.is_some()) {
+                    signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                }
+                if st.fatal.is_some() {
+                    signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                    break PipeItem::Done;
+                }
+                if let Some(it) = take_next_replay(&mut st, cap) {
+                    break it;
+                }
+                if let Some(it) = take_next_p1(&mut st) {
+                    break it;
+                }
+                if pipe_all_done(&st, cap) {
+                    break PipeItem::Done;
+                }
+                st.idle_workers += 1;
+                st.cv_waits += 1;
+                st = worker_cv.wait(st).unwrap();
+                st.idle_workers -= 1;
+            }
+        };
+
+        match item {
+            PipeItem::Done => break,
+            PipeItem::Write(_) => unreachable!("Write handled on calling thread"),
+            PipeItem::ExtendPlan(resume_byte, skip_cand_upto) => {
+                let next_plan = find_chunks_swar_after(
+                    padded, resume_byte, skip_cand_upto, data_len, chunk_bytes, threads, FINDER,
+                );
+                let mut st = shared.lock().unwrap();
+                if st.fatal.is_none() {
+                    let st_ref = &mut *st;
+                    let added = append_chunk_plan(
+                        &mut st_ref.starts,
+                        &mut st_ref.provisional_body_end,
+                        &mut st_ref.bounded_by_candidate,
+                        &mut st_ref.next_header_candidate,
+                        next_plan,
+                    );
+                    st.chunks_found += added;
+                    let n = st.starts.len() - 1;
+                    if !st.member_finished && st.next_p1_idx < n {
+                        st.member_done_dispatch = false;
+                    }
+                }
+                st.extending_plan = false;
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+            }
+            PipeItem::ContinueFront(mut slot, stop_bp) => {
+                let prev_bp = slot.tok.end_bitpos;
+                let r = slot.dec.run_continue::<true, true, false>(
+                    padded,
+                    body_end,
+                    stop_bp,
+                    &mut slot.tok,
+                    &mut slot.ring,
+                    &mut slot.phi,
+                );
+                let mut st = shared.lock().unwrap();
+                st.continuing_front = false;
+                match r {
+                    Ok(()) => {
+                        if !slot.tok.finished && slot.tok.end_bitpos <= prev_bp {
+                            st.fatal = Some("chunk chaining made no progress");
+                            st.free_tok_pool.push(slot);
+                        } else if let Some(front) = st.commit_queue.front_mut() {
+                            front.done = Some(Ok(slot));
+                        } else {
+                            st.free_tok_pool.push(slot);
+                        }
+                    }
+                    Err(e) => {
+                        st.fatal = Some(e);
+                        st.free_tok_pool.push(slot);
+                    }
+                }
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+            }
+            PipeItem::Replay(rjob, out_buf) => {
+                let seq = rjob.seq;
+                let (slot, mut out_buf, prefix_len, tail_buf, tail_len, final_r) =
+                    run_replay_item(rjob, out_buf);
+                let mut st = shared.lock().unwrap();
+                st.free_tok_pool.push(slot);
+                match final_r {
+                    Ok(crc) => {
+                        st.write_map.insert(
+                            seq,
+                            WriteJob {
+                                out_buf,
+                                has_out_buf: true,
+                                prefix_len,
+                                tail_buf,
+                                tail_len,
+                                crc,
+                            },
+                        );
+                    }
+                    Err(e) => {
+                        st.fatal = Some(e);
+                        out_buf.clear();
+                        st.free_out_pool.push(out_buf);
+                        if !tail_buf.is_empty() {
+                            st.free_tail_pool.push(tail_buf);
+                        }
+                    }
+                }
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+            }
+            PipeItem::StartP1(start_bp, stop_bp, mut slot) => {
+                let r = slot.dec.run_start::<true, true, false>(
+                    padded,
+                    body_end,
+                    start_bp,
+                    stop_bp,
+                    &mut slot.tok,
+                    &mut slot.ring,
+                    &mut slot.phi,
+                );
+                let mut st = shared.lock().unwrap();
+                if let Some(entry) = st
+                    .commit_queue
+                    .iter_mut()
+                    .find(|e| e.start_bp == start_bp && e.done.is_none())
+                {
+                    match r {
+                        Ok(()) => {
+                            entry.done = Some(Ok(slot));
+                        }
+                        Err(e) => {
+                            entry.done = Some(Err(e));
+                            st.free_tok_pool.push(slot);
+                        }
+                    }
+                } else {
+                    st.free_tok_pool.push(slot);
+                }
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+            }
+        }
+    }
+}
+
+/// Fused finder state shared across workers inside the single `std::thread::scope`.
+struct FusedFinderState {
+    first_scan_done: bool,
+    bounded_by_candidate: bool,
+    next_header_candidate: Option<usize>,
+    found_min_header: AtomicUsize,
+    header_stripes: usize,
+    header_next: AtomicUsize,
+    header_rem: AtomicUsize,
+    scan_start: usize,
+    scan_end: usize,
+    block_next: AtomicUsize,
+    block_rem: AtomicUsize,
+    block_found: Mutex<Vec<Option<u64>>>,
+    plan_ready: Mutex<(bool, usize)>, // (ready, active_workers_allowed)
+    plan_cv: Condvar,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn calling_thread_c0<W: Write>(
+    c0_dec: &mut DirectDecoder,
+    c0_roll: &mut Vec<u8>,
+    padded: &[u8],
+    body: usize,
+    data_len: usize,
+    body_end: usize,
+    chunk_bytes: usize,
+    threads: usize,
+    cap: usize,
+    sink: &mut W,
+    shared: &Mutex<StreamState>,
+    worker_cv: &Condvar,
+    writer_cv: &Condvar,
+) {
+    let mut cur_bp = body as u64 * 8;
+    let mut cur_win: Box<[u8; WINDOW]> = vec![0u8; WINDOW].try_into().unwrap();
+    let mut win_out: Box<[u8; WINDOW]> = vec![0u8; WINDOW].try_into().unwrap();
+    let mut cur_hist = 0usize;
+    let mut hist_out = 0usize;
+    let mut c0_crc = crc32fast::Hasher::new();
+    let mut c0_out = 0u64;
+
+    loop {
+        let next_stop = {
+            let mut st = shared.lock().unwrap();
+            if st.fatal.is_some() {
+                st.c0_active = false;
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                return;
+            }
+            while let Some(next_q) = st.commit_queue.front() {
+                if next_q.start_bp < cur_bp {
+                    let mut skipped = st.commit_queue.pop_front().unwrap();
+                    if let Some(Ok(sl)) = skipped.done.take() {
+                        st.free_tok_pool.push(sl);
+                    }
+                    st.fp_recoveries += 1;
+                } else {
+                    break;
+                }
+            }
+            let n = st.starts.len() - 1;
+            while st.next_p1_idx < n && st.starts[st.next_p1_idx] < cur_bp {
+                st.next_p1_idx += 1;
+                st.fp_recoveries += 1;
+            }
+            let next_bp = if let Some(next_q) = st.commit_queue.front() {
+                next_q.start_bp
+            } else if st.next_p1_idx < n {
+                st.starts[st.next_p1_idx]
+            } else {
+                u64::MAX
+            };
+            if cur_bp > (body as u64 * 8) && cur_bp == next_bp {
+                st.c0_active = false;
+                std::mem::swap(&mut st.prev_win, &mut cur_win);
+                st.cur_hist = cur_hist;
+                st.member_crc.combine(&c0_crc);
+                st.member_out_bytes += c0_out;
+                st.member_tail_bytes += c0_out;
+                st.direct_c0_chunks += 1;
+                st.extinct_chunks += 1;
+                st.chunks_kept += 1;
+                st.next_seq = 1;
+                st.next_write_seq = 1;
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                return;
+            }
+            if next_bp < u64::MAX {
+                next_bp
+            } else if st.bounded_by_candidate && (st.provisional_body_end as u64) * 8 > cur_bp {
+                (st.provisional_body_end as u64) * 8
+            } else {
+                u64::MAX
+            }
+        };
+        let stop_opt = if next_stop < u64::MAX { Some(next_stop) } else { None };
+        let res = c0_dec.decode_stream_direct(
+            padded,
+            body_end,
+            cur_bp,
+            stop_opt,
+            c0_roll,
+            &cur_win,
+            cur_hist,
+            &mut win_out,
+            &mut hist_out,
+            sink,
+            None,
+        );
+        match res {
+            Ok(DirectOutcome::HitSplit { .. }) => unreachable!("no SplitHook supplied"),
+            Err(e) => {
+                let mut st = shared.lock().unwrap();
+                st.c0_active = false;
+                st.fatal = Some(e);
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                return;
+            }
+            Ok(DirectOutcome::Eof { out_len, end_bp, crc32, .. }) => {
+                let ch = crc32fast::Hasher::new_with_initial_len(crc32, out_len as u64);
+                c0_crc.combine(&ch);
+                c0_out += out_len as u64;
+                let mut st = shared.lock().unwrap();
+                st.c0_active = false;
+                st.member_done_dispatch = true;
+                st.member_finished = true;
+                st.member_end_bitpos = Some(end_bp);
+                while let Some(mut later) = st.commit_queue.pop_front() {
+                    if let Some(Ok(sl)) = later.done.take() {
+                        st.free_tok_pool.push(sl);
+                    }
+                }
+                st.member_crc.combine(&c0_crc);
+                st.member_out_bytes += c0_out;
+                st.member_tail_bytes += c0_out;
+                st.direct_c0_chunks += 1;
+                st.extinct_chunks += 1;
+                st.chunks_kept += 1;
+                st.next_seq = 1;
+                st.next_write_seq = 1;
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                return;
+            }
+            Ok(DirectOutcome::Stopped { out_len, end_bp, crc32 }) => {
+                let ch = crc32fast::Hasher::new_with_initial_len(crc32, out_len as u64);
+                c0_crc.combine(&ch);
+                c0_out += out_len as u64;
+                std::mem::swap(&mut cur_win, &mut win_out);
+                cur_hist = hist_out;
+                cur_bp = end_bp;
+
+                let extend_info = {
+                    let mut st = shared.lock().unwrap();
+                    if st.fatal.is_some() {
+                        st.c0_active = false;
+                        signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                        return;
+                    }
+                    while let Some(next_q) = st.commit_queue.front() {
+                        if next_q.start_bp < end_bp {
+                            let mut skipped = st.commit_queue.pop_front().unwrap();
+                            if let Some(Ok(sl)) = skipped.done.take() {
+                                st.free_tok_pool.push(sl);
+                            }
+                            st.fp_recoveries += 1;
+                        } else {
+                            break;
+                        }
+                    }
+                    let n = st.starts.len() - 1;
+                    while st.next_p1_idx < n && st.starts[st.next_p1_idx] < end_bp {
+                        st.next_p1_idx += 1;
+                        st.fp_recoveries += 1;
+                    }
+                    let next_bp = if let Some(next_q) = st.commit_queue.front() {
+                        next_q.start_bp
+                    } else if st.next_p1_idx < n {
+                        st.starts[st.next_p1_idx]
+                    } else {
+                        u64::MAX
+                    };
+                    if end_bp == next_bp {
+                        st.c0_active = false;
+                        std::mem::swap(&mut st.prev_win, &mut cur_win);
+                        st.cur_hist = cur_hist;
+                        st.member_crc.combine(&c0_crc);
+                        st.member_out_bytes += c0_out;
+                        st.member_tail_bytes += c0_out;
+                        st.direct_c0_chunks += 1;
+                        st.extinct_chunks += 1;
+                        st.chunks_kept += 1;
+                        st.next_seq = 1;
+                        st.next_write_seq = 1;
+                        signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                        return;
+                    } else if next_bp == u64::MAX && st.bounded_by_candidate {
+                        let resume_byte = st.provisional_body_end.max((end_bp / 8) as usize);
+                        let skip_cand_upto = st
+                            .next_header_candidate
+                            .map(|c| c.saturating_add(1))
+                            .unwrap_or(0)
+                            .max(resume_byte.saturating_add(8));
+                        Some((resume_byte, skip_cand_upto))
+                    } else {
+                        None
+                    }
+                };
+                if let Some((resume_byte, skip_cand_upto)) = extend_info {
+                    let next_plan = find_chunks_swar_after(
+                    padded, resume_byte, skip_cand_upto, data_len, chunk_bytes, threads, FINDER,
+                );
+                    let mut st = shared.lock().unwrap();
+                    let st_ref = &mut *st;
+                    let added = append_chunk_plan(
+                        &mut st_ref.starts,
+                        &mut st_ref.provisional_body_end,
+                        &mut st_ref.bounded_by_candidate,
+                        &mut st_ref.next_header_candidate,
+                        next_plan,
+                    );
+                    st.chunks_found += added;
+                    let n = st.starts.len() - 1;
+                    if !st.member_finished && st.next_p1_idx < n {
+                        st.member_done_dispatch = false;
+                    }
+                    signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                }
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn calling_thread_loop<W: Write>(
+    padded: &[u8],
+    data_len: usize,
+    body_end: usize,
+    chunk_bytes: usize,
+    threads: usize,
+    cap: usize,
+    sink: &mut W,
+    shared: &Mutex<StreamState>,
+    worker_cv: &Condvar,
+    writer_cv: &Condvar,
+) {
+    loop {
+        let item = {
+            let mut st = shared.lock().unwrap();
+            loop {
+                if st.fatal.is_some() {
+                    break PipeItem::Done;
+                }
+                let q_before = (st.next_seq, st.member_finished, st.fatal.is_some());
+                match drain_commits(&mut st) {
+                    DrainAction::ContinueFront(slot, stop_bp) => {
+                        signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                        break PipeItem::ContinueFront(slot, stop_bp);
+                    }
+                    DrainAction::ExtendPlan(resume_byte, skip_cand_upto) => {
+                        signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                        break PipeItem::ExtendPlan(resume_byte, skip_cand_upto);
+                    }
+                    DrainAction::None => {}
+                }
+                if q_before != (st.next_seq, st.member_finished, st.fatal.is_some()) {
+                    signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                }
+                if st.fatal.is_some() {
+                    signal_state_change(&mut st, cap, worker_cv, writer_cv);
+                    break PipeItem::Done;
+                }
+                if !st.writing {
+                    let seq = st.next_write_seq;
+                    if let Some(job) = st.write_map.remove(&seq) {
+                        st.writing = true;
+                        break PipeItem::Write(job);
+                    }
+                }
+                if let Some(it) = take_next_replay(&mut st, cap) {
+                    break it;
+                }
+                if let Some(it) = take_next_p1(&mut st) {
+                    break it;
+                }
+                if pipe_all_done(&st, cap) {
+                    break PipeItem::Done;
+                }
+                st.writer_waiting = true;
+                st.cv_waits += 1;
+                st = writer_cv.wait(st).unwrap();
+                st.writer_waiting = false;
+            }
+        };
+
+        match item {
+            PipeItem::Done => break,
+            PipeItem::Write(mut job) => {
+                let mut write_res = Ok(());
+                if job.prefix_len > 0 {
+                    write_res = sink.write_all(&job.out_buf[..job.prefix_len]);
+                }
+                if write_res.is_ok() && job.tail_len > 0 {
+                    write_res = sink.write_all(&job.tail_buf[WINDOW..WINDOW + job.tail_len]);
+                }
+                let mut st = shared.lock().unwrap();
+                st.writing = false;
+                if write_res.is_err() {
+                    st.fatal = Some("sink write failed");
+                } else {
+                    let total_chunk = (job.prefix_len + job.tail_len) as u64;
+                    let chunk_h = crc32fast::Hasher::new_with_initial_len(job.crc, total_chunk);
+                    st.member_crc.combine(&chunk_h);
+                    st.member_out_bytes += total_chunk;
+                    st.next_write_seq += 1;
+                }
+                if job.has_out_buf {
+                    job.out_buf.clear();
+                    st.free_out_pool.push(job.out_buf);
+                }
+                if !job.tail_buf.is_empty() {
+                    st.free_tail_pool.push(job.tail_buf);
+                }
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+            }
+            PipeItem::ExtendPlan(resume_byte, skip_cand_upto) => {
+                let next_plan = find_chunks_swar_after(
+                    padded, resume_byte, skip_cand_upto, data_len, chunk_bytes, threads, FINDER,
+                );
+                let mut st = shared.lock().unwrap();
+                if st.fatal.is_none() {
+                    let st_ref = &mut *st;
+                    let added = append_chunk_plan(
+                        &mut st_ref.starts,
+                        &mut st_ref.provisional_body_end,
+                        &mut st_ref.bounded_by_candidate,
+                        &mut st_ref.next_header_candidate,
+                        next_plan,
+                    );
+                    st.chunks_found += added;
+                    let n = st.starts.len() - 1;
+                    if !st.member_finished && st.next_p1_idx < n {
+                        st.member_done_dispatch = false;
+                    }
+                }
+                st.extending_plan = false;
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+            }
+            PipeItem::ContinueFront(mut slot, stop_bp) => {
+                let prev_bp = slot.tok.end_bitpos;
+                let r = slot.dec.run_continue::<true, true, false>(
+                    padded,
+                    body_end,
+                    stop_bp,
+                    &mut slot.tok,
+                    &mut slot.ring,
+                    &mut slot.phi,
+                );
+                let mut st = shared.lock().unwrap();
+                st.continuing_front = false;
+                match r {
+                    Ok(()) => {
+                        if !slot.tok.finished && slot.tok.end_bitpos <= prev_bp {
+                            st.fatal = Some("chunk chaining made no progress");
+                            st.free_tok_pool.push(slot);
+                        } else if let Some(front) = st.commit_queue.front_mut() {
+                            front.done = Some(Ok(slot));
+                        } else {
+                            st.free_tok_pool.push(slot);
+                        }
+                    }
+                    Err(e) => {
+                        st.fatal = Some(e);
+                        st.free_tok_pool.push(slot);
+                    }
+                }
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+            }
+            PipeItem::Replay(rjob, out_buf) => {
+                let seq = rjob.seq;
+                let (slot, mut out_buf, prefix_len, tail_buf, tail_len, final_r) =
+                    run_replay_item(rjob, out_buf);
+                let mut st = shared.lock().unwrap();
+                st.free_tok_pool.push(slot);
+                match final_r {
+                    Ok(crc) => {
+                        st.write_map.insert(
+                            seq,
+                            WriteJob {
+                                out_buf,
+                                has_out_buf: true,
+                                prefix_len,
+                                tail_buf,
+                                tail_len,
+                                crc,
+                            },
+                        );
+                    }
+                    Err(e) => {
+                        st.fatal = Some(e);
+                        out_buf.clear();
+                        st.free_out_pool.push(out_buf);
+                        if !tail_buf.is_empty() {
+                            st.free_tail_pool.push(tail_buf);
+                        }
+                    }
+                }
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+            }
+            PipeItem::StartP1(start_bp, stop_bp, mut slot) => {
+                let r = slot.dec.run_start::<true, true, false>(
+                    padded,
+                    body_end,
+                    start_bp,
+                    stop_bp,
+                    &mut slot.tok,
+                    &mut slot.ring,
+                    &mut slot.phi,
+                );
+                let mut st = shared.lock().unwrap();
+                if let Some(entry) = st
+                    .commit_queue
+                    .iter_mut()
+                    .find(|e| e.start_bp == start_bp && e.done.is_none())
+                {
+                    match r {
+                        Ok(()) => {
+                            entry.done = Some(Ok(slot));
+                        }
+                        Err(e) => {
+                            entry.done = Some(Err(e));
+                            st.free_tok_pool.push(slot);
+                        }
+                    }
+                } else {
+                    st.free_tok_pool.push(slot);
+                }
+                signal_state_change(&mut st, cap, worker_cv, writer_cv);
+            }
+        }
+    }
+}
+
+fn make_initial_stream_state(
+    starts: Vec<u64>,
+    provisional_body_end: usize,
+    bounded_by_candidate: bool,
+    next_header_candidate: Option<usize>,
+    c0_active: bool,
+    cap: usize,
+    free_tok_pool: Vec<TokenSlot>,
+    free_out_pool: Vec<Vec<u8>>,
+    free_tail_pool: Vec<Vec<u8>>,
+) -> StreamState {
+    let n_init = starts.len() - 1;
+    StreamState {
+        starts,
+        provisional_body_end,
+        bounded_by_candidate,
+        next_header_candidate,
+        chunks_found: n_init,
+        extending_plan: false,
+        c0_active,
+        next_p1_idx: if c0_active { 1 } else { 0 },
+        member_done_dispatch: if c0_active { n_init <= 1 } else { n_init == 0 },
+        commit_queue: VecDeque::with_capacity(cap),
+        continuing_front: false,
+        next_seq: 0,
+        prev_win: vec![0u8; WINDOW].try_into().unwrap(),
+        next_win: vec![0u8; WINDOW].try_into().unwrap(),
+        cur_hist: 0,
+        replay_queue: VecDeque::with_capacity(cap),
+        write_map: BTreeMap::new(),
+        next_write_seq: 0,
+        writing: false,
+        free_tok_pool,
+        free_out_pool,
+        free_tail_pool,
+        member_crc: crc32fast::Hasher::new(),
+        member_out_bytes: 0,
+        member_prefix_bytes: 0,
+        member_tail_bytes: 0,
+        member_end_bitpos: None,
+        member_finished: false,
+        fatal: None,
+        chunks_kept: 0,
+        fp_recoveries: 0,
+        extinct_chunks: 0,
+        extinct_by_stored: 0,
+        direct_c0_chunks: 0,
+        tok_bytes: 0,
+        idle_workers: 0,
+        writer_waiting: false,
+        cv_waits: 0,
+        cv_wakes: 0,
+        notify_all_calls: 0,
+        worker_us: Vec::new(),
+    }
+}
+
+/// The retained streaming decoder at `threads` threads, in chunks of the caller's size.
+#[allow(clippy::too_many_arguments)]
+pub fn decode_stream(
+    padded: &[u8],
+    data_len: usize,
+    threads: usize,
+    chunk_bytes: usize,
+    cap: usize,
+    mut sink: impl Write,
+    scratch: &mut StreamScratch,
+) -> Result<RunStats, Err> {
+    if data_len == 0 {
+        return Err("empty gzip input");
+    }
+    if padded.len() < data_len.saturating_add(IN_PAD) {
+        return Err("input missing padding");
+    }
+    let raw = &padded[..data_len];
+    let threads = threads.max(1);
+    let chunk_bytes = chunk_bytes.max(1);
+    let cap = cap.max(1);
+
+    let mut stats = RunStats {
+        cap,
+        ..RunStats::default()
+    };
+
+    while scratch.free_tok_pool.len() < cap {
+        scratch.free_tok_pool.push(TokenSlot::new());
+    }
+    while scratch.free_out_pool.len() < cap {
+        scratch.free_out_pool.push(Vec::new());
+    }
+    let mut free_tok_pool = std::mem::take(&mut scratch.free_tok_pool);
+    let mut free_out_pool = std::mem::take(&mut scratch.free_out_pool);
+    let mut free_tail_pool = std::mem::take(&mut scratch.free_tail_pool);
+    let mut extra_tok = free_tok_pool.split_off(cap);
+    let mut extra_out = free_out_pool.split_off(cap);
+
+    let mut worker_us_all: Vec<u64> = Vec::new();
+    let mut pos = 0usize;
+    while pos < data_len {
+        let body = parse_header_bounded(raw, pos, data_len)?;
+        if body + 8 > data_len {
+            return Err("truncated gzip trailer");
+        }
+        let body_end = data_len - 8;
+
+        // Branch 2: Single fused `std::thread::scope` per member (W6-M2).
+        if threads > 1 && body_end.saturating_sub(body) > chunk_bytes {
+            let t_f = Instant::now();
+            let first_scan_from = body.saturating_add(8);
+            let first_scan_end = body.saturating_add(8).saturating_add(chunk_bytes).min(data_len);
+            let mut dec0 = HeaderDecoder::default();
+            let (first_cand, first_end) = if first_scan_from < first_scan_end {
+                if let Some(c) = scan_member_header_range(
+                    &mut dec0,
+                    padded,
+                    data_len,
+                    first_scan_from,
+                    first_scan_end,
+                    None,
+                ) {
+                    (Some(c), c.saturating_sub(8))
+                } else {
+                    (None, body_end)
+                }
+            } else {
+                (None, body_end)
+            };
+
+            let n_max = ((first_end.saturating_sub(body)) + chunk_bytes - 1) / chunk_bytes;
+            let spawned_workers = threads.min(cap).min(n_max.max(1)).saturating_sub(1);
+            stats.spawned_workers_max = stats.spawned_workers_max.max(spawned_workers);
+
+            let scan_start = body.saturating_add(chunk_bytes).min(data_len);
+            let scan_end = data_len;
+            let stripe = 262_144usize;
+            let header_stripes = if first_cand.is_some() || scan_start >= scan_end {
+                0
+            } else {
+                ((scan_end - scan_start) + stripe - 1) / stripe
+            };
+            let fstate = FusedFinderState {
+                first_scan_done: first_cand.is_some(),
+                bounded_by_candidate: first_cand.is_some(),
+                next_header_candidate: first_cand,
+                found_min_header: AtomicUsize::new(first_cand.unwrap_or(usize::MAX)),
+                header_stripes,
+                header_next: AtomicUsize::new(0),
+                header_rem: AtomicUsize::new(spawned_workers),
+                scan_start,
+                scan_end,
+                block_next: AtomicUsize::new(1),
+                block_rem: AtomicUsize::new(0),
+                block_found: Mutex::new(Vec::new()),
+                plan_ready: Mutex::new((false, spawned_workers)),
+                plan_cv: Condvar::new(),
+            };
+            // Pre-build StreamState placeholder wrapped in Option? Even cleaner: initialize directly
+            // with dummy starts and swap in final plan once finder finishes (still single scope!).
+            let shared = Mutex::new(make_initial_stream_state(
+                vec![body as u64 * 8, u64::MAX],
+                first_end,
+                first_cand.is_some(),
+                first_cand,
+                true,
+                cap,
+                std::mem::take(&mut free_tok_pool),
+                std::mem::take(&mut free_out_pool),
+                std::mem::take(&mut free_tail_pool),
+            ));
+            let worker_cv = Condvar::new();
+            let writer_cv = Condvar::new();
+            let lut = global_lut16_nib();
+            let mut finder_us_member = 0u64;
+            let mut c0_us_member = 0u64;
+
+            // Step A: parallel header scan (unless first window already hit).
+            let need_header_phase = !fstate.first_scan_done && header_stripes > 0;
+            let phase = Mutex::new((if need_header_phase { 0u8 } else { 1u8 }, 1usize, first_end));
+            let phase_cv = Condvar::new();
+
+            std::thread::scope(|sc| {
+
+                if !need_header_phase {
+                    let n_eff = ((first_end.saturating_sub(body)) + chunk_bytes - 1) / chunk_bytes;
+                    let mut bf = fstate.block_found.lock().unwrap();
+                    bf.resize(n_eff.max(1), None);
+                    bf[0] = Some(body as u64 * 8);
+                    drop(bf);
+                    fstate.block_rem.store(n_eff.saturating_sub(1), Ordering::Release);
+                    *phase.lock().unwrap() = (1, n_eff, first_end);
+                }
+
+                for wid in 0..spawned_workers {
+                    let fstate_r = &fstate;
+                    let phase_r = &phase;
+                    let phase_cv_r = &phase_cv;
+                    let shared_r = &shared;
+                    let wcv = &worker_cv;
+                    let rcv = &writer_cv;
+                    sc.spawn(move || {
+                        let t_start = Instant::now();
+                        let mut hdec = HeaderDecoder::default();
+                        // Phase 0: parallel `1f 8b 08` scan.
+                        if need_header_phase {
+                            loop {
+                                let s_idx = fstate_r.header_next.fetch_add(1, Ordering::Relaxed);
+                                if s_idx >= fstate_r.header_stripes {
+                                    break;
+                                }
+                                let lo = fstate_r.scan_start + s_idx * stripe;
+                                if lo >= fstate_r.found_min_header.load(Ordering::Relaxed) {
+                                    break;
+                                }
+                                let s_hi = (lo + stripe).min(fstate_r.scan_end);
+                                let _ = scan_member_header_range(
+                                    &mut hdec,
+                                    padded,
+                                    data_len,
+                                    lo,
+                                    s_hi,
+                                    Some(&fstate_r.found_min_header),
+                                );
+                            }
+                            if fstate_r.header_rem.fetch_sub(1, Ordering::AcqRel) == 1 {
+                                let _g = phase_r.lock().unwrap();
+                                phase_cv_r.notify_all();
+                            }
+                            // Wait for thread 0 to finalize header bound & publish `n_eff`.
+                            let mut pg = phase_r.lock().unwrap();
+                            while pg.0 == 0 {
+                                pg = phase_cv_r.wait(pg).unwrap();
+                            }
+                        }
+
+                        // Phase 1: parallel block discovery (`W6-M4` SWAR or repaired scalar).
+                        let (n_eff, final_end) = {
+                            let pg = phase_r.lock().unwrap();
+                            (pg.1, pg.2)
+                        };
+                        if n_eff > 1 {
+                            loop {
+                                let k = fstate_r.block_next.fetch_add(1, Ordering::Relaxed);
+                                if k >= n_eff {
+                                    break;
+                                }
+                                let from = (body + k * chunk_bytes) as u64 * 8;
+                                let to = ((body + (k + 1) * chunk_bytes).min(final_end)) as u64 * 8;
+                                let bp = find_block_swar(lut, &mut hdec, raw, from, to, final_end, FINDER);
+                                fstate_r.block_found.lock().unwrap()[k] = bp;
+                                if fstate_r.block_rem.fetch_sub(1, Ordering::AcqRel) == 1 {
+                                    let _g = fstate_r.plan_ready.lock().unwrap();
+                                    fstate_r.plan_cv.notify_all();
+                                }
+                            }
+                        }
+
+                        // Wait for thread 0 to install final ChunkPlan and worker cap.
+                        let allowed = {
+                            let mut g = fstate_r.plan_ready.lock().unwrap();
+                            while !g.0 {
+                                g = fstate_r.plan_cv.wait(g).unwrap();
+                            }
+                            g.1
+                        };
+                        if wid >= allowed {
+                            return;
+                        }
+
+                        // Phase 2: standard W6 decode/replay pipeline inside the SAME scope.
+                        worker_loop_body(
+                            padded,
+                            data_len,
+                            body_end,
+                            chunk_bytes,
+                            threads,
+                            cap,
+                            shared_r,
+                            wcv,
+                            rcv,
+                        );
+                        let elapsed = t_start.elapsed().as_micros() as u64;
+                        shared_r.lock().unwrap().worker_us.push(elapsed);
+                    });
+                }
+
+                // Calling thread participates in header scan (if needed).
+                let (final_end, bounded_by_cand, next_hdr_cand) = if need_header_phase {
+                    let mut hdec = HeaderDecoder::default();
+                    loop {
+                        let s_idx = fstate.header_next.fetch_add(1, Ordering::Relaxed);
+                        if s_idx >= fstate.header_stripes {
+                            break;
+                        }
+                        let lo = fstate.scan_start + s_idx * stripe;
+                        if lo >= fstate.found_min_header.load(Ordering::Relaxed) {
+                            break;
+                        }
+                        let s_hi = (lo + stripe).min(fstate.scan_end);
+                        let _ = scan_member_header_range(
+                            &mut hdec,
+                            padded,
+                            data_len,
+                            lo,
+                            s_hi,
+                            Some(&fstate.found_min_header),
+                        );
+                    }
+                    let mut pg = phase.lock().unwrap();
+                    while fstate.header_rem.load(Ordering::Acquire) > 0 {
+                        pg = phase_cv.wait(pg).unwrap();
+                    }
+                    let mc = fstate.found_min_header.load(Ordering::Relaxed);
+                    let (fe, bbc, nhc) = if mc < usize::MAX {
+                        (mc.saturating_sub(8), true, Some(mc))
+                    } else {
+                        (body_end, false, None)
+                    };
+                    let n_eff = ((fe.saturating_sub(body)) + chunk_bytes - 1) / chunk_bytes;
+                    let mut bf = fstate.block_found.lock().unwrap();
+                    bf.resize(n_eff.max(1), None);
+                    bf[0] = Some(body as u64 * 8);
+                    drop(bf);
+                    fstate.block_rem.store(n_eff.saturating_sub(1), Ordering::Release);
+                    *pg = (1, n_eff, fe);
+                    phase_cv.notify_all();
+                    (fe, bbc, nhc)
+                } else {
+                    (first_end, fstate.bounded_by_candidate, fstate.next_header_candidate)
+                };
+
+                // Calling thread participates in block scan.
+                let n_eff = phase.lock().unwrap().1;
+                if n_eff > 1 {
+                    let mut hdec = HeaderDecoder::default();
+                    loop {
+                        let k = fstate.block_next.fetch_add(1, Ordering::Relaxed);
+                        if k >= n_eff {
+                            break;
+                        }
+                        let from = (body + k * chunk_bytes) as u64 * 8;
+                        let to = ((body + (k + 1) * chunk_bytes).min(final_end)) as u64 * 8;
+                        let bp = find_block_swar(lut, &mut hdec, raw, from, to, final_end, FINDER);
+                        fstate.block_found.lock().unwrap()[k] = bp;
+                        fstate.block_rem.fetch_sub(1, Ordering::AcqRel);
+                    }
+                    let mut g = fstate.plan_ready.lock().unwrap();
+                    while fstate.block_rem.load(Ordering::Acquire) > 0 {
+                        g = fstate.plan_cv.wait(g).unwrap();
+                    }
+                }
+
+                // Finalize ChunkPlan and release workers into Phase 2.
+                let mut starts: Vec<u64> = fstate
+                    .block_found
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .copied()
+                    .flatten()
+                    .collect();
+                if starts.is_empty() {
+                    starts.push(body as u64 * 8);
+                }
+                starts.push(u64::MAX);
+                let n_init = starts.len() - 1;
+                let allowed_workers = if !bounded_by_cand {
+                    threads.min(cap).min(n_init).saturating_sub(1)
+                } else {
+                    spawned_workers
+                };
+                {
+                    let mut st = shared.lock().unwrap();
+                    st.starts = starts;
+                    st.provisional_body_end = final_end;
+                    st.bounded_by_candidate = bounded_by_cand;
+                    st.next_header_candidate = next_hdr_cand;
+                    st.chunks_found = n_init;
+                    st.next_p1_idx = 1;
+                    st.member_done_dispatch = n_init <= 1;
+                }
+                {
+                    let mut g = fstate.plan_ready.lock().unwrap();
+                    *g = (true, allowed_workers);
+                    fstate.plan_cv.notify_all();
+                }
+                finder_us_member = t_f.elapsed().as_micros() as u64;
+
+                let t_c0 = Instant::now();
+                    let c0_dec = scratch.c0_dec.get_or_insert_with(DirectDecoder::new);
+                    if scratch.c0_roll.len() < ROLL_CAP {
+                        scratch.c0_roll.resize(ROLL_CAP, 0);
+                    }
+                    calling_thread_c0(
+                        c0_dec,
+                        &mut scratch.c0_roll,
+                        padded,
+                        body,
+                        data_len,
+                        body_end,
+                        chunk_bytes,
+                        threads,
+                        cap,
+                        &mut sink,
+                        &shared,
+                        &worker_cv,
+                        &writer_cv,
+                    );
+                    c0_us_member = t_c0.elapsed().as_micros() as u64;
+
+                calling_thread_loop(
+                    padded,
+                    data_len,
+                    body_end,
+                    chunk_bytes,
+                    threads,
+                    cap,
+                    &mut sink,
+                    &shared,
+                    &worker_cv,
+                    &writer_cv,
+                );
+            });
+
+            stats.finder_us += finder_us_member;
+            stats.c0_us += c0_us_member;
+            let st = shared.into_inner().unwrap();
+            if let Some(e) = st.fatal {
+                return Err(e);
+            }
+            let end_bitpos = st.member_end_bitpos.ok_or("unexpected EOF")?;
+            let end_byte = verify_deflate_end_bounded(end_bitpos, body, data_len)?;
+            let got_crc = st.member_crc.clone().finalize();
+            pos = verify_trailer_bounded(raw, end_byte, data_len, got_crc, st.member_out_bytes as u32)?;
+            accumulate_stats(&mut stats, &mut worker_us_all, &st, got_crc);
+            free_tok_pool = st.free_tok_pool;
+            free_out_pool = st.free_out_pool;
+            free_tail_pool = st.free_tail_pool;
+            continue;
+        }
+
+        // Branch 3: Separate Finder + per-member `std::thread::scope` (baseline / single-mechanism ablations).
+        let t_f = Instant::now();
+        let plan = find_chunks_swar(padded, body, data_len, chunk_bytes, threads, FINDER);
+        stats.finder_us += t_f.elapsed().as_micros() as u64;
+        let n_init = plan.starts.len() - 1;
+        let spawned_workers = if !plan.bounded_by_candidate
+            || plan.provisional_body_end.saturating_sub(body) <= chunk_bytes
+        {
+            threads.min(cap).min(n_init.max(1)).saturating_sub(1)
+        } else {
+            threads.min(cap).saturating_sub(1)
+        };
+        stats.spawned_workers_max = stats.spawned_workers_max.max(spawned_workers);
+
+        let shared = Mutex::new(make_initial_stream_state(
+            plan.starts,
+            plan.provisional_body_end,
+            plan.bounded_by_candidate,
+            plan.next_header_candidate,
+            true,
+            cap,
+            std::mem::take(&mut free_tok_pool),
+            std::mem::take(&mut free_out_pool),
+            std::mem::take(&mut free_tail_pool),
+        ));
+        let worker_cv = Condvar::new();
+        let writer_cv = Condvar::new();
+        let mut c0_us_member = 0u64;
+
+        std::thread::scope(|sc| {
+            for _ in 0..spawned_workers {
+                sc.spawn(|| {
+                    let t_start = Instant::now();
+                    worker_loop_body(
+                        padded,
+                        data_len,
+                        body_end,
+                        chunk_bytes,
+                        threads,
+                        cap,
+                        &shared,
+                        &worker_cv,
+                        &writer_cv,
+                    );
+                    let elapsed = t_start.elapsed().as_micros() as u64;
+                    shared.lock().unwrap().worker_us.push(elapsed);
+                });
+            }
+            let t_c0 = Instant::now();
+                let c0_dec = scratch.c0_dec.get_or_insert_with(DirectDecoder::new);
+                if scratch.c0_roll.len() < ROLL_CAP {
+                    scratch.c0_roll.resize(ROLL_CAP, 0);
+                }
+                calling_thread_c0(
+                    c0_dec,
+                    &mut scratch.c0_roll,
+                    padded,
+                    body,
+                    data_len,
+                    body_end,
+                    chunk_bytes,
+                    threads,
+                    cap,
+                    &mut sink,
+                    &shared,
+                    &worker_cv,
+                    &writer_cv,
+                );
+                c0_us_member = t_c0.elapsed().as_micros() as u64;
+            calling_thread_loop(
+                padded,
+                data_len,
+                body_end,
+                chunk_bytes,
+                threads,
+                cap,
+                &mut sink,
+                &shared,
+                &worker_cv,
+                &writer_cv,
+            );
+        });
+
+        stats.c0_us += c0_us_member;
+        let st = shared.into_inner().unwrap();
+        if let Some(e) = st.fatal {
+            return Err(e);
+        }
+        let end_bitpos = st.member_end_bitpos.ok_or("unexpected EOF")?;
+        let end_byte = verify_deflate_end_bounded(end_bitpos, body, data_len)?;
+        let got_crc = st.member_crc.clone().finalize();
+        pos = verify_trailer_bounded(raw, end_byte, data_len, got_crc, st.member_out_bytes as u32)?;
+        accumulate_stats(&mut stats, &mut worker_us_all, &st, got_crc);
+        free_tok_pool = st.free_tok_pool;
+        free_out_pool = st.free_out_pool;
+        free_tail_pool = st.free_tail_pool;
+    }
+
+    if !worker_us_all.is_empty() {
+        let max_u = *worker_us_all.iter().max().unwrap_or(&0);
+        let sum_u: u64 = worker_us_all.iter().sum();
+        let mean_u = sum_u / worker_us_all.len() as u64;
+        stats.worker_max_us = max_u;
+        stats.worker_mean_us = mean_u;
+        stats.skew_ratio = if mean_u > 0 { max_u as f64 / mean_u as f64 } else { 1.0 };
+    }
+
+    free_tok_pool.append(&mut extra_tok);
+    free_out_pool.append(&mut extra_out);
+    scratch.free_tok_pool = free_tok_pool;
+    scratch.free_out_pool = free_out_pool;
+    scratch.free_tail_pool = free_tail_pool;
+    Ok(stats)
+}
+
+fn accumulate_stats(stats: &mut RunStats, worker_us_all: &mut Vec<u64>, st: &StreamState, got_crc: u32) {
+    stats.members += 1;
+    stats.chunks_found += st.chunks_found;
+    stats.chunks_kept += st.chunks_kept;
+    stats.fp_recoveries += st.fp_recoveries;
+    stats.extinct_chunks += st.extinct_chunks;
+    stats.extinct_by_stored += st.extinct_by_stored;
+    stats.direct_c0_chunks += st.direct_c0_chunks;
+    stats.cv_waits += st.cv_waits;
+    stats.cv_wakes += st.cv_wakes;
+    stats.notify_all_calls += st.notify_all_calls;
+    stats.out_bytes += st.member_out_bytes;
+    stats.prefix_bytes += st.member_prefix_bytes;
+    stats.tail_bytes += st.member_tail_bytes;
+    stats.tok_bytes += st.tok_bytes;
+    stats.crc32_last = got_crc;
+    worker_us_all.extend_from_slice(&st.worker_us);
+}

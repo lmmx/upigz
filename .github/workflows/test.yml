@@ -87,6 +87,8 @@ jobs:
         run: python3 bench/physical/test_physical.py
       - name: W5's grid, routing check and rule
         run: python3 bench/physical_w5/test_w5.py
+      - name: W6's grid, path check and rule
+        run: python3 bench/physical_w6/test_w6.py
 
   # bench/physical end to end: the frozen recipe on six short cells, corpora and both builds
   # included. The timings of a shared runner mean nothing, so only the machinery is judged.
@@ -124,3 +126,43 @@ jobs:
           cat target/i9-w5/*/outcome.txt
           ! grep -q MACHINERY target/i9-w5/*/outcome.txt
           test -s target/i9-w5/*/run/complete.txt
+
+  # The same for W6's recipe: three short cells, one for each decision
+  physical-w6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: extractions/setup-just@v3
+      - name: The recipe, dry
+        # (the toolchain action sets CARGO_INCREMENTAL, which the recipe refuses)
+        run: env -u CARGO_INCREMENTAL just bench-i9-w6 1
+      - name: Its samples were a whole and sound grid
+        run: |
+          cat target/i9-w6/*/outcome.txt
+          ! grep -q MACHINERY target/i9-w6/*/outcome.txt
+          test -s target/i9-w6/*/run/complete.txt
+
+  # W6 against an independent decoder, on valid and on damaged input, in both code layouts
+  w6-parity:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - layout: ordinary
+            flags: -C target-cpu=x86-64-v3
+          - layout: aligned
+            flags: -C target-cpu=x86-64-v3 -C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp
+          - layout: checked
+            flags: -C target-cpu=x86-64-v3 -C debug-assertions -C overflow-checks
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - name: ${{ matrix.layout }}
+        working-directory: research/w6_retained
+        env:
+          RUSTFLAGS: ${{ matrix.flags }}
+          W6_CASES: 1000
+        run: cargo test --release --locked

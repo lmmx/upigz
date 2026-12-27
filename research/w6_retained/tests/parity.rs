@@ -1,0 +1,502 @@
+//! The candidate against an independent decoder (miniz_oxide, with the CRC-32 and ISIZE checked
+//! here), and against the decoders it would replace, on valid and on damaged input.
+//!
+//!   cargo test --release
+//!   W6_CASES=4000 W6_SEED=7 cargo test --release random_input
+//!
+//! A decoder that hangs fails the test: a watchdog ends the process after a minute without progress.
+
+use std::collections::BTreeMap;
+use std::io::{self, Write};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Duration;
+
+use miniz_oxide::deflate::compress_to_vec;
+use miniz_oxide::inflate::core::{decompress, inflate_flags, DecompressorOxide};
+use miniz_oxide::inflate::TINFLStatus;
+use upigz_w6_retained::{pad_input, run_fresh, run_stream, select_path, Arm, Pools, SelectedPath};
+
+const THREADS: [usize; 6] = [1, 2, 3, 4, 10, 20];
+
+static PROGRESS: AtomicU64 = AtomicU64::new(0);
+
+fn watchdog() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        std::thread::spawn(|| {
+            let mut last = u64::MAX;
+            loop {
+                let now = PROGRESS.load(Ordering::Relaxed);
+                if now == last {
+                    eprintln!("HANG: no decode finished in a minute");
+                    std::process::abort();
+                }
+                last = now;
+                std::thread::sleep(Duration::from_secs(60));
+            }
+        });
+    });
+}
+
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        self.0
+    }
+    fn below(&mut self, n: usize) -> usize {
+        (self.next() % n.max(1) as u64) as usize
+    }
+    fn bytes(&mut self, n: usize) -> Vec<u8> {
+        (0..n).map(|_| self.next() as u8).collect()
+    }
+}
+
+fn text(r: &mut Rng, n: usize) -> Vec<u8> {
+    let words = ["entity", "label", "\"value\":", "Q42", "en-gb", "claims", "0123", "\n", ", ", "{", "}"];
+    let mut v = Vec::with_capacity(n + 16);
+    while v.len() < n {
+        v.extend_from_slice(words[r.below(words.len())].as_bytes());
+        if r.below(4) == 0 {
+            v.extend_from_slice(r.next().to_string().as_bytes());
+        }
+    }
+    v.truncate(n);
+    v
+}
+
+const FAKE: [u8; 21] = [
+    0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3, // a gzip header
+    0, 4, 0, 0xfb, 0xff, b'd', b'a', b't', b'a', // a stored block
+    1, 0,
+];
+
+/// Bytes of one kind or several: text, noise, runs, and noise holding false gzip headers.
+fn payload(r: &mut Rng, n: usize) -> Vec<u8> {
+    let mut v = Vec::new();
+    while v.len() < n {
+        let k = (1 + r.below(n / 2 + 1)).min(n - v.len());
+        match r.below(5) {
+            0 | 1 => v.extend(text(r, k)),
+            2 => v.extend(r.bytes(k)),
+            3 => {
+                let period = 1 + r.below(9);
+                let base = r.bytes(period);
+                v.extend((0..k).map(|i| base[i % period]));
+            }
+            _ => {
+                let at = v.len();
+                v.extend(r.bytes(k));
+                for i in (at..(at + k).saturating_sub(FAKE.len())).step_by(1500) {
+                    v[i..i + FAKE.len()].copy_from_slice(&FAKE);
+                }
+            }
+        }
+    }
+    v
+}
+
+fn member(raw: &[u8], level: u8) -> Vec<u8> {
+    let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+    gz.extend(compress_to_vec(raw, level));
+    gz.extend(crc32fast::hash(raw).to_le_bytes());
+    gz.extend((raw.len() as u32).to_le_bytes());
+    gz
+}
+
+/// What a correct decoder makes of `gz` (plain 10-byte headers, as `member` writes them).
+fn oracle(gz: &[u8]) -> Result<Vec<u8>, ()> {
+    let mut out = Vec::new();
+    let mut p = 0;
+    if gz.is_empty() {
+        return Err(());
+    }
+    while p < gz.len() {
+        if gz.len() < p + 18 || gz[p..p + 4] != [0x1f, 0x8b, 8, 0] {
+            return Err(());
+        }
+        p += 10;
+        let base = out.len();
+        let mut room = 1 << 20;
+        let (used, n) = loop {
+            let mut d = DecompressorOxide::new();
+            out.resize(base + room, 0);
+            let flags = inflate_flags::TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF;
+            let (st, used, n) = decompress(&mut d, &gz[p..], &mut out[base..], 0, flags);
+            match st {
+                TINFLStatus::Done => break (used, n),
+                TINFLStatus::HasMoreOutput => room *= 4,
+                _ => return Err(()),
+            }
+        };
+        out.truncate(base + n);
+        p += used;
+        let Some(t) = gz.get(p..p + 8) else { return Err(()) };
+        let crc = u32::from_le_bytes(t[..4].try_into().unwrap());
+        let len = u32::from_le_bytes(t[4..].try_into().unwrap());
+        if crc != crc32fast::hash(&out[base..]) || len != n as u32 {
+            return Err(());
+        }
+        p += 8;
+    }
+    Ok(out)
+}
+
+fn arm(s: &str) -> Arm {
+    Arm::parse(s).unwrap()
+}
+
+type Got = Result<Vec<u8>, String>;
+
+/// One decode. A panic is an `Err` whose text starts with PANIC.
+fn decode(a: Arm, fresh: bool, gz: &[u8], threads: usize, chunk: usize, pools: &mut Pools) -> Got {
+    let padded = pad_input(gz);
+    let r = catch_unwind(AssertUnwindSafe(|| {
+        if fresh {
+            run_fresh(a, &padded, gz.len(), threads, chunk).map(|(out, n, _)| {
+                assert_eq!(out.len() as u64, n);
+                out
+            })
+        } else {
+            let mut out = Vec::new();
+            run_stream(a, &padded, gz.len(), threads, chunk, &mut out, pools).map(|(n, _)| {
+                assert_eq!(out.len() as u64, n);
+                out
+            })
+        }
+    }));
+    PROGRESS.fetch_add(1, Ordering::Relaxed);
+    match r {
+        Ok(r) => r.map_err(str::to_string),
+        Err(_) => {
+            *pools = Pools::default();
+            Err("PANIC".into())
+        }
+    }
+}
+
+/// The candidate at every thread count and in both modes: exact, or an error where the oracle says so.
+fn check(what: &str, gz: &[u8], chunk: usize, pools: &mut Pools) -> bool {
+    let want = oracle(gz);
+    for t in THREADS {
+        for fresh in [true, false] {
+            let got = decode(Arm::W6Retained, fresh, gz, t, chunk, pools);
+            let at = format!("{what}, {t} threads, chunk {chunk}, fresh {fresh}");
+            match (&want, &got) {
+                (Ok(w), Ok(g)) => assert!(w == g, "{at}: wrong output"),
+                (Err(()), Err(e)) => assert!(e != "PANIC", "{at}: a panic, not an error"),
+                (Ok(_), Err(e)) => panic!("{at}: refused valid input: {e}"),
+                (Err(()), Ok(_)) => panic!("{at}: accepted damaged input"),
+            }
+        }
+    }
+    want.is_ok()
+}
+
+fn cases() -> Vec<(&'static str, Vec<u8>)> {
+    let mut r = Rng(0x5eed_0006);
+    let noise = r.bytes(700_000);
+    let words = text(&mut r, 1_500_000);
+    let mut both = noise.clone();
+    both.extend_from_slice(&words);
+    let mut faked = r.bytes(400_000);
+    for i in (0..faked.len() - FAKE.len()).step_by(4096) {
+        faked[i..i + FAKE.len()].copy_from_slice(&FAKE);
+    }
+    let mut many = Vec::new();
+    for i in 0..100 {
+        let n = [0, 1, 17, 65_536, 1024, 49_152, 131_072][i % 7];
+        let raw = payload(&mut r, n);
+        many.extend(member(&raw, [6, 1, 0, 0, 1, 6, 9][i % 7]));
+    }
+    let mut large = member(b"", 6);
+    for (level, n) in [(6, 600_000), (0, 300_000), (1, 500_000), (6, 1)] {
+        large.extend(member(&payload(&mut r, n), level));
+    }
+    vec![
+        ("stored", member(&noise, 0)),
+        ("text", member(&words, 6)),
+        ("text at level 1", member(&words, 1)),
+        ("noise then text", member(&both, 6)),
+        ("false gzip headers, stored", member(&faked, 0)),
+        ("false gzip headers, level 6", member(&faked, 6)),
+        ("a hundred members", many),
+        ("large members", large),
+        ("an empty member", member(b"", 6)),
+    ]
+}
+
+#[test]
+fn valid_input_is_exact() {
+    watchdog();
+    let mut pools = Pools::default();
+    for (what, gz) in cases() {
+        for chunk in [16_384, 65_536, 262_144, 1 << 20] {
+            assert!(check(what, &gz, chunk, &mut pools), "{what}: the oracle refused it");
+        }
+    }
+}
+
+#[test]
+fn the_new_code_runs_where_it_should() {
+    let mut r = Rng(3);
+    let gz = member(&text(&mut r, 3_000_000), 6);
+    let padded = pad_input(&gz);
+    for t in THREADS {
+        let high = select_path(t, gz.len(), 65_536) == SelectedPath::HighThread;
+        assert_eq!(high, t > 2);
+        let (_, _, st) = run_fresh(Arm::W6Retained, &padded, gz.len(), t, 65_536).unwrap();
+        assert_eq!(st.chunks_kept > 1, high, "fresh, {t} threads");
+        let mut pools = Pools::default();
+        let (_, st) =
+            run_stream(Arm::W6Retained, &padded, gz.len(), t, 65_536, &mut io::sink(), &mut pools).unwrap();
+        assert_eq!((st.chunks_kept > 1, st.direct_c0_chunks == 1), (high, high), "streaming, {t} threads");
+        if high {
+            assert_eq!(st.notify_all_calls, 1, "one broadcast a member");
+            assert!(st.spawned_workers_max < t);
+        }
+    }
+}
+
+#[test]
+fn every_kind_of_damage_is_an_error() {
+    watchdog();
+    let mut pools = Pools::default();
+    let mut damaged = 0;
+    for (what, gz) in cases() {
+        let n = gz.len();
+        let mut bad: Vec<(String, Vec<u8>)> = Vec::new();
+        for cut in [1, 4, 7, 8, 9, n / 3, n / 2, n - 11, n - 1] {
+            if cut < n {
+                bad.push((format!("{what}, cut by {cut}"), gz[..n - cut].to_vec()));
+            }
+        }
+        for (name, back) in [("CRC", 8), ("CRC's end", 5), ("ISIZE", 4), ("ISIZE's end", 1)] {
+            let mut b = gz.clone();
+            b[n - back] ^= 0x10;
+            bad.push((format!("{what}, wrong {name}"), b));
+        }
+        let mut b = gz.clone();
+        b.extend([0xde, 0xad, 0xbe, 0xef]);
+        bad.push((format!("{what}, bytes after the end"), b));
+        for (what, b) in bad {
+            damaged += usize::from(!check(&what, &b, 65_536, &mut pools));
+        }
+    }
+    let fixed = |bits: &[u8]| {
+        let mut v = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+        v.extend_from_slice(bits);
+        v.extend([0; 16]);
+        v
+    };
+    for (what, bits) in [("block type 3", &[7u8, 0][..]), ("a distance before the start", &[3, 0x80, 0x20]), ("LEN and NLEN unlike", &[1, 4, 0, 4, 0])] {
+        assert!(!check(what, &fixed(bits), 65_536, &mut pools), "{what}");
+        damaged += 1;
+    }
+    assert!(!check("nothing", b"", 65_536, &mut pools));
+    assert!(damaged > 100, "{damaged}");
+}
+
+/// DEFLATE's bits, lowest first.
+#[derive(Default)]
+struct BitWriter {
+    out: Vec<u8>,
+    n: u32,
+}
+
+impl BitWriter {
+    fn bits(&mut self, v: usize, n: u32) {
+        for i in 0..n {
+            if self.n % 8 == 0 {
+                self.out.push(0);
+            }
+            *self.out.last_mut().unwrap() |= ((v >> i & 1) as u8) << (self.n % 8);
+            self.n += 1;
+        }
+    }
+
+    fn code(&mut self, v: usize, n: u32) {
+        (0..n).rev().for_each(|i| self.bits(v >> i & 1, 1));
+    }
+
+    fn stored(&mut self, raw: &[u8]) {
+        self.bits(0, 3);
+        self.n = self.n.next_multiple_of(8);
+        self.out.extend((raw.len() as u16).to_le_bytes());
+        self.out.extend((!raw.len() as u16).to_le_bytes());
+        self.out.extend(raw);
+    }
+
+    /// A match of 3 bytes from `dist` back, in a block of fixed codes.
+    fn match3(&mut self, dist: usize) {
+        self.code(1, 7);
+        let (mut sym, mut base, mut extra) = (0, 1, 0);
+        while base + (1 << extra) <= dist {
+            base += 1 << extra;
+            sym += 1;
+            extra = (sym as u32 / 2).saturating_sub(1);
+        }
+        self.code(sym, 5);
+        self.bits(dist - base, extra);
+    }
+}
+
+/// `before` bytes of noise, `hello`, a match from `dist` back, then text. Bytes from before the
+/// member's start are the end of `earlier`, or zeros, in the CRC and the output, so nothing but the
+/// distance can be refused.
+fn reaching_back(r: &mut Rng, earlier: &[u8], before: usize, dist: usize, after: usize) -> Vec<u8> {
+    let mut raw = r.bytes(before);
+    let mut w = BitWriter::default();
+    if before > 0 {
+        w.stored(&raw);
+    }
+    w.bits(1 << 1, 3);
+    for c in *b"hello" {
+        w.code(0x30 + c as usize, 8);
+        raw.push(c);
+    }
+    w.match3(dist);
+    for _ in 0..3 {
+        let from = (earlier.len() + raw.len()).checked_sub(dist);
+        raw.push(from.map_or(0, |i| *earlier.get(i).unwrap_or_else(|| &raw[i - earlier.len()])));
+    }
+    w.code(0, 7);
+    w.stored(b"");
+    let words = text(r, after);
+    raw.extend(&words);
+    let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+    gz.extend(w.out);
+    gz.extend(compress_to_vec(&words, 6));
+    gz.extend(crc32fast::hash(&raw).to_le_bytes());
+    gz.extend((raw.len() as u32).to_le_bytes());
+    gz
+}
+
+#[test]
+fn a_distance_before_the_start_is_an_error_even_if_the_crc_fits() {
+    watchdog();
+    let mut pools = Pools::default();
+    let mut r = Rng(17);
+    for before in [0, 100, 17_000, 32_000] {
+        for (over, valid) in [(0, true), (1, false), (700, false)] {
+            // alone, and behind another member, whose output it reaches
+            for (earlier, after) in [(0, 2_000_000), (40_000, 20_000), (40_000, 2_000_000)] {
+                let earlier = r.bytes(earlier);
+                let mut gz = if earlier.is_empty() { Vec::new() } else { member(&earlier, 6) };
+                gz.extend(reaching_back(&mut r, &earlier, before, before + 5 + over, after));
+                for chunk in [16_384, 65_536] {
+                    let what = format!("{} bytes, then {before}, then {over} too far", earlier.len());
+                    assert_eq!(check(&what, &gz, chunk, &mut pools), valid, "{what}: the oracle");
+                }
+            }
+        }
+    }
+}
+
+/// Random streams, whole and damaged: the candidate agrees with the oracle everywhere, and with
+/// the decoders it would replace on what is an error.
+#[test]
+fn random_input() {
+    watchdog();
+    let var = |k: &str, d: u64| std::env::var(k).map_or(d, |v| v.parse().unwrap());
+    let (n, mut r) = (var("W6_CASES", 150), Rng(var("W6_SEED", 1).wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1));
+    let mut pools = Pools::default();
+    let (mut valid, mut refused, mut same_text) = (0, 0, 0);
+    let mut other = BTreeMap::<String, usize>::new();
+    for i in 0..n {
+        let mut gz = Vec::new();
+        for _ in 0..1 + r.below(3) * r.below(2) {
+            let len = r.below(400_000);
+            gz.extend(member(&payload(&mut r, len), r.below(10) as u8));
+        }
+        match r.below(6) {
+            0 | 1 => {}
+            2 => gz.truncate(1 + r.below(gz.len())),
+            3 => {
+                for _ in 0..1 + r.below(3) {
+                    let at = r.below(gz.len());
+                    gz[at] ^= 1 << r.below(8);
+                }
+            }
+            4 => {
+                let at = r.below(gz.len());
+                let to = (at + 1 + r.below(5000)).min(gz.len());
+                let junk = r.bytes(to - at);
+                gz[at..to].copy_from_slice(&junk);
+            }
+            _ => {
+                let at = r.below(gz.len());
+                let to = (at + 1 + r.below(300)).min(gz.len());
+                gz.drain(at..to);
+            }
+        }
+        let chunk = [16_384, 32_768, 65_536, 262_144][r.below(4)];
+        if gz.get(..4) != Some(&[0x1f, 0x8b, 8, 0]) || flagged(&gz) {
+            continue; // (the oracle knows plain headers alone)
+        }
+        if check(&format!("case {i}"), &gz, chunk, &mut pools) {
+            valid += 1;
+            continue;
+        }
+        refused += 1;
+        for (fresh, old) in [(true, "w3_m3a_lin_composed"), (false, "w5_highthread"), (false, "w5_direct_1t")] {
+            let was = decode(arm(old), fresh, &gz, 4, chunk, &mut pools);
+            let now = decode(Arm::W6Retained, fresh, &gz, 4, chunk, &mut pools);
+            let was = was.expect_err("an older decoder accepted damaged input");
+            let now = now.expect_err("accepted damaged input");
+            if was == now {
+                same_text += 1;
+            } else {
+                *other.entry(format!("{old}: {was:?}, now {now:?}")).or_default() += 1;
+            }
+        }
+    }
+    println!("{valid} valid, {refused} refused; error text as the older decoders': {same_text}, another: {other:#?}");
+    assert!(valid > 0 && refused > 0);
+}
+
+/// Whether damage made a later member's header one with optional fields.
+fn flagged(gz: &[u8]) -> bool {
+    gz.windows(4).any(|w| w[..3] == [0x1f, 0x8b, 8] && w[3] != 0)
+}
+
+/// Takes `left` bytes, then fails.
+struct Full {
+    left: usize,
+}
+
+impl Write for Full {
+    fn write(&mut self, b: &[u8]) -> io::Result<usize> {
+        if b.len() > self.left {
+            return Err(io::Error::other("full"));
+        }
+        self.left -= b.len();
+        Ok(b.len())
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+#[test]
+fn a_sink_that_fails_is_an_error_and_the_buffers_are_good_again() {
+    watchdog();
+    let mut r = Rng(11);
+    let raw = payload(&mut r, 2_000_000);
+    let gz = member(&raw, 6);
+    let padded = pad_input(&gz);
+    let mut pools = Pools::default();
+    for t in THREADS {
+        for left in [0, 1, 40_000, 700_000, 1_900_000] {
+            let mut sink = Full { left };
+            let got = run_stream(Arm::W6Retained, &padded, gz.len(), t, 65_536, &mut sink, &mut pools);
+            assert!(got.is_err(), "{t} threads, room for {left}");
+            let after = decode(Arm::W6Retained, false, &gz, t, 65_536, &mut pools);
+            assert!(after.as_deref() == Ok(&raw[..]), "{t} threads, after room for {left}");
+        }
+    }
+}
