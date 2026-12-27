@@ -1,3 +1,4 @@
+import Upigz.MultiMemberPlan
 import Upigz.RingReplay
 import Upigz.ParallelSchedule
 import Upigz.BoundaryDiscovery
@@ -246,6 +247,58 @@ private theorem collect_good (xs : List Bytes) :
 def published (st : PipeState) : Option Bytes :=
   if st.failed then none else some st.published.flatten
 
+private theorem published_collect {cfg : PipeConfig} {st : PipeState}
+    (steps : PipeSteps cfg initState st) (done : isTerminal cfg st) :
+    published st = collect cfg.chunks := by
+  have inv := pipeInv_steps (pipeInv_init _) steps
+  cases hf : st.failed with
+  | true =>
+    obtain ⟨i, bad⟩ := inv.failed_witness hf
+    rw [collect_error _ i bad]
+    simp [published, hf]
+  | false =>
+    have hw := done.resolve_left (by simp [hf])
+    have sound := inv.published_sound
+    rw [hw, List.take_length] at sound
+    change st.published.map some = cfg.chunks at sound
+    rw [← sound, collect_good]
+    simp [published, hf]
+
+/-- Link the actual typed plan to scheduler observations via token replay.
+    No hypothesis identifying the queue with the right output. -/
+theorem typed_terminal {bs : Bytes} {hdr retries size e limit : Nat}
+    {blocks : List (BlockType × Symbols)}
+    (plan : planAndDecodeTypedMember bs hdr retries size = some (e, blocks))
+    (bound : window ≤ limit) (cap : Nat) (pos : 1 ≤ cap) (st : PipeState)
+    (steps : PipeSteps ⟨cap, pos, stage limit (blocks.map Prod.snd) []⟩ initState st)
+    (done : isTerminal ⟨cap, pos, stage limit (blocks.map Prod.snd) []⟩ st)
+    (path : W5DispatchPath) :
+    (published st).map (fun out => (out, st.foldedCrc, st.foldedIsize)) =
+      replayTypedBlocksWithMode path blocks := by
+  have spec := planAndDecodeTypedMember_spec bs hdr retries size
+  rw [plan] at spec
+  obtain ⟨_, facts⟩ := spec
+  have pub := published_collect steps done
+  have inv := pipeInv_steps (pipeInv_init _) steps
+  rw [replayTypedBlocksWithMode_eq_resolveLZ77 path blocks
+    (fun b hb => (facts b hb).1) (fun b hb => (facts b hb).2)]
+  have good : ∀ s ∈ (blocks.map Prod.snd).flatten,
+      s ≠ .endOfBlock ∧ (∀ l d, s = .reference l d → d ≤ window) := by
+    intro s hs
+    obtain ⟨c, hc, hm⟩ := List.mem_flatten.mp hs
+    obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hc
+    exact ⟨(facts b hb).1 s hm, fun l d he => (facts b hb).2 l d (he ▸ hm)⟩
+  have rep := stage_exact bound (blocks.map Prod.snd) [] [] (RingSync.nil window)
+    (fun s hs => (good s hs).1) (fun l d hm => (good _ hm).2 l d rfl)
+  simp only [List.length_nil, List.drop_zero] at rep
+  change published st = collect (stage limit (blocks.map Prod.snd) []) at pub
+  have exactOut : published st = resolveLZ77 (blocks.map Prod.snd).flatten [] := by
+    rw [pub, rep]
+    cases resolveLZ77 (blocks.map Prod.snd).flatten [] <;> rfl
+  rw [← exactOut, inv.crc_sound, inv.isize_sound]
+  unfold published
+  split <;> rfl
+
 /-- Connection to the abstract scheduler without assuming a list of correct
     output chunks. CRC and size describe exactly what has been published,
     including on a failing run. -/
@@ -271,19 +324,7 @@ theorem terminal_exact {bs : Bytes} {root p e limit : Nat} {ss : List Slot}
   have rep := stage_exact bound cs r h sync
     (decodeUntilStop_eobFree _ _ _ _ _ _ cut.symm)
     (decodeUntilStop_distsValid _ _ _ _ _ _ cut.symm)
-  have pub : published st = collect (stage limit cs r) := by
-    cases hf : st.failed with
-    | true =>
-      obtain ⟨i, bad⟩ := inv.failed_witness hf
-      rw [collect_error _ i bad]
-      simp [published, hf]
-    | false =>
-      have hw := done.resolve_left (by simp [hf])
-      have sound := inv.published_sound
-      rw [hw, List.take_length] at sound
-      change st.published.map some = stage limit cs r at sound
-      rw [← sound, collect_good]
-      simp [published, hf]
+  have pub := published_collect steps done
   rw [pub, rep, raw, parse]
   simp only [Option.bind_some]
   cases resolveLZ77 cs.flatten h <;> rfl
@@ -371,10 +412,46 @@ theorem scheduled_prefix {a : Bytes} {p e : Nat} {xs : Symbols} (h : Bytes)
     cases hf : st.failed <;> simp [published, hf] at pub
     exact ⟨rfl, pub, by rw [crc, pub], by rw [sz, pub]⟩
 
+open Upigz.MultiMemberPlan
+
+/-- The earlier vector probes byte 15 in isolation. The scan begins at
+    10 + 8 and its first candidate in the concatenation is the real one. -/
+theorem scan_skips_example :
+    (buildMemberChunkPlan (embeddedFakeHeaderMember ++ vectorMember1) 10 0 16).nextHeaderCandidate
+      = some 48 := by decide +kernel
+
+def nestedPayload : Bytes := List.replicate 12 0 ++ vectorMember1
+
+def nested : Bytes :=
+  [31,139,8,0,0,0,0,0,0,255] ++ encodeStoredBlock false nestedPayload ++ [3,0] ++
+    encodeTrailer (crc32 nestedPayload) (isize nestedPayload)
+
+/-- Select a real decoy, overshoot it with a nonfinal block, force a
+    replan, then consume a final fixed block ending at bit 426. -/
+theorem replan_exercised :
+    let plan := buildMemberChunkPlan nested 10 0 16
+    plan.nextHeaderCandidate = some 27 ∧ plan.boundedByCandidate = true ∧
+    plan.starts = [208] ∧
+    (decodeUntilStop (decoder nested) 80 208).map (fun t => (t.1, t.2.1)) =
+      some (416, false) ∧
+    (reconcileChunkPlanLoop 1 nested 80 16 plan).isSome = false ∧
+    (reconcileChunkPlanLoop 2 nested 80 16 plan).map Prod.fst = some 426 ∧
+    decodePlannedMember nested 16 = some (nestedPayload, []) := by decide +kernel
+
+theorem typed_replan :
+    let plan := buildMemberChunkPlan nested 10 0 16
+    (reconcileTypedChunkPlanLoop 1 nested 80 4 16 plan).isSome = false ∧
+    (planAndDecodeTypedMember nested 10 4 16).map
+      (fun t => (t.1, t.2.map Prod.fst)) = some (426, [.stored, .fixed]) ∧
+    decodeMemberCompositional .w5SplitDirect2T 4 16 nested =
+      some (nestedPayload, []) := by decide +kernel
+
 end W35Audit
+#print axioms W35Audit.typed_terminal
 
 #print axioms W35Audit.prefix_result
 #print axioms W35Audit.terminal_exact
 #print axioms W35Audit.root_matters
 #print axioms W35Audit.incomplete_member
 #print axioms W35Audit.scheduled_prefix
+#print axioms W35Audit.replan_exercised
