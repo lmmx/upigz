@@ -28,7 +28,7 @@ exact, and 6 of 16 streaming and 14 of 64 fresh A/A cells failed. From its raw r
   early and late rounds and after different arms, and all have the same page-fault count.
 - **In streaming some of it is warm-up.** M3a's buffers go on growing for several rounds, because
   each decode hands them to different chunks: its page faults fall from about 90,000 in the first
-  round to under 3,000 from the sixth, where M0's stop after one. On `wd-64` at 10 threads
+  round to under 4,000 from the sixth, where M0's stop after one. On `wd-64` at 10 threads
   the four slow decodes are in rounds 1 and 2.
 - **No sign of bias.** The A/A means differ by up to 6%, but every one of the 80 intervals
   includes 1.
