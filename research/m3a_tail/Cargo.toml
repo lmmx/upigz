@@ -1,0 +1,24 @@
+# The repaired M3a (research/m3a_repaired, untouched) with its stream's scheduling switchable.
+[package]
+edition = "2021"
+name = "upigz_m3a_tail"
+publish = false
+version = "0.1.0"
+
+[dependencies]
+crc32fast = "1"
+upigz_integration_candidate = { path = "../integration_candidate" }
+upigz_m3a_repaired = { path = "../m3a_repaired" }
+
+[dev-dependencies]
+miniz_oxide = "0"
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+
+[profile.test]
+opt-level = 2
+
+[workspace]
