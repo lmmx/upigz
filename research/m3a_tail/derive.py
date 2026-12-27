@@ -257,8 +257,8 @@ enum Work""",
     ),
     # the worker-panic test, on every setting
     (
-        "        for threads in [2, 4, 10] {\n",
-        """        for (threads, b) in [2, 4, 10].into_iter().flat_map(|t| (0..8).map(move |b| (t, b))) {
+        "        for threads in [1, 2, 4, 10] {\n",
+        """        for (threads, b) in [1, 2, 4, 10].into_iter().flat_map(|t| (0..8).map(move |b| (t, b))) {
             let sched = Sched {
                 cap_workers: b & 1 > 0,
                 targeted: b & 2 > 0,

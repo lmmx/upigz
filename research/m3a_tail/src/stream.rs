@@ -568,6 +568,7 @@ fn pipeline(
 mod tests {
     use super::*;
     use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::mpsc::RecvTimeoutError;
     use std::time::Duration;
 
     static FAULT: AtomicBool = AtomicBool::new(false);
@@ -582,10 +583,12 @@ mod tests {
 
     #[test]
     fn a_worker_that_panics_ends_the_decode() {
-        std::thread::spawn(|| {
-            std::thread::sleep(Duration::from_secs(60));
-            eprintln!("HANG: the decode didn't end");
-            std::process::abort();
+        let (done, waiting) = std::sync::mpsc::channel::<()>();
+        std::thread::spawn(move || {
+            if waiting.recv_timeout(Duration::from_secs(60)) == Err(RecvTimeoutError::Timeout) {
+                eprintln!("HANG: the decode didn't end");
+                std::process::abort();
+            }
         });
         let mut x = 1u32;
         let raw: Vec<u8> = (0..600_000)
@@ -600,7 +603,7 @@ mod tests {
         gz.extend((raw.len() as u32).to_le_bytes());
         let padded = crate::pad_input(&gz);
         let mut scratch = Scratch::default();
-        for (threads, b) in [2, 4, 10]
+        for (threads, b) in [1, 2, 4, 10]
             .into_iter()
             .flat_map(|t| (0..8).map(move |b| (t, b)))
         {
@@ -634,5 +637,6 @@ mod tests {
                 "{threads} threads, after the fault"
             );
         }
+        drop(done);
     }
 }
