@@ -4,10 +4,13 @@ import unittest
 from pathlib import Path
 
 from .audit import verify_panel
+from .baseline import rescore
 from .design import STUDIES, Cell, is_replica
 from .evaluate import Measurements
-from .frozen import DEFAULT, Panel
+from .frozen import DEFAULT, Panel, records
 from .inputs import read
+from .metrics import panel_report
+from .residuals import diagnose
 from .score import historical, historical_queries
 
 
@@ -32,7 +35,9 @@ def simulate(panel, folder, group):
                 for block in range(3):
                     # Deliberately unrelated to any price or past measurement.
                     t = 1+(ident % 7)/10+.01*block
-                    trial = dict(api_ms=[t, t+.02, t] if c.stream else [t], drop_ms=0 if c.stream else .07)
+                    ms = [t, t+.02, t] if c.stream else [t]
+                    trial = dict(api_ms=ms, drop_ms=0 if c.stream else .07, cpu_ms=[t*1.25]*len(ms),
+                                 minflt=[10]*len(ms), nivcsw=[0]*len(ms))
                     observed.process(c, layout, trial, block, 0, replica)
     if vm:
         return observed.save(folder, queries, keys, replicas)
@@ -70,6 +75,16 @@ class EndToEnd(unittest.TestCase):
                     if group == "primary":
                         q = info["rank_by_group"]["w6_stream_vs_w5_ht"]
                         self.assertEqual((q["expected"], q["status"], q["abstain"]), (18, "UNMEASURED", 0))
+                        old, calls = rescore(records(dest/"walls.jsonl"), records(dest/"pairs.jsonl"))
+                        result = panel_report(old, calls, "synthetic-cp11", missing)
+                        self.assertEqual((result["wall"]["n"], result["rank"]["expected"]), (320, 298))
+                        self.assertEqual([(c["key"], c["layout"], c["observed_ns"]) for c in old],
+                                         [(c["key"], c["layout"], c["observed_ns"])
+                                          for c in records(dest/"walls.jsonl")])
+            dest = Path(tmp)/"residuals"
+            diagnose(Path(tmp), dest)
+            self.assertEqual(read(dest/"transfer.json")["all"]["vm_error_pct"]["n"], 160)
+            self.assertEqual(read(dest/"hardware.json")["t20_vs_t10"]["all"]["n"], 80)
 
 
 if __name__ == "__main__":

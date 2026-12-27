@@ -237,3 +237,26 @@ Report the two factors on identical wall keys and layouts. This diagnostic
 cannot separate all compiler, host and scheduling differences. Apply it
 only at one and four threads. The two hosts' observations are independent.
 No empirical ratio is a multiplier in v5.
+
+## Read-only comparison and residual diagnostics
+
+After scoring all six panels, replay CP11 on the same primary observations.
+Match all 480 published primary medians including the A/A copies, plus the
+128 published earlier medians, at publication precision. Keep v4's own
+rounded cell forecasts and pair ratios. No control contributes two estimates
+of the same wall. Diagnose the transfer above, the 10 to 20 thread change,
+the THP versus 4 KiB change and the fresh versus warm call change. These
+last three comparisons cross runs and are descriptive. They do not have
+the matched arm design of the registered comparisons.
+
+Compute modeled occupied slot time divided by measured process CPU time,
+and modeled mean busy slots divided by CPU time per API wall. The quotient
+of the two ratios is the wall error factor. This is arithmetic on medians,
+not a cycle counter. Exclude inclusive rows from this decomposition because
+the process counters cover the API. Summarize all predeclared cost removals
+on both wall error and forced pair direction.
+
+```sh
+python3 -m v5.baseline /tmp/v5-scores /tmp/v5-cp11
+python3 -m v5.residuals /tmp/v5-scores /tmp/v5-residuals
+```

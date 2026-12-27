@@ -115,11 +115,21 @@ def collect(out, forecast, observe, kind):
     return len(runs)
 
 
+def pair_identities(forecast):
+    # A valid subgrid could contain every cell but omit, reverse or reclassify contrasts.
+    fields = ("id", "cell_a", "cell_b", "group", "corpus", "boundary")
+    return Counter(tuple(p.get(field) for field in fields) for p in forecast.get("contrasts", []))
+
+
 def dry_run(out, version, v5=None):
     forecast = v5 if version == "v5" else FROZEN[version]
     if version == "v5":
-        if not forecast or plan(json.loads(forecast.read_text())) != plan(json.loads(FROZEN["v4"].read_text())):
+        original = json.loads(FROZEN["v4"].read_text())
+        candidate = json.loads(forecast.read_text()) if forecast else None
+        if not candidate or plan(candidate) != plan(original):
             raise ValueError("v5 grid differs from CP11")
+        if pair_identities(candidate) != pair_identities(original):
+            raise ValueError("v5 contrasts differ from CP11")
     gates = GATES if version == "v4" else None
     out.mkdir()
     (out / "probe_idle.tsv").write_text(

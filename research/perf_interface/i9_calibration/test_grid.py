@@ -41,6 +41,22 @@ class GridTest(unittest.TestCase):
                     self.assertEqual(layout_result["central_roundtrip"]["all_four_gates"], "PASS")
                     self.assertEqual(layout_result["gate_status"]["G2_directional_rank"], "FAIL")
 
+    def test_v5_must_retain_every_directed_cp11_contrast(self):
+        forecast = self.root / "altered.json"
+        for case in ("drop", "reverse", "reclassify"):
+            grid = json.loads(FROZEN["v4"].read_text())
+            pair = grid["contrasts"][0]
+            if case == "drop":
+                grid["contrasts"].pop()
+                grid["n_contrasts"] -= 1
+            elif case == "reverse":
+                pair["cell_a"], pair["cell_b"] = pair["cell_b"], pair["cell_a"]
+            else:
+                pair["group"] = "other"
+            forecast.write_text(json.dumps(grid))
+            with self.subTest(case=case), self.assertRaisesRegex(ValueError, "contrasts differ"):
+                dry_run(self.root / case, "v5", forecast)
+
     def test_cli_dry_run_and_protocol(self):
         env = dict(os.environ, PATH=os.environ["PATH"])
         result = subprocess.check_output(["bash", str(HERE / "run_i9_cal.sh"), "--dry-run"], env=env)

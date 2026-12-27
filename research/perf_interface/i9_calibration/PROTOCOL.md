@@ -184,6 +184,8 @@ bash i9_calibration/run_i9_cal.sh --dry-run --v5 evidence/v5/frozen/i9/cp11.json
 ```
 
 The added forecast must map to exactly the CP11 process grid and both layouts.
+The check also requires the original 149 directed pairs with the same IDs,
+groups, corpora and boundaries, even if the input declares a smaller count.
 The negative synthetic fixture is independent of the predictions. The positive
 fixture encodes the central predictions back into nanoseconds to test identity,
 boundaries, units and all four gates. Neither supplies measured evidence.
