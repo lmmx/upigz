@@ -1,0 +1,525 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1300" height="1124" viewBox="0 0 1300 1124">
+<title>New VM inputs   /   three streaming decoders</title><desc>Time of second arm divided by time of first. Left of 1 favors the second arm. Right of 1 favors the first.</desc>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" font-variant-numeric="tabular-nums">
+<text x="28" y="38" font-size="24" text-anchor="start" font-weight="700" fill="#152f43">New VM inputs   /   three streaming decoders</text>
+<text x="28" y="64" font-size="14" text-anchor="start" font-weight="400" fill="#506675">Time of second arm divided by time of first. Left of 1 favors the second arm. Right of 1 favors the first.</text>
+<line x1="28" y1="95" x2="60" y2="95" stroke="#155896" stroke-width="2"/>
+<circle cx="44" cy="95" r="4" fill="#155896"/>
+<text x="72" y="100" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">v5 call</text>
+<line x1="178" y1="95" x2="210" y2="95" stroke="#7b8993" stroke-width="2"/>
+<circle cx="194" cy="95" r="4" fill="#7b8993"/>
+<text x="222" y="100" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">v5 abstention</text>
+<line x1="367" y1="95" x2="399" y2="95" stroke="#007667" stroke-width="2"/>
+<circle cx="383" cy="95" r="4" fill="#007667"/>
+<text x="411" y="100" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">Default</text>
+<line x1="526" y1="95" x2="558" y2="95" stroke="#884d92" stroke-width="2"/>
+<circle cx="542" cy="95" r="4" fill="#884d92"/>
+<text x="570" y="100" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">JCC32</text>
+<rect x="695" y="85" width="34" height="19" fill="#e9f1f8"/>
+<text x="739" y="100" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">Within a factor of 1.10 of parity</text>
+<text x="28" y="128" font-size="14" text-anchor="start" font-weight="400" fill="#506675">Each group shows one forecast and its sensitivity band above both observed ratios and their 95% batch intervals.</text>
+<text x="28" y="166" font-size="14" text-anchor="start" font-weight="700" fill="#152f43">Input</text>
+<text x="186" y="166" font-size="14" text-anchor="end" font-weight="700" fill="#152f43">KiB</text>
+<text x="240" y="166" font-size="14" text-anchor="end" font-weight="700" fill="#152f43">t</text>
+<text x="430" y="166" font-size="14" text-anchor="middle" font-weight="700" fill="#152f43">W6 vs W3 M3a</text>
+<text x="770" y="166" font-size="14" text-anchor="middle" font-weight="700" fill="#152f43">W6 vs W5 high</text>
+<text x="1110" y="166" font-size="14" text-anchor="middle" font-weight="700" fill="#152f43">W5 high vs W3 M3a</text>
+<rect x="414.172" y="213" width="59.6" height="396" fill="#e9f1f8"/>
+<line x1="309.282" y1="213" x2="309.282" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="309.282" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.65</text>
+<line x1="374.203" y1="213" x2="374.203" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="374.203" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.8</text>
+<line x1="443.973" y1="213" x2="443.973" y2="609" stroke="#7b8993" stroke-width="1.4"/>
+<text x="443.973" y="203" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="513.742" y1="213" x2="513.742" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="513.742" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.25</text>
+<line x1="570.748" y1="213" x2="570.748" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="570.748" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.5</text>
+<line x1="23" y1="213" x2="1278" y2="213" stroke="#b6cad7" stroke-width="1"/>
+<text x="28" y="239" font-size="13" text-anchor="start" font-weight="700" fill="#152f43">dictionary</text>
+<text x="186" y="239" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="239" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">3</text>
+<line x1="383.253" y1="224" x2="507.749" y2="224" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="445.501" cy="224" r="4" fill="#7b8993"><title>test5-dictionary  256 KiB  t3  W6 vs W3 M3a  v5  1.0049  [0.8235, 1.2263]</title></circle>
+<line x1="440.205" y1="235" x2="471.877" y2="235" stroke="#007667" stroke-width="1.6"/>
+<circle cx="457.925" cy="235" r="3.3" fill="#007667"><title>test5-dictionary  256 KiB  t3  W6 vs W3 M3a  D  1.0456  [0.9880, 1.0933]</title></circle>
+<line x1="435.218" y1="246" x2="473.889" y2="246" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="462.456" cy="246" r="3.3" fill="#884d92"><title>test5-dictionary  256 KiB  t3  W6 vs W3 M3a  J  1.0609  [0.9724, 1.1004]</title></circle>
+<line x1="23" y1="257" x2="1278" y2="257" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="283" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="283" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="393.143" y1="268" x2="505.163" y2="268" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="449.153" cy="268" r="4" fill="#7b8993"><title>test5-dictionary  256 KiB  t4  W6 vs W3 M3a  v5  1.0167  [0.8500, 1.2162]</title></circle>
+<line x1="445.156" y1="279" x2="497.283" y2="279" stroke="#007667" stroke-width="1.6"/>
+<circle cx="477.055" cy="279" r="3.3" fill="#007667"><title>test5-dictionary  256 KiB  t4  W6 vs W3 M3a  D  1.1116  [1.0038, 1.1859]</title></circle>
+<line x1="423.937" y1="290" x2="469.763" y2="290" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="459.686" cy="290" r="3.3" fill="#884d92"><title>test5-dictionary  256 KiB  t4  W6 vs W3 M3a  J  1.0515  [0.9379, 1.0860]</title></circle>
+<line x1="23" y1="301" x2="1278" y2="301" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="327" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="327" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="407.176" y1="312" x2="484.445" y2="312" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="445.811" cy="312" r="4" fill="#7b8993"><title>test5-dictionary  1024 KiB  t4  W6 vs W3 M3a  v5  1.0059  [0.8890, 1.1382]</title></circle>
+<line x1="446.287" y1="323" x2="485.173" y2="323" stroke="#007667" stroke-width="1.6"/>
+<circle cx="460.043" cy="323" r="3.3" fill="#007667"><title>test5-dictionary  1024 KiB  t4  W6 vs W3 M3a  D  1.0527  [1.0074, 1.1408]</title></circle>
+<line x1="376.858" y1="334" x2="536.604" y2="334" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="465.148" cy="334" r="3.3" fill="#884d92"><title>test5-dictionary  1024 KiB  t4  W6 vs W3 M3a  J  1.0701  [0.8068, 1.3448]</title></circle>
+<line x1="23" y1="345" x2="1278" y2="345" stroke="#b6cad7" stroke-width="1"/>
+<text x="28" y="371" font-size="13" text-anchor="start" font-weight="700" fill="#152f43">events</text>
+<text x="186" y="371" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="371" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">3</text>
+<line x1="304.148" y1="356" x2="520.47" y2="356" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="412.309" cy="356" r="4" fill="#7b8993"><title>test5-events  256 KiB  t3  W6 vs W3 M3a  v5  0.9037  [0.6394, 1.2772]</title></circle>
+<line x1="421.277" y1="367" x2="432.858" y2="367" stroke="#007667" stroke-width="1.6"/>
+<circle cx="423.132" cy="367" r="3.3" fill="#007667"><title>test5-events  256 KiB  t3  W6 vs W3 M3a  D  0.9355  [0.9300, 0.9651]</title></circle>
+<line x1="424.108" y1="378" x2="443.577" y2="378" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="432.649" cy="378" r="3.3" fill="#884d92"><title>test5-events  256 KiB  t3  W6 vs W3 M3a  J  0.9644  [0.9384, 0.9987]</title></circle>
+<line x1="23" y1="389" x2="1278" y2="389" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="415" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="415" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="329.495" y1="400" x2="509.763" y2="400" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="419.629" cy="400" r="4" fill="#7b8993"><title>test5-events  256 KiB  t4  W6 vs W3 M3a  v5  0.9251  [0.6934, 1.2342]</title></circle>
+<line x1="425.016" y1="411" x2="488.862" y2="411" stroke="#007667" stroke-width="1.6"/>
+<circle cx="466.22" cy="411" r="3.3" fill="#007667"><title>test5-events  256 KiB  t4  W6 vs W3 M3a  D  1.0737  [0.9412, 1.1544]</title></circle>
+<line x1="421.351" y1="422" x2="486.822" y2="422" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="454.825" cy="422" r="3.3" fill="#884d92"><title>test5-events  256 KiB  t4  W6 vs W3 M3a  J  1.0353  [0.9302, 1.1469]</title></circle>
+<line x1="23" y1="433" x2="1278" y2="433" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="459" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="459" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="373.835" y1="444" x2="538.065" y2="444" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="455.95" cy="444" r="4" fill="#7b8993"><title>test5-events  1024 KiB  t4  W6 vs W3 M3a  v5  1.0391  [0.7991, 1.3511]</title></circle>
+<line x1="411.608" y1="455" x2="459.544" y2="455" stroke="#007667" stroke-width="1.6"/>
+<circle cx="424.51" cy="455" r="3.3" fill="#007667"><title>test5-events  1024 KiB  t4  W6 vs W3 M3a  D  0.9396  [0.9017, 1.0511]</title></circle>
+<line x1="418.331" y1="466" x2="494.283" y2="466" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="447.152" cy="466" r="3.3" fill="#884d92"><title>test5-events  1024 KiB  t4  W6 vs W3 M3a  J  1.0102  [0.9213, 1.1746]</title></circle>
+<line x1="23" y1="477" x2="1278" y2="477" stroke="#b6cad7" stroke-width="1"/>
+<text x="28" y="503" font-size="13" text-anchor="start" font-weight="700" fill="#152f43">object</text>
+<text x="186" y="503" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="503" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">3</text>
+<line x1="358.2" y1="488" x2="501.739" y2="488" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="429.969" cy="488" r="4" fill="#7b8993"><title>test5-object  256 KiB  t3  W6 vs W3 M3a  v5  0.9562  [0.7601, 1.2029]</title></circle>
+<line x1="433.465" y1="499" x2="458.077" y2="499" stroke="#007667" stroke-width="1.6"/>
+<circle cx="445.42" cy="499" r="3.3" fill="#007667"><title>test5-object  256 KiB  t3  W6 vs W3 M3a  D  1.0046  [0.9670, 1.0461]</title></circle>
+<line x1="427.907" y1="510" x2="456.51" y2="510" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="442.617" cy="510" r="3.3" fill="#884d92"><title>test5-object  256 KiB  t3  W6 vs W3 M3a  J  0.9957  [0.9499, 1.0409]</title></circle>
+<line x1="23" y1="521" x2="1278" y2="521" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="547" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="547" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="363.275" y1="532" x2="504.614" y2="532" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="433.945" cy="532" r="4" fill="#7b8993"><title>test5-object  256 KiB  t4  W6 vs W3 M3a  v5  0.9684  [0.7725, 1.2140]</title></circle>
+<line x1="425.31" y1="543" x2="468.071" y2="543" stroke="#007667" stroke-width="1.6"/>
+<circle cx="443.756" cy="543" r="3.3" fill="#007667"><title>test5-object  256 KiB  t4  W6 vs W3 M3a  D  0.9993  [0.9421, 1.0801]</title></circle>
+<line x1="413.166" y1="554" x2="452.041" y2="554" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="427.851" cy="554" r="3.3" fill="#884d92"><title>test5-object  256 KiB  t4  W6 vs W3 M3a  J  0.9497  [0.9062, 1.0261]</title></circle>
+<line x1="23" y1="565" x2="1278" y2="565" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="591" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="591" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="307.585" y1="576" x2="536.528" y2="576" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="422.056" cy="576" r="4" fill="#7b8993"><title>test5-object  1024 KiB  t4  W6 vs W3 M3a  v5  0.9323  [0.6465, 1.3445]</title></circle>
+<line x1="409.863" y1="587" x2="477.15" y2="587" stroke="#007667" stroke-width="1.6"/>
+<circle cx="431.199" cy="587" r="3.3" fill="#007667"><title>test5-object  1024 KiB  t4  W6 vs W3 M3a  D  0.9600  [0.8966, 1.1119]</title></circle>
+<line x1="421.368" y1="598" x2="451.328" y2="598" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="433.274" cy="598" r="3.3" fill="#884d92"><title>test5-object  1024 KiB  t4  W6 vs W3 M3a  J  0.9664  [0.9303, 1.0238]</title></circle>
+<rect x="754.172" y="213" width="59.6" height="396" fill="#e9f1f8"/>
+<line x1="649.282" y1="213" x2="649.282" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="649.282" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.65</text>
+<line x1="714.203" y1="213" x2="714.203" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="714.203" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.8</text>
+<line x1="783.973" y1="213" x2="783.973" y2="609" stroke="#7b8993" stroke-width="1.4"/>
+<text x="783.973" y="203" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="853.742" y1="213" x2="853.742" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="853.742" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.25</text>
+<line x1="910.748" y1="213" x2="910.748" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="910.748" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.5</text>
+<line x1="757.99" y1="224" x2="843.336" y2="224" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="800.663" cy="224" r="4" fill="#7b8993"><title>test5-dictionary  256 KiB  t3  W6 vs W5 high  v5  1.0548  [0.9203, 1.2091]</title></circle>
+<line x1="786.319" y1="235" x2="829.331" y2="235" stroke="#007667" stroke-width="1.6"/>
+<circle cx="807.651" cy="235" r="3.3" fill="#007667"><title>test5-dictionary  256 KiB  t3  W6 vs W5 high  D  1.0787  [1.0075, 1.1561]</title></circle>
+<line x1="789.134" y1="246" x2="811.767" y2="246" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="799.468" cy="246" r="3.3" fill="#884d92"><title>test5-dictionary  256 KiB  t3  W6 vs W5 high  J  1.0508  [1.0166, 1.0930]</title></circle>
+<line x1="774.948" y1="268" x2="857.01" y2="268" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="815.979" cy="268" r="4" fill="#7b8993"><title>test5-dictionary  256 KiB  t4  W6 vs W5 high  v5  1.1078  [0.9715, 1.2631]</title></circle>
+<line x1="793.245" y1="279" x2="834.173" y2="279" stroke="#007667" stroke-width="1.6"/>
+<circle cx="807.554" cy="279" r="3.3" fill="#007667"><title>test5-dictionary  256 KiB  t4  W6 vs W5 high  D  1.0783  [1.0301, 1.1742]</title></circle>
+<line x1="779.266" y1="290" x2="822.138" y2="290" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="812.6" cy="290" r="3.3" fill="#884d92"><title>test5-dictionary  256 KiB  t4  W6 vs W5 high  J  1.0959  [0.9851, 1.1298]</title></circle>
+<line x1="759.981" y1="312" x2="839.705" y2="312" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="799.843" cy="312" r="4" fill="#7b8993"><title>test5-dictionary  1024 KiB  t4  W6 vs W5 high  v5  1.0521  [0.9261, 1.1951]</title></circle>
+<line x1="767.04" y1="323" x2="802.81" y2="323" stroke="#007667" stroke-width="1.6"/>
+<circle cx="786.156" cy="323" r="3.3" fill="#007667"><title>test5-dictionary  1024 KiB  t4  W6 vs W5 high  D  1.0070  [0.9473, 1.0621]</title></circle>
+<line x1="763.824" y1="334" x2="870.522" y2="334" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="789.23" cy="334" r="3.3" fill="#884d92"><title>test5-dictionary  1024 KiB  t4  W6 vs W5 high  J  1.0170  [0.9376, 1.3189]</title></circle>
+<line x1="715.527" y1="356" x2="847.574" y2="356" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="781.55" cy="356" r="4" fill="#7b8993"><title>test5-events  256 KiB  t3  W6 vs W5 high  v5  0.9923  [0.8034, 1.2256]</title></circle>
+<line x1="776.132" y1="367" x2="820.568" y2="367" stroke="#007667" stroke-width="1.6"/>
+<circle cx="786.206" cy="367" r="3.3" fill="#007667"><title>test5-events  256 KiB  t3  W6 vs W5 high  D  1.0072  [0.9752, 1.1242]</title></circle>
+<line x1="770.038" y1="378" x2="790.892" y2="378" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="775.298" cy="378" r="3.3" fill="#884d92"><title>test5-events  256 KiB  t3  W6 vs W5 high  J  0.9726  [0.9564, 1.0224]</title></circle>
+<line x1="714.119" y1="400" x2="850.678" y2="400" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="782.398" cy="400" r="4" fill="#7b8993"><title>test5-events  256 KiB  t4  W6 vs W5 high  v5  0.9950  [0.7998, 1.2378]</title></circle>
+<line x1="752.295" y1="411" x2="798.807" y2="411" stroke="#007667" stroke-width="1.6"/>
+<circle cx="783.971" cy="411" r="3.3" fill="#007667"><title>test5-events  256 KiB  t4  W6 vs W5 high  D  1.0000  [0.9036, 1.0486]</title></circle>
+<line x1="773.086" y1="422" x2="827.247" y2="422" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="806.248" cy="422" r="3.3" fill="#884d92"><title>test5-events  256 KiB  t4  W6 vs W5 high  J  1.0738  [0.9658, 1.1484]</title></circle>
+<line x1="773.936" y1="444" x2="848.69" y2="444" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="811.313" cy="444" r="4" fill="#7b8993"><title>test5-events  1024 KiB  t4  W6 vs W5 high  v5  1.0914  [0.9684, 1.2300]</title></circle>
+<line x1="747.933" y1="455" x2="774.131" y2="455" stroke="#007667" stroke-width="1.6"/>
+<circle cx="762.839" cy="455" r="3.3" fill="#007667"><title>test5-events  1024 KiB  t4  W6 vs W5 high  D  0.9346  [0.8911, 0.9690]</title></circle>
+<line x1="755.464" y1="466" x2="799.163" y2="466" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="777.883" cy="466" r="3.3" fill="#884d92"><title>test5-events  1024 KiB  t4  W6 vs W5 high  J  0.9807  [0.9129, 1.0498]</title></circle>
+<line x1="752.779" y1="488" x2="856.607" y2="488" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="804.693" cy="488" r="4" fill="#7b8993"><title>test5-object  256 KiB  t3  W6 vs W5 high  v5  1.0685  [0.9050, 1.2615]</title></circle>
+<line x1="796.955" y1="499" x2="807.933" y2="499" stroke="#007667" stroke-width="1.6"/>
+<circle cx="803.126" cy="499" r="3.3" fill="#007667"><title>test5-object  256 KiB  t3  W6 vs W5 high  D  1.0632  [1.0424, 1.0796]</title></circle>
+<line x1="795.391" y1="510" x2="813.023" y2="510" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="802.846" cy="510" r="3.3" fill="#884d92"><title>test5-object  256 KiB  t3  W6 vs W5 high  J  1.0622  [1.0372, 1.0974]</title></circle>
+<line x1="761.109" y1="532" x2="864.133" y2="532" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="812.621" cy="532" r="4" fill="#7b8993"><title>test5-object  256 KiB  t4  W6 vs W5 high  v5  1.0960  [0.9295, 1.2922]</title></circle>
+<line x1="784.263" y1="543" x2="827.896" y2="543" stroke="#007667" stroke-width="1.6"/>
+<circle cx="803.045" cy="543" r="3.3" fill="#007667"><title>test5-object  256 KiB  t4  W6 vs W5 high  D  1.0629  [1.0009, 1.1508]</title></circle>
+<line x1="790.638" y1="554" x2="827.495" y2="554" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="803.45" cy="554" r="3.3" fill="#884d92"><title>test5-object  256 KiB  t4  W6 vs W5 high  J  1.0643  [1.0215, 1.1494]</title></circle>
+<line x1="740.1" y1="576" x2="885.527" y2="576" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="812.814" cy="576" r="4" fill="#7b8993"><title>test5-object  1024 KiB  t4  W6 vs W5 high  v5  1.0966  [0.8691, 1.3838]</title></circle>
+<line x1="785.754" y1="587" x2="830.653" y2="587" stroke="#007667" stroke-width="1.6"/>
+<circle cx="804.576" cy="587" r="3.3" fill="#007667"><title>test5-object  1024 KiB  t4  W6 vs W5 high  D  1.0681  [1.0057, 1.1610]</title></circle>
+<line x1="766.193" y1="598" x2="799.562" y2="598" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="787.265" cy="598" r="3.3" fill="#884d92"><title>test5-object  1024 KiB  t4  W6 vs W5 high  J  1.0106  [0.9447, 1.0511]</title></circle>
+<rect x="1094.172" y="213" width="59.6" height="396" fill="#e9f1f8"/>
+<line x1="989.282" y1="213" x2="989.282" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="989.282" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.65</text>
+<line x1="1054.203" y1="213" x2="1054.203" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1054.203" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.8</text>
+<line x1="1123.973" y1="213" x2="1123.973" y2="609" stroke="#7b8993" stroke-width="1.4"/>
+<text x="1123.973" y="203" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="1193.742" y1="213" x2="1193.742" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1193.742" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.25</text>
+<line x1="1250.748" y1="213" x2="1250.748" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1250.748" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.5</text>
+<line x1="1069.984" y1="224" x2="1147.637" y2="224" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1108.81" cy="224" r="4" fill="#7b8993"><title>test5-dictionary  256 KiB  t3  W5 high vs W3 M3a  v5  0.9527  [0.8414, 1.0786]</title></circle>
+<line x1="1093.118" y1="235" x2="1130.614" y2="235" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1114.246" cy="235" r="3.3" fill="#007667"><title>test5-dictionary  256 KiB  t3  W5 high vs W3 M3a  D  0.9694  [0.9060, 1.0215]</title></circle>
+<line x1="1100.685" y1="246" x2="1142.742" y2="246" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1126.96" cy="246" r="3.3" fill="#884d92"><title>test5-dictionary  256 KiB  t3  W5 high vs W3 M3a  J  1.0096  [0.9282, 1.0619]</title></circle>
+<line x1="1055.471" y1="268" x2="1138.823" y2="268" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1097.147" cy="268" r="4" fill="#7b8993"><title>test5-dictionary  256 KiB  t4  W5 high vs W3 M3a  v5  0.9178  [0.8033, 1.0486]</title></circle>
+<line x1="1090.507" y1="279" x2="1150.193" y2="279" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1133.474" cy="279" r="3.3" fill="#007667"><title>test5-dictionary  256 KiB  t4  W5 high vs W3 M3a  D  1.0309  [0.8985, 1.0875]</title></circle>
+<line x1="1093.251" y1="290" x2="1124.494" y2="290" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1111.058" cy="290" r="3.3" fill="#884d92"><title>test5-dictionary  256 KiB  t4  W5 high vs W3 M3a  J  0.9595  [0.9064, 1.0017]</title></circle>
+<line x1="1073.004" y1="312" x2="1146.876" y2="312" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1109.94" cy="312" r="4" fill="#7b8993"><title>test5-dictionary  1024 KiB  t4  W5 high vs W3 M3a  v5  0.9561  [0.8496, 1.0760]</title></circle>
+<line x1="1122.278" y1="323" x2="1167.695" y2="323" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1137.86" cy="323" r="3.3" fill="#007667"><title>test5-dictionary  1024 KiB  t4  W5 high vs W3 M3a  D  1.0454  [0.9946, 1.1501]</title></circle>
+<line x1="1054.94" y1="334" x2="1176.534" y2="334" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1139.891" cy="334" r="3.3" fill="#884d92"><title>test5-dictionary  1024 KiB  t4  W5 high vs W3 M3a  J  1.0522  [0.8019, 1.1831]</title></circle>
+<line x1="1046.793" y1="356" x2="1142.669" y2="356" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1094.731" cy="356" r="4" fill="#7b8993"><title>test5-events  256 KiB  t3  W5 high vs W3 M3a  v5  0.9107  [0.7813, 1.0616]</title></circle>
+<line x1="1071.236" y1="367" x2="1109.325" y2="367" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1100.898" cy="367" r="3.3" fill="#007667"><title>test5-events  256 KiB  t3  W5 high vs W3 M3a  D  0.9289  [0.8448, 0.9542]</title></circle>
+<line x1="1106.511" y1="378" x2="1132.513" y2="378" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1121.323" cy="378" r="3.3" fill="#884d92"><title>test5-events  256 KiB  t3  W5 high vs W3 M3a  J  0.9916  [0.9457, 1.0277]</title></circle>
+<line x1="1058.267" y1="400" x2="1144.14" y2="400" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1101.204" cy="400" r="4" fill="#7b8993"><title>test5-events  256 KiB  t4  W5 high vs W3 M3a  v5  0.9298  [0.8105, 1.0666]</title></circle>
+<line x1="1101.625" y1="411" x2="1171.392" y2="411" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1146.221" cy="411" r="3.3" fill="#007667"><title>test5-events  256 KiB  t4  W5 high vs W3 M3a  D  1.0738  [0.9310, 1.1638]</title></circle>
+<line x1="1074.471" y1="422" x2="1154.543" y2="422" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1112.55" cy="422" r="3.3" fill="#884d92"><title>test5-events  256 KiB  t4  W5 high vs W3 M3a  J  0.9641  [0.8536, 1.1027]</title></circle>
+<line x1="1059.578" y1="444" x2="1157.642" y2="444" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1108.61" cy="444" r="4" fill="#7b8993"><title>test5-events  1024 KiB  t4  W5 high vs W3 M3a  v5  0.9521  [0.8139, 1.1137]</title></circle>
+<line x1="1109.002" y1="455" x2="1166.53" y2="455" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1125.644" cy="455" r="3.3" fill="#007667"><title>test5-events  1024 KiB  t4  W5 high vs W3 M3a  D  1.0054  [0.9532, 1.1458]</title></circle>
+<line x1="1114.649" y1="466" x2="1175.009" y2="466" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1133.242" cy="466" r="3.3" fill="#884d92"><title>test5-events  1024 KiB  t4  W5 high vs W3 M3a  J  1.0301  [0.9706, 1.1773]</title></circle>
+<line x1="1052.598" y1="488" x2="1125.899" y2="488" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1089.249" cy="488" r="4" fill="#7b8993"><title>test5-object  256 KiB  t3  W5 high vs W3 M3a  v5  0.8949  [0.7959, 1.0062]</title></circle>
+<line x1="1093.27" y1="499" x2="1122.107" y2="499" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1106.267" cy="499" r="3.3" fill="#007667"><title>test5-object  256 KiB  t3  W5 high vs W3 M3a  D  0.9449  [0.9065, 0.9941]</title></circle>
+<line x1="1086.989" y1="510" x2="1117.524" y2="510" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1103.744" cy="510" r="3.3" fill="#884d92"><title>test5-object  256 KiB  t3  W5 high vs W3 M3a  J  0.9374  [0.8884, 0.9796]</title></circle>
+<line x1="1049.809" y1="532" x2="1120.783" y2="532" stroke="#155896" stroke-width="2.2"/>
+<circle cx="1085.296" cy="532" r="4" fill="#155896"><title>test5-object  256 KiB  t4  W5 high vs W3 M3a  v5  0.8836  [0.7888, 0.9899]</title></circle>
+<line x1="1070.556" y1="543" x2="1130.96" y2="543" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1104.684" cy="543" r="3.3" fill="#007667"><title>test5-object  256 KiB  t4  W5 high vs W3 M3a  D  0.9402  [0.8430, 1.0226]</title></circle>
+<line x1="1067.191" y1="554" x2="1100.398" y2="554" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1088.374" cy="554" r="3.3" fill="#884d92"><title>test5-object  256 KiB  t4  W5 high vs W3 M3a  J  0.8924  [0.8339, 0.9274]</title></circle>
+<line x1="1025.203" y1="576" x2="1121.228" y2="576" stroke="#155896" stroke-width="2.2"/>
+<circle cx="1073.215" cy="576" r="4" fill="#155896"><title>test5-object  1024 KiB  t4  W5 high vs W3 M3a  v5  0.8502  [0.7291, 0.9913]</title></circle>
+<line x1="1073.517" y1="587" x2="1121.765" y2="587" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1090.596" cy="587" r="3.3" fill="#007667"><title>test5-object  1024 KiB  t4  W5 high vs W3 M3a  D  0.8988  [0.8510, 0.9930]</title></circle>
+<line x1="1090.929" y1="598" x2="1135.12" y2="598" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1109.981" cy="598" r="3.3" fill="#884d92"><title>test5-object  1024 KiB  t4  W5 high vs W3 M3a  J  0.9562  [0.8997, 1.0363]</title></circle>
+<line x1="23" y1="609" x2="1278" y2="609" stroke="#d5e0e6" stroke-width="1"/>
+<text x="28" y="634" font-size="12" text-anchor="start" font-weight="700" fill="#506675">Scale changes here</text>
+<rect x="326.473" y="644" width="47.041" height="88" fill="#e9f1f8"/>
+<line x1="294.927" y1="644" x2="294.927" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="294.927" y="634" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.8</text>
+<line x1="349.993" y1="644" x2="349.993" y2="732" stroke="#7b8993" stroke-width="1.4"/>
+<text x="349.993" y="634" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="414.739" y1="644" x2="414.739" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="414.739" y="634" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.3</text>
+<line x1="488.094" y1="644" x2="488.094" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="488.094" y="634" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.75</text>
+<line x1="566.039" y1="644" x2="566.039" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="566.039" y="634" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">2.4</text>
+<line x1="23" y1="644" x2="1278" y2="644" stroke="#b6cad7" stroke-width="1"/>
+<text x="28" y="670" font-size="13" text-anchor="start" font-weight="700" fill="#152f43">repeats</text>
+<text x="186" y="670" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="670" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">3</text>
+<line x1="362.43" y1="655" x2="527.957" y2="655" stroke="#155896" stroke-width="2.2"/>
+<circle cx="445.194" cy="655" r="4" fill="#155896"><title>test5-repeats  256 KiB  t3  W6 vs W3 M3a  v5  1.4708  [1.0517, 2.0568]</title></circle>
+<line x1="443.924" y1="666" x2="473.958" y2="666" stroke="#007667" stroke-width="1.6"/>
+<circle cx="465.502" cy="666" r="3.3" fill="#007667"><title>test5-repeats  256 KiB  t3  W6 vs W3 M3a  D  1.5969  [1.4632, 1.6526]</title></circle>
+<line x1="437.125" y1="677" x2="474.846" y2="677" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="451.886" cy="677" r="3.3" fill="#884d92"><title>test5-repeats  256 KiB  t3  W6 vs W3 M3a  J  1.5112  [1.4234, 1.6585]</title></circle>
+<line x1="23" y1="688" x2="1278" y2="688" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="714" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="714" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="405.788" y1="699" x2="527.687" y2="699" stroke="#155896" stroke-width="2.2"/>
+<circle cx="466.737" cy="699" r="4" fill="#155896"><title>test5-repeats  256 KiB  t4  W6 vs W3 M3a  v5  1.6049  [1.2537, 2.0546]</title></circle>
+<line x1="473.895" y1="710" x2="537.6" y2="710" stroke="#007667" stroke-width="1.6"/>
+<circle cx="505.67" cy="710" r="3.3" fill="#007667"><title>test5-repeats  256 KiB  t4  W6 vs W3 M3a  D  1.8792  [1.6522, 2.1388]</title></circle>
+<line x1="486.105" y1="721" x2="558.467" y2="721" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="528.458" cy="721" r="3.3" fill="#884d92"><title>test5-repeats  256 KiB  t4  W6 vs W3 M3a  J  2.0610  [1.7360, 2.3275]</title></circle>
+<rect x="666.473" y="644" width="47.041" height="88" fill="#e9f1f8"/>
+<line x1="634.927" y1="644" x2="634.927" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="634.927" y="634" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.8</text>
+<line x1="689.993" y1="644" x2="689.993" y2="732" stroke="#7b8993" stroke-width="1.4"/>
+<text x="689.993" y="634" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="754.739" y1="644" x2="754.739" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="754.739" y="634" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.3</text>
+<line x1="828.094" y1="644" x2="828.094" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="828.094" y="634" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.75</text>
+<line x1="906.039" y1="644" x2="906.039" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="906.039" y="634" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">2.4</text>
+<line x1="667.786" y1="655" x2="731.346" y2="655" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="699.566" cy="655" r="4" fill="#7b8993"><title>test5-repeats  256 KiB  t3  W6 vs W5 high  v5  1.0396  [0.9139, 1.1824]</title></circle>
+<line x1="691.812" y1="666" x2="713.215" y2="666" stroke="#007667" stroke-width="1.6"/>
+<circle cx="700.828" cy="666" r="3.3" fill="#007667"><title>test5-repeats  256 KiB  t3  W6 vs W5 high  D  1.0449  [1.0074, 1.0987]</title></circle>
+<line x1="690.168" y1="677" x2="714.489" y2="677" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="698.299" cy="677" r="3.3" fill="#884d92"><title>test5-repeats  256 KiB  t3  W6 vs W5 high  J  1.0342  [1.0007, 1.1044]</title></circle>
+<line x1="675.792" y1="699" x2="748.818" y2="699" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="712.305" cy="699" r="4" fill="#7b8993"><title>test5-repeats  256 KiB  t4  W6 vs W5 high  v5  1.0946  [0.9441, 1.2692]</title></circle>
+<line x1="707.366" y1="710" x2="755.769" y2="710" stroke="#007667" stroke-width="1.6"/>
+<circle cx="725.635" cy="710" r="3.3" fill="#007667"><title>test5-repeats  256 KiB  t4  W6 vs W5 high  D  1.1554  [1.0729, 1.3054]</title></circle>
+<line x1="707.441" y1="721" x2="771.729" y2="721" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="737.915" cy="721" r="3.3" fill="#884d92"><title>test5-repeats  256 KiB  t4  W6 vs W5 high  J  1.2143  [1.0733, 1.3927]</title></circle>
+<rect x="1006.473" y="644" width="47.041" height="88" fill="#e9f1f8"/>
+<line x1="974.927" y1="644" x2="974.927" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="974.927" y="634" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.8</text>
+<line x1="1029.993" y1="644" x2="1029.993" y2="732" stroke="#7b8993" stroke-width="1.4"/>
+<text x="1029.993" y="634" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="1094.739" y1="644" x2="1094.739" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1094.739" y="634" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.3</text>
+<line x1="1168.094" y1="644" x2="1168.094" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1168.094" y="634" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.75</text>
+<line x1="1246.039" y1="644" x2="1246.039" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1246.039" y="634" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">2.4</text>
+<line x1="1062.486" y1="655" x2="1168.757" y2="655" stroke="#155896" stroke-width="2.2"/>
+<circle cx="1115.621" cy="655" r="4" fill="#155896"><title>test5-repeats  256 KiB  t3  W5 high vs W3 M3a  v5  1.4148  [1.1407, 1.7547]</title></circle>
+<line x1="1112.022" y1="666" x2="1144.181" y2="666" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1134.667" cy="666" r="3.3" fill="#007667"><title>test5-repeats  256 KiB  t3  W5 high vs W3 M3a  D  1.5283  [1.3943, 1.5884]</title></circle>
+<line x1="1097.316" y1="677" x2="1140.826" y2="677" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1123.58" cy="677" r="3.3" fill="#884d92"><title>test5-repeats  256 KiB  t3  W5 high vs W3 M3a  J  1.4612  [1.3136, 1.5669]</title></circle>
+<line x1="1069.474" y1="699" x2="1179.377" y2="699" stroke="#155896" stroke-width="2.2"/>
+<circle cx="1124.426" cy="699" r="4" fill="#155896"><title>test5-repeats  256 KiB  t4  W5 high vs W3 M3a  v5  1.4662  [1.1735, 1.8319]</title></circle>
+<line x1="1114.863" y1="710" x2="1168.804" y2="710" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1150.028" cy="710" r="3.3" fill="#007667"><title>test5-repeats  256 KiB  t4  W5 high vs W3 M3a  D  1.6265  [1.4105, 1.7550]</title></circle>
+<line x1="1138.907" y1="721" x2="1185.044" y2="721" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1160.537" cy="721" r="3.3" fill="#884d92"><title>test5-repeats  256 KiB  t4  W5 high vs W3 M3a  J  1.6972  [1.5548, 1.8744]</title></circle>
+<line x1="23" y1="732" x2="1278" y2="732" stroke="#d5e0e6" stroke-width="1"/>
+<text x="28" y="757" font-size="12" text-anchor="start" font-weight="700" fill="#506675">Scale changes here</text>
+<rect x="301.429" y="767" width="22.224" height="132" fill="#e9f1f8"/>
+<line x1="312.541" y1="767" x2="312.541" y2="899" stroke="#7b8993" stroke-width="1.4"/>
+<text x="312.541" y="757" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="393.355" y1="767" x2="393.355" y2="899" stroke="#d5e0e6" stroke-width="1"/>
+<text x="393.355" y="757" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">2</text>
+<line x1="474.169" y1="767" x2="474.169" y2="899" stroke="#d5e0e6" stroke-width="1"/>
+<text x="474.169" y="757" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">4</text>
+<line x1="554.984" y1="767" x2="554.984" y2="899" stroke="#d5e0e6" stroke-width="1"/>
+<text x="554.984" y="757" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">8</text>
+<line x1="23" y1="767" x2="1278" y2="767" stroke="#b6cad7" stroke-width="1"/>
+<text x="28" y="793" font-size="13" text-anchor="start" font-weight="700" fill="#152f43">interleave</text>
+<text x="186" y="793" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="793" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">3</text>
+<line x1="476.488" y1="778" x2="560.783" y2="778" stroke="#155896" stroke-width="2.2"/>
+<circle cx="518.635" cy="778" r="4" fill="#155896"><title>test5-interleave  256 KiB  t3  W6 vs W3 M3a  v5  5.8573  [4.0803, 8.4080]</title></circle>
+<line x1="497.168" y1="789" x2="509.16" y2="789" stroke="#007667" stroke-width="1.6"/>
+<circle cx="501.997" cy="789" r="3.3" fill="#007667"><title>test5-interleave  256 KiB  t3  W6 vs W3 M3a  D  5.0783  [4.8723, 5.4001]</title></circle>
+<line x1="497.349" y1="800" x2="505.906" y2="800" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="499.288" cy="800" r="3.3" fill="#884d92"><title>test5-interleave  256 KiB  t3  W6 vs W3 M3a  J  4.9616  [4.8798, 5.2514]</title></circle>
+<line x1="23" y1="811" x2="1278" y2="811" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="837" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="837" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="469.182" y1="822" x2="548.042" y2="822" stroke="#155896" stroke-width="2.2"/>
+<circle cx="508.612" cy="822" r="4" fill="#155896"><title>test5-interleave  256 KiB  t4  W6 vs W3 M3a  v5  5.3748  [3.8325, 7.5376]</title></circle>
+<line x1="487.06" y1="833" x2="504.144" y2="833" stroke="#007667" stroke-width="1.6"/>
+<circle cx="494.912" cy="833" r="3.3" fill="#007667"><title>test5-interleave  256 KiB  t4  W6 vs W3 M3a  D  4.7789  [4.4676, 5.1727]</title></circle>
+<line x1="487.182" y1="844" x2="494.135" y2="844" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="490.091" cy="844" r="3.3" fill="#884d92"><title>test5-interleave  256 KiB  t4  W6 vs W3 M3a  J  4.5853  [4.4723, 4.7471]</title></circle>
+<line x1="23" y1="855" x2="1278" y2="855" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="881" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="881" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="453.669" y1="866" x2="522.18" y2="866" stroke="#155896" stroke-width="2.2"/>
+<circle cx="487.925" cy="866" r="4" fill="#155896"><title>test5-interleave  1024 KiB  t4  W6 vs W3 M3a  v5  4.5009  [3.3550, 6.0381]</title></circle>
+<line x1="472.815" y1="877" x2="486.02" y2="877" stroke="#007667" stroke-width="1.6"/>
+<circle cx="478.762" cy="877" r="3.3" fill="#007667"><title>test5-interleave  1024 KiB  t4  W6 vs W3 M3a  D  4.1607  [3.9538, 4.4280]</title></circle>
+<line x1="480.511" y1="888" x2="496.435" y2="888" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="487.411" cy="888" r="3.3" fill="#884d92"><title>test5-interleave  1024 KiB  t4  W6 vs W3 M3a  J  4.4811  [4.2236, 4.8417]</title></circle>
+<rect x="641.429" y="767" width="22.224" height="132" fill="#e9f1f8"/>
+<line x1="652.541" y1="767" x2="652.541" y2="899" stroke="#7b8993" stroke-width="1.4"/>
+<text x="652.541" y="757" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="733.355" y1="767" x2="733.355" y2="899" stroke="#d5e0e6" stroke-width="1"/>
+<text x="733.355" y="757" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">2</text>
+<line x1="814.169" y1="767" x2="814.169" y2="899" stroke="#d5e0e6" stroke-width="1"/>
+<text x="814.169" y="757" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">4</text>
+<line x1="894.984" y1="767" x2="894.984" y2="899" stroke="#d5e0e6" stroke-width="1"/>
+<text x="894.984" y="757" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">8</text>
+<line x1="649.36" y1="778" x2="714.838" y2="778" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="682.099" cy="778" r="4" fill="#7b8993"><title>test5-interleave  256 KiB  t3  W6 vs W5 high  v5  1.2886  [0.9731, 1.7063]</title></circle>
+<line x1="675.926" y1="789" x2="684.173" y2="789" stroke="#007667" stroke-width="1.6"/>
+<circle cx="680.027" cy="789" r="3.3" fill="#007667"><title>test5-interleave  256 KiB  t3  W6 vs W5 high  D  1.2659  [1.2221, 1.3117]</title></circle>
+<line x1="675.295" y1="800" x2="681.492" y2="800" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="678.099" cy="800" r="3.3" fill="#884d92"><title>test5-interleave  256 KiB  t3  W6 vs W5 high  J  1.2451  [1.2155, 1.2819]</title></circle>
+<line x1="656.164" y1="822" x2="713.926" y2="822" stroke="#155896" stroke-width="2.2"/>
+<circle cx="685.045" cy="822" r="4" fill="#155896"><title>test5-interleave  256 KiB  t4  W6 vs W5 high  v5  1.3215  [1.0316, 1.6930]</title></circle>
+<line x1="678.81" y1="833" x2="693.653" y2="833" stroke="#007667" stroke-width="1.6"/>
+<circle cx="685.288" cy="833" r="3.3" fill="#007667"><title>test5-interleave  256 KiB  t4  W6 vs W5 high  D  1.3243  [1.2527, 1.4228]</title></circle>
+<line x1="682.679" y1="844" x2="689.229" y2="844" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="686.535" cy="844" r="3.3" fill="#884d92"><title>test5-interleave  256 KiB  t4  W6 vs W5 high  J  1.3385  [1.2950, 1.3698]</title></circle>
+<line x1="651.828" y1="866" x2="702.2" y2="866" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="677.014" cy="866" r="4" fill="#7b8993"><title>test5-interleave  1024 KiB  t4  W6 vs W5 high  v5  1.2336  [0.9939, 1.5310]</title></circle>
+<line x1="667.275" y1="877" x2="676.438" y2="877" stroke="#007667" stroke-width="1.6"/>
+<circle cx="672.877" cy="877" r="3.3" fill="#007667"><title>test5-interleave  1024 KiB  t4  W6 vs W5 high  D  1.1906  [1.1347, 1.2275]</title></circle>
+<line x1="668.513" y1="888" x2="677.576" y2="888" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="671.353" cy="888" r="3.3" fill="#884d92"><title>test5-interleave  1024 KiB  t4  W6 vs W5 high  J  1.1751  [1.1468, 1.2395]</title></circle>
+<rect x="981.429" y="767" width="22.224" height="132" fill="#e9f1f8"/>
+<line x1="992.541" y1="767" x2="992.541" y2="899" stroke="#7b8993" stroke-width="1.4"/>
+<text x="992.541" y="757" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="1073.355" y1="767" x2="1073.355" y2="899" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1073.355" y="757" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">2</text>
+<line x1="1154.169" y1="767" x2="1154.169" y2="899" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1154.169" y="757" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">4</text>
+<line x1="1234.984" y1="767" x2="1234.984" y2="899" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1234.984" y="757" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">8</text>
+<line x1="1151.517" y1="778" x2="1186.638" y2="778" stroke="#155896" stroke-width="2.2"/>
+<circle cx="1169.077" cy="778" r="4" fill="#155896"><title>test5-interleave  256 KiB  t3  W5 high vs W3 M3a  v5  4.5456  [3.9100, 5.2845]</title></circle>
+<line x1="1153.144" y1="789" x2="1158.832" y2="789" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1154.51" cy="789" r="3.3" fill="#007667"><title>test5-interleave  256 KiB  t3  W5 high vs W3 M3a  D  4.0117  [3.9650, 4.1632]</title></circle>
+<line x1="1150.304" y1="800" x2="1159.037" y2="800" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1153.73" cy="800" r="3.3" fill="#884d92"><title>test5-interleave  256 KiB  t3  W5 high vs W3 M3a  J  3.9850  [3.8695, 4.1705]</title></circle>
+<line x1="1139.03" y1="822" x2="1173.186" y2="822" stroke="#155896" stroke-width="2.2"/>
+<circle cx="1156.108" cy="822" r="4" fill="#155896"><title>test5-interleave  256 KiB  t4  W5 high vs W3 M3a  v5  4.0671  [3.5129, 4.7087]</title></circle>
+<line x1="1136.18" y1="833" x2="1146.581" y2="833" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1142.165" cy="833" r="3.3" fill="#007667"><title>test5-interleave  256 KiB  t4  W5 high vs W3 M3a  D  3.6086  [3.4281, 3.7479]</title></circle>
+<line x1="1134.431" y1="844" x2="1139.504" y2="844" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1136.097" cy="844" r="3.3" fill="#884d92"><title>test5-interleave  256 KiB  t4  W5 high vs W3 M3a  J  3.4256  [3.3770, 3.5272]</title></circle>
+<line x1="1125.991" y1="866" x2="1160.912" y2="866" stroke="#155896" stroke-width="2.2"/>
+<circle cx="1143.452" cy="866" r="4" fill="#155896"><title>test5-interleave  1024 KiB  t4  W5 high vs W3 M3a  v5  3.6487  [3.1412, 4.2381]</title></circle>
+<line x1="1133.456" y1="877" x2="1147.258" y2="877" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1138.426" cy="877" r="3.3" fill="#007667"><title>test5-interleave  1024 KiB  t4  W5 high vs W3 M3a  D  3.4947  [3.3489, 3.7698]</title></circle>
+<line x1="1142.067" y1="888" x2="1153.832" y2="888" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1148.599" cy="888" r="3.3" fill="#884d92"><title>test5-interleave  1024 KiB  t4  W5 high vs W3 M3a  J  3.8134  [3.6056, 3.9885]</title></circle>
+<line x1="23" y1="899" x2="1278" y2="899" stroke="#d5e0e6" stroke-width="1"/>
+<text x="28" y="924" font-size="12" text-anchor="start" font-weight="700" fill="#506675">Scale changes here</text>
+<rect x="290.036" y="934" width="10.935" height="132" fill="#e9f1f8"/>
+<line x1="295.503" y1="934" x2="295.503" y2="1066" stroke="#7b8993" stroke-width="1.4"/>
+<text x="295.503" y="924" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="375.03" y1="934" x2="375.03" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="375.03" y="924" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">4</text>
+<line x1="454.556" y1="934" x2="454.556" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="454.556" y="924" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">16</text>
+<line x1="534.083" y1="934" x2="534.083" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="534.083" y="924" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">64</text>
+<line x1="573.846" y1="934" x2="573.846" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="573.846" y="924" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">128</text>
+<line x1="23" y1="934" x2="1278" y2="934" stroke="#b6cad7" stroke-width="1"/>
+<text x="28" y="960" font-size="13" text-anchor="start" font-weight="700" fill="#152f43">noise</text>
+<text x="186" y="960" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="960" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">3</text>
+<line x1="547.982" y1="945" x2="567.742" y2="945" stroke="#155896" stroke-width="2.2"/>
+<circle cx="557.862" cy="945" r="4" fill="#155896"><title>test5-noise  256 KiB  t3  W6 vs W3 M3a  v5  96.8722  [81.5456, 115.0795]</title></circle>
+<line x1="521.352" y1="956" x2="533.703" y2="956" stroke="#007667" stroke-width="1.6"/>
+<circle cx="526.62" cy="956" r="3.3" fill="#007667"><title>test5-noise  256 KiB  t3  W6 vs W3 M3a  D  56.1931  [51.2628, 63.5776]</title></circle>
+<line x1="520.315" y1="967" x2="531.833" y2="967" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="523.343" cy="967" r="3.3" fill="#884d92"><title>test5-noise  256 KiB  t3  W6 vs W3 M3a  J  53.0724  [50.3443, 61.5384]</title></circle>
+<line x1="23" y1="978" x2="1278" y2="978" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="1004" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="1004" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="540.707" y1="989" x2="565.176" y2="989" stroke="#155896" stroke-width="2.2"/>
+<circle cx="552.941" cy="989" r="4" fill="#155896"><title>test5-noise  256 KiB  t4  W6 vs W3 M3a  v5  88.9094  [71.8334, 110.0446]</title></circle>
+<line x1="501.956" y1="1000" x2="512.947" y2="1000" stroke="#007667" stroke-width="1.6"/>
+<circle cx="504.925" cy="1000" r="3.3" fill="#007667"><title>test5-noise  256 KiB  t4  W6 vs W3 M3a  D  38.4980  [36.5563, 44.2761]</title></circle>
+<line x1="501.46" y1="1011" x2="509.057" y2="1011" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="504.213" cy="1011" r="3.3" fill="#884d92"><title>test5-noise  256 KiB  t4  W6 vs W3 M3a  J  38.0234  [36.2414, 41.3735]</title></circle>
+<line x1="23" y1="1022" x2="1278" y2="1022" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="1048" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="1048" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="549.856" y1="1033" x2="570.149" y2="1033" stroke="#155896" stroke-width="2.2"/>
+<circle cx="560.002" cy="1033" r="4" fill="#155896"><title>test5-noise  1024 KiB  t4  W6 vs W3 M3a  v5  100.5551  [84.2534, 120.0109]</title></circle>
+<line x1="531.676" y1="1044" x2="539.827" y2="1044" stroke="#007667" stroke-width="1.6"/>
+<circle cx="536.435" cy="1044" r="3.3" fill="#007667"><title>test5-noise  1024 KiB  t4  W6 vs W3 M3a  D  66.6780  [61.3699, 70.7396]</title></circle>
+<line x1="535.086" y1="1055" x2="542.61" y2="1055" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="539.027" cy="1055" r="3.3" fill="#884d92"><title>test5-noise  1024 KiB  t4  W6 vs W3 M3a  J  69.7599  [65.1292, 74.2570]</title></circle>
+<rect x="630.036" y="934" width="10.935" height="132" fill="#e9f1f8"/>
+<line x1="635.503" y1="934" x2="635.503" y2="1066" stroke="#7b8993" stroke-width="1.4"/>
+<text x="635.503" y="924" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="715.03" y1="934" x2="715.03" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="715.03" y="924" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">4</text>
+<line x1="794.556" y1="934" x2="794.556" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="794.556" y="924" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">16</text>
+<line x1="874.083" y1="934" x2="874.083" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="874.083" y="924" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">64</text>
+<line x1="913.846" y1="934" x2="913.846" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="913.846" y="924" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">128</text>
+<line x1="748.787" y1="945" x2="765.601" y2="945" stroke="#155896" stroke-width="2.2"/>
+<circle cx="757.194" cy="945" r="4" fill="#155896"><title>test5-noise  256 KiB  t3  W6 vs W5 high  v5  8.3419  [7.2048, 9.6585]</title></circle>
+<line x1="725.614" y1="956" x2="735.701" y2="956" stroke="#007667" stroke-width="1.6"/>
+<circle cx="729.085" cy="956" r="3.3" fill="#007667"><title>test5-noise  256 KiB  t3  W6 vs W5 high  D  5.1106  [4.8104, 5.7352]</title></circle>
+<line x1="722.442" y1="967" x2="733.584" y2="967" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="725.793" cy="967" r="3.3" fill="#884d92"><title>test5-noise  256 KiB  t3  W6 vs W5 high  J  4.8255  [4.5517, 5.5274]</title></circle>
+<line x1="746.079" y1="989" x2="766.155" y2="989" stroke="#155896" stroke-width="2.2"/>
+<circle cx="756.117" cy="989" r="4" fill="#155896"><title>test5-noise  256 KiB  t4  W6 vs W5 high  v5  8.1868  [6.8726, 9.7523]</title></circle>
+<line x1="709.026" y1="1000" x2="721.101" y2="1000" stroke="#007667" stroke-width="1.6"/>
+<circle cx="712.923" cy="1000" r="3.3" fill="#007667"><title>test5-noise  256 KiB  t4  W6 vs W5 high  D  3.8558  [3.6025, 4.4465]</title></circle>
+<line x1="711.46" y1="1011" x2="719.541" y2="1011" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="714.68" cy="1011" r="3.3" fill="#884d92"><title>test5-noise  256 KiB  t4  W6 vs W5 high  J  3.9757  [3.7587, 4.3272]</title></circle>
+<line x1="700.361" y1="1033" x2="715.374" y2="1033" stroke="#155896" stroke-width="2.2"/>
+<circle cx="707.868" cy="1033" r="4" fill="#155896"><title>test5-noise  1024 KiB  t4  W6 vs W5 high  v5  3.5305  [3.0975, 4.0241]</title></circle>
+<line x1="686.691" y1="1044" x2="696.671" y2="1044" stroke="#007667" stroke-width="1.6"/>
+<circle cx="691.494" cy="1044" r="3.3" fill="#007667"><title>test5-noise  1024 KiB  t4  W6 vs W5 high  D  2.6539  [2.4407, 2.9045]</title></circle>
+<line x1="688.676" y1="1055" x2="694.693" y2="1055" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="692.11" cy="1055" r="3.3" fill="#884d92"><title>test5-noise  1024 KiB  t4  W6 vs W5 high  J  2.6825  [2.5267, 2.8061]</title></circle>
+<rect x="970.036" y="934" width="10.935" height="132" fill="#e9f1f8"/>
+<line x1="975.503" y1="934" x2="975.503" y2="1066" stroke="#7b8993" stroke-width="1.4"/>
+<text x="975.503" y="924" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="1055.03" y1="934" x2="1055.03" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1055.03" y="924" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">4</text>
+<line x1="1134.556" y1="934" x2="1134.556" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1134.556" y="924" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">16</text>
+<line x1="1214.083" y1="934" x2="1214.083" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1214.083" y="924" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">64</text>
+<line x1="1253.846" y1="934" x2="1253.846" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1253.846" y="924" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">128</text>
+<line x1="1110.704" y1="945" x2="1121.639" y2="945" stroke="#155896" stroke-width="2.2"/>
+<circle cx="1116.171" cy="945" r="4" fill="#155896"><title>test5-noise  256 KiB  t3  W5 high vs W3 M3a  v5  11.6127  [10.5570, 12.7740]</title></circle>
+<line x1="1111.181" y1="956" x2="1113.92" y2="956" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1113.038" cy="956" r="3.3" fill="#007667"><title>test5-noise  256 KiB  t3  W5 high vs W3 M3a  D  10.9955  [10.6453, 11.1657]</title></circle>
+<line x1="1111.944" y1="967" x2="1114.595" y2="967" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1113.053" cy="967" r="3.3" fill="#884d92"><title>test5-noise  256 KiB  t3  W5 high vs W3 M3a  J  10.9984  [10.7877, 11.2980]</title></circle>
+<line x1="1106.575" y1="989" x2="1118.079" y2="989" stroke="#155896" stroke-width="2.2"/>
+<circle cx="1112.327" cy="989" r="4" fill="#155896"><title>test5-noise  256 KiB  t4  W5 high vs W3 M3a  v5  10.8601  [9.8240, 12.0055]</title></circle>
+<line x1="1106.325" y1="1000" x2="1109.612" y2="1000" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1107.505" cy="1000" r="3.3" fill="#007667"><title>test5-noise  256 KiB  t4  W5 high vs W3 M3a  D  9.9845  [9.7812, 10.3580]</title></circle>
+<line x1="1103.227" y1="1011" x2="1106.696" y2="1011" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1105.037" cy="1011" r="3.3" fill="#884d92"><title>test5-noise  256 KiB  t4  W5 high vs W3 M3a  J  9.5640  [9.2670, 9.8446]</title></circle>
+<line x1="1160.751" y1="1033" x2="1174.525" y2="1033" stroke="#155896" stroke-width="2.2"/>
+<circle cx="1167.638" cy="1033" r="4" fill="#155896"><title>test5-noise  1024 KiB  t4  W5 high vs W3 M3a  v5  28.4816  [25.2595, 32.1148]</title></circle>
+<line x1="1157.505" y1="1044" x2="1161.68" y2="1044" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1160.444" cy="1044" r="3.3" fill="#007667"><title>test5-noise  1024 KiB  t4  W5 high vs W3 M3a  D  25.1250  [23.8703, 25.6721]</title></circle>
+<line x1="1160.67" y1="1055" x2="1163.553" y2="1055" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1162.42" cy="1055" r="3.3" fill="#884d92"><title>test5-noise  1024 KiB  t4  W5 high vs W3 M3a  J  26.0055  [25.2242, 26.5239]</title></circle>
+<line x1="23" y1="1066" x2="1278" y2="1066" stroke="#d5e0e6" stroke-width="1"/>
+<text x="28" y="1098" font-size="13" text-anchor="start" font-weight="400" fill="#506675">Logarithmic axes change by input group. Each edge uses matched mirrored blocks. The same v5 forecast applies to both layouts.</text>
+</g></svg>

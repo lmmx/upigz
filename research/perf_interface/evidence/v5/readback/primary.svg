@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1080" height="840" viewBox="0 0 1080 840">
+<title>W3 on the i9   /   absolute wall error</title><desc>Each median covers four inputs, both decoders and both layouts. Negative signed error means v5 predicts too little time.</desc>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" font-variant-numeric="tabular-nums">
+<text x="28" y="38" font-size="24" text-anchor="start" font-weight="700" fill="#152f43">W3 on the i9   /   absolute wall error</text>
+<text x="28" y="64" font-size="14" text-anchor="start" font-weight="400" fill="#506675">Each median covers four inputs, both decoders and both layouts. Negative signed error means v5 predicts too little time.</text>
+<circle cx="28" cy="97" r="5" fill="#7b8993"/>
+<text x="40" y="102" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">CP11</text>
+<circle cx="150" cy="97" r="5" fill="#155896"/>
+<text x="162" y="102" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">v5</text>
+<line x1="242" y1="86" x2="242" y2="107" stroke="#bb4a24" stroke-width="2" stroke-dasharray="4 2"/>
+<text x="254" y="102" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">15% target</text>
+<text x="456" y="102" font-size="13" text-anchor="start" font-weight="400" fill="#506675">Total includes the release from the same process.</text>
+<text x="28" y="143" font-size="13" text-anchor="start" font-weight="700" fill="#506675">Threads</text>
+<text x="112" y="143" font-size="13" text-anchor="start" font-weight="700" fill="#506675">Boundary</text>
+<text x="858" y="143" font-size="13" text-anchor="end" font-weight="700" fill="#506675">CP11</text>
+<text x="942" y="143" font-size="13" text-anchor="end" font-weight="700" fill="#506675">v5</text>
+<text x="1050" y="143" font-size="13" text-anchor="end" font-weight="700" fill="#506675">v5 signed</text>
+<rect x="20" y="156" width="1040" height="155" fill="#f4f7fa"/>
+<rect x="20" y="470" width="1040" height="155" fill="#f4f7fa"/>
+<line x1="236" y1="156" x2="236" y2="782" stroke="#d5e0e6" stroke-width="1"/>
+<text x="236" y="143" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0%</text>
+<line x1="303" y1="156" x2="303" y2="782" stroke="#d5e0e6" stroke-width="1"/>
+<text x="303" y="143" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">10%</text>
+<line x1="370" y1="156" x2="370" y2="782" stroke="#d5e0e6" stroke-width="1"/>
+<text x="370" y="143" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">20%</text>
+<line x1="437" y1="156" x2="437" y2="782" stroke="#d5e0e6" stroke-width="1"/>
+<text x="437" y="143" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">30%</text>
+<line x1="504" y1="156" x2="504" y2="782" stroke="#d5e0e6" stroke-width="1"/>
+<text x="504" y="143" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">40%</text>
+<line x1="571" y1="156" x2="571" y2="782" stroke="#d5e0e6" stroke-width="1"/>
+<text x="571" y="143" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">50%</text>
+<line x1="638" y1="156" x2="638" y2="782" stroke="#d5e0e6" stroke-width="1"/>
+<text x="638" y="143" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">60%</text>
+<line x1="705" y1="156" x2="705" y2="782" stroke="#d5e0e6" stroke-width="1"/>
+<text x="705" y="143" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">70%</text>
+<line x1="772" y1="156" x2="772" y2="782" stroke="#d5e0e6" stroke-width="1"/>
+<text x="772" y="143" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">80%</text>
+<line x1="336.5" y1="156" x2="336.5" y2="782" stroke="#bb4a24" stroke-width="1.7" stroke-dasharray="5 4"/>
+<text x="28" y="179" font-size="15" text-anchor="start" font-weight="700" fill="#152f43">1</text>
+<text x="112" y="179" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">Stream</text>
+<line x1="767.174" y1="174" x2="353.336" y2="174" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="767.174" cy="174" r="5" fill="#7b8993"/>
+<circle cx="353.336" cy="174" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="179" font-size="13" text-anchor="end" font-weight="400" fill="#506675">79.3%</text>
+<text x="942" y="179" font-size="13" text-anchor="end" font-weight="700" fill="#155896">17.5%</text>
+<text x="1050" y="179" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-17.5%</text>
+<text x="112" y="209" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">4K call</text>
+<line x1="554.977" y1="204" x2="377.036" y2="204" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="554.977" cy="204" r="5" fill="#7b8993"/>
+<circle cx="377.036" cy="204" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="209" font-size="13" text-anchor="end" font-weight="400" fill="#506675">47.6%</text>
+<text x="942" y="209" font-size="13" text-anchor="end" font-weight="700" fill="#155896">21.1%</text>
+<text x="1050" y="209" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-21.1%</text>
+<text x="112" y="239" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">4K total</text>
+<line x1="549.793" y1="234" x2="376.884" y2="234" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="549.793" cy="234" r="5" fill="#7b8993"/>
+<circle cx="376.884" cy="234" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="239" font-size="13" text-anchor="end" font-weight="400" fill="#506675">46.8%</text>
+<text x="942" y="239" font-size="13" text-anchor="end" font-weight="700" fill="#155896">21.0%</text>
+<text x="1050" y="239" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-21.0%</text>
+<text x="112" y="269" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">THP call</text>
+<line x1="617.479" y1="264" x2="377.73" y2="264" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="617.479" cy="264" r="5" fill="#7b8993"/>
+<circle cx="377.73" cy="264" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="269" font-size="13" text-anchor="end" font-weight="400" fill="#506675">56.9%</text>
+<text x="942" y="269" font-size="13" text-anchor="end" font-weight="700" fill="#155896">21.2%</text>
+<text x="1050" y="269" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-21.2%</text>
+<text x="112" y="299" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">THP total</text>
+<line x1="617.606" y1="294" x2="378.06" y2="294" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="617.606" cy="294" r="5" fill="#7b8993"/>
+<circle cx="378.06" cy="294" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="299" font-size="13" text-anchor="end" font-weight="400" fill="#506675">57.0%</text>
+<text x="942" y="299" font-size="13" text-anchor="end" font-weight="700" fill="#155896">21.2%</text>
+<text x="1050" y="299" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-21.2%</text>
+<text x="28" y="336" font-size="15" text-anchor="start" font-weight="700" fill="#152f43">4</text>
+<text x="112" y="336" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">Stream</text>
+<line x1="619.226" y1="331" x2="403.856" y2="331" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="619.226" cy="331" r="5" fill="#7b8993"/>
+<circle cx="403.856" cy="331" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="336" font-size="13" text-anchor="end" font-weight="400" fill="#506675">57.2%</text>
+<text x="942" y="336" font-size="13" text-anchor="end" font-weight="700" fill="#155896">25.1%</text>
+<text x="1050" y="336" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-25.1%</text>
+<text x="112" y="366" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">4K call</text>
+<line x1="408.094" y1="361" x2="474.211" y2="361" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="408.094" cy="361" r="5" fill="#7b8993"/>
+<circle cx="474.211" cy="361" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="366" font-size="13" text-anchor="end" font-weight="400" fill="#506675">25.7%</text>
+<text x="942" y="366" font-size="13" text-anchor="end" font-weight="700" fill="#155896">35.6%</text>
+<text x="1050" y="366" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-35.6%</text>
+<text x="112" y="396" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">4K total</text>
+<line x1="389.974" y1="391" x2="477.468" y2="391" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="389.974" cy="391" r="5" fill="#7b8993"/>
+<circle cx="477.468" cy="391" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="396" font-size="13" text-anchor="end" font-weight="400" fill="#506675">23.0%</text>
+<text x="942" y="396" font-size="13" text-anchor="end" font-weight="700" fill="#155896">36.0%</text>
+<text x="1050" y="396" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-36.0%</text>
+<text x="112" y="426" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">THP call</text>
+<line x1="448.645" y1="421" x2="479.376" y2="421" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="448.645" cy="421" r="5" fill="#7b8993"/>
+<circle cx="479.376" cy="421" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="426" font-size="13" text-anchor="end" font-weight="400" fill="#506675">31.7%</text>
+<text x="942" y="426" font-size="13" text-anchor="end" font-weight="700" fill="#155896">36.3%</text>
+<text x="1050" y="426" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-36.3%</text>
+<text x="112" y="456" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">THP total</text>
+<line x1="449.204" y1="451" x2="479.677" y2="451" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="449.204" cy="451" r="5" fill="#7b8993"/>
+<circle cx="479.677" cy="451" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="456" font-size="13" text-anchor="end" font-weight="400" fill="#506675">31.8%</text>
+<text x="942" y="456" font-size="13" text-anchor="end" font-weight="700" fill="#155896">36.4%</text>
+<text x="1050" y="456" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-36.4%</text>
+<text x="28" y="493" font-size="15" text-anchor="start" font-weight="700" fill="#152f43">10</text>
+<text x="112" y="493" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">Stream</text>
+<line x1="661.312" y1="488" x2="302.236" y2="488" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="661.312" cy="488" r="5" fill="#7b8993"/>
+<circle cx="302.236" cy="488" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="493" font-size="13" text-anchor="end" font-weight="400" fill="#506675">63.5%</text>
+<text x="942" y="493" font-size="13" text-anchor="end" font-weight="700" fill="#155896">9.9%</text>
+<text x="1050" y="493" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-5.2%</text>
+<text x="112" y="523" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">4K call</text>
+<line x1="358.156" y1="518" x2="405.823" y2="518" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="358.156" cy="518" r="5" fill="#7b8993"/>
+<circle cx="405.823" cy="518" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="523" font-size="13" text-anchor="end" font-weight="400" fill="#506675">18.2%</text>
+<text x="942" y="523" font-size="13" text-anchor="end" font-weight="700" fill="#155896">25.3%</text>
+<text x="1050" y="523" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-25.3%</text>
+<text x="112" y="553" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">4K total</text>
+<line x1="352.988" y1="548" x2="428.259" y2="548" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="352.988" cy="548" r="5" fill="#7b8993"/>
+<circle cx="428.259" cy="548" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="553" font-size="13" text-anchor="end" font-weight="400" fill="#506675">17.5%</text>
+<text x="942" y="553" font-size="13" text-anchor="end" font-weight="700" fill="#155896">28.7%</text>
+<text x="1050" y="553" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-28.7%</text>
+<text x="112" y="583" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">THP call</text>
+<line x1="332.085" y1="578" x2="443.512" y2="578" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="332.085" cy="578" r="5" fill="#7b8993"/>
+<circle cx="443.512" cy="578" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="583" font-size="13" text-anchor="end" font-weight="400" fill="#506675">14.3%</text>
+<text x="942" y="583" font-size="13" text-anchor="end" font-weight="700" fill="#155896">31.0%</text>
+<text x="1050" y="583" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-31.0%</text>
+<text x="112" y="613" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">THP total</text>
+<line x1="331.6" y1="608" x2="444.54" y2="608" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="331.6" cy="608" r="5" fill="#7b8993"/>
+<circle cx="444.54" cy="608" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="613" font-size="13" text-anchor="end" font-weight="400" fill="#506675">14.3%</text>
+<text x="942" y="613" font-size="13" text-anchor="end" font-weight="700" fill="#155896">31.1%</text>
+<text x="1050" y="613" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-31.1%</text>
+<text x="28" y="650" font-size="15" text-anchor="start" font-weight="700" fill="#152f43">20</text>
+<text x="112" y="650" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">Stream</text>
+<line x1="610.164" y1="645" x2="297.786" y2="645" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="610.164" cy="645" r="5" fill="#7b8993"/>
+<circle cx="297.786" cy="645" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="650" font-size="13" text-anchor="end" font-weight="400" fill="#506675">55.8%</text>
+<text x="942" y="650" font-size="13" text-anchor="end" font-weight="700" fill="#155896">9.2%</text>
+<text x="1050" y="650" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-7.3%</text>
+<text x="112" y="680" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">4K call</text>
+<line x1="376.847" y1="675" x2="424.402" y2="675" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="376.847" cy="675" r="5" fill="#7b8993"/>
+<circle cx="424.402" cy="675" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="680" font-size="13" text-anchor="end" font-weight="400" fill="#506675">21.0%</text>
+<text x="942" y="680" font-size="13" text-anchor="end" font-weight="700" fill="#155896">28.1%</text>
+<text x="1050" y="680" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-28.1%</text>
+<text x="112" y="710" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">4K total</text>
+<line x1="351.971" y1="705" x2="432.729" y2="705" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="351.971" cy="705" r="5" fill="#7b8993"/>
+<circle cx="432.729" cy="705" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="710" font-size="13" text-anchor="end" font-weight="400" fill="#506675">17.3%</text>
+<text x="942" y="710" font-size="13" text-anchor="end" font-weight="700" fill="#155896">29.4%</text>
+<text x="1050" y="710" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-29.4%</text>
+<text x="112" y="740" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">THP call</text>
+<line x1="387.099" y1="735" x2="487.529" y2="735" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="387.099" cy="735" r="5" fill="#7b8993"/>
+<circle cx="487.529" cy="735" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="740" font-size="13" text-anchor="end" font-weight="400" fill="#506675">22.6%</text>
+<text x="942" y="740" font-size="13" text-anchor="end" font-weight="700" fill="#155896">37.5%</text>
+<text x="1050" y="740" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-37.5%</text>
+<text x="112" y="770" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">THP total</text>
+<line x1="385.696" y1="765" x2="488.022" y2="765" stroke="#a8bac5" stroke-width="2.6"/>
+<circle cx="385.696" cy="765" r="5" fill="#7b8993"/>
+<circle cx="488.022" cy="765" r="4.5" fill="#155896" stroke="white" stroke-width="0.9"/>
+<text x="858" y="770" font-size="13" text-anchor="end" font-weight="400" fill="#506675">22.3%</text>
+<text x="942" y="770" font-size="13" text-anchor="end" font-weight="700" fill="#155896">37.6%</text>
+<text x="1050" y="770" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">-37.6%</text>
+<line x1="20" y1="792" x2="1060" y2="792" stroke="#d5e0e6" stroke-width="1"/>
+<text x="28" y="818" font-size="13" text-anchor="start" font-weight="400" fill="#506675">The target applies to the pooled median. Each slice above has 16 wall measurements.</text>
+</g></svg>

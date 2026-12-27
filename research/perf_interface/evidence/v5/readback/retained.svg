@@ -1,0 +1,509 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1300" height="1327" viewBox="0 0 1300 1327">
+<title>i9 W6 archive   /   streaming comparisons</title><desc>Time of second arm divided by time of first. Left of 1 favors the second arm. Right of 1 favors the first.</desc>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" font-variant-numeric="tabular-nums">
+<text x="28" y="38" font-size="24" text-anchor="start" font-weight="700" fill="#152f43">i9 W6 archive   /   streaming comparisons</text>
+<text x="28" y="64" font-size="14" text-anchor="start" font-weight="400" fill="#506675">Time of second arm divided by time of first. Left of 1 favors the second arm. Right of 1 favors the first.</text>
+<line x1="28" y1="95" x2="60" y2="95" stroke="#155896" stroke-width="2"/>
+<circle cx="44" cy="95" r="4" fill="#155896"/>
+<text x="72" y="100" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">v5 call</text>
+<line x1="178" y1="95" x2="210" y2="95" stroke="#7b8993" stroke-width="2"/>
+<circle cx="194" cy="95" r="4" fill="#7b8993"/>
+<text x="222" y="100" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">v5 abstention</text>
+<line x1="367" y1="95" x2="399" y2="95" stroke="#007667" stroke-width="2"/>
+<circle cx="383" cy="95" r="4" fill="#007667"/>
+<text x="411" y="100" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">Default</text>
+<line x1="526" y1="95" x2="558" y2="95" stroke="#884d92" stroke-width="2"/>
+<circle cx="542" cy="95" r="4" fill="#884d92"/>
+<text x="570" y="100" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">JCC32</text>
+<rect x="695" y="85" width="34" height="19" fill="#e9f1f8"/>
+<text x="739" y="100" font-size="13" text-anchor="start" font-weight="400" fill="#152f43">Within a factor of 1.10 of parity</text>
+<text x="28" y="128" font-size="14" text-anchor="start" font-weight="400" fill="#506675">Each group shows one forecast and its sensitivity band above both observed ratios and their 95% batch intervals.</text>
+<text x="28" y="166" font-size="14" text-anchor="start" font-weight="700" fill="#152f43">Input</text>
+<text x="186" y="166" font-size="14" text-anchor="end" font-weight="700" fill="#152f43">KiB</text>
+<text x="240" y="166" font-size="14" text-anchor="end" font-weight="700" fill="#152f43">t</text>
+<text x="430" y="166" font-size="14" text-anchor="middle" font-weight="700" fill="#152f43">W6 vs W3 M3a</text>
+<text x="770" y="166" font-size="14" text-anchor="middle" font-weight="700" fill="#152f43">W6 vs W5 high</text>
+<text x="1110" y="166" font-size="14" text-anchor="middle" font-weight="700" fill="#152f43">W5 high vs W3 M3a   (unpaired)</text>
+<rect x="377.863" y="213" width="43.591" height="1056" fill="#e9f1f8"/>
+<line x1="301.148" y1="213" x2="301.148" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="301.148" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.65</text>
+<line x1="348.63" y1="213" x2="348.63" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="348.63" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.8</text>
+<line x1="399.659" y1="213" x2="399.659" y2="1269" stroke="#7b8993" stroke-width="1.4"/>
+<text x="399.659" y="203" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="450.687" y1="213" x2="450.687" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="450.687" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.25</text>
+<line x1="499.879" y1="213" x2="499.879" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="499.879" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.55</text>
+<line x1="558.167" y1="213" x2="558.167" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="558.167" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">2</text>
+<line x1="23" y1="213" x2="1278" y2="213" stroke="#b6cad7" stroke-width="1"/>
+<text x="28" y="239" font-size="13" text-anchor="start" font-weight="700" fill="#152f43">binary</text>
+<text x="186" y="239" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="239" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="374.333" y1="224" x2="476.91" y2="224" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="425.622" cy="224" r="4" fill="#7b8993"><title>binary  256 KiB  t4  W6 vs W3 M3a  v5  1.1202  [0.8952, 1.4019]</title></circle>
+<line x1="420.173" y1="235" x2="421.305" y2="235" stroke="#007667" stroke-width="1.6"/>
+<circle cx="420.902" cy="235" r="3.3" fill="#007667"><title>binary  256 KiB  t4  W6 vs W3 M3a  D  1.0973  [1.0939, 1.0993]</title></circle>
+<line x1="420.185" y1="246" x2="420.976" y2="246" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="420.53" cy="246" r="3.3" fill="#884d92"><title>binary  256 KiB  t4  W6 vs W3 M3a  J  1.0956  [1.0939, 1.0977]</title></circle>
+<line x1="23" y1="257" x2="1278" y2="257" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="283" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="283" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">10</text>
+<line x1="370.79" y1="268" x2="445.696" y2="268" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="408.243" cy="268" r="4" fill="#7b8993"><title>binary  256 KiB  t10  W6 vs W3 M3a  v5  1.0383  [0.8814, 1.2230]</title></circle>
+<line x1="360.549" y1="279" x2="360.978" y2="279" stroke="#007667" stroke-width="1.6"/>
+<circle cx="360.727" cy="279" r="3.3" fill="#007667"><title>binary  256 KiB  t10  W6 vs W3 M3a  D  0.8435  [0.8428, 0.8444]</title></circle>
+<line x1="361.179" y1="290" x2="363.41" y2="290" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="361.755" cy="290" r="3.3" fill="#884d92"><title>binary  256 KiB  t10  W6 vs W3 M3a  J  0.8473  [0.8451, 0.8534]</title></circle>
+<line x1="23" y1="301" x2="1278" y2="301" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="327" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="327" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">20</text>
+<line x1="322.225" y1="312" x2="467.801" y2="312" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="395.013" cy="312" r="4" fill="#7b8993"><title>binary  256 KiB  t20  W6 vs W3 M3a  v5  0.9799  [0.7128, 1.3471]</title></circle>
+<line x1="388.78" y1="323" x2="390.232" y2="323" stroke="#007667" stroke-width="1.6"/>
+<circle cx="389.674" cy="323" r="3.3" fill="#007667"><title>binary  256 KiB  t20  W6 vs W3 M3a  D  0.9573  [0.9535, 0.9596]</title></circle>
+<line x1="391.031" y1="334" x2="394.405" y2="334" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="392.586" cy="334" r="3.3" fill="#884d92"><title>binary  256 KiB  t20  W6 vs W3 M3a  J  0.9695  [0.9630, 0.9773]</title></circle>
+<line x1="23" y1="345" x2="1278" y2="345" stroke="#b6cad7" stroke-width="1"/>
+<text x="28" y="371" font-size="13" text-anchor="start" font-weight="700" fill="#152f43">heldout-docs</text>
+<text x="186" y="371" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="371" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="365.969" y1="356" x2="526.326" y2="356" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="446.147" cy="356" r="4" fill="#7b8993"><title>heldout-docs  1024 KiB  t4  W6 vs W3 M3a  v5  1.2254  [0.8630, 1.7400]</title></circle>
+<line x1="438.947" y1="367" x2="439.531" y2="367" stroke="#007667" stroke-width="1.6"/>
+<circle cx="439.13" cy="367" r="3.3" fill="#007667"><title>heldout-docs  1024 KiB  t4  W6 vs W3 M3a  D  1.1884  [1.1874, 1.1905]</title></circle>
+<line x1="440.478" y1="378" x2="441.808" y2="378" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="441.201" cy="378" r="3.3" fill="#884d92"><title>heldout-docs  1024 KiB  t4  W6 vs W3 M3a  J  1.1992  [1.1954, 1.2024]</title></circle>
+<line x1="23" y1="389" x2="1278" y2="389" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="415" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="415" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">10</text>
+<line x1="398.022" y1="400" x2="540.479" y2="400" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="469.25" cy="400" r="4" fill="#7b8993"><title>heldout-docs  1024 KiB  t10  W6 vs W3 M3a  v5  1.3557  [0.9929, 1.8511]</title></circle>
+<line x1="419.732" y1="411" x2="423.624" y2="411" stroke="#007667" stroke-width="1.6"/>
+<circle cx="422.097" cy="411" r="3.3" fill="#007667"><title>heldout-docs  1024 KiB  t10  W6 vs W3 M3a  D  1.1031  [1.0917, 1.1105]</title></circle>
+<line x1="417.882" y1="422" x2="421.258" y2="422" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="419.294" cy="422" r="3.3" fill="#884d92"><title>heldout-docs  1024 KiB  t10  W6 vs W3 M3a  J  1.0897  [1.0830, 1.0991]</title></circle>
+<line x1="23" y1="433" x2="1278" y2="433" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="459" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="459" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">20</text>
+<line x1="399.145" y1="444" x2="566.511" y2="444" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="482.828" cy="444" r="4" fill="#7b8993"><title>heldout-docs  1024 KiB  t20  W6 vs W3 M3a  v5  1.4386  [0.9978, 2.0743]</title></circle>
+<line x1="426.784" y1="455" x2="430.519" y2="455" stroke="#007667" stroke-width="1.6"/>
+<circle cx="428.303" cy="455" r="3.3" fill="#007667"><title>heldout-docs  1024 KiB  t20  W6 vs W3 M3a  D  1.1334  [1.1259, 1.1445]</title></circle>
+<line x1="428.694" y1="466" x2="429.91" y2="466" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="429.153" cy="466" r="3.3" fill="#884d92"><title>heldout-docs  1024 KiB  t20  W6 vs W3 M3a  J  1.1377  [1.1354, 1.1414]</title></circle>
+<line x1="23" y1="477" x2="1278" y2="477" stroke="#b6cad7" stroke-width="1"/>
+<text x="28" y="503" font-size="13" text-anchor="start" font-weight="700" fill="#152f43">inter-96</text>
+<text x="186" y="503" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="503" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<rect x="279" y="478" width="302" height="42" fill="#f6f8fa"/>
+<line x1="23" y1="521" x2="1278" y2="521" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="547" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="547" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">10</text>
+<rect x="279" y="522" width="302" height="42" fill="#f6f8fa"/>
+<text x="430" y="547" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">No matched panel</text>
+<line x1="23" y1="565" x2="1278" y2="565" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="591" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="591" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">20</text>
+<rect x="279" y="566" width="302" height="42" fill="#f6f8fa"/>
+<line x1="23" y1="609" x2="1278" y2="609" stroke="#b6cad7" stroke-width="1"/>
+<text x="28" y="635" font-size="13" text-anchor="start" font-weight="700" fill="#152f43">mixed-6</text>
+<text x="186" y="635" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="635" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<rect x="279" y="610" width="302" height="42" fill="#f6f8fa"/>
+<line x1="23" y1="653" x2="1278" y2="653" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="679" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="679" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">10</text>
+<rect x="279" y="654" width="302" height="42" fill="#f6f8fa"/>
+<text x="430" y="679" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">No matched panel</text>
+<line x1="23" y1="697" x2="1278" y2="697" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="723" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="723" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">20</text>
+<rect x="279" y="698" width="302" height="42" fill="#f6f8fa"/>
+<line x1="23" y1="741" x2="1278" y2="741" stroke="#b6cad7" stroke-width="1"/>
+<text x="28" y="767" font-size="13" text-anchor="start" font-weight="700" fill="#152f43">wd-256</text>
+<text x="186" y="767" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="767" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="319.848" y1="752" x2="465.285" y2="752" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="392.567" cy="752" r="4" fill="#7b8993"><title>wd-256  256 KiB  t4  W6 vs W3 M3a  v5  0.9695  [0.7054, 1.3324]</title></circle>
+<line x1="391.351" y1="763" x2="391.445" y2="763" stroke="#007667" stroke-width="1.6"/>
+<circle cx="391.369" cy="763" r="3.3" fill="#007667"><title>wd-256  256 KiB  t4  W6 vs W3 M3a  D  0.9644  [0.9643, 0.9647]</title></circle>
+<line x1="390.362" y1="774" x2="390.435" y2="774" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="390.383" cy="774" r="3.3" fill="#884d92"><title>wd-256  256 KiB  t4  W6 vs W3 M3a  J  0.9602  [0.9602, 0.9605]</title></circle>
+<line x1="23" y1="785" x2="1278" y2="785" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="811" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="811" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">10</text>
+<line x1="368.316" y1="796" x2="432.252" y2="796" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="400.284" cy="796" r="4" fill="#7b8993"><title>wd-256  256 KiB  t10  W6 vs W3 M3a  v5  1.0027  [0.8719, 1.1532]</title></circle>
+<line x1="350.006" y1="807" x2="366.088" y2="807" stroke="#007667" stroke-width="1.6"/>
+<circle cx="354.194" cy="807" r="3.3" fill="#007667"><title>wd-256  256 KiB  t10  W6 vs W3 M3a  D  0.8197  [0.8048, 0.8635]</title></circle>
+<line x1="354.009" y1="818" x2="379.704" y2="818" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="373.774" cy="818" r="3.3" fill="#884d92"><title>wd-256  256 KiB  t10  W6 vs W3 M3a  J  0.8930  [0.8190, 0.9164]</title></circle>
+<line x1="23" y1="829" x2="1278" y2="829" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="855" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="855" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">20</text>
+<line x1="351.347" y1="840" x2="416.262" y2="840" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="383.804" cy="840" r="4" fill="#7b8993"><title>wd-256  256 KiB  t20  W6 vs W3 M3a  v5  0.9330  [0.8096, 1.0753]</title></circle>
+<line x1="391.705" y1="851" x2="394.678" y2="851" stroke="#007667" stroke-width="1.6"/>
+<circle cx="392.768" cy="851" r="3.3" fill="#007667"><title>wd-256  256 KiB  t20  W6 vs W3 M3a  D  0.9703  [0.9658, 0.9785]</title></circle>
+<line x1="390.515" y1="862" x2="392.438" y2="862" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="391.757" cy="862" r="3.3" fill="#884d92"><title>wd-256  256 KiB  t20  W6 vs W3 M3a  J  0.9660  [0.9608, 0.9689]</title></circle>
+<line x1="23" y1="873" x2="1278" y2="873" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="899" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="899" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="311.245" y1="884" x2="482.178" y2="884" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="396.711" cy="884" r="4" fill="#7b8993"><title>wd-256  1024 KiB  t4  W6 vs W3 M3a  v5  0.9872  [0.6793, 1.4346]</title></circle>
+<line x1="394.429" y1="895" x2="395.024" y2="895" stroke="#007667" stroke-width="1.6"/>
+<circle cx="394.732" cy="895" r="3.3" fill="#007667"><title>wd-256  1024 KiB  t4  W6 vs W3 M3a  D  0.9787  [0.9774, 0.9799]</title></circle>
+<line x1="394.239" y1="906" x2="394.786" y2="906" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="394.459" cy="906" r="3.3" fill="#884d92"><title>wd-256  1024 KiB  t4  W6 vs W3 M3a  J  0.9775  [0.9766, 0.9789]</title></circle>
+<line x1="23" y1="917" x2="1278" y2="917" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="943" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="943" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">10</text>
+<line x1="361.598" y1="928" x2="445.478" y2="928" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="403.538" cy="928" r="4" fill="#7b8993"><title>wd-256  1024 KiB  t10  W6 vs W3 M3a  v5  1.0171  [0.8467, 1.2218]</title></circle>
+<line x1="389.496" y1="939" x2="390.303" y2="939" stroke="#007667" stroke-width="1.6"/>
+<circle cx="389.856" cy="939" r="3.3" fill="#007667"><title>wd-256  1024 KiB  t10  W6 vs W3 M3a  D  0.9580  [0.9565, 0.9599]</title></circle>
+<line x1="388.738" y1="950" x2="391.421" y2="950" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="390.289" cy="950" r="3.3" fill="#884d92"><title>wd-256  1024 KiB  t10  W6 vs W3 M3a  J  0.9599  [0.9534, 0.9646]</title></circle>
+<line x1="23" y1="961" x2="1278" y2="961" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="987" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="987" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">20</text>
+<line x1="346.271" y1="972" x2="430.19" y2="972" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="388.23" cy="972" r="4" fill="#7b8993"><title>wd-256  1024 KiB  t20  W6 vs W3 M3a  v5  0.9513  [0.7918, 1.1428]</title></circle>
+<line x1="393.2" y1="983" x2="393.571" y2="983" stroke="#007667" stroke-width="1.6"/>
+<circle cx="393.472" cy="983" r="3.3" fill="#007667"><title>wd-256  1024 KiB  t20  W6 vs W3 M3a  D  0.9733  [0.9722, 0.9737]</title></circle>
+<line x1="394.007" y1="994" x2="394.886" y2="994" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="394.349" cy="994" r="3.3" fill="#884d92"><title>wd-256  1024 KiB  t20  W6 vs W3 M3a  J  0.9770  [0.9756, 0.9793]</title></circle>
+<line x1="23" y1="1005" x2="1278" y2="1005" stroke="#b6cad7" stroke-width="1"/>
+<text x="28" y="1031" font-size="13" text-anchor="start" font-weight="700" fill="#152f43">wd-64</text>
+<text x="186" y="1031" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="1031" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="315.94" y1="1016" x2="472.308" y2="1016" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="394.124" cy="1016" r="4" fill="#7b8993"><title>wd-64  256 KiB  t4  W6 vs W3 M3a  v5  0.9761  [0.6934, 1.3740]</title></circle>
+<line x1="390.255" y1="1027" x2="391.191" y2="1027" stroke="#007667" stroke-width="1.6"/>
+<circle cx="390.656" cy="1027" r="3.3" fill="#007667"><title>wd-64  256 KiB  t4  W6 vs W3 M3a  D  0.9614  [0.9597, 0.9636]</title></circle>
+<line x1="388.775" y1="1038" x2="389.16" y2="1038" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="388.955" cy="1038" r="3.3" fill="#884d92"><title>wd-64  256 KiB  t4  W6 vs W3 M3a  J  0.9543  [0.9535, 0.9551]</title></circle>
+<line x1="23" y1="1049" x2="1278" y2="1049" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="1075" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="1075" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">10</text>
+<line x1="341.416" y1="1060" x2="459.02" y2="1060" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="400.218" cy="1060" r="4" fill="#7b8993"><title>wd-64  256 KiB  t10  W6 vs W3 M3a  v5  1.0024  [0.7752, 1.2964]</title></circle>
+<line x1="359.963" y1="1071" x2="377.371" y2="1071" stroke="#007667" stroke-width="1.6"/>
+<circle cx="368.715" cy="1071" r="3.3" fill="#007667"><title>wd-64  256 KiB  t10  W6 vs W3 M3a  D  0.8734  [0.8406, 0.9071]</title></circle>
+<line x1="355.836" y1="1082" x2="376.654" y2="1082" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="365.98" cy="1082" r="3.3" fill="#884d92"><title>wd-64  256 KiB  t10  W6 vs W3 M3a  J  0.8631  [0.8256, 0.9043]</title></circle>
+<line x1="23" y1="1093" x2="1278" y2="1093" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="1119" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">256</text>
+<text x="240" y="1119" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">20</text>
+<line x1="337.981" y1="1104" x2="431.862" y2="1104" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="384.922" cy="1104" r="4" fill="#7b8993"><title>wd-64  256 KiB  t20  W6 vs W3 M3a  v5  0.9376  [0.7636, 1.1512]</title></circle>
+<line x1="379.871" y1="1115" x2="380.981" y2="1115" stroke="#007667" stroke-width="1.6"/>
+<circle cx="380.332" cy="1115" r="3.3" fill="#007667"><title>wd-64  256 KiB  t20  W6 vs W3 M3a  D  0.9190  [0.9171, 0.9216]</title></circle>
+<line x1="381.145" y1="1126" x2="382.266" y2="1126" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="381.548" cy="1126" r="3.3" fill="#884d92"><title>wd-64  256 KiB  t20  W6 vs W3 M3a  J  0.9239  [0.9222, 0.9268]</title></circle>
+<line x1="23" y1="1137" x2="1278" y2="1137" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="1163" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="1163" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">4</text>
+<line x1="327.844" y1="1148" x2="485.183" y2="1148" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="406.513" cy="1148" r="4" fill="#7b8993"><title>wd-64  1024 KiB  t4  W6 vs W3 M3a  v5  1.0304  [0.7305, 1.4535]</title></circle>
+<line x1="395.964" y1="1159" x2="396.41" y2="1159" stroke="#007667" stroke-width="1.6"/>
+<circle cx="396.1" cy="1159" r="3.3" fill="#007667"><title>wd-64  1024 KiB  t4  W6 vs W3 M3a  D  0.9846  [0.9840, 0.9859]</title></circle>
+<line x1="395.598" y1="1170" x2="396.865" y2="1170" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="396.306" cy="1170" r="3.3" fill="#884d92"><title>wd-64  1024 KiB  t4  W6 vs W3 M3a  J  0.9854  [0.9824, 0.9879]</title></circle>
+<line x1="23" y1="1181" x2="1278" y2="1181" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="1207" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="1207" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">10</text>
+<line x1="368.869" y1="1192" x2="457.53" y2="1192" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="413.199" cy="1192" r="4" fill="#7b8993"><title>wd-64  1024 KiB  t10  W6 vs W3 M3a  v5  1.0610  [0.8740, 1.2880]</title></circle>
+<line x1="396.88" y1="1203" x2="401.496" y2="1203" stroke="#007667" stroke-width="1.6"/>
+<circle cx="400.682" cy="1203" r="3.3" fill="#007667"><title>wd-64  1024 KiB  t10  W6 vs W3 M3a  D  1.0045  [0.9879, 1.0081]</title></circle>
+<line x1="400.96" y1="1214" x2="402.211" y2="1214" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="401.509" cy="1214" r="3.3" fill="#884d92"><title>wd-64  1024 KiB  t10  W6 vs W3 M3a  J  1.0081  [1.0057, 1.0112]</title></circle>
+<line x1="23" y1="1225" x2="1278" y2="1225" stroke="#d5e0e6" stroke-width="1"/>
+<text x="186" y="1251" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">1024</text>
+<text x="240" y="1251" font-size="13" text-anchor="end" font-weight="400" fill="#152f43">20</text>
+<line x1="368.865" y1="1236" x2="457.527" y2="1236" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="413.196" cy="1236" r="4" fill="#7b8993"><title>wd-64  1024 KiB  t20  W6 vs W3 M3a  v5  1.0610  [0.8740, 1.2880]</title></circle>
+<line x1="419.793" y1="1247" x2="422.515" y2="1247" stroke="#007667" stroke-width="1.6"/>
+<circle cx="421.218" cy="1247" r="3.3" fill="#007667"><title>wd-64  1024 KiB  t20  W6 vs W3 M3a  D  1.0989  [1.0920, 1.1051]</title></circle>
+<line x1="422.276" y1="1258" x2="423.513" y2="1258" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="422.881" cy="1258" r="3.3" fill="#884d92"><title>wd-64  1024 KiB  t20  W6 vs W3 M3a  J  1.1069  [1.1040, 1.1099]</title></circle>
+<rect x="717.863" y="213" width="43.591" height="1056" fill="#e9f1f8"/>
+<line x1="641.148" y1="213" x2="641.148" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="641.148" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.65</text>
+<line x1="688.63" y1="213" x2="688.63" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="688.63" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.8</text>
+<line x1="739.659" y1="213" x2="739.659" y2="1269" stroke="#7b8993" stroke-width="1.4"/>
+<text x="739.659" y="203" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="790.687" y1="213" x2="790.687" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="790.687" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.25</text>
+<line x1="839.879" y1="213" x2="839.879" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="839.879" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.55</text>
+<line x1="898.167" y1="213" x2="898.167" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="898.167" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">2</text>
+<line x1="717.592" y1="224" x2="798.432" y2="224" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="758.012" cy="224" r="4" fill="#7b8993"><title>binary  256 KiB  t4  W6 vs W5 high  v5  1.0836  [0.9080, 1.2931]</title></circle>
+<line x1="751.947" y1="235" x2="752.419" y2="235" stroke="#007667" stroke-width="1.6"/>
+<circle cx="752.2" cy="235" r="3.3" fill="#007667"><title>binary  256 KiB  t4  W6 vs W5 high  D  1.0564  [1.0552, 1.0574]</title></circle>
+<line x1="750.031" y1="246" x2="752.93" y2="246" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="751.246" cy="246" r="3.3" fill="#884d92"><title>binary  256 KiB  t4  W6 vs W5 high  J  1.0520  [1.0464, 1.0598]</title></circle>
+<line x1="735.924" y1="268" x2="799.072" y2="268" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="767.498" cy="268" r="4" fill="#7b8993"><title>binary  256 KiB  t10  W6 vs W5 high  v5  1.1295  [0.9838, 1.2967]</title></circle>
+<line x1="712.03" y1="279" x2="713.519" y2="279" stroke="#007667" stroke-width="1.6"/>
+<circle cx="712.688" cy="279" r="3.3" fill="#007667"><title>binary  256 KiB  t10  W6 vs W5 high  D  0.8887  [0.8862, 0.8920]</title></circle>
+<line x1="712.598" y1="290" x2="716.028" y2="290" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="713.855" cy="290" r="3.3" fill="#884d92"><title>binary  256 KiB  t10  W6 vs W5 high  J  0.8933  [0.8884, 0.9018]</title></circle>
+<line x1="708.265" y1="312" x2="808.856" y2="312" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="758.56" cy="312" r="4" fill="#7b8993"><title>binary  256 KiB  t20  W6 vs W5 high  v5  1.0862  [0.8717, 1.3534]</title></circle>
+<line x1="732.928" y1="323" x2="736.352" y2="323" stroke="#007667" stroke-width="1.6"/>
+<circle cx="734.688" cy="323" r="3.3" fill="#007667"><title>binary  256 KiB  t20  W6 vs W5 high  D  0.9785  [0.9710, 0.9856]</title></circle>
+<line x1="735.122" y1="334" x2="740.065" y2="334" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="737.914" cy="334" r="3.3" fill="#884d92"><title>binary  256 KiB  t20  W6 vs W5 high  J  0.9924  [0.9804, 1.0018]</title></circle>
+<line x1="702.701" y1="356" x2="808.645" y2="356" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="755.673" cy="356" r="4" fill="#7b8993"><title>heldout-docs  1024 KiB  t4  W6 vs W5 high  v5  1.0725  [0.8508, 1.3521]</title></circle>
+<line x1="757.224" y1="367" x2="765.621" y2="367" stroke="#007667" stroke-width="1.6"/>
+<circle cx="762.036" cy="367" r="3.3" fill="#007667"><title>heldout-docs  1024 KiB  t4  W6 vs W5 high  D  1.1028  [1.0798, 1.1202]</title></circle>
+<line x1="760.899" y1="378" x2="765.486" y2="378" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="763.689" cy="378" r="3.3" fill="#884d92"><title>heldout-docs  1024 KiB  t4  W6 vs W5 high  J  1.1108  [1.0973, 1.1196]</title></circle>
+<line x1="785.507" y1="400" x2="878.966" y2="400" stroke="#155896" stroke-width="2.2"/>
+<circle cx="832.237" cy="400" r="4" fill="#155896"><title>heldout-docs  1024 KiB  t10  W6 vs W5 high  v5  1.4991  [1.2220, 1.8389]</title></circle>
+<line x1="752.036" y1="411" x2="756.581" y2="411" stroke="#007667" stroke-width="1.6"/>
+<circle cx="754.246" cy="411" r="3.3" fill="#007667"><title>heldout-docs  1024 KiB  t10  W6 vs W5 high  D  1.0659  [1.0556, 1.0768]</title></circle>
+<line x1="754.326" y1="422" x2="758.303" y2="422" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="755.677" cy="422" r="3.3" fill="#884d92"><title>heldout-docs  1024 KiB  t10  W6 vs W5 high  J  1.0726  [1.0662, 1.0849]</title></circle>
+<line x1="734.556" y1="444" x2="842.421" y2="444" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="788.488" cy="444" r="4" fill="#7b8993"><title>heldout-docs  1024 KiB  t20  W6 vs W5 high  v5  1.2380  [0.9779, 1.5673]</title></circle>
+<line x1="757.994" y1="455" x2="764.423" y2="455" stroke="#007667" stroke-width="1.6"/>
+<circle cx="760.363" cy="455" r="3.3" fill="#007667"><title>heldout-docs  1024 KiB  t20  W6 vs W5 high  D  1.0948  [1.0835, 1.1144]</title></circle>
+<line x1="756.245" y1="466" x2="760.943" y2="466" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="758.983" cy="466" r="3.3" fill="#884d92"><title>heldout-docs  1024 KiB  t20  W6 vs W5 high  J  1.0882  [1.0752, 1.0975]</title></circle>
+<line x1="726.452" y1="488" x2="837.953" y2="488" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="782.203" cy="488" r="4" fill="#7b8993"><title>inter-96  1024 KiB  t4  W6 vs W5 high  v5  1.2045  [0.9439, 1.5370]</title></circle>
+<line x1="772.466" y1="499" x2="773.237" y2="499" stroke="#007667" stroke-width="1.6"/>
+<circle cx="772.861" cy="499" r="3.3" fill="#007667"><title>inter-96  1024 KiB  t4  W6 vs W5 high  D  1.1563  [1.1543, 1.1582]</title></circle>
+<line x1="772.36" y1="510" x2="772.715" y2="510" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="772.542" cy="510" r="3.3" fill="#884d92"><title>inter-96  1024 KiB  t4  W6 vs W5 high  J  1.1546  [1.1537, 1.1555]</title></circle>
+<line x1="717.582" y1="532" x2="818.611" y2="532" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="768.096" cy="532" r="4" fill="#7b8993"><title>inter-96  1024 KiB  t10  W6 vs W5 high  v5  1.1324  [0.9080, 1.4123]</title></circle>
+<line x1="766.955" y1="543" x2="767.97" y2="543" stroke="#007667" stroke-width="1.6"/>
+<circle cx="767.504" cy="543" r="3.3" fill="#007667"><title>inter-96  1024 KiB  t10  W6 vs W5 high  D  1.1295  [1.1268, 1.1318]</title></circle>
+<line x1="768.031" y1="554" x2="769.104" y2="554" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="768.557" cy="554" r="3.3" fill="#884d92"><title>inter-96  1024 KiB  t10  W6 vs W5 high  J  1.1347  [1.1321, 1.1374]</title></circle>
+<line x1="732.113" y1="576" x2="813.7" y2="576" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="772.906" cy="576" r="4" fill="#7b8993"><title>inter-96  1024 KiB  t20  W6 vs W5 high  v5  1.1565  [0.9675, 1.3823]</title></circle>
+<line x1="776.283" y1="587" x2="779.83" y2="587" stroke="#007667" stroke-width="1.6"/>
+<circle cx="777.621" cy="587" r="3.3" fill="#007667"><title>inter-96  1024 KiB  t20  W6 vs W5 high  D  1.1806  [1.1737, 1.1920]</title></circle>
+<line x1="777.733" y1="598" x2="780.622" y2="598" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="778.834" cy="598" r="3.3" fill="#884d92"><title>inter-96  1024 KiB  t20  W6 vs W5 high  J  1.1869  [1.1812, 1.1962]</title></circle>
+<line x1="722.25" y1="620" x2="848.835" y2="620" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="785.543" cy="620" r="4" fill="#7b8993"><title>mixed-6  1024 KiB  t4  W6 vs W5 high  v5  1.2222  [0.9267, 1.6119]</title></circle>
+<line x1="784.497" y1="631" x2="786.825" y2="631" stroke="#007667" stroke-width="1.6"/>
+<circle cx="785.56" cy="631" r="3.3" fill="#007667"><title>mixed-6  1024 KiB  t4  W6 vs W5 high  D  1.2223  [1.2166, 1.2291]</title></circle>
+<line x1="785.493" y1="642" x2="788.566" y2="642" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="787.541" cy="642" r="3.3" fill="#884d92"><title>mixed-6  1024 KiB  t4  W6 vs W5 high  J  1.2329  [1.2219, 1.2385]</title></circle>
+<line x1="722.869" y1="664" x2="849.36" y2="664" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="786.114" cy="664" r="4" fill="#7b8993"><title>mixed-6  1024 KiB  t10  W6 vs W5 high  v5  1.2253  [0.9292, 1.6156]</title></circle>
+<line x1="757.961" y1="675" x2="759.425" y2="675" stroke="#007667" stroke-width="1.6"/>
+<circle cx="758.591" cy="675" r="3.3" fill="#007667"><title>mixed-6  1024 KiB  t10  W6 vs W5 high  D  1.0863  [1.0833, 1.0903]</title></circle>
+<line x1="760.144" y1="686" x2="761.789" y2="686" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="760.987" cy="686" r="3.3" fill="#884d92"><title>mixed-6  1024 KiB  t10  W6 vs W5 high  J  1.0978  [1.0937, 1.1016]</title></circle>
+<line x1="722.859" y1="708" x2="849.345" y2="708" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="786.102" cy="708" r="4" fill="#7b8993"><title>mixed-6  1024 KiB  t20  W6 vs W5 high  v5  1.2252  [0.9292, 1.6155]</title></circle>
+<line x1="761.81" y1="719" x2="762.954" y2="719" stroke="#007667" stroke-width="1.6"/>
+<circle cx="762.425" cy="719" r="3.3" fill="#007667"><title>mixed-6  1024 KiB  t20  W6 vs W5 high  D  1.1047  [1.1017, 1.1072]</title></circle>
+<line x1="763.902" y1="730" x2="764.917" y2="730" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="764.473" cy="730" r="3.3" fill="#884d92"><title>mixed-6  1024 KiB  t20  W6 vs W5 high  J  1.1146  [1.1118, 1.1168]</title></circle>
+<line x1="694.102" y1="752" x2="793.973" y2="752" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="744.037" cy="752" r="4" fill="#7b8993"><title>wd-256  256 KiB  t4  W6 vs W5 high  v5  1.0193  [0.8194, 1.2681]</title></circle>
+<line x1="741.65" y1="763" x2="742.194" y2="763" stroke="#007667" stroke-width="1.6"/>
+<circle cx="741.903" cy="763" r="3.3" fill="#007667"><title>wd-256  256 KiB  t4  W6 vs W5 high  D  1.0099  [1.0087, 1.0111]</title></circle>
+<line x1="740.916" y1="774" x2="741.294" y2="774" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="741.026" cy="774" r="3.3" fill="#884d92"><title>wd-256  256 KiB  t4  W6 vs W5 high  J  1.0060  [1.0055, 1.0072]</title></circle>
+<line x1="730.333" y1="796" x2="785.068" y2="796" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="757.701" cy="796" r="4" fill="#7b8993"><title>wd-256  256 KiB  t10  W6 vs W5 high  v5  1.0821  [0.9600, 1.2197]</title></circle>
+<line x1="726.158" y1="807" x2="752.292" y2="807" stroke="#007667" stroke-width="1.6"/>
+<circle cx="735.299" cy="807" r="3.3" fill="#007667"><title>wd-256  256 KiB  t10  W6 vs W5 high  D  0.9811  [0.9427, 1.0568]</title></circle>
+<line x1="728.073" y1="818" x2="737.455" y2="818" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="732.555" cy="818" r="3.3" fill="#884d92"><title>wd-256  256 KiB  t10  W6 vs W5 high  J  0.9694  [0.9506, 0.9904]</title></circle>
+<line x1="724.05" y1="840" x2="778.64" y2="840" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="751.345" cy="840" r="4" fill="#7b8993"><title>wd-256  256 KiB  t20  W6 vs W5 high  v5  1.0524  [0.9340, 1.1859]</title></circle>
+<line x1="786.323" y1="851" x2="787.599" y2="851" stroke="#007667" stroke-width="1.6"/>
+<circle cx="787.069" cy="851" r="3.3" fill="#007667"><title>wd-256  256 KiB  t20  W6 vs W5 high  D  1.2304  [1.2264, 1.2332]</title></circle>
+<line x1="785.495" y1="862" x2="786.817" y2="862" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="786.041" cy="862" r="3.3" fill="#884d92"><title>wd-256  256 KiB  t20  W6 vs W5 high  J  1.2249  [1.2219, 1.2290]</title></circle>
+<line x1="691.473" y1="884" x2="799.831" y2="884" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="745.652" cy="884" r="4" fill="#7b8993"><title>wd-256  1024 KiB  t4  W6 vs W5 high  v5  1.0266  [0.8100, 1.3010]</title></circle>
+<line x1="744.63" y1="895" x2="745.289" y2="895" stroke="#007667" stroke-width="1.6"/>
+<circle cx="744.914" cy="895" r="3.3" fill="#007667"><title>wd-256  1024 KiB  t4  W6 vs W5 high  D  1.0232  [1.0220, 1.0249]</title></circle>
+<line x1="744.274" y1="906" x2="744.348" y2="906" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="744.292" cy="906" r="3.3" fill="#884d92"><title>wd-256  1024 KiB  t4  W6 vs W5 high  J  1.0205  [1.0204, 1.0207]</title></circle>
+<line x1="724.757" y1="928" x2="777.444" y2="928" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="751.101" cy="928" r="4" fill="#7b8993"><title>wd-256  1024 KiB  t10  W6 vs W5 high  v5  1.0513  [0.9369, 1.1797]</title></circle>
+<line x1="763.588" y1="939" x2="768.187" y2="939" stroke="#007667" stroke-width="1.6"/>
+<circle cx="764.978" cy="939" r="3.3" fill="#007667"><title>wd-256  1024 KiB  t10  W6 vs W5 high  D  1.1171  [1.1103, 1.1329]</title></circle>
+<line x1="767.144" y1="950" x2="772.107" y2="950" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="769.188" cy="950" r="3.3" fill="#884d92"><title>wd-256  1024 KiB  t10  W6 vs W5 high  J  1.1378  [1.1277, 1.1525]</title></circle>
+<line x1="713.54" y1="972" x2="774.657" y2="972" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="744.099" cy="972" r="4" fill="#7b8993"><title>wd-256  1024 KiB  t20  W6 vs W5 high  v5  1.0196  [0.8921, 1.1654]</title></circle>
+<line x1="770.825" y1="983" x2="771.246" y2="983" stroke="#007667" stroke-width="1.6"/>
+<circle cx="771.003" cy="983" r="3.3" fill="#007667"><title>wd-256  1024 KiB  t20  W6 vs W5 high  D  1.1469  [1.1460, 1.1481]</title></circle>
+<line x1="771.977" y1="994" x2="772.54" y2="994" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="772.038" cy="994" r="3.3" fill="#884d92"><title>wd-256  1024 KiB  t20  W6 vs W5 high  J  1.1521  [1.1518, 1.1546]</title></circle>
+<line x1="694.881" y1="1016" x2="792.115" y2="1016" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="743.498" cy="1016" r="4" fill="#7b8993"><title>wd-64  256 KiB  t4  W6 vs W5 high  v5  1.0169  [0.8222, 1.2578]</title></circle>
+<line x1="741.972" y1="1027" x2="742.991" y2="1027" stroke="#007667" stroke-width="1.6"/>
+<circle cx="742.426" cy="1027" r="3.3" fill="#007667"><title>wd-64  256 KiB  t4  W6 vs W5 high  D  1.0122  [1.0102, 1.0147]</title></circle>
+<line x1="741.351" y1="1038" x2="741.729" y2="1038" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="741.465" cy="1038" r="3.3" fill="#884d92"><title>wd-64  256 KiB  t4  W6 vs W5 high  J  1.0079  [1.0074, 1.0091]</title></circle>
+<line x1="717.489" y1="1060" x2="803.544" y2="1060" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="760.516" cy="1060" r="4" fill="#7b8993"><title>wd-64  256 KiB  t10  W6 vs W5 high  v5  1.0955  [0.9076, 1.3223]</title></circle>
+<line x1="733.675" y1="1071" x2="747.479" y2="1071" stroke="#007667" stroke-width="1.6"/>
+<circle cx="743.153" cy="1071" r="3.3" fill="#007667"><title>wd-64  256 KiB  t10  W6 vs W5 high  D  1.0154  [0.9742, 1.0348]</title></circle>
+<line x1="730.611" y1="1082" x2="732.656" y2="1082" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="730.711" cy="1082" r="3.3" fill="#884d92"><title>wd-64  256 KiB  t10  W6 vs W5 high  J  0.9616  [0.9612, 0.9698]</title></circle>
+<line x1="717.838" y1="1104" x2="787.394" y2="1104" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="752.616" cy="1104" r="4" fill="#7b8993"><title>wd-64  256 KiB  t20  W6 vs W5 high  v5  1.0583  [0.9090, 1.2321]</title></circle>
+<line x1="773.137" y1="1115" x2="775.03" y2="1115" stroke="#007667" stroke-width="1.6"/>
+<circle cx="773.933" cy="1115" r="3.3" fill="#007667"><title>wd-64  256 KiB  t20  W6 vs W5 high  D  1.1617  [1.1577, 1.1673]</title></circle>
+<line x1="772.63" y1="1126" x2="779.154" y2="1126" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="775.081" cy="1126" r="3.3" fill="#884d92"><title>wd-64  256 KiB  t20  W6 vs W5 high  J  1.1675  [1.1551, 1.1885]</title></circle>
+<line x1="707.078" y1="1148" x2="808.83" y2="1148" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="757.954" cy="1148" r="4" fill="#7b8993"><title>wd-64  1024 KiB  t4  W6 vs W5 high  v5  1.0833  [0.8672, 1.3532]</title></circle>
+<line x1="741.166" y1="1159" x2="741.516" y2="1159" stroke="#007667" stroke-width="1.6"/>
+<circle cx="741.409" cy="1159" r="3.3" fill="#007667"><title>wd-64  1024 KiB  t4  W6 vs W5 high  D  1.0077  [1.0066, 1.0082]</title></circle>
+<line x1="740.081" y1="1170" x2="740.663" y2="1170" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="740.481" cy="1170" r="3.3" fill="#884d92"><title>wd-64  1024 KiB  t4  W6 vs W5 high  J  1.0036  [1.0018, 1.0044]</title></circle>
+<line x1="722.661" y1="1192" x2="782.974" y2="1192" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="752.817" cy="1192" r="4" fill="#7b8993"><title>wd-64  1024 KiB  t10  W6 vs W5 high  v5  1.0592  [0.9284, 1.2085]</title></circle>
+<line x1="746.809" y1="1203" x2="749.635" y2="1203" stroke="#007667" stroke-width="1.6"/>
+<circle cx="748.646" cy="1203" r="3.3" fill="#007667"><title>wd-64  1024 KiB  t10  W6 vs W5 high  D  1.0401  [1.0318, 1.0446]</title></circle>
+<line x1="725.263" y1="1214" x2="749.698" y2="1214" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="748.702" cy="1214" r="3.3" fill="#884d92"><title>wd-64  1024 KiB  t10  W6 vs W5 high  J  1.0403  [0.9390, 1.0449]</title></circle>
+<line x1="722.667" y1="1236" x2="782.918" y2="1236" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="752.792" cy="1236" r="4" fill="#7b8993"><title>wd-64  1024 KiB  t20  W6 vs W5 high  v5  1.0591  [0.9284, 1.2082]</title></circle>
+<line x1="784.572" y1="1247" x2="790.706" y2="1247" stroke="#007667" stroke-width="1.6"/>
+<circle cx="787.944" cy="1247" r="3.3" fill="#007667"><title>wd-64  1024 KiB  t20  W6 vs W5 high  D  1.2351  [1.2170, 1.2501]</title></circle>
+<line x1="787.075" y1="1258" x2="793.594" y2="1258" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="790.785" cy="1258" r="3.3" fill="#884d92"><title>wd-64  1024 KiB  t20  W6 vs W5 high  J  1.2505  [1.2304, 1.2660]</title></circle>
+<rect x="1057.863" y="213" width="43.591" height="1056" fill="#e9f1f8"/>
+<line x1="981.148" y1="213" x2="981.148" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="981.148" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.65</text>
+<line x1="1028.63" y1="213" x2="1028.63" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1028.63" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">0.8</text>
+<line x1="1079.659" y1="213" x2="1079.659" y2="1269" stroke="#7b8993" stroke-width="1.4"/>
+<text x="1079.659" y="203" font-size="12" text-anchor="middle" font-weight="700" fill="#152f43">1</text>
+<line x1="1130.687" y1="213" x2="1130.687" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1130.687" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.25</text>
+<line x1="1179.879" y1="213" x2="1179.879" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1179.879" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">1.55</text>
+<line x1="1238.167" y1="213" x2="1238.167" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="1238.167" y="203" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">2</text>
+<line x1="1056.908" y1="224" x2="1117.629" y2="224" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1087.269" cy="224" r="4" fill="#7b8993"><title>binary  256 KiB  t4  W5 high vs W3 M3a  v5  1.0338  [0.9053, 1.1806]</title></circle>
+<line x1="1087.981" y1="235" x2="1089.098" y2="235" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1088.389" cy="235" r="3.3" fill="#007667"><title>binary  256 KiB  t4  W5 high vs W3 M3a  D  1.0389  [1.0371, 1.0421]</title></circle>
+<line x1="1087.599" y1="246" x2="1089.754" y2="246" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1088.557" cy="246" r="3.3" fill="#884d92"><title>binary  256 KiB  t4  W5 high vs W3 M3a  J  1.0397  [1.0353, 1.0451]</title></circle>
+<line x1="1030.154" y1="268" x2="1090.654" y2="268" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1060.404" cy="268" r="4" fill="#7b8993"><title>binary  256 KiB  t10  W5 high vs W3 M3a  v5  0.9192  [0.8053, 1.0493]</title></circle>
+<line x1="1068.236" y1="279" x2="1069.626" y2="279" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1068.892" cy="279" r="3.3" fill="#007667"><title>binary  256 KiB  t10  W5 high vs W3 M3a  D  0.9540  [0.9513, 0.9571]</title></circle>
+<line x1="1069.576" y1="290" x2="1069.9" y2="290" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1069.739" cy="290" r="3.3" fill="#884d92"><title>binary  256 KiB  t10  W5 high vs W3 M3a  J  0.9576  [0.9569, 0.9582]</title></circle>
+<line x1="1021.845" y1="312" x2="1090.378" y2="312" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1056.112" cy="312" r="4" fill="#7b8993"><title>binary  256 KiB  t20  W5 high vs W3 M3a  v5  0.9022  [0.7766, 1.0480]</title></circle>
+<line x1="1072.731" y1="323" x2="1074.422" y2="323" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1073.772" cy="323" r="3.3" fill="#007667"><title>binary  256 KiB  t20  W5 high vs W3 M3a  D  0.9746  [0.9702, 0.9774]</title></circle>
+<line x1="1073.806" y1="334" x2="1077.486" y2="334" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1075.082" cy="334" r="3.3" fill="#884d92"><title>binary  256 KiB  t20  W5 high vs W3 M3a  J  0.9802  [0.9747, 0.9905]</title></circle>
+<rect x="959" y="346" width="302" height="42" fill="#f6f8fa"/>
+<rect x="959" y="390" width="302" height="42" fill="#f6f8fa"/>
+<text x="1110" y="415" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">No frozen W5/W3 pair</text>
+<rect x="959" y="434" width="302" height="42" fill="#f6f8fa"/>
+<rect x="959" y="478" width="302" height="42" fill="#f6f8fa"/>
+<rect x="959" y="522" width="302" height="42" fill="#f6f8fa"/>
+<text x="1110" y="547" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">No frozen W5/W3 pair</text>
+<rect x="959" y="566" width="302" height="42" fill="#f6f8fa"/>
+<rect x="959" y="610" width="302" height="42" fill="#f6f8fa"/>
+<rect x="959" y="654" width="302" height="42" fill="#f6f8fa"/>
+<text x="1110" y="679" font-size="12" text-anchor="middle" font-weight="400" fill="#506675">No frozen W5/W3 pair</text>
+<rect x="959" y="698" width="302" height="42" fill="#f6f8fa"/>
+<line x1="1033.301" y1="752" x2="1103.076" y2="752" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1068.188" cy="752" r="4" fill="#7b8993"><title>wd-256  256 KiB  t4  W5 high vs W3 M3a  v5  0.9511  [0.8165, 1.1078]</title></circle>
+<line x1="1068.687" y1="763" x2="1069.548" y2="763" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1069.101" cy="763" r="3.3" fill="#007667"><title>wd-256  256 KiB  t4  W5 high vs W3 M3a  D  0.9549  [0.9532, 0.9567]</title></circle>
+<line x1="1068.894" y1="774" x2="1069.11" y2="774" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1069.021" cy="774" r="3.3" fill="#884d92"><title>wd-256  256 KiB  t4  W5 high vs W3 M3a  J  0.9545  [0.9540, 0.9549]</title></circle>
+<line x1="1030.746" y1="796" x2="1093.738" y2="796" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1062.242" cy="796" r="4" fill="#7b8993"><title>wd-256  256 KiB  t10  W5 high vs W3 M3a  v5  0.9267  [0.8074, 1.0635]</title></circle>
+<line x1="1041.992" y1="807" x2="1042.862" y2="807" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1042.446" cy="807" r="3.3" fill="#007667"><title>wd-256  256 KiB  t10  W5 high vs W3 M3a  D  0.8498  [0.8481, 0.8514]</title></circle>
+<line x1="1040.786" y1="818" x2="1041.496" y2="818" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1040.969" cy="818" r="3.3" fill="#884d92"><title>wd-256  256 KiB  t10  W5 high vs W3 M3a  J  0.8444  [0.8437, 0.8463]</title></circle>
+<line x1="1025.013" y1="840" x2="1079.224" y2="840" stroke="#155896" stroke-width="2.2"/>
+<circle cx="1052.118" cy="840" r="4" fill="#155896"><title>wd-256  256 KiB  t20  W5 high vs W3 M3a  v5  0.8865  [0.7874, 0.9981]</title></circle>
+<line x1="1024.445" y1="851" x2="1026.43" y2="851" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1025.247" cy="851" r="3.3" fill="#007667"><title>wd-256  256 KiB  t20  W5 high vs W3 M3a  D  0.7883  [0.7855, 0.7923]</title></circle>
+<line x1="1024.597" y1="862" x2="1026.9" y2="862" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1026.094" cy="862" r="3.3" fill="#884d92"><title>wd-256  256 KiB  t20  W5 high vs W3 M3a  J  0.7912  [0.7860, 0.7940]</title></circle>
+<line x1="1033.213" y1="884" x2="1108.224" y2="884" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1070.718" cy="884" r="4" fill="#7b8993"><title>wd-256  1024 KiB  t4  W5 high vs W3 M3a  v5  0.9617  [0.8162, 1.1331]</title></circle>
+<line x1="1069.469" y1="895" x2="1070.035" y2="895" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1069.706" cy="895" r="3.3" fill="#007667"><title>wd-256  1024 KiB  t4  W5 high vs W3 M3a  D  0.9574  [0.9564, 0.9588]</title></circle>
+<line x1="1070.056" y1="906" x2="1070.291" y2="906" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1070.173" cy="906" r="3.3" fill="#884d92"><title>wd-256  1024 KiB  t4  W5 high vs W3 M3a  J  0.9594  [0.9589, 0.9599]</title></circle>
+<line x1="1035.723" y1="928" x2="1108.469" y2="928" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1072.096" cy="928" r="4" fill="#7b8993"><title>wd-256  1024 KiB  t10  W5 high vs W3 M3a  v5  0.9675  [0.8252, 1.1343]</title></circle>
+<line x1="1042.695" y1="939" x2="1046.146" y2="939" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1044.118" cy="939" r="3.3" fill="#007667"><title>wd-256  1024 KiB  t10  W5 high vs W3 M3a  D  0.8561  [0.8507, 0.8637]</title></circle>
+<line x1="1039.404" y1="950" x2="1042.475" y2="950" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1041.371" cy="950" r="3.3" fill="#884d92"><title>wd-256  1024 KiB  t10  W5 high vs W3 M3a  J  0.8458  [0.8386, 0.8499]</title></circle>
+<line x1="1036.46" y1="972" x2="1091.122" y2="972" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1063.791" cy="972" r="4" fill="#7b8993"><title>wd-256  1024 KiB  t20  W5 high vs W3 M3a  v5  0.9330  [0.8279, 1.0514]</title></circle>
+<line x1="1042.116" y1="983" x2="1042.431" y2="983" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1042.314" cy="983" r="3.3" fill="#007667"><title>wd-256  1024 KiB  t20  W5 high vs W3 M3a  D  0.8493  [0.8486, 0.8498]</title></circle>
+<line x1="1041.33" y1="994" x2="1042.194" y2="994" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1041.906" cy="994" r="3.3" fill="#884d92"><title>wd-256  1024 KiB  t20  W5 high vs W3 M3a  J  0.8478  [0.8457, 0.8489]</title></circle>
+<line x1="1038.142" y1="1016" x2="1102.428" y2="1016" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1070.285" cy="1016" r="4" fill="#7b8993"><title>wd-64  256 KiB  t4  W5 high vs W3 M3a  v5  0.9598  [0.8340, 1.1047]</title></circle>
+<line x1="1067.695" y1="1027" x2="1068.36" y2="1027" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1068.072" cy="1027" r="3.3" fill="#007667"><title>wd-64  256 KiB  t4  W5 high vs W3 M3a  D  0.9506  [0.9490, 0.9518]</title></circle>
+<line x1="1067.227" y1="1038" x2="1067.702" y2="1038" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1067.414" cy="1038" r="3.3" fill="#884d92"><title>wd-64  256 KiB  t4  W5 high vs W3 M3a  J  0.9479  [0.9471, 0.9491]</title></circle>
+<line x1="1024.721" y1="1060" x2="1094.001" y2="1060" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1059.361" cy="1060" r="4" fill="#7b8993"><title>wd-64  256 KiB  t10  W5 high vs W3 M3a  v5  0.9151  [0.7864, 1.0647]</title></circle>
+<line x1="1049.134" y1="1071" x2="1049.606" y2="1071" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1049.383" cy="1071" r="3.3" fill="#007667"><title>wd-64  256 KiB  t10  W5 high vs W3 M3a  D  0.8760  [0.8750, 0.8769]</title></circle>
+<line x1="1047.557" y1="1082" x2="1048.137" y2="1082" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1047.795" cy="1082" r="3.3" fill="#884d92"><title>wd-64  256 KiB  t10  W5 high vs W3 M3a  J  0.8699  [0.8690, 0.8712]</title></circle>
+<line x1="1024.355" y1="1104" x2="1079.573" y2="1104" stroke="#155896" stroke-width="2.2"/>
+<circle cx="1051.964" cy="1104" r="4" fill="#155896"><title>wd-64  256 KiB  t20  W5 high vs W3 M3a  v5  0.8859  [0.7852, 0.9996]</title></circle>
+<line x1="1024.146" y1="1115" x2="1026.763" y2="1115" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1025.499" cy="1115" r="3.3" fill="#007667"><title>wd-64  256 KiB  t20  W5 high vs W3 M3a  D  0.7891  [0.7845, 0.7935]</title></circle>
+<line x1="1022.312" y1="1126" x2="1029.039" y2="1126" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1026.492" cy="1126" r="3.3" fill="#884d92"><title>wd-64  256 KiB  t20  W5 high vs W3 M3a  J  0.7926  [0.7782, 0.8014]</title></circle>
+<line x1="1029.005" y1="1148" x2="1107.432" y2="1148" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1068.218" cy="1148" r="4" fill="#7b8993"><title>wd-64  1024 KiB  t4  W5 high vs W3 M3a  v5  0.9512  [0.8013, 1.1291]</title></circle>
+<line x1="1074.558" y1="1159" x2="1075.138" y2="1159" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1074.841" cy="1159" r="3.3" fill="#007667"><title>wd-64  1024 KiB  t4  W5 high vs W3 M3a  D  0.9792  [0.9779, 0.9804]</title></circle>
+<line x1="1075.084" y1="1170" x2="1075.367" y2="1170" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1075.209" cy="1170" r="3.3" fill="#884d92"><title>wd-64  1024 KiB  t4  W5 high vs W3 M3a  J  0.9807  [0.9802, 0.9814]</title></circle>
+<line x1="1050.792" y1="1192" x2="1109.289" y2="1192" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1080.041" cy="1192" r="4" fill="#7b8993"><title>wd-64  1024 KiB  t10  W5 high vs W3 M3a  v5  1.0017  [0.8814, 1.1383]</title></circle>
+<line x1="1071.242" y1="1203" x2="1071.917" y2="1203" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1071.673" cy="1203" r="3.3" fill="#007667"><title>wd-64  1024 KiB  t10  W5 high vs W3 M3a  D  0.9657  [0.9639, 0.9667]</title></circle>
+<line x1="1070.448" y1="1214" x2="1071.574" y2="1214" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1070.974" cy="1214" r="3.3" fill="#884d92"><title>wd-64  1024 KiB  t10  W5 high vs W3 M3a  J  0.9627  [0.9605, 0.9653]</title></circle>
+<line x1="1050.764" y1="1236" x2="1109.361" y2="1236" stroke="#7b8993" stroke-width="2.2"/>
+<circle cx="1080.063" cy="1236" r="4" fill="#7b8993"><title>wd-64  1024 KiB  t20  W5 high vs W3 M3a  v5  1.0018  [0.8813, 1.1387]</title></circle>
+<line x1="1051.414" y1="1247" x2="1057.219" y2="1247" stroke="#007667" stroke-width="1.6"/>
+<circle cx="1053.473" cy="1247" r="3.3" fill="#007667"><title>wd-64  1024 KiB  t20  W5 high vs W3 M3a  D  0.8918  [0.8838, 0.9065]</title></circle>
+<line x1="1047.565" y1="1258" x2="1055.638" y2="1258" stroke="#884d92" stroke-width="1.6"/>
+<circle cx="1051.266" cy="1258" r="3.3" fill="#884d92"><title>wd-64  1024 KiB  t20  W5 high vs W3 M3a  J  0.8832  [0.8691, 0.9003]</title></circle>
+<line x1="23" y1="1269" x2="1278" y2="1269" stroke="#d5e0e6" stroke-width="1"/>
+<text x="28" y="1301" font-size="13" text-anchor="start" font-weight="400" fill="#506675">All W6 comparisons are paired. The last column uses two separate control panels. No cross-panel estimate enters a direct success count.</text>
+</g></svg>
