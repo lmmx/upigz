@@ -914,8 +914,10 @@ theorem embeddedFakeHeaderMember_triggers_probe :
     (probeHeaderCandidate embeddedFakeHeaderMember 15).isSome = true := by
   decide +kernel
 
-/-- Planned multi-member decoding with chunk size `16` encounters and rejects the fake embedded
-    header at byte `15`, then decodes both real members identically to `decodeAllMembers`. -/
+/-- Planned multi-member decoding with chunk size `16` skips byte `15` under
+    `scanStart = max (bodyByte + 8) skipCandUpto = 18 > 15` (even though
+    `probeHeaderCandidate` triggers at byte `15`), then decodes both real members
+    identically to `decodeAllMembers`. -/
 theorem embedded_fake_header_reconciled_vector :
     decodePlannedStream (embeddedFakeHeaderMember ++ vectorMember1) 16 =
       some (vectorMember1 ++ vectorPayload1) ∧

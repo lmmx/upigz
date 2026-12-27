@@ -58,9 +58,11 @@ Layer-1 Lean semantics:
    crates (`research/integration_candidate`, `research/w5_candidate`) to these pure Lean
    models (e.g., SWAR bit-tricks, table-driven Huffman `build_opt_inline_rfc`, SIMD/L2
    copies, `u64` bit refills, `IN_PAD = 16`/`64` bounds safety).
-3. **Concurrency & deadlock freedom:** `std::thread::scope`, `Mutex`/`Condvar` bounded
-   queues (`cap = t + 2`), `AtomicUsize` ordering in `par_for_strict`, `Pipelined` vs
-   `Barrier` interleavings, and `DecoupledSpsc2t` bounded-spin rings are not modeled.
+3. **Concurrency & deadlock freedom:** `Upigz.ParallelSchedule` models bounded-queue
+   sequentially consistent interleavings (`cap ≥ 1`), credit reservation, fair termination,
+   ordered publication, and `Pipelined` vs `Barrier` equivalence. Rust `std::thread::scope`,
+   `Mutex`/`Condvar`, weak-memory `AtomicUsize` ordering in `par_for_strict`, OS starvation,
+   and `DecoupledSpsc2t` bounded-spin rings remain outside Layer-1 Lean semantics.
 4. **Streaming I/O & allocation:** `Write` sink failures, partial writes, bomb-safe
    preallocation heuristics, `Vec` growth, and OOM behavior are outside total `List UInt8`
    semantics (whereas `isize` mod `2^32` wraparound arithmetic is proved).
@@ -2427,11 +2429,41 @@ theorem replayBlocksOnBoundedRingGo_sync (rewindAt : Nat) (hrew : window ≤ rew
               conv_rhs => rw [← hsplit]
               rw [List.append_assoc, List.drop_left]
 
-/-- `Split-Direct 2T` rolling-ring replay: runs `RingReplay.replayChunkOnBoundedRing` on the
-    `(prefix, a)` blocks and `replayBlocksOnBoundedRingGo` on the tail at `w5HTRewindAt`
-    (carrying ONLY bounded rings, never an unbounded `acc`), then combines the three segments
-    with `ParallelSchedule.runSplit2TPipelined` (equal to `runSplit2TBarrier` by
-    `ParallelSchedule.split2T_pipelined_eq_barrier`). -/
+/-- Synchronize a trailing window after appending `seg` onto a full ring (`n ≤ r.length`). -/
+theorem ringSync_tailN_append_of_full {n : Nat} {r hist seg : List UInt8}
+    (hsync : RingReplay.RingSync n r hist) (hfull : n ≤ r.length) :
+    RingReplay.RingSync n (tailN n (tailN n r ++ seg)) (hist ++ seg) := by
+  have htail_self : ∀ {l : List UInt8}, l.length = n → tailN n l = l := by
+    intro l hl
+    unfold tailN
+    rw [hl, Nat.sub_self, List.drop_zero]
+  have hhist_len : n ≤ hist.length := hsync.2.2.2 hfull
+  have htr_len : (tailN n r).length = n := by unfold tailN; rw [List.length_drop]; omega
+  have hsync_t : RingReplay.RingSync n (tailN n r) hist :=
+    ⟨by omega, (htail_self htr_len).trans hsync.2.1, by omega, fun _ => hhist_len⟩
+  have happ := hsync_t.append seg
+  have hr_len : (tailN n (tailN n r ++ seg)).length = n := by
+    change ((tailN n r ++ seg).drop ((tailN n r ++ seg).length - n)).length = n
+    rw [List.length_drop, List.length_append, htr_len]; omega
+  exact ⟨by rw [hr_len, List.length_append]; omega,
+    (htail_self hr_len).trans happ.2.1,
+    by omega,
+    fun _ => by rw [List.length_append]; omega⟩
+
+/-- `Split-Direct 2T` rolling-ring replay with real 4 KiB checkpointed marker-extinction
+    checks (`extractChunkWindowMap4K?`) and `directSuffixDecode`:
+    1. Replays prefix `(btP, cP)` on the bounded ring starting at `[]`, threading `(ringP, pOut, crcP, szP)`.
+    2. For middle `(btA, cA)`, if `window ≤ ringP.length ∧ distsWithinB window cA` and
+       `extractChunkWindowMap4K? window cP = some φP` with `isAllBytesB φP = true`, executes
+       `directSuffixDecode cA (tailN window ringP)` and chains `crcCombine crcP (crc32 aOut) aOut.length`
+       and `(szP + aOut.length) % isizeMod`; otherwise runs `RingReplay.replayChunkOnBoundedRing`
+       starting from `(ringP, crcP, szP)`.
+    3. For suffix `rest`, if `window ≤ ringA.length ∧ distsWithinB window tailSyms` and
+       `extractChunkWindowMap4K? window cA = some φA` with `isAllBytesB φA = true`, executes
+       `directSuffixDecode tailSyms (tailN window ringA)` and chains `crcCombine crcA (crc32 bOut) bOut.length`
+       and `(szA + bOut.length) % isizeMod`; otherwise runs `RingReplay.replayBlocksOnBoundedRingGo`
+       starting from `(ringA, crcA, szA)`.
+    Never discards `crcP/szP/crcA/szA`. -/
 def replayTypedBlocksSplit2T (blocks : List (BlockType × List LZ77Symbol)) :
     Option (List UInt8 × BitVec 32 × Nat) :=
   match blocks with
@@ -2441,14 +2473,81 @@ def replayTypedBlocksSplit2T (blocks : List (BlockType × List LZ77Symbol)) :
       match RingReplay.replayChunkOnBoundedRing w5HTRewindAt [] 0#32 0 btP cP with
       | none => none
       | some (ringP, pOut, crcP, szP) =>
-          match RingReplay.replayChunkOnBoundedRing w5HTRewindAt ringP crcP szP btA cA with
+          let stepA : Option (List UInt8 × List UInt8 × BitVec 32 × Nat) :=
+            if window ≤ ringP.length && distsWithinB window cA then
+              match extractChunkWindowMap4K? window cP with
+              | some φP =>
+                  if isAllBytesB φP then
+                    match directSuffixDecode cA (tailN window ringP) with
+                    | none => none
+                    | some aOut =>
+                        some (tailN window (tailN window ringP ++ aOut),
+                              aOut,
+                              crcCombine crcP (crc32 aOut) aOut.length,
+                              (szP + aOut.length) % isizeMod)
+                  else
+                    RingReplay.replayChunkOnBoundedRing w5HTRewindAt ringP crcP szP btA cA
+              | none =>
+                  RingReplay.replayChunkOnBoundedRing w5HTRewindAt ringP crcP szP btA cA
+            else
+              RingReplay.replayChunkOnBoundedRing w5HTRewindAt ringP crcP szP btA cA
+          match stepA with
           | none => none
           | some (ringA, aOut, crcA, szA) =>
-              match RingReplay.replayBlocksOnBoundedRingGo w5HTRewindAt ringA crcA szA rest with
+              let tailSyms := (rest.map Prod.snd).flatten
+              let stepB : Option (List UInt8 × BitVec 32 × Nat) :=
+                if window ≤ ringA.length && distsWithinB window tailSyms then
+                  match extractChunkWindowMap4K? window cA with
+                  | some φA =>
+                      if isAllBytesB φA then
+                        match directSuffixDecode tailSyms (tailN window ringA) with
+                        | none => none
+                        | some bOut =>
+                            some (bOut,
+                                  crcCombine crcA (crc32 bOut) bOut.length,
+                                  (szA + bOut.length) % isizeMod)
+                      else
+                        RingReplay.replayBlocksOnBoundedRingGo w5HTRewindAt ringA crcA szA rest
+                  | none =>
+                      RingReplay.replayBlocksOnBoundedRingGo w5HTRewindAt ringA crcA szA rest
+                else
+                  RingReplay.replayBlocksOnBoundedRingGo w5HTRewindAt ringA crcA szA rest
+              match stepB with
               | none => none
-              | some (bOut, _, _) =>
-                  let res := ParallelSchedule.runSplit2TPipelined pOut aOut bOut
-                  some (res.bytes, res.crc, res.size)
+              | some (bOut, crcFinal, szFinal) =>
+                  some (pOut ++ aOut ++ bOut, crcFinal, szFinal)
+
+private theorem directSuffix_step_equiv
+    {n : Nat} {ring hist : List UInt8} {syms : List LZ77Symbol}
+    (hsync : RingReplay.RingSync n ring hist)
+    (hfull : n ≤ ring.length)
+    (hdist : distsWithinLZ77 n syms) :
+    match directSuffixDecode syms (tailN n ring) with
+    | none => resolveLZ77 syms hist = none
+    | some seg => resolveLZ77 syms hist = some (hist ++ seg) := by
+  have hhist_len : n ≤ hist.length := hsync.2.2.2 hfull
+  have htail_eq : tailN n ring = tailN n hist := hsync.2.1
+  have hWlen : (tailN n hist).length = n := by
+    unfold tailN; rw [List.length_drop]; omega
+  have hsplit : hist = hist.take (hist.length - n) ++ tailN n hist :=
+    (List.take_append_drop (hist.length - n) hist).symm
+  rw [htail_eq]
+  cases ht : directSuffixDecode syms (tailN n hist) with
+  | none =>
+      unfold directSuffixDecode at ht
+      cases hr : resolveLZ77 syms (tailN n hist) with
+      | none =>
+          have hfull_eq := resolveLZ77_suffix_window syms
+            (hist.take (hist.length - n)) (tailN n hist) (by rwa [hWlen])
+          rw [← hsplit, hr] at hfull_eq
+          exact hfull_eq
+      | some full => simp [hr] at ht
+  | some seg =>
+      have hfull_eq := directAfterDeath_output_equiv [] hist seg syms
+        (tailN n hist) ⟨hist.take (hist.length - n), by rw [List.nil_append]; exact hsplit⟩
+        ht (by rwa [hWlen])
+      rw [List.nil_append] at hfull_eq
+      exact hfull_eq
 
 theorem replayTypedBlocksSplit2T_eq_resolveLZ77
     (blocks : List (BlockType × List LZ77Symbol))
@@ -2488,35 +2587,233 @@ theorem replayTypedBlocksSplit2T_eq_resolveLZ77
           rw [hmidP] at hsyncP ⊢
           simp only [Option.bind_some]
           rw [resolveLZ77_append_eobFree cA (rest.map Prod.snd).flatten segP heobA]
-          have hA := RingReplay.replayChunkOnBoundedRing_eq_resolveLZ77 w5HTRewindAt hrew
-            ringP segP (crc32 segP) (isize segP) btA cA hsyncP hdistA rfl rfl
+          -- Prove phase A (whether directSuffixDecode or rolling ring) satisfies the unified contract
+          set stepA : Option (List UInt8 × List UInt8 × BitVec 32 × Nat) :=
+            if window ≤ ringP.length && distsWithinB window cA then
+              match extractChunkWindowMap4K? window cP with
+              | some φP =>
+                  if isAllBytesB φP then
+                    match directSuffixDecode cA (tailN window ringP) with
+                    | none => none
+                    | some aOut =>
+                        some (tailN window (tailN window ringP ++ aOut),
+                              aOut,
+                              crcCombine (crc32 segP) (crc32 aOut) aOut.length,
+                              (isize segP + aOut.length) % isizeMod)
+                  else
+                    RingReplay.replayChunkOnBoundedRing w5HTRewindAt ringP (crc32 segP) (isize segP) btA cA
+              | none =>
+                  RingReplay.replayChunkOnBoundedRing w5HTRewindAt ringP (crc32 segP) (isize segP) btA cA
+            else
+              RingReplay.replayChunkOnBoundedRing w5HTRewindAt ringP (crc32 segP) (isize segP) btA cA
+          have hA_spec :
+              match resolveLZ77 cA segP with
+              | none => stepA = none
+              | some outA =>
+                  ∃ ringA segA,
+                    stepA = some (ringA, segA, crc32 outA, isize outA) ∧
+                    outA = segP ++ segA ∧
+                    RingReplay.RingSync window ringA outA := by
+            have hA_ring := RingReplay.replayChunkOnBoundedRing_eq_resolveLZ77 w5HTRewindAt hrew
+              ringP segP (crc32 segP) (isize segP) btA cA hsyncP hdistA rfl rfl
+            have hA_ring_spec :
+                match resolveLZ77 cA segP with
+                | none => RingReplay.replayChunkOnBoundedRing w5HTRewindAt ringP (crc32 segP) (isize segP) btA cA = none
+                | some outA =>
+                    ∃ ringA segA,
+                      RingReplay.replayChunkOnBoundedRing w5HTRewindAt ringP (crc32 segP) (isize segP) btA cA =
+                        some (ringA, segA, crc32 outA, isize outA) ∧
+                      outA = segP ++ segA ∧
+                      RingReplay.RingSync window ringA outA := by
+              cases hc : resolveLZ77 cA segP with
+              | none => simpa [hc] using hA_ring
+              | some outA => simpa [hc] using hA_ring
+            dsimp only [stepA]
+            by_cases hcondA : (window ≤ ringP.length && distsWithinB window cA) = true
+            · rw [ite_eq_left hcondA]
+              cases hexP : extractChunkWindowMap4K? window cP with
+              | none => exact hA_ring_spec
+              | some φP =>
+                  dsimp only
+                  by_cases hallP : isAllBytesB φP = true
+                  · rw [ite_eq_left hallP]
+                    simp only [Bool.and_eq_true, decide_eq_true_eq] at hcondA
+                    have hdsA := directSuffix_step_equiv hsyncP hcondA.1 hdistA
+                    cases htA : directSuffixDecode cA (tailN window ringP) with
+                    | none => rw [htA] at hdsA; rw [hdsA]
+                    | some aOut =>
+                        rw [htA] at hdsA
+                        rw [hdsA]
+                        refine ⟨tailN window (tailN window ringP ++ aOut), aOut, ?_, rfl,
+                          ringSync_tailN_append_of_full hsyncP hcondA.1⟩
+                        simp only [Option.some.injEq, Prod.mk.injEq, true_and]
+                        exact ⟨directAfterDeath_crc_combine segP aOut,
+                          by unfold isize; rw [Nat.mod_add_mod, ← List.length_append]⟩
+                  · rw [ite_eq_right hallP]; exact hA_ring_spec
+            · rw [ite_eq_right hcondA]; exact hA_ring_spec
           cases hcA : resolveLZ77 cA segP with
           | none =>
-              simp only [hcA] at hA
-              simp [hA]
+              rw [hcA] at hA_spec
+              change (match stepA with | none => none | some (ringA, aOut, crcA, szA) => _) = none
+              rw [hA_spec]
           | some outA =>
-              simp only [hcA] at hA
-              obtain ⟨ringA, segA, hchA, hmidA, hsyncA⟩ := hA
-              rw [hchA]
+              rw [hcA] at hA_spec
+              obtain ⟨ringA, segA, hstA, hmidA, hsyncA⟩ := hA_spec
+              change (match stepA with | none => none | some (ringA, aOut, crcA, szA) => _) = _
+              rw [hstA]
               dsimp only
-              have hB := replayBlocksOnBoundedRingGo_sync w5HTRewindAt hrew
+              have hB_ring := replayBlocksOnBoundedRingGo_sync w5HTRewindAt hrew
                 rest ringA outA (crc32 outA) (isize outA) hsyncA rfl rfl heobR hdistR
-              rw [hB]
-              cases hcB : resolveLZ77 (rest.map Prod.snd).flatten outA with
-              | none =>
-                  simp only [Option.bind_some, hcB, Option.map_none]
+              set tailSyms := (rest.map Prod.snd).flatten
+              have hdistTail : distsWithinLZ77 window tailSyms := by
+                intro l d hm
+                obtain ⟨syms, hms, hmem⟩ := List.mem_flatten.mp hm
+                obtain ⟨blk, hblk, rfl⟩ := List.mem_map.mp hms
+                exact hdistR blk hblk l d hmem
+              set stepB : Option (List UInt8 × BitVec 32 × Nat) :=
+                if window ≤ ringA.length && distsWithinB window tailSyms then
+                  match extractChunkWindowMap4K? window cA with
+                  | some φA =>
+                      if isAllBytesB φA then
+                        match directSuffixDecode tailSyms (tailN window ringA) with
+                        | none => none
+                        | some bOut =>
+                            some (bOut,
+                                  crcCombine (crc32 outA) (crc32 bOut) bOut.length,
+                                  (isize outA + bOut.length) % isizeMod)
+                      else
+                        RingReplay.replayBlocksOnBoundedRingGo w5HTRewindAt ringA (crc32 outA) (isize outA) rest
+                  | none =>
+                      RingReplay.replayBlocksOnBoundedRingGo w5HTRewindAt ringA (crc32 outA) (isize outA) rest
+                else
+                  RingReplay.replayBlocksOnBoundedRingGo w5HTRewindAt ringA (crc32 outA) (isize outA) rest
+              have hB_spec :
+                  stepB = match resolveLZ77 tailSyms outA with
+                          | some outB => some (outB.drop outA.length, crc32 outB, isize outB)
+                          | none => none := by
+                dsimp only [stepB]
+                by_cases hcondB : (window ≤ ringA.length && distsWithinB window tailSyms) = true
+                · rw [ite_eq_left hcondB]
+                  cases hexA : extractChunkWindowMap4K? window cA with
+                  | none => exact hB_ring
+                  | some φA =>
+                      dsimp only
+                      by_cases hallA : isAllBytesB φA = true
+                      · rw [ite_eq_left hallA]
+                        simp only [Bool.and_eq_true, decide_eq_true_eq] at hcondB
+                        have hdsB := directSuffix_step_equiv hsyncA hcondB.1 hdistTail
+                        cases htB : directSuffixDecode tailSyms (tailN window ringA) with
+                        | none => rw [htB] at hdsB; rw [hdsB]
+                        | some bOut =>
+                            rw [htB] at hdsB
+                            rw [hdsB]
+                            simp only [Option.some.injEq, Prod.mk.injEq]
+                            refine ⟨by rw [List.drop_left],
+                              directAfterDeath_crc_combine outA bOut,
+                              by unfold isize; rw [Nat.mod_add_mod, ← List.length_append]⟩
+                      · rw [ite_eq_right hallA]; exact hB_ring
+                · rw [ite_eq_right hcondB]; exact hB_ring
+              change (match stepB with | none => none | some (bOut, crcFinal, szFinal) => _) = _
+              rw [hB_spec]
+              cases hcB : resolveLZ77 tailSyms outA with
+              | none => simp [hcB]
               | some outB =>
-                  simp only [Option.bind_some, hcB, Option.map_some]
-                  have ⟨_, hprefB⟩ := resolveLZ77_prefix (rest.map Prod.snd).flatten outA outB hcB
+                  simp only [hcB, Option.bind_some, Option.map_some, Option.some.injEq,
+                    Prod.mk.injEq, and_true]
+                  have ⟨_, hprefB⟩ := resolveLZ77_prefix tailSyms outA outB hcB
                   have hrecon : outA ++ outB.drop outA.length = outB := by
                     calc outA ++ outB.drop outA.length
                         = outB.take outA.length ++ outB.drop outA.length := by rw [hprefB]
                       _ = outB := List.take_append_drop _ outB
-                  have hbytes : segP ++ segA ++ outB.drop outA.length = outB := by
-                    rw [← hmidA, hrecon]
-                  have ⟨_, hb, hc, hs⟩ :=
-                    ParallelSchedule.split2T_pipelined_eq_barrier segP segA (outB.drop outA.length)
-                  rw [hb, hc, hs, hbytes]
+                  rw [← hmidA, hrecon]
+
+/-- Connects `replayTypedBlocksSplit2T` directly to `ParallelSchedule.runSplit2TPipelined`
+    and `ParallelSchedule.runSplit2TBarrier` on the concrete decoded segment triple `(pOut, aOut, bOut)`. -/
+theorem replayTypedBlocksSplit2T_matches_pipelined_and_barrier
+    (btP : BlockType) (cP : List LZ77Symbol)
+    (btA : BlockType) (cA : List LZ77Symbol)
+    (rest : List (BlockType × List LZ77Symbol))
+    (out : List UInt8) (crc : BitVec 32) (sz : Nat)
+    (heob : ∀ p ∈ (btP, cP) :: (btA, cA) :: rest, ∀ s ∈ p.2, s ≠ .endOfBlock)
+    (hdist : ∀ p ∈ (btP, cP) :: (btA, cA) :: rest, distsWithinLZ77 window p.2)
+    (hrun : replayTypedBlocksSplit2T ((btP, cP) :: (btA, cA) :: rest) = some (out, crc, sz)) :
+    ∃ pOut aOut bOut,
+      resolveLZ77 cP [] = some pOut ∧
+      resolveLZ77 cA pOut = some (pOut ++ aOut) ∧
+      resolveLZ77 (rest.map Prod.snd).flatten (pOut ++ aOut) = some (pOut ++ aOut ++ bOut) ∧
+      (out, crc, sz) =
+        ((ParallelSchedule.runSplit2TPipelined pOut aOut bOut).bytes,
+         (ParallelSchedule.runSplit2TPipelined pOut aOut bOut).crc,
+         (ParallelSchedule.runSplit2TPipelined pOut aOut bOut).size) ∧
+      ParallelSchedule.runSplit2TPipelined pOut aOut bOut =
+        ParallelSchedule.runSplit2TBarrier pOut aOut bOut := by
+  have heq := replayTypedBlocksSplit2T_eq_resolveLZ77 ((btP, cP) :: (btA, cA) :: rest) heob hdist
+  rw [hrun] at heq
+  simp only [List.map_cons, List.flatten_cons] at heq
+  have heobP := heob (btP, cP) List.mem_cons_self
+  have heobA := heob (btA, cA) (List.mem_cons_of_mem _ List.mem_cons_self)
+  rw [resolveLZ77_append_eobFree cP (cA ++ (rest.map Prod.snd).flatten) [] heobP] at heq
+  cases hp : resolveLZ77 cP [] with
+  | none => simp [hp] at heq
+  | some pOut =>
+      simp only [hp, Option.bind_some] at heq
+      rw [resolveLZ77_append_eobFree cA (rest.map Prod.snd).flatten pOut heobA] at heq
+      cases ha : resolveLZ77 cA pOut with
+      | none => simp [ha] at heq
+      | some midA =>
+          simp only [ha, Option.bind_some] at heq
+          cases hb : resolveLZ77 (rest.map Prod.snd).flatten midA with
+          | none => simp [hb] at heq
+          | some full =>
+              simp only [hb, Option.map_some] at heq
+              have hsome := Option.some.inj heq
+              simp only [Prod.mk.injEq] at hsome
+              obtain ⟨hout, hcrc_eq, hsz_eq⟩ := hsome
+              have ⟨_, hprefA⟩ := resolveLZ77_prefix cA pOut midA ha
+              have ⟨_, hprefB⟩ := resolveLZ77_prefix (rest.map Prod.snd).flatten midA full hb
+              let aOut := midA.drop pOut.length
+              let bOut := full.drop midA.length
+              have hmidA_eq : midA = pOut ++ aOut := by
+                have := (List.take_append_drop pOut.length midA).symm
+                rwa [hprefA] at this
+              have hfull_eq : full = pOut ++ aOut ++ bOut := by
+                have htmp : full = midA ++ bOut := by
+                  have := (List.take_append_drop midA.length full).symm
+                  rwa [hprefB] at this
+                rw [htmp, hmidA_eq]
+              have ⟨hpb, hbytes, hcrc, hisz⟩ :=
+                ParallelSchedule.split2T_pipelined_eq_barrier pOut aOut bOut
+              refine ⟨pOut, aOut, bOut, rfl, hmidA_eq ▸ ha, ?_, ?_, hpb⟩
+              · rw [show pOut ++ aOut ++ bOut = full from hfull_eq.symm, ← hmidA_eq]; exact hb
+              · rw [hout, hcrc_eq, hsz_eq, hbytes, hcrc, hisz, ← hfull_eq]
+
+/-- Direct kernel-checked witness (`decide +kernel`) executing the small-window (`n = 8`)
+    `Split-Direct 2T` extinction-gated checkpoint path:
+    `extractChunkWindowMap4K? 8 cP` certifies `isAllBytesB = true`, chunks `cA` and `cB`
+    decode via `directSuffixDecode` on `tailN 8`, and the threaded `crcCombine`/`isize`
+    fold matches `resolveLZ77` on `cP ++ cA ++ cB`. -/
+theorem split2T_checkpoint_extinction_kernel :
+    let cP : List LZ77Symbol := List.replicate 8 (.literal 65) ++ [.literal 66]
+    let cA : List LZ77Symbol := [.reference 3 2, .literal 67]
+    let cB : List LZ77Symbol := [.reference 4 4, .literal 68]
+    (match resolveLZ77 cP [], extractChunkWindowMap4K? 8 cP with
+    | some pOut, some φP =>
+        isAllBytesB φP &&
+        match directSuffixDecode cA (tailN 8 pOut) with
+        | some aOut =>
+            let ringA := tailN 8 (tailN 8 pOut ++ aOut)
+            match directSuffixDecode cB ringA with
+            | some bOut =>
+                let crcA := crcCombine (crc32 pOut) (crc32 aOut) aOut.length
+                let crcF := crcCombine crcA (crc32 bOut) bOut.length
+                let szF := ((isize pOut + aOut.length) % isizeMod + bOut.length) % isizeMod
+                (resolveLZ77 (cP ++ cA ++ cB) [] == some (pOut ++ aOut ++ bOut)) &&
+                (crcF == crc32 (pOut ++ aOut ++ bOut)) &&
+                (szF == isize (pOut ++ aOut ++ bOut))
+            | none => false
+        | none => false
+    | _, _ => false) = true := by
+  decide +kernel
 
 /-- Unified rolling bounded-ring replay over typed blocks across all 6 reviewed W3/W5
     dispatch paths (carrying ONLY bounded rings from `[]`, never an unbounded `acc`). -/
