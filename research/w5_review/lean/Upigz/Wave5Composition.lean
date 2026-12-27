@@ -1,3 +1,7 @@
+import Upigz.Composition
+import Upigz.TokenReplay
+import Upigz.StreamIntegrity
+
 /-!
 # Wave 5 Composition Invariants (`Wave5Composition.lean`)
 
@@ -11,19 +15,12 @@ Lean 4.35.0-rc2 modules from `origin/research/upigz-programme-synthesis`:
 - `Upigz.StreamIntegrity` (`crc32`, `crcCombine`, `crc32_combine_eq_append`, `crcCombine_assoc`,
   `crcCombine_empty_left`)
 
-**Environment honesty note:** `lean` / `lake` is not installed on this review VM.
-Accordingly, this file is written against Lean 4.35.0-rc2 syntax and the exact
-API signatures verified against `origin/research/upigz-programme-synthesis`, with
-zero `sorry`, zero `admit`, zero `native_decide`, and zero custom `axiom` declarations.
-Full `lake build` compilation and `#print axioms` verification remain deferred to a
-Lean 4.35.0-rc2 host. Executable Rust semantic twins mirroring every definition and
+**Toolchain verification:** Compiled cleanly on `leanprover/lean4:v4.35.0-rc2`
+(`lake build Zip Upigz`) with zero `sorry`, zero `admit`, zero `native_decide`, and
+zero custom `axiom` declarations (standard axioms audited via `#print axioms`). Executable Rust semantic twins mirroring every definition and
 theorem below live in `research/w5_review/src/semantic_twin.rs` (>= 25,000 randomized
 property checks passing under `cargo test --release`).
 -/
-
-import Upigz.Composition
-import Upigz.TokenReplay
-import Upigz.StreamIntegrity
 
 namespace Upigz.Wave5Composition
 
@@ -32,6 +29,52 @@ open Upigz.Speculative
 open Upigz.Composition
 open Upigz.TokenReplay
 open Upigz.StreamIntegrity
+
+
+private theorem getD_eq_getElem' {α : Type} (l : List α) (i : Nat) (d : α) (h : i < l.length) :
+    l.getD i d = l[i]'h := by
+  simp [List.getD, h]
+
+private theorem getD_append_left' {α : Type} (l₁ l₂ : List α) (i : Nat) (d : α) (h : i < l₁.length) :
+    (l₁ ++ l₂).getD i d = l₁.getD i d := by
+  have h12 : i < (l₁ ++ l₂).length := by simp; omega
+  rw [getD_eq_getElem' _ _ _ h12, getD_eq_getElem' _ _ _ h, List.getElem_append_left h]
+
+private theorem getD_eq_default' {α : Type} (l : List α) (i : Nat) (d : α) (h : l.length ≤ i) :
+    l.getD i d = d := by
+  simp [List.getD, List.getElem?_eq_none h]
+
+private theorem getD_append_right' {α : Type} (l₁ l₂ : List α) (i : Nat) (d : α) (h : l₁.length ≤ i) :
+    (l₁ ++ l₂).getD i d = l₂.getD (i - l₁.length) d := by
+  by_cases hi : i < (l₁ ++ l₂).length
+  · have hi2 : i - l₁.length < l₂.length := by simp at hi; omega
+    rw [getD_eq_getElem' _ _ _ hi, getD_eq_getElem' _ _ _ hi2, List.getElem_append_right h]
+  · have hle12 : (l₁ ++ l₂).length ≤ i := by omega
+    have hle2 : l₂.length ≤ i - l₁.length := by simp at hi; omega
+    rw [getD_eq_default' _ _ _ hle12, getD_eq_default' _ _ _ hle2]
+
+private theorem getD_take' {α : Type} (l : List α) (n i : Nat) (d : α) :
+    (l.take n).getD i d = if i < n then l.getD i d else d := by
+  by_cases hin : i < n
+  · simp only [hin, ↓reduceIte]
+    by_cases hi : i < l.length
+    · have ht : i < (l.take n).length := by simp [List.length_take]; omega
+      rw [getD_eq_getElem' _ _ _ ht, getD_eq_getElem' _ _ _ hi, List.getElem_take]
+    · have hle_t : (l.take n).length ≤ i := by simp [List.length_take]; omega
+      have hle_l : l.length ≤ i := by omega
+      rw [getD_eq_default' _ _ _ hle_t, getD_eq_default' _ _ _ hle_l]
+  · simp only [hin, ↓reduceIte]
+    have hle_t : (l.take n).length ≤ i := by simp [List.length_take]; omega
+    exact getD_eq_default' _ _ _ hle_t
+
+private theorem getD_drop' {α : Type} (l : List α) (n i : Nat) (d : α) :
+    (l.drop n).getD i d = l.getD (n + i) d := by
+  by_cases hi : n + i < l.length
+  · have hd : i < (l.drop n).length := by simp [List.length_drop]; omega
+    rw [getD_eq_getElem' _ _ _ hd, getD_eq_getElem' _ _ _ hi, List.getElem_drop]
+  · have hle_d : (l.drop n).length ≤ i := by simp [List.length_drop]; omega
+    have hle_l : l.length ≤ n + i := by omega
+    rw [getD_eq_default' _ _ _ hle_d, getD_eq_default' _ _ _ hle_l]
 
 /-! ## Helper: `resolveLZ77` preserves its initial accumulator prefix -/
 
@@ -117,13 +160,14 @@ theorem directAfterDeath_output_equiv
     simp [hres] at htail
     have hfull := resolveLZ77_suffix_window tailSyms P midWin hdist
     rw [hres] at hfull
-    simp only [Option.map_some] at hfull
     rw [hfull]
     have ⟨_, hpref⟩ := resolveLZ77_prefix tailSyms midWin full hres
     have hrecon : midWin ++ full.drop midWin.length = full := by
-      rw [← hpref]
-      exact List.take_append_drop midWin.length full
+      calc midWin ++ full.drop midWin.length
+          = full.take midWin.length ++ full.drop midWin.length := by rw [hpref]
+        _ = full := List.take_append_drop midWin.length full
     rw [← htail, List.append_assoc, hrecon]
+    rfl
 
 /-- **Theorem 1c (6A Prefix + Tail CRC Combine Equivalence):**
     The `combine_prefix_tail_crc` operation in `highthread/pipeline.rs` and
@@ -232,7 +276,7 @@ theorem lzCopyRef_recurrence (hist : List UInt8) (dist len i : Nat)
   | zero => exact absurd hi (Nat.not_lt_zero i)
   | succ k ih =>
     by_cases heq : i = k
-    · subst heq
+    · subst i
       simp only [lzCopyRef]
       have hlen : (lzCopyRef hist dist k).length = k := lzCopyRef_length hist dist k
       have hidx : (hist ++ lzCopyRef hist dist k).length - dist = hist.length + k - dist := by
@@ -242,29 +286,29 @@ theorem lzCopyRef_recurrence (hist : List UInt8) (dist len i : Nat)
             [(hist ++ lzCopyRef hist dist k).getD
               ((hist ++ lzCopyRef hist dist k).length - dist) 0]).getD k 0 =
           (hist ++ lzCopyRef hist dist k).getD (hist.length + k - dist) 0 := by
-        rw [List.getD_append_right (by omega)]
-        simp [hlen, hidx]
+        rw [getD_append_right' _ _ _ _ (by omega)]
+        simp [hlen]
       rw [hget_last]
       split
       · next hlt =>
-        rw [List.getD_append_left (by omega)]
+        rw [getD_append_left' _ _ _ _ (by omega)]
         congr 1; omega
       · next hge =>
-        rw [List.getD_append_right (by omega)]
-        rw [List.getD_append_left (by omega)]
+        rw [getD_append_right' _ _ _ _ (by omega)]
+        rw [getD_append_left' _ _ _ _ (by omega)]
         congr 1; omega
     · have hlt_k : i < k := by omega
       have hleft :
           (lzCopyRef hist dist (k + 1)).getD i 0 = (lzCopyRef hist dist k).getD i 0 := by
         simp only [lzCopyRef]
-        exact List.getD_append_left (by rw [lzCopyRef_length]; exact hlt_k)
+        exact getD_append_left' _ _ _ _ (by rw [lzCopyRef_length]; exact hlt_k)
       rw [hleft, ih hlt_k]
       split
       · rfl
       · next hge =>
         symm
         simp only [lzCopyRef]
-        exact List.getD_append_left (by rw [lzCopyRef_length]; omega)
+        exact getD_append_left' _ _ _ _ (by rw [lzCopyRef_length]; omega)
 
 /-- Closed-form modulo characterization: byte `i < len` equals `hist[hist.length - dist + i % dist]`. -/
 theorem lzCopyRef_mod (hist : List UInt8) (dist len i : Nat)
@@ -301,9 +345,9 @@ theorem l2_dist1_equiv (hist : List UInt8) (len : Nat) (hhist : 1 ≤ hist.lengt
     have h2 : (lzCopyRef hist 1 len).getD i 0 = hist.getD (hist.length - 1) 0 := by
       simpa [Nat.mod_one] using lzCopyRef_mod hist 1 len i (by omega) hhist hi
     have hleft : (l2CopyDist1 hist len)[i]'hi1 = (l2CopyDist1 hist len).getD i 0 := by
-      simp [List.getD_eq_getElem _ _ hi1]
+      exact (getD_eq_getElem' _ _ _ hi1).symm
     have hright : (lzCopyRef hist 1 len)[i]'hi2 = (lzCopyRef hist 1 len).getD i 0 := by
-      simp [List.getD_eq_getElem _ _ hi2]
+      exact (getD_eq_getElem' _ _ _ hi2).symm
     rw [hleft, hright, h1, h2]
 
 /-- Model of L2's non-overlapping bulk copy tiers (`dist >= len`, covering `dist >= 32`,
@@ -324,16 +368,16 @@ theorem l2_nonoverlap_equiv (hist : List UInt8) (dist len : Nat)
     have h1 : (l2CopyNonOverlap hist dist len).getD i 0 =
         hist.getD (hist.length - dist + i) 0 := by
       simp only [l2CopyNonOverlap]
-      rw [List.getD_take, if_pos hi, List.getD_drop]
+      rw [getD_take', getD_drop']; simp [hi]
     have h2 : (lzCopyRef hist dist len).getD i 0 =
         hist.getD (hist.length - dist + i) 0 := by
-      rw [lzCopyRef_recurrence hist dist len i hd_pos hd_le hi, if_pos hi_dist]
+      rw [lzCopyRef_recurrence hist dist len i hd_pos hd_le hi]; simp [hi_dist]
     have hleft : (l2CopyNonOverlap hist dist len)[i]'hi1 =
         (l2CopyNonOverlap hist dist len).getD i 0 := by
-      simp [List.getD_eq_getElem _ _ hi1]
+      exact (getD_eq_getElem' _ _ _ hi1).symm
     have hright : (lzCopyRef hist dist len)[i]'hi2 =
         (lzCopyRef hist dist len).getD i 0 := by
-      simp [List.getD_eq_getElem _ _ hi2]
+      exact (getD_eq_getElem' _ _ _ hi2).symm
     rw [hleft, hright, h1, h2]
 
 /-- Model of L2's `dist 2..7` (and general `dist < len`) pattern-doubling loop. -/
@@ -360,7 +404,7 @@ def PeriodInv (hist : List UInt8) (dist len : Nat) (buf : List UInt8) : Prop :=
   ∀ i, i < buf.length → buf.getD i 0 = hist.getD (hist.length - dist + i % dist) 0
 
 theorem doubleStep_preserves_inv (hist : List UInt8) (dist len : Nat) (buf : List UInt8)
-    (hd_pos : 1 ≤ dist) (hlt : buf.length < len) (hinv : PeriodInv hist dist len buf) :
+    (_hd_pos : 1 ≤ dist) (hlt : buf.length < len) (hinv : PeriodInv hist dist len buf) :
     PeriodInv hist dist len (doubleStep buf len) := by
   obtain ⟨hle, hdvd_fn, hbytes⟩ := hinv
   have hdvd : dist ∣ buf.length := hdvd_fn hlt
@@ -375,22 +419,25 @@ theorem doubleStep_preserves_inv (hist : List UInt8) (dist len : Nat) (buf : Lis
       omega
     rw [hnew_len, hstep_eq]
     obtain ⟨k, hk⟩ := hdvd
-    exact ⟨k + k, by omega⟩
+    exact ⟨k + k, by rw [Nat.mul_add, ← hk]⟩
   · intro i hi
     rw [hnew_len] at hi
     simp only [doubleStep]
     by_cases hleft : i < buf.length
-    · rw [List.getD_append_left hleft]
+    · rw [getD_append_left' _ _ _ _ hleft]
       exact hbytes i hleft
-    · rw [List.getD_append_right (by omega)]
+    · rw [getD_append_right' _ _ _ _ (by omega)]
       have hidx_lt : i - buf.length < step := by omega
-      rw [List.getD_take, if_pos hidx_lt]
+      have hidx_min : i - buf.length < min buf.length (len - buf.length) := hidx_lt
+      rw [getD_take']; simp only [hidx_min, ↓reduceIte]
       have hidx_buf : i - buf.length < buf.length := by omega
       rw [hbytes (i - buf.length) hidx_buf]
       obtain ⟨k, hk⟩ := hdvd
       have hmod : (i - buf.length) % dist = i % dist := by
         have hi_eq : i = (i - buf.length) + dist * k := by omega
-        conv_rhs => rw [hi_eq, Nat.add_mul_mod_self_left]
+        calc (i - buf.length) % dist
+            = ((i - buf.length) + dist * k) % dist := (Nat.add_mul_mod_self_left _ _ _).symm
+          _ = i % dist := by rw [← hi_eq]
       rw [hmod]
 
 theorem doubleLoop_preserves_inv (fuel : Nat) (hist : List UInt8) (dist len : Nat) (buf : List UInt8)
@@ -449,7 +496,8 @@ theorem l2_overlap_equiv (hist : List UInt8) (dist len : Nat)
       exact ⟨1, by omega⟩
     · intro i hi
       simp only [seed]
-      rw [List.getD_take, if_pos (by omega), List.getD_drop]
+      have hi_min : i < min dist len := by omega
+      rw [getD_take', getD_drop']; simp [hi_min]
       have hlt_d : i < dist := by omega
       rw [Nat.mod_eq_of_lt hlt_d]
   have hout_inv := doubleLoop_preserves_inv len hist dist len seed hd_pos hseed_inv
@@ -465,14 +513,14 @@ theorem l2_overlap_equiv (hist : List UInt8) (dist len : Nat)
   · rw [hout_len, lzCopyRef_length]
   · intro i hi1 hi2
     have hi : i < len := by rw [← hout_len]; exact hi1
-    have h1 := hout_inv.2.2 i hi1
+    have h1 : (l2CopyOverlap hist dist len).getD i 0 = hist.getD (hist.length - dist + i % dist) 0 := hout_inv.2.2 i hi1
     have h2 := lzCopyRef_mod hist dist len i hd_pos hd_le hi
     have hleft : (l2CopyOverlap hist dist len)[i]'hi1 =
         (l2CopyOverlap hist dist len).getD i 0 := by
-      simp [List.getD_eq_getElem _ _ hi1]
+      exact (getD_eq_getElem' _ _ _ hi1).symm
     have hright : (lzCopyRef hist dist len)[i]'hi2 =
         (lzCopyRef hist dist len).getD i 0 := by
-      simp [List.getD_eq_getElem _ _ hi2]
+      exact (getD_eq_getElem' _ _ _ hi2).symm
     rw [hleft, hright, h1, h2]
 
 /-! ## 4. `TokenStream.lits` 8-Byte Zero-Pad Replay Invariance & `SKIP_ZERO_LIT` Soundness -/
@@ -502,7 +550,7 @@ theorem litRun_zero_pad_in_bounds (lits : List UInt8) (lp litRun : Nat)
 theorem litRun_zero_pad_equiv (lits : List UInt8) (lp litRun : Nat) (out : List UInt8)
     (h_fit : lp + litRun ≤ lits.length) (h_le8 : litRun ≤ 8) :
     emitLitRunPadded lits lp litRun out = emitLitRunExact lits lp litRun out := by
-  unfold emitLitRunPadded emitLitRunExact
+  dsimp only [emitLitRunPadded, emitLitRunExact]
   congr 1
   rw [List.take_take, Nat.min_eq_left h_le8]
   rw [List.drop_append_of_le_length (by omega)]

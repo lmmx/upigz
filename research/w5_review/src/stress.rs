@@ -900,6 +900,8 @@ pub fn test_env_corpora_smoke() -> usize {
         "heldout-small-1m.tar.gz",
         "heldout-multimember.gz",
         "heldout-stored.gz",
+        "source.tar.gz",
+        "binary.tar.gz",
     ];
     let mut verified = 0usize;
     for name in targets {
