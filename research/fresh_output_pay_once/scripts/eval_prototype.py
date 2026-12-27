@@ -252,14 +252,15 @@ def run_cachegrind(arm, mode, path, threads, cb, ll_spec):
 
 
 def stage_cachegrind():
-    print("\n=== Stage 4: Valgrind Cachegrind (256 KiB L2, 2 MiB L3-share, 20 MiB L3) ===", flush=True)
+    print("\n=== Stage 4: Valgrind Cachegrind (256 KiB L2, 2 MiB L3-share, 8 MiB 4T-share, 20 MiB L3) ===", flush=True)
     ll_configs = [
         ("256k_L2", "262144,4,64"),
         ("2m_L3share", "2097152,16,64"),
+        ("8m_4t_share", "8388608,16,64"),
         ("20m_L3full", "20971520,20,64"),
     ]
     corpora = [
-        ("cg_wd-16", CORP / "cg_wd-16.json.gz", 16_709_049),
+        ("cg_wd-16", CORP / "cg_wd-16.json.gz", 16_706_190),
         ("cg_binary-8", CORP / "cg_binary-8.tar.gz", 8_388_608),
     ]
     rows = []
@@ -294,7 +295,7 @@ def stage_cachegrind():
                 }
                 rows.append(rec)
                 print(
-                    f"  {cname:12s} {ll_name:10s} {arm_name:20s} Ir={net['Ir']/1e6:6.2f}M ({rec['Ir_per_B']:5.2f}/B) "
+                    f"  {cname:12s} {ll_name:11s} {arm_name:20s} Ir={net['Ir']/1e6:6.2f}M ({rec['Ir_per_B']:5.2f}/B) "
                     f"Dw={net['Dw']/1e6:5.2f}M DL_R={dlmr_mb:5.2f}MB DL_W={dlmw_mb:5.2f}MB "
                     f"DL_RW={dlmr_mb+dlmw_mb:5.2f}MB Bcm={net.get('Bcm',0)/1e6:5.3f}M",
                     flush=True,
@@ -309,7 +310,6 @@ def t_crit_95(df):
 
 
 def summarize_paired(rounds, key_a, key_b):
-    # Ratio B / A (pay_once / baseline)
     logs = [math.log(r[key_b] / r[key_a]) for r in rounds]
     n = len(logs)
     mean = sum(logs) / n
@@ -334,22 +334,23 @@ def summarize_paired(rounds, key_a, key_b):
 def stage_paired_ab():
     print("\n=== Stage 5: Indicative VM Paired Shuffled Fresh A/B (call_ms & drop_inc_ms separate) ===", flush=True)
     pairs = [
-        ("wd-256_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "wd-256.json.gz", 4, 7, 101),
-        ("wd-64_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "wd-64.json.gz", 4, 9, 102),
-        ("wd-64_t2_vs_w3", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "wd-64.json.gz", 2, 9, 103),
-        ("wd-64_t2_vs_w5_s2t", "w5_split_direct_2t", "pay_once_fresh", CORP / "wd-64.json.gz", 2, 9, 104),
-        ("binary_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "binary.tar.gz", 4, 9, 105),
-        ("source_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "source.tar.gz", 4, 9, 106),
-        ("heldout-docs_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "heldout-docs.tar.gz", 4, 9, 107),
-        ("heldout-stored_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "heldout-stored.gz", 4, 9, 108),
-        ("mm-lead2b-wd64_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "mm-lead2b-wd64.gz", 4, 9, 109),
-        ("mm-10x-wd_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "mm-10x-wd.gz", 4, 9, 110),
-        ("mm-bgzf-64k_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "mm-bgzf-64k.gz", 4, 7, 111),
+        ("wd-256_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "wd-256.json.gz", 4, 1024 * 1024, 7, 101),
+        ("wd-64_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "wd-64.json.gz", 4, 1024 * 1024, 9, 102),
+        ("wd-64_t2_vs_w3", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "wd-64.json.gz", 2, 1024 * 1024, 9, 103),
+        ("wd-64_t2_vs_w5_s2t", "w5_split_direct_2t", "pay_once_fresh", CORP / "wd-64.json.gz", 2, 1024 * 1024, 9, 104),
+        ("binary_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "binary.tar.gz", 4, 1024 * 1024, 9, 105),
+        ("source_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "source.tar.gz", 4, 1024 * 1024, 9, 106),
+        ("heldout-docs_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "heldout-docs.tar.gz", 4, 1024 * 1024, 9, 107),
+        ("heldout-stored_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "heldout-stored.gz", 4, 1024 * 1024, 9, 108),
+        ("mm-lead2b-wd64_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "mm-lead2b-wd64.gz", 4, 1024 * 1024, 9, 109),
+        ("mm-10x-wd_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "mm-10x-wd.gz", 4, 1024 * 1024, 9, 110),
+        ("mm-bgzf-64k_t4_cb64k", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "mm-bgzf-64k.gz", 4, 64 * 1024, 5, 111),
+        ("mm-bgzf-64k_t4", "w3_m3a_lin_composed", "pay_once_fresh", CORP / "mm-bgzf-64k.gz", 4, 1024 * 1024, 7, 112),
     ]
     results = []
-    for label, arm_a, arm_b, path, t, n_rounds, seed in pairs:
+    for label, arm_a, arm_b, path, t, cb, n_rounds, seed in pairs:
         out, _ = run_cmd(
-            [str(BIN), "paired", arm_a, arm_b, str(path), str(t), str(1024 * 1024), str(n_rounds), str(seed)]
+            [str(BIN), "paired", arm_a, arm_b, str(path), str(t), str(cb), str(n_rounds), str(seed)]
         )
         rounds = [json.loads(line) for line in out.strip().splitlines()]
         call_sum = summarize_paired(rounds, "a_call_ms", "b_call_ms")
@@ -359,13 +360,14 @@ def stage_paired_ab():
             "baseline_arm": arm_a,
             "candidate_arm": arm_b,
             "threads": t,
+            "chunk_bytes": cb,
             "call": call_sum,
             "drop_inc": drop_sum,
             "rounds": rounds,
         }
         results.append(rec)
         print(
-            f"  {label:20s} call: {call_sum['a_med_ms']:7.2f} -> {call_sum['b_med_ms']:7.2f}ms "
+            f"  {label:22s} call: {call_sum['a_med_ms']:7.2f} -> {call_sum['b_med_ms']:7.2f}ms "
             f"ratio={call_sum['geomean_ratio']:.4f} [{call_sum['ci95_lo']:.4f},{call_sum['ci95_hi']:.4f}] | "
             f"drop_inc ratio={drop_sum['geomean_ratio']:.4f}",
             flush=True,
@@ -382,19 +384,19 @@ def stage_scorecard(mem_payload, strace_rows, cg_rows, ab_rows):
     def add(group, name, observed, rule, passed):
         checks.append({"group": group, "metric": name, "observed": observed, "rule": rule, "pass": bool(passed)})
         tag = "PASS" if passed else "MISS"
-        print(f"  [{tag}] {group} | {name:30s} obs={observed} rule={rule}", flush=True)
+        print(f"  [{tag}] {group} | {name:32s} obs={observed} rule={rule}", flush=True)
 
-    # Index data
     cg_idx = {(r["corpus"], r["ll_config"], r["arm"]): r for r in cg_rows}
     mem_idx = {(r["corpus"], r["threads"], r["arm"]): r for r in mem_payload["fresh"]}
     st_idx = {r["case"]: r for r in strace_rows}
     ab_idx = {r["label"]: r for r in ab_rows}
 
-    # R2 Deterministic Cachegrind
     dg = ff["deterministic_gates"]
     cg_wd_256 = cg_idx[("cg_wd-16", "256k_L2", "pay_once_fresh")]
     cg_wd_2m = cg_idx[("cg_wd-16", "2m_L3share", "pay_once_fresh")]
+    cg_wd_2m_w3 = cg_idx[("cg_wd-16", "2m_L3share", "w3_m3a_lin_composed")]
     cg_bin_2m = cg_idx[("cg_binary-8", "2m_L3share", "pay_once_fresh")]
+    cg_bin_2m_w3 = cg_idx[("cg_binary-8", "2m_L3share", "w3_m3a_lin_composed")]
 
     ir_ratio_wd = cg_wd_2m["Ir"] / dg["cg_wd_16_t4"]["w3_ir"]
     dw_ratio_wd = cg_wd_2m["Dw"] / dg["cg_wd_16_t4"]["w3_dw"]
@@ -402,12 +404,16 @@ def stage_scorecard(mem_payload, strace_rows, cg_rows, ab_rows):
     add("R2_CG", "cg_wd-16 Dw ratio", round(dw_ratio_wd, 4), f"<= {dg['cg_wd_16_t4']['gate_dw_ratio_max']}", dw_ratio_wd <= dg["cg_wd_16_t4"]["gate_dw_ratio_max"])
     add("R2_CG", "cg_wd-16 256K L2 R+W (MB)", cg_wd_256["DL_RW_MB"], f"<= {dg['cg_wd_16_t4']['gate_ll256k_mb_max']}", cg_wd_256["DL_RW_MB"] <= dg["cg_wd_16_t4"]["gate_ll256k_mb_max"])
     add("R2_CG", "cg_wd-16 2M L3 R+W (MB)", cg_wd_2m["DL_RW_MB"], f"<= {dg['cg_wd_16_t4']['gate_ll2m_mb_max']}", cg_wd_2m["DL_RW_MB"] <= dg["cg_wd_16_t4"]["gate_ll2m_mb_max"])
+    add("R2_CG_MATCHED", "cg_wd-16 2M L3 fair-sched ratio", round(cg_wd_2m["DL_RW_MB"] / cg_wd_2m_w3["DL_RW_MB"], 4), "<= 0.85", (cg_wd_2m["DL_RW_MB"] / cg_wd_2m_w3["DL_RW_MB"]) <= 0.85)
 
     ir_ratio_bin = cg_bin_2m["Ir"] / dg["cg_binary_8_t4"]["w3_ir"]
-    add("R2_CG", "cg_binary-8 Ir ratio", round(ir_ratio_bin, 4), f"in {dg['cg_binary_8_t4']['pred_ir_ratio']}", ir_ratio_bin <= dg["cg_binary_8_t4"]["pred_ir_ratio"][1])
-    add("R2_CG", "cg_binary-8 2M L3 R+W (MB)", cg_bin_2m["DL_RW_MB"], f"in {dg['cg_binary_8_t4']['pred_ll2m_mb']}", cg_bin_2m["DL_RW_MB"] <= dg["cg_binary_8_t4"]["pred_ll2m_mb"][1])
+    lo, hi = dg["cg_binary_8_t4"]["pred_ir_ratio"]
+    add("R2_CG", "cg_binary-8 Ir ratio", round(ir_ratio_bin, 4), f"in [{lo}, {hi}]", lo <= ir_ratio_bin <= hi)
+    lo, hi = dg["cg_binary_8_t4"]["pred_ll2m_mb"]
+    add("R2_CG", "cg_binary-8 2M L3 R+W (MB)", cg_bin_2m["DL_RW_MB"], f"in [{lo}, {hi}]", lo <= cg_bin_2m["DL_RW_MB"] <= hi)
+    add("R2_CG_MATCHED", "cg_binary-8 2M L3 fair-sched ratio", round(cg_bin_2m["DL_RW_MB"] / cg_bin_2m_w3["DL_RW_MB"], 4), "<= 0.78", (cg_bin_2m["DL_RW_MB"] / cg_bin_2m_w3["DL_RW_MB"]) <= 0.78)
+    add("R2_CG_MATCHED", "cg_binary-8 Bcm vs W3", cg_bin_2m["Bcm"], f"<= {cg_bin_2m_w3['Bcm']}", cg_bin_2m["Bcm"] <= cg_bin_2m_w3["Bcm"])
 
-    # R2 Deterministic Memory & strace
     m_256 = mem_idx[("wd-256", 4, "pay_once_fresh")]
     m_64 = mem_idx[("wd-64", 4, "pay_once_fresh")]
     m_lead = mem_idx[("mm-lead2b-wd64", 4, "pay_once_fresh")]
@@ -419,13 +425,15 @@ def stage_scorecard(mem_payload, strace_rows, cg_rows, ab_rows):
     add("R2_MEM", "wd-256 t4 HWM (MiB)", hwm_256, f"<= {dg['wd_256_t4']['gate_hwm_mib_max']}", hwm_256 <= dg["wd_256_t4"]["gate_hwm_mib_max"])
     add("R2_MEM", "wd-256 t4 strace mremap", st_idx["wd-256"]["mremap_cnt"], f"<= {dg['wd_256_t4']['gate_mremap_max']}", st_idx["wd-256"]["mremap_cnt"] <= dg["wd_256_t4"]["gate_mremap_max"])
     add("R2_MEM", "wd-256 t4 strace munmap", st_idx["wd-256"]["munmap_cnt"], f"<= {dg['wd_256_t4']['pred_munmap_max']}", st_idx["wd-256"]["munmap_cnt"] <= dg["wd_256_t4"]["pred_munmap_max"])
-    add("R2_MEM", "wd-64 t4 minflt", m_64["call_minflt"], f"in {dg['wd_64_t4']['pred_minflt']}", m_64["call_minflt"] <= dg["wd_64_t4"]["pred_minflt"][1])
+    lo, hi = dg["wd_64_t4"]["pred_minflt"]
+    add("R2_MEM", "wd-64 t4 minflt", m_64["call_minflt"], f"in [{lo}, {hi}]", lo <= m_64["call_minflt"] <= hi)
     add("R2_MEM", "mm-lead2b-wd64 t4 minflt", m_lead["call_minflt"], f"<= {dg['mm_lead2b_wd64_t4']['gate_minflt_max']}", m_lead["call_minflt"] <= dg["mm_lead2b_wd64_t4"]["gate_minflt_max"])
-    add("R2_MEM", "mm-10x-wd t4 minflt", m_10x["call_minflt"], f"in {dg['mm_10x_wd_t4']['pred_minflt']}", m_10x["call_minflt"] <= dg["mm_10x_wd_t4"]["pred_minflt"][1])
+    lo, hi = dg["mm_10x_wd_t4"]["pred_minflt"]
+    add("R2_MEM", "mm-10x-wd t4 minflt", m_10x["call_minflt"], f"in [{lo}, {hi}]", lo <= m_10x["call_minflt"] <= hi)
     add("R2_MEM", "mm-10x-wd t4 strace mremap", st_idx["mm-10x-wd"]["mremap_cnt"], f"<= {dg['mm_10x_wd_t4']['gate_mremap_max']}", st_idx["mm-10x-wd"]["mremap_cnt"] <= dg["mm_10x_wd_t4"]["gate_mremap_max"])
-    add("R2_MEM", "heldout-stored t4 minflt", m_st["call_minflt"], f"in {dg['heldout_stored_t4']['pred_minflt']}", m_st["call_minflt"] <= dg["heldout_stored_t4"]["pred_minflt"][1])
+    lo, hi = dg["heldout_stored_t4"]["pred_minflt"]
+    add("R2_MEM", "heldout-stored t4 minflt", m_st["call_minflt"], f"in [{lo}, {hi}]", lo <= m_st["call_minflt"] <= hi)
 
-    # R3 Indicative VM Wall-Clock Sanity Gates
     r3_rules = [
         ("wd-256_t4", 0.93),
         ("wd-64_t4", 0.93),
@@ -436,6 +444,7 @@ def stage_scorecard(mem_payload, strace_rows, cg_rows, ab_rows):
         ("heldout-stored_t4", 0.15),
         ("mm-lead2b-wd64_t4", 0.55),
         ("mm-10x-wd_t4", 0.25),
+        ("mm-bgzf-64k_t4_cb64k", 0.02),
         ("mm-bgzf-64k_t4", 0.02),
         ("source_t4", 1.05),
     ]

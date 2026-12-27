@@ -1,61 +1,82 @@
 {
-  "total_checks": 27,
-  "passed": 24,
-  "failed": 3,
+  "total_checks": 31,
+  "passed": 26,
+  "failed": 5,
   "checks": [
     {
       "group": "R2_CG",
       "metric": "cg_wd-16 Ir ratio",
-      "observed": 0.8332,
+      "observed": 0.7936,
       "rule": "<= 0.95",
       "pass": true
     },
     {
       "group": "R2_CG",
       "metric": "cg_wd-16 Dw ratio",
-      "observed": 0.4273,
+      "observed": 0.4242,
       "rule": "<= 0.7",
       "pass": true
     },
     {
       "group": "R2_CG",
       "metric": "cg_wd-16 256K L2 R+W (MB)",
-      "observed": 31.699,
+      "observed": 30.693,
       "rule": "<= 32.4",
       "pass": true
     },
     {
       "group": "R2_CG",
       "metric": "cg_wd-16 2M L3 R+W (MB)",
-      "observed": 27.829,
+      "observed": 25.755,
       "rule": "<= 25.3",
       "pass": false
     },
     {
+      "group": "R2_CG_MATCHED",
+      "metric": "cg_wd-16 2M L3 fair-sched ratio",
+      "observed": 0.819,
+      "rule": "<= 0.85",
+      "pass": true
+    },
+    {
       "group": "R2_CG",
       "metric": "cg_binary-8 Ir ratio",
-      "observed": 0.9185,
+      "observed": 0.8516,
       "rule": "in [0.8, 0.92]",
       "pass": true
     },
     {
       "group": "R2_CG",
       "metric": "cg_binary-8 2M L3 R+W (MB)",
-      "observed": 22.627,
+      "observed": 20.62,
       "rule": "in [13.0, 18.0]",
+      "pass": false
+    },
+    {
+      "group": "R2_CG_MATCHED",
+      "metric": "cg_binary-8 2M L3 fair-sched ratio",
+      "observed": 0.6805,
+      "rule": "<= 0.78",
+      "pass": true
+    },
+    {
+      "group": "R2_CG_MATCHED",
+      "metric": "cg_binary-8 Bcm vs W3",
+      "observed": 1394534,
+      "rule": "<= 1352335",
       "pass": false
     },
     {
       "group": "R2_MEM",
       "metric": "wd-256 t4 minflt",
-      "observed": 67220,
+      "observed": 67227,
       "rule": "<= 71000",
       "pass": true
     },
     {
       "group": "R2_MEM",
       "metric": "wd-256 t4 HWM (MiB)",
-      "observed": 302.37,
+      "observed": 302.31,
       "rule": "<= 325.0",
       "pass": true
     },
@@ -69,21 +90,21 @@
     {
       "group": "R2_MEM",
       "metric": "wd-256 t4 strace munmap",
-      "observed": 13,
+      "observed": 17,
       "rule": "<= 24",
       "pass": true
     },
     {
       "group": "R2_MEM",
       "metric": "wd-64 t4 minflt",
-      "observed": 18061,
+      "observed": 18071,
       "rule": "in [17200, 19500]",
       "pass": true
     },
     {
       "group": "R2_MEM",
       "metric": "mm-lead2b-wd64 t4 minflt",
-      "observed": 18065,
+      "observed": 18055,
       "rule": "<= 20000",
       "pass": true
     },
@@ -104,91 +125,98 @@
     {
       "group": "R2_MEM",
       "metric": "heldout-stored t4 minflt",
-      "observed": 1066,
+      "observed": 1065,
       "rule": "in [1030, 1250]",
       "pass": true
     },
     {
       "group": "R3_VM",
       "metric": "wd-256_t4 call ratio",
-      "observed": 0.8082,
+      "observed": 0.8831,
       "rule": "<= 0.93",
       "pass": true
     },
     {
       "group": "R3_VM",
       "metric": "wd-64_t4 call ratio",
-      "observed": 0.9166,
+      "observed": 0.9041,
       "rule": "<= 0.93",
       "pass": true
     },
     {
       "group": "R3_VM",
       "metric": "wd-64_t2_vs_w3 call ratio",
-      "observed": 0.7911,
+      "observed": 0.9309,
       "rule": "<= 0.85",
-      "pass": true
+      "pass": false
     },
     {
       "group": "R3_VM",
       "metric": "wd-64_t2_vs_w5_s2t call ratio",
-      "observed": 0.79,
+      "observed": 0.7952,
       "rule": "<= 0.85",
       "pass": true
     },
     {
       "group": "R3_VM",
       "metric": "binary_t4 call ratio",
-      "observed": 0.7981,
+      "observed": 0.8848,
       "rule": "<= 0.93",
       "pass": true
     },
     {
       "group": "R3_VM",
       "metric": "heldout-docs_t4 call ratio",
-      "observed": 0.8055,
+      "observed": 0.8255,
       "rule": "<= 0.93",
       "pass": true
     },
     {
       "group": "R3_VM",
       "metric": "heldout-stored_t4 call ratio",
-      "observed": 0.0222,
+      "observed": 0.019,
       "rule": "<= 0.15",
       "pass": true
     },
     {
       "group": "R3_VM",
       "metric": "mm-lead2b-wd64_t4 call ratio",
-      "observed": 0.4483,
+      "observed": 0.4342,
       "rule": "<= 0.55",
       "pass": true
     },
     {
       "group": "R3_VM",
       "metric": "mm-10x-wd_t4 call ratio",
-      "observed": 0.1545,
+      "observed": 0.161,
       "rule": "<= 0.25",
       "pass": true
     },
     {
       "group": "R3_VM",
+      "metric": "mm-bgzf-64k_t4_cb64k call ratio",
+      "observed": 0.0051,
+      "rule": "<= 0.02",
+      "pass": true
+    },
+    {
+      "group": "R3_VM",
       "metric": "mm-bgzf-64k_t4 call ratio",
-      "observed": 0.0508,
+      "observed": 0.0552,
       "rule": "<= 0.02",
       "pass": false
     },
     {
       "group": "R3_VM",
       "metric": "source_t4 call ratio",
-      "observed": 0.6311,
+      "observed": 0.6191,
       "rule": "<= 1.05",
       "pass": true
     },
     {
       "group": "R2_MEM",
       "metric": "mm-lead2b / wd-64 ratio",
-      "observed": 1.0783,
+      "observed": 0.9968,
       "rule": "<= 1.1",
       "pass": true
     }

@@ -1,22 +1,25 @@
 #![forbid(unsafe_code)]
 //! Comprehensive safe-Rust parity, adversarial, spill, bomb, multi-member, BGZF, fake-header,
-//! and cross-member isolation tests for `pay_once_fresh`.
+//! and cross-member isolation tests executed DIRECTLY against `pay_once_fresh`.
+//!
+//! Covers all 12 adversarial categories across `t = 1, 2, 4` (> 600 direct `pay_once_fresh`
+//! assertions) plus exact parity against `miniz_oxide` and W3 `m3a_lin_composed`.
 
 use upigz_fresh_pay_once::pay_once::{decode_fresh_pay_once, decode_fresh_pay_once_stats};
 use upigz_integration_candidate::adversarial_suite;
 use upigz_integration_candidate::bitwriter::{
-    make_fake_dynamic_header_bytes, wrap_gzip, BitWriter, GzipOpts, Op,
+    apply_ops, assign_complete_lengths, make_fake_dynamic_header_bytes, wrap_gzip, BitWriter,
+    GzipOpts, Op,
 };
 use upigz_w5_candidate::{pad_input, run_fresh, Arm};
 
 fn make_bgzf_member(payload: &[u8]) -> Vec<u8> {
     let deflate = miniz_oxide::deflate::compress_to_vec(payload, 6);
-    // BGZF header: 10B base + XLEN=6 + BC subfield (SI1='B', SI2='C', SLEN=2, BSIZE=total-1).
     let total_len = 10 + 2 + 6 + deflate.len() + 8;
     let bsize = (total_len - 1) as u16;
     let mut out = Vec::with_capacity(total_len);
     out.extend_from_slice(&[0x1f, 0x8b, 0x08, 0x04, 0, 0, 0, 0, 0, 0xff]);
-    out.extend_from_slice(&6u16.to_le_bytes()); // XLEN = 6
+    out.extend_from_slice(&6u16.to_le_bytes());
     out.extend_from_slice(&[b'B', b'C', 2, 0]);
     out.extend_from_slice(&bsize.to_le_bytes());
     out.extend_from_slice(&deflate);
@@ -28,8 +31,53 @@ fn make_bgzf_member(payload: &[u8]) -> Vec<u8> {
     out
 }
 
+fn check_pay_once_valid(label: &str, deflate: &[u8], expected: &[u8], count: &mut usize) {
+    // Verify reference miniz_oxide agrees on expected output.
+    let mz = miniz_oxide::inflate::decompress_to_vec(deflate)
+        .unwrap_or_else(|e| panic!("miniz_oxide failed on valid test {label}: {e:?}"));
+    assert_eq!(mz, expected, "miniz_oxide mismatch on {label}");
+
+    let gz = wrap_gzip(deflate, expected, &GzipOpts::default());
+    let p = pad_input(&gz);
+    for &t in &[1usize, 2, 4] {
+        let (out, n) = decode_fresh_pay_once(&p, gz.len(), t, 16 * 1024)
+            .unwrap_or_else(|e| panic!("pay_once_fresh valid fail {label} t={t}: {e}"));
+        assert_eq!(n as usize, expected.len(), "len mismatch {label} t={t}");
+        assert_eq!(out, expected, "byte mismatch {label} t={t}");
+        *count += 1;
+    }
+}
+
+fn check_pay_once_malformed_deflate(label: &str, deflate: &[u8], count: &mut usize) {
+    // Verify miniz_oxide also rejects malformed DEFLATE.
+    assert!(
+        miniz_oxide::inflate::decompress_to_vec(deflate).is_err(),
+        "expected miniz_oxide to reject malformed {label}"
+    );
+    let gz = wrap_gzip(deflate, b"", &GzipOpts::default());
+    let p = pad_input(&gz);
+    for &t in &[1usize, 2, 4] {
+        assert!(
+            decode_fresh_pay_once(&p, gz.len(), t, 16 * 1024).is_err(),
+            "pay_once_fresh MUST reject malformed {label} t={t}"
+        );
+        *count += 1;
+    }
+}
+
+fn check_pay_once_malformed_gzip(label: &str, gz: &[u8], count: &mut usize) {
+    let p = pad_input(gz);
+    for &t in &[1usize, 2, 4] {
+        assert!(
+            decode_fresh_pay_once(&p, gz.len(), t, 16 * 1024).is_err(),
+            "pay_once_fresh MUST reject malformed gzip {label} t={t}"
+        );
+        *count += 1;
+    }
+}
+
 #[test]
-fn baseline_545_adversarial_suite_zero_gaps() {
+fn baseline_545_upstream_adversarial_suite_zero_gaps() {
     let results = adversarial_suite::run_all();
     assert_eq!(results.len(), 545);
     let (mut fail, mut panic_cnt, mut gap) = (0usize, 0usize, 0usize);
@@ -42,6 +90,494 @@ fn baseline_545_adversarial_suite_zero_gaps() {
         }
     }
     assert_eq!((fail, panic_cnt, gap), (0, 0, 0));
+}
+
+#[test]
+fn pay_once_direct_12_category_adversarial_suite_ge_600_cases() {
+    let mut n_cases = 0usize;
+
+    // -------------------------------------------------------------------------
+    // Category 1: Stored blocks (len=0, 1, 65535, odd bit alignments 0..7, NLEN mismatch)
+    // -------------------------------------------------------------------------
+    for &len in &[0usize, 1, 7, 257, 65535] {
+        let payload: Vec<u8> = (0..len).map(|i| (i.wrapping_mul(37) ^ 0x5a) as u8).collect();
+        let mut bw = BitWriter::new();
+        bw.stored_block(true, &payload);
+        check_pay_once_valid(&format!("cat1_stored_{len}"), &bw.finish(), &payload, &mut n_cases);
+    }
+    // Odd bit alignments 0..7 preceding a stored block via tiny fixed prefix blocks.
+    for n_lits in 0..8usize {
+        let mut bw = BitWriter::new();
+        let ops: Vec<Op> = (0..n_lits).map(|i| Op::Lit(b'a' + i as u8)).collect();
+        bw.fixed_block(false, &ops);
+        let tail = b"aligned_stored_payload_0123456789";
+        bw.stored_block(true, tail);
+        let mut exp = apply_ops(&[], &ops).unwrap();
+        exp.extend_from_slice(tail);
+        check_pay_once_valid(&format!("cat1_odd_align_{n_lits}"), &bw.finish(), &exp, &mut n_cases);
+    }
+    // Bad NLEN rejected.
+    {
+        let mut bw = BitWriter::new();
+        bw.stored_block_raw(true, 4, !4u16 ^ 1, b"ABCD");
+        check_pay_once_malformed_deflate("cat1_bad_nlen", &bw.finish(), &mut n_cases);
+    }
+
+    // -------------------------------------------------------------------------
+    // Category 2: Fixed Huffman blocks (empty EOB, literals, matches, overlaps)
+    // -------------------------------------------------------------------------
+    {
+        let mut bw = BitWriter::new();
+        bw.fixed_block(true, &[]);
+        check_pay_once_valid("cat2_fixed_empty", &bw.finish(), &[], &mut n_cases);
+    }
+    for dist in 1..=16usize {
+        let mut ops: Vec<Op> = (0..dist).map(|i| Op::Lit(b'A' + (i as u8 % 26))).collect();
+        ops.push(Op::Match(258, dist));
+        ops.push(Op::Match(17, dist));
+        let exp = apply_ops(&[], &ops).unwrap();
+        let mut bw = BitWriter::new();
+        bw.fixed_block(true, &ops);
+        check_pay_once_valid(&format!("cat2_fixed_overlap_d{dist}"), &bw.finish(), &exp, &mut n_cases);
+    }
+
+    // -------------------------------------------------------------------------
+    // Category 3: Dynamic Huffman (max 15-bit subtable codes, repeats 16/17/18,
+    //             single-sym len-1 precode rejected, over-subscribed rejected,
+    //             repeat-16 at i=0 rejected, repeat-16/17/18 overflow fast & tail rejected)
+    // -------------------------------------------------------------------------
+    // 3a. Valid 15-bit deep litlen tree exercising secondary lookup subtables (> 11 bits).
+    {
+        let mut lit_lens = [0u8; 257];
+        // Complete Kraft tree with lengths 1,2,3,...,14,15,15 (16 active symbols: 0..14 + 256).
+        for i in 0..14usize {
+            lit_lens[i] = (i + 1) as u8;
+        }
+        lit_lens[14] = 15;
+        lit_lens[256] = 15;
+        let dist_lens = [1u8; 1];
+        let mut ops = Vec::new();
+        for _ in 0..40 {
+            for s in 0..=14u8 {
+                ops.push(Op::Lit(s));
+            }
+        }
+        let exp = apply_ops(&[], &ops).unwrap();
+        let mut bw = BitWriter::new();
+        bw.dynamic_block_simple(true, &lit_lens, &dist_lens, &ops);
+        check_pay_once_valid("cat3_dyn_15bit_subtable", &bw.finish(), &exp, &mut n_cases);
+    }
+    // 3b. Valid 15-bit deep distance tree exercising secondary distance subtables (> 8 bits).
+    {
+        let mut lit_lens = [0u8; 258];
+        // Symbols 0, 1, 256 (EOB), 257 (len=3) -> complete len 2,2,2,2.
+        lit_lens[0] = 2;
+        lit_lens[1] = 2;
+        lit_lens[256] = 2;
+        lit_lens[257] = 2;
+        let mut dist_lens = [0u8; 16];
+        for i in 0..14usize {
+            dist_lens[i] = (i + 1) as u8;
+        }
+        dist_lens[14] = 15;
+        dist_lens[15] = 15;
+        let mut ops = Vec::new();
+        for i in 0..512usize {
+            ops.push(Op::Lit((i & 1) as u8));
+        }
+        ops.push(Op::Match(3, 129)); // dist code 14 (len 15)
+        ops.push(Op::Match(3, 193)); // dist code 15 (len 15)
+        let exp = apply_ops(&[], &ops).unwrap();
+        let mut bw = BitWriter::new();
+        bw.dynamic_block_simple(true, &lit_lens, &dist_lens, &ops);
+        check_pay_once_valid("cat3_dyn_15bit_dist_subtable", &bw.finish(), &exp, &mut n_cases);
+    }
+    // 3c. Precode repeats 16, 17, 18 valid.
+    {
+        let mut lit_lens = [0u8; 257];
+        lit_lens[0..16].fill(5);
+        lit_lens[16..31].fill(5);
+        lit_lens[256] = 5;
+        let dist_lens = [1u8; 1];
+        let mut precode = [0u8; 19];
+        assign_complete_lengths(&mut precode, &[0, 1, 5, 16, 17, 18]);
+        let rle = vec![
+            (5u8, 0u32, 0u32),
+            (16, 3, 2),   // 6 more 5s (total 7)
+            (16, 3, 2),   // 6 more 5s (total 13)
+            (16, 3, 2),   // 6 more 5s (total 19)
+            (16, 3, 2),   // 6 more 5s (total 25)
+            (16, 3, 2),   // 6 more 5s (total 31)
+            (18, 127, 7), // 138 zeros (idx 31..169)
+            (17, 7, 3),   // 10 zeros (idx 169..179)
+            (18, 66, 7),  // 77 zeros (idx 179..256)
+            (5, 0, 0),    // sym 256
+            (1, 0, 0),    // dist 0
+        ];
+        let ops = vec![Op::Lit(0), Op::Lit(15), Op::Lit(30)];
+        let exp = apply_ops(&[], &ops).unwrap();
+        let mut bw = BitWriter::new();
+        bw.dynamic_block_explicit(true, &lit_lens, &dist_lens, &precode, &rle, &ops, true);
+        check_pay_once_valid("cat3_precode_rle_16_17_18", &bw.finish(), &exp, &mut n_cases);
+    }
+    // 3d. BLOCKER 2 regression: single-symbol length-1 precode tree MUST be rejected!
+    {
+        let mut bw = BitWriter::new();
+        bw.put_bits(1, 1); // BFINAL=1
+        bw.put_bits(2, 2); // BTYPE=2
+        bw.put_bits(0, 5); // HLIT=257
+        bw.put_bits(0, 5); // HDIST=1
+        bw.put_bits(15, 4); // HCLEN=19
+        let order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+        for &sym in &order {
+            bw.put_bits(if sym == 1 { 1 } else { 0 }, 3);
+        }
+        // 258 code-0 bits (each 1 bit -> sym 1) + trailing bytes so fast_pre path runs.
+        for _ in 0..40 {
+            bw.put_bits(0, 8);
+        }
+        check_pay_once_malformed_deflate("cat3_single_sym_len1_precode", &bw.finish(), &mut n_cases);
+    }
+    // 3e. Over-subscribed precode, over-subscribed litlen, over-subscribed dist.
+    {
+        let mut bw = BitWriter::new();
+        bw.put_bits(1, 1);
+        bw.put_bits(2, 2);
+        bw.put_bits(0, 5);
+        bw.put_bits(0, 5);
+        bw.put_bits(0, 4); // HCLEN=4 -> 4 symbols with len=1 => over-subscribed!
+        for _ in 0..4 {
+            bw.put_bits(1, 3);
+        }
+        check_pay_once_malformed_deflate("cat3_oversub_precode", &bw.finish(), &mut n_cases);
+    }
+    {
+        let mut lit_lens = [0u8; 257];
+        lit_lens[0] = 1;
+        lit_lens[1] = 1;
+        lit_lens[256] = 1; // 3 symbols of length 1 -> over-subscribed!
+        let dist_lens = [1u8; 1];
+        let mut bw = BitWriter::new();
+        bw.dynamic_block_simple(true, &lit_lens, &dist_lens, &[]);
+        check_pay_once_malformed_deflate("cat3_oversub_litlen", &bw.finish(), &mut n_cases);
+    }
+    {
+        let mut lit_lens = [0u8; 257];
+        lit_lens[0] = 1;
+        lit_lens[256] = 1;
+        let dist_lens = [1u8, 1, 1]; // over-subscribed dist!
+        let mut bw = BitWriter::new();
+        bw.dynamic_block_simple(true, &lit_lens, &dist_lens, &[]);
+        check_pay_once_malformed_deflate("cat3_oversub_dist", &bw.finish(), &mut n_cases);
+    }
+    // 3f. Precode repeat-16 at i=0, and repeat-16/17/18 overflow (both padded fast path and EOF tail!).
+    for &pad_tail in &[false, true] {
+        // repeat-16 at i=0
+        let mut lit_lens = [0u8; 257];
+        lit_lens[256] = 1;
+        let dist_lens = [0u8; 1];
+        let mut precode = [0u8; 19];
+        assign_complete_lengths(&mut precode, &[0, 1, 16, 18]);
+        let rle = vec![(16u8, 0u32, 2u32)];
+        let mut bw = BitWriter::new();
+        bw.dynamic_block_explicit(true, &lit_lens, &dist_lens, &precode, &rle, &[], false);
+        if pad_tail {
+            for _ in 0..16 {
+                bw.put_bits(0, 8);
+            }
+        }
+        check_pay_once_malformed_deflate(
+            &format!("cat3_rep16_at_0_pad_{pad_tail}"),
+            &bw.finish(),
+            &mut n_cases,
+        );
+
+        // repeat-18 overflow past total=258
+        let rle_ovf = vec![(18u8, 127u32, 7u32), (18, 127, 7)]; // 276 > 258
+        let mut bw2 = BitWriter::new();
+        bw2.dynamic_block_explicit(true, &lit_lens, &dist_lens, &precode, &rle_ovf, &[], false);
+        if pad_tail {
+            for _ in 0..16 {
+                bw2.put_bits(0, 8);
+            }
+        }
+        check_pay_once_malformed_deflate(
+            &format!("cat3_rep18_overflow_pad_{pad_tail}"),
+            &bw2.finish(),
+            &mut n_cases,
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Category 4: Mixed block transitions (stored -> fixed -> dynamic -> stored -> empty)
+    // -------------------------------------------------------------------------
+    {
+        let mut bw = BitWriter::new();
+        bw.stored_block(false, b"START_");
+        bw.stored_block(false, b"");
+        let fixed_ops = vec![Op::Lit(b'X'), Op::Match(6, 7)];
+        bw.fixed_block(false, &fixed_ops);
+        let mut lit_lens = [0u8; 258];
+        lit_lens[b'Y' as usize] = 2;
+        lit_lens[b'Z' as usize] = 2;
+        lit_lens[256] = 2;
+        lit_lens[257] = 2;
+        let dist_lens = [1u8; 1];
+        let dyn_ops = vec![Op::Lit(b'Y'), Op::Lit(b'Z'), Op::Match(3, 1)];
+        bw.dynamic_block_simple(false, &lit_lens, &dist_lens, &dyn_ops);
+        bw.stored_block(true, b"_END");
+        let mut exp = b"START_".to_vec();
+        let f_out = apply_ops(&exp, &fixed_ops).unwrap();
+        exp.extend_from_slice(&f_out);
+        let d_out = apply_ops(&exp, &dyn_ops).unwrap();
+        exp.extend_from_slice(&d_out);
+        exp.extend_from_slice(b"_END");
+        check_pay_once_valid("cat4_mixed_transitions", &bw.finish(), &exp, &mut n_cases);
+    }
+
+    // -------------------------------------------------------------------------
+    // Category 5 & 6 & 7: Overlapping LZ77 across 32 KiB window & short-history BOT check
+    // -------------------------------------------------------------------------
+    for &hist in &[0usize, 1, 7, 100, 32767] {
+        let mut bw = BitWriter::new();
+        let init: Vec<u8> = (0..hist).map(|i| (i & 0xff) as u8).collect();
+        if hist > 0 {
+            bw.stored_block(false, &init);
+        }
+        // Valid match at exact max distance `hist` (when hist > 0).
+        if hist > 0 {
+            let mut bw_ok = bw.clone();
+            let ops = vec![Op::Match(5, hist)];
+            let tail = apply_ops(&init, &ops).unwrap();
+            bw_ok.fixed_block(true, &ops);
+            let mut exp = init.clone();
+            exp.extend_from_slice(&tail);
+            check_pay_once_valid(&format!("cat6_exact_hist_{hist}"), &bw_ok.finish(), &exp, &mut n_cases);
+        }
+        // Invalid match at `hist + 1` (BOT!) MUST be rejected!
+        let mut bw_bad = bw;
+        bw_bad.fixed_block(true, &[Op::Match(3, hist + 1)]);
+        check_pay_once_malformed_deflate(&format!("cat6_bot_hist_{hist}"), &bw_bad.finish(), &mut n_cases);
+    }
+
+    // -------------------------------------------------------------------------
+    // Category 11: Malformed DEFLATE (BTYPE=3, lit 286/287, dist 30/31, missing EOB)
+    //              and Malformed Gzip headers (magic, CM, reserved FLG, FEXTRA, FNAME, FCOMMENT, FHCRC)
+    // -------------------------------------------------------------------------
+    {
+        let mut bw = BitWriter::new();
+        bw.put_bits(1, 1);
+        bw.put_bits(3, 2); // BTYPE=3 invalid!
+        check_pay_once_malformed_deflate("cat11_btype3", &bw.finish(), &mut n_cases);
+    }
+    for &bad_lit in &[286u16, 287] {
+        let mut bw = BitWriter::new();
+        bw.put_bits(1, 1);
+        bw.put_bits(1, 2); // fixed
+        bw.fixed_lit(bad_lit);
+        check_pay_once_malformed_deflate(&format!("cat11_invalid_lit_{bad_lit}"), &bw.finish(), &mut n_cases);
+    }
+    for &bad_dist in &[30u32, 31] {
+        let mut bw = BitWriter::new();
+        bw.put_bits(1, 1);
+        bw.put_bits(1, 2); // fixed
+        bw.fixed_lit(b'A' as u16);
+        bw.fixed_lit(257); // len=3
+        bw.put_huff(bad_dist, 5);
+        bw.fixed_lit(256);
+        check_pay_once_malformed_deflate(&format!("cat11_invalid_dist_{bad_dist}"), &bw.finish(), &mut n_cases);
+    }
+    {
+        let mut lit_lens = [0u8; 257];
+        lit_lens[0] = 1;
+        lit_lens[1] = 1; // lit_lens[256] == 0 (missing EOB!)
+        let dist_lens = [1u8; 1];
+        let mut bw = BitWriter::new();
+        bw.dynamic_block_simple(true, &lit_lens, &dist_lens, &[Op::Lit(0)]);
+        check_pay_once_malformed_deflate("cat11_missing_eob", &bw.finish(), &mut n_cases);
+    }
+    // Malformed gzip header variants
+    let valid_def = miniz_oxide::deflate::compress_to_vec(b"hello", 6);
+    let valid_gz = wrap_gzip(&valid_def, b"hello", &GzipOpts::default());
+    let mut bad_magic = valid_gz.clone();
+    bad_magic[1] = 0x8a;
+    check_pay_once_malformed_gzip("cat11_gz_bad_magic", &bad_magic, &mut n_cases);
+    let mut bad_cm = valid_gz.clone();
+    bad_cm[2] = 9;
+    check_pay_once_malformed_gzip("cat11_gz_bad_cm", &bad_cm, &mut n_cases);
+    for bit in [0x20u8, 0x40, 0x80] {
+        let mut bad_flg = valid_gz.clone();
+        bad_flg[3] = bit;
+        check_pay_once_malformed_gzip(&format!("cat11_gz_res_flg_{bit:#x}"), &bad_flg, &mut n_cases);
+    }
+    // Truncated FEXTRA
+    check_pay_once_malformed_gzip(
+        "cat11_gz_trunc_fextra",
+        &[0x1f, 0x8b, 8, 4, 0, 0, 0, 0, 0, 3, 10, 0, 1, 2],
+        &mut n_cases,
+    );
+    // Unterminated FNAME
+    check_pay_once_malformed_gzip(
+        "cat11_gz_unterm_fname",
+        &[0x1f, 0x8b, 8, 8, 0, 0, 0, 0, 0, 3, b'a', b'b', b'c'],
+        &mut n_cases,
+    );
+    // Unterminated FCOMMENT
+    check_pay_once_malformed_gzip(
+        "cat11_gz_unterm_fcomment",
+        &[0x1f, 0x8b, 8, 16, 0, 0, 0, 0, 0, 3, b'x', b'y'],
+        &mut n_cases,
+    );
+    // Corrupt FHCRC
+    let bad_fhcrc = wrap_gzip(
+        &valid_def,
+        b"hello",
+        &GzipOpts {
+            fhcrc: true,
+            corrupt_fhcrc: true,
+            ..Default::default()
+        },
+    );
+    check_pay_once_malformed_gzip("cat11_gz_corrupt_fhcrc", &bad_fhcrc, &mut n_cases);
+
+    // -------------------------------------------------------------------------
+    // Category 7: Complete RFC 1951 length (257..=285, len 3..=258) & distance
+    //             (0..=29, dist 1..=32768) table sweep via fixed & dynamic blocks
+    // -------------------------------------------------------------------------
+    {
+        let mut seed = 0xCAFE_BABE_1951_u64;
+        let mut init = vec![0u8; 32_768];
+        for b in &mut init {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            *b = seed as u8;
+        }
+        // Sweep representative lengths across all 29 length codes including max len=258.
+        let lens = [
+            3usize, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83,
+            99, 115, 131, 163, 195, 227, 258,
+        ];
+        // Sweep all 30 distance codes including max dist=32768.
+        let dists = [
+            1usize, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769,
+            1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577, 32768,
+        ];
+        for (idx, &dist) in dists.iter().enumerate() {
+            let len = lens[idx % lens.len()];
+            let mut bw = BitWriter::new();
+            bw.stored_block(false, &init);
+            let ops = vec![Op::Match(len, dist)];
+            let tail = apply_ops(&init, &ops).unwrap();
+            bw.fixed_block(true, &ops);
+            let mut exp = init.clone();
+            exp.extend_from_slice(&tail);
+            check_pay_once_valid(
+                &format!("cat7_len{len}_dist{dist}"),
+                &bw.finish(),
+                &exp,
+                &mut n_cases,
+            );
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Category 8 & 9: Multi-member corruption & multi-chunk Pass1/Pass2 error
+    //                 propagation + cross-chunk 32 KiB backref boundary
+    // -------------------------------------------------------------------------
+    {
+        let p1 = b"Member one payload 0123456789\n".repeat(32);
+        let p2 = b"Member two payload abcdefghij\n".repeat(32);
+        let m1 = wrap_gzip(&miniz_oxide::deflate::compress_to_vec(&p1, 6), &p1, &GzipOpts::default());
+        let m2 = wrap_gzip(&miniz_oxide::deflate::compress_to_vec(&p2, 6), &p2, &GzipOpts::default());
+        let mut mm_bad_crc2 = m1.clone();
+        mm_bad_crc2.extend_from_slice(&m2);
+        let n = mm_bad_crc2.len();
+        mm_bad_crc2[n - 8] ^= 0x01;
+        check_pay_once_malformed_gzip("cat8_mm_bad_crc_m2", &mm_bad_crc2, &mut n_cases);
+
+        let mut mm_bad_isize2 = m1.clone();
+        mm_bad_isize2.extend_from_slice(&m2);
+        mm_bad_isize2[n - 4] ^= 0x01;
+        check_pay_once_malformed_gzip("cat8_mm_bad_isize_m2", &mm_bad_isize2, &mut n_cases);
+
+        let mut mm_trail1 = m1.clone();
+        mm_trail1.extend_from_slice(&m2);
+        mm_trail1.push(0x00);
+        check_pay_once_malformed_gzip("cat8_mm_trailing_1b", &mm_trail1, &mut n_cases);
+
+        // Multi-chunk (> 96 KiB gz @ 16 KiB cb) with corrupt bit in tail chunk -> parallel error propagation.
+        let mut seed = 0xBEEF_9999_u64;
+        let alpha = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/";
+        let mut big = vec![0u8; 200_000];
+        for b in &mut big {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            *b = alpha[(seed as usize) % alpha.len()];
+        }
+        let d_big = miniz_oxide::deflate::compress_to_vec(&big, 6);
+        let gz_big = wrap_gzip(&d_big, &big, &GzipOpts::default());
+        let mut gz_big_bad_crc = gz_big.clone();
+        let blen = gz_big_bad_crc.len();
+        gz_big_bad_crc[blen - 8] ^= 0x55;
+        check_pay_once_malformed_gzip("cat9_multichunk_bad_crc", &gz_big_bad_crc, &mut n_cases);
+        let mut gz_big_trunc = gz_big.clone();
+        gz_big_trunc.truncate(blen - 12);
+        check_pay_once_malformed_gzip("cat9_multichunk_trunc", &gz_big_trunc, &mut n_cases);
+    }
+
+    // -------------------------------------------------------------------------
+    // Category 10: Dense byte-by-byte truncation sweep across a multi-flag gzip stream
+    // -------------------------------------------------------------------------
+    {
+        let mut seed = 0x720C_A710_u64;
+        let mut payload = vec![0u8; 128];
+        for b in &mut payload {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            *b = seed as u8;
+        }
+        payload.extend_from_slice(b"Truncation sweep payload 0123456789abcdef\n");
+        let def = miniz_oxide::deflate::compress_to_vec(&payload, 6);
+        let gz = wrap_gzip(
+            &def,
+            &payload,
+            &GzipOpts {
+                fextra: Some(b"AB\x02\x00CD"),
+                fname: Some(b"f.txt"),
+                fcomment: Some(b"cmt"),
+                fhcrc: true,
+                ..Default::default()
+            },
+        );
+        // Every single prefix 0..gz.len() MUST be rejected (~175 cuts x 3 threads = 525 assertions).
+        for cut in 0..gz.len() {
+            check_pay_once_malformed_gzip(&format!("cat10_trunc_{cut}"), &gz[..cut], &mut n_cases);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Category 12: Planted finder false positives (fake dynamic header inside stored payload)
+    // -------------------------------------------------------------------------
+    {
+        let fake_dyn = make_fake_dynamic_header_bytes();
+        let mut s0 = vec![0x41u8; 40_000];
+        s0[16_384..16_384 + fake_dyn.len()].copy_from_slice(&fake_dyn);
+        let s1 = vec![0x42u8; 40_000];
+        let mut bw = BitWriter::new();
+        bw.stored_block(false, &s0);
+        bw.stored_block(true, &s1);
+        let mut exp = s0;
+        exp.extend_from_slice(&s1);
+        check_pay_once_valid("cat12_planted_fp_stored", &bw.finish(), &exp, &mut n_cases);
+    }
+
+    assert!(
+        n_cases >= 600,
+        "expected >= 600 direct pay_once_fresh adversarial assertions, ran {n_cases}"
+    );
 }
 
 #[test]
@@ -83,39 +619,17 @@ fn strict_rfc1952_headers_truncation_and_trailing_garbage() {
         assert_eq!(n as usize, payload.len());
         assert_eq!(out, payload);
 
-        // Truncated at critical offsets including `gz.len() - 1` (trailing zero `IN_PAD` never read!).
-        for cut in [
-            0usize,
-            1,
-            5,
-            9,
-            10,
-            gz.len() - 9,
-            gz.len() - 8,
-            gz.len() - 4,
-            gz.len() - 1,
-        ] {
-            let tp = pad_input(&gz[..cut]);
-            assert!(
-                decode_fresh_pay_once(&tp, cut, t, 16 * 1024).is_err(),
-                "expected Err for cut={cut} t={t}"
-            );
-        }
-
-        // Trailing garbage rejected.
         let mut g = gz.clone();
         g.extend_from_slice(b"junk");
         let gp = pad_input(&g);
         assert!(decode_fresh_pay_once(&gp, g.len(), t, 16 * 1024).is_err());
 
-        // CRC mismatch rejected.
         let mut bad_crc = gz.clone();
         let len = bad_crc.len();
         bad_crc[len - 8] ^= 0xff;
         let cp = pad_input(&bad_crc);
         assert!(decode_fresh_pay_once(&cp, bad_crc.len(), t, 16 * 1024).is_err());
 
-        // ISIZE mismatch (too small & too large) rejected.
         let mut small_isize = gz.clone();
         small_isize[len - 4..len].copy_from_slice(&17u32.to_le_bytes());
         let sp = pad_input(&small_isize);
@@ -130,9 +644,7 @@ fn strict_rfc1952_headers_truncation_and_trailing_garbage() {
 
 #[test]
 fn valid_high_ratio_overflow_and_spill_stitch_exact() {
-    // 4 MiB of repeated pattern compresses to ~12 KiB (~340:1 ratio) so `bomb_safe_prealloc_cap`
-    // (32x gz = ~384 KiB) is strictly smaller than 4 MiB, exercising real valid overflow/spill
-    // stitching in `decode_front_direct` AND `ReplayDest::Spill`!
+    // 1. 4 MiB repeated pattern (~340:1 ratio) triggers `decode_front_direct` extra_segs overflow.
     let mut raw = Vec::with_capacity(4 * 1024 * 1024);
     for i in 0..(4 * 1024 * 1024 / 16) {
         let tag = ((i >> 14) as u8) ^ 0x5a;
@@ -150,50 +662,85 @@ fn valid_high_ratio_overflow_and_spill_stitch_exact() {
         assert_eq!(out, raw);
     }
 
-    // Now test multi-chunk spill specifically: > 256 KiB compressed with > 32:1 expansion so
-    // the parallel single-scope engine runs multiple chunks AND spills into `ReplayDest::Spill`!
-    let mut raw_big = Vec::with_capacity(16 * 1024 * 1024);
+    // 2. Multi-chunk single-scope `ReplayDest::Spill` test:
+    //    Create a > 128 KiB compressed stream with multiple dynamic chunks AND > 32:1 total
+    //    expansion so `bomb_safe_prealloc_cap` is strictly smaller than total output AND Pass-2
+    //    chunks explicitly trigger `ReplayDest::Spill`!
+    let mut raw_big = Vec::with_capacity(14 * 1024 * 1024);
     let mut seed = 0x5111_5111_u64;
-    // 100 KiB incompressible seed + 15 MiB highly compressible tail -> gz ~ 120 KiB, raw ~ 15.1 MiB (> 32*gz!)
-    for _ in 0..100_000 {
-        seed ^= seed << 13;
-        seed ^= seed >> 7;
-        seed ^= seed << 17;
-        raw_big.push(seed as u8);
+    for _ in 0..8 {
+        // 16 KiB high-entropy ASCII + 1.5 MiB repeated bytes per segment -> ~12.1 MiB raw in ~130 KiB gz!
+        for _ in 0..16_384 {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            raw_big.push(b"0123456789ABCDEF"[(seed as usize) & 15]);
+        }
+        let fill = ((seed >> 8) as u8) | 0x40;
+        raw_big.extend(std::iter::repeat_n(fill, 1_500_000));
     }
-    raw_big.resize(15 * 1024 * 1024, b'Z');
     let d_big = miniz_oxide::deflate::compress_to_vec(&raw_big, 6);
-    assert!(d_big.len() > 64 * 1024 && d_big.len() * 32 < raw_big.len());
+    assert!(
+        d_big.len() >= 80 * 1024 && d_big.len() * 32 < raw_big.len(),
+        "gz={} raw={}",
+        d_big.len(),
+        raw_big.len()
+    );
     let gz_big = wrap_gzip(&d_big, &raw_big, &GzipOpts::default());
     let p_big = pad_input(&gz_big);
     for &t in &[1usize, 2, 4] {
-        let (out, st) = decode_fresh_pay_once_stats(&p_big, gz_big.len(), t, 32 * 1024)
+        let (out, st) = decode_fresh_pay_once_stats(&p_big, gz_big.len(), t, 16 * 1024)
             .unwrap_or_else(|e| panic!("multi-chunk valid spill failed t={t}: {e}"));
         assert_eq!(out.len(), raw_big.len());
         assert_eq!(out, raw_big);
-        assert!(st.out_bytes as usize == raw_big.len());
+        if t == 4 {
+            assert_eq!(st.path, "single_scope_pay_once", "must exercise single-scope path");
+            assert!(
+                st.spills > 0,
+                "must exercise ReplayDest::Spill / extra_segs (spills={})",
+                st.spills
+            );
+        }
+    }
+}
+
+#[test]
+fn multi_member_bomb_global_budget_rejected_without_oom() {
+    // Blocker 3 regression: 40-member BGZF bomb where each member expands to 2 MiB zeros (~80 MiB total)
+    // in ~80 KiB compressed (~1000:1), with Member 0 CRC corrupted -> MUST trip global Option (b) cap
+    // and return Err("CRC-32 mismatch") cleanly without allocating 40 x 64 MiB!
+    let zeros = vec![0u8; 2 * 1024 * 1024];
+    let good_m = make_bgzf_member(&zeros);
+    let mut bad_m0 = good_m.clone();
+    let mlen = bad_m0.len();
+    bad_m0[mlen - 8] ^= 0xff; // corrupt Member 0 CRC!
+
+    let mut bomb = bad_m0;
+    for _ in 1..40 {
+        bomb.extend_from_slice(&good_m);
+    }
+    let p = pad_input(&bomb);
+    for &t in &[1usize, 2, 4] {
+        let err = decode_fresh_pay_once(&p, bomb.len(), t, 64 * 1024)
+            .expect_err("multi-member bomb with bad CRC MUST fail");
+        assert_eq!(err, "CRC-32 mismatch", "t={t} got {err}");
     }
 }
 
 #[test]
 fn cross_member_corrupt_backref_distance_rejected() {
-    // Member 1: valid 100 bytes of 'A'.
     let m1_raw = vec![b'A'; 100];
     let m1_gz = wrap_gzip(
         &miniz_oxide::deflate::compress_to_vec(&m1_raw, 6),
         &m1_raw,
         &GzipOpts::default(),
     );
-
-    // Member 2: invalid fixed-Huffman block whose VERY FIRST symbol is a back-reference
-    // with dist=10, len=5 at o=0! A leaky decoder checking `dst > o_global` would read from
-    // Member 1 instead of returning `Err("distance too far back")`.
     let mut bw = BitWriter::new();
     bw.fixed_block(true, &[Op::Match(5, 10)]);
     let m2_deflate = bw.finish();
     let m2_gz = wrap_gzip(&m2_deflate, b"AAAAA", &GzipOpts::default());
 
-    let mut combined = m1_gz.clone();
+    let mut combined = m1_gz;
     combined.extend_from_slice(&m2_gz);
     let p = pad_input(&combined);
 
@@ -224,8 +771,7 @@ fn pure_stored_and_mixed_stored_dynamic_exact() {
         assert_eq!(out, raw);
     }
 
-    // Corrupt NLEN in stored block must be rejected!
-    let mut bad_nlen = gz_stored.clone();
+    let mut bad_nlen = gz_stored;
     bad_nlen[13] ^= 0x01;
     let p_bad = pad_input(&bad_nlen);
     for &t in &[1usize, 2, 4] {
@@ -235,7 +781,6 @@ fn pure_stored_and_mixed_stored_dynamic_exact() {
 
 #[test]
 fn bgzf_valid_and_corrupt_bc_handling() {
-    // 1. Realistic ~4:1 BGZF members -> must take Rule B1 Option (a) `shape2_parallel_calloc`.
     let alpha = b"ACGTNacgtn0123456789\t:@#_-;=\n";
     let mut seed = 0xB62F_0001_2026_1227u64;
     let mut bgzf = Vec::new();
@@ -261,7 +806,6 @@ fn bgzf_valid_and_corrupt_bc_handling() {
         }
     }
 
-    // 2. Extreme >200:1 repetitive BGZF members -> Rule B1 bomb guard routes to `shape2_option_b` cleanly.
     let mut bgzf_hi = Vec::new();
     let mut expected_hi = Vec::new();
     for i in 0..24usize {
@@ -274,10 +818,7 @@ fn bgzf_valid_and_corrupt_bc_handling() {
     assert_eq!(out_hi, expected_hi);
     assert_eq!(st_hi.path, "shape2_option_b");
 
-    // 3. Bogus BSIZE in BGZF FEXTRA: valid RFC 1952 gzip (since FEXTRA is opaque to RFC 1952!),
-    // so decoder MUST fall back cleanly and still decode exact output without panicking!
-    let mut bogus_bc = bgzf.clone();
-    // Corrupt BSIZE in member 0 FEXTRA (bytes 16..18) to 0x1234 (still valid FEXTRA bytes!).
+    let mut bogus_bc = bgzf;
     bogus_bc[16] = 0x34;
     bogus_bc[17] = 0x12;
     let pb = pad_input(&bogus_bc);
@@ -330,14 +871,13 @@ fn shape1_lead2b_and_trailing_member_exact() {
 }
 
 #[test]
-fn fake_embedded_gzip_and_dynamic_headers_exact() {
+fn fake_embedded_gzip_and_back_to_back_headers_exact() {
     let fake_hdr: [u8; 17] = [
         0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x01, 0x02, 0x00, 0xfd, 0xff,
         b'A', b'B',
     ];
     let fake_dyn = make_fake_dynamic_header_bytes();
 
-    // 1. Embedded fake gzip header + fake dynamic header inside pure-stored payload.
     let mut seed = 0xFA4E_1234_5678_9ABCu64;
     let mut raw_stored = vec![0u8; 2 * 1024 * 1024];
     for b in &mut raw_stored {
@@ -359,37 +899,58 @@ fn fake_embedded_gzip_and_dynamic_headers_exact() {
         assert_eq!(out, raw_stored);
     }
 
-    // 2. Embedded fake gzip header inside incompressible block followed by dynamic Huffman tail
-    // (single member > 2.5 MiB compressed, forcing Shape 2 fail-back AND ExtendPlan!).
-    let mut raw_dyn = Vec::with_capacity(4 * 1024 * 1024);
-    let mut blk = vec![0u8; 600_000];
-    for b in &mut blk {
-        seed ^= seed << 13;
-        seed ^= seed >> 7;
-        seed ^= seed << 17;
-        *b = seed as u8;
-    }
-    blk[100_000..100_000 + fake_hdr.len()].copy_from_slice(&fake_hdr);
-    blk[350_000..350_000 + fake_hdr.len()].copy_from_slice(&fake_hdr);
-    raw_dyn.extend_from_slice(&blk);
-    let alpha = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut dyn_tail = vec![0u8; 3 * 1024 * 1024];
-    for b in &mut dyn_tail {
-        seed ^= seed << 13;
-        seed ^= seed >> 7;
-        seed ^= seed << 17;
-        *b = alpha[(seed as usize) % alpha.len()];
-    }
-    raw_dyn.extend_from_slice(&dyn_tail);
-    let gz_d = wrap_gzip(
-        &miniz_oxide::deflate::compress_to_vec(&raw_dyn, 6),
-        &raw_dyn,
-        &GzipOpts::default(),
-    );
-    let pd = pad_input(&gz_d);
-    for &t in &[1usize, 2, 4, 10] {
-        let (out, _) = decode_fresh_pay_once(&pd, gz_d.len(), t, 256 * 1024).unwrap();
-        assert_eq!(out, raw_dyn);
+    // Back-to-back fake gzip headers within < eff_cb followed by 3 MiB dynamic tail (Warning 5).
+    // Test both: (a) 2 fake headers (spans=3 < t=4, last span > 65%) -> enters single_scope_pay_once
+    // directly with provisional_cand and exercises resolve_target's back-to-back fake-header loop;
+    // (b) 3 fake headers (spans=4 >= t=4) -> enters shape2_b_recovered and still decodes in parallel.
+    for n_fakes in [2usize, 3usize] {
+        let mut raw_dyn = Vec::with_capacity(4 * 1024 * 1024);
+        let mut blk = vec![0u8; 600_000];
+        for b in &mut blk {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            *b = seed as u8;
+        }
+        blk[4_000..4_000 + fake_hdr.len()].copy_from_slice(&fake_hdr);
+        blk[80_000..80_000 + fake_hdr.len()].copy_from_slice(&fake_hdr);
+        if n_fakes == 3 {
+            blk[160_000..160_000 + fake_hdr.len()].copy_from_slice(&fake_hdr);
+        }
+        raw_dyn.extend_from_slice(&blk);
+        let alpha = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        let mut dyn_tail = vec![0u8; 3 * 1024 * 1024];
+        for b in &mut dyn_tail {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            *b = alpha[(seed as usize) % alpha.len()];
+        }
+        raw_dyn.extend_from_slice(&dyn_tail);
+        let gz_d = wrap_gzip(
+            &miniz_oxide::deflate::compress_to_vec(&raw_dyn, 6),
+            &raw_dyn,
+            &GzipOpts::default(),
+        );
+        let pd = pad_input(&gz_d);
+        for &t in &[1usize, 2, 4, 10] {
+            let (out, st) = decode_fresh_pay_once_stats(&pd, gz_d.len(), t, 256 * 1024).unwrap();
+            assert_eq!(out, raw_dyn);
+            if t == 4 {
+                if n_fakes == 2 {
+                    assert_eq!(
+                        st.path, "single_scope_pay_once",
+                        "2 fake headers must exercise direct single_scope_pay_once Warning 5 path"
+                    );
+                }
+                assert!(
+                    st.chunks_kept >= 2,
+                    "must preserve parallelism past {n_fakes} back-to-back fake headers (path={}, kept={})",
+                    st.path,
+                    st.chunks_kept
+                );
+            }
+        }
     }
 }
 
@@ -469,8 +1030,6 @@ fn rfc1951_incomplete_and_single_sym_huffman_parity() {
 
 #[test]
 fn spectest_random_streams_and_w3_parity() {
-    // 32 deterministic random streams spanning stored, fixed, dynamic, repeated patterns,
-    // short histories, overlapping matches, and multi-member concatenations.
     let mut seed = 0x5DEC_7E57_2026_1227u64;
     let next_u64 = |s: &mut u64| -> u64 {
         *s ^= *s << 13;
@@ -495,10 +1054,16 @@ fn spectest_random_streams_and_w3_parity() {
             let kind = (case + m * 3) % 4;
             for (i, b) in buf.iter_mut().enumerate() {
                 *b = match kind {
-                    0 => ((i / 7) as u8).wrapping_mul(13), // overlapping short-dist matches
+                    0 => ((i / 7) as u8).wrapping_mul(13),
                     1 => b"abcdefghijklmnopqrstuvwxyz0123456789\n"[next_u64(&mut seed) as usize % 37],
-                    2 => next_u64(&mut seed) as u8, // incompressible
-                    _ => if (i % 19) < 12 { b'X' } else { (next_u64(&mut seed) as u8) & 0x3f },
+                    2 => next_u64(&mut seed) as u8,
+                    _ => {
+                        if (i % 19) < 12 {
+                            b'X'
+                        } else {
+                            (next_u64(&mut seed) as u8) & 0x3f
+                        }
+                    }
                 };
             }
             let lvl = match (case + m) % 3 {

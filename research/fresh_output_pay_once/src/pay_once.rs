@@ -636,7 +636,7 @@ fn decode_shape2_option_a(
     if let Some(i_fail) = fail_idx {
         // Keep verified prefix and resume exact sequential member decoding from `spans[i_fail].hdr_off`.
         out.truncate(prefix.len() + verified_bytes);
-        let (extra_members, crc_tail) = decode_remaining_sequential(
+        let (extra_members, crc_tail, extra_chunks) = decode_remaining_sequential(
             padded,
             data_len,
             spans[i_fail].hdr_off,
@@ -650,7 +650,7 @@ fn decode_shape2_option_a(
             PayOnceStats {
                 path: "shape2_a_recovered",
                 members: verified_members + extra_members,
-                chunks_kept: verified_members + extra_members,
+                chunks_kept: verified_members + extra_chunks,
                 out_bytes: n,
                 crc32_last: crc_tail,
                 ..PayOnceStats::default()
@@ -675,7 +675,9 @@ fn decode_shape2_option_a(
 }
 
 /// Shape 2 Option (b) fallback (when Rule B1 trips): decode each candidate member into its own
-/// bounded `Vec<u8>`, strictly verify `(I1)-(I3)`, then ONE `calloc` + parallel copy.
+/// bounded `Vec<u8>` under BOTH per-member and global bomb-safe byte caps, strictly verify
+/// `(I1)-(I3)`, then assemble into ONE `calloc` output buffer (dropping each temp buffer as it
+/// copies) and fall back sequentially from any `i_fail` or budget trip.
 fn decode_shape2_option_b(
     padded: &[u8],
     data_len: usize,
@@ -687,6 +689,14 @@ fn decode_shape2_option_b(
 ) -> Result<(Vec<u8>, PayOnceStats), Err> {
     let raw = &padded[..data_len];
     let m = spans.len();
+    let rem_gz = data_len.saturating_sub(spans[0].hdr_off);
+    let global_cap = rem_gz
+        .saturating_mul(64)
+        .max(4 * 1024 * 1024)
+        .min(RULE_B1_MAX_TOTAL);
+    let global_used = AtomicUsize::new(0);
+    let budget_exceeded = AtomicBool::new(false);
+
     let mut results: Vec<Option<(Vec<u8>, usize, u32)>> = (0..m).map(|_| None).collect();
     let slots: Vec<Mutex<&mut Option<(Vec<u8>, usize, u32)>>> =
         results.iter_mut().map(Mutex::new).collect();
@@ -697,22 +707,37 @@ fn decode_shape2_option_b(
         let worker = || {
             let mut dec = DirectSliceDecoder::new();
             loop {
+                if budget_exceeded.load(Ordering::Acquire) {
+                    break;
+                }
                 let i = next_idx.fetch_add(1, Ordering::Relaxed);
                 if i >= m {
                     break;
                 }
+                let used_now = global_used.load(Ordering::Acquire);
+                if used_now >= global_cap {
+                    budget_exceeded.store(true, Ordering::Release);
+                    break;
+                }
+                let rem_budget = (global_cap - used_now).min(64 * 1024 * 1024);
                 let sp = spans[i];
                 let mut buf = Vec::new();
-                // Bounded per-member cap prevents OOM during speculative decode.
                 let res = dec.decode_member_grow(
                     padded,
                     sp.body_off,
                     sp.gz_end.saturating_sub(8),
                     &mut buf,
-                    Some(64 * 1024 * 1024),
+                    Some(rem_budget),
                 );
                 if let Ok((end_byte, out_len, crc)) = res {
+                    let prev = global_used.fetch_add(out_len, Ordering::AcqRel);
+                    if prev.saturating_add(out_len) > global_cap {
+                        budget_exceeded.store(true, Ordering::Release);
+                        drop(buf);
+                        break;
+                    }
                     buf.truncate(out_len);
+                    buf.shrink_to_fit();
                     **slots[i].lock().unwrap() = Some((buf, end_byte, crc));
                 }
             }
@@ -769,10 +794,11 @@ fn decode_shape2_option_b(
     for buf in verified {
         out[off..off + buf.len()].copy_from_slice(&buf);
         off += buf.len();
+        drop(buf);
     }
 
     if let Some(i_fail) = fail_idx {
-        let (extra_members, crc_tail) = decode_remaining_sequential(
+        let (extra_members, crc_tail, extra_chunks) = decode_remaining_sequential(
             padded,
             data_len,
             spans[i_fail].hdr_off,
@@ -786,6 +812,7 @@ fn decode_shape2_option_b(
             PayOnceStats {
                 path: "shape2_b_recovered",
                 members: verified_members + extra_members,
+                chunks_kept: verified_members + extra_chunks,
                 out_bytes: n,
                 crc32_last: crc_tail,
                 ..PayOnceStats::default()
@@ -818,10 +845,11 @@ fn decode_remaining_sequential(
     out: &mut Vec<u8>,
     threads: usize,
     caller_cb: usize,
-) -> Result<(usize, u32), Err> {
+) -> Result<(usize, u32, usize), Err> {
     let raw = &padded[..data_len];
     let mut pos = start_pos;
     let mut members = 0usize;
+    let mut chunks_kept = 0usize;
     let mut last_crc = 0u32;
     let mut dec = DirectSliceDecoder::new();
 
@@ -833,11 +861,16 @@ fn decode_remaining_sequential(
         let rem_gz = data_len - body;
         // If a large member remains and we have >= 2 threads, use the parallel single-member engine.
         if threads >= 2 && rem_gz >= 2 * 256 * 1024 {
-            let (mbuf, next_pos, crc, _) =
+            let (mbuf, next_pos, crc, mst) =
                 decode_one_member_pay_once(padded, data_len, body, &[], threads, caller_cb, None)?;
-            out.extend_from_slice(&mbuf);
+            if out.is_empty() {
+                *out = mbuf;
+            } else {
+                out.extend_from_slice(&mbuf);
+            }
             pos = next_pos;
             members += 1;
+            chunks_kept += mst.chunks_kept;
             last_crc = crc;
             continue;
         }
@@ -848,9 +881,10 @@ fn decode_remaining_sequential(
         pos = verify_trailer_bounded(raw, end_byte, data_len, crc, mlen as u32)?;
         out.extend_from_slice(&mbuf[..mlen]);
         members += 1;
+        chunks_kept += 1;
         last_crc = crc;
     }
-    Ok((members, last_crc))
+    Ok((members, last_crc, chunks_kept))
 }
 
 // ============================================================================
@@ -880,21 +914,33 @@ fn choose_geometry(threads: usize, gz_span: usize, caller_cb: usize) -> (usize, 
         return (eff_cb, cap, front);
     }
 
+    if gz_span < t.saturating_mul(caller_cb) {
+        // Small-to-medium member: exact 1-chunk-per-worker split (`1` Direct-Front + `t - 1`
+        // suffix chunks, `cap = t - 1`) — minimizes finder windows, avoids FP multiplication,
+        // eliminates pipeline stalls (`n_win == cap`), and bounds live TokenBufs to `t - 1`.
+        let ideal_f0 = if t == 3 {
+            0.34
+        } else if t == 4 {
+            0.30
+        } else {
+            (1.20 / (t as f64 + 0.5)).clamp(0.08, 0.30)
+        };
+        let front = ((gz_span as f64) * ideal_f0) as usize;
+        let suffix = gz_span.saturating_sub(front);
+        let workers = t - 1;
+        let small_floor = (512 * 1024).min(caller_cb).max(min_cb);
+        let eff_cb = ((suffix + workers - 1) / workers).clamp(small_floor, caller_cb);
+        let front = front.max(eff_cb / 2);
+        return (eff_cb, workers.max(2), front);
+    }
+
     let base_cb = if t >= 12 || (t >= 8 && gz_span < 20 * 1024 * 1024) {
         256 * 1024
-    } else if gz_span < 3 * 1024 * 1024 {
-        384 * 1024
     } else {
         512 * 1024
     };
     let eff_cb = base_cb.min(caller_cb.max(16 * 1024));
-    // Keep live TokenBuf pool strictly L3-resident while allowing full stall-free Direct-Front:
-    // - small files (< 3 MiB gz): cap = t (4 slots @ 384 KiB)
-    // - medium files (3..8 MiB gz): cap = t + 1 (5 slots @ 512 KiB -> full 25% Direct-Front on binary!)
-    // - large files (>= 8 MiB gz): cap = t + 2 (6 slots @ t=4; 12 slots @ t=10 << 20 MiB L3)
-    let cap = if gz_span < 3 * 1024 * 1024 {
-        t
-    } else if gz_span < 8 * 1024 * 1024 {
+    let cap = if gz_span < 8 * 1024 * 1024 {
         t + 1
     } else {
         t + 2
@@ -1351,12 +1397,25 @@ fn decode_one_member_pay_once(
                         if st.front_done {
                             let q_before =
                                 (st.next_seq, st.member_finished, st.fatal.is_some());
+                            let r_before = st.replay_queue.len();
+                            let f_before = st.free_tok_pool.len();
                             match drain_commits(&mut st) {
                                 DrainAction::ContinueFront(tok, phi, stop_bp) => {
-                                    cv.notify_one();
+                                    if st.replay_queue.len() > r_before
+                                        || st.free_tok_pool.len() > f_before
+                                    {
+                                        cv.notify_all();
+                                    } else {
+                                        cv.notify_one();
+                                    }
                                     break PipeItem::ContinueFront(tok, phi, stop_bp);
                                 }
                                 DrainAction::ExtendPlan(resume_byte, skip_cand_upto) => {
+                                    if st.replay_queue.len() > r_before
+                                        || st.free_tok_pool.len() > f_before
+                                    {
+                                        cv.notify_all();
+                                    }
                                     break PipeItem::ExtendPlan(resume_byte, skip_cand_upto);
                                 }
                                 DrainAction::None => {}
@@ -1365,10 +1424,15 @@ fn decode_one_member_pay_once(
                                 cv.notify_all();
                                 break PipeItem::Done;
                             }
+                            let pushed_or_freed = st.replay_queue.len() > r_before
+                                || st.free_tok_pool.len() > f_before;
                             if q_before
                                 != (st.next_seq, st.member_finished, st.fatal.is_some())
+                                || pushed_or_freed
                             {
-                                if st.member_finished || st.replay_queue.len() > 1 {
+                                if st.member_finished
+                                    || st.replay_queue.len() + st.free_tok_pool.len() > 1
+                                {
                                     cv.notify_all();
                                 } else {
                                     cv.notify_one();
@@ -1416,6 +1480,12 @@ fn decode_one_member_pay_once(
                                         stop_bp,
                                         done: None,
                                     });
+                                    if !st.member_done_dispatch
+                                        && (!st.free_tok_pool.is_empty()
+                                            || st.tok_slots_created < cap)
+                                    {
+                                        cv.notify_one();
+                                    }
                                     break PipeItem::StartP1(start_bp, stop_bp, tok, phi);
                                 }
                             }
@@ -1432,7 +1502,7 @@ fn decode_one_member_pay_once(
                     PipeItem::Done => break,
                     PipeItem::ExtendPlan(resume_byte, skip_cand_upto) => {
                         let next_plan = find_chunks_repaired_after(
-                            padded,
+                            raw,
                             resume_byte,
                             skip_cand_upto,
                             data_len,
@@ -1576,9 +1646,12 @@ fn decode_one_member_pay_once(
                             if w >= n_win {
                                 break;
                             }
-                            let from = (suffix_start_byte + w * eff_cb) as u64 * 8;
-                            let to = ((suffix_start_byte + (w + 1) * eff_cb).min(prov_end)) as u64
-                                * 8;
+                            let win_lo = suffix_start_byte + w * eff_cb;
+                            let win_hi = (win_lo + eff_cb.min(96 * 1024))
+                                .min(suffix_start_byte + (w + 1) * eff_cb)
+                                .min(prov_end);
+                            let from = win_lo as u64 * 8;
+                            let to = win_hi as u64 * 8;
                             let bp =
                                 find_block_repaired(lut, &mut fdec, raw, from, to, prov_end, fcfg);
                             f_found_ref.lock().unwrap()[w] = bp;
@@ -1686,7 +1759,7 @@ fn decode_one_member_pay_once(
                     // Disproved fake header candidate encountered during Direct-Front: extend plan outside lock.
                     if let Some((resume_byte, skip_cand_upto)) = need_extend {
                         let next_plan = find_chunks_repaired_after(
-                            padded,
+                            raw,
                             resume_byte,
                             skip_cand_upto,
                             data_len,
@@ -1719,8 +1792,14 @@ fn decode_one_member_pay_once(
                             cv.notify_all();
                             return TargetAction::Continue(next_bp);
                         }
-                        next_target_bp.store(TARGET_NONE, Ordering::Release);
+                        let next_t = if st.bounded_by_candidate {
+                            (st.provisional_body_end as u64) * 8
+                        } else {
+                            TARGET_NONE
+                        };
+                        next_target_bp.store(next_t, Ordering::Release);
                         cv.notify_all();
+                        return TargetAction::Continue(next_t);
                     }
                     TargetAction::Continue(TARGET_NONE)
                 },
@@ -1923,8 +2002,8 @@ pub fn decode_fresh_pay_once_stats(
                 None
             };
 
-            // Shape 1 peel: if a candidate appears within `<= 64 KiB`, verify & peel tiny leading member(s)
-            // using isolated `DirectSliceDecoder` (`o = 0`, bounded to `256 KiB` total prefix).
+            // Shape 1 peel: if a candidate appears within `<= 16 KiB`, verify & peel tiny leading
+            // member(s) using isolated `DirectSliceDecoder` (`o = 0`, bounded to `16 KiB` total prefix).
             if let Some(cand) = cand_opt {
                 if prefix_members < SHAPE1_MAX_MEMBERS
                     && cand.saturating_sub(cur_pos) <= SHAPE1_MAX_MEMBER_GZ
@@ -2021,9 +2100,10 @@ pub fn decode_fresh_pay_once_stats(
 
     // If trailing member(s) follow the main member (e.g., trailing `]\n`), finish them cleanly.
     if next_pos < data_len {
-        let (extra_members, tail_crc) =
+        let (extra_members, tail_crc, extra_chunks) =
             decode_remaining_sequential(padded, data_len, next_pos, &mut out, t, caller_cb)?;
         stats.members += extra_members;
+        stats.chunks_kept += extra_chunks;
         last_crc = tail_crc;
         next_pos = data_len;
     }

@@ -220,6 +220,24 @@ pub fn decode_tables_k2(
     for &idx in &ORDER[..hclen] {
         pl[idx] = b.take(3)? as u8;
     }
+    // Strict RFC 1951 §3.2.7 / zlib precode Kraft completeness (rejects incomplete 1-sym len-1 trees).
+    {
+        let mut count = [0u32; 8];
+        for &len in &pl {
+            count[len as usize] += 1;
+        }
+        count[0] = 0;
+        let mut left: i32 = 1;
+        for &c in &count[1..] {
+            left = (left << 1) - (c as i32);
+            if left < 0 {
+                return Err("over-subscribed precode");
+            }
+        }
+        if left != 0 {
+            return Err("incomplete precode");
+        }
+    }
     let mut pt = [INVALID; 128];
     build_opt_inline_rfc(&mut pt, &pl, 7, pre_entry, false)?;
 
@@ -467,18 +485,23 @@ fn rewind_ring_avx2(buf: &mut [u16], o: usize) {
 
 /// Validate a dynamic DEFLATE block header at `body` accepting BOTH `BFINAL=0` and `BFINAL=1`
 /// (fixes `fast_bce::header_ok` rejecting single-block `BFINAL=1` gzip members such as BGZF 64K).
+/// Strictly inspects bytes `< data_end.min(inp.len())` (never reads trailer or `IN_PAD`).
 pub fn valid_dynamic_header_any_bfinal(inp: &[u8], body: usize, data_end: usize) -> bool {
-    if body + 4 > data_end || body + 8 > inp.len() {
+    let safe_end = data_end.min(inp.len());
+    let Some(min_end) = body.checked_add(4) else {
+        return false;
+    };
+    if min_end > safe_end {
         return false;
     }
-    let w = u64::from_le_bytes(inp[body..body + 8].try_into().unwrap());
+    let w = u16::from_le_bytes([inp[body], inp[body + 1]]);
     if ((w >> 1) & 3) != 2 {
         return false;
     }
     if ((w >> 3) & 31) > 29 || ((w >> 8) & 31) > 29 {
         return false;
     }
-    let Ok(mut b) = Bits::from_bitpos(inp, data_end, body as u64 * 8 + 3) else {
+    let Ok(mut b) = Bits::from_bitpos(inp, safe_end, (body as u64) * 8 + 3) else {
         return false;
     };
     let mut lit = [INVALID; LIT_ENOUGH];
@@ -654,11 +677,12 @@ impl Pass1Worker {
                 let src = self.read_stored(&mut b)?;
                 tok.lits.extend_from_slice(src);
                 self.ring.push_stored(src);
-                lit_run = lit_run.saturating_add(src.len() as u32);
-                while lit_run > MAX_LIT_ONLY {
+                let mut tot: u64 = (lit_run as u64) + (src.len() as u64);
+                while tot > MAX_LIT_ONLY as u64 {
                     tok.cmds.push(LIT_ONLY_TAG | MAX_LIT_ONLY);
-                    lit_run -= MAX_LIT_ONLY;
+                    tot -= MAX_LIT_ONLY as u64;
                 }
+                lit_run = tot as u32;
             } else {
                 decode_tables_k2(&mut b, t, &mut self.lit, &mut self.dist)?;
                 lit_run = self.body_tokens_k3(&mut b, tok, lit_run)?;
@@ -729,6 +753,9 @@ impl Pass1Worker {
                 if o >= RING_REWIND_AT {
                     rewind_ring_avx2(buf, o);
                     o = WINDOW;
+                    if lit_run > MAX_LIT_ONLY {
+                        lit_run = flush_lits(cmds, lit_run);
+                    }
                 }
                 let mut saved = bb;
                 consume!(e);
@@ -852,6 +879,9 @@ impl Pass1Worker {
             if o >= RING_REWIND_AT {
                 rewind_ring_avx2(buf, o);
                 o = WINDOW;
+                if lit_run > MAX_LIT_ONLY {
+                    lit_run = flush_lits(cmds, lit_run);
+                }
             }
             if bc < 28 {
                 while bc < 56 && pos < safe_in {
@@ -1611,8 +1641,12 @@ impl DirectSliceDecoder {
         let mut hashed = 0usize;
         let mut hasher = crc32fast::Hasher::new();
 
+        let cap_alloc_limit = max_bytes.map(|m| m.saturating_add(OUT_MARGIN + 258));
         if out.len() < OUT_MARGIN + 1024 {
-            let target = out.capacity().max(64 * 1024 + OUT_MARGIN);
+            let mut target = out.capacity().max(64 * 1024 + OUT_MARGIN);
+            if let Some(cl) = cap_alloc_limit {
+                target = target.min(cl).max(OUT_MARGIN + 258);
+            }
             out.resize(target, 0);
         }
 
@@ -1639,7 +1673,10 @@ impl DirectSliceDecoder {
                 }
                 let need = o.saturating_add(len).saturating_add(OUT_MARGIN);
                 if out.len() < need {
-                    let grow_to = (out.len().saturating_mul(2)).max(need);
+                    let mut grow_to = (out.len().saturating_mul(2)).max(need);
+                    if let Some(cl) = cap_alloc_limit {
+                        grow_to = grow_to.min(cl).max(need);
+                    }
                     out.resize(grow_to, 0);
                 }
                 out[o..o + len].copy_from_slice(&inp[p + 4..p + 4 + len]);
@@ -1648,7 +1685,10 @@ impl DirectSliceDecoder {
             } else {
                 decode_tables_k2(&mut b, t, &mut self.lit, &mut self.dist)?;
                 loop {
-                    let lim = out.len();
+                    let lim = match cap_alloc_limit {
+                        Some(cl) => out.len().min(cl),
+                        None => out.len(),
+                    };
                     match self.body_u8(&mut b, out, o, lim, true)? {
                         BodyStop::End(n) => {
                             o = n;
@@ -1662,7 +1702,7 @@ impl DirectSliceDecoder {
                         BodyStop::Full(n) => {
                             o = n;
                             if let Some(m) = max_bytes {
-                                if o > m {
+                                if o >= m {
                                     return Err("member cap exceeded");
                                 }
                             }
@@ -1670,8 +1710,14 @@ impl DirectSliceDecoder {
                                 hasher.update(&out[hashed..o]);
                                 hashed = o;
                             }
-                            let grow_to = (out.len().saturating_mul(2))
+                            let mut grow_to = (out.len().saturating_mul(2))
                                 .max(o.saturating_add(64 * 1024 + OUT_MARGIN));
+                            if let Some(cl) = cap_alloc_limit {
+                                grow_to = grow_to.min(cl);
+                                if grow_to <= out.len() {
+                                    return Err("member cap exceeded");
+                                }
+                            }
                             out.resize(grow_to, 0);
                         }
                     }
