@@ -8,6 +8,11 @@ import Upigz.BackwardPhi
 import Upigz.StreamIntegrity
 import Upigz.Wave5Composition
 import Upigz.BitDecoder
+import Upigz.BoundaryDiscovery
+import Upigz.MultiMemberPlan
+import Upigz.CheckpointEncoder
+import Upigz.RingReplay
+import Upigz.ParallelSchedule
 
 /-!
 # End-to-End Correctness Closure (`Upigz.EndToEnd`)
@@ -770,23 +775,38 @@ def extractChunkWindowMap? (n : Nat) (c : List LZ77Symbol) : Option (WindowMap n
   | some out =>
       if h : n ≤ out.length then some (extractWindow out h) else none
 
+private theorem ringSync_tailN_self (n : Nat) (acc : List UInt8) :
+    RingReplay.RingSync n (tailN n acc) acc := by
+  by_cases h : n ≤ acc.length
+  · unfold RingReplay.RingSync tailN
+    have hlen : (acc.drop (acc.length - n)).length = n := by rw [List.length_drop]; omega
+    exact ⟨by omega, by rw [hlen, Nat.sub_self, List.drop_zero], by omega, fun _ => h⟩
+  · have hself : tailN n acc = acc := by
+      unfold tailN
+      rw [show acc.length - n = 0 from by omega, List.drop_zero]
+    rw [hself]
+    exact RingReplay.RingSync.refl n acc
+
 /-- Single-chunk token+ring replay:
-    `encodeSymbols` → 8-byte zero-padded `replayTokens` → `RingLinear.runRing` (at
-    exact `rewindAt`) → `crcCombine` + `isize` fold. -/
+    `encodeSymbols` → 8-byte zero-padded `RingReplay.replayTokensOnRing` on the bounded
+    ring `tailN window acc` (at exact `rewindAt`) → emit `seg` directly from the ring →
+    `crcCombine` + `isize` fold. When `c` has distances exceeding `window` (unreachable for
+    RFC 1951 streams), falls back to exact `replayTokens`. -/
 def replayChunkTokenRing (rewindAt : Nat) (acc : List UInt8) (crc : BitVec 32) (sz : Nat)
     (c : List LZ77Symbol) : Option (List UInt8 × BitVec 32 × Nat) :=
   let (lits, cmds) := encodeSymbols c
-  match replayTokens (lits ++ List.replicate 8 0) cmds acc with
-  | none => none
-  | some acc' =>
-      let seg := acc'.drop acc.length
-      let ringOk :=
-        if window ≤ acc.length && distsWithinB window c then
-          (runRing window rewindAt (c.map ofLZ77) (tailN window acc)).isSome
-        else true
-      if ringOk then
+  if distsWithinB window c then
+    match RingReplay.replayTokensOnRing window rewindAt (lits ++ List.replicate 8 0) cmds
+        (tailN window acc) [] with
+    | none => none
+    | some (_, seg) =>
+        some (acc ++ seg, crcCombine crc (crc32 seg) seg.length, (sz + seg.length) % isizeMod)
+  else
+    match replayTokens (lits ++ List.replicate 8 0) cmds acc with
+    | none => none
+    | some acc' =>
+        let seg := acc'.drop acc.length
         some (acc', crcCombine crc (crc32 seg) seg.length, (sz + seg.length) % isizeMod)
-      else none
 
 private theorem replayChunkTokenRing_eq_resolveLZ77 (rewindAt : Nat) (hrew : window ≤ rewindAt)
     (acc : List UInt8) (crc : BitVec 32) (sz : Nat) (c : List LZ77Symbol) :
@@ -795,39 +815,36 @@ private theorem replayChunkTokenRing_eq_resolveLZ77 (rewindAt : Nat) (hrew : win
         let seg := acc'.drop acc.length
         (acc', crcCombine crc (crc32 seg) seg.length, (sz + seg.length) % isizeMod) := by
   unfold replayChunkTokenRing
-  have hpad : replayTokens (encodeSymbols c).1 (encodeSymbols c).2 acc =
-      replayTokens ((encodeSymbols c).1 ++ List.replicate 8 0) (encodeSymbols c).2 acc := by
-    have hneed := encodeSymbols_exact_litNeed c
-    dsimp only at hneed
-    exact (replayTokens_zero_pad_invariance (encodeSymbols c).1 (encodeSymbols c).2 acc
-      (by omega)).symm
-  have henc := replayTokens_encodeSymbols c acc
-  dsimp only at henc ⊢
-  rw [← hpad, henc]
-  cases hres : resolveLZ77 c acc with
-  | none => rfl
-  | some acc' =>
-      simp only [Option.map_some]
-      have hringOk :
-          (if window ≤ acc.length && distsWithinB window c then
-             (runRing window rewindAt (c.map ofLZ77) (tailN window acc)).isSome
-           else true) = true := by
-        by_cases hc : (window ≤ acc.length && distsWithinB window c) = true
-        · rw [ite_eq_left hc]
-          simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
-          have hdist : distsWithinLZ77 window c := (distsWithinB_eq_true_iff window c).mp hc.2
-          have hWlen : (tailN window acc).length = window := by
-            unfold tailN; rw [List.length_drop]; omega
-          have hsplit : acc.take (acc.length - window) ++ tailN window acc = acc :=
-            List.take_append_drop _ acc
-          have heq := runRing_byte_eq_resolveLZ77 hrew c (acc.take (acc.length - window))
-            (tailN window acc) hWlen hdist
-          rw [hsplit, hres] at heq
-          cases hr : runRing window rewindAt (c.map ofLZ77) (tailN window acc) with
-          | none => rw [hr] at heq; simp at heq
-          | some _ => rfl
-        · rw [ite_eq_right hc]
-      exact ite_eq_left hringOk
+  by_cases hdistB : distsWithinB window c = true
+  · simp only [hdistB, ↓reduceIte]
+    have hdist : distsWithinLZ77 window c := (distsWithinB_eq_true_iff window c).mp hdistB
+    have hrel := RingReplay.replayTokensOnRing_sync_eq_resolveLZ77 window rewindAt hrew c
+      (tailN window acc) acc (ringSync_tailN_self window acc) hdist
+    dsimp only at hrel ⊢
+    cases hres : resolveLZ77 c acc with
+    | none =>
+        simp only [hres] at hrel
+        rw [hrel]
+        rfl
+    | some out =>
+        simp only [hres] at hrel
+        obtain ⟨ring', seg, hrun, hout, _⟩ := hrel
+        rw [hrun]
+        simp only [Option.map_some, Option.some.injEq, Prod.mk.injEq]
+        have hdrop : out.drop acc.length = seg := by
+          rw [hout, List.drop_left]
+        exact ⟨hout.symm, by rw [hdrop], by rw [hdrop]⟩
+  · simp only [hdistB, Bool.false_eq_true, ↓reduceIte]
+    have hpad : replayTokens (encodeSymbols c).1 (encodeSymbols c).2 acc =
+        replayTokens ((encodeSymbols c).1 ++ List.replicate 8 0) (encodeSymbols c).2 acc := by
+      have hneed := encodeSymbols_exact_litNeed c
+      dsimp only at hneed
+      exact (replayTokens_zero_pad_invariance (encodeSymbols c).1 (encodeSymbols c).2 acc
+        (by omega)).symm
+    have henc := replayTokens_encodeSymbols c acc
+    dsimp only at henc ⊢
+    rw [← hpad, henc]
+    cases resolveLZ77 c acc <;> rfl
 
 /-- Sequential chunk fold executing `replayChunkTokenRing` across all chunks. -/
 def replayChunksTokenRingAux (rewindAt : Nat) :
@@ -1449,6 +1466,1286 @@ theorem kernel_eval_dynamic_fhcrc_dispatches :
       some (vectorPayload3, []) ∧
     decodeMemberSpeculative .w5SplitDirect2T poisonedCandidates vectorMember3 =
       some (vectorPayload3, []) := by
+  decide +kernel
+
+/-! ## 9. Compositional Typed-Block Partitioning, Rolling-Ring Dispatch & Unified Closure -/
+
+/-- Fuel-bounded typed-block decoder mirroring `decodeUntilStop` while preserving each
+    block's exact `BlockType` (`.stored`, `.fixed`, `.dynamic`) so `.stored` blocks flow
+    directly through `RingReplay.runRingItemsEmit` / `pushStoredRing`. Uses structural fuel
+    for clean, direct kernel evaluation under `decide +kernel`. -/
+def decodeTypedUntilStopLoop (bs : List UInt8) :
+    Nat → Nat → Nat → Option (Nat × Bool × List (BlockType × List LZ77Symbol))
+  | 0, p, _ => some (p, false, [])
+  | fuel + 1, p, stop =>
+      if p ≥ stop then
+        some (p, false, [])
+      else
+        match (rfc1951BlockDecoder bs).step p with
+        | none => none
+        | some (next, true, bt, syms) => some (next, true, [(bt, syms)])
+        | some (next, false, bt, syms) =>
+            match decodeTypedUntilStopLoop bs fuel next stop with
+            | none => none
+            | some (endPos, fin, rest) => some (endPos, fin, (bt, syms) :: rest)
+
+/-- Decode typed DEFLATE blocks starting at bit offset `p` until reaching `stop` or
+    `BFINAL = 1`. -/
+def decodeTypedUntilStop (bs : List UInt8) (p stop : Nat) :
+    Option (Nat × Bool × List (BlockType × List LZ77Symbol)) :=
+  decodeTypedUntilStopLoop bs (stop - p) p stop
+
+private theorem decodeTypedUntilStopLoop_eq_of_sufficient_fuel (bs : List UInt8) :
+    ∀ (k f1 f2 p stop : Nat),
+      stop - p ≤ k →
+      stop - p ≤ f1 →
+      stop - p ≤ f2 →
+      decodeTypedUntilStopLoop bs f1 p stop = decodeTypedUntilStopLoop bs f2 p stop
+  | 0, f1, f2, p, stop, hk, _, _ => by
+      have hge : p ≥ stop := by omega
+      cases f1 <;> cases f2 <;> simp [decodeTypedUntilStopLoop, hge]
+  | k + 1, f1, f2, p, stop, hk, hf1, hf2 => by
+      by_cases hge : p ≥ stop
+      · cases f1 <;> cases f2 <;> simp [decodeTypedUntilStopLoop, hge]
+      · cases f1 with
+        | zero => omega
+        | succ f1' =>
+            cases f2 with
+            | zero => omega
+            | succ f2' =>
+                unfold decodeTypedUntilStopLoop
+                simp only [hge, ↓reduceIte]
+                cases hs : (rfc1951BlockDecoder bs).step p with
+                | none => rfl
+                | some r =>
+                    obtain ⟨next, bf, bt, syms⟩ := r
+                    have ⟨hgt, _⟩ := decodeDeflateBlockStep_progress hs
+                    cases bf with
+                    | true => rfl
+                    | false =>
+                        have hrec := decodeTypedUntilStopLoop_eq_of_sufficient_fuel bs k f1' f2'
+                          next stop (by omega) (by omega) (by omega)
+                        simp only [hrec]
+
+private theorem decodeTypedUntilStop_step_eq (bs : List UInt8) (p stop : Nat)
+    (hlt : ¬ p ≥ stop) :
+    decodeTypedUntilStop bs p stop =
+      match (rfc1951BlockDecoder bs).step p with
+      | none => none
+      | some (next, true, bt, syms) => some (next, true, [(bt, syms)])
+      | some (next, false, bt, syms) =>
+          (decodeTypedUntilStop bs next stop).map fun (e, f, rest) => (e, f, (bt, syms) :: rest) := by
+  unfold decodeTypedUntilStop
+  have hf : stop - p = (stop - p - 1) + 1 := by omega
+  conv_lhs =>
+    rw [hf]
+    unfold decodeTypedUntilStopLoop
+  simp only [hlt, ↓reduceIte]
+  cases hs : (rfc1951BlockDecoder bs).step p with
+  | none => rfl
+  | some r =>
+      obtain ⟨next, bf, bt, syms⟩ := r
+      have ⟨hgt, _⟩ := decodeDeflateBlockStep_progress hs
+      cases bf with
+      | true => rfl
+      | false =>
+          have hfuel := decodeTypedUntilStopLoop_eq_of_sufficient_fuel bs
+            (stop - next) (stop - p - 1) (stop - next) next stop
+            (Nat.le_refl _) (by omega) (Nat.le_refl _)
+          dsimp only
+          rw [hfuel]
+          cases decodeTypedUntilStopLoop bs (stop - next) next stop <;> rfl
+
+/-- Exact bridge from `decodeTypedUntilStop` (forgetting `BlockType` and flattening) to
+    `Upigz.Composition.decodeUntilStop`. -/
+theorem decodeTypedUntilStop_eq_decodeUntilStop (bs : List UInt8) (p stop : Nat) :
+    (decodeTypedUntilStop bs p stop).map
+      (fun (e, f, blks) => (e, f, (blks.map Prod.snd).flatten)) =
+    decodeUntilStop (rfc1951BlockDecoder bs).toBlockDecoder p stop := by
+  by_cases hge : p ≥ stop
+  · rw [decodeUntilStop, dite_eq_left hge]
+    unfold decodeTypedUntilStop
+    rw [show stop - p = 0 from by omega]
+    simp [decodeTypedUntilStopLoop]
+  · rw [decodeTypedUntilStop_step_eq bs p stop hge]
+    cases hs : (rfc1951BlockDecoder bs).step p with
+    | none =>
+        rw [decodeUntilStop_step_none _ p stop hge hs]
+        rfl
+    | some r =>
+        obtain ⟨next, bf, bt, bsyms⟩ := r
+        cases bf with
+        | true =>
+            rw [decodeUntilStop_step_fin _ p stop next bt bsyms hge hs]
+            simp
+        | false =>
+            rw [decodeUntilStop_step_cons _ p stop next bt bsyms hge hs]
+            have ih := decodeTypedUntilStop_eq_decodeUntilStop bs next stop
+            simp only
+            cases hrec : decodeTypedUntilStop bs next stop with
+            | none =>
+                rw [hrec] at ih
+                simp only [Option.map_none] at ih ⊢
+                rw [← ih]
+            | some q =>
+                obtain ⟨e, f, rest⟩ := q
+                rw [hrec] at ih
+                simp only [Option.map_some] at ih ⊢
+                rw [← ih]
+                simp
+termination_by stop - p
+decreasing_by
+  have := (rfc1951BlockDecoder bs).progress _ _ _ _ _ hs
+  omega
+
+/-- Exact splitting law for `decodeTypedUntilStop` at any intermediate cursor `s ≤ stop`. -/
+private theorem decodeTypedUntilStop_split_le (bs : List UInt8) (p s stop : Nat) (hle : s ≤ stop) :
+    match decodeTypedUntilStop bs p s with
+    | none => decodeTypedUntilStop bs p stop = none
+    | some (e₁, true, b₁) => decodeTypedUntilStop bs p stop = some (e₁, true, b₁)
+    | some (e₁, false, b₁) =>
+        decodeTypedUntilStop bs p stop =
+          (decodeTypedUntilStop bs e₁ stop).map (fun (e₂, f₂, b₂) => (e₂, f₂, b₁ ++ b₂)) := by
+  by_cases hge : p ≥ s
+  · have heq : decodeTypedUntilStop bs p s = some (p, false, []) := by
+      unfold decodeTypedUntilStop
+      rw [show s - p = 0 from by omega]
+      rfl
+    rw [heq]
+    dsimp only
+    cases decodeTypedUntilStop bs p stop <;> simp
+  · rw [decodeTypedUntilStop_step_eq bs p s hge,
+        decodeTypedUntilStop_step_eq bs p stop (by omega)]
+    cases hs : (rfc1951BlockDecoder bs).step p with
+    | none => rfl
+    | some r =>
+        obtain ⟨next, bf, bt, bsyms⟩ := r
+        cases bf with
+        | true => rfl
+        | false =>
+            have ih := decodeTypedUntilStop_split_le bs next s stop hle
+            cases hrec : decodeTypedUntilStop bs next s with
+            | none =>
+                rw [hrec] at ih
+                simp only [hrec, Option.map_none]
+                rw [ih]; rfl
+            | some q =>
+                obtain ⟨e₁, f₁, rest₁⟩ := q
+                rw [hrec] at ih
+                simp only [hrec, Option.map_some]
+                cases f₁ with
+                | true =>
+                    dsimp only at ih ⊢
+                    rw [ih]; rfl
+                | false =>
+                    dsimp only at ih ⊢
+                    rw [ih]
+                    cases decodeTypedUntilStop bs e₁ stop with
+                    | none => rfl
+                    | some t => obtain ⟨e₂, f₂, b₂⟩ := t; simp
+termination_by s - p
+decreasing_by
+  have := (rfc1951BlockDecoder bs).progress _ _ _ _ _ hs
+  omega
+
+private theorem decodeTypedUntilStop_invariants (bs : List UInt8) (p stop endPos : Nat)
+    (fin : Bool) (blocks : List (BlockType × List LZ77Symbol))
+    (hd : decodeTypedUntilStop bs p stop = some (endPos, fin, blocks)) :
+    ∀ blk ∈ blocks,
+      (∀ x ∈ blk.2, x ≠ .endOfBlock) ∧
+      distsWithinLZ77 window blk.2 := by
+  by_cases hge : p ≥ stop
+  · unfold decodeTypedUntilStop at hd
+    rw [show stop - p = 0 from by omega] at hd
+    simp only [decodeTypedUntilStopLoop, Option.some.injEq, Prod.mk.injEq] at hd
+    obtain ⟨_, _, rfl⟩ := hd
+    intro _ hm; cases hm
+  · rw [decodeTypedUntilStop_step_eq bs p stop hge] at hd
+    cases hs : (rfc1951BlockDecoder bs).step p with
+    | none => simp [hs] at hd
+    | some r =>
+        obtain ⟨next, bf, bt, bsyms⟩ := r
+        simp only [hs] at hd
+        have heob := decodeDeflateBlockStep_eobFree hs
+        have hdist := decodeDeflateBlockStep_distsValid hs
+        cases bf with
+        | true =>
+            simp only [Option.some.injEq, Prod.mk.injEq] at hd
+            obtain ⟨_, _, rfl⟩ := hd
+            intro blk hmem
+            simp only [List.mem_singleton] at hmem
+            subst hmem
+            exact ⟨heob, hdist⟩
+        | false =>
+            cases hrec : decodeTypedUntilStop bs next stop with
+            | none => simp [hrec] at hd
+            | some q =>
+                obtain ⟨ep, f, rest⟩ := q
+                simp only [hrec, Option.map_some, Option.some.injEq, Prod.mk.injEq] at hd
+                obtain ⟨_, _, rfl⟩ := hd
+                have ih := decodeTypedUntilStop_invariants bs next stop ep f rest hrec
+                intro blk hmem
+                rcases List.mem_cons.mp hmem with rfl | htail
+                · exact ⟨heob, hdist⟩
+                · exact ih blk htail
+termination_by stop - p
+decreasing_by
+  have := (rfc1951BlockDecoder bs).progress _ _ _ _ _ hs
+  omega
+
+/-- Bounded-retry typed-block partitioning loop mirroring
+    `BoundaryDiscovery.runWithBoundedRetryAux` while preserving each block's exact
+    `BlockType`. Once `used ≥ maxRetries` or `cands` is exhausted, it falls back
+    deterministically to `decodeTypedUntilStop bs cur stop`. -/
+def decodeBlockTypedPartitionsAux (bs : List UInt8) (maxRetries used cur stop : Nat) :
+    List Nat → Option (Nat × Bool × List (BlockType × List LZ77Symbol) × Nat)
+  | [] =>
+      (decodeTypedUntilStop bs cur stop).map fun (endPos, fin, blks) => (endPos, fin, blks, used)
+  | s :: rest =>
+      if used ≥ maxRetries then
+        (decodeTypedUntilStop bs cur stop).map fun (endPos, fin, blks) => (endPos, fin, blks, used)
+      else if s ≤ cur ∨ s ≥ stop then
+        decodeBlockTypedPartitionsAux bs maxRetries used cur stop rest
+      else
+        match decodeTypedUntilStop bs cur s with
+        | none => none
+        | some (endPos, true, blks) => some (endPos, true, blks, used)
+        | some (endPos, false, blks) =>
+            let used' := if endPos = s then used else used + 1
+            match decodeBlockTypedPartitionsAux bs maxRetries used' endPos stop rest with
+            | none => none
+            | some (endFinal, fin, restBlks, finalUsed) =>
+                some (endFinal, fin, blks ++ restBlks, finalUsed)
+
+/-- Top-level bounded-retry typed-block partitioner over `[p, bs.length * 8)`. -/
+def decodeBlockTypedPartitions (bs : List UInt8) (p : Nat) (cands : List Nat) (maxRetries : Nat) :
+    Option (Nat × Bool × List (BlockType × List LZ77Symbol) × Nat) :=
+  decodeBlockTypedPartitionsAux bs maxRetries 0 p (bs.length * 8) cands
+
+/-- Exact forgetful simulation connecting `decodeBlockTypedPartitionsAux` directly to
+    `BoundaryDiscovery.runWithBoundedRetryAux`. -/
+theorem decodeBlockTypedPartitionsAux_eq_runWithBoundedRetryAux (bs : List UInt8)
+    (maxRetries : Nat) :
+    ∀ (cands : List Nat) (used cur stop : Nat),
+      (decodeBlockTypedPartitionsAux bs maxRetries used cur stop cands).map
+        (fun (e, f, blks, r) => (e, f, (blks.map Prod.snd).flatten, r)) =
+      BoundaryDiscovery.runWithBoundedRetryAux
+        (rfc1951BlockDecoder bs).toBlockDecoder maxRetries used cur stop cands
+  | [], used, cur, stop => by
+      unfold decodeBlockTypedPartitionsAux BoundaryDiscovery.runWithBoundedRetryAux
+      rw [← decodeTypedUntilStop_eq_decodeUntilStop bs cur stop]
+      cases decodeTypedUntilStop bs cur stop <;> simp
+  | s :: rest, used, cur, stop => by
+      unfold decodeBlockTypedPartitionsAux BoundaryDiscovery.runWithBoundedRetryAux
+      by_cases hcap : used ≥ maxRetries
+      · rw [ite_eq_left hcap, ite_eq_left hcap,
+            ← decodeTypedUntilStop_eq_decodeUntilStop bs cur stop]
+        cases decodeTypedUntilStop bs cur stop <;> simp
+      · rw [ite_eq_right hcap, ite_eq_right hcap]
+        by_cases hskip : s ≤ cur ∨ s ≥ stop
+        · rw [ite_eq_left hskip, ite_eq_left hskip]
+          exact decodeBlockTypedPartitionsAux_eq_runWithBoundedRetryAux bs maxRetries
+            rest used cur stop
+        · rw [ite_eq_right hskip, ite_eq_right hskip]
+          have hstep := decodeTypedUntilStop_eq_decodeUntilStop bs cur s
+          cases hd : decodeTypedUntilStop bs cur s with
+          | none =>
+              rw [hd] at hstep
+              simp only [Option.map_none] at hstep
+              rw [← hstep]
+              rfl
+          | some q =>
+              obtain ⟨ep, bf, blks⟩ := q
+              rw [hd] at hstep
+              simp only [Option.map_some] at hstep
+              rw [← hstep]
+              cases bf with
+              | true => simp
+              | false =>
+                  have ih := decodeBlockTypedPartitionsAux_eq_runWithBoundedRetryAux bs maxRetries
+                    rest (if ep = s then used else used + 1) ep stop
+                  cases hrec : decodeBlockTypedPartitionsAux bs maxRetries
+                      (if ep = s then used else used + 1) ep stop rest with
+                  | none =>
+                      rw [hrec] at ih
+                      simp only [Option.map_none] at ih
+                      dsimp only
+                      rw [hrec, ← ih]
+                      rfl
+                  | some t =>
+                      obtain ⟨eF, finF, restBlks, rF⟩ := t
+                      rw [hrec] at ih
+                      simp only [Option.map_some] at ih
+                      dsimp only
+                      rw [hrec, ← ih]
+                      simp [List.map_append, List.flatten_append]
+
+private theorem decodeBlockTypedPartitionsAux_eq_decodeTypedUntilStop (bs : List UInt8)
+    (maxRetries : Nat) :
+    ∀ (cands : List Nat) (used cur stop : Nat),
+      (decodeBlockTypedPartitionsAux bs maxRetries used cur stop cands).map
+        (fun (e, f, blks, _) => (e, f, blks)) =
+      decodeTypedUntilStop bs cur stop
+  | [], used, cur, stop => by
+      unfold decodeBlockTypedPartitionsAux
+      cases decodeTypedUntilStop bs cur stop <;> simp
+  | s :: rest, used, cur, stop => by
+      unfold decodeBlockTypedPartitionsAux
+      by_cases hcap : used ≥ maxRetries
+      · rw [ite_eq_left hcap]
+        cases decodeTypedUntilStop bs cur stop <;> simp
+      · rw [ite_eq_right hcap]
+        by_cases hskip : s ≤ cur ∨ s ≥ stop
+        · rw [ite_eq_left hskip]
+          exact decodeBlockTypedPartitionsAux_eq_decodeTypedUntilStop bs maxRetries
+            rest used cur stop
+        · rw [ite_eq_right hskip]
+          have hsplit := decodeTypedUntilStop_split_le bs cur s stop (by omega)
+          cases hd : decodeTypedUntilStop bs cur s with
+          | none =>
+              rw [hd] at hsplit
+              simp [hsplit]
+          | some r =>
+              obtain ⟨ep, bf, blks⟩ := r
+              rw [hd] at hsplit
+              cases bf with
+              | true => simp [hsplit]
+              | false =>
+                  have ih := decodeBlockTypedPartitionsAux_eq_decodeTypedUntilStop bs maxRetries
+                    rest (if ep = s then used else used + 1) ep stop
+                  dsimp only at hsplit ⊢
+                  rw [hsplit]
+                  cases hrec : decodeBlockTypedPartitionsAux bs maxRetries
+                      (if ep = s then used else used + 1) ep stop rest with
+                  | none =>
+                      rw [hrec] at ih
+                      simp only [Option.map_none] at ih
+                      rw [← ih]
+                      rfl
+                  | some t =>
+                      obtain ⟨eF, finF, restBlks, rF⟩ := t
+                      rw [hrec] at ih
+                      simp only [Option.map_some] at ih
+                      rw [← ih]
+                      rfl
+
+private theorem decodeBlockTypedPartitionsAux_retries_le (bs : List UInt8) (maxRetries stop : Nat) :
+    ∀ (cands : List Nat) (used cur endBit : Nat) (fin : Bool)
+      (blocks : List (BlockType × List LZ77Symbol)) (retries : Nat),
+      used ≤ maxRetries →
+      decodeBlockTypedPartitionsAux bs maxRetries used cur stop cands =
+        some (endBit, fin, blocks, retries) →
+      retries ≤ maxRetries
+  | [], used, cur, _, _, _, retries, hused, hrun => by
+      unfold decodeBlockTypedPartitionsAux at hrun
+      cases hdt : decodeTypedUntilStop bs cur stop with
+      | none => simp [hdt] at hrun
+      | some _ =>
+          simp only [hdt, Option.map_some, Option.some.injEq, Prod.mk.injEq] at hrun
+          obtain ⟨_, _, _, rfl⟩ := hrun
+          exact hused
+  | s :: rest, used, cur, endBit, fin, blocks, retries, hused, hrun => by
+      unfold decodeBlockTypedPartitionsAux at hrun
+      by_cases hcap : used ≥ maxRetries
+      · rw [ite_eq_left hcap] at hrun
+        cases hdt : decodeTypedUntilStop bs cur stop with
+        | none => simp [hdt] at hrun
+        | some _ =>
+            simp only [hdt, Option.map_some, Option.some.injEq, Prod.mk.injEq] at hrun
+            obtain ⟨_, _, _, rfl⟩ := hrun
+            exact hused
+      · rw [ite_eq_right hcap] at hrun
+        by_cases hskip : s ≤ cur ∨ s ≥ stop
+        · rw [ite_eq_left hskip] at hrun
+          exact decodeBlockTypedPartitionsAux_retries_le bs maxRetries stop rest
+            used cur endBit fin blocks retries hused hrun
+        · rw [ite_eq_right hskip] at hrun
+          cases hdt : decodeTypedUntilStop bs cur s with
+          | none => simp [hdt] at hrun
+          | some r =>
+              obtain ⟨ep, bf, blks⟩ := r
+              cases bf with
+              | true =>
+                  simp only [hdt, Option.some.injEq, Prod.mk.injEq] at hrun
+                  obtain ⟨_, _, _, rfl⟩ := hrun
+                  exact hused
+              | false =>
+                  simp only [hdt] at hrun
+                  have hused' : (if ep = s then used else used + 1) ≤ maxRetries := by
+                    split <;> omega
+                  cases hrec : decodeBlockTypedPartitionsAux bs maxRetries
+                      (if ep = s then used else used + 1) ep stop rest with
+                  | none => simp [hrec] at hrun
+                  | some q =>
+                      obtain ⟨eF, finF, blksF, rF⟩ := q
+                      simp only [hrec, Option.some.injEq, Prod.mk.injEq] at hrun
+                      obtain ⟨_, _, _, rfl⟩ := hrun
+                      exact decodeBlockTypedPartitionsAux_retries_le bs maxRetries stop rest
+                        (if ep = s then used else used + 1) ep eF finF blksF rF hused' hrec
+
+private theorem decodeBlockTypedPartitionsAux_spec (bs : List UInt8) (maxRetries used cur stop : Nat)
+    (cands : List Nat) :
+    (match decodeBlockTypedPartitionsAux bs maxRetries used cur stop cands with
+     | none => decodeDeflateStream bs cur = none
+     | some (endBit, true, blocks, _) =>
+         decodeDeflateStream bs cur = some (endBit, (blocks.map Prod.snd).flatten)
+     | some (endBit, false, blocks, _) =>
+         decodeDeflateStream bs cur =
+           (decodeDeflateStream bs endBit).map fun (e, tail) =>
+             (e, (blocks.map Prod.snd).flatten ++ tail)) ∧
+    (∀ endBit fin blocks retries,
+      decodeBlockTypedPartitionsAux bs maxRetries used cur stop cands =
+        some (endBit, fin, blocks, retries) →
+      (used ≤ maxRetries → retries ≤ maxRetries) ∧
+      ∀ blk ∈ blocks, (∀ x ∈ blk.2, x ≠ .endOfBlock) ∧ distsWithinLZ77 window blk.2) := by
+  have htyped := decodeBlockTypedPartitionsAux_eq_decodeTypedUntilStop bs maxRetries cands used cur stop
+  have hu := decodeTypedUntilStop_eq_decodeUntilStop bs cur stop
+  have hbridge := decodeDeflateStreamLoop_eq_decodeUntilStop bs cur stop
+  refine ⟨?_, ?_⟩
+  · cases hr : decodeBlockTypedPartitionsAux bs maxRetries used cur stop cands with
+    | none =>
+        rw [hr] at htyped
+        simp only [Option.map_none] at htyped
+        rw [← htyped] at hu
+        simp only [Option.map_none] at hu
+        rw [← hu] at hbridge
+        exact hbridge
+    | some q =>
+        obtain ⟨endBit, fin, blocks, retries⟩ := q
+        rw [hr] at htyped
+        simp only [Option.map_some] at htyped
+        rw [← htyped] at hu
+        simp only [Option.map_some] at hu
+        rw [← hu] at hbridge
+        cases fin <;> exact hbridge
+  · intro endBit fin blocks retries hr
+    rw [hr] at htyped
+    simp only [Option.map_some] at htyped
+    exact ⟨fun hused => decodeBlockTypedPartitionsAux_retries_le bs maxRetries stop
+        cands used cur endBit fin blocks retries hused hr,
+      decodeTypedUntilStop_invariants bs cur stop endBit fin blocks htyped.symm⟩
+
+/-! ### Reconciling `MultiMemberPlan` over typed blocks -/
+
+/-- Fuel-bounded typed reconciliation loop mirroring `MultiMemberPlan.reconcileChunkPlanLoop`,
+    executing `decodeBlockTypedPartitionsAux` up to `plan.provisionalBodyEnd * 8`, stepping
+    past disproved fake embedded headers, and draining the unbounded tail to `BFINAL = 1`. -/
+def reconcileTypedChunkPlanLoop (fuel : Nat) (bs : List UInt8) (curBit maxRetries chunkBytes : Nat)
+    (plan : MultiMemberPlan.MemberChunkPlan) : Option (Nat × List (BlockType × List LZ77Symbol)) :=
+  match fuel with
+  | 0 => none
+  | fuel + 1 =>
+      match decodeBlockTypedPartitionsAux bs maxRetries 0 curBit
+          (plan.provisionalBodyEnd * 8) plan.starts with
+      | none => none
+      | some (endBit, true, blocks, _) => some (endBit, blocks)
+      | some (endBit, false, blocks, _) =>
+          if plan.boundedByCandidate then
+            let resumeByte := endBit / 8
+            let nextSkip := max (plan.nextHeaderCandidate.getD resumeByte + 1) (resumeByte + 1)
+            let nextPlan := MultiMemberPlan.buildMemberChunkPlan bs resumeByte nextSkip chunkBytes
+            match reconcileTypedChunkPlanLoop fuel bs endBit maxRetries chunkBytes nextPlan with
+            | none => none
+            | some (finalBit, tailBlocks) => some (finalBit, blocks ++ tailBlocks)
+          else
+            match decodeTypedUntilStop bs endBit (bs.length * 8) with
+            | some (finalBit, true, tailBlocks) => some (finalBit, blocks ++ tailBlocks)
+            | _ => none
+
+/-- Plan a member's chunks via `MultiMemberPlan.buildMemberChunkPlan` and decode typed
+    blocks with bounded-retry candidate stepping and fake-header reconciliation. -/
+def planAndDecodeTypedMember (bs : List UInt8) (hdrEnd maxRetries chunkBytes : Nat) :
+    Option (Nat × List (BlockType × List LZ77Symbol)) :=
+  let plan := MultiMemberPlan.buildMemberChunkPlan bs hdrEnd 0 chunkBytes
+  reconcileTypedChunkPlanLoop (bs.length + 3) bs (hdrEnd * 8) maxRetries chunkBytes plan
+
+private def typedPlanFuelOk (bsLen fuel : Nat) (plan : MultiMemberPlan.MemberChunkPlan) : Prop :=
+  match plan.boundedByCandidate, plan.nextHeaderCandidate with
+  | false, _ => 1 ≤ fuel
+  | true, some k =>
+      if k < bsLen then bsLen - k + 1 ≤ fuel else 2 ≤ fuel
+  | true, none => bsLen + 2 ≤ fuel
+
+private theorem typedPlanFuelOk_step {bs : List UInt8} {fuel endBit chunkBytes : Nat}
+    {plan : MultiMemberPlan.MemberChunkPlan}
+    (hb : plan.boundedByCandidate = true)
+    (hfuel : typedPlanFuelOk bs.length (fuel + 1) plan) :
+    let resumeByte := endBit / 8
+    let nextSkip := max (plan.nextHeaderCandidate.getD resumeByte + 1) (resumeByte + 1)
+    typedPlanFuelOk bs.length fuel
+      (MultiMemberPlan.buildMemberChunkPlan bs resumeByte nextSkip chunkBytes) := by
+  intro resumeByte nextSkip
+  unfold typedPlanFuelOk at hfuel ⊢
+  rw [hb] at hfuel
+  unfold MultiMemberPlan.buildMemberChunkPlan
+  dsimp only
+  cases hnext : MultiMemberPlan.findNextHeaderCandidate bs (max (resumeByte + 8) nextSkip)
+      (bs.length - 8) with
+  | none =>
+      simp only [Option.isSome_none]
+      cases hcand : plan.nextHeaderCandidate with
+      | none => rw [hcand] at hfuel; omega
+      | some k =>
+          rw [hcand] at hfuel
+          by_cases hk : k < bs.length <;> simp only [hk, ↓reduceIte] at hfuel <;> omega
+  | some k' =>
+      obtain ⟨hge, hlt, _⟩ := MultiMemberPlan.findNextHeaderCandidate_bounds hnext
+      have hk'_lt : k' < bs.length := by omega
+      simp only [Option.isSome_some, hk'_lt, ↓reduceIte]
+      cases hcand : plan.nextHeaderCandidate with
+      | none =>
+          rw [hcand] at hfuel
+          omega
+      | some k =>
+          rw [hcand] at hfuel
+          have hskip : k + 1 ≤ nextSkip := by
+            simp only [nextSkip, hcand, Option.getD_some]
+            omega
+          by_cases hk : k < bs.length
+          · simp only [hk, ↓reduceIte] at hfuel
+            omega
+          · omega
+
+private theorem decodeUntilStop_ge_stop_of_false (d : BlockDecoder) (stop x e : Nat)
+    (sy : List LZ77Symbol)
+    (hx : decodeUntilStop d x stop = some (e, false, sy)) :
+    e ≥ stop := by
+  by_cases hxc : x ≥ stop
+  · rw [decodeUntilStop, dite_eq_left hxc] at hx
+    simp only [Option.some.injEq, Prod.mk.injEq] at hx
+    obtain ⟨rfl, _, _⟩ := hx
+    exact hxc
+  · cases hst : d.step x with
+    | none => rw [decodeUntilStop_step_none _ _ _ hxc hst] at hx; cases hx
+    | some r =>
+        obtain ⟨nx, bf, bt, bsy⟩ := r
+        cases bf with
+        | true => rw [decodeUntilStop_step_fin _ _ _ _ _ _ hxc hst] at hx; cases hx
+        | false =>
+            rw [decodeUntilStop_step_cons _ _ _ _ _ _ hxc hst] at hx
+            cases hrec : decodeUntilStop d nx stop with
+            | none => simp [hrec] at hx
+            | some t =>
+                obtain ⟨e', f', s'⟩ := t
+                simp only [hrec, Option.some.injEq, Prod.mk.injEq] at hx
+                obtain ⟨rfl, rfl, _⟩ := hx
+                exact decodeUntilStop_ge_stop_of_false d stop nx e' s' hrec
+termination_by stop - x
+decreasing_by
+  have := d.progress _ _ _ _ _ hst
+  omega
+
+private theorem decodeTypedUntilStop_eof_eq_decodeDeflateStream (bs : List UInt8) (p : Nat) :
+    (match decodeTypedUntilStop bs p (bs.length * 8) with
+     | some (finalBit, true, tailBlocks) => some (finalBit, (tailBlocks.map Prod.snd).flatten)
+     | _ => none) =
+    decodeDeflateStream bs p := by
+  have hbridge := decodeDeflateStreamLoop_eq_decodeUntilStop bs p (bs.length * 8)
+  have hu := decodeTypedUntilStop_eq_decodeUntilStop bs p (bs.length * 8)
+  cases hdt : decodeTypedUntilStop bs p (bs.length * 8) with
+  | none =>
+      rw [hdt] at hu
+      simp only [Option.map_none] at hu
+      rw [← hu] at hbridge
+      exact hbridge.symm
+  | some q =>
+      obtain ⟨endBit, fin, tailBlocks⟩ := q
+      rw [hdt] at hu
+      simp only [Option.map_some] at hu
+      rw [← hu] at hbridge
+      cases fin with
+      | true => exact hbridge.symm
+      | false =>
+          have hge : endBit ≥ bs.length * 8 :=
+            decodeUntilStop_ge_stop_of_false (rfc1951BlockDecoder bs).toBlockDecoder
+              (bs.length * 8) p endBit (tailBlocks.map Prod.snd).flatten hu.symm
+          have hnone : decodeDeflateStream bs endBit = none := by
+            apply decodeDeflateStream_step_none
+            cases hst : (rfc1951BlockDecoder bs).step endBit with
+            | none => rfl
+            | some r =>
+                obtain ⟨nx, bf, bt, bsy⟩ := r
+                have ⟨h1, h2⟩ := decodeDeflateBlockStep_progress hst
+                omega
+          dsimp only at hbridge ⊢
+          rw [hnone] at hbridge
+          exact hbridge.symm
+
+private theorem reconcileTypedChunkPlanLoop_spec (bs : List UInt8) (maxRetries chunkBytes : Nat) :
+    ∀ (fuel curBit : Nat) (plan : MultiMemberPlan.MemberChunkPlan),
+      typedPlanFuelOk bs.length fuel plan →
+      match reconcileTypedChunkPlanLoop fuel bs curBit maxRetries chunkBytes plan with
+      | none => decodeDeflateStream bs curBit = none
+      | some (endBit, blocks) =>
+          decodeDeflateStream bs curBit = some (endBit, (blocks.map Prod.snd).flatten) ∧
+          ∀ blk ∈ blocks,
+            (∀ x ∈ blk.2, x ≠ .endOfBlock) ∧ distsWithinLZ77 window blk.2
+  | 0, _, plan, hfuel => by
+      unfold typedPlanFuelOk at hfuel
+      cases hbc : plan.boundedByCandidate <;> cases hnc : plan.nextHeaderCandidate <;>
+        simp [hbc, hnc] at hfuel
+  | fuel + 1, curBit, plan, hfuel => by
+      unfold reconcileTypedChunkPlanLoop
+      have ⟨hpart, hpartInv⟩ := decodeBlockTypedPartitionsAux_spec bs maxRetries 0 curBit
+        (plan.provisionalBodyEnd * 8) plan.starts
+      cases hr : decodeBlockTypedPartitionsAux bs maxRetries 0 curBit
+          (plan.provisionalBodyEnd * 8) plan.starts with
+      | none =>
+          rw [hr] at hpart
+          exact hpart
+      | some q =>
+          obtain ⟨endBit, bf, blocks, retries⟩ := q
+          rw [hr] at hpart
+          have hwf1 := (hpartInv endBit bf blocks retries hr).2
+          cases bf with
+          | true => exact ⟨hpart, hwf1⟩
+          | false =>
+              dsimp only at hpart ⊢
+              by_cases hbc : plan.boundedByCandidate = true
+              · rw [ite_eq_left hbc]
+                set resumeByte := endBit / 8
+                set nextSkip := max (plan.nextHeaderCandidate.getD resumeByte + 1) (resumeByte + 1)
+                set nextPlan := MultiMemberPlan.buildMemberChunkPlan bs resumeByte nextSkip chunkBytes
+                have hnextFuel : typedPlanFuelOk bs.length fuel nextPlan :=
+                  typedPlanFuelOk_step hbc hfuel
+                have ih := reconcileTypedChunkPlanLoop_spec bs maxRetries chunkBytes
+                  fuel endBit nextPlan hnextFuel
+                cases hrec : reconcileTypedChunkPlanLoop fuel bs endBit maxRetries chunkBytes nextPlan with
+                | none =>
+                    rw [hrec] at ih
+                    rw [hpart, ih]
+                    rfl
+                | some t =>
+                    obtain ⟨finalBit, tailBlocks⟩ := t
+                    rw [hrec] at ih
+                    obtain ⟨hdecTail, hwf2⟩ := ih
+                    refine ⟨?_, ?_⟩
+                    · rw [hpart, hdecTail]
+                      simp [List.map_append, List.flatten_append]
+                    · intro blk hmem
+                      rcases List.mem_append.mp hmem with h1 | h2
+                      · exact hwf1 blk h1
+                      · exact hwf2 blk h2
+              · rw [ite_eq_right hbc]
+                have heof := decodeTypedUntilStop_eof_eq_decodeDeflateStream bs endBit
+                cases ht : decodeTypedUntilStop bs endBit (bs.length * 8) with
+                | none =>
+                    rw [ht] at heof
+                    rw [hpart, ← heof]
+                    rfl
+                | some t =>
+                    obtain ⟨finalBit, finT, tailBlocks⟩ := t
+                    rw [ht] at heof
+                    cases finT with
+                    | false =>
+                        rw [hpart, ← heof]
+                        rfl
+                    | true =>
+                        have hwfTail := decodeTypedUntilStop_invariants bs endBit
+                          (bs.length * 8) finalBit true tailBlocks ht
+                        refine ⟨?_, ?_⟩
+                        · rw [hpart, ← heof]
+                          simp [List.map_append, List.flatten_append]
+                        · intro blk hmem
+                          rcases List.mem_append.mp hmem with h1 | h2
+                          · exact hwf1 blk h1
+                          · exact hwfTail blk h2
+
+private theorem typedPlanFuelOk_initial (bsLen : Nat) (plan : MultiMemberPlan.MemberChunkPlan) :
+    typedPlanFuelOk bsLen (bsLen + 3) plan := by
+  unfold typedPlanFuelOk
+  cases plan.boundedByCandidate <;> cases hnc : plan.nextHeaderCandidate
+  · omega
+  · omega
+  · omega
+  · rename_i k
+    by_cases hk : k < bsLen <;> simp only [hk, ↓reduceIte] <;> omega
+
+/-- Exact equivalence between `planAndDecodeTypedMember` and `decodeDeflateStream`,
+    plus per-block well-formedness (`eobFree` and `distsWithinLZ77 window`). -/
+theorem planAndDecodeTypedMember_spec (bs : List UInt8) (hdrEnd maxRetries chunkBytes : Nat) :
+    match planAndDecodeTypedMember bs hdrEnd maxRetries chunkBytes with
+    | none => decodeDeflateStream bs (hdrEnd * 8) = none
+    | some (endBit, blocks) =>
+        decodeDeflateStream bs (hdrEnd * 8) = some (endBit, (blocks.map Prod.snd).flatten) ∧
+        ∀ blk ∈ blocks,
+          (∀ x ∈ blk.2, x ≠ .endOfBlock) ∧ distsWithinLZ77 window blk.2 :=
+  reconcileTypedChunkPlanLoop_spec bs maxRetries chunkBytes (bs.length + 3) (hdrEnd * 8)
+    (MultiMemberPlan.buildMemberChunkPlan bs hdrEnd 0 chunkBytes)
+    (typedPlanFuelOk_initial bs.length _)
+
+/-! ### Rolling bounded-ring typed-block replay across all 6 dispatch paths -/
+
+/-- `6A Direct-After-Death` replay carrying ONLY the rolling bounded `(ring, crc, sz)` state
+    (starting from `[]`, never an unbounded `acc`) until a block achieves `φ.allBytes`
+    marker extinction, then executing `directSuffixDecode` on the tail using `tailN window ring`. -/
+def replayTypedBlocks6AAux (rewindAt : Nat) (ring : List UInt8) (crc : BitVec 32) (sz : Nat) :
+    List (BlockType × List LZ77Symbol) → Option (List UInt8 × BitVec 32 × Nat)
+  | [] => some ([], crc, sz)
+  | (bt, c) :: rest =>
+      match RingReplay.replayChunkOnBoundedRing rewindAt ring crc sz bt c with
+      | none => none
+      | some (ring', seg, crc', sz') =>
+          let tailSyms := (rest.map Prod.snd).flatten
+          if window ≤ ring'.length && distsWithinB window tailSyms then
+            match extractChunkWindowMap? window c with
+            | some φ =>
+                if isAllBytesB φ then
+                  match directSuffixDecode tailSyms (tailN window ring') with
+                  | none => none
+                  | some tailOut =>
+                      some (seg ++ tailOut,
+                            crcCombine crc' (crc32 tailOut) tailOut.length,
+                            (sz' + tailOut.length) % isizeMod)
+                else
+                  (replayTypedBlocks6AAux rewindAt ring' crc' sz' rest).map
+                    fun (tail, cf, sf) => (seg ++ tail, cf, sf)
+            | none =>
+                (replayTypedBlocks6AAux rewindAt ring' crc' sz' rest).map
+                  fun (tail, cf, sf) => (seg ++ tail, cf, sf)
+          else
+            (replayTypedBlocks6AAux rewindAt ring' crc' sz' rest).map
+              fun (tail, cf, sf) => (seg ++ tail, cf, sf)
+
+private theorem replayTypedBlocks6AAux_eq_resolveLZ77 (rewindAt : Nat) (hrew : window ≤ rewindAt) :
+    ∀ (blocks : List (BlockType × List LZ77Symbol))
+      (ring hist : List UInt8) (crc : BitVec 32) (sz : Nat),
+      RingReplay.RingSync window ring hist →
+      crc = crc32 hist →
+      sz = isize hist →
+      (∀ p ∈ blocks, ∀ s ∈ p.2, s ≠ .endOfBlock) →
+      (∀ p ∈ blocks, distsWithinLZ77 window p.2) →
+      replayTypedBlocks6AAux rewindAt ring crc sz blocks =
+        match resolveLZ77 (blocks.map Prod.snd).flatten hist with
+        | some out => some (out.drop hist.length, crc32 out, isize out)
+        | none => none
+  | [], _, hist, crc, sz, _, hcrc, hsz, _, _ => by
+      simp [replayTypedBlocks6AAux, hcrc, hsz]
+  | (bt, c) :: rest, ring, hist, crc, sz, hsync, hcrc, hsz, heob, hdist => by
+      have heobC := heob (bt, c) List.mem_cons_self
+      have hdistC := hdist (bt, c) List.mem_cons_self
+      have heobR : ∀ p ∈ rest, ∀ s ∈ p.2, s ≠ .endOfBlock :=
+        fun p hp => heob p (List.mem_cons_of_mem _ hp)
+      have hdistR : ∀ p ∈ rest, distsWithinLZ77 window p.2 :=
+        fun p hp => hdist p (List.mem_cons_of_mem _ hp)
+      have hstep := RingReplay.replayChunkOnBoundedRing_eq_resolveLZ77 rewindAt hrew
+        ring hist crc sz bt c hsync hdistC hcrc hsz
+      simp only [replayTypedBlocks6AAux, List.map_cons, List.flatten_cons]
+      rw [resolveLZ77_append_eobFree c (rest.map Prod.snd).flatten hist heobC]
+      cases hc : resolveLZ77 c hist with
+      | none =>
+          simp only [hc] at hstep
+          simp [hstep]
+      | some mid =>
+          simp only [hc] at hstep
+          simp only [Option.bind_some]
+          obtain ⟨ring', seg, hchunk, hmid, hsync'⟩ := hstep
+          rw [hchunk]
+          dsimp only
+          have hih := replayTypedBlocks6AAux_eq_resolveLZ77 rewindAt hrew
+            rest ring' mid (crc32 mid) (isize mid) hsync' rfl rfl heobR hdistR
+          have hdrop_eq : ∀ (out : List UInt8),
+              resolveLZ77 (rest.map Prod.snd).flatten mid = some out →
+              seg ++ out.drop mid.length = out.drop hist.length := by
+            intro out htail
+            have ⟨_, hpref⟩ := resolveLZ77_prefix (rest.map Prod.snd).flatten mid out htail
+            rw [hmid] at hpref ⊢
+            have hsplit : (hist ++ seg) ++ out.drop (hist ++ seg).length = out := by
+              conv_lhs => arg 1; rw [← hpref]
+              exact List.take_append_drop _ out
+            conv_rhs => rw [← hsplit]
+            rw [List.append_assoc, List.drop_left]
+          have hrec_eq :
+              (replayTypedBlocks6AAux rewindAt ring' (crc32 mid) (isize mid) rest).map
+                (fun (tail, cf, sf) => (seg ++ tail, cf, sf)) =
+              match resolveLZ77 (rest.map Prod.snd).flatten mid with
+              | some out => some (out.drop hist.length, crc32 out, isize out)
+              | none => none := by
+            rw [hih]
+            cases htail : resolveLZ77 (rest.map Prod.snd).flatten mid with
+            | none => rfl
+            | some out =>
+                simp only [Option.map_some, Option.some.injEq, Prod.mk.injEq, and_true]
+                exact hdrop_eq out htail
+          set tailSyms := (rest.map Prod.snd).flatten
+          by_cases hcond : (window ≤ ring'.length && distsWithinB window tailSyms) = true
+          · rw [ite_eq_left hcond]
+            simp only [Bool.and_eq_true, decide_eq_true_eq] at hcond
+            have hmid_len : window ≤ mid.length := hsync'.2.2.2 hcond.1
+            have htail_eq : tailN window ring' = tailN window mid := hsync'.2.1
+            have hWlen : (tailN window mid).length = window := by
+              unfold tailN; rw [List.length_drop]; omega
+            cases hex : extractChunkWindowMap? window c with
+            | none => exact hrec_eq
+            | some φ =>
+                dsimp only
+                by_cases hall : isAllBytesB φ = true
+                · rw [ite_eq_left hall, htail_eq]
+                  have hsplitM : mid = mid.take (mid.length - window) ++ tailN window mid :=
+                    (List.take_append_drop (mid.length - window) mid).symm
+                  have hdistTail : distsWithinLZ77 window tailSyms :=
+                    (distsWithinB_eq_true_iff window tailSyms).mp hcond.2
+                  cases ht : directSuffixDecode tailSyms (tailN window mid) with
+                  | none =>
+                      unfold directSuffixDecode at ht
+                      cases hrT : resolveLZ77 tailSyms (tailN window mid) with
+                      | none =>
+                          have hfull := resolveLZ77_suffix_window tailSyms
+                            (mid.take (mid.length - window)) (tailN window mid) (by rwa [hWlen])
+                          rw [← hsplitM, hrT] at hfull
+                          rw [hfull]
+                          rfl
+                      | some full => simp [hrT] at ht
+                  | some tailOut =>
+                      have hfull := directAfterDeath_output_equiv [] mid tailOut tailSyms
+                        (tailN window mid)
+                        ⟨mid.take (mid.length - window), by rw [List.nil_append]; exact hsplitM⟩
+                        ht (by rwa [hWlen])
+                      rw [List.nil_append] at hfull
+                      rw [hfull, Option.some.injEq, Prod.mk.injEq]
+                      refine ⟨by rw [hmid, List.append_assoc, List.drop_left], ?_⟩
+                      rw [Prod.mk.injEq]
+                      exact ⟨directAfterDeath_crc_combine mid tailOut,
+                        by unfold isize; rw [Nat.mod_add_mod, ← List.length_append]⟩
+                · rw [ite_eq_right hall]
+                  exact hrec_eq
+          · rw [ite_eq_right hcond]
+            exact hrec_eq
+
+private theorem replayBlocksOnBoundedRingGo_sync (rewindAt : Nat) (hrew : window ≤ rewindAt) :
+    ∀ (blocks : List (BlockType × List LZ77Symbol))
+      (ring hist : List UInt8) (crc : BitVec 32) (sz : Nat),
+      RingReplay.RingSync window ring hist →
+      crc = crc32 hist →
+      sz = isize hist →
+      (∀ p ∈ blocks, ∀ s ∈ p.2, s ≠ .endOfBlock) →
+      (∀ p ∈ blocks, distsWithinLZ77 window p.2) →
+      RingReplay.replayBlocksOnBoundedRingGo rewindAt ring crc sz blocks =
+        match resolveLZ77 (blocks.map Prod.snd).flatten hist with
+        | some out => some (out.drop hist.length, crc32 out, isize out)
+        | none => none
+  | [], _, hist, crc, sz, _, hcrc, hsz, _, _ => by
+      simp [RingReplay.replayBlocksOnBoundedRingGo, hcrc, hsz]
+  | (bt, c) :: rest, ring, hist, crc, sz, hsync, hcrc, hsz, heob, hdist => by
+      have heobC := heob (bt, c) List.mem_cons_self
+      have hdistC := hdist (bt, c) List.mem_cons_self
+      have hstep := RingReplay.replayChunkOnBoundedRing_eq_resolveLZ77 rewindAt hrew
+        ring hist crc sz bt c hsync hdistC hcrc hsz
+      simp only [List.map_cons, List.flatten_cons, RingReplay.replayBlocksOnBoundedRingGo]
+      rw [resolveLZ77_append_eobFree c (rest.map Prod.snd).flatten hist heobC]
+      cases hc : resolveLZ77 c hist with
+      | none =>
+          simp only [hc] at hstep
+          simp [hstep]
+      | some mid =>
+          simp only [hc] at hstep
+          obtain ⟨ring', seg, hchunk, hmid, hsync'⟩ := hstep
+          rw [hchunk]
+          dsimp only
+          have hih := replayBlocksOnBoundedRingGo_sync rewindAt hrew
+            rest ring' mid (crc32 mid) (isize mid) hsync' rfl rfl
+            (fun p hp => heob p (List.mem_cons_of_mem _ hp))
+            (fun p hp => hdist p (List.mem_cons_of_mem _ hp))
+          rw [hih]
+          simp only [Option.bind_some]
+          cases htail : resolveLZ77 (rest.map Prod.snd).flatten mid with
+          | none => simp
+          | some out =>
+              simp only [Option.map_some, Option.some.injEq, Prod.mk.injEq, and_true]
+              have ⟨_, hpref⟩ := resolveLZ77_prefix (rest.map Prod.snd).flatten mid out htail
+              rw [hmid] at hpref ⊢
+              have hsplit : (hist ++ seg) ++ out.drop (hist ++ seg).length = out := by
+                conv_lhs => arg 1; rw [← hpref]
+                exact List.take_append_drop _ out
+              conv_rhs => rw [← hsplit]
+              rw [List.append_assoc, List.drop_left]
+
+/-- `Split-Direct 2T` rolling-ring replay: runs `RingReplay.replayChunkOnBoundedRing` on the
+    `(prefix, a)` blocks and `replayBlocksOnBoundedRingGo` on the tail at `w5HTRewindAt`
+    (carrying ONLY bounded rings, never an unbounded `acc`), then combines the three segments
+    with `ParallelSchedule.runSplit2TPipelined` (equal to `runSplit2TBarrier` by
+    `ParallelSchedule.split2T_pipelined_eq_barrier`). -/
+def replayTypedBlocksSplit2T (blocks : List (BlockType × List LZ77Symbol)) :
+    Option (List UInt8 × BitVec 32 × Nat) :=
+  match blocks with
+  | [] => some ([], crc32 [], isize [])
+  | [b] => RingReplay.replayBlocksOnBoundedRing w5HTRewindAt [b]
+  | (btP, cP) :: (btA, cA) :: rest =>
+      match RingReplay.replayChunkOnBoundedRing w5HTRewindAt [] 0#32 0 btP cP with
+      | none => none
+      | some (ringP, pOut, crcP, szP) =>
+          match RingReplay.replayChunkOnBoundedRing w5HTRewindAt ringP crcP szP btA cA with
+          | none => none
+          | some (ringA, aOut, crcA, szA) =>
+              match RingReplay.replayBlocksOnBoundedRingGo w5HTRewindAt ringA crcA szA rest with
+              | none => none
+              | some (bOut, _, _) =>
+                  let res := ParallelSchedule.runSplit2TPipelined pOut aOut bOut
+                  some (res.bytes, res.crc, res.size)
+
+private theorem replayTypedBlocksSplit2T_eq_resolveLZ77
+    (blocks : List (BlockType × List LZ77Symbol))
+    (heob : ∀ p ∈ blocks, ∀ s ∈ p.2, s ≠ .endOfBlock)
+    (hdist : ∀ p ∈ blocks, distsWithinLZ77 window p.2) :
+    replayTypedBlocksSplit2T blocks =
+      (resolveLZ77 (blocks.map Prod.snd).flatten []).map fun out =>
+        (out, crc32 out, isize out) := by
+  have hrew : window ≤ w5HTRewindAt := by dsimp [w5HTRewindAt]; omega
+  match blocks with
+  | [] => simp [replayTypedBlocksSplit2T]
+  | [b] =>
+      exact RingReplay.replayBlocksOnBoundedRing_w5ht_eq_resolveLZ77 [b] heob hdist
+  | (btP, cP) :: (btA, cA) :: rest =>
+      have heobP := heob (btP, cP) List.mem_cons_self
+      have heobA := heob (btA, cA) (List.mem_cons_of_mem _ List.mem_cons_self)
+      have heobR : ∀ p ∈ rest, ∀ s ∈ p.2, s ≠ .endOfBlock :=
+        fun p hp => heob p (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hp))
+      have hdistP := hdist (btP, cP) List.mem_cons_self
+      have hdistA := hdist (btA, cA) (List.mem_cons_of_mem _ List.mem_cons_self)
+      have hdistR : ∀ p ∈ rest, distsWithinLZ77 window p.2 :=
+        fun p hp => hdist p (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hp))
+      simp only [replayTypedBlocksSplit2T, List.map_cons, List.flatten_cons]
+      rw [resolveLZ77_append_eobFree cP (cA ++ (rest.map Prod.snd).flatten) [] heobP]
+      have hP := RingReplay.replayChunkOnBoundedRing_eq_resolveLZ77 w5HTRewindAt hrew
+        [] [] 0#32 0 btP cP (RingReplay.RingSync.nil window) hdistP crc32_nil.symm rfl
+      cases hcP : resolveLZ77 cP [] with
+      | none =>
+          simp only [hcP] at hP
+          simp [hP]
+      | some outP =>
+          simp only [hcP] at hP
+          obtain ⟨ringP, segP, hchP, hmidP, hsyncP⟩ := hP
+          rw [hchP]
+          dsimp only at hmidP ⊢
+          rw [List.nil_append] at hmidP
+          rw [hmidP] at hsyncP ⊢
+          simp only [Option.bind_some]
+          rw [resolveLZ77_append_eobFree cA (rest.map Prod.snd).flatten segP heobA]
+          have hA := RingReplay.replayChunkOnBoundedRing_eq_resolveLZ77 w5HTRewindAt hrew
+            ringP segP (crc32 segP) (isize segP) btA cA hsyncP hdistA rfl rfl
+          cases hcA : resolveLZ77 cA segP with
+          | none =>
+              simp only [hcA] at hA
+              simp [hA]
+          | some outA =>
+              simp only [hcA] at hA
+              obtain ⟨ringA, segA, hchA, hmidA, hsyncA⟩ := hA
+              rw [hchA]
+              dsimp only
+              have hB := replayBlocksOnBoundedRingGo_sync w5HTRewindAt hrew
+                rest ringA outA (crc32 outA) (isize outA) hsyncA rfl rfl heobR hdistR
+              rw [hB]
+              cases hcB : resolveLZ77 (rest.map Prod.snd).flatten outA with
+              | none =>
+                  simp only [Option.bind_some, hcB, Option.map_none]
+              | some outB =>
+                  simp only [Option.bind_some, hcB, Option.map_some]
+                  have ⟨_, hprefB⟩ := resolveLZ77_prefix (rest.map Prod.snd).flatten outA outB hcB
+                  have hrecon : outA ++ outB.drop outA.length = outB := by
+                    calc outA ++ outB.drop outA.length
+                        = outB.take outA.length ++ outB.drop outA.length := by rw [hprefB]
+                      _ = outB := List.take_append_drop _ outB
+                  have hbytes : segP ++ segA ++ outB.drop outA.length = outB := by
+                    rw [← hmidA, hrecon]
+                  have ⟨_, hb, hc, hs⟩ :=
+                    ParallelSchedule.split2T_pipelined_eq_barrier segP segA (outB.drop outA.length)
+                  rw [hb, hc, hs, hbytes]
+
+/-- Unified rolling bounded-ring replay over typed blocks across all 6 reviewed W3/W5
+    dispatch paths (carrying ONLY bounded rings from `[]`, never an unbounded `acc`). -/
+def replayTypedBlocksWithMode (path : W5DispatchPath)
+    (blocks : List (BlockType × List LZ77Symbol)) : Option (List UInt8 × BitVec 32 × Nat) :=
+  match path with
+  | .direct1T | .fallbackDirect | .w3M3aTokenRing =>
+      RingReplay.replayBlocksOnBoundedRing w3RewindAt blocks
+  | .w5HighThreadTokenRing =>
+      RingReplay.replayBlocksOnBoundedRing w5HTRewindAt blocks
+  | .w5HighThread6A =>
+      replayTypedBlocks6AAux w5HTRewindAt [] 0#32 0 blocks
+  | .w5SplitDirect2T =>
+      replayTypedBlocksSplit2T blocks
+
+/-- **Exact Rolling-Ring Replay Equivalence Across All 6 Dispatch Paths.** -/
+theorem replayTypedBlocksWithMode_eq_resolveLZ77 (path : W5DispatchPath)
+    (blocks : List (BlockType × List LZ77Symbol))
+    (heob : ∀ p ∈ blocks, ∀ s ∈ p.2, s ≠ .endOfBlock)
+    (hdist : ∀ p ∈ blocks, distsWithinLZ77 window p.2) :
+    replayTypedBlocksWithMode path blocks =
+      (resolveLZ77 (blocks.map Prod.snd).flatten []).map fun out =>
+        (out, crc32 out, isize out) := by
+  cases path with
+  | direct1T | fallbackDirect | w3M3aTokenRing =>
+      exact RingReplay.replayBlocksOnBoundedRing_w3_eq_resolveLZ77 blocks heob hdist
+  | w5HighThreadTokenRing =>
+      exact RingReplay.replayBlocksOnBoundedRing_w5ht_eq_resolveLZ77 blocks heob hdist
+  | w5HighThread6A =>
+      have h := replayTypedBlocks6AAux_eq_resolveLZ77 w5HTRewindAt
+        (by dsimp [w5HTRewindAt]; omega)
+        blocks [] [] 0#32 0 (RingReplay.RingSync.nil window) crc32_nil.symm rfl heob hdist
+      simp only [replayTypedBlocksWithMode, h]
+      cases resolveLZ77 (blocks.map Prod.snd).flatten [] <;> simp
+  | w5SplitDirect2T =>
+      exact replayTypedBlocksSplit2T_eq_resolveLZ77 blocks heob hdist
+
+/-! ### Compositional member & stream decoders -/
+
+/-- Compositional single-member gzip decoder executing:
+    1. `parseGzipHeader` (including RFC 1952 `FHCRC` CRC-16 check),
+    2. `planAndDecodeTypedMember` (`MultiMemberPlan` + fake-header reconciliation +
+       `BoundaryDiscovery` bounded-retry candidate stepping preserving `BlockType`),
+    3. `replayTypedBlocksWithMode` (rolling bounded ring + `pushStoredRing` for `.stored` +
+       `replayTokensOnRing` with 8B zero-pad for `.fixed`/`.dynamic` + 6A `directSuffixDecode` +
+       3-way `crcCombine` via `ParallelSchedule.runSplit2TPipelined`),
+    4. byte-aligned 8-byte trailer bounds check, `parseTrailer`, and exact trailer match. -/
+def decodeMemberCompositional (path : W5DispatchPath) (maxRetries chunkBytes : Nat)
+    (bs : List UInt8) : Option (List UInt8 × List UInt8) :=
+  match parseGzipHeader bs with
+  | none => none
+  | some hdrEnd =>
+      match planAndDecodeTypedMember bs hdrEnd maxRetries chunkBytes with
+      | none => none
+      | some (endBit, blocks) =>
+          let trailerPos := (endBit + 7) / 8
+          if trailerPos + 8 ≤ bs.length then
+            match parseTrailer ((bs.drop trailerPos).take 8),
+                  replayTypedBlocksWithMode path blocks with
+            | some (wantCrc, wantSize), some (payload, gotCrc, gotSize) =>
+                if gotCrc == wantCrc && gotSize == wantSize then
+                  some (payload, bs.drop (trailerPos + 8))
+                else none
+            | _, _ => none
+          else none
+
+/-- **Compositional Single-Member Equivalence Theorem:** for EVERY dispatch path, retry cap,
+    chunk size, and input byte stream `bs`, `decodeMemberCompositional` equals the RFC 1951/1952
+    reference decoder `Upigz.BitDecoder.decodeGzipMemberOne`. -/
+theorem decodeMemberCompositional_eq_rfc1952 (path : W5DispatchPath)
+    (maxRetries chunkBytes : Nat) (bs : List UInt8) :
+    decodeMemberCompositional path maxRetries chunkBytes bs = decodeGzipMemberOne bs := by
+  unfold decodeMemberCompositional decodeGzipMemberOne
+  cases hh : parseGzipHeader bs with
+  | none => rfl
+  | some hdrEnd =>
+      have hplan := planAndDecodeTypedMember_spec bs hdrEnd maxRetries chunkBytes
+      cases hp : planAndDecodeTypedMember bs hdrEnd maxRetries chunkBytes with
+      | none =>
+          rw [hp] at hplan
+          simp only [hp, hplan]
+      | some q =>
+          obtain ⟨endBit, blocks⟩ := q
+          rw [hp] at hplan
+          obtain ⟨hdef, hwf⟩ := hplan
+          simp only [hp, hdef]
+          have heob : ∀ p ∈ blocks, ∀ s ∈ p.2, s ≠ .endOfBlock := fun p hp => (hwf p hp).1
+          have hdist : ∀ p ∈ blocks, distsWithinLZ77 window p.2 := fun p hp => (hwf p hp).2
+          rw [replayTypedBlocksWithMode_eq_resolveLZ77 path blocks heob hdist]
+          by_cases hle : (endBit + 7) / 8 + 8 ≤ bs.length
+          · rw [ite_eq_left hle, ite_eq_left hle]
+            cases ht : parseTrailer ((bs.drop ((endBit + 7) / 8)).take 8) with
+            | none => rfl
+            | some tr =>
+                obtain ⟨wantCrc, wantSize⟩ := tr
+                cases hr : resolveLZ77 (blocks.map Prod.snd).flatten [] with
+                | none => rfl
+                | some payload =>
+                    simp only [Option.map_some]
+                    by_cases hv : (crc32 payload == wantCrc && isize payload == wantSize) = true
+                    · have hv' : verifyTrailer payload (wantCrc, wantSize) = true := by
+                        rw [verifyTrailer_eq_true_iff]
+                        simp only [Bool.and_eq_true, beq_iff_eq] at hv
+                        exact ⟨hv.1.symm, hv.2.symm⟩
+                      simp only [hv, hv', ↓reduceIte]
+                    · have hv' : verifyTrailer payload (wantCrc, wantSize) = false := by
+                        cases hvt : verifyTrailer payload (wantCrc, wantSize) with
+                        | false => rfl
+                        | true =>
+                            have ⟨h1, h2⟩ := (verifyTrailer_eq_true_iff payload wantCrc wantSize).mp hvt
+                            have htrue : (crc32 payload == wantCrc && isize payload == wantSize) = true := by
+                              simp only [Bool.and_eq_true, beq_iff_eq]
+                              exact ⟨h1.symm, h2.symm⟩
+                            exact absurd htrue hv
+                      simp only [hv, hv', Bool.false_eq_true, ↓reduceIte]
+          · rw [ite_eq_right hle, ite_eq_right hle]
+
+/-- Strictly decreasing input consumption for `decodeMemberCompositional`. -/
+theorem decodeMemberCompositional_progress (path : W5DispatchPath)
+    (maxRetries chunkBytes : Nat) {bs payload rem : List UInt8}
+    (h : decodeMemberCompositional path maxRetries chunkBytes bs = some (payload, rem)) :
+    rem.length < bs.length := by
+  rw [decodeMemberCompositional_eq_rfc1952] at h
+  exact rfc1952MemberDecoder.progress bs payload rem h
+
+/-- Multi-member compositional gzip stream decoder, terminating on `bs.length` via
+    `decodeMemberCompositional_progress`. -/
+def decodeStreamCompositional (path : W5DispatchPath) (maxRetries chunkBytes : Nat)
+    (bs : List UInt8) : Option (List UInt8) :=
+  if bs.isEmpty then some []
+  else
+    match _h : decodeMemberCompositional path maxRetries chunkBytes bs with
+    | none => none
+    | some (p, rem) =>
+        (decodeStreamCompositional path maxRetries chunkBytes rem).map (p ++ ·)
+termination_by bs.length
+decreasing_by
+  exact decodeMemberCompositional_progress path maxRetries chunkBytes _h
+
+/-- **Compositional Multi-Member Equivalence Theorem.** -/
+theorem decodeStreamCompositional_eq_rfc1952 (path : W5DispatchPath)
+    (maxRetries chunkBytes : Nat) (bs : List UInt8) :
+    decodeStreamCompositional path maxRetries chunkBytes bs =
+      decodeAllMembers rfc1952MemberDecoder.toMemberDecoder bs := by
+  cases bs with
+  | nil =>
+      rw [decodeStreamCompositional, decodeAllMembers_nil]
+      rfl
+  | cons b rest =>
+      rw [decodeStreamCompositional, decodeAllMembers.eq_def]
+      simp only [List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte]
+      have hmem := decodeMemberCompositional_eq_rfc1952 path maxRetries chunkBytes (b :: rest)
+      rw [show rfc1952MemberDecoder.decodeOne (b :: rest) = decodeGzipMemberOne (b :: rest) from rfl,
+          ← hmem]
+      cases h : decodeMemberCompositional path maxRetries chunkBytes (b :: rest) with
+      | none => rfl
+      | some q =>
+          obtain ⟨p, rem⟩ := q
+          dsimp only
+          rw [decodeStreamCompositional_eq_rfc1952 path maxRetries chunkBytes rem]
+termination_by bs.length
+decreasing_by
+  exact decodeMemberCompositional_progress path maxRetries chunkBytes h
+
+/-- **Unified W5 Compositional Dispatch Theorem.** -/
+theorem selectW5Dispatch_compositional_eq_rfc1952 (mode : ExecMode)
+    (threads maxRetries chunkBytes : Nat) (bs : List UInt8) :
+    decodeStreamCompositional (selectW5Dispatch mode threads bs.length chunkBytes)
+      maxRetries chunkBytes bs =
+      decodeAllMembers rfc1952MemberDecoder.toMemberDecoder bs :=
+  decodeStreamCompositional_eq_rfc1952 _ maxRetries chunkBytes bs
+
+/-- **Unified Compositional Parallel Closure Theorem:**
+    Packages in a single theorem:
+    1. exact RFC 1951/1952 observational equality (`decodeStreamCompositional_eq_rfc1952`),
+    2. bounded-ring / `runRingItemsEmit` output equality at both `w3RewindAt = 97982` and
+       `w5HTRewindAt = 196286` (`RingReplay.replayBlocksOnBoundedRing_eq_resolveLZ77`),
+    3. concrete 4 KiB checkpoint encoding (`≤ 4354` byte gap bound), exact checked window
+       extraction, and clean `some .bot` short-history handling (`CheckpointEncoder`),
+    4. fake embedded header immunity (`MultiMemberPlan.fake_embedded_header_cannot_commit`),
+    5. bounded retry cap and exact soundness (`BoundaryDiscovery`),
+    6. bounded-queue `cap ≥ 1` deadlock-freedom, fair termination, ordered publication,
+       and 2T `SplitDirect` `Pipelined` vs `Barrier` equivalence (`ParallelSchedule`). -/
+theorem compositional_parallel_closure :
+    (∀ (path : W5DispatchPath) (maxRetries chunkBytes : Nat) (bs : List UInt8),
+      decodeStreamCompositional path maxRetries chunkBytes bs =
+        decodeAllMembers rfc1952MemberDecoder.toMemberDecoder bs) ∧
+    (∀ (blocks : List (BlockType × List LZ77Symbol)),
+      (∀ p ∈ blocks, ∀ s ∈ p.2, s ≠ .endOfBlock) →
+      (∀ p ∈ blocks, distsWithinLZ77 window p.2) →
+      RingReplay.replayBlocksOnBoundedRing w3RewindAt blocks =
+        (resolveLZ77 (blocks.map Prod.snd).flatten []).map (fun out => (out, crc32 out, isize out)) ∧
+      RingReplay.replayBlocksOnBoundedRing w5HTRewindAt blocks =
+        (resolveLZ77 (blocks.map Prod.snd).flatten []).map (fun out => (out, crc32 out, isize out))) ∧
+    ((∀ (initLen : Nat) (syms : List LZ77Symbol),
+        (∀ len dist, .reference len dist ∈ syms → len ≤ 258) →
+        let tbl := CheckpointEncoder.encodeCheckpoints4K initLen syms
+        let hne : tbl.checkpoints ≠ [] :=
+          CheckpointEncoder.encodeCheckpoints_checkpoints_nonempty
+            CheckpointEncoder.checkpointStride4K initLen syms
+        tbl.checkpoints.IsChain (fun cp₁ cp₂ => cp₂.outPos - cp₁.outPos ≤ 4354) ∧
+        outEnd initLen tbl.cmds - (tbl.checkpoints.getLast hne).outPos ≤ 4354) ∧
+     (∀ {n : Nat} (init : List (WindowSym n)), init.length = n →
+        ∀ (syms : List LZ77Symbol),
+          (∀ len dist, .reference len dist ∈ syms → 0 < dist ∧ dist ≤ n) →
+          ∀ (out : List (WindowSym n)),
+            resolve (liftSyms n syms) init = some out →
+            ∀ (hn : n ≤ out.length),
+              CheckpointEncoder.extractWindowViaCheckpoints init
+                (CheckpointEncoder.encodeCheckpoints4K n syms) out.length =
+                some (extractWindow out hn)) ∧
+     (∀ {n k : Nat} (hk : k ≤ n) (tbl : CheckpointEncoder.CheckpointTable) (pos : Nat),
+        pos < n - k →
+        CheckpointEncoder.traceBackCheckedWithCheckpoints (shortInitWindow n k hk) tbl pos =
+          some .bot)) ∧
+    (∀ (m rest p : List UInt8) (chunkBytes : Nat),
+      decodeGzipMemberOne m = some (p, []) →
+      (∃ k, 0 < k ∧ k < m.length ∧ (MultiMemberPlan.probeHeaderCandidate (m ++ rest) k).isSome) →
+      MultiMemberPlan.decodePlannedMember (m ++ rest) chunkBytes = some (p, rest) ∧
+      MultiMemberPlan.decodePlannedStream (m ++ rest) chunkBytes =
+        (decodeAllMembers rfc1952MemberDecoder.toMemberDecoder rest).map (p ++ ·)) ∧
+    (∀ (d : BlockDecoder) (maxRetries p stop : Nat) (cands : List Nat)
+       (endPos : Nat) (fin : Bool) (syms : List LZ77Symbol) (retries : Nat),
+      BoundaryDiscovery.runWithBoundedRetry d maxRetries p stop cands =
+        some (endPos, fin, syms, retries) →
+      retries ≤ maxRetries ∧
+      decodeUntilStop d p endPos = some (endPos, fin, syms) ∧
+      (if fin then isFinalBoundary d p endPos else isTrueBoundary d p endPos)) ∧
+    ((∀ (cfg : ParallelSchedule.PipeConfig) (st : ParallelSchedule.PipeState),
+        ParallelSchedule.PipeInv cfg st → ¬ ParallelSchedule.isTerminal cfg st →
+        ∃ st', ParallelSchedule.PipeStep cfg st st') ∧
+     (∀ (cfg : ParallelSchedule.PipeConfig)
+        (sched : ParallelSchedule.PipeState → ParallelSchedule.PipeState),
+        (∀ s, ParallelSchedule.PipeInv cfg s → ¬ ParallelSchedule.isTerminal cfg s →
+          ParallelSchedule.PipeStep cfg s (sched s)) →
+        ∃ k st, k ≤ ParallelSchedule.pipeRank cfg ParallelSchedule.initState ∧
+          ParallelSchedule.PipeStepsN cfg k ParallelSchedule.initState st ∧
+          ParallelSchedule.isTerminal cfg st) ∧
+     (∀ (cfg : ParallelSchedule.PipeConfig) (outs : List (List UInt8)),
+        cfg.chunks = outs.map some →
+        ∀ (st : ParallelSchedule.PipeState),
+          ParallelSchedule.PipeSteps cfg ParallelSchedule.initState st →
+          ParallelSchedule.isTerminal cfg st →
+          st.failed = false ∧
+          st.published = outs ∧
+          st.foldedCrc = crc32 outs.flatten ∧
+          st.foldedIsize = isize outs.flatten) ∧
+     (∀ (p a b : List UInt8),
+        ParallelSchedule.runSplit2TPipelined p a b = ParallelSchedule.runSplit2TBarrier p a b ∧
+        (ParallelSchedule.runSplit2TPipelined p a b).bytes = p ++ a ++ b ∧
+        (ParallelSchedule.runSplit2TPipelined p a b).crc = crc32 (p ++ a ++ b) ∧
+        (ParallelSchedule.runSplit2TPipelined p a b).size = isize (p ++ a ++ b))) := by
+  refine ⟨decodeStreamCompositional_eq_rfc1952, ?_, ?_, ?_, ?_, ?_⟩
+  · intro blocks heob hdist
+    exact ⟨RingReplay.replayBlocksOnBoundedRing_w3_eq_resolveLZ77 blocks heob hdist,
+           RingReplay.replayBlocksOnBoundedRing_w5ht_eq_resolveLZ77 blocks heob hdist⟩
+  · exact ⟨CheckpointEncoder.encodeCheckpoints4K_deflate_gap_bound,
+           fun init hlen syms hdist out hres hn =>
+             CheckpointEncoder.extractWindowViaCheckpoints_4k_sound init hlen syms hdist out hres hn,
+           CheckpointEncoder.traceBackCheckedWithCheckpoints_short_history_bot⟩
+  · exact MultiMemberPlan.fake_embedded_header_cannot_commit
+  · intro d maxRetries p stop cands endPos fin syms retries hrun
+    have hle := BoundaryDiscovery.runWithBoundedRetry_retries_le
+      d maxRetries p stop cands endPos fin syms retries hrun
+    have ⟨hdec, hbd⟩ := BoundaryDiscovery.runWithBoundedRetry_sound
+      d maxRetries p stop cands endPos fin syms retries hrun
+    exact ⟨hle, hdec, hbd⟩
+  · exact ⟨ParallelSchedule.pipe_deadlock_free,
+           ParallelSchedule.pipe_terminates_fair,
+           ParallelSchedule.pipe_ordered_publication_sound,
+           ParallelSchedule.split2T_pipelined_eq_barrier⟩
+
+/-- Direct kernel-checked evaluation (`decide +kernel`, without rewriting through `eq_rfc1952`)
+    of `decodeStreamCompositional` across `.w3M3aTokenRing`, `.w5HighThread6A`, and
+    `.w5SplitDirect2T` on:
+    - the 3-member stored (`00`) + fixed (`01`) + dynamic+`FHCRC` (`10`) vector,
+    - `MultiMemberPlan.embeddedFakeHeaderMember ++ vectorMember1` (real embedded fake header),
+    - corrupted `FHCRC` (`vectorMember3.set 10 145`) returning `none`. -/
+theorem compositional_vectors_kernel :
+    decodeStreamCompositional .w3M3aTokenRing 4 16
+      (vectorMember1 ++ vectorMember2 ++ vectorMember3) =
+      some (vectorPayload1 ++ vectorPayload2 ++ vectorPayload3) ∧
+    decodeStreamCompositional .w5HighThread6A 4 16
+      (vectorMember1 ++ vectorMember2 ++ vectorMember3) =
+      some (vectorPayload1 ++ vectorPayload2 ++ vectorPayload3) ∧
+    decodeStreamCompositional .w5SplitDirect2T 4 16
+      (vectorMember1 ++ vectorMember2 ++ vectorMember3) =
+      some (vectorPayload1 ++ vectorPayload2 ++ vectorPayload3) ∧
+    decodeStreamCompositional .w3M3aTokenRing 4 16
+      (MultiMemberPlan.embeddedFakeHeaderMember ++ vectorMember1) =
+      some (vectorMember1 ++ vectorPayload1) ∧
+    decodeStreamCompositional .w5HighThread6A 4 16
+      (MultiMemberPlan.embeddedFakeHeaderMember ++ vectorMember1) =
+      some (vectorMember1 ++ vectorPayload1) ∧
+    decodeStreamCompositional .w3M3aTokenRing 4 16
+      (vectorMember3.set 10 145) = none := by
   decide +kernel
 
 end Upigz.EndToEnd
