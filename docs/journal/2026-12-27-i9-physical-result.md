@@ -2,7 +2,8 @@
 
 **VALID, and PASS on all five measurements.** `m3a_lin_composed` is faster than
 `m0_branchless_composed` in every Wikidata cell, in both layouts. It is also more variable than the
-control in 9 of 48 cells. One attempt, run once.
+control in 9 of 48 cells. Two faults outside the timing limit its adoption (last section). One
+attempt, run once.
 
 - **Registration:** `docs/journal/2026-12-27-i9-physical-registration.md` at
   `93cec9df852d993d9d2fed4f11ed6aa7dd4ab34f` (#30), frozen and reviewed before any of its data.
@@ -149,3 +150,36 @@ and the A/A intervals.
 - **The control is M0, not the strongest decoder known.** In the overnight run M1 streamed `wd-64`
   faster than M3a, by 6% at 10 threads and 26% at 20. M1 was not in this run. A later comparison
   should include it there.
+
+## Limits on adoption (added after the verdict, 27 December)
+
+The independent review of W6 found two faults and said M3a shares them. Both are confirmed on the
+frozen candidate at `93cec9df`, through the benchmark's own timed program. **Neither changes the
+timing verdict:** every timed file is one valid member, and every output was checked. Nothing in the
+candidate was changed. Both must be mended, or accepted by name, before M3a is adopted.
+
+**1. It accepts invalid files that gzip refuses.** If a dynamic block's literal/length or distance code
+is incomplete, gzip and zlib refuse the file. M3a decodes it, at 1, 2, 3, 4 and 8 threads, for a first
+decode and for streaming. So does M0. The files' CRC-32 and ISIZE fit what a lenient decoder produces,
+so those checks don't catch it.
+
+**2. It is extremely slow on files of many small members,** such as BGZF. The output is right. On the
+research host (4 vCPUs, indicative only), 4 threads, 1 MiB chunks, 65,280-byte members of `wd-64`:
+
+| file | M3a streaming | M3a first decode | M0 streaming | `gzip -dc` |
+|---|---:|---:|---:|---:|
+| 64 members, 0.7 MB | 0.028 s | 0.010 s | 0.021 s | |
+| 128 members, 1.2 MB | 0.18 s | 0.12 s | 0.14 s | |
+| 256 members, 2.5 MB | 5.4 s | 5.2 s | 5.3 s | 0.11 s |
+| 1,027 members, 10.8 MB | **71 s** | **72 s** | 76 s | 0.41 s |
+| the same text as one member, 10.2 MB | 0.049 s | | | |
+
+- **Cause:** the search for the next block refuses a block marked as the last of its member
+  (`header_ok`, `src/fast_bce.rs`). In these files every block is the last, so each member's search
+  runs on through the rest of the file.
+- **Check of the cause:** the same text with two blocks in each member takes 0.26 s at 256 members and
+  1.2 s at 1,027. That is in proportion to size, though still slower than gzip.
+- **Coverage:** PERFORMANCE-POLICY §2 lists BGZF and 1 MiB members as secondary corpora. This
+  registration measured neither, so its PASS says nothing about files of many members.
+
+`2026-12-27-i9-physical-result/limits.py` writes the test files.
