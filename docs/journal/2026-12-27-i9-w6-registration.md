@@ -156,8 +156,8 @@ re-run for that.
   So a `stream` PASS will come with memory to weigh.
 - **What is expected.** The guard is likely to fail, and `stored` then to be HELD: in fresh output the
   finder and the strict check add 2.2% to the instructions on `wd-64`, 4.0% on `heldout-docs`, 4.5% on
-  `binary` and 1.0% on `source`. Streaming on `wd-64` at 4 threads was level with M3a on the VM. The guard's 14 cells take
-  under an hour. They are kept because Louis asked for the stored-block gain to be qualified, and without
+  `binary` and 1.0% on `source`. Streaming on `wd-64` at 4 threads was level with M3a on the VM. The
+  guard's 14 cells take under an hour. They are kept because Louis asked for the stored-block gain to be qualified, and without
   them it can't be.
 - **Why cheaper evidence won't do:** W6 has instruction counts and timings from cloud VMs with 4 CPUs.
   Its mechanisms are about wakeups among 10 and 20 threads and a 256 KiB cache.
@@ -181,7 +181,8 @@ takes one job at a time. If W6 passes `stream`, W5's `high` route has been beate
 - All eight corpora decode to their pinned SHA-256 at 4, 10 and 20 threads, in both modes and both layouts.
 - `tests/parity.rs` compares it with an independent decoder (miniz_oxide, with the CRC-32 and ISIZE
   checked) at 1, 2, 3, 4, 10 and 20 threads: whole files, cut files, wrong CRC and ISIZE, damaged blocks, bytes
-  after the end, incomplete codes, random damage, and sinks that fail. CI runs it in both layouts, and with overflow checks.
+  after the end, incomplete codes, random damage, and sinks that fail. CI runs it in both
+  layouts, and with overflow checks.
 - **The text of an error can differ.** Of 5,900 comparisons on damaged files, about 0.6% name another
   fault than M3a or W5 does. All are refused.
 
