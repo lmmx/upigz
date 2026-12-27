@@ -95,10 +95,17 @@ for VARIANT in default jcc32; do
     run_perf "w3_m3a_fresh_t10_${VARIANT}" "${!W3_VAR}" cg fresh m3a_lin_composed "$WD64" 1048576 10
   fi
   if [[ -n "${!W5_VAR:-}" && -x "${!W5_VAR}" ]]; then
+    # Control: strongest matched W3 1T direct baseline inside cc8d2643
+    run_perf "w3_fast_bce_direct_stream_t1_${VARIANT}" "${!W5_VAR}" cg stream w3_fast_bce_direct "$WD64" 1048576 1
+    # Selected W5 dispatch paths (t=1 direct_1t, t=2 split_direct_2t, t>=4 highthread)
     for T in 1 2 4 6 7 10 20; do
       run_perf "w5_cand_stream_t${T}_${VARIANT}" "${!W5_VAR}" cg stream w5_candidate "$WD64" 1048576 "$T"
     done
+    run_perf "w5_cand_fresh_t1_${VARIANT}" "${!W5_VAR}" cg fresh w5_candidate "$WD64" 1048576 1
+    run_perf "w5_cand_fresh_t2_${VARIANT}" "${!W5_VAR}" cg fresh w5_candidate "$WD64" 1048576 2
+    # Selected fresh t=10 retains W3 m3a_lin_composed; explicit ablation measures w5_highthread fresh
     run_perf "w5_cand_fresh_t10_${VARIANT}" "${!W5_VAR}" cg fresh w5_candidate "$WD64" 1048576 10
+    run_perf "w5_ht_fresh_ablation_t10_${VARIANT}" "${!W5_VAR}" cg fresh w5_highthread "$WD64" 1048576 10
   fi
 done
 

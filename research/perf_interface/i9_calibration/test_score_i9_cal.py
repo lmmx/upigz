@@ -88,6 +88,12 @@ class ScoreI9CalTests(unittest.TestCase):
             res = score_bundle(b, frozen_path)
             self.assertEqual(res["status"], "SCORED")
             self.assertTrue(res["band_checks"]["w5_cand_stream_t10"]["in_band"])
+            if frozen.get("schema") == "upigz-i9-cal-frozen-predictions-v2":
+                by_c = {c["cell"]: c for c in frozen["cells"]}
+                self.assertEqual(by_c["w5_cand_fresh_t10"]["actual_resolved_path"], "w3/m3a_lin_composed")
+                self.assertEqual(by_c["w5_cand_fresh_t10"]["dispatch_role"], "selected")
+                self.assertEqual(by_c["w5_ht_fresh_ablation_t10"]["dispatch_role"], "ablation")
+                self.assertEqual(res["band_checks"]["w5_cand_stream_t10"]["dispatch_role"], "selected")
             self.assertIsNotNone(res["dram_exposed_estimate"])
             self.assertGreater(res["dram_exposed_estimate"]["exposed_fraction"], 0.0)
 

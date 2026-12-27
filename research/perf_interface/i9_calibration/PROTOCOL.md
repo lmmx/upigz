@@ -1,21 +1,28 @@
 # Preregistered Minimal i9-10900K Calibration Protocol
 
 > **STATUS: PREPARED ONLY — NOT DISPATCHED, NOT QUEUED, NOT TAGGED.**
-> **DO NOT RUN OR QUEUE WHILE FROZEN W3 QUALIFICATION (PR `#24`, `ce34024c`) IS PENDING OR ACTIVE.**
+> **DO NOT RUN OR QUEUE WHILE FROZEN W3 QUALIFICATION (PR `#24`, commits `ce34024c` / `e08462a3`) IS PENDING OR ACTIVE.**
 > This directory is **not** wired into `Justfile` or `bench/workstation-queue.txt`.
 
 ## Purpose
 
 The CFAR performance interface (`research/perf_interface/`) validates cache simulation accuracy
-(Check A: ≤0.14% D1, ≤0.02% 20M LL), semantic distillate footprint (Check B: −2.7% to −2.9% on
-`w5_direct_1t` ring), and instrumentation distortion (Check C: ≤1.06% `Ir`) on the 4-vCPU cloud VM.
-It **cannot** identify seven physical hardware parameters of the target **Intel Core i9-10900K
-(Comet Lake-S, 10C/20T, DDR4-3200 dual-channel)** workstation from a cloud VM, Cachegrind, or
-`llvm-mca-18` alone.
+(Check A: ≤0.14% D1, ≤0.06% 20M LL), semantic distillate footprint (Check B: −1.64% to −2.85% on
+W5 direct/HT pools, +5.82% to +7.14% on W3 M3a pools and `master` `fast_u8`), and instrumentation
+distortion (Check C: ≤0.65% `Ir`, ≤0.15% `D1`, ≤0.55% `LL`) on the 4-vCPU cloud VM.
 
-This single `< 10 minute` unattended run (`run_i9_cal.sh`) measures exactly those seven parameters
-in paired `default` and `jcc32` (`-C llvm-args=-x86-branches-within-32B-boundaries`) builds,
-after `mibz2/research/distillate/i9/README.md`.
+## What `832366c2` Already Observed vs What Remains Unmeasured
+
+The overnight W3 physical i9-10900K receipt (`832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba`,
+`i9-qual-overnight/20261227T013206Z.tar.gz`) already measured **W3 `m3a_lin_composed`** (`Track B VALID_PASS`, `Track A VALID_PASS`, M3a variability persists in 8/48 cells):
+- **Clock:** `ghz ≈ 4.89–4.90 GHz` all-core (`d1-*.perf`).
+- **Drop cost:** `calloc_4k` physical `drop_ns_b = 0.049–0.060 ns/B`; `madv_hugepage` physical `drop_ns_b = 0.0016–0.0019 ns/B` (~30× lower than 4 KiB).
+- **W3 `d1` aggregate IPC & tail:** `d1-default-10-stream` `IPC = 1.37` (vs `2.264` `llvm-mca` prior), `d1-default-20-stream` `IPC = 0.82` with `ctxsw` jumping `99k → 237k` and `cache-misses` `9.06B → 10.86B`.
+
+**Still unmeasured on physical i9-10900K (target of this `< 10 minute` run):**
+- **All W5 `cc8d2643` paths** (`w5_direct_1t`, `w5_split_direct_2t`, `w5_highthread`, `w5_candidate`, `w3_fast_bce_direct`).
+- **Isolated `perf` counters per decode** (`d1-*.perf` in `832366c2` were cumulative across each `d1` command invocation).
+- **The 7 micro-probes below** (idle/loaded L3 curve, coherence ping-pong, isolated `alloc_drop`, `default` vs `jcc32` alignment pairs, and `t=6` vs `t=7` `dram_exposed`).
 
 ## The 7 Unidentified Hardware Parameters
 
@@ -23,11 +30,30 @@ after `mibz2/research/distillate/i9/README.md`.
 |---|---|---|---|---|
 | 1 | `dram_exposed_upigz` | True-LRU spill counts transfer, hardware prefetcher hiding does not | `0.131` (mibz2 Open 6–7T) to `1.0` (unhidden worst case) | `perf stat` LLC miss vs cycle delta across `t ∈ {1, 6, 7, 10}` warm pool |
 | 2 | `l3_latency_vs_request_rate` | Ring-bus queueing curve depends on physical L3 slices & total request rate (not core count alone) | `11.0–24.6 ns` (`k=1..10`, mibz2 pointer-chase probe) | `probe_l3_k{1,2,4,6,8,10}.tsv` + 8-lane loaders (`loader_k*.tsv`) + `perf` `LLC.REFERENCE` |
-| 3 | `per_stage_core_cycles_ipc_badspec` | `llvm-mca` misses front-end µop-cache/JCC/move-elim & Callgrind mispredict error | `Skylake dispatch=4` core projector + Callgrind branch sim | `perf stat` (`cycles`, `instructions`, `branches`, `branch-misses`) for `master`, W3, W5 (`default` + `jcc32`) |
+| 3 | `per_stage_core_cycles_ipc_badspec` | `llvm-mca` misses front-end µop-cache/JCC/move-elim & Callgrind mispredict error (`832366c2` saw `IPC=1.37` on W3 `d1-default-10-stream` vs `2.264` MCA prior) | `Skylake dispatch=4` core projector + Callgrind branch sim | `perf stat` (`cycles`, `instructions`, `branches`, `branch-misses`) for `master`, W3, W5 (`default` + `jcc32`) |
 | 4 | `coherence_handoff_ns_per_line` | VM hypervisor scheduling inflates cross-core latency (`107.7 ns` on cloud VM) | `40 ns` (`196 cyc` @ 4.9 GHz, provisional) | `coherence_pingpong` in `probe_idle.tsv` |
-| 5 | `pf_4k_lock_ns(t)` & `madv_hugepage` tail | `mmap_lock` / zone-lock scaling depends on physical core count & kernel | `100 / 300 / 600 ns` per 4 KiB fault (`opt/mid/pess`) | `alloc_drop` (`t ∈ {1, 2, 4, 10}`) + `fresh_t10` `perf stat` |
-| 6 | `munmap_ns_per_byte(t)` | TLB shootdown scales with physical active cores | `0.035–0.045 ns/B` (provisional) | `alloc_drop` `drop_ns_b` (`t ∈ {1, 2, 4, 10}`) |
-| 7 | `freq_ghz(t)` & `smt_factor(20)` | Thermal/all-core turbo curve & Comet Lake HT gain on upigz loops | `5.2 GHz` (1T) / `4.9 GHz` (all-core), SMT `1.22×` | `ghz` in `probe_idle.tsv` + `cycles / wall` at `t ∈ {1, 10, 20}` |
+| 5 | `pf_4k_lock_ns(t)` & `madv_hugepage` tail | `mmap_lock` / zone-lock scaling depends on physical core count & kernel (`832366c2` fresh `t=10/20` beat CP4's `300 ns/4K` ceiling) | `100 / 300 / 600 ns` per 4 KiB fault (`opt/mid/pess`) | `alloc_drop` (`t ∈ {1, 2, 4, 10}`) + `fresh_t10` `perf stat` |
+| 6 | `munmap_ns_per_byte(t)` | TLB shootdown scales with physical active cores (`832366c2` observed `0.049–0.060 ns/B` 4K, `0.0016–0.0019 ns/B` THP) | `0.025 / 0.045 / 0.070 ns/B` (provisional) | `alloc_drop` `drop_ns_b` (`t ∈ {1, 2, 4, 10}`) |
+| 7 | `freq_ghz(t)` & `smt_factor(20)` | Thermal/all-core turbo curve & Comet Lake HT gain on upigz loops (`832366c2` saw `4.89 GHz` all-core & `t=10→20` stream collapse) | `5.2 GHz` (1T) / `4.9 GHz` (all-core), SMT `1.22×` | `ghz` in `probe_idle.tsv` + `cycles / wall` at `t ∈ {1, 10, 20}` |
+
+## Exact `cc8d2643` Selected-Path & Ablation Mapping (`wd-64`, `cb=1 MiB`)
+
+Every cell in `run_i9_cal.sh` and `predictions_frozen.json` (`upigz-i9-cal-frozen-predictions-v2`)
+carries an explicit `dispatch_role` and `actual_resolved_path`:
+
+| Cell label | CLI arm | `mode` / `t` | `actual_resolved_path` (`cc8d2643`) | `dispatch_role` |
+|---|---|---|---|---|
+| `master_fast_u8_t1` | `zcat` | `stream` / `1` | `master/fast_u8` | `control` |
+| `w3_fast_bce_direct_stream_t1` | `w3_fast_bce_direct` | `stream` / `1` | `w3/w3_fast_bce_direct` | `control` |
+| `w3_m3a_stream_t{1,4,6,7,10,20}` | `m3a_lin_composed` | `stream` / `1..20` | `w3/m3a_lin_composed` | `control` |
+| `w3_m3a_fresh_t10` | `m3a_lin_composed` | `fresh` / `10` | `w3/m3a_lin_composed` | `control` |
+| `w5_cand_stream_t1` | `w5_candidate` | `stream` / `1` | `w5/direct_1t` | `selected` |
+| `w5_cand_stream_t2` | `w5_candidate` | `stream` / `2` | `w5/split_direct_2t` | `selected` |
+| `w5_cand_stream_t{4,6,7,10,20}` | `w5_candidate` | `stream` / `4..20` | `w5/highthread` | `selected` |
+| `w5_cand_fresh_t1` | `w5_candidate` | `fresh` / `1` | `w5/direct_1t` | `selected` |
+| `w5_cand_fresh_t2` | `w5_candidate` | `fresh` / `2` | `w5/split_direct_2t` | `selected` |
+| `w5_cand_fresh_t10` | `w5_candidate` | `fresh` / `10` | **`w3/m3a_lin_composed`** (retained W3) | `selected` |
+| `w5_ht_fresh_ablation_t10` | `w5_highthread` | `fresh` / `10` | `w5/highthread` | **`ablation`** |
 
 ## Pre-registered Rules (Frozen Before Data)
 
@@ -38,9 +64,11 @@ after `mibz2/research/distillate/i9/README.md`.
    cell where `|cycles(jcc32)/cycles(default) - 1| > 0.085` is flagged as alignment-sensitive by
    `score_i9_cal.py` and excluded from tight parameter point-fitting.
 3. **No refit of W3 qualification gate:** Outputs update only the CFAR interface's `CritParams` and
-   `Machine::i9_10900k()` calibration file; they never retroactively modify PR `#24`'s frozen rule.
+   `Machine::i9_10900k()` calibration file; they never retroactively modify PR `#24`'s frozen rule
+   (`ce34024c` / `e08462a3`).
 4. **Frozen predictions:** `predictions_frozen.json` and `predictions_frozen.tsv` contain the
-   pre-data `[low, central, high]` forecasts generated by `reconcile_w3_w5.py`.
+   pre-data `[low, central, high]` forecasts generated by `reconcile_w3_w5.py` with **NO refit on
+   `832366c2`**.
 5. **Single tarball back:** Ends with `bash bench/bundle.sh "$DIR"`. Scored via:
    ```bash
    python3 research/perf_interface/i9_calibration/score_i9_cal.py <EXTRACTED_BUNDLE_DIR>
@@ -48,8 +76,8 @@ after `mibz2/research/distillate/i9/README.md`.
 
 ## Relationship to Existing Frozen Work
 
-- **Does NOT touch:** `master`, PR `#24` (`claude/project-thread-ic1szz`),
+- **Does NOT touch:** `master`, PR `#24` (frozen commits `ce34024c` / `e08462a3`),
   `research/i9-qualification-ready`, `bench/workstation-queue.txt`, `Justfile`, or any
   `ready/*` tag.
-- **When to consider dispatching:** Only *after* the frozen W3 qualification run finishes and Louis
-  approves a `< 10 min` i9 slot.
+- **When to consider dispatching:** Only after Louis approves a `< 10 min` i9 slot following review
+  of the `832366c2` overnight W3 receipt and the W5 `cc8d2643` reconciliation.

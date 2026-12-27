@@ -1,17 +1,21 @@
-cell	corpus	impl	arm	mode	threads	gbs_call_low	gbs_call_central	gbs_call_high	gbs_drop_low	gbs_drop_central	gbs_drop_high	ipc_skl	w_eff	status
-master_fast_u8_t1	wd-64	master	fast_u8	stream	1	1.332	1.721	2.115	1.332	1.721	2.115	1.448	1.0	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w3_m3a_stream_t1	wd-64	w3	m3a_lin_composed	stream	1	1.343	1.815	2.313	1.343	1.815	2.313	2.264	1.0	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w3_m3a_stream_t4	wd-64	w3	m3a_lin_composed	stream	4	3.287	5.487	7.531	3.287	5.487	7.531	2.264	3.556	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w3_m3a_stream_t6	wd-64	w3	m3a_lin_composed	stream	6	4.306	7.172	9.829	4.306	7.172	9.829	2.264	4.677	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w3_m3a_stream_t7	wd-64	w3	m3a_lin_composed	stream	7	4.81	8.002	10.955	4.81	8.002	10.955	2.264	5.238	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w3_m3a_stream_t10	wd-64	w3	m3a_lin_composed	stream	10	5.293	8.777	11.987	5.293	8.777	11.987	2.264	5.801	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w3_m3a_stream_t20	wd-64	w3	m3a_lin_composed	stream	20	5.204	8.553	11.608	5.204	8.553	11.608	2.264	5.801	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w3_m3a_fresh_t10	wd-64	w3	m3a_lin_composed	fresh	10	2.372	4.008	6.053	2.01	3.396	5.317	2.264	6.016	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w5_cand_stream_t1	wd-64	w5	direct_1t	stream	1	2.683	3.169	3.652	2.683	3.169	3.652	2.488	1.0	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w5_cand_stream_t2	wd-64	w5	split_direct_2t	stream	2	1.813	3.064	4.47	1.813	3.064	4.47	3.5	1.271	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w5_cand_stream_t4	wd-64	w5	highthread	stream	4	3.806	7.047	10.51	3.806	7.047	10.51	3.5	3.481	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w5_cand_stream_t6	wd-64	w5	highthread	stream	6	5.165	9.529	14.17	5.165	9.529	14.17	3.5	4.748	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w5_cand_stream_t7	wd-64	w5	highthread	stream	7	5.835	10.742	15.942	5.835	10.742	15.942	3.5	5.381	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w5_cand_stream_t10	wd-64	w5	highthread	stream	10	6.473	11.853	17.509	6.473	11.853	17.509	3.5	6.016	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w5_cand_stream_t20	wd-64	w5	highthread	stream	20	6.34	11.448	16.711	6.34	11.448	16.711	3.5	6.016	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
-w5_cand_fresh_t10	wd-64	w5	highthread	fresh	10	2.54	4.467	7.053	2.129	3.719	6.073	3.5	6.016	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K
+cell	dispatch_role	actual_resolved_path	corpus	mode	threads	gbs_call_low	gbs_call_central	gbs_call_high	gbs_drop_low	gbs_drop_central	gbs_drop_high	ipc_skl	w_eff	status
+master_fast_u8_t1	control	master/fast_u8	wd-64	stream	1	0.678	0.833	0.986	0.678	0.833	0.986	1.448	1.0	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w3_fast_bce_direct_stream_t1	control	w3/w3_fast_bce_direct	wd-64	stream	1	1.119	1.389	1.656	1.119	1.389	1.656	2.264	1.0	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w3_m3a_stream_t1	control	w3/m3a_lin_composed	wd-64	stream	1	0.656	0.787	0.916	0.656	0.787	0.916	2.264	1.0	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w3_m3a_stream_t4	control	w3/m3a_lin_composed	wd-64	stream	4	1.882	2.576	3.116	1.882	2.576	3.116	2.264	3.663	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w3_m3a_stream_t6	control	w3/m3a_lin_composed	wd-64	stream	6	2.417	3.306	3.997	2.417	3.306	3.997	2.264	4.719	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w3_m3a_stream_t7	control	w3/m3a_lin_composed	wd-64	stream	7	2.683	3.667	4.433	2.683	3.667	4.433	2.264	5.247	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w3_m3a_stream_t10	control	w3/m3a_lin_composed	wd-64	stream	10	3.238	4.42	5.339	3.238	4.42	5.339	2.264	6.371	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w3_m3a_stream_t20	control	w3/m3a_lin_composed	wd-64	stream	20	3.189	4.337	5.228	3.189	4.337	5.228	2.264	6.371	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w3_m3a_fresh_t10	control	w3/m3a_lin_composed	wd-64	fresh	10	1.838	2.746	3.683	1.613	2.444	3.397	2.264	6.371	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w5_cand_stream_t1	selected	w5/direct_1t	wd-64	stream	1	1.77	1.981	2.205	1.77	1.981	2.205	2.403	1.0	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w5_cand_stream_t2	selected	w5/split_direct_2t	wd-64	stream	2	1.647	2.475	3.239	1.647	2.475	3.239	3.5	1.272	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w5_cand_stream_t4	selected	w5/highthread	wd-64	stream	4	2.543	3.752	4.731	2.543	3.752	4.731	3.5	3.52	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w5_cand_stream_t6	selected	w5/highthread	wd-64	stream	6	3.317	4.886	6.157	3.317	4.886	6.157	3.5	4.609	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w5_cand_stream_t7	selected	w5/highthread	wd-64	stream	7	3.7	5.446	6.86	3.7	5.446	6.86	3.5	5.154	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w5_cand_stream_t10	selected	w5/highthread	wd-64	stream	10	4.582	6.725	8.457	4.582	6.725	8.457	3.5	6.431	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w5_cand_stream_t20	selected	w5/highthread	wd-64	stream	20	4.497	6.558	8.216	4.497	6.558	8.216	3.5	6.431	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w5_cand_fresh_t1	selected	w5/direct_1t	wd-64	fresh	1	0.635	1.033	1.587	0.606	0.987	1.532	2.403	1.0	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w5_cand_fresh_t2	selected	w5/split_direct_2t	wd-64	fresh	2	0.912	1.588	2.545	0.853	1.482	2.405	3.5	1.44	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w5_cand_fresh_t10	selected	w3/m3a_lin_composed	wd-64	fresh	10	1.838	2.746	3.683	1.613	2.444	3.397	2.264	6.371	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)
+w5_ht_fresh_ablation_t10	ablation	w5/highthread	wd-64	fresh	10	2.096	3.343	4.759	1.808	2.906	4.291	3.5	6.431	PROVISIONAL — UNVALIDATED ON PHYSICAL i9-10900K (NO REFIT ON 832366c2)

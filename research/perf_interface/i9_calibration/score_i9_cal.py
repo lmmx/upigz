@@ -143,6 +143,8 @@ def score_bundle(bundle_dir: Path, frozen_path: Path) -> dict:
         if obs_gbs is not None and lo is not None and hi is not None:
             in_band = bool(lo <= obs_gbs <= hi)
         band_checks[base] = {
+            "dispatch_role": fc.get("dispatch_role"),
+            "actual_resolved_path": fc.get("actual_resolved_path"),
             "obs_ipc": round(obs_ipc, 4) if obs_ipc is not None else None,
             "prior_ipc_skylake": fc.get("ipc_prior_skylake"),
             "obs_gbs_implied": round(obs_gbs, 3) if obs_gbs is not None else None,
