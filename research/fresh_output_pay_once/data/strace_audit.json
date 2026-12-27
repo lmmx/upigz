@@ -1,0 +1,170 @@
+[
+  {
+    "label": "wd-64_w3_m3a_t4",
+    "arm": "w3_m3a_lin_composed",
+    "mode": "fresh",
+    "threads": 4,
+    "chunk_bytes": 1048576,
+    "out_bytes": 67098931,
+    "syscalls": {
+      "mmap_anon": 18,
+      "mmap_anon_bytes": 360218000,
+      "munmap": 14,
+      "munmap_bytes": 169011616,
+      "mremap": 1,
+      "mremap_old_bytes": 10153984,
+      "mremap_new_bytes": 20307968,
+      "mremap_moved": 1,
+      "madvise": 12,
+      "madvise_bytes": 24920064,
+      "brk": 21
+    }
+  },
+  {
+    "label": "wd-64_w3_m3a_q256k_t4",
+    "arm": "w3_m3a_lin_composed",
+    "mode": "fresh",
+    "threads": 4,
+    "chunk_bytes": 262144,
+    "out_bytes": 67098931,
+    "syscalls": {
+      "mmap_anon": 20,
+      "mmap_anon_bytes": 496545168,
+      "munmap": 10,
+      "munmap_bytes": 202516896,
+      "mremap": 1,
+      "mremap_old_bytes": 10153984,
+      "mremap_new_bytes": 20307968,
+      "mremap_moved": 1,
+      "madvise": 12,
+      "madvise_bytes": 24920064,
+      "brk": 47
+    }
+  },
+  {
+    "label": "wd-64_w3_m1_t4",
+    "arm": "w3_m1_lin_composed",
+    "mode": "fresh",
+    "threads": 4,
+    "chunk_bytes": 1048576,
+    "out_bytes": 67098931,
+    "syscalls": {
+      "mmap_anon": 21,
+      "mmap_anon_bytes": 429440400,
+      "munmap": 14,
+      "munmap_bytes": 225634720,
+      "mremap": 1,
+      "mremap_old_bytes": 10153984,
+      "mremap_new_bytes": 20307968,
+      "mremap_moved": 1,
+      "madvise": 12,
+      "madvise_bytes": 24920064,
+      "brk": 7
+    }
+  },
+  {
+    "label": "wd-64_w5_split2t_t2",
+    "arm": "w5_split_direct_2t",
+    "mode": "fresh",
+    "threads": 2,
+    "chunk_bytes": 1048576,
+    "out_bytes": 67098931,
+    "syscalls": {
+      "mmap_anon": 11,
+      "mmap_anon_bytes": 223837584,
+      "munmap": 8,
+      "munmap_bytes": 164743584,
+      "mremap": 1,
+      "mremap_old_bytes": 10153984,
+      "mremap_new_bytes": 20307968,
+      "mremap_moved": 1,
+      "madvise": 2,
+      "madvise_bytes": 4153344,
+      "brk": 13
+    }
+  },
+  {
+    "label": "wd-64_w5_direct1t_t1",
+    "arm": "w5_direct_1t",
+    "mode": "fresh",
+    "threads": 1,
+    "chunk_bytes": 1048576,
+    "out_bytes": 67098931,
+    "syscalls": {
+      "mmap_anon": 7,
+      "mmap_anon_bytes": 87494032,
+      "munmap": 4,
+      "munmap_bytes": 97610144,
+      "mremap": 1,
+      "mremap_old_bytes": 10153984,
+      "mremap_new_bytes": 20307968,
+      "mremap_moved": 1,
+      "madvise": 0,
+      "madvise_bytes": 0,
+      "brk": 3
+    }
+  },
+  {
+    "label": "wd-256_w3_m3a_t4",
+    "arm": "w3_m3a_lin_composed",
+    "mode": "fresh",
+    "threads": 4,
+    "chunk_bytes": 1048576,
+    "out_bytes": 268385295,
+    "syscalls": {
+      "mmap_anon": 71,
+      "mmap_anon_bytes": 364830096,
+      "munmap": 89,
+      "munmap_bytes": 571079072,
+      "mremap": 124,
+      "mremap_old_bytes": 81362944,
+      "mremap_new_bytes": 162222080,
+      "mremap_moved": 109,
+      "madvise": 20,
+      "madvise_bytes": 25427968,
+      "brk": 24
+    }
+  },
+  {
+    "label": "mm-lead2b-wd64_w3_m3a_t4",
+    "arm": "w3_m3a_lin_composed",
+    "mode": "fresh",
+    "threads": 4,
+    "chunk_bytes": 1048576,
+    "out_bytes": 67098933,
+    "syscalls": {
+      "mmap_anon": 25,
+      "mmap_anon_bytes": 429489552,
+      "munmap": 17,
+      "munmap_bytes": 299047328,
+      "mremap": 1,
+      "mremap_old_bytes": 10153984,
+      "mremap_new_bytes": 20307968,
+      "mremap_moved": 1,
+      "madvise": 20,
+      "madvise_bytes": 41533440,
+      "brk": 21
+    }
+  },
+  {
+    "label": "mm-10x-wd_w3_m3a_t4",
+    "arm": "w3_m3a_lin_composed",
+    "mode": "fresh",
+    "threads": 4,
+    "chunk_bytes": 1048576,
+    "out_bytes": 67098931,
+    "syscalls": {
+      "mmap_anon": 68,
+      "mmap_anon_bytes": 376429968,
+      "munmap": 49,
+      "munmap_bytes": 165382560,
+      "mremap": 6,
+      "mremap_old_bytes": 218218496,
+      "mremap_new_bytes": 261963776,
+      "mremap_moved": 1,
+      "madvise": 66,
+      "madvise_bytes": 137060352,
+      "brk": 22
+    }
+  }
+]
