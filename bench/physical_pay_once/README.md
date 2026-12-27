@@ -21,3 +21,36 @@ Only `DRY=1` runs are permitted until W6 readback completes and the owner approv
 
 Multi-member corpora (`mm-lead2b-wd64.gz`, `mm-10x-wd.gz`, `mm-bgzf-64k.gz`) are built
 deterministically from the pinned `wd-64.json.gz` by `bench/pay_once_corpus.py`.
+
+## Rehearse the full plan offline
+
+Use the two release children from the draft recipe's `build/` directory and the checked
+corpus cache. Choose a new output directory. From the repository root, run
+
+```sh
+python3 -I bench/physical_pay_once/rehearse.py --bin "$BUILD" \
+    --corpora target/i9-qual/corpus --out target/pay-once-synthetic
+```
+
+This rechecks compressed and decoded bytes, disassembles both children, and launches
+all 132 cell/arm combinations in SHA mode. Only these exactness checks run real
+decoders. Up to three checks run concurrently. The script then writes a deterministic
+24,048-row fixture, calls the scorer CLI and checks the JSON, Markdown and outcome.
+The fixture deliberately makes the two-thread API faster and its drop-inclusive time
+slower. Five multi-member rows trigger the peak memory warning. Every batch identifies
+the host as `SYNTHETIC` and the report says `NOT EVIDENCE`.
+
+The scorer accepts only the registered plan and its exact dry projection. Keep
+`builds.json`, `layout.json`, `complete.txt` and the three JSONL files with the plan.
+A stopped, incomplete or invalid run exits nonzero. The short VM run permits null
+clock readings. The full grid requires positive before and after readings. Memory and
+fault ratios compare the median candidate and control in both layouts. Drop cost uses
+median milliseconds converted to ns per decoded byte. Neither diagnostic votes on time.
+
+To regenerate just the fixture and reports from the archived 132 preflight records
+without binaries, a corpus cache or a benchmark run, use a fresh output path.
+
+```sh
+python3 -I bench/physical_pay_once/rehearse.py \
+    --replay docs/reviews/pay-once-87acb042 --out target/pay-once-replay
+```

@@ -20,9 +20,10 @@ bench-i9-pay-once DRY="":
       echo "bench-i9-pay-once: OUTCOME: $outcome"
       find "$W" -type f -size +45M -exec gzip {} +
       bash bench/bundle.sh "$W"
+      [ "$status" -eq 0 ] || exit "$status"
       case "$outcome" in
         "VALID: "*|"DRY: "*) exit 0 ;;
-        *) [ "$status" -ne 0 ] && exit "$status"; exit 1 ;;
+        *) exit 1 ;;
       esac
     }
     trap finish EXIT
@@ -33,7 +34,7 @@ bench-i9-pay-once DRY="":
       [ "$s" -gt 0 ] || fail "the $budget s budget ran out before: $what"
       timeout "$s" "$@" || { [ $? = 124 ] && fail "the $budget s budget ran out during: $what"; fail "$what failed"; }
     }
-    dry="{{DRY}}"
+    dry={{quote(DRY)}}
     case "$dry" in "") flags=() ;; 1) flags=(--dry) ;; *) fail "DRY is 1 or nothing, not $dry" ;; esac
 
     # 1. Verify pinned candidate, control trees, toolchain, and machinery digest
@@ -86,6 +87,13 @@ bench-i9-pay-once DRY="":
       for f in 'target-cpu=x86-64-v3' '-C lto' 'codegen-units=1' 'opt-level=3'; do
         [[ $line == *"$f"* ]] || fail "the $x build was not compiled with $f (build-$x.txt)"
       done
+      if [ "$x" = J ]; then
+        for f in '-x86-align-branch-boundary=32' '-x86-align-branch=fused+jcc+jmp'; do
+          [[ $line == *"$f"* ]] || fail "missing J alignment flag $f"
+        done
+      else
+        [[ $line != *-x86-align-branch* ]] || fail "unexpected D alignment flags"
+      fi
       cp "$B/target-$x/release/child" "$W/build/$x"
     done
     prep "the machinery's own tests" python3 bench/physical/test_physical.py
@@ -101,7 +109,11 @@ bench-i9-pay-once DRY="":
     python3 -I bench/physical_pay_once/pay_once.py run "$W/run" --plan bench/physical_pay_once/plan.json --bin "$W/build" --corpora "$C" --seconds "$s" "${flags[@]}" \
       || { [ -s "$W/run/stopped.txt" ] && outcome=$(cat "$W/run/stopped.txt"); exit 1; }
     rm -r "$W/run/bin"
-    python3 -I bench/physical_pay_once/pay_once.py score "$W/run" || { outcome="INVALID (MACHINERY): the scorer failed; the run's files are kept"; exit 1; }
+    if ! python3 -I bench/physical_pay_once/pay_once.py score "$W/run"; then
+      outcome="INVALID (MACHINERY): the scorer failed"
+      if [ -s "$W/run/outcome.txt" ]; then outcome=$(cat "$W/run/outcome.txt"); fi
+      exit 1
+    fi
     outcome=$(cat "$W/run/outcome.txt")
     cat "$W/run/report.md"
     find "$W/run" -type f -size +45M -exec gzip {} +
