@@ -1,0 +1,3402 @@
+{
+ "pay_once_commit": "3eeefa0",
+ "pay_once_binary": "/home/antigravity/wt/ref-payonce/research/fresh_output_pay_once/target/release/upigz_fresh_pay_once",
+ "parity": {
+  "val2-pylib-10": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-pylib-10.tar.gz",
+     "threads": 1,
+     "out_bytes": 10967040,
+     "fnv": 596439932243448749,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-pylib-10.tar.gz",
+     "threads": 2,
+     "out_bytes": 10967040,
+     "fnv": 596439932243448749,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-pylib-10.tar.gz",
+     "threads": 4,
+     "out_bytes": 10967040,
+     "fnv": 596439932243448749,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 7,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "val2-docs-12": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-docs-12.tar.gz",
+     "threads": 1,
+     "out_bytes": 13137920,
+     "fnv": 4995397812737542783,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-docs-12.tar.gz",
+     "threads": 2,
+     "out_bytes": 13137920,
+     "fnv": 4995397812737542783,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-docs-12.tar.gz",
+     "threads": 4,
+     "out_bytes": 13137920,
+     "fnv": 4995397812737542783,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 8,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "val2-jsonl-16": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-jsonl-16.json.gz",
+     "threads": 1,
+     "out_bytes": 16777216,
+     "fnv": 15904830702322106585,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-jsonl-16.json.gz",
+     "threads": 2,
+     "out_bytes": 16777216,
+     "fnv": 15904830702322106585,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-jsonl-16.json.gz",
+     "threads": 4,
+     "out_bytes": 16777216,
+     "fnv": 15904830702322106585,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 11,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "val2-fast-l1-10": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-fast-l1-10.tar.gz",
+     "threads": 1,
+     "out_bytes": 10946560,
+     "fnv": 6755195623799847975,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-fast-l1-10.tar.gz",
+     "threads": 2,
+     "out_bytes": 10946560,
+     "fnv": 6755195623799847975,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-fast-l1-10.tar.gz",
+     "threads": 4,
+     "out_bytes": 10946560,
+     "fnv": 6755195623799847975,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 13,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "val2-dense-l9-10": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-dense-l9-10.json.gz",
+     "threads": 1,
+     "out_bytes": 14680064,
+     "fnv": 4299678806867790811,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-dense-l9-10.json.gz",
+     "threads": 2,
+     "out_bytes": 14680064,
+     "fnv": 4299678806867790811,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-dense-l9-10.json.gz",
+     "threads": 4,
+     "out_bytes": 14680064,
+     "fnv": 4299678806867790811,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 9,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "val2-stored-6": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-stored-6.gz",
+     "threads": 1,
+     "out_bytes": 6291456,
+     "fnv": 5973007696282124388,
+     "po_path": "pure_stored",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-stored-6.gz",
+     "threads": 2,
+     "out_bytes": 6291456,
+     "fnv": 5973007696282124388,
+     "po_path": "pure_stored",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-stored-6.gz",
+     "threads": 4,
+     "out_bytes": 6291456,
+     "fnv": 5973007696282124388,
+     "po_path": "pure_stored",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "val2-mixed-stored-dyn-6": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-mixed-stored-dyn-6.gz",
+     "threads": 1,
+     "out_bytes": 6291456,
+     "fnv": 9486932820081163855,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-mixed-stored-dyn-6.gz",
+     "threads": 2,
+     "out_bytes": 6291456,
+     "fnv": 9486932820081163855,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 2,
+     "fp_recoveries": 3,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-mixed-stored-dyn-6.gz",
+     "threads": 4,
+     "out_bytes": 6291456,
+     "fnv": 9486932820081163855,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "val2-multimember-large": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-multimember-large.gz",
+     "threads": 1,
+     "out_bytes": 8388626,
+     "fnv": 11187000703910140127,
+     "po_path": "shape1_peel_pay_once",
+     "members": 10,
+     "chunks_kept": 8,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-multimember-large.gz",
+     "threads": 2,
+     "out_bytes": 8388626,
+     "fnv": 11187000703910140127,
+     "po_path": "shape2_parallel_calloc",
+     "members": 10,
+     "chunks_kept": 8,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-multimember-large.gz",
+     "threads": 4,
+     "out_bytes": 8388626,
+     "fnv": 11187000703910140127,
+     "po_path": "shape2_parallel_calloc",
+     "members": 10,
+     "chunks_kept": 8,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "val2-short-bypass-1500k": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-short-bypass-1500k.tar.gz",
+     "threads": 1,
+     "out_bytes": 5115904,
+     "fnv": 8830950279034185617,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-short-bypass-1500k.tar.gz",
+     "threads": 2,
+     "out_bytes": 5115904,
+     "fnv": 8830950279034185617,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 3,
+     "fp_recoveries": 2,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-short-bypass-1500k.tar.gz",
+     "threads": 4,
+     "out_bytes": 5115904,
+     "fnv": 8830950279034185617,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 3,
+     "fp_recoveries": 3,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "val2-tiny-48k": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-tiny-48k.json.gz",
+     "threads": 1,
+     "out_bytes": 49152,
+     "fnv": 744300591272154008,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-tiny-48k.json.gz",
+     "threads": 2,
+     "out_bytes": 49152,
+     "fnv": 744300591272154008,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-tiny-48k.json.gz",
+     "threads": 4,
+     "out_bytes": 49152,
+     "fnv": 744300591272154008,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "val2-sub32k-16k": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-sub32k-16k.json.gz",
+     "threads": 1,
+     "out_bytes": 16384,
+     "fnv": 4462595176949152635,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-sub32k-16k.json.gz",
+     "threads": 2,
+     "out_bytes": 16384,
+     "fnv": 4462595176949152635,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-sub32k-16k.json.gz",
+     "threads": 4,
+     "out_bytes": 16384,
+     "fnv": 4462595176949152635,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "val2-large-48m": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-large-48m.json.gz",
+     "threads": 1,
+     "out_bytes": 50331648,
+     "fnv": 16422569792799552775,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-large-48m.json.gz",
+     "threads": 2,
+     "out_bytes": 50331648,
+     "fnv": 16422569792799552775,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-large-48m.json.gz",
+     "threads": 4,
+     "out_bytes": 50331648,
+     "fnv": 16422569792799552775,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 17,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "val2-bin-elf-10": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-bin-elf-10.tar.gz",
+     "threads": 1,
+     "out_bytes": 52131840,
+     "fnv": 9020722423471450319,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-bin-elf-10.tar.gz",
+     "threads": 2,
+     "out_bytes": 52131840,
+     "fnv": 9020722423471450319,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-v2/val2-bin-elf-10.tar.gz",
+     "threads": 4,
+     "out_bytes": 52131840,
+     "fnv": 9020722423471450319,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 33,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "heldout-docs": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-val1/heldout-docs.tar.gz",
+     "threads": 1,
+     "out_bytes": 33720320,
+     "fnv": 2729598696628792586,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-val1/heldout-docs.tar.gz",
+     "threads": 2,
+     "out_bytes": 33720320,
+     "fnv": 2729598696628792586,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 4,
+     "fp_recoveries": 1,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-val1/heldout-docs.tar.gz",
+     "threads": 4,
+     "out_bytes": 33720320,
+     "fnv": 2729598696628792586,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 24,
+     "fp_recoveries": 7,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "heldout-elf-l9": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-val1/heldout-elf-l9.tar.gz",
+     "threads": 1,
+     "out_bytes": 25538560,
+     "fnv": 14289669328103193968,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-val1/heldout-elf-l9.tar.gz",
+     "threads": 2,
+     "out_bytes": 25538560,
+     "fnv": 14289669328103193968,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-val1/heldout-elf-l9.tar.gz",
+     "threads": 4,
+     "out_bytes": 25538560,
+     "fnv": 14289669328103193968,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 16,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "w3_binary": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-val1/w3_binary.tar.gz",
+     "threads": 1,
+     "out_bytes": 17428480,
+     "fnv": 317140256855705771,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-val1/w3_binary.tar.gz",
+     "threads": 2,
+     "out_bytes": 17428480,
+     "fnv": 317140256855705771,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-val1/w3_binary.tar.gz",
+     "threads": 4,
+     "out_bytes": 17428480,
+     "fnv": 317140256855705771,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 18,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "w3_source": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-val1/w3_source.tar.gz",
+     "threads": 1,
+     "out_bytes": 1423360,
+     "fnv": 2984693818861701717,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-val1/w3_source.tar.gz",
+     "threads": 2,
+     "out_bytes": 1423360,
+     "fnv": 2984693818861701717,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/upigz-perf-corpora-val1/w3_source.tar.gz",
+     "threads": 4,
+     "out_bytes": 1423360,
+     "fnv": 2984693818861701717,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv1a_utf8_multilingual_json": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1a_utf8_multilingual_json.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 1922712093427816356,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1a_utf8_multilingual_json.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 1922712093427816356,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1a_utf8_multilingual_json.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 1922712093427816356,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 11,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv1b_utf8_42free_maxdense": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1b_utf8_42free_maxdense.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 2380874093974478252,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1b_utf8_42free_maxdense.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 2380874093974478252,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1b_utf8_42free_maxdense.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 2380874093974478252,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 10,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv1c_utf8_gradual_shift": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1c_utf8_gradual_shift.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 2632950841236804236,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1c_utf8_gradual_shift.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 2632950841236804236,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1c_utf8_gradual_shift.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 2632950841236804236,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 11,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv1d_utf8_drift_wiki": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1d_utf8_drift_wiki.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 7073416848977409904,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1d_utf8_drift_wiki.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 7073416848977409904,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1d_utf8_drift_wiki.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 7073416848977409904,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 7,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv1e_utf8_drift_42free": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1e_utf8_drift_42free.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 10770033262079675358,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1e_utf8_drift_42free.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 10770033262079675358,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1e_utf8_drift_42free.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 10770033262079675358,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 13,
+     "fp_recoveries": 1,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv1f_utf8_drift_gradual": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1f_utf8_drift_gradual.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 12840435268194450342,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1f_utf8_drift_gradual.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 12840435268194450342,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1f_utf8_drift_gradual.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 12840435268194450342,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 7,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv1g_utf8_collapse_42free": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1g_utf8_collapse_42free.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 10393616374073194393,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1g_utf8_collapse_42free.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 10393616374073194393,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1g_utf8_collapse_42free.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 10393616374073194393,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 11,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv1h_utf8_42free_compact": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1h_utf8_42free_compact.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 16410764251508532181,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1h_utf8_42free_compact.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 16410764251508532181,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1h_utf8_42free_compact.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 16410764251508532181,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 18,
+     "fp_recoveries": 2,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv1i_utf8_42free_l1": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1i_utf8_42free_l1.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 16410764251508532181,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1i_utf8_42free_l1.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 16410764251508532181,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv1i_utf8_42free_l1.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 16410764251508532181,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 19,
+     "fp_recoveries": 3,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv2a_bin256_nonextinct_k10": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv2a_bin256_nonextinct_k10.gz",
+     "threads": 1,
+     "out_bytes": 8388608,
+     "fnv": 10955025830168284284,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv2a_bin256_nonextinct_k10.gz",
+     "threads": 2,
+     "out_bytes": 8388608,
+     "fnv": 10955025830168284284,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv2a_bin256_nonextinct_k10.gz",
+     "threads": 4,
+     "out_bytes": 8388608,
+     "fnv": 10955025830168284284,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 22,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv2b_bin256_nonextinct_k512": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv2b_bin256_nonextinct_k512.gz",
+     "threads": 1,
+     "out_bytes": 8388608,
+     "fnv": 7636107643543989231,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv2b_bin256_nonextinct_k512.gz",
+     "threads": 2,
+     "out_bytes": 8388608,
+     "fnv": 7636107643543989231,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv2b_bin256_nonextinct_k512.gz",
+     "threads": 4,
+     "out_bytes": 8388608,
+     "fnv": 7636107643543989231,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 18,
+     "fp_recoveries": 1,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv2c_bin256_extinct": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv2c_bin256_extinct.gz",
+     "threads": 1,
+     "out_bytes": 8388608,
+     "fnv": 7068708484398959051,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv2c_bin256_extinct.gz",
+     "threads": 2,
+     "out_bytes": 8388608,
+     "fnv": 7068708484398959051,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv2c_bin256_extinct.gz",
+     "threads": 4,
+     "out_bytes": 8388608,
+     "fnv": 7068708484398959051,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 12,
+     "fp_recoveries": 3,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv3a_skew_50L0_50L6": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv3a_skew_50L0_50L6.gz",
+     "threads": 1,
+     "out_bytes": 14120970,
+     "fnv": 9985626019922173562,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv3a_skew_50L0_50L6.gz",
+     "threads": 2,
+     "out_bytes": 14120970,
+     "fnv": 9985626019922173562,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 4,
+     "fp_recoveries": 1,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv3a_skew_50L0_50L6.gz",
+     "threads": 4,
+     "out_bytes": 14120970,
+     "fnv": 9985626019922173562,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 6,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv3b_skew_50L6_50L0": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv3b_skew_50L6_50L0.gz",
+     "threads": 1,
+     "out_bytes": 14120970,
+     "fnv": 3651766253967228802,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv3b_skew_50L6_50L0.gz",
+     "threads": 2,
+     "out_bytes": 14120970,
+     "fnv": 3651766253967228802,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv3b_skew_50L6_50L0.gz",
+     "threads": 4,
+     "out_bytes": 14120970,
+     "fnv": 3651766253967228802,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 9,
+     "fp_recoveries": 2,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv3c_skew_oscillating": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv3c_skew_oscillating.gz",
+     "threads": 1,
+     "out_bytes": 14680064,
+     "fnv": 2098332260180847268,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv3c_skew_oscillating.gz",
+     "threads": 2,
+     "out_bytes": 14680064,
+     "fnv": 2098332260180847268,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv3c_skew_oscillating.gz",
+     "threads": 4,
+     "out_bytes": 14680064,
+     "fnv": 2098332260180847268,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 8,
+     "fp_recoveries": 5,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv3d_skew_large_56m": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv3d_skew_large_56m.gz",
+     "threads": 1,
+     "out_bytes": 56484817,
+     "fnv": 8611847526823563096,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv3d_skew_large_56m.gz",
+     "threads": 2,
+     "out_bytes": 56484817,
+     "fnv": 8611847526823563096,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv3d_skew_large_56m.gz",
+     "threads": 4,
+     "out_bytes": 56484817,
+     "fnv": 8611847526823563096,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 22,
+     "fp_recoveries": 24,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4a_ascii_to_bin256": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4a_ascii_to_bin256.gz",
+     "threads": 1,
+     "out_bytes": 8388608,
+     "fnv": 13375058717915720690,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4a_ascii_to_bin256.gz",
+     "threads": 2,
+     "out_bytes": 8388608,
+     "fnv": 13375058717915720690,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4a_ascii_to_bin256.gz",
+     "threads": 4,
+     "out_bytes": 8388608,
+     "fnv": 13375058717915720690,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 17,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4b_1newbyte_per_36k": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4b_1newbyte_per_36k.gz",
+     "threads": 1,
+     "out_bytes": 9043968,
+     "fnv": 8007951024486697928,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4b_1newbyte_per_36k.gz",
+     "threads": 2,
+     "out_bytes": 9043968,
+     "fnv": 8007951024486697928,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4b_1newbyte_per_36k.gz",
+     "threads": 4,
+     "out_bytes": 9043968,
+     "fnv": 8007951024486697928,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4b_drift_coll_36k": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4b_drift_coll_36k.gz",
+     "threads": 1,
+     "out_bytes": 9482240,
+     "fnv": 13080689816676293680,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4b_drift_coll_36k.gz",
+     "threads": 2,
+     "out_bytes": 9482240,
+     "fnv": 13080689816676293680,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4b_drift_coll_36k.gz",
+     "threads": 4,
+     "out_bytes": 9482240,
+     "fnv": 13080689816676293680,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 6,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4c_1newbyte_per_8k": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4c_1newbyte_per_8k.gz",
+     "threads": 1,
+     "out_bytes": 7077888,
+     "fnv": 16496213870450096978,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4c_1newbyte_per_8k.gz",
+     "threads": 2,
+     "out_bytes": 7077888,
+     "fnv": 16496213870450096978,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4c_1newbyte_per_8k.gz",
+     "threads": 4,
+     "out_bytes": 7077888,
+     "fnv": 16496213870450096978,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 4,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4c_drift_coll_8k": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4c_drift_coll_8k.gz",
+     "threads": 1,
+     "out_bytes": 7516160,
+     "fnv": 12975615351540013176,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4c_drift_coll_8k.gz",
+     "threads": 2,
+     "out_bytes": 7516160,
+     "fnv": 12975615351540013176,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4c_drift_coll_8k.gz",
+     "threads": 4,
+     "out_bytes": 7516160,
+     "fnv": 12975615351540013176,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4d_all_fixed_ascii": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4d_all_fixed_ascii.gz",
+     "threads": 1,
+     "out_bytes": 8388608,
+     "fnv": 9588850375916032295,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4d_all_fixed_ascii.gz",
+     "threads": 2,
+     "out_bytes": 8388608,
+     "fnv": 9588850375916032295,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4d_all_fixed_ascii.gz",
+     "threads": 4,
+     "out_bytes": 8388608,
+     "fnv": 9588850375916032295,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4d_drift_all_fixed": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4d_drift_all_fixed.gz",
+     "threads": 1,
+     "out_bytes": 10485760,
+     "fnv": 9777916830049337840,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4d_drift_all_fixed.gz",
+     "threads": 2,
+     "out_bytes": 10485760,
+     "fnv": 9777916830049337840,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4d_drift_all_fixed.gz",
+     "threads": 4,
+     "out_bytes": 10485760,
+     "fnv": 9777916830049337840,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4e_drift_dyn_fix": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4e_drift_dyn_fix.gz",
+     "threads": 1,
+     "out_bytes": 10485760,
+     "fnv": 8678579582619014642,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4e_drift_dyn_fix.gz",
+     "threads": 2,
+     "out_bytes": 10485760,
+     "fnv": 8678579582619014642,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4e_drift_dyn_fix.gz",
+     "threads": 4,
+     "out_bytes": 10485760,
+     "fnv": 8678579582619014642,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 7,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4e_interleaved_dyn_fix": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4e_interleaved_dyn_fix.gz",
+     "threads": 1,
+     "out_bytes": 8388608,
+     "fnv": 14462954628747434758,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4e_interleaved_dyn_fix.gz",
+     "threads": 2,
+     "out_bytes": 8388608,
+     "fnv": 14462954628747434758,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4e_interleaved_dyn_fix.gz",
+     "threads": 4,
+     "out_bytes": 8388608,
+     "fnv": 14462954628747434758,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 4,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4f_drift_stored_coll": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4f_drift_stored_coll.gz",
+     "threads": 1,
+     "out_bytes": 10492288,
+     "fnv": 4050267949536948786,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4f_drift_stored_coll.gz",
+     "threads": 2,
+     "out_bytes": 10492288,
+     "fnv": 4050267949536948786,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4f_drift_stored_coll.gz",
+     "threads": 4,
+     "out_bytes": 10492288,
+     "fnv": 4050267949536948786,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 7,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4f_small_stored_coll": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4f_small_stored_coll.gz",
+     "threads": 1,
+     "out_bytes": 8393792,
+     "fnv": 15754875837762696156,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4f_small_stored_coll.gz",
+     "threads": 2,
+     "out_bytes": 8393792,
+     "fnv": 15754875837762696156,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4f_small_stored_coll.gz",
+     "threads": 4,
+     "out_bytes": 8393792,
+     "fnv": 15754875837762696156,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 4,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4g_storm_36k": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4g_storm_36k.gz",
+     "threads": 1,
+     "out_bytes": 8192000,
+     "fnv": 2865515644852901307,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4g_storm_36k.gz",
+     "threads": 2,
+     "out_bytes": 8192000,
+     "fnv": 2865515644852901307,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4g_storm_36k.gz",
+     "threads": 4,
+     "out_bytes": 8192000,
+     "fnv": 2865515644852901307,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4h_storm_8k": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4h_storm_8k.gz",
+     "threads": 1,
+     "out_bytes": 6758400,
+     "fnv": 16040450188202028732,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4h_storm_8k.gz",
+     "threads": 2,
+     "out_bytes": 6758400,
+     "fnv": 16040450188202028732,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4h_storm_8k.gz",
+     "threads": 4,
+     "out_bytes": 6758400,
+     "fnv": 16040450188202028732,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 4,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4i_fixed_collapse": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4i_fixed_collapse.gz",
+     "threads": 1,
+     "out_bytes": 10485760,
+     "fnv": 10827498145594213116,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4i_fixed_collapse.gz",
+     "threads": 2,
+     "out_bytes": 10485760,
+     "fnv": 10827498145594213116,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4i_fixed_collapse.gz",
+     "threads": 4,
+     "out_bytes": 10485760,
+     "fnv": 10827498145594213116,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4j_dyn_fix_collapse": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4j_dyn_fix_collapse.gz",
+     "threads": 1,
+     "out_bytes": 10485760,
+     "fnv": 4310874262037690502,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4j_dyn_fix_collapse.gz",
+     "threads": 2,
+     "out_bytes": 10485760,
+     "fnv": 4310874262037690502,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4j_dyn_fix_collapse.gz",
+     "threads": 4,
+     "out_bytes": 10485760,
+     "fnv": 4310874262037690502,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 6,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4k_stored_coll_collapse": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4k_stored_coll_collapse.gz",
+     "threads": 1,
+     "out_bytes": 10492288,
+     "fnv": 11545178286417383887,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4k_stored_coll_collapse.gz",
+     "threads": 2,
+     "out_bytes": 10492288,
+     "fnv": 11545178286417383887,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4k_stored_coll_collapse.gz",
+     "threads": 4,
+     "out_bytes": 10492288,
+     "fnv": 11545178286417383887,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4l_ascii_then_bin_collapse": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4l_ascii_then_bin_collapse.gz",
+     "threads": 1,
+     "out_bytes": 8388608,
+     "fnv": 7753754734938278901,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4l_ascii_then_bin_collapse.gz",
+     "threads": 2,
+     "out_bytes": 8388608,
+     "fnv": 7753754734938278901,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4l_ascii_then_bin_collapse.gz",
+     "threads": 4,
+     "out_bytes": 8388608,
+     "fnv": 7753754734938278901,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 14,
+     "fp_recoveries": 1,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4m_engage_then_bin256": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4m_engage_then_bin256.gz",
+     "threads": 1,
+     "out_bytes": 9830400,
+     "fnv": 10753044002912461657,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4m_engage_then_bin256.gz",
+     "threads": 2,
+     "out_bytes": 9830400,
+     "fnv": 10753044002912461657,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4m_engage_then_bin256.gz",
+     "threads": 4,
+     "out_bytes": 9830400,
+     "fnv": 10753044002912461657,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 14,
+     "fp_recoveries": 1,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4n_fixed_compact": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4n_fixed_compact.gz",
+     "threads": 1,
+     "out_bytes": 10485760,
+     "fnv": 16198533386230780798,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4n_fixed_compact.gz",
+     "threads": 2,
+     "out_bytes": 10485760,
+     "fnv": 16198533386230780798,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4n_fixed_compact.gz",
+     "threads": 4,
+     "out_bytes": 10485760,
+     "fnv": 16198533386230780798,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv4o_compact_storm_36k": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4o_compact_storm_36k.gz",
+     "threads": 1,
+     "out_bytes": 6881280,
+     "fnv": 15452257228879080002,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4o_compact_storm_36k.gz",
+     "threads": 2,
+     "out_bytes": 6881280,
+     "fnv": 15452257228879080002,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv4o_compact_storm_36k.gz",
+     "threads": 4,
+     "out_bytes": 6881280,
+     "fnv": 15452257228879080002,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 4,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv5a_drift_json_l1": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5a_drift_json_l1.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 8890867403209681667,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5a_drift_json_l1.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 8890867403209681667,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5a_drift_json_l1.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 8890867403209681667,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 10,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv5a_json_l1": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5a_json_l1.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 4172231148808118485,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5a_json_l1.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 4172231148808118485,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5a_json_l1.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 4172231148808118485,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 1,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv5b_drift_json_l9": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5b_drift_json_l9.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 8890867403209681667,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5b_drift_json_l9.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 8890867403209681667,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5b_drift_json_l9.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 8890867403209681667,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 8,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv5b_json_l9": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5b_json_l9.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 4172231148808118485,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5b_json_l9.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 4172231148808118485,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5b_json_l9.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 4172231148808118485,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 6,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv5c_drift_utf8_l1": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5c_drift_utf8_l1.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 10770033262079675358,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5c_drift_utf8_l1.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 10770033262079675358,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5c_drift_utf8_l1.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 10770033262079675358,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 13,
+     "fp_recoveries": 3,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv5c_utf8_l1": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5c_utf8_l1.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 1922712093427816356,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5c_utf8_l1.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 1922712093427816356,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5c_utf8_l1.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 1922712093427816356,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 11,
+     "fp_recoveries": 1,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv5d_drift_utf8_l9": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5d_drift_utf8_l9.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 10770033262079675358,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5d_drift_utf8_l9.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 10770033262079675358,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5d_drift_utf8_l9.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 10770033262079675358,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 8,
+     "fp_recoveries": 6,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv5d_utf8_l9": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5d_utf8_l9.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 1922712093427816356,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5d_utf8_l9.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 1922712093427816356,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5d_utf8_l9.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 1922712093427816356,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 10,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv5f_multimember_mixed": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5f_multimember_mixed.gz",
+     "threads": 1,
+     "out_bytes": 8413184,
+     "fnv": 10954770831655173117,
+     "po_path": "direct_1t_calloc",
+     "members": 3,
+     "chunks_kept": 3,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5f_multimember_mixed.gz",
+     "threads": 2,
+     "out_bytes": 8413184,
+     "fnv": 10954770831655173117,
+     "po_path": "shape2_parallel_calloc",
+     "members": 3,
+     "chunks_kept": 3,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5f_multimember_mixed.gz",
+     "threads": 4,
+     "out_bytes": 8413184,
+     "fnv": 10954770831655173117,
+     "po_path": "single_scope_pay_once",
+     "members": 3,
+     "chunks_kept": 9,
+     "fp_recoveries": 1,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv5g_collapse_l1": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5g_collapse_l1.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 8091910283651193446,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5g_collapse_l1.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 8091910283651193446,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5g_collapse_l1.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 8091910283651193446,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 8,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  },
+  "adv5h_collapse_l9": {
+   "rc": 0,
+   "rows": [
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5h_collapse_l9.gz",
+     "threads": 1,
+     "out_bytes": 12582912,
+     "fnv": 8091910283651193446,
+     "po_path": "direct_1t_calloc",
+     "members": 1,
+     "chunks_kept": 1,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5h_collapse_l9.gz",
+     "threads": 2,
+     "out_bytes": 12582912,
+     "fnv": 8091910283651193446,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 5,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    },
+    {
+     "path": "/home/antigravity/lmmx/upigz/research/w6_algo_swarm/adversaries/adv3_worstcase_corpora/synthetic/adv5h_collapse_l9.gz",
+     "threads": 4,
+     "out_bytes": 12582912,
+     "fnv": 8091910283651193446,
+     "po_path": "single_scope_pay_once",
+     "members": 1,
+     "chunks_kept": 6,
+     "fp_recoveries": 0,
+     "spills": 0,
+     "status": "PASS"
+    }
+   ],
+   "stderr_tail": ""
+  }
+ },
+ "cg": {
+  "val2-pylib-10": {
+   "cb": 262144,
+   "none": {
+    "Ir": 559674,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 143625,
+    "D1mr": 32441,
+    "DLmr": 31763,
+    "Dw": 93522,
+    "D1mw": 30760,
+    "DLmw": 30688,
+    "Bc": 68942,
+    "Bcm": 5898,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 155381240,
+    "I1mr": 4705,
+    "ILmr": 3252,
+    "Dr": 30093408,
+    "D1mr": 663878,
+    "DLmr": 31850,
+    "Dw": 12419555,
+    "D1mw": 690378,
+    "DLmw": 255849,
+    "Bc": 21082487,
+    "Bcm": 1211892,
+    "Bi": 21357,
+    "Bim": 485
+   },
+   "po_bin_w3_m3a": {
+    "Ir": 184763604,
+    "I1mr": 6996,
+    "ILmr": 3062,
+    "Dr": 47857207,
+    "D1mr": 809186,
+    "DLmr": 31896,
+    "Dw": 26896705,
+    "D1mw": 841567,
+    "DLmw": 285083,
+    "Bc": 37718184,
+    "Bcm": 1257660,
+    "Bi": 46730,
+    "Bim": 514
+   }
+  },
+  "val2-docs-12": {
+   "cb": 262144,
+   "none": {
+    "Ir": 606564,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 156951,
+    "D1mr": 39101,
+    "DLmr": 38423,
+    "Dw": 106842,
+    "D1mw": 37420,
+    "DLmw": 37348,
+    "Bc": 70657,
+    "Bcm": 5950,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 178961400,
+    "I1mr": 4817,
+    "ILmr": 3267,
+    "Dr": 35165412,
+    "D1mr": 851378,
+    "DLmr": 38526,
+    "Dw": 15040690,
+    "D1mw": 796287,
+    "DLmw": 291258,
+    "Bc": 24463989,
+    "Bcm": 1359826,
+    "Bi": 35124,
+    "Bim": 481
+   }
+  },
+  "val2-jsonl-16": {
+   "cb": 262144,
+   "none": {
+    "Ir": 695341,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 182195,
+    "D1mr": 51722,
+    "DLmr": 51044,
+    "Dw": 132082,
+    "D1mw": 50040,
+    "DLmw": 49968,
+    "Bc": 73906,
+    "Bcm": 6048,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 242681245,
+    "I1mr": 4698,
+    "ILmr": 3323,
+    "Dr": 48707039,
+    "D1mr": 1427468,
+    "DLmr": 51348,
+    "Dw": 21007737,
+    "D1mw": 1094535,
+    "DLmw": 366787,
+    "Bc": 33106204,
+    "Bcm": 2203664,
+    "Bi": 62284,
+    "Bim": 486
+   }
+  },
+  "val2-fast-l1-10": {
+   "cb": 262144,
+   "none": {
+    "Ir": 737205,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 194113,
+    "D1mr": 57678,
+    "DLmr": 57000,
+    "Dw": 143998,
+    "D1mw": 55998,
+    "DLmw": 55926,
+    "Bc": 75432,
+    "Bcm": 6088,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 272509969,
+    "I1mr": 5172,
+    "ILmr": 3293,
+    "Dr": 54545094,
+    "D1mr": 873036,
+    "DLmr": 57114,
+    "Dw": 24424290,
+    "D1mw": 815638,
+    "DLmw": 289357,
+    "Bc": 38034195,
+    "Bcm": 1800745,
+    "Bi": 108384,
+    "Bim": 502
+   }
+  },
+  "val2-dense-l9-10": {
+   "cb": 262144,
+   "none": {
+    "Ir": 633305,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 164561,
+    "D1mr": 42921,
+    "DLmr": 42243,
+    "Dw": 114478,
+    "D1mw": 41239,
+    "DLmw": 41167,
+    "Bc": 71595,
+    "Bcm": 5978,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 188256562,
+    "I1mr": 4586,
+    "ILmr": 3264,
+    "Dr": 38029837,
+    "D1mr": 1162832,
+    "DLmr": 42466,
+    "Dw": 17152634,
+    "D1mw": 928395,
+    "DLmw": 327294,
+    "Bc": 25904732,
+    "Bcm": 1825221,
+    "Bi": 49922,
+    "Bim": 480
+   }
+  },
+  "val2-stored-6": {
+   "cb": 262144,
+   "none": {
+    "Ir": 1043454,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 281129,
+    "D1mr": 101196,
+    "DLmr": 100519,
+    "Dw": 231034,
+    "D1mw": 99517,
+    "DLmw": 99445,
+    "Bc": 86626,
+    "Bcm": 6428,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 9404595,
+    "I1mr": 2691,
+    "ILmr": 2370,
+    "Dr": 6975681,
+    "D1mr": 300056,
+    "DLmr": 100571,
+    "Dw": 6655563,
+    "D1mw": 200446,
+    "DLmw": 198048,
+    "Bc": 6564043,
+    "Bcm": 7787,
+    "Bi": 1248,
+    "Bim": 383
+   }
+  },
+  "val2-mixed-stored-dyn-6": {
+   "cb": 262144,
+   "none": {
+    "Ir": 762002,
+    "I1mr": 1865,
+    "ILmr": 1813,
+    "Dr": 201139,
+    "D1mr": 61200,
+    "DLmr": 60522,
+    "Dw": 151042,
+    "D1mw": 59519,
+    "DLmw": 59447,
+    "Bc": 76316,
+    "Bcm": 6124,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 89725575,
+    "I1mr": 4192,
+    "ILmr": 3284,
+    "Dr": 19783320,
+    "D1mr": 533028,
+    "DLmr": 60600,
+    "Dw": 8658583,
+    "D1mw": 371080,
+    "DLmw": 204119,
+    "Bc": 15204535,
+    "Bcm": 1001516,
+    "Bi": 16506,
+    "Bim": 477
+   }
+  },
+  "val2-multimember-large": {
+   "cb": 262144,
+   "none": {
+    "Ir": 624428,
+    "I1mr": 1865,
+    "ILmr": 1813,
+    "Dr": 162081,
+    "D1mr": 41671,
+    "DLmr": 40993,
+    "Dw": 111986,
+    "D1mw": 39990,
+    "DLmw": 39918,
+    "Bc": 71260,
+    "Bcm": 5962,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 58693543,
+    "I1mr": 3932,
+    "ILmr": 2735,
+    "Dr": 11338844,
+    "D1mr": 378822,
+    "DLmr": 41060,
+    "Dw": 3909200,
+    "D1mw": 186141,
+    "DLmw": 172938,
+    "Bc": 8401427,
+    "Bcm": 488938,
+    "Bi": 3014,
+    "Bim": 416
+   }
+  },
+  "val2-short-bypass-1500k": {
+   "cb": 262144,
+   "none": {
+    "Ir": 539788,
+    "I1mr": 1865,
+    "ILmr": 1813,
+    "Dr": 137984,
+    "D1mr": 29621,
+    "DLmr": 28942,
+    "Dw": 87878,
+    "D1mw": 27932,
+    "DLmw": 27862,
+    "Bc": 68199,
+    "Bcm": 5883,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 80634302,
+    "I1mr": 4342,
+    "ILmr": 3281,
+    "Dr": 16833569,
+    "D1mr": 479185,
+    "DLmr": 29026,
+    "Dw": 7884716,
+    "D1mw": 381752,
+    "DLmw": 144278,
+    "Bc": 11712830,
+    "Bcm": 792634,
+    "Bi": 14807,
+    "Bim": 479
+   }
+  },
+  "val2-tiny-48k": {
+   "cb": 262144,
+   "none": {
+    "Ir": 360907,
+    "I1mr": 1857,
+    "ILmr": 1804,
+    "Dr": 94060,
+    "D1mr": 2987,
+    "DLmr": 2354,
+    "Dw": 43958,
+    "D1mw": 1341,
+    "DLmw": 1283,
+    "Bc": 70831,
+    "Bcm": 5648,
+    "Bi": 910,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 876298,
+    "I1mr": 2281,
+    "ILmr": 2200,
+    "Dr": 201930,
+    "D1mr": 4934,
+    "DLmr": 2379,
+    "Dw": 203569,
+    "D1mw": 4622,
+    "DLmw": 3233,
+    "Bc": 258759,
+    "Bcm": 9811,
+    "Bi": 949,
+    "Bim": 322
+   }
+  },
+  "w3_binary": {
+   "cb": 262144,
+   "none": {
+    "Ir": 892120,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 238089,
+    "D1mr": 79672,
+    "DLmr": 78994,
+    "Dw": 187982,
+    "D1mw": 77991,
+    "DLmw": 77919,
+    "Bc": 81111,
+    "Bcm": 6266,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 359101988,
+    "I1mr": 5203,
+    "ILmr": 3418,
+    "Dr": 72675750,
+    "D1mr": 1105518,
+    "DLmr": 94692,
+    "Dw": 33581198,
+    "D1mw": 1303236,
+    "DLmw": 411382,
+    "Bc": 49325502,
+    "Bcm": 2476971,
+    "Bi": 135967,
+    "Bim": 506
+   },
+   "po_bin_w3_m3a": {
+    "Ir": 405885329,
+    "I1mr": 7936,
+    "ILmr": 3189,
+    "Dr": 103225183,
+    "D1mr": 1283760,
+    "DLmr": 131695,
+    "Dw": 55082568,
+    "D1mw": 1460864,
+    "DLmw": 521900,
+    "Bc": 77718635,
+    "Bcm": 2738387,
+    "Bi": 284895,
+    "Bim": 519
+   }
+  },
+  "w3_source": {
+   "cb": 262144,
+   "none": {
+    "Ir": 739260,
+    "I1mr": 1858,
+    "ILmr": 1807,
+    "Dr": 472338,
+    "D1mr": 8944,
+    "DLmr": 8267,
+    "Dw": 422232,
+    "D1mw": 7267,
+    "DLmw": 7193,
+    "Bc": 449108,
+    "Bcm": 5645,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 15450412,
+    "I1mr": 2295,
+    "ILmr": 2209,
+    "Dr": 3041349,
+    "D1mr": 57979,
+    "DLmr": 8292,
+    "Dw": 1167331,
+    "D1mw": 32133,
+    "DLmw": 30357,
+    "Bc": 2348552,
+    "Bcm": 114791,
+    "Bi": 1619,
+    "Bim": 322
+   }
+  },
+  "adv1g_utf8_42free": {
+   "cb": 262144,
+   "none": {
+    "Ir": 684788,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 179180,
+    "D1mr": 50198,
+    "DLmr": 49523,
+    "Dw": 129046,
+    "D1mw": 48523,
+    "DLmw": 48450,
+    "Bc": 73542,
+    "Bcm": 6044,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 208141115,
+    "I1mr": 5006,
+    "ILmr": 3303,
+    "Dr": 41329347,
+    "D1mr": 1051701,
+    "DLmr": 49701,
+    "Dw": 17914765,
+    "D1mw": 851619,
+    "DLmw": 295658,
+    "Bc": 28129391,
+    "Bcm": 1525470,
+    "Bi": 43442,
+    "Bim": 498
+   }
+  },
+  "adv2a_bin256_k10": {
+   "cb": 262144,
+   "none": {
+    "Ir": 984502,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 264352,
+    "D1mr": 92783,
+    "DLmr": 92108,
+    "Dw": 214214,
+    "D1mw": 91107,
+    "DLmw": 91034,
+    "Bc": 84516,
+    "Bcm": 6379,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 243842992,
+    "I1mr": 4562,
+    "ILmr": 3276,
+    "Dr": 55263735,
+    "D1mr": 831745,
+    "DLmr": 92219,
+    "Dw": 28938400,
+    "D1mw": 749918,
+    "DLmw": 265269,
+    "Bc": 32415006,
+    "Bcm": 963255,
+    "Bi": 93200,
+    "Bim": 501
+   }
+  },
+  "adv3a_skew_50L0_50L6": {
+   "cb": 262144,
+   "none": {
+    "Ir": 689825,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 180635,
+    "D1mr": 50950,
+    "DLmr": 50275,
+    "Dw": 130535,
+    "D1mw": 49272,
+    "DLmw": 49199,
+    "Bc": 73683,
+    "Bcm": 6049,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 154631303,
+    "I1mr": 4552,
+    "ILmr": 3376,
+    "Dr": 32465794,
+    "D1mr": 1131630,
+    "DLmr": 50499,
+    "Dw": 15295504,
+    "D1mw": 1010457,
+    "DLmw": 330653,
+    "Bc": 22820157,
+    "Bcm": 1562961,
+    "Bi": 32398,
+    "Bim": 478
+   }
+  },
+  "adv4g_storm_36k": {
+   "cb": 262144,
+   "none": {
+    "Ir": 472193,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 118830,
+    "D1mr": 20050,
+    "DLmr": 19376,
+    "Dw": 68731,
+    "D1mw": 18365,
+    "DLmw": 18293,
+    "Bc": 65685,
+    "Bcm": 5800,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 82965902,
+    "I1mr": 4122,
+    "ILmr": 3219,
+    "Dr": 16371283,
+    "D1mr": 500408,
+    "DLmr": 19454,
+    "Dw": 7402116,
+    "D1mw": 485662,
+    "DLmw": 186954,
+    "Bc": 11528590,
+    "Bcm": 680250,
+    "Bi": 14696,
+    "Bim": 477
+   }
+  },
+  "adv4i_fixed_collapse": {
+   "cb": 262144,
+   "none": {
+    "Ir": 552431,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 141575,
+    "D1mr": 31419,
+    "DLmr": 30744,
+    "Dw": 91475,
+    "D1mw": 29741,
+    "DLmw": 29668,
+    "Bc": 68661,
+    "Bcm": 5896,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 146429629,
+    "I1mr": 3594,
+    "ILmr": 2788,
+    "Dr": 25242261,
+    "D1mr": 374439,
+    "DLmr": 30826,
+    "Dw": 3537977,
+    "D1mw": 214009,
+    "DLmw": 197312,
+    "Bc": 16384524,
+    "Bcm": 1871139,
+    "Bi": 9484,
+    "Bim": 439
+   }
+  },
+  "cg_wd-16": {
+   "cb": 262144,
+   "none": {
+    "Ir": 615429,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 159479,
+    "D1mr": 40371,
+    "DLmr": 39694,
+    "Dw": 109382,
+    "D1mw": 38691,
+    "DLmw": 38619,
+    "Bc": 70958,
+    "Bcm": 5959,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 169242900,
+    "I1mr": 4364,
+    "ILmr": 3317,
+    "Dr": 34835723,
+    "D1mr": 867585,
+    "DLmr": 43166,
+    "Dw": 16631081,
+    "D1mw": 1032963,
+    "DLmw": 352096,
+    "Bc": 23300870,
+    "Bcm": 1508804,
+    "Bi": 72139,
+    "Bim": 481
+   },
+   "po_bin_w3_m3a": {
+    "Ir": 208313299,
+    "I1mr": 7353,
+    "ILmr": 3094,
+    "Dr": 59923885,
+    "D1mr": 1062614,
+    "DLmr": 46817,
+    "Dw": 36587483,
+    "D1mw": 1250631,
+    "DLmw": 398523,
+    "Bc": 47564243,
+    "Bcm": 1719311,
+    "Bi": 114994,
+    "Bim": 516
+   }
+  },
+  "cg_source-8": {
+   "cb": 262144,
+   "none": {
+    "Ir": 498183,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 126171,
+    "D1mr": 23714,
+    "DLmr": 23037,
+    "Dw": 76070,
+    "D1mw": 22035,
+    "DLmw": 21963,
+    "Bc": 66668,
+    "Bcm": 5830,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 116792507,
+    "I1mr": 4818,
+    "ILmr": 3239,
+    "Dr": 22818425,
+    "D1mr": 501884,
+    "DLmr": 23123,
+    "Dw": 9447057,
+    "D1mw": 523808,
+    "DLmw": 210276,
+    "Bc": 15941903,
+    "Bcm": 992387,
+    "Bi": 15636,
+    "Bim": 482
+   }
+  },
+  "cg_binary-8": {
+   "cb": 262144,
+   "none": {
+    "Ir": 736540,
+    "I1mr": 1866,
+    "ILmr": 1814,
+    "Dr": 193915,
+    "D1mr": 57587,
+    "DLmr": 56910,
+    "Dw": 143814,
+    "D1mw": 55906,
+    "DLmw": 55834,
+    "Bc": 75389,
+    "Bcm": 6095,
+    "Bi": 911,
+    "Bim": 301
+   },
+   "pay_once_fresh": {
+    "Ir": 260316279,
+    "I1mr": 5058,
+    "ILmr": 3263,
+    "Dr": 51690056,
+    "D1mr": 742678,
+    "DLmr": 56989,
+    "Dw": 22393897,
+    "D1mw": 656898,
+    "DLmw": 243499,
+    "Bc": 34864672,
+    "Bcm": 1971576,
+    "Bi": 104431,
+    "Bim": 496
+   }
+  }
+ },
+ "pay_once_binary_sha256": "8ac00e27134ec672d61ef90c7d2a422ed41cbd2fbce89d3290e82ab90fdd8635"
+}

@@ -1,0 +1,300 @@
+{
+  "exact_compressed_sha256_hits": [],
+  "exact_decompressed_sha256_hits": [],
+  "cal_cdc_unique_chunks": 5120,
+  "per_unseen": [
+    {
+      "corpus": "val2-pylib-10",
+      "raw_bytes": 10967040,
+      "cdc_chunks": 1781,
+      "cdc_overlap_chunks": 1014,
+      "cdc_overlap_bytes": 5845404,
+      "cdc_overlap_pct": 53.3,
+      "tar_member_overlap": {
+        "total_files": 616,
+        "total_bytes": 10485742,
+        "shared_files": 390,
+        "shared_bytes": 6225663,
+        "shared_byte_pct": 59.373,
+        "shared_bytes_by_cal": {
+          "cg_source-8": 6225663
+        },
+        "sample": [
+          {
+            "file": "usr/include/aio.h",
+            "bytes": 7739,
+            "cal": [
+              "cg_source-8"
+            ]
+          },
+          {
+            "file": "usr/include/aliases.h",
+            "bytes": 2028,
+            "cal": [
+              "cg_source-8"
+            ]
+          },
+          {
+            "file": "usr/include/alloca.h",
+            "bytes": 1203,
+            "cal": [
+              "cg_source-8"
+            ]
+          },
+          {
+            "file": "usr/include/ar.h",
+            "bytes": 1731,
+            "cal": [
+              "cg_source-8"
+            ]
+          },
+          {
+            "file": "usr/include/argp.h",
+            "bytes": 25548,
+            "cal": [
+              "cg_source-8"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "corpus": "val2-docs-12",
+      "raw_bytes": 13137920,
+      "cdc_chunks": 3541,
+      "cdc_overlap_chunks": 0,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "tar_member_overlap": {
+        "total_files": 977,
+        "total_bytes": 12376715,
+        "shared_files": 0,
+        "shared_bytes": 0,
+        "shared_byte_pct": 0.0,
+        "shared_bytes_by_cal": {},
+        "sample": []
+      }
+    },
+    {
+      "corpus": "val2-jsonl-16",
+      "raw_bytes": 16777216,
+      "cdc_chunks": 3438,
+      "cdc_overlap_chunks": 0,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "tar_member_overlap": null
+    },
+    {
+      "corpus": "val2-fast-l1-10",
+      "raw_bytes": 10946560,
+      "cdc_chunks": 1634,
+      "cdc_overlap_chunks": 2,
+      "cdc_overlap_bytes": 2322,
+      "cdc_overlap_pct": 0.021,
+      "tar_member_overlap": {
+        "total_files": 525,
+        "total_bytes": 10485759,
+        "shared_files": 0,
+        "shared_bytes": 0,
+        "shared_byte_pct": 0.0,
+        "shared_bytes_by_cal": {},
+        "sample": []
+      }
+    },
+    {
+      "corpus": "val2-dense-l9-10",
+      "raw_bytes": 14680064,
+      "cdc_chunks": 2954,
+      "cdc_overlap_chunks": 0,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "tar_member_overlap": null
+    },
+    {
+      "corpus": "val2-stored-6",
+      "raw_bytes": 6291456,
+      "cdc_chunks": 1261,
+      "cdc_overlap_chunks": 0,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "tar_member_overlap": null
+    },
+    {
+      "corpus": "val2-mixed-stored-dyn-6",
+      "raw_bytes": 6291456,
+      "cdc_chunks": 1230,
+      "cdc_overlap_chunks": 0,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "tar_member_overlap": null
+    },
+    {
+      "corpus": "val2-multimember-large",
+      "raw_bytes": 8388626,
+      "cdc_chunks": 1728,
+      "cdc_overlap_chunks": 0,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "tar_member_overlap": null
+    },
+    {
+      "corpus": "val2-short-bypass-1500k",
+      "raw_bytes": 5115904,
+      "cdc_chunks": 1071,
+      "cdc_overlap_chunks": 0,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "tar_member_overlap": null
+    },
+    {
+      "corpus": "val2-tiny-48k",
+      "raw_bytes": 49152,
+      "cdc_chunks": 9,
+      "cdc_overlap_chunks": 0,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "tar_member_overlap": null
+    },
+    {
+      "corpus": "val2-sub32k-16k",
+      "raw_bytes": 16384,
+      "cdc_chunks": 4,
+      "cdc_overlap_chunks": 0,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "tar_member_overlap": null
+    },
+    {
+      "corpus": "val2-large-48m",
+      "raw_bytes": 50331648,
+      "cdc_chunks": 10393,
+      "cdc_overlap_chunks": 0,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "tar_member_overlap": null
+    },
+    {
+      "corpus": "val2-bin-elf-10",
+      "raw_bytes": 52131840,
+      "cdc_chunks": 9917,
+      "cdc_overlap_chunks": 4,
+      "cdc_overlap_bytes": 4644,
+      "cdc_overlap_pct": 0.009,
+      "tar_member_overlap": {
+        "total_files": 19,
+        "total_bytes": 52114776,
+        "shared_files": 0,
+        "shared_bytes": 0,
+        "shared_byte_pct": 0.0,
+        "shared_bytes_by_cal": {},
+        "sample": []
+      }
+    },
+    {
+      "corpus": "heldout-docs",
+      "raw_bytes": 33720320,
+      "cdc_chunks": 7134,
+      "cdc_overlap_chunks": 0,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "tar_member_overlap": {
+        "total_files": 2926,
+        "total_bytes": 31455608,
+        "shared_files": 0,
+        "shared_bytes": 0,
+        "shared_byte_pct": 0.0,
+        "shared_bytes_by_cal": {},
+        "sample": []
+      }
+    },
+    {
+      "corpus": "heldout-elf-l9",
+      "raw_bytes": 25538560,
+      "cdc_chunks": 4110,
+      "cdc_overlap_chunks": 20,
+      "cdc_overlap_bytes": 23220,
+      "cdc_overlap_pct": 0.091,
+      "tar_member_overlap": {
+        "total_files": 489,
+        "total_bytes": 25150264,
+        "shared_files": 0,
+        "shared_bytes": 0,
+        "shared_byte_pct": 0.0,
+        "shared_bytes_by_cal": {},
+        "sample": []
+      }
+    },
+    {
+      "corpus": "w3_binary",
+      "raw_bytes": 17428480,
+      "cdc_chunks": 2446,
+      "cdc_overlap_chunks": 0,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "tar_member_overlap": {
+        "total_files": 9,
+        "total_bytes": 17419556,
+        "shared_files": 0,
+        "shared_bytes": 0,
+        "shared_byte_pct": 0.0,
+        "shared_bytes_by_cal": {},
+        "sample": []
+      }
+    },
+    {
+      "corpus": "w3_source",
+      "raw_bytes": 1423360,
+      "cdc_chunks": 232,
+      "cdc_overlap_chunks": 81,
+      "cdc_overlap_bytes": 406029,
+      "cdc_overlap_pct": 28.526,
+      "tar_member_overlap": {
+        "total_files": 222,
+        "total_bytes": 1250482,
+        "shared_files": 73,
+        "shared_bytes": 773244,
+        "shared_byte_pct": 61.836,
+        "shared_bytes_by_cal": {
+          "source-small": 773244
+        },
+        "sample": [
+          {
+            "file": "docs/JOURNAL.md",
+            "bytes": 4415,
+            "cal": [
+              "source-small"
+            ]
+          },
+          {
+            "file": "docs/RELEASING.md",
+            "bytes": 3368,
+            "cal": [
+              "source-small"
+            ]
+          },
+          {
+            "file": "docs/STEWARDSHIP.md",
+            "bytes": 6406,
+            "cal": [
+              "source-small"
+            ]
+          },
+          {
+            "file": "docs/conftest.py",
+            "bytes": 4727,
+            "cal": [
+              "source-small"
+            ]
+          },
+          {
+            "file": "docs/journal/2026-11-22-i9-race-registration.md",
+            "bytes": 4557,
+            "cal": [
+              "source-small"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

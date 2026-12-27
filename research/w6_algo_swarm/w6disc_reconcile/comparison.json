@@ -1,0 +1,2906 @@
+{
+  "w6disc_commit": "08209bd",
+  "w6disc_binary_sha256": "0eb92ae989797e0cc414fafcb4a0d8d0f972ff5aeb319c478cd0cb2ed4c97e21",
+  "overlap_flagged": [
+    "val2-pylib-10",
+    "w3_source"
+  ],
+  "cross_binary_sanity": [
+    {
+      "corpus": "cg_wd-16",
+      "w6disc_w5ht_Ir_B": 12.6371,
+      "ref_w5_Ir_B": 12.6438,
+      "Ir_diff_pct": -0.053,
+      "w6disc_w5ht_D1m_B": 0.12383,
+      "ref_w5_D1m_B": 0.12415
+    },
+    {
+      "corpus": "val2-pylib-10",
+      "w6disc_w5ht_Ir_B": 16.7903,
+      "ref_w5_Ir_B": 16.7846,
+      "Ir_diff_pct": 0.034,
+      "w6disc_w5ht_D1m_B": 0.13413,
+      "ref_w5_D1m_B": 0.13394
+    },
+    {
+      "corpus": "w3_binary",
+      "w6disc_w5ht_Ir_B": 20.1317,
+      "ref_w5_Ir_B": 20.2139,
+      "Ir_diff_pct": -0.407,
+      "w6disc_w5ht_D1m_B": 0.10931,
+      "ref_w5_D1m_B": 0.11098
+    }
+  ],
+  "tallies": {
+    "unseen": {
+      "w6_cand": {
+        "w6_stream_ht": {
+          "Ir_B": {
+            "win": 8,
+            "loss": 4,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 9,
+            "loss": 3,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 10,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 10,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 10,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 4,
+            "loss": 8,
+            "tie": 0
+          }
+        },
+        "w6disc_cand": {
+          "Ir_B": {
+            "win": 8,
+            "loss": 4,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 9,
+            "loss": 3,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 10,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 10,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 10,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 4,
+            "loss": 8,
+            "tie": 0
+          }
+        },
+        "w5_cand": {
+          "Ir_B": {
+            "win": 9,
+            "loss": 3,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 6,
+            "loss": 6,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 11,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 7,
+            "loss": 5,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 11,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          }
+        },
+        "w3_m3a": {
+          "Ir_B": {
+            "win": 12,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 12,
+            "loss": 0,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 9,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 7,
+            "loss": 5,
+            "tie": 0
+          }
+        }
+      },
+      "w6_pal": {
+        "w6_stream_ht": {
+          "Ir_B": {
+            "win": 8,
+            "loss": 4,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 8,
+            "loss": 4,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 10,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 10,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 10,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 10,
+            "tie": 0
+          }
+        },
+        "w6disc_cand": {
+          "Ir_B": {
+            "win": 8,
+            "loss": 4,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 9,
+            "loss": 3,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 10,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 10,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 10,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 10,
+            "tie": 0
+          }
+        },
+        "w5_cand": {
+          "Ir_B": {
+            "win": 9,
+            "loss": 3,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 11,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 8,
+            "loss": 4,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 11,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          }
+        },
+        "w3_m3a": {
+          "Ir_B": {
+            "win": 12,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 12,
+            "loss": 0,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 8,
+            "loss": 4,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 7,
+            "loss": 5,
+            "tie": 0
+          }
+        }
+      },
+      "w6_sftok": {
+        "w6_stream_ht": {
+          "Ir_B": {
+            "win": 8,
+            "loss": 4,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 9,
+            "loss": 3,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 11,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 4,
+            "loss": 8,
+            "tie": 0
+          }
+        },
+        "w6disc_cand": {
+          "Ir_B": {
+            "win": 8,
+            "loss": 4,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 9,
+            "loss": 3,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 10,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 4,
+            "loss": 8,
+            "tie": 0
+          }
+        },
+        "w5_cand": {
+          "Ir_B": {
+            "win": 9,
+            "loss": 3,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 6,
+            "loss": 6,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 4,
+            "loss": 8,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 8,
+            "loss": 4,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 4,
+            "loss": 8,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          }
+        },
+        "w3_m3a": {
+          "Ir_B": {
+            "win": 12,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 12,
+            "loss": 0,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 9,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 3,
+            "loss": 9,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 7,
+            "loss": 5,
+            "tie": 0
+          }
+        }
+      }
+    },
+    "unseen_disjoint_10": {
+      "w6_cand": {
+        "w6_stream_ht": {
+          "Ir_B": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 7,
+            "loss": 3,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 8,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 3,
+            "loss": 7,
+            "tie": 0
+          }
+        },
+        "w6disc_cand": {
+          "Ir_B": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 7,
+            "loss": 3,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 8,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 3,
+            "loss": 7,
+            "tie": 0
+          }
+        },
+        "w5_cand": {
+          "Ir_B": {
+            "win": 7,
+            "loss": 3,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 5,
+            "loss": 5,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          }
+        },
+        "w3_m3a": {
+          "Ir_B": {
+            "win": 10,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 10,
+            "loss": 0,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 7,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          }
+        }
+      },
+      "w6_pal": {
+        "w6_stream_ht": {
+          "Ir_B": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 8,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          }
+        },
+        "w6disc_cand": {
+          "Ir_B": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 7,
+            "loss": 3,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 8,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          }
+        },
+        "w5_cand": {
+          "Ir_B": {
+            "win": 7,
+            "loss": 3,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 9,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          }
+        },
+        "w3_m3a": {
+          "Ir_B": {
+            "win": 10,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 10,
+            "loss": 0,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          }
+        }
+      },
+      "w6_sftok": {
+        "w6_stream_ht": {
+          "Ir_B": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 7,
+            "loss": 3,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 9,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 3,
+            "loss": 7,
+            "tie": 0
+          }
+        },
+        "w6disc_cand": {
+          "Ir_B": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 7,
+            "loss": 3,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 8,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 3,
+            "loss": 7,
+            "tie": 0
+          }
+        },
+        "w5_cand": {
+          "Ir_B": {
+            "win": 7,
+            "loss": 3,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 5,
+            "loss": 5,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 3,
+            "loss": 7,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 7,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 3,
+            "loss": 7,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          }
+        },
+        "w3_m3a": {
+          "Ir_B": {
+            "win": 10,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 10,
+            "loss": 0,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 7,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 8,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 6,
+            "loss": 4,
+            "tie": 0
+          }
+        }
+      }
+    },
+    "torture": {
+      "w6_cand": {
+        "w6_stream_ht": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 2,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 4,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 4,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          }
+        },
+        "w6disc_cand": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 2,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 4,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 5,
+            "loss": 0,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 4,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          }
+        },
+        "w5_cand": {
+          "Ir_B": {
+            "win": 5,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 3,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 5,
+            "loss": 0,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          }
+        },
+        "w3_m3a": {
+          "Ir_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          }
+        }
+      },
+      "w6_pal": {
+        "w6_stream_ht": {
+          "Ir_B": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 4,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 4,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 1,
+            "loss": 4,
+            "tie": 0
+          }
+        },
+        "w6disc_cand": {
+          "Ir_B": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 4,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 4,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 1,
+            "loss": 4,
+            "tie": 0
+          }
+        },
+        "w5_cand": {
+          "Ir_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          }
+        },
+        "w3_m3a": {
+          "Ir_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          }
+        }
+      },
+      "w6_sftok": {
+        "w6_stream_ht": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 2,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          }
+        },
+        "w6disc_cand": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 2,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 5,
+            "loss": 0,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          }
+        },
+        "w5_cand": {
+          "Ir_B": {
+            "win": 5,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 3,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          }
+        },
+        "w3_m3a": {
+          "Ir_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 4,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 3,
+            "tie": 0
+          }
+        }
+      }
+    },
+    "cal": {
+      "w6_cand": {
+        "w6_stream_ht": {
+          "Ir_B": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          }
+        },
+        "w6disc_cand": {
+          "Ir_B": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          }
+        },
+        "w5_cand": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          }
+        },
+        "w3_m3a": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          }
+        }
+      },
+      "w6_pal": {
+        "w6_stream_ht": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          }
+        },
+        "w6disc_cand": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          }
+        },
+        "w5_cand": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          }
+        },
+        "w3_m3a": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          }
+        }
+      },
+      "w6_sftok": {
+        "w6_stream_ht": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          }
+        },
+        "w6disc_cand": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          }
+        },
+        "w5_cand": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          }
+        },
+        "w3_m3a": {
+          "Ir_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "D1m_B": {
+            "win": 3,
+            "loss": 0,
+            "tie": 0
+          },
+          "LLd_B": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "DLmr": {
+            "win": 2,
+            "loss": 1,
+            "tie": 0
+          },
+          "DLmw": {
+            "win": 1,
+            "loss": 2,
+            "tie": 0
+          },
+          "Bcm_KB": {
+            "win": 0,
+            "loss": 3,
+            "tie": 0
+          }
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "group": "unseen",
+      "corpus": "val2-pylib-10",
+      "raw_b": 10967040,
+      "cb": 262144,
+      "overlap_flagged": true,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 17.70021382250817,
+          "D1m_B": 0.15551443233543416,
+          "LLd_B": 0.018116374153828198,
+          "DLmr": 24687,
+          "DLmw": 173996,
+          "Bcm_KB": 116.74892623716153
+        },
+        "w5_cand": {
+          "Ir_B": 16.78463824331816,
+          "D1m_B": 0.13394352532679737,
+          "LLd_B": 0.022371122928338,
+          "DLmr": 9182,
+          "DLmw": 236163,
+          "Bcm_KB": 115.56283846872083
+        },
+        "w6_stream_ht": {
+          "Ir_B": 16.757226653682306,
+          "D1m_B": 0.14869819021358543,
+          "LLd_B": 0.018721186391223155,
+          "DLmr": 17853,
+          "DLmw": 187463,
+          "Bcm_KB": 120.5985060690943
+        },
+        "w6disc_cand": {
+          "Ir_B": 16.72307614452031,
+          "D1m_B": 0.14747908277894492,
+          "LLd_B": 0.01777124912464986,
+          "DLmr": 15804,
+          "DLmw": 179094,
+          "Bcm_KB": 120.57152194211018
+        },
+        "w6_cand": {
+          "Ir_B": 14.713561635591736,
+          "D1m_B": 0.1015133527369281,
+          "LLd_B": 0.02307906235410831,
+          "DLmr": 10725,
+          "DLmw": 242384,
+          "Bcm_KB": 121.82978524743231
+        },
+        "w6_pal": {
+          "Ir_B": 15.01790984623016,
+          "D1m_B": 0.10760250714869281,
+          "LLd_B": 0.02351764924719888,
+          "DLmr": 8783,
+          "DLmw": 249136,
+          "Bcm_KB": 124.2125116713352
+        },
+        "w6_sftok": {
+          "Ir_B": 15.529712939863446,
+          "D1m_B": 0.12359834558823529,
+          "LLd_B": 0.02168424661531279,
+          "DLmr": 12386,
+          "DLmw": 225426,
+          "Bcm_KB": 123.75845004668534
+        }
+      }
+    },
+    {
+      "group": "unseen",
+      "corpus": "val2-docs-12",
+      "raw_b": 13137920,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 17.079175546814106,
+          "D1m_B": 0.15949023894193298,
+          "LLd_B": 0.014858516416601715,
+          "DLmr": 16491,
+          "DLmw": 178719,
+          "Bcm_KB": 116.62260327357755
+        },
+        "w5_cand": {
+          "Ir_B": 16.23916875730709,
+          "D1m_B": 0.13678375267926735,
+          "LLd_B": 0.01831720698558067,
+          "DLmr": 9432,
+          "DLmw": 231218,
+          "Bcm_KB": 115.34045206547155
+        },
+        "w6_stream_ht": {
+          "Ir_B": 16.498124056167185,
+          "D1m_B": 0.15245533539555728,
+          "LLd_B": 0.017315678585346845,
+          "DLmr": 21662,
+          "DLmw": 205830,
+          "Bcm_KB": 118.56001558846454
+        },
+        "w6disc_cand": {
+          "Ir_B": 16.533819965413095,
+          "D1m_B": 0.1537581291406859,
+          "LLd_B": 0.019699845942127824,
+          "DLmr": 23752,
+          "DLmw": 235063,
+          "Bcm_KB": 118.56874512860483
+        },
+        "w6_cand": {
+          "Ir_B": 15.430025757501948,
+          "D1m_B": 0.12790921241718628,
+          "LLd_B": 0.02053331120908028,
+          "DLmr": 14793,
+          "DLmw": 254972,
+          "Bcm_KB": 132.1314886983632
+        },
+        "w6_pal": {
+          "Ir_B": 16.02822258013445,
+          "D1m_B": 0.1412660451578332,
+          "LLd_B": 0.024835057604247857,
+          "DLmr": 16514,
+          "DLmw": 309767,
+          "Bcm_KB": 137.5738893219018
+        },
+        "w6_sftok": {
+          "Ir_B": 14.994221535829112,
+          "D1m_B": 0.1256329769095869,
+          "LLd_B": 0.01664936306508184,
+          "DLmr": 18295,
+          "DLmw": 200443,
+          "Bcm_KB": 127.60631332813718
+        }
+      }
+    },
+    {
+      "group": "unseen",
+      "corpus": "val2-jsonl-16",
+      "raw_b": 16777216,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 17.589374482631683,
+          "D1m_B": 0.18293064832687378,
+          "LLd_B": 0.013907015323638916,
+          "DLmr": 20715,
+          "DLmw": 212606,
+          "Bcm_KB": 137.99920654296875
+        },
+        "w5_cand": {
+          "Ir_B": 16.76385897397995,
+          "D1m_B": 0.15843439102172852,
+          "LLd_B": 0.013575434684753418,
+          "DLmr": 17591,
+          "DLmw": 210167,
+          "Bcm_KB": 140.10308837890625
+        },
+        "w6_stream_ht": {
+          "Ir_B": 17.429784774780273,
+          "D1m_B": 0.17611688375473022,
+          "LLd_B": 0.015722811222076416,
+          "DLmr": 22240,
+          "DLmw": 241545,
+          "Bcm_KB": 154.19464111328125
+        },
+        "w6disc_cand": {
+          "Ir_B": 17.4242302775383,
+          "D1m_B": 0.1759403944015503,
+          "LLd_B": 0.013936519622802734,
+          "DLmr": 15573,
+          "DLmw": 218243,
+          "Bcm_KB": 154.161865234375
+        },
+        "w6_cand": {
+          "Ir_B": 15.689693570137024,
+          "D1m_B": 0.14599567651748657,
+          "LLd_B": 0.01861858367919922,
+          "DLmr": 32313,
+          "DLmw": 280055,
+          "Bcm_KB": 153.79833984375
+        },
+        "w6_pal": {
+          "Ir_B": 16.37668412923813,
+          "D1m_B": 0.16608256101608276,
+          "LLd_B": 0.021503150463104248,
+          "DLmr": 28426,
+          "DLmw": 332337,
+          "Bcm_KB": 163.36767578125
+        },
+        "w6_sftok": {
+          "Ir_B": 15.69834178686142,
+          "D1m_B": 0.14761215448379517,
+          "LLd_B": 0.019094884395599365,
+          "DLmr": 28583,
+          "DLmw": 291776,
+          "Bcm_KB": 153.61663818359375
+        }
+      }
+    },
+    {
+      "group": "unseen",
+      "corpus": "val2-fast-l1-10",
+      "raw_b": 10946560,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 29.143311506080448,
+          "D1m_B": 0.1742554738657624,
+          "LLd_B": 0.015508342346819458,
+          "DLmr": 16517,
+          "DLmw": 153246,
+          "Bcm_KB": 185.80252572497662
+        },
+        "w5_cand": {
+          "Ir_B": 26.525668063757017,
+          "D1m_B": 0.1499450969071562,
+          "LLd_B": 0.025148813873947615,
+          "DLmr": 30203,
+          "DLmw": 245090,
+          "Bcm_KB": 183.0760523854069
+        },
+        "w6_stream_ht": {
+          "Ir_B": 26.774839218896165,
+          "D1m_B": 0.1629965943638915,
+          "LLd_B": 0.021180078490411598,
+          "DLmr": 25691,
+          "DLmw": 206158,
+          "Bcm_KB": 184.82516370439663
+        },
+        "w6disc_cand": {
+          "Ir_B": 26.753294825040925,
+          "D1m_B": 0.16255462903414405,
+          "LLd_B": 0.02220706779115996,
+          "DLmr": 31382,
+          "DLmw": 211709,
+          "Bcm_KB": 184.7532273152479
+        },
+        "w6_cand": {
+          "Ir_B": 25.711361377455567,
+          "D1m_B": 0.1522080909436389,
+          "LLd_B": 0.025994467668381666,
+          "DLmr": 12534,
+          "DLmw": 272016,
+          "Bcm_KB": 200.8623012160898
+        },
+        "w6_pal": {
+          "Ir_B": 25.48120267919785,
+          "D1m_B": 0.1573440423292797,
+          "LLd_B": 0.026872369036482695,
+          "DLmr": 11937,
+          "DLmw": 282223,
+          "Bcm_KB": 199.6512628624883
+        },
+        "w6_sftok": {
+          "Ir_B": 25.954380188844716,
+          "D1m_B": 0.16251141911248831,
+          "LLd_B": 0.022293944398971,
+          "DLmr": 8965,
+          "DLmw": 235077,
+          "Bcm_KB": 203.077549111319
+        }
+      }
+    },
+    {
+      "group": "unseen",
+      "corpus": "val2-dense-l9-10",
+      "raw_b": 14680064,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 16.273790904453822,
+          "D1m_B": 0.17807790211268834,
+          "LLd_B": 0.013850212097167969,
+          "DLmr": 20585,
+          "DLmw": 182737,
+          "Bcm_KB": 135.31215122767858
+        },
+        "w5_cand": {
+          "Ir_B": 15.401749815259661,
+          "D1m_B": 0.15382439749581472,
+          "LLd_B": 0.014697551727294922,
+          "DLmr": 13631,
+          "DLmw": 202130,
+          "Bcm_KB": 135.46847098214286
+        },
+        "w6_stream_ht": {
+          "Ir_B": 15.994015080588204,
+          "D1m_B": 0.16933291299002512,
+          "LLd_B": 0.014776297977992467,
+          "DLmr": 17564,
+          "DLmw": 199353,
+          "Bcm_KB": 147.04736328125
+        },
+        "w6disc_cand": {
+          "Ir_B": 16.010135991232737,
+          "D1m_B": 0.1697033473423549,
+          "LLd_B": 0.015513283865792411,
+          "DLmr": 23717,
+          "DLmw": 204019,
+          "Bcm_KB": 147.04520089285714
+        },
+        "w6_cand": {
+          "Ir_B": 14.166854449680873,
+          "D1m_B": 0.13879898616245814,
+          "LLd_B": 0.018807070595877513,
+          "DLmr": 25089,
+          "DLmw": 251000,
+          "Bcm_KB": 144.93094308035714
+        },
+        "w6_pal": {
+          "Ir_B": 14.749941621507917,
+          "D1m_B": 0.15489625930786133,
+          "LLd_B": 0.01842090061732701,
+          "DLmr": 24783,
+          "DLmw": 245637,
+          "Bcm_KB": 153.17278180803572
+        },
+        "w6_sftok": {
+          "Ir_B": 14.101100240434919,
+          "D1m_B": 0.1389028685433524,
+          "LLd_B": 0.017964976174490794,
+          "DLmr": 16828,
+          "DLmw": 246899,
+          "Bcm_KB": 144.7578125
+        }
+      }
+    },
+    {
+      "group": "unseen",
+      "corpus": "val2-stored-6",
+      "raw_b": 6291456,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 155.04386711120605,
+          "D1m_B": 0.35086949666341144,
+          "LLd_B": 0.012327988942464193,
+          "DLmr": 9317,
+          "DLmw": 68244,
+          "Bcm_KB": 2871.4996744791665
+        },
+        "w5_cand": {
+          "Ir_B": 15.748716513315836,
+          "D1m_B": 0.12180598576863606,
+          "LLd_B": 0.018334070841471355,
+          "DLmr": 12883,
+          "DLmw": 102465,
+          "Bcm_KB": 192.98030598958334
+        },
+        "w6_stream_ht": {
+          "Ir_B": 5.543839931488037,
+          "D1m_B": 0.11126136779785156,
+          "LLd_B": 0.020110925038655598,
+          "DLmr": 12508,
+          "DLmw": 114019,
+          "Bcm_KB": 12.071940104166666
+        },
+        "w6disc_cand": {
+          "Ir_B": 5.639569123586019,
+          "D1m_B": 0.11315600077311198,
+          "LLd_B": 0.020650704701741535,
+          "DLmr": 13536,
+          "DLmw": 116387,
+          "Bcm_KB": 12.112630208333334
+        },
+        "w6_cand": {
+          "Ir_B": 20.962061405181885,
+          "D1m_B": 0.2111988067626953,
+          "LLd_B": 0.034319559733072914,
+          "DLmr": 1858,
+          "DLmw": 214062,
+          "Bcm_KB": 194.2099609375
+        },
+        "w6_pal": {
+          "Ir_B": 20.73123534520467,
+          "D1m_B": 0.2010478973388672,
+          "LLd_B": 0.0330506960550944,
+          "DLmr": 6470,
+          "DLmw": 201467,
+          "Bcm_KB": 194.20084635416666
+        },
+        "w6_sftok": {
+          "Ir_B": 20.915920575459797,
+          "D1m_B": 0.21003166834513345,
+          "LLd_B": 0.03358141581217448,
+          "DLmr": 1846,
+          "DLmw": 209430,
+          "Bcm_KB": 194.21012369791666
+        }
+      }
+    },
+    {
+      "group": "unseen",
+      "corpus": "val2-mixed-stored-dyn-6",
+      "raw_b": 6291456,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 82.21372731526692,
+          "D1m_B": 0.2628474235534668,
+          "LLd_B": 0.02228101094563802,
+          "DLmr": 10345,
+          "DLmw": 129835,
+          "Bcm_KB": 1443.7898763020833
+        },
+        "w5_cand": {
+          "Ir_B": 14.202348232269287,
+          "D1m_B": 0.13044865926106772,
+          "LLd_B": 0.02592643102010091,
+          "DLmr": 11222,
+          "DLmw": 151893,
+          "Bcm_KB": 155.8330078125
+        },
+        "w6_stream_ht": {
+          "Ir_B": 10.741756121317545,
+          "D1m_B": 0.13550472259521484,
+          "LLd_B": 0.02729002634684245,
+          "DLmr": 14095,
+          "DLmw": 157599,
+          "Bcm_KB": 74.54361979166667
+        },
+        "w6disc_cand": {
+          "Ir_B": 10.660988489786783,
+          "D1m_B": 0.134275754292806,
+          "LLd_B": 0.026333332061767578,
+          "DLmr": 14090,
+          "DLmw": 151585,
+          "Bcm_KB": 74.47135416666667
+        },
+        "w6_cand": {
+          "Ir_B": 16.04715585708618,
+          "D1m_B": 0.16742722193400064,
+          "LLd_B": 0.030905882517496746,
+          "DLmr": 177,
+          "DLmw": 194266,
+          "Bcm_KB": 159.92350260416666
+        },
+        "w6_pal": {
+          "Ir_B": 15.983730951944986,
+          "D1m_B": 0.16648006439208984,
+          "LLd_B": 0.03177309036254883,
+          "DLmr": 204,
+          "DLmw": 199695,
+          "Bcm_KB": 161.68098958333334
+        },
+        "w6_sftok": {
+          "Ir_B": 15.909931341807047,
+          "D1m_B": 0.16528956095377603,
+          "LLd_B": 0.03172016143798828,
+          "DLmr": 181,
+          "DLmw": 199385,
+          "Bcm_KB": 159.85514322916666
+        }
+      }
+    },
+    {
+      "group": "unseen",
+      "corpus": "val2-multimember-large",
+      "raw_b": 8388626,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 165.82318737299767,
+          "D1m_B": 0.4399787283400166,
+          "LLd_B": 0.016959750023424574,
+          "DLmr": 10347,
+          "DLmw": 131922,
+          "Bcm_KB": 2912.7131103472725
+        },
+        "w5_cand": {
+          "Ir_B": 13.622517680487842,
+          "D1m_B": 0.11491369385165104,
+          "LLd_B": 0.013175459246842092,
+          "DLmr": 4257,
+          "DLmw": 106267,
+          "Bcm_KB": 114.03027289570426
+        },
+        "w6_stream_ht": {
+          "Ir_B": 10.980017228089558,
+          "D1m_B": 0.10603655473494705,
+          "LLd_B": 0.009138445318697007,
+          "DLmr": 6155,
+          "DLmw": 70504,
+          "Bcm_KB": 93.01078674862843
+        },
+        "w6disc_cand": {
+          "Ir_B": 10.97873978408383,
+          "D1m_B": 0.10595596942812804,
+          "LLd_B": 0.009041170747152156,
+          "DLmr": 6155,
+          "DLmw": 69688,
+          "Bcm_KB": 93.02128477297713
+        },
+        "w6_cand": {
+          "Ir_B": 12.026442232613542,
+          "D1m_B": 0.10839856252978736,
+          "LLd_B": 0.011637781920424155,
+          "DLmr": 2406,
+          "DLmw": 95219,
+          "Bcm_KB": 112.11780141348535
+        },
+        "w6_pal": {
+          "Ir_B": 11.990677734351252,
+          "D1m_B": 0.10755003262751255,
+          "LLd_B": 0.011857245751568851,
+          "DLmr": 2406,
+          "DLmw": 97060,
+          "Bcm_KB": 112.116214502828
+        },
+        "w6_sftok": {
+          "Ir_B": 12.002980941098102,
+          "D1m_B": 0.10832119586687974,
+          "LLd_B": 0.011636947457187864,
+          "DLmr": 2402,
+          "DLmw": 95216,
+          "Bcm_KB": 112.07043823386572
+        }
+      }
+    },
+    {
+      "group": "unseen",
+      "corpus": "val2-short-bypass-1500k",
+      "raw_b": 5115904,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 35.79573013879854,
+          "D1m_B": 0.2202062431194956,
+          "LLd_B": 0.02836781143664932,
+          "DLmr": 22379,
+          "DLmw": 122748,
+          "Bcm_KB": 496.60228182546035
+        },
+        "w5_cand": {
+          "Ir_B": 16.478330320506405,
+          "D1m_B": 0.17135094794585667,
+          "LLd_B": 0.030138563976180945,
+          "DLmr": 17493,
+          "DLmw": 136693,
+          "Bcm_KB": 140.85168134507606
+        },
+        "w6_stream_ht": {
+          "Ir_B": 15.800581676278522,
+          "D1m_B": 0.18160094481835468,
+          "LLd_B": 0.030397951173438752,
+          "DLmr": 20077,
+          "DLmw": 135436,
+          "Bcm_KB": 124.16553242594075
+        },
+        "w6disc_cand": {
+          "Ir_B": 15.814016447533026,
+          "D1m_B": 0.18197859068504804,
+          "LLd_B": 0.02959007831265012,
+          "DLmr": 15550,
+          "DLmw": 135830,
+          "Bcm_KB": 124.17614091273019
+        },
+        "w6_cand": {
+          "Ir_B": 15.872290214984488,
+          "D1m_B": 0.15969807095676541,
+          "LLd_B": 0.03276410190652522,
+          "DLmr": 14427,
+          "DLmw": 153191,
+          "Bcm_KB": 153.3951160928743
+        },
+        "w6_pal": {
+          "Ir_B": 16.2127446097503,
+          "D1m_B": 0.16984114635458367,
+          "LLd_B": 0.03276234268664932,
+          "DLmr": 14427,
+          "DLmw": 153182,
+          "Bcm_KB": 158.2970376301041
+        },
+        "w6_sftok": {
+          "Ir_B": 15.972245569893415,
+          "D1m_B": 0.16336428517814253,
+          "LLd_B": 0.0329582024994996,
+          "DLmr": 16393,
+          "DLmw": 152218,
+          "Bcm_KB": 153.2105684547638
+        }
+      }
+    },
+    {
+      "group": "unseen",
+      "corpus": "val2-tiny-48k",
+      "raw_b": 49152,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 28.539957682291668,
+          "D1m_B": 0.3872884114583333,
+          "LLd_B": 0.24454752604166666,
+          "DLmr": 95,
+          "DLmw": 11925,
+          "Bcm_KB": 224.91666666666666
+        },
+        "w5_cand": {
+          "Ir_B": 11.457234700520834,
+          "D1m_B": 0.11558024088541667,
+          "LLd_B": 0.06813557942708333,
+          "DLmr": 20,
+          "DLmw": 3329,
+          "Bcm_KB": 86.35416666666667
+        },
+        "w6_stream_ht": {
+          "Ir_B": 29.691121419270832,
+          "D1m_B": 0.63482666015625,
+          "LLd_B": 0.4149373372395833,
+          "DLmr": 454,
+          "DLmw": 19941,
+          "Bcm_KB": 101.9375
+        },
+        "w6disc_cand": {
+          "Ir_B": 12.143880208333334,
+          "D1m_B": 0.13669840494791666,
+          "LLd_B": 0.08304850260416667,
+          "DLmr": 268,
+          "DLmw": 3814,
+          "Bcm_KB": 86.0
+        },
+        "w6_cand": {
+          "Ir_B": 11.581461588541666,
+          "D1m_B": 0.12601725260416666,
+          "LLd_B": 0.07631429036458333,
+          "DLmr": 14,
+          "DLmw": 3737,
+          "Bcm_KB": 85.35416666666667
+        },
+        "w6_pal": {
+          "Ir_B": 11.581258138020834,
+          "D1m_B": 0.12601725260416666,
+          "LLd_B": 0.07631429036458333,
+          "DLmr": 14,
+          "DLmw": 3737,
+          "Bcm_KB": 85.375
+        },
+        "w6_sftok": {
+          "Ir_B": 11.580362955729166,
+          "D1m_B": 0.12599690755208334,
+          "LLd_B": 0.0762939453125,
+          "DLmr": 13,
+          "DLmw": 3737,
+          "Bcm_KB": 85.20833333333333
+        }
+      }
+    },
+    {
+      "group": "unseen",
+      "corpus": "w3_binary",
+      "raw_b": 17428480,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 24.054577450242363,
+          "D1m_B": 0.15584061260649237,
+          "LLd_B": 0.012744025870299647,
+          "DLmr": 21626,
+          "DLmw": 200483,
+          "Bcm_KB": 160.48636897767332
+        },
+        "w5_cand": {
+          "Ir_B": 20.213902302438306,
+          "D1m_B": 0.11097886906947708,
+          "LLd_B": 0.017752035748384253,
+          "DLmr": 25284,
+          "DLmw": 284107,
+          "Bcm_KB": 150.8259694477086
+        },
+        "w6_stream_ht": {
+          "Ir_B": 20.279438941319036,
+          "D1m_B": 0.11966402118830788,
+          "LLd_B": 0.019252338700793185,
+          "DLmr": 28524,
+          "DLmw": 307015,
+          "Bcm_KB": 153.68965922444184
+        },
+        "w6disc_cand": {
+          "Ir_B": 20.344368929476353,
+          "D1m_B": 0.12065831328951233,
+          "LLd_B": 0.01879148382417744,
+          "DLmr": 32667,
+          "DLmw": 294840,
+          "Bcm_KB": 153.73572267920093
+        },
+        "w6_cand": {
+          "Ir_B": 19.673757608236635,
+          "D1m_B": 0.11797741397987661,
+          "LLd_B": 0.023065522638807286,
+          "DLmr": 26574,
+          "DLmw": 375423,
+          "Bcm_KB": 154.17361927144535
+        },
+        "w6_pal": {
+          "Ir_B": 19.42851545286795,
+          "D1m_B": 0.11968961148648649,
+          "LLd_B": 0.022265108603848414,
+          "DLmr": 26547,
+          "DLmw": 361500,
+          "Bcm_KB": 154.79806110458284
+        },
+        "w6_sftok": {
+          "Ir_B": 19.711572265625,
+          "D1m_B": 0.1193088553907168,
+          "LLd_B": 0.02040430376028202,
+          "DLmr": 23589,
+          "DLmw": 332027,
+          "Bcm_KB": 154.14829612220916
+        }
+      }
+    },
+    {
+      "group": "unseen",
+      "corpus": "w3_source",
+      "raw_b": 1423360,
+      "cb": 262144,
+      "overlap_flagged": true,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 28.84261957621403,
+          "D1m_B": 0.19799207508992805,
+          "LLd_B": 0.03705668277877698,
+          "DLmr": 4200,
+          "DLmw": 48545,
+          "Bcm_KB": 180.52805755395684
+        },
+        "w5_cand": {
+          "Ir_B": 10.214046341052159,
+          "D1m_B": 0.0591326157823741,
+          "LLd_B": 0.002353585881294964,
+          "DLmr": 21,
+          "DLmw": 3329,
+          "Bcm_KB": 78.71654676258993
+        },
+        "w6_stream_ht": {
+          "Ir_B": 19.92506393322842,
+          "D1m_B": 0.12846433790467626,
+          "LLd_B": 0.02595337792266187,
+          "DLmr": 659,
+          "DLmw": 36282,
+          "Bcm_KB": 169.55827338129495
+        },
+        "w6disc_cand": {
+          "Ir_B": 10.237748707284172,
+          "D1m_B": 0.059953209307553955,
+          "LLd_B": 0.002868564523381295,
+          "DLmr": 269,
+          "DLmw": 3814,
+          "Bcm_KB": 78.74172661870503
+        },
+        "w6_cand": {
+          "Ir_B": 9.963915664343526,
+          "D1m_B": 0.05945438961330935,
+          "LLd_B": 0.0026346110611510792,
+          "DLmr": 16,
+          "DLmw": 3734,
+          "Bcm_KB": 76.3273381294964
+        },
+        "w6_pal": {
+          "Ir_B": 9.963895992580936,
+          "D1m_B": 0.05945438961330935,
+          "LLd_B": 0.0026346110611510792,
+          "DLmr": 16,
+          "DLmw": 3734,
+          "Bcm_KB": 76.3273381294964
+        },
+        "w6_sftok": {
+          "Ir_B": 9.963877725944245,
+          "D1m_B": 0.059453687050359715,
+          "LLd_B": 0.0026339084982014388,
+          "DLmr": 15,
+          "DLmw": 3734,
+          "Bcm_KB": 76.32158273381295
+        }
+      }
+    },
+    {
+      "group": "torture",
+      "corpus": "adv1g_utf8_42free",
+      "raw_b": 12582912,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 19.676778078079224,
+          "D1m_B": 0.18059746424357095,
+          "LLd_B": 0.01187459627787272,
+          "DLmr": 12395,
+          "DLmw": 137022,
+          "Bcm_KB": 132.17439778645834
+        },
+        "w5_cand": {
+          "Ir_B": 19.090012152989704,
+          "D1m_B": 0.15880632400512695,
+          "LLd_B": 0.015191237131754557,
+          "DLmr": 23497,
+          "DLmw": 167653,
+          "Bcm_KB": 137.449951171875
+        },
+        "w6_stream_ht": {
+          "Ir_B": 19.66457263628642,
+          "D1m_B": 0.1784686247507731,
+          "LLd_B": 0.0180361270904541,
+          "DLmr": 19627,
+          "DLmw": 207320,
+          "Bcm_KB": 146.182861328125
+        },
+        "w6disc_cand": {
+          "Ir_B": 19.683003107706707,
+          "D1m_B": 0.17923696835835776,
+          "LLd_B": 0.017354170481363933,
+          "DLmr": 15523,
+          "DLmw": 202843,
+          "Bcm_KB": 146.22005208333334
+        },
+        "w6_cand": {
+          "Ir_B": 18.119611660639446,
+          "D1m_B": 0.15302364031473795,
+          "LLd_B": 0.020165205001831055,
+          "DLmr": 12787,
+          "DLmw": 240950,
+          "Bcm_KB": 145.74332682291666
+        },
+        "w6_pal": {
+          "Ir_B": 18.835631529490154,
+          "D1m_B": 0.1708251635233561,
+          "LLd_B": 0.024684985478719074,
+          "DLmr": 18667,
+          "DLmw": 291942,
+          "Bcm_KB": 153.837890625
+        },
+        "w6_sftok": {
+          "Ir_B": 18.026960134506226,
+          "D1m_B": 0.15378316243489584,
+          "LLd_B": 0.020370960235595703,
+          "DLmr": 12464,
+          "DLmw": 243862,
+          "Bcm_KB": 143.60009765625
+        }
+      }
+    },
+    {
+      "group": "torture",
+      "corpus": "adv2a_bin256_k10",
+      "raw_b": 8388608,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 33.618053913116455,
+          "D1m_B": 0.19581007957458496,
+          "LLd_B": 0.014736533164978027,
+          "DLmr": 9932,
+          "DLmw": 113687,
+          "Bcm_KB": 164.2615966796875
+        },
+        "w5_cand": {
+          "Ir_B": 36.90083575248718,
+          "D1m_B": 0.19877755641937256,
+          "LLd_B": 0.01807844638824463,
+          "DLmr": 5354,
+          "DLmw": 146299,
+          "Bcm_KB": 178.353271484375
+        },
+        "w6_stream_ht": {
+          "Ir_B": 36.090210914611816,
+          "D1m_B": 0.21762561798095703,
+          "LLd_B": 0.01614856719970703,
+          "DLmr": 3169,
+          "DLmw": 132295,
+          "Bcm_KB": 183.2469482421875
+        },
+        "w6disc_cand": {
+          "Ir_B": 36.05366265773773,
+          "D1m_B": 0.21679222583770752,
+          "LLd_B": 0.016814351081848145,
+          "DLmr": 9052,
+          "DLmw": 131997,
+          "Bcm_KB": 183.1832275390625
+        },
+        "w6_cand": {
+          "Ir_B": 35.6649227142334,
+          "D1m_B": 0.23628759384155273,
+          "LLd_B": 0.02319514751434326,
+          "DLmr": 4654,
+          "DLmw": 189921,
+          "Bcm_KB": 175.3028564453125
+        },
+        "w6_pal": {
+          "Ir_B": 36.80281972885132,
+          "D1m_B": 0.25089848041534424,
+          "LLd_B": 0.025582551956176758,
+          "DLmr": 6603,
+          "DLmw": 207999,
+          "Bcm_KB": 177.5809326171875
+        },
+        "w6_sftok": {
+          "Ir_B": 35.51268744468689,
+          "D1m_B": 0.23383331298828125,
+          "LLd_B": 0.024097681045532227,
+          "DLmr": 5122,
+          "DLmw": 197024,
+          "Bcm_KB": 175.2454833984375
+        }
+      }
+    },
+    {
+      "group": "torture",
+      "corpus": "adv3a_skew_50L0_50L6",
+      "raw_b": 14120970,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 25.83018624074692,
+          "D1m_B": 0.18121177227909982,
+          "LLd_B": 0.017218151444270472,
+          "DLmr": 21706,
+          "DLmw": 221431,
+          "Bcm_KB": 362.4952472811712
+        },
+        "w5_cand": {
+          "Ir_B": 12.543752376784314,
+          "D1m_B": 0.1435109627738038,
+          "LLd_B": 0.02136078470529999,
+          "DLmr": 25758,
+          "DLmw": 275877,
+          "Bcm_KB": 113.70586581516709
+        },
+        "w6_stream_ht": {
+          "Ir_B": 12.114570033078465,
+          "D1m_B": 0.15912695799226256,
+          "LLd_B": 0.02002546567268396,
+          "DLmr": 23154,
+          "DLmw": 259625,
+          "Bcm_KB": 94.69536441193488
+        },
+        "w6disc_cand": {
+          "Ir_B": 12.110567404363865,
+          "D1m_B": 0.15906676382713086,
+          "LLd_B": 0.018726121505817234,
+          "DLmr": 22187,
+          "DLmw": 242244,
+          "Bcm_KB": 94.72705401966012
+        },
+        "w6_cand": {
+          "Ir_B": 12.347808401264219,
+          "D1m_B": 0.13684916829367955,
+          "LLd_B": 0.020635692873789833,
+          "DLmr": 6450,
+          "DLmw": 284946,
+          "Bcm_KB": 122.64371300271866
+        },
+        "w6_pal": {
+          "Ir_B": 12.744195901556338,
+          "D1m_B": 0.15324761684218577,
+          "LLd_B": 0.021607439149010303,
+          "DLmr": 2367,
+          "DLmw": 302751,
+          "Bcm_KB": 129.975542473357
+        },
+        "w6_sftok": {
+          "Ir_B": 12.271945694948718,
+          "D1m_B": 0.13657432881735462,
+          "LLd_B": 0.020635267973800667,
+          "DLmr": 6443,
+          "DLmw": 284947,
+          "Bcm_KB": 122.43211054198117
+        }
+      }
+    },
+    {
+      "group": "torture",
+      "corpus": "adv4g_storm_36k",
+      "raw_b": 8192000,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 13.8489140625,
+          "D1m_B": 0.162110107421875,
+          "LLd_B": 0.024399658203125,
+          "DLmr": 14501,
+          "DLmw": 185381,
+          "Bcm_KB": 94.866125
+        },
+        "w5_cand": {
+          "Ir_B": 12.402516845703126,
+          "D1m_B": 0.1288848876953125,
+          "LLd_B": 0.024197998046875,
+          "DLmr": 10421,
+          "DLmw": 187809,
+          "Bcm_KB": 99.06925
+        },
+        "w6_stream_ht": {
+          "Ir_B": 12.587305541992187,
+          "D1m_B": 0.1408797607421875,
+          "LLd_B": 0.0203651123046875,
+          "DLmr": 13316,
+          "DLmw": 153515,
+          "Bcm_KB": 95.723875
+        },
+        "w6disc_cand": {
+          "Ir_B": 12.584622924804687,
+          "D1m_B": 0.1407332763671875,
+          "LLd_B": 0.0201168212890625,
+          "DLmr": 13314,
+          "DLmw": 151483,
+          "Bcm_KB": 95.712
+        },
+        "w6_cand": {
+          "Ir_B": 11.58352880859375,
+          "D1m_B": 0.1174224853515625,
+          "LLd_B": 0.0212847900390625,
+          "DLmr": 10365,
+          "DLmw": 164000,
+          "Bcm_KB": 101.239
+        },
+        "w6_pal": {
+          "Ir_B": 11.962634643554688,
+          "D1m_B": 0.1245535888671875,
+          "LLd_B": 0.0230587158203125,
+          "DLmr": 10360,
+          "DLmw": 178537,
+          "Bcm_KB": 102.726625
+        },
+        "w6_sftok": {
+          "Ir_B": 11.323366088867187,
+          "D1m_B": 0.1191959228515625,
+          "LLd_B": 0.017590087890625,
+          "DLmr": 12404,
+          "DLmw": 131694,
+          "Bcm_KB": 102.09375
+        }
+      }
+    },
+    {
+      "group": "torture",
+      "corpus": "adv4i_fixed_collapse",
+      "raw_b": 10485760,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 37.307582187652585,
+          "D1m_B": 0.17268590927124022,
+          "LLd_B": 0.021755409240722657,
+          "DLmr": 16485,
+          "DLmw": 211637,
+          "Bcm_KB": 473.2306640625
+        },
+        "w5_cand": {
+          "Ir_B": 32.195206832885745,
+          "D1m_B": 0.096600341796875,
+          "LLd_B": 0.027546215057373046,
+          "DLmr": 1531,
+          "DLmw": 287312,
+          "Bcm_KB": 446.98056640625
+        },
+        "w6_stream_ht": {
+          "Ir_B": 27.373704814910887,
+          "D1m_B": 0.07297077178955078,
+          "LLd_B": 0.0022668838500976562,
+          "DLmr": 508,
+          "DLmw": 23262,
+          "Bcm_KB": 439.36875
+        },
+        "w6disc_cand": {
+          "Ir_B": 27.37370958328247,
+          "D1m_B": 0.07296686172485352,
+          "LLd_B": 0.0022668838500976562,
+          "DLmr": 508,
+          "DLmw": 23262,
+          "Bcm_KB": 439.3654296875
+        },
+        "w6_cand": {
+          "Ir_B": 29.68518180847168,
+          "D1m_B": 0.07239246368408203,
+          "LLd_B": 0.0006316184997558593,
+          "DLmr": 90,
+          "DLmw": 6533,
+          "Bcm_KB": 440.717578125
+        },
+        "w6_pal": {
+          "Ir_B": 29.685182189941408,
+          "D1m_B": 0.07239246368408203,
+          "LLd_B": 0.0006316184997558593,
+          "DLmr": 90,
+          "DLmw": 6533,
+          "Bcm_KB": 440.717578125
+        },
+        "w6_sftok": {
+          "Ir_B": 29.685177040100097,
+          "D1m_B": 0.07239236831665039,
+          "LLd_B": 0.0006315231323242188,
+          "DLmr": 89,
+          "DLmw": 6533,
+          "Bcm_KB": 440.71689453125
+        }
+      }
+    },
+    {
+      "group": "cal",
+      "corpus": "cg_wd-16",
+      "raw_b": 16706190,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 13.342337361181693,
+          "D1m_B": 0.14598756508814997,
+          "LLd_B": 0.012413961531623907,
+          "DLmr": 10398,
+          "DLmw": 196992,
+          "Bcm_KB": 105.17511509207067
+        },
+        "w5_cand": {
+          "Ir_B": 12.643832555477939,
+          "D1m_B": 0.12415224536534063,
+          "LLd_B": 0.017969806401100432,
+          "DLmr": 12222,
+          "DLmw": 287985,
+          "Bcm_KB": 104.28603625362814
+        },
+        "w6_stream_ht": {
+          "Ir_B": 13.2087038397145,
+          "D1m_B": 0.1385498429025409,
+          "LLd_B": 0.014209164387571313,
+          "DLmr": 22449,
+          "DLmw": 214932,
+          "Bcm_KB": 104.93165275864814
+        },
+        "w6disc_cand": {
+          "Ir_B": 13.21004956845337,
+          "D1m_B": 0.13842623602389295,
+          "LLd_B": 0.01196185366023013,
+          "DLmr": 15367,
+          "DLmw": 184470,
+          "Bcm_KB": 104.94648606295031
+        },
+        "w6_cand": {
+          "Ir_B": 9.989447025324147,
+          "D1m_B": 0.06851622063438761,
+          "LLd_B": 0.01994739674336279,
+          "DLmr": 3077,
+          "DLmw": 330168,
+          "Bcm_KB": 87.79238258394044
+        },
+        "w6_pal": {
+          "Ir_B": 10.061711976219593,
+          "D1m_B": 0.06859218050315481,
+          "LLd_B": 0.020303791588626732,
+          "DLmr": 3574,
+          "DLmw": 335625,
+          "Bcm_KB": 87.50871096282276
+        },
+        "w6_sftok": {
+          "Ir_B": 11.794716928276285,
+          "D1m_B": 0.11795184898531622,
+          "LLd_B": 0.02073429070302684,
+          "DLmr": 18135,
+          "DLmw": 328256,
+          "Bcm_KB": 111.80302774001733
+        }
+      }
+    },
+    {
+      "group": "cal",
+      "corpus": "cg_source-8",
+      "raw_b": 8388608,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 17.292891263961792,
+          "D1m_B": 0.15358245372772217,
+          "LLd_B": 0.024621129035949707,
+          "DLmr": 20589,
+          "DLmw": 185948,
+          "Bcm_KB": 125.4495849609375
+        },
+        "w5_cand": {
+          "Ir_B": 16.06972098350525,
+          "D1m_B": 0.12751996517181396,
+          "LLd_B": 0.02277970314025879,
+          "DLmr": 12215,
+          "DLmw": 178875,
+          "Bcm_KB": 122.7115478515625
+        },
+        "w6_stream_ht": {
+          "Ir_B": 15.904354333877563,
+          "D1m_B": 0.1403254270553589,
+          "LLd_B": 0.02178025245666504,
+          "DLmr": 15362,
+          "DLmw": 167344,
+          "Bcm_KB": 127.2822265625
+        },
+        "w6disc_cand": {
+          "Ir_B": 15.91358494758606,
+          "D1m_B": 0.14060711860656738,
+          "LLd_B": 0.022092700004577637,
+          "DLmr": 15361,
+          "DLmw": 169966,
+          "Bcm_KB": 127.3011474609375
+        },
+        "w6_cand": {
+          "Ir_B": 12.718958377838135,
+          "D1m_B": 0.07229053974151611,
+          "LLd_B": 0.02119159698486328,
+          "DLmr": 4741,
+          "DLmw": 173027,
+          "Bcm_KB": 112.59619140625
+        },
+        "w6_pal": {
+          "Ir_B": 12.823178052902222,
+          "D1m_B": 0.07493770122528076,
+          "LLd_B": 0.02100050449371338,
+          "DLmr": 407,
+          "DLmw": 175758,
+          "Bcm_KB": 114.681396484375
+        },
+        "w6_sftok": {
+          "Ir_B": 14.423998236656189,
+          "D1m_B": 0.10844743251800537,
+          "LLd_B": 0.02289128303527832,
+          "DLmr": 16403,
+          "DLmw": 175623,
+          "Bcm_KB": 127.7406005859375
+        }
+      }
+    },
+    {
+      "group": "cal",
+      "corpus": "cg_binary-8",
+      "raw_b": 8388608,
+      "cb": 262144,
+      "overlap_flagged": false,
+      "arms": {
+        "w3_m3a": {
+          "Ir_B": 34.80291664600372,
+          "D1m_B": 0.18973112106323242,
+          "LLd_B": 0.017403006553649902,
+          "DLmr": 16487,
+          "DLmw": 129500,
+          "Bcm_KB": 252.99072265625
+        },
+        "w5_cand": {
+          "Ir_B": 31.562439799308777,
+          "D1m_B": 0.15555572509765625,
+          "LLd_B": 0.02458631992340088,
+          "DLmr": 10428,
+          "DLmw": 195817,
+          "Bcm_KB": 250.751220703125
+        },
+        "w6_stream_ht": {
+          "Ir_B": 30.68558418750763,
+          "D1m_B": 0.16471648216247559,
+          "LLd_B": 0.021227121353149414,
+          "DLmr": 3924,
+          "DLmw": 174142,
+          "Bcm_KB": 251.176025390625
+        },
+        "w6disc_cand": {
+          "Ir_B": 30.6899493932724,
+          "D1m_B": 0.1649162769317627,
+          "LLd_B": 0.021190404891967773,
+          "DLmr": 4334,
+          "DLmw": 173424,
+          "Bcm_KB": 251.205322265625
+        },
+        "w6_cand": {
+          "Ir_B": 30.78313446044922,
+          "D1m_B": 0.16979730129241943,
+          "LLd_B": 0.03003108501434326,
+          "DLmr": 6780,
+          "DLmw": 245139,
+          "Bcm_KB": 263.5921630859375
+        },
+        "w6_pal": {
+          "Ir_B": 30.021262764930725,
+          "D1m_B": 0.1677168607711792,
+          "LLd_B": 0.02612900733947754,
+          "DLmr": 6352,
+          "DLmw": 212834,
+          "Bcm_KB": 261.251708984375
+        },
+        "w6_sftok": {
+          "Ir_B": 30.652944326400757,
+          "D1m_B": 0.16825628280639648,
+          "LLd_B": 0.02632129192352295,
+          "DLmr": 6547,
+          "DLmw": 214252,
+          "Bcm_KB": 263.357666015625
+        }
+      }
+    }
+  ]
+}

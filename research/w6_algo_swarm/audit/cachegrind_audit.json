@@ -1,0 +1,2590 @@
+{
+  "raw_cg_file_count": 255,
+  "json_rows_checked": 204,
+  "json_exact_mismatches": [],
+  "json_max_abs_diff": 0,
+  "summary_txt_rows_checked": 204,
+  "summary_txt_mismatches": [],
+  "summary_txt_max_ir_diff": 0.004923,
+  "summary_txt_max_pct_diff": 0.049958,
+  "win_loss_tallies": {
+    "cg_unseen_disjoint_10": {
+      "stream": {
+        "w6_cand": {
+          "w5_cand": {
+            "Ir": {
+              "win": 7,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "val2-mixed-stored-dyn-6 (+13.0%)",
+                "val2-stored-6 (+33.1%)",
+                "val2-tiny-48k (+1.1%)"
+              ]
+            },
+            "D1m": {
+              "win": 5,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-fast-l1-10 (+1.5%)",
+                "val2-mixed-stored-dyn-6 (+28.3%)",
+                "val2-stored-6 (+73.4%)",
+                "val2-tiny-48k (+9.0%)",
+                "w3_binary (+6.3%)"
+              ]
+            },
+            "LLd": {
+              "win": 1,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+28.0%)",
+                "val2-docs-12 (+12.1%)",
+                "val2-fast-l1-10 (+3.4%)",
+                "val2-jsonl-16 (+37.1%)",
+                "val2-mixed-stored-dyn-6 (+19.2%)",
+                "val2-short-bypass-1500k (+8.7%)",
+                "val2-stored-6 (+87.2%)",
+                "val2-tiny-48k (+12.0%)",
+                "w3_binary (+29.9%)"
+              ]
+            },
+            "DLmr": {
+              "win": 6,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+84.1%)",
+                "val2-docs-12 (+56.8%)",
+                "val2-jsonl-16 (+83.7%)",
+                "w3_binary (+5.1%)"
+              ]
+            },
+            "DLmw": {
+              "win": 1,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+24.2%)",
+                "val2-docs-12 (+10.3%)",
+                "val2-fast-l1-10 (+11.0%)",
+                "val2-jsonl-16 (+33.3%)",
+                "val2-mixed-stored-dyn-6 (+27.9%)",
+                "val2-short-bypass-1500k (+12.1%)",
+                "val2-stored-6 (+108.9%)",
+                "val2-tiny-48k (+12.3%)",
+                "w3_binary (+32.1%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.0%)",
+                "val2-docs-12 (+14.6%)",
+                "val2-fast-l1-10 (+9.7%)",
+                "val2-jsonl-16 (+9.8%)",
+                "val2-mixed-stored-dyn-6 (+2.6%)",
+                "val2-short-bypass-1500k (+8.9%)",
+                "val2-stored-6 (+0.6%)",
+                "w3_binary (+2.2%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+35.8%)",
+                "val2-docs-12 (+38.2%)",
+                "val2-fast-l1-10 (+67.6%)",
+                "val2-jsonl-16 (+33.9%)",
+                "val2-mixed-stored-dyn-6 (+38.7%)",
+                "val2-short-bypass-1500k (+15.5%)",
+                "val2-stored-6 (+178.4%)",
+                "w3_binary (+81.0%)"
+              ]
+            },
+            "DLmr": {
+              "win": 7,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+21.9%)",
+                "val2-jsonl-16 (+56.0%)",
+                "w3_binary (+22.9%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+37.4%)",
+                "val2-docs-12 (+42.7%)",
+                "val2-fast-l1-10 (+77.5%)",
+                "val2-jsonl-16 (+31.7%)",
+                "val2-mixed-stored-dyn-6 (+49.6%)",
+                "val2-short-bypass-1500k (+24.8%)",
+                "val2-stored-6 (+213.7%)",
+                "w3_binary (+87.3%)"
+              ]
+            },
+            "Bcm": {
+              "win": 6,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.1%)",
+                "val2-docs-12 (+13.3%)",
+                "val2-fast-l1-10 (+8.1%)",
+                "val2-jsonl-16 (+11.4%)"
+              ]
+            }
+          }
+        },
+        "w6_pal": {
+          "w5_cand": {
+            "Ir": {
+              "win": 7,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "val2-mixed-stored-dyn-6 (+12.5%)",
+                "val2-stored-6 (+31.6%)",
+                "val2-tiny-48k (+1.1%)"
+              ]
+            },
+            "D1m": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+0.7%)",
+                "val2-docs-12 (+3.3%)",
+                "val2-fast-l1-10 (+4.9%)",
+                "val2-jsonl-16 (+4.8%)",
+                "val2-mixed-stored-dyn-6 (+27.6%)",
+                "val2-stored-6 (+65.1%)",
+                "val2-tiny-48k (+9.0%)",
+                "w3_binary (+7.8%)"
+              ]
+            },
+            "LLd": {
+              "win": 1,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+25.3%)",
+                "val2-docs-12 (+35.6%)",
+                "val2-fast-l1-10 (+6.9%)",
+                "val2-jsonl-16 (+58.4%)",
+                "val2-mixed-stored-dyn-6 (+22.6%)",
+                "val2-short-bypass-1500k (+8.7%)",
+                "val2-stored-6 (+80.3%)",
+                "val2-tiny-48k (+12.0%)",
+                "w3_binary (+25.4%)"
+              ]
+            },
+            "DLmr": {
+              "win": 6,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+81.8%)",
+                "val2-docs-12 (+75.1%)",
+                "val2-jsonl-16 (+61.6%)",
+                "w3_binary (+5.0%)"
+              ]
+            },
+            "DLmw": {
+              "win": 1,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+21.5%)",
+                "val2-docs-12 (+34.0%)",
+                "val2-fast-l1-10 (+15.2%)",
+                "val2-jsonl-16 (+58.1%)",
+                "val2-mixed-stored-dyn-6 (+31.5%)",
+                "val2-short-bypass-1500k (+12.1%)",
+                "val2-stored-6 (+96.6%)",
+                "val2-tiny-48k (+12.3%)",
+                "w3_binary (+27.2%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+13.1%)",
+                "val2-docs-12 (+19.3%)",
+                "val2-fast-l1-10 (+9.0%)",
+                "val2-jsonl-16 (+16.6%)",
+                "val2-mixed-stored-dyn-6 (+3.7%)",
+                "val2-short-bypass-1500k (+12.4%)",
+                "val2-stored-6 (+0.6%)",
+                "w3_binary (+2.6%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+33.0%)",
+                "val2-docs-12 (+67.1%)",
+                "val2-fast-l1-10 (+73.3%)",
+                "val2-jsonl-16 (+54.6%)",
+                "val2-mixed-stored-dyn-6 (+42.6%)",
+                "val2-short-bypass-1500k (+15.5%)",
+                "val2-stored-6 (+168.1%)",
+                "w3_binary (+74.7%)"
+              ]
+            },
+            "DLmr": {
+              "win": 6,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+20.4%)",
+                "val2-docs-12 (+0.1%)",
+                "val2-jsonl-16 (+37.2%)",
+                "w3_binary (+22.8%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+34.4%)",
+                "val2-docs-12 (+73.3%)",
+                "val2-fast-l1-10 (+84.2%)",
+                "val2-jsonl-16 (+56.3%)",
+                "val2-mixed-stored-dyn-6 (+53.8%)",
+                "val2-short-bypass-1500k (+24.8%)",
+                "val2-stored-6 (+195.2%)",
+                "w3_binary (+80.3%)"
+              ]
+            },
+            "Bcm": {
+              "win": 6,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+13.2%)",
+                "val2-docs-12 (+18.0%)",
+                "val2-fast-l1-10 (+7.4%)",
+                "val2-jsonl-16 (+18.4%)"
+              ]
+            }
+          }
+        },
+        "w6_sftok": {
+          "w5_cand": {
+            "Ir": {
+              "win": 7,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "val2-mixed-stored-dyn-6 (+12.0%)",
+                "val2-stored-6 (+32.8%)",
+                "val2-tiny-48k (+1.1%)"
+              ]
+            },
+            "D1m": {
+              "win": 5,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-fast-l1-10 (+8.4%)",
+                "val2-mixed-stored-dyn-6 (+26.7%)",
+                "val2-stored-6 (+72.4%)",
+                "val2-tiny-48k (+9.0%)",
+                "w3_binary (+7.5%)"
+              ]
+            },
+            "LLd": {
+              "win": 3,
+              "loss": 7,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+22.2%)",
+                "val2-jsonl-16 (+40.7%)",
+                "val2-mixed-stored-dyn-6 (+22.3%)",
+                "val2-short-bypass-1500k (+9.4%)",
+                "val2-stored-6 (+83.2%)",
+                "val2-tiny-48k (+12.0%)",
+                "w3_binary (+14.9%)"
+              ]
+            },
+            "DLmr": {
+              "win": 7,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+23.5%)",
+                "val2-docs-12 (+94.0%)",
+                "val2-jsonl-16 (+62.5%)"
+              ]
+            },
+            "DLmw": {
+              "win": 3,
+              "loss": 7,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+22.1%)",
+                "val2-jsonl-16 (+38.8%)",
+                "val2-mixed-stored-dyn-6 (+31.3%)",
+                "val2-short-bypass-1500k (+11.4%)",
+                "val2-stored-6 (+104.4%)",
+                "val2-tiny-48k (+12.3%)",
+                "w3_binary (+16.9%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+6.9%)",
+                "val2-docs-12 (+10.6%)",
+                "val2-fast-l1-10 (+10.9%)",
+                "val2-jsonl-16 (+9.6%)",
+                "val2-mixed-stored-dyn-6 (+2.6%)",
+                "val2-short-bypass-1500k (+8.8%)",
+                "val2-stored-6 (+0.6%)",
+                "w3_binary (+2.2%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+29.7%)",
+                "val2-docs-12 (+12.1%)",
+                "val2-fast-l1-10 (+43.8%)",
+                "val2-jsonl-16 (+37.3%)",
+                "val2-mixed-stored-dyn-6 (+42.4%)",
+                "val2-short-bypass-1500k (+16.2%)",
+                "val2-stored-6 (+172.4%)",
+                "w3_binary (+60.1%)"
+              ]
+            },
+            "DLmr": {
+              "win": 7,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "val2-docs-12 (+10.9%)",
+                "val2-jsonl-16 (+38.0%)",
+                "w3_binary (+9.1%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+35.1%)",
+                "val2-docs-12 (+12.2%)",
+                "val2-fast-l1-10 (+53.4%)",
+                "val2-jsonl-16 (+37.2%)",
+                "val2-mixed-stored-dyn-6 (+53.6%)",
+                "val2-short-bypass-1500k (+24.0%)",
+                "val2-stored-6 (+206.9%)",
+                "w3_binary (+65.6%)"
+              ]
+            },
+            "Bcm": {
+              "win": 6,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.0%)",
+                "val2-docs-12 (+9.4%)",
+                "val2-fast-l1-10 (+9.3%)",
+                "val2-jsonl-16 (+11.3%)"
+              ]
+            }
+          }
+        }
+      },
+      "fresh": {
+        "w6_cand": {
+          "w5_cand": {
+            "Ir": {
+              "win": 9,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "val2-tiny-48k (+4.4%)"
+              ]
+            },
+            "D1m": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 4,
+              "loss": 6,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+0.3%)",
+                "val2-docs-12 (+1.8%)",
+                "val2-fast-l1-10 (+9.4%)",
+                "val2-multimember-large (+14.1%)",
+                "val2-short-bypass-1500k (+5.5%)",
+                "w3_binary (+8.4%)"
+              ]
+            },
+            "DLmr": {
+              "win": 9,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "val2-multimember-large (+6335.5%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+10.0%)",
+                "val2-docs-12 (+10.7%)",
+                "val2-fast-l1-10 (+26.8%)",
+                "val2-jsonl-16 (+5.0%)",
+                "val2-mixed-stored-dyn-6 (+17.0%)",
+                "val2-multimember-large (+9.9%)",
+                "val2-short-bypass-1500k (+18.6%)",
+                "w3_binary (+22.9%)"
+              ]
+            },
+            "Bcm": {
+              "win": 6,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.0%)",
+                "val2-docs-12 (+13.1%)",
+                "val2-fast-l1-10 (+7.8%)",
+                "val2-jsonl-16 (+11.3%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 5,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-docs-12 (+2.4%)",
+                "val2-fast-l1-10 (+8.8%)",
+                "val2-multimember-large (+17.3%)",
+                "val2-short-bypass-1500k (+5.5%)",
+                "w3_binary (+8.8%)"
+              ]
+            },
+            "DLmr": {
+              "win": 9,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "val2-multimember-large (+6995.5%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+10.1%)",
+                "val2-docs-12 (+10.7%)",
+                "val2-fast-l1-10 (+26.8%)",
+                "val2-jsonl-16 (+5.7%)",
+                "val2-mixed-stored-dyn-6 (+17.0%)",
+                "val2-multimember-large (+13.1%)",
+                "val2-short-bypass-1500k (+18.7%)",
+                "w3_binary (+22.9%)"
+              ]
+            },
+            "Bcm": {
+              "win": 6,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.0%)",
+                "val2-docs-12 (+13.2%)",
+                "val2-fast-l1-10 (+7.9%)",
+                "val2-jsonl-16 (+11.4%)"
+              ]
+            }
+          }
+        },
+        "w6_pal": {
+          "w5_cand": {
+            "Ir": {
+              "win": 9,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "val2-tiny-48k (+4.4%)"
+              ]
+            },
+            "D1m": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 4,
+              "loss": 6,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+0.4%)",
+                "val2-docs-12 (+6.6%)",
+                "val2-fast-l1-10 (+8.4%)",
+                "val2-multimember-large (+14.1%)",
+                "val2-short-bypass-1500k (+5.9%)",
+                "w3_binary (+7.9%)"
+              ]
+            },
+            "DLmr": {
+              "win": 9,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "val2-multimember-large (+6701.7%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.8%)",
+                "val2-docs-12 (+15.6%)",
+                "val2-fast-l1-10 (+25.4%)",
+                "val2-jsonl-16 (+6.2%)",
+                "val2-mixed-stored-dyn-6 (+15.6%)",
+                "val2-multimember-large (+9.8%)",
+                "val2-short-bypass-1500k (+19.1%)",
+                "w3_binary (+21.9%)"
+              ]
+            },
+            "Bcm": {
+              "win": 6,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+13.0%)",
+                "val2-docs-12 (+17.8%)",
+                "val2-fast-l1-10 (+7.2%)",
+                "val2-jsonl-16 (+18.2%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 5,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-docs-12 (+7.3%)",
+                "val2-fast-l1-10 (+7.8%)",
+                "val2-multimember-large (+17.4%)",
+                "val2-short-bypass-1500k (+6.0%)",
+                "w3_binary (+8.3%)"
+              ]
+            },
+            "DLmr": {
+              "win": 9,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "val2-multimember-large (+7399.4%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.9%)",
+                "val2-docs-12 (+15.7%)",
+                "val2-fast-l1-10 (+25.5%)",
+                "val2-jsonl-16 (+6.8%)",
+                "val2-mixed-stored-dyn-6 (+15.6%)",
+                "val2-multimember-large (+12.9%)",
+                "val2-short-bypass-1500k (+19.1%)",
+                "w3_binary (+22.0%)"
+              ]
+            },
+            "Bcm": {
+              "win": 6,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+13.1%)",
+                "val2-docs-12 (+17.9%)",
+                "val2-fast-l1-10 (+7.3%)",
+                "val2-jsonl-16 (+18.3%)"
+              ]
+            }
+          }
+        },
+        "w6_sftok": {
+          "w5_cand": {
+            "Ir": {
+              "win": 9,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "val2-tiny-48k (+4.4%)"
+              ]
+            },
+            "D1m": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 1,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.2%)",
+                "val2-docs-12 (+5.3%)",
+                "val2-fast-l1-10 (+13.1%)",
+                "val2-jsonl-16 (+7.2%)",
+                "val2-mixed-stored-dyn-6 (+37.3%)",
+                "val2-multimember-large (+11.3%)",
+                "val2-short-bypass-1500k (+9.0%)",
+                "val2-stored-6 (+59.9%)",
+                "w3_binary (+13.4%)"
+              ]
+            },
+            "DLmr": {
+              "win": 6,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-mixed-stored-dyn-6 (+41.3%)",
+                "val2-multimember-large (+6784.3%)",
+                "val2-stored-6 (+85.7%)",
+                "w3_binary (+3.4%)"
+              ]
+            },
+            "DLmw": {
+              "win": 1,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+9.8%)",
+                "val2-docs-12 (+7.5%)",
+                "val2-fast-l1-10 (+17.1%)",
+                "val2-jsonl-16 (+10.0%)",
+                "val2-mixed-stored-dyn-6 (+36.5%)",
+                "val2-multimember-large (+6.9%)",
+                "val2-short-bypass-1500k (+15.1%)",
+                "val2-stored-6 (+53.6%)",
+                "w3_binary (+15.7%)"
+              ]
+            },
+            "Bcm": {
+              "win": 5,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.3%)",
+                "val2-docs-12 (+9.4%)",
+                "val2-fast-l1-10 (+13.0%)",
+                "val2-jsonl-16 (+11.2%)",
+                "w3_binary (+5.5%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 10,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 1,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+6.6%)",
+                "val2-docs-12 (+6.0%)",
+                "val2-fast-l1-10 (+12.5%)",
+                "val2-jsonl-16 (+7.4%)",
+                "val2-mixed-stored-dyn-6 (+37.4%)",
+                "val2-multimember-large (+14.5%)",
+                "val2-short-bypass-1500k (+9.1%)",
+                "val2-stored-6 (+60.0%)",
+                "w3_binary (+13.9%)"
+              ]
+            },
+            "DLmr": {
+              "win": 6,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-mixed-stored-dyn-6 (+41.4%)",
+                "val2-multimember-large (+7490.4%)",
+                "val2-stored-6 (+85.7%)",
+                "w3_binary (+5.5%)"
+              ]
+            },
+            "DLmw": {
+              "win": 1,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+9.8%)",
+                "val2-docs-12 (+7.5%)",
+                "val2-fast-l1-10 (+17.1%)",
+                "val2-jsonl-16 (+10.7%)",
+                "val2-mixed-stored-dyn-6 (+36.6%)",
+                "val2-multimember-large (+9.9%)",
+                "val2-short-bypass-1500k (+15.2%)",
+                "val2-stored-6 (+53.7%)",
+                "w3_binary (+15.8%)"
+              ]
+            },
+            "Bcm": {
+              "win": 5,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.3%)",
+                "val2-docs-12 (+9.5%)",
+                "val2-fast-l1-10 (+13.1%)",
+                "val2-jsonl-16 (+11.3%)",
+                "w3_binary (+5.5%)"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "cg_unseen": {
+      "stream": {
+        "w6_cand": {
+          "w5_cand": {
+            "Ir": {
+              "win": 9,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "val2-mixed-stored-dyn-6 (+13.0%)",
+                "val2-stored-6 (+33.1%)",
+                "val2-tiny-48k (+1.1%)"
+              ]
+            },
+            "D1m": {
+              "win": 6,
+              "loss": 6,
+              "tie": 0,
+              "losses": [
+                "val2-fast-l1-10 (+1.5%)",
+                "val2-mixed-stored-dyn-6 (+28.3%)",
+                "val2-stored-6 (+73.4%)",
+                "val2-tiny-48k (+9.0%)",
+                "w3_binary (+6.3%)",
+                "w3_source (+0.5%)"
+              ]
+            },
+            "LLd": {
+              "win": 1,
+              "loss": 11,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+28.0%)",
+                "val2-docs-12 (+12.1%)",
+                "val2-fast-l1-10 (+3.4%)",
+                "val2-jsonl-16 (+37.1%)",
+                "val2-mixed-stored-dyn-6 (+19.2%)",
+                "val2-pylib-10 (+3.2%)",
+                "val2-short-bypass-1500k (+8.7%)",
+                "val2-stored-6 (+87.2%)",
+                "val2-tiny-48k (+12.0%)",
+                "w3_binary (+29.9%)",
+                "w3_source (+11.9%)"
+              ]
+            },
+            "DLmr": {
+              "win": 7,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+84.1%)",
+                "val2-docs-12 (+56.8%)",
+                "val2-jsonl-16 (+83.7%)",
+                "val2-pylib-10 (+16.8%)",
+                "w3_binary (+5.1%)"
+              ]
+            },
+            "DLmw": {
+              "win": 1,
+              "loss": 11,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+24.2%)",
+                "val2-docs-12 (+10.3%)",
+                "val2-fast-l1-10 (+11.0%)",
+                "val2-jsonl-16 (+33.3%)",
+                "val2-mixed-stored-dyn-6 (+27.9%)",
+                "val2-pylib-10 (+2.6%)",
+                "val2-short-bypass-1500k (+12.1%)",
+                "val2-stored-6 (+108.9%)",
+                "val2-tiny-48k (+12.3%)",
+                "w3_binary (+32.1%)",
+                "w3_source (+12.2%)"
+              ]
+            },
+            "Bcm": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.0%)",
+                "val2-docs-12 (+14.6%)",
+                "val2-fast-l1-10 (+9.7%)",
+                "val2-jsonl-16 (+9.8%)",
+                "val2-mixed-stored-dyn-6 (+2.6%)",
+                "val2-pylib-10 (+5.4%)",
+                "val2-short-bypass-1500k (+8.9%)",
+                "val2-stored-6 (+0.6%)",
+                "w3_binary (+2.2%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 12,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 12,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+35.8%)",
+                "val2-docs-12 (+38.2%)",
+                "val2-fast-l1-10 (+67.6%)",
+                "val2-jsonl-16 (+33.9%)",
+                "val2-mixed-stored-dyn-6 (+38.7%)",
+                "val2-pylib-10 (+27.4%)",
+                "val2-short-bypass-1500k (+15.5%)",
+                "val2-stored-6 (+178.4%)",
+                "w3_binary (+81.0%)"
+              ]
+            },
+            "DLmr": {
+              "win": 9,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+21.9%)",
+                "val2-jsonl-16 (+56.0%)",
+                "w3_binary (+22.9%)"
+              ]
+            },
+            "DLmw": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+37.4%)",
+                "val2-docs-12 (+42.7%)",
+                "val2-fast-l1-10 (+77.5%)",
+                "val2-jsonl-16 (+31.7%)",
+                "val2-mixed-stored-dyn-6 (+49.6%)",
+                "val2-pylib-10 (+39.3%)",
+                "val2-short-bypass-1500k (+24.8%)",
+                "val2-stored-6 (+213.7%)",
+                "w3_binary (+87.3%)"
+              ]
+            },
+            "Bcm": {
+              "win": 7,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.1%)",
+                "val2-docs-12 (+13.3%)",
+                "val2-fast-l1-10 (+8.1%)",
+                "val2-jsonl-16 (+11.4%)",
+                "val2-pylib-10 (+4.3%)"
+              ]
+            }
+          }
+        },
+        "w6_pal": {
+          "w5_cand": {
+            "Ir": {
+              "win": 9,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "val2-mixed-stored-dyn-6 (+12.5%)",
+                "val2-stored-6 (+31.6%)",
+                "val2-tiny-48k (+1.1%)"
+              ]
+            },
+            "D1m": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+0.7%)",
+                "val2-docs-12 (+3.3%)",
+                "val2-fast-l1-10 (+4.9%)",
+                "val2-jsonl-16 (+4.8%)",
+                "val2-mixed-stored-dyn-6 (+27.6%)",
+                "val2-stored-6 (+65.1%)",
+                "val2-tiny-48k (+9.0%)",
+                "w3_binary (+7.8%)",
+                "w3_source (+0.5%)"
+              ]
+            },
+            "LLd": {
+              "win": 1,
+              "loss": 11,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+25.3%)",
+                "val2-docs-12 (+35.6%)",
+                "val2-fast-l1-10 (+6.9%)",
+                "val2-jsonl-16 (+58.4%)",
+                "val2-mixed-stored-dyn-6 (+22.6%)",
+                "val2-pylib-10 (+5.1%)",
+                "val2-short-bypass-1500k (+8.7%)",
+                "val2-stored-6 (+80.3%)",
+                "val2-tiny-48k (+12.0%)",
+                "w3_binary (+25.4%)",
+                "w3_source (+11.9%)"
+              ]
+            },
+            "DLmr": {
+              "win": 8,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+81.8%)",
+                "val2-docs-12 (+75.1%)",
+                "val2-jsonl-16 (+61.6%)",
+                "w3_binary (+5.0%)"
+              ]
+            },
+            "DLmw": {
+              "win": 1,
+              "loss": 11,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+21.5%)",
+                "val2-docs-12 (+34.0%)",
+                "val2-fast-l1-10 (+15.2%)",
+                "val2-jsonl-16 (+58.1%)",
+                "val2-mixed-stored-dyn-6 (+31.5%)",
+                "val2-pylib-10 (+5.5%)",
+                "val2-short-bypass-1500k (+12.1%)",
+                "val2-stored-6 (+96.6%)",
+                "val2-tiny-48k (+12.3%)",
+                "w3_binary (+27.2%)",
+                "w3_source (+12.2%)"
+              ]
+            },
+            "Bcm": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+13.1%)",
+                "val2-docs-12 (+19.3%)",
+                "val2-fast-l1-10 (+9.0%)",
+                "val2-jsonl-16 (+16.6%)",
+                "val2-mixed-stored-dyn-6 (+3.7%)",
+                "val2-pylib-10 (+7.5%)",
+                "val2-short-bypass-1500k (+12.4%)",
+                "val2-stored-6 (+0.6%)",
+                "w3_binary (+2.6%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 12,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 12,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+33.0%)",
+                "val2-docs-12 (+67.1%)",
+                "val2-fast-l1-10 (+73.3%)",
+                "val2-jsonl-16 (+54.6%)",
+                "val2-mixed-stored-dyn-6 (+42.6%)",
+                "val2-pylib-10 (+29.8%)",
+                "val2-short-bypass-1500k (+15.5%)",
+                "val2-stored-6 (+168.1%)",
+                "w3_binary (+74.7%)"
+              ]
+            },
+            "DLmr": {
+              "win": 8,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+20.4%)",
+                "val2-docs-12 (+0.1%)",
+                "val2-jsonl-16 (+37.2%)",
+                "w3_binary (+22.8%)"
+              ]
+            },
+            "DLmw": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+34.4%)",
+                "val2-docs-12 (+73.3%)",
+                "val2-fast-l1-10 (+84.2%)",
+                "val2-jsonl-16 (+56.3%)",
+                "val2-mixed-stored-dyn-6 (+53.8%)",
+                "val2-pylib-10 (+43.2%)",
+                "val2-short-bypass-1500k (+24.8%)",
+                "val2-stored-6 (+195.2%)",
+                "w3_binary (+80.3%)"
+              ]
+            },
+            "Bcm": {
+              "win": 7,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+13.2%)",
+                "val2-docs-12 (+18.0%)",
+                "val2-fast-l1-10 (+7.4%)",
+                "val2-jsonl-16 (+18.4%)",
+                "val2-pylib-10 (+6.4%)"
+              ]
+            }
+          }
+        },
+        "w6_sftok": {
+          "w5_cand": {
+            "Ir": {
+              "win": 9,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "val2-mixed-stored-dyn-6 (+12.0%)",
+                "val2-stored-6 (+32.8%)",
+                "val2-tiny-48k (+1.1%)"
+              ]
+            },
+            "D1m": {
+              "win": 6,
+              "loss": 6,
+              "tie": 0,
+              "losses": [
+                "val2-fast-l1-10 (+8.4%)",
+                "val2-mixed-stored-dyn-6 (+26.7%)",
+                "val2-stored-6 (+72.4%)",
+                "val2-tiny-48k (+9.0%)",
+                "w3_binary (+7.5%)",
+                "w3_source (+0.5%)"
+              ]
+            },
+            "LLd": {
+              "win": 4,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+22.2%)",
+                "val2-jsonl-16 (+40.7%)",
+                "val2-mixed-stored-dyn-6 (+22.3%)",
+                "val2-short-bypass-1500k (+9.4%)",
+                "val2-stored-6 (+83.2%)",
+                "val2-tiny-48k (+12.0%)",
+                "w3_binary (+14.9%)",
+                "w3_source (+11.9%)"
+              ]
+            },
+            "DLmr": {
+              "win": 8,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+23.5%)",
+                "val2-docs-12 (+94.0%)",
+                "val2-jsonl-16 (+62.5%)",
+                "val2-pylib-10 (+34.9%)"
+              ]
+            },
+            "DLmw": {
+              "win": 4,
+              "loss": 8,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+22.1%)",
+                "val2-jsonl-16 (+38.8%)",
+                "val2-mixed-stored-dyn-6 (+31.3%)",
+                "val2-short-bypass-1500k (+11.4%)",
+                "val2-stored-6 (+104.4%)",
+                "val2-tiny-48k (+12.3%)",
+                "w3_binary (+16.9%)",
+                "w3_source (+12.2%)"
+              ]
+            },
+            "Bcm": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+6.9%)",
+                "val2-docs-12 (+10.6%)",
+                "val2-fast-l1-10 (+10.9%)",
+                "val2-jsonl-16 (+9.6%)",
+                "val2-mixed-stored-dyn-6 (+2.6%)",
+                "val2-pylib-10 (+7.1%)",
+                "val2-short-bypass-1500k (+8.8%)",
+                "val2-stored-6 (+0.6%)",
+                "w3_binary (+2.2%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 12,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 12,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+29.7%)",
+                "val2-docs-12 (+12.1%)",
+                "val2-fast-l1-10 (+43.8%)",
+                "val2-jsonl-16 (+37.3%)",
+                "val2-mixed-stored-dyn-6 (+42.4%)",
+                "val2-pylib-10 (+19.7%)",
+                "val2-short-bypass-1500k (+16.2%)",
+                "val2-stored-6 (+172.4%)",
+                "w3_binary (+60.1%)"
+              ]
+            },
+            "DLmr": {
+              "win": 9,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "val2-docs-12 (+10.9%)",
+                "val2-jsonl-16 (+38.0%)",
+                "w3_binary (+9.1%)"
+              ]
+            },
+            "DLmw": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+35.1%)",
+                "val2-docs-12 (+12.2%)",
+                "val2-fast-l1-10 (+53.4%)",
+                "val2-jsonl-16 (+37.2%)",
+                "val2-mixed-stored-dyn-6 (+53.6%)",
+                "val2-pylib-10 (+29.6%)",
+                "val2-short-bypass-1500k (+24.0%)",
+                "val2-stored-6 (+206.9%)",
+                "w3_binary (+65.6%)"
+              ]
+            },
+            "Bcm": {
+              "win": 7,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.0%)",
+                "val2-docs-12 (+9.4%)",
+                "val2-fast-l1-10 (+9.3%)",
+                "val2-jsonl-16 (+11.3%)",
+                "val2-pylib-10 (+6.0%)"
+              ]
+            }
+          }
+        }
+      },
+      "fresh": {
+        "w6_cand": {
+          "w5_cand": {
+            "Ir": {
+              "win": 10,
+              "loss": 2,
+              "tie": 0,
+              "losses": [
+                "val2-tiny-48k (+4.4%)",
+                "w3_source (+7.3%)"
+              ]
+            },
+            "D1m": {
+              "win": 11,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "w3_source (+0.1%)"
+              ]
+            },
+            "LLd": {
+              "win": 5,
+              "loss": 7,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+0.3%)",
+                "val2-docs-12 (+1.8%)",
+                "val2-fast-l1-10 (+9.4%)",
+                "val2-multimember-large (+14.1%)",
+                "val2-pylib-10 (+11.8%)",
+                "val2-short-bypass-1500k (+5.5%)",
+                "w3_binary (+8.4%)"
+              ]
+            },
+            "DLmr": {
+              "win": 11,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "val2-multimember-large (+6335.5%)"
+              ]
+            },
+            "DLmw": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+10.0%)",
+                "val2-docs-12 (+10.7%)",
+                "val2-fast-l1-10 (+26.8%)",
+                "val2-jsonl-16 (+5.0%)",
+                "val2-mixed-stored-dyn-6 (+17.0%)",
+                "val2-multimember-large (+9.9%)",
+                "val2-pylib-10 (+21.0%)",
+                "val2-short-bypass-1500k (+18.6%)",
+                "w3_binary (+22.9%)"
+              ]
+            },
+            "Bcm": {
+              "win": 7,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.0%)",
+                "val2-docs-12 (+13.1%)",
+                "val2-fast-l1-10 (+7.8%)",
+                "val2-jsonl-16 (+11.3%)",
+                "val2-pylib-10 (+4.2%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 12,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 12,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 6,
+              "loss": 6,
+              "tie": 0,
+              "losses": [
+                "val2-docs-12 (+2.4%)",
+                "val2-fast-l1-10 (+8.8%)",
+                "val2-multimember-large (+17.3%)",
+                "val2-pylib-10 (+9.1%)",
+                "val2-short-bypass-1500k (+5.5%)",
+                "w3_binary (+8.8%)"
+              ]
+            },
+            "DLmr": {
+              "win": 11,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "val2-multimember-large (+6995.5%)"
+              ]
+            },
+            "DLmw": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+10.1%)",
+                "val2-docs-12 (+10.7%)",
+                "val2-fast-l1-10 (+26.8%)",
+                "val2-jsonl-16 (+5.7%)",
+                "val2-mixed-stored-dyn-6 (+17.0%)",
+                "val2-multimember-large (+13.1%)",
+                "val2-pylib-10 (+17.7%)",
+                "val2-short-bypass-1500k (+18.7%)",
+                "w3_binary (+22.9%)"
+              ]
+            },
+            "Bcm": {
+              "win": 7,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.0%)",
+                "val2-docs-12 (+13.2%)",
+                "val2-fast-l1-10 (+7.9%)",
+                "val2-jsonl-16 (+11.4%)",
+                "val2-pylib-10 (+4.3%)"
+              ]
+            }
+          }
+        },
+        "w6_pal": {
+          "w5_cand": {
+            "Ir": {
+              "win": 10,
+              "loss": 2,
+              "tie": 0,
+              "losses": [
+                "val2-tiny-48k (+4.4%)",
+                "w3_source (+7.3%)"
+              ]
+            },
+            "D1m": {
+              "win": 11,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "w3_source (+0.1%)"
+              ]
+            },
+            "LLd": {
+              "win": 5,
+              "loss": 7,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+0.4%)",
+                "val2-docs-12 (+6.6%)",
+                "val2-fast-l1-10 (+8.4%)",
+                "val2-multimember-large (+14.1%)",
+                "val2-pylib-10 (+20.6%)",
+                "val2-short-bypass-1500k (+5.9%)",
+                "w3_binary (+7.9%)"
+              ]
+            },
+            "DLmr": {
+              "win": 11,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "val2-multimember-large (+6701.7%)"
+              ]
+            },
+            "DLmw": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.8%)",
+                "val2-docs-12 (+15.6%)",
+                "val2-fast-l1-10 (+25.4%)",
+                "val2-jsonl-16 (+6.2%)",
+                "val2-mixed-stored-dyn-6 (+15.6%)",
+                "val2-multimember-large (+9.8%)",
+                "val2-pylib-10 (+30.7%)",
+                "val2-short-bypass-1500k (+19.1%)",
+                "w3_binary (+21.9%)"
+              ]
+            },
+            "Bcm": {
+              "win": 7,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+13.0%)",
+                "val2-docs-12 (+17.8%)",
+                "val2-fast-l1-10 (+7.2%)",
+                "val2-jsonl-16 (+18.2%)",
+                "val2-pylib-10 (+6.2%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 12,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 12,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 6,
+              "loss": 6,
+              "tie": 0,
+              "losses": [
+                "val2-docs-12 (+7.3%)",
+                "val2-fast-l1-10 (+7.8%)",
+                "val2-multimember-large (+17.4%)",
+                "val2-pylib-10 (+17.7%)",
+                "val2-short-bypass-1500k (+6.0%)",
+                "w3_binary (+8.3%)"
+              ]
+            },
+            "DLmr": {
+              "win": 11,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "val2-multimember-large (+7399.4%)"
+              ]
+            },
+            "DLmw": {
+              "win": 3,
+              "loss": 9,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.9%)",
+                "val2-docs-12 (+15.7%)",
+                "val2-fast-l1-10 (+25.5%)",
+                "val2-jsonl-16 (+6.8%)",
+                "val2-mixed-stored-dyn-6 (+15.6%)",
+                "val2-multimember-large (+12.9%)",
+                "val2-pylib-10 (+27.2%)",
+                "val2-short-bypass-1500k (+19.1%)",
+                "w3_binary (+22.0%)"
+              ]
+            },
+            "Bcm": {
+              "win": 7,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+13.1%)",
+                "val2-docs-12 (+17.9%)",
+                "val2-fast-l1-10 (+7.3%)",
+                "val2-jsonl-16 (+18.3%)",
+                "val2-pylib-10 (+6.4%)"
+              ]
+            }
+          }
+        },
+        "w6_sftok": {
+          "w5_cand": {
+            "Ir": {
+              "win": 10,
+              "loss": 2,
+              "tie": 0,
+              "losses": [
+                "val2-tiny-48k (+4.4%)",
+                "w3_source (+7.3%)"
+              ]
+            },
+            "D1m": {
+              "win": 11,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "w3_source (+0.1%)"
+              ]
+            },
+            "LLd": {
+              "win": 2,
+              "loss": 10,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.2%)",
+                "val2-docs-12 (+5.3%)",
+                "val2-fast-l1-10 (+13.1%)",
+                "val2-jsonl-16 (+7.2%)",
+                "val2-mixed-stored-dyn-6 (+37.3%)",
+                "val2-multimember-large (+11.3%)",
+                "val2-pylib-10 (+9.3%)",
+                "val2-short-bypass-1500k (+9.0%)",
+                "val2-stored-6 (+59.9%)",
+                "w3_binary (+13.4%)"
+              ]
+            },
+            "DLmr": {
+              "win": 8,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-mixed-stored-dyn-6 (+41.3%)",
+                "val2-multimember-large (+6784.3%)",
+                "val2-stored-6 (+85.7%)",
+                "w3_binary (+3.4%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 10,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+9.8%)",
+                "val2-docs-12 (+7.5%)",
+                "val2-fast-l1-10 (+17.1%)",
+                "val2-jsonl-16 (+10.0%)",
+                "val2-mixed-stored-dyn-6 (+36.5%)",
+                "val2-multimember-large (+6.9%)",
+                "val2-pylib-10 (+10.4%)",
+                "val2-short-bypass-1500k (+15.1%)",
+                "val2-stored-6 (+53.6%)",
+                "w3_binary (+15.7%)"
+              ]
+            },
+            "Bcm": {
+              "win": 6,
+              "loss": 6,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.3%)",
+                "val2-docs-12 (+9.4%)",
+                "val2-fast-l1-10 (+13.0%)",
+                "val2-jsonl-16 (+11.2%)",
+                "val2-pylib-10 (+6.8%)",
+                "w3_binary (+5.5%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 12,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 12,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 2,
+              "loss": 10,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+6.6%)",
+                "val2-docs-12 (+6.0%)",
+                "val2-fast-l1-10 (+12.5%)",
+                "val2-jsonl-16 (+7.4%)",
+                "val2-mixed-stored-dyn-6 (+37.4%)",
+                "val2-multimember-large (+14.5%)",
+                "val2-pylib-10 (+6.6%)",
+                "val2-short-bypass-1500k (+9.1%)",
+                "val2-stored-6 (+60.0%)",
+                "w3_binary (+13.9%)"
+              ]
+            },
+            "DLmr": {
+              "win": 8,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "val2-mixed-stored-dyn-6 (+41.4%)",
+                "val2-multimember-large (+7490.4%)",
+                "val2-stored-6 (+85.7%)",
+                "w3_binary (+5.5%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 10,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+9.8%)",
+                "val2-docs-12 (+7.5%)",
+                "val2-fast-l1-10 (+17.1%)",
+                "val2-jsonl-16 (+10.7%)",
+                "val2-mixed-stored-dyn-6 (+36.6%)",
+                "val2-multimember-large (+9.9%)",
+                "val2-pylib-10 (+7.4%)",
+                "val2-short-bypass-1500k (+15.2%)",
+                "val2-stored-6 (+53.7%)",
+                "w3_binary (+15.8%)"
+              ]
+            },
+            "Bcm": {
+              "win": 6,
+              "loss": 6,
+              "tie": 0,
+              "losses": [
+                "val2-dense-l9-10 (+7.3%)",
+                "val2-docs-12 (+9.5%)",
+                "val2-fast-l1-10 (+13.1%)",
+                "val2-jsonl-16 (+11.3%)",
+                "val2-pylib-10 (+7.0%)",
+                "w3_binary (+5.5%)"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "cg_torture": {
+      "stream": {
+        "w6_cand": {
+          "w5_cand": {
+            "Ir": {
+              "win": 5,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+18.9%)"
+              ]
+            },
+            "LLd": {
+              "win": 3,
+              "loss": 2,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+32.7%)",
+                "adv2a_bin256_k10 (+28.3%)"
+              ]
+            },
+            "DLmr": {
+              "win": 5,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+43.7%)",
+                "adv2a_bin256_k10 (+29.8%)",
+                "adv3a_skew_50L0_50L6 (+3.3%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+6.0%)",
+                "adv3a_skew_50L0_50L6 (+7.9%)",
+                "adv4g_storm_36k (+2.2%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+6.1%)"
+              ]
+            },
+            "D1m": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+20.7%)"
+              ]
+            },
+            "LLd": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+69.8%)",
+                "adv2a_bin256_k10 (+57.4%)",
+                "adv3a_skew_50L0_50L6 (+19.8%)"
+              ]
+            },
+            "DLmr": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+3.2%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+75.8%)",
+                "adv2a_bin256_k10 (+67.1%)",
+                "adv3a_skew_50L0_50L6 (+28.7%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+10.3%)",
+                "adv2a_bin256_k10 (+6.7%)",
+                "adv4g_storm_36k (+6.7%)"
+              ]
+            }
+          }
+        },
+        "w6_pal": {
+          "w5_cand": {
+            "Ir": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv3a_skew_50L0_50L6 (+1.6%)"
+              ]
+            },
+            "D1m": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+7.6%)",
+                "adv2a_bin256_k10 (+26.2%)",
+                "adv3a_skew_50L0_50L6 (+6.8%)"
+              ]
+            },
+            "LLd": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+62.5%)",
+                "adv2a_bin256_k10 (+41.5%)",
+                "adv3a_skew_50L0_50L6 (+1.2%)"
+              ]
+            },
+            "DLmr": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+23.3%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+74.1%)",
+                "adv2a_bin256_k10 (+42.2%)",
+                "adv3a_skew_50L0_50L6 (+9.7%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+11.9%)",
+                "adv3a_skew_50L0_50L6 (+14.3%)",
+                "adv4g_storm_36k (+3.7%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+9.5%)"
+              ]
+            },
+            "D1m": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+28.1%)"
+              ]
+            },
+            "LLd": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+107.9%)",
+                "adv2a_bin256_k10 (+73.6%)",
+                "adv3a_skew_50L0_50L6 (+25.5%)"
+              ]
+            },
+            "DLmr": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+50.6%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+113.1%)",
+                "adv2a_bin256_k10 (+83.0%)",
+                "adv3a_skew_50L0_50L6 (+36.7%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+16.4%)",
+                "adv2a_bin256_k10 (+8.1%)",
+                "adv4g_storm_36k (+8.3%)"
+              ]
+            }
+          }
+        },
+        "w6_sftok": {
+          "w5_cand": {
+            "Ir": {
+              "win": 5,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+17.6%)"
+              ]
+            },
+            "LLd": {
+              "win": 3,
+              "loss": 2,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+34.1%)",
+                "adv2a_bin256_k10 (+33.3%)"
+              ]
+            },
+            "DLmr": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv4g_storm_36k (+19.0%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+45.5%)",
+                "adv2a_bin256_k10 (+34.7%)",
+                "adv3a_skew_50L0_50L6 (+3.3%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+4.5%)",
+                "adv3a_skew_50L0_50L6 (+7.7%)",
+                "adv4g_storm_36k (+3.0%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+5.6%)"
+              ]
+            },
+            "D1m": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+19.4%)"
+              ]
+            },
+            "LLd": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+71.6%)",
+                "adv2a_bin256_k10 (+63.5%)",
+                "adv3a_skew_50L0_50L6 (+19.8%)"
+              ]
+            },
+            "DLmr": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+0.6%)"
+              ]
+            },
+            "DLmw": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+78.0%)",
+                "adv2a_bin256_k10 (+73.3%)",
+                "adv3a_skew_50L0_50L6 (+28.7%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+8.6%)",
+                "adv2a_bin256_k10 (+6.7%)",
+                "adv4g_storm_36k (+7.6%)"
+              ]
+            }
+          }
+        }
+      },
+      "fresh": {
+        "w6_cand": {
+          "w5_cand": {
+            "Ir": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+2.6%)"
+              ]
+            },
+            "D1m": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+3.2%)"
+              ]
+            },
+            "LLd": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+5.0%)",
+                "adv4g_storm_36k (+14.2%)",
+                "adv4i_fixed_collapse (+47.1%)"
+              ]
+            },
+            "DLmr": {
+              "win": 5,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "DLmw": {
+              "win": 1,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+13.9%)",
+                "adv3a_skew_50L0_50L6 (+6.9%)",
+                "adv4g_storm_36k (+17.1%)",
+                "adv4i_fixed_collapse (+58.5%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+9.9%)",
+                "adv2a_bin256_k10 (+6.0%)",
+                "adv4g_storm_36k (+6.7%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+2.1%)"
+              ]
+            },
+            "D1m": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+3.2%)"
+              ]
+            },
+            "LLd": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+5.0%)",
+                "adv4g_storm_36k (+14.3%)",
+                "adv4i_fixed_collapse (+47.2%)"
+              ]
+            },
+            "DLmr": {
+              "win": 5,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "DLmw": {
+              "win": 1,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+13.9%)",
+                "adv3a_skew_50L0_50L6 (+6.9%)",
+                "adv4g_storm_36k (+17.2%)",
+                "adv4i_fixed_collapse (+58.6%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+10.1%)",
+                "adv2a_bin256_k10 (+6.2%)",
+                "adv4g_storm_36k (+6.7%)"
+              ]
+            }
+          }
+        },
+        "w6_pal": {
+          "w5_cand": {
+            "Ir": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+5.5%)"
+              ]
+            },
+            "D1m": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+8.0%)"
+              ]
+            },
+            "LLd": {
+              "win": 1,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+4.2%)",
+                "adv3a_skew_50L0_50L6 (+1.2%)",
+                "adv4g_storm_36k (+17.5%)",
+                "adv4i_fixed_collapse (+47.1%)"
+              ]
+            },
+            "DLmr": {
+              "win": 5,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "DLmw": {
+              "win": 1,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+13.1%)",
+                "adv3a_skew_50L0_50L6 (+8.8%)",
+                "adv4g_storm_36k (+20.7%)",
+                "adv4i_fixed_collapse (+58.5%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+16.0%)",
+                "adv2a_bin256_k10 (+7.4%)",
+                "adv4g_storm_36k (+8.2%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+5.0%)"
+              ]
+            },
+            "D1m": {
+              "win": 4,
+              "loss": 1,
+              "tie": 0,
+              "losses": [
+                "adv2a_bin256_k10 (+7.9%)"
+              ]
+            },
+            "LLd": {
+              "win": 1,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+4.2%)",
+                "adv3a_skew_50L0_50L6 (+1.2%)",
+                "adv4g_storm_36k (+17.5%)",
+                "adv4i_fixed_collapse (+47.2%)"
+              ]
+            },
+            "DLmr": {
+              "win": 5,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "DLmw": {
+              "win": 1,
+              "loss": 4,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+13.1%)",
+                "adv3a_skew_50L0_50L6 (+8.8%)",
+                "adv4g_storm_36k (+20.7%)",
+                "adv4i_fixed_collapse (+58.6%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+16.2%)",
+                "adv2a_bin256_k10 (+7.6%)",
+                "adv4g_storm_36k (+8.3%)"
+              ]
+            }
+          }
+        },
+        "w6_sftok": {
+          "w5_cand": {
+            "Ir": {
+              "win": 5,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 5,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 0,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+11.8%)",
+                "adv2a_bin256_k10 (+35.9%)",
+                "adv3a_skew_50L0_50L6 (+11.5%)",
+                "adv4g_storm_36k (+4.5%)",
+                "adv4i_fixed_collapse (+47.1%)"
+              ]
+            },
+            "DLmr": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+4.9%)",
+                "adv2a_bin256_k10 (+72.3%)",
+                "adv3a_skew_50L0_50L6 (+12.8%)"
+              ]
+            },
+            "DLmw": {
+              "win": 0,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+12.7%)",
+                "adv2a_bin256_k10 (+32.0%)",
+                "adv3a_skew_50L0_50L6 (+11.4%)",
+                "adv4g_storm_36k (+5.5%)",
+                "adv4i_fixed_collapse (+58.5%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+8.9%)",
+                "adv2a_bin256_k10 (+5.7%)",
+                "adv4g_storm_36k (+7.5%)"
+              ]
+            }
+          },
+          "w3_m3a": {
+            "Ir": {
+              "win": 5,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "D1m": {
+              "win": 5,
+              "loss": 0,
+              "tie": 0,
+              "losses": []
+            },
+            "LLd": {
+              "win": 0,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+11.8%)",
+                "adv2a_bin256_k10 (+36.3%)",
+                "adv3a_skew_50L0_50L6 (+11.6%)",
+                "adv4g_storm_36k (+4.6%)",
+                "adv4i_fixed_collapse (+47.2%)"
+              ]
+            },
+            "DLmr": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+5.0%)",
+                "adv2a_bin256_k10 (+78.0%)",
+                "adv3a_skew_50L0_50L6 (+13.1%)"
+              ]
+            },
+            "DLmw": {
+              "win": 0,
+              "loss": 5,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+12.7%)",
+                "adv2a_bin256_k10 (+32.0%)",
+                "adv3a_skew_50L0_50L6 (+11.4%)",
+                "adv4g_storm_36k (+5.6%)",
+                "adv4i_fixed_collapse (+58.6%)"
+              ]
+            },
+            "Bcm": {
+              "win": 2,
+              "loss": 3,
+              "tie": 0,
+              "losses": [
+                "adv1g_utf8_42free (+9.1%)",
+                "adv2a_bin256_k10 (+5.9%)",
+                "adv4g_storm_36k (+7.6%)"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "determinism_spot_checks": [
+    {
+      "corpus": "val2-pylib-10",
+      "mode": "stream",
+      "arm": "w6_cand",
+      "diffs": {
+        "Ir": {
+          "orig": 161364219,
+          "rerun": 161364308,
+          "diff_pct": 0.0001
+        },
+        "D1mr": {
+          "orig": 567871,
+          "rerun": 567875,
+          "diff_pct": 0.0007
+        },
+        "D1mw": {
+          "orig": 545430,
+          "rerun": 545441,
+          "diff_pct": 0.002
+        },
+        "DLmr": {
+          "orig": 10725,
+          "rerun": 10725,
+          "diff_pct": 0.0
+        },
+        "DLmw": {
+          "orig": 242384,
+          "rerun": 242383,
+          "diff_pct": -0.0004
+        },
+        "Bcm": {
+          "orig": 1304456,
+          "rerun": 1304470,
+          "diff_pct": 0.0011
+        }
+      }
+    },
+    {
+      "corpus": "val2-jsonl-16",
+      "mode": "fresh",
+      "arm": "w6_sftok",
+      "diffs": {
+        "Ir": {
+          "orig": 242821857,
+          "rerun": 242818582,
+          "diff_pct": -0.0013
+        },
+        "D1mr": {
+          "orig": 1272977,
+          "rerun": 1273127,
+          "diff_pct": 0.0118
+        },
+        "D1mw": {
+          "orig": 923708,
+          "rerun": 923741,
+          "diff_pct": 0.0036
+        },
+        "DLmr": {
+          "orig": 46460,
+          "rerun": 46429,
+          "diff_pct": -0.0667
+        },
+        "DLmw": {
+          "orig": 381233,
+          "rerun": 381228,
+          "diff_pct": -0.0013
+        },
+        "Bcm": {
+          "orig": 2518352,
+          "rerun": 2518315,
+          "diff_pct": -0.0015
+        }
+      }
+    },
+    {
+      "corpus": "w3_binary",
+      "mode": "stream",
+      "arm": "w5_cand",
+      "diffs": {
+        "Ir": {
+          "orig": 352297592,
+          "rerun": 351177015,
+          "diff_pct": -0.3181
+        },
+        "D1mr": {
+          "orig": 864289,
+          "rerun": 862104,
+          "diff_pct": -0.2528
+        },
+        "D1mw": {
+          "orig": 1069904,
+          "rerun": 1052761,
+          "diff_pct": -1.6023
+        },
+        "DLmr": {
+          "orig": 25284,
+          "rerun": 17751,
+          "diff_pct": -29.7935
+        },
+        "DLmw": {
+          "orig": 284107,
+          "rerun": 267637,
+          "diff_pct": -5.7971
+        },
+        "Bcm": {
+          "orig": 2566791,
+          "rerun": 2566275,
+          "diff_pct": -0.0201
+        }
+      }
+    },
+    {
+      "corpus": "val2-docs-12",
+      "mode": "fresh",
+      "arm": "w3_m3a",
+      "diffs": {
+        "Ir": {
+          "orig": 212315358,
+          "rerun": 212315358,
+          "diff_pct": 0.0
+        },
+        "D1mr": {
+          "orig": 976100,
+          "rerun": 976100,
+          "diff_pct": 0.0
+        },
+        "D1mw": {
+          "orig": 951607,
+          "rerun": 951607,
+          "diff_pct": 0.0
+        },
+        "DLmr": {
+          "orig": 32952,
+          "rerun": 32952,
+          "diff_pct": 0.0
+        },
+        "DLmw": {
+          "orig": 278546,
+          "rerun": 278546,
+          "diff_pct": 0.0
+        },
+        "Bcm": {
+          "orig": 1496966,
+          "rerun": 1496966,
+          "diff_pct": 0.0
+        }
+      }
+    }
+  ]
+}

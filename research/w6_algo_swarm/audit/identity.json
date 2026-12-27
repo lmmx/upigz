@@ -1,0 +1,64 @@
+{
+  "git_diff_w6_candidate_empty": true,
+  "git_diff_corpus_split_v2_empty": true,
+  "orig_bin_sha_before": "884ce67641d22bcab842c9af681a9364a6ab00319fbd4a393cc526ded365e941",
+  "orig_bin_sha_after": "884ce67641d22bcab842c9af681a9364a6ab00319fbd4a393cc526ded365e941",
+  "orig_bin_matches_expected": true,
+  "inplace_recompiled": true,
+  "inplace_build_stderr_tail": [
+    "   Compiling cfg-if v1.0.5",
+    "   Compiling adler2 v2.0.1",
+    "   Compiling miniz_oxide v0.9.1",
+    "   Compiling upigz_w6_candidate v0.1.0 (/home/antigravity/lmmx/upigz/research/w6_algo_swarm/w6_candidate)",
+    "    Finished `release` profile [optimized + debuginfo] target(s) in 16.90s"
+  ],
+  "forbid_unsafe_code": {
+    "src/lib.rs": true,
+    "src/main.rs": true
+  },
+  "unsafe_keyword_hits": [],
+  "ref_worktrees": {
+    "ref-w3": {
+      "head": "ca4c8a7ccd3d912e8ec756021af84e4e25f09c7d",
+      "matches_expected": true,
+      "clean": true,
+      "status_lines": []
+    },
+    "ref-w5-cc8d": {
+      "head": "cc8d264347bedfdbda8453a08cd823c16d9fecdf",
+      "matches_expected": true,
+      "clean": true,
+      "status_lines": []
+    },
+    "ref-payonce": {
+      "head": "3eeefa07072ec2613aacb803f56a82b57c83ab63",
+      "matches_expected": true,
+      "clean": true,
+      "status_lines": []
+    },
+    "ref-w6disc": {
+      "head": "08209bd1478342d597150a85cb1ff57b4b100088",
+      "matches_expected": true,
+      "clean": true,
+      "status_lines": []
+    }
+  },
+  "fresh_rebuild": {
+    "commit": "c90c559",
+    "build_sec": 18.63,
+    "rebuilt_bin_sha256": "10767a6b2db2d305d131ed98c20ccb31a18091758c9b3ac5589adb75b2bfccf0",
+    "byte_identical_binary": false,
+    "orig_sym_count": 293,
+    "rebuilt_sym_count": 293,
+    "symbol_names_equal": true,
+    "symbol_size_diffs_count": 0,
+    "symbol_size_diffs_sample": [],
+    "unseen_17_verify_match": true,
+    "unseen_17_verify_diffs": []
+  },
+  "toolchain": {
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "valgrind": "valgrind-3.22.0"
+  }
+}
