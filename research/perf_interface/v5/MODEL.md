@@ -42,7 +42,10 @@ instruction on Zen 4, Skylake and a width-two Skylake thread. Jump destinations
 become local assembly labels. Instructions remain in executed order. The
 separate symbolic dependency checker walks the same sequence with register,
 address, flags and provable store-forwarding edges, including the projector's
-11-cycle failed-forward penalty. Compute both the longest chain with unlimited
+11-cycle failed-forward penalty. Backtracking retains the address producer
+across loads. Conditional branches wait for flags, except the count-register
+jumps. This fixes two limitations in the original walk. No branch is charged
+a second recovery inside the interval calculation. Compute both the longest chain with unlimited
 dispatch and the completion interval with finite dispatch and reorder buffer.
 Use 320, 224 and 112 entries respectively, with dispatch widths 6, 4 and 2
 micro-ops. These are architectural assumptions. LLVM's optimistic alias model
@@ -153,9 +156,26 @@ a zero refill on subsequent resize. A retained, already-long M0 output does
 not. The byte-counting sink has no payload copy cost.
 
 For new backing, take the differential between first and populated writes.
-Charge the page to the chunk containing its first byte. Round a THP mapping
-up to 2 MiB, following the aligned allocator. Failed promotion, overlapping
-first faults from different workers and partial shootdowns are uncertainties.
+Charge a 4 KiB page to the chunk containing its first byte. For THP, round
+the mapping up to 2 MiB, following the aligned allocator. Split each job's
+service in proportion to bytes written between page boundaries. Keep the
+worker, its queue slots and dependencies throughout. Charge the first job
+that reaches a page for installing it, regardless of its offset within the
+page. Other workers can race until the first slice completes. They may
+cause a fault and a discarded allocation, but never a second installed page.
+
+The [two-worker probe](README.md#concurrent-first-writes) gives the extra
+fault probability as a function of interarrival time relative to one
+isolated first store. Interpolate at the simulated access gap. Scale the
+window by the incremental THP cycles at current concurrency divided by
+active GHz. Each attempt costs the measured relative service of a racing
+store and offers a further 2 MiB of zero-write traffic at the streaming
+transfer ceiling. Count the expected fraction of the attempt. The low
+and high page perturbations move both the cost and the window. An additional
+scenario removes all conflicting faults while retaining the installation.
+Failed promotion, kernel-specific race behavior and TLB shootdowns remain
+uncertain. Only the guest has a measured delay curve.
+
 Token and word vector lifetimes supply auxiliary page counts and release
 costs. Auxiliary teardown is inside the API. The observed boundary called
 drop is **API plus output release**, using a separate per-byte price.

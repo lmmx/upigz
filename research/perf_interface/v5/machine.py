@@ -7,6 +7,7 @@ from pathlib import Path
 from statistics import median
 
 from .calibrate import load_data, read_machine
+from .faults import collision
 from .inputs import EVIDENCE, ROOT, MIB, read
 from .observe import need
 
@@ -119,7 +120,10 @@ def probes(cal: Path = CAL):
         memory[k] = dict(arrays)
     chase = {str(size): [median(row[0] for row in m["chase", size, k]) for k in (1, 2, 4, 8, 16)]
              for size in (16, 128, 1024, 8192, 65536)}
-    return dict(sync=sync, lifetime=lifetime, branch=branch, branch_table=branch_table, ghz=ghz,
+    overlap = collision(cal)
+    overlap["window_over_increment"] = (overlap["solo_ns"]*ghz*PAGE/
+                                        (HUGE_PAGE*memory["thp"]["extra_cycles_4k"][0]))
+    return dict(sync=sync, lifetime=lifetime, branch=branch, branch_table=branch_table, ghz=ghz, collision=overlap,
                 workers=count, memory=memory, chase=chase, paired=twin_control(cal/"twins.jsonl"))
 
 
@@ -143,7 +147,7 @@ def machines(raw, target=None):
               random_lanes=[1, 2, 4, 8, 16], random_gbs=[64/x for x in chase["65536"]],
               fault_workers=ctr, small_cycles=small["extra_cycles_4k"], huge_cycles=huge["extra_cycles_4k"],
               small_drop=median(small["drop_ns_b"]), huge_drop=median(huge["drop_ns_b"]),
-              schedule=raw["sync"], heap=raw["lifetime"], first_write_traffic=1.0)
+              schedule=raw["sync"], heap=raw["lifetime"], first_write_traffic=1.0, collision=raw["collision"])
     # For Comet Lake, use the independently measured busy-physical-core turbo curve.
     # Use published hardware parameters for the private levels (projectors/cache.rs).
     page = target["page"]
@@ -174,7 +178,8 @@ def machines(raw, target=None):
               read_workers=rd, read=r, write_workers=wd, write=w, random_lanes=lanes, random_gbs=random,
               random4_1t=dram["chase4_gbs_1t"], fault_workers=page["workers"], small_cycles=incremental,
               huge_cycles=[v*thp_ratio for v in incremental], small_drop=vm["small_drop"]*factor,
-              huge_drop=vm["huge_drop"]*factor, schedule=sync, heap=heap, first_write_traffic=traffic)
+              huge_drop=vm["huge_drop"]*factor, schedule=sync, heap=heap, first_write_traffic=traffic,
+              collision=raw["collision"])
     return vm, i9
 
 

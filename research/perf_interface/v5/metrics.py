@@ -140,7 +140,8 @@ def row(key, layout, p, series, draws, explanation, names):
                 band_ns=[p["low"], p["high"]], covered=p["low"] <= y <= p["high"],
                 counters=info["counters"], observed_cpu_per_wall=cpu/api if cpu is not None else None,
                 predicted_busy=totals["busy_ns"]/explanation["wall_ns"],
-                predicted_faults=totals["aux_pages"]+totals["small_output_pages"]+totals["huge_output_4k"]/512,
+                predicted_faults=(totals["aux_pages"]+totals["small_output_pages"]+
+                                  totals["huge_output_4k"]/512+totals.get("huge_collisions", 0)),
                 predicted_drop_ns=explanation["release_ns"], schedule_floor_ns=totals["dag_hot_ns"],
                 limiting_stage=max(explanation["stages"], key=explanation["stages"].get),
                 limiting_charge=max(mech, key=mech.get), alternatives_ns=changes)

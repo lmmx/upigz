@@ -58,6 +58,7 @@ def scenarios(hot, stages, machine):
         change("transfer", .5, 1.5)
         change("smt", .5, 1.5)
         change("huge", .5, 2., "allocation")
+        append("allocation", "no_huge_races", collision=0.)
 
     # These are diagnostics only. A world without first touch, for example,
     # is not one member of a plausible forecast envelope.

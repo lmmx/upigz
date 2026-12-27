@@ -184,3 +184,32 @@ python3 -m v5.replay evidence/v5/calibration/windows.json.gz /tmp/reprojected.js
 cmp evidence/v5/calibration/trace.json /tmp/reprojected.json
 OPENBLAS_NUM_THREADS=1 python3 -m unittest discover -s v5 -t .
 ```
+
+## Concurrent first writes
+
+Run the no-input primitive on the analysis VM with other jobs idle.
+
+```sh
+python3 -m v5.faults /tmp/cfar-pages --cpus 0 1 2 4
+cp /tmp/cfar-pages/faults.tsv /tmp/cfar-pages/faults_build.json "$EV/calibration/"
+```
+
+The VM needs four available vCPUs and Linux THP in madvise mode. The C
+probe touches one byte per worker on distinct pages, then at disjoint
+addresses on a common, previously untouched 2 MiB page. Stores are
+synchronized or staggered by 16 to 512 µs. Seven rounds cover 32 extents
+per setting. The ten space-separated columns are repeat, workers, common
+mapping flag, requested delay in µs, extent, worker, promoted KiB, start
+relative to worker zero in ns, elapsed ns and thread minor faults.
+Full-promotion cases only enter this calibration. All 301 mappings
+qualified on this VM, for 28,448 observations.
+
+The median isolated first store took 161.95 µs. The two-worker curve
+uses observed gaps, counting the later store's minor fault as an
+extra attempt. Its median conditional elapsed time relative to concurrent
+independent extents was 0.303. The three- and four-worker controls check
+the same curve with no coefficient update. Averaged equally over the
+13 stagger settings, the mean absolute error in the probability per
+additional worker was 5.26 and 6.87 percentage points respectively.
+These are local page experiments. They say nothing directly about how
+often a particular i9 kernel loses a THP allocation race.

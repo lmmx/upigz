@@ -29,7 +29,7 @@ bands. Use these perturbations in the simulator, including redispatch.
 | Prediction | 0.75 and 1.25 times branch losses. |
 | Memory service | 0.75 and 1.25 times cache loss, 0.85 and 1.15 times bandwidth, half and double the displaced fraction, and one fill per isolated miss. |
 | Scheduler | Half and double launch costs, separately half and double coordination prices. |
-| Allocation | Page costs ±25%, release at half and double, plus half and double transferred THP costs on the i9. |
+| Allocation | Page costs ±25%, release at half and double, plus half and double transferred THP costs and an uncontended THP scenario on the i9. |
 | Speculation | Skip the discarded candidate jobs. |
 | CPU transfer on i9 | Half and 1.5 times the signed VM-to-solo-i9 component difference. |
 | SMT on i9 | Half and 1.5 times the additional paired-worker penalty. |
@@ -60,7 +60,7 @@ hard cases. The second tests which cases the model itself thought were close.
 
 Removing one mechanism at a time is a separate diagnostic. Never select the
 best ablation as a new center, add up marginal savings or use these reruns
-to change a price after freezing. The i9 calculation has 62 scenarios including
+to change a price after freezing. The i9 calculation has 63 scenarios including
 13 diagnostic removals. The VM has 54 including 11 removals.
 
 ## Fixture, freeze and independent local experiment

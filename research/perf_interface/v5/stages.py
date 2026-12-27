@@ -127,6 +127,7 @@ class Stages:
         page_count = pages(c["offset"], size, unit)
         if self.cell.thp:
             w.huge += page_count
+            w.extent = (c["offset"], size)
         else:
             w.small += page_count
         self.pages["output"] += page_count

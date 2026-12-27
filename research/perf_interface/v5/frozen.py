@@ -21,7 +21,7 @@ def products(path):
 
 def inputs():
     names = ("inputs observe calibrate services aux search sweep headers detail discard geometry design "
-             "machine trace replay transfer engine stages workload uncertainty forecast frozen freeze build")
+             "machine faults trace replay transfer engine stages workload uncertainty forecast frozen freeze build")
     code = [ROOT/f"v5/{name}.py" for name in names.split()]
     code += [ROOT/"v5"/name for name in ("MODEL.md", "VALIDATION.md", "validate_vm.py", "metrics.py")]
     code.extend(p for p in (ROOT/"v5").iterdir() if p.suffix in (".rs", ".c", ".json"))

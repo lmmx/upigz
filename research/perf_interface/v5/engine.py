@@ -9,7 +9,8 @@ import heapq
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
-from .machine import clock, interp, l3_service, pairing, random_rate
+from .faults import probability
+from .machine import HUGE_PAGE, PAGE, clock, interp, l3_service, pairing, random_rate
 from .observe import need
 from .transfer import PARTS, DEMAND
 
@@ -40,6 +41,7 @@ class Scenario:
     output: float = 1.
     auxiliary: float = 1.
     huge: float = 1.
+    collision: float = 1.
     release: float = 1.
     spill: float = 1.
     speculate: float = 1.
@@ -56,6 +58,7 @@ class Work:
     aux: float = 0.  # 4 KiB pages
     small: float = 0.  # output pages
     huge: float = 0.  # 4 KiB equivalents, backed by THP
+    extent: tuple | None = None  # byte offset and length of a slice in the shared THP output
     release: float = 0.  # auxiliary teardown ns inside the API
     lines: float = 0.  # discrete cache-line ownership transfers
     other_ns: float = 0.
@@ -135,9 +138,62 @@ def share(times, demand):
         times[i] = max(times[i], demand[i]/cap)
 
 
+def extents(start, size):
+    """Consecutive fractions of a job that write to each aligned output extent."""
+    need(start >= 0 and size > 0, "invalid extent")
+    cur, stop = start, start+size
+    while cur < stop:
+        page = cur//HUGE_PAGE
+        end = min(stop, (page+1)*HUGE_PAGE)
+        yield page, (end-cur)/size
+        cur = end
+
+
+class Claims:
+    """Each extent is installed once. Other contenders can incur discarded allocations."""
+    def __init__(self, context):
+        self.origin = {}
+        self.active = {}
+        self.time = self.collisions = 0.
+        self.curve = context.m["collision"]
+        self.context = context
+
+    def touch(self, job, now, workers):
+        c = self.context
+        page, share = job.parts.pop()
+        job.pending = share
+        job.huge = job.races = job.discard = 0.
+        t = self.time+now
+        clock_ghz, _, _, _, _, huge, _ = c.parameters[workers]
+        if page not in self.origin:
+            # The isolated page delay is a race window. The service charge is
+            # the differential measured with populated writes as the control.
+            delay = self.curve["window_over_increment"]*huge*(HUGE_PAGE/PAGE)/clock_ghz
+            self.origin[page] = t, delay
+            self.active[job] = page
+            job.huge = (HUGE_PAGE/PAGE)/share
+        else:
+            start, delay = self.origin[page]
+            need(t >= start, "page time reversed")
+            if delay and c.s.output and c.s.collision:
+                p = probability(self.curve["gap_fraction"], self.curve["probability"], (t-start)/delay)
+                self.collisions += p
+                job.races = (HUGE_PAGE/PAGE)*p*self.curve["relative_cost"]/share
+                # Extra kernel zeroing writes one page, without read for ownership.
+                # Normal cold output traffic is already in job.write.
+                job.discard = HUGE_PAGE*p/share
+
+    def finish(self, job):
+        # Once the winning slice has been written, a later entrant cannot
+        # incur a conflicting fault, even if it starts inside the fitted window.
+        page = self.active.pop(job, None)
+        if page is not None:
+            self.origin[page] = (self.origin[page][0], 0.)
+
+
 class Charge:
     __slots__ = ("work", "base", "paired", "cpu", "extra", "wait", "write", "lines", "smt_lines",
-                 "pending", "parent", "start", "cost", "raw", "finish")
+                 "pending", "parent", "start", "cost", "raw", "finish", "parts", "huge", "races", "discard")
 
     def __init__(self, w, context, explain):
         self.work = w
@@ -158,6 +214,11 @@ class Charge:
         self.smt_lines = max(self.paired[LINES], flow)-self.lines
         self.wait = 0.
         self.pending = 1.
+        self.parts = None
+        self.huge, self.races, self.discard = w.huge, 0., 0.
+        if w.extent is not None:
+            self.parts = list(extents(*w.extent))[::-1]
+            self.pending = 0.
         self.parent = None
         self.start = self.finish = 0.
         self.cost = Counter() if explain else None
@@ -171,7 +232,8 @@ class Charge:
             c[k] += (p[i] + smt*(q[i]-p[i]))*cycles_ns
         c["first_touch_aux"] += w.aux*small*cycles_ns
         c["first_touch_4k"] += w.small*small*cycles_ns
-        c["first_touch_thp"] += w.huge*huge*cycles_ns
+        c["first_touch_thp"] += self.huge*huge*cycles_ns
+        c["thp_collision"] += self.races*huge*cycles_ns
         c["llc_queue"] += queue*scale
         c["wake"] += self.wait*scale
         c["aux_release"] += w.release*scale  # account() only runs on the central scenario
@@ -235,7 +297,7 @@ class Context:
         times, lines = [], []
         for job in jobs:
             w = job.work
-            page = (w.aux*s.auxiliary+w.small*s.output)*small+w.huge*s.output*huge
+            page = (w.aux*s.auxiliary+w.small*s.output)*small+(job.huge+job.races)*s.output*huge
             t = ((job.cpu + paired*job.extra + page)/ghz
                  + job.raw+job.wait)
             times.append(max(t, 1e-6))  # an empty barrier has no service at wall resolution
@@ -269,7 +331,7 @@ class Context:
                     irregular.append(0.)
             if any(irregular):
                 share(times, irregular)
-            share(times, [job.work.read/rd + job.write/wr for job in jobs])
+            share(times, [(job.work.read+job.discard)/rd + job.write/wr for job in jobs])
         if sharing > 1.:
             times = [t*sharing for t in times]
         return times, flags
@@ -279,9 +341,16 @@ class Context:
              "explanations require central page and release scales")
         totals = Counter()
         path, order, phase_wall, occupancy = Counter(), Counter(), Counter(), Counter()
+        claims = Claims(self) if plan.huge else None
         for p in plan.phases:
-            t = self.execute(p, explain, totals, path, order, occupancy)
+            t = self.execute(p, explain, totals, path, order, occupancy, claims)
+            if claims is not None:
+                claims.time += t
             phase_wall[p.name] += t
+        if claims is not None:
+            need(not claims.active and len(claims.origin) == (plan.output+HUGE_PAGE-1)//HUGE_PAGE,
+                 "incomplete shared mapping")
+            totals.update(huge_installed=len(claims.origin), huge_collisions=claims.collisions)
         wall = sum(phase_wall.values())
         drop = plan.output*self.m["huge_drop" if plan.huge else "small_drop"]*self.s.release
         result = {"wall_ns": wall, "release_ns": drop}
@@ -292,11 +361,12 @@ class Context:
                           totals=dict(totals), active_ns=dict(occupancy))
         return result
 
-    def execute(self, p, explain, totals, path, order, occupancy):
+    def execute(self, p, explain, totals, path, order, occupancy, claims):
         """Work conservation with caller affinity, pool credits, barriers and delayed arrivals."""
         nodes = p.items
         if not nodes:
             return 0.
+        need(claims is not None or all(n.work.extent is None for n in nodes), "unexpected shared pages")
         jobs = [Charge(item.work, self, explain) for item in nodes]
         if explain:
             self.summary(p, jobs, totals)
@@ -372,6 +442,10 @@ class Context:
                 continue
 
             active = [jobs[j] for j in running.values()]
+            if claims is not None:
+                for job in active:
+                    if job.pending < 1e-12 and job.parts:
+                        claims.touch(job, now, len(active))
             times, flags = self.rates(active, explain)
             dt = min(job.pending*t for job, t in zip(active, times))
             if launches:
@@ -389,7 +463,10 @@ class Context:
                     job.account(dt, progress, ghz, paired, small, huge, queue[k], service[k])
                 job.pending -= progress
                 if job.pending < 1e-12:
-                    finished.append(lane)
+                    if claims is not None:
+                        claims.finish(job)
+                    if not job.parts:
+                        finished.append(lane)
             for lane in finished:
                 j = running.pop(lane)
                 jobs[j].finish = now

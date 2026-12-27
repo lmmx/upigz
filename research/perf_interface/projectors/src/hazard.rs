@@ -193,7 +193,8 @@ pub fn reg(name: &str) -> Option<(String, u32, bool)> {
 }
 
 fn reads_flags(m: &str) -> bool {
-    m.starts_with("cmov") || m.starts_with("set") || m == "adc" || m == "sbb" || m == "rcl" || m == "rcr" || (m.starts_with('j') && m != "jmp")
+    m.starts_with("cmov") || m.starts_with("set") || matches!(m, "adc" | "sbb" | "rcl" | "rcr")
+        || (m.starts_with('j') && !matches!(m, "jmp" | "jcxz" | "jecxz" | "jrcxz"))
 }
 
 fn writes_flags(m: &str) -> bool {
@@ -443,6 +444,7 @@ pub fn check(insns: &[Insn], seq: &[Vec<usize>], lat: &[f64], p: &Params) -> Che
                 addr = Some((a, b, size, stack));
             }
             let addr_ready = ready;
+            let addr_pred = pred;
             // source registers
             let nops = x.ops.len();
             let mut srcs: Vec<RegVal> = vec![];
@@ -463,8 +465,13 @@ pub fn check(insns: &[Insn], seq: &[Vec<usize>], lat: &[f64], p: &Params) -> Che
             for r in &srcs {
                 consider(r.ready, r.inst, "reg", &mut ready, &mut pred, &mut edge);
             }
-            if reads_flags(m) && !m.starts_with('j') {
+            // The path is known, but resolving a conditional jump still
+            // depends on its flags. A recovery must wait for resolution.
+            if reads_flags(m) {
                 consider(flags.ready, flags.inst, "flags", &mut ready, &mut pred, &mut edge);
+            } else if matches!(m, "jcxz" | "jecxz" | "jrcxz") {
+                let r = read_reg(&mut regs, &mut at, "rcx");
+                consider(r.ready, r.inst, "reg", &mut ready, &mut pred, &mut edge);
             }
             // memory read
             let mut loaded: Option<Lin> = None;
@@ -475,8 +482,10 @@ pub fn check(insns: &[Insn], seq: &[Vec<usize>], lat: &[f64], p: &Params) -> Che
                 let op_lat = (l - p.load_latency).max(if m.starts_with("mov") || m.starts_with("vmov") || m == "pop" { 0.0 } else { 1.0 });
                 lat_after = op_lat;
                 let mut mem_ready = addr_ready + p.load_latency;
-                let mut mem_pred = None;
-                let mut mem_edge = "load";
+                // The load completion time includes address generation.
+                // Preserve that predecessor when walking the critical chain.
+                let mut mem_pred = addr_pred;
+                let mut mem_edge = if addr_pred.is_some() { "addr" } else { "load" };
                 let mut found = false;
                 for st in stores.iter().rev() {
                     let d = a.add(&st.addr, -1);
@@ -813,6 +822,46 @@ mod tests {
         let seq: Vec<Vec<usize>> = (0..16).map(|_| (0..p.len()).collect()).collect();
         let c = check(&p, &seq, &lat, &Params::default());
         assert!(!c.events.iter().any(|e| e.kind == Kind::PartialForward), "{:?}", c.events);
+    }
+
+    #[test]
+    fn follows_the_address_chain_across_loads() {
+        let p = prog(&[
+            "  10:\tmov    rax,QWORD PTR [rbx]",
+            "  13:\tmov    rdx,QWORD PTR [rax]",
+            "  16:\tmov    rsi,QWORD PTR [rdx]",
+        ]);
+        let c = check(&p, &[vec![0, 1, 2]], &[5.0; 3], &Params::default());
+        assert_eq!(c.recurrence, 15.0);
+        assert_eq!(c.chain.iter().map(|x| x.edge).collect::<Vec<_>>(), ["load", "addr", "addr"]);
+        assert_eq!(c.chain.iter().map(|x| x.lat).sum::<f64>(), c.recurrence);
+    }
+
+    #[test]
+    fn recovery_waits_for_flags() {
+        let p = prog(&[
+            "  10:\tmov    rax,QWORD PTR [rbx]",
+            "  13:\ttest   rax,rax",
+            "  16:\tje     22 <end>",
+            "  18:\tadd    rdi,0x1",
+        ]);
+        let mut params = Params { width: 4., ..Default::default() };
+        params.mispredict.insert(0x16, 1.);
+        let c = check(&p, &[vec![0, 1, 2, 3]], &[5., 1., 1., 1.], &params);
+        assert_eq!(c.mispredicts, 1);
+        assert_eq!(c.recurrence, 5. + 1. + 1. + params.branch_penalty + 1.);
+    }
+
+    #[test]
+    fn counter_jump_needs_the_count_register() {
+        let p = prog(&[
+            "  10:\tmov    rcx,QWORD PTR [rbx]",
+            "  13:\ttest   rax,rax",
+            "  16:\tjrcxz  22 <end>",
+        ]);
+        let c = check(&p, &[vec![0, 1, 2]], &[5., 1., 1.], &Params::default());
+        assert_eq!(c.recurrence, 6.);
+        assert_eq!(c.chain.last().unwrap().edge, "reg");
     }
 
     #[test]

@@ -4,8 +4,9 @@ from __future__ import annotations
 import math
 import unittest
 
-from .engine import ANY, CALLER, WORKER, REPLAY, START, WRITE, Context, Phase, Plan, Scenario, Work, share
-from .machine import machines, probes
+from .engine import ANY, CALLER, WORKER, REPLAY, START, WRITE, Context, Phase, Plan, Scenario, Work, extents, share
+from .faults import probability
+from .machine import HUGE_PAGE, machines, probes
 from .transfer import none_profile, siblings
 
 
@@ -14,6 +15,12 @@ def rigid(label, t):
 
 
 class ResourceTests(unittest.TestCase):
+    def test_extents(self):
+        self.assertEqual(list(extents(HUGE_PAGE//2, 2*HUGE_PAGE)), [(0, .25), (1, .5), (2, .25)])
+        self.assertEqual(list(extents(HUGE_PAGE, HUGE_PAGE)), [(1, 1.)])
+        self.assertAlmostEqual(probability([0., 1.], [1., .25], .5), .625)
+        self.assertEqual(probability([.01, 1.], [1., .05], 1.1), 0.)
+
     def test_distribution(self):
         def run(times, demand):
             t = times.copy()
@@ -114,6 +121,41 @@ class TimelineTests(unittest.TestCase):
         self.assertAlmostEqual(r["wall_ns"], 100000/4.992+100000/5.294)
         self.assertAlmostEqual(r["totals"]["dag_hot_ns"], 200000/5.294)
         self.assertAlmostEqual(r["totals"]["solo_hot_ns"], 500000/5.294)
+
+    def test_concurrent_first_touch(self):
+        # Two disjoint writes in one mapping, with the second half accessed first.
+        half = HUGE_PAGE//2
+        plan = Plan(output=HUGE_PAGE, huge=True)
+        p = plan.phase("writes", 1)
+        p.add(Work("second", extent=(half, half), other_ns=300_000), role=WORKER)
+        p.add(Work("first", extent=(0, half), huge=512, other_ns=500_000), role=CALLER)
+        synthetic = dict(self.vm, collision=dict(window_over_increment=1., relative_cost=.75,
+                                                gap_fraction=[0., 1.], probability=[1., 0.]))
+        engine = Context(synthetic, self.book, Scenario(launch=0.))
+        r = self.verify(plan, engine)
+        self.assertEqual(r["totals"]["huge_collisions"], 1.)
+        self.assertEqual(r["totals"]["huge_installed"], 1)
+        self.assertGreater(r["mechanism"]["thp_collision"], 0.)
+        free = Context(synthetic, self.book, Scenario(launch=0., collision=0.))
+        cheaper = self.verify(plan, free)
+        self.assertGreater(r["wall_ns"], cheaper["wall_ns"])
+        self.assertEqual(cheaper["totals"]["huge_collisions"], 0)
+        p.items[1].after = (0,)
+        p.items[0].children.append(1)
+        ordered = self.verify(plan, engine)
+        self.assertEqual(ordered["totals"]["huge_collisions"], 0)
+        self.assertAlmostEqual(ordered["wall_ns"], 800_000 + 512*self.vm["huge_cycles"][0]/self.vm["ghz"][0])
+
+    def test_cross_page_duration(self):
+        plan = Plan(output=HUGE_PAGE+1, huge=True)
+        plan.serial(Work("both", extent=(0, HUGE_PAGE+1), huge=1024, other_ns=1e6))
+        r = self.verify(plan)
+        self.assertEqual(r["totals"]["huge_installed"], 2)
+        self.assertEqual(r["totals"]["huge_collisions"], 0)
+        self.assertAlmostEqual(r["wall_ns"], 1e6 + 1024*self.vm["huge_cycles"][0]/self.vm["ghz"][0])
+        plan.huge = False
+        with self.assertRaises(ValueError):
+            self.fast.run(plan)
 
     def test_shared_bandwidth_and_mlp(self):
         m = self.vm

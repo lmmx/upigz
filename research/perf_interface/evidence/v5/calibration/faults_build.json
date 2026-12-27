@@ -1,0 +1,34 @@
+{
+  "cpus": [
+    0,
+    1,
+    2,
+    4
+  ],
+  "exe_sha256": "61e1f150a581ea7653c47d66933c4bd3c549c77f211cce176a2e322a31b30aab",
+  "flags": [
+    "-O3",
+    "-march=x86-64-v3",
+    "-pthread",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "gcc": "14.2.0",
+  "machine": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_max": "400000 100000",
+    "kernel": "6.18.64",
+    "l2_shared": {
+      "0": "0-1",
+      "1": "0-1",
+      "2": "2-3",
+      "3": "2-3",
+      "4": "4"
+    },
+    "os": "Linux",
+    "thp": "always [madvise] never"
+  },
+  "sha256": "db915bd3d7171b6897a65a90c3a1dd69dcf4dce8ba5a59d4dbf57185aa713021",
+  "source": "6bde283f498ffa7a4dc55fe6885b6cd4ebe20da4d51e328ca80098636f0c23f7"
+}
