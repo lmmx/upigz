@@ -1,7 +1,7 @@
 # W5 on the physical benchmark
 
-W5 kept four routes, and each meets the strongest decoder known for its own cells. The method and
-its machinery are [bench/physical](../physical/README.md)'s, used unchanged: a fresh process for
+W5 kept four routes. Three are in the plan, each against the strongest decoder known for its own cells
+(`high` was dropped: see the registration). The method and its machinery are [bench/physical](../physical/README.md)'s, used unchanged: a fresh process for
 every sample, two code layouts, balanced cycles and an A/A comparison in every cell. The question
 and the rule are in [the registration](../../docs/journal/2026-12-27-i9-w5-registration.md).
 
@@ -14,7 +14,7 @@ and the rule are in [the registration](../../docs/journal/2026-12-27-i9-w5-regis
 | `test_w5.py` | the grid, the routing check and the rule, on synthetic runs |
 
     just bench-i9-w5        # the i9 only
-    just bench-i9-w5 1      # the whole recipe on seven short cells: any machine, never evidence
+    just bench-i9-w5 1      # the whole recipe on six short cells: any machine, never evidence
     python3 bench/physical_w5/test_w5.py
     python3 -I bench/physical_w5/w5.py score RUN_DIR     # the score again, from a bundle's run/
 

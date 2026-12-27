@@ -34,7 +34,8 @@ def cell(route, mode, corpus, threads, ctrl, batches=4):
 
 
 def small():
-    """Two routes: `split` in both modes against both of its controls, and `high`."""
+    """Two routes: `split` in both modes against both of its controls, and `high`, which the plan no
+    longer has but the rule still covers."""
     plan = copy.deepcopy(FULL)
     plan["panels"] = [cell("split", m, c, 2, x) for m in ("oneshot", "stream") for c in ("wd-256", "binary") for x in (f"{W3}:2:{w5.CHUNK[c]}", "w5_direct_1t:1:1024")]
     plan["panels"] += [cell("high", "stream", c, 10, f"{W3}:10:{w5.CHUNK[c]}") for c in ("wd-256", "binary")]
@@ -57,7 +58,7 @@ class Plan(unittest.TestCase):
         got = [(p["route"], p["mode"], p["corpus"], p["threads"], p["cand"], p["ctrl"]) for p in FULL["panels"]]
         self.assertEqual(got, want)
         self.assertEqual(len({w5.name(p) for p in FULL["panels"]}), len(got))
-        self.assertEqual({(p["route"], p["mode"]) for p in FULL["panels"]}, {(r, m) for r in w5.ROUTES for m in ("oneshot", "stream")} - {("high", "oneshot")})
+        self.assertEqual({(p["route"], p["mode"]) for p in FULL["panels"]}, {(r, m) for r in ("direct", "split", "bypass") for m in ("oneshot", "stream")})
 
     def test_a_cell_and_its_control_are_asked_for_the_same_chunk(self):
         """Except where W5 decodes on one thread, which has no chunks."""
@@ -82,7 +83,7 @@ class Plan(unittest.TestCase):
     def test_the_dry_plan_has_every_route_and_mode(self):
         plan = w5.dry(FULL)
         self.assertEqual(panels.check(plan) + w5.check(plan), [])
-        self.assertEqual(len(plan["panels"]), 7)
+        self.assertEqual(len(plan["panels"]), 6)
 
     def test_bad_cells_are_refused(self):
         good = cell("direct", "oneshot", "binary", 1, "w3_fast_bce_direct:1:1024")
@@ -193,8 +194,8 @@ class Rule(unittest.TestCase):
 
     def test_every_control_group_of_the_plan(self):
         groups = {(p["route"], w5.against(p)) for p in FULL["panels"] if p["mode"] == "stream"}
-        quarter = {("high", f"{W3} in 256 KiB chunks"), ("bypass", f"{W3} in 16 KiB chunks")}
-        first = {("direct", "w3_fast_bce_direct"), ("split", W3), ("split", "w5_direct_1t"), ("high", W3), ("high", "w3_m1_lin_composed"), ("bypass", W3)}
+        quarter = {("bypass", f"{W3} in 16 KiB chunks")}
+        first = {("direct", "w3_fast_bce_direct"), ("split", W3), ("split", "w5_direct_1t"), ("bypass", W3)}
         self.assertEqual(groups, first | quarter)
 
     def test_a_broken_grid_is_not_scored(self):

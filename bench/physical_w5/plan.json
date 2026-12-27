@@ -1,5 +1,5 @@
 {
- "question": "On the i9-10900K with unrestricted threads, is W5's decoder faster than the strongest W3 (or simpler W5) decoder on each route it kept: one thread; two threads; three or more streaming; and small inputs at three or more?",
+ "question": "On the i9-10900K with unrestricted threads, is W5's decoder faster than the strongest W3 (or simpler W5) decoder on each route it kept: one thread; two threads; and small inputs at three or more?",
  "registration": "docs/journal/2026-12-27-i9-w5-registration.md",
  "seed": 20261228,
  "rounds_per_batch": 24,
@@ -192,7 +192,7 @@
    "threads": 10,
    "cand": "w5_candidate:10:1024",
    "ctrl": "w3_m3a_lin_composed:10:64",
-   "batches": 15
+   "batches": 14
   },
   {
    "route": "bypass",
@@ -202,7 +202,7 @@
    "threads": 10,
    "cand": "w5_candidate:10:1024",
    "ctrl": "w3_m3a_lin_composed:10:16",
-   "batches": 15
+   "batches": 14
   },
   {
    "route": "bypass",
@@ -212,7 +212,7 @@
    "threads": 20,
    "cand": "w5_candidate:20:1024",
    "ctrl": "w3_m3a_lin_composed:20:64",
-   "batches": 15
+   "batches": 14
   },
   {
    "route": "bypass",
@@ -222,7 +222,7 @@
    "threads": 20,
    "cand": "w5_candidate:20:1024",
    "ctrl": "w3_m3a_lin_composed:20:16",
-   "batches": 15
+   "batches": 14
   },
   {
    "route": "direct",
@@ -392,216 +392,6 @@
    "threads": 20,
    "cand": "w5_candidate:20:1024",
    "ctrl": "w3_m3a_lin_composed:20:16",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "wd-256",
-   "threads": 4,
-   "cand": "w5_candidate:4:1024",
-   "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-256",
-   "threads": 10,
-   "cand": "w5_candidate:10:1024",
-   "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-256",
-   "threads": 20,
-   "cand": "w5_candidate:20:1024",
-   "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "wd-64",
-   "threads": 4,
-   "cand": "w5_candidate:4:1024",
-   "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-64",
-   "threads": 10,
-   "cand": "w5_candidate:10:1024",
-   "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-64",
-   "threads": 20,
-   "cand": "w5_candidate:20:1024",
-   "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "binary",
-   "threads": 4,
-   "cand": "w5_candidate:4:256",
-   "ctrl": "w3_m3a_lin_composed:4:256",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "binary",
-   "threads": 10,
-   "cand": "w5_candidate:10:256",
-   "ctrl": "w3_m3a_lin_composed:10:256",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "binary",
-   "threads": 20,
-   "cand": "w5_candidate:20:256",
-   "ctrl": "w3_m3a_lin_composed:20:256",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "heldout-docs",
-   "threads": 4,
-   "cand": "w5_candidate:4:1024",
-   "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "heldout-docs",
-   "threads": 10,
-   "cand": "w5_candidate:10:1024",
-   "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "heldout-docs",
-   "threads": 20,
-   "cand": "w5_candidate:20:1024",
-   "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "wd-256",
-   "threads": 4,
-   "cand": "w5_candidate:4:256",
-   "ctrl": "w3_m3a_lin_composed:4:256",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-256",
-   "threads": 10,
-   "cand": "w5_candidate:10:256",
-   "ctrl": "w3_m3a_lin_composed:10:256",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-256",
-   "threads": 20,
-   "cand": "w5_candidate:20:256",
-   "ctrl": "w3_m3a_lin_composed:20:256",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "wd-64",
-   "threads": 4,
-   "cand": "w5_candidate:4:256",
-   "ctrl": "w3_m3a_lin_composed:4:256",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-64",
-   "threads": 10,
-   "cand": "w5_candidate:10:256",
-   "ctrl": "w3_m3a_lin_composed:10:256",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-64",
-   "threads": 20,
-   "cand": "w5_candidate:20:256",
-   "ctrl": "w3_m3a_lin_composed:20:256",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-64",
-   "threads": 10,
-   "cand": "w5_candidate:10:1024",
-   "ctrl": "w3_m1_lin_composed:10:1024",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-64",
-   "threads": 20,
-   "cand": "w5_candidate:20:1024",
-   "ctrl": "w3_m1_lin_composed:20:1024",
-   "batches": 4
-  },
-  {
-   "route": "high",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-256",
-   "threads": 20,
-   "cand": "w5_candidate:20:1024",
-   "ctrl": "w3_m1_lin_composed:20:1024",
    "batches": 4
   }
  ]

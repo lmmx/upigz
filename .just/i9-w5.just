@@ -2,7 +2,7 @@
 # bench-i9-physical, whose machinery it uses unchanged. bench/physical_w5/README.md says what it adds.
 # One attempt, unattended. Needs objdump and gzip. The corpora come from the bench-data and
 # research/w5-bench-data branches, each checked by its pinned digests.
-# A DRY value checks the recipe itself, never evidence: seven short cells on any machine:
+# A DRY value checks the recipe itself, never evidence: six short cells on any machine:
 #   just bench-i9-w5 1
 bench-i9-w5 DRY="":
     #!/usr/bin/env bash
@@ -104,4 +104,4 @@ bench-i9-w5 DRY="":
     cat "$W/run/report.md"
     find "$W/run" -type f -size +45M -exec gzip {} +
     (cd "$W/run" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
-    if [ -n "$dry" ]; then outcome="DRY: $outcome (seven short cells, not evidence)"; fi
+    if [ -n "$dry" ]; then outcome="DRY: $outcome (six short cells, not evidence)"; fi
