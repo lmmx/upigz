@@ -803,8 +803,9 @@ pub fn run_fresh_ht_stats(
 mod tests {
     use super::*;
     use crate::lowthread::sha256::sha256_hex;
+    use crate::lowthread::l2_copy::WINDOW;
     use upigz_integration_candidate::adversarial_suite;
-    use upigz_integration_candidate::bitwriter::{wrap_gzip, GzipOpts};
+    use upigz_integration_candidate::bitwriter::{wrap_gzip, BitWriter, GzipOpts};
 
     #[test]
     fn adversarial_suite_all_545_zero_gaps() {
@@ -1287,5 +1288,117 @@ mod tests {
         let mut ts = Vec::new();
         let mut tpools = CandidatePools::default();
         assert!(run_stream(Arm::W3FastBceDirect, &tp, gz_single.len() - 1, 1, 1024, &mut ts, &mut tpools).is_err());
+    }
+
+    /// A gzip member whose one match reaches `dist` back after `pre` stored bytes and `hello`, then
+    /// `tail`. Its CRC-32 and ISIZE fit an output with zeros before the member's start, so that only
+    /// the check of the distance can refuse it. `empties` empty stored blocks come first: they
+    /// lengthen the input, not the history.
+    fn far_distance_member(empties: usize, pre: &[u8], dist: usize, tail: &[u8]) -> (Vec<u8>, Vec<u8>) {
+        let mut raw = Vec::new();
+        let mut w = BitWriter::new();
+        for _ in 0..empties {
+            w.stored_block(false, &[]);
+        }
+        if !pre.is_empty() {
+            w.stored_block(false, pre);
+            raw.extend_from_slice(pre);
+        }
+        w.put_bits(0, 1);
+        w.put_bits(1, 2);
+        for &c in b"hello" {
+            w.fixed_lit(c as u16);
+            raw.push(c);
+        }
+        w.fixed_match(3, dist);
+        for _ in 0..3 {
+            raw.push(if dist <= raw.len() { raw[raw.len() - dist] } else { 0 });
+        }
+        w.fixed_lit(256);
+        w.stored_block(false, &[]);
+        let mut deflate = w.finish();
+        deflate.extend_from_slice(&miniz_oxide::deflate::compress_to_vec(tail, 6));
+        raw.extend_from_slice(tail);
+        (wrap_gzip(&deflate, &raw, &GzipOpts::default()), raw)
+    }
+
+    #[test]
+    fn distance_before_the_member_start_refused_by_every_route() {
+        let mut seed = 0x5735_FA2D_1574u64;
+        let mut noise = |n: usize| -> Vec<u8> {
+            (0..n)
+                .map(|_| {
+                    seed ^= seed << 13;
+                    seed ^= seed >> 7;
+                    seed ^= seed << 17;
+                    b'a' + (seed >> 32) as u8 % 26
+                })
+                .collect()
+        };
+        // Over 1 MiB compressed, so that two threads split it; and short, so that one decodes it
+        let tails = [noise(2_500_000), noise(1_000)];
+        let pre = noise(WINDOW);
+        let good = far_distance_member(0, &[], 5, &tails[0]);
+        assert!(good.0.len() > 1024 * 1024);
+        // (empty blocks first, stored bytes, distance, whether it stays inside the member)
+        let cases = [
+            (0, 0, 5, true),
+            (0, 0, 6, false),
+            (0, 0, 1000, false),
+            (0, 0, WINDOW, false),
+            (0, 20_000, WINDOW, false),
+            (0, WINDOW - 6, WINDOW, false),
+            (0, WINDOW - 5, WINDOW, true),
+            (0, WINDOW, WINDOW, true),
+            (300_000, 0, 5, true),
+            (300_000, 0, 6, false),
+        ];
+        for ((empties, npre, dist, valid), tail) in
+            cases.into_iter().flat_map(|c| tails.iter().map(move |t| (c, t)))
+        {
+            let one = far_distance_member(empties, &pre[..npre], dist, tail);
+            // On its own, and after a whole member whose bytes are not its history
+            let two = ([&good.0[..], &one.0].concat(), [&good.1[..], &one.1].concat());
+            for (members, (gz, raw)) in [(1, one), (2, two)] {
+                let padded = pad_input(&gz);
+                for arm in [
+                    Arm::W5Candidate,
+                    Arm::W5Direct1t,
+                    Arm::W5SplitDirect2t,
+                    Arm::W5SplitDirect2tBarrier,
+                    Arm::W5DecoupledSpsc2t,
+                    Arm::W5HighThread,
+                    Arm::W3FastBceDirect,
+                    Arm::W3M3aComposed,
+                ] {
+                    for t in [1usize, 2, 4] {
+                        let at = format!(
+                            "{} t={t} members={members} empties={empties} pre={npre} dist={dist} tail={}",
+                            arm.name(),
+                            tail.len()
+                        );
+                        let fresh = run_fresh(arm, &padded, gz.len(), t, 256 * 1024);
+                        // A scratch that has already decoded another file
+                        let mut pools = CandidatePools::default();
+                        let gp = pad_input(&good.0);
+                        run_stream(arm, &gp, good.0.len(), t, 256 * 1024, &mut Vec::new(), &mut pools)
+                            .unwrap();
+                        let mut sout = Vec::new();
+                        let stream =
+                            run_stream(arm, &padded, gz.len(), t, 256 * 1024, &mut sout, &mut pools);
+                        if valid {
+                            assert!(fresh.unwrap().0 == raw, "fresh {at}");
+                            assert_eq!(stream.unwrap() as usize, raw.len(), "stream {at}");
+                            assert!(sout == raw, "stream {at}");
+                        } else {
+                            for (how, e) in [("fresh", fresh.err()), ("stream", stream.err())] {
+                                let e = e.unwrap_or_else(|| panic!("accepted: {how} {at}"));
+                                assert!(e.contains("too far back"), "{how} {at}: {e}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

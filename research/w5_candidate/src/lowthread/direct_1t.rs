@@ -938,14 +938,16 @@ impl DirectDecoder {
             } else {
                 self.tables(&mut b, t)?;
                 loop {
-                    let lim = out.len();
-                    match self.body_u8::<UNCOND_DIST_REFILL>(&mut b, out, o, lim, true)? {
+                    // From `base_off` on: what comes before it isn't this member's history
+                    let own = &mut out[base_off..];
+                    let lim = own.len();
+                    match self.body_u8::<UNCOND_DIST_REFILL>(&mut b, own, o - base_off, lim, true)? {
                         BodyStop::End(n) => {
-                            o = n;
+                            o = base_off + n;
                             break;
                         }
                         BodyStop::Full(n) => {
-                            o = n;
+                            o = base_off + n;
                             if o - hashed >= STRIPE {
                                 hasher.update(&out[hashed..o]);
                                 hashed = o;
@@ -1048,14 +1050,16 @@ impl DirectDecoder {
             } else {
                 self.tables(&mut b, t)?;
                 loop {
-                    let lim = out.len();
-                    match self.body_u8::<false>(&mut b, out, o, lim, true)? {
+                    // From `base_off` on: what comes before it isn't this member's history
+                    let own = &mut out[base_off..];
+                    let lim = own.len();
+                    match self.body_u8::<false>(&mut b, own, o - base_off, lim, true)? {
                         BodyStop::End(n) => {
-                            o = n;
+                            o = base_off + n;
                             break;
                         }
                         BodyStop::Full(n) => {
-                            o = n;
+                            o = base_off + n;
                             if o - hashed >= STRIPE {
                                 hasher.update(&out[hashed..o]);
                                 hashed = o;
@@ -1108,16 +1112,15 @@ impl DirectDecoder {
         if roll.len() < ROLL_CAP {
             roll.resize(ROLL_CAP, 0);
         }
+        // The history starts at `roll[0]`, so that `body_u8`'s check of a distance against the
+        // output's place refuses one that reaches before the member's start.
         let h_in = hist_in.min(WINDOW);
-        let win_base = WINDOW - h_in;
-        if h_in > 0 {
-            roll[win_base..WINDOW].copy_from_slice(&win_in[WINDOW - h_in..WINDOW]);
-        }
+        roll[..h_in].copy_from_slice(&win_in[WINDOW - h_in..WINDOW]);
 
         let mut b = Bits::from_bitpos(inp, data_end.min(inp.len()), start_bp)?;
-        let mut o = WINDOW;
-        let mut flushed = WINDOW;
-        let mut hashed = WINDOW;
+        let mut o = h_in;
+        let mut flushed = h_in;
+        let mut hashed = h_in;
         let mut total_out = 0usize;
         let mut hasher = crc32fast::Hasher::new();
         let mut fp_crossed = false;
@@ -1126,7 +1129,7 @@ impl DirectDecoder {
             let h = (h_in + total).min(WINDOW);
             if h > 0 {
                 // `roll[o - h .. o]` always holds the exact last `h` bytes because `WINDOW` bytes
-                // are preserved before `o` at every flush (and `win_in` seeds `[WINDOW-h_in..WINDOW]`).
+                // are preserved before `o` at every flush (and `win_in` seeds `[0..h_in]`).
                 win_out[WINDOW - h..WINDOW].copy_from_slice(&roll[o - h..o]);
             }
             h

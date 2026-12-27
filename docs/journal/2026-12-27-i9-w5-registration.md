@@ -5,8 +5,10 @@
 `bench/i9-w5.frozen` says `status frozen`.
 
 - **Candidate:** `w5_candidate`, W5's own dispatcher, from the closure head
-  `9252e8d9aafaa0d454b8b4419cf27d3d94afbac5` (`research/w5_candidate`, unchanged; its code is that of
-  `cc8d264347bedfdbda8453a08cd823c16d9fecdf`, and the later commit changes scripts, reports and data).
+  `9252e8d9aafaa0d454b8b4419cf27d3d94afbac5` with two
+  distance checks fixed (`research/w5_candidate` at `230aa59cf80f7cd7c233c2da49f37e91a5fba547`; what changed
+  is below). The closure head's code is that of `cc8d264347bedfdbda8453a08cd823c16d9fecdf`: the later commit
+  changes scripts, reports and data.
 - **W3:** `research/integration_candidate` at `ce34024c93dd55e741837eebf7268f596785c3df`, the qualified
   one. The closure was built on `ca4c8a7ccd3d912e8ec756021af84e4e25f09c7d`; what differs is below.
 - **Recipe:** `just bench-i9-w5`, run unattended by the shared workstation runner.
@@ -117,16 +119,25 @@ and 5% for streaming `direct`. A PASS on one cell at a small gain is to be read 
 
 ## The source it measures
 
-- `research/w5_candidate` is the closure head's tree, `4a3db0d41ede6dd1a1260af134e1beaee1aff94e`. The
-  recipe checks it.
+- `research/w5_candidate` is the tree `61281ac5c0dbf10e52af9c8597740309fad7ae07`, which the recipe checks. It is
+  the closure head's (`4a3db0d41ede6dd1a1260af134e1beaee1aff94e`) but for `src/lowthread/direct_1t.rs` and a new test
+  in `src/lib.rs`.
+- **Why it is no longer the closure byte for byte.** The closure accepted some invalid files: those with a
+  match that reaches before the start of its member, and a CRC-32 that fits the wrong output. Streaming on
+  two threads read zeros there, or a reused scratch's last output. Fresh output on one thread read the
+  member before. zlib, M3a and W3's direct decoder refuse all of these. The W6 thread found the first; both
+  were fixed before any i9 data. The new test takes both, and their valid neighbours at the limit, through
+  every W5 route and both W3 controls at 1, 2 and 4 threads, and fails without the fix.
+- The fix doesn't change the work: on binary, heldout-docs, wd-64 and source, in both modes at 1 and 2
+  threads, the instructions executed are within 0.04% of the closure's.
 - W5 depends on W3's crate. Between `ca4c8a7` and `ce34024` that crate gained variants that decode into
   a caller's slice, a bounded reader and tests, and lost one unused function. The fresh decoders moved
   into shared inner functions.
-- The closure's program was built on both versions with the same flags, and every function's code
+- Before that fix, the closure's program was built on both versions with the same flags, and every function's code
   compared, addresses aside. 501 are identical. The rest are W3's three fresh decoders with their
   threads, an unused streaming variant, the older chunk finder, a test shim, and one of W5's own:
   `run_fresh`, which calls W3's fresh decoders and has the same number of instructions as before.
-- Instructions executed on `source`, both versions, eight arm and mode pairs at 1 and 4 threads: within
+- Instructions executed on `source`, both versions of W3's crate, eight arm and mode pairs at 1 and 4 threads: within
   0.02%.
 
 **Found by the integration's review** (`8e2a66b`; the source was cleared), to be dealt with before any
