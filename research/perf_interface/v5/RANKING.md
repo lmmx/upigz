@@ -185,6 +185,13 @@ quarter-size W6 calls is wide. The 75% point result fails the 80%
 directional criterion on that family. The corpus interval is [25%, 100%].
 No threshold was selected using these two misses.
 
+Two later [local diagnostics](CHUNK_RESULTS.md) reproduced the reversal
+with the reference executable. Smaller chunks save time on discovery
+and the first chunk. The rest of the call costs an extra 239–245 µs
+in a reporting build, versus 17 µs predicted. The loss persists across
+three new seeds and with no direct suffix decoding after chunk zero.
+The additional measurements are excluded from all scores.
+
 ## Cross-panel controls and three-way comparisons
 
 [These rows](../evidence/v5/readback/exploratory.tsv) have independent

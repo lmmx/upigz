@@ -96,3 +96,8 @@ the matched subset and the scorecard.
 The [placement diagnostic](../../../v5/PLACEMENT_RESULTS.md) separately
 checks the restricted CPU starts. See the [replay instructions](../../../v5/README.md#checking-the-published-results)
 to regenerate the figures and JSON analyses.
+
+The [chunk timing](../chunks/results/) and [mutex measurements](../sections/results/)
+are post-freeze diagnostics. They add no observations to these ledgers.
+See the [W6 chunk reversal](../../../v5/CHUNK_RESULTS.md) for the
+two measurement protocols, the effect of instrumentation and the replay.

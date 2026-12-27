@@ -1,0 +1,69 @@
+{
+  "blocks": 16,
+  "fields": [
+    "span_ns",
+    "held_ns",
+    "drain_ns",
+    "progress_ns",
+    "wait_sum_ns",
+    "visits",
+    "late_visits",
+    "commits",
+    "late_commits"
+  ],
+  "host": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_max": "400000 100000",
+    "kernel": "6.18.64",
+    "l2_shared": {
+      "0": "0-1",
+      "1": "0-1",
+      "2": "2-3",
+      "3": "2-3",
+      "4": "4"
+    },
+    "os": "Linux",
+    "thp": "always [madvise] never"
+  },
+  "previous": {
+    "exact.jsonl": "c1be482703f651dce930640a22de55ff69e6b17ef68d70ecf2e01f8766fdc576",
+    "run.json": "92a42a5177cbdb9f370e6402710c258c51ce35ac64f3d73b050624d09ad8fd69",
+    "samples.jsonl": "05b2bdced67e1dfa1af0034c9a3a7b53ae125ac0dc6f4e9b83072909352a8d03"
+  },
+  "probe_sha256": "1e9da91235cce4b31f60278de1bc4df1746b659c55dbcb04ef455518d0578f51",
+  "reference": {
+    "binaries": {
+      "default": {
+        "flags": "-C target-cpu=x86-64-v3",
+        "sha256": "e1443ef47b0f0131d237b8341f4c268d818642cb3df28916fbd81c0f6b6f9376"
+      },
+      "jcc32": {
+        "flags": "-C target-cpu=x86-64-v3 -C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+        "sha256": "f7b073ec2952624950b5880feb0ef7b4341b41ef5ce24d68a643fa259633268b"
+      }
+    },
+    "pin": "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1",
+    "source_sha256": "3cd65fd9d3bf7509dc88a7c45a4b64cc0a2106d063eccca7432e61693aea3e27"
+  },
+  "schedule_sha256": "61c9187df61c64785b54968c012c2c5b5fbff13ae5d44bdabb8274d17f26a815",
+  "script_sha256": "f96f1477cb1e753a1fbc9a920b1b6c3dbf16dc7173ad871be2d468ee414e7d95",
+  "seal": "aa9aa14028e39e7c6513e6bce4f4366d5773578143a5d501d4d1021d74135315",
+  "seed": 150188,
+  "trace": {
+    "binaries": {
+      "default": {
+        "flags": "-C target-cpu=x86-64-v3",
+        "sha256": "55c5939c4acc68eabafbf9f9dedf9d94450ad155b438044e6dba4deb8a248c63"
+      },
+      "jcc32": {
+        "flags": "-C target-cpu=x86-64-v3 -C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+        "sha256": "10edd286e7c35ccabbaf3dd7c231ecd20e645ada89c249d1fcb1cfd0a427c639"
+      }
+    },
+    "driver_sha256": "6f7ed7b45d0fd0e948ed25dedefd460b075b283b7513a3dd62969aa1ce1dc196",
+    "module_sha256": "ba25ddf509faabd7dc04c26aa4887955508b96722112ecfc9d288c628c33789d",
+    "pin": "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1"
+  }
+}

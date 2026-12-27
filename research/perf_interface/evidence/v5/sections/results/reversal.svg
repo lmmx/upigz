@@ -1,0 +1,188 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="804" viewBox="0 0 1180 804" role="img">
+  <title>W6   /   why smaller chunks lose on test5-noise</title>
+  <desc>Four VM threads. Time at 256 KiB minus time at 1 MiB, in microseconds. Positive values favor 1 MiB.</desc>
+  <rect x="0" y="0" width="1180" height="804" fill="white" />
+  <text x="30" y="40" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="23" font-weight="bold" text-anchor="start">W6   /   why smaller chunks lose on test5-noise</text>
+  <text x="30" y="66" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="14" font-weight="normal" text-anchor="start">Four VM threads. Time at 256 KiB minus time at 1 MiB, in microseconds. Positive values favor 1 MiB.</text>
+  <circle cx="34" cy="97" r="5" fill="#075995" />
+  <text x="47" y="102" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Frozen forecast</text>
+  <circle cx="212" cy="97" r="5" fill="#007468" />
+  <text x="225" y="102" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Default layout</text>
+  <circle cx="390" cy="97" r="5" fill="#804f98" />
+  <text x="403" y="102" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">JCC32</text>
+  <text x="530" y="102" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="start">Whiskers show 95% intervals from matched block resampling.</text>
+  <text x="30" y="141" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="16" font-weight="bold" text-anchor="start">1   /   Existing decoder clocks in a reporting build</text>
+  <rect x="22" y="185" width="1136" height="44" fill="#f3f7f9" />
+  <rect x="22" y="273" width="1136" height="44" fill="#f3f7f9" />
+  <line x1="221.0" y1="185" x2="221.0" y2="361" stroke="#d6dfe4" stroke-width="1" />
+  <text x="221.0" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">-100</text>
+  <line x1="293.5" y1="185" x2="293.5" y2="361" stroke="#d6dfe4" stroke-width="1" />
+  <text x="293.5" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">-50</text>
+  <line x1="366.0" y1="185" x2="366.0" y2="361" stroke="#182e40" stroke-width="1.4" />
+  <text x="366.0" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">0</text>
+  <line x1="438.5" y1="185" x2="438.5" y2="361" stroke="#d6dfe4" stroke-width="1" />
+  <text x="438.5" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">50</text>
+  <line x1="511.0" y1="185" x2="511.0" y2="361" stroke="#d6dfe4" stroke-width="1" />
+  <text x="511.0" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">100</text>
+  <line x1="583.5" y1="185" x2="583.5" y2="361" stroke="#d6dfe4" stroke-width="1" />
+  <text x="583.5" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">150</text>
+  <line x1="656.0" y1="185" x2="656.0" y2="361" stroke="#d6dfe4" stroke-width="1" />
+  <text x="656.0" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">200</text>
+  <line x1="728.5" y1="185" x2="728.5" y2="361" stroke="#d6dfe4" stroke-width="1" />
+  <text x="728.5" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">250</text>
+  <line x1="801.0" y1="185" x2="801.0" y2="361" stroke="#d6dfe4" stroke-width="1" />
+  <text x="801.0" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">300</text>
+  <line x1="873.5" y1="185" x2="873.5" y2="361" stroke="#d6dfe4" stroke-width="1" />
+  <text x="873.5" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">350</text>
+  <text x="954" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#075995" font-size="13" font-weight="bold" text-anchor="end">v5</text>
+  <text x="1046" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#007468" font-size="13" font-weight="bold" text-anchor="end">Default</text>
+  <text x="1138" y="173" font-family="DejaVu Sans, Arial, sans-serif" fill="#804f98" font-size="13" font-weight="bold" text-anchor="end">JCC32</text>
+  <text x="32" y="212" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Find chunks</text>
+  <circle cx="270.113" cy="197" r="4.2" fill="#075995" />
+  <text x="954" y="212" font-family="DejaVu Sans, Arial, sans-serif" fill="#075995" font-size="13" font-weight="normal" text-anchor="end">-66.1</text>
+  <line x1="260.15" y1="207" x2="318.875" y2="207" stroke="#007468" stroke-width="2" />
+  <line x1="260.15" y1="204" x2="260.15" y2="210" stroke="#007468" stroke-width="1" />
+  <line x1="318.875" y1="204" x2="318.875" y2="210" stroke="#007468" stroke-width="1" />
+  <circle cx="288.425" cy="207" r="4.4" fill="#007468" stroke="white" stroke-width="0.7" />
+  <text x="1046" y="212" font-family="DejaVu Sans, Arial, sans-serif" fill="#007468" font-size="13" font-weight="bold" text-anchor="end">-53.5</text>
+  <line x1="273.925" y1="217" x2="348.6" y2="217" stroke="#804f98" stroke-width="2" />
+  <line x1="273.925" y1="214" x2="273.925" y2="220" stroke="#804f98" stroke-width="1" />
+  <line x1="348.6" y1="214" x2="348.6" y2="220" stroke="#804f98" stroke-width="1" />
+  <circle cx="308.0" cy="217" r="4.4" fill="#804f98" stroke="white" stroke-width="0.7" />
+  <text x="1138" y="212" font-family="DejaVu Sans, Arial, sans-serif" fill="#804f98" font-size="13" font-weight="bold" text-anchor="end">-40.0</text>
+  <text x="32" y="256" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">First chunk (C0)</text>
+  <circle cx="320.275" cy="241" r="4.2" fill="#075995" />
+  <text x="954" y="256" font-family="DejaVu Sans, Arial, sans-serif" fill="#075995" font-size="13" font-weight="normal" text-anchor="end">-31.5</text>
+  <line x1="318.875" y1="251" x2="341.35" y2="251" stroke="#007468" stroke-width="2" />
+  <line x1="318.875" y1="248" x2="318.875" y2="254" stroke="#007468" stroke-width="1" />
+  <line x1="341.35" y1="248" x2="341.35" y2="254" stroke="#007468" stroke-width="1" />
+  <circle cx="323.95" cy="251" r="4.4" fill="#007468" stroke="white" stroke-width="0.7" />
+  <text x="1046" y="256" font-family="DejaVu Sans, Arial, sans-serif" fill="#007468" font-size="13" font-weight="bold" text-anchor="end">-29.0</text>
+  <line x1="339.9" y1="261" x2="347.15" y2="261" stroke="#804f98" stroke-width="2" />
+  <line x1="339.9" y1="258" x2="339.9" y2="264" stroke="#804f98" stroke-width="1" />
+  <line x1="347.15" y1="258" x2="347.15" y2="264" stroke="#804f98" stroke-width="1" />
+  <circle cx="343.525" cy="261" r="4.4" fill="#804f98" stroke="white" stroke-width="0.7" />
+  <text x="1138" y="256" font-family="DejaVu Sans, Arial, sans-serif" fill="#804f98" font-size="13" font-weight="bold" text-anchor="end">-15.5</text>
+  <text x="32" y="300" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">Remaining API time</text>
+  <circle cx="391.194" cy="285" r="4.2" fill="#075995" />
+  <text x="954" y="300" font-family="DejaVu Sans, Arial, sans-serif" fill="#075995" font-size="13" font-weight="normal" text-anchor="end">+17.4</text>
+  <line x1="688.842" y1="295" x2="737.49" y2="295" stroke="#007468" stroke-width="2" />
+  <line x1="688.842" y1="292" x2="688.842" y2="298" stroke="#007468" stroke-width="1" />
+  <line x1="737.49" y1="292" x2="737.49" y2="298" stroke="#007468" stroke-width="1" />
+  <circle cx="713.058" cy="295" r="4.4" fill="#007468" stroke="white" stroke-width="0.7" />
+  <text x="1046" y="300" font-family="DejaVu Sans, Arial, sans-serif" fill="#007468" font-size="13" font-weight="bold" text-anchor="end">+239.3</text>
+  <line x1="670.31" y1="305" x2="786.183" y2="305" stroke="#804f98" stroke-width="2" />
+  <line x1="670.31" y1="302" x2="670.31" y2="308" stroke="#804f98" stroke-width="1" />
+  <line x1="786.183" y1="302" x2="786.183" y2="308" stroke="#804f98" stroke-width="1" />
+  <circle cx="721.612" cy="305" r="4.4" fill="#804f98" stroke="white" stroke-width="0.7" />
+  <text x="1138" y="300" font-family="DejaVu Sans, Arial, sans-serif" fill="#804f98" font-size="13" font-weight="bold" text-anchor="end">+245.2</text>
+  <text x="32" y="344" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">Whole call</text>
+  <circle cx="249.582" cy="329" r="4.2" fill="#075995" />
+  <text x="954" y="344" font-family="DejaVu Sans, Arial, sans-serif" fill="#075995" font-size="13" font-weight="normal" text-anchor="end">-80.3</text>
+  <line x1="550.15" y1="339" x2="674.27" y2="339" stroke="#007468" stroke-width="2" />
+  <line x1="550.15" y1="336" x2="550.15" y2="342" stroke="#007468" stroke-width="1" />
+  <line x1="674.27" y1="336" x2="674.27" y2="342" stroke="#007468" stroke-width="1" />
+  <circle cx="593.215" cy="339" r="4.4" fill="#007468" stroke="white" stroke-width="0.7" />
+  <text x="1046" y="344" font-family="DejaVu Sans, Arial, sans-serif" fill="#007468" font-size="13" font-weight="bold" text-anchor="end">+156.7</text>
+  <line x1="580.527" y1="349" x2="715.523" y2="349" stroke="#804f98" stroke-width="2" />
+  <line x1="580.527" y1="346" x2="580.527" y2="352" stroke="#804f98" stroke-width="1" />
+  <line x1="715.523" y1="346" x2="715.523" y2="352" stroke="#804f98" stroke-width="1" />
+  <circle cx="658.9" cy="349" r="4.4" fill="#804f98" stroke="white" stroke-width="0.7" />
+  <text x="1138" y="344" font-family="DejaVu Sans, Arial, sans-serif" fill="#804f98" font-size="13" font-weight="bold" text-anchor="end">+202.0</text>
+  <text x="30" y="384" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="start">A shorter search and first chunk save time. Completing the pipeline costs far more than forecast.</text>
+  <text x="30" y="425" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="16" font-weight="bold" text-anchor="start">2   /   Separate mutex experiment, from C0 completion to thread join</text>
+  <rect x="22" y="469" width="1136" height="44" fill="#f3f7f9" />
+  <rect x="22" y="557" width="1136" height="44" fill="#f3f7f9" />
+  <rect x="22" y="645" width="1136" height="44" fill="#f3f7f9" />
+  <line x1="221.0" y1="469" x2="221.0" y2="733" stroke="#d6dfe4" stroke-width="1" />
+  <text x="221.0" y="457" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">-100</text>
+  <line x1="293.5" y1="469" x2="293.5" y2="733" stroke="#d6dfe4" stroke-width="1" />
+  <text x="293.5" y="457" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">-50</text>
+  <line x1="366.0" y1="469" x2="366.0" y2="733" stroke="#182e40" stroke-width="1.4" />
+  <text x="366.0" y="457" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">0</text>
+  <line x1="438.5" y1="469" x2="438.5" y2="733" stroke="#d6dfe4" stroke-width="1" />
+  <text x="438.5" y="457" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">50</text>
+  <line x1="511.0" y1="469" x2="511.0" y2="733" stroke="#d6dfe4" stroke-width="1" />
+  <text x="511.0" y="457" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">100</text>
+  <line x1="583.5" y1="469" x2="583.5" y2="733" stroke="#d6dfe4" stroke-width="1" />
+  <text x="583.5" y="457" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">150</text>
+  <line x1="656.0" y1="469" x2="656.0" y2="733" stroke="#d6dfe4" stroke-width="1" />
+  <text x="656.0" y="457" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">200</text>
+  <line x1="728.5" y1="469" x2="728.5" y2="733" stroke="#d6dfe4" stroke-width="1" />
+  <text x="728.5" y="457" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">250</text>
+  <line x1="801.0" y1="469" x2="801.0" y2="733" stroke="#d6dfe4" stroke-width="1" />
+  <text x="801.0" y="457" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">300</text>
+  <line x1="873.5" y1="469" x2="873.5" y2="733" stroke="#d6dfe4" stroke-width="1" />
+  <text x="873.5" y="457" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="12" font-weight="normal" text-anchor="middle">350</text>
+  <text x="1046" y="457" font-family="DejaVu Sans, Arial, sans-serif" fill="#007468" font-size="13" font-weight="bold" text-anchor="end">Default</text>
+  <text x="1138" y="457" font-family="DejaVu Sans, Arial, sans-serif" fill="#804f98" font-size="13" font-weight="bold" text-anchor="end">JCC32</text>
+  <text x="32" y="496" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Recording off</text>
+  <line x1="614.804" y1="486" x2="784.935" y2="486" stroke="#007468" stroke-width="2" />
+  <line x1="614.804" y1="483" x2="614.804" y2="489" stroke="#007468" stroke-width="1" />
+  <line x1="784.935" y1="483" x2="784.935" y2="489" stroke="#007468" stroke-width="1" />
+  <circle cx="695.14" cy="486" r="4.4" fill="#007468" stroke="white" stroke-width="0.7" />
+  <text x="1046" y="496" font-family="DejaVu Sans, Arial, sans-serif" fill="#007468" font-size="13" font-weight="bold" text-anchor="end">+227.0</text>
+  <line x1="706.556" y1="496" x2="753.128" y2="496" stroke="#804f98" stroke-width="2" />
+  <line x1="706.556" y1="493" x2="706.556" y2="499" stroke="#804f98" stroke-width="1" />
+  <line x1="753.128" y1="493" x2="753.128" y2="499" stroke="#804f98" stroke-width="1" />
+  <circle cx="733.965" cy="496" r="4.4" fill="#804f98" stroke="white" stroke-width="0.7" />
+  <text x="1138" y="496" font-family="DejaVu Sans, Arial, sans-serif" fill="#804f98" font-size="13" font-weight="bold" text-anchor="end">+253.8</text>
+  <text x="32" y="540" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Recording on</text>
+  <line x1="767.683" y1="530" x2="843.125" y2="530" stroke="#007468" stroke-width="2" />
+  <line x1="767.683" y1="527" x2="767.683" y2="533" stroke="#007468" stroke-width="1" />
+  <line x1="843.125" y1="527" x2="843.125" y2="533" stroke="#007468" stroke-width="1" />
+  <circle cx="809.79" cy="530" r="4.4" fill="#007468" stroke="white" stroke-width="0.7" />
+  <text x="1046" y="540" font-family="DejaVu Sans, Arial, sans-serif" fill="#007468" font-size="13" font-weight="bold" text-anchor="end">+306.1</text>
+  <line x1="729.113" y1="540" x2="810.802" y2="540" stroke="#804f98" stroke-width="2" />
+  <line x1="729.113" y1="537" x2="729.113" y2="543" stroke="#804f98" stroke-width="1" />
+  <line x1="810.802" y1="537" x2="810.802" y2="543" stroke="#804f98" stroke-width="1" />
+  <circle cx="775.721" cy="540" r="4.4" fill="#804f98" stroke="white" stroke-width="0.7" />
+  <text x="1138" y="540" font-family="DejaVu Sans, Arial, sans-serif" fill="#804f98" font-size="13" font-weight="bold" text-anchor="end">+282.6</text>
+  <text x="32" y="584" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="bold" text-anchor="start">Mutex held</text>
+  <line x1="572.348" y1="574" x2="615.126" y2="574" stroke="#007468" stroke-width="2" />
+  <line x1="572.348" y1="571" x2="572.348" y2="577" stroke="#007468" stroke-width="1" />
+  <line x1="615.126" y1="571" x2="615.126" y2="577" stroke="#007468" stroke-width="1" />
+  <circle cx="599.958" cy="574" r="4.4" fill="#007468" stroke="white" stroke-width="0.7" />
+  <text x="1046" y="584" font-family="DejaVu Sans, Arial, sans-serif" fill="#007468" font-size="13" font-weight="bold" text-anchor="end">+161.4</text>
+  <line x1="560.27" y1="584" x2="594.239" y2="584" stroke="#804f98" stroke-width="2" />
+  <line x1="560.27" y1="581" x2="560.27" y2="587" stroke="#804f98" stroke-width="1" />
+  <line x1="594.239" y1="581" x2="594.239" y2="587" stroke="#804f98" stroke-width="1" />
+  <circle cx="578.234" cy="584" r="4.4" fill="#804f98" stroke="white" stroke-width="0.7" />
+  <text x="1138" y="584" font-family="DejaVu Sans, Arial, sans-serif" fill="#804f98" font-size="13" font-weight="bold" text-anchor="end">+146.4</text>
+  <text x="32" y="628" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">    Of which, queue drain</text>
+  <line x1="486.961" y1="618" x2="512.727" y2="618" stroke="#007468" stroke-width="2" />
+  <line x1="486.961" y1="615" x2="486.961" y2="621" stroke="#007468" stroke-width="1" />
+  <line x1="512.727" y1="615" x2="512.727" y2="621" stroke="#007468" stroke-width="1" />
+  <circle cx="501.597" cy="618" r="4.4" fill="#007468" stroke="white" stroke-width="0.7" />
+  <text x="1046" y="628" font-family="DejaVu Sans, Arial, sans-serif" fill="#007468" font-size="13" font-weight="bold" text-anchor="end">+93.5</text>
+  <line x1="475.632" y1="628" x2="490.591" y2="628" stroke="#804f98" stroke-width="2" />
+  <line x1="475.632" y1="625" x2="475.632" y2="631" stroke="#804f98" stroke-width="1" />
+  <line x1="490.591" y1="625" x2="490.591" y2="631" stroke="#804f98" stroke-width="1" />
+  <circle cx="486.257" cy="628" r="4.4" fill="#804f98" stroke="white" stroke-width="0.7" />
+  <text x="1138" y="628" font-family="DejaVu Sans, Arial, sans-serif" fill="#804f98" font-size="13" font-weight="bold" text-anchor="end">+82.9</text>
+  <text x="32" y="672" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Outside holds</text>
+  <line x1="567.188" y1="662" x2="589.595" y2="662" stroke="#007468" stroke-width="2" />
+  <line x1="567.188" y1="659" x2="567.188" y2="665" stroke="#007468" stroke-width="1" />
+  <line x1="589.595" y1="659" x2="589.595" y2="665" stroke="#007468" stroke-width="1" />
+  <circle cx="578.353" cy="662" r="4.4" fill="#007468" stroke="white" stroke-width="0.7" />
+  <text x="1046" y="672" font-family="DejaVu Sans, Arial, sans-serif" fill="#007468" font-size="13" font-weight="bold" text-anchor="end">+146.5</text>
+  <line x1="546.272" y1="672" x2="598.125" y2="672" stroke="#804f98" stroke-width="2" />
+  <line x1="546.272" y1="669" x2="546.272" y2="675" stroke="#804f98" stroke-width="1" />
+  <line x1="598.125" y1="669" x2="598.125" y2="675" stroke="#804f98" stroke-width="1" />
+  <circle cx="567.558" cy="672" r="4.4" fill="#804f98" stroke="white" stroke-width="0.7" />
+  <text x="1138" y="672" font-family="DejaVu Sans, Arial, sans-serif" fill="#804f98" font-size="13" font-weight="bold" text-anchor="end">+139.0</text>
+  <text x="32" y="716" font-family="DejaVu Sans, Arial, sans-serif" fill="#182e40" font-size="13" font-weight="normal" text-anchor="start">Effect of recording</text>
+  <line x1="388.472" y1="706" x2="546.439" y2="706" stroke="#007468" stroke-width="2" />
+  <line x1="388.472" y1="703" x2="388.472" y2="709" stroke="#007468" stroke-width="1" />
+  <line x1="546.439" y1="703" x2="546.439" y2="709" stroke="#007468" stroke-width="1" />
+  <circle cx="480.65" cy="706" r="4.4" fill="#007468" stroke="white" stroke-width="0.7" />
+  <text x="1046" y="716" font-family="DejaVu Sans, Arial, sans-serif" fill="#007468" font-size="13" font-weight="bold" text-anchor="end">+79.1</text>
+  <line x1="368.022" y1="716" x2="441.992" y2="716" stroke="#804f98" stroke-width="2" />
+  <line x1="368.022" y1="713" x2="368.022" y2="719" stroke="#804f98" stroke-width="1" />
+  <line x1="441.992" y1="713" x2="441.992" y2="719" stroke="#804f98" stroke-width="1" />
+  <circle cx="407.756" cy="716" r="4.4" fill="#804f98" stroke="white" stroke-width="0.7" />
+  <text x="1138" y="716" font-family="DejaVu Sans, Arial, sans-serif" fill="#804f98" font-size="13" font-weight="bold" text-anchor="end">+28.8</text>
+  <text x="30" y="761" font-family="DejaVu Sans, Arial, sans-serif" fill="#bc481f" font-size="13" font-weight="normal" text-anchor="start">The recorder affects the span. Hold times include useful work and cannot be counted as avoidable delay.</text>
+  <text x="30" y="783" font-family="DejaVu Sans, Arial, sans-serif" fill="#4f6372" font-size="13" font-weight="normal" text-anchor="start">Each row is a difference of medians. Rows need not add. The two experiments have different builds and timing boundaries.</text>
+</svg>

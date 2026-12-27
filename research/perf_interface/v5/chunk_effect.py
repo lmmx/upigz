@@ -33,7 +33,7 @@ class Watch(Context):
             self.jobs = jobs
 
 
-def forecast(panel):
+def forecast(panel, *, schedule=False):
     from .workload import build
 
     vm = read(DEFAULT/"machines.json")["vm"]
@@ -56,6 +56,14 @@ def forecast(panel):
             c0 = first.finish-first.start
             rest = result["wall_ns"]-finder-c0
             need(min(finder, c0, rest) > 0, "empty forecast phase")
+            if schedule:
+                # These are summed worker times. Only the last two columns are on the limiting path.
+                def elapsed(label):
+                    return sum(j.finish-j.start for j in ctx.jobs if j.work.label == label)/1000
+                yield dict(name=name, kib=kib, window_work_us=elapsed("window"),
+                           crc_work_us=elapsed("ordered_crc"), window_path_us=result["stages"].get("window", 0)/1000,
+                           crc_path_us=result["stages"].get("ordered_crc", 0)/1000)
+                continue
             yield dict(name=name, kib=kib, api_us=result["wall_ns"]/1000, finder_us=finder/1000,
                        c0_us=c0/1000, rest_us=rest/1000, remainder_us=0.)
 

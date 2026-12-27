@@ -53,8 +53,8 @@ with a small numerical tolerance for ten-digit presentation.
 and checks the 480 primary and 128 earlier published medians.
 It verifies the [scorecard](../evidence/v5/readback/scorecard.json),
 the [clock controls](CLOCK_RESULTS.md), the [elapsed-time
-comparison](WALL_ONLY.md) and the [matched transfer](TRANSFER.md),
-including independent resampling within each host. It may be combined with `--reprice`.
+comparison](WALL_ONLY.md), the [matched transfer](TRANSFER.md)
+and [both W6 chunk diagnostics](CHUNK_RESULTS.md). It may be combined with `--reprice`.
 
 The last five commands keep detailed results for the seven studies,
 the CP11 comparison, residuals, plots and transfer ledgers. W6
@@ -89,7 +89,8 @@ for view in primary retained vm; do
 done
 ```
 
-The three [clock control checks](CLOCK_RESULTS.md#replay-without-measuring-anything)
+The three [clock control checks](CLOCK_RESULTS.md#replay-without-measuring-anything),
+the [chunk and mutex replays](CHUNK_RESULTS.md#checking-both-experiments)
 and `python3 -m v5.wall_only /tmp/cfar-scaling` can also run without
 a benchmark or historical Git objects. All of these checks use the
 recorded VM environment and compiler metadata where relevant.

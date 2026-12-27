@@ -46,6 +46,7 @@ def replay(tmp, reprice, scores):
         from xml.etree.ElementTree import parse
 
         from .baseline import compare as compare_cp11
+        from .chunk_effect import check as check_chunks
         from .clock_effect import check as check_effect
         from .cpu_clock import check as check_clocks
         from .figures import render
@@ -54,11 +55,14 @@ def replay(tmp, reprice, scores):
         from .residuals import diagnose
         from .scope_clock import check as check_scope
         from .score import score
+        from .section_effect import check as check_sections
         from .wall_only import export as export_scaling
 
         check_clocks(EVIDENCE/"cpu_clock")
         check_scope(EVIDENCE/"scope_clock")
         check_effect(EVIDENCE/"clock_effect")
+        check_chunks(EVIDENCE/"chunks")
+        check_sections(EVIDENCE/"sections")
         score(tmp/"scores")
         compare_ledgers(tmp/"scores")
         compare_qualification(tmp/"scores")

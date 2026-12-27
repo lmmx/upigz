@@ -221,6 +221,13 @@ CPU per API wall. It locates errors without identifying a unique cause.
    shows a split at ten i9 threads. Relative to t1, streaming speeds
    up 3.85× versus 3.58× predicted. Fresh THP calls speed up 3.58×
    versus 4.27× predicted. The fresh gap is present before release.
+6. **W6 chunk size.** [Two additional VM experiments](v5/CHUNK_RESULTS.md)
+   reproduced the wrong choice on `test5-noise`. Smaller chunks saved
+   time during discovery and the first chunk. The rest of the API
+   took an extra 239–245 µs in a reporting build, versus 17 µs predicted.
+   In a separate probe, mutex ownership rose by 146–161 µs. Recording
+   the holds also increased the measured gap. The loss persisted on
+   new inputs with direct suffix decoding disabled after chunk zero.
 
 On the second [familiar-input VM study](v5/TRANSFER.md), v5 reached
 10.23% median absolute wall error [6.37, 12.02]. It was right on all
@@ -231,9 +238,9 @@ The frozen rule picked none. This result does not change the primary
 wall or close-ranking verdict.
 
 For a future version, check CPU accounting on each machine before
-attributing work. Measure idle wake and queue work separately from
-useful work, map first touches to allocation lifetimes and isolate
-the retained suffix cost by chunk size. Use new calibration data and
+attributing work. Measure idle wakeups and work under the shared
+pipeline mutex, model contention for ordered history updates and
+map first touches to allocation lifetimes. Use new calibration data and
 a fresh test split. No residual, ablation or selection from this
 report changes v5.
 
@@ -244,6 +251,7 @@ available locally, run `python3 -m v5.verify --reprice --scores` from
 `research/perf_interface`. The replay reproduced 27 frozen files,
 15 audit files and both synthetic scorer summaries byte for byte.
 It checked all seven studies, nine readback tables, the matched and
-scaling results and 4,224 clock controls. The separate Python and
-Rust suites passed all 119 tests. Without the archives, use
+scaling results, 4,224 clock controls and 14,016 further W6 diagnostic
+calls. The separate Python and Rust suites passed all 127 tests.
+Without the archives, use
 `python3 -m v5.verify --reprice` to check the model and scorer alone.
