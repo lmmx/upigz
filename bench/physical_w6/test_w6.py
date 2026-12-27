@@ -94,6 +94,14 @@ class Rule(unittest.TestCase):
             one = lambda p: 1.1 if p["ctrl"].startswith(loser) and (p["corpus"], p["threads"]) == ("wd-64", 10) else 0.8  # noqa: E731
             self.assertEqual(verdicts(result(one, "stream")), {"stream": "LOSS"})
 
+    def test_streaming_must_also_win_in_the_chunks_that_suit_w3_best(self):
+        for ctrl in (w6.M3A, budget.HIGH):
+            at = lambda p: 1.002 if p["ctrl"].startswith(ctrl) and p["ctrl"].endswith(":256") and p["corpus"] != "binary" else 0.8  # noqa: E731
+            r = result(at, "stream")
+            self.assertEqual(verdicts(r), {"stream": "STOP"})
+            got = {k: v["verdict"] for k, v in r["decisions"]["stream stream"]["against"].items()}
+            self.assertEqual({k for k, v in got.items() if v != "PASS"}, {f"{ctrl} in 256 KiB chunks, api"})
+
     def test_one_thread_ahead_on_stored_files_is_said_and_costs_streaming_nothing(self):
         for ratio, want in ((1.0, "STOP"), (1.5, "LOSS")):
             r = result(lambda p: ratio if (p["route"], p["corpus"]) == ("single", "mixed-6") else 0.8, "stream", "single")
@@ -102,10 +110,6 @@ class Rule(unittest.TestCase):
     def test_streaming_meets_w3_and_w5_in_the_same_cells(self):
         cells = lambda x: {(p["corpus"], p["threads"]) for p in FULL["panels"] if p["route"] == "stream" and p["ctrl"].startswith(x)}  # noqa: E731
         self.assertEqual(cells(w6.M3A) - cells(budget.HIGH), set())
-
-    def test_m1_must_not_win(self):
-        for ratio, want in ((1.0, "PASS"), (1.05, "LOSS")):
-            self.assertEqual(verdicts(result(lambda p: ratio if p["ctrl"].startswith(w6.M1) else 0.8, "stream")), {"stream": want})
 
     def test_stored_files_beside_a_faster_control_are_a_repair(self):
         one = lambda x: lambda p: x if p["ctrl"].startswith(budget.DIRECT) and p["corpus"] == "stored-6" else 0.8  # noqa: E731

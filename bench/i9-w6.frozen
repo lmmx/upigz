@@ -4,10 +4,10 @@
 # w3: research/integration_candidate, the qualified ce34024c93dd55e741837eebf7268f596785c3df's tree;
 # cargo, toolchain: .cargo and rust-toolchain.toml at the same commit as w3.
 # machinery: what bench/i9-w6-digest.sh prints for the recipe, machinery, plan and registration.
-status frozen
+status draft
 w6 e01e3cb34bc0a8c3971bcacab17685fa069718ba
 w5 2489e911ca014cb21ed9cf23f42ccc74ce19f220
 w3 8214dcd680ab678a146ca40c05cb01e6cdfd2cc3
 cargo 1854a3f087a94d3d653b4b6e5c832e899b262079
 toolchain 2531363066597da03db142233145f41d1ce1d143
-machinery 1997fcde03e0ca6f388510971a407d9a6c515929ffa3e9d98e03ab585daad380
+machinery 058464546d7fd34cfb30c5ede577f266fc277eb7cb82e6f03d46a153e3a083d5

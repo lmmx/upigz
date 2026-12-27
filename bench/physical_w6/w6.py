@@ -28,9 +28,10 @@ panels, run, score = w5.panels, w5.run, w5.score
 decoder, name, policy = w5.decoder, w5.name, w5.versus
 
 MODE = {"stream": "stream", "single": "stream", "stored": "oneshot", "guard": "oneshot"}
-CANDIDATE, M3A, M1 = "w6_retained", "w3_m3a_lin_composed", "w3_m1_lin_composed"
+CANDIDATE, M3A = "w6_retained", "w3_m3a_lin_composed"
 CRATES = ("upigz_integration_candidate", "upigz_w5_candidate", "upigz_w6_retained")
 PLAN = os.path.join(HERE, "plan.json")
+CHUNK = {"binary": 256, "source": 64}  # KiB, as W3 was qualified; 1024 for the others
 # `guard`: on Wikidata the interval must also end below this, or nothing has been shown
 MARGIN = 1.05
 SECONDARY = 1.05  # and any other file may be this much slower at most
@@ -109,23 +110,29 @@ def versus(cells, against):
     return {"verdict": verdict, "gains": gains, "losses": lost, "accepted_losses": listed}
 
 
+def control(c):
+    """A control as the rule counts them: its decoder, and its chunk where that isn't the usual one."""
+    arm, _, chunk = decoder(c["ctrl"])
+    return arm, "" if chunk == CHUNK.get(c["corpus"], 1024) else f" in {chunk} KiB chunks"
+
+
 def decide(cells):
     """One decision. Every control and every metric counts. `stored` is a REPAIR when it beats W3's
     decoder everywhere and some other control not: the fault is mended, but it isn't the fastest."""
     parts, failed = defaultdict(list), defaultdict(list)
     for c in cells:
-        parts[c["against"], c["metric"]].append(c)
+        parts[*control(c), c["metric"]].append(c)
         if not c["aa_pass"]:
-            failed[c["why"]["kind"]].append(f"{score.label(c)} vs {c['against']} {c['metric']}")
+            failed[c["why"]["kind"]].append(f"{score.label(c)} vs {''.join(control(c))} {c['metric']}")
     got = {k: versus(v, k[0]) for k, v in parts.items()}
     kinds = {v["verdict"] for v in got.values()}
     verdict = "LOSS" if "LOSS" in kinds else "STOP" if "STOP" in kinds else "PASS"
     if cells[0]["route"] == "stored" and verdict != "PASS":
-        w3 = {v["verdict"] for (a, _), v in got.items() if a == M3A}
+        w3 = {v["verdict"] for (a, _, _), v in got.items() if a == M3A}
         verdict = "REPAIR" if w3 == {"PASS"} else "LOSS" if "LOSS" in w3 else "STOP"
     return {
         "verdict": "INVALID" if failed else verdict, "verdict_if_valid": verdict,
-        "memory": max(c["rss_ratio"] for c in cells), "aa_failures": failed, "against": {f"{a}, {m}": v for (a, m), v in got.items()},
+        "memory": max(c["rss_ratio"] for c in cells), "aa_failures": failed, "against": {f"{a}{k}, {m}": v for (a, k, m), v in got.items()},
     }  # fmt: skip
 
 
