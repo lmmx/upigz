@@ -28,7 +28,7 @@ Two more are not switches, since nobody would want them off:
 
 - Eleven corpora, fresh and streaming, at 1, 2, 3, 4, 10 and 20 threads in 256 KiB and 1 MiB chunks: 528
   decodes (half are M3a's), each with the length and CRC-32 of `gzip -dc`.
-- 6,000 files with made-up Huffman codes of 17 kinds, their CRCs right: the same answer as zlib on all.
+- 12,000 files with made-up Huffman codes of 17 kinds, their CRCs right: the same answer as zlib on all.
 - Damaged files with the CRC and ISIZE checks turned off, so that nothing hides behind them, against zlib:
   about 6,500 files and 61,000 decodes, no difference, panic or hang.
 - An independent review tried about 15,000 files of its own, 2.5 million cuts and tails, and 1,402 stress runs with

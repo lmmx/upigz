@@ -64,7 +64,7 @@
  },
  "panels": [
   {
-   "route": "chunk",
+   "route": "chunk4",
    "mode": "stream",
    "how": "4/6",
    "corpus": "wd-256",
@@ -74,7 +74,47 @@
    "batches": 3
   },
   {
-   "route": "chunk",
+   "route": "chunk4",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "wd-64",
+   "threads": 4,
+   "cand": "m3a_repaired:4:256",
+   "ctrl": "w3_m3a_lin_composed:4:1024",
+   "batches": 3
+  },
+  {
+   "route": "chunk4",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "wd-16",
+   "threads": 4,
+   "cand": "m3a_repaired:4:256",
+   "ctrl": "w3_m3a_lin_composed:4:1024",
+   "batches": 3
+  },
+  {
+   "route": "chunk4",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "binary",
+   "threads": 4,
+   "cand": "m3a_repaired:4:256",
+   "ctrl": "w3_m3a_lin_composed:4:1024",
+   "batches": 3
+  },
+  {
+   "route": "chunk4",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "heldout-docs",
+   "threads": 4,
+   "cand": "m3a_repaired:4:256",
+   "ctrl": "w3_m3a_lin_composed:4:1024",
+   "batches": 3
+  },
+  {
+   "route": "chunk10",
    "mode": "stream",
    "how": "8/8",
    "corpus": "wd-256",
@@ -84,7 +124,47 @@
    "batches": 4
   },
   {
-   "route": "chunk",
+   "route": "chunk10",
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "wd-64",
+   "threads": 10,
+   "cand": "m3a_repaired:10:256",
+   "ctrl": "w3_m3a_lin_composed:10:1024",
+   "batches": 3
+  },
+  {
+   "route": "chunk10",
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "wd-16",
+   "threads": 10,
+   "cand": "m3a_repaired:10:256",
+   "ctrl": "w3_m3a_lin_composed:10:1024",
+   "batches": 3
+  },
+  {
+   "route": "chunk10",
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "binary",
+   "threads": 10,
+   "cand": "m3a_repaired:10:256",
+   "ctrl": "w3_m3a_lin_composed:10:1024",
+   "batches": 3
+  },
+  {
+   "route": "chunk10",
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "heldout-docs",
+   "threads": 10,
+   "cand": "m3a_repaired:10:256",
+   "ctrl": "w3_m3a_lin_composed:10:1024",
+   "batches": 3
+  },
+  {
+   "route": "chunk20",
    "mode": "stream",
    "how": "8/8",
    "corpus": "wd-256",
@@ -94,87 +174,37 @@
    "batches": 3
   },
   {
-   "route": "chunk",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "wd-64",
-   "threads": 4,
-   "cand": "m3a_repaired:4:256",
-   "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 3
-  },
-  {
-   "route": "chunk",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-64",
-   "threads": 10,
-   "cand": "m3a_repaired:10:256",
-   "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 3
-  },
-  {
-   "route": "chunk",
+   "route": "chunk20",
    "mode": "stream",
    "how": "8/8",
    "corpus": "wd-64",
    "threads": 20,
    "cand": "m3a_repaired:20:256",
    "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 3
+   "batches": 4
   },
   {
-   "route": "chunk",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "wd-16",
-   "threads": 4,
-   "cand": "m3a_repaired:4:256",
-   "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 3
-  },
-  {
-   "route": "chunk",
-   "mode": "stream",
-   "how": "8/8",
-   "corpus": "wd-16",
-   "threads": 10,
-   "cand": "m3a_repaired:10:256",
-   "ctrl": "w3_m3a_lin_composed:10:1024",
-   "batches": 3
-  },
-  {
-   "route": "chunk",
+   "route": "chunk20",
    "mode": "stream",
    "how": "8/8",
    "corpus": "wd-16",
    "threads": 20,
    "cand": "m3a_repaired:20:256",
    "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 3
+   "batches": 4
   },
   {
-   "route": "chunk",
-   "mode": "stream",
-   "how": "4/6",
-   "corpus": "heldout-docs",
-   "threads": 4,
-   "cand": "m3a_repaired:4:256",
-   "ctrl": "w3_m3a_lin_composed:4:1024",
-   "batches": 3
-  },
-  {
-   "route": "chunk",
+   "route": "chunk20",
    "mode": "stream",
    "how": "8/8",
-   "corpus": "heldout-docs",
-   "threads": 10,
-   "cand": "m3a_repaired:10:256",
-   "ctrl": "w3_m3a_lin_composed:10:1024",
+   "corpus": "binary",
+   "threads": 20,
+   "cand": "m3a_repaired:20:256",
+   "ctrl": "w3_m3a_lin_composed:20:1024",
    "batches": 3
   },
   {
-   "route": "chunk",
+   "route": "chunk20",
    "mode": "stream",
    "how": "8/8",
    "corpus": "heldout-docs",
@@ -241,7 +271,7 @@
    "threads": 20,
    "cand": "m3a_repaired:20:1024",
    "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 8
+   "batches": 9
   },
   {
    "route": "guard",
@@ -306,6 +336,46 @@
   {
    "route": "guard",
    "mode": "stream",
+   "how": "4/6",
+   "corpus": "wd-256",
+   "threads": 4,
+   "cand": "m3a_repaired:4:1024",
+   "ctrl": "w3_m3a_lin_composed:4:1024",
+   "batches": 3
+  },
+  {
+   "route": "guard",
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "wd-256",
+   "threads": 10,
+   "cand": "m3a_repaired:10:1024",
+   "ctrl": "w3_m3a_lin_composed:10:1024",
+   "batches": 3
+  },
+  {
+   "route": "guard",
+   "mode": "stream",
+   "how": "8/8",
+   "corpus": "wd-256",
+   "threads": 20,
+   "cand": "m3a_repaired:20:1024",
+   "ctrl": "w3_m3a_lin_composed:20:1024",
+   "batches": 3
+  },
+  {
+   "route": "guard",
+   "mode": "stream",
+   "how": "4/6",
+   "corpus": "wd-64",
+   "threads": 4,
+   "cand": "m3a_repaired:4:1024",
+   "ctrl": "w3_m3a_lin_composed:4:1024",
+   "batches": 3
+  },
+  {
+   "route": "guard",
+   "mode": "stream",
    "how": "8/8",
    "corpus": "wd-64",
    "threads": 10,
@@ -321,7 +391,7 @@
    "threads": 20,
    "cand": "m3a_repaired:20:1024",
    "ctrl": "w3_m3a_lin_composed:20:1024",
-   "batches": 3
+   "batches": 4
   },
   {
    "route": "guard",

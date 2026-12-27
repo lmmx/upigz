@@ -35,19 +35,20 @@ LIKE = {"heldout-docs": ("binary", 2.5), "wd-16": ("wd-64", 0.4)}
 
 def grid():
     """The cells: (decision, mode, corpus, threads)."""
-    out = [("chunk", "stream", c, t) for c in ("wd-256", "wd-64", "wd-16", "heldout-docs") for t in (4, 10, 20)]
+    out = [(r, "stream", c, t) for r, t in m3a.CHUNK_ROUTES.items() for c in ("wd-256", "wd-64", "wd-16", "binary", "heldout-docs")]
     out += [("guard", "oneshot", c, t) for c in ("wd-256", "wd-64") for t in (4, 10, 20)]
     out += [("guard", "oneshot", c, t) for c in ("binary", "heldout-docs", "source") for t in (10, 20)]
-    out += [("guard", "stream", c, t) for c in ("wd-64", "binary", "heldout-docs") for t in (10, 20)]
+    out += [("guard", "stream", c, t) for c in ("wd-256", "wd-64") for t in (4, 10, 20)]
+    out += [("guard", "stream", c, t) for c in ("binary", "heldout-docs") for t in (10, 20)]
     return out
 
 
 def panel(cell, batches):
     route, mode, c, t = cell
-    usual = m3a.CHUNK.get(c, 1024)
-    cand = m3a.NEW_CHUNK if route == "chunk" else usual
+    same = m3a.CHUNK.get(c, 1024)
+    cand, ctrl = (m3a.NEW_CHUNK, m3a.OLD_CHUNK) if route in m3a.CHUNK_ROUTES else (same, same)
     how = STREAM[t] if mode == "stream" else "calloc_4k"
-    return {"route": route, "mode": mode, "how": how, "corpus": c, "threads": t, "cand": f"{m3a.CANDIDATE}:{t}:{cand}", "ctrl": f"{m3a.M3A}:{t}:{usual}", "batches": batches}
+    return {"route": route, "mode": mode, "how": how, "corpus": c, "threads": t, "cand": f"{m3a.CANDIDATE}:{t}:{cand}", "ctrl": f"{m3a.M3A}:{t}:{ctrl}", "batches": batches}
 
 
 def observed(d):
@@ -67,7 +68,7 @@ def planned(cell, seen):
     route, mode, c, t = cell
     like, times = LIKE.get(c, (c, 1))
     widest, ms = seen[mode, like, t]
-    if route == "chunk":
+    if route in m3a.CHUNK_ROUTES:
         widest = max(widest, QUARTER.get((like, t), 0))
     return widest, max(FLOOR[mode], WIDER[mode] * widest), ms * times
 

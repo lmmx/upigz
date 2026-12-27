@@ -130,7 +130,7 @@ jobs:
           ! grep -q MACHINERY target/i9-w5/*/outcome.txt
           test -s target/i9-w5/*/run/complete.txt
 
-  # The same for the repaired M3a's recipe: three short cells, one for each decision
+  # The same for the repaired M3a's recipe: five short cells, one for each decision
   physical-m3a:
     runs-on: ubuntu-latest
     steps:

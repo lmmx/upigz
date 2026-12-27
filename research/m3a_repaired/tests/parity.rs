@@ -954,6 +954,46 @@ fn a_sink_that_panics_ends_the_decode() {
     }
 }
 
+/// The same while the thread unwinds already, when its panics look no different.
+#[test]
+fn a_sink_that_panics_while_unwinding_ends_the_decode() {
+    struct Bad;
+    impl Write for Bad {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            panic!("on purpose, in the sink")
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    struct Late<'a>(&'a [u8]);
+    impl Drop for Late<'_> {
+        fn drop(&mut self) {
+            let (len, padded) = (self.0.len(), pad_input(self.0));
+            let r = catch_unwind(AssertUnwindSafe(|| {
+                decode_stream(
+                    &padded,
+                    len,
+                    3,
+                    16_384,
+                    5,
+                    Bad,
+                    &mut Scratch::default(),
+                    ALL,
+                )
+            }));
+            assert!(!matches!(r, Ok(Ok(_))));
+        }
+    }
+    watchdog();
+    let gz = member(&text(&mut Rng(0x5eed_000e), 900_000), 6);
+    let unwound = catch_unwind(AssertUnwindSafe(|| {
+        let _late = Late(&gz);
+        panic!("on purpose");
+    }));
+    assert!(unwound.is_err());
+}
+
 /// A decode called while its thread unwinds is not the one that panicked.
 #[test]
 fn a_decode_while_unwinding_is_sound() {

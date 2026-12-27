@@ -186,23 +186,21 @@ impl State<'_> {
     }
 }
 
-/// Ends the decode if its thread panics, so that no other thread waits for it for ever
+/// Ends the decode if its thread unwinds, so that no other thread waits for it for ever. A thread that
+/// ends well disarms its own. (`thread::panicking` wouldn't do: it is also true of a decode called while
+/// its thread unwinds.)
 struct Alarm<'a, 'b>(&'a Mutex<State<'b>>, &'a Condvar);
 
-impl<'a, 'b> Alarm<'a, 'b> {
-    /// None if the thread is panicking already: then it is the caller that unwinds, and this decode is sound.
-    fn new(shared: &'a Mutex<State<'b>>, cv: &'a Condvar) -> Option<Self> {
-        // (`then_some` would make one regardless, and its drop would raise it)
-        (!std::thread::panicking()).then(|| Self(shared, cv))
+impl Alarm<'_, '_> {
+    fn disarm(self) {
+        std::mem::forget(self);
     }
 }
 
 impl Drop for Alarm<'_, '_> {
     fn drop(&mut self) {
-        if std::thread::panicking() {
-            self.0.lock().unwrap_or_else(|e| e.into_inner()).fatal = Some("a thread panicked");
-            self.1.notify_all();
-        }
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).fatal = Some("a thread panicked");
+        self.1.notify_all();
     }
 }
 
@@ -339,10 +337,13 @@ fn pipeline(
         }
     };
     let worker = || {
-        let _alarm = Alarm::new(&shared, &cv);
+        let alarm = Alarm(&shared, &cv);
         loop {
             match take() {
-                Work::Done => break,
+                Work::Done => {
+                    alarm.disarm();
+                    break;
+                }
                 Work::GoOn(mut slot, stop) => {
                     let before = slot.tok.end_bitpos;
                     let r = slot.go_on(padded, stop);
@@ -404,7 +405,7 @@ fn pipeline(
         }
     };
     std::thread::scope(|sc| {
-        let _alarm = Alarm::new(&shared, &cv);
+        let alarm = Alarm(&shared, &cv);
         // The system may refuse a thread. The ones that started are enough, if there is one.
         let started = (0..threads.min(cap))
             .take_while(|_| std::thread::Builder::new().spawn_scoped(sc, worker).is_ok())
@@ -417,6 +418,7 @@ fn pipeline(
             let mut st = shared.lock().unwrap();
             let mut job = loop {
                 if st.fatal.is_some() || st.finished(cap) {
+                    alarm.disarm();
                     return;
                 }
                 let seq = st.written;

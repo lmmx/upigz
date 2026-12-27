@@ -2,7 +2,7 @@
 # bench-i9-physical and W5's runner, both used unchanged. bench/physical_m3a/README.md says what it adds.
 # One attempt, unattended. Needs objdump and gzip. One corpus is made here (bench/m3a_corpus.py); the
 # others come from the bench-data and research/w5-bench-data branches. Each is checked by its digests.
-# A DRY value checks the recipe itself, never evidence: three short cells on any machine:
+# A DRY value checks the recipe itself, never evidence: five short cells on any machine:
 #   just bench-i9-m3a 1
 bench-i9-m3a DRY="":
     #!/usr/bin/env bash
@@ -106,4 +106,4 @@ bench-i9-m3a DRY="":
     cat "$W/run/report.md"
     find "$W/run" -type f -size +45M -exec gzip {} +
     (cd "$W/run" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
-    if [ -n "$dry" ]; then outcome="DRY: $outcome (three short cells, not evidence)"; fi
+    if [ -n "$dry" ]; then outcome="DRY: $outcome (five short cells, not evidence)"; fi

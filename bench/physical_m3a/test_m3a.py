@@ -24,7 +24,8 @@ import test_physical as phys  # noqa: E402  (its synthetic runs, not its tests)
 
 panels = m3a.panels
 FULL = m3a.load(m3a.PLAN)
-CHUNK, FRESH, STREAM = "chunk stream", "guard oneshot", "guard stream"
+CHUNKS = ["chunk4 stream", "chunk10 stream", "chunk20 stream"]
+CHUNK, FRESH, STREAM = CHUNKS[1], "guard oneshot", "guard stream"
 
 
 def result(ratio, **k):
@@ -40,12 +41,12 @@ def verdicts(r):
 
 
 def at(route, corpus, x, other=0.99, threads=None):
-    """`x` in these cells, a gain of a third in every other Wikidata cell of `chunk`, else `other`."""
+    """`x` in these cells, a quarter less time in every other Wikidata cell of `chunk`, else `other`."""
 
     def ratio(p):
-        if p["route"] == route and p["corpus"] == corpus and threads in (None, p["threads"]):
+        if p["route"].startswith(route) and p["corpus"] == corpus and threads in (None, p["threads"]):
             return x
-        return 0.75 if p["route"] == "chunk" and p["corpus"].startswith("wd") else other
+        return 0.75 if p["route"].startswith("chunk") and p["corpus"].startswith("wd") else other
 
     return ratio
 
@@ -65,39 +66,48 @@ class Plan(unittest.TestCase):
     def test_the_dry_plan_has_every_decision(self):
         plan = m3a.dry(FULL)
         self.assertEqual(panels.check(plan) + m3a.check(plan), [])
-        self.assertEqual([(p["route"], p["mode"]) for p in plan["panels"]], [("chunk", "stream"), ("guard", "oneshot"), ("guard", "stream")])
+        self.assertEqual([(p["route"], p["mode"]) for p in plan["panels"]], [("chunk4", "stream"), ("chunk10", "stream"), ("chunk20", "stream"), ("guard", "oneshot"), ("guard", "stream")])
 
     def test_bad_cells_are_refused(self):
         good = budget.panel(("guard", "oneshot", "binary", 10), 4)
         self.assertEqual(m3a.check({"panels": [good]}), [])
-        for change in ({"route": "x"}, {"route": "chunk"}, {"ctrl": "m3a_repaired:10:256"}, {"cand": "m3a_repaired:10:1024"}, {"ctrl": "w3_m3a_lin_composed:4:256"}, {"threads": 4}, {"how": "madv_hugepage"}):
+        for change in ({"route": "x"}, {"route": "chunk10"}, {"ctrl": "m3a_repaired:10:256"}, {"cand": "m3a_repaired:10:1024"}, {"ctrl": "w3_m3a_lin_composed:4:256"}, {"threads": 4}, {"how": "madv_hugepage"}):
             self.assertTrue(m3a.check({"panels": [{**good, **change}]}), change)
-        self.assertTrue(m3a.check({"panels": [{**budget.panel(("chunk", "stream", "wd-64", 10), 4), "cand": "m3a_repaired:10:1024"}]}))
+        for route, cand in (("chunk10", "m3a_repaired:10:1024"), ("chunk20", "m3a_repaired:10:256")):
+            self.assertTrue(m3a.check({"panels": [{**budget.panel((route, "stream", "wd-64", 10), 4), "cand": cand}]}))
 
 
 class Rule(unittest.TestCase):
     def test_a_gain_on_wikidata_and_no_loss_passes(self):
         r = result(at("chunk", "heldout-docs", 1.0))
-        self.assertEqual(verdicts(r), {CHUNK: "PASS", FRESH: "PASS", STREAM: "PASS"})
-        self.assertIn("## chunk stream: PASS", m3a.markdown(r))
+        self.assertEqual(verdicts(r), {**dict.fromkeys(CHUNKS, "PASS"), FRESH: "PASS", STREAM: "PASS"})
+        self.assertIn("## chunk10 stream: PASS", m3a.markdown(r))
         self.assertNotIn("W5", m3a.markdown(r))
 
     def test_a_loss_elsewhere_leaves_wikidata_only(self):
-        for ratio, want in ((1.03, "PASS"), (1.08, "PASS"), (1.2, "WIKIDATA ONLY")):
-            self.assertEqual(verdicts(result(at("chunk", "heldout-docs", ratio)))[CHUNK], want, ratio)
+        for corpus in ("heldout-docs", "binary"):
+            for ratio, want in ((1.03, "PASS"), (1.08, "PASS"), (1.2, "WIKIDATA ONLY")):
+                self.assertEqual(verdicts(result(at("chunk", corpus, ratio)))[CHUNK], want, (corpus, ratio))
 
-    def test_a_loss_on_wikidata_is_a_loss(self):
+    def test_a_loss_on_wikidata_is_a_loss_at_that_thread_count_alone(self):
         for corpus in ("wd-256", "wd-64", "wd-16"):
-            self.assertEqual(verdicts(result(at("chunk", corpus, 1.04, threads=4)))[CHUNK], "LOSS", corpus)
+            v = verdicts(result(at("chunk", corpus, 1.04, threads=4)))
+            self.assertEqual([v[k] for k in CHUNKS], ["LOSS", "PASS", "PASS"], corpus)
+
+    def test_the_smallest_wikidata_file_cannot_win_it(self):
+        self.assertEqual(verdicts(result(lambda p: 0.7 if p["corpus"] == "wd-16" else 1.0))[CHUNK], "STOP")
+
+    def test_memory_is_named_beside_wikidata_only(self):
+        self.assertIn("memory +50%", m3a.said({"verdict": "WIKIDATA ONLY", "memory": 1.5}))
 
     def test_no_gain_is_a_stop(self):
         self.assertEqual(verdicts(result(lambda p: 1.0))[CHUNK], "STOP")
 
     def test_the_guards(self):
-        for corpus, ratio, want in (("wd-64", 1.03, "LOSS"), ("wd-256", 1.03, "LOSS"), ("binary", 1.03, "PASS"), ("binary", 1.07, "LOSS"), ("source", 1.07, "LOSS")):
+        for corpus, ratio, want in (("wd-64", 1.01, "PASS"), ("wd-64", 1.06, "LOSS"), ("wd-256", 1.06, "LOSS"), ("binary", 1.03, "PASS"), ("binary", 1.07, "LOSS"), ("source", 1.07, "LOSS")):
             v = verdicts(result(at("guard", corpus, ratio)))
             self.assertEqual((v[CHUNK], v[FRESH]), ("PASS", want), (corpus, ratio))
-        self.assertEqual(verdicts(result(at("guard", "wd-64", 1.03)))[STREAM], "LOSS")
+        self.assertEqual(verdicts(result(at("guard", "wd-64", 1.06)))[STREAM], "LOSS")
 
     def test_a_guard_too_blurred_to_show_anything_is_no_pass(self):
         c = {"route": "guard", "primary": True, "corpus": "wd-64", "threads": 4, "ab": {"D": [1.01, 0.96, 1.06], "J": [1.01, 0.96, 1.06], "pooled": [1.01, 0.96, 1.06]}}
@@ -105,12 +115,12 @@ class Rule(unittest.TestCase):
 
     def test_a_noisy_decision_voids_itself_only(self):
         noisy = lambda p, a: 0.3 if (p["route"], p["mode"]) == ("guard", "oneshot") else 0.004  # noqa: E731
-        self.assertEqual(verdicts(result(at("chunk", "heldout-docs", 1.0), sd=noisy)), {CHUNK: "PASS", FRESH: "INVALID", STREAM: "PASS"})
+        self.assertEqual(verdicts(result(at("chunk", "heldout-docs", 1.0), sd=noisy)), {**dict.fromkeys(CHUNKS, "PASS"), FRESH: "INVALID", STREAM: "PASS"})
 
 
 class Path(unittest.TestCase):
     def test_what_ran_is_checked(self):
-        p = budget.panel(("chunk", "stream", "wd-64", 4), 4)
+        p = budget.panel(("chunk4", "stream", "wd-64", 4), 4)
         good = {"path": m3a.CANDIDATE, "chunks_kept": 9, "stretches": 1}
         for arm, rec, ok in (
             ("cand-D", good, True), ("same-J", {**good, "chunks_kept": 1}, False), ("cand-D", {**good, "stretches": 2}, False),
@@ -119,7 +129,7 @@ class Path(unittest.TestCase):
             self.assertEqual(m3a.misrouted(p, arm, rec) is None, ok, (arm, rec))
 
     def test_w5s_runner_uses_these_rules(self):
-        for f in ("check", "misrouted", "against", "versus", "decide", "hold", "markdown"):
+        for f in ("check", "misrouted", "against", "versus", "decide", "hold", "said", "markdown"):
             self.assertIs(getattr(m3a.w5, f), getattr(m3a, f))
         self.assertIs(m3a.run.branches, m3a.branches)
 

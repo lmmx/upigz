@@ -6,10 +6,11 @@
 The runner, the statistics and the report are W5's and bench/physical's. What differs is here: the
 decisions, what the exactness check must show of the candidate's path, and the rule.
 
-- `chunk`: streaming in 256 KiB chunks against the qualified M3a in 1 MiB. Judged by the performance
-  policy. If only files other than Wikidata lose, it reads WIKIDATA ONLY.
-- `guard`: the same chunks as M3a, so only the repairs differ. Not slower. Fresh and streaming are
-  two decisions.
+- `chunk4`, `chunk10`, `chunk20`: streaming in 256 KiB chunks against the qualified M3a in 1 MiB, at that
+  many threads. Judged by the performance policy. If only files other than Wikidata lose, it reads
+  WIKIDATA ONLY.
+- `guard`: the same chunks as M3a, so only the repairs differ. Slower by a small margin at most. Fresh
+  and streaming are two decisions.
 """
 
 import os
@@ -29,10 +30,12 @@ decoder, name = w5.decoder, w5.name
 CANDIDATE, M3A = "m3a_repaired", "w3_m3a_lin_composed"
 CRATES = ("upigz_integration_candidate", "upigz_m3a_repaired")
 PLAN = os.path.join(HERE, "plan.json")
-CHUNK = {"binary": 256, "source": 64}  # KiB, as M3a was qualified; 1024 for the others
-NEW_CHUNK = 256
-# `guard`: on Wikidata the interval must also end below this, or nothing has been shown
-MARGIN = 1.05
+CHUNK = {"binary": 256, "source": 64}  # `guard`'s, in KiB, as M3a was qualified; 1024 for the others
+OLD_CHUNK, NEW_CHUNK = 1024, 256
+CHUNK_ROUTES = {f"chunk{t}": t for t in (4, 10, 20)}
+VETO = ("wd-16",)  # Wikidata that can lose `chunk`, and not win it
+# `guard`: on Wikidata the interval must end at or below this. Wholly above it is a loss
+MARGIN = 1.03
 SECONDARY = 1.05  # and any other file may be this much slower at most
 
 
@@ -49,12 +52,13 @@ def check(plan):
     out = []
     for p in plan["panels"]:
         (arm, threads, chunk), (ctrl, ctrl_threads, ctrl_chunk) = decoder(p["cand"]), decoder(p["ctrl"])
-        usual = CHUNK.get(p["corpus"], 1024)
-        want = {"chunk": NEW_CHUNK, "guard": usual}.get(p["route"])
-        if (arm, ctrl) != (CANDIDATE, M3A) or not threads == ctrl_threads == p["threads"] or (chunk, ctrl_chunk) != (want, usual):
+        at = CHUNK_ROUTES.get(p["route"])
+        same = CHUNK.get(p["corpus"], 1024)
+        want = (NEW_CHUNK, OLD_CHUNK) if at else (same, same) if p["route"] == "guard" else None
+        if (arm, ctrl) != (CANDIDATE, M3A) or not threads == ctrl_threads == p["threads"] or (chunk, ctrl_chunk) != want:
             out.append(f"{name(p)}: not a decision of this registration's")
-        if p["route"] == "chunk" and (p["mode"] != "stream" or usual == NEW_CHUNK):
-            out.append(f"{name(p)}: only streaming is offered other chunks")
+        if at and (p["mode"], p["threads"]) != ("stream", at):
+            out.append(f"{name(p)}: only streaming is offered other chunks, and each thread count apart")
         if p["mode"] == "oneshot" and p["how"] != "calloc_4k":
             out.append(f"{name(p)}: the decoders allocate their own output, so no other page backing can be asked for")
     return out
@@ -89,22 +93,23 @@ def branches(exe):
 
 def versus(cells, against):
     """One decision in one metric."""
-    if cells[0]["route"] == "chunk":
-        v = w5_versus(cells, against)
-        first = {score.label(c) for c in cells if c["primary"]}
-        if v["verdict"] == "LOSS" and not any(x in first for x in v["losses"]):
-            v["verdict"] = "WIKIDATA ONLY"
-        return v
     first = [c for c in cells if c["primary"]]
-    lost = [score.label(c) for c in first if score.slower(c["ab"])]
+    if cells[0]["route"] in CHUNK_ROUTES:
+        v = score.verdict(cells)
+        v["gains"] = [score.label(c) for c in first if score.faster(c["ab"])]
+        wins = [score.label(c) for c in first if score.faster(c["ab"]) and c["corpus"] not in VETO]
+        hurt = [score.label(c) for c in first if score.slower(c["ab"])]
+        v["verdict"] = "LOSS" if hurt else "STOP" if not wins else "WIKIDATA ONLY" if v["losses"] else "PASS"
+        return v
+    over = [score.label(c) for c in first if c["ab"]["pooled"][1] > MARGIN]
     listed = []
     for c in cells:
         ratio = max(c["ab"]["pooled"][0], c["ab"]["D"][0])
         if not c["primary"] and ratio > 1:
-            (lost if ratio > SECONDARY else listed).append(f"{score.label(c)} {ratio - 1:+.1%}")
+            (over if ratio > SECONDARY else listed).append(f"{score.label(c)} {ratio - 1:+.1%}")
     shown = all(c["ab"]["pooled"][2] <= MARGIN for c in first)
     gains = [score.label(c) for c in cells if score.faster(c["ab"])]
-    return {"verdict": "LOSS" if lost else "PASS" if shown else "STOP", "gains": gains, "losses": lost, "accepted_losses": listed}
+    return {"verdict": "LOSS" if over else "PASS" if shown else "STOP", "gains": gains, "losses": over, "accepted_losses": listed}
 
 
 def decide(cells):
@@ -129,7 +134,12 @@ def against(p):
     return M3A
 
 
-w5_versus, w5_markdown = w5.versus, w5.markdown
+def said(d):
+    weigh = d["verdict"] in ("PASS", "WIKIDATA ONLY") and d["memory"] > score.RSS_MOST
+    return d["verdict"] + (f" (peak memory {d['memory'] - 1:+.0%}, to be weighed)" if weigh else "")
+
+
+w5_markdown = w5.markdown
 
 
 def markdown(r):
@@ -137,7 +147,7 @@ def markdown(r):
 
 
 # W5's runner and scorer look these up in its own module, and bench/physical's in theirs
-for f in (check, misrouted, against, versus, decide, hold, markdown):
+for f in (check, misrouted, against, versus, decide, hold, said, markdown):
     setattr(w5, f.__name__, f)
 w5.PLAN, w5.__doc__ = PLAN, __doc__
 panels.dry, run.branches = dry, branches
