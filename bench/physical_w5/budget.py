@@ -2,10 +2,11 @@
 
   python3 -I bench/physical_w5/budget.py RUN_DIR [--write PLAN]
 
-RUN_DIR is the `run` directory of the bench-i9-physical bundle: W3's decoder and the repaired M0 on
-the same i9, by the same method. It shows how much one process of an arm differs from the next. W5
-has never run there, so each of its cells is planned at the widest spread that either program of #30
-had in the nearest cells, stretched by WIDER, and at no less than FLOOR.
+RUN_DIR is the `run` directory of the bench-i9-physical bundle: W3's M3a on the same i9, by the same
+method. It shows how much one process of an arm differs from the next. W5 has never run there, so each
+of its cells is planned at the widest spread that M3a had in the nearest cells, stretched by WIDER, at
+no less than FLOOR, and for no fewer than LEAST rounds. #30's control is left out: M0 is in no cell
+here, and only the candidate's two arms decide an A/A interval.
 
 The gate and the arithmetic are bench/physical/power.py's: every A/A interval, in each layout, lies
 inside [0.95, 1.05], and the chance that any interval of the whole grid misses is MISS.
@@ -26,7 +27,10 @@ import w5  # noqa: E402  (it puts bench/physical on the path)
 import power as base  # noqa: E402  (bench/physical/power.py)
 
 panels, score = w5.panels, w5.score
-WIDER = 1.25  # W5's own spread is not known: a quarter more than the widest near it
+# W5's own spread there is not known. On a 4-CPU VM its processes differed by up to 1.6 times as much as
+# W3's in the same cell (30 of each), most in the two-thread cells
+WIDER = 1.6
+LEAST = 96  # #30's own least: four batches, so that one bad batch isn't half of a cell
 FLOOR = {"oneshot": 0.05, "stream": 0.03}
 MISS = 0.02
 FITS = 0.8  # the most of the recipe's time budget that the prediction may take
@@ -61,11 +65,11 @@ def grid():
 
 
 def observed(d):
-    """{(mode, corpus, threads): (widest spread of a sample over arms and layouts, a decode's ms)}"""
+    """{(mode, corpus, threads): (widest spread of a sample of M3a over layouts, its decode's ms)}"""
     ms = {}
     for s in score.lines(os.path.join(d, "samples.jsonl")):
         mode, how, rest = s["panel"].split("-", 2)
-        if how != "madv_hugepage":
+        if how != "madv_hugepage" and not s["arm"].startswith("ctrl"):
             corpus, threads = rest.rsplit("-", 1)  # (a corpus may have a dash)
             at = ms.setdefault((mode, corpus, int(threads)), {})
             for metric in ("api", "drop_inc") if mode == "oneshot" else ("api",):
@@ -88,7 +92,7 @@ def main():
         near = [seen[mode, LIKE.get(corpus, corpus), n] for n in NEAR[t] + ((1,) if route == "bypass" else ())]
         widest, ms = max(s for s, _ in near), max(m for _, m in near) * (2 if corpus == "heldout-docs" else 1)
         sd = max(FLOOR[mode], WIDER * widest)
-        n = base.rounds_for(sd, MISS / tests, 24)
+        n = max(LEAST, base.rounds_for(sd, MISS / tests, 24))
         how = STREAM[t] if mode == "stream" else "calloc_4k"
         calls = sum(map(int, how.split("/"))) + 1 if mode == "stream" else 1
         s = (n + n // 24) * panels.CYCLE * (START_MS[corpus] + calls * ms) / 1000 + 2.5 * n / 24

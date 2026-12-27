@@ -245,7 +245,7 @@ class Child(unittest.TestCase):
         tree = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD:research/w5_candidate"], capture_output=True, text=True)
         if tree.returncode:
             self.skipTest("not a git checkout")
-        self.assertEqual(tree.stdout.strip(), "61281ac5c0dbf10e52af9c8597740309fad7ae07")
+        self.assertEqual(tree.stdout.strip(), "2489e911ca014cb21ed9cf23f42ccc74ce19f220")
 
 
 if __name__ == "__main__":
