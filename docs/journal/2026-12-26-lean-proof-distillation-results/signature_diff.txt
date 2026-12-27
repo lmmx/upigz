@@ -1,0 +1,76 @@
+# Signature and Axiom Comparison (Baseline vs Distilled)
+
+- Baseline public entries: 290 (142 theorems)
+- Distilled public entries: 329 (169 theorems)
+- Missing baseline entries: 0
+- Exact string type matches: 96
+- Normalized (ℕ ↔ Nat) matches: 193
+- Other type-string diffs (defeq verified in Lean): 1
+- Newly added public entries: 39
+
+## Other Type-String Differences (Verified Definitionally Equal in Lean)
+- Upigz.RingLinear.pushStoredRing_tailN
+  BEFORE: ∀ {α : Type} (n rewindAt : Nat), n ≤ rewindAt → ∀ (r bs : List α), n ≤ r.length → n ≤ (Upigz.RingLinear.pushStoredRing n rewindAt r bs).length ∧ (Upigz.RingLinear.pushStoredRing n rewindAt r bs).length ≤ max rewindAt (r.length + bs.length) ∧ Upigz.RingLinear.tailN n (Upigz.RingLinear.pushStoredRing n rewindAt r bs) = Upigz.RingLinear.tailN n (r ++ bs)
+  AFTER:  ∀ {α : Type} (n rewindAt : ℕ), n ≤ rewindAt → ∀ (r bs : List α), n ≤ r.length → n ≤ (Upigz.RingLinear.pushStoredRing n rewindAt r bs).length ∧ (Upigz.RingLinear.pushStoredRing n rewindAt r bs).length ≤ rewindAt ⊔ (r.length + bs.length) ∧ Upigz.RingLinear.tailN n (Upigz.RingLinear.pushStoredRing n rewindAt r bs) = Upigz.RingLinear.tailN n (r ++ bs)
+
+## Axiom Set Changes on Retained Baseline Theorems
+- Upigz.Composition.continuation_depends_only_on_windowMap: [Classical.choice, Quot.sound, propext] -> [Quot.sound, propext]
+- Upigz.Composition.resolveLZ77_suffix_window: [Classical.choice, Quot.sound, propext] -> [Quot.sound, propext]
+- Upigz.Composition.resolveLZ77_suffix_window_deflate: [Classical.choice, Quot.sound, propext] -> [Quot.sound, propext]
+- Upigz.Composition.resolve_suffix_window: [Classical.choice, Quot.sound, propext] -> [Quot.sound, propext]
+- Upigz.StreamIntegrity.isize_wraparound_example: [] -> [propext]
+
+## Axiom Breakdown — Baseline
+-   45  [Classical.choice, Quot.sound, propext]
+-   68  [Quot.sound, propext]
+-    6  [Quot.sound]
+-   10  []
+-   13  [propext]
+
+## Axiom Breakdown — Distilled
+-   47  [Classical.choice, Quot.sound, propext]
+-   86  [Quot.sound, propext]
+-    7  [Quot.sound]
+-   13  []
+-   16  [propext]
+
+## Newly Added Public Entries
+- theorem   Upigz.BackwardPhi.traceBack_take
+- theorem   Upigz.BitPack.and_mask_lt
+- theorem   Upigz.BitPack.pack2_and_mask
+- theorem   Upigz.BitPack.pack2_lt
+- theorem   Upigz.BitPack.pack2_reconstruct
+- theorem   Upigz.BitPack.pack2_shiftRight
+- theorem   Upigz.BitPack.testBit_lt_pow2
+- theorem   Upigz.BitPack.testBit_mask
+- theorem   Upigz.BitPack.testBit_pack2
+- theorem   Upigz.Composition.WindowMap.applyFn_list_prod
+- theorem   Upigz.Composition.WindowMap.apply_eq_mapM_applyFn
+- def       Upigz.Composition.WindowMap.instMonoid
+- def       Upigz.Composition.WindowMap.instMulAction
+- theorem   Upigz.Composition.distsWithin_liftSyms
+- theorem   Upigz.Composition.distsWithin_map_ofLZ77
+- theorem   Upigz.Composition.windowMap_minimal_deflate
+- theorem   Upigz.Speculative.Sym.map_comp
+- theorem   Upigz.Speculative.Sym.map_id
+- theorem   Upigz.Speculative.copied_suffix_window
+- theorem   Upigz.Speculative.getElem!_append_add
+- theorem   Upigz.Speculative.ref_invalid_iff
+- theorem   Upigz.Speculative.resolve_extends
+- theorem   Upigz.Speculative.resolve_length_ge
+- theorem   Upigz.Speculative.resolve_reference_none
+- theorem   Upigz.Speculative.resolve_reference_valid
+- inductive Upigz.StreamIntegrity.CrcChunk
+- def       Upigz.StreamIntegrity.CrcChunk.crc
+- theorem   Upigz.StreamIntegrity.CrcChunk.ext
+- theorem   Upigz.StreamIntegrity.CrcChunk.ext_iff
+- def       Upigz.StreamIntegrity.CrcChunk.len
+- theorem   Upigz.StreamIntegrity.crc32_check_vector
+- def       Upigz.StreamIntegrity.crcChunkOf
+- theorem   Upigz.StreamIntegrity.crcChunkOf_list_prod
+- def       Upigz.StreamIntegrity.instDecidableEqCrcChunk
+- def       Upigz.StreamIntegrity.instDecidableEqCrcChunk.decEq
+- def       Upigz.StreamIntegrity.instMonoidCrcChunk
+- def       Upigz.StreamIntegrity.instReprCrcChunk
+- def       Upigz.StreamIntegrity.instReprCrcChunk.repr
+- def       Upigz.TokenReplay.decodeCmdsSym
