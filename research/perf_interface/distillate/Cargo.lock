@@ -33,9 +33,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "projectors"
+version = "0.1.0"
+
+[[package]]
 name = "upigz_distillate"
 version = "0.1.0"
 dependencies = [
  "crc32fast",
  "miniz_oxide",
+ "projectors",
 ]

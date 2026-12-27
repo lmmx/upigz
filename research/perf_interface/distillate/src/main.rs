@@ -1,5 +1,7 @@
 //! `upigz_distillate`: CFAR execution distillate recorder, streaming Lackey converter, and micro-probes.
 
+mod branch_trace;
+mod core_branch_probe;
 mod decoder;
 mod lackey;
 mod log;
@@ -115,8 +117,48 @@ fn main() {
             let ms: u64 = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(3000);
             probe::run_loader(kib, ms);
         }
+        Some("branch-sim") => {
+            let mut binary: Option<String> = None;
+            let mut sym: Option<String> = None;
+            let mut pie_base: Option<u64> = None;
+            let mut i = 2;
+            while i < args.len() {
+                let v = |k: usize| args.get(k).cloned().unwrap_or_else(|| panic!("missing value for {}", args[k - 1]));
+                match args[i].as_str() {
+                    "--binary" => { binary = Some(v(i + 1)); i += 1; }
+                    "--sym" => { sym = Some(v(i + 1)); i += 1; }
+                    "--pie-base" => {
+                        let s = v(i + 1);
+                        pie_base = Some(u64::from_str_radix(s.trim().trim_start_matches("0x"), 16).expect("hex --pie-base"));
+                        i += 1;
+                    }
+                    x => panic!("unknown branch-sim arg: {x}"),
+                }
+                i += 1;
+            }
+            let bin = binary.expect("--binary PATH required");
+            branch_trace::run_branch_sim_stdin(Path::new(&bin), sym.as_deref(), pie_base);
+        }
+        Some("core-branch-probe") => {
+            let mut out: Option<String> = None;
+            let mut only: Option<String> = None;
+            let mut iters: Option<u64> = None;
+            let mut i = 2;
+            while i < args.len() {
+                let v = |k: usize| args.get(k).cloned().unwrap_or_else(|| panic!("missing value for {}", args[k - 1]));
+                match args[i].as_str() {
+                    "--out" => { out = Some(v(i + 1)); i += 1; }
+                    "--only" => { only = Some(v(i + 1)); i += 1; }
+                    "--iters" => { iters = Some(v(i + 1).parse().unwrap()); i += 1; }
+                    x if out.is_none() && !x.starts_with("--") => out = Some(x.to_string()),
+                    x => panic!("unknown core-branch-probe arg: {x}"),
+                }
+                i += 1;
+            }
+            core_branch_probe::run_core_branch_probe(out.as_deref().map(Path::new), only.as_deref(), iters);
+        }
         _ => {
-            eprintln!("usage: upigz_distillate record|lackey|probe|load ...");
+            eprintln!("usage: upigz_distillate record|lackey|probe|load|branch-sim|core-branch-probe ...");
             std::process::exit(2);
         }
     }

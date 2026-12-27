@@ -8,6 +8,7 @@ description = "CFAR-style execution distillates (dstl 1), chunk DAGs (dag 1), st
 [dependencies]
 crc32fast = "1"
 miniz_oxide = "0"
+projectors = { path = "../projectors" }
 
 [workspace]
 
