@@ -26,7 +26,7 @@ def errors(hot, name, stages):
     return tuple(sorted(multipliers.items()))
 
 
-def scenarios(hot, stages, machine):
+def scenarios(hot, stages, machine, thp=False):
     """Use the same scenario index for every cell on a machine."""
     all_cases = [Scenario()]
     groups = defaultdict(list)
@@ -57,6 +57,7 @@ def scenarios(hot, stages, machine):
     if machine == "i9":
         change("transfer", .5, 1.5)
         change("smt", .5, 1.5)
+    if machine == "i9" or thp:
         change("huge", .5, 2., "allocation")
         append("allocation", "no_huge_races", collision=0.)
 

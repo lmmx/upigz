@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from .inputs import EVIDENCE, ROOT, read, sha
+from .design import STUDIES
 from .observe import need
 
 DEFAULT = EVIDENCE / "frozen"
@@ -23,7 +24,8 @@ def inputs():
     names = ("inputs observe calibrate services aux search sweep headers detail discard geometry design "
              "machine faults trace replay transfer engine stages workload uncertainty forecast frozen freeze build")
     code = [ROOT/f"v5/{name}.py" for name in names.split()]
-    code += [ROOT/"v5"/name for name in ("MODEL.md", "VALIDATION.md", "validate_vm.py", "metrics.py")]
+    code += [ROOT/"v5"/name for name in ("MODEL.md", "VALIDATION.md", "validate_vm.py",
+                                        "metrics.py", "decision.py")]
     code.extend(p for p in (ROOT/"v5").iterdir() if p.suffix in (".rs", ".c", ".json"))
     code.extend(ROOT/f"corpus_split{suffix}.json" for suffix in ("", "_v2", "_v3", "_v5"))
     code += [ROOT/"V5_PROTOCOL.md", ROOT/"distillate/src/branch_trace.rs"]
@@ -63,7 +65,7 @@ def index(path, field="key"):
 
 class Panel:
     def __init__(self, target, root=DEFAULT):
-        need(target in ("vm", "i9"), "unknown panel")
+        need(target in (*STUDIES, "i9"), "unknown panel")
         self.seal = verify(root)
         self.target = target
         directory = root/target

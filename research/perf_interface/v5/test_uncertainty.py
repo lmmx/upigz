@@ -2,9 +2,9 @@ import math
 import unittest
 from collections import Counter, defaultdict
 
-from .design import REPEATS, STREAM, Cell
+from .design import M0, REPEATS, STREAM, STUDIES, Cell, experiment, physical
 from .uncertainty import A, ABSTAIN, B, FLOOR, contrast, direction, interval, quantile
-from .validate_vm import cells, command, schedule, valid_result
+from .validate_vm import cells, command, repetitions, schedule, valid_result
 
 
 class BandTests(unittest.TestCase):
@@ -44,6 +44,31 @@ class BandTests(unittest.TestCase):
 
 
 class DesignTests(unittest.TestCase):
+    def test_same_inputs(self):
+        base = physical()
+        for study, n, copies in zip(STUDIES[1:], (1728, 2112), (576, 288), strict=True):
+            series = list(schedule(study))
+            self.assertEqual(len(series), n)
+            self.assertEqual(sum(r["aa"] for r in series), copies)
+            self.assertTrue(experiment(study).cells.isdisjoint(experiment("vm").cells))
+            for c in cells(study):
+                self.assertLessEqual(c.t, 4)
+                args = command("child", c, False, "path", 100, False, study)
+                self.assertEqual(args[-4:], [str(c.t), str(c.kib), "path", "100"])
+                self.assertEqual(args[1], "stream" if c.stream else "oneshot")
+                if study == "matched_w3":
+                    self.assertIn(c, base.cells)
+                    self.assertEqual(args[2], "ctrl" if c.decoder == M0 else "cand")
+                    if c.fresh:
+                        self.assertEqual(args[3], "madv_hugepage" if c.thp else "calloc_4k")
+                    else:
+                        n, m = repetitions(study, c)
+                        self.assertEqual(args[3], f"{n}/{m}")
+                        self.assertEqual((n, m), (2, 3) if c.t == 1 or c.corpus == "source" else (4, 6))
+                else:
+                    self.assertFalse(c.thp)
+                    self.assertEqual(args[3].split(",")[1:], [c.spec]*2)
+
     def test_mirrored(self):
         sequence = list(schedule())
         self.assertEqual(sequence, list(schedule()))

@@ -27,8 +27,11 @@ THP = {HUGE, HUGE_DROP}
 DECODERS = (M3, M0, M1, BCE, MASTER, W5, HT, DIRECT, SPLIT, W6)
 REPEATS = 12
 SEED = 150181
+STUDIES = ("vm", "matched_w3", "matched_waves")
+SEEDS = dict(vm=SEED, matched_w3=150182, matched_waves=150183)
 VM_WARM, VM_TIMED = 2, 3
 REGISTRATION = {
+    "w3": "861b00677832da634c40a3eede4fc910de49b8fc72928e6630db1b7328ffe038",
     "w5": "837d27d275dafb7ed4b1312cc5a21545f5e86f5320ccbd7ebd668149da56d12c",
     "w6": "39ad841e1c6fb85724d32d107f328beb56cf51d22b6cf4660be1ba5daa11873a",
 }
@@ -226,6 +229,79 @@ def local():
             grid.contrast("local", "w5_split_vs_w3", low(SPLIT, 2), low(M3, 2))
             grid.contrast("local", "w3_m3a_vs_m0", cell(M3, boundary=boundary), cell(M0, boundary=boundary))
     return grid
+
+
+def w3_plan():
+    data = (ROOT/"v5/registration_w3.json").read_bytes()
+    need(sha(data) == REGISTRATION["w3"], "changed W3 registration")
+    plan = json.loads(data)
+    m = manifest()
+    for name, row in plan["corpora"].items():
+        need(all(row[k] == m[name][k] for k in ("gz_sha256", "raw_sha256", "raw_bytes")),
+             "wrong W3 input identity")
+    return plan
+
+
+def matched_w3():
+    """All W3 panels within the analysis machine's four-CPU quota."""
+    grid = Grid()
+    plan = w3_plan()
+    for p in plan["panels"]:
+        if p["threads"] > 4:
+            continue
+        name = p["corpus"]
+        kib = plan["corpora"][name]["chunk_kib"]
+        boundaries = (STREAM,) if p["mode"] == "stream" else {
+            "calloc_4k": (CALL, DROP), "madv_hugepage": (HUGE, HUGE_DROP)}[p["how"]]
+        for b in boundaries:
+            grid.contrast("matched_w3", "w3_m3a_vs_m0", Cell(name, M3, p["threads"], kib, b),
+                          Cell(name, M0, p["threads"], kib, b))
+    return grid
+
+
+def matched_waves():
+    """Known input geometries. Separate from the six new local validation inputs."""
+    grid = Grid()
+    for name, entry in w3_plan()["corpora"].items():
+        def cell(arm, t=4, k=entry["chunk_kib"], boundary=STREAM):
+            return Cell(name, arm, t, k, boundary)
+
+        def pair(label, a, b):
+            grid.contrast("matched_waves", label, a, b)
+
+        for k in ((1024, 256) if name.startswith("wd-") else (entry["chunk_kib"],)):
+            a, b, c = [cell(arm, k=k) for arm in (W6, HT, M3)]
+            need(a.path(manifest()[name]["gz_bytes"]) == W6, "unexpected high-thread bypass")
+            pair("w6_stream_vs_w5_ht", a, b)
+            pair("w5_ht_vs_w3_m3a", b, c)
+            pair("w6_stream_vs_w3_m3a", a, c)
+            for boundary in (CALL, DROP):
+                pair("w6_fresh_vs_w3", a.at(boundary), c.at(boundary))
+                pair("w6_fresh_vs_w5_ablation", a.at(boundary), b.at(boundary))
+        if name.startswith("wd-"):
+            pair("quarter_chunk_w3_vs_w3", cell(M3, k=256), cell(M3))
+            pair("quarter_chunk_w3_vs_w6", cell(M3, k=256), cell(W6))
+            pair("quarter_chunk_w6_vs_w6", cell(W6, k=256), cell(W6))
+        for mode in (STREAM, CALL, DROP):
+            a = cell(DIRECT, 1, boundary=mode)
+            pair("w5_direct_vs_bce", a, cell(BCE, 1, boundary=mode))
+            pair("w5_direct_vs_w3", a, cell(M3, 1, boundary=mode))
+            b = cell(SPLIT, 2, boundary=mode)
+            if b.path(manifest()[name]["gz_bytes"]) == SPLIT:
+                pair("w5_split_vs_direct", b, a)
+                pair("w5_split_vs_w3", b, cell(M3, 2, boundary=mode))
+            else:
+                pair("w5_bypass_vs_w3", b, cell(M3, 2, boundary=mode))
+    return grid
+
+
+def experiment(study):
+    return {"vm": local, "matched_w3": matched_w3, "matched_waves": matched_waves}[study]()
+
+
+def is_replica(study, c):
+    return c.decoder == M3 and (study == "matched_w3" or
+                                (c.t == 4 and (study == "matched_waves" or c.kib == 256)))
 
 
 def geometries(grid):

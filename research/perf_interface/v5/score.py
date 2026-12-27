@@ -5,10 +5,10 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
-from .design import DIRECT, M3, SPLIT, W6, Cell
+from .design import DIRECT, SPLIT, STUDIES, W6, Cell, is_replica
 from .evaluate import local_measurements
 from .frozen import Panel
-from .inputs import EVIDENCE, read, sha, write
+from .inputs import EVIDENCE, ROOT, read, sha, write
 from .observe import need
 from .receipts import historical_queries, primary, secondary
 
@@ -35,14 +35,17 @@ def census(panel, exact):
     return dict(counts, differences=diffs)
 
 
-def local(out, receipt):
-    panel = Panel("vm")
+def local(out, receipt, study="vm"):
+    panel = Panel(study)
     observed, exact = local_measurements(panel, receipt)
+    expected = read(ROOT/"v5/reference_builds.json")["w3" if study == "matched_w3" else "w6"]
     observed.provenance.update(receipt_sha256=sha((receipt/"completion.json").read_bytes()),
+                               original_build=(read(receipt/"experiment.json")["build"] == expected),
                                usage=read(receipt/"completion.json")["usage"], cluster="mirrored block pair")
-    replicas = [k for k in panel.cells if (c := Cell.decode(k)).decoder == M3 and c.t == 4 and c.kib == 256]
+    replicas = [k for k in panel.cells if is_replica(study, Cell.decode(k))]
     report = observed.save(out, list(panel.pairs), panel.cells, replicas)
-    write(out/"census.json", census(panel, exact))
+    if study != "matched_w3":
+        write(out/"census.json", census(panel, exact))
     return report
 
 
@@ -62,10 +65,13 @@ def announce(label, result):
           r["called"], "calls,", r["abstain"], "abstentions,", r["missing"], "missing", flush=True)
 
 
-def score(out, selection="all", receipt=EVIDENCE/"validation"):
+def score(out, selection="all", receipt=None):
+    need(receipt is None or selection in STUDIES, "select one VM study for a custom receipt")
     out.mkdir(parents=True)
-    if selection in ("vm", "all"):
-        announce("vm", local(out/"vm", receipt))
+    for study in STUDIES:
+        if selection in (study, "all"):
+            source = receipt or EVIDENCE/("validation" if study == "vm" else study)
+            announce(study, local(out/study, source, study))
     if selection in ("i9", "all"):
         panel = Panel("i9")
         announce("primary", historical(out/"primary", primary(panel), "primary"))
@@ -77,6 +83,6 @@ def score(out, selection="all", receipt=EVIDENCE/"validation"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--selection", choices=("vm", "i9", "all"), default="all")
-    parser.add_argument("--receipt", type=Path, default=EVIDENCE/"validation")
+    parser.add_argument("--selection", choices=(*STUDIES, "i9", "all"), default="all")
+    parser.add_argument("--receipt", type=Path)
     score(**vars(parser.parse_args()))

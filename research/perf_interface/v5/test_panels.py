@@ -1,0 +1,76 @@
+"""End-to-end loss and coverage checks with manufactured clocks. Never open a measurement file."""
+import tempfile
+import unittest
+from pathlib import Path
+
+from .audit import verify_panel
+from .design import STUDIES, Cell, is_replica
+from .evaluate import Measurements
+from .frozen import DEFAULT, Panel
+from .inputs import read
+from .score import historical, historical_queries
+
+
+def simulate(panel, folder, group):
+    vm = group in STUDIES
+    primary = group == "primary"
+    if vm:
+        queries = list(panel.pairs)
+        keys = set(panel.cells)
+        replicas = {k for k in keys if is_replica(group, Cell.decode(k))}
+    else:
+        queries, keys, replicas = historical_queries(panel, group)
+    layouts = ("default", "jcc32") if (vm or primary) else ("native",)
+    observed = Measurements(panel, "synthetic-"+group, layouts)
+    for layout in layouts:
+        for ident, key in enumerate(sorted(keys)):
+            c = Cell.decode(key)
+            if c.drop:
+                continue
+            count = (2 if vm or primary else 3) if key in replicas else 1
+            for replica in range(count):
+                for block in range(3):
+                    # Deliberately unrelated to any price or past measurement.
+                    t = 1+(ident % 7)/10+.01*block
+                    trial = dict(api_ms=[t, t+.02, t] if c.stream else [t], drop_ms=0 if c.stream else .07)
+                    observed.process(c, layout, trial, block, 0, replica)
+    if vm:
+        return observed.save(folder, queries, keys, replicas)
+    return historical(folder, observed, group)
+
+
+@unittest.skipUnless((DEFAULT/"seal.json").is_file(), "requires the completed forecast")
+class EndToEnd(unittest.TestCase):
+    def test_scenarios(self):
+        self.assertEqual(verify_panel(Panel("vm"))["triangles"], 17)
+        self.assertEqual(verify_panel(Panel("matched_w3"))["triangles"], 0)
+        self.assertEqual(verify_panel(Panel("matched_waves"))["triangles"], 6)
+        self.assertEqual(verify_panel(Panel("i9"))["unordered_pairs"], 460)
+
+    def test_observation_counts(self):
+        vm, i9 = Panel("vm"), Panel("i9")
+        cases = [("vm", vm, 454, 404, 0, 36), ("primary", i9, 320, 160, 138, 160),
+                 ("matched_w3", Panel("matched_w3"), 160, 80, 0, 80),
+                 ("matched_waves", Panel("matched_waves"), 228, 186, 0, 36),
+                 ("secondary", i9, 240, 160, 0, 160), ("qualification_chunks", i9, 144, 72, 0, 96)]
+        with tempfile.TemporaryDirectory() as tmp:
+            for group, panel, n, measured, missing, aa in cases:
+                with self.subTest(group=group):
+                    dest = Path(tmp)/group
+                    info = simulate(panel, dest, group)
+                    self.assertEqual((info["wall"]["n"], info["rank"]["n"], info["rank"]["missing"],
+                                      info["aa"]["n"]), (n, measured, missing, aa))
+                    self.assertEqual(info["aa"]["median_abs_pct"], 0)
+                    self.assertEqual(sum(k["expected"] for k in info["rank_by_group"].values()), measured+missing)
+                    self.assertEqual(info["rank"]["abstain"]+info["rank"]["called"], measured)
+                    self.assertEqual(len((dest/"missing.jsonl").read_text().splitlines()), missing)
+                    if group == "vm":
+                        toprank = read(dest/"decisions.json")["stream_winners"]["top_by_policy"]
+                        self.assertEqual(toprank["called"]["n"], 34)
+                    if group == "primary":
+                        q = info["rank_by_group"]["w6_stream_vs_w5_ht"]
+                        self.assertEqual((q["expected"], q["status"], q["abstain"]), (18, "UNMEASURED", 0))
+
+
+if __name__ == "__main__":
+    unittest.main()

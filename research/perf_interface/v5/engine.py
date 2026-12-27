@@ -238,7 +238,7 @@ class Charge:
         c["wake"] += self.wait*scale
         c["aux_release"] += w.release*scale  # account() only runs on the central scenario
         c["synchronization"] += (self.raw-w.release)*scale
-        c["capacity"] += ns-cpu_time*scale
+        c["capacity"] += max(0., ns-cpu_time*scale)
 
 
 class Context:

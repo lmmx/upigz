@@ -147,3 +147,93 @@ discarding its first round. Resample whole matched passes. Treat these
 as exploratory with at most four clusters. Keep them separate from the
 36-epoch and two-layout readouts, including the four overlapping CP11
 Wikidata streaming pair identities. None can validate a W5 or W6 comparison.
+
+## Ranking diagnostics and score replay
+
+Keep the frozen rule unchanged. As additional diagnostics, compute Spearman
+rank correlation between predicted and measured ratios, with average ranks
+for ties. Resample whole corpora as above. A constant vector has undefined
+correlation. Report the count of defined resamples. A pooled correlation
+can be dominated by differences between comparison families.
+
+For two alternatives, report the extra time of the chosen arm relative to
+the measured faster arm. Abstentions have no decision cost observation.
+For each matched W6, W5 high-thread and W3 stream triple, a forecast winner
+needs **two direct wins**. Do this separately for the central signs and the
+interval calls. Record regret against the minimum of the three measured
+times. Require two direct measured interval wins for a resolved observed
+winner. Count both layouts, and report their sign disagreements separately.
+Never adjust a threshold using these summaries.
+
+The audit takes no receipt inputs. It reconstructs the bands, checks the
+accounting identities and writes tab-separated ledgers in a new directory.
+The score command requires the pinned historical Git objects in the local
+object database and the new VM receipt, both obtained after freezing.
+
+```sh
+export OPENBLAS_NUM_THREADS=1
+python3 -m v5.audit /tmp/v5-audit
+python3 -m v5.score /tmp/v5-scores
+```
+
+Add `--selection vm` or `--selection i9` to score only that source.
+For a new local run use `--receipt /tmp/v5-validation`. The commands never
+fetch or dispatch. The VM receipt includes command and machine identities,
+exactness records and process samples. The archive positions for historical
+W3 are `269128ff:i9-physical/20261227T055836Z.tar.gz` and
+`832366c2:i9-qual-overnight/20261227T013206Z.tar.gz`. The primary loader
+uses the pinned registration's reader to validate the schedule, machines,
+outputs and exactness before joining. All receipt joins, including the
+qualification start means and the optional chunk comparison, have synthetic
+count tests in `test_panels.py`.
+
+## Supplementary VM panels on familiar inputs
+
+These two checks are distinct from the six new validation files and from
+one another. They add **no calibration labels**. This supplement, the source
+and executable digests in [reference_builds.json](reference_builds.json),
+all forecasts and the schedules precede the first measured validation call.
+Use the same pinned release flags as the main VM test. Rebuilds at another
+path can differ in debug information. The score records whether the original
+binaries were used.
+
+* `matched_w3` uses the unchanged W3 physical child locally, with each panel
+  of [the registration](registration_w3.json) at one or four threads. Preserve
+  the registered mode, chunk, warmups and calls per process. Include both
+  layouts and all five boundaries. Use 12 mirrored blocks with seed 150182.
+  The study has 48 calls and 80 wall predictions per layout. Repeat M3a once
+  in every block for A/A. There are 1,728 timed processes, including 576
+  controls. This is the only VM panel with THP and includes the same three
+  extra THP perturbations, for 57 scenarios.
+* `matched_waves` uses the W6 child on the same four historical inputs, with
+  seed 150183. Compare W6, W5 high-thread and W3 at four threads. Include
+  1 MiB and 256 KiB on both Wikidata sizes. Keep 256 KiB on binary and
+  64 KiB on source. Add low-thread direct and split controls at the registered
+  chunk sizes. Keep the below-threshold split bypass separate. Use the main
+  VM study's repetition counts, warmups and call boundary. Repeat the four-
+  thread M3a control once per setting. There are 76 calls, 114 walls and 93
+  pairs per layout, with 2,112 processes including 288 controls.
+
+```sh
+python3 -m v5.validate_vm build /tmp/v5-w3-child --study matched_w3
+python3 -m v5.validate_vm collect /tmp/v5-w3-child "$CFAR_CORPORA" /tmp/v5-matched-w3 --study matched_w3
+python3 -m v5.validate_vm collect /tmp/v5-child "$CFAR_CORPORA" /tmp/v5-matched-waves --study matched_waves
+```
+
+The repository receipts are under `evidence/v5/{validation,matched_w3,matched_waves}`.
+Select `matched_w3` or `matched_waves` with the corresponding `--receipt` to
+score a separate reproduction. The new-directory guard prevents an earlier
+run from supplying a partial block. The VM collector refuses other machines,
+more than four threads or a cell outside the selected study. No physical
+benchmark script is run.
+
+For each W3 wall with both measurements, let x be a forecast and y an
+observation. The i9 error factor is the product of the local price error
+and the transfer error,
+
+    x_i9 / y_i9 = (x_VM / y_VM) × ((x_i9 / x_VM) / (y_i9 / y_VM)).
+
+Report the two factors on identical wall keys and layouts. This diagnostic
+cannot separate all compiler, host and scheduling differences. Apply it
+only at one and four threads. The two hosts' observations are independent.
+No empirical ratio is a multiplier in v5.

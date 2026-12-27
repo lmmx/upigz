@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .design import CALL, DROP, HUGE, HUGE_DROP, STREAM, Cell
+from .decision import decision_report
 from .forecast import lines, precision
 from .inputs import write
 from .metrics import (Series, groups, midpoint, pair_row, paired, panel_report, quantile,
@@ -27,7 +28,7 @@ def family(group):
         return "chunk_size"
     if group == "w6_fresh_dynamic_guard":
         return "fresh_high"
-    return {"w3_m3a_vs_m0": "broad_anchor", "small_input_bypass_vs_w3": "bypass",
+    return {"w3_m3a_vs_m0": "broad_anchor", "small_input_bypass_vs_w3": "bypass", "w5_bypass_vs_w3": "bypass",
             "m3a_vs_m1": "secondary_control"}.get(group, "low_thread")
 
 
@@ -175,6 +176,10 @@ class Measurements:
                 measured_close=rank_summary([p for p in v if p["close"]], label=self.name+"/"+k+"/close"),
                 forecast_close=rank_summary([p for p in v if p["predicted_close"]], label=self.name+"/"+k+"/near"))
         dest.mkdir(parents=True)
+        decisions, triples = decision_report(rows, pairs, self.name)
+        write(dest/"decisions.json", precision(decisions))
+        if triples:
+            lines(dest/"stream_winners.jsonl", triples)
         write(dest/"provenance.json", self.provenance)
         write(dest/"summary.json", precision(report))
         write(dest/"diagnostics.json", precision(diagnostic_slices(rows)))
@@ -207,7 +212,7 @@ def alignment_summary(rows):
 def local_measurements(panel, directory: Path):
     from .validate_vm import LAYOUTS, load
     exact, trials = load(directory, panel)
-    observed = Measurements(panel, "vm", LAYOUTS)
+    observed = Measurements(panel, panel.target, LAYOUTS)
     counts = Counter()
     for trial in trials:
         c = Cell.decode(trial["key"])

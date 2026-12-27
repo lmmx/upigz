@@ -65,7 +65,7 @@ def predict(out: Path, grid, arch, hot, transfer, observations):
     name = arch["arch"]
     out.mkdir()
     inputs = manifest()
-    scenarios_all, groups = scenarios(hot, transfer, name)
+    scenarios_all, groups = scenarios(hot, transfer, name, any(c.thp for c in grid.cells))
     contexts = [Context(arch, transfer, s) for s in scenarios_all]
     info = metadata(scenarios_all, groups)
     write(out/"scenarios.json", precision(info))

@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy
 import scipy
 
-from .design import local, physical
+from .design import STUDIES, experiment, physical
 from .forecast import predict, precision
 from .frozen import SCHEMA, inputs, products, verify
 from .geometry import features
@@ -32,9 +32,10 @@ def freeze(path: Path):
     write(path/"machines.json", precision(dict(vm=vm, i9=i9, probes=raw)))
     write(path/"transfer.json", precision(transfer))
     obs = features()
-    for grid, target in ((local(), vm), (physical(), i9)):
-        summary = predict(path/target["arch"], grid, target, hot, transfer, obs)
-        print(target["arch"], summary["cells"], summary["directions"], flush=True)
+    for name in (*STUDIES, "i9"):
+        grid, target = (physical(), i9) if name == "i9" else (experiment(name), vm)
+        summary = predict(path/name, grid, target, hot, transfer, obs)
+        print(name, summary["cells"], summary["directions"], flush=True)
     need(before == inputs(), "inputs changed during repricing")
     seal = dict(schema=SCHEMA, source_pin=PIN, calibration=hot["calibration"],
                 versions={"numpy": numpy.__version__, "scipy": scipy.__version__},
