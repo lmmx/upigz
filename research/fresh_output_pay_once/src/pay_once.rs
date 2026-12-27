@@ -914,10 +914,12 @@ fn choose_geometry(threads: usize, gz_span: usize, caller_cb: usize) -> (usize, 
         return (eff_cb, cap, front);
     }
 
-    if gz_span < t.saturating_mul(caller_cb) {
-        // Small-to-medium member: exact 1-chunk-per-worker split (`1` Direct-Front + `t - 1`
-        // suffix chunks, `cap = t - 1`) — minimizes finder windows, avoids FP multiplication,
-        // eliminates pipeline stalls (`n_win == cap`), and bounds live TokenBufs to `t - 1`.
+    if t <= 4 && gz_span < t.saturating_mul(caller_cb) {
+        // Small-to-medium member at low thread count (`t <= 4`): exact 1-chunk-per-worker split
+        // (`1` Direct-Front + `t - 1` suffix chunks, `cap = t - 1`) — minimizes finder windows,
+        // avoids FP multiplication, eliminates pipeline stalls (`n_win == cap`), and bounds live
+        // TokenBufs to `t - 1`. At `t >= 8` (`wd-64`, `binary`), fall through to `256 KiB`
+        // L3-resident chunking so SMT / high-thread runs retain `>= 2x` chunks/core.
         let ideal_f0 = if t == 3 {
             0.34
         } else if t == 4 {
