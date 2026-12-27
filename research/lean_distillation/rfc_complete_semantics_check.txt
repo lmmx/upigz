@@ -1,0 +1,135 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 20 tests
+test tests::test_dynamic_rfc_huffman_twin ... ok
+test tests::test_dynamic_rfc_malformed_rejection ... ok
+test tests::test_dead_marker_absorption ... ok
+test tests::test_dynamic_rfc_valid_streams_and_vectors ... ok
+test tests::test_chaining_fallback_and_multi_member ... ok
+test tests::test_short_chunk_under_32k_and_exact_short_history_32k ... ok
+test tests::test_resolve_suffix_window ... ok
+test tests::test_short_history_and_malformed_distance ... ok
+test tests::test_strengthened_composition_stream_and_bitdecoder ... ok
+test tests::test_boundary_active_dom_and_minimality ... ok
+test tests::test_strengthened_backward_phi ... ok
+test tests::test_strengthened_ring_linear ... ok
+test tests::test_strengthened_wave5_composition ... ok
+test tests::test_w2_backward_phi ... ok
+test tests::test_w2_ring_linear ... ok
+test tests::test_w2_token_replay ... ok
+test tests::test_dynamic_rfc_w5_dispatch_parity ... ok
+test tests::test_window_map_monoid ... ok
+test tests::test_w2_stream_integrity ... ok
+test tests::test_strengthened_token_replay ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== RUN ===
+semantics_check: ALL CHECKS PASSED
+monoid_cases=600
+monoid_bot_cases=264
+suffix_window_cases=1008
+suffix_window_overlap_cases=84
+suffix_window_invalid_dist_cases=4
+boundary_sufficiency_cases=600
+active_dom_cases=600
+minimality_cases=900
+dead_marker_cases=750
+dead_marker_bot_rejected=750
+short_history_cases=1075
+short_history_malformed_cases=745
+short_history_len0_counterexamples=4
+chaining_cert_cases=298
+chaining_fp_rejected=216
+fallback_merge_cases=60
+block_types_seen=stored:232,fixed:213,dynamic:234
+multi_member_cases=20
+--- wave2 ---
+w2_pack_roundtrip_cases=159
+w2_pack_reject_cases=6
+w2_pack_word_bijection_cases=50012
+w2_sentinel_cases=12
+w2_replay_overlap_cases=72
+w2_replay_stored_cases=5
+w2_replay_invalid_dist_cases=5
+w2_replay_truncation_cases=6
+w2_replay_random_cases=500
+w2_replay_spec_nat_cases=491
+w2_ring_160k_cases=8
+w2_ring_192k_cases=8
+w2_ring_rewind_events=1447
+w2_ring_short_chunk_cases=5
+w2_ring_invalid_dist_cases=2
+w2_ring_small_fuzz_cases=200
+w2_phi_full_checkpoint_cases=4
+w2_phi_overlap_cases=12
+w2_phi_stored_cases=3
+w2_phi_short_history_cases=5
+w2_phi_remap_strict_checks=645613
+w2_phi_random_cases=300
+w2_crc_combine_cases=400
+w2_crc_assoc_cases=500
+w2_crc_fold_cases=33
+w2_isize_wrap_cases=6
+w2_trailer_cases=200
+w2_concat_valid_cases=3
+w2_concat_garbage_rejected=12
+w2_concat_trunc_rejected=510
+w2_concat_corrupt_rejected=24
+--- strengthened ---
+w5_direct_after_death_cases=300
+w5_window_indep_cases=300
+w5_crc_combine_cases=300
+w5_split_direct_cases=200
+w5_l2_copy_sweep_cases=8192
+w5_l2_copy_random_cases=300
+w5_zero_pad_cases=1904
+ring_tight_bound_cases=834
+ring_len_bound_cases=250
+ring_items_large_cases=4
+ring_items_fuzz_cases=260
+phi_checkpoint_search_cases=150
+phi_checked_valid_cases=101647
+phi_checked_bot_cases=116
+phi_checked_invalid_dist_cases=4
+phi_checked_oob_cases=600
+tr_canonical_cases=408
+tr_lit0_noop_cases=50
+tr_exact_lit_need_cases=408
+tr_exact_reject_cases=400
+tr_decode_roundtrip_cases=400
+comp_pipeline_cases=80
+comp_window_map_cases=240
+si_u32_le_cases=10
+si_trailer_cases=200
+bd_diff_cases=81
+bd_reserved_reject_cases=6
+bd_vector_checks=3
+bd_rfc1952_header_cases=17
+bd_rfc1952_reject_cases=44
+strengthened: ALL CHECKS PASSED
+--- dynamic_rfc ---
+huff_valid_cases=9
+huff_reject_cases=21
+huff_roundtrip_entries=332
+dyn_writer_cases=66
+dyn_overlap_cases=32
+dyn_handcrafted_cases=7
+lean_vector_cases=4
+rfc1952_header_cases=4
+malformed_reject_cases=42
+lean_negative_vector_cases=5
+dispatch_select_cases=8
+dispatch_valid_parity_cases=180
+dispatch_malformed_parity_cases=60
+dispatch_rewind_events=20
+dynamic_rfc: ALL CHECKS PASSED
