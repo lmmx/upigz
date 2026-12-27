@@ -1,0 +1,12 @@
+empty.gz t=1 fresh=Err("empty gzip input") stream=Err("empty gzip input") wrote=0
+empty.gz t=3 fresh=Err("empty gzip input") stream=Err("empty gzip input") wrote=0
+incomplete.gz t=1 fresh=Err("incomplete code") stream=Err("incomplete code") wrote=0
+incomplete.gz t=3 fresh=Err("incomplete code") stream=Err("incomplete code") wrote=0
+below.gz t=1 fresh=Err("incomplete code") stream=Err("incomplete code") wrote=0
+below.gz t=3 fresh=Err("incomplete code") stream=Err("incomplete code") wrote=0
+threshold.gz t=1 fresh=Err("incomplete code") stream=Err("incomplete code") wrote=0
+threshold.gz t=3 fresh=Ok(131014) stream=Err("incomplete code") wrote=0
+fake_header.gz t=1 fresh=Ok(20) stream=Ok(20) wrote=20
+fake_header.gz t=3 fresh=Ok(20) stream=Ok(20) wrote=20
+bad_crc.gz t=1 fresh=Err("CRC-32 mismatch") stream=Err("CRC-32 mismatch") wrote=1
+bad_crc.gz t=3 fresh=Err("CRC-32 mismatch") stream=Err("CRC-32 mismatch") wrote=1
