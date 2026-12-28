@@ -1,10 +1,9 @@
 # M3a's latency variability: a plan (2026-12-27)
 
-**DRAFT. Nothing is queued, tagged or dispatched, and no i9 recipe exists yet.** It has had its one independent review and
-the corrections from it. It is frozen when Louis has settled
-the question under [The gate](#the-gate), and before either holdout is made.
+**DRAFT, and held by Louis. Nothing is frozen, queued, tagged or dispatched, and no i9 recipe exists yet.** It has had one independent
+review, on 27 December. The gate was changed after it, to Louis's rule of 28 December, and that change has not been reviewed.
 
-- **Target:** p95/p50 and p99 of one decode, with no loss in the median, memory or exactness.
+- **Target:** p95 of one decode in ms, with no loss in the median, memory or exactness. p95/p50 and p99 are reported.
 - **Decoder:** the repaired M3a (PR 34, `d628b1d7`), with its scheduling as switches in `research/m3a_tail`.
 - **In short:** on wd-64 at 20 threads in 1 MiB chunks, M3a's stream has 10 chunks and 20 workers, and wakes every
   sleeper 30 times. On the VM 176 wakeups a call find nothing to do. Not starting idle workers leaves 64, and waking
@@ -55,34 +54,35 @@ Per call on a 4-CPU VM, wakeups after which a worker found nothing and slept aga
 
 `bench/tail/gate.py` is the rule as code. A cell compares two arms over both code layouts, with whole cycles of six rounds resampled.
 
-- **PASS:** p95/p50 and p99 each fall beyond noise, by 1% or more, and fall in each layout; the median's interval ends at or below
-  1.01; peak memory is at or below 1.02.
-- **WORSE:** the median is up by over 1%, or p95/p50 or p99 by over 2%, beyond noise; or memory is above 1.02.
+**Louis's rule** (28 December): the median must not regress, a robust fall of p95 in ms can pass although p95/p50 rises, and p99 is descriptive.
+
+- **PASS:** p95 falls beyond noise, by 2% or more, and falls in each layout; the median is not slower beyond noise, and its interval ends at
+  or below 1.01; peak memory is at or below 1.02.
+- **WORSE:** the median is slower beyond noise, by however little; or p95 is up by over 2%, beyond noise; or memory is above 1.02.
 - **NOT SHOWN:** anything else.
 - **A guard holds** if it isn't WORSE and its median's interval ends at or below 1.01.
 
-**The 1% on the median is a departure from the policy,** whose §2 allows a primary corpus no loss beyond noise. These cells
-resolve 0.2 to 0.5%, so without a margin a loss of a quarter of a percent could refuse a real cut in the tail. Approving the run approves it.
+**The 1.01 is not an allowance.** It refuses a cell too noisy to show a regression. A median 0.3% slower beyond noise is WORSE.
 
-**Calibration on the archive.** A program against itself, in both directions, in #30's 48 cells and W6's 81: no PASS, and 2 WORSE in 258. The
-margins were set on #30's cells, so W6's are the independent check. On made-up samples with a long tail, 200 pairs of one program gave 1 PASS and 6 WORSE,
-before the 1% floor on a PASS. So a PASS by luck is rare, and a harmless change is refused by luck in up to about 3% of cells.
+**Calibration on the archive.** A program against itself, in both directions, in #30's 48 cells, W6's 81 and #34's 32: no PASS and 12 WORSE in 322
+readings. The 2% floor on p95 was raised from 1% on seeing three false PASSes in W6's cells, before #34's were read, so #34's 64 readings are
+the independent check: no PASS, 3 WORSE. On 150 made-up pairs with a longer tail, 4 read PASS and 5 WORSE.
 
-M3a at 10 threads over 20 is the nearest thing to a known answer for fewer idle workers. Read across W6's cells:
+**The price of allowing no median regression:** a harmless change reads WORSE by luck in about 4% of cells, and #34's repairs, within 0.7%
+of M3a in streaming, read WORSE in 5 of its 10 guard cells. So a decision with six cells refuses a harmless change in about one run in five.
 
-| stream | median | p95/p50 | p99 | reads |
-|---|---:|---:|---:|---|
-| wd-64, 1 MiB (CP37's cell) | 0.913 | 0.927 | 0.832 | PASS |
-| wd-256, 1 MiB | 0.948 | 1.017 | 0.994 | NOT SHOWN |
-| wd-64, 256 KiB | 0.926 | 1.001 | 0.945 | NOT SHOWN, though every call is quicker |
-| wd-256, 256 KiB | 0.927 | 1.027 | 0.985 | WORSE, though the median and p95 (0.952) are both lower |
+**M3a at 10 threads over 20** is the nearest thing to a known answer for fewer idle workers. Read across W6's cells:
 
-**The open question.** p95/p50 rises when the median falls faster than the tail. 256 KiB on wd-256 at 10 threads, read the same way against 1 MiB, has
-a median of 0.753, a p95 of 0.821 and a p99 of 0.848, and a p95/p50 of 1.091. The gate as asked for reads that as WORSE. `gate.py` marks
-such cells (`wider`): the median, p95 and p99 in ms all fall beyond noise, and in each layout.
-- **As it stands,** the mark changes nothing: a marked cell reads WORSE or NOT SHOWN, and a WORSE one blocks.
-- **If Louis says it should count,** one constant changes (`WIDER_COUNTS`), a marked cell reads PASS wherever it stands in the table, and a
-  holdout leans the right way if its p95 and p99 in ms fall. The last row above would still read WORSE, as its p99 reaches 1.002.
+| stream | median | p95 | p95/p50 | p99 | reads |
+|---|---:|---:|---:|---:|---|
+| wd-64, 1 MiB (CP37's cell) | 0.913 | 0.846 | 0.927 | 0.832 | PASS |
+| wd-256, 1 MiB | 0.948 | 0.964 | 1.017 | 0.994 | PASS |
+| wd-64, 256 KiB | 0.926 | 0.928 | 1.001 | 0.945 | PASS |
+| wd-256, 256 KiB | 0.927 | 0.952 | 1.027 | 0.985 | PASS |
+
+**256 KiB against 1 MiB in streaming is answered** by #34's run (`2026-12-28-i9-m3a-repaired-result.md`), read by this gate as a description: PASS in all ten
+cells. p95 is 0.836 and 0.820 of what it was on wd-256 at 10 and 20 threads, and 0.735 and 0.657 on wd-64. p95/p50 rises in seven of the ten, in five beyond noise,
+and by 10% on wd-256 at 10 threads. The candidate there also has the repairs.
 
 ## The grid
 
@@ -113,10 +113,7 @@ Each cell has a candidate, a second copy of it and a control, in two code layout
 With builds and cool-downs, about 1.7 hours. The recipe stops at 2.5.
 
 **What is left out, and why:**
-- **256 KiB against 1 MiB in streaming** is PR 34's run, for speed and memory. Its samples keep every call, so this gate
-  reads its tails for nothing. Its 144 to 192 processes for each arm are mostly fewer than here, and p99 will be loose. Its
-  `chunk` cells set the repaired decoder in 256 KiB against the *qualified* M3a in 1 MiB, so there the tails also differ by the repairs. The like-for-like
-  reading takes the repaired decoder's 1 MiB samples from its `guard` cells, across panels, and so is reported and not judged.
+- **256 KiB against 1 MiB in streaming:** #34's run answered it, above.
 - **Fresh 256 KiB elsewhere.** The overnight run already has its median slower: wd-64 at 10 threads 12.32 ms against 10.97, wd-256 at
   10 and 20 by 9% and 12%. A median that is worse can't pass. At wd-64 and 20 threads, cell 13, the runs disagree: the median is level in W6's
   (12.36 and 12.40 ms) and 7% lower overnight, and p95/p50 falls in both. The overnight calls were repeated in a warm process; W6's were each a process's first.
@@ -125,17 +122,18 @@ With builds and cool-downs, about 1.7 hours. The recipe stops at 2.5.
 
 **Power.** From the archive's own spread, the half-width of each 95% interval:
 
-| cells | median | p95/p50 | p99 |
-|---|---:|---:|---:|
-| 1 to 3 | 0.3% | 1.9 to 2.7% | 1.2% |
-| 4 | 0.4% | 0.9% | 2.3% |
-| 5 | 0.1% | 2.2% | 3.8% |
-| 6 | 0.5% | 1.0% | 1.4% |
-| 7 | 0.2% | 1.8% | 1.8% |
-| 13 | 0.2% | 3.2% | 3.6% |
+| cells | median | p95 |
+|---|---:|---:|
+| 1 to 3 | 0.3% | 1.6% |
+| 4 | 0.4% | 0.9% |
+| 5 | 0.1% | 2.1% |
+| 6 | 0.4% | 1.3% |
+| 7 | 0.1% | 1.7% |
+| 8 to 11, guards | 0.2 to 0.3% | 0.4 to 1.3% |
+| 12, guard | 0.7% | 0.9% |
+| 13 | 0.2% | 2.0% |
 
-If `cap` is worth what 10 threads are (7% and 17%), cell 1 shows it easily. Cell 13's gap in W6's run is 5% and 7%: the reviewer's
-simulation has it pass in 70 of 80 runs if that is real.
+If `cap` is worth what 10 threads are (15% of p95), cell 1 shows it easily. Cell 13's archived gap is about 5%, over twice its half-width.
 
 **Diagnostics** map each cause to one measure, with `tail_probe`, and change no verdict: useless wakeups and lock waits
 for each arm (lifecycle), each job's CPU and time (placement and imbalance), one worker for each core against no mask
@@ -148,26 +146,24 @@ for each arm (lifecycle), each job's CPU and time (placement and imbalance), one
 | question | decided by | guards | holdout | if PASS |
 |---|---|---|---|---|
 | **`wake` in 1 MiB** | 2 | 8, 9, 10, 11 | 15 | propose `wake` for the stream in 1 MiB chunks |
-| **`wake` in 256 KiB** | 4 or 6 | 5, 7, 12 | 16 | the same in 256 KiB, from 10 threads up: 4 isn't measured. It matters only if PR 34's run picks 256 KiB |
+| **`wake` in 256 KiB** | 4 or 6 | 5, 7, 12 | 16 | the same in 256 KiB, from 10 threads up: 4 isn't measured. This is the setting #34's run chose for long members |
 | **`cap`** | 1 | none | 14 | propose `cap` |
 | **`both`** | 3, and `wake` in 1 MiB must have passed | none | none | propose both. If `wake` and `cap` each passed and this didn't, `wake`, which acts at every size |
 | **fresh in 256 KiB** | 13, the call | 13, the call with its drop | none | 256 KiB for fresh files of that size becomes a registered question |
 
-- **PASS:** a decider reads PASS, every one of its cells holds, and the holdout's p95/p50 and p99 are both below 1.
+- **PASS:** a decider reads PASS, every one of its cells holds, and the holdout's p95 is below 1.
 - **WORSE:** any of its cells reads WORSE. The change is dropped.
 - **NOT SHOWN:** anything else. M3a's behaviour stays, and the cell isn't run again unchanged.
 - **INVALID:** the A/A check failed in any of its cells. In each layout, the median's 95% interval for the candidate over its own copy must lie
   inside [0.95, 1.05]. No decision is taken.
 - **If fresh in 256 KiB doesn't pass,** one worker for each core is the next thing to try there, as it cut the same tail overnight.
-- **`wake` in 256 KiB has two deciders,** each at under 1% of passing by luck. It has six cells that can read WORSE by luck, so a
-  harmless change could be refused in up to about one run in six. That error is the cheap one: the default stays.
+- **`wake` in 256 KiB has two deciders,** so two chances to pass by luck, at up to about 3% each. The holdout must agree as well.
 - **`both` has no holdout of its own.** 14 and 15 test each switch alone.
 - **Exactness** comes first: every output's SHA-256, and any mismatch voids the run.
 - **PASS proposes.** Adoption in `src/` is a separate change with its own review.
 
 **Predictions,** so that a surprise can be seen: `cap` gives most of what 10 threads give. `wake` gives less than `cap` in cell
-2 if starting threads is the cost, and as much if waking is. In 256 KiB `wake` lowers the median and p99, but perhaps
-not p95/p50. Fresh in 256 KiB is a coin toss.
+2 if starting threads is the cost, and as much if waking is. In 256 KiB `wake` lowers the median and p95, and p95/p50 may rise. Fresh in 256 KiB is a coin toss.
 
 ## Holdouts
 
@@ -190,7 +186,10 @@ follow-up, and no cell here has it.
 
 ## Before a run
 
-1. Louis settles the open question, and this plan is frozen with `gate.py`'s SHA-256.
-2. The recipe is built on `bench/physical_m3a`, and smoke-tested on the VM.
-3. The holdouts are made and pinned.
-4. Louis approves a slot. PR 34's run should go first, because it settles which chunk size matters.
+1. **Louis lifts the hold.**
+2. **The 1 MiB cells are weighed again.** #34's run picked 256 KiB for single members of 6 MiB compressed or more, from 10 threads up. So cells 1 to 3, 8 to 10,
+   14 and 15 (about 39 minutes) now test CP37's diagnosis in a setting that streaming of such files would no longer use. 1 MiB stays for shorter files, where chunks are fewest and `cap`
+   could matter most, and no cell here has one. My suggestion is to move `cap` to a short file and drop most of the rest.
+3. The plan and `gate.py` are reviewed once more and frozen, with the file's SHA-256.
+4. The recipe is built on `bench/physical_m3a`, and smoke-tested on the VM. The holdouts are made and pinned.
+5. Louis approves a slot.

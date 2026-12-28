@@ -40,10 +40,7 @@ for want, cand in {
 }.items():
     assert read(cand, control) == want, (want, read(cand, control))
 quicker = gate.compare(gate.cycles(arm(5, usual=7.0)), gate.cycles(control))
-assert gate.wider(*quicker) and gate.verdict(*quicker) == "WORSE", "quicker throughout but wider: refused as asked"
-gate.WIDER_COUNTS = True
-assert gate.verdict(*quicker) == "PASS"
-gate.WIDER_COUNTS = False
+assert quicker[0]["p95/p50"][1] > 1 and gate.verdict(*quicker) == "PASS", "p95 falls, and the median more"
 assert read(arm(6, usual=10.3, slow=0.2), control) == "WORSE", "a slower median must fail whatever the tail does"
 assert read(arm(7, slow=0.5, rss=1030), control) == "WORSE", "so must more memory"
 # Two runs of one program. About 3% read WORSE by chance here and under 1% PASS, so allow a few in 20.
@@ -51,22 +48,24 @@ same = [read(arm(100 + i), arm(200 + i)) for i in range(20)]
 assert same.count("NOT SHOWN") >= 17 and same.count("PASS") <= 1, same
 
 
-def cell(median=1.0, ratio=1.0, p99=1.0, wide=0.003):
-    pooled = {
-        n: (r, r - wide, r + wide)
-        for n, r in (("median", median), ("p95/p50", ratio), ("p99", p99), ("p95", median * ratio))
-    }
-    return pooled, {x: {n: v[0] for n, v in pooled.items()} for x in "DJ"}, 1.0
+def cell(median=1.0, p95=1.0, wide=0.003, memory=1.0):
+    pooled = {n: (r, r - wide, r + wide) for n, r in (("median", median), ("p95", p95))}
+    return pooled, {x: {n: v[0] for n, v in pooled.items()} for x in "DJ"}, memory
 
 
-good, flat = cell(ratio=0.93, p99=0.9), cell()
+good, flat = cell(p95=0.93), cell()
+assert gate.verdict(*good) == "PASS" and gate.verdict(*flat) == "NOT SHOWN"
+assert gate.verdict(*cell(median=1.004, p95=0.93)) == "WORSE", "any median regression beyond noise"
+assert gate.verdict(*cell(p95=0.93, wide=0.02)) == "NOT SHOWN", "a median too noisy to tell"
+assert gate.verdict(*cell(p95=0.995)) == "NOT SHOWN", "too small a fall"
+assert gate.verdict(good[0], good[1] | {"J": {"p95": 1.01}}, 1.0) == "NOT SHOWN", "one layout only"
 grid = {str(k): flat for k in range(1, 17)} | {"13 api": flat, "13 drop_inc": flat}
 assert set(gate.decide(grid).values()) == {"NOT SHOWN"}
 won = grid | {"2": good, "3": good, "15": good}
 assert gate.decide(won)["wake, 1 MiB"] == gate.decide(won)["both"] == "PASS"
 assert gate.decide(won)["cap"] == "NOT SHOWN"
-assert gate.decide(won | {"15": cell(ratio=1.004)})["both"] == "NOT SHOWN", "a holdout that leans the other way"
-assert gate.decide(won | {"9": cell(median=1.008)})["wake, 1 MiB"] == "NOT SHOWN", "a guard not shown to be within 1%"
-assert gate.decide(won | {"9": cell(median=1.03)})["wake, 1 MiB"] == "WORSE"
+assert gate.decide(won | {"15": cell(p95=1.004)})["both"] == "NOT SHOWN", "a holdout that leans the other way"
+assert gate.decide(won | {"9": cell(wide=0.02)})["wake, 1 MiB"] == "NOT SHOWN", "a guard measured too loosely"
+assert gate.decide(won | {"9": cell(median=1.004)})["wake, 1 MiB"] == "WORSE"
 assert gate.decide(won | {"8": None})["wake, 1 MiB"] == "INVALID"
 print("gate: ok")
