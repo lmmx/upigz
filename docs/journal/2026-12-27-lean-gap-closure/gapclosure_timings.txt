@@ -1,0 +1,24 @@
+# Clean rebuild (rm -rf lean/.lake/build/lib/lean/Upigz* lean/.lake/build/lib/lean/Zip* && lake --dir lean build Zip Upigz)
+wall_seconds=90.800
+jobs=555
+
+# Heartbeat sweep (lake --dir lean env lean -DmaxHeartbeats=B <module>)
+BackwardPhi: <=5000
+BitDecoder: <=50000
+BitPack: <=5000
+BoundaryDiscovery: <=50000
+CheckpointEncoder: <=5000
+Composition: <=10000
+CostSemantics: <=5000
+EndToEnd: <=5000
+Huffman: <=5000
+IndependentSpec: <=50000
+MultiMemberPlan: <=5000
+ParallelSchedule: <=5000
+RingLinear: <=5000
+RingReplay: <=10000
+ScheduledDecode: <=10000
+Speculative: <=5000
+StreamIntegrity: <=5000
+TokenReplay: <=5000
+Wave5Composition: <=5000
