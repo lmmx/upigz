@@ -13,7 +13,6 @@ path = "src/main.rs"
 
 [dependencies]
 upigz_fresh_pay_once = { path = "../../../research/fresh_output_pay_once" }
-upigz_integration_candidate = { path = "../../../research/integration_candidate" }
 upigz_w5_candidate = { path = "../../../research/w5_candidate" }
 
 [profile.release]

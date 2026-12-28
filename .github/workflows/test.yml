@@ -197,3 +197,10 @@ jobs:
           test "$(wc -l < batches.jsonl)" -eq 6
           test "$(wc -l < samples.jsonl)" -eq 432
           sha256sum -c SHA256SUMS
+      - name: Retain the dry receipt even on refusal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pay-once-dry-${{ github.event.pull_request.head.sha || github.sha }}
+          path: target/i9-pay-once/*.tar.gz
+          if-no-files-found: error

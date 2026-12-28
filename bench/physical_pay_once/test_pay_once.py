@@ -161,7 +161,13 @@ class RoutingAndSpill(unittest.TestCase):
 
     def test_single_scope_and_spill_gate(self):
         p = self._panel("fresh_ht", "wd-64", 10, pay_once.M3A)
-        ok = {"eff_cb": 262144, "path": "single_scope_pay_once", "members": 1, "chunks_kept": 39, "spills": 0}
+        ok = {
+            "eff_cb": 262144,
+            "path": "single_scope_pay_once",
+            "members": 1,
+            "chunks_kept": 39,
+            "spills": 0,
+        }
         self.assertIsNone(pay_once.misrouted(p, "cand-D", ok))
         self.assertIsNone(pay_once.misrouted(p, "same-J", ok))
         for patch in ({"members": 2}, {"members": None}, {"spills": False}, {"chunks_kept": 2.5}):
@@ -179,7 +185,9 @@ class RoutingAndSpill(unittest.TestCase):
 
     def test_source_receipt(self):
         p = self._panel("fresh_ht", "source", 4, pay_once.M3A)
-        rows = pay_once.score.lines(Path(ROOT) / "docs/reviews/pay-once-87acb042/source-probe.jsonl")
+        rows = pay_once.score.lines(
+            Path(ROOT) / "docs/reviews/pay-once-87acb042/source-probe.jsonl"
+        )
         self.assertEqual(len(rows), 80)
         self.assertEqual(sum(row["chunks_kept"] == 1 for row in rows), 15)
         for row in rows:

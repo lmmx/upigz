@@ -55,7 +55,6 @@ name = "upigz_physical_pay_once_child"
 version = "0.1.0"
 dependencies = [
  "upigz_fresh_pay_once",
- "upigz_integration_candidate",
  "upigz_w5_candidate",
 ]
 
