@@ -172,3 +172,28 @@ jobs:
           RUSTFLAGS: ${{ matrix.flags }}
           W6_CASES: 1000
         run: cargo test --release --locked
+
+  physical-pay-once:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: extractions/setup-just@v3
+      - name: Replay the archived preflight with the synthetic grid
+        run: python3 -I bench/physical_pay_once/rehearse.py --replay docs/reviews/pay-once-87acb042 --out target/pay-once-replay
+      - name: Check the pinned recipe and all three decisions without hardware evidence
+        run: |
+          env -u CARGO_INCREMENTAL just bench-i9-pay-once 1
+          cd target/i9-pay-once/*Z
+          grep -Fx "head $(git rev-parse HEAD)" commits.txt
+          grep -q '^DRY: DRY / NOT EVIDENCE:' outcome.txt
+          cd run
+          test ! -e stopped.txt
+          grep -q '^6 batches,' complete.txt
+          test "$(wc -l < exactness.jsonl)" -eq 18
+          test "$(wc -l < batches.jsonl)" -eq 6
+          test "$(wc -l < samples.jsonl)" -eq 432
+          sha256sum -c SHA256SUMS

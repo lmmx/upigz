@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 git ls-files -z -- bench/physical bench/physical_w5 bench/physical_pay_once \
-  .just/i9-pay-once.just bench/i9-pay-once-digest.sh bench/bundle.sh \
+  docs/journal/2026-12-28-i9-pay-once-registration.md Justfile docs/reviews/pay-once-87acb042/source-probe.jsonl .just/i9-pay-once.just bench/i9-pay-once-digest.sh bench/bundle.sh \
   bench/qual_corpus.py bench/ci_corpus.py bench/pay_once_corpus.py \
   research/fresh_output_pay_once/qualification/QUALIFICATION_PROTOCOL.md \
   research/fresh_output_pay_once/qualification/plan_frozen.json |

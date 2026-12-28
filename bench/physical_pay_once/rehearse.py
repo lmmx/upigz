@@ -127,13 +127,19 @@ def fixture(plan, hashes, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--check-corpora", type=Path, help="verify all frozen inputs and exit")
     source.add_argument("--bin", type=Path, help="directory holding D and J")
     source.add_argument(
         "--replay", type=Path, help="reuse archived exactness records for a scorer-only check"
     )
     parser.add_argument("--corpora", type=Path)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
     a = parser.parse_args()
+    if a.check_corpora:
+        check_corpora(po.reference(), a.check_corpora)
+        return
+    if not a.out:
+        parser.error("--out is required for rehearsal")
     if bool(a.corpora) != bool(a.bin):
         parser.error("--corpora is required with --bin and excluded with --replay")
     plan = po.reference()

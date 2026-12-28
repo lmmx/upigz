@@ -106,6 +106,20 @@ def load(path):
     return plan
 
 
+# Effective bytes from choose_geometry on the pinned inputs, checked against
+# the original exactness receipt. Shape 2 splits by member, not by chunk.
+EFFECTIVE = {
+    "wd-256": {2: 2097152, 4: 524288, 10: 524288, 20: 262144},
+    "wd-64": {2: 1167581, 4: 524288, 10: 262144, 20: 262144},
+    "binary": {4: 262144, 10: 262144, 20: 262144},
+    "heldout-docs": {4: 524288, 10: 262144},
+    "source": {4: 65536},
+    "mm-lead2b-wd64": {4: 524288, 10: 262144},
+    "mm-10x-wd": {4: 0, 10: 0},
+    "mm-bgzf-64k": {4: 0},
+}
+
+
 def misrouted(p, arm, r):
     """Pre-flight routing and spill gate (None if valid; string reason otherwise)."""
     if arm.startswith("ctrl"):
@@ -115,8 +129,11 @@ def misrouted(p, arm, r):
             if r.get("path") == want
             else f"{arm} on {name(p)} took {r.get('path')}, not {want}"
         )
-    if any(type(r.get(k)) is not int for k in ("members", "chunks_kept", "spills")):
+    if any(type(r.get(k)) is not int for k in ("members", "chunks_kept", "spills", "eff_cb")):
         return f"{arm} on {name(p)} missing or malformed candidate telemetry"
+    expected = EFFECTIVE[p["corpus"]][p["threads"]]
+    if r["eff_cb"] != expected:
+        return f"{arm} on {name(p)} effective chunk {r['eff_cb']}, expected {expected}"
     if r["spills"] != 0:
         return f"{arm} on {name(p)} reported spills={r.get('spills')} (expected 0)"
     if p["route"] == "fresh_mm":
@@ -138,6 +155,8 @@ def misrouted(p, arm, r):
         return f"{arm} on {name(p)} expected exactly one member"
     if r.get("path") != "single_scope_pay_once":
         return f"{arm} on {name(p)} took {r.get('path')}, not single_scope_pay_once"
+    # Even source (387871 bytes) exceeds twice its effective chunk.
+    # Reaching BFINAL before a handoff is not the small-input fallback.
     if r.get("chunks_kept", 0) < 2:
         return f"{arm} on {name(p)} kept {r.get('chunks_kept')} chunks (< 2)"
     return None
@@ -494,7 +513,7 @@ def judge_all(plan, samples, batches, builds=None):
 def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "run":
         if "--dry" not in sys.argv and not registered():
-            sys.exit("REFUSED: draft registration requires --dry pending W6 readback and approval")
+            sys.exit("REFUSED: draft registration requires --dry pending release")
         if "--dry" not in sys.argv:
             read_clock = run.clock_mhz
 

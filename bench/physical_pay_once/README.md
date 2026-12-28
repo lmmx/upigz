@@ -5,8 +5,8 @@ built on [bench/physical](../physical/README.md) and [bench/physical_w5](../phys
 without modifying either. The pre-registered protocol and budget live in
 [QUALIFICATION_PROTOCOL.md](../../research/fresh_output_pay_once/qualification/QUALIFICATION_PROTOCOL.md).
 
-**Status:** `bench/i9-pay-once.frozen` is `status draft`. Not queued, not tagged, not dispatched.
-Only `DRY=1` runs are permitted until W6 readback completes and the owner approves freezing.
+**Frozen for review.** Dispatch requires independent clearance and green CI on the exact commit.
+See [the registration](../../docs/journal/2026-12-28-i9-pay-once-registration.md).
 
 | file | what it does |
 |---|---|
@@ -15,7 +15,7 @@ Only `DRY=1` runs are permitted until W6 readback completes and the owner approv
 | `plan.json` | exact 22-cell grid (`167` batches, `4,008` rounds, `24,048` processes) preserving `plan_frozen.json` |
 | `test_pay_once.py` | tests of plan parity, unique IDs, routing/spill gates, decision rules, and child hash/timing parity |
 
-    just bench-i9-pay-once 1      # draft DRY check: three short cells (one per decision), never evidence
+    just bench-i9-pay-once 1      # DRY check: three short cells (one per decision), never evidence
     python3 bench/physical_pay_once/test_pay_once.py
     python3 -I bench/physical_pay_once/pay_once.py score RUN_DIR
 
@@ -24,7 +24,7 @@ deterministically from the pinned `wd-64.json.gz` by `bench/pay_once_corpus.py`.
 
 ## Rehearse the full plan offline
 
-Use the two release children from the draft recipe's `build/` directory and the checked
+Use the two release children from the recipe's `build/` directory and the checked
 corpus cache. Choose a new output directory. From the repository root, run
 
 ```sh

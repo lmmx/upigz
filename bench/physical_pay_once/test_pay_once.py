@@ -161,7 +161,7 @@ class RoutingAndSpill(unittest.TestCase):
 
     def test_single_scope_and_spill_gate(self):
         p = self._panel("fresh_ht", "wd-64", 10, pay_once.M3A)
-        ok = {"path": "single_scope_pay_once", "members": 1, "chunks_kept": 39, "spills": 0}
+        ok = {"eff_cb": 262144, "path": "single_scope_pay_once", "members": 1, "chunks_kept": 39, "spills": 0}
         self.assertIsNone(pay_once.misrouted(p, "cand-D", ok))
         self.assertIsNone(pay_once.misrouted(p, "same-J", ok))
         for patch in ({"members": 2}, {"members": None}, {"spills": False}, {"chunks_kept": 2.5}):
@@ -176,6 +176,17 @@ class RoutingAndSpill(unittest.TestCase):
         )
         self.assertIsNone(pay_once.misrouted(p, "ctrl-D", {"path": pay_once.M3A}))
         self.assertIsNotNone(pay_once.misrouted(p, "ctrl-D", {"path": "w5_direct_1t"}))
+
+    def test_source_receipt(self):
+        p = self._panel("fresh_ht", "source", 4, pay_once.M3A)
+        rows = pay_once.score.lines(Path(ROOT) / "docs/reviews/pay-once-87acb042/source-probe.jsonl")
+        self.assertEqual(len(rows), 80)
+        self.assertEqual(sum(row["chunks_kept"] == 1 for row in rows), 15)
+        for row in rows:
+            reason = pay_once.misrouted(p, row["arm"], row)
+            self.assertEqual(reason is None, row["chunks_kept"] >= 2)
+        for cb in (None, False, 262144):
+            self.assertIsNotNone(pay_once.misrouted(p, "same-J", dict(rows[0], eff_cb=cb)))
 
     def test_multimember_routing_and_spill_gate(self):
         lead = self._panel("fresh_mm", "mm-lead2b-wd64", 4, pay_once.M3A)
@@ -228,6 +239,7 @@ class RoutingAndSpill(unittest.TestCase):
                 False,
             ),
         ):
+            rec["eff_cb"] = 524288 if p == lead else 0
             self.assertEqual(pay_once.misrouted(p, "cand-D", rec) is None, good, (p["corpus"], rec))
         self.assertIsNone(pay_once.misrouted(bgzf, "ctrl-D", {"path": pay_once.DIRECT1}))
 
@@ -414,6 +426,7 @@ class Replay(unittest.TestCase):
                     path, members, kept = pay_once.MM_EXPECT.get(
                         p["corpus"], ("single_scope_pay_once", 1, 3)
                     )
+                    row["eff_cb"] = pay_once.EFFECTIVE[p["corpus"]][p["threads"]]
                     row.update(path=path, members=members, chunks_kept=kept, spills=0)
                 rows.append(row)
         self.write("exactness.jsonl", rows)

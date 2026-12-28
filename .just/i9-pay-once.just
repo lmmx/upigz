@@ -1,6 +1,6 @@
 # Pay-once fresh-output physical qualification (research/fresh_output_pay_once/qualification/QUALIFICATION_PROTOCOL.md).
 # All 22 cells are oneshot calloc_4k (no streaming overlap with bench-i9-w6).
-# DRAFT ONLY: bench/i9-pay-once.frozen stays `status draft` until W6 readback and owner approval.
+# Only a released registration may run on the workstation.
 # A DRY value checks the recipe itself on any machine (never evidence):
 #   just bench-i9-pay-once 1
 bench-i9-pay-once DRY="":
@@ -43,7 +43,7 @@ bench-i9-pay-once DRY="":
     machinery=$(pin machinery)
     measured=(research/fresh_output_pay_once research/w5_candidate research/integration_candidate .cargo rust-toolchain.toml)
     for k in pay_once w5 w3 cargo toolchain; do [[ $(pin $k) =~ ^[0-9a-f]{40}$ ]] || fail "$frozen pins no $k"; done
-    [ -n "$dry" ] || [ "$(pin status)" = frozen ] || fail "this registration is a draft: waiting on W6 readback and owner approval"
+    [ -n "$dry" ] || [ "$(pin status)" = frozen ] || fail "this registration is a draft: waiting on release"
     [ "$(git rev-parse HEAD:research/fresh_output_pay_once)" = "$(pin pay_once)" ] || fail "HEAD's pay_once crate is not the pinned one"
     [ "$(git rev-parse HEAD:research/w5_candidate)" = "$(pin w5)" ] || fail "HEAD's W5 is not the repaired pinned one"
     [ "$(git rev-parse HEAD:research/integration_candidate)" = "$(pin w3)" ] || fail "HEAD's W3 is not the qualified pinned one"
@@ -56,12 +56,14 @@ bench-i9-pay-once DRY="":
     [ -z "$overrides" ] || fail "unset these, so the builds run the registered way: $(echo $overrides)"
     printf 'head %s\npay_once %s\nw5 %s\nw3 %s\nmachinery %s\n' "$(git rev-parse HEAD)" "$(pin pay_once)" "$(pin w5)" "$(pin w3)" "$machinery" > "$W/commits.txt"
 
+    cp "$frozen" "$W/registration.txt"
     # 2. Machine check
     for t in git python3 gzip timeout cargo objdump; do command -v "$t" >/dev/null || fail "$t is not installed"; done
     if [ -z "$dry" ]; then
       grep -q "i9-10900K" /proc/cpuinfo || fail "this is not the i9-10900K"
       [ -r /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq ] || fail "the clock can't be read here"
     fi
+    rustc -V | tee "$W/compiler.txt" | grep -q '^rustc 1\.99\.1 ' || fail "wrong Rust toolchain"
     lscpu > "$W/lscpu.txt"
     { uname -a; free -m; uptime; cat /sys/kernel/mm/transparent_hugepage/enabled; } > "$W/machine.txt"
 
@@ -72,6 +74,7 @@ bench-i9-pay-once DRY="":
 
     # 4. Parity + FAULT-1/2/3 pre-flight test gate
     prep "frozen qualification manifest verification" python3 -I research/fresh_output_pay_once/qualification/freeze_manifest.py --verify
+    prep "all eight frozen compressed and decoded corpus pins" python3 -I bench/physical_pay_once/rehearse.py --check-corpora "$C"
     prep "pay_once parity and FAULT-1/2/3 tests" env RUSTFLAGS="-C target-cpu=x86-64-v3" cargo test --release --locked --manifest-path research/fresh_output_pay_once/Cargo.toml --target-dir "$B/target-test" -- --test-threads=1
 
     # 5. One source, two layouts (D ordinary, J 32-byte branch-aligned)
