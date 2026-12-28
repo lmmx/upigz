@@ -61,6 +61,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       # the routing checks, offline
+      - name: Independent probe contract (synthetic only)
+        run: python3 -I research/perf_interface/independent_i9/test_recipe.py
       - name: Coordination
         run: |
           python3 -m unittest discover -s .github/coordination
