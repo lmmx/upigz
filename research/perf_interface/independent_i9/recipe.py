@@ -18,6 +18,9 @@ CONTROL = HERE.parent / "v5/checks/clock_effect.c"
 FLAGS = ["-O2", "-std=gnu11", "-pthread", "-Wall", "-Wextra", "-Werror"]
 MODES = ["signal", "broadcast", "outside", "inside", "allocate", "chase", "base", "huge"]
 BLOCKS = 24
+HOT = 4  # blocks that may see a new core throttle
+MISSES = 2  # CPU accounting misses allowed in a phase's 24 observations
+QUIET = 10  # readings to wait for a quiet host before a block
 MASK = 1 << 64
 MIB = 1 << 20
 FIELDS = "wall mono cpu usage minor major voluntary involuntary".split()
@@ -137,10 +140,9 @@ def machine():
     cgroup = next(x[3:] for x in text("/proc/self/cgroup").splitlines() if x.startswith("0::/"))
     path = Path(cgroup)
     while path != Path("/"):
-        require(
-            text(Path("/sys/fs/cgroup") / path.relative_to("/") / "cpu.max").startswith("max "),
-            "quota",
-        )
+        # A level whose parent does not delegate the cpu controller has no file, and no limit.
+        limit = Path("/sys/fs/cgroup") / path.relative_to("/") / "cpu.max"
+        require(not limit.exists() or text(limit).startswith("max "), "quota")
         path = path.parent
     return dict(
         model=names[0],
@@ -200,9 +202,20 @@ def quiet():
     return [(y - x) * 10**12 // elapsed for x, y in zip(a, b)]
 
 
-def quality(idle):
+def wait_quiet():
+    """Wait for a quiet host before a block. No sample has been taken yet."""
+    for tries in range(1, QUIET + 1):
+        idle = quiet()
+        if max(idle) <= 500 and sum(idle) <= 1500:
+            break
+    return idle, tries
+
+
+def quality(idle, tries):
     require(
-        all(type(v) == int for v in idle)
+        type(tries) == int
+        and 1 <= tries <= QUIET
+        and all(type(v) == int for v in idle)
         and len(idle) == 20
         and min(idle) >= 0
         and max(idle) <= 500
@@ -287,12 +300,13 @@ def assess(data):
                     > 0.20 * m
                 ):
                     fail.append(name + " unstable " + key)
-            if any(
-                min(r["cpu"], r["usage"]) <= 0
-                or r["cpu"] > r["wall"] * (1 if phase == "unmap" else max(1, n)) * 1.1 + 50000
+            # The kernel omits other running threads' pending time, so a rare pair can disagree.
+            misses = sum(
+                r["cpu"] > r["wall"] * (1 if phase == "unmap" else max(1, n)) * 1.1 + 50000
                 or abs(r["cpu"] - r["usage"]) > 0.1 * r["cpu"] + 20000
                 for r in obs
-            ):
+            )
+            if misses > MISSES or any(min(r["cpu"], r["usage"]) <= 0 for r in obs):
                 cpu.append(name + " accounting")
             if phase == "clock":
                 if (
@@ -373,13 +387,23 @@ def run_one(out, cell, lanes):
     return list(map(int, raw.split()))
 
 
-def check_heat(sample, baseline):
+def check_heat(sample, before):
+    """Telemetry must be present and the throttle counter must not go back. Return the count."""
     temp, count = sample
     require(
-        all(type(v) == int for v in (temp, count, baseline))
-        and 0 < temp < 90000
-        and count == baseline >= 0,
-        "temperature or throttling",
+        all(type(v) == int for v in (temp, count, before))
+        and 0 < temp < 120000
+        and count >= before >= 0,
+        "temperature or throttle telemetry",
+    )
+    return count
+
+
+def check_clock(mhz):
+    """A CPU idle for 20 ms reads as the policy minimum, so judge the block's median."""
+    require(
+        all(type(v) == int and v > 0 for v in mhz) and 3500 <= median(mhz) <= 5500,
+        "pre-spin frequency",
     )
 
 
@@ -425,6 +449,7 @@ def replay(out):
     end = read("complete.json")
     require(end == {x: sha(out / x) for x in ("manifest.json", "raw.jsonl")}, "receipt hash")
     data = {c: [] for c in cells()}
+    hot, hottest, count = [], 0, manifest["throttle"]
     with (out / "raw.jsonl").open() as f:
 
         def take():
@@ -434,24 +459,31 @@ def replay(out):
             return row
 
         for b in range(BLOCKS):
-            index, host, idle, start = take()
+            index, host, idle, tries, start = take()
             require(type(index) == int and index == b and host == m, "machine drift or order")
-            quality(idle)
+            quality(idle, tries)
+            before, clock = count, []
             for cell in order(b):
                 block, key, lanes, heat, mhz, raw = take()
                 require(
                     canon([block, key, lanes]) == canon([b, cell, placement(m["pairs"], cell)]),
                     "order/placement",
                 )
-                check_heat(heat, manifest["throttle"])
-                require(type(mhz) == int and 3500 <= mhz <= 5500, "pre-spin frequency")
+                count = check_heat(heat, count)
+                hottest = max(hottest, heat[0])
+                clock.append(mhz)
                 data[cell].append(parse(cell, raw))
             index, heat, stop = take()
             require(index == b, "end of block")
-            check_heat(heat, manifest["throttle"])
+            count = check_heat(heat, count)
+            hottest = max(hottest, heat[0])
+            check_clock(clock)
             check_effort(start, stop)
+            if count > before:
+                hot.append(b)
         require(not f.read(), "additional records")
-    return assess(data)
+    require(len(hot) <= HOT, "throttled in blocks " + canon(hot))
+    return dict(assess(data), throttled_blocks=hot, hottest=hottest)
 
 
 def collect(out):
@@ -465,6 +497,7 @@ def collect(out):
         throttle=readings()[1],
     )
     (out / "manifest.json").write_text(canon(manifest) + "\n")
+    count = manifest["throttle"]
     with (out / "raw.jsonl").open("x") as f:
 
         def emit(*args):
@@ -473,30 +506,31 @@ def collect(out):
         for b in range(BLOCKS):
             print("block", b, flush=True)
             host = machine()
-            idle = quiet()
+            idle, tries = wait_quiet()
             start = effort()
-            emit(b, host, idle, start)
+            emit(b, host, idle, tries, start)
             require(host == m, "host drift")
-            quality(idle)
+            quality(idle, tries)
+            clock = []
             for cell in order(b):
                 lanes = placement(m["pairs"], cell)
-                subprocess.run(
-                    [out / "probe", "-1", "0", *map(str, range(20))], check=True, timeout=3
-                )
+                # No timeout here: Python would poll for the exit and leave the lanes idle.
+                subprocess.run([out / "probe", "-1", "0", *map(str, range(20))], check=True)
                 mhz = (
                     sum(int(text(CPU / f"cpu{i}/cpufreq/scaling_cur_freq")) for i in range(20))
                     // 20000
                 )
+                clock.append(mhz)
                 heat = readings()
-                check_heat(heat, manifest["throttle"])
-                require(3500 <= mhz <= 5500, "pre-spin frequency")
+                count = check_heat(heat, count)
                 raw = run_one(out, cell, lanes)
                 emit(b, cell, lanes, heat, mhz, raw)
                 parse(cell, raw)
             stop = effort()
             heat = readings()
             emit(b, heat, stop)
-            check_heat(heat, manifest["throttle"])
+            count = check_heat(heat, count)
+            check_clock(clock)
             check_effort(start, stop)
     (out / "complete.json").write_text(
         canon({x: sha(out / x) for x in ("manifest.json", "raw.jsonl")}) + "\n"

@@ -102,13 +102,31 @@ class Contract(unittest.TestCase):
 
     def test_environment(self):
         for fn, args in [
-            (r.quality, ([0] * 19 + [510],)),
-            (r.check_heat, ([55000, 10], 9)),
+            (r.quality, ([0] * 19 + [510], 1)),
+            (r.quality, ([0] * 20, r.QUIET + 1)),
+            (r.check_heat, ([55000, 8], 9)),
+            (r.check_heat, ([0, 9], 9)),
+            (r.check_clock, ([800] * 43 + [4900] * 42,)),
+            (r.check_clock, ([4900] * 84 + [0],)),
             (r.validate_host, ({**HOST, "pairs": [[0, 1]] * 10},)),
             (r.check_effort, ([0] * 3, [100, 800, 100])),
         ]:
             with self.assertRaises(ValueError):
                 fn(*args)
+        self.assertEqual(r.check_heat([95000, 10], 9), 10)
+        r.check_clock([1210] * 40 + [4900] * 45)
+
+    def test_accounting_misses(self):
+        data = {c: [r.parse(c, sample(c)) for b in range(r.BLOCKS)] for c in r.cells()}
+        rows = data["base", 1, 4, "spread"]
+        for i in range(r.MISSES + 1):
+            self.assertTrue(r.assess(data)["valid"])
+            rows[i]["first"]["usage"] *= 2
+        self.assertEqual(r.assess(data)["cpu_failures"], ["base/1/4/spread/first accounting"])
+        rows[r.MISSES]["first"]["usage"] = 1000000
+        self.assertTrue(r.assess(data)["valid"])
+        rows[5]["first"]["usage"] = 0
+        self.assertFalse(r.assess(data)["valid"])
 
     def test_replay(self):
         with tempfile.TemporaryDirectory() as d:
@@ -124,7 +142,7 @@ class Contract(unittest.TestCase):
             (out / "manifest.json").write_text(r.canon(meta) + "\n")
             lines = []
             for b in range(r.BLOCKS):
-                lines.append([b, HOST, [0] * 20, [0] * 3])
+                lines.append([b, HOST, [0] * 20, 1, [0] * 3])
                 for c in r.order(b):
                     lines.append([b, c, r.placement(HOST["pairs"], c), [50000, 0], 4900, sample(c)])
                 lines.append([b, [55000, 0], [100, 500, 450]])
@@ -137,6 +155,25 @@ class Contract(unittest.TestCase):
 
             write(lines)
             self.assertTrue(r.replay(out)["valid"])
+            # A throttle in HOT blocks is reported. One more refuses the run.
+            for hot in (r.HOT, r.HOT + 1):
+                rows = []
+                for row in lines:
+                    row = list(row)
+                    if len(row) == 3:
+                        row[1] = [55000, min(row[0] + 1, hot)]
+                    elif len(row) == 6:
+                        row[3] = [91000, min(row[0], hot)]
+                    rows.append(row)
+                write(rows)
+                if hot == r.HOT:
+                    got = r.replay(out)
+                    self.assertTrue(got["valid"])
+                    self.assertEqual(got["throttled_blocks"], list(range(hot)))
+                    self.assertEqual(got["hottest"], 91000)
+                else:
+                    with self.assertRaises(ValueError):
+                        r.replay(out)
             for broken in [lines[:-1], lines + [lines[-1]], lines[:1] + lines[2:3] + lines[2:]]:
                 write(broken)
                 with self.assertRaises(ValueError):
