@@ -15,4 +15,5 @@
 # recipe                       branch                    what it measures
 bench-i9-race                master                    upigz vs rapidgzip 0.16.2 (4/8/10/20 threads) and igzip, single-member Wikidata; docs/journal/2026-11-22-i9-race-registration.md
 bench-i9-m3a                 claude/project-thread-olvtd4 expect=2h  the repaired M3a against M3a: the repairs' cost in the same chunks, and 256 KiB against 1 MiB streaming chunks at 10 and 20 threads, one attempt (#34); docs/journal/2026-12-27-i9-m3a-repaired-registration.md
+bench-i9-pay-once            review/pay-once-qualification expect=1h20m  fresh-output pay-once against W3's M3a and repaired W5: high-thread, two-thread and multi-member, API and drop-inclusive time apart, one attempt (#37); docs/journal/2026-12-28-i9-pay-once-registration.md on that branch
 bench-i9-independent         claude/project-thread-th8fdr expect=10m  decoder-free calibration: wake-ups, shared state, cache and SMT, first touch and unmap, one attempt (#38, corrected in #39); research/perf_interface/independent_i9/README.md on that branch
