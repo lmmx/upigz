@@ -7,7 +7,7 @@ hide:
 
 # History
 
-<div id="bench-history" data-src="../../assets/bench-history.json">
+<div id="bench-history" data-src="../../assets/bench-history.json" markdown>
 Loading the benchmark history…
 </div>
 

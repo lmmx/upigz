@@ -100,6 +100,11 @@ def select_radio(hero, group, label):
 def check_history(browser, base_url, output, layout, theme):
     context, page, errors = make_context(browser, layout, theme)
     page.goto(base_url + "benchmarks/history/", wait_until="networkidle")
+    # At localhost / an extra ../ resolves to the same URL. On Pages it escapes
+    # the repository (or PR preview) prefix and the chart gets a 404.
+    expect(page.locator("#bench-history")).to_have_attribute(
+        "data-src", "../../assets/bench-history.json"
+    )
     hero = page.locator("#bench-hero")
     expect(hero).to_be_visible()
     data = page.evaluate(
