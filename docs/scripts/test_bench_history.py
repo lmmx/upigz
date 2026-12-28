@@ -105,7 +105,7 @@ class TestBenchHistory(unittest.TestCase):
 
         iq = data["i9_qualification"]
         self.assertEqual(iq["status"], "verified")
-        self.assertEqual(len(iq["runs"]), 1)
+        self.assertEqual(len(iq["runs"]), 3)
         self.assertEqual(iq["runs"][0]["id"], "i9-qual-overnight/20261227T013206Z")
         self.assertEqual(
             [(a["id"], a["outcome"]) for a in iq["attempts"]],
@@ -113,6 +113,8 @@ class TestBenchHistory(unittest.TestCase):
                 ("i9-race/20261122T160855Z", "REFUSED"),
                 ("i9-qual/20261227T002842Z", "INVALID"),
                 ("i9-qual-overnight/20261227T013206Z", "VALID_PASS"),
+                ("i9-physical/20261227T055836Z", "VALID"),
+                ("i9-w6/20261227T123656Z", "VALID"),
             ],
         )
         self.assertEqual(
@@ -128,9 +130,17 @@ class TestBenchHistory(unittest.TestCase):
             iq["attempts"][2]["sha256"],
             "4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907",
         )
-        phys_track = next(t for t in iq["tracks"] if t["id"] == "i9_physical")
-        self.assertIn("running", phys_track["status"].lower())
-        self.assertIn("not a result", phys_track["status"].lower())
+        self.assertEqual(iq["latest"], "i9-w6/20261227T123656Z")
+        self.assertEqual(list(iq["runs"][1]["decisions"].values()), ["PASS"] * 5)
+        self.assertEqual(
+            iq["runs"][2]["decisions"],
+            {
+                "stream stream": "LOSS",
+                "single stream": "LOSS",
+                "guard oneshot": "LOSS",
+                "stored oneshot": "INVALID",
+            },
+        )
 
         # Verify PR #16 and #21 exact paired log ratios
         by_pr = {link["pr"]: i for i, link in enumerate(data["links"])}
@@ -229,6 +239,68 @@ class TestBenchHistory(unittest.TestCase):
                         checked += 1
         self.assertEqual(checked, 80)
 
+    def test_two_layout_receipts(self):
+        import io
+        import subprocess
+        import tarfile
+
+        iq = bench_history.i9_qualification()
+        for run in iq["runs"][1:]:
+            raw = subprocess.check_output(
+                ["git", "show", "origin/evidence:" + run["bundle_path"]], cwd=ROOT
+            )
+            with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
+                folder = run["id"].split("/")[1] + "/run/"
+                report = json.load(tar.extractfile(folder + "report.json"))
+                plan = json.load(tar.extractfile(folder + "plan.json"))
+            cells = report["cells"]
+            self.assertEqual(run["outcome"], report["outcome"])
+            self.assertEqual(len(cells), 80 if run["pr"] == 30 else 116)
+            invalid = {i for i, c in enumerate(cells) if c.get("route") == "stored"}
+            self.assertEqual(invalid, set(run["invalid_cell_indices"]))
+            seen = []
+            for track in run["tracks"]:
+                for corpus, work in track["workloads"].items():
+                    for s in work["series"]:
+                        side = "cand" if s["role"] == "candidate" else "ctrl"
+                        for p in s["points"]:
+                            t = p["requested_threads"]
+                            pair = work["comparisons"][s["backing"]][str(t)]
+                            i = pair["index"]
+                            c = cells[i]
+                            seen.append((i, side))
+                            self.assertEqual(c["corpus"], corpus)
+                            self.assertEqual(c["threads"], t)
+                            self.assertEqual(c["metric"], track["timing"])
+                            self.assertEqual(c["mode"] == "stream", track["id"] == "stream")
+                            self.assertEqual(pair["ratio"], c["ab"]["pooled"])
+                            self.assertEqual(p["gbps"], c["gb_s"][side])
+                            size = plan["corpora"][corpus]["raw_bytes"]
+                            self.assertAlmostEqual(
+                                p["gbps"], size / 1e6 / c["spread"][side]["mean"], places=12
+                            )
+                            if run["pr"] == 33:
+                                self.assertEqual(p["spec"], c[side])
+                            elif c["mode"] == "oneshot":
+                                self.assertEqual(s["backing"], c["how"])
+            self.assertCountEqual(
+                seen,
+                [
+                    (i, side)
+                    for i in range(len(cells))
+                    if i not in invalid
+                    for side in ("cand", "ctrl")
+                ],
+            )
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp, run["bundle_path"])
+                path.parent.mkdir()
+                path.write_bytes(raw)
+                for sidecar in (None, "malformed", "0" * 64):
+                    if sidecar:
+                        Path(str(path) + ".sha256").write_text(sidecar)
+                    self.assertFalse(bench_history.i9_qualification(None, Path(tmp))["runs"])
+
     def test_tampered_sha256_sidecar_rejected(self):
         import subprocess
 
@@ -290,8 +362,9 @@ class TestBenchHistory(unittest.TestCase):
             ]:
                 (td / name).write_text(json.dumps(obj))
             iq = bench_history.i9_qualification(evidence_ref=None, evidence_store=td)
-            self.assertEqual(iq["status"], "verified")
-            self.assertEqual([r["id"] for r in iq["runs"]], ["i9-qual-test"])
+            # Even a self-declared valid JSON file is not a verified receipt.
+            self.assertEqual(iq["status"], "pending")
+            self.assertEqual(iq["runs"], [])
 
 
 if __name__ == "__main__":

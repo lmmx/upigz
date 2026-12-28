@@ -303,52 +303,6 @@ REFUSED_I9_ATTEMPT = {
     "registration_url": f"{REPO}/blob/master/docs/journal/2026-11-22-i9-race-registration.md",
 }
 
-I9_TRACKS = [
-    {
-        "id": "i9_race",
-        "name": "i9 race (single-member Wikidata 1.34 GB)",
-        "status": "registered, first attempt REFUSED at build",
-        "output_mode": "streaming (zcat to /dev/null, CRC-32 + ISIZE checked)",
-        "builds": ["safe (decided)", "unchecked (reported only)"],
-        "threads": [4, 8, 10, 20],
-        "registration_url": f"{REPO}/blob/master/docs/journal/2026-11-22-i9-race-registration.md",
-    },
-    {
-        "id": "i9_qual_overnight",
-        "name": "Overnight i9 qualification (#24, single layout)",
-        "status": "completed VALID_PASS (8/48 variable; screen stays INVALID)",
-        "output_mode": (
-            "Track B streaming (call_ms) separate from Track A fresh output "
-            "(call_ms & drop_inc_ms across calloc_4k / madv_hugepage)"
-        ),
-        "builds": ["safe (#![forbid(unsafe_code)]), one binary / shared process"],
-        "threads": [1, 4, 10, 20],
-        "registration_url": (
-            f"{REPO}/blob/1813c282e3ef6024529561edcab508c4bd121704/"
-            "docs/journal/2026-12-27-i9-qual-overnight-registration.md"
-        ),
-        "journal_url": f"{REPO}/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md",
-    },
-    {
-        "id": "i9_physical",
-        "name": "Physical i9 qualification by mibz2's method (#30)",
-        "status": "running on i9 (not a result)",
-        "output_mode": (
-            "fresh process per sample, two code layouts, balanced cycles; "
-            "streaming (call_ms) separate from one-shot fresh (api & drop_inc)"
-        ),
-        "builds": ["safe (#![forbid(unsafe_code)]), ordinary + 32B-aligned layouts"],
-        "threads": [1, 4, 10, 20],
-        "registration_url": (
-            f"{REPO}/blob/93cec9df852d993d9d2fed4f11ed6aa7dd4ab34f/"
-            "docs/journal/2026-12-27-i9-physical-registration.md"
-        ),
-        "started_utc": "2026-12-27T05:58:36Z",
-        "head": "93cec9df852d993d9d2fed4f11ed6aa7dd4ab34f",
-        "note": "11,256 rounds, 67,536 timed processes (~5.2 hours); no data yet.",
-    },
-]
-
 EXCLUDED_KINDS = {"model_forecast", "cost_model", "dry_run", "cloud_dry_run", "estimate"}
 
 I9_ARM_META = [
@@ -666,6 +620,7 @@ def _build_overnight_i9_run(
     attempt = {
         "id": stem,
         "recipe": _recipe_name(stem),
+        "pr": 24,
         "date": date_str,
         "head": commits.get("head"),
         "candidate": commits.get("candidate"),
@@ -689,6 +644,7 @@ def _build_overnight_i9_run(
     run = {
         "id": stem,
         "recipe": _recipe_name(stem),
+        "pr": 24,
         "date": date_str,
         "host_class": "physical_i9",
         "valid": True,
@@ -752,17 +708,172 @@ def _build_overnight_i9_run(
     return attempt, run if is_verified_physical_i9_run(run) else None
 
 
+# Frozen outer digests in the two result journals. The sidecar alone cannot establish
+# which machine or registration produced an arbitrary plan/report pair.
+PHYSICAL_RECEIPTS = {
+    "i9-physical/20261227T055836Z": (
+        30,
+        "93cec9df852d993d9d2fed4f11ed6aa7dd4ab34f",
+        "e6d4211c82f41ce98888ceb7feb024452567195262de4670c747b8ff332007fb",
+    ),
+    "i9-w6/20261227T123656Z": (
+        33,
+        "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64",
+        "52b59060e9989c3eb4ac5747ab5f97d6e01711209a6a87be4dc8366f8fa52e5d",
+    ),
+}
+
+
+def _physical_run(tf, stem, date, commits, digest, evidence_commit):
+    """Read the two-layout scorer's cells. Keep each paired experiment independent."""
+    pr, head, pinned = PHYSICAL_RECEIPTS[stem]
+    prefix, timestamp = stem.split("/")
+    if digest != pinned or commits.get("head") != head:
+        return None, None
+
+    def read(path):
+        return tf.extractfile(f"{timestamp}/{path}").read()
+
+    if b"i9-10900K" not in read("lscpu.txt"):
+        return None, None
+    for line in read("run/SHA256SUMS").decode().splitlines():
+        checksum, path = line.split()
+        if hashlib.sha256(read("run/" + path.removeprefix("./"))).hexdigest() != checksum:
+            return None, None
+    plan = json.loads(read("run/plan.json"))
+    report = json.loads(read("run/report.json"))
+    outcome = report["outcome"]
+    if not outcome.startswith("VALID:") or any(
+        read(path).decode().strip() != outcome for path in ("outcome.txt", "run/outcome.txt")
+    ):
+        return None, None
+
+    decisions = {
+        key: value["verdict"]
+        for key, value in (report.get("decisions") or report["verdicts_if_valid"]).items()
+    }
+    attempt = {
+        "id": stem,
+        "recipe": _recipe_name(stem),
+        "date": date,
+        "pr": pr,
+        "head": head,
+        "candidate": commits.get("w6") or commits["candidate"],
+        "evidence_commit": evidence_commit,
+        "sha256": digest,
+        "outcome": "VALID",
+        "reason": outcome.removeprefix("VALID: "),
+        "bundle_url": f"{REPO}/tree/{evidence_commit or 'evidence'}/{prefix}",
+        "registration_url": f"{REPO}/blob/{head}/{plan['registration']}",
+        "journal_url": f"{REPO}/blob/master/docs/journal/2026-12-27-{prefix}-result.md",
+    }
+    tracks = {}
+    for tid, label, mode, _, _ in I9_TRACK_SPECS:
+        tracks[tid] = {
+            "id": tid,
+            "label": label.replace("call_ms", "api_ms"),
+            "raw_track": mode,
+            "timing": "drop_inc" if tid == "fresh_drop" else "api",
+            "workloads": {},
+        }
+    invalid = []
+    controls = {"w3_m3a_lin_composed": "M3a", "w5_highthread": "W5", "w5_direct_1t": "W5 1T"}
+    for index, c in enumerate(report["cells"]):
+        corpus, threads = c["corpus"], c["threads"]
+        meta = plan["corpora"][corpus]
+        stream = c["mode"] == "stream"
+        track = tracks[
+            "stream" if stream else "fresh_call" if c["metric"] == "api" else "fresh_drop"
+        ]
+        if pr == 33:
+            key = f"{c['route']} {c['mode']}"
+            if decisions[key] == "INVALID":
+                invalid.append(index)
+                continue
+            cand, ctrl = "W6", controls[c["ctrl"].split(":")[0]]
+            chunk = int(c["cand"].split(":")[2])
+            pairing = f"{c['route']} · vs {ctrl} · {chunk} KiB"
+            if not stream:
+                pairing += f" · {c['how']}"
+        else:
+            key = "stream api" if stream else f"oneshot {c['how']} {c['metric']}"
+            cand, ctrl = "M3a", "M0"
+            pairing = "stream_bounded" if stream else c["how"]
+        workload = track["workloads"].setdefault(
+            corpus,
+            {
+                **meta,
+                "series": [],
+                "comparisons": {},
+                "backings": [],
+            },
+        )
+        if pairing not in workload["backings"]:
+            workload["backings"].append(pairing)
+        comparison = workload["comparisons"].setdefault(pairing, {})
+        comparison[str(threads)] = {
+            "index": index,
+            "decision": key,
+            "verdict": decisions[key],
+            "how": c["how"],
+            "ratio": c["ab"]["pooled"],
+            "aa": c["aa"]["pooled"],
+            "aa_pass": c["aa_pass"],
+        }
+        for side, arm, role in (("cand", cand, "candidate"), ("ctrl", ctrl, "control")):
+            series = next(
+                (s for s in workload["series"] if s["backing"] == pairing and s["role"] == role),
+                None,
+            )
+            if series is None:
+                series = {
+                    "arm": arm,
+                    "label": arm,
+                    "role": role,
+                    "backing": pairing,
+                    "timing": track["timing"],
+                    "points": [],
+                }
+                workload["series"].append(series)
+            spread = c["spread"][side]
+            series["points"].append(
+                {
+                    "requested_threads": threads,
+                    "gbps": c["gb_s"][side],
+                    "spec": c.get(side, arm),
+                    "mean_ms": spread["mean"],
+                    "n": spread["n"],
+                    "p50_ms": spread["p50"],
+                    "p95_ms": spread["p95"],
+                    "variable": side == "cand" and c["variable"],
+                }
+            )
+    return attempt, {
+        **attempt,
+        "valid": True,
+        "host_class": "physical_i9",
+        "kind": "qualification",
+        "bundle_sha256": digest,
+        "bundle_path": f"{stem}.tar.gz",
+        "verdict": "VALID",
+        "outcome": outcome,
+        "decisions": decisions,
+        "invalid_cell_indices": invalid,
+        "layout_scope": "Fresh process per sample, ordinary and aligned layouts",
+        "tracks": list(tracks.values()),
+    }
+
+
 def _parse_evidence_tarball(
     raw: bytes,
     archive_path: str,
     *,
-    sha256: str | None = None,
     evidence_commit: str | None = None,
     expected_sha256: str | None = None,
 ) -> tuple[dict | None, dict | None]:
     """Extract an attempt record or a verified physical i9 run summary from a bundle tarball."""
-    actual_sha = sha256 or hashlib.sha256(raw).hexdigest()
-    if expected_sha256 and actual_sha.lower() != expected_sha256.lower():
+    actual_sha = hashlib.sha256(raw).hexdigest()
+    if not expected_sha256 or actual_sha.lower() != expected_sha256.lower():
         return None, None
 
     attempt = None
@@ -797,7 +908,10 @@ def _parse_evidence_tarball(
             bundle_url = f"{REPO}/tree/{evidence_commit or 'evidence'}/{prefix}"
             reg_url = _registration_url(stem, commits.get("head"))
 
-            if outcome.startswith("REFUSED") or outcome.startswith("INVALID"):
+            if stem in PHYSICAL_RECEIPTS:
+                return _physical_run(tf, stem, date_str, commits, actual_sha, evidence_commit)
+
+            if outcome.startswith(("REFUSED", "INVALID", "FAILED")):
                 kind = outcome.split(":", 1)[0].strip()
                 reason = outcome.split(":", 1)[1].strip() if ":" in outcome else outcome
                 if "isa-l/igzip_lib.h" in console:
@@ -835,14 +949,16 @@ def _parse_evidence_tarball(
                     "sha256": actual_sha,
                     "outcome": kind,
                     "reason": reason,
-                    "timed_rounds": 0,
+                    "timed_rounds": 0 if kind == "REFUSED" else None,
                     "bundle_url": bundle_url,
                     "registration_url": reg_url,
                 }
                 return attempt, None
 
             if (
-                outcome.startswith("VALID:")
+                stem == "i9-qual-overnight/20261227T013206Z"
+                and actual_sha == "4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907"
+                and outcome.startswith("VALID:")
                 and "report.json" in names
                 and "summary_stream.json" in names
                 and "summary_fresh.json" in names
@@ -858,14 +974,7 @@ def _parse_evidence_tarball(
                     evidence_commit=evidence_commit,
                 )
 
-            for fname in ("summary.json", "result.json", "i9_summary.json"):
-                txt = read_text(fname)
-                if txt:
-                    parsed = json.loads(txt)
-                    if is_verified_physical_i9_run(parsed):
-                        run = parsed
-                        break
-    except (tarfile.TarError, json.JSONDecodeError, OSError):
+    except (tarfile.TarError, json.JSONDecodeError, OSError, EOFError):
         return None, None
     return attempt, run
 
@@ -877,22 +986,16 @@ def i9_qualification(
     attempts = []
     runs = []
     paths = _list_evidence_paths(evidence_store, evidence_ref)
-    path_set = set(paths)
     for path in paths:
         if path.endswith(".tar.gz"):
             raw = _read_bytes(evidence_store, evidence_ref, path)
             if raw is None:
                 continue
-            expected_sha = None
-            sidecar_path = f"{path}.sha256"
-            if sidecar_path in path_set:
-                sb = _read_bytes(evidence_store, evidence_ref, sidecar_path)
-                toks = (
-                    sb.decode("utf-8", errors="replace").strip().split() if sb is not None else []
-                )
-                if not toks or not re.fullmatch(r"[0-9a-fA-F]{64}", toks[0]):
-                    continue
-                expected_sha = toks[0]
+            sidecar = _read_bytes(evidence_store, evidence_ref, f"{path}.sha256")
+            tokens = sidecar.decode("utf-8", errors="replace").split() if sidecar else []
+            if len(tokens) != 2 or tokens[1] != Path(path).name:
+                continue
+            expected_sha = tokens[0]
             ev_commit = None if evidence_store is not None else _evidence_commit(evidence_ref, path)
             attempt, run = _parse_evidence_tarball(
                 raw,
@@ -904,29 +1007,30 @@ def i9_qualification(
                 attempts.append(attempt)
             if run:
                 runs.append(run)
-        elif path.endswith(".json"):
-            raw = _read_bytes(evidence_store, evidence_ref, path)
-            if raw is None:
-                continue
-            try:
-                parsed = json.loads(raw.decode("utf-8"))
-            except (UnicodeDecodeError, json.JSONDecodeError):
-                continue
-            if is_verified_physical_i9_run(parsed):
-                runs.append(parsed)
 
     def _attempt_sort_key(a: dict) -> tuple[str, str]:
         m = re.search(r"(\d{8}T\d{6}Z)", a.get("id", ""))
         return (m.group(1) if m else a.get("date", ""), a.get("id", ""))
 
     attempts.sort(key=_attempt_sort_key)
+    runs.sort(key=_attempt_sort_key)
     if not attempts and not paths:
         attempts.append(dict(REFUSED_I9_ATTEMPT))
     return {
         "status": "verified" if runs else "pending",
         "machine": "Intel Core i9-10900K (10 physical cores / 20 threads, dual-channel DDR4)",
         "attempts": attempts,
-        "tracks": list(I9_TRACKS),
+        "latest": runs[-1]["id"] if runs else None,
+        "pending": []
+        if any(p.startswith("i9-m3a/") for p in paths)
+        else [
+            {
+                "id": "bench-i9-m3a (#34)",
+                "outcome": "RUNNING",
+                "reason": "Started 2026-12-28 08:37 UTC at d669270d. Awaiting a receipt.",
+                "url": f"{REPO}/pull/2#issuecomment-8144485805",
+            }
+        ],
         "runs": runs,
     }
 

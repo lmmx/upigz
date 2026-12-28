@@ -7,62 +7,32 @@ hide:
 
 # History
 
-How upigz's safe default build changes commit by commit on `master`, measured on GitHub Actions
-runners (`.github/workflows/bench.yml`,
-[`bench/ci_bench.py`](https://github.com/lmmx/upigz/blob/master/bench/ci_bench.py)), with a
-separate view for verified physical i9-10900K qualification runs. Interaction patterns follow
-lmmx/mibz2's History UX redesign, adapted strictly to upigz's own data and evidence boundaries.
-
-<div id="bench-history" data-src="../../assets/bench-history.json" markdown>
+<div id="bench-history" data-src="../../assets/bench-history.json">
 Loading the benchmark history…
 </div>
 
-## What each view shows
+## Reading the physical results
 
-- **Chained CI changes** (default): each merged pull request's paired benchmark (its head against
-  its base, both safe default builds, 10 shuffled rounds on one GitHub runner,
-  [`bench/links.py`](https://github.com/lmmx/upigz/blob/master/bench/links.py)). The top panel
-  multiplies those paired changes over time (relative `%`, or anchored to one runner model's
-  newest master record in `Absolute` mode); the bottom panel shows each merge's own paired change
-  and 95% interval. Merges that left the decoder unchanged are hollow A/A pairs and add nothing.
-  Merges before PR benchmarking existed are backfilled against their first parent.
-- **Absolute by runner**: master's recorded MB/s, CPU seconds, wall seconds and peak RSS. GitHub's
-  runners vary in CPU model, so each runner model is plotted on its own axis — never joined or
-  mixed with another runner model, another
-  [bench meaning major](https://github.com/lmmx/upigz/blob/master/bench/CHANGELOG.md), or
-  another corpus SHA-256.
-- **Physical i9 qualification**: accepts only SHA-256-verified, valid runs executed on the
-  physical i9-10900K workstation, keeping **streaming (`call_ms`)**, **fresh output (`call_ms`)**,
-  and **fresh output (`drop_inc_ms`)** strictly separated. Preserves every returned outcome
-  (`REFUSED`, `INVALID`, `VALID_PASS`). GitHub CI runners, the 4-vCPU cloud research VM, cloud VM
-  dry runs, and W3/W5 cost-model forecasts are never mixed into this view or treated as results.
+The chart opens on the latest verified i9-10900K qualification. Select a run, timing
+boundary and corpus, then compare arms or isolate a thread count. Tap a point or focus it
+with Tab for its measured throughput. Select an arm in the legend to pin it.
 
-## Workload, builds, and timing boundaries
-
-- **Workload.** One gzip member: the first 256 MiB of the dated Wikidata JSON dump of
-  16 November 2026 (`wd-256.json.gz`), whole lines, compressed with `gzip -6 -n` (40 MB,
-  decoded SHA-256 `5de4eebf4865…`). Every arm's output is checked against that SHA-256 before
-  timing.
-- **Build.** CI benchmarks build `cargo build --release` — the **safe default build**, without
-  `--features unchecked`.
-- **Requested vs active workers, and streaming vs fresh output.** At 2 and 4 requested threads,
-  `upigz zcat` runs `par::stream` with `T` worker threads plus 1 coordinator/writer thread
-  (`cap = T + 2` chunks in flight, compressed file read upfront, CRC-32 and ISIZE checked). At
-  1 requested thread, merges `#10`–`#20` ran `par::stream` (~132 MB peak RSS on EPYC 9V74);
-  PR `#21` (`2913d1e`) switched 1-thread `zcat` to a fresh whole-output buffer
-  (`fast::Decoder::run::<u8>` into `vec![0; want_len + 128 KiB]`, ~553 MB peak RSS on
-  EPYC 7763, `-15.4%` wall time and `+318%` peak RSS in that paired link).
-- **Notable safe-build change.** PR `#16` (`37713bd`) moved the `unchecked` kernel to parity with
-  libdeflate on the research host, but regressed the **safe default CI build** on `wd-256` by
-  about `+4.5%` wall at 1 thread and `+6.2%` wall at 4 threads in the backfilled paired links.
-- **No release scaling curves.** upigz is `0.0.0` (`publish = false`) with no release tags, so
-  this page omits release-over-release scaling curves rather than inventing them.
+- **Streaming** times the call with reused scratch. **Fresh call** includes allocating the
+  output. **Fresh + drop** also includes releasing it. Throughput is decoded GB/s, higher
+  is faster. The table gives the paired candidate/control **time** ratio and its 95% interval.
+  Below 1 favours the candidate.
+- Each comparison keeps its own control, chunk size and allocation method. W6 timings against
+  different controls come from separate trials. The single-thread control stays at 1T across
+  the candidate's thread counts. No missing point is estimated.
+- **VALID** describes the run. A measured loss can be valid. Refused builds, invalid
+  decisions and runs awaiting receipts contribute no plotted measurements. Open the
+  workstation log under the chart for attempts and digests.
 
 ## Physical i9 qualification status
 
 The i9-10900K workstation (10 physical cores / 20 threads, dual-channel DDR4) decides rankings
 and defaults under [the research charter](https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/README.md).
-Every returned attempt is preserved with its exact receipt on
+The early attempts are recorded on
 [`evidence`](https://github.com/lmmx/upigz/tree/evidence):
 
 | attempt | date | outcome | evidence commit | bundle SHA-256 | summary |
@@ -89,12 +59,58 @@ outside load 0.22 mean / 0.41 max):
   `source 4T` and `wd-256 20T`. M1 (not part of the rule) is faster than M3a on streaming
   `wd-64` at 10T/20T and fresh `madv_hugepage` `wd-256` at 10T/20T, and ties on streaming `wd-256`
   at 20T (`6.28` vs `6.29` GB/s).
-- **Stronger `#30` qualification is running (not a result):** `bench-i9-physical`
-  ([PR #30](https://github.com/lmmx/upigz/pull/30),
-  [registration](https://github.com/lmmx/upigz/blob/93cec9df852d993d9d2fed4f11ed6aa7dd4ab34f/docs/journal/2026-12-27-i9-physical-registration.md))
-  started on the i9 at `2026-12-27T05:58:36Z` at commit `93cec9df` (fresh process per sample,
-  two code layouts, balanced cycles, 11,256 rounds / 67,536 timed processes, ~5.2 hours). No
-  data exists for `#30` yet.
+
+### Two-layout qualifications
+
+Each sample ran in a fresh process. The charts use the scorer's pooled measurements
+from the ordinary and 32-byte-aligned layouts. The build verifies each archive against
+its SHA-256 sidecar and the digest in the result journal, then checks the run manifest.
+
+- [**#30 · M3a**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-physical-result.md)
+  passed all five timing tests in two layouts. It accepts some invalid codes and is slow on
+  many small members. Both issues limit adoption.
+- [**#33 · W6**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-w6-result.md)
+  returned a valid run. Streaming, single and guard lost. The stored-block decision was invalid
+  because an A/A interval exceeded the noise limit. Nothing qualified for adoption.
+
+## CI history
+
+CI measures the safe default build on GitHub Actions. Chaining assumes each paired
+relative change carries across runners. A missing decoder link starts a new segment.
+
+- **Chained CI changes**: each merged pull request's paired benchmark (its head against
+  its base, both safe default builds, 10 shuffled rounds on one GitHub runner,
+  [`bench/links.py`](https://github.com/lmmx/upigz/blob/master/bench/links.py)). The top panel
+  multiplies those paired changes over time (relative `%`, or anchored to one runner model's
+  newest master record in `Absolute` mode); the bottom panel shows each merge's own paired change
+  and 95% interval. Merges that left the decoder unchanged are hollow A/A pairs and add nothing.
+  Merges before PR benchmarking existed are backfilled against their first parent.
+- **Absolute by runner**: master's recorded MB/s, CPU seconds, wall seconds and peak RSS. GitHub's
+  runners vary in CPU model, so each runner model is plotted on its own axis — never joined or
+  mixed with another runner model, another
+  [bench meaning major](https://github.com/lmmx/upigz/blob/master/bench/CHANGELOG.md), or
+  another corpus SHA-256.
+
+### CI workload, builds, and timing boundaries
+
+- **Workload.** One gzip member: the first 256 MiB of the dated Wikidata JSON dump of
+  16 November 2026 (`wd-256.json.gz`), whole lines, compressed with `gzip -6 -n` (40 MB,
+  decoded SHA-256 `5de4eebf4865…`). Every arm's output is checked against that SHA-256 before
+  timing.
+- **Build.** CI benchmarks build `cargo build --release` — the **safe default build**, without
+  `--features unchecked`.
+- **Requested vs active workers, and streaming vs fresh output.** At 2 and 4 requested threads,
+  `upigz zcat` runs `par::stream` with `T` worker threads plus 1 coordinator/writer thread
+  (`cap = T + 2` chunks in flight, compressed file read upfront, CRC-32 and ISIZE checked). At
+  1 requested thread, merges `#10`–`#20` ran `par::stream` (~132 MB peak RSS on EPYC 9V74);
+  PR `#21` (`2913d1e`) switched 1-thread `zcat` to a fresh whole-output buffer
+  (`fast::Decoder::run::<u8>` into `vec![0; want_len + 128 KiB]`, ~553 MB peak RSS on
+  EPYC 7763, `-15.4%` wall time and `+318%` peak RSS in that paired link).
+- **Notable safe-build change.** PR `#16` (`37713bd`) moved the `unchecked` kernel to parity with
+  libdeflate on the research host, but regressed the **safe default CI build** on `wd-256` by
+  about `+4.5%` wall at 1 thread and `+6.2%` wall at 4 threads in the backfilled paired links.
+- **No release scaling curves.** upigz is `0.0.0` (`publish = false`) with no release tags, so
+  this page omits release-over-release scaling curves rather than inventing them.
 
 Analytical W3/W5 cost-model forecasts and cloud VM dry runs prepared on `research/*` branches are
 planning and harness-verification artifacts, not benchmark results.
