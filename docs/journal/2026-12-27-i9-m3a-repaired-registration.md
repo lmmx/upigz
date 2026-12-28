@@ -1,7 +1,9 @@
 # The repaired M3a on the i9 (registration, 2026-12-27)
 
-**DRAFT until `bench/i9-m3a.frozen` says `status frozen`.** The recipe refuses to run for evidence before that.
-It is not frozen, tagged or queued, and won't be until Louis approves the run.
+**Frozen for review before any qualification data. Dispatch is on hold.** This pins what one attempt
+would decide. Release requires Louis's explicit approval of both the attempt and the proposed 3% exception
+below, independent review of this exact head under RULES C6, a clean dry run and green checks.
+Follow PROTOCOL §9 only after release. A freeze grants no workstation permission.
 
 - **Candidate:** `m3a_repaired` (`research/m3a_repaired`, all repairs on).
 - **Control:** M3a as #30 qualified it (`research/integration_candidate`), unchanged.
@@ -90,9 +92,22 @@ wd-64 and wd-256. Two builds of nearly the same source differ there by 2%.
 5. **Reported, not judged:** peak memory (named beside a PASS or WIKIDATA ONLY over 1.10), variability, clock and
    temperature. Every process's times are kept, for the call, the release and each streaming call.
 
-**The 3% margin departs from the policy,** whose §2.2 allows a primary corpus no loss beyond noise. That rule is for
-changes made for speed, and these repairs are needed for correctness. It is for this registration alone. Approving
-this run approves it. By the third review's simulation:
+### Proposed exception for correctness repairs only
+
+The same-chunk `guard` is a non-inferiority test of elapsed time (repaired / qualified).
+A PASS bounds the cost of the repairs. It requires no gain and confers no speed claim.
+For each primary cell use the pooled 95% interval. An upper endpoint of exactly 1.03 passes
+that cell. A lower endpoint of exactly 1.03 with a higher upper endpoint is inconclusive.
+A secondary point estimate of exactly 1.05 is allowed. LOSS takes precedence over STOP
+across cells and both fresh metrics, subject to validity. Both guards must pass to recommend
+replacement without escalation. Correct bytes, rejection of malformed inputs and safety remain mandatory.
+
+This proposed exception to PERFORMANCE-POLICY §2 applies only to these guards in this registration.
+Neither a chunk gain nor an earlier qualification can offset a guard failure. The separate chunk
+decisions retain the primary gain and no-loss requirements. A PASS there measures the combined
+change against qualified M3a and cannot establish the isolated effect of chunk size.
+
+By the third review's simulation:
 
 | true cost everywhere | no margin: LOSS, fresh / streaming | with it: PASS at the planned spread | with it: PASS at #30's spread |
 |---|---|---|---|

@@ -1,5 +1,5 @@
 {
- "question": "On the i9-10900K with unrestricted threads, is the repaired M3a faster streaming in 256 KiB chunks than the qualified M3a in 1 MiB, and in the same chunks is it no slower?",
+ "question": "On the i9-10900K with unrestricted threads, is the repaired M3a faster streaming in 256 KiB chunks than the qualified M3a in 1 MiB, and in the same chunks do the repairs meet the proposed 3% non-inferiority gate?",
  "registration": "docs/journal/2026-12-27-i9-m3a-repaired-registration.md",
  "seed": 20261229,
  "rounds_per_batch": 24,
