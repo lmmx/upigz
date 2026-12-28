@@ -115,6 +115,28 @@ class Rule(unittest.TestCase):
         c = {"route": "guard", "primary": True, "corpus": "wd-64", "threads": 4, "ab": {"D": [1.01, 0.96, 1.06], "J": [1.01, 0.96, 1.06], "pooled": [1.01, 0.96, 1.06]}}
         self.assertEqual(m3a.versus([c], m3a.M3A)["verdict"], "STOP")
 
+    def test_guard_endpoints_and_no_speed_credit(self):
+        def cell(primary, interval, ordinary=None):
+            return {
+                "route": "guard",
+                "primary": primary,
+                "corpus": "wd-64" if primary else "binary",
+                "threads": 10,
+                "ab": {"D": ordinary or interval, "J": interval, "pooled": interval},
+            }
+
+        def guard(*cells):
+            return m3a.versus(cells, m3a.M3A)["verdict"]
+
+        within = cell(True, [1.02, 1.01, 1.03])
+        uncertain = cell(True, [1.04, 1.03, 1.05])
+        self.assertEqual(guard(within, cell(False, [1.05, 1.04, 1.06])), "PASS")
+        self.assertEqual(guard(uncertain), "STOP")
+        self.assertEqual(guard(within, cell(True, [1.04, 1.0301, 1.05])), "LOSS")
+        self.assertEqual(guard(uncertain, cell(False, [1, 0.99, 1.01], [1.051, 1, 1.10])), "LOSS")
+        v = verdicts(result(lambda p: 1.02 if p["route"] == "guard" else 1.0))
+        self.assertEqual(v, {**dict.fromkeys(CHUNKS, "STOP"), FRESH: "PASS", STREAM: "PASS"})
+
     def test_a_noisy_decision_voids_itself_only(self):
         noisy = lambda p, a: 0.3 if (p["route"], p["mode"]) == ("guard", "oneshot") else 0.004  # noqa: E731
         self.assertEqual(verdicts(result(at("chunk", "heldout-docs", 1.0), sd=noisy)), {**dict.fromkeys(CHUNKS, "PASS"), FRESH: "INVALID", STREAM: "PASS"})

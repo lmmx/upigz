@@ -1,7 +1,9 @@
 # The repaired M3a on the i9 (registration, 2026-12-27)
 
-**DRAFT until `bench/i9-m3a.frozen` says `status frozen`.** The recipe refuses to run for evidence before that.
-It is not frozen, tagged or queued, and won't be until Louis approves the run.
+**Frozen for review before any qualification data. Dispatch is on hold.** This pins what one attempt
+would decide. Release requires Louis's explicit approval of both the attempt and the proposed 3% exception
+below, independent review of this exact head under RULES C6, a clean dry run and green checks.
+Follow PROTOCOL §9 only after release. A freeze grants no workstation permission.
 
 - **Candidate:** `m3a_repaired` (`research/m3a_repaired`, all repairs on).
 - **Control:** M3a as #30 qualified it (`research/integration_candidate`), unchanged.
@@ -21,8 +23,8 @@ So no cell has a stored-block or many-member file, and W5 and W6 are not control
 
 ## The questions
 
-1. **`chunk10`, `chunk20`:** at that many threads, should streaming use 256 KiB chunks in place of 1 MiB, for files of
-   6 MiB compressed or more?
+1. **`chunk10`, `chunk20`:** at that many threads, should streaming use 256 KiB chunks in place of 1 MiB, for a single
+   member of 6 MiB compressed or more?
 2. **`guard`, fresh and streaming:** in the chunks M3a was qualified with, do the repairs cost more than a small margin
    on ordinary files?
 
@@ -34,8 +36,10 @@ So no cell has a stored-block or many-member file, and W5 and W6 are not control
 
 - **Chunks in `guard`** are those of #30: 1 MiB, 256 KiB for `binary`, 64 KiB for `source`; 1 MiB for `heldout-docs`.
 - **`source-32` and `binary-32`** (6.6 and 14.7 MB compressed) stand for source and binary archives in `chunk`. #30's own
-  are 0.4 and 4.9 MB. The smaller of the two sets the 6 MiB floor, so each of the policy's kinds that a new chunk
-  would change has a cell. All are `gzip -6`: other levels are not measured. They are W5's pinned corpora. Both can only stop a PASS.
+  are 0.4 and 4.9 MB. The smaller of the two sets the 6 MiB floor, so each of the policy's single-member kinds
+  that a new chunk would change has a cell. All are `gzip -6`: other levels are not measured. They are W5's pinned corpora. Both can only stop a PASS.
+- **Files of several members keep 1 MiB, unmeasured.** On the VM `binary` as 1 MiB members took 20 to 33% more time in 256
+  KiB, and wd-64 so cut 2 to 4% more.
 - **Smaller files are left at 1 MiB, unmeasured.** On the VM 256 KiB took 27% less time on 16 MiB of Wikidata, and 40 to 60%
   more on `source`.
 - **There is no `chunk` decision at 4 threads.** Streaming keeps 1 MiB there. W6's figures below predict a LOSS, by a
@@ -88,9 +92,22 @@ wd-64 and wd-256. Two builds of nearly the same source differ there by 2%.
 5. **Reported, not judged:** peak memory (named beside a PASS or WIKIDATA ONLY over 1.10), variability, clock and
    temperature. Every process's times are kept, for the call, the release and each streaming call.
 
-**The 3% margin departs from the policy,** whose §2.2 allows a primary corpus no loss beyond noise. That rule is for
-changes made for speed, and these repairs are needed for correctness. It is for this registration alone. Approving
-this run approves it. By the third review's simulation:
+### Proposed exception for correctness repairs only
+
+The same-chunk `guard` is a non-inferiority test of elapsed time (repaired / qualified).
+A PASS bounds the cost of the repairs. It requires no gain and confers no speed claim.
+For each primary cell use the pooled 95% interval. An upper endpoint of exactly 1.03 passes
+that cell. A lower endpoint of exactly 1.03 with a higher upper endpoint is inconclusive.
+A secondary point estimate of exactly 1.05 is allowed. LOSS takes precedence over STOP
+across cells and both fresh metrics, subject to validity. Both guards must pass to recommend
+replacement without escalation. Correct bytes, rejection of malformed inputs and safety remain mandatory.
+
+This proposed exception to PERFORMANCE-POLICY §2 applies only to these guards in this registration.
+Neither a chunk gain nor an earlier qualification can offset a guard failure. The separate chunk
+decisions retain the primary gain and no-loss requirements. A PASS there measures the combined
+change against qualified M3a and cannot establish the isolated effect of chunk size.
+
+By the third review's simulation:
 
 | true cost everywhere | no margin: LOSS, fresh / streaming | with it: PASS at the planned spread | with it: PASS at #30's spread |
 |---|---|---|---|
@@ -110,15 +127,16 @@ outcome below has an action.
 |---|---|---|
 | `guard`, both | PASS | the repaired M3a replaces M3a as the decoder proposed for adoption |
 | | LOSS or STOP | the repairs are still needed, as M3a can't be adopted without them. The cost, cell by cell, goes to Louis, who weighs it |
-| `chunk10`, `chunk20` | PASS | streaming uses 256 KiB from that many threads, for files of 6 MiB compressed or more |
+| `chunk10`, `chunk20` | PASS | streaming uses 256 KiB from that many threads, for a single member of 6 MiB compressed or more |
 | | WIKIDATA ONLY | the default stays 1 MiB there. 256 KiB is documented as the setting for large JSON, and choosing by the file's own compression becomes the next question |
 | | LOSS or STOP | streaming stays at 1 MiB there |
 | any | INVALID | never re-run unchanged |
 
-- **If they differ:** `chunk10` alone sets 256 KiB for 10 to 19 threads, and `chunk20` alone for 20 or more. Under 10, and for
-  smaller files, streaming keeps 1 MiB.
-- **What `guard` covers in streaming** is Wikidata and `heldout-docs` in 1 MiB, and `binary` in 256 KiB. `source`,
-  `source-32`, `binary` and `binary-32` in 1 MiB, and at 4 threads every file but Wikidata, rest on the crate's instruction counts and tests.
+- **If they differ:** `chunk10` alone sets 256 KiB for 10 to 19 threads, and `chunk20` alone for 20 or more. Under 10, for
+  smaller files and for files of several members, streaming keeps 1 MiB.
+- **What `guard` covers in streaming** is Wikidata and `heldout-docs` in 1 MiB, and `binary` in 256 KiB. The rest is not
+  timed in the same chunks: `source` and `binary` in 1 MiB, and at 4 threads `heldout-docs` too, rest on the crate's
+  instruction counts, and `source-32` and `binary-32` on their chunks being M3a's.
 - **Adoption itself** is a separate change to `src/`, which this run does not make.
 
 ## Budget

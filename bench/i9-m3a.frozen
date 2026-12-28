@@ -4,9 +4,9 @@
 # ce34024c93dd55e741837eebf7268f596785c3df's tree; cargo, toolchain: .cargo and rust-toolchain.toml at
 # the same commit as w3.
 # machinery: what bench/i9-m3a-digest.sh prints for the recipe, machinery, plan and registration.
-status draft
+status frozen
 repaired f5514a396b074a06e1acfd4d7acbabce458b1f3e
 w3 8214dcd680ab678a146ca40c05cb01e6cdfd2cc3
 cargo 1854a3f087a94d3d653b4b6e5c832e899b262079
 toolchain 2531363066597da03db142233145f41d1ce1d143
-machinery 7a4341cd54082c29b4e727f0e879164a89089564389d99a5b4161d9dbea0fd58
+machinery 6dd72e54d4580a7ba871e2f866abb959eb2affe1612332812393485123018908
