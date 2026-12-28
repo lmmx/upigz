@@ -32,6 +32,7 @@ bench-i9-independent DRY="":
     }
     trap finish EXIT
     echo "$rev" > "$dir/commit.txt"
+    echo "head $rev" > "$dir/commits.txt"
     I9_ATTEMPT="$rev" timeout -k 10 1200 python3 -I "$d/recipe.py" collect "$dir"
     python3 -I "$d/recipe.py" check "$dir"
     outcome="VALID probe calibration only"

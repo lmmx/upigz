@@ -55,7 +55,8 @@ New probes pin each worker. CP50 restricts the process to its lane set.
   each with 4,096 or 65,536 dependent multiplies. Compare signal with
   broadcast at one ready job per burst. Count actual condition returns.
   The single-waiter signal supplies the baseline. Each burst ends when
-  all jobs have completed and everyone waits again.
+  all jobs have completed and no worker holds one. After a broadcast, a
+  woken worker may still be returning to its wait.
 * **Shared state.** Issue a team-sized burst to 1, 4, 10 or 20 workers.
   Claim and publish under one mutex. Drain only the ready ordered prefix.
   Move identical 32 KiB history staging and copying from outside the mutex
@@ -95,10 +96,12 @@ order. Report the median and third through tenth order statistics of the
 
 * Require the full 10900K, ten sibling pairs, unlimited cgroup quota,
   4 KiB pages, madvise THP, intel_pstate powersave, balance_performance
-  and turbo. Refuse missing telemetry, any new core throttle, package
-  temperature at least 90 °C or post-spin mean frequency outside
-  3.5–5.5 GHz. Over two quiet seconds require at most 1.5 busy CPUs and
-  at most half of each CPU. Block-wide busy time less self and child CPU
+  and turbo. A cgroup level without `cpu.max` sets no quota. Refuse
+  missing telemetry, a new core throttle in more than 4 of the 24 blocks,
+  or a block whose median post-spin mean frequency is outside 3.5–5.5 GHz.
+  Report the throttled blocks and highest package temperature. Before each
+  block wait for two quiet seconds with at most 1.5 busy CPUs and at most
+  half of each CPU, refusing after ten readings. Block-wide busy time less self and child CPU
   must lie within −0.5 to +1.5 CPUs including accounting tolerance.
 * Refuse incomplete or extra rows, major faults in new measurements,
   arithmetic or placement failures, mixed backing and invalid fault counts.
@@ -111,12 +114,35 @@ order. Report the median and third through tenth order statistics of the
   order-pair half median differences each at most 20% of the median.
   The median paired exit/plain ratio must lie in [0.85, 1.15] separately
   for elapsed and CPU at each control size and placement.
-* Require positive CPU and getrusage, agreement within 10% plus 20 µs,
-  CPU within 110% of elapsed times available lanes plus 50 µs (one lane
-  for unmap). Median control CPU divided by summed busy-loop walls must
+* Require positive CPU and getrusage in every observation. In at least 22
+  of each phase's 24, require agreement within 10% plus 20 µs, and CPU
+  within 110% of elapsed times available lanes plus 50 µs (one lane for
+  unmap). Median control CPU divided by summed busy-loop walls must
   lie in [0.85, 1.5], upper bound 2 for short controls including thread
   creation. Report wall and CPU failures separately. Any failure withholds
   all calibration. No outlier removal, imputation, silent fallback or retry.
+
+### Correction before any data
+
+Independent review held `70cf69750288989fb187d9bbeb4266da6b9839df`. Four
+rules would probably have spent the attempt for reasons unrelated to the
+data. The cells, order, probe, stability gates and contrasts are unchanged.
+
+* **Frequency** was judged on every reading. In `i9-physical` and `i9-w6`,
+  529 of 138,816 readings of the same mean after the same spin were below
+  3.5 GHz, because a CPU idle for 20 ms reads as the policy minimum. Every
+  disjoint run of 2,040 had one. Every disjoint run of 85 had a median of
+  4,900 MHz. The pre-spin now blocks on exit instead of polling.
+* **Throttling** was refused at one event. Both of those runs were accepted
+  with about 20 batches in which the counter rose, never more than 4 in any
+  24 in a row. The separate 90 °C limit is gone: the counter records the
+  slowdown itself.
+* **`cpu.max`** is absent where the parent does not delegate the controller.
+* **CPU accounting** was refused at one disagreement in 24. Linux leaves out
+  the pending time of other running threads.
+
+The quiet check now waits, as the earlier runner did, before a block has
+any samples.
 
 Keep CP11's mixed grid, v5 studies, CP56 observations, #34 and pay-once
 qualification entirely outside this input space. No second cache, wake,
