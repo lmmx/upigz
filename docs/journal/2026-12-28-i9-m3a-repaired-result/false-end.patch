@@ -1,0 +1,65 @@
+--- a/research/m3a_repaired/src/fresh.rs
++++ b/research/m3a_repaired/src/fresh.rs
+@@ -60,17 +60,24 @@
+     let mut one = None;
+     let stats = members(padded, len, threads, chunk, repairs, |s, carry, stats| {
+         stretch(
+-            padded, s, threads, repairs, &mut one, &mut out, carry, stats,
++            padded, len, s, threads, repairs, &mut one, &mut out, carry, stats,
+         )
+     })?;
+     Ok((out, stats))
+ }
+ 
++/// Is the member's end at bit `at` followed by its trailer, then by the file's end or another header?
++fn member_ends(padded: &[u8], len: usize, at: u64) -> bool {
++    let next = at.div_ceil(8) as usize + 8;
++    next == len || (next < len && padded[next..].starts_with(&[0x1f, 0x8b, 8]))
++}
++
+ /// Pass 1 over the chunks from `first` on. With `to_end`, it takes no more of them once one has come to
+ /// the end of a member: those after it are most likely another member's.
+ #[allow(clippy::too_many_arguments)]
+ fn pass1(
+     padded: &[u8],
++    len: usize,
+     s: &[u64],
+     first: usize,
+     threads: usize,
+@@ -80,7 +87,10 @@
+     results: &mut [Option<Result<Chunk, Err>>],
+ ) {
+     let n = results.len();
+-    let ends = |c: &Result<Chunk, Err>| to_end && c.as_ref().is_ok_and(|c| c.tok.finished);
++    // (a false start can seem to end a member too, but no trailer and header, or end of file, follow it)
++    let ends = |c: &Result<Chunk, Err>| {
++        to_end && c.as_ref().is_ok_and(|c| c.tok.finished && member_ends(padded, len, c.tok.end_bitpos))
++    };
+     if threads == 1 || n - first == 1 {
+         let p = one.get_or_insert_with(|| Pass1::new(repairs.strict_codes));
+         for k in first..n {
+@@ -117,6 +127,7 @@
+ #[allow(clippy::too_many_arguments)]
+ fn stretch(
+     padded: &[u8],
++    len: usize,
+     s: &[u64],
+     threads: usize,
+     repairs: Repairs,
+@@ -130,6 +141,7 @@
+     let mut results: Vec<Option<Result<Chunk, Err>>> = (0..n).map(|_| None).collect();
+     pass1(
+         padded,
++        len,
+         s,
+         0,
+         threads,
+@@ -148,7 +160,7 @@
+     loop {
+         if results[k].is_none() {
+             // (the member didn't end where it seemed to)
+-            pass1(padded, s, k, threads, repairs, false, one, &mut results);
++            pass1(padded, len, s, k, threads, repairs, false, one, &mut results);
+         }
+         let mut cur = results[k]
+             .take()
