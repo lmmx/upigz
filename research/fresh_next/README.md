@@ -105,3 +105,47 @@ are in meta.json order (distance bits, length bits), leaving the remaining
 bits for literal count with all ones reserved for an escape. The estimate
 uses three bytes plus a further four on escape. The last column instead
 assumes saving one byte on each zero-literal command with no overhead.
+
+## Selected N26 source
+
+Use a clean checkout of the research branch with the candidate Rust sources
+at a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb. The historical directory
+`data/final` belongs to N16. The selected build and the following complete
+screen are in `data/successor`. Use an empty output path.
+
+    cargo build --locked --release
+    cargo test --locked --release
+    cargo test --locked --lib --test held --test parity --test wrap
+    python3 screen.py /tmp/selected next,po,control 15
+    python3 summary.py /tmp/selected
+    CUTS=160,192,256,512 python3 work.py /tmp/selected/cuts next,po wd8 wd-64 wd-256 binary heldout-docs
+    python3 whole.py /tmp/selected/whole
+    python3 whole.py /tmp/selected/repeat-1
+    python3 whole.py /tmp/selected/repeat-2
+    python3 differential.py /tmp/selected/differential 1024 /tmp/selected/meta.json
+    python3 selected.py /tmp/selected
+
+Run the large wrap test separately as above. From the retained evidence,
+`python3 selected.py | diff - data/successor/summary.txt` and
+`python3 comparisons.py | diff - data/successor/comparisons.json` verify
+the structural summary and the individual comparison records. Each profile
+checks every simulated, traced, native and exact invocation against its
+route signature when available. PO profiles whose front or chunk count
+changed are excluded. W3 only exposes its requested descriptor. No hash,
+reference load, output walk or file write is inside a local measured lifetime.
+
+The scope of a cut changed in N22. The original worker materializes a
+separate symbolic window, while the successor keeps its ring until
+commit. The exact invocation checks the live suffix against plaintext
+at every boundary. The measured build ends with a retained builder and
+tokens. The full invocation also resolves, replays, combines checksums
+and releases all storage. Both verify identical token volume, length and
+cut count. Do not subtract one process total from another to price a stage.
+
+For adjacent builds `python3 paired.py /tmp/paired old=/path/to/old new=/path/to/new`
+checks both first, then runs ten balanced pairs per target and transfer
+cell. Save each binary before changing the source. The arm in both
+executables is called next, with the separate build key and SHA-256
+identifying the implementation. Run `python3 paired.py data/reserve/pairs`
+to re-read N26. Absolute binary hashes can depend on checkout and build
+environment. Each comparison records its own pins.

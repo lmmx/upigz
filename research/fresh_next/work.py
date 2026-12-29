@@ -1,6 +1,8 @@
 """Cachegrind whole process, including setup, construction, all frees. No output hash."""
 
-from screen import *
+from screen import root, plan, sha
+from pathlib import Path
+import gzip, json, os, subprocess, sys, tempfile
 import concurrent.futures as futures
 
 

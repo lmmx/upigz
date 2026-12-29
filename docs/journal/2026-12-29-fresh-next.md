@@ -310,3 +310,26 @@ savings from this step. Excess faults within 0.6%, median CPU within
 3.1%, full Ir differences at most 102 instructions per process.
 Select for lower retained capacity. Next recheck the full candidate,
 large deterministic cuts, transfer and all controls.
+
+### N27 — selected a6a0cd4 on the complete screen
+
+data/successor pins this checkout's executables. Keep all 60 exact rows,
+900 separate decode/release records, 45 allocation probes, 80 matched
+cut profiles and 69 whole-process profiles with their traces. The native
+screen ran separately. Only counts and route diagnostics from the later
+concurrent profiling and parity jobs are usable. Do not time them. Both
+debug and release suites pass. A further 2,304 valid and 512 damaged
+calls pass (1,024 streams, 3,968 members). The real 4 GiB + 123 byte
+test passes with 361/345 spill segments at 10/20T.
+
+Across four large Wikidata targets, matched constructors use about
+12.6% fewer instructions than the PO kernel. Full cuts save 9.0–9.1%.
+Native excess faults decrease 32.6–58.7% vs PO. PO whole profiles are
+excluded for front drift. Compared separately with W3 1 MiB the three
+profile medians use 10.9–14.1% fewer instructions and 52–56% fewer
+write references. Against the quarter controls the reductions are
+15.3–17.5% and 57–58%. W3 exposes no split telemetry. Branch misses
+increase vs 1 MiB. VM CPU and wall are mixed, both 20T wall cases
+worse, with no physical speed verdict. The heldout-docs instruction
+ranges overlap, and its CPU is higher than W3. selected.py and
+comparisons.py reproduce these tables with controls kept separate.

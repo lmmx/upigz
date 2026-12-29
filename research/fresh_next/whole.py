@@ -1,6 +1,6 @@
 """Whole-process attribution on registered sizes. The VM is not an i9."""
 
-import concurrent.futures, gzip, json, os, subprocess, sys, tempfile
+import concurrent.futures, gzip, json, subprocess, sys, tempfile
 from pathlib import Path
 from screen import root, cases, plan, exe, sha
 

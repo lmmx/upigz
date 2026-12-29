@@ -1,6 +1,6 @@
 """Replay structural results. No use of interrupted physical samples."""
 
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 from statistics import median
 import json

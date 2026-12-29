@@ -124,12 +124,10 @@ def packet(i):
     return b"".join(m[0] for m in members), b"".join(m[1] for m in members), count
 
 
-def run(directory, count=512):
+def run(directory, count=512, source="data/final/meta.json"):
     directory.mkdir()
     binary = sha(BINARY.read_bytes())
-    check(
-        binary == json.loads(Path("data/final/meta.json").read_bytes())["binary"], "candidate hash"
-    )
+    check(binary == json.loads(Path(source).read_bytes())["binary"], "candidate hash")
     meta = dict(
         binary=binary,
         python=platform.python_version(),
@@ -238,4 +236,4 @@ def run(directory, count=512):
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]), *map(int, sys.argv[2:]))
+    run(Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 512, *sys.argv[3:])
