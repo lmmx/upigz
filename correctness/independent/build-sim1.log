@@ -1,0 +1,7 @@
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling adler2 v2.0.1
+   Compiling miniz_oxide v0.9.1
+   Compiling upigz_integration_candidate v0.1.0 (/workspace/scratch/independent-decoder/selected-build/5769a8e35c-sim1/research/integration_candidate)
+   Compiling upigz_m3a_repaired v0.1.0 (/workspace/scratch/independent-decoder/selected-build/5769a8e35c-sim1/research/m3a_repaired)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 35s

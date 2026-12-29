@@ -1,0 +1,2 @@
+    Checking upigz_m3a_repaired v0.1.0 (/workspace/upigz/research/m3a_repaired)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s

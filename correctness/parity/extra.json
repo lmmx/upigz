@@ -1,0 +1,36 @@
+{
+ "heldout-elf-l9": {
+  "file": "heldout-elf-l9.tar.gz",
+  "gz_sha256": "b6e7527ada0ffec9c0b436fb45a444a83971334da3b2e604aaa04b5a80793ac5",
+  "gz_bytes": 8625627,
+  "raw_bytes": 25538560,
+  "raw_sha256": "05ee8d520b8ab63549ccadd0761d7f4b80c97946d01f9ea817b952a3e763cc59",
+  "hash": "5453330686076259"
+ },
+ "heldout-logs-l1": {
+  "file": "heldout-logs-l1.tar.gz",
+  "gz_sha256": "ae6118c9d1aaf1c3a04291f6125c361f456e506aab85ebb423ec6457f08a64f0",
+  "gz_bytes": 8390491,
+  "raw_bytes": 33554432,
+  "raw_sha256": "1e958f678d6cdcd1ee780351bec3aaa9c89af962a994a4f02458b6270fbed885",
+  "hash": "7bf8572b99120434"
+ },
+ "heldout-stored": {
+  "file": "heldout-stored.gz",
+  "gz_sha256": "506a305276532e8b453a630cf744afcdf72ffb9b1705ac11589847c975b47e71",
+  "gz_bytes": 4194652,
+  "raw_bytes": 4194304,
+  "raw_sha256": "84905207df40dfdf63d542f62e51744c911193dc514574dc35b980d0b19c7e77",
+  "hash": "69b42c779236495c"
+ },
+ "small": {
+  "file": "small.gz",
+  "gz_sha256": "381d3b913ad3a23c2662a2dbfcaab60521497d5bb600379bc6b6860509f50c0e",
+  "raw_sha256": "f01838cbc75502c032a68d12c433b813bb9572a06b3508ba12bf10026e014ed3",
+  "raw_bytes": 67098931,
+  "hash": "38d6689956c661e8",
+  "chunk_kib": 0,
+  "primary": true,
+  "gz_bytes": 10780945
+ }
+}

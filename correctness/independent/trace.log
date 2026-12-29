@@ -1,0 +1,14 @@
+evidence ba38b38902175a75f7e347606219ddc44a14a2bc
+inputs.json 9bcee9bfd37085b0f914498c82606670ccc461e7345cb34738139ca1d37a3db2
+cand b6ef9ff42fe2456abc32b31414916062788bc654 tree 3c491320c635de48344a5c9f92d43fd18ec8db01 harness f670f0dd90e3783769370ff62633bfa768f96cf4
+events.jsonl 34c692f7ca2bec7eca5319b545cd32eec6bd05d711425dcedfbd4c242d975ac1
+file threads overlap tokens extensions replays errors calls
+binary 10 True 19 0 19 0 10
+binary 20 True 19 0 19 0 10
+heldout-docs 10 True 17 3 14 1 10
+heldout-docs 20 True 17 3 14 1 10
+source 20 False 5 0 5 0 1
+source 20 True 5 0 5 0 9
+wd-256 10 True 39 0 39 0 10
+wd-64 20 True 10 0 10 0 10
+overlap 69 of 70

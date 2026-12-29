@@ -1,0 +1,18 @@
+seed 1901 cases 400 wide True denied False zlib 1.3.2
+spawn=true
+noise (1, 1, 10, 5, 5)
+prefix (1, 1, 10, 5, 5)
+chain (1, 1, 10, 5, 5)
+malformed (1, 1, 10, 5, 5)
+scale 1024 (1, 1, 14, 7, 7)
+scale 16384 (1, 1, 14, 7, 7)
+scale 32768 (1, 1, 14, 7, 7)
+wide 262144 (1, 1, 19, 16, 3)
+wide 1048576 (1, 1, 19, 16, 3)
+focused exact (2, 2, 23, 13, 6)
+focused resume (2, 2, 23, 7, 12)
+focused finish (2, 2, 21, 7, 11)
+stream exact=637 rejected=1115 no_worker=0 sink_error=36 sink_panic=36
+counts Counter({('mutate', False): 800, ('false-concat', True): 96, ('false-nohorizon', True): 64, ('false-crc', False): 64, ('false-size', False): 64, ('flags', True): 64, ('cut', False): 54, ('false-noise', True): 40, ('false-prefix', True): 40, ('false-chain', True): 40, ('false-malformed', True): 40, ('sink-reuse', True): 36, ('bad-fhcrc', False): 32, ('stored-split', True): 24, ('consecutive-damage', False): 20, ('uneven', True): 20, ('trailing', False): 18, ('focused-exact', True): 16, ('focused-resume', True): 16, ('focused-bad-worker', False): 16, ('focused-bad-chain', False): 16, ('focused-finish', True): 16, ('false-scale', True): 15, ('backref', True): 15, ('backref-concat', True): 15, ('padding', True): 10, ('uneven-invalid', False): 8, ('wide', True): 6, ('replay-distance', False): 5, ('replay-late', False): 5, ('padding', False): 5, ('tiny-chain', True): 5, ('consecutive-noise', True): 5, ('consecutive-prefix', True): 5, ('consecutive-error', True): 5, ('consecutive-next', True): 5, ('consecutive-real-damage', False): 5, ('consecutive-distance', True): 5, ('empty-chunks', True): 4, ('tiny-zero', True): 3, ('empty-input', False): 3, ('finite-stop', True): 3, ('no-horizon-noise', True): 2, ('none-stored-noise', True): 2, ('no-horizon-prefix', True): 2, ('none-stored-prefix', True): 2, ('no-horizon-error', True): 2, ('none-stored-error', True): 2, ('no-horizon-next', True): 2, ('none-stored-next', True): 2, ('no-horizon-distance', True): 2, ('none-stored-distance', True): 2, ('empty-sequence', True): 2, ('multi-stretch', True): 2})
+rejects Counter({'error CRC-32 mismatch': 686, 'error input overrun': 156, 'error ISIZE mismatch': 82, 'error truncated gzip trailer': 54, 'error invalid block type': 39, 'error FHCRC mismatch': 32, 'error truncated gzip header': 14, 'error distance too far back': 10, 'error over-subscribed code': 10, 'error stored length mismatch': 10, 'error input missing padding': 5, 'error truncated FEXTRA length': 4, 'error incomplete code': 4, 'error code lengths overflow': 4, 'error empty gzip input': 3, 'error no end-of-block code': 2})
+final done 1752 valid 637

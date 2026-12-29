@@ -26,3 +26,5 @@ Use (cd NAME && sha256sum -c ../NAME.sha256) to verify. To reproduce a summary f
 - [r9b](r9b) at [b6ef9ff42fe2456abc32b31414916062788bc654](https://github.com/lmmx/upigz/commit/b6ef9ff42fe2456abc32b31414916062788bc654) [checksums](r9b.sha256).
 
 - [pretest](pretest) First selection checks on 5769a8e, including the extra test-only lint. Twenty exploratory layouts checked. [Checksums](pretest.sha256).
+
+- [correctness](correctness) Selected d7a5afc release, checked and reference decodes, including the [independent decoder review](correctness/independent/SELECTED.md). [Checksums](correctness.sha256).

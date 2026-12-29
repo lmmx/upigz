@@ -1,0 +1,28 @@
+d7a5afcce620a784a946c14179aed18adc0e7c2d
+6eb2fae867d988a789d8b24e1c513c0de40215a6
+c600d131c4ad12ec85a5d9c7c858bc4aa054c2e0
+3394148c887b77b1ac2059da1c86943342d0fca7
+diff --git a/research/m3a_repaired/src/fresh.rs b/research/m3a_repaired/src/fresh.rs
+index df75ddc..b0a12a2 100644
+--- a/research/m3a_repaired/src/fresh.rs
++++ b/research/m3a_repaired/src/fresh.rs
+@@ -560,7 +560,9 @@ mod tests {
+                 assert_eq!(carry.finished, end == body_end);
+                 assert_eq!(carry.at, blocks as u64 * 192 * 8);
+                 let want: Vec<_> = raw[..blocks * 192]
+-                    .chunks_exact(192)
++                    .as_chunks::<192>()
++                    .0
++                    .iter()
+                     .flat_map(|b| b[5..].iter().copied())
+                     .collect();
+                 assert_eq!(out, want);
+80613ac9f7126b21036f9f51da1bf5a5d3c18d4138596f77eea8e40932fb7f0c  research/m3a_repaired/Cargo.lock
+a925e861f3b533552ae18cacd21c12e2d36d7ae59201996162da4641c1fc2764  research/m3a_repaired/Cargo.toml
+4f397014c9409bb94a21bf707a4f9383bf8a69882cbf3026e3db5d283c67b23b  research/m3a_repaired/src/finder.rs
+51d305470833263fbb12ad6bf3c28ef920166200cc7b7ad60a389fdaae29ea7c  research/m3a_repaired/src/fresh.rs
+e542f990a7b3add8131e0c485d186ba96ce741a3b2ef371fb845d84d74d5eb8e  research/m3a_repaired/src/lib.rs
+fd0594ac43755124368de9aec3cd4aa45c97cec232336e9a57b7fefcbfbcfe03  research/m3a_repaired/src/screen.rs
+c055a4efad38b289e5ee512b2a41eccef611e0aa51872f08378cb987dde7ad15  research/m3a_repaired/src/stream.rs
+c74e710292e23bfa9df260b7c1a7eff49276beb9c069ba1737d0831b7a700848  research/m3a_repaired/src/tables.rs
+fe84b03cc070484d4966135c3873485596ce1777a758c67a8fb7f3b56ad25f9e  research/m3a_repaired/src/tokens.rs

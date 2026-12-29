@@ -1,0 +1,99 @@
+   Compiling upigz v0.0.0 (/workspace/upigz)
+warning: field `blocks` is never read
+   --> src/fast.rs:526:9
+    |
+522 | pub struct Out {
+    |            --- field in this struct
+...
+526 |     pub blocks: usize,   // blocks decoded
+    |         ^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `complete` is never used
+   --> src/fast_base.rs:411:4
+    |
+411 | fn complete(lens: &[u8]) -> bool {
+    |    ^^^^^^^^
+
+warning: associated items `at` and `bitpos` are never used
+   --> src/fast_base.rs:449:8
+    |
+448 | impl Bits<'_> {
+    | ------------- associated items in this implementation
+449 |     fn at(inp: &[u8], bitpos: u64) -> Result<Bits<'_>, Err> {
+    |        ^^
+...
+490 |     fn bitpos(&self) -> u64 {
+    |        ^^^^^^
+
+warning: constant `SLACK` is never used
+   --> src/fast_base.rs:518:11
+    |
+518 | pub const SLACK: usize = 16;
+    |           ^^^^^
+
+warning: field `0` is never read
+   --> src/fast_base.rs:523:10
+    |
+523 |     Full(usize), // (growable output only) stopped at a symbol boundary for more room
+    |     ---- ^^^^^
+    |     |
+    |     field in this variant
+    |
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+    |
+523 -     Full(usize), // (growable output only) stopped at a symbol boundary for more room
+523 +     Full(()), // (growable output only) stopped at a symbol boundary for more room
+    |
+
+warning: struct `Out` is never constructed
+   --> src/fast_base.rs:527:12
+    |
+527 | pub struct Out {
+    |            ^^^
+
+warning: methods `run`, `header_ok`, and `dynamic_header_strict` are never used
+   --> src/fast_base.rs:573:12
+    |
+534 | impl Decoder {
+    | ------------ methods in this implementation
+...
+573 |     pub fn run<T: Sym>(
+    |            ^^^
+...
+633 |     pub fn header_ok(&mut self, inp: &[u8], bitpos: u64) -> bool {
+    |            ^^^^^^^^^
+...
+779 |     fn dynamic_header_strict(&mut self, b: &mut Bits<'_>) -> Result<(), Err> {
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `reset` is never used
+   --> src/inflate.rs:230:12
+    |
+210 | impl<'a> Stream<'a> {
+    | ------------------- method in this implementation
+...
+230 |     pub fn reset(&mut self, inp: &'a [u8], start: usize, out: &'a mut [u8]) {
+    |            ^^^^^
+
+warning: field `finder_misses` is never read
+  --> src/par.rs:76:9
+   |
+74 | pub struct Stats {
+   |            ----- field in this struct
+75 |     pub chunks: usize,
+76 |     pub finder_misses: usize,
+   |         ^^^^^^^^^^^^^
+
+warning: field `end_bitpos` is never read
+  --> src/spec.rs:82:9
+   |
+79 | pub struct Run {
+   |            --- field in this struct
+...
+82 |     pub end_bitpos: u64,
+   |         ^^^^^^^^^^
+
+warning: `upigz` (bin "upigz") generated 10 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 23.64s

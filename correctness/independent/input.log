@@ -1,0 +1,26 @@
+5769a8e35cadcc5eee1715bab49f313480c7db84
+2d2f0f8ebddd61e04f3c3731a92749fab7087809
+3c491320c635de48344a5c9f92d43fd18ec8db01
+3394148c887b77b1ac2059da1c86943342d0fca7
+[build]
+# The i9-10900K target: AVX2 + BMI2, no AVX-512
+rustflags = ["-C", "target-cpu=x86-64-v3"]
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+cargo 1.99.1 (5f94df478 2026-08-27)
+Python 3.12.14
+zlib 1.3.2
+80613ac9f7126b21036f9f51da1bf5a5d3c18d4138596f77eea8e40932fb7f0c  research/m3a_repaired/Cargo.lock
+a925e861f3b533552ae18cacd21c12e2d36d7ae59201996162da4641c1fc2764  research/m3a_repaired/Cargo.toml
+4f397014c9409bb94a21bf707a4f9383bf8a69882cbf3026e3db5d283c67b23b  research/m3a_repaired/src/finder.rs
+cce2d768c1a45ae31fa9d41143fa983248ddd9767174657e179f67c700cf1256  research/m3a_repaired/src/fresh.rs
+e542f990a7b3add8131e0c485d186ba96ce741a3b2ef371fb845d84d74d5eb8e  research/m3a_repaired/src/lib.rs
+fd0594ac43755124368de9aec3cd4aa45c97cec232336e9a57b7fefcbfbcfe03  research/m3a_repaired/src/screen.rs
+c055a4efad38b289e5ee512b2a41eccef611e0aa51872f08378cb987dde7ad15  research/m3a_repaired/src/stream.rs
+c74e710292e23bfa9df260b7c1a7eff49276beb9c069ba1737d0831b7a700848  research/m3a_repaired/src/tables.rs
+fe84b03cc070484d4966135c3873485596ce1777a758c67a8fb7f3b56ad25f9e  research/m3a_repaired/src/tokens.rs
