@@ -1,7 +1,8 @@
 //! Where to cut a member into chunks: M3a's finder, with a bound on how far it looks.
 //!
-//! The searches themselves are the qualified crate's. What is new is where they stop, and nothing
-//! here can change the output: a chunk start is only a guess, which the decoder checks by chaining.
+//! The streaming finder uses the qualified nibble table. Fresh output
+//! screens the same potential dynamic headers in groups. Both use the
+//! qualified full header check and stored finder. Starts are only guesses.
 
 use upigz_integration_candidate::fast_bce::Decoder;
 use upigz_integration_candidate::lut_finder::{

@@ -41,6 +41,9 @@ fn complete(lengths: u64, count: u32) -> bool {
     group(0) + group(9) + group(18) + group(27) + group(36) + group(45) + group(54) == 128
 }
 
+/// Caller supplies a padded input (at least 16 bytes after its logical
+/// end) and a half-open interval within the input, both ends on whole
+/// bytes. The interval bounds candidate starts, not header lookahead.
 pub(super) fn dynamic(dec: &mut Decoder, inp: &[u8], from: u64, to: u64) -> Option<u64> {
     debug_assert_eq!((from | to) & 7, 0);
     // At most 7 + 17 + 3*19 = 81 bits from p. As with the original
@@ -117,7 +120,6 @@ mod tests {
 
     #[test]
     fn truncated_and_malformed_searches_with_mixed_fallbacks() {
-        use crate::finder::Searches;
         // Simulate a stretch beginning part way through a byte.
         // The following search intervals are still whole bytes.
         let mut x = 0x8173523u64;
@@ -137,12 +139,115 @@ mod tests {
             let input = crate::pad_input(&raw[..n]);
             for cut in [None, Some(0), Some(1), Some(63), Some(1024)] {
                 for end in [n - 1, n] {
-                    let search = Searches::new(&input, 5, end, n, step, cut);
                     assert_eq!(
-                        search.find_chunks::<true>(1),
-                        search.find_chunks::<false>(1)
+                        starts::<true>(&input, end, n, step, cut),
+                        starts::<false>(&input, end, n, step, cut)
                     );
                 }
+            }
+        }
+    }
+
+    fn starts<const FRESH: bool>(
+        input: &[u8],
+        end: usize,
+        body_end: usize,
+        step: usize,
+        cut: Option<usize>,
+    ) -> Vec<u64> {
+        crate::finder::Searches::new(input, 5, end, body_end, step, cut).find_chunks::<FRESH>(1)
+    }
+
+    // HCLEN=19. Precode 0 has length 1, 15 and either 1 or 16 have
+    // length 2. In the bad header a repeat precedes any code length.
+    fn header(offset: usize, valid: bool) -> Vec<u8> {
+        let mut data = vec![0u8; 44];
+        let mut at = offset;
+        let mut put = |value: u32, width: usize| {
+            for i in 0..width {
+                data[at / 8] |= (((value >> i) & 1) as u8) << (at % 8);
+                at += 1;
+            }
+        };
+        put(4, 3);
+        put(0, 5);
+        put(1, 5);
+        put(15, 4);
+        for i in 0..19 {
+            let len = match i {
+                3 => 1,
+                18 => 2,
+                17 if valid => 2,
+                0 if !valid => 2,
+                _ => 0,
+            };
+            put(len, 3);
+        }
+        if valid {
+            // Literal 0, end of block and both distances have length 1.
+            put(1, 2);
+            for _ in 1..256 {
+                put(0, 1);
+            }
+            for _ in 0..3 {
+                put(1, 2);
+            }
+        } else {
+            put(3, 2);
+            put(0, 2);
+        }
+        data
+    }
+
+    #[test]
+    fn maximum_precode_and_stored_priority() {
+        const STEP: usize = 131_072;
+        let bit = |n: usize| ((STEP + n) * 8) as u64;
+        for offset in [6, 7] {
+            let valid = header(offset, true);
+            let bad = header(offset, false);
+            let mut dec = Decoder::default();
+            assert!(dec.header_ok(&crate::pad_input(&valid), offset as u64));
+            assert!(!dec.header_ok(&crate::pad_input(&bad), offset as u64));
+            for stored in [65_548, 65_549] {
+                let mut raw = vec![0xff; 2 * STEP];
+                for (at, bytes) in [(16, &bad), (70_000, &valid), (85_000, &valid)] {
+                    raw[STEP + at..STEP + at + bytes.len()].copy_from_slice(bytes);
+                }
+                raw[STEP + stored..STEP + stored + 12]
+                    .copy_from_slice(&[0, 0, 0, 255, 255, 0, 0, 0, 255, 255, 3, 0]);
+                let input = crate::pad_input(&raw);
+                for cut in [
+                    None,
+                    Some(0),
+                    Some(1),
+                    Some(65_536),
+                    Some(69_999),
+                    Some(70_000),
+                    Some(70_001),
+                    Some(STEP + 1),
+                ] {
+                    let old = starts::<false>(&input, raw.len(), raw.len(), STEP, cut);
+                    let new = starts::<true>(&input, raw.len(), raw.len(), STEP, cut);
+                    assert_eq!(new, old);
+                    let near = cut.is_some_and(|n| n <= 70_000 && stored < n + 65_548);
+                    let want = if near {
+                        bit(stored)
+                    } else {
+                        bit(70_000) + offset as u64
+                    };
+                    assert_eq!(new, [5, want, u64::MAX], "{cut:?} stored={stored}");
+                }
+            }
+            // Last complete search byte with exactly 16 bytes of
+            // lookahead. Padding is not required to contain zeros.
+            for fill in [0, 0xa5] {
+                let mut tail = [fill; 17];
+                tail[..3].copy_from_slice(&valid[..3]);
+                assert_eq!(
+                    dynamic(&mut dec, &tail, 0, 8),
+                    lut_find_block_nibble(global_lut16_nib(), &mut dec, &tail, 0, 8)
+                );
             }
         }
     }
