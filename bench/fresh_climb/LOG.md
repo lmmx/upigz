@@ -149,3 +149,35 @@ window, output slice, original index and CRC slot before reordering.
 Only an earlier error in chain order masks a job. Expect shorter tails
 on docs where the penultimate of 14 replay jobs has the most commands.
 Drop if this adds scheduling work without a reliable improvement.
+
+Price `2c80423`, seed 2905, 15 mirrored pairs per layout.
+1,500 new processes, 50 exact preflights. The incremental
+comparison is against R3. All figures are API ratios except the
+release column which includes output release.
+
+| cell | incremental [95%] | with release | vs fb898e1 | vs qualified | copy |
+|---|---:|---:|---:|---:|---:|
+| heldout-docs 10T | 1.002 [0.920, 1.092] | 1.005 | 0.882 | 0.932 | 0.991 |
+| heldout-docs 20T | 0.968 [0.907, 1.033] | 0.971 | 0.856 | 0.884 | 0.969 |
+| binary 20T | 1.022 [0.962, 1.086] | 1.019 | 0.946 | 0.994 | 1.016 |
+| wd-64 20T | 0.945 [0.891, 1.002] | 0.948 | 0.960 | 0.920 | 0.988 |
+| source 20T | 1.005 [0.923, 1.093] | 1.003 | 0.968 | 0.910 | 0.964 |
+
+**Reject R5.** All incremental intervals cross 1. The docs 20T point
+is 0.968 but the identical copy is 0.969. The wd-64 cell suggests a
+possible improvement. Binary moved the other way and docs 10T was
+flat. This does not justify sorting plus different error cancellation.
+
+## R6. Feed pass 1 with the same candidates more cheaply
+
+Every cold binary 20T decode spends several ms finding starts. In the
+initial D trace this includes 18 searches with median participation of
+four workers. Test whether decreasing the search work changes more than
+the earlier scheduling trials. Change only the fresh screening of possible
+dynamic headers. Screen the eight bit offsets together with shifts and
+masks and compute precode completeness by summing groups of three in units
+of 1/128. Preserve the first passing start, full header check, fallback,
+horizon, actual token decoder, replay and streaming finder. This changes
+neither chunk size nor decoding of precode symbols. Require differential
+tests against the original scanner and head-to-head measurements, including
+source and Wikidata. Reject divergence or lack of a clear benefit.
