@@ -76,16 +76,6 @@ fn extra(saved: u64, e: u32) -> usize {
     }
 }
 
-#[inline(always)]
-fn flush_lits(cmds: &mut Vec<u32>, mut lit_run: u32) -> u32 {
-    while lit_run > MAX_LIT_RUN {
-        let chunk = lit_run.min(MAX_LIT_ONLY);
-        cmds.push(LIT_ONLY_TAG | chunk);
-        lit_run -= chunk;
-    }
-    lit_run
-}
-
 /// Strictly bounded bit reader: never inspects bytes at or past `data_end` (never touches `IN_PAD`).
 pub struct Bits<'a> {
     pub inp: &'a [u8],
@@ -391,69 +381,21 @@ fn copy_match_u16_scalar(buf: &mut [u16], o: usize, len: usize, dist: usize) {
 
 /// Recycled compact split-lane token buffer (no `tail_buf`, pre-sized to eliminate `mremap`).
 pub struct TokenBuf {
-    pub lits: Vec<u8>,
-    pub lits_len: usize,
-    pub cmds: Vec<u32>,
-    pub out_len: usize,
+    pub start: u64,
     pub end_bitpos: u64,
+    pub out_len: usize,
     pub finished: bool,
-    pub pending_lit_run: u32,
-    pub symbolic: usize,
-    pub finalized: bool,
 }
-
 impl TokenBuf {
-    pub fn with_chunk_cap(eff_cb: usize) -> Self {
-        let lits_cap = (eff_cb.saturating_add(8192)).clamp(64 * 1024, 2 * 1024 * 1024 + 8192);
-        let cmds_cap = (eff_cb / 3)
-            .saturating_add(4096)
-            .clamp(16 * 1024, 768 * 1024);
+    pub fn with_chunk_cap(_: usize) -> Self {
         Self {
-            lits: Vec::with_capacity(lits_cap),
-            lits_len: 0,
-            cmds: Vec::with_capacity(cmds_cap),
-            out_len: 0,
+            start: 0,
             end_bitpos: 0,
+            out_len: 0,
             finished: false,
-            pending_lit_run: 0,
-            symbolic: 0,
-            finalized: false,
         }
-    }
-
-    #[inline(always)]
-    pub fn clear(&mut self) {
-        self.lits.clear();
-        self.lits_len = 0;
-        self.cmds.clear();
-        self.out_len = 0;
-        self.end_bitpos = 0;
-        self.finished = false;
-        self.symbolic = 0;
-        self.pending_lit_run = 0;
-        self.finalized = false;
-    }
-
-    /// Flush any pending literal run and unconditionally append 8 zero-pad bytes so K4 Pass 2
-    /// stays in the fast 8-byte-lit loop without runtime `PAD_LITS` branches.
-    #[inline(always)]
-    pub fn finalize_cmds(&mut self) {
-        if self.finalized {
-            return;
-        }
-        let mut r = self.pending_lit_run;
-        while r > 0 {
-            let chunk = r.min(MAX_LIT_ONLY);
-            self.cmds.push(LIT_ONLY_TAG | chunk);
-            r -= chunk;
-        }
-        self.pending_lit_run = 0;
-        self.lits_len = self.lits.len();
-        self.lits.extend_from_slice(&[0u8; 8]);
-        self.finalized = true;
     }
 }
-
 /// Copy `32,768` `u16` elements (`64 KiB`) in 32-byte AVX2 chunks (avoids glibc ERMS `rep movsb`
 /// 65,536-byte store inflation on L2-hot ring rewinds and `phi` snapshots).
 #[inline(always)]
@@ -611,8 +553,8 @@ impl Pass1Worker {
         tok: &mut TokenBuf,
         phi: &mut [u16; WINDOW],
     ) -> Result<(), Err> {
-        tok.clear();
-
+        tok.start = bitpos;
+        self.ring.reset();
         self.run_inner(inp, data_end, bitpos, stop_bitpos, tok, phi)
     }
 
@@ -626,7 +568,7 @@ impl Pass1Worker {
         phi: &mut [u16; WINDOW],
     ) -> Result<(), Err> {
         let bp = tok.end_bitpos;
-
+        self.ring.restore_from_phi(phi, tok.out_len);
         self.run_inner(inp, data_end, bp, stop_bitpos, tok, phi)
     }
 
@@ -663,12 +605,12 @@ impl Pass1Worker {
         phi: &mut [u16; WINDOW],
     ) -> Result<(), Err> {
         let mut b = Bits::from_bitpos(inp, data_end, bitpos)?;
-        let mut lit_run: u32 = tok.pending_lit_run;
+
         loop {
             let bp = b.bit_pos();
             if bp >= stop_bitpos {
-                tok.pending_lit_run = lit_run;
-                self.tail(tok, phi);
+                tok.out_len = self.ring.total_out;
+                self.ring.finish(phi);
                 tok.end_bitpos = bp;
                 tok.finished = false;
                 return Ok(());
@@ -677,22 +619,17 @@ impl Pass1Worker {
             let t = b.take(2)?;
             if t == 0 {
                 let src = self.read_stored(&mut b)?;
-                tok.lits.extend_from_slice(src);
-                tok.out_len += src.len();
-                let mut tot: u64 = (lit_run as u64) + (src.len() as u64);
-                while tot > MAX_LIT_ONLY as u64 {
-                    tok.cmds.push(LIT_ONLY_TAG | MAX_LIT_ONLY);
-                    tot -= MAX_LIT_ONLY as u64;
-                }
-                lit_run = tot as u32;
+
+                self.ring.push_stored(src);
             } else {
                 decode_tables_k2(&mut b, t, &mut self.lit, &mut self.dist)?;
-                lit_run = self.body_tokens_k3(&mut b, tok, lit_run)?;
+                self.body_tokens_k3(&mut b)?;
             }
             if last {
                 b.align();
-                tok.pending_lit_run = lit_run;
-                self.tail(tok, phi);
+
+                tok.out_len = self.ring.total_out;
+                self.ring.finish(phi);
                 tok.end_bitpos = b.bit_pos();
                 tok.finished = true;
                 return Ok(());
@@ -700,72 +637,10 @@ impl Pass1Worker {
         }
     }
 
-    // Any marker surviving a suffix expansion may name a byte before the
-    // suffix. Double until all are concrete or the origin is the real
-    // chunk start. Only at that origin do marker indices name prev_win.
-    fn tail(&mut self, tok: &mut TokenBuf, phi: &mut [u16; WINDOW]) {
-        let mut budget = 128 * 1024usize;
-        loop {
-            let mut ci = tok.cmds.len();
-            let mut bytes = tok.pending_lit_run as usize;
-            let mut lp = tok.lits.len() - bytes;
-            while ci > 0 && bytes < budget {
-                ci -= 1;
-                let c = tok.cmds[ci];
-                let (n, m) = if c >= LIT_ONLY_TAG {
-                    ((c & MAX_LIT_ONLY) as usize, 0)
-                } else {
-                    ((c >> 23) as usize, 3 + ((c >> 15) & 255) as usize)
-                };
-                bytes += n + m;
-                lp -= n;
-            }
-            tok.symbolic += bytes;
-            self.ring.reset();
-            for &c in &tok.cmds[ci..] {
-                let n = if c >= LIT_ONLY_TAG {
-                    (c & MAX_LIT_ONLY) as usize
-                } else {
-                    (c >> 23) as usize
-                };
-                if n != 0 {
-                    self.ring.push_stored(&tok.lits[lp..lp + n]);
-                    lp += n;
-                }
-                if c < LIT_ONLY_TAG {
-                    let d = 1 + (c & 32767) as usize;
-                    let len = 3 + ((c >> 15) & 255) as usize;
-                    let buf = &mut self.ring.buf;
-                    let mut o = self.ring.o;
-                    if o >= RING_REWIND_AT {
-                        rewind_ring_avx2(buf, o);
-                        o = WINDOW;
-                    }
-                    if !match_copy_u16_l2(buf, o, d, len) {
-                        copy_match_u16_scalar(buf, o, len, d);
-                    }
-                    self.ring.o = o + len;
-                }
-            }
-            self.ring.push_stored(&tok.lits[lp..]);
-            let o = self.ring.o;
-            let window = &self.ring.buf[o - WINDOW..o];
-            if ci == 0 || window.iter().fold(0u16, |a, &b| a | b) & SYM_BASE == 0 {
-                self.ring.finish(phi);
-                return;
-            }
-            budget = bytes.saturating_mul(2);
-        }
-    }
-    /// K3 Pass-1 hot loop: record tokens without expanding matches,
+    /// K3 Pass-1 hot loop: L2 `u16` match copy + hoisted `lit` load & refill BEFORE match copy,
     /// strictly bounded to `b.data_end` (never reads `IN_PAD`).
     #[inline(never)]
-    fn body_tokens_k3(
-        &mut self,
-        b: &mut Bits<'_>,
-        tok: &mut TokenBuf,
-        mut lit_run: u32,
-    ) -> Result<u32, Err> {
+    fn body_tokens_k3(&mut self, b: &mut Bits<'_>) -> Result<(), Err> {
         let lit: &[u32; LIT_ENOUGH] = &self.lit;
         let dist: &[u32; DIST_ENOUGH] = &self.dist;
         let inp = b.inp;
@@ -775,11 +650,10 @@ impl Pass1Worker {
         let in_end = safe_in.saturating_sub(24);
         const LM: u64 = (1 << LB) - 1;
         const DM: u64 = (1 << DB) - 1;
-
+        let mut o = self.ring.o;
+        let base_total = self.ring.total_out;
         let mut written = 0usize;
-
-        let lits = &mut tok.lits;
-        let cmds = &mut tok.cmds;
+        let buf = &mut self.ring.buf;
 
         macro_rules! refill {
             () => {{
@@ -807,8 +681,9 @@ impl Pass1Worker {
                 if pos > in_end {
                     break false;
                 }
-                if lit_run > MAX_LIT_ONLY {
-                    lit_run = flush_lits(cmds, lit_run);
+                if o >= RING_REWIND_AT {
+                    rewind_ring_avx2(buf, o);
+                    o = WINDOW;
                 }
                 let mut saved = bb;
                 consume!(e);
@@ -817,27 +692,24 @@ impl Pass1Worker {
                     e = lit[(bb & LM) as usize];
                     saved = bb;
                     consume!(e);
-                    lits.push(l);
-
+                    buf[o] = l as u16;
+                    o += 1;
                     written += 1;
-                    lit_run += 1;
                     if (e as i32) < 0 {
                         let l = (e >> 16) as u8;
                         e = lit[(bb & LM) as usize];
                         saved = bb;
                         consume!(e);
-                        lits.push(l);
-
+                        buf[o] = l as u16;
+                        o += 1;
                         written += 1;
-                        lit_run += 1;
                         if (e as i32) < 0 {
                             let l = (e >> 16) as u8;
                             e = lit[(bb & LM) as usize];
                             refill!();
-                            lits.push(l);
-
+                            buf[o] = l as u16;
+                            o += 1;
                             written += 1;
-                            lit_run += 1;
                             continue;
                         }
                     }
@@ -858,10 +730,9 @@ impl Pass1Worker {
                         let l = (e >> 16) as u8;
                         e = lit[(bb & LM) as usize];
                         refill!();
-                        lits.push(l);
-
+                        buf[o] = l as u16;
+                        o += 1;
                         written += 1;
-                        lit_run += 1;
                         continue;
                     }
                     if e & EXC != 0 {
@@ -893,36 +764,37 @@ impl Pass1Worker {
                 let saved_d = bb;
                 consume!(d);
                 let dst = (d >> 16) as usize + extra_fast(saved_d, d);
-                if dst == 0 || dst > WINDOW {
+                if dst == 0 || dst > o {
                     return Err("distance too far back");
                 }
                 // K3: hoist next `lit` load and refill BEFORE `match_copy_u16_l2`.
                 e = lit[(bb & LM) as usize];
                 refill!();
-
-                written += len;
-                if lit_run > MAX_LIT_RUN {
-                    lit_run = flush_lits(cmds, lit_run);
+                if !match_copy_u16_l2(buf, o, dst, len) {
+                    copy_match_u16_scalar(buf, o, len, dst);
                 }
-                cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
-                lit_run = 0;
+                o += len;
+                written += len;
+
                 continue 'fast;
             }
         };
 
         bc &= 0xff;
         if ended {
-            tok.out_len += written;
+            self.ring.o = o;
+            self.ring.total_out = base_total + written;
             b.pos = pos;
             b.bb = bb;
             b.bc = bc;
-            return Ok(lit_run);
+            return Ok(());
         }
 
         // Strict scalar tail (never reads past `safe_in`).
         loop {
-            if lit_run > MAX_LIT_ONLY {
-                lit_run = flush_lits(cmds, lit_run);
+            if o >= RING_REWIND_AT {
+                rewind_ring_avx2(buf, o);
+                o = WINDOW;
             }
             if bc < 28 {
                 while bc < 56 && pos < safe_in {
@@ -964,10 +836,9 @@ impl Pass1Worker {
                 let l = (e >> 16) as u8;
                 bb >>= total_l;
                 bc -= total_l;
-                lits.push(l);
-
+                buf[o] = l as u16;
+                o += 1;
                 written += 1;
-                lit_run += 1;
                 continue;
             }
             if e & EOB != 0 {
@@ -1016,23 +887,19 @@ impl Pass1Worker {
             let dst = (d >> 16) as usize + extra(bb, d);
             bb >>= total_d;
             bc -= total_d;
-            if dst == 0 || dst > WINDOW {
+            if dst == 0 || dst > o {
                 return Err("distance too far back");
             }
-
+            copy_match_u16_scalar(buf, o, len, dst);
+            o += len;
             written += len;
-            if lit_run > MAX_LIT_RUN {
-                lit_run = flush_lits(cmds, lit_run);
-            }
-            cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
-            lit_run = 0;
         }
-
-        tok.out_len += written;
+        self.ring.o = o;
+        self.ring.total_out = base_total + written;
         b.pos = pos;
         b.bb = bb;
         b.bc = bc;
-        Ok(lit_run)
+        Ok(())
     }
 }
 
@@ -1086,179 +953,68 @@ fn copy_match_with_window(
     Ok(())
 }
 
-/// K4 clean Pass-2 replay directly into exact output slice `out[..tok.out_len]` with stripe-fused
-/// 64 KiB CRC-32 and unconditional 8-byte zero-padded `tok.lits`.
-#[inline(never)]
-pub fn replay_tokens_k4(
+/// Replay a verified compressed interval from its exact bit offset. Distances
+/// crossing the slice origin can only read the valid suffix of this member.
+pub fn redecode(
+    inp: &[u8],
+    data_end: usize,
     tok: &TokenBuf,
     window: &[u8; WINDOW],
-    hist_len: usize,
+    hist: usize,
     out: &mut [u8],
 ) -> Result<u32, Err> {
-    let out_len = tok.out_len;
-    let lits_len = tok.lits_len;
-    if out_len == 0 {
-        if lits_len != 0 || !tok.cmds.is_empty() {
-            return Err("token stream length mismatch");
-        }
-        return Ok(0);
-    }
-    if out.len() < out_len || tok.lits.len() < lits_len + 8 {
-        return Err("token stream length mismatch");
-    }
-    let out = &mut out[..out_len];
-    let lits = &tok.lits;
-    let cmds = &tok.cmds;
-    let mut o = 0usize;
-    let mut hashed = 0usize;
-    let mut lp = 0usize;
-    let mut ci = 0usize;
+    let mut b = Bits::from_bitpos(inp, data_end, tok.start)?;
+    let mut dec = DirectSliceDecoder::new();
+    let mut o = 0;
     let mut h = crc32fast::Hasher::new();
-
-    // Phase 1: `o < WINDOW` (matches may read from `window` with exact `hist_len` BOT guard).
-    while ci < cmds.len() && o < WINDOW {
-        let cmd = cmds[ci];
-        ci += 1;
-        if cmd >= LIT_ONLY_TAG {
-            let n = (cmd & MAX_LIT_ONLY) as usize;
-            if lp + n > lits_len || o + n > out_len {
-                return Err("token stream length mismatch");
+    let mut hashed = 0;
+    let lim = out.len();
+    while b.bit_pos() < tok.end_bitpos {
+        let last = b.take(1)? == 1;
+        let typ = b.take(2)?;
+        if typ == 0 {
+            b.align();
+            let p = b.byte_pos();
+            if p + 4 > data_end {
+                return Err("stored header");
             }
-            out[o..o + n].copy_from_slice(&lits[lp..lp + n]);
-            lp += n;
+            let n = u16::from_le_bytes([inp[p], inp[p + 1]]);
+            if n != !u16::from_le_bytes([inp[p + 2], inp[p + 3]]) {
+                return Err("stored length");
+            }
+            let n = n as usize;
+            if p + 4 + n > data_end || o + n > lim {
+                return Err("stored overflow");
+            }
+            out[o..o + n].copy_from_slice(&inp[p + 4..p + 4 + n]);
             o += n;
+            b = Bits::from_byte(inp, data_end, p + 4 + n)?;
         } else {
-            let lit_run = (cmd >> 23) as usize;
-            let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
-            let dist = ((cmd & 0x7FFF) + 1) as usize;
-            if lit_run > 0 {
-                if lp + lit_run > lits_len || o + lit_run > out_len {
-                    return Err("token stream length mismatch");
-                }
-                out[o..o + lit_run].copy_from_slice(&lits[lp..lp + lit_run]);
-                lp += lit_run;
-                o += lit_run;
+            decode_tables_k2(&mut b, typ, &mut dec.lit, &mut dec.dist)?;
+            match dec.expand(&mut b, out, o, lim, false, Some((window, hist)))? {
+                BodyStop::End(n) => o = n,
+                _ => return Err("redecode overflow"),
             }
-            if o + len > out_len {
-                return Err("token stream length mismatch");
-            }
-            copy_match_with_window(window, hist_len, out, o, len, dist)?;
-            o += len;
         }
         if o - hashed >= STRIPE {
             h.update(&out[hashed..o]);
             hashed = o;
         }
-    }
-
-    // Phase 2: fast L2 + 8-byte literal loop (`o >= WINDOW` guarantees all `dist <= 32768 <= o`).
-    if out_len > LIN_OUT_MARGIN {
-        let out_safe = out_len - LIN_OUT_MARGIN;
-        while ci < cmds.len() && o <= out_safe && lp <= lits_len {
-            let cmd = cmds[ci];
-            ci += 1;
-            if cmd < LIT_ONLY_TAG {
-                let lit_run = (cmd >> 23) as usize;
-                let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
-                let dist = ((cmd & 0x7FFF) + 1) as usize;
-                if lit_run <= 8 {
-                    let lw: &[u8; 8] = lits[lp..lp + 8].try_into().unwrap();
-                    let dw: &mut [u8; 8] = (&mut out[o..o + 8]).try_into().unwrap();
-                    *dw = *lw;
-                } else {
-                    if o + lit_run > out_safe || lp + lit_run > lits_len {
-                        ci -= 1;
-                        break;
-                    }
-                    out[o..o + lit_run].copy_from_slice(&lits[lp..lp + lit_run]);
-                }
-                lp += lit_run;
-                o += lit_run;
-                if !match_copy_u8_l2(out, o, dist, len) {
-                    copy_match_u8_scalar(out, o, len, dist);
-                }
-                o += len;
-                if o - hashed >= STRIPE {
-                    h.update(&out[hashed..o]);
-                    hashed = o;
-                }
-            } else {
-                let n = (cmd & MAX_LIT_ONLY) as usize;
-                if lp + n > lits_len || o + n > out_len {
-                    return Err("token stream length mismatch");
-                }
-                out[o..o + n].copy_from_slice(&lits[lp..lp + n]);
-                lp += n;
-                o += n;
-                if o - hashed >= STRIPE {
-                    h.update(&out[hashed..o]);
-                    hashed = o;
-                }
-                if o > out_safe {
-                    break;
-                }
-            }
+        if last {
+            b.align();
         }
-        if lp > lits_len {
-            return Err("token stream length mismatch");
+        if last && b.bit_pos() != tok.end_bitpos
+            || b.bit_pos() == tok.end_bitpos && last != tok.finished
+        {
+            return Err("redecode boundary");
         }
     }
-
-    // Phase 3: exact scalar tail.
-    while ci < cmds.len() {
-        let cmd = cmds[ci];
-        ci += 1;
-        if cmd >= LIT_ONLY_TAG {
-            let n = (cmd & MAX_LIT_ONLY) as usize;
-            if lp + n > lits_len || o + n > out_len {
-                return Err("token stream length mismatch");
-            }
-            out[o..o + n].copy_from_slice(&lits[lp..lp + n]);
-            lp += n;
-            o += n;
-        } else {
-            let lit_run = (cmd >> 23) as usize;
-            let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
-            let dist = ((cmd & 0x7FFF) + 1) as usize;
-            if lit_run > 0 {
-                if lp + lit_run > lits_len || o + lit_run > out_len {
-                    return Err("token stream length mismatch");
-                }
-                out[o..o + lit_run].copy_from_slice(&lits[lp..lp + lit_run]);
-                lp += lit_run;
-                o += lit_run;
-            }
-            if o + len > out_len {
-                return Err("token stream length mismatch");
-            }
-            if o < WINDOW {
-                copy_match_with_window(window, hist_len, out, o, len, dist)?;
-            } else {
-                if dist == 0 || dist > o {
-                    return Err("distance too far back");
-                }
-                copy_match_u8_scalar(out, o, len, dist);
-            }
-            o += len;
-        }
-        if o - hashed >= STRIPE {
-            h.update(&out[hashed..o]);
-            hashed = o;
-        }
+    if b.bit_pos() != tok.end_bitpos || o != lim || o != tok.out_len {
+        return Err("redecode length");
     }
-
-    if lp != lits_len || o != out_len {
-        return Err("token stream length mismatch");
-    }
-    if hashed < out_len {
-        h.update(&out[hashed..out_len]);
-    }
+    h.update(&out[hashed..o]);
     Ok(h.finalize())
 }
-
-// ============================================================================
-// 2. Member-Isolated 1-Pass `DirectSliceDecoder` (o = 0, zero distance leak!)
-// ============================================================================
 
 enum BodyStop {
     End(usize),
@@ -1332,9 +1088,20 @@ impl DirectSliceDecoder {
         &self,
         b: &mut Bits<'_>,
         out: &mut [u8],
+        o: usize,
+        limit: usize,
+        stop_on_full: bool,
+    ) -> Result<BodyStop, Err> {
+        self.expand(b, out, o, limit, stop_on_full, None)
+    }
+    fn expand(
+        &self,
+        b: &mut Bits<'_>,
+        out: &mut [u8],
         mut o: usize,
         limit: usize,
         stop_on_full: bool,
+        history: Option<(&[u8; WINDOW], usize)>,
     ) -> Result<BodyStop, Err> {
         let lit: &[u32; LIT_ENOUGH] = &self.lit;
         let dist: &[u32; DIST_ENOUGH] = &self.dist;
@@ -1457,12 +1224,15 @@ impl DirectSliceDecoder {
                 let saved_d = bb;
                 consume!(d);
                 let dst = (d >> 16) as usize + extra_fast(saved_d, d);
-                if dst == 0 || dst > o {
+                if dst == 0 || dst > o && history.is_none() {
                     return Err("distance too far back");
                 }
                 e = lit[(bb & LM) as usize];
                 refill!();
-                if !match_copy_u8_l2(out_slice, o, dst, len) {
+                if dst > o {
+                    let (w, h) = history.unwrap();
+                    copy_match_with_window(w, h, out_slice, o, len, dst)?;
+                } else if !match_copy_u8_l2(out_slice, o, dst, len) {
                     copy_match_u8_scalar(out_slice, o, len, dst);
                 }
                 o += len;
@@ -1584,7 +1354,7 @@ impl DirectSliceDecoder {
             let dst = (d >> 16) as usize + extra(bb, d);
             bb >>= total_d;
             bc -= total_d;
-            if dst == 0 || dst > o {
+            if dst == 0 || dst > o && history.is_none() {
                 return Err("distance too far back");
             }
             if o + len > safe_limit {
@@ -1592,6 +1362,12 @@ impl DirectSliceDecoder {
                 b.bb = bb;
                 b.bc = bc;
                 return Ok(BodyStop::Full(o));
+            }
+            if dst > o {
+                let (w, h) = history.unwrap();
+                copy_match_with_window(w, h, out_slice, o, len, dst)?;
+                o += len;
+                continue;
             }
             let s = o - dst;
             for i in 0..len {

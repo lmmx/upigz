@@ -7,13 +7,24 @@ use upigz_w5_candidate::{
     repairs::repaired_gzip::{parse_header_bounded, verify_trailer_bounded},
 };
 
-macro_rules! expanded {
-    (po,$tok:expr) => {
-        $tok.out_len
-    };
-    (tail,$tok:expr) => {
-        $tok.symbolic
-    };
+macro_rules! account {
+    (po,$t:expr,$l:expr,$c:expr,$cap:expr,$peak:expr) => {{
+        $t.finalize_cmds();
+        $l += $t.lits_len;
+        $c += $t.cmds.len() * 4;
+        $cap = $cap.max($t.lits.capacity() + 4 * $t.cmds.capacity());
+        $peak = $peak.max($t.lits.len() + 4 * $t.cmds.len());
+    }};
+    (again,$t:expr,$l:expr,$c:expr,$cap:expr,$peak:expr) => {{
+        $l += 0;
+        $c += 0;
+        $cap += 0;
+        $peak += 0;
+    }};
+}
+macro_rules! replay {
+ (po,$i:expr,$e:expr,$($v:expr),*)=>{upigz_fresh_pay_once::pay_once_kernels::replay_tokens_k4($($v),*)};
+ (again,$i:expr,$e:expr,$($v:expr),*)=>{fresh_next::pay_once_kernels::redecode($i,$e,$($v),*)};
 }
 macro_rules! measure {
     ($kind:ident,$module:path, $input:expr, $end:expr, $body:expr, $cb:expr, $mode:expr, $size:expr) => {{
@@ -31,16 +42,12 @@ macro_rules! measure {
         loop {
             let stop=bp+($cb*8) as u64;
             worker.run_start($input,$end,bp,stop,&mut tok,&mut phi).unwrap();
-            tok.finalize_cmds();
+            account!($kind,tok,lits,commands,cap,peak);
             black_box((&tok,&phi));
-            chunks+=1;symbolic+=expanded!($kind,tok);
-            lits+=tok.lits_len;
-            commands+=tok.cmds.len()*4;
-            cap=cap.max(tok.lits.capacity()+4*tok.cmds.capacity());
-            peak=peak.max(tok.lits.len()+4*tok.cmds.len());
+            chunks+=1;symbolic+=tok.out_len;
             let end=n+tok.out_len;
             if $mode!="build" {
-                let c=k::replay_tokens_k4(&tok,&prev,hist,&mut output[n..end]).unwrap();
+                let c=replay!($kind,$input,$end,&tok,&prev,hist,&mut output[n..end]).unwrap();
                 crc.combine(&crc32fast::Hasher::new_with_initial_len(c,tok.out_len as u64));
                 hist=k::resolve_phi_valid(&phi,&prev,hist,tok.out_len,&mut next);
                 std::mem::swap(&mut prev,&mut next);
@@ -85,8 +92,8 @@ fn main() {
             mode,
             size
         ),
-        "tail" => measure!(
-            tail,
+        "again" => measure!(
+            again,
             fresh_next::pay_once_kernels,
             &input,
             end,

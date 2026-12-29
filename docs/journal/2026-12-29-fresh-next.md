@@ -46,3 +46,14 @@ chain. The 16 tests and exact cut checks pass, but long-lived dependencies
 force repeated work. Full wd8 at 256 KiB grows from 10.013 to 16.183 Ir/B
 and binary from 19.298 to 24.004. CPU also rises on the large inputs.
 Next trade a second Huffman traversal for zero retained commands.
+
+### N3 — zero retained commands
+
+data/again and this commit store only bit boundaries, length and final flag.
+Replay decodes the exact interval into its disjoint output, using checked
+external history and verifying the ending bit and length. All tests pass.
+On wd8/256 the constructor drops to 5.710 Ir/B and 0.397 Dw/B, but full work
+rises to 10.614 Ir/B vs 10.013. Binary increases from 19.298 to 20.779.
+wd-64 excess faults fall to 899/1,464 and wd-256 to 905/1,772. Keep the
+memory frontier, reject as speed successor. Next attack stores in the hot
+constructor without paying for another entropy decode.
