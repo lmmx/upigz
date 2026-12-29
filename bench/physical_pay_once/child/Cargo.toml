@@ -1,0 +1,23 @@
+# One timed process of the pay-once fresh-output physical benchmark (bench/physical_pay_once/README.md).
+# A crate of its own, so that the candidate and frozen control crates are measured unchanged.
+# Release profile matches bench/physical/child and bench/physical_w6/child.
+[package]
+edition = "2021"
+name = "upigz_physical_pay_once_child"
+publish = false
+version = "0.1.0"
+
+[[bin]]
+name = "child"
+path = "src/main.rs"
+
+[dependencies]
+upigz_fresh_pay_once = { path = "../../../research/fresh_output_pay_once" }
+upigz_w5_candidate = { path = "../../../research/w5_candidate" }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+
+[workspace]

@@ -1,0 +1,48 @@
+=== lake build Upigz ===
+✔ [4/5] Built Upigz.Composition (6.2s)
+Build completed successfully (5 jobs).
+
+=== #print axioms (Upigz.Composition & Upigz.Speculative) ===
+'Upigz.Speculative.resolve_byte' depends on axioms: [propext]
+'Upigz.Speculative.resolve_map' depends on axioms: [propext, Quot.sound]
+'Upigz.Speculative.speculative_resolve_n' depends on axioms: [propext, Quot.sound]
+'Upigz.Speculative.speculative_resolve' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.WindowSym.subst_id' does not depend on any axioms
+'Upigz.Composition.WindowSym.subst_comp' does not depend on any axioms
+'Upigz.Composition.WindowMap.comp_assoc' depends on axioms: [Quot.sound]
+'Upigz.Composition.WindowMap.id_comp' depends on axioms: [Quot.sound]
+'Upigz.Composition.WindowMap.comp_id' depends on axioms: [Quot.sound]
+'Upigz.Composition.WindowMap.applyFn_id' depends on axioms: [Quot.sound]
+'Upigz.Composition.WindowMap.applyFn_comp' depends on axioms: [Quot.sound]
+'Upigz.Composition.WindowMap.apply_comp_of_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.Composition.WindowMap.apply_comp_of_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.Composition.WindowMap.apply_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.Composition.resolve_suffix_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.Composition.resolveLZ77_suffix_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.Composition.resolveLZ77_suffix_window_deflate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.Composition.continuation_depends_only_on_windowMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.Composition.resolve_compose_windowMap' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.resolve_compose_extractWindow' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.applyFn_depends_only_on_activeDom' depends on axioms: [Quot.sound]
+'Upigz.Composition.apply_depends_only_on_activeDom' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.continuation_apply_depends_only_on_activeDom' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.activeDom_necessary' does not depend on any axioms
+'Upigz.Composition.windowMap_minimal' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.dead_marker_step_literal' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.dead_marker_step_copy' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.dead_marker_invariant' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.dead_marker_activeDom_empty' depends on axioms: [propext]
+'Upigz.Composition.dead_marker_comp' depends on axioms: [propext]
+'Upigz.Composition.short_history_exactness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.Composition.short_history_exactness_from_markers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.Composition.short_history_len_zero_counterexample' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.isTrueBoundary_iff_boundaryAt' depends on axioms: [propext]
+'Upigz.Composition.boundaryAt_mono' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.trueBoundary_step_gap' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.decodeUntilStop_mono' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.decodeUntilStop_boundary_spec' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.chaining_certifies_boundary' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.false_positive_rejected' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.fallback_merge_exact' depends on axioms: [propext, Quot.sound]
+'Upigz.Composition.fallback_merge_resolve_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.Composition.pipeline_soundness_by_induction' depends on axioms: [propext, Quot.sound]

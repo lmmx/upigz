@@ -1,0 +1,809 @@
+{
+  "scope": "VM exactness and synthetic scoring only. No physical evidence.",
+  "reviewed_branch": "research/pay-once-qualification-ready",
+  "reviewed_commit": "87acb042b1d733200aaa8ac80b6d76a8c465cc19",
+  "adapter_commit": "b3c28c84383808dff8ff27ab3dfa4cb1188d6767",
+  "adapter_tree": "10e66c2f896fc70d92710dad9081addec6c19c4c",
+  "readiness": "HOLD_SOURCE_ROUTING_SYNTHETIC_PASS",
+  "registration": {
+    "status": "draft",
+    "pay_once": "b7ca5b2dd9ae991cfecef4e1ca64de26c76149f5",
+    "w5": "2489e911ca014cb21ed9cf23f42ccc74ce19f220",
+    "w3": "8214dcd680ab678a146ca40c05cb01e6cdfd2cc3",
+    "cargo": "1854a3f087a94d3d653b4b6e5c832e899b262079",
+    "toolchain": "2531363066597da03db142233145f41d1ce1d143",
+    "machinery": "1da60541bd3641cda3850630cbb3f666d191f6487fb930f99e0567294a0da8ff"
+  },
+  "hardware": {
+    "queued": false,
+    "tagged": false,
+    "dispatched": false,
+    "attempt_spent": false,
+    "required": [
+      "W6 bundle readback",
+      "owner approval"
+    ],
+    "w6_ref": "ready/bench-i9-w6",
+    "w6_commit": "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64"
+  },
+  "original_machinery": "2c310297f2a51735cf9ef2ae1641b56962af254c820f66af23f4fd4044172ca8",
+  "unchanged_objects": {
+    "research/fresh_output_pay_once": "b7ca5b2dd9ae991cfecef4e1ca64de26c76149f5",
+    "research/fresh_output_pay_once/src": "96877f46719c3cd89accfb08374cd2a3fbe22172",
+    "research/integration_candidate": "8214dcd680ab678a146ca40c05cb01e6cdfd2cc3",
+    "research/w5_candidate": "2489e911ca014cb21ed9cf23f42ccc74ce19f220",
+    "research/w6_retained": "e01e3cb34bc0a8c3971bcacab17685fa069718ba",
+    ".cargo": "1854a3f087a94d3d653b4b6e5c832e899b262079",
+    "rust-toolchain.toml": "2531363066597da03db142233145f41d1ce1d143",
+    "bench/physical": "42443bcf3829a4083f568ef738b59118c4387bd9",
+    "bench/physical_w5": "fc9bc6ce06cc575315db7b0c3898462e253fe631",
+    "bench/physical_w6": "e62a6133caeadc1d9ec26ac5b25fe6344566dc21",
+    "bench/physical_pay_once/child": "3c0b1fb4c0144963351e084bef0127d7bd5415ee",
+    "bench/physical_pay_once/plan.json": "812e9d19f250bf735ad1b9e85aa44e56c65a558f",
+    "bench/workstation-queue.txt": "ffcc024093eaf3ec05eb2b1e82f81e0cf6ce2a3f"
+  },
+  "forecast_base": "7f1ede6376ea1adf093b4990b42a1664fc3e9f16",
+  "candidate_base": "0c109680f78d932f5a458a1b295ea1541dcdbedc",
+  "frozen_sha256": {
+    "src/pay_once.rs": "fa19d324a1459208da9c31c2f26fefd5589a8313eae61e7a2393bd7472f84d9a",
+    "src/pay_once_kernels.rs": "f76aa507d023168463bb0e8dc6e838dd1942e4f36a3243307f9bf41ff26478f8",
+    "src/lib.rs": "279bde85d2d7d7eadf6c6a658736f300ccc924ca1ce56f1ab318d5b0fcaa7182",
+    "tests/parity_and_adversarial.rs": "12f310293b8cda09753e1c9eb96670e0f4e2b8003df8f9dcca2b78d4b43da7ed",
+    "FROZEN_FORECAST.md": "a472edb9112074c65f880262f2e53b315c7e99debeffe8ca4017a79bb5ff5167",
+    "frozen_forecast.json": "a4faa1573c629c4317228188c1751d89d22d3bc3e25ef41485ad82ccbb5bb253",
+    "qualification/pay_once_budget.py": "2930b63444da3f97a6328119ed7b1e2298559957ddbaa630d5dc746f82cf1c94",
+    "qualification/plan_frozen.json": "ce9f93d511d343842bfc1aeeca446d404980b04d21fb60ef776479ee363a6e73",
+    "qualification/QUALIFICATION_PROTOCOL.md": "6151209d7a36a447c160701ff48bace28f1e3540f91b41c9cf233688d3bd3ec3"
+  },
+  "manifest_sha256": "489972c7917618f0be439b04d8fd6c0c947c47c05c60fa36274b21bef1eea5b1",
+  "plan_sha256": "b283e2de058f72f9a98b421f263b7f751afe118fff120241c3dd12fd5be97d33",
+  "data_refs": {
+    "bench-data": "9a76bfdeeed84de68fa05a8dd64de30a084acd74",
+    "research/w5-bench-data": "e4875289d69f1dace3f9d8d820a028c2993c0756"
+  },
+  "corpora": {
+    "wd-256": {
+      "file": "wd-256.json.gz",
+      "gz_bytes": 40095641,
+      "gz_sha256": "630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13",
+      "raw_bytes": 268385295,
+      "raw_sha256": "5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868",
+      "default_chunk_kib": 1024,
+      "primary": true,
+      "hash": "f31e51a9e6a1ca71"
+    },
+    "wd-64": {
+      "file": "wd-64.json.gz",
+      "gz_bytes": 10152896,
+      "gz_sha256": "6eacb241a1a2ea6589921a2203cf39e33dfbcaf094a75d6ce153d455bc67ea7b",
+      "raw_bytes": 67098931,
+      "raw_sha256": "f01838cbc75502c032a68d12c433b813bb9572a06b3508ba12bf10026e014ed3",
+      "default_chunk_kib": 1024,
+      "primary": true,
+      "hash": "38d6689956c661e8"
+    },
+    "binary": {
+      "file": "binary.tar.gz",
+      "gz_bytes": 4914340,
+      "gz_sha256": "5706fa95054126409220b2c82020000c4cd24085df694b99cc3bb9c636f49a96",
+      "raw_bytes": 17428480,
+      "raw_sha256": "bc871f1b1a706afef7932f4e97ef520631e9f2577ee3b9d0d096c3ecb76ab9e6",
+      "default_chunk_kib": 256,
+      "primary": false,
+      "hash": "5d7610468cd66e43"
+    },
+    "source": {
+      "file": "source.tar.gz",
+      "gz_bytes": 387871,
+      "gz_sha256": "c363af3bc09c654ce27dcabd7776f4cf20006930a1e2d233e3b30031efa59446",
+      "raw_bytes": 1423360,
+      "raw_sha256": "273ac5eac0e890d60e5ad74cfe6c2ddf3dbeff8cd9efe31619e1e96745b9a13d",
+      "default_chunk_kib": 64,
+      "primary": false,
+      "hash": "6260e35954c45454"
+    },
+    "heldout-docs": {
+      "file": "heldout-docs.tar.gz",
+      "gz_bytes": 16814485,
+      "gz_sha256": "600d22edac6f4ac7a2a20e8dec12309a111fecb4ffe44b5247ff9758999bef01",
+      "raw_bytes": 33720320,
+      "raw_sha256": "fdd2141a8e840c654c2d788306062c031eb79710233f98d5a742231f8e9941de",
+      "default_chunk_kib": 1024,
+      "primary": false,
+      "hash": "d3732b969155dbf7"
+    },
+    "mm-lead2b-wd64": {
+      "file": "mm-lead2b-wd64.gz",
+      "gz_bytes": 10152918,
+      "gz_sha256": "34d0987bd5b5034d68d547e8a2378d68f9c85432e95c709838ed4eeda2b9417c",
+      "raw_bytes": 67098933,
+      "raw_sha256": "f5cf913cfa686fda1388338fe746f3f02729d6e59f3d52cf650be4c28be02eae",
+      "default_chunk_kib": 1024,
+      "primary": false,
+      "hash": "a2edbe4451ca3e29"
+    },
+    "mm-10x-wd": {
+      "file": "mm-10x-wd.gz",
+      "gz_bytes": 10198522,
+      "gz_sha256": "f03997a2b5e61556297708676bb52105537ea01326b9639437b6ad682457d2ff",
+      "raw_bytes": 67098931,
+      "raw_sha256": "f01838cbc75502c032a68d12c433b813bb9572a06b3508ba12bf10026e014ed3",
+      "default_chunk_kib": 1024,
+      "primary": false,
+      "hash": "38d6689956c661e8"
+    },
+    "mm-bgzf-64k": {
+      "file": "mm-bgzf-64k.gz",
+      "gz_bytes": 1204591,
+      "gz_sha256": "d2fbbd0651b22fc255f195e2270c7b2da8d58407c7162cee6956ce4ae59a8200",
+      "raw_bytes": 8388608,
+      "raw_sha256": "46ad35368b969e71e32176d80cc09746f3b1ba49a6aa1115386106895248e3c4",
+      "default_chunk_kib": 1024,
+      "primary": false,
+      "hash": "99633325c3c2bba9"
+    }
+  },
+  "verification": {
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "python": "3.12.14",
+    "objdump": "GNU objdump (GNU Binutils for Debian) 2.44",
+    "target": "Linux x86_64 VM",
+    "flags": [
+      "-C target-cpu=x86-64-v3",
+      "-C opt-level=3",
+      "-C lto",
+      "-C codegen-units=1",
+      "-C debuginfo=line-tables-only"
+    ],
+    "J_extra": [
+      "-C llvm-args=-x86-align-branch-boundary=32",
+      "-C llvm-args=-x86-align-branch=fused+jcc+jmp"
+    ],
+    "layouts": {
+      "D": {
+        "sha256": "55c0dc2c202f86e1e29c0a2f3526586edcc56d6c1e3fd256908d883179856664",
+        "branches": 15496,
+        "cross_or_end_32": 2041
+      },
+      "J": {
+        "sha256": "031121ec8aed41e821cd2c1a6f6d9632da4290d7a0e7876df343f6af4ab2357d",
+        "branches": 15496,
+        "cross_or_end_32": 10
+      }
+    },
+    "handoff_gate_J_at_most_D_over_20": true,
+    "protocol_literal_zero": false,
+    "passed": {
+      "release_parity_and_adversarial": 16,
+      "physical": 58,
+      "w5": 29,
+      "original_adapter": 15,
+      "revised_adapter": 21,
+      "exactness": 132,
+      "candidate_zero_spills": 88
+    },
+    "preflight_paths": {
+      "single_scope_pay_once": 68,
+      "w3_m3a_lin_composed": 38,
+      "w5_split_direct_2t": 4,
+      "shape1_peel_pay_once": 8,
+      "shape2_parallel_calloc": 12,
+      "w5_direct_1t": 2
+    },
+    "negative_controls": {
+      "BIAS": "all INVALID",
+      "ENVIRONMENT": "all INVALID",
+      "CLOCK": "fresh_mm INVALID",
+      "DECODER": "fresh_mm INVALID",
+      "PRECISION": "fresh_mm INVALID",
+      "expired_budget": "stopped before first sample",
+      "draft": "recipe and CLI refused non-dry"
+    }
+  },
+  "grid": {
+    "mode": "oneshot",
+    "backing": "calloc_4k",
+    "seed": 2026122702,
+    "arms": [
+      "cand-D",
+      "same-D",
+      "ctrl-D",
+      "cand-J",
+      "same-J",
+      "ctrl-J"
+    ],
+    "batches": 167,
+    "rounds_per_batch": 24,
+    "rounds": 4008,
+    "cells": [
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-wd-256-4-vs-w3_m3a_lin_composed_4_1024",
+        "cand": "pay_once_fresh:4:1024",
+        "ctrl": "w3_m3a_lin_composed:4:1024",
+        "batches": 4,
+        "rounds": 96,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          76,
+          76,
+          76,
+          76
+        ],
+        "effective_bytes": [
+          524288,
+          524288,
+          524288,
+          524288
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-wd-256-10-vs-w3_m3a_lin_composed_10_1024",
+        "cand": "pay_once_fresh:10:1024",
+        "ctrl": "w3_m3a_lin_composed:10:1024",
+        "batches": 9,
+        "rounds": 216,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          76,
+          76,
+          76,
+          76
+        ],
+        "effective_bytes": [
+          524288,
+          524288,
+          524288,
+          524288
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-wd-256-20-vs-w3_m3a_lin_composed_20_1024",
+        "cand": "pay_once_fresh:20:1024",
+        "ctrl": "w3_m3a_lin_composed:20:1024",
+        "batches": 6,
+        "rounds": 144,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          153,
+          153,
+          152,
+          153
+        ],
+        "effective_bytes": [
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-wd-64-4-vs-w3_m3a_lin_composed_4_1024",
+        "cand": "pay_once_fresh:4:1024",
+        "ctrl": "w3_m3a_lin_composed:4:1024",
+        "batches": 4,
+        "rounds": 96,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          19,
+          19,
+          19,
+          19
+        ],
+        "effective_bytes": [
+          524288,
+          524288,
+          524288,
+          524288
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-wd-64-10-vs-w3_m3a_lin_composed_10_1024",
+        "cand": "pay_once_fresh:10:1024",
+        "ctrl": "w3_m3a_lin_composed:10:1024",
+        "batches": 11,
+        "rounds": 264,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          39,
+          39,
+          39,
+          39
+        ],
+        "effective_bytes": [
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-wd-64-20-vs-w3_m3a_lin_composed_20_1024",
+        "cand": "pay_once_fresh:20:1024",
+        "ctrl": "w3_m3a_lin_composed:20:1024",
+        "batches": 12,
+        "rounds": 288,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          38,
+          39,
+          39,
+          38
+        ],
+        "effective_bytes": [
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-wd-64-10-vs-w3_m3a_lin_composed_10_256",
+        "cand": "pay_once_fresh:10:1024",
+        "ctrl": "w3_m3a_lin_composed:10:256",
+        "batches": 11,
+        "rounds": 264,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          39,
+          39,
+          39,
+          39
+        ],
+        "effective_bytes": [
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-wd-64-20-vs-w3_m3a_lin_composed_20_256",
+        "cand": "pay_once_fresh:20:1024",
+        "ctrl": "w3_m3a_lin_composed:20:256",
+        "batches": 12,
+        "rounds": 288,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          38,
+          39,
+          37,
+          39
+        ],
+        "effective_bytes": [
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-binary-4-vs-w3_m3a_lin_composed_4_256",
+        "cand": "pay_once_fresh:4:256",
+        "ctrl": "w3_m3a_lin_composed:4:256",
+        "batches": 4,
+        "rounds": 96,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          17,
+          18,
+          18,
+          17
+        ],
+        "effective_bytes": [
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-binary-10-vs-w3_m3a_lin_composed_10_256",
+        "cand": "pay_once_fresh:10:256",
+        "ctrl": "w3_m3a_lin_composed:10:256",
+        "batches": 6,
+        "rounds": 144,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          17,
+          19,
+          18,
+          19
+        ],
+        "effective_bytes": [
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-binary-20-vs-w3_m3a_lin_composed_20_256",
+        "cand": "pay_once_fresh:20:256",
+        "ctrl": "w3_m3a_lin_composed:20:256",
+        "batches": 23,
+        "rounds": 552,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          18,
+          18,
+          18,
+          19
+        ],
+        "effective_bytes": [
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-heldout-docs-4-vs-w3_m3a_lin_composed_4_1024",
+        "cand": "pay_once_fresh:4:1024",
+        "ctrl": "w3_m3a_lin_composed:4:1024",
+        "batches": 4,
+        "rounds": 96,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          25,
+          24,
+          23,
+          25
+        ],
+        "effective_bytes": [
+          524288,
+          524288,
+          524288,
+          524288
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-heldout-docs-10-vs-w3_m3a_lin_composed_10_1024",
+        "cand": "pay_once_fresh:10:1024",
+        "ctrl": "w3_m3a_lin_composed:10:1024",
+        "batches": 6,
+        "rounds": 144,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          49,
+          35,
+          27,
+          29
+        ],
+        "effective_bytes": [
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      },
+      {
+        "id": "fresh_ht-oneshot-calloc_4k-source-4-vs-w3_m3a_lin_composed_4_64",
+        "cand": "pay_once_fresh:4:64",
+        "ctrl": "w3_m3a_lin_composed:4:64",
+        "batches": 6,
+        "rounds": 144,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          5,
+          4,
+          5,
+          2
+        ],
+        "effective_bytes": [
+          65536,
+          65536,
+          65536,
+          65536
+        ]
+      },
+      {
+        "id": "fresh_2t-oneshot-calloc_4k-wd-64-2-vs-w5_split_direct_2t_2_1024",
+        "cand": "pay_once_fresh:2:1024",
+        "ctrl": "w5_split_direct_2t:2:1024",
+        "batches": 4,
+        "rounds": 96,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "effective_bytes": [
+          1167581,
+          1167581,
+          1167581,
+          1167581
+        ]
+      },
+      {
+        "id": "fresh_2t-oneshot-calloc_4k-wd-64-2-vs-w3_m3a_lin_composed_2_1024",
+        "cand": "pay_once_fresh:2:1024",
+        "ctrl": "w3_m3a_lin_composed:2:1024",
+        "batches": 4,
+        "rounds": 96,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "effective_bytes": [
+          1167581,
+          1167581,
+          1167581,
+          1167581
+        ]
+      },
+      {
+        "id": "fresh_2t-oneshot-calloc_4k-wd-256-2-vs-w5_split_direct_2t_2_1024",
+        "cand": "pay_once_fresh:2:1024",
+        "ctrl": "w5_split_direct_2t:2:1024",
+        "batches": 4,
+        "rounds": 96,
+        "exact_arms": 6,
+        "candidate_path": "single_scope_pay_once",
+        "members": 1,
+        "chunks_kept": [
+          14,
+          14,
+          14,
+          14
+        ],
+        "effective_bytes": [
+          2097152,
+          2097152,
+          2097152,
+          2097152
+        ]
+      },
+      {
+        "id": "fresh_mm-oneshot-calloc_4k-mm-lead2b-wd64-4-vs-w3_m3a_lin_composed_4_1024",
+        "cand": "pay_once_fresh:4:1024",
+        "ctrl": "w3_m3a_lin_composed:4:1024",
+        "batches": 5,
+        "rounds": 120,
+        "exact_arms": 6,
+        "candidate_path": "shape1_peel_pay_once",
+        "members": 2,
+        "chunks_kept": [
+          19,
+          19,
+          19,
+          19
+        ],
+        "effective_bytes": [
+          524288,
+          524288,
+          524288,
+          524288
+        ]
+      },
+      {
+        "id": "fresh_mm-oneshot-calloc_4k-mm-lead2b-wd64-10-vs-w3_m3a_lin_composed_10_1024",
+        "cand": "pay_once_fresh:10:1024",
+        "ctrl": "w3_m3a_lin_composed:10:1024",
+        "batches": 11,
+        "rounds": 264,
+        "exact_arms": 6,
+        "candidate_path": "shape1_peel_pay_once",
+        "members": 2,
+        "chunks_kept": [
+          39,
+          39,
+          39,
+          39
+        ],
+        "effective_bytes": [
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      },
+      {
+        "id": "fresh_mm-oneshot-calloc_4k-mm-10x-wd-4-vs-w3_m3a_lin_composed_4_1024",
+        "cand": "pay_once_fresh:4:1024",
+        "ctrl": "w3_m3a_lin_composed:4:1024",
+        "batches": 5,
+        "rounds": 120,
+        "exact_arms": 6,
+        "candidate_path": "shape2_parallel_calloc",
+        "members": 10,
+        "chunks_kept": [
+          10,
+          10,
+          10,
+          10
+        ],
+        "effective_bytes": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "fresh_mm-oneshot-calloc_4k-mm-10x-wd-10-vs-w3_m3a_lin_composed_10_1024",
+        "cand": "pay_once_fresh:10:1024",
+        "ctrl": "w3_m3a_lin_composed:10:1024",
+        "batches": 11,
+        "rounds": 264,
+        "exact_arms": 6,
+        "candidate_path": "shape2_parallel_calloc",
+        "members": 10,
+        "chunks_kept": [
+          10,
+          10,
+          10,
+          10
+        ],
+        "effective_bytes": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "fresh_mm-oneshot-calloc_4k-mm-bgzf-64k-4-vs-w5_direct_1t_1_1024",
+        "cand": "pay_once_fresh:4:1024",
+        "ctrl": "w5_direct_1t:1:1024",
+        "batches": 5,
+        "rounds": 120,
+        "exact_arms": 6,
+        "candidate_path": "shape2_parallel_calloc",
+        "members": 128,
+        "chunks_kept": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "effective_bytes": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "candidate_telemetry_order": [
+      "cand-D",
+      "same-D",
+      "cand-J",
+      "same-J"
+    ]
+  },
+  "synthetic": {
+    "seed": 42,
+    "process_rows": 24048,
+    "metric_cells": 44,
+    "aa_intervals_passed": 88,
+    "outcome": "SYNTHETIC / NOT EVIDENCE: VALID: 3 of 3 decided: fresh_ht oneshot PASS [api PASS, drop_inc PASS]; fresh_2t oneshot LOSS [api PASS, drop_inc LOSS]; fresh_mm oneshot PASS [api PASS, drop_inc PASS]",
+    "over_1.05": [
+      "fresh_mm-oneshot-calloc_4k-mm-lead2b-wd64-4-vs-w3_m3a_lin_composed_4_1024 rss_ratio 1.0600",
+      "fresh_mm-oneshot-calloc_4k-mm-lead2b-wd64-10-vs-w3_m3a_lin_composed_10_1024 rss_ratio 1.0600",
+      "fresh_mm-oneshot-calloc_4k-mm-10x-wd-4-vs-w3_m3a_lin_composed_4_1024 rss_ratio 1.0600",
+      "fresh_mm-oneshot-calloc_4k-mm-10x-wd-10-vs-w3_m3a_lin_composed_10_1024 rss_ratio 1.0600",
+      "fresh_mm-oneshot-calloc_4k-mm-bgzf-64k-4-vs-w5_direct_1t_1_1024 rss_ratio 1.0600"
+    ],
+    "sha256": {
+      "batches.jsonl": "b07b6d4998fbdc084c4f630408bb2b6b9aacc3a6e4234083af35a8ced394d3d7",
+      "builds.json": "f02fc23018bcafec03317b7f1cec40328cc79dbe74812096a5323c5ae3907e17",
+      "complete.txt": "f3ebd9f9ebf1d6c4d4cc42819edec7ff38efabdf63e34e1728971fb77e692170",
+      "exactness.jsonl": "d423730d84f09b662af27cc3151f29feea51dc30d04705816e0dd1d1ff193308",
+      "layout.json": "d57281c407cb61a2ae579d70fb3ed4eb7b0540e8d0a4b6e7b66b33f807332fe6",
+      "outcome.txt": "91dc0309812c025188108137618c5e95fec7feba96eec2d38ef2292c8c4c8cad",
+      "plan.json": "610a3d1af85c17cc81587a4f41efb58a5c9aa8996d19a88b635fd0459a69fd08",
+      "report.json": "04b45b9d1e56455125eee9f4dd7d73b4c9f9648c44c1b4331f49158d76305a44",
+      "report.md": "4c7c273e512f85bfca400645d11be97d95675936ffad74640d14f0541c04ea49",
+      "samples.jsonl": "7cb2b9b8d3028630b426e69a3cb308785ff434ee96660004989f788cae98f357"
+    }
+  },
+  "source_diagnostic": {
+    "sha256": "8bfe224a1f3069f73e07fb811ab4f79afd48b3e36fce0b5e7ae5338660eef574",
+    "checks": 80,
+    "output_exact": 80,
+    "routing_refusals": 15,
+    "by_pair_and_layout": {
+      "original-D": {
+        "4": 4,
+        "5": 6,
+        "1": 7,
+        "2": 1,
+        "3": 2
+      },
+      "original-J": {
+        "2": 5,
+        "5": 6,
+        "4": 5,
+        "1": 3,
+        "3": 1
+      },
+      "review-D": {
+        "4": 3,
+        "3": 8,
+        "5": 7,
+        "1": 1,
+        "2": 1
+      },
+      "review-J": {
+        "2": 3,
+        "4": 6,
+        "1": 4,
+        "3": 3,
+        "5": 4
+      }
+    },
+    "original_builds": {
+      "D": "c76cc538b4eba2975130fb6d58909caf5d3f4407dbf8fa0f6f7d4cde1bea3cbb",
+      "J": "91e9a295c4c9732243e3d77606058656600279a1cec540b85acce4e4ab6fdfe5"
+    },
+    "original_layout": {
+      "D": [
+        15496,
+        2046
+      ],
+      "J": [
+        15496,
+        10
+      ]
+    },
+    "review_builds": {
+      "D": "55c0dc2c202f86e1e29c0a2f3526586edcc56d6c1e3fd256908d883179856664",
+      "J": "031121ec8aed41e821cd2c1a6f6d9632da4290d7a0e7876df343f6af4ab2357d"
+    },
+    "original_dry_bundle_sha256": "d5fc660bad41c2918b42b39a44e8127a32f3ce93342f63c9678d86769ce89271"
+  },
+  "vm_dry_stops": {
+    "original": {
+      "reason": "INVALID (MACHINERY): the run stopped: MISROUTED: cand-D on fresh_ht-oneshot-calloc_4k-source-4-vs-w3_m3a_lin_composed_4_64 kept 1 chunks (< 2)",
+      "exactness_records_before_stop": 0,
+      "timed_samples": 0,
+      "batches": 0,
+      "complete": false
+    },
+    "review": {
+      "reason": "INVALID (MACHINERY): the run stopped: MISROUTED: same-J on fresh_ht-oneshot-calloc_4k-source-4-vs-w3_m3a_lin_composed_4_64 kept 1 chunks (< 2)",
+      "exactness_records_before_stop": 4,
+      "timed_samples": 0,
+      "batches": 0,
+      "complete": false
+    }
+  }
+}

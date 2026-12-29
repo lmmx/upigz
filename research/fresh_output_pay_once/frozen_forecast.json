@@ -1,0 +1,84 @@
+{
+  "schema": "upigz-fresh-pay-once-frozen-forecast-v1",
+  "frozen_date": "2026-12-27",
+  "frozen_before_prototype_code": true,
+  "baseline_commit_w5": "cc8d264347bedfdbda8453a08cd823c16d9fecdf",
+  "baseline_commit_cfar": "6b02c4ee8e006a8476ddfbaa388c2ecc29035eae",
+  "baseline_commit_w3_i9_receipt": "832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba",
+  "selected_prototype": "pay_once_fresh (A + C + D unified, #![forbid(unsafe_code)])",
+  "deterministic_gates": {
+    "cg_wd_16_t4": {
+      "w3_ir": 198438847,
+      "pred_ir_ratio": [0.79, 0.93],
+      "gate_ir_ratio_max": 0.95,
+      "w3_dw": 35100000,
+      "pred_dw_ratio": [0.44, 0.64],
+      "gate_dw_ratio_max": 0.70,
+      "w3_ll256k_mb": 38.1,
+      "pred_ll256k_mb": [25.0, 32.0],
+      "gate_ll256k_mb_max": 32.4,
+      "w3_ll2m_mb": 29.8,
+      "pred_ll2m_mb": [19.5, 25.0],
+      "gate_ll2m_mb_max": 25.3
+    },
+    "cg_binary_8_t4": {
+      "w3_ir": 243480000,
+      "pred_ir_ratio": [0.80, 0.92],
+      "w3_ll2m_mb": 23.2,
+      "pred_ll2m_mb": [13.0, 18.0]
+    },
+    "wd_256_t4": {
+      "w3_minflt": 82345,
+      "pred_minflt": [66500, 70500],
+      "gate_minflt_max": 71000,
+      "w3_hwm_mib": 358.4,
+      "pred_hwm_mib": [304.0, 322.0],
+      "gate_hwm_mib_max": 325.0,
+      "w3_mremap": 124,
+      "gate_mremap_max": 5,
+      "w3_munmap": 89,
+      "pred_munmap_max": 24
+    },
+    "wd_64_t4": {
+      "w3_minflt": 22034,
+      "pred_minflt": [17200, 19500]
+    },
+    "mm_lead2b_wd64_t4": {
+      "w3_minflt": 24685,
+      "pred_minflt": [17200, 19500],
+      "gate_minflt_max": 20000,
+      "gate_vs_wd64_ratio_max": 1.10
+    },
+    "mm_10x_wd_t4": {
+      "w3_minflt": 23663,
+      "pred_minflt": [16450, 17200],
+      "w3_mremap": 6,
+      "gate_mremap_max": 2
+    },
+    "heldout_stored_t4": {
+      "w3_minflt": 2388,
+      "pred_minflt": [1030, 1250]
+    }
+  },
+  "indicative_vm_call_ratio_bands": {
+    "wd-256_t4": [0.72, 0.90],
+    "wd-64_t4": [0.72, 0.90],
+    "wd-64_t2_vs_w3": [0.62, 0.80],
+    "wd-64_t2_vs_w5_s2t": [0.55, 0.75],
+    "binary_t4": [0.70, 0.90],
+    "heldout-docs_t4": [0.62, 0.85],
+    "heldout-stored_t4": [0.02, 0.10],
+    "mm-lead2b-wd64_t4": [0.35, 0.55],
+    "mm-10x-wd_t4": [0.10, 0.25],
+    "mm-bgzf-64k_t4": [0.003, 0.015],
+    "source_t4_guard_max": 1.05
+  },
+  "provisional_i9_10900k_t10_calloc4k_gbs": {
+    "status": "PROVISIONAL — NOT MEASURED ON BARE-METAL i9-10900K",
+    "wd-256": {"w3_obs_call": 5.76, "pred_call": [7.25, 7.65], "w3_obs_drop": 4.40, "pred_drop": [5.15, 5.45]},
+    "wd-64": {"w3_obs_call": 5.89, "pred_call": [7.30, 7.70], "w3_obs_drop": 4.44, "pred_drop": [5.10, 5.35], "pred_tail_pct_max": 8.0},
+    "binary": {"w3_obs_call": 2.75, "pred_call": [5.30, 6.00]},
+    "mm-10x-wd": {"pred_call": [9.5, 11.0], "pred_drop": [6.0, 6.7]},
+    "heldout-stored": {"pred_call": [9.3, 12.0]}
+  }
+}

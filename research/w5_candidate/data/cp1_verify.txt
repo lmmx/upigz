@@ -1,0 +1,15 @@
+ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0
+SPECTEST_SUMMARY streams=1000 short_lt32k=600 checks=10000 failures=0
+  CORPUS_OK wd-64 bytes=67098931 sha=f01838cbc755
+  CORPUS_OK wd-256 bytes=268385295 sha=5de4eebf4865
+  CORPUS_OK source-small bytes=860160 sha=93e65f82222e
+  CORPUS_OK source-32 bytes=35891200 sha=0cdb8cf36a02
+  CORPUS_OK binary-32 bytes=33730560 sha=39f344e8196d
+  CORPUS_OK heldout-wd-tail bytes=67088724 sha=46b2513374f0
+  CORPUS_OK heldout-docs bytes=33720320 sha=fdd2141a8e84
+  CORPUS_OK heldout-elf-l9 bytes=25538560 sha=05ee8d520b8a
+  CORPUS_OK heldout-logs-l1 bytes=33554432 sha=1e958f678d6c
+  CORPUS_OK heldout-small-1m bytes=1048576 sha=3d9ebfdafa18
+  CORPUS_OK heldout-multimember bytes=2097154 sha=c8e0ee0362b2
+  CORPUS_OK heldout-stored bytes=4194304 sha=84905207df40
+CORPUS_SUMMARY corpora=12 checks=360 failures=0 status=PASS
