@@ -133,6 +133,12 @@ def verify_inputs(cells):
             raise ValueError(key)
 
 
+def route_ok(key, row):
+    if key == "small":
+        return row["stretches"] == row["chunks_kept"] == 1027 and row["fp_recoveries"] == 0
+    return row["stretches"] == 1 and row["chunks_kept"] >= 2
+
+
 def call(exe, arm, cell, *, check=False):
     key, t = cell
     pin = PLAN["corpora"][key]
@@ -164,6 +170,6 @@ def call(exe, arm, cell, *, check=False):
         expected = "w3_m3a_lin_composed" if arm == "ctrl" else "m3a_repaired"
         if r["sha256"] != pin["raw_sha256"] or r["path"] != expected:
             raise ValueError((key, r))
-        if arm != "ctrl" and (r["stretches"] != 1 or r["chunks_kept"] < 2):
+        if arm != "ctrl" and not route_ok(key, r):
             raise ValueError(("unexpected route", key, r))
     return r, run.stderr

@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import extra
 import lab
 
 
@@ -37,7 +38,14 @@ def main():
     ap.add_argument("--prev", help="another repaired checkpoint as a fourth decoder")
     ap.add_argument("--pairs", type=int, required=True)
     ap.add_argument("--seed", type=int, required=True)
-    ap.add_argument("--set", choices=["target", "screen", "guard", "validate"], default="target")
+    ap.add_argument(
+        "--set",
+        choices=["target", "screen", "guard", "validate", "extra", "small"],
+        default="target",
+    )
+    ap.add_argument(
+        "--inputs", type=Path, help="directory created by extra.py, for --set extra or small"
+    )
     args = ap.parse_args()
     out = args.out.resolve()
     out.mkdir()
@@ -52,8 +60,23 @@ def main():
     # Final validation is the unmodified physical child, with no local adapter.
     if args.set == "validate":
         controls = {}
+    pins = None
+    if args.set in ("extra", "small"):
+        if not args.inputs or args.prev:
+            ap.error("extra/small requires --inputs and no --prev")
+        lab.GZ = args.inputs.resolve()
+        pins = json.loads((lab.GZ / "extra.json").read_text())
+        extra.include(pins)
+        cells = extra.EXTRA if args.set == "extra" else extra.SMALL
+    elif args.inputs:
+        ap.error("--inputs is for extra/small only")
     meta = lab.sources(out, args.revision, controls)
+    # The qualified reference can take quadratic time on concatenations.
+    if args.set == "small":
+        del meta["ctrl"]
     arms = list(meta)
+    if pins:
+        meta["extra_inputs"] = pins
     if args.pairs % len(arms) != 0 or args.pairs < 6:
         raise ValueError("use at least six pairs in full balanced cycles")
     meta.update(

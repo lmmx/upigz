@@ -41,3 +41,14 @@ The valid #34 verdicts are closed. No invalid campaign's contrasts are inputs.
    pins, A/A validity and 1.03 primary interval / 1.05 secondary limits stay
    fixed. #34's permission expired. No signal, queue entry, workstation
    measurement, production adoption or merge.
+
+### Inputs reserved for the selected build
+
+Use W5's unmodified heldout ELF at level 9 (256 KiB, 20T), generated logs
+at level 1 (1 MiB, 10/20T) and stored bytes (256 KiB, 20T). Use the
+previous split of wd-64 into 1,027 members at 4/20T, compared to the
+corrected decoder only, since qualified M3a has a quadratic member path.
+Verify the W5 pins and independent gzip output hashes, and count 1,027
+stretches and chunks on the small-member file. Keep these separate from
+the registered workload and from selection. All docs cells here are tuning
+inputs. These additional checks cannot earn qualification credit.

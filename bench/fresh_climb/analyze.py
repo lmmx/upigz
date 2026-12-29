@@ -8,6 +8,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+import extra
 import lab
 from measure import schedule
 
@@ -26,6 +27,8 @@ def paired(values):
 
 def analyze(out):
     m = json.loads((out / "inputs.json").read_text())
+    if "extra_inputs" in m:
+        extra.include(m["extra_inputs"])
     cells = m["cells"]
     arms = m["arms"]
     pairs = m["pairs"]
@@ -45,7 +48,7 @@ def analyze(out):
             "w3_m3a_lin_composed" if a == "ctrl" else "m3a_repaired",
         ):
             raise ValueError("wrong path or data")
-        if a != "ctrl" and (r["stretches"] != 1 or r["chunks_kept"] < 2):
+        if a != "ctrl" and not lab.route_ok(c[0], r):
             raise ValueError("unexpected candidate path")
     for c in cells:
         route = {
