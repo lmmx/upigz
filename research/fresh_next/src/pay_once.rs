@@ -38,7 +38,7 @@ use upigz_w5_candidate::repairs::repaired_gzip::{
 };
 
 use crate::pay_once_kernels::{
-    redecode, resolve_phi_valid, valid_dynamic_header_any_bfinal, DirectSliceDecoder, Err,
+    replay_tokens_k4, resolve_phi_valid, valid_dynamic_header_any_bfinal, DirectSliceDecoder, Err,
     ExactSliceOutcome, Pass1Worker, TargetAction, TokenBuf, OUT_MARGIN, TARGET_NONE,
     TARGET_PENDING, WINDOW,
 };
@@ -1108,7 +1108,7 @@ fn drain_commits<'scope>(st: &mut FreshState<'scope>) -> DrainAction {
             break;
         }
         let mut entry = st.commit_queue.pop_front().unwrap();
-        let (tok, phi) = match entry.done.take().unwrap() {
+        let (mut tok, phi) = match entry.done.take().unwrap() {
             Ok(v) => v,
             Err(e) => {
                 st.fatal = Some(e);
@@ -1126,7 +1126,7 @@ fn drain_commits<'scope>(st: &mut FreshState<'scope>) -> DrainAction {
                 }
             }
             st.free_phi_pool.push(phi);
-
+            tok.finalize_cmds();
             let mut win = st
                 .free_win_pool
                 .pop()
@@ -1196,7 +1196,7 @@ fn drain_commits<'scope>(st: &mut FreshState<'scope>) -> DrainAction {
             std::mem::swap(&mut st.prev_win, &mut win);
             st.cur_hist = new_hist;
             st.free_phi_pool.push(phi);
-
+            tok.finalize_cmds();
             let dest = carve_dest(&mut st.rem_out, &mut st.direct_written, tok.out_len);
             let seq = st.next_seq;
             st.next_seq += 1;
@@ -1541,22 +1541,12 @@ fn decode_one_member_pay_once(
                         PipeItem::Replay(mut rjob) => {
                             let out_len = rjob.tok.out_len;
                             let res = match &mut rjob.dest {
-                                ReplayDest::Direct(slice) => redecode(
-                                    padded,
-                                    body_end,
-                                    &rjob.tok,
-                                    &rjob.window,
-                                    rjob.hist_len,
-                                    slice,
-                                ),
-                                ReplayDest::Spill(vec) => redecode(
-                                    padded,
-                                    body_end,
-                                    &rjob.tok,
-                                    &rjob.window,
-                                    rjob.hist_len,
-                                    vec,
-                                ),
+                                ReplayDest::Direct(slice) => {
+                                    replay_tokens_k4(&rjob.tok, &rjob.window, rjob.hist_len, slice)
+                                }
+                                ReplayDest::Spill(vec) => {
+                                    replay_tokens_k4(&rjob.tok, &rjob.window, rjob.hist_len, vec)
+                                }
                             };
                             let mut st = shared.lock().unwrap();
                             st.in_flight_replay -= 1;

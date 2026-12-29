@@ -7,24 +7,13 @@ use upigz_w5_candidate::{
     repairs::repaired_gzip::{parse_header_bounded, verify_trailer_bounded},
 };
 
-macro_rules! account {
-    (po,$t:expr,$l:expr,$c:expr,$cap:expr,$peak:expr) => {{
-        $t.finalize_cmds();
-        $l += $t.lits_len;
-        $c += $t.cmds.len() * 4;
-        $cap = $cap.max($t.lits.capacity() + 4 * $t.cmds.capacity());
-        $peak = $peak.max($t.lits.len() + 4 * $t.cmds.len());
-    }};
-    (again,$t:expr,$l:expr,$c:expr,$cap:expr,$peak:expr) => {{
-        $l += 0;
-        $c += 0;
-        $cap += 0;
-        $peak += 0;
-    }};
-}
-macro_rules! replay {
- (po,$i:expr,$e:expr,$($v:expr),*)=>{upigz_fresh_pay_once::pay_once_kernels::replay_tokens_k4($($v),*)};
- (again,$i:expr,$e:expr,$($v:expr),*)=>{fresh_next::pay_once_kernels::redecode($i,$e,$($v),*)};
+macro_rules! count {
+    (po,$tok:expr) => {
+        $tok.cmds.len()
+    };
+    (index,$tok:expr) => {
+        $tok.count
+    };
 }
 macro_rules! measure {
     ($kind:ident,$module:path, $input:expr, $end:expr, $body:expr, $cb:expr, $mode:expr, $size:expr) => {{
@@ -35,19 +24,23 @@ macro_rules! measure {
         let mut prev=Box::new([0u8;k::WINDOW]);
         let mut next=prev.clone();
         let mut bp=($body*8) as u64;
-        let mut hist=0; let mut symbolic=0;
+        let mut hist=0;
         let mut output=if $mode=="build" {Vec::new()} else {vec![0u8;$size]};
         let mut crc=crc32fast::Hasher::new();
         let (mut n,mut lits,mut commands,mut chunks,mut peak,mut cap)=(0,0,0,0,0,0);
         loop {
             let stop=bp+($cb*8) as u64;
             worker.run_start($input,$end,bp,stop,&mut tok,&mut phi).unwrap();
-            account!($kind,tok,lits,commands,cap,peak);
+            tok.finalize_cmds();
             black_box((&tok,&phi));
-            chunks+=1;symbolic+=tok.out_len;
+            chunks+=1;
+            lits+=tok.lits_len;
+            commands+=count!($kind,tok)*4;
+            cap=cap.max(tok.lits.capacity()+4*tok.cmds.capacity());
+            peak=peak.max(tok.lits_len+8+4*count!($kind,tok));
             let end=n+tok.out_len;
             if $mode!="build" {
-                let c=replay!($kind,$input,$end,&tok,&prev,hist,&mut output[n..end]).unwrap();
+                let c=k::replay_tokens_k4(&tok,&prev,hist,&mut output[n..end]).unwrap();
                 crc.combine(&crc32fast::Hasher::new_with_initial_len(c,tok.out_len as u64));
                 hist=k::resolve_phi_valid(&phi,&prev,hist,tok.out_len,&mut next);
                 std::mem::swap(&mut prev,&mut next);
@@ -66,7 +59,7 @@ macro_rules! measure {
             if $mode!="full" {assert!(output==std::fs::read($mode).unwrap());}
         }
         drop(output);
-        println!(r#"{{"symbolic":{symbolic},"bytes":{n},"chunks":{chunks},"literals":{lits},"cmd_bytes":{commands},"peak_token":{peak},"slot_capacity":{cap}}}"#);
+        println!(r#"{{"bytes":{n},"chunks":{chunks},"literals":{lits},"cmd_bytes":{commands},"peak_token":{peak},"slot_capacity":{cap}}}"#);
     }}
 }
 fn main() {
@@ -92,8 +85,8 @@ fn main() {
             mode,
             size
         ),
-        "again" => measure!(
-            again,
+        "index" => measure!(
+            index,
             fresh_next::pay_once_kernels,
             &input,
             end,

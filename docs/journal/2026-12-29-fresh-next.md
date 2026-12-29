@@ -57,3 +57,11 @@ rises to 10.614 Ir/B vs 10.013. Binary increases from 19.298 to 20.779.
 wd-64 excess faults fall to 899/1,464 and wd-256 to 905/1,772. Keep the
 memory frontier, reject as speed successor. Next attack stores in the hot
 constructor without paying for another entropy decode.
+
+### N4 — reject initialized token cursors
+
+data/index replaces vector pushes with separate logical cursors over
+initialized backing stores and counts output on rewind. Exactness passes.
+Full wd8/256 rises from 10.013 to 10.891 Ir/B and 1.090 to 1.229 Dw/B.
+Binary also regresses. No useful space advantage over N1. Return to N1
+and replace whole-window rewinds with circular addressing.
