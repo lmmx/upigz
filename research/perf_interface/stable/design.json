@@ -1,0 +1,14 @@
+{
+  "by_family": {
+    "cache": 1512,
+    "cpu": 576,
+    "mix": 1152,
+    "pages": 672,
+    "queue": 1008
+  },
+  "cases": 79,
+  "children": 4920,
+  "machinery": "ccb11d5b213bb4268e4c02d377e051f8ba111cbddd490069d081dc834a38e6ca",
+  "order_sha256": "33abf53cfd9172cb9fffb40df1030f2a96ce802ec6c8fa3482140bc9f6408eec",
+  "status": "HOLD"
+}
