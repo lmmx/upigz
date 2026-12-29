@@ -117,6 +117,21 @@ fn members(
     repairs: Repairs,
     mut stretch: impl FnMut(&[u64], &mut Carry, &mut Stats) -> Result<(), Err>,
 ) -> Result<Stats, Err> {
+    each_stretch(padded, len, chunk, repairs, |searches, carry, stats| {
+        let starts = searches.find_chunks(threads);
+        stats.chunks_found += starts.len() - 1;
+        stretch(&starts, carry, stats)
+    })
+}
+
+/// Parse and validate members independently of how a stretch schedules its searches.
+fn each_stretch(
+    padded: &[u8],
+    len: usize,
+    chunk: usize,
+    repairs: Repairs,
+    mut stretch: impl FnMut(&finder::Searches<'_>, &mut Carry, &mut Stats) -> Result<(), Err>,
+) -> Result<Stats, Err> {
     use upigz_integration_candidate::m3a::gzip::{parse_header, verify_trailer};
     if len == 0 {
         return Err("empty gzip input");
@@ -138,18 +153,10 @@ fn members(
         horizon.member(raw, body);
         loop {
             let (end, chunk) = horizon.stretch((carry.at / 8) as usize, len - 8, chunk);
-            let s = finder::find_chunks(
-                padded,
-                carry.at,
-                end,
-                len - 8,
-                chunk,
-                threads,
-                repairs.stored_after,
-            );
+            let searches =
+                finder::Searches::new(padded, carry.at, end, len - 8, chunk, repairs.stored_after);
             stats.stretches += 1;
-            stats.chunks_found += s.len() - 1;
-            stretch(&s, &mut carry, &mut stats)?;
+            stretch(&searches, &mut carry, &mut stats)?;
             if carry.finished {
                 break;
             }
