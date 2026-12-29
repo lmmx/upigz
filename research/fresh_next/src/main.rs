@@ -43,6 +43,21 @@ fn main() {
             }
             v
         }
+        "move" => {
+            let (out, s) =
+                fresh_next::pay_once::decode_fresh_pay_once_stats(&padded, len, t, cb).unwrap();
+            (path, front, chunks, eff, spills, members, fp) = (
+                s.path,
+                s.front_direct_bytes,
+                s.chunks_kept,
+                s.eff_cb,
+                s.spills,
+                s.members,
+                s.fp_recoveries,
+            );
+            assert_eq!(s.out_bytes, n as u64);
+            out
+        }
         "po" => {
             let (out, s) = original(&padded, len, t, cb).unwrap();
             (path, front, chunks, eff, spills, members, fp) = (

@@ -24,3 +24,14 @@ then fresh API through release faults, HWM and CPU on both Wikidata sizes at
 10 and 20 threads. Prefer reduced constructor and total work across sizes with
 no material memory increase. Retain tradeoffs and negative arms, check transfer
 separately, never choose by VM elapsed time. No physical verdict.
+
+### N1 — transfer the history allocation
+
+In data/move the replay job takes ownership of the previous history. The next
+window resolves into a recycled allocation. This removes one 32 KiB copy per
+suffix and one permanent buffer. Limit high-thread slots to t instead of t+1/2.
+Five process medians put wd-256 excess faults at 2,979/3,865 vs 3,441/4,092
+on original pay-once, wd-64 at 1,950/3,384 vs 2,206/3,723. CPU mixed. Keep as
+a space improvement only. All 16 release tests pass. The unchanged constructor
+costs 7.093 Ir/B and 0.875 Dw/B on wd8 at 256 KiB, full 10.013 and 1.090.
+Next isolate the symbolic ring writes without changing replay.

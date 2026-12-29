@@ -19,3 +19,19 @@ Wall life is API plus drop. HWM is process-wide VmHWM including input setup.
 Control paths are decoder descriptors, uninstrumented fields zero. Synthetic
 alloc/pages/fill are output-only probes, never decode rows. Excess faults use
 a nominal 4 KiB page floor, not attribution. Measurements are exploratory.
+
+    python3 work.py /tmp/cuts po wd8 binary
+
+With Valgrind 3.24 on PATH, this measures deterministic single-member cuts
+at the first block boundary after 256 or 512 KiB compressed from each start.
+wd8 is the first 8 MiB of wd-64 recompressed at gzip level 6. Each separate
+parity invocation checks every trailing history against output plus exact
+bytes and trailer. Build constructs all token and symbolic histories including
+finalization, reusing one worker and slot. Full also resolves, replays into
+fresh contiguous output, checks the trailer and drops. Both include startup,
+input and cleanup. These are separate whole processes, not additive costs.
+Dw counts write references, not bytes. The 32 KiB I/D and 256 KiB last-level
+simulation models local pressure only. Actual threaded screens include finder,
+front, cancellation, allocation, synchronization and release. They cannot
+be replaced by these deterministic kernels. Use the commit of each checkpoint
+for its variant names and executable.
