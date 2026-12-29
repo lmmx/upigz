@@ -101,19 +101,17 @@ def _cross_cpu_fraction(workers: int, lanes: int, issuer_on_worker_lane: bool) -
         return 0.0
     if not issuer_on_worker_lane:
         return 1.0
-    # Workers are assigned round-robin to `lanes` CPUs; issuer sits on lane 0.
     same_lane = (workers + lanes - 1) // lanes
     return max(0.0, (workers - same_lane) / workers)
 
 
 def _aa_map_from_review(review_path: Path) -> dict[str, tuple[float | None, float | None]]:
-    """Extract per-(case, phase) B/A median absolute errors from a stable review.json."""
+    """Extract per-(case, phase) B/A median absolute errors from a panel/return_path review.json."""
     rev = json.loads(review_path.read_text())
     diag = rev.get("diagnostics", {})
     out: dict[str, tuple[float | None, float | None]] = {}
     for label, entry in diag.items():
         if "wall_vs_A" in entry and "/B/" in label:
-            # label is "<case>/B/<phase>" or "<n>/<mode>/<t>/B"
             wall_mad = entry["wall_vs_A"].get("mad_from_one")
             cpu_mad = entry.get("cpu_vs_A", {}).get("mad_from_one")
             out[label.replace("/B/", "/")] = (wall_mad, cpu_mad)
@@ -125,7 +123,7 @@ def _aa_map_from_review(review_path: Path) -> dict[str, tuple[float | None, floa
 
 
 def recover_panel_vm() -> list[ObservationRecord]:
-    """Recover CP65 combined VM panel (2,256 children -> 2,448 phase records)."""
+    """Recover CP65 combined VM panel (2,256 children -> 2,640 phase records)."""
     raw_path = _verify_stable("panel-vm/raw.jsonl")
     rev_path = _verify_stable("panel-vm/review.json")
     rev = json.loads(rev_path.read_text())
@@ -147,7 +145,6 @@ def recover_panel_vm() -> list[ObservationRecord]:
 
             if fam == "cpu":
                 aa_w, aa_c = aa_map.get(f"{key}/run", (None, None))
-                # Raw short 4-worker has exit undercount; yield verified on E/X.
                 closure = "verified" if (mode == "yield" or n <= 1) else "failed_short_exit"
                 inv = StructuralInventory(
                     inherent=InherentWork(mult_ops=max(1, n) * count * k * 4),
@@ -195,7 +192,7 @@ def recover_panel_vm() -> list[ObservationRecord]:
                         backing=mode,
                         distinct_chains=n,
                         chains_per_lane=n / lanes,
-                        same_set_collision_degree=n if mode == "huge" else 0,
+                        colliding_peers=(n - 1) if (mode == "huge" and n > 1) else 0,
                     ),
                     occupancy=ParallelOccupancy(
                         workers=n,
@@ -212,7 +209,7 @@ def recover_panel_vm() -> list[ObservationRecord]:
                         host_id="epyc_vm",
                         study_id="panel_vm",
                         arm=arm,
-                        clock_closure_status="unverified_live_pool" if arm != "O" else "verified",
+                        clock_closure_status="verified" if arm == "O" else "unverified_live_pool",
                         calibration_eligible=False,
                         throttled=throttled,
                         aa_wall_mad=aa_w,
@@ -258,7 +255,7 @@ def recover_panel_vm() -> list[ObservationRecord]:
                     ),
                     commit=SerializedCommit(
                         policy="outside",
-                        mutex_acquisitions=2 * jobs,
+                        mutex_acquisitions=jobs + wakes,
                         ordered_commits=jobs,
                         burst_contention_width=1 if mode == "signal" else n,
                     ),
@@ -266,7 +263,7 @@ def recover_panel_vm() -> list[ObservationRecord]:
                         host_id="epyc_vm",
                         study_id="panel_vm",
                         arm=arm,
-                        clock_closure_status="unverified_live_pool",
+                        clock_closure_status="observer_perturbed" if arm == "O" else "unverified_live_pool",
                         calibration_eligible=False,
                         throttled=throttled,
                         aa_wall_mad=aa_w,
@@ -297,15 +294,13 @@ def recover_panel_vm() -> list[ObservationRecord]:
                 in_lock_alloc = jobs if mode == "allocate" else 0
                 concurrent_bw = lanes if mode == "outside" else (1 if has_stage else 0)
                 sig_policy = "signal" if mode == "single" else "broadcast"
-                # Expected intervening jobs on the same lane between visits to a private chain:
-                # single mode visits n chains round-robin -> (n/lanes - 1) intervening jobs on same lane
                 cpl = n / lanes
                 inv = StructuralInventory(
                     inherent=InherentWork(
                         mult_ops=jobs * k,
                         steady_steps=steady_steps,
                         stage_bytes=stage_bytes,
-                        alloc_ops=in_lock_alloc,
+                        out_of_lock_alloc_ops=0,
                     ),
                     first_use=CacheFirstUse(
                         first_tour_steps=first_steps,
@@ -313,7 +308,7 @@ def recover_panel_vm() -> list[ObservationRecord]:
                         backing="huge",
                         distinct_chains=n if tours > 0 else 0,
                         chains_per_lane=cpl if tours > 0 else 0.0,
-                        same_set_collision_degree=n if tours > 0 else 0,
+                        colliding_peers=(n - 1) if (tours > 0 and n > 1) else 0,
                         expected_intervening_jobs=max(0.0, cpl - 1.0) if tours > 0 else 0.0,
                     ),
                     occupancy=ParallelOccupancy(
@@ -337,7 +332,7 @@ def recover_panel_vm() -> list[ObservationRecord]:
                     ),
                     commit=SerializedCommit(
                         policy="outside" if mode == "single" else mode,
-                        mutex_acquisitions=2 * jobs,
+                        mutex_acquisitions=jobs + wakes,
                         ordered_commits=jobs,
                         serial_commit_bytes=serial_bytes,
                         in_lock_alloc_ops=in_lock_alloc,
@@ -420,6 +415,8 @@ def recover_return_path() -> list[ObservationRecord]:
     """Recover CP68 first-tour ownership study (936 children)."""
     raw_path = _verify_stable("return_path/vm/raw.jsonl")
     rev_path = _verify_stable("return_path/vm/review.json")
+    rev = json.loads(rev_path.read_text())
+    throttled_blocks = set(rev.get("throttled", []))
     aa_map = _aa_map_from_review(rev_path)
 
     records: list[ObservationRecord] = []
@@ -433,6 +430,7 @@ def recover_return_path() -> list[ObservationRecord]:
             lanes = min(4, n)
             label = f"{n}/{mode}/{tours}"
             aa_w, aa_c = aa_map.get(label, (None, None))
+            throttled = block in throttled_blocks
             if mode == "walk":
                 w, _m, c, _u, _minf, _majf, nvcsw, nivcsw, steps, _thp, _sw, _sc = raw
                 inv = StructuralInventory(
@@ -442,7 +440,7 @@ def recover_return_path() -> list[ObservationRecord]:
                         backing="huge",
                         distinct_chains=1,
                         chains_per_lane=1.0,
-                        same_set_collision_degree=1,
+                        colliding_peers=0,
                     ),
                     occupancy=ParallelOccupancy(workers=1, active_lanes=1, barrier_width=1),
                     signalling=Signalling(voluntary_switches=nvcsw, involuntary_switches=nivcsw),
@@ -453,7 +451,7 @@ def recover_return_path() -> list[ObservationRecord]:
                         arm=arm,
                         clock_closure_status="verified" if arm == "O" else "unverified_live_pool",
                         calibration_eligible=False,
-                        throttled=False,
+                        throttled=throttled,
                         aa_wall_mad=aa_w,
                         aa_cpu_mad=aa_c,
                     ),
@@ -485,7 +483,7 @@ def recover_return_path() -> list[ObservationRecord]:
                         backing="huge",
                         distinct_chains=distinct if tours > 0 else 0,
                         chains_per_lane=cpl if tours > 0 else 0.0,
-                        same_set_collision_degree=distinct if tours > 0 else 0,
+                        colliding_peers=(distinct - 1) if (tours > 0 and distinct > 1) else 0,
                         expected_intervening_jobs=max(0.0, cpl - 1.0) if tours > 0 else 0.0,
                     ),
                     occupancy=ParallelOccupancy(
@@ -508,7 +506,7 @@ def recover_return_path() -> list[ObservationRecord]:
                     ),
                     commit=SerializedCommit(
                         policy="outside",
-                        mutex_acquisitions=2 * jobs,
+                        mutex_acquisitions=jobs + wakes,
                         ordered_commits=jobs,
                         burst_contention_width=1,
                     ),
@@ -518,7 +516,7 @@ def recover_return_path() -> list[ObservationRecord]:
                         arm=arm,
                         clock_closure_status="unverified_live_pool",
                         calibration_eligible=False,
-                        throttled=False,
+                        throttled=throttled,
                         aa_wall_mad=aa_w,
                         aa_cpu_mad=aa_c,
                     ),
@@ -547,13 +545,14 @@ def recover_rotation() -> list[ObservationRecord]:
     records: list[ObservationRecord] = []
     with raw_path.open() as f:
         for line in f:
-            block, case, pattern, _t0, rows, _t1 = json.loads(line)
+            block, case, pattern, t0, rows, t1 = json.loads(line)
             policy, order_mode, placement = case
             issuer_shared = placement == "shared"
             case_label = "/".join(case)
-            pair_b = cases_diag.get(case_label, {}).get("sums", {}).get("B", {})
-            aa_w = pair_b.get("wall_vs_A", {}).get("mad_from_one")
-            aa_c = pair_b.get("cpu_vs_A", {}).get("mad_from_one")
+            diag_b = cases_diag[case_label]["diagnostics"]["B"]
+            aa_w = diag_b["wall_ratio"]["mad_from_one"]
+            aa_c = diag_b["cpu_ratio"]["mad_from_one"]
+            throttled = t0[1:] != t1[1:]
             by_arm: dict[str, list[list[int]]] = defaultdict(list)
             for ch, r in zip(pattern, rows[:-1], strict=True):
                 by_arm[ch].append(r)
@@ -592,7 +591,7 @@ def recover_rotation() -> list[ObservationRecord]:
                     ),
                     commit=SerializedCommit(
                         policy="outside",
-                        mutex_acquisitions=2 * jobs,
+                        mutex_acquisitions=jobs + wakes,
                         ordered_commits=jobs,
                         burst_contention_width=1 if policy == "signal" else 20,
                     ),
@@ -600,9 +599,9 @@ def recover_rotation() -> list[ObservationRecord]:
                         host_id="epyc_vm",
                         study_id="rotation",
                         arm=arm,
-                        clock_closure_status="verified",
+                        clock_closure_status="observer_perturbed" if arm == "O" else "verified",
                         calibration_eligible=False,
-                        throttled=False,
+                        throttled=throttled,
                         aa_wall_mad=aa_w,
                         aa_cpu_mad=aa_c,
                     ),
@@ -625,11 +624,12 @@ def recover_cache_screens() -> tuple[list[ObservationRecord], list[ObservationRe
     """Recover CP59 cache/vm (864 children) and CP61 cache/stress-vm (864 children)."""
     vm_path = _verify_stable("cache/vm/raw.jsonl")
     vm_meta = json.loads(_verify_stable("cache/vm/manifest.json").read_text())
-    vm_throttled = {
-        i for i, entry in enumerate(vm_meta.get("blocks", [])) if entry[1] > 0
-    }
+    vm_rev = json.loads(_verify_stable("cache/vm/review.json").read_text())
+    vm_any_throttled = vm_meta["after"] > vm_meta["before"]
+
     stress_path = _verify_stable("cache/stress-vm/raw.jsonl")
     stress_meta = json.loads(_verify_stable("cache/stress-vm/manifest.json").read_text())
+    stress_rev = json.loads(_verify_stable("cache/stress-vm/review.json").read_text())
     stress_throttled = {
         i for i, entry in enumerate(stress_meta["blocks"]) if entry[1] > 0
     }
@@ -640,6 +640,9 @@ def recover_cache_screens() -> tuple[list[ObservationRecord], list[ObservationRe
             key, row = json.loads(line)
             block, backing, power, n, arm = key
             w, _m, c, _u, _minf, _majf, nvcsw, nivcsw, steps, _thp, _sw, _sc = row
+            w_diag = vm_rev["cases"][f"{backing}-{power}"]["widths"][str(n)]
+            aa_w = w_diag["B_over_A_wall"][1]
+            aa_c = w_diag["B_over_A_cpu"][1]
             inv = StructuralInventory(
                 inherent=InherentWork(steady_steps=steps),
                 first_use=CacheFirstUse(
@@ -647,7 +650,7 @@ def recover_cache_screens() -> tuple[list[ObservationRecord], list[ObservationRe
                     backing=backing,
                     distinct_chains=n,
                     chains_per_lane=1.0,
-                    same_set_collision_degree=n if backing == "huge" else 0,
+                    colliding_peers=(n - 1) if (backing == "huge" and n > 1) else 0,
                 ),
                 occupancy=ParallelOccupancy(workers=n, active_lanes=n, barrier_width=n),
                 signalling=Signalling(voluntary_switches=nvcsw, involuntary_switches=nivcsw),
@@ -658,7 +661,9 @@ def recover_cache_screens() -> tuple[list[ObservationRecord], list[ObservationRe
                     arm=arm,
                     clock_closure_status="verified" if arm == "O" else "unverified_live_pool",
                     calibration_eligible=False,
-                    throttled=block in vm_throttled,
+                    throttled=vm_any_throttled,
+                    aa_wall_mad=aa_w,
+                    aa_cpu_mad=aa_c,
                 ),
             )
             vm_records.append(
@@ -678,6 +683,9 @@ def recover_cache_screens() -> tuple[list[ObservationRecord], list[ObservationRe
             key, _elapsed, row = json.loads(line)
             block, order_mode, power, n, arm = key
             w, _m, c, _u, _minf, _majf, nvcsw, nivcsw, steps, _thp, _sw, _sc = row
+            w_diag = stress_rev["cases"][f"{order_mode}-{power}"]["widths"][str(n)]
+            aa_w = w_diag["B_over_A_wall"][1]
+            aa_c = w_diag["B_over_A_cpu"][1]
             inv = StructuralInventory(
                 inherent=InherentWork(steady_steps=steps),
                 first_use=CacheFirstUse(
@@ -685,7 +693,7 @@ def recover_cache_screens() -> tuple[list[ObservationRecord], list[ObservationRe
                     backing="huge",
                     distinct_chains=n,
                     chains_per_lane=1.0,
-                    same_set_collision_degree=n,
+                    colliding_peers=(n - 1) if n > 1 else 0,
                 ),
                 occupancy=ParallelOccupancy(workers=n, active_lanes=n, barrier_width=n),
                 signalling=Signalling(voluntary_switches=nvcsw, involuntary_switches=nivcsw),
@@ -697,6 +705,8 @@ def recover_cache_screens() -> tuple[list[ObservationRecord], list[ObservationRe
                     clock_closure_status="verified" if arm == "O" else "unverified_live_pool",
                     calibration_eligible=False,
                     throttled=block in stress_throttled,
+                    aa_wall_mad=aa_w,
+                    aa_cpu_mad=aa_c,
                 ),
             )
             stress_records.append(
@@ -718,7 +728,6 @@ def recover_signal_screens() -> tuple[list[ObservationRecord], list[ObservationR
     vm_path = _verify_stable("signal/vm.jsonl")
     len_path = _verify_stable("signal/length.jsonl")
 
-    # signal/vm.jsonl: sum multi-pool reset arms per (block, arm_name, tag)
     grouped: dict[tuple[int, str, str], list[list[int]]] = defaultdict(list)
     with vm_path.open() as f:
         header = json.loads(f.readline())
@@ -741,8 +750,10 @@ def recover_signal_screens() -> tuple[list[ObservationRecord], list[ObservationR
         jobs = sum(p[8] for p in parts)
         bursts = sum(p[9] for p in parts)
         wakes = sum(p[10] for p in parts)
+        # Note: for multi-pool reset arms, per-worker claim sums aggregate independent worker IDs.
         claims = [sum(p[14 + i] for p in parts) for i in range(n_workers)]
         max_share, imbalance = _claim_stats(claims, jobs, n_workers)
+        closure = "observer_perturbed" if tag in ("sparse", "dense") else "unverified_live_pool"
         inv = StructuralInventory(
             inherent=InherentWork(mult_ops=jobs * k_val),
             first_use=CacheFirstUse(),
@@ -766,7 +777,7 @@ def recover_signal_screens() -> tuple[list[ObservationRecord], list[ObservationR
             ),
             commit=SerializedCommit(
                 policy="outside",
-                mutex_acquisitions=2 * jobs,
+                mutex_acquisitions=jobs + wakes,
                 ordered_commits=jobs,
                 burst_contention_width=1 if policy != "broadcast" else n_workers,
             ),
@@ -774,7 +785,7 @@ def recover_signal_screens() -> tuple[list[ObservationRecord], list[ObservationR
                 host_id="epyc_vm",
                 study_id="signal_vm",
                 arm=tag,
-                clock_closure_status="unverified_live_pool",
+                clock_closure_status=closure,
                 calibration_eligible=False,
                 throttled=False,
             ),
@@ -835,7 +846,7 @@ def recover_signal_screens() -> tuple[list[ObservationRecord], list[ObservationR
             ),
             commit=SerializedCommit(
                 policy="outside",
-                mutex_acquisitions=2 * jobs,
+                mutex_acquisitions=jobs + wakes,
                 ordered_commits=jobs,
                 burst_contention_width=1,
             ),
@@ -843,7 +854,7 @@ def recover_signal_screens() -> tuple[list[ObservationRecord], list[ObservationR
                 host_id="epyc_vm",
                 study_id="signal_length",
                 arm=tag,
-                clock_closure_status="unverified_live_pool",
+                clock_closure_status="observer_perturbed" if tag == "o" else "unverified_live_pool",
                 calibration_eligible=False,
                 throttled=block in len_throttled,
             ),
@@ -885,13 +896,22 @@ def recover_cpu_studies() -> tuple[
         for block, cell, rec in raw_rows:
             boundary, obs, iters, waves, n = cell
             lanes = max(1, n)
+            # In both cpu_vm and cpu_trains, raw 4-worker plain/replica loses CPU at exit
+            # (coverage < 0.85 or exit/plain > 1.15, including 16x2^21 raw trains at 1.21x).
             is_failed_closure = (
-                boundary == "raw" and n == 4 and obs in ("plain", "replica") and iters <= 1 << 17
+                boundary == "raw"
+                and n == 4
+                and obs in ("plain", "replica")
+                and (iters <= (1 << 17) or study_id == "cpu_trains")
             )
             closure = (
                 "failed_short_exit"
                 if is_failed_closure
-                else ("verified" if (obs in ("exit", "both") or boundary != "raw" or n <= 1) else "unverified_live_pool")
+                else (
+                    "verified"
+                    if (obs in ("exit", "both") or boundary != "raw" or n <= 1)
+                    else "unverified_live_pool"
+                )
             )
             inv = StructuralInventory(
                 inherent=InherentWork(mult_ops=lanes * waves * iters * 4),
@@ -981,7 +1001,12 @@ def recover_cpu_studies() -> tuple[
 
 
 def recover_v5_sections() -> list[ObservationRecord]:
-    """Recover CP56 W6 post-C0 mutex & ordered-commit trace (2,496 children -> 7,488 calls)."""
+    """Recover CP56 W6 post-C0 mutex & ordered-commit trace (2,496 children -> 7,488 calls).
+
+    Keeps full API wall_ns and cpu_ns consistent across reference/off/on modes while
+    storing post-C0 span_ns, held_ns, drain_ns, wait_sum_ns, late_visits, and late_commits
+    in SerializedCommit (matching v5/section_effect.py clipped post-C0 semantics).
+    """
     sec_dir = V5_EVIDENCE / "sections"
     comp = json.loads((sec_dir / "completion.json").read_text())
     for fname, expected in comp.items():
@@ -1005,29 +1030,62 @@ def recover_v5_sections() -> list[ObservationRecord]:
                 api_ns = int(round(api_ms * 1_000_000))
                 cpu_ns = int(round(cpu_ms * 1_000_000))
                 if mode == "reference" or phases is None:
-                    span_ns = api_ns
-                    held_ns = drain_ns = wait_sum_ns = visits = commits = 0
+                    span_ns = held_ns = drain_ns = wait_sum_ns = 0
+                    late_visits = late_commits = 0
+                    cv_wakes = notify_all = 0
+                    spawned_workers = 3
+                    tok_bytes = 0
                     closure = "unverified_live_pool"
                 else:
                     ph = phases[call_idx]
-                    span_ns, held_ns, drain_ns, _prog_ns, wait_sum_ns, visits, _lv, commits, _lc = ph[-9:]
-                    closure = "observer_perturbed" if mode == "on" else "unverified_live_pool"
+                    # ph[:15] = finder_us, c0_us, cv_waits, cv_wakes, notify_all_calls,
+                    #           chunks_kept, ..., tok_bytes(12), members(13), spawned_workers_max(14)
+                    cv_wakes = ph[3]
+                    notify_all = ph[4]
+                    chunks_kept = ph[5]
+                    tok_bytes = ph[12]
+                    spawned_workers = ph[14]
+                    (
+                        span_ns,
+                        held_ns,
+                        drain_ns,
+                        _prog_ns,
+                        wait_sum_ns,
+                        _visits,
+                        late_visits,
+                        _commits,
+                        late_commits,
+                    ) = ph[-9:]
+                    if mode == "off":
+                        late_commits = max(0, chunks_kept - 1)
+                        held_ns = drain_ns = wait_sum_ns = late_visits = 0
+                        closure = "unverified_live_pool"
+                    else:
+                        closure = "observer_perturbed"
                 inv = StructuralInventory(
                     inherent=InherentWork(
-                        stage_bytes=commits * HISTORY_BYTES if mode == "on" else 0,
+                        stage_bytes=tok_bytes,
                     ),
                     first_use=CacheFirstUse(),
-                    occupancy=ParallelOccupancy(workers=4, active_lanes=4),
-                    signalling=Signalling(),
+                    occupancy=ParallelOccupancy(
+                        workers=spawned_workers,
+                        active_lanes=max(1, min(4, spawned_workers + 1)),
+                    ),
+                    signalling=Signalling(
+                        policy="w6_condvar" if (cv_wakes or notify_all) else "none",
+                        bursts=notify_all,
+                        observed_returns=cv_wakes,
+                    ),
                     commit=SerializedCommit(
                         policy="w6_mutex",
-                        mutex_acquisitions=visits if mode == "on" else 0,
-                        ordered_commits=commits if mode == "on" else 0,
-                        serial_commit_bytes=commits * HISTORY_BYTES if mode == "on" else 0,
-                        burst_contention_width=4,
-                        held_ns=held_ns if mode == "on" else 0,
-                        drain_ns=drain_ns if mode == "on" else 0,
-                        wait_sum_ns=wait_sum_ns if mode == "on" else 0,
+                        mutex_acquisitions=late_visits,
+                        ordered_commits=late_commits,
+                        serial_commit_bytes=late_commits * HISTORY_BYTES,
+                        burst_contention_width=max(1, spawned_workers + 1),
+                        span_ns=span_ns,
+                        held_ns=held_ns,
+                        drain_ns=drain_ns,
+                        wait_sum_ns=wait_sum_ns,
                     ),
                     observability=Observability(
                         host_id="epyc_vm",
@@ -1043,8 +1101,8 @@ def recover_v5_sections() -> list[ObservationRecord]:
                         key=f"{name}/{layout}/{kib}/{mode}/c{call_idx}",
                         family="w6_sections",
                         block=block,
-                        wall_ns=span_ns if mode != "reference" else api_ns,
-                        cpu_ns=cpu_ns if mode == "reference" else 0,
+                        wall_ns=api_ns,
+                        cpu_ns=cpu_ns,
                         inventory=inv,
                     )
                 )
@@ -1068,6 +1126,7 @@ def recover_i9_39_diagnostic() -> list[ObservationRecord]:
             for line in tf.extractfile(f"{AUDIT39_RUN}/raw.jsonl").read().decode().splitlines()
         ]
         review = json.loads(tf.extractfile(f"{AUDIT39_RUN}/review.json").read().decode())
+    require(len(raw_lines) == 24 * 87, f"#39 raw line count expected {24 * 87}, got {len(raw_lines)}")
     require(
         review["valid"] is False and review["calibration"] == {} and review["paired"] == {},
         "#39 review must remain INVALID with empty maps",
@@ -1130,7 +1189,7 @@ def recover_i9_39_diagnostic() -> list[ObservationRecord]:
                         backing="base",
                         distinct_chains=n,
                         chains_per_lane=1.0,
-                        same_set_collision_degree=0,
+                        colliding_peers=0,
                     ),
                     occupancy=ParallelOccupancy(
                         workers=n,
@@ -1172,7 +1231,7 @@ def recover_i9_39_diagnostic() -> list[ObservationRecord]:
                     inherent=InherentWork(
                         mult_ops=jobs * k,
                         stage_bytes=stage_bytes,
-                        alloc_ops=in_lock_alloc,
+                        out_of_lock_alloc_ops=0,
                     ),
                     first_use=CacheFirstUse(),
                     occupancy=ParallelOccupancy(
@@ -1195,7 +1254,7 @@ def recover_i9_39_diagnostic() -> list[ObservationRecord]:
                     ),
                     commit=SerializedCommit(
                         policy=mode if has_stage else "outside",
-                        mutex_acquisitions=2 * jobs,
+                        mutex_acquisitions=jobs + wakes,
                         ordered_commits=jobs,
                         serial_commit_bytes=serial_bytes,
                         in_lock_alloc_ops=in_lock_alloc,
@@ -1300,6 +1359,7 @@ def recovery_summary(datasets: dict[str, list[ObservationRecord]] | None = None)
         hosts = sorted({r.inventory.observability.host_id for r in recs})
         elig = sum(1 for r in recs if r.inventory.observability.calibration_eligible)
         throttled = sum(1 for r in recs if r.inventory.observability.throttled)
+        aa_pop = sum(1 for r in recs if r.inventory.observability.aa_wall_mad is not None)
         summary[name] = {
             "records": len(recs),
             "unique_keys": len({r.key for r in recs}),
@@ -1307,6 +1367,7 @@ def recovery_summary(datasets: dict[str, list[ObservationRecord]] | None = None)
             "hosts": hosts,
             "calibration_eligible": elig,
             "throttled_records": throttled,
+            "aa_mad_populated": aa_pop,
         }
     return {
         "status": "HOLD",

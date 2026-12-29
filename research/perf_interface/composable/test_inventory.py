@@ -26,6 +26,7 @@ if __package__ in (None, ""):
         Signalling,
         StructuralInventory,
         enforce_calibration_gate,
+        enforce_diagnostic_fit_guard,
     )
     from composable.recover import recover_all, recovery_summary
 else:
@@ -47,6 +48,7 @@ else:
         Signalling,
         StructuralInventory,
         enforce_calibration_gate,
+        enforce_diagnostic_fit_guard,
     )
     from .recover import recover_all, recovery_summary
 
@@ -59,7 +61,7 @@ def _make_record(
     first_tour_steps: int = 0,
     distinct_chains: int = 0,
     chains_per_lane: float = 0.0,
-    same_set_collision_degree: int = 0,
+    colliding_peers: int = 0,
     stage_bytes: int = 0,
     serial_commit_bytes: int = 0,
     bursts: int = 0,
@@ -86,7 +88,7 @@ def _make_record(
             backing="huge" if distinct_chains else "none",
             distinct_chains=distinct_chains,
             chains_per_lane=chains_per_lane,
-            same_set_collision_degree=same_set_collision_degree,
+            colliding_peers=colliding_peers,
         ),
         occupancy=ParallelOccupancy(workers=1, active_lanes=1),
         signalling=Signalling(
@@ -117,7 +119,7 @@ def _make_record(
 
 
 class InventoryContractTests(unittest.TestCase):
-    def test_spent_39_cannot_be_calibration_eligible(self) -> None:
+    def test_calibration_eligible_strict_invariants(self) -> None:
         with self.assertRaises(ValueError):
             Observability(
                 host_id="i9_39_invalid",
@@ -126,8 +128,6 @@ class InventoryContractTests(unittest.TestCase):
                 clock_closure_status="verified",
                 calibration_eligible=True,
             )
-
-    def test_throttled_cannot_be_calibration_eligible(self) -> None:
         with self.assertRaises(ValueError):
             Observability(
                 host_id="epyc_vm",
@@ -137,16 +137,43 @@ class InventoryContractTests(unittest.TestCase):
                 calibration_eligible=True,
                 throttled=True,
             )
+        for bad_closure in ("failed_short_exit", "observer_perturbed", "wall_only", "unverified_live_pool"):
+            with self.assertRaises(ValueError):
+                Observability(
+                    host_id="epyc_vm",
+                    study_id="test",
+                    arm="A",
+                    clock_closure_status=bad_closure,
+                    calibration_eligible=True,
+                )
 
-    def test_calibration_gate_rejects_invalid_and_closure_failure(self) -> None:
+    def test_float_and_topology_bounds_reject_bool_nan_and_invalid_cores(self) -> None:
+        with self.assertRaises(ValueError):
+            ParallelOccupancy(workers=2, active_lanes=2, smt_packed_fraction=True)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            ParallelOccupancy(workers=2, active_lanes=2, physical_cores=3)
+        with self.assertRaises(ValueError):
+            ParallelOccupancy(workers=4, active_lanes=2, oversubscription=1.0)
+        with self.assertRaises(ValueError):
+            Signalling(cross_cpu_wake_fraction=False)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            CacheFirstUse(distinct_chains=1, colliding_peers=1)
+
+    def test_calibration_and_fit_guards(self) -> None:
         bad_39 = _make_record("a", host_id="i9_39_invalid", eligible=False)
         with self.assertRaises(PermissionError):
             enforce_calibration_gate([bad_39])
-        bad_closure = _make_record("b", closure="failed_short_exit", eligible=True)
         with self.assertRaises(PermissionError):
-            enforce_calibration_gate([bad_closure])
+            enforce_diagnostic_fit_guard([bad_39])
+        bad_throt = _make_record("t", throttled=True, eligible=False)
+        with self.assertRaises(PermissionError):
+            enforce_diagnostic_fit_guard([bad_throt])
+        bad_closure = _make_record("b", closure="failed_short_exit", eligible=False)
+        with self.assertRaises(PermissionError):
+            enforce_diagnostic_fit_guard([bad_closure])
         good = _make_record("c", closure="verified", eligible=True)
         enforce_calibration_gate([good])
+        enforce_diagnostic_fit_guard([good])
 
     def test_occupancy_refused_under_clock_closure_failure(self) -> None:
         rec = _make_record("bad_cpu", closure="failed_short_exit", wall_ns=1000, cpu_ns=400)
@@ -155,46 +182,44 @@ class InventoryContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rec.idle_wall_gap_ns()
 
-    def test_set_collision_bounded_by_distinct_chains(self) -> None:
-        with self.assertRaises(ValueError):
-            CacheFirstUse(distinct_chains=4, same_set_collision_degree=5)
-
     def test_algebraic_rank_detects_exact_collinearity_and_full_rank(self) -> None:
-        # Collinear: same_set_collision_degree == 4 * chains_per_lane across every row
+        # Collinear: 4 * chains_per_lane - colliding_peers == 1 across all 4-lane aligned rows
         confounded = [
             _make_record(
                 f"c{k}",
                 first_tour_steps=1_000_000,
                 distinct_chains=4 * k,
                 chains_per_lane=float(k),
-                same_set_collision_degree=4 * k,
+                colliding_peers=4 * k - 1,
             )
             for k in (1, 2, 5)
         ]
         feat = [
             "first_use.first_tour_msteps",
             "first_use.chains_per_lane_x_msteps",
-            "first_use.set_collision_x_msteps",
+            "first_use.colliding_peers_x_msteps",
         ]
         a1 = design_identifiability(confounded, features=feat)
         self.assertFalse(a1["full_rank"])
         self.assertEqual(a1["rank"], 2)
         self.assertEqual(a1["nullity"], 1)
+        self.assertEqual(a1["condition_number"], "inf")
+        self.assertLess(a1["null_space_raw_units"][0]["raw_residual_l2"], 1e-8)
 
-        # Orthogonal control: add staggered layout (chains_per_lane=5, same_set_collision_degree=2)
         deconfounded = confounded + [
             _make_record(
                 "staggered",
                 first_tour_steps=1_000_000,
                 distinct_chains=20,
                 chains_per_lane=5.0,
-                same_set_collision_degree=2,
+                colliding_peers=1,
             )
         ]
         a2 = design_identifiability(deconfounded, features=feat)
         self.assertTrue(a2["full_rank"])
         self.assertEqual(a2["rank"], 3)
         self.assertEqual(a2["nullity"], 0)
+        self.assertIsInstance(a2["condition_number"], float)
 
 
 class RecoveredTracesTests(unittest.TestCase):
@@ -203,7 +228,7 @@ class RecoveredTracesTests(unittest.TestCase):
         cls.datasets = recover_all()
         cls.audit = cross_host_identifiability_audit(cls.datasets)
 
-    def test_all_12_datasets_recovered_with_zero_calibration_eligibility(self) -> None:
+    def test_all_12_datasets_recovered_with_fixed_metadata(self) -> None:
         summary = recovery_summary(self.datasets)
         self.assertEqual(summary["status"], "HOLD")
         self.assertEqual(summary["audit39_status"], "INVALID")
@@ -213,26 +238,53 @@ class RecoveredTracesTests(unittest.TestCase):
             self.assertEqual(info["calibration_eligible"], 0, f"{name} must not calibrate")
         self.assertEqual(summary["datasets"]["cache_stress"]["throttled_records"], 792)
         self.assertEqual(summary["datasets"]["panel_vm"]["throttled_records"], 110)
+        # Rotation and cache screens now populate A/A MADs on 100% of records
+        self.assertEqual(summary["datasets"]["rotation"]["aa_mad_populated"], 576)
+        self.assertEqual(summary["datasets"]["cache_vm"]["aa_mad_populated"], 864)
+        self.assertEqual(summary["datasets"]["cache_stress"]["aa_mad_populated"], 864)
 
-    def test_audit39_records_rejected_by_calibration_gate(self) -> None:
-        with self.assertRaises(PermissionError):
-            enforce_calibration_gate(self.datasets["i9_39_diagnostic"][:1])
+        # cpu_trains long raw 4-worker plain/replica must be marked failed_short_exit
+        bad_trains = [
+            r
+            for r in self.datasets["cpu_trains"]
+            if r.key in ("raw/plain/2097152/16/4", "raw/replica/2097152/16/4")
+        ]
+        self.assertEqual(len(bad_trains), 48)
+        self.assertTrue(
+            all(r.inventory.observability.clock_closure_status == "failed_short_exit" for r in bad_trains)
+        )
 
-    def test_identifiability_tiers_and_known_null_spaces(self) -> None:
+        # v5_sections retains comparable API wall/cpu across modes and clipped post-C0 span/counts
+        sec_on = [r for r in self.datasets["v5_sections"] if "/on/" in r.key]
+        self.assertTrue(all(r.cpu_ns > 0 and r.inventory.commit.span_ns > 0 for r in sec_on))
+
+    def test_deterministic_deduplication_and_identifiability_tiers(self) -> None:
         self.assertEqual(self.audit["status"], "HOLD")
         self.assertEqual(self.audit["audit39_status"], "INVALID")
         self.assertEqual(self.audit["calibration"], {})
+
+        rot_a = self.audit["algebraic_rank_audits"]["rotation_arm_A"]
+        self.assertEqual(rot_a["unique_designs"], 4)
+        rot_c = self.audit["algebraic_rank_audits"]["rotation_arm_A_centered"]
+        self.assertEqual(rot_c["rank"], 2)
+        self.assertEqual(rot_c["nullity"], 0)
+        self.assertEqual(rot_c["condition_number"], 1.0)
+
         epyc_rank = self.audit["algebraic_rank_audits"]["epyc_combined_arm_A"]
         self.assertFalse(epyc_rank["full_rank"])
-        self.assertGreaterEqual(epyc_rank["nullity"], 3)
+        self.assertEqual(epyc_rank["nullity"], 2)
+        self.assertEqual(epyc_rank["condition_number"], "inf")
         self.assertIn("occupancy.smt_packed_x_mops", epyc_rank["unexercised_features"])
+        self.assertIn("inherent.out_alloc_kops", epyc_rank["unexercised_features"])
 
         cls = self.audit["classifications"]
         self.assertEqual(cls["accounting.wall_occupancy_identity"]["tier"], TIER_1)
         self.assertEqual(cls["commit.wait_overlap_nonadditivity"]["tier"], TIER_1)
         self.assertEqual(cls["signalling.broadcast_cpu_gt_signal_cpu"]["tier"], TIER_2)
         self.assertEqual(cls["commit.inside_wall_gt_outside_wall"]["tier"], TIER_2)
+        self.assertEqual(cls["signalling.unicast_cross_cpu_occupancy_drop"]["tier"], TIER_2)
         self.assertEqual(cls["first_use.return_to_chain_excess"]["tier"], TIER_3)
+        self.assertEqual(cls["signalling.cross_cpu_wake_wall_direction"]["tier"], TIER_4)
         self.assertEqual(cls["commit.inside_minus_outside_cpu"]["tier"], TIER_4)
         self.assertEqual(cls["signalling.broadcast_minus_signal_wall"]["tier"], TIER_4)
         self.assertEqual(cls["first_use.capacity_vs_set_index_conflict"]["tier"], TIER_4)
