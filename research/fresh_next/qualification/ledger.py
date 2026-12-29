@@ -3,6 +3,7 @@
 from progress import verify_trace
 from collections import defaultdict
 import re
+import math
 from statistics import fmean
 from grid import (
     ARMS,
@@ -54,6 +55,8 @@ def start(plan, stamp, head):
 def check_setup(plan, st, env, preflight):
     require(env["machine"] == "i9-10900K" and env["cpus"] == list(range(20)), "wrong CPU")
     old.verify_machine(env)
+    require(all(type(cpu) is int for cpu in env["cpus"]), "malformed CPU set")
+    require(env["rustc"] == plan["runtime"]["rustc"], "wrong Rust toolchain")
     for k in (
         "host",
         "kernel",
@@ -77,6 +80,10 @@ def check_setup(plan, st, env, preflight):
     layout = env["crossings"]
     require(
         all(type(layout[x]) is int and layout[x] >= 0 for x in "DJ")
+        and all(
+            type(env["branches"][x]) is int and env["branches"][x] >= max(layout[x], 1)
+            for x in "DJ"
+        )
         and layout["D"] > 0
         and 20 * layout["J"] <= layout["D"],
         "layouts",
@@ -86,6 +93,26 @@ def check_setup(plan, st, env, preflight):
         require((r["panel"], r["arm"]) == (p["id"], a), "exactness order")
         check_row(plan, p, a, r, True)
     return dict(started=digest(st), identity=digest(env), exactness=digest(preflight))
+
+
+def quiet_interval(plan, probes):
+    """Recompute the quiet gate, including rejected waits before it."""
+    runtime = plan["runtime"]
+    require(type(probes) is list and probes, "absent quiet gate")
+    for i, p in enumerate(probes):
+        require(
+            positive(p["seconds"]) and p["seconds"] >= runtime["quiet_probe_seconds"],
+            "short quiet probe",
+        )
+        require(
+            all(type(p[k]) in (float, int) for k in ("total", "peak"))
+            and 0 <= p["peak"] <= min(p["total"], 1)
+            and p["total"] <= 20 * p["peak"] + 1e-6,
+            "invalid load sample",
+        )
+        good = p["total"] <= runtime["max_quiet_total"] and p["peak"] <= runtime["max_quiet_core"]
+        require(good == (i == len(probes) - 1), "unquiet or extra gate")
+    return math.ceil(math.fsum(p["seconds"] for p in probes))
 
 
 def verify_batch(plan, st, setup, i, b):
@@ -118,7 +145,7 @@ def verify_batch(plan, st, setup, i, b):
     )
     require(
         type(b["quiet_seconds"]) is int
-        and 0 <= b["quiet_seconds"] < elapsed
+        and quiet_interval(plan, b["quiet_probes"]) == b["quiet_seconds"] < elapsed
         and b["quiet"] is True,
         "quiet gate",
     )
@@ -145,10 +172,13 @@ def verify_batch(plan, st, setup, i, b):
         r["wall"] + r["prespin_ms"] / 1000 for part in ("warmup", "samples") for r in b[part]
     )
     require(minimum + b["quiet_seconds"] <= elapsed + 1, "impossible duration")
+    calls = b["warmup"] + b["samples"]
+    actual = max(0, math.fsum(r["others_s"] for r in calls) / math.fsum(r["wall"] for r in calls))
+    require(abs(b["outside"] - actual) < 1e-6, "outside CPU drift")
     return grouped
 
 
-def checked_receipt(plan, st, setup, prior, b, archive_commit):
+def checked_receipt(plan, st, setup, prior, b, archive_commit, archived_at):
     i = len(prior)
     grouped = verify_batch(plan, st, setup, i, b)
     require(pin(archive_commit, 40), "archive commit")
@@ -156,10 +186,14 @@ def checked_receipt(plan, st, setup, prior, b, archive_commit):
     prev = prior[-1] if prior else st
     verify_trace(plan, st, i, prev, b["progress"], life.ts(b["active_ended_at"]), bundle=b)
     require(
-        life.ts(b["active_started_at"]) >= life.ts(prev.get("active_ended_at", st["started_at"])),
+        life.ts(b["active_started_at"]) >= life.ts(prev.get("archived_at", st["started_at"])),
         "overlap",
     )
-    total = prev.get("total_seconds", 0) + b["effort_seconds"]
+    published = life.ts(archived_at)
+    require(published and published >= life.ts(b["active_ended_at"]), "archive before completion")
+    occupancy = int((published - life.ts(b["active_started_at"])).total_seconds())
+    require(occupancy <= plan["batch_seconds"], "archive overrun")
+    total = prev.get("total_seconds", 0) + occupancy
     wait = prev.get("total_wait", 0) + b["quiet_seconds"]
     require(total <= plan["budget_seconds"] and wait <= plan["wait_seconds"], "budget")
     mark = life.completeness_record(st["attempt"], st["registration"], i, plan["batches"])
@@ -175,7 +209,10 @@ def checked_receipt(plan, st, setup, prior, b, archive_commit):
         evidence_commit=archive_commit,
         active_started_at=b["active_started_at"],
         active_ended_at=b["active_ended_at"],
-        occupancy_seconds=b["effort_seconds"],
+        archived_at=archived_at,
+        occupancy_seconds=occupancy,
+        attempt=st["attempt"],
+        batch_seconds=plan["batch_seconds"],
         effort_seconds=b["effort_seconds"],
         overran=False,
         total_seconds=total,
@@ -252,8 +289,10 @@ def replay(plan, env, preflight, events, bundles, now, *, trusted, inflight):
     grid = defaultdict(list)
     for i, b in enumerate(bundles):
         got = events[f"batch-{i:04}"]
-        want, grouped = checked_receipt(plan, st, setup, prior, b, got["evidence_commit"])
-        require(life.ts(want["active_ended_at"]) <= now, "future batch")
+        want, grouped = checked_receipt(
+            plan, st, setup, prior, b, got["evidence_commit"], got["archived_at"]
+        )
+        require(life.ts(want["archived_at"]) <= now, "future batch")
         require(digest(got) == digest(want), "receipt drift")
         prior.append(got)
         for k, rows in grouped.items():
@@ -280,8 +319,9 @@ def replay(plan, env, preflight, events, bundles, now, *, trusted, inflight):
         "bad final",
     )
     require(
-        fmean(b["outside"] for b in bundles) <= 1
-        and fmean(b["outside"] > 2 for b in bundles) <= 0.1,
+        fmean(b["outside"] for b in bundles) <= plan["runtime"]["max_outside"]
+        and fmean(b["outside"] > plan["runtime"]["high_threshold"] for b in bundles)
+        <= plan["runtime"]["max_high_share"],
         "outside load",
     )
     for p in plan["panels"]:

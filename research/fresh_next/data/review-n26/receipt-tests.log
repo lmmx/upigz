@@ -1,0 +1,20 @@
+test_01_registration_and_controls (__main__.Review.test_01_registration_and_controls) ... ok
+test_02_independent_grid (__main__.Review.test_02_independent_grid) ... ok
+test_03_preflight (__main__.Review.test_03_preflight) ... ok
+test_04_child_corruption (__main__.Review.test_04_child_corruption) ... ok
+test_05_unit_and_clocks (__main__.Review.test_05_unit_and_clocks) ... ok
+test_06_trace_durability (__main__.Review.test_06_trace_durability) ... ok
+test_07_restart_and_spent (__main__.Review.test_07_restart_and_spent) ... ok
+test_08_broken_chain (__main__.Review.test_08_broken_chain) ... ok
+test_09_budget_and_overlap (__main__.Review.test_09_budget_and_overlap) ... ok
+test_10_strict_export (__main__.Review.test_10_strict_export) ... ok
+test_11_full_and_unpublished (__main__.Review.test_11_full_and_unpublished) ... ok
+test_12_no_contrasts_on_aa_failure (__main__.Review.test_12_no_contrasts_on_aa_failure) ... ok
+test_13_control_loss_and_release_reversal (__main__.Review.test_13_control_loss_and_release_reversal) ... ok
+test_14_load_gate (__main__.Review.test_14_load_gate) ... ok
+test_archive_occupancy (__main__.Review.test_archive_occupancy) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 17.731s
+
+OK

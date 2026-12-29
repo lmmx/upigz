@@ -14,7 +14,7 @@ panels = old.panels
 coop = panels.coop_measure
 ARMS = panels.ARMS
 BASE = "6e1f79a0c23e72ea34e0b40fd2d18a73cfb61a96"
-SOURCE = "f91f8a810642dd5138b63d1d84a5cac30729ff85"
+SOURCE = "a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb"
 RECIPE = "bench-fresh-next-rd"
 
 
@@ -69,8 +69,30 @@ def make():
         corpora=src["corpora"],
         panels=cells,
         arms=ARMS,
-        policy="research-only-v2",
+        policy="research-only-v3",
         dispatch=False,
+        runtime=dict(
+            rustc="1.99.1",
+            cpu="x86-64-v3",
+            min_mhz=4000,
+            max_c_exclusive=95,
+            max_quiet_total=1.5,
+            max_quiet_core=0.5,
+            quiet_probe_seconds=2,
+            max_outside=1.0,
+            max_high_share=0.10,
+            high_threshold=2.0,
+        ),
+        decision=dict(
+            aa=[0.95, 1.05],
+            aa_bias_family=0.05,
+            ci_level=0.95,
+            primary_files=["wd-64", "wd-256"],
+            primary_threads=[10, 20],
+            unit="batch",
+            controls="separate",
+            adoption=False,
+        ),
     )
     require(not life.validate_registration(plan), "lifecycle")
     require(
@@ -164,7 +186,11 @@ def check_row(plan, p, arm, r, exact=False):
     if not exact:
         for field in ["wall", "cpu", "mhz_before", "mhz_after", "package_c"]:
             require(positive(r[field]), field)
-        require(min(r["mhz_before"], r["mhz_after"]) >= 4000 and r["package_c"] < 95, "environment")
+        require(
+            min(r["mhz_before"], r["mhz_after"]) >= plan["runtime"]["min_mhz"]
+            and r["package_c"] < plan["runtime"]["max_c_exclusive"],
+            "environment",
+        )
         require(
             type(r["prespin_ms"]) is int and r["prespin_ms"] == plan["prespin_ms"],
             "missing pre-spin",
@@ -178,3 +204,4 @@ def check_row(plan, p, arm, r, exact=False):
             "child CPU shorter than clocks",
         )
         require("sha256" not in r, "timed SHA-256")
+        require(type(r["others_s"]) in (float, int) and math.isfinite(r["others_s"]), "outside CPU")

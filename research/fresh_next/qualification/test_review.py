@@ -133,6 +133,7 @@ class Review(unittest.TestCase):
             ("thp", "[always] madvise never"),
             ("turbo", 1),
             ("quota", 4),
+            ("rustc", "drift"),
             ("files", {}),
             ("boot_id", ""),
             ("executables", dict(D="a" * 64, J="a" * 64)),
@@ -202,6 +203,9 @@ class Review(unittest.TestCase):
             ("copies", dict(b["copies"], **{"same-J": "0" * 64})),
             ("overran", True),
             ("quiet", False),
+            ("quiet_probes", []),
+            ("quiet_probes", [dict(seconds=30, total=2, peak=0.8)]),
+            ("outside", 0.21),
             ("throttle_delta", 1),
             ("active_ended_at", stamp(499)),
             ("effort_seconds", float("inf")),
@@ -317,6 +321,8 @@ class Review(unittest.TestCase):
             ("index", 2),
             ("previous", "0" * 64),
             ("total_seconds", 1010),
+            ("occupancy_seconds", 500),
+            ("archived_at", stamp(1099)),
             ("remaining_seconds", 14400),
             ("completed_processes", 0),
             ("evidence_commit", "wrong"),
@@ -336,6 +342,8 @@ class Review(unittest.TestCase):
                 b = dict(
                     self.bs[i],
                     quiet_seconds=wait,
+                    quiet_probes=[dict(seconds=2, total=1.6, peak=0.7)] * (wait // 2 - 1)
+                    + [dict(seconds=2, total=0.3, peak=0.1)],
                     effort_seconds=span,
                     active_ended_at=stamp(i * span + span),
                     active_started_at=stamp(i * span),
@@ -351,7 +359,14 @@ class Review(unittest.TestCase):
                         r["phase"],
                         r["warmed"],
                         r["completed"],
-                        stamp(i * span + r["elapsed_seconds"]),
+                        stamp(
+                            i * span
+                            + (
+                                wait + int(0.8 * (r["warmed"] + r["completed"]) / 6)
+                                if r["sequence"]
+                                else 0
+                            )
+                        ),
                     )
                     for r in b["progress"]
                 ]
@@ -363,12 +378,25 @@ class Review(unittest.TestCase):
                     prior,
                     b,
                     self.ev[f"batch-{i:04}"]["evidence_commit"],
+                    b["active_ended_at"],
                 )
                 if i == stop:
                     self.reject(check)
                 else:
                     prior.append(check()[0])
         self.reject(Cursor, self.plan, self.st, 1, self.ev["batch-0000"], stamp(499))
+
+    def test_archive_occupancy(self):
+        rec = self.ev["batch-0000"]
+        self.assertEqual(rec["total_seconds"], 520)
+        self.assertEqual(rec["effort_seconds"], 500)
+        self.assertEqual(rec["remaining_seconds"], 13880)
+        self.reject(Cursor, self.plan, self.st, 1, rec, stamp(506))
+        partial_receipt = partial(
+            checked_receipt, self.plan, self.st, self.setup, [], self.first, rec["evidence_commit"]
+        )
+        self.reject(partial_receipt, stamp(499))
+        self.reject(partial_receipt, stamp(901))
 
     def test_10_strict_export(self):
         for s in ('{"a":1,"a":2}', '{"x":NaN}', '{"x":1e500}', '{"x":-Infinity}', '{"x":1}[]'):
@@ -383,6 +411,9 @@ class Review(unittest.TestCase):
         self.assertEqual(digest(report), read("fixture.json")["result_sha256"])
         self.assertEqual(len(report["cells"]), 52)
         self.assertFalse(report["adoption"])
+        self.assertEqual(report["scope"], "synthetic")
+        for v in report["primary_controls"].values():
+            self.assertEqual(sorted(len(x["gains"]) for x in v.values()), [2, 4, 4])
         for v in report["decisions"].values():
             self.assertEqual(v["decision"], "ADVANCE")
             self.assertEqual(len(v["gains"]), 10)
@@ -403,6 +434,8 @@ class Review(unittest.TestCase):
             )
             if outside:
                 unit["outside"] = outside(i)
+                for key in ("samples", "warmup"):
+                    unit[key] = [dict(s, others_s=s["wall"] * outside(i)) for s in unit[key]]
             r, _ = checked_receipt(
                 self.plan,
                 self.st,
@@ -410,6 +443,7 @@ class Review(unittest.TestCase):
                 receipts,
                 unit,
                 self.ev[f"batch-{i:04}"]["evidence_commit"],
+                self.ev[f"batch-{i:04}"]["archived_at"],
             )
             receipts.append(r)
             batches.append(unit)
@@ -429,7 +463,8 @@ class Review(unittest.TestCase):
         self.assertEqual(result["result"], "INVALID")
         self.assertIn(("p01", "api", "J"), result["bias"])
         self.assertIn(("p22", "api", "D"), result["imprecise"])
-        self.assertTrue(set(result).isdisjoint({"cells", "decisions"}))
+        self.assertTrue(set(result).isdisjoint({"cells", "decisions", "primary_controls"}))
+        self.assertEqual(len(result["aa"]), 52)
 
     def test_13_control_loss_and_release_reversal(self):
         def reversal(r, i):
@@ -442,6 +477,9 @@ class Review(unittest.TestCase):
         self.assertEqual(api["decision"], "LOSS")
         self.assertEqual(api["losses"], ["p11"])
         self.assertIn("p08", api["gains"])
+        groups = report["primary_controls"]["api"]
+        self.assertEqual(groups["w3_m3a_lin_composed@256KiB"]["decision"], "LOSS")
+        self.assertEqual(groups["w3_m3a_lin_composed@1024KiB"]["decision"], "ADVANCE")
         self.assertEqual(drop["decision"], "STOP")
         self.assertEqual(len(drop["losses"]), 26)
 

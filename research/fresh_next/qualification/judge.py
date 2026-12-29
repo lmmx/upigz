@@ -21,11 +21,31 @@ def interval(logs, alpha=0.05):
     return [math.exp(x) for x in (mid, mid - margin, mid + margin)]
 
 
-def judge(plan, *args, **kwargs):
-    status, grid = replay(plan, *args, **kwargs)
+def decision(core, losses):
+    gains = [r["panel"] for r in core if r["gain"]]
+    return dict(
+        gains=gains,
+        losses=losses,
+        decision="STOP"
+        if not gains
+        else "LOSS"
+        if losses
+        else "ADVANCE"
+        if len(gains) == len(core)
+        else "HOLD",
+    )
+
+
+def judge(plan, env, *args, **kwargs):
+    status, grid = replay(plan, env, *args, **kwargs)
     if grid is None:
         return {"progress": status}
+    scope = "synthetic" if env["host"] == "synthetic" else "comparative-development"
+    policy = plan["decision"]
     results = []
+    blocks = {}
+    controls = {}
+    aa_results = {}
     bias = []
     imprecise = []
     layouts = "DJ"
@@ -35,17 +55,52 @@ def judge(plan, *args, **kwargs):
             {arm: [s for s in b["samples"] if s["arm"] == arm] for arm in plan["arms"]}
             for b in batches
         ]
+        blocks[p["id"]] = rows
         for metric in ("api", "drop_inc"):
-            row = dict(panel=p["id"], metric=metric, aa={}, ab={}, resources={})
-            logs = {}
+            aa_by_layout = {}
+            aa_results[p["id"], metric] = aa_by_layout
             for x in layouts:
                 aa = [paired(b, metric, "cand-" + x, "same-" + x) for b in rows]
-                row["aa"][x] = interval(aa)
-                _, lo, hi = interval(aa, 0.05 / (4 * len(plan["panels"])))
+                aa_by_layout[x] = interval(aa)
+                _, lo, hi = interval(aa, policy["aa_bias_family"] / (4 * len(plan["panels"])))
                 if lo > 1 or hi < 1:
                     bias.append((p["id"], metric, x))
-                if not score.inside(row["aa"][x]):
+                if (
+                    not policy["aa"][0]
+                    <= aa_by_layout[x][1]
+                    <= aa_by_layout[x][2]
+                    <= policy["aa"][1]
+                ):
                     imprecise.append((p["id"], metric, x))
+    if bias or imprecise:
+        return dict(
+            scope=scope,
+            progress=status,
+            result="INVALID",
+            bias=bias,
+            imprecise=imprecise,
+            aa=[dict(panel=k[0], metric=k[1], intervals=v) for k, v in aa_results.items()],
+            adoption=False,
+        )
+    # No candidate vs control ratio is formed until the entire copy family passes.
+    for p in plan["panels"]:
+        rows = blocks[p["id"]]
+        name, _, kib = p["ctrl"].split(":")
+        for metric in ("api", "drop_inc"):
+            row = dict(
+                panel=p["id"],
+                corpus=p["corpus"],
+                threads=p["threads"],
+                candidate=p["cand"],
+                control=p["ctrl"],
+                control_group=f"{name}@{kib}KiB",
+                metric=metric,
+                aa=aa_results[p["id"], metric],
+                ab={},
+                resources={},
+            )
+            logs = {}
+            for x in layouts:
                 logs[x] = [paired(b, metric, "cand-" + x, "ctrl-" + x) for b in rows]
                 row["ab"][x] = interval(logs[x])
             pooled = list(map(fmean, zip(*logs.values(), strict=True)))
@@ -58,8 +113,12 @@ def judge(plan, *args, **kwargs):
             for a in plan["arms"]:
                 calls = [s for r in rows for s in r[a]]
                 times = score.times(calls, metric)
+                mid_cpu = median(r["cpu_ms"][0] for r in calls)
                 row["resources"][a] = dict(
                     tail=score.quantile(times, 0.95) / median(times) - 1,
+                    median_ms=median(times),
+                    p95_ms=score.quantile(times, 0.95),
+                    slow_cpu_share=fmean(s["cpu_ms"][0] > 1.5 * mid_cpu for s in calls),
                     by_position=[
                         median(t for t, s in zip(times, calls) if s["position"] == j)
                         for j in range(6)
@@ -72,27 +131,25 @@ def judge(plan, *args, **kwargs):
                     drop=median(s["drop_ms"] for s in calls),
                 )
             results.append(row)
-    if bias or imprecise:
-        return dict(progress=status, result="INVALID", bias=bias, imprecise=imprecise)
     primary = {
         p["id"]
         for p in plan["panels"]
-        if p["corpus"] in ("wd-64", "wd-256") and p["threads"] in (10, 20)
+        if p["corpus"] in policy["primary_files"] and p["threads"] in policy["primary_threads"]
     }
     verdict = {}
     for metric in ("api", "drop_inc"):
         core = [r for r in results if r["metric"] == metric and r["panel"] in primary]
         losses = [r["panel"] for r in results if r["metric"] == metric and r["loss"]]
-        gains = [r["panel"] for r in core if r["gain"]]
-        verdict[metric] = dict(
-            gains=gains,
-            losses=losses,
-            decision="STOP"
-            if not gains
-            else "LOSS"
-            if losses
-            else "ADVANCE"
-            if len(gains) == len(core)
-            else "HOLD",
-        )
-    return dict(progress=status, decisions=verdict, cells=results, adoption=False)
+        verdict[metric] = decision(core, losses)
+        controls[metric] = {}
+        for key in sorted({r["control_group"] for r in core}):
+            group = [r for r in core if r["control_group"] == key]
+            controls[metric][key] = decision(group, [r["panel"] for r in group if r["loss"]])
+    return dict(
+        scope=scope,
+        progress=status,
+        decisions=verdict,
+        primary_controls=controls,
+        cells=results,
+        adoption=False,
+    )

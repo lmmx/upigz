@@ -4,7 +4,7 @@
   "purpose": "comparative-development",
   "recipe": "bench-fresh-next-rd",
   "roles": {
-    "candidate": "f91f8a810642dd5138b63d1d84a5cac30729ff85",
+    "candidate": "a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb",
     "baseline": "6e1f79a0c23e72ea34e0b40fd2d18a73cfb61a96"
   },
   "batches": 24,
@@ -413,6 +413,37 @@
     "same-J",
     "ctrl-J"
   ],
-  "policy": "research-only-v2",
-  "dispatch": false
+  "policy": "research-only-v3",
+  "dispatch": false,
+  "runtime": {
+    "rustc": "1.99.1",
+    "cpu": "x86-64-v3",
+    "min_mhz": 4000,
+    "max_c_exclusive": 95,
+    "max_quiet_total": 1.5,
+    "max_quiet_core": 0.5,
+    "quiet_probe_seconds": 2,
+    "max_outside": 1.0,
+    "max_high_share": 0.1,
+    "high_threshold": 2.0
+  },
+  "decision": {
+    "aa": [
+      0.95,
+      1.05
+    ],
+    "aa_bias_family": 0.05,
+    "ci_level": 0.95,
+    "primary_files": [
+      "wd-64",
+      "wd-256"
+    ],
+    "primary_threads": [
+      10,
+      20
+    ],
+    "unit": "batch",
+    "controls": "separate",
+    "adoption": false
+  }
 }

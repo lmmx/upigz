@@ -40,7 +40,7 @@ class Cursor:
                 previous["run"] == life.batch_id(st["attempt"], i - 1)
                 and previous["next_batch"] == i
                 and previous["registration"] == st["registration"]
-                and self.opened >= life.ts(previous["active_ended_at"]),
+                and self.opened >= life.ts(previous["archived_at"]),
                 "stale predecessor",
             )
         else:
@@ -125,7 +125,10 @@ def verify_trace(plan, st, i, previous, trace, until, *, bundle=None):
         if bundle is not None:
             end = got["warmed"] + got["completed"]
             minimum += sum(r["wall"] + r["prespin_ms"] / 1000 for r in rows[seen:end])
-            require(minimum <= got["elapsed_seconds"] + 1, "progress earlier than work")
+            require(
+                not end or minimum + bundle["quiet_seconds"] <= got["elapsed_seconds"] + 1,
+                "progress earlier than work",
+            )
             seen = end
     if bundle is not None:
         require(cursor.last["phase"] == "awaiting-archive", "unsealed progress")

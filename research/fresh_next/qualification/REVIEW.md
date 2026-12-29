@@ -1,12 +1,12 @@
 # Offline review of the fresh-next comparative protocol
 
-Reviewed 2026-12-29 against the N19 receipt contract. Disposition **HOLD
+Reviewed 2026-12-29 against the N19 and N28 receipt contracts. Disposition **HOLD
 for physical use**. This is an author review backed by independent schedule
 construction, known-answer tests and adversarial replay. It is not a sign-off
 from another person or permission to spend a workstation attempt.
 
 Run `python3 -I qualification/test_review.py` from research/fresh_next.
-[Receipt test log](../data/review/receipt-tests.log). Only artificial
+[Receipt test log](../data/review-n26/receipt-tests.log). Only artificial
 exported data and the frozen plan enter this suite.
 
 | Review question | Check and disposition |
@@ -29,6 +29,15 @@ clean yield. The second readback now takes the trusted digest and an explicit
 open trace or null. Restoring an old archive with its own old digest still
 requires a current trusted source to catch the rollback. Do not obtain that
 digest from the archive under test.
+
+N28 pins the selected N26 source and replays the same design on new
+fixtures. It adds a raw quiet-probe trace, derivation of outside load and
+an explicit archive timestamp. The active stop inside the bundle cannot
+certify how long publishing that very bundle took. The following witness
+now also charges that interval and prohibits starting a new unit during
+it. The synthetic case spends 500 seconds doing work and 20 archiving,
+leaving 1,920 seconds after 24 units. This is a test clock. It carries no
+information about machine performance. All 15 review groups pass.
 
 ## Outstanding boundaries
 

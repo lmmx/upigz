@@ -333,3 +333,16 @@ increase vs 1 MiB. VM CPU and wall are mixed, both 20T wall cases
 worse, with no physical speed verdict. The heldout-docs instruction
 ranges overlap, and its CPU is higher than W3. selected.py and
 comparisons.py reproduce these tables with controls kept separate.
+
+### N28 — repin the reviewed draft and debit publication
+
+Qualification draft four pins a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb
+and keeps all 26 comparisons and the N18 prospective design. New
+data/dry passes 156/156 exact checks. D/J crossings 2,548/11 out of
+19,233 each. data/receipts is synthetic. Its readback separately
+reproduces digest f999315a2708. N16 and N19 fixtures are retained.
+The new ledger checks quiet probes, outside load from raw child counters
+and total occupancy through archive verification, including overlap
+and budget guards. Never form contrasts before the whole A/A gate.
+Report each primary control group as well as each individual cell.
+All 15 review groups pass in data/review-n26. No dispatch authority.

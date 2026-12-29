@@ -23,10 +23,10 @@ def trace(pl, st, i, previous, *, interrupted=None):
     cursor = Cursor(pl, st, i, previous, stamp(offset))
     out = [cursor.advance("opened", 0, 0, stamp(offset))]
     for warm in range(6, len(cursor.warm) + 1, 6):
-        out.append(cursor.advance("warming", warm, 0, stamp(offset + warm // 6)))
+        out.append(cursor.advance("warming", warm, 0, stamp(offset + 40 + warm // 6)))
     for done in range(6, len(cursor.jobs) + 1, 6):
         phase = "awaiting-archive" if done == len(cursor.jobs) else "running"
-        at = stamp(offset + (len(cursor.warm) + done) // 6)
+        at = stamp(offset + 40 + (len(cursor.warm) + done) // 6)
         if interrupted is not None and done >= interrupted:
             out.append(cursor.advance("interrupted", len(cursor.warm), interrupted, at))
             break
@@ -41,7 +41,7 @@ def example():
         kernel="fixture",
         machine="i9-10900K",
         microcode="fixture",
-        rustc="fixture",
+        rustc=pl["runtime"]["rustc"],
         cpus=list(range(20)),
         driver="fixture",
         governor="fixture",
@@ -52,6 +52,7 @@ def example():
         boot_id="fixture",
         executables={"D": "a" * 64, "J": "b" * 64},
         crossings={"D": 200, "J": 1},
+        branches={"D": 500, "J": 500},
         files={c["file"]: c["gz_sha256"] for c in pl["corpora"].values()},
     )
     exact = []
@@ -75,7 +76,14 @@ def example():
     warm = []
     for r in exact:
         s = dict(
-            r, prespin_ms=100, mhz_before=4800, mhz_after=4800, package_c=65, wall=0.032, cpu=0.051
+            r,
+            prespin_ms=100,
+            mhz_before=4800,
+            mhz_after=4800,
+            package_c=65,
+            wall=0.032,
+            cpu=0.051,
+            others_s=0.0096,
         )
         del s["sha256"]
         warm.append(s)
@@ -103,6 +111,8 @@ def example():
             active_ended_at=stamp(600 * i + 500),
             effort_seconds=500,
             quiet_seconds=30,
+            quiet_probes=[dict(seconds=2, total=1.6, peak=0.7)] * 14
+            + [dict(seconds=2, total=0.3, peak=0.1)],
             quiet=True,
             overran=False,
             outside=0.3,
@@ -110,7 +120,9 @@ def example():
             warmup=warm,
             samples=samples,
         )
-        rec, _ = checked_receipt(pl, st, setup, receipts, b, digest(["synthetic", i])[:40])
+        rec, _ = checked_receipt(
+            pl, st, setup, receipts, b, digest(["synthetic", i])[:40], stamp(600 * i + 520)
+        )
         receipts.append(rec)
         batches.append(b)
         events[f"batch-{i:04}"] = rec
