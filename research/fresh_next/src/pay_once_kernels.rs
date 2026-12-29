@@ -398,6 +398,7 @@ pub struct TokenBuf {
     pub end_bitpos: u64,
     pub finished: bool,
     pub pending_lit_run: u32,
+    pub symbolic: usize,
     pub finalized: bool,
 }
 
@@ -415,6 +416,7 @@ impl TokenBuf {
             end_bitpos: 0,
             finished: false,
             pending_lit_run: 0,
+            symbolic: 0,
             finalized: false,
         }
     }
@@ -427,6 +429,7 @@ impl TokenBuf {
         self.out_len = 0;
         self.end_bitpos = 0;
         self.finished = false;
+        self.symbolic = 0;
         self.pending_lit_run = 0;
         self.finalized = false;
     }
@@ -609,7 +612,7 @@ impl Pass1Worker {
         phi: &mut [u16; WINDOW],
     ) -> Result<(), Err> {
         tok.clear();
-        self.ring.reset();
+
         self.run_inner(inp, data_end, bitpos, stop_bitpos, tok, phi)
     }
 
@@ -623,7 +626,7 @@ impl Pass1Worker {
         phi: &mut [u16; WINDOW],
     ) -> Result<(), Err> {
         let bp = tok.end_bitpos;
-        self.ring.restore_from_phi(phi, tok.out_len);
+
         self.run_inner(inp, data_end, bp, stop_bitpos, tok, phi)
     }
 
@@ -665,8 +668,7 @@ impl Pass1Worker {
             let bp = b.bit_pos();
             if bp >= stop_bitpos {
                 tok.pending_lit_run = lit_run;
-                tok.out_len = self.ring.total_out;
-                self.ring.finish(phi);
+                self.tail(tok, phi);
                 tok.end_bitpos = bp;
                 tok.finished = false;
                 return Ok(());
@@ -676,7 +678,7 @@ impl Pass1Worker {
             if t == 0 {
                 let src = self.read_stored(&mut b)?;
                 tok.lits.extend_from_slice(src);
-                self.ring.push_stored(src);
+                tok.out_len += src.len();
                 let mut tot: u64 = (lit_run as u64) + (src.len() as u64);
                 while tot > MAX_LIT_ONLY as u64 {
                     tok.cmds.push(LIT_ONLY_TAG | MAX_LIT_ONLY);
@@ -690,8 +692,7 @@ impl Pass1Worker {
             if last {
                 b.align();
                 tok.pending_lit_run = lit_run;
-                tok.out_len = self.ring.total_out;
-                self.ring.finish(phi);
+                self.tail(tok, phi);
                 tok.end_bitpos = b.bit_pos();
                 tok.finished = true;
                 return Ok(());
@@ -699,7 +700,64 @@ impl Pass1Worker {
         }
     }
 
-    /// K3 Pass-1 hot loop: L2 `u16` match copy + hoisted `lit` load & refill BEFORE match copy,
+    // Any marker surviving a suffix expansion may name a byte before the
+    // suffix. Double until all are concrete or the origin is the real
+    // chunk start. Only at that origin do marker indices name prev_win.
+    fn tail(&mut self, tok: &mut TokenBuf, phi: &mut [u16; WINDOW]) {
+        let mut budget = 128 * 1024usize;
+        loop {
+            let mut ci = tok.cmds.len();
+            let mut bytes = tok.pending_lit_run as usize;
+            let mut lp = tok.lits.len() - bytes;
+            while ci > 0 && bytes < budget {
+                ci -= 1;
+                let c = tok.cmds[ci];
+                let (n, m) = if c >= LIT_ONLY_TAG {
+                    ((c & MAX_LIT_ONLY) as usize, 0)
+                } else {
+                    ((c >> 23) as usize, 3 + ((c >> 15) & 255) as usize)
+                };
+                bytes += n + m;
+                lp -= n;
+            }
+            tok.symbolic += bytes;
+            self.ring.reset();
+            for &c in &tok.cmds[ci..] {
+                let n = if c >= LIT_ONLY_TAG {
+                    (c & MAX_LIT_ONLY) as usize
+                } else {
+                    (c >> 23) as usize
+                };
+                if n != 0 {
+                    self.ring.push_stored(&tok.lits[lp..lp + n]);
+                    lp += n;
+                }
+                if c < LIT_ONLY_TAG {
+                    let d = 1 + (c & 32767) as usize;
+                    let len = 3 + ((c >> 15) & 255) as usize;
+                    let buf = &mut self.ring.buf;
+                    let mut o = self.ring.o;
+                    if o >= RING_REWIND_AT {
+                        rewind_ring_avx2(buf, o);
+                        o = WINDOW;
+                    }
+                    if !match_copy_u16_l2(buf, o, d, len) {
+                        copy_match_u16_scalar(buf, o, len, d);
+                    }
+                    self.ring.o = o + len;
+                }
+            }
+            self.ring.push_stored(&tok.lits[lp..]);
+            let o = self.ring.o;
+            let window = &self.ring.buf[o - WINDOW..o];
+            if ci == 0 || window.iter().fold(0u16, |a, &b| a | b) & SYM_BASE == 0 {
+                self.ring.finish(phi);
+                return;
+            }
+            budget = bytes.saturating_mul(2);
+        }
+    }
+    /// K3 Pass-1 hot loop: record tokens without expanding matches,
     /// strictly bounded to `b.data_end` (never reads `IN_PAD`).
     #[inline(never)]
     fn body_tokens_k3(
@@ -717,10 +775,9 @@ impl Pass1Worker {
         let in_end = safe_in.saturating_sub(24);
         const LM: u64 = (1 << LB) - 1;
         const DM: u64 = (1 << DB) - 1;
-        let mut o = self.ring.o;
-        let base_total = self.ring.total_out;
+
         let mut written = 0usize;
-        let buf = &mut self.ring.buf;
+
         let lits = &mut tok.lits;
         let cmds = &mut tok.cmds;
 
@@ -750,12 +807,8 @@ impl Pass1Worker {
                 if pos > in_end {
                     break false;
                 }
-                if o >= RING_REWIND_AT {
-                    rewind_ring_avx2(buf, o);
-                    o = WINDOW;
-                    if lit_run > MAX_LIT_ONLY {
-                        lit_run = flush_lits(cmds, lit_run);
-                    }
+                if lit_run > MAX_LIT_ONLY {
+                    lit_run = flush_lits(cmds, lit_run);
                 }
                 let mut saved = bb;
                 consume!(e);
@@ -765,8 +818,7 @@ impl Pass1Worker {
                     saved = bb;
                     consume!(e);
                     lits.push(l);
-                    buf[o] = l as u16;
-                    o += 1;
+
                     written += 1;
                     lit_run += 1;
                     if (e as i32) < 0 {
@@ -775,8 +827,7 @@ impl Pass1Worker {
                         saved = bb;
                         consume!(e);
                         lits.push(l);
-                        buf[o] = l as u16;
-                        o += 1;
+
                         written += 1;
                         lit_run += 1;
                         if (e as i32) < 0 {
@@ -784,8 +835,7 @@ impl Pass1Worker {
                             e = lit[(bb & LM) as usize];
                             refill!();
                             lits.push(l);
-                            buf[o] = l as u16;
-                            o += 1;
+
                             written += 1;
                             lit_run += 1;
                             continue;
@@ -809,8 +859,7 @@ impl Pass1Worker {
                         e = lit[(bb & LM) as usize];
                         refill!();
                         lits.push(l);
-                        buf[o] = l as u16;
-                        o += 1;
+
                         written += 1;
                         lit_run += 1;
                         continue;
@@ -844,16 +893,13 @@ impl Pass1Worker {
                 let saved_d = bb;
                 consume!(d);
                 let dst = (d >> 16) as usize + extra_fast(saved_d, d);
-                if dst == 0 || dst > o {
+                if dst == 0 || dst > WINDOW {
                     return Err("distance too far back");
                 }
                 // K3: hoist next `lit` load and refill BEFORE `match_copy_u16_l2`.
                 e = lit[(bb & LM) as usize];
                 refill!();
-                if !match_copy_u16_l2(buf, o, dst, len) {
-                    copy_match_u16_scalar(buf, o, len, dst);
-                }
-                o += len;
+
                 written += len;
                 if lit_run > MAX_LIT_RUN {
                     lit_run = flush_lits(cmds, lit_run);
@@ -866,8 +912,7 @@ impl Pass1Worker {
 
         bc &= 0xff;
         if ended {
-            self.ring.o = o;
-            self.ring.total_out = base_total + written;
+            tok.out_len += written;
             b.pos = pos;
             b.bb = bb;
             b.bc = bc;
@@ -876,12 +921,8 @@ impl Pass1Worker {
 
         // Strict scalar tail (never reads past `safe_in`).
         loop {
-            if o >= RING_REWIND_AT {
-                rewind_ring_avx2(buf, o);
-                o = WINDOW;
-                if lit_run > MAX_LIT_ONLY {
-                    lit_run = flush_lits(cmds, lit_run);
-                }
+            if lit_run > MAX_LIT_ONLY {
+                lit_run = flush_lits(cmds, lit_run);
             }
             if bc < 28 {
                 while bc < 56 && pos < safe_in {
@@ -924,8 +965,7 @@ impl Pass1Worker {
                 bb >>= total_l;
                 bc -= total_l;
                 lits.push(l);
-                buf[o] = l as u16;
-                o += 1;
+
                 written += 1;
                 lit_run += 1;
                 continue;
@@ -976,11 +1016,10 @@ impl Pass1Worker {
             let dst = (d >> 16) as usize + extra(bb, d);
             bb >>= total_d;
             bc -= total_d;
-            if dst == 0 || dst > o {
+            if dst == 0 || dst > WINDOW {
                 return Err("distance too far back");
             }
-            copy_match_u16_scalar(buf, o, len, dst);
-            o += len;
+
             written += len;
             if lit_run > MAX_LIT_RUN {
                 lit_run = flush_lits(cmds, lit_run);
@@ -988,8 +1027,8 @@ impl Pass1Worker {
             cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
             lit_run = 0;
         }
-        self.ring.o = o;
-        self.ring.total_out = base_total + written;
+
+        tok.out_len += written;
         b.pos = pos;
         b.bb = bb;
         b.bc = bc;

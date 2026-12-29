@@ -1,0 +1,23 @@
+   Compiling fresh_next v0.1.0 (/workspace/upigz/research/fresh_next)
+    Finished `release` profile [optimized + debuginfo] target(s) in 15.41s
+     Running tests/parity.rs (target/release/deps/parity-5c311bf771f96bec)
+
+running 16 tests
+test cross_member_corrupt_backref_distance_rejected ... ok
+test empty_member_and_zero_byte_concat ... ok
+test baseline_545_upstream_adversarial_suite_zero_gaps ... ok
+test bgzf_valid_and_corrupt_bc_handling ... ok
+test fault_3_incomplete_dynamic_huffman_limits_py_parity ... ok
+test multi_member_bomb_global_budget_rejected_without_oom ... ok
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+test pure_stored_and_mixed_stored_dynamic_exact ... ok
+test rfc1951_incomplete_and_single_sym_huffman_parity ... ok
+test pay_once_direct_12_category_adversarial_suite_ge_600_cases ... ok
+test shape1_lead2b_and_trailing_member_exact ... ok
+test strict_rfc1952_headers_truncation_and_trailing_garbage ... ok
+test valid_high_ratio_overflow_and_spill_stitch_exact ... ok
+test spectest_random_streams_and_w3_parity ... ok
+test fault_2_bgzf_bfinal_single_block_members_parity_and_fast ... ok
+test fault_1_match_before_member_start_refused ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.74s

@@ -7,8 +7,16 @@ use upigz_w5_candidate::{
     repairs::repaired_gzip::{parse_header_bounded, verify_trailer_bounded},
 };
 
+macro_rules! expanded {
+    (po,$tok:expr) => {
+        $tok.out_len
+    };
+    (tail,$tok:expr) => {
+        $tok.symbolic
+    };
+}
 macro_rules! measure {
-    ($module:path, $input:expr, $end:expr, $body:expr, $cb:expr, $mode:expr, $size:expr) => {{
+    ($kind:ident,$module:path, $input:expr, $end:expr, $body:expr, $cb:expr, $mode:expr, $size:expr) => {{
         use $module as k;
         let mut worker=k::Pass1Worker::new();
         let mut tok=k::TokenBuf::with_chunk_cap($cb);
@@ -16,7 +24,7 @@ macro_rules! measure {
         let mut prev=Box::new([0u8;k::WINDOW]);
         let mut next=prev.clone();
         let mut bp=($body*8) as u64;
-        let mut hist=0;
+        let mut hist=0; let mut symbolic=0;
         let mut output=if $mode=="build" {Vec::new()} else {vec![0u8;$size]};
         let mut crc=crc32fast::Hasher::new();
         let (mut n,mut lits,mut commands,mut chunks,mut peak,mut cap)=(0,0,0,0,0,0);
@@ -25,7 +33,7 @@ macro_rules! measure {
             worker.run_start($input,$end,bp,stop,&mut tok,&mut phi).unwrap();
             tok.finalize_cmds();
             black_box((&tok,&phi));
-            chunks+=1;
+            chunks+=1;symbolic+=expanded!($kind,tok);
             lits+=tok.lits_len;
             commands+=tok.cmds.len()*4;
             cap=cap.max(tok.lits.capacity()+4*tok.cmds.capacity());
@@ -51,7 +59,7 @@ macro_rules! measure {
             if $mode!="full" {assert!(output==std::fs::read($mode).unwrap());}
         }
         drop(output);
-        println!(r#"{{"bytes":{n},"chunks":{chunks},"literals":{lits},"cmd_bytes":{commands},"peak_token":{peak},"slot_capacity":{cap}}}"#);
+        println!(r#"{{"symbolic":{symbolic},"bytes":{n},"chunks":{chunks},"literals":{lits},"cmd_bytes":{commands},"peak_token":{peak},"slot_capacity":{cap}}}"#);
     }}
 }
 fn main() {
@@ -68,6 +76,7 @@ fn main() {
     drop(gz);
     match arm.as_str() {
         "po" => measure!(
+            po,
             upigz_fresh_pay_once::pay_once_kernels,
             &input,
             end,
@@ -76,7 +85,8 @@ fn main() {
             mode,
             size
         ),
-        "move" => measure!(
+        "tail" => measure!(
+            tail,
             fresh_next::pay_once_kernels,
             &input,
             end,

@@ -35,3 +35,14 @@ on original pay-once, wd-64 at 1,950/3,384 vs 2,206/3,723. CPU mixed. Keep as
 a space improvement only. All 16 release tests pass. The unchanged constructor
 costs 7.093 Ir/B and 0.875 Dw/B on wd8 at 256 KiB, full 10.013 and 1.090.
 Next isolate the symbolic ring writes without changing replay.
+
+### N2 — reject geometric suffix expansion
+
+Retained in data/tail and this commit. Record commands without ring stores,
+expand the last 128 KiB, double on surviving symbolic bytes until concrete
+or at the true origin. The substitution is exact because literal values
+cannot carry the marker bit. Continuations rebuild the entire dependency
+chain. The 16 tests and exact cut checks pass, but long-lived dependencies
+force repeated work. Full wd8 at 256 KiB grows from 10.013 to 16.183 Ir/B
+and binary from 19.298 to 24.004. CPU also rises on the large inputs.
+Next trade a second Huffman traversal for zero retained commands.
