@@ -66,11 +66,11 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=b95943b521ec">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=bdfa97f594c9">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=b95943b521ec">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=bdfa97f594c9">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=b95943b521ec">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=bdfa97f594c9">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1096,8 +1096,8 @@ in the run manifest. The Git build also checks the evidence commit.</p>
   exceeding the 5% limit. Nothing was adopted.</li>
 </ul>
 <h3 id="later-invalid-attempts">Later invalid attempts<a class="headerlink" href="#later-invalid-attempts" title="Permanent link">&para;</a></h3>
-<p>Four later attempts were invalid, for different reasons. None is a loss or a pass, and none
-gives a figure to plot. Two were cut off partway, one finished but failed its own quality
+<p>Five later attempts were invalid, for different reasons. None is a loss or a pass, and none
+gives a figure to plot. Two were cut off partway, two finished but failed their own quality
 checks, and one never started a decode.</p>
 <ul>
 <li><a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-pay-once-result.md"><strong>#37 · Pay-once fresh output</strong></a>
@@ -1115,6 +1115,11 @@ checks, and one never started a decode.</p>
   default Python lacks <code>os.memfd_create</code>, which the study needs to capture output. Nothing was
   timed and no stability check was reached, so there is no i9 comparison with rapidgzip or
   any other decoder.</li>
+<li><a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-m3a-fresh-result.md"><strong>#44 · Repaired M3a's fresh output with R6</strong></a>
+  was <strong>INVALID (A/A)</strong>. All 83 batches ran and every output was exact, but the decoder didn't
+  agree closely enough with an identical copy of itself. Five of 48 intervals went outside 0.95
+  to 1.05, on <code>binary</code> and <code>heldout-docs</code> at 10 threads. R6 isn't qualified for fresh output,
+  and #34's verdicts stand.</li>
 </ul>
 <h2 id="ci-history">CI history<a class="headerlink" href="#ci-history" title="Permanent link">&para;</a></h2>
 <p>CI measures the safe default build on GitHub Actions. Chaining assumes each paired
@@ -1301,7 +1306,7 @@ planning and harness-verification artifacts, not benchmark results.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=b95943b521ec"></script>
+        <script src="../../assets/javascripts/bench.js?v=bdfa97f594c9"></script>
       
     
   </body>
