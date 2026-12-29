@@ -43,6 +43,12 @@ pub enum SfTokPolicy {
     SelectiveSlab,
     AllSpecDirect,
     AllSpecSlab,
+    Probe384kLast,
+    Probe384kSelective,
+    Probe384kAll,
+    S1InlineLast,
+    S1InlineSelective,
+    S1InlineAll,
 }
 
 impl SfTokPolicy {
@@ -57,6 +63,24 @@ impl SfTokPolicy {
     #[inline(always)]
     pub const fn is_on(self) -> bool {
         !matches!(self, SfTokPolicy::Off)
+    }
+
+    #[inline(always)]
+    pub const fn probe_limit(self) -> Option<usize> {
+        match self {
+            SfTokPolicy::Probe384kLast
+            | SfTokPolicy::Probe384kSelective
+            | SfTokPolicy::Probe384kAll => Some(384 * 1024),
+            _ => None,
+        }
+    }
+
+    #[inline(always)]
+    pub const fn is_s1_inline(self) -> bool {
+        matches!(
+            self,
+            SfTokPolicy::S1InlineLast | SfTokPolicy::S1InlineSelective | SfTokPolicy::S1InlineAll
+        )
     }
 }
 
@@ -551,10 +575,14 @@ pub fn should_use_ringfree(
     }
     match policy {
         SfTokPolicy::Off => false,
-        SfTokPolicy::LastOnlyDirect | SfTokPolicy::LastOnlySlab => {
-            idx + 1 == n_cur && !bounded_by_candidate
-        }
-        SfTokPolicy::SelectiveDirect | SfTokPolicy::SelectiveSlab => {
+        SfTokPolicy::LastOnlyDirect
+        | SfTokPolicy::LastOnlySlab
+        | SfTokPolicy::Probe384kLast
+        | SfTokPolicy::S1InlineLast => idx + 1 == n_cur && !bounded_by_candidate,
+        SfTokPolicy::SelectiveDirect
+        | SfTokPolicy::SelectiveSlab
+        | SfTokPolicy::Probe384kSelective
+        | SfTokPolicy::S1InlineSelective => {
             if idx + 1 == n_cur && !bounded_by_candidate {
                 return true;
             }
@@ -564,7 +592,10 @@ pub fn should_use_ringfree(
             let drain_start = n_cur.saturating_sub(1 + threads.saturating_sub(2));
             idx < drain_start && (idx % threads == 0)
         }
-        SfTokPolicy::AllSpecDirect | SfTokPolicy::AllSpecSlab => true,
+        SfTokPolicy::AllSpecDirect
+        | SfTokPolicy::AllSpecSlab
+        | SfTokPolicy::Probe384kAll
+        | SfTokPolicy::S1InlineAll => true,
     }
 }
 
@@ -1055,7 +1086,16 @@ fn worker_loop_body(
             PipeItem::ContinueFront(mut slot, stop_bp) => {
                 let prev_bp = slot.tok.end_bitpos;
                 let r = if slot.tok.ringfree {
-                    if cfg.sftok.use_slab() {
+                    if cfg.sftok.is_s1_inline() {
+                        slot.dec.run_continue_ringfree_ext::<false>(
+                            padded,
+                            body_end,
+                            stop_bp,
+                            &mut slot.tok,
+                            &mut slot.rf_slabs,
+                            crate::sftok_ext::RfExtMode::ScalarCleanInline,
+                        )
+                    } else if cfg.sftok.use_slab() {
                         slot.dec.run_continue_ringfree::<true>(padded, body_end, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
                     } else {
                         slot.dec.run_continue_ringfree::<false>(padded, body_end, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
@@ -1152,7 +1192,29 @@ fn worker_loop_body(
             }
             PipeItem::StartP1(start_bp, stop_bp, mut slot, is_rf) => {
                 let r = if is_rf {
-                    if cfg.sftok.use_slab() {
+                    if let Some(limit) = cfg.sftok.probe_limit() {
+                        slot.dec.run_start_probe_rf::<false>(
+                            padded,
+                            body_end,
+                            start_bp,
+                            stop_bp,
+                            &mut slot.tok,
+                            &mut slot.ring,
+                            &mut slot.phi,
+                            &mut slot.rf_slabs,
+                            limit,
+                        )
+                    } else if cfg.sftok.is_s1_inline() {
+                        slot.dec.run_start_ringfree_ext::<false>(
+                            padded,
+                            body_end,
+                            start_bp,
+                            stop_bp,
+                            &mut slot.tok,
+                            &mut slot.rf_slabs,
+                            crate::sftok_ext::RfExtMode::ScalarCleanInline,
+                        )
+                    } else if cfg.sftok.use_slab() {
                         slot.dec.run_start_ringfree::<true>(padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
                     } else {
                         slot.dec.run_start_ringfree::<false>(padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
@@ -1574,7 +1636,16 @@ fn calling_thread_loop<W: Write>(
             PipeItem::ContinueFront(mut slot, stop_bp) => {
                 let prev_bp = slot.tok.end_bitpos;
                 let r = if slot.tok.ringfree {
-                    if cfg.sftok.use_slab() {
+                    if cfg.sftok.is_s1_inline() {
+                        slot.dec.run_continue_ringfree_ext::<false>(
+                            padded,
+                            body_end,
+                            stop_bp,
+                            &mut slot.tok,
+                            &mut slot.rf_slabs,
+                            crate::sftok_ext::RfExtMode::ScalarCleanInline,
+                        )
+                    } else if cfg.sftok.use_slab() {
                         slot.dec.run_continue_ringfree::<true>(padded, body_end, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
                     } else {
                         slot.dec.run_continue_ringfree::<false>(padded, body_end, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
@@ -1671,7 +1742,29 @@ fn calling_thread_loop<W: Write>(
             }
             PipeItem::StartP1(start_bp, stop_bp, mut slot, is_rf) => {
                 let r = if is_rf {
-                    if cfg.sftok.use_slab() {
+                    if let Some(limit) = cfg.sftok.probe_limit() {
+                        slot.dec.run_start_probe_rf::<false>(
+                            padded,
+                            body_end,
+                            start_bp,
+                            stop_bp,
+                            &mut slot.tok,
+                            &mut slot.ring,
+                            &mut slot.phi,
+                            &mut slot.rf_slabs,
+                            limit,
+                        )
+                    } else if cfg.sftok.is_s1_inline() {
+                        slot.dec.run_start_ringfree_ext::<false>(
+                            padded,
+                            body_end,
+                            start_bp,
+                            stop_bp,
+                            &mut slot.tok,
+                            &mut slot.rf_slabs,
+                            crate::sftok_ext::RfExtMode::ScalarCleanInline,
+                        )
+                    } else if cfg.sftok.use_slab() {
                         slot.dec.run_start_ringfree::<true>(padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
                     } else {
                         slot.dec.run_start_ringfree::<false>(padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.rf_slabs)

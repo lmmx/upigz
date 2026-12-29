@@ -22,16 +22,26 @@ const BITSET_WORDS: usize = WINDOW / 64; // 512 u64 words = 4 KiB exact 1-bit/by
 pub enum RfExtMode {
     /// Baseline `RingFreeTok` (O(1) stored >= 32 KiB extinction only).
     None,
-    /// S1: 1-scalar `clean_since` watermark + O(W) self-contained suffix replay.
+    /// S1: 1-scalar `clean_since` watermark (post-block scan) + O(W) self-contained suffix replay.
     ScalarClean,
+    /// S1-inline: 1-scalar `clean_since` tracked inline inside `body_tokens_ringfree_s1` with mid-block exit.
+    ScalarCleanInline,
     /// S2a: 1-`u64` 1 KiB-bucket taint (33 bits) + O(P) ring replay gated by `P <= cutoff`.
     Taint64(usize),
     /// S2b: 1-`u128` 512 B-bucket taint (65 bits) + O(P) ring replay gated by `P <= cutoff`.
     Taint128(usize),
     /// S3: 4 KiB `[u64; 512]` exact 1-bit/byte circular taint + O(P) ring replay gated by `P <= cutoff`.
     ExactBitset(usize),
+    /// S3-cut: monomorphized `ExactBitset` with `s3_dead` early stop once `out_pos > cutoff`.
+    ExactBitsetCutoff(usize),
     /// S4: S1 (unbounded P, O(W) replay) + S2a (P <= cutoff, O(P) replay).
     HybridCleanTaint64(usize),
+    /// Hybrid inline S1 + `s3_dead`-gated exact 4 KiB bitset fallback for `P <= cutoff`.
+    HybridS1InlineS3(usize),
+    /// Bounded `BridgePhi` probe up to `probe_limit` bytes, then transition to `RingFreeTok` (DirectPush).
+    ProbeBridgeToRf(usize),
+    /// Bounded `BridgePhi` probe up to `probe_limit` bytes, then transition to `RingFreeTok + S1 inline`.
+    ProbeBridgeToRfS1(usize),
 }
 
 impl RfExtMode {
@@ -39,10 +49,15 @@ impl RfExtMode {
         match self {
             RfExtMode::None => "none".to_string(),
             RfExtMode::ScalarClean => "s1_clean".to_string(),
+            RfExtMode::ScalarCleanInline => "s1_inline".to_string(),
             RfExtMode::Taint64(c) => format!("s2a_t64_{}", c / 1024),
             RfExtMode::Taint128(c) => format!("s2b_t128_{}", c / 1024),
             RfExtMode::ExactBitset(c) => format!("s3_bit4k_{}", c / 1024),
+            RfExtMode::ExactBitsetCutoff(c) => format!("s3_cut_{}", c / 1024),
             RfExtMode::HybridCleanTaint64(c) => format!("s4_hyb_{}", c / 1024),
+            RfExtMode::HybridS1InlineS3(c) => format!("hyb_s1i_s3_{}", c / 1024),
+            RfExtMode::ProbeBridgeToRf(p) => format!("probe_{}k", p / 1024),
+            RfExtMode::ProbeBridgeToRfS1(p) => format!("probe_{}k_s1i", p / 1024),
         }
     }
 
@@ -50,6 +65,7 @@ impl RfExtMode {
         match s {
             "none" | "rf_none" => Some(RfExtMode::None),
             "s1" | "s1_clean" => Some(RfExtMode::ScalarClean),
+            "s1_inline" | "s1i" => Some(RfExtMode::ScalarCleanInline),
             "s2a_128k" => Some(RfExtMode::Taint64(128 * 1024)),
             "s2a_256k" => Some(RfExtMode::Taint64(256 * 1024)),
             "s2a_512k" => Some(RfExtMode::Taint64(512 * 1024)),
@@ -61,8 +77,21 @@ impl RfExtMode {
             "s3_256k" => Some(RfExtMode::ExactBitset(256 * 1024)),
             "s3_512k" => Some(RfExtMode::ExactBitset(512 * 1024)),
             "s3_unlim" => Some(RfExtMode::ExactBitset(usize::MAX)),
+            "s3_cut_256k" => Some(RfExtMode::ExactBitsetCutoff(256 * 1024)),
+            "s3_cut_512k" => Some(RfExtMode::ExactBitsetCutoff(512 * 1024)),
             "s4_256k" => Some(RfExtMode::HybridCleanTaint64(256 * 1024)),
             "s4_512k" => Some(RfExtMode::HybridCleanTaint64(512 * 1024)),
+            "hyb_s1i_s3_256k" => Some(RfExtMode::HybridS1InlineS3(256 * 1024)),
+            "hyb_s1i_s3_512k" => Some(RfExtMode::HybridS1InlineS3(512 * 1024)),
+            "probe_160k" => Some(RfExtMode::ProbeBridgeToRf(160 * 1024)),
+            "probe_192k" => Some(RfExtMode::ProbeBridgeToRf(192 * 1024)),
+            "probe_256k" => Some(RfExtMode::ProbeBridgeToRf(256 * 1024)),
+            "probe_384k" => Some(RfExtMode::ProbeBridgeToRf(384 * 1024)),
+            "probe_512k" => Some(RfExtMode::ProbeBridgeToRf(512 * 1024)),
+            "probe_160k_s1i" => Some(RfExtMode::ProbeBridgeToRfS1(160 * 1024)),
+            "probe_256k_s1i" => Some(RfExtMode::ProbeBridgeToRfS1(256 * 1024)),
+            "probe_384k_s1i" => Some(RfExtMode::ProbeBridgeToRfS1(384 * 1024)),
+            "probe_512k_s1i" => Some(RfExtMode::ProbeBridgeToRfS1(512 * 1024)),
             _ => None,
         }
     }
@@ -103,6 +132,7 @@ pub struct RfExtTracker {
 
     // S3: exact 1-bit/byte circular taint (4 KiB, allocated once per slot)
     pub bitset: Box<[u64; BITSET_WORDS]>,
+    pub s3_dead: bool,
 }
 
 impl Default for RfExtTracker {
@@ -119,6 +149,7 @@ impl Default for RfExtTracker {
             taint128: INIT_TAINT128,
             last_b9: 0,
             bitset: vec![u64::MAX; BITSET_WORDS].try_into().unwrap(),
+            s3_dead: false,
         }
     }
 }
@@ -136,7 +167,11 @@ impl RfExtTracker {
         self.last_b10 = 0;
         self.taint128 = INIT_TAINT128;
         self.last_b9 = 0;
-        if matches!(mode, RfExtMode::ExactBitset(_)) {
+        self.s3_dead = false;
+        if matches!(
+            mode,
+            RfExtMode::ExactBitset(_) | RfExtMode::ExactBitsetCutoff(_) | RfExtMode::HybridS1InlineS3(_)
+        ) {
             self.bitset.fill(u64::MAX);
         }
     }
@@ -503,6 +538,75 @@ impl RfExtTracker {
                     None
                 }
             }
+            RfExtMode::ScalarCleanInline
+            | RfExtMode::ExactBitsetCutoff(_)
+            | RfExtMode::HybridS1InlineS3(_)
+            | RfExtMode::ProbeBridgeToRf(_)
+            | RfExtMode::ProbeBridgeToRfS1(_) => None,
+        }
+    }
+
+    /// Monomorphized exact 4 KiB circular bitset tracker with `s3_dead` early cutoff.
+    /// Stops permanently (zero future scanning) once `out_pos` or `effective_out` exceeds `cutoff`.
+    pub fn update_and_check_s3_cutoff(
+        &mut self,
+        cutoff: usize,
+        tok: &TokenStream,
+        pending_lit_run: u32,
+    ) -> Option<ExtTrigger> {
+        if self.s3_dead {
+            return None;
+        }
+        let cmds = &tok.cmds;
+        let mut ci = self.scan_cmd_idx;
+        let mut out_pos = self.scan_out_pos;
+        if out_pos > cutoff {
+            self.s3_dead = true;
+            return None;
+        }
+        while ci < cmds.len() {
+            let cmd = cmds[ci];
+            if cmd >= LIT_ONLY_TAG {
+                let n = (cmd & MAX_LIT_ONLY) as usize;
+                self.clear_ring_bits(out_pos, n);
+                out_pos += n;
+            } else {
+                let lit_run = (cmd >> 23) as usize;
+                let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
+                let dist = ((cmd & 0x7FFF) + 1) as usize;
+                if lit_run > 0 {
+                    self.clear_ring_bits(out_pos, lit_run);
+                    out_pos += lit_run;
+                }
+                self.copy_ring_bits(out_pos, dist, len);
+                out_pos += len;
+            }
+            if out_pos > cutoff {
+                self.s3_dead = true;
+                return None;
+            }
+            ci += 1;
+        }
+        self.scan_cmd_idx = ci;
+        self.scan_out_pos = out_pos;
+        let pl = pending_lit_run as usize;
+        let effective_out = out_pos + pl;
+        if effective_out > cutoff {
+            self.s3_dead = true;
+            return None;
+        }
+        if effective_out < WINDOW {
+            return None;
+        }
+        if pl >= WINDOW || self.ring_range_clean(effective_out - WINDOW, WINDOW - pl) {
+            Some(ExtTrigger {
+                start_cmd: 0,
+                start_lit: 0,
+                zero_dummy_win: true,
+                kind: 4,
+            })
+        } else {
+            None
         }
     }
 }
@@ -618,16 +722,52 @@ mod tests {
             let mut dec = TokenDecoder::default();
             let mut tok = TokenStream::default();
             let mut slabs = RfSlabs::default();
-            dec.run_start_ringfree_ext::<false>(
-                &padded,
-                body_end,
-                (body * 8) as u64,
-                u64::MAX,
-                &mut tok,
-                &mut slabs,
-                mode,
-            )
-            .expect("ringfree ext decode");
+            match mode {
+                RfExtMode::ProbeBridgeToRf(limit) => {
+                    let mut ring = RingLinear::new(RewindSize::R192K);
+                    let mut phi: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
+                    dec.run_start_probe_rf::<false>(
+                        &padded,
+                        body_end,
+                        (body * 8) as u64,
+                        u64::MAX,
+                        &mut tok,
+                        &mut ring,
+                        &mut phi,
+                        &mut slabs,
+                        limit,
+                    )
+                    .expect("probe decode");
+                }
+                RfExtMode::ProbeBridgeToRfS1(limit) => {
+                    let mut ring = RingLinear::new(RewindSize::R192K);
+                    let mut phi: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
+                    dec.run_start_probe_rf::<true>(
+                        &padded,
+                        body_end,
+                        (body * 8) as u64,
+                        u64::MAX,
+                        &mut tok,
+                        &mut ring,
+                        &mut phi,
+                        &mut slabs,
+                        limit,
+                    )
+                    .expect("probe s1 decode");
+                }
+                _ => {
+                    dec.run_start_ringfree_ext::<false>(
+                        &padded,
+                        body_end,
+                        (body * 8) as u64,
+                        u64::MAX,
+                        &mut tok,
+                        &mut slabs,
+                        mode,
+                    )
+                    .expect("ringfree ext decode");
+                }
+            }
             if tok.extinct && !tok.extinct_by_stored {
                 // Re-run materialize on a fresh baseline ringfree token stream with W_dummy=0x00 and 0xFF!
                 let mut dec2 = TokenDecoder::default();
@@ -721,10 +861,15 @@ mod tests {
     fn fuzz_all_modes_exact_window_soundness() {
         let modes = [
             RfExtMode::ScalarClean,
+            RfExtMode::ScalarCleanInline,
             RfExtMode::Taint64(usize::MAX),
             RfExtMode::Taint128(usize::MAX),
             RfExtMode::ExactBitset(usize::MAX),
+            RfExtMode::ExactBitsetCutoff(512 * 1024),
             RfExtMode::HybridCleanTaint64(usize::MAX),
+            RfExtMode::HybridS1InlineS3(512 * 1024),
+            RfExtMode::ProbeBridgeToRf(160 * 1024),
+            RfExtMode::ProbeBridgeToRfS1(160 * 1024),
         ];
         let mut seed = 0x5F70_4E87_0000_0001u64;
         for case in 0..40 {

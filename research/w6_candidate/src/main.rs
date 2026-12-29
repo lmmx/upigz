@@ -182,6 +182,12 @@ fn run_spectest(n_streams: usize) {
         Arm::W6StreamHtSfTokSlab,
         Arm::W6StreamHtSfTokAllDirect,
         Arm::W6StreamHtSfTokAllSlab,
+        Arm::W6StreamHtProbe384kLast,
+        Arm::W6StreamHtProbe384kSel,
+        Arm::W6StreamHtProbe384kAll,
+        Arm::W6StreamHtS1iLast,
+        Arm::W6StreamHtS1iSel,
+        Arm::W6StreamHtS1iAll,
     ];
     for i in 0..n_streams {
         let len = if i % 5 < 3 {
@@ -304,6 +310,12 @@ fn run_w6_adversarial() {
         Arm::W6StreamHtSfTokSlab,
         Arm::W6StreamHtSfTokAllDirect,
         Arm::W6StreamHtSfTokAllSlab,
+        Arm::W6StreamHtProbe384kLast,
+        Arm::W6StreamHtProbe384kSel,
+        Arm::W6StreamHtProbe384kAll,
+        Arm::W6StreamHtS1iLast,
+        Arm::W6StreamHtS1iSel,
+        Arm::W6StreamHtS1iAll,
     ];
     let threads_set = [1usize, 2, 3, 4, 8];
 
@@ -800,14 +812,17 @@ fn cmd_diagnose_ext(args: &[String]) {
         ("bridge", None),
         ("rf_none", Some(RfExtMode::None)),
         ("s1", Some(RfExtMode::ScalarClean)),
-        ("s2a_256k", Some(RfExtMode::Taint64(256 * 1024))),
-        ("s2a_512k", Some(RfExtMode::Taint64(512 * 1024))),
-        ("s2a_unlim", Some(RfExtMode::Taint64(usize::MAX))),
-        ("s2b_512k", Some(RfExtMode::Taint128(512 * 1024))),
-        ("s2b_unlim", Some(RfExtMode::Taint128(usize::MAX))),
-        ("s3_512k", Some(RfExtMode::ExactBitset(512 * 1024))),
-        ("s3_unlim", Some(RfExtMode::ExactBitset(usize::MAX))),
-        ("s4_512k", Some(RfExtMode::HybridCleanTaint64(512 * 1024))),
+        ("s1_inline", Some(RfExtMode::ScalarCleanInline)),
+        ("s3_cut_512k", Some(RfExtMode::ExactBitsetCutoff(512 * 1024))),
+        ("hyb_s1i_s3_256k", Some(RfExtMode::HybridS1InlineS3(256 * 1024))),
+        ("hyb_s1i_s3_512k", Some(RfExtMode::HybridS1InlineS3(512 * 1024))),
+        ("probe_160k", Some(RfExtMode::ProbeBridgeToRf(160 * 1024))),
+        ("probe_256k", Some(RfExtMode::ProbeBridgeToRf(256 * 1024))),
+        ("probe_384k", Some(RfExtMode::ProbeBridgeToRf(384 * 1024))),
+        ("probe_512k", Some(RfExtMode::ProbeBridgeToRf(512 * 1024))),
+        ("probe_160k_s1i", Some(RfExtMode::ProbeBridgeToRfS1(160 * 1024))),
+        ("probe_256k_s1i", Some(RfExtMode::ProbeBridgeToRfS1(256 * 1024))),
+        ("probe_384k_s1i", Some(RfExtMode::ProbeBridgeToRfS1(384 * 1024))),
     ];
 
     // Record exact reference per-chunk CRCs and outgoing windows from BridgePhi
@@ -877,6 +892,12 @@ fn cmd_diagnose_ext(args: &[String]) {
                 None => dec.run_start::<true, true, false>(
                     &padded, body_end, sbp, ebp, &mut tok, &mut ring, &mut phi,
                 ),
+                Some(RfExtMode::ProbeBridgeToRf(limit)) => dec.run_start_probe_rf::<false>(
+                    &padded, body_end, sbp, ebp, &mut tok, &mut ring, &mut phi, &mut slabs, limit,
+                ),
+                Some(RfExtMode::ProbeBridgeToRfS1(limit)) => dec.run_start_probe_rf::<true>(
+                    &padded, body_end, sbp, ebp, &mut tok, &mut ring, &mut phi, &mut slabs, limit,
+                ),
                 Some(em) => dec.run_start_ringfree_ext::<false>(
                     &padded, body_end, sbp, ebp, &mut tok, &mut slabs, em,
                 ),
@@ -915,7 +936,7 @@ fn cmd_diagnose_ext(args: &[String]) {
                 full_crc = h.finalize();
                 let end = WINDOW + tl;
                 next_win.copy_from_slice(&tok.tail_buf[end - WINDOW..end]);
-            } else if ext_opt.is_some() {
+            } else if tok.ringfree {
                 let _ = advance_window(&dummy_win, WINDOW, &out_buf[..plen], &mut next_win);
             } else {
                 let _ = resolve_phi_valid(&phi, &dummy_win, WINDOW, tok.out_len, &mut next_win);
@@ -1028,6 +1049,12 @@ fn cmd_price_ext(args: &[String]) {
                 Some(RfExtMode::None) => dec.run_start_ringfree::<false>(
                     &padded, body_end, start_bp, stop_bp, &mut tok, &mut slabs,
                 ),
+                Some(RfExtMode::ProbeBridgeToRf(limit)) => dec.run_start_probe_rf::<false>(
+                    &padded, body_end, start_bp, stop_bp, &mut tok, &mut ring, &mut phi, &mut slabs, limit,
+                ),
+                Some(RfExtMode::ProbeBridgeToRfS1(limit)) => dec.run_start_probe_rf::<true>(
+                    &padded, body_end, start_bp, stop_bp, &mut tok, &mut ring, &mut phi, &mut slabs, limit,
+                ),
                 Some(em) => dec.run_start_ringfree_ext::<false>(
                     &padded, body_end, start_bp, stop_bp, &mut tok, &mut slabs, em,
                 ),
@@ -1069,7 +1096,7 @@ fn cmd_price_ext(args: &[String]) {
                     let end = WINDOW + tok.tail_len;
                     next_win.copy_from_slice(&tok.tail_buf[end - WINDOW..end]);
                     crc_sink ^= p_crc ^ t_crc;
-                } else if ext_opt.is_some() {
+                } else if tok.ringfree {
                     let _ = advance_window(&prev_win, WINDOW, &out_buf[..plen], &mut next_win);
                     crc_sink ^= p_crc;
                 } else {

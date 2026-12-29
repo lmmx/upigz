@@ -72,6 +72,12 @@ pub enum Arm {
     W6StreamHtSfTokSlab,
     W6StreamHtSfTokAllDirect,
     W6StreamHtSfTokAllSlab,
+    W6StreamHtProbe384kLast,
+    W6StreamHtProbe384kSel,
+    W6StreamHtProbe384kAll,
+    W6StreamHtS1iLast,
+    W6StreamHtS1iSel,
+    W6StreamHtS1iAll,
     W6FreshW3Swar,
     // Composed W6-CP2 candidate
     W6Candidate,
@@ -105,6 +111,12 @@ impl Arm {
             Arm::W6StreamHtSfTokSlab => "w6_stream_ht_sftok_slab",
             Arm::W6StreamHtSfTokAllDirect => "w6_stream_ht_sftok_all_direct",
             Arm::W6StreamHtSfTokAllSlab => "w6_stream_ht_sftok_all_slab",
+            Arm::W6StreamHtProbe384kLast => "w6_stream_ht_probe384k_last",
+            Arm::W6StreamHtProbe384kSel => "w6_stream_ht_probe384k_sel",
+            Arm::W6StreamHtProbe384kAll => "w6_stream_ht_probe384k_all",
+            Arm::W6StreamHtS1iLast => "w6_stream_ht_s1i_last",
+            Arm::W6StreamHtS1iSel => "w6_stream_ht_s1i_sel",
+            Arm::W6StreamHtS1iAll => "w6_stream_ht_s1i_all",
             Arm::W6FreshW3Swar => "w6_fresh_w3_swar",
             Arm::W6Candidate => "w6_candidate",
         }
@@ -137,6 +149,12 @@ impl Arm {
             "w6_stream_ht_sftok_slab" => Some(Arm::W6StreamHtSfTokSlab),
             "w6_stream_ht_sftok_all_direct" => Some(Arm::W6StreamHtSfTokAllDirect),
             "w6_stream_ht_sftok_all_slab" => Some(Arm::W6StreamHtSfTokAllSlab),
+            "w6_stream_ht_probe384k_last" => Some(Arm::W6StreamHtProbe384kLast),
+            "w6_stream_ht_probe384k_sel" => Some(Arm::W6StreamHtProbe384kSel),
+            "w6_stream_ht_probe384k_all" => Some(Arm::W6StreamHtProbe384kAll),
+            "w6_stream_ht_s1i_last" => Some(Arm::W6StreamHtS1iLast),
+            "w6_stream_ht_s1i_sel" => Some(Arm::W6StreamHtS1iSel),
+            "w6_stream_ht_s1i_all" => Some(Arm::W6StreamHtS1iAll),
             "w6_fresh_w3_swar" => Some(Arm::W6FreshW3Swar),
             "w6_candidate" => Some(Arm::W6Candidate),
             _ => None,
@@ -219,7 +237,13 @@ pub fn run_fresh(
         | Arm::W6StreamHtSfTokDirect
         | Arm::W6StreamHtSfTokSlab
         | Arm::W6StreamHtSfTokAllDirect
-        | Arm::W6StreamHtSfTokAllSlab => {
+        | Arm::W6StreamHtSfTokAllSlab
+        | Arm::W6StreamHtProbe384kLast
+        | Arm::W6StreamHtProbe384kSel
+        | Arm::W6StreamHtProbe384kAll
+        | Arm::W6StreamHtS1iLast
+        | Arm::W6StreamHtS1iSel
+        | Arm::W6StreamHtS1iAll => {
             let (out, st) = decode_fresh_w3_with_swar_finder(padded, data_len, threads, chunk_bytes)?;
             let n = out.len() as u64;
             Ok((out, n, st))
@@ -332,6 +356,12 @@ pub fn run_stream<W: Write + Send>(
         Arm::W6StreamHtSfTokSlab => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::SelectiveSlab), chunk_bytes),
         Arm::W6StreamHtSfTokAllDirect => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::AllSpecDirect), chunk_bytes),
         Arm::W6StreamHtSfTokAllSlab => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::AllSpecSlab), chunk_bytes),
+        Arm::W6StreamHtProbe384kLast => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::Probe384kLast), chunk_bytes),
+        Arm::W6StreamHtProbe384kSel => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::Probe384kSelective), chunk_bytes),
+        Arm::W6StreamHtProbe384kAll => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::Probe384kAll), chunk_bytes),
+        Arm::W6StreamHtS1iLast => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::S1InlineLast), chunk_bytes),
+        Arm::W6StreamHtS1iSel => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::S1InlineSelective), chunk_bytes),
+        Arm::W6StreamHtS1iAll => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::S1InlineAll), chunk_bytes),
         Arm::W6M1 => (W6PipeConfig::m1_only(), chunk_bytes),
         Arm::W6M2 => (W6PipeConfig::m2_only(), chunk_bytes),
         Arm::W6M2c => (W6PipeConfig::m2c_only(), chunk_bytes),

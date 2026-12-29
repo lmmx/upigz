@@ -1873,6 +1873,256 @@ impl TokenDecoder {
         self.run_ringfree_ext_inner::<USE_SLAB>(inp, raw_end, bp, stop_bitpos, tok, slabs, ext_mode)
     }
 
+    /// Start a bounded-`BridgePhi` probe chunk that switches to `RingFreeTok` past `probe_limit`.
+    pub fn run_start_probe_rf<const USE_S1_AFTER: bool>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        bitpos: u64,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        phi: &mut [u16; WINDOW],
+        slabs: &mut RfSlabs,
+        probe_limit: usize,
+    ) -> Result<(), Err> {
+        tok.clear();
+        tok.ringfree = false;
+        ring.reset();
+        slabs.ext_tracker.reset(if USE_S1_AFTER {
+            crate::sftok_ext::RfExtMode::ScalarCleanInline
+        } else {
+            crate::sftok_ext::RfExtMode::None
+        });
+        slabs.ext_kind = 0;
+        slabs.ext_mat_bytes = 0;
+        self.run_probe_rf_inner::<USE_S1_AFTER>(
+            inp,
+            raw_end,
+            bitpos,
+            stop_bitpos,
+            tok,
+            ring,
+            phi,
+            slabs,
+            probe_limit,
+        )
+    }
+
+    /// Continue a bounded-`BridgePhi` probe chunk across a false-positive boundary.
+    pub fn run_continue_probe_rf<const USE_S1_AFTER: bool>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        phi: &mut [u16; WINDOW],
+        slabs: &mut RfSlabs,
+        probe_limit: usize,
+    ) -> Result<(), Err> {
+        let bp = tok.end_bitpos;
+        self.run_probe_rf_inner::<USE_S1_AFTER>(
+            inp,
+            raw_end,
+            bp,
+            stop_bitpos,
+            tok,
+            ring,
+            phi,
+            slabs,
+            probe_limit,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn run_probe_rf_inner<const USE_S1_AFTER: bool>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        bitpos: u64,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        phi: &mut [u16; WINDOW],
+        slabs: &mut RfSlabs,
+        probe_limit: usize,
+    ) -> Result<(), Err> {
+        let mut b = Bits::at(inp, bitpos)?;
+        let mut lit_run: u32 = tok.pending_lit_run;
+        loop {
+            let bp = b.bitpos();
+            if bp >= stop_bitpos {
+                if tok.extinct {
+                    tok.out_len = tok.prefix_len + tok.tail_len;
+                } else if tok.ringfree {
+                    tok.pending_lit_run = lit_run;
+                    tok.out_len = tok.prefix_len;
+                } else {
+                    tok.pending_lit_run = lit_run;
+                    tok.prefix_len = ring.len();
+                    tok.out_len = tok.prefix_len;
+                    ring.finish(phi);
+                }
+                tok.end_bitpos = bp;
+                tok.finished = false;
+                return Ok(());
+            }
+            tok.blocks += 1;
+            let last = b.take(1)? == 1;
+            let t = b.take(2)?;
+            if t == 0 {
+                let src = self.read_stored(&mut b, raw_end)?;
+                if tok.extinct {
+                    self.append_stored_direct(tok, src);
+                } else if src.len() >= WINDOW {
+                    if !tok.ringfree {
+                        tok.prefix_len = ring.len();
+                    }
+                    tok.pending_lit_run = lit_run;
+                    tok.finalize_cmds();
+                    lit_run = 0;
+                    tok.extinct = true;
+                    tok.extinct_by_stored = true;
+                    tok.tail_len = 0;
+                    tok.tail_hashed = 0;
+                    tok.tail_crc = crc32fast::Hasher::new();
+                    self.append_stored_direct(tok, src);
+                } else if tok.ringfree {
+                    tok.lits.extend_from_slice(src);
+                    tok.prefix_len += src.len();
+                    lit_run = lit_run.saturating_add(src.len() as u32);
+                    while lit_run > MAX_LIT_ONLY {
+                        tok.cmds.push(LIT_ONLY_TAG | MAX_LIT_ONLY);
+                        lit_run -= MAX_LIT_ONLY;
+                    }
+                    if USE_S1_AFTER
+                        && !last
+                        && tok.prefix_len >= slabs.ext_tracker.clean_since + WINDOW
+                    {
+                        tok.pending_lit_run = lit_run;
+                        tok.finalize_cmds();
+                        lit_run = 0;
+                        let mat_b = crate::sftok_ext::materialize_window_ring(
+                            tok,
+                            slabs.ext_tracker.clean_cmd_idx,
+                            slabs.ext_tracker.clean_lit_idx,
+                            false,
+                        )?;
+                        slabs.ext_kind = 1;
+                        slabs.ext_mat_bytes = mat_b;
+                        tok.extinct = true;
+                        tok.extinct_by_stored = false;
+                        tok.tail_len = 0;
+                        tok.tail_hashed = 0;
+                        tok.tail_crc = crc32fast::Hasher::new();
+                    }
+                } else {
+                    tok.lits.extend_from_slice(src);
+                    ring.push_stored(src);
+                    lit_run = lit_run.saturating_add(src.len() as u32);
+                    while lit_run > MAX_LIT_ONLY {
+                        tok.cmds.push(LIT_ONLY_TAG | MAX_LIT_ONLY);
+                        lit_run -= MAX_LIT_ONLY;
+                    }
+                }
+            } else {
+                self.tables_opt(&mut b, t)?;
+                if tok.extinct {
+                    self.body_direct_u8::<true, false, false>(&mut b, tok)?;
+                } else if tok.ringfree {
+                    if USE_S1_AFTER {
+                        let (lr, sw) = self.body_tokens_ringfree_s1(&mut b, tok, lit_run, slabs)?;
+                        lit_run = lr;
+                        if !sw && !last && tok.prefix_len >= slabs.ext_tracker.clean_since + WINDOW
+                        {
+                            tok.pending_lit_run = lit_run;
+                            tok.finalize_cmds();
+                            lit_run = 0;
+                            let mat_b = crate::sftok_ext::materialize_window_ring(
+                                tok,
+                                slabs.ext_tracker.clean_cmd_idx,
+                                slabs.ext_tracker.clean_lit_idx,
+                                false,
+                            )?;
+                            slabs.ext_kind = 1;
+                            slabs.ext_mat_bytes = mat_b;
+                            tok.extinct = true;
+                            tok.extinct_by_stored = false;
+                            tok.tail_len = 0;
+                            tok.tail_hashed = 0;
+                            tok.tail_crc = crc32fast::Hasher::new();
+                        }
+                    } else {
+                        lit_run = self.body_tokens_ringfree::<false>(&mut b, tok, lit_run, slabs)?;
+                    }
+                } else {
+                    let (lr, switched_rf) =
+                        self.body_tokens_probe(&mut b, tok, ring, lit_run, probe_limit)?;
+                    lit_run = lr;
+                    if switched_rf {
+                        tok.ringfree = true;
+                        if USE_S1_AFTER {
+                            // Flush pending literals so clean_cmd/clean_lit start exactly at tok.prefix_len.
+                            while lit_run > 0 {
+                                let chunk = lit_run.min(MAX_LIT_ONLY);
+                                tok.cmds.push(LIT_ONLY_TAG | chunk);
+                                lit_run -= chunk;
+                            }
+                            slabs.ext_tracker.clean_since = tok.prefix_len;
+                            slabs.ext_tracker.clean_cmd_idx = tok.cmds.len();
+                            slabs.ext_tracker.clean_lit_idx = tok.lits.len();
+                            let (lr2, sw2) =
+                                self.body_tokens_ringfree_s1(&mut b, tok, lit_run, slabs)?;
+                            lit_run = lr2;
+                            if !sw2
+                                && !last
+                                && tok.prefix_len >= slabs.ext_tracker.clean_since + WINDOW
+                            {
+                                tok.pending_lit_run = lit_run;
+                                tok.finalize_cmds();
+                                lit_run = 0;
+                                let mat_b = crate::sftok_ext::materialize_window_ring(
+                                    tok,
+                                    slabs.ext_tracker.clean_cmd_idx,
+                                    slabs.ext_tracker.clean_lit_idx,
+                                    false,
+                                )?;
+                                slabs.ext_kind = 1;
+                                slabs.ext_mat_bytes = mat_b;
+                                tok.extinct = true;
+                                tok.extinct_by_stored = false;
+                                tok.tail_len = 0;
+                                tok.tail_hashed = 0;
+                                tok.tail_crc = crc32fast::Hasher::new();
+                            }
+                        } else {
+                            lit_run =
+                                self.body_tokens_ringfree::<false>(&mut b, tok, lit_run, slabs)?;
+                        }
+                    }
+                }
+            }
+            if last {
+                b.align();
+                if tok.extinct {
+                    tok.out_len = tok.prefix_len + tok.tail_len;
+                } else if tok.ringfree {
+                    tok.pending_lit_run = lit_run;
+                    tok.out_len = tok.prefix_len;
+                } else {
+                    tok.pending_lit_run = lit_run;
+                    tok.prefix_len = ring.len();
+                    tok.out_len = tok.prefix_len;
+                    ring.finish(phi);
+                }
+                tok.end_bitpos = b.bitpos();
+                tok.finished = true;
+                return Ok(());
+            }
+        }
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn run_ringfree_ext_inner<const USE_SLAB: bool>(
         &mut self,
@@ -1884,6 +2134,15 @@ impl TokenDecoder {
         slabs: &mut RfSlabs,
         ext_mode: crate::sftok_ext::RfExtMode,
     ) -> Result<(), Err> {
+        use crate::sftok_ext::RfExtMode;
+        let use_s1_inline = matches!(
+            ext_mode,
+            RfExtMode::ScalarCleanInline | RfExtMode::HybridS1InlineS3(_)
+        );
+        let s3_cutoff = match ext_mode {
+            RfExtMode::ExactBitsetCutoff(c) | RfExtMode::HybridS1InlineS3(c) => Some(c),
+            _ => None,
+        };
         let mut b = Bits::at(inp, bitpos)?;
         let mut lit_run: u32 = tok.pending_lit_run;
         loop {
@@ -1921,8 +2180,26 @@ impl TokenDecoder {
                         tok.cmds.push(LIT_ONLY_TAG | MAX_LIT_ONLY);
                         lit_run -= MAX_LIT_ONLY;
                     }
-                    if !last && !matches!(ext_mode, crate::sftok_ext::RfExtMode::None) {
-                        if let Some(trig) = slabs.ext_tracker.update_and_check(ext_mode, tok, lit_run) {
+                    if !last && !matches!(ext_mode, RfExtMode::None) {
+                        let trig = if use_s1_inline {
+                            if tok.prefix_len >= slabs.ext_tracker.clean_since + WINDOW {
+                                Some(crate::sftok_ext::ExtTrigger {
+                                    start_cmd: slabs.ext_tracker.clean_cmd_idx,
+                                    start_lit: slabs.ext_tracker.clean_lit_idx,
+                                    zero_dummy_win: false,
+                                    kind: 1,
+                                })
+                            } else if let Some(c) = s3_cutoff {
+                                slabs.ext_tracker.update_and_check_s3_cutoff(c, tok, lit_run)
+                            } else {
+                                None
+                            }
+                        } else if let Some(c) = s3_cutoff {
+                            slabs.ext_tracker.update_and_check_s3_cutoff(c, tok, lit_run)
+                        } else {
+                            slabs.ext_tracker.update_and_check(ext_mode, tok, lit_run)
+                        };
+                        if let Some(trig) = trig {
                             tok.pending_lit_run = lit_run;
                             tok.finalize_cmds();
                             lit_run = 0;
@@ -1946,10 +2223,50 @@ impl TokenDecoder {
                 self.tables_opt(&mut b, t)?;
                 if tok.extinct {
                     self.body_direct_u8::<true, false, false>(&mut b, tok)?;
+                } else if use_s1_inline {
+                    let (lr, sw) = self.body_tokens_ringfree_s1(&mut b, tok, lit_run, slabs)?;
+                    lit_run = lr;
+                    if !sw && !last {
+                        let trig = if tok.prefix_len >= slabs.ext_tracker.clean_since + WINDOW {
+                            Some(crate::sftok_ext::ExtTrigger {
+                                start_cmd: slabs.ext_tracker.clean_cmd_idx,
+                                start_lit: slabs.ext_tracker.clean_lit_idx,
+                                zero_dummy_win: false,
+                                kind: 1,
+                            })
+                        } else if let Some(c) = s3_cutoff {
+                            slabs.ext_tracker.update_and_check_s3_cutoff(c, tok, lit_run)
+                        } else {
+                            None
+                        };
+                        if let Some(trig) = trig {
+                            tok.pending_lit_run = lit_run;
+                            tok.finalize_cmds();
+                            lit_run = 0;
+                            let mat_b = crate::sftok_ext::materialize_window_ring(
+                                tok,
+                                trig.start_cmd,
+                                trig.start_lit,
+                                trig.zero_dummy_win,
+                            )?;
+                            slabs.ext_kind = trig.kind;
+                            slabs.ext_mat_bytes = mat_b;
+                            tok.extinct = true;
+                            tok.extinct_by_stored = false;
+                            tok.tail_len = 0;
+                            tok.tail_hashed = 0;
+                            tok.tail_crc = crc32fast::Hasher::new();
+                        }
+                    }
                 } else {
                     lit_run = self.body_tokens_ringfree::<USE_SLAB>(&mut b, tok, lit_run, slabs)?;
-                    if !last && !matches!(ext_mode, crate::sftok_ext::RfExtMode::None) {
-                        if let Some(trig) = slabs.ext_tracker.update_and_check(ext_mode, tok, lit_run) {
+                    if !last && !matches!(ext_mode, RfExtMode::None) {
+                        let trig = if let Some(c) = s3_cutoff {
+                            slabs.ext_tracker.update_and_check_s3_cutoff(c, tok, lit_run)
+                        } else {
+                            slabs.ext_tracker.update_and_check(ext_mode, tok, lit_run)
+                        };
+                        if let Some(trig) = trig {
                             tok.pending_lit_run = lit_run;
                             tok.finalize_cmds();
                             lit_run = 0;
@@ -1979,6 +2296,672 @@ impl TokenDecoder {
                 return Ok(());
             }
         }
+    }
+
+    /// `BridgePhi` probe body that switches cleanly to `RingFreeTok` past `probe_limit`
+    /// if `window_is_concrete_early_exit` has not fired.
+    #[inline(never)]
+    fn body_tokens_probe(
+        &self,
+        b: &mut Bits<'_>,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        mut lit_run: u32,
+        probe_limit: usize,
+    ) -> Result<(u32, bool), Err> {
+        let lit: &[u32; LIT_ENOUGH] = &self.lit;
+        let dist: &[u32; DIST_ENOUGH] = &self.dist;
+        let inp = b.inp;
+        let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
+        let in_end = inp.len().saturating_sub(8);
+        const LM: u64 = (1 << LB) - 1;
+        const DM: u64 = (1 << DB) - 1;
+        let rewind_at = ring.rewind_at;
+        let mut o = ring.o;
+        let base_total = ring.total_out;
+        let mut written = 0usize;
+        let buf = &mut ring.buf;
+        let lits = &mut tok.lits;
+        let cmds = &mut tok.cmds;
+
+        macro_rules! refill {
+            () => {{
+                let w: [u8; 8] = inp[pos..pos + 8].try_into().unwrap();
+                bb |= u64::from_le_bytes(w).wrapping_shl(bc);
+                pos += (7 - ((bc >> 3) & 7)) as usize;
+                bc |= 56;
+            }};
+        }
+        macro_rules! consume {
+            ($x:expr) => {{
+                bb = bb.wrapping_shr($x);
+                bc = bc.wrapping_sub($x);
+            }};
+        }
+
+        let mut switched_extinct = false;
+        let mut switched_rf = false;
+        let ended = if pos > in_end {
+            false
+        } else {
+            if (bc & 0xff) < 56 {
+                refill!();
+            }
+            let mut e = lit[(bb & LM) as usize];
+            'fast: loop {
+                if pos > in_end {
+                    break false;
+                }
+                if o >= rewind_at {
+                    if window_is_concrete_early_exit(&buf[o - WINDOW..o]) {
+                        switched_extinct = true;
+                        break false;
+                    }
+                    if base_total + written >= probe_limit {
+                        switched_rf = true;
+                        break false;
+                    }
+                    buf.copy_within(o - WINDOW..o, 0);
+                    o = WINDOW;
+                }
+                let mut saved = bb;
+                consume!(e);
+                if e & LIT != 0 {
+                    let l = (e >> 16) as u8;
+                    e = lit[(bb & LM) as usize];
+                    saved = bb;
+                    consume!(e);
+                    lits.push(l);
+                    buf[o] = l as u16;
+                    o += 1;
+                    written += 1;
+                    lit_run += 1;
+                    if e & LIT != 0 {
+                        let l = (e >> 16) as u8;
+                        e = lit[(bb & LM) as usize];
+                        saved = bb;
+                        consume!(e);
+                        lits.push(l);
+                        buf[o] = l as u16;
+                        o += 1;
+                        written += 1;
+                        lit_run += 1;
+                        if e & LIT != 0 {
+                            let l = (e >> 16) as u8;
+                            e = lit[(bb & LM) as usize];
+                            refill!();
+                            lits.push(l);
+                            buf[o] = l as u16;
+                            o += 1;
+                            written += 1;
+                            lit_run += 1;
+                            continue;
+                        }
+                    }
+                }
+                if e & EXC != 0 {
+                    if e & SUB == 0 {
+                        if e & EOB != 0 {
+                            break true;
+                        }
+                        return Err("invalid literal/length code");
+                    }
+                    let sub_idx = ((e >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                    e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
+                    saved = bb;
+                    consume!(e);
+                    if e & LIT != 0 {
+                        let l = (e >> 16) as u8;
+                        e = lit[(bb & LM) as usize];
+                        refill!();
+                        lits.push(l);
+                        buf[o] = l as u16;
+                        o += 1;
+                        written += 1;
+                        lit_run += 1;
+                        continue;
+                    }
+                    if e & EXC != 0 {
+                        if e & EOB != 0 {
+                            break true;
+                        }
+                        return Err("invalid literal/length code");
+                    }
+                }
+                let len = ((e >> 16) as usize + extra_fast(saved, e)).min(258);
+                let mut d = dist[(bb & DM) as usize];
+                if d & EXC != 0 {
+                    if d & SUB == 0 {
+                        return Err("invalid distance code");
+                    }
+                    if (bc & 0xff) < 28 + 11 {
+                        refill!();
+                    }
+                    consume!(DB);
+                    let sub_idx = ((d >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
+                    d = *dist.get(sub_idx).ok_or("invalid distance code")?;
+                    if d & EXC != 0 {
+                        return Err("invalid distance code");
+                    }
+                } else if (bc & 0xff) < 28 + 11 {
+                    refill!();
+                }
+                let saved = bb;
+                consume!(d);
+                let dst = (d >> 16) as usize + extra_fast(saved, d);
+                if dst == 0 || dst > o {
+                    return Err("distance too far back");
+                }
+                if !match_copy_u16_l2(buf, o, dst, len) {
+                    copy_match_u16_w5(buf, o, len, dst);
+                }
+                o += len;
+                written += len;
+                if lit_run > MAX_LIT_RUN {
+                    lit_run = flush_lits(cmds, lit_run);
+                }
+                cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
+                lit_run = 0;
+                if pos > in_end {
+                    break false;
+                }
+                e = lit[(bb & LM) as usize];
+                refill!();
+                continue 'fast;
+            }
+        };
+
+        bc &= 0xff;
+        if switched_extinct {
+            ensure_tail_cap(&mut tok.tail_buf, WINDOW + STRIPE + LIN_OUT_MARGIN);
+            copy_window_u16_to_u8(&buf[o - WINDOW..o], &mut tok.tail_buf[..WINDOW]);
+            ring.o = o;
+            ring.total_out = base_total + written;
+            tok.prefix_len = base_total + written;
+            tok.pending_lit_run = lit_run;
+            tok.finalize_cmds();
+            tok.extinct = true;
+            tok.extinct_by_stored = false;
+            tok.tail_len = 0;
+            tok.tail_hashed = 0;
+            tok.tail_crc = crc32fast::Hasher::new();
+            b.pos = pos;
+            b.bb = bb;
+            b.bc = bc;
+            self.body_direct_u8::<true, false, false>(b, tok)?;
+            return Ok((0, false));
+        }
+        if switched_rf {
+            ring.o = o;
+            ring.total_out = base_total + written;
+            tok.prefix_len = base_total + written;
+            b.pos = pos;
+            b.bb = bb;
+            b.bc = bc;
+            return Ok((lit_run, true));
+        }
+        if ended {
+            ring.o = o;
+            ring.total_out = base_total + written;
+            b.pos = pos;
+            b.bb = bb;
+            b.bc = bc;
+            return Ok((lit_run, false));
+        }
+        loop {
+            if o >= rewind_at {
+                if window_is_concrete_early_exit(&buf[o - WINDOW..o]) {
+                    ensure_tail_cap(&mut tok.tail_buf, WINDOW + STRIPE + LIN_OUT_MARGIN);
+                    copy_window_u16_to_u8(&buf[o - WINDOW..o], &mut tok.tail_buf[..WINDOW]);
+                    ring.o = o;
+                    ring.total_out = base_total + written;
+                    tok.prefix_len = base_total + written;
+                    tok.pending_lit_run = lit_run;
+                    tok.finalize_cmds();
+                    tok.extinct = true;
+                    tok.extinct_by_stored = false;
+                    tok.tail_len = 0;
+                    tok.tail_hashed = 0;
+                    tok.tail_crc = crc32fast::Hasher::new();
+                    b.pos = pos;
+                    b.bb = bb;
+                    b.bc = bc;
+                    self.body_direct_u8::<true, false, false>(b, tok)?;
+                    return Ok((0, false));
+                }
+                if base_total + written >= probe_limit {
+                    ring.o = o;
+                    ring.total_out = base_total + written;
+                    tok.prefix_len = base_total + written;
+                    b.pos = pos;
+                    b.bb = bb;
+                    b.bc = bc;
+                    return Ok((lit_run, true));
+                }
+                buf.copy_within(o - WINDOW..o, 0);
+                o = WINDOW;
+            }
+            if bc < 56 {
+                let w = inp.get(pos..pos + 8).ok_or("input overrun")?;
+                bb |= u64::from_le_bytes(w.try_into().unwrap()) << bc;
+                pos += (7 - ((bc >> 3) & 7)) as usize;
+                bc |= 56;
+            }
+            let mut e = lit[(bb & LM) as usize];
+            if e & SUB != 0 {
+                bb >>= e & 0x3f;
+                bc -= e & 0xff;
+                let sub_idx = ((e >> 16) & 0x7fff) as usize
+                    + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
+            }
+            if e & LIT != 0 {
+                let l = (e >> 16) as u8;
+                bb >>= e & 0x3f;
+                bc -= e & 0xff;
+                lits.push(l);
+                buf[o] = l as u16;
+                o += 1;
+                written += 1;
+                lit_run += 1;
+                continue;
+            }
+            if e & EXC != 0 {
+                if e & EOB != 0 {
+                    bb >>= e & 0x3f;
+                    bc -= e & 0xff;
+                    break;
+                }
+                return Err("invalid literal/length code");
+            }
+            let saved = bb;
+            bb >>= e & 0x3f;
+            bc -= e & 0xff;
+            let len = (e >> 16) as usize + extra(saved, e);
+            let mut d = dist[(bb & DM) as usize];
+            if d & SUB != 0 {
+                bb >>= d & 0x3f;
+                bc -= d & 0xff;
+                let sub_idx = ((d >> 16) & 0x7fff) as usize
+                    + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
+                d = *dist.get(sub_idx).ok_or("invalid distance code")?;
+            }
+            if d & EXC != 0 {
+                return Err("invalid distance code");
+            }
+            let saved = bb;
+            bb >>= d & 0x3f;
+            bc -= d & 0xff;
+            let dst = (d >> 16) as usize + extra(saved, d);
+            if dst == 0 || dst > o {
+                return Err("distance too far back");
+            }
+            copy_match_u16_w5(buf, o, len, dst);
+            o += len;
+            written += len;
+            if lit_run > MAX_LIT_RUN {
+                lit_run = flush_lits(cmds, lit_run);
+            }
+            cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
+            lit_run = 0;
+        }
+        ring.o = o;
+        ring.total_out = base_total + written;
+        b.pos = pos;
+        b.bb = bb;
+        b.bc = bc;
+        Ok((lit_run, false))
+    }
+
+    /// Ring-free `DirectPush` body with inline 1-scalar `clean_since` watermark and mid-block exit.
+    #[inline(never)]
+    fn body_tokens_ringfree_s1(
+        &self,
+        b: &mut Bits<'_>,
+        tok: &mut TokenStream,
+        mut lit_run: u32,
+        slabs: &mut RfSlabs,
+    ) -> Result<(u32, bool), Err> {
+        let lit: &[u32; LIT_ENOUGH] = &self.lit;
+        let dist: &[u32; DIST_ENOUGH] = &self.dist;
+        let inp = b.inp;
+        let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
+        let in_end = inp.len().saturating_sub(8);
+        const LM: u64 = (1 << LB) - 1;
+        const DM: u64 = (1 << DB) - 1;
+
+        if tok.lits.capacity() == 0 {
+            tok.lits.reserve(131_072);
+        }
+        if tok.cmds.capacity() == 0 {
+            tok.cmds.reserve(32_768);
+        }
+        let base_out = tok.prefix_len;
+        let mut clean_abs = slabs.ext_tracker.clean_since;
+        let mut clean_cmd = slabs.ext_tracker.clean_cmd_idx;
+        let mut clean_lit = slabs.ext_tracker.clean_lit_idx;
+        let mut ext_at = clean_abs + WINDOW;
+        let mut written = 0usize;
+        let mut switched_extinct = false;
+
+        macro_rules! refill {
+            () => {{
+                let w: [u8; 8] = inp[pos..pos + 8].try_into().unwrap();
+                bb |= u64::from_le_bytes(w).wrapping_shl(bc);
+                pos += (7 - ((bc >> 3) & 7)) as usize;
+                bc |= 56;
+            }};
+        }
+        macro_rules! consume {
+            ($x:expr) => {{
+                bb = bb.wrapping_shr($x);
+                bc = bc.wrapping_sub($x);
+            }};
+        }
+        macro_rules! record_match {
+            ($len:expr, $dst:expr) => {{
+                let cur_abs = base_out + written;
+                while lit_run > MAX_LIT_RUN {
+                    let chunk = lit_run.min(MAX_LIT_ONLY);
+                    tok.cmds.push(LIT_ONLY_TAG | chunk);
+                    lit_run -= chunk;
+                }
+                tok.cmds.push((lit_run << 23) | ((($len - 3) as u32) << 15) | (($dst - 1) as u32));
+                lit_run = 0;
+                if cur_abs < clean_abs + $dst {
+                    clean_abs = cur_abs + $len;
+                    ext_at = clean_abs + WINDOW;
+                    clean_cmd = tok.cmds.len();
+                    clean_lit = tok.lits.len();
+                }
+                written += $len;
+            }};
+        }
+
+        let ended = if pos >= in_end {
+            false
+        } else {
+            if (bc & 0xff) < 56 {
+                refill!();
+            }
+            let mut e = lit[(bb & LM) as usize];
+            'fast: loop {
+                if pos >= in_end {
+                    break false;
+                }
+                if base_out + written >= ext_at {
+                    switched_extinct = true;
+                    break false;
+                }
+                let mut saved = bb;
+                consume!(e);
+                if (e as i32) < 0 {
+                    let l0 = (e >> 16) as u8;
+                    e = lit[(bb & LM) as usize];
+                    saved = bb;
+                    consume!(e);
+                    if (e as i32) < 0 {
+                        let l1 = (e >> 16) as u8;
+                        e = lit[(bb & LM) as usize];
+                        saved = bb;
+                        consume!(e);
+                        if (e as i32) < 0 {
+                            let l2 = (e >> 16) as u8;
+                            e = lit[(bb & LM) as usize];
+                            refill!();
+                            tok.lits.push(l0);
+                            tok.lits.push(l1);
+                            tok.lits.push(l2);
+                            written += 3;
+                            lit_run += 3;
+                            continue 'fast;
+                        }
+                        tok.lits.push(l0);
+                        tok.lits.push(l1);
+                        written += 2;
+                        lit_run += 2;
+                    } else {
+                        tok.lits.push(l0);
+                        written += 1;
+                        lit_run += 1;
+                    }
+                }
+                if e & EXC != 0 {
+                    if e & SUB == 0 {
+                        if e & EOB != 0 {
+                            break true;
+                        }
+                        return Err("invalid literal/length code");
+                    }
+                    let sub_idx = ((e >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                    e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
+                    saved = bb;
+                    consume!(e);
+                    if e & LIT != 0 {
+                        let l = (e >> 16) as u8;
+                        e = lit[(bb & LM) as usize];
+                        refill!();
+                        tok.lits.push(l);
+                        written += 1;
+                        lit_run += 1;
+                        continue 'fast;
+                    }
+                    if e & EXC != 0 {
+                        if e & EOB != 0 {
+                            break true;
+                        }
+                        return Err("invalid literal/length code");
+                    }
+                }
+                let len = ((e >> 16) as usize + extra_fast(saved, e)).min(258);
+                let mut d = dist[(bb & DM) as usize];
+                if d & EXC != 0 {
+                    if d & SUB == 0 {
+                        return Err("invalid distance code");
+                    }
+                    if (bc & 0xff) < 28 + 11 {
+                        if pos >= in_end {
+                            let mut tmp_b = Bits { inp, pos, bb, bc: bc & 0xff };
+                            let c = d & 0x3f;
+                            if tmp_b.bc < c {
+                                tmp_b.refill()?;
+                            }
+                            tmp_b.bb >>= c;
+                            tmp_b.bc -= c;
+                            let sub_idx = ((d >> 16) & 0x7fff) as usize
+                                + (tmp_b.bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
+                            let d2 = *dist.get(sub_idx).ok_or("invalid distance code")?;
+                            if d2 & EXC != 0 {
+                                return Err("invalid distance code");
+                            }
+                            let need = d2 & 0x3f;
+                            if tmp_b.bc < need {
+                                tmp_b.refill()?;
+                                if tmp_b.bc < need {
+                                    return Err("input overrun");
+                                }
+                            }
+                            let sd = tmp_b.bb;
+                            tmp_b.bb >>= need;
+                            tmp_b.bc -= need;
+                            let dst = (d2 >> 16) as usize + extra(sd, d2);
+                            if dst == 0 || dst > WINDOW {
+                                return Err("distance too far back");
+                            }
+                            record_match!(len, dst);
+                            pos = tmp_b.pos;
+                            bb = tmp_b.bb;
+                            bc = tmp_b.bc;
+                            if base_out + written >= ext_at {
+                                switched_extinct = true;
+                            }
+                            break false;
+                        }
+                        refill!();
+                    }
+                    consume!(DB);
+                    let sub_idx = ((d >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
+                    d = *dist.get(sub_idx).ok_or("invalid distance code")?;
+                    if d & EXC != 0 {
+                        return Err("invalid distance code");
+                    }
+                } else if (bc & 0xff) < 28 + 11 {
+                    if pos >= in_end {
+                        let mut tmp_b = Bits { inp, pos, bb, bc: bc & 0xff };
+                        let need = d & 0x3f;
+                        if tmp_b.bc < need {
+                            tmp_b.refill()?;
+                            if tmp_b.bc < need {
+                                return Err("input overrun");
+                            }
+                        }
+                        let sd = tmp_b.bb;
+                        tmp_b.bb >>= need;
+                        tmp_b.bc -= need;
+                        let dst = (d >> 16) as usize + extra(sd, d);
+                        if dst == 0 || dst > WINDOW {
+                            return Err("distance too far back");
+                        }
+                        record_match!(len, dst);
+                        pos = tmp_b.pos;
+                        bb = tmp_b.bb;
+                        bc = tmp_b.bc;
+                        if base_out + written >= ext_at {
+                            switched_extinct = true;
+                        }
+                        break false;
+                    }
+                    refill!();
+                }
+                let saved = bb;
+                consume!(d);
+                let dst = (d >> 16) as usize + extra_fast(saved, d);
+                if dst == 0 || dst > WINDOW {
+                    return Err("distance too far back");
+                }
+                record_match!(len, dst);
+                if base_out + written >= ext_at {
+                    switched_extinct = true;
+                    break false;
+                }
+                if pos >= in_end {
+                    break false;
+                }
+                e = lit[(bb & LM) as usize];
+                refill!();
+                continue 'fast;
+            }
+        };
+
+        bc &= 0xff;
+        if switched_extinct {
+            tok.prefix_len = base_out + written;
+            tok.pending_lit_run = lit_run;
+            tok.finalize_cmds();
+            let mat_b = crate::sftok_ext::materialize_window_ring(tok, clean_cmd, clean_lit, false)?;
+            slabs.ext_kind = 1;
+            slabs.ext_mat_bytes = mat_b;
+            tok.extinct = true;
+            tok.extinct_by_stored = false;
+            tok.tail_len = 0;
+            tok.tail_hashed = 0;
+            tok.tail_crc = crc32fast::Hasher::new();
+            b.pos = pos;
+            b.bb = bb;
+            b.bc = bc;
+            self.body_direct_u8::<true, false, false>(b, tok)?;
+            return Ok((0, true));
+        }
+
+        if !ended {
+            loop {
+                if base_out + written >= ext_at {
+                    tok.prefix_len = base_out + written;
+                    tok.pending_lit_run = lit_run;
+                    tok.finalize_cmds();
+                    let mat_b =
+                        crate::sftok_ext::materialize_window_ring(tok, clean_cmd, clean_lit, false)?;
+                    slabs.ext_kind = 1;
+                    slabs.ext_mat_bytes = mat_b;
+                    tok.extinct = true;
+                    tok.extinct_by_stored = false;
+                    tok.tail_len = 0;
+                    tok.tail_hashed = 0;
+                    tok.tail_crc = crc32fast::Hasher::new();
+                    b.pos = pos;
+                    b.bb = bb;
+                    b.bc = bc;
+                    self.body_direct_u8::<true, false, false>(b, tok)?;
+                    return Ok((0, true));
+                }
+                if bc < 56 {
+                    let w = inp.get(pos..pos + 8).ok_or("input overrun")?;
+                    bb |= u64::from_le_bytes(w.try_into().unwrap()) << bc;
+                    pos += (7 - ((bc >> 3) & 7)) as usize;
+                    bc |= 56;
+                }
+                let mut e = lit[(bb & LM) as usize];
+                if e & SUB != 0 {
+                    bb >>= e & 0x3f;
+                    bc -= e & 0xff;
+                    let sub_idx = ((e >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                    e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
+                }
+                if e & LIT != 0 {
+                    let l = (e >> 16) as u8;
+                    bb >>= e & 0x3f;
+                    bc -= e & 0xff;
+                    tok.lits.push(l);
+                    written += 1;
+                    lit_run += 1;
+                    continue;
+                }
+                if e & EXC != 0 {
+                    if e & EOB != 0 {
+                        bb >>= e & 0x3f;
+                        bc -= e & 0xff;
+                        break;
+                    }
+                    return Err("invalid literal/length code");
+                }
+                let saved = bb;
+                bb >>= e & 0x3f;
+                bc -= e & 0xff;
+                let len = (e >> 16) as usize + extra(saved, e);
+                let mut d = dist[(bb & DM) as usize];
+                if d & SUB != 0 {
+                    bb >>= d & 0x3f;
+                    bc -= d & 0xff;
+                    let sub_idx = ((d >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
+                    d = *dist.get(sub_idx).ok_or("invalid distance code")?;
+                }
+                if d & EXC != 0 {
+                    return Err("invalid distance code");
+                }
+                let saved_d = bb;
+                bb >>= d & 0x3f;
+                bc -= d & 0xff;
+                let dst = (d >> 16) as usize + extra(saved_d, d);
+                if dst == 0 || dst > WINDOW {
+                    return Err("distance too far back");
+                }
+                record_match!(len, dst);
+            }
+        }
+        slabs.ext_tracker.clean_since = clean_abs;
+        slabs.ext_tracker.clean_cmd_idx = clean_cmd;
+        slabs.ext_tracker.clean_lit_idx = clean_lit;
+        tok.prefix_len = base_out + written;
+        b.pos = pos;
+        b.bb = bb;
+        b.bc = bc;
+        Ok((lit_run, false))
     }
 
     #[inline(never)]
