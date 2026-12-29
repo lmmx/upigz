@@ -149,3 +149,23 @@ executables is called next, with the separate build key and SHA-256
 identifying the implementation. Run `python3 paired.py data/reserve/pairs`
 to re-read N26. Absolute binary hashes can depend on checkout and build
 environment. Each comparison records its own pins.
+
+    python3 -I overlaps.py /tmp/overlap-check
+    python3 -I overlaps.py data/overlaps --verify
+
+N34 constructs all 256 legal lengths at each of 32,768 distances using
+fixed codes, with stored separators and zero to two literals before each
+match. Two odd multipliers permute these power-of-two ranges. The scalar
+generator repeats the referenced substring for self-overlap and checks
+the entire plaintext with Python gzip. The direct front must stop before
+any test pair at both thread counts. The cuts child separately replays
+the tokens and checks the live history at every deterministic boundary.
+These are parity tests, without usable timing. Pair coverage does not
+exhaust possible bit patterns, histories, scheduling or corruption.
+
+    python3 frontier.py data/compact/control data/compact/cuts
+    python3 frontier.py data/compact/control data/lanes/cuts
+
+Each compares 18 profiles in the same build directory, requiring equal
+payloads, cuts, capacities and exact output. Gzipped patches in compact
+and lanes apply independently at the repository root at a6a0cd4.

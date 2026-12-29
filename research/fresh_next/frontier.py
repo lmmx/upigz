@@ -23,6 +23,7 @@ IDENTITY = (
 
 
 def measurements(d):
+    """Read a complete pair of build and full observations for each cut."""
     points = {}
     for path in Path(d).glob("*.json"):
         r = json.loads(path.read_text())
@@ -38,6 +39,7 @@ def measurements(d):
 
 
 def compare(d0, d1):
+    """Print signed changes with the first build as denominator."""
     a, b = measurements(d0), measurements(d1)
     check(set(a) == set(b), "different cuts")
     print("file KiB scope Ir/B-before Ir/B-after", *(f"delta-{k}%" for k in FIELDS))

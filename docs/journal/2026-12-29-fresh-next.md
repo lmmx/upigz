@@ -411,3 +411,15 @@ essentially flat. CPU is mixed with the largest rise 4.0% on binary
 20T. All 19 release tests pass. Keep provisionally and next check
 every valid length/distance pair at both target thread counts.
 N26 and its existing protocol remain pinned until that review.
+
+### N34 — every length and distance pair in the parallel suffix
+
+overlaps.py writes 64 valid gzip streams with 1,113,137,151 output
+bytes including 1,094,713,344 match bytes. For each of 10 and 20T all
+8,388,608 length and distance pairs reach the suffix. The latest front
+ends at 81,920 bytes with the first pair after 131,072. All 128 calls
+match the generator and Python gzip, including 2,694 false start
+recoveries. Independent exact replay checks 1,615 cut boundaries.
+data/overlaps retains descriptors and SHA-256 pins. No time comparison.
+Next combine the N32 guard with N33 to see if the space savings can
+fit within 1% of N33 full work on the three small profiles per file.

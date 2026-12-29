@@ -1,0 +1,9 @@
+{
+  "binaries": {
+    "target/release/fresh_next": "f84743de163b19c64a068966bbc0598c1dd78e227a3c93f397732989102a3245",
+    "target/release/cuts": "67aac259e1bbf3fff332c838099924d6e7f1ee697c398b92378efbeabab79828"
+  },
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "zlib": "1.3.2",
+  "seed": 371213
+}
