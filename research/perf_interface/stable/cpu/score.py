@@ -10,16 +10,18 @@ from pathlib import Path
 from statistics import median
 
 if __package__:
-    from . import trial
+    from . import trains, trial
 else:
+    import trains
     import trial
 
 HERE = trial.HERE
 require = trial.require
 EVIDENCE = HERE / "vm.jsonl.gz"
+TRAIN_EVIDENCE = HERE / "trains.jsonl.gz"
 
 
-def read(path):
+def read(path, protocol=trial):
     data = defaultdict(list)
     seconds = 0
     throttled = []
@@ -31,13 +33,13 @@ def read(path):
             return obj
 
         header = take()
-        require(header["sources"] == trial.identity(), "source identity")
+        require(header["sources"] == protocol.identity(), "source identity")
         lanes = header["cpus"]
         require(len(lanes) >= 4 and lanes == sorted(set(lanes)), "available CPUs")
         require("AMD EPYC" in header["model"] and header["quota"] == "400000 100000", "VM")
         prev = [0, 0]
         for b in range(24):
-            for cell in trial.order(b):
+            for cell in protocol.order(b):
                 block, key, child, row = take()
                 require(trial.canon([block, key]) == trial.canon([b, cell]), "order")
                 require(type(child) is int and child > 0 and child % 1000 == 0, "child CPU")
@@ -50,6 +52,19 @@ def read(path):
                     # Retain the original row in every diagnostic, including its ratios.
                     if str(exc) != "clocks":
                         raise
+                    # Independently enforce invariants following the failed gate.
+                    count = max(1, workers)
+                    spans = row["spans"]
+                    require(min(spans) > 0 and sum(spans) == row["loops"], "spans")
+                    require(sum(max(spans[j:j+count]) for j in range(0, len(spans), count))
+                            <= row["wall"], "wave span")
+                    interval = 0
+                    for start, stop in zip(row["entry"], row["leave"], strict=True):
+                        require((start > 0) == (mode == "both"), "entry")
+                        require(stop > start if mode != "plain" else stop == 0, "leave")
+                        if mode == "both":
+                            interval += stop - start
+                    require(interval == row["threads"], "interval")
                     print("REFUSED elapsed clocks", b, key, row["wall"], row["mono"])
                 data[cell].append(dict(row, child=child))
             index, duration, before, after = take()
@@ -127,8 +142,8 @@ def table(rows):
     return out.getvalue().encode()
 
 
-def score(data):
-    require(set(data) == set(trial.cells()), "cells")
+def score(data, protocol=trial):
+    require(set(data) == set(protocol.cells()), "cells")
     cases = ["boundary observer iterations waves workers wall_MAD wall_half wall_AA "
              "cpu_MAD cpu_half cpu_AA misses coverage min_coverage thread_over_span "
              "median_residual_ns median_exit_residual_ns min_exit_residual_ns failure".split()]
@@ -136,7 +151,7 @@ def score(data):
                "ratio pair3 pair10 median_abs_error p90_abs_error".split()]
     failed = {arm: set() for arm in ("raw", "yield", "park")}
     overhead = {arm: 0 for arm in failed}
-    for cell in trial.cells():
+    for cell in protocol.cells():
         arm, obs, it, waves, n = cell
         rows = data[cell]
         errors, metrics = quality(cell, rows)
@@ -151,25 +166,34 @@ def score(data):
                 changes.append([*cell, "/".join(ref[:2]), key, *stats])
                 if ref[0] == arm and key in ("wall", "cpu") and not 0.85 <= stats[0] <= 1.15:
                     errors.append(key + "_ratio")
+                if (protocol is trains and ref[0] == arm and obs == "replica"
+                        and key in ("wall", "cpu") and stats[3] > 0.085):
+                    errors.append(key + "_precision")
                 if ref[0] == "raw" and key == "wall" and obs == "plain":
                     overhead[arm] = max(overhead[arm], abs(stats[0] - 1))
         cases.append([*cell, *metrics, ",".join(errors)])
         if errors:
             failed[arm].add((it, waves, n))
     ranking = sorted((len(failed[arm]), overhead[arm], arm) for arm in failed)
-    return {"controls.tsv": table(cases), "paired.tsv": table(changes)}, ranking
+    prefix = "train-" if protocol is trains else ""
+    return {prefix + "controls.tsv": table(cases), prefix + "paired.tsv": table(changes)}, ranking
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("evidence", type=Path, nargs="?", default=EVIDENCE)
+    parser.add_argument("evidence", type=Path, nargs="?")
+    parser.add_argument("--trains", action="store_true")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    if args.evidence == EVIDENCE:
-        require(trial.digest(EVIDENCE) == (HERE / "vm.sha256").read_text().strip(), "receipt")
-    data, seconds, throttled = read(args.evidence)
+    protocol = trains if args.trains else trial
+    default = TRAIN_EVIDENCE if args.trains else EVIDENCE
+    path = args.evidence or default
+    if path.resolve() == default.resolve():
+        stamp = HERE / ("trains.sha256" if args.trains else "vm.sha256")
+        require(trial.digest(default) == stamp.read_text().strip(), "receipt")
+    data, seconds, throttled = read(path, protocol)
     print(f"{sum(map(len, data.values()))} samples, {seconds:.3f}s, throttled blocks {throttled}")
-    files, ranking = score(data)
+    files, ranking = score(data, protocol)
     if args.out:
         args.out.mkdir()
     for name, payload in files.items():
@@ -179,6 +203,12 @@ def main():
             require((HERE / name).read_bytes() == payload, name)
     for failed, worst, arm in ranking:
         print(f"{arm}: {failed} failed configurations, worst median wall change {worst:.2%}")
+    if args.trains:
+        reader = csv.DictReader(io.StringIO(files["train-paired.tsv"].decode()), delimiter="\t")
+        tails = [r for r in reader if r["observer"] == "replica" and
+                 r["relative_to"] == r["boundary"] + "/plain" and
+                 r["measure"] in ("cpu", "wall") and float(r["p90_abs_error"]) > 0.15]
+        print(f"{len(tails)} wall/CPU replica p90 flags")
     print("VM control diagnostics only. No calibration.")
 
 

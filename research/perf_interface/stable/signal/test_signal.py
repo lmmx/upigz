@@ -68,6 +68,13 @@ class Signal(unittest.TestCase):
         self.assertEqual(report["failures"], ["reset.0/a/wall/stability", "reset.2/b/wall/stability"])
         self.assertEqual(report["ratios"]["steady/b"]["wall"]["abs_pct"], [4.77, 31.588, 45.265])
 
+    def test_length_replay(self):
+        report = length.replay(vm.HERE / "length.jsonl")
+        self.assertEqual(report["sha256"], "5605ea7007d607f24ff9c3491401d8234d1da37b85602b20c4c8e32891389c45")
+        self.assertEqual(report["recommendation"], 12800)
+        self.assertEqual(report["throttles"], 0)
+        self.assertTrue(all(not x["failures"] for x in report["results"].values()))
+
     def test_bad_archive(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "bad.jsonl"
