@@ -1,0 +1,13 @@
+replay bytes 260560585 last 1578105
+reads span <= 1/2 cut budget 128702187 lambda 61591/1681664 at least 4348931 / 9365822 (46.434%) exact 4376122 (46.724%) 3FEFE1EF3E33F33FF1FFF2FF3221E3E3E31EE
+  schedule totals reads 4376122 visits 4945690
+reads span <= 1/4 cut budget 63562041 lambda 22087/570096 at least 6799938 / 9365822 (72.604%) exact 6829703 (72.922%) FFFFE1EF33FFF22FF1FFF2FF3FFFFFE3F2FFE
+  schedule totals reads 6829703 visits 6470852
+reads span <= 1/10 cut budget 24477953 lambda 265416/6624755 at least 8346450 / 9365822 (89.116%) exact 8408067 (89.774%) FFFFE1FFF1FFFF2FF1FFFFFFFFF1FFFFFFFFE
+  schedule totals reads 8408067 visits 7011626
+visits span <= 1/2 cut budget 128702187 lambda 140657/6334250 at least 1830249 / 7454826 (24.551%) exact 1919786 (25.752%) SSSSSSSSSEEESSEEEESEEEESESEEEESSSESSE
+  schedule totals reads 4840501 visits 1919786
+visits span <= 1/4 cut budget 63562041 lambda 228029/7044242 at least 3587364 / 7454826 (48.121%) exact 3758560 (50.418%) SSSSSSSSSSSSSSSSEESSESESSSEEEESSSSSS3
+  schedule totals reads 7186107 visits 3758560
+visits span <= 1/10 cut budget 24477953 lambda 94448/2338759 at least 5010360 / 7454826 (67.210%) exact 5340953 (71.644%) SSSSSSSSSSSSSSSS1ESSSSESSSSSSSSSSSSSE
+  schedule totals reads 8568987 visits 5340953
