@@ -4,15 +4,16 @@ import csv
 import gzip
 import json
 import math
+import re
 import statistics as stats
 import sys
 from collections import defaultdict
 from pathlib import Path
 
-from adapters import controls, exact_cells
-from host import build_names, order
+from adapters import controls, exact_cells, rejection
+from host import build_names, order, check_i9
 from inputs import PINS, require, sha
-from plan import BUDGETS, PRIMARY, ROUNDS, arms, panels, schedule
+from plan import BUDGETS, PRIMARY, rounds, arms, panels, schedule
 from study import PAYLOAD, commands, freeze_check, machine_files, validate_row
 
 
@@ -33,6 +34,7 @@ def verify(dest):
     require(complete["hashes"] == {f: sha(dest / f) for f in PAYLOAD}, "corrupt bundle")
     require(0 < complete["seconds"] <= 2700, "duration")
     manifest = json.loads((dest / PAYLOAD[0]).read_text())
+    require(re.fullmatch("[0-9a-f]{40}", manifest["commit"]), "missing revision")
     machine = manifest["host"]
     profile = machine["profile"]
     require(
@@ -47,16 +49,12 @@ def verify(dest):
         machine["cpus"] == order(topology) and len(topology) >= max(BUDGETS[profile]), "CPU set"
     )
     if profile == "i9":
-        require(
-            "i9-10900K" in machine["model"]
-            and len(topology) == 20
-            and len({tuple(v) for v in topology.values()}) == 10
-            and all(list(topology.values()).count(v) == 2 for v in topology.values()),
-            "i9 host",
-        )
+        check_i9(machine["model"], topology, machine["quota"], machine["hypervisor"])
     seen = {}
+    pre = []
     for c, r in zip(exact_cells(profile), lines(dest / PAYLOAD[1]), strict=True):
         validate_row(c, r, True)
+        pre.append(r["host"])
         seen[c["corpus"], c["cpus"], c["mode"], c["arm"]] = r["threads_seen"]
     faults = (
         {**cell, "fault": fault}
@@ -64,12 +62,9 @@ def verify(dest):
         for cell in controls(profile)
     )
     for c, r in zip(faults, lines(dest / PAYLOAD[2]), strict=True):
-        require(
-            all(r[k] == v for k, v in c.items())
-            and type(r["status"]) is int
-            and r["status"] in (1, 2),
-            "negative control",
-        )
+        require(all(r[k] == v for k, v in c.items()), "negative control order")
+        rejection(r)
+        pre.append(r["host"])
     samples = defaultdict(list)
     states = [manifest["initial"], complete["final"]]
     span = others = 0
@@ -84,8 +79,8 @@ def verify(dest):
     health = dict(outside=others / span, quality=False)
     if profile == "i9":
         require(
-            len({r["throttle"] for r in states}) == 1
-            and all(0 < r["max_mc"] < 90000 and r["max_khz"] > 0 for r in states),
+            len({r["throttle"] for r in states + pre}) == 1
+            and all(0 < r["max_mc"] < 90000 and r["max_khz"] > 0 for r in states + pre),
             "thermal",
         )
         clocks = [r["max_khz"] for r in states]
@@ -93,7 +88,7 @@ def verify(dest):
         stable = stats.mean(abs(v / med - 1) <= 0.1 for v in clocks)
         health.update(
             stable=stable,
-            temperature=max(r["max_mc"] for r in states) / 1000,
+            temperature=max(r["max_mc"] for r in states + pre) / 1000,
             quality=stable >= 0.90 and -0.1 <= others / span <= 1,
         )
     return machine, health, seen, samples
@@ -104,7 +99,11 @@ def ratio(times, base):
     logs = [math.log(a / b) for a, b in zip(times, base, strict=True)]
     cycles = [stats.mean(pair) for pair in zip(logs[::2], logs[1::2], strict=True)]
     mu = stats.mean(cycles)
-    half = {3: 4.302653, 6: 2.570582}[len(cycles)] * stats.stdev(cycles) / math.sqrt(len(cycles))
+    half = (
+        {3: 4.302653, 6: 2.570582, 24: 2.068658}[len(cycles)]
+        * stats.stdev(cycles)
+        / math.sqrt(len(cycles))
+    )
     return tuple(math.exp(v) for v in (mu, mu - half, mu + half))
 
 
@@ -128,7 +127,7 @@ def summarize(profile, seen, samples):
             for arm in arms(mode, n):
                 rows = samples[(*cell, arm)]
                 t = durations(arm)
-                require(len(t) == ROUNDS[profile], "incomplete")
+                require(len(t) == rounds(profile, cell), "incomplete")
                 point, lower, upper = ratio(t, ref)
                 avg = stats.mean(t)
                 yield dict(
@@ -182,6 +181,8 @@ def report(dest):
     profile = machine["profile"]
     rows = list(summarize(profile, seen, samples))
     result = decision(profile, health, rows)
+    if profile == "i9" and not health["quality"]:
+        result += " All observations descriptive only."
     with (dest / "cells.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()
@@ -192,6 +193,8 @@ def report(dest):
         result,
         "",
         machine["model"],
+        "",
+        f"Profile {profile}. CPU order {machine['cpus']}. The reuse comparison warms one call, retains Rust scratch, and opens a new rapidgzip reader without an index. Stream is the corresponding first call. CLI includes full stdout delivery to a RAM file.",
         "",
         f"{len(seen)} exact checks, {3 * len(list(controls(profile)))} negative controls and {sum(map(len, samples.values()))} measured children.",
         f"Estimated outside load {health['outside']:.2f} CPUs across collection windows.",

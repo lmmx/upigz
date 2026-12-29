@@ -1,6 +1,7 @@
 """Read only. Reconstruct the historical context without running archived binaries."""
 
 import collections
+import csv
 import gzip
 import hashlib
 import io
@@ -17,6 +18,39 @@ BASE = "f20085fb36548b2eea1a71e66838c68d4dc462b2"
 
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def external():
+    snapshot = "d669270d4873a3ba7db249c6c55794c9358200c3"
+    results = "00ceb5ed5925921f3330d391d07e225b7eb6d5fe"
+    head = "979f81f38970157dcb88e7cc4975870a527dc46e"
+    print(
+        f"\nSeparate wd-256 VM summaries at {snapshot}, output to /dev/null. Sequential arm groups. W3 median of 5 and W5 CP4 median of 3 after one warm-up. The original W3 stream CLI uses a sliding compressed input window.\n"
+    )
+    print("| file | arm | median ms | GB/s |\n|---|---|---:|---:|")
+    w3 = git("show", f"{snapshot}:research/integration_candidate/data/cli_baselines.csv")
+    w5 = git("show", f"{snapshot}:research/w5_candidate/data/cp4_cli.json")
+    for r in csv.DictReader(w3.decode().splitlines()):
+        print(f"| cli_baselines.csv | {r['tool']} | {r['wall_ms_med']} | {r['gbs']} |")
+    for arm, r in json.loads(w5)["corpora"]["wd-256"].items():
+        print(f"| cp4_cli.json | {arm} | {r['wall_ms_med']} | {r['gbs']} |")
+    meta = json.loads(git("show", f"{results}:runs/{head}.json"))
+    print(
+        f"\nSeparate [CI run]({meta['run']}) on {meta['machine']['cpu']}, raw/{head}.jsonl at {results}, decoded GB/s over mean wall time.\n"
+    )
+    print(", ".join(f"{k} {v}" for k, v in meta["toolchain"].items()) + "\n")
+    print("| arm | requested | n | GB/s |\n|---|---:|---:|---:|")
+    rows = collections.defaultdict(dict)
+    for line in git("show", f"{results}:raw/{head}.jsonl").splitlines():
+        r = json.loads(line)
+        key = r["arm"], r["threads"]
+        if r["err"] or r["out"] != 268385295 or r["round"] in rows[key]:
+            raise ValueError(key)
+        rows[key][r["round"]] = r["wall"]
+    for (arm, t), samples in sorted(rows.items()):
+        if set(samples) != set(range(1, 11)):
+            raise ValueError(arm)
+        print(f"| {arm} | {t} | 10 | {0.268385295 / statistics.mean(samples.values()):.3f} |")
 
 
 def recover():
@@ -42,6 +76,7 @@ def recover():
                 groups[arm].append(int(ns) / int(size))
         for arm, rows in sorted(groups.items()):
             print(f"| {name} | {arm} | {len(rows)} | {1 / statistics.mean(rows):.3f} |")
+    external()
     print(
         "\nPhysical archives at",
         EVIDENCE,

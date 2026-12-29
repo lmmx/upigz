@@ -6,7 +6,12 @@ from inputs import PINS
 SEED = "upigz-gzip-1"
 MODES = ("fresh", "stream", "reuse", "cli")
 BUDGETS = {"local": (1, 4), "i9": (1, 4, 10, 20)}
-ROUNDS = {"local": 6, "i9": 12}
+
+
+def rounds(profile, cell):
+    return 48 if profile == "i9" and cell == PRIMARY else 6
+
+
 PRIMARY = ("wd-256", 10, "reuse")
 
 
@@ -65,9 +70,10 @@ def schedule(profile):
     def key(item):
         return hashlib.sha256(f"{SEED}/{profile}/{cycle}/{item}".encode()).digest()
 
-    for cycle in range(ROUNDS[profile] // 2):
+    for cycle in range(rounds(profile, PRIMARY) // 2):
         for rev in (0, 1):
-            for cell in sorted(panels(profile), key=key, reverse=bool(rev)):
+            active = panels(profile) if profile == "local" or cycle in (3, 11, 19) else [PRIMARY]
+            for cell in sorted(active, key=key, reverse=bool(rev)):
                 name, cpus, mode = cell
                 order = sorted(arms(mode, cpus), key=lambda a: key((*cell, a)), reverse=bool(rev))
                 for position, arm in enumerate(order):

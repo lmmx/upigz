@@ -3,12 +3,13 @@
 import hashlib
 import json
 import os
+import re
 import select
 import signal
 import time
 from pathlib import Path
 
-from inputs import DATA, HERE, PINS, require
+from inputs import DATA, HERE, PINS, require, sha
 from plan import arms, command, panels
 
 BIN = HERE / "target/bin"
@@ -115,7 +116,43 @@ def controls(profile):
             yield {**cell, "corpus": "heldout-docs"}
 
 
-def negatives(profile, cpus, directory):
+FAULTS = {
+    "crc": "86a2fb006be60c1e0f70cd992c59f2458f51990ca89900d8af7df8424afeb029",
+    "isize": "0e15ead4b37e77de1451293ffa41a67f5e9e9d47e3b7920ddc25069ca6c257fb",
+    "short": "4cfa275ac955005e3618054d95a13c4c5f0447b8ddcb9d2d6b28d34d08da9178",
+}
+
+
+def rejection(r):
+    name, fault = r["arm"], r["fault"]
+    external = r["mode"] == "cli" and name in (
+        "gzip",
+        "pigz",
+        "igzip",
+        "libdeflate-gunzip",
+        "rapidgzip",
+        "rapidgzip-512",
+    )
+    require(type(r["status"]) is int and r["status"] == (1 if external else 2), r)
+    require(r["input_sha256"] == FAULTS[fault], "wrong corruption")
+    if name in ("isal", "zlib", "zlib-ng", "libdeflate"):
+        pattern = {"isal": "ISA-L (gzip|unfinished)", "libdeflate": "libdeflate gzip"}.get(
+            name, "zlib gzip"
+        )
+    elif name == "igzip":
+        pattern = "Error encountered while decompressing|does not contain a complete gzip file"
+    elif name == "libdeflate-gunzip":
+        pattern = "file corrupt or not in gzip format"
+    else:
+        pattern = {
+            "crc": "crc-?32|crc error",
+            "isize": "isize|mismatching size|length (error|mismatch)",
+            "short": "truncated|end of file|missing trailer|overran data_len",
+        }[fault]
+    require(re.search(pattern, r["stderr"], re.I), r)
+
+
+def negatives(profile, cpus, directory, monitor):
     pin = PINS["heldout-docs"]
     source = DATA / pin["file"]
     path = directory / "probe.gz"
@@ -130,17 +167,23 @@ def negatives(profile, cpus, directory):
                     f.seek(off, 2)
                     dest.seek(off, 2)
                     dest.write(bytes([f.read(1)[0] ^ 1]))
+            digest = sha(path)
+            require(digest == FAULTS[fault], "corrupt fixture")
             for cell in controls(profile):
+                state = monitor()
                 n = cell["cpus"]
                 cmd = command(cell["arm"], cell["mode"], n, str(path), pin["raw_bytes"])
                 r = spawn(cmd, cpus[:n])
-                yield {
+                row = {
                     **cell,
+                    "input_sha256": digest,
+                    "host": state,
                     "fault": fault,
                     "status": r["status"],
-                    "stderr": r["stderr"][:300],
+                    "stderr": r["stderr"].replace(str(path), "probe.gz")[:512],
                     "stdout_bytes": r["stdout_bytes"],
                 }
-                require(r["status"] in (1, 2), (cell, fault, r))
+                rejection(row)
+                yield row
     finally:
         path.unlink(missing_ok=True)

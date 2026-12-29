@@ -30,6 +30,45 @@ def order(topology):
     ]
 
 
+def quota_limits():
+    root = Path("/sys/fs/cgroup")
+    rel = next(
+        (
+            line[3:]
+            for line in Path("/proc/self/cgroup").read_text().splitlines()
+            if line.startswith("0::")
+        ),
+        None,
+    )
+    if rel is None:
+        return {}
+    base = (root / rel.lstrip("/")).resolve()
+    require(base == root or root in base.parents, "unknown cgroup")
+    levels = {}
+    while True:
+        value = read(base / "cpu.max")
+        if value is not None:
+            levels[str(base.relative_to(root))] = value
+        if base == root:
+            break
+        base = base.parent
+    return levels
+
+
+def check_i9(model, topology, limits, hypervisor):
+    require("i9-10900K " in model + " " and hypervisor is False, "wrong host")
+    require(
+        len(topology) == 20
+        and len({tuple(v) for v in topology.values()}) == 10
+        and all(list(topology.values()).count(v) == 2 for v in topology.values()),
+        "need 10 cores with SMT",
+    )
+    require(isinstance(limits, dict), "quota")
+    for limit in limits.values():
+        quota, period = limit.split()
+        require(int(period) > 0 and (quota == "max" or int(quota) >= 20 * int(period)), "CPU quota")
+
+
 def host(profile):
     topology = {}
     for cpu in sorted(os.sched_getaffinity(0)):
@@ -42,27 +81,17 @@ def host(profile):
         for line in Path("/proc/cpuinfo").read_text().splitlines()
         if line.startswith("model name")
     )
-    limit = read("/sys/fs/cgroup/cpu.max")
+    limits = quota_limits()
+    hypervisor = "hypervisor" in Path("/proc/cpuinfo").read_text()
     if profile == "i9":
-        require(
-            "i9-10900K" in model and "hypervisor" not in Path("/proc/cpuinfo").read_text(),
-            "wrong host",
-        )
-        require(
-            len(cpus) == 20
-            and len({tuple(v) for v in topology.values()}) == 10
-            and all(list(topology.values()).count(v) == 2 for v in topology.values()),
-            "need 10 cores with SMT",
-        )
-        if limit and not limit.startswith("max"):
-            quota, period = map(int, limit.split())
-            require(quota >= 20 * period, "CPU quota")
+        check_i9(model, topology, limits, hypervisor)
     return dict(
         profile=profile,
         topology=topology,
         cpus=cpus,
         model=model,
-        quota=limit,
+        quota=limits,
+        hypervisor=hypervisor,
         kernel=platform.release(),
         python=platform.python_version(),
         lscpu=output("lscpu"),

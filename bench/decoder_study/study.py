@@ -71,7 +71,6 @@ def collect(profile, dest):
     )
     build = receipt()
     prepare(False)
-    dest.mkdir(parents=True, exist_ok=False)
     start = time.monotonic()
     initial = sensors(profile)
     manifest = dict(
@@ -104,10 +103,10 @@ def collect(profile, dest):
 
     def validation():
         for c in exact_cells(profile):
-            check()
+            state = check()
             r = run_one(c, cpus, True)
             validate_row(c, r, True)
-            yield r
+            yield {**r, "host": state}
 
     def measured():
         for c in schedule(profile):
@@ -123,7 +122,7 @@ def collect(profile, dest):
             yield {**row, "host": state, "span_ns": span, "other_s": round(others, 6)}
 
     save(PAYLOAD[1], validation())
-    save(PAYLOAD[2], negatives(profile, cpus, dest))
+    save(PAYLOAD[2], negatives(profile, cpus, dest, check))
     check()
     require(receipt() == build, "changed build")
     save(PAYLOAD[3], measured())
@@ -132,6 +131,7 @@ def collect(profile, dest):
     freeze_check()
     require(receipt() == build and host(profile)["cpus"] == cpus, "changed host or build")
     prepare(False)
+    require(time.monotonic() - start < 2700, "time limit")
     write(
         dest / "complete.json",
         dict(
@@ -172,6 +172,7 @@ def validate_row(c, r, observe):
         and r["peak_kib"] > 0,
         "invalid time/resource",
     )
+    require(1000 * r["process_us"] <= c["cpus"] * r["wall_ns"] + 2_000_000, "impossible CPU budget")
     require(not r["threads_seen"] or observe, "observer in timing")
     require(
         (r["release_ns"] > 0) == (c["mode"] == "fresh")
@@ -196,6 +197,11 @@ def main():
         )
     dest = args.directory.resolve()
     require(not dest.exists(), "output exists")
+    require(
+        HERE not in dest.parents or HERE / "target" in dest.parents,
+        "use a fresh directory under target or outside the study",
+    )
+    dest.mkdir(parents=True, exist_ok=False)
     try:
         collect(args.profile, dest)
     except Exception as exc:

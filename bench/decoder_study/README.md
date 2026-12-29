@@ -6,6 +6,8 @@
 
 ```sh
 git fetch origin 9d39529146403dd95ab99f9babcebeff8c23f098
+git fetch origin d669270d4873a3ba7db249c6c55794c9358200c3
+git fetch origin 00ceb5ed5925921f3330d391d07e225b7eb6d5fe
 python3 bench/decoder_study/recover.py | diff - bench/decoder_study/history.md
 ```
 
@@ -27,3 +29,18 @@ sha256sum -c target/build.sha256
 Only preparation needs the network. [inputs.json](inputs.json) pins data-only Git objects, lengths and both SHA-256 digests. [inputs.py](inputs.py) independently inflates with zlib gzip framing and rejects every tail, including another member. No index, BGZF, pre-split stream, pre-scan metadata or recompression enters the decode. A stale cached file fails closed.
 
 [sources.lock](sources.lock) pins upstream archives, including rapidgzip 0.17.0 (PyPI sdist, native C++ CLI and API with its private ISA-L assembly fork, automatic backend, zlib 1.4 and system allocator), ISA-L 2.32.1 (NASM, library and igzip), libdeflate 1.27 (API and tool), zlib 1.4, native zlib-ng 2.3.3, GNU gzip 1.15 and pigz 2.8 linked to the pinned zlib. The igzip CMake binary prints “unknown version”, so identify it by source and executable digests. No distribution CLI or Python startup substitutes for these binaries. Dispatch-capable libraries can select host-specific instructions. The Rust build uses #34's exact W3 and repaired source trees, locked dependencies, release LTO and v3 settings. Production sources stay untouched.
+
+The tooling builds both Rust candidates from the same research snapshot at d669270d4873a3ba7db249c6c55794c9358200c3. W5 supplies explicit dispatch to additional M1 and direct controls. [Historical receipts](history.md) also recover the separate W3 and W5 VM CLI summaries from that snapshot. For example, W3's bounded-input zcat stream at 4 workers gave 1.485 GB/s on wd-256 against rapidgzip 0.16.2 -P4 --verify at 0.749, with grouped runs to /dev/null. W5 CP4 reported 0.681 GB/s on another VM series where igzip itself moved from 1.005 to 0.626. Never divide across those runs. The 100 raw CI records for 979f81f are a third host and code path.
+
+## Rehearsal and independent replay
+
+Read [PROTOCOL.md](PROTOCOL.md) for exact contracts, routing and decision rules. A Linux host needs pidfd support, memfd, procfs, sysfs, lscpu, at least four allowed CPUs and several GB of free RAM. Use a clean study directory. From here run
+
+```sh
+python3 -m unittest -v test_study.py
+python3 budget.py
+python3 study.py local target/local-run
+python3 report.py target/local-run
+```
+
+The budget calculation needs the evidence commit above. Each collection requires a new directory. Keep the entire directory together. Online collection writes build log, host, commands, raw data, probes, file checksums and the report. Offline replay needs the frozen checkout, Python and the bundle only. It regenerates cells.csv and report.md in place. Checksums detect drift and accidental changes. They do not authenticate a third party's files. Use the published Git objects to identify the exact inputs and implementation.

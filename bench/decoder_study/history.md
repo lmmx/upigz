@@ -35,6 +35,43 @@ VM logs at f20085fb36548b2eea1a71e66838c68d4dc462b2 • decimal GB/s from decode
 | sota-source.tar | libdeflate-aa | 11 | 0.647 |
 | sota-source.tar | zlib-rs | 11 | 0.462 |
 
+Separate wd-256 VM summaries at d669270d4873a3ba7db249c6c55794c9358200c3, output to /dev/null. Sequential arm groups. W3 median of 5 and W5 CP4 median of 3 after one warm-up. The original W3 stream CLI uses a sliding compressed input window.
+
+| file | arm | median ms | GB/s |
+|---|---|---:|---:|
+| cli_baselines.csv | igzip 2.31.0 | 267.02 | 1.005 |
+| cli_baselines.csv | libdeflate-gunzip 1.19 | 366.92 | 0.731 |
+| cli_baselines.csv | rapidgzip 0.16.2 -P1 --verify | 372.04 | 0.721 |
+| cli_baselines.csv | rapidgzip 0.16.2 -P4 --verify | 358.51 | 0.749 |
+| cli_baselines.csv | upigz unmod zcat 1T | 532.76 | 0.504 |
+| cli_baselines.csv | upigz unmod zcat 4T | 246.52 | 1.089 |
+| cli_baselines.csv | candidate zcat stream 1T | 483.84 | 0.555 |
+| cli_baselines.csv | candidate zcat stream 4T | 180.78 | 1.485 |
+| cli_baselines.csv | candidate zcat fresh 1T | 566.23 | 0.474 |
+| cli_baselines.csv | candidate zcat fresh 4T | 225.44 | 1.19 |
+| cp4_cli.json | igzip | 428.519 | 0.626 |
+| cp4_cli.json | libdeflate-gunzip | 501.988 | 0.535 |
+| cp4_cli.json | w5_zcat_stream_1t | 429.03 | 0.626 |
+| cp4_cli.json | w5_zcat_stream_2t | 508.825 | 0.527 |
+| cp4_cli.json | w5_zcat_stream_4t | 394.384 | 0.681 |
+
+Separate [CI run](https://github.com/lmmx/upigz/actions/runs/45063041276) on AMD EPYC 9V74 80-Core Processor, raw/979f81f38970157dcb88e7cc4975870a527dc46e.jsonl at 00ceb5ed5925921f3330d391d07e225b7eb6d5fe, decoded GB/s over mean wall time.
+
+rustc 1.99.1, rapidgzip 0.16.2, igzip 2.31.1, libdeflate 1.23, pigz 2.8, gzip 1.14
+
+| arm | requested | n | GB/s |
+|---|---:|---:|---:|
+| gzip | 1 | 10 | 0.635 |
+| igzip | 1 | 10 | 1.369 |
+| libdeflate | 1 | 10 | 0.990 |
+| pigz | 1 | 10 | 0.603 |
+| rapidgzip | 1 | 10 | 1.039 |
+| rapidgzip | 2 | 10 | 0.739 |
+| rapidgzip | 4 | 10 | 0.870 |
+| upigz | 1 | 10 | 0.536 |
+| upigz | 2 | 10 | 0.960 |
+| upigz | 4 | 10 | 1.151 |
+
 Physical archives at 9d39529146403dd95ab99f9babcebeff8c23f098 • SHA-256 checked against that tree and internal run sums where present.
 
 - i9-independent/20261229T003531Z.tar.gz `8307b11a4dbbca760d7002584f6892d3560791d47d8265ca5d3eaafa5fac2adb` (0 inner checks) INVALID or incomplete, attempt spent
