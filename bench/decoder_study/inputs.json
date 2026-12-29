@@ -1,0 +1,26 @@
+{
+  "wd-256": {
+    "commit": "9a76bfdeeed84de68fa05a8dd64de30a084acd74",
+    "file": "wd-256.json.gz",
+    "gz_bytes": 40095641,
+    "gz_sha256": "630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13",
+    "raw_bytes": 268385295,
+    "raw_sha256": "5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868"
+  },
+  "heldout-docs": {
+    "commit": "e4875289d69f1dace3f9d8d820a028c2993c0756",
+    "file": "heldout-docs.tar.gz",
+    "gz_bytes": 16814485,
+    "gz_sha256": "600d22edac6f4ac7a2a20e8dec12309a111fecb4ffe44b5247ff9758999bef01",
+    "raw_bytes": 33720320,
+    "raw_sha256": "fdd2141a8e840c654c2d788306062c031eb79710233f98d5a742231f8e9941de"
+  },
+  "binary-32": {
+    "commit": "e4875289d69f1dace3f9d8d820a028c2993c0756",
+    "file": "binary-32.tar.gz",
+    "gz_bytes": 14674211,
+    "gz_sha256": "debce28716e9eef04be7e36678bc585895ca7fe488e7b7af207a85dfa09d53b6",
+    "raw_bytes": 33730560,
+    "raw_sha256": "39f344e8196dc3b4faf212f26831b1031c41efbfcabaa470145ab673aaf1f848"
+  }
+}
