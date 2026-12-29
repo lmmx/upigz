@@ -97,3 +97,24 @@ tested or requested.
 To check the protocol reviewer from here, run
 `python3 -I protocol_review.py` and `python3 -I ../test_protocol.py`.
 The former requires the exact CP64 input digests.
+
+## CP67 first-tour intervention
+
+I also read [a1a9b96d3a3c39df05c957725ecdff8d9bc03414](https://github.com/lmmx/upigz/commit/a1a9b96d3a3c39df05c957725ecdff8d9bc03414)
+against the [intervention plan](../return_path/PLAN.md). The first
+draft selected a chain with a conditional modulo on every ticket.
+The frozen version computes the owner once before entering the queue.
+Each worker builds and verifies its own cycle before entering the mutex.
+The issuer waits for all workers to enter their condition waits before
+publishing work. A worker dereferences the selected read-only cycle
+only after obtaining a ticket. These operations establish initialization
+before sharing. A lane owner is on the same pinned CPU.
+
+The schedule has 18 handoff groups with two replicas and one three-arm
+control per block, 936 children in total. The conversion factor is
+800 × 2,048 / 2²³ for one additional tour per ticket with one ticket
+outstanding. Comparing five tours against one plus four such increments
+also changes the permutation seed. Locality is evaluated separately
+by comparing private with lane-shared within each tour count. Neither
+test identifies a hardware cache level or a lock price. This review
+used source inspection only and initiated no additional measurements.
