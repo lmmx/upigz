@@ -4,6 +4,7 @@ from collections import Counter
 from functools import partial
 import gzip
 import hashlib
+import math
 from pathlib import Path
 import sys
 import tempfile
@@ -486,6 +487,42 @@ class Review(unittest.TestCase):
     def test_14_load_gate(self):
         self.reject(self.modified, lambda r, i: r, lambda i: 3.1 if i < 3 else 0.1)
         self.reject(self.modified, lambda r, i: r, lambda i: 1.05)
+
+    def test_15_nonconstant_batch_inference(self):
+        # A within-round oscillation cancels in each batch. Across batches the
+        # two layouts move in opposite directions. Treating rounds or layouts
+        # as independent would give the wrong answers, even for binary 20T.
+        def change(r, i):
+            if r["arm"].startswith("ctrl"):
+                return r
+            if r["panel"] == "p02":
+                return dict(r, api_ms=[10.0])
+            if r["panel"] not in ("p01", "p14"):
+                return r
+            direction = 1 if i < 12 else -1
+            wobble = 0.15 if r["round"] % 2 else -0.15
+            delta = 0.08 if r["arm"].endswith("D") else -0.04
+            elapsed = 9.0 * math.exp(direction * delta + wobble)
+            return dict(r, api_ms=[elapsed])
+
+        report = self.modified(change)
+        self.assertEqual(report["decisions"]["api"]["decision"], "HOLD")
+        self.assertEqual(len(report["decisions"]["api"]["gains"]), 9)
+        self.assertEqual(report["decisions"]["api"]["losses"], [])
+        groups = report["primary_controls"]["api"]
+        self.assertEqual(groups["pay_once_fresh@1024KiB"]["decision"], "HOLD")
+        self.assertEqual(groups["w3_m3a_lin_composed@1024KiB"]["decision"], "ADVANCE")
+        # Tabulated 97.5th percentile, df=23. For 12 copies each of ±d
+        # the standard error of their mean is |d|/sqrt(23).
+        critical = 2.068657610419
+        for pid in ("p01", "p14"):
+            cell = next(c for c in report["cells"] if c["panel"] == pid and c["metric"] == "api")
+            for layout, d in (("D", 0.08), ("J", 0.04), ("pooled", 0.02)):
+                margin = critical * d / math.sqrt(23)
+                for actual, x in zip(cell["ab"][layout], (0, -margin, margin), strict=True):
+                    self.assertAlmostEqual(actual, 0.9 * math.exp(x), places=10)
+            for actual, x in zip(cell["half_ratios"], (0.02, -0.02), strict=True):
+                self.assertAlmostEqual(actual, 0.9 * math.exp(x), places=10)
 
 
 if __name__ == "__main__":

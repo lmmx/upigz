@@ -368,3 +368,13 @@ final publication. Only the last snapshot exposes the verified final
 digest f999315a2708. The drill models a local journal under exclusive
 custody. A real adapter still requires an independent crash and lock
 review. No physical activity.
+
+### N31 — verify nonconstant intervals and the neutral control case
+
+The new analytic fixture checks paired logs, two-sided Student intervals
+with 23 degrees of freedom, within-batch layout pooling, both halves, and
+equal uncertainty for equal batch effects across panels with different
+round counts. A neutral PO cell produces HOLD with nine gains even
+though the full W3 group advances. All 16 synthetic review groups pass.
+See data/review-n26/statistical-tests.log. The plan and selected
+decoder remain unchanged.

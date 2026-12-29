@@ -106,3 +106,18 @@ No power loss, lock service, network or workstation was involved. The
 trusted journal and payloads are separate directories under one temporary
 root. This checks the protocol state transitions and leaves the external
 custody, crash and watchdog tests above open.
+
+## Statistical cross-check
+
+The [expanded suite](../data/review-n26/statistical-tests.log) also
+constructs a nonconstant 24-batch example with known intervals, after
+rebuilding all dependent markers, receipts and the final witness. The
+12-round wd-256 10T and 24-round binary 20T panels receive the same
+batch-level effect. A log perturbation of ±0.15 alternates by round.
+Within each batch this cancels. The first 12 batches have log shifts
++0.08 and −0.04 on D and J respectively. The second half reverses them.
+The expected pooled log half-width is 2.068657610419 × 0.02 / √23.
+Both panels reproduce the analytic points, intervals and half ratios to
+ten decimal places. A separate neutral PO cell in the same example makes
+the overall API verdict and PO group HOLD while the full W3 group still
+advances. All 16 groups pass. Synthetic only.
