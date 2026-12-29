@@ -17,14 +17,14 @@ sys.path.insert(0, str(HERE.parent))
 import panel
 from interface import old, canon, require, handoff, compare, CLOCKS
 
-CASES = list(product(("signal", "broadcast"), ("grouped", "rotated")))
+CASES = list(product(("signal", "broadcast"), ("grouped", "rotated"), ("shared", "dedicated")))
 ARMS = "ABO"
 FIELDS = ("wall", "mono", "cpu", "usage", "minor", "major")
 
 
 def order(b):
     def rank(item):
-        return hashlib.sha256(canon([6901, b // 2, item]).encode()).digest()
+        return hashlib.sha256(canon([7001, b // 2, item]).encode()).digest()
 
     cells = []
     for case in sorted(CASES, key=rank):
@@ -45,6 +45,7 @@ def identity():
             "pool.c",
             "rotate.py",
             "PLAN.md",
+            "PLACEMENT.md",
             "../signal/probe.c",
             "../signal/check.py",
             "../interface.py",
@@ -57,6 +58,7 @@ def identity():
 def collect(path):
     machine = panel.machine()
     panel.check_machine(machine)
+    require(machine["cpus"] == list(range(5)), "five CPUs")
     files = identity()
     require(not old.git("status", "--porcelain", "--", *[str(HERE / s) for s in files]), "dirty")
     with open("/tmp/cfarbench", "a") as lock, tempfile.TemporaryDirectory() as d:
@@ -80,7 +82,9 @@ def collect(path):
                 require(machine == panel.machine(), "host drift")
                 for case, arms in order(b):
                     start = panel.counters()
-                    raw = subprocess.check_output([exe, case[0], arms], timeout=20, text=True)
+                    raw = subprocess.check_output(
+                        [exe, case[0], arms, case[2]], timeout=20, text=True
+                    )
                     end = panel.counters()
                     rows = [list(map(int, s.split())) for s in raw.splitlines()]
                     print(canon([b, case, arms, start, rows, end]), file=f, flush=True)
@@ -108,7 +112,7 @@ def parse(mode, arms, raw, elapsed):
     envelope["issuer"] = outer[6]
     windows = defaultdict(list)
     for a, r in zip(arms, raw[:-1], strict=True):
-        windows[a].append(handoff.parse(r, mode, 12288, 20, 1200, 0, int(a == "O")))
+        windows[a].append(handoff.parse(r, mode, 16384, 20, 1200, 0, int(a == "O")))
     for m in ("wall", "mono", "cpu"):
         require(sum(x[m] for arm in windows.values() for x in arm) <= envelope[m], "containment")
     out = {"outer": envelope}
@@ -119,12 +123,12 @@ def parse(mode, arms, raw, elapsed):
     return out
 
 
-def score(case):
+def score(case, lanes):
     failures, flags, d = [], [], {}
     for key, rows in sorted(case.items()):
         require(len(rows) == 24, "incomplete")
         v = d[key] = {}
-        v["misses"] = handoff.misses(rows, 4)
+        v["misses"] = handoff.misses(rows, lanes)
         if v["misses"] > 2:
             failures.append(key + " accounting")
         if key == "outer":
@@ -155,6 +159,7 @@ def score(case):
 def replay(path):
     meta = panel.read(path / "manifest.json")
     panel.check_machine(meta["vm"])
+    require(meta["vm"]["cpus"] == list(range(5)), "five CPUs")
     require(meta["files"] == identity() and meta["flags"] == old.FLAGS, "identity")
     require(
         panel.read(path / "complete.json")
@@ -187,21 +192,39 @@ def replay(path):
                 for name, row in parse(case[0], arms, raw, elapsed).items():
                     data[case][name].append(row)
         require(not f.read(), "extra")
-    results = {"/".join(c): score(data[c]) for c in CASES}
-    gains = {}
+    results = {"/".join(c): score(data[c], 5 if c[2] == "dedicated" else 4) for c in CASES}
+    gains, placement, consistent = {}, {}, {}
     for mode in ("signal", "broadcast"):
+        for layout in ("shared", "dedicated"):
 
-        def error(group):
-            return results[mode + "/" + group]["diagnostics"]["B"]["wall_ratio"]["mad_from_one"]
+            def error(group):
+                return results[f"{mode}/{group}/{layout}"]["diagnostics"]["B"]["wall_ratio"][
+                    "mad_from_one"
+                ]
 
-        gains[mode] = error("rotated") - error("grouped")
+            gains[mode + "/" + layout] = error("rotated") - error("grouped")
+        spans = []
+        for group in ("rotated", "grouped"):
+            v = [
+                [r["wall"] for r in data[mode, group, layout]["A"]]
+                for layout in ("shared", "dedicated")
+            ]
+            p = placement[mode + "/" + group] = compare(*v)
+            spans.append(p["mirror"])
+        consistent[mode] = all(v[0] > 1 for v in spans) or all(v[2] < 1 for v in spans)
     improved = max(gains.values()) < 0
-    recommend = improved and not hot and all(not results[m + "/rotated"]["failures"] for m in gains)
+    recommend = (
+        improved
+        and not hot
+        and all(not r["failures"] for k, r in results.items() if "/rotated/" in k)
+    )
     return dict(
         cases=results,
         throttled=hot,
         elapsed_ns=duration,
         differences=gains,
+        placement=placement,
+        consistent=consistent,
         improved=improved,
         recommend=recommend,
         paired={},
@@ -211,7 +234,7 @@ def replay(path):
 
 if __name__ == "__main__":
     require(sys.argv[1:] in (["vm"], ["check"]), "vm or check")
-    path = HERE / "vm"
+    path = HERE / "placement"
     if sys.argv[1] == "vm":
         collect(path)
     result = replay(path)

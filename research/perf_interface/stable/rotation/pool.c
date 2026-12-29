@@ -57,18 +57,20 @@ static void record(U *row, int observer, U factor) {
 }
 
 int main(int argc,char **argv) {
-  MUST(argc == 3 && strlen(argv[2]) == WINDOWS);
+  MUST(argc == 4 && strlen(argv[2]) == WINDOWS);
   mode = !strcmp(argv[1],"signal") ? SIGNAL : BROADCAST;
   MUST(mode == SIGNAL || !strcmp(argv[1],"broadcast"));
   lanes = 4;
   n = 20;
-  iterations = 12288;
+  iterations = 16384;
   warm = 800;
   U factor = 1;
   for (U k = iterations,x = 3; k; k>>=1,x*=x)
     if (k&1) factor *= x;
   for (int i = 0; i < lanes; ++i) lane[i] = i;
-  pin(0);
+  int caller = !strcmp(argv[3], "dedicated") ? 4 : 0;
+  MUST(caller || !strcmp(argv[3], "shared"));
+  pin(caller);
   pthread_t threads[MAX_WORKERS];
   MUST(!pthread_cond_init(&work[0],NULL));
   struct rusage a,b;
@@ -98,7 +100,7 @@ int main(int argc,char **argv) {
   issuer = now(CLOCK_THREAD_CPUTIME_ID)-issuer;
   c = now(CLOCK_PROCESS_CPUTIME_ID)-c;
   MUST(!getrusage(RUSAGE_SELF,&b));
-  MUST(sched_getcpu()==0);
+  MUST(sched_getcpu()==caller);
   for (int i = 0; i < WINDOWS; ++i)
     for (int j = 0; j < FIELD_COUNT; ++j)
       printf("%lu%c",output[i][j], j+1==FIELD_COUNT ? '\n' : ' ');
