@@ -1,0 +1,2018 @@
+{
+  "diagnostics": {
+    "allocate/4096/1/spread/run": {
+      "cpu": [
+        1.3196,
+        1.9437,
+        1.4016
+      ],
+      "misses": 0,
+      "wall": [
+        1.311,
+        1.9604,
+        1.4091
+      ]
+    },
+    "allocate/4096/10/spread/run": {
+      "cpu": [
+        1.0192,
+        1.3412,
+        0.2196
+      ],
+      "misses": 0,
+      "wall": [
+        3.3183,
+        1.3352,
+        1.5803
+      ]
+    },
+    "allocate/4096/20/spread/run": {
+      "cpu": [
+        2.0293,
+        1.0516,
+        0.2651
+      ],
+      "misses": 0,
+      "wall": [
+        6.9017,
+        4.1623,
+        8.7332
+      ]
+    },
+    "allocate/4096/4/spread/run": {
+      "cpu": [
+        1.2342,
+        0.081,
+        0.2963
+      ],
+      "misses": 0,
+      "wall": [
+        1.828,
+        0.5268,
+        0.0949
+      ]
+    },
+    "allocate/65536/1/spread/run": {
+      "cpu": [
+        0.4394,
+        0.5067,
+        0.0677
+      ],
+      "misses": 0,
+      "wall": [
+        0.4402,
+        0.508,
+        0.0681
+      ]
+    },
+    "allocate/65536/10/spread/run": {
+      "cpu": [
+        0.3234,
+        0.1201,
+        0.0434
+      ],
+      "misses": 0,
+      "wall": [
+        2.4437,
+        1.9242,
+        0.0869
+      ]
+    },
+    "allocate/65536/20/spread/run": {
+      "cpu": [
+        1.0273,
+        0.1527,
+        0.5777
+      ],
+      "misses": 0,
+      "wall": [
+        4.517,
+        2.7369,
+        2.4805
+      ]
+    },
+    "allocate/65536/4/spread/run": {
+      "cpu": [
+        0.6547,
+        0.359,
+        0.7532
+      ],
+      "misses": 0,
+      "wall": [
+        1.1305,
+        1.1809,
+        0.9921
+      ]
+    },
+    "base/0/1/spread/first": {
+      "cpu": [
+        0.5393,
+        0.1762,
+        0.0787
+      ],
+      "misses": 0,
+      "wall": [
+        0.542,
+        0.1406,
+        0.0778
+      ]
+    },
+    "base/0/1/spread/rewrite": {
+      "cpu": [
+        0.1776,
+        0.0328,
+        0.0372
+      ],
+      "misses": 0,
+      "wall": [
+        0.1785,
+        0.0407,
+        0.0432
+      ]
+    },
+    "base/0/1/spread/unmap": {
+      "cpu": [
+        2.1782,
+        4.1861,
+        0.9851
+      ],
+      "misses": 0,
+      "wall": [
+        2.1787,
+        4.1861,
+        0.9985
+      ]
+    },
+    "base/0/10/spread/first": {
+      "cpu": [
+        0.4232,
+        0.3064,
+        0.2506
+      ],
+      "misses": 0,
+      "wall": [
+        1.3346,
+        0.5243,
+        0.5587
+      ]
+    },
+    "base/0/10/spread/rewrite": {
+      "cpu": [
+        1.636,
+        1.069,
+        0.4942
+      ],
+      "misses": 0,
+      "wall": [
+        2.1843,
+        0.1279,
+        3.6209
+      ]
+    },
+    "base/0/10/spread/unmap": {
+      "cpu": [
+        3.3946,
+        4.95,
+        2.0585
+      ],
+      "misses": 0,
+      "wall": [
+        3.3962,
+        4.9514,
+        2.0663
+      ]
+    },
+    "base/0/20/spread/first": {
+      "cpu": [
+        0.7214,
+        0.1521,
+        1.6052
+      ],
+      "misses": 0,
+      "wall": [
+        1.3765,
+        0.9398,
+        0.1134
+      ]
+    },
+    "base/0/20/spread/rewrite": {
+      "cpu": [
+        2.16,
+        1.2806,
+        1.4224
+      ],
+      "misses": 0,
+      "wall": [
+        2.5145,
+        3.6065,
+        0.5118
+      ]
+    },
+    "base/0/20/spread/unmap": {
+      "cpu": [
+        1.3717,
+        2.0378,
+        0.1817
+      ],
+      "misses": 0,
+      "wall": [
+        1.3734,
+        2.0376,
+        0.1813
+      ]
+    },
+    "base/0/4/spread/first": {
+      "cpu": [
+        0.5454,
+        0.2847,
+        0.3202
+      ],
+      "misses": 0,
+      "wall": [
+        1.0253,
+        0.6433,
+        1.0712
+      ]
+    },
+    "base/0/4/spread/rewrite": {
+      "cpu": [
+        1.6406,
+        0.2191,
+        1.2766
+      ],
+      "misses": 0,
+      "wall": [
+        2.0421,
+        0.908,
+        1.4594
+      ]
+    },
+    "base/0/4/spread/unmap": {
+      "cpu": [
+        2.2841,
+        3.5757,
+        0.0132
+      ],
+      "misses": 0,
+      "wall": [
+        2.2799,
+        3.5722,
+        0.0134
+      ]
+    },
+    "base/1/10/spread/first": {
+      "cpu": [
+        1.4059,
+        1.0188,
+        1.5138
+      ],
+      "misses": 0,
+      "wall": [
+        2.7164,
+        1.2484,
+        0.278
+      ]
+    },
+    "base/1/10/spread/rewrite": {
+      "cpu": [
+        1.0159,
+        0.5326,
+        0.9486
+      ],
+      "misses": 0,
+      "wall": [
+        1.2117,
+        0.8233,
+        1.5857
+      ]
+    },
+    "base/1/10/spread/unmap": {
+      "cpu": [
+        2.2443,
+        3.3779,
+        0.7011
+      ],
+      "misses": 0,
+      "wall": [
+        2.242,
+        3.3775,
+        0.7012
+      ]
+    },
+    "base/1/20/spread/first": {
+      "cpu": [
+        0.8178,
+        0.2821,
+        0.0238
+      ],
+      "misses": 0,
+      "wall": [
+        1.6074,
+        1.3725,
+        0.3883
+      ]
+    },
+    "base/1/20/spread/rewrite": {
+      "cpu": [
+        1.1682,
+        0.1387,
+        0.5909
+      ],
+      "misses": 0,
+      "wall": [
+        1.6186,
+        1.2589,
+        0.2413
+      ]
+    },
+    "base/1/20/spread/unmap": {
+      "cpu": [
+        1.8496,
+        3.4434,
+        0.3017
+      ],
+      "misses": 0,
+      "wall": [
+        1.853,
+        3.4459,
+        0.3034
+      ]
+    },
+    "base/1/4/spread/first": {
+      "cpu": [
+        2.3162,
+        0.2521,
+        0.233
+      ],
+      "misses": 0,
+      "wall": [
+        1.6539,
+        0.6699,
+        0.4511
+      ]
+    },
+    "base/1/4/spread/rewrite": {
+      "cpu": [
+        0.33,
+        0.0834,
+        0.1502
+      ],
+      "misses": 0,
+      "wall": [
+        1.4891,
+        1.107,
+        0.8603
+      ]
+    },
+    "base/1/4/spread/unmap": {
+      "cpu": [
+        3.6926,
+        3.2379,
+        0.694
+      ],
+      "misses": 0,
+      "wall": [
+        3.6929,
+        3.2397,
+        0.695
+      ]
+    },
+    "broadcast/4096/10/spread/run": {
+      "cpu": [
+        0.75,
+        0.7402,
+        0.56
+      ],
+      "misses": 0,
+      "wall": [
+        0.9398,
+        1.0661,
+        0.8958
+      ]
+    },
+    "broadcast/4096/20/spread/run": {
+      "cpu": [
+        0.655,
+        0.3378,
+        0.2895
+      ],
+      "misses": 0,
+      "wall": [
+        0.6866,
+        0.8901,
+        0.0373
+      ]
+    },
+    "broadcast/4096/4/spread/run": {
+      "cpu": [
+        0.6997,
+        0.308,
+        0.308
+      ],
+      "misses": 0,
+      "wall": [
+        1.1912,
+        0.2832,
+        1.0327
+      ]
+    },
+    "broadcast/65536/10/spread/run": {
+      "cpu": [
+        0.3755,
+        0.362,
+        0.4028
+      ],
+      "misses": 0,
+      "wall": [
+        0.2056,
+        0.0047,
+        0.1049
+      ]
+    },
+    "broadcast/65536/20/spread/run": {
+      "cpu": [
+        0.4353,
+        0.0323,
+        0.25
+      ],
+      "misses": 0,
+      "wall": [
+        0.4975,
+        0.4455,
+        0.5987
+      ]
+    },
+    "broadcast/65536/4/spread/run": {
+      "cpu": [
+        0.5454,
+        0.5609,
+        0.3567
+      ],
+      "misses": 0,
+      "wall": [
+        0.3964,
+        0.1377,
+        0.1448
+      ]
+    },
+    "chase/1024/1/spread/run": {
+      "cpu": [
+        0.2407,
+        0.5681,
+        0.2729
+      ],
+      "misses": 0,
+      "wall": [
+        0.2466,
+        0.5422,
+        0.2709
+      ]
+    },
+    "chase/1024/10/packed/run": {
+      "cpu": [
+        0.5358,
+        0.3395,
+        0.3435
+      ],
+      "misses": 0,
+      "wall": [
+        2.0334,
+        0.7122,
+        0.6926
+      ]
+    },
+    "chase/1024/10/spread/run": {
+      "cpu": [
+        0.4138,
+        0.3636,
+        0.0682
+      ],
+      "misses": 0,
+      "wall": [
+        0.6161,
+        0.5758,
+        0.3522
+      ]
+    },
+    "chase/1024/2/packed/run": {
+      "cpu": [
+        0.1918,
+        0.1055,
+        0.1467
+      ],
+      "misses": 0,
+      "wall": [
+        0.2083,
+        0.0806,
+        0.0707
+      ]
+    },
+    "chase/1024/2/spread/run": {
+      "cpu": [
+        0.2809,
+        0.6059,
+        0.1277
+      ],
+      "misses": 0,
+      "wall": [
+        0.227,
+        0.3989,
+        0.2158
+      ]
+    },
+    "chase/1024/20/spread/run": {
+      "cpu": [
+        1.2268,
+        0.9575,
+        0.102
+      ],
+      "misses": 0,
+      "wall": [
+        1.6386,
+        0.6333,
+        2.0893
+      ]
+    },
+    "chase/1024/4/spread/run": {
+      "cpu": [
+        0.1157,
+        0.025,
+        0.0478
+      ],
+      "misses": 0,
+      "wall": [
+        0.1628,
+        0.1034,
+        0.0076
+      ]
+    },
+    "chase/128/1/spread/run": {
+      "cpu": [
+        6.4307,
+        21.4422,
+        7.9978
+      ],
+      "cpu_splits_over_20": 260,
+      "misses": 0,
+      "wall": [
+        6.3926,
+        21.4219,
+        7.9915
+      ],
+      "wall_splits_over_20": 260
+    },
+    "chase/128/10/packed/run": {
+      "cpu": [
+        4.2719,
+        5.4153,
+        0.3943
+      ],
+      "misses": 0,
+      "wall": [
+        5.164,
+        3.4212,
+        3.6101
+      ]
+    },
+    "chase/128/10/spread/run": {
+      "cpu": [
+        4.6721,
+        4.7099,
+        3.6381
+      ],
+      "misses": 0,
+      "wall": [
+        15.2413,
+        22.9937,
+        14.9525
+      ],
+      "wall_splits_over_20": 388
+    },
+    "chase/128/2/packed/run": {
+      "cpu": [
+        6.7012,
+        9.7377,
+        6.0909
+      ],
+      "misses": 0,
+      "wall": [
+        12.4256,
+        2.7243,
+        1.1253
+      ]
+    },
+    "chase/128/2/spread/run": {
+      "cpu": [
+        8.1068,
+        0.8611,
+        14.1207
+      ],
+      "misses": 0,
+      "wall": [
+        14.2502,
+        1.5961,
+        27.6311
+      ],
+      "wall_splits_over_20": 136
+    },
+    "chase/128/20/spread/run": {
+      "cpu": [
+        3.5962,
+        4.162,
+        4.2117
+      ],
+      "misses": 0,
+      "wall": [
+        8.341,
+        2.6507,
+        5.5877
+      ]
+    },
+    "chase/128/4/spread/run": {
+      "cpu": [
+        7.5057,
+        1.2528,
+        2.6364
+      ],
+      "misses": 0,
+      "wall": [
+        20.9654,
+        5.1011,
+        7.6124
+      ],
+      "wall_splits_over_20": 62
+    },
+    "chase/8192/1/spread/run": {
+      "cpu": [
+        0.7715,
+        0.3747,
+        0.8134
+      ],
+      "misses": 0,
+      "wall": [
+        0.6228,
+        0.2081,
+        0.8026
+      ]
+    },
+    "chase/8192/10/packed/run": {
+      "cpu": [
+        0.7917,
+        0.1561,
+        0.4755
+      ],
+      "misses": 0,
+      "wall": [
+        1.0231,
+        0.7202,
+        0.1601
+      ]
+    },
+    "chase/8192/10/spread/run": {
+      "cpu": [
+        0.0671,
+        0.0434,
+        0.0256
+      ],
+      "misses": 0,
+      "wall": [
+        0.171,
+        0.1419,
+        0.1725
+      ]
+    },
+    "chase/8192/2/packed/run": {
+      "cpu": [
+        1.897,
+        2.1294,
+        2.2239
+      ],
+      "misses": 0,
+      "wall": [
+        1.4239,
+        0.7502,
+        1.6456
+      ]
+    },
+    "chase/8192/2/spread/run": {
+      "cpu": [
+        2.751,
+        3.2596,
+        2.8003
+      ],
+      "misses": 0,
+      "wall": [
+        3.3722,
+        1.4293,
+        1.4237
+      ]
+    },
+    "chase/8192/20/spread/run": {
+      "cpu": [
+        0.0868,
+        0.1197,
+        0.0104
+      ],
+      "misses": 0,
+      "wall": [
+        0.4696,
+        0.8477,
+        0.4538
+      ]
+    },
+    "chase/8192/4/spread/run": {
+      "cpu": [
+        0.4568,
+        0.1207,
+        0.3345
+      ],
+      "misses": 0,
+      "wall": [
+        0.4329,
+        0.1918,
+        0.1857
+      ]
+    },
+    "exit/262144/0/spread/clock": {
+      "coverage": 1.006685,
+      "cpu": [
+        0.7662,
+        0.1954,
+        0.1197
+      ],
+      "misses": 0,
+      "wall": [
+        0.812,
+        0.1117,
+        0.0524
+      ]
+    },
+    "exit/262144/1/spread/clock": {
+      "coverage": 1.091191,
+      "cpu": [
+        0.7282,
+        0.3836,
+        0.0723
+      ],
+      "misses": 0,
+      "wall": [
+        0.751,
+        0.4232,
+        0.2029
+      ]
+    },
+    "exit/262144/4/spread/clock": {
+      "coverage": 1.173328,
+      "cpu": [
+        2.8372,
+        0.4252,
+        3.2048
+      ],
+      "misses": 0,
+      "wall": [
+        8.4411,
+        13.5756,
+        5.2414
+      ]
+    },
+    "exit/4194304/0/spread/clock": {
+      "coverage": 1.000131,
+      "cpu": [
+        0.224,
+        0.28,
+        0.045
+      ],
+      "misses": 0,
+      "wall": [
+        0.1267,
+        0.1499,
+        0.0824
+      ]
+    },
+    "exit/4194304/1/spread/clock": {
+      "coverage": 1.005986,
+      "cpu": [
+        0.1852,
+        0.1125,
+        0.074
+      ],
+      "misses": 0,
+      "wall": [
+        0.1844,
+        0.1124,
+        0.069
+      ]
+    },
+    "exit/4194304/4/spread/clock": {
+      "coverage": 1.012676,
+      "cpu": [
+        0.55,
+        0.0262,
+        0.343
+      ],
+      "misses": 0,
+      "wall": [
+        0.5408,
+        0.2714,
+        0.1419
+      ]
+    },
+    "huge/0/1/spread/first": {
+      "cpu": [
+        0.6182,
+        0.1013,
+        0.4014
+      ],
+      "misses": 0,
+      "wall": [
+        0.5396,
+        0.4368,
+        0.3763
+      ]
+    },
+    "huge/0/1/spread/rewrite": {
+      "cpu": [
+        0.2282,
+        0.1202,
+        0.1027
+      ],
+      "misses": 0,
+      "wall": [
+        0.2647,
+        0.129,
+        0.1067
+      ]
+    },
+    "huge/0/1/spread/unmap": {
+      "cpu": [
+        1.203,
+        0.7329,
+        0.2064
+      ],
+      "misses": 0,
+      "wall": [
+        1.1988,
+        0.7233,
+        0.2168
+      ]
+    },
+    "huge/0/10/spread/first": {
+      "cpu": [
+        1.9652,
+        2.8629,
+        0.4431
+      ],
+      "misses": 0,
+      "wall": [
+        2.8693,
+        4.9816,
+        1.6786
+      ]
+    },
+    "huge/0/10/spread/rewrite": {
+      "cpu": [
+        2.0591,
+        4.9648,
+        2.1871
+      ],
+      "misses": 0,
+      "wall": [
+        2.0838,
+        1.6825,
+        0.188
+      ]
+    },
+    "huge/0/10/spread/unmap": {
+      "cpu": [
+        1.3564,
+        0.8674,
+        1.1734
+      ],
+      "misses": 0,
+      "wall": [
+        1.3408,
+        0.908,
+        1.1133
+      ]
+    },
+    "huge/0/20/spread/first": {
+      "cpu": [
+        2.2035,
+        2.284,
+        0.6003
+      ],
+      "misses": 0,
+      "wall": [
+        0.952,
+        0.6659,
+        0.2449
+      ]
+    },
+    "huge/0/20/spread/rewrite": {
+      "cpu": [
+        3.183,
+        3.273,
+        1.7253
+      ],
+      "misses": 0,
+      "wall": [
+        2.9307,
+        1.9218,
+        4.3271
+      ]
+    },
+    "huge/0/20/spread/unmap": {
+      "cpu": [
+        1.4286,
+        0.6256,
+        1.6913
+      ],
+      "misses": 0,
+      "wall": [
+        1.4361,
+        0.6567,
+        1.6987
+      ]
+    },
+    "huge/0/4/spread/first": {
+      "cpu": [
+        3.2835,
+        3.9406,
+        0.0188
+      ],
+      "misses": 0,
+      "wall": [
+        5.0552,
+        3.3025,
+        1.4283
+      ]
+    },
+    "huge/0/4/spread/rewrite": {
+      "cpu": [
+        0.9029,
+        0.1357,
+        0.6516
+      ],
+      "misses": 0,
+      "wall": [
+        2.0379,
+        0.1738,
+        0.5202
+      ]
+    },
+    "huge/0/4/spread/unmap": {
+      "cpu": [
+        1.9796,
+        0.8909,
+        0.6608
+      ],
+      "misses": 0,
+      "wall": [
+        1.9972,
+        0.8361,
+        0.5931
+      ]
+    },
+    "huge/1/10/spread/first": {
+      "cpu": [
+        4.5636,
+        5.1545,
+        4.6429
+      ],
+      "misses": 0,
+      "wall": [
+        4.3646,
+        4.8978,
+        4.3944
+      ]
+    },
+    "huge/1/10/spread/rewrite": {
+      "cpu": [
+        1.0293,
+        0.4926,
+        0.7628
+      ],
+      "misses": 0,
+      "wall": [
+        1.3225,
+        0.3648,
+        0.7639
+      ]
+    },
+    "huge/1/10/spread/unmap": {
+      "cpu": [
+        0.7813,
+        0.0165,
+        0.0389
+      ],
+      "misses": 0,
+      "wall": [
+        0.8645,
+        0.0549,
+        0.0602
+      ]
+    },
+    "huge/1/20/spread/first": {
+      "cpu": [
+        3.2423,
+        0.4449,
+        0.5526
+      ],
+      "misses": 0,
+      "wall": [
+        2.8798,
+        0.4808,
+        0.0403
+      ]
+    },
+    "huge/1/20/spread/rewrite": {
+      "cpu": [
+        0.9083,
+        0.139,
+        0.4797
+      ],
+      "misses": 0,
+      "wall": [
+        0.7916,
+        0.5751,
+        0.1302
+      ]
+    },
+    "huge/1/20/spread/unmap": {
+      "cpu": [
+        1.1285,
+        0.7577,
+        1.223
+      ],
+      "misses": 0,
+      "wall": [
+        1.101,
+        0.7348,
+        1.1473
+      ]
+    },
+    "huge/1/4/spread/first": {
+      "cpu": [
+        0.9001,
+        0.5306,
+        0.7311
+      ],
+      "misses": 0,
+      "wall": [
+        1.0913,
+        0.9935,
+        1.143
+      ]
+    },
+    "huge/1/4/spread/rewrite": {
+      "cpu": [
+        0.7822,
+        0.8905,
+        1.1819
+      ],
+      "misses": 0,
+      "wall": [
+        1.1078,
+        0.2773,
+        1.6832
+      ]
+    },
+    "huge/1/4/spread/unmap": {
+      "cpu": [
+        1.6022,
+        1.2419,
+        0.1612
+      ],
+      "misses": 0,
+      "wall": [
+        1.4762,
+        1.4854,
+        0.6777
+      ]
+    },
+    "inside/4096/1/spread/run": {
+      "cpu": [
+        2.4665,
+        2.3601,
+        0.6801
+      ],
+      "misses": 0,
+      "wall": [
+        2.472,
+        2.364,
+        0.6724
+      ]
+    },
+    "inside/4096/10/spread/run": {
+      "cpu": [
+        1.6835,
+        0.4372,
+        0.9499
+      ],
+      "misses": 0,
+      "wall": [
+        10.215,
+        10.1208,
+        4.2045
+      ]
+    },
+    "inside/4096/20/spread/run": {
+      "cpu": [
+        1.4976,
+        1.1125,
+        0.4136
+      ],
+      "misses": 0,
+      "wall": [
+        8.609,
+        9.1098,
+        4.2776
+      ]
+    },
+    "inside/4096/4/spread/run": {
+      "cpu": [
+        0.919,
+        0.7868,
+        0.2574
+      ],
+      "misses": 0,
+      "wall": [
+        6.5851,
+        4.6369,
+        1.3747
+      ]
+    },
+    "inside/65536/1/spread/run": {
+      "cpu": [
+        0.4657,
+        0.205,
+        0.1763
+      ],
+      "misses": 0,
+      "wall": [
+        0.4658,
+        0.22,
+        0.1357
+      ]
+    },
+    "inside/65536/10/spread/run": {
+      "cpu": [
+        0.4023,
+        0.0996,
+        0.225
+      ],
+      "misses": 0,
+      "wall": [
+        4.5536,
+        0.7405,
+        1.9648
+      ]
+    },
+    "inside/65536/20/spread/run": {
+      "cpu": [
+        0.5188,
+        0.7362,
+        0.3226
+      ],
+      "misses": 0,
+      "wall": [
+        6.039,
+        2.5751,
+        4.0477
+      ]
+    },
+    "inside/65536/4/spread/run": {
+      "cpu": [
+        0.6075,
+        0.6378,
+        0.1531
+      ],
+      "misses": 0,
+      "wall": [
+        1.9668,
+        1.0006,
+        0.0055
+      ]
+    },
+    "outside/4096/1/spread/run": {
+      "cpu": [
+        1.9223,
+        1.2582,
+        0.7712
+      ],
+      "misses": 0,
+      "wall": [
+        1.9187,
+        1.2552,
+        0.7737
+      ]
+    },
+    "outside/4096/10/spread/run": {
+      "cpu": [
+        2.4206,
+        3.6947,
+        3.6106
+      ],
+      "misses": 0,
+      "wall": [
+        9.3612,
+        3.4291,
+        3.233
+      ]
+    },
+    "outside/4096/20/spread/run": {
+      "cpu": [
+        3.193,
+        0.8601,
+        1.0608
+      ],
+      "misses": 0,
+      "wall": [
+        6.6605,
+        11.9812,
+        1.5495
+      ]
+    },
+    "outside/4096/4/spread/run": {
+      "cpu": [
+        1.1508,
+        0.5715,
+        0.2969
+      ],
+      "misses": 0,
+      "wall": [
+        6.6797,
+        5.5576,
+        0.194
+      ]
+    },
+    "outside/65536/1/spread/run": {
+      "cpu": [
+        0.4342,
+        0.4277,
+        0.4865
+      ],
+      "misses": 0,
+      "wall": [
+        0.4347,
+        0.4415,
+        0.4992
+      ]
+    },
+    "outside/65536/10/spread/run": {
+      "cpu": [
+        0.5054,
+        0.4302,
+        0.0258
+      ],
+      "misses": 0,
+      "wall": [
+        4.3954,
+        7.1416,
+        4.9558
+      ]
+    },
+    "outside/65536/20/spread/run": {
+      "cpu": [
+        0.6118,
+        0.3554,
+        0.3028
+      ],
+      "misses": 0,
+      "wall": [
+        1.7692,
+        0.7021,
+        0.4094
+      ]
+    },
+    "outside/65536/4/spread/run": {
+      "cpu": [
+        1.0276,
+        0.2133,
+        0.3117
+      ],
+      "misses": 0,
+      "wall": [
+        3.1785,
+        1.9279,
+        2.3708
+      ]
+    },
+    "plain/262144/0/spread/clock": {
+      "coverage": 1.006335,
+      "cpu": [
+        0.5155,
+        0.0818,
+        0.3496
+      ],
+      "exit_cpu": 0.999791,
+      "exit_loops": 0.999352,
+      "exit_usage": 1.000759,
+      "exit_wall": 1.000404,
+      "misses": 0,
+      "wall": [
+        0.5639,
+        0.0445,
+        0.4021
+      ]
+    },
+    "plain/262144/1/spread/clock": {
+      "coverage": 1.089473,
+      "cpu": [
+        0.446,
+        0.1532,
+        0.01
+      ],
+      "exit_cpu": 1.004348,
+      "exit_loops": 1.008447,
+      "exit_usage": 1.004208,
+      "exit_wall": 1.004807,
+      "misses": 0,
+      "wall": [
+        0.4399,
+        0.003,
+        0.0251
+      ]
+    },
+    "plain/262144/4/spread/clock": {
+      "coverage": 0.466967,
+      "cpu": [
+        20.3402,
+        3.581,
+        8.3624
+      ],
+      "cpu_splits_over_20": 190,
+      "exit_cpu": 2.459612,
+      "exit_loops": 1.002413,
+      "exit_usage": 2.461933,
+      "exit_wall": 1.011591,
+      "misses": 0,
+      "wall": [
+        7.1754,
+        8.5049,
+        9.8427
+      ]
+    },
+    "plain/4194304/0/spread/clock": {
+      "coverage": 1.000402,
+      "cpu": [
+        0.2685,
+        0.2346,
+        0.209
+      ],
+      "exit_cpu": 0.997195,
+      "exit_loops": 0.998075,
+      "exit_usage": 0.997153,
+      "exit_wall": 0.998172,
+      "misses": 0,
+      "wall": [
+        0.2976,
+        0.2863,
+        0.1967
+      ]
+    },
+    "plain/4194304/1/spread/clock": {
+      "coverage": 1.005919,
+      "cpu": [
+        0.2817,
+        0.1529,
+        0.0849
+      ],
+      "exit_cpu": 1.000852,
+      "exit_loops": 1.000759,
+      "exit_usage": 1.000831,
+      "exit_wall": 1.000813,
+      "misses": 0,
+      "wall": [
+        0.2694,
+        0.1485,
+        0.0841
+      ]
+    },
+    "plain/4194304/4/spread/clock": {
+      "coverage": 0.928687,
+      "cpu": [
+        2.2644,
+        2.8112,
+        3.443
+      ],
+      "exit_cpu": 1.089598,
+      "exit_loops": 0.999076,
+      "exit_usage": 1.089617,
+      "exit_wall": 0.998333,
+      "misses": 0,
+      "wall": [
+        0.3178,
+        0.1686,
+        0.1366
+      ]
+    },
+    "signal/4096/1/spread/run": {
+      "cpu": [
+        1.8155,
+        0.6863,
+        1.7952
+      ],
+      "misses": 0,
+      "wall": [
+        1.8129,
+        0.6934,
+        1.8026
+      ]
+    },
+    "signal/4096/10/spread/run": {
+      "cpu": [
+        1.4437,
+        2.0171,
+        0.8881
+      ],
+      "misses": 0,
+      "wall": [
+        10.5663,
+        11.8303,
+        3.3144
+      ]
+    },
+    "signal/4096/20/spread/run": {
+      "cpu": [
+        1.731,
+        0.067,
+        2.1918
+      ],
+      "misses": 0,
+      "wall": [
+        8.9478,
+        4.4118,
+        21.9816
+      ],
+      "wall_splits_over_20": 12
+    },
+    "signal/4096/4/spread/run": {
+      "cpu": [
+        0.7955,
+        0.5101,
+        1.001
+      ],
+      "misses": 0,
+      "wall": [
+        1.9968,
+        2.1183,
+        1.5382
+      ]
+    },
+    "signal/65536/1/spread/run": {
+      "cpu": [
+        0.5787,
+        0.3747,
+        0.5998
+      ],
+      "misses": 0,
+      "wall": [
+        0.578,
+        0.3835,
+        0.5974
+      ]
+    },
+    "signal/65536/10/spread/run": {
+      "cpu": [
+        0.543,
+        0.2004,
+        0.1247
+      ],
+      "misses": 0,
+      "wall": [
+        2.4857,
+        2.6084,
+        0.5109
+      ]
+    },
+    "signal/65536/20/spread/run": {
+      "cpu": [
+        0.7884,
+        1.002,
+        0.1831
+      ],
+      "misses": 0,
+      "wall": [
+        3.5123,
+        3.0813,
+        1.3902
+      ]
+    },
+    "signal/65536/4/spread/run": {
+      "cpu": [
+        0.4854,
+        0.3229,
+        0.0038
+      ],
+      "misses": 0,
+      "wall": [
+        0.8189,
+        0.4904,
+        1.1132
+      ]
+    }
+  },
+  "positive_tie": {
+    "allocate/4096/1/spread/run vs inside/4096/1/spread/run": [
+      [
+        6,
+        0
+      ],
+      [
+        6,
+        0
+      ]
+    ],
+    "allocate/4096/10/spread/run vs inside/4096/10/spread/run": [
+      [
+        5,
+        0
+      ],
+      [
+        10,
+        0
+      ]
+    ],
+    "allocate/4096/20/spread/run vs inside/4096/20/spread/run": [
+      [
+        10,
+        0
+      ],
+      [
+        11,
+        0
+      ]
+    ],
+    "allocate/4096/4/spread/run vs inside/4096/4/spread/run": [
+      [
+        3,
+        0
+      ],
+      [
+        10,
+        0
+      ]
+    ],
+    "allocate/65536/1/spread/run vs inside/65536/1/spread/run": [
+      [
+        6,
+        0
+      ],
+      [
+        6,
+        0
+      ]
+    ],
+    "allocate/65536/10/spread/run vs inside/65536/10/spread/run": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "allocate/65536/20/spread/run vs inside/65536/20/spread/run": [
+      [
+        5,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "allocate/65536/4/spread/run vs inside/65536/4/spread/run": [
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "base/0/1/spread/first vs base/0/1/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "base/0/10/spread/first vs base/0/10/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "base/0/20/spread/first vs base/0/20/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "base/0/4/spread/first vs base/0/4/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "base/1/10/spread/first vs base/0/10/spread/first": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "base/1/10/spread/first vs base/1/10/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "base/1/20/spread/first vs base/0/20/spread/first": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "base/1/20/spread/first vs base/1/20/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "base/1/4/spread/first vs base/0/4/spread/first": [
+      [
+        10,
+        0
+      ],
+      [
+        6,
+        0
+      ]
+    ],
+    "base/1/4/spread/first vs base/1/4/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "broadcast/4096/10/spread/run vs signal/4096/10/spread/run": [
+      [
+        4,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "broadcast/4096/20/spread/run vs signal/4096/20/spread/run": [
+      [
+        2,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "broadcast/4096/4/spread/run vs signal/4096/4/spread/run": [
+      [
+        5,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "broadcast/65536/10/spread/run vs signal/65536/10/spread/run": [
+      [
+        0,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "broadcast/65536/20/spread/run vs signal/65536/20/spread/run": [
+      [
+        0,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "broadcast/65536/4/spread/run vs signal/65536/4/spread/run": [
+      [
+        1,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "chase/1024/10/packed/run vs chase/1024/10/spread/run": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "chase/1024/2/packed/run vs chase/1024/2/spread/run": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "chase/128/10/packed/run vs chase/128/10/spread/run": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "chase/128/2/packed/run vs chase/128/2/spread/run": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "chase/8192/10/packed/run vs chase/8192/10/spread/run": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "chase/8192/2/packed/run vs chase/8192/2/spread/run": [
+      [
+        10,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "huge/0/1/spread/first vs huge/0/1/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "huge/0/10/spread/first vs huge/0/10/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "huge/0/20/spread/first vs huge/0/20/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "huge/0/4/spread/first vs huge/0/4/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "huge/1/10/spread/first vs huge/0/10/spread/first": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "huge/1/10/spread/first vs huge/1/10/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "huge/1/20/spread/first vs huge/0/20/spread/first": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "huge/1/20/spread/first vs huge/1/20/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "huge/1/4/spread/first vs huge/0/4/spread/first": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "huge/1/4/spread/first vs huge/1/4/spread/rewrite": [
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "inside/4096/1/spread/run vs outside/4096/1/spread/run": [
+      [
+        6,
+        0
+      ],
+      [
+        6,
+        0
+      ]
+    ],
+    "inside/4096/10/spread/run vs outside/4096/10/spread/run": [
+      [
+        12,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "inside/4096/20/spread/run vs outside/4096/20/spread/run": [
+      [
+        12,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "inside/4096/4/spread/run vs outside/4096/4/spread/run": [
+      [
+        11,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "inside/65536/1/spread/run vs outside/65536/1/spread/run": [
+      [
+        10,
+        0
+      ],
+      [
+        10,
+        0
+      ]
+    ],
+    "inside/65536/10/spread/run vs outside/65536/10/spread/run": [
+      [
+        12,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "inside/65536/20/spread/run vs outside/65536/20/spread/run": [
+      [
+        12,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "inside/65536/4/spread/run vs outside/65536/4/spread/run": [
+      [
+        12,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "review": {
+    "calibration": {},
+    "cpu_failures": [
+      "chase/128/1/spread/run unstable cpu",
+      "plain/262144/4/spread/clock unstable cpu",
+      "plain/262144/4/spread/clock busy loop coverage",
+      "plain/262144/4/spread/clock exit observer cpu"
+    ],
+    "hottest": 76000,
+    "paired": {},
+    "throttled_blocks": [],
+    "valid": false,
+    "wall_failures": [
+      "signal/4096/20/spread/run unstable wall",
+      "chase/128/1/spread/run unstable wall",
+      "chase/128/2/spread/run unstable wall",
+      "chase/128/4/spread/run unstable wall",
+      "chase/128/10/spread/run unstable wall"
+    ]
+  }
+}
