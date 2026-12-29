@@ -65,3 +65,15 @@ initialized backing stores and counts output on rewind. Exactness passes.
 Full wd8/256 rises from 10.013 to 10.891 Ir/B and 1.090 to 1.229 Dw/B.
 Binary also regresses. No useful space advantage over N1. Return to N1
 and replace whole-window rewinds with circular addressing.
+
+### N5 — circular symbolic history, routing hold
+
+In data/cyclic the 65,536-element circular history copies only the end
+overflow. The source of a wrapped match is at least 32 Ki elements ahead of
+its destination. After consuming the high span, offset zero supplies the
+remainder including any self-overlap. Full wd8/256 falls to 9.837 Ir/B and
+1.043 Dw/B, binary 19.138 and 1.993. Exact cuts and corpus bytes pass.
+**Hold** the arm. The retained routing-failure.txt shows one failed parallel
+path assertion on three embedded headers, after byte equality. The front
+can pass the first candidate before the finder publishes. Fix publication
+before considering it. No failed sample removed.

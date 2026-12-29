@@ -7,16 +7,8 @@ use upigz_w5_candidate::{
     repairs::repaired_gzip::{parse_header_bounded, verify_trailer_bounded},
 };
 
-macro_rules! count {
-    (po,$tok:expr) => {
-        $tok.cmds.len()
-    };
-    (index,$tok:expr) => {
-        $tok.count
-    };
-}
 macro_rules! measure {
-    ($kind:ident,$module:path, $input:expr, $end:expr, $body:expr, $cb:expr, $mode:expr, $size:expr) => {{
+    ($module:path, $input:expr, $end:expr, $body:expr, $cb:expr, $mode:expr, $size:expr) => {{
         use $module as k;
         let mut worker=k::Pass1Worker::new();
         let mut tok=k::TokenBuf::with_chunk_cap($cb);
@@ -35,9 +27,9 @@ macro_rules! measure {
             black_box((&tok,&phi));
             chunks+=1;
             lits+=tok.lits_len;
-            commands+=count!($kind,tok)*4;
+            commands+=tok.cmds.len()*4;
             cap=cap.max(tok.lits.capacity()+4*tok.cmds.capacity());
-            peak=peak.max(tok.lits_len+8+4*count!($kind,tok));
+            peak=peak.max(tok.lits.len()+4*tok.cmds.len());
             let end=n+tok.out_len;
             if $mode!="build" {
                 let c=k::replay_tokens_k4(&tok,&prev,hist,&mut output[n..end]).unwrap();
@@ -76,7 +68,6 @@ fn main() {
     drop(gz);
     match arm.as_str() {
         "po" => measure!(
-            po,
             upigz_fresh_pay_once::pay_once_kernels,
             &input,
             end,
@@ -85,8 +76,7 @@ fn main() {
             mode,
             size
         ),
-        "index" => measure!(
-            index,
+        "cyclic" => measure!(
             fresh_next::pay_once_kernels,
             &input,
             end,
