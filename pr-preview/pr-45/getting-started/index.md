@@ -8,7 +8,7 @@ You need Rust 1.80 or later.
 RUSTFLAGS="-C target-cpu=native" cargo install upigz
 ```
 
-The flag builds for your own CPU. Without it the output is the same, but on x86-64 the decode is slower.
+The flag builds for your own CPU. Without it the output is the same, but on x86-64 the decode is slower. Until 0.1.0 is on crates.io, [build it from source](<#build-it-from-source>).
 
 ## Decode a file
 
@@ -18,7 +18,7 @@ upigz -p 8 -o file.json file.json.gz
 upigz -t file.json.gz
 ```
 
-The first uses every CPU, the second 8 threads. The third checks the file and writes nothing. upigz never changes or removes its input. It checks each member's CRC-32 and length, and exits with status 1 if the file is damaged, cut short or followed by something else. What it had already written by then stays written.
+The first uses every CPU, the second 8 threads. The third checks the file and writes nothing. upigz never changes or removes its input. It checks each member's CRC-32 and length, and exits with status 1 if the file is damaged, cut short or followed by something else. What it had already written by then stays written, except to a file named with `-o`: that is only there once it is complete.
 
 ## Use it from Rust
 
@@ -31,11 +31,11 @@ use upigz::{Decoder, Input};
 
 let bytes = upigz::decompress(&gz)?;
 
-let input = Input::open("latest-all.json.gz")?;
+let input = Input::open("big.json.gz")?;
 Decoder::new().threads(8).decode_to(&input, std::io::stdout())?;
 ```
 
-`decompress` returns the whole output. `decode_to` writes it as it goes, and holds a bounded number of chunks of it. The API is documented on [docs.rs](<https://docs.rs/upigz>).
+`decompress` returns the whole output. `decode_to` writes it as it goes, holding a few chunks of an ordinary file at a time. Neither limits the memory that a hostile file can take. The API is documented on [docs.rs](<https://docs.rs/upigz>).
 
 ## Not yet
 

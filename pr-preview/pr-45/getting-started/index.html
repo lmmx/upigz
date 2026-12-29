@@ -66,11 +66,11 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=cc9d0c2e8b00">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=9a4afa6c40eb">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=cc9d0c2e8b00">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=9a4afa6c40eb">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=cc9d0c2e8b00">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=9a4afa6c40eb">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -918,7 +918,7 @@
 <div class="language-sh highlight"><pre><span></span><code><span class="nv">RUSTFLAGS</span><span class="o">=</span><span class="s2">"-C target-cpu=native"</span><span class="w"> </span>cargo<span class="w"> </span>install<span class="w"> </span>upigz
 </code></pre></div>
 <p>The flag builds for your own CPU. Without it the output is the same, but on x86-64 the decode is
-slower.</p>
+slower. Until 0.1.0 is on crates.io, <a href="#build-it-from-source">build it from source</a>.</p>
 <h2 id="decode-a-file">Decode a file<a class="headerlink" href="#decode-a-file" title="Permanent link">&para;</a></h2>
 <div class="language-sh highlight"><pre><span></span><code>upigz<span class="w"> </span>file.json.gz<span class="w"> </span>&gt;<span class="w"> </span>file.json
 upigz<span class="w"> </span>-p<span class="w"> </span><span class="m">8</span><span class="w"> </span>-o<span class="w"> </span>file.json<span class="w"> </span>file.json.gz
@@ -927,7 +927,7 @@ upigz<span class="w"> </span>-t<span class="w"> </span>file.json.gz
 <p>The first uses every CPU, the second 8 threads. The third checks the file and writes nothing. upigz
 never changes or removes its input. It checks each member's CRC-32 and length, and exits with status
 1 if the file is damaged, cut short or followed by something else. What it had already written by
-then stays written.</p>
+then stays written, except to a file named with <code>-o</code>: that is only there once it is complete.</p>
 <h2 id="use-it-from-rust">Use it from Rust<a class="headerlink" href="#use-it-from-rust" title="Permanent link">&para;</a></h2>
 <div class="language-sh highlight"><pre><span></span><code>cargo<span class="w"> </span>add<span class="w"> </span>upigz
 </code></pre></div>
@@ -935,11 +935,11 @@ then stays written.</p>
 
 <span class="kd">let</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">upigz</span><span class="p">::</span><span class="n">decompress</span><span class="p">(</span><span class="o">&amp;</span><span class="n">gz</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
 
-<span class="kd">let</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Input</span><span class="p">::</span><span class="n">open</span><span class="p">(</span><span class="s">"latest-all.json.gz"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Input</span><span class="p">::</span><span class="n">open</span><span class="p">(</span><span class="s">"big.json.gz"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
 <span class="n">Decoder</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">threads</span><span class="p">(</span><span class="mi">8</span><span class="p">).</span><span class="n">decode_to</span><span class="p">(</span><span class="o">&amp;</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">io</span><span class="p">::</span><span class="n">stdout</span><span class="p">())</span><span class="o">?</span><span class="p">;</span>
 </code></pre></div>
-<p><code>decompress</code> returns the whole output. <code>decode_to</code> writes it as it goes, and holds a bounded number of
-chunks of it. The API is documented on <a href="https://docs.rs/upigz">docs.rs</a>.</p>
+<p><code>decompress</code> returns the whole output. <code>decode_to</code> writes it as it goes, holding a few chunks of an
+ordinary file at a time. Neither limits the memory that a hostile file can take. The API is documented on <a href="https://docs.rs/upigz">docs.rs</a>.</p>
 <h2 id="not-yet">Not yet<a class="headerlink" href="#not-yet" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A <code>Read</code> adapter: the compressed file is held in memory, whole.</li>
@@ -1092,7 +1092,7 @@ push.</p>
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=cc9d0c2e8b00"></script>
+        <script src="../assets/javascripts/bench.js?v=9a4afa6c40eb"></script>
       
     
   </body>
