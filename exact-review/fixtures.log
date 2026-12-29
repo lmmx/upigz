@@ -1,0 +1,57 @@
+rejected held identity HOLD. No physical release or dispatch.
+historical #34 clang log accepted by new gate D
+historical #34 clang log accepted by new gate J
+running synthetic suite test_receipt.py
+test_bad_data (__main__.Receipt.test_bad_data) ... ok
+test_gates (__main__.Receipt.test_gates) ... ok
+test_identity (__main__.Receipt.test_identity) ... ok
+test_layout (__main__.Receipt.test_layout) ... ok
+test_reordered_blocks_and_missing_sample (__main__.Receipt.test_reordered_blocks_and_missing_sample) ... ok
+test_threshold_equalities (__main__.Receipt.test_threshold_equalities) ... ok
+test_total_budget (__main__.Receipt.test_total_budget) ... ok
+test_wait_must_fit_alongside_work (__main__.Receipt.test_wait_must_fit_alongside_work) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 6.428s
+
+OK
+running synthetic suite test_wrapper.py
+test_complete_and_resealed_dry_receipt (__main__.Outer.test_complete_and_resealed_dry_receipt) ... ok
+test_exact_flags (__main__.Outer.test_exact_flags) ... ok
+test_held_and_stale_pin (__main__.Outer.test_held_and_stale_pin) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.383s
+
+OK
+synthetic neutral PASS
+synthetic j_alone PASS
+synthetic pooled LOSS
+synthetic stop STOP
+synthetic late_release LOSS
+synthetic late_beats_stop LOSS
+synthetic aa_first INVALID
+synthetic just_under_share 8 of 83 above two CPUs PASS
+synthetic over_share 9 of 83 above two CPUs INVALID
+A/A endpoints inclusive
+archive 20261229T120247Z cd16dba50bdf4a103f0267f3df36bd55d984ca715ac099e5d27afdda3edb9914 checksummed files 28
+manifest 5c3fd5a9996ec2f883224a3cc08ed2a9c8dd53d34cbbf4e9c12ba6948d1db57a
+replay exactly as documented, except disabling bytecode
+DRY ONLY. No qualification. INVALID (A/A): no decision's cells all pass
+rejected dry supplied as full receipt foreign plan or wrong run kind
+rejected exit-status.txt with stale checksums incomplete receipt or digest mismatch
+rejected exit-status.txt resealed incomplete or timed-out attempt
+rejected attempt.json with stale checksums incomplete receipt or digest mismatch
+rejected attempt.json resealed wrong source or run kind
+rejected machine.json with stale checksums incomplete receipt or digest mismatch
+rejected machine.json resealed regime changed
+rejected build-D.txt with stale checksums incomplete receipt or digest mismatch
+rejected build-D.txt resealed wrong D flags for child
+rejected run/complete.txt with stale checksums incomplete receipt or digest mismatch
+rejected run/complete.txt resealed missing completion or wrong waits
+rejected run/batches.jsonl with stale checksums incomplete receipt or digest mismatch
+rejected run/batches.jsonl resealed wrong batch sequence
+rejected report.md with stale checksums incomplete receipt or digest mismatch
+rejected report.md resealed score mismatch in report.md
+all changes confined to a temporary archive copy
+Held refusal, synthetic checks, dry replay and negative checks MATCH

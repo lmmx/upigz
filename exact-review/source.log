@@ -1,0 +1,17 @@
+unchanged from #34 bench/physical 42443bcf3829a4083f568ef738b59118c4387bd9
+unchanged from #34 bench/physical_w5 5b6f4b2c8d6a4cbfb4c4dc1cdf6d22e65450a91c
+unchanged from #34 bench/physical_m3a 9798674dafcc97f37e92db28e699ac501c2dfb95
+unchanged from #34 research/integration_candidate 8214dcd680ab678a146ca40c05cb01e6cdfd2cc3
+unchanged from #34 .cargo 1854a3f087a94d3d653b4b6e5c832e899b262079
+unchanged from #34 rust-toolchain.toml 2531363066597da03db142233145f41d1ce1d143
+unchanged from #34 research/m3a_repaired/src/stream.rs 8efad195a9050f1598fd98e424841d2a05280cc1
+unchanged from #34 research/m3a_repaired/src/tokens.rs 373908442d6df5f93f2153b3fb901667d55a1ff1
+unchanged from #34 research/m3a_repaired/src/tables.rs 9d2adbe784007a561dd14f2e27b5686e71350c30
+held proposal 2e34f3b698b51b689b2b57a8cd5640e6f633b26a selected d7a5afcce620a784a946c14179aed18adc0e7c2d crate 6eb2fae867d988a789d8b24e1c513c0de40215a6
+pinned materials 44 630b0a4659598b819eac603abcbb8711ca27a43e0caba0b060416e6a34de2654
+fresh plan 24a045b8fa617ed29214e54e62b193480bc19348dc56a5799e8e3f8216a3cf92 same panels as #34, same grid as draft
+panels 12 batches 83 rounds 1992 measured 11952 discarded 498 preflights 72 A/A 48 caps 3600 900
+fresh child tree 29b8613abd26b74f2d4b9dc2e04482084ff800bb
+#34 historical compiler flags D f43e7652b885fc2538a2151c4f48604e46f25e52a81d609ddb17b79260bdef08 clang 1.99.1-x86_64-unknown-linux-gnu
+#34 historical compiler flags J 3201f377feae7a42c44a1cde25e7ed6215218b63b979b7e5567ff7dec205c7b6 clang 1.99.1-x86_64-unknown-linux-gnu
+Source and plan MATCH

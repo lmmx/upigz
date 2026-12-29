@@ -1,0 +1,60 @@
+local validate manifest 10 files, 8640 timed, 72 preflights
+wd-256 4 api_ms cand/ctrl D,J,pooled,lo,hi 0.970523 0.983276 0.976879 0.950955 1.003510
+wd-256 4 incl cand/ctrl D,J,pooled,lo,hi 0.970413 0.982990 0.976681 0.951556 1.002470
+sensitivity same/ctrl wd-256 10 api_ms 1.002953 0.974476 1.032262
+wd-256 10 api_ms cand/ctrl D,J,pooled,lo,hi 0.971373 1.001429 0.986287 0.964427 1.008642
+sensitivity same/ctrl wd-256 10 incl 1.002490 0.974856 1.030907
+wd-256 10 incl cand/ctrl D,J,pooled,lo,hi 0.970592 1.002907 0.986617 0.964846 1.008880
+wd-256 20 api_ms cand/ctrl D,J,pooled,lo,hi 0.983023 0.989063 0.986038 0.964014 1.008565
+wd-256 20 incl cand/ctrl D,J,pooled,lo,hi 0.985654 0.991691 0.988668 0.967911 1.009870
+wd-64 4 api_ms cand/ctrl D,J,pooled,lo,hi 0.977406 0.969051 0.973219 0.947760 0.999363
+wd-64 4 incl cand/ctrl D,J,pooled,lo,hi 0.975953 0.972055 0.974002 0.949084 0.999574
+wd-64 10 api_ms cand/ctrl D,J,pooled,lo,hi 0.990043 0.975563 0.982776 0.957642 1.008571
+wd-64 10 incl cand/ctrl D,J,pooled,lo,hi 0.993451 0.984451 0.988941 0.965497 1.012954
+wd-64 20 api_ms cand/ctrl D,J,pooled,lo,hi 0.955070 0.972568 0.963779 0.941021 0.987088
+wd-64 20 incl cand/ctrl D,J,pooled,lo,hi 0.958366 0.971682 0.965001 0.942729 0.987799
+binary 10 api_ms cand/ctrl D,J,pooled,lo,hi 0.927251 0.909735 0.918451 0.885691 0.952424
+binary 10 incl cand/ctrl D,J,pooled,lo,hi 0.928765 0.913002 0.920850 0.888799 0.954057
+sensitivity same/ctrl binary 20 api_ms 0.893018 0.864748 0.922213
+binary 20 api_ms cand/ctrl D,J,pooled,lo,hi 0.878062 0.918812 0.898206 0.872334 0.924845
+sensitivity same/ctrl binary 20 incl 0.895237 0.866646 0.924770
+binary 20 incl cand/ctrl D,J,pooled,lo,hi 0.880999 0.922154 0.901341 0.875255 0.928205
+sensitivity same/ctrl heldout-docs 10 api_ms 0.850704 0.821568 0.880873
+heldout-docs 10 api_ms cand/ctrl D,J,pooled,lo,hi 0.862323 0.814007 0.837816 0.812054 0.864396
+sensitivity same/ctrl heldout-docs 10 incl 0.853948 0.825068 0.883839
+heldout-docs 10 incl cand/ctrl D,J,pooled,lo,hi 0.864360 0.817251 0.840475 0.814916 0.866836
+sensitivity same/ctrl heldout-docs 20 api_ms 0.865979 0.839718 0.893060
+heldout-docs 20 api_ms cand/ctrl D,J,pooled,lo,hi 0.862139 0.896575 0.879188 0.854760 0.904315
+sensitivity same/ctrl heldout-docs 20 incl 0.869770 0.843481 0.896878
+heldout-docs 20 incl cand/ctrl D,J,pooled,lo,hi 0.865126 0.899633 0.882211 0.858137 0.906961
+source 10 api_ms cand/ctrl D,J,pooled,lo,hi 0.643362 0.620407 0.631781 0.605831 0.658841
+source 10 incl cand/ctrl D,J,pooled,lo,hi 0.649874 0.624438 0.637029 0.610963 0.664208
+source 20 api_ms cand/ctrl D,J,pooled,lo,hi 0.610380 0.617603 0.613981 0.589417 0.639568
+source 20 incl cand/ctrl D,J,pooled,lo,hi 0.615562 0.619414 0.617485 0.592579 0.643437
+copy intervals within [0.95,1.05] 19 of 48
+full precision local followup cells []
+local extra manifest 8 files, 1536 timed, 32 preflights
+heldout-elf-l9 20 api_ms cand/base D,J,pooled,lo,hi 0.865052 0.931102 0.897470 0.859937 0.936640
+heldout-elf-l9 20 incl cand/base D,J,pooled,lo,hi 0.867625 0.933368 0.899896 0.862230 0.939208
+heldout-elf-l9 20 api_ms cand/ctrl D,J,pooled,lo,hi 0.895114 0.935571 0.915119 0.875794 0.956211
+heldout-elf-l9 20 incl cand/ctrl D,J,pooled,lo,hi 0.896231 0.940528 0.918112 0.878312 0.959716
+heldout-logs-l1 10 api_ms cand/base D,J,pooled,lo,hi 0.912582 0.941142 0.926752 0.888531 0.966617
+heldout-logs-l1 10 incl cand/base D,J,pooled,lo,hi 0.910730 0.942331 0.926396 0.888934 0.965436
+heldout-logs-l1 10 api_ms cand/ctrl D,J,pooled,lo,hi 0.875460 0.907419 0.891296 0.855329 0.928776
+heldout-logs-l1 10 incl cand/ctrl D,J,pooled,lo,hi 0.873321 0.904825 0.888933 0.853670 0.925654
+heldout-logs-l1 20 api_ms cand/base D,J,pooled,lo,hi 0.948038 0.949002 0.948520 0.902268 0.997142
+heldout-logs-l1 20 incl cand/base D,J,pooled,lo,hi 0.952493 0.949642 0.951066 0.904656 0.999858
+heldout-logs-l1 20 api_ms cand/ctrl D,J,pooled,lo,hi 0.956888 0.961998 0.959440 0.912408 1.008897
+heldout-logs-l1 20 incl cand/ctrl D,J,pooled,lo,hi 0.959693 0.963958 0.961823 0.915644 1.010331
+heldout-stored 20 api_ms cand/base D,J,pooled,lo,hi 0.511279 0.517899 0.514578 0.472237 0.560716
+heldout-stored 20 incl cand/base D,J,pooled,lo,hi 0.511290 0.517910 0.514589 0.472248 0.560727
+heldout-stored 20 api_ms cand/ctrl D,J,pooled,lo,hi 0.186287 0.180419 0.183330 0.167641 0.200487
+heldout-stored 20 incl cand/ctrl D,J,pooled,lo,hi 0.186294 0.180425 0.183336 0.167646 0.200493
+copy intervals within [0.95,1.05] 0 of 16
+local small manifest 8 files, 288 timed, 12 preflights
+small 4 api_ms cand/base D,J,pooled,lo,hi 1.023411 1.045895 1.034592 0.951969 1.124386
+small 4 incl cand/base D,J,pooled,lo,hi 1.023008 1.046978 1.034924 0.952970 1.123925
+small 20 api_ms cand/base D,J,pooled,lo,hi 1.025286 0.995514 1.010290 0.970768 1.051421
+small 20 incl cand/base D,J,pooled,lo,hi 1.026827 0.994209 1.010387 0.971048 1.051320
+copy intervals within [0.95,1.05] 0 of 8
+Local diagnostics MATCH. No workstation inference.

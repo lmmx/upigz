@@ -1,0 +1,41 @@
+archive 20261229T120247Z cd16dba50bdf4a103f0267f3df36bd55d984ca715ac099e5d27afdda3edb9914 checksummed files 28
+compiler 1.99.1-x86_64-unknown-linux-gnu linker default branches {'D': [5467, 676], 'J': [5467, 9]}
+builds {'D': 'ab28e71d5d8211216673699a9b644ba0713df3775481502e4d2a3ebcc80e89f7', 'J': 'd508dcc3e7e2ee985ed40d5535b121a889c229adebb3b388b893dc5579502ac8'}
+dry machine INTEL(R) XEON(R) PLATINUM 8573C quota 400000 100000 cpus [0, 1, 2, 3, 4]
+timeline {'first_batch': 136.02550876399982, 'affinity': [0, 1, 2, 3, 4], 'batch_ends': [156.96550977800052, 174.34910565000064, 197.75145361400064, 215.17627927300055], 'elapsed': 215.189293765, 'waited': 0.0, 'children': 324} report {'elapsed': 216.5689874690006}
+exact binary chunks 19 recoveries 0
+exact heldout-docs chunks 14 recoveries 3
+batch heldout-docs 0 wall 9.705577 mean outside 0.33692
+batch binary 0 wall 6.441517 mean outside 0.632304
+batch heldout-docs 1 wall 11.828025 mean outside 0.366841
+batch binary 1 wall 6.409277 mean outside 0.559189
+grid 12 exact + 24 discarded + 288 measured. All recorded outputs match.
+outside mean, fraction over two 0.44398046863934504 0.0
+dry binary api ab D 0.95962145 0.89889099 1.02445496
+dry binary api ab J 0.87139925 0.76260289 0.99571698
+dry binary api ab pooled 0.91444705 0.83672898 0.99938383
+dry binary api aa D 1.07976574 0.91766067 1.27050674
+dry binary api aa J 1.04978936 0.92705652 1.18877077
+dry binary api aa pooled 1.06467206 0.97467343 1.16298091
+dry binary drop_inc ab D 0.96700902 0.90028233 1.03868133
+dry binary drop_inc ab J 0.87148850 0.79840587 0.95126080
+dry binary drop_inc ab pooled 0.91800721 0.85762545 0.98264020
+dry binary drop_inc aa D 1.08342323 0.93286132 1.25828552
+dry binary drop_inc aa J 1.06007297 0.93796186 1.19808146
+dry binary drop_inc aa pooled 1.07168451 0.98903172 1.16124454
+dry heldout-docs api ab D 0.96427178 0.85676891 1.08526355
+dry heldout-docs api ab J 0.87957145 0.73169066 1.05734018
+dry heldout-docs api ab pooled 0.92094839 0.79823462 1.06252711
+dry heldout-docs api aa D 1.07832594 0.96960122 1.19924232
+dry heldout-docs api aa J 1.02479641 0.96092490 1.09291338
+dry heldout-docs api aa pooled 1.05122050 0.97973247 1.12792480
+dry heldout-docs drop_inc ab D 0.96341965 0.84768874 1.09495076
+dry heldout-docs drop_inc ab J 0.89205300 0.74251224 1.07171102
+dry heldout-docs drop_inc ab pooled 0.92704983 0.80254222 1.07087374
+dry heldout-docs drop_inc aa D 1.08113332 0.97093906 1.20383381
+dry heldout-docs drop_inc aa J 1.03327471 0.95315657 1.12012724
+dry heldout-docs drop_inc aa pooled 1.05693317 0.97553229 1.14512634
+matched scalar values 124 max absolute difference 3.5511593665660257e-12
+A/A intervals inside 0 of 8
+DRY ONLY. No qualification. INVALID (A/A): no decision's cells all pass
+Independent dry-only checks MATCH
