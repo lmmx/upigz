@@ -286,3 +286,14 @@ distance. The best of five 24-bit encodings with u32 escapes would save
 Eliding the upper byte on just those could save 7.4–7.5%. Try this
 variable-width arm and retain only if total work stays within 2% of N23
 and both target sizes use fewer faults without losing parity.
+
+### N25 — reject variable-width commands
+
+data/packed includes the exact patch against 579898a and 70 paired
+fresh processes per build. The wd-256/10T payload falls from 60,640,628
+to 56,148,461 bytes. Target excess falls about 4–5%. The wd8/192
+constructor rises from 6.194 to 6.676 Ir/B, full from 9.102 to 10.265.
+CPU also increases. Reject by the N24 total-work rule. Next reduce the
+initial capacity in high-expansion slots using the census envelope.
+Require lower median reservations without over 2% more target faults,
+1% more full work or 5% more CPU, and all byte checks.
