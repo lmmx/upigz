@@ -21,8 +21,8 @@ use upigz_w5_candidate::repairs::repaired_gzip::{
 };
 
 use crate::pay_once_kernels::{
-    replay_tokens_k4, resolve_phi_valid, valid_dynamic_header_any_bfinal, DirectSliceDecoder, Err,
-    ExactSliceOutcome, Pass1Worker, TargetAction, TokenBuf, OUT_MARGIN, TARGET_NONE, WINDOW,
+    replay_tokens_k4, valid_dynamic_header_any_bfinal, DirectSliceDecoder, Err, ExactSliceOutcome,
+    Pass1Worker, TargetAction, TokenBuf, OUT_MARGIN, TARGET_NONE, WINDOW,
 };
 
 /// Minimum required trailing padding past `data_len` (matches `upigz_w5_candidate::pad_input`).
@@ -947,7 +947,7 @@ struct PendingCommit {
     start_bp: u64,
     #[allow(dead_code)]
     stop_bp: u64,
-    done: Option<Result<(TokenBuf, Box<[u16; WINDOW]>), Err>>,
+    done: Option<Result<(TokenBuf, Box<Pass1Worker>), Err>>,
 }
 
 struct ReplayJob<'scope> {
@@ -981,7 +981,7 @@ struct FreshState<'scope> {
     tok_slots_created: usize,
     token_payload: usize,
     largest: usize,
-    free_phi_pool: Vec<Box<[u16; WINDOW]>>,
+    free_builder_pool: Vec<Box<Pass1Worker>>,
     free_win_pool: Vec<Box<[u8; WINDOW]>>,
     chunk_crcs: BTreeMap<u64, (u32, usize)>,
     spills: BTreeMap<u64, Vec<u8>>,
@@ -997,15 +997,15 @@ struct FreshState<'scope> {
 
 enum DrainAction {
     None,
-    ContinueFront(TokenBuf, Box<[u16; WINDOW]>, u64),
+    ContinueFront(TokenBuf, Box<Pass1Worker>, u64),
     ExtendPlan(usize, usize),
 }
 
 enum PipeItem<'scope> {
-    ContinueFront(TokenBuf, Box<[u16; WINDOW]>, u64),
+    ContinueFront(TokenBuf, Box<Pass1Worker>, u64),
     ExtendPlan(usize, usize),
     Replay(ReplayJob<'scope>),
-    StartP1(u64, u64, TokenBuf, Box<[u16; WINDOW]>),
+    StartP1(u64, u64, TokenBuf, Option<Box<Pass1Worker>>),
     Done,
 }
 
@@ -1096,7 +1096,7 @@ fn drain_commits<'scope>(st: &mut FreshState<'scope>) -> DrainAction {
             break;
         }
         let mut entry = st.commit_queue.pop_front().unwrap();
-        let (mut tok, phi) = match entry.done.take().unwrap() {
+        let (mut tok, builder) = match entry.done.take().unwrap() {
             Ok(v) => v,
             Err(e) => {
                 st.fatal = Some(e);
@@ -1108,12 +1108,12 @@ fn drain_commits<'scope>(st: &mut FreshState<'scope>) -> DrainAction {
             st.member_done_dispatch = true;
             st.member_end_bitpos = Some(end_bp);
             while let Some(mut later) = st.commit_queue.pop_front() {
-                if let Some(Ok((ltok, lphi))) = later.done.take() {
+                if let Some(Ok((ltok, lbuilder))) = later.done.take() {
                     st.free_tok_pool.push(ltok);
-                    st.free_phi_pool.push(lphi);
+                    st.free_builder_pool.push(lbuilder);
                 }
             }
-            st.free_phi_pool.push(phi);
+            st.free_builder_pool.push(builder);
             tok.finalize_cmds();
             st.token_payload += tok.lits.len() + 4 * tok.cmds.len();
             st.largest = st.largest.max(tok.out_len);
@@ -1142,9 +1142,9 @@ fn drain_commits<'scope>(st: &mut FreshState<'scope>) -> DrainAction {
         while let Some(next_q) = st.commit_queue.front() {
             if next_q.start_bp < end_bp {
                 let mut skipped = st.commit_queue.pop_front().unwrap();
-                if let Some(Ok((stok, sphi))) = skipped.done.take() {
+                if let Some(Ok((stok, sbuilder))) = skipped.done.take() {
                     st.free_tok_pool.push(stok);
-                    st.free_phi_pool.push(sphi);
+                    st.free_builder_pool.push(sbuilder);
                 }
                 st.fp_recoveries += 1;
             } else {
@@ -1170,7 +1170,7 @@ fn drain_commits<'scope>(st: &mut FreshState<'scope>) -> DrainAction {
                 .map(|c| c.saturating_add(1))
                 .unwrap_or(0)
                 .max(resume_byte.saturating_add(8));
-            entry.done = Some(Ok((tok, phi)));
+            entry.done = Some(Ok((tok, builder)));
             st.commit_queue.push_front(entry);
             st.extending_plan = true;
             return DrainAction::ExtendPlan(resume_byte, skip_cand_upto);
@@ -1182,10 +1182,10 @@ fn drain_commits<'scope>(st: &mut FreshState<'scope>) -> DrainAction {
                 .unwrap_or_else(|| vec![0u8; WINDOW].try_into().unwrap());
             // Resolve into a recycled buffer. Transfer the old history directly to replay.
             let hist = st.cur_hist;
-            let new_hist = resolve_phi_valid(&phi, &st.prev_win, hist, tok.out_len, &mut win);
+            let new_hist = builder.resolve_held(&st.prev_win, hist, &mut win);
             std::mem::swap(&mut st.prev_win, &mut win);
             st.cur_hist = new_hist;
-            st.free_phi_pool.push(phi);
+            st.free_builder_pool.push(builder);
             tok.finalize_cmds();
             st.token_payload += tok.lits.len() + 4 * tok.cmds.len();
             st.largest = st.largest.max(tok.out_len);
@@ -1205,7 +1205,7 @@ fn drain_commits<'scope>(st: &mut FreshState<'scope>) -> DrainAction {
             entry.done = None;
             st.commit_queue.push_front(entry);
             st.continuing_front = true;
-            return DrainAction::ContinueFront(tok, phi, next_bp);
+            return DrainAction::ContinueFront(tok, builder, next_bp);
         }
     }
     DrainAction::None
@@ -1351,7 +1351,7 @@ fn decode_one_member_pay_once(
             tok_slots_created: 0,
             token_payload: 0,
             largest: 0,
-            free_phi_pool: Vec::with_capacity(cap),
+            free_builder_pool: Vec::with_capacity(cap),
             free_win_pool: Vec::with_capacity(cap),
             chunk_crcs: BTreeMap::new(),
             spills: BTreeMap::new(),
@@ -1375,242 +1375,237 @@ fn decode_one_member_pay_once(
             next_target_bp.store(init_t, Ordering::Release);
         }
 
-        let worker_loop =
-            |shared: &Mutex<FreshState<'_>>, cv: &Condvar, p1_opt: &mut Option<Pass1Worker>| {
-                loop {
-                    let item = {
-                        let mut st = shared.lock().unwrap();
-                        loop {
-                            if st.fatal.is_some() {
-                                cv.notify_all();
-                                break PipeItem::Done;
-                            }
-                            if st.front_done {
-                                let q_before =
-                                    (st.next_seq, st.member_finished, st.fatal.is_some());
-                                let r_before = st.replay_queue.len();
-                                let f_before = st.free_tok_pool.len();
-                                match drain_commits(&mut st) {
-                                    DrainAction::ContinueFront(tok, phi, stop_bp) => {
-                                        if st.replay_queue.len() > r_before
-                                            || st.free_tok_pool.len() > f_before
-                                        {
-                                            cv.notify_all();
-                                        } else {
-                                            cv.notify_one();
-                                        }
-                                        break PipeItem::ContinueFront(tok, phi, stop_bp);
-                                    }
-                                    DrainAction::ExtendPlan(resume_byte, skip_cand_upto) => {
-                                        if st.replay_queue.len() > r_before
-                                            || st.free_tok_pool.len() > f_before
-                                        {
-                                            cv.notify_all();
-                                        }
-                                        break PipeItem::ExtendPlan(resume_byte, skip_cand_upto);
-                                    }
-                                    DrainAction::None => {}
-                                }
-                                if st.fatal.is_some() {
-                                    cv.notify_all();
-                                    break PipeItem::Done;
-                                }
-                                let pushed_or_freed = st.replay_queue.len() > r_before
-                                    || st.free_tok_pool.len() > f_before;
-                                if q_before != (st.next_seq, st.member_finished, st.fatal.is_some())
-                                    || pushed_or_freed
-                                {
-                                    if st.member_finished
-                                        || st.replay_queue.len() + st.free_tok_pool.len() > 1
+        let worker_loop = |shared: &Mutex<FreshState<'_>>, cv: &Condvar| {
+            loop {
+                let item = {
+                    let mut st = shared.lock().unwrap();
+                    loop {
+                        if st.fatal.is_some() {
+                            cv.notify_all();
+                            break PipeItem::Done;
+                        }
+                        if st.front_done {
+                            let q_before = (st.next_seq, st.member_finished, st.fatal.is_some());
+                            let r_before = st.replay_queue.len();
+                            let f_before = st.free_tok_pool.len();
+                            match drain_commits(&mut st) {
+                                DrainAction::ContinueFront(tok, builder, stop_bp) => {
+                                    if st.replay_queue.len() > r_before
+                                        || st.free_tok_pool.len() > f_before
                                     {
                                         cv.notify_all();
                                     } else {
                                         cv.notify_one();
                                     }
+                                    break PipeItem::ContinueFront(tok, builder, stop_bp);
                                 }
-                            }
-                            if let Some(rjob) = st.replay_queue.pop_front() {
-                                st.in_flight_replay += 1;
-                                if !st.replay_queue.is_empty() {
-                                    cv.notify_one();
-                                }
-                                break PipeItem::Replay(rjob);
-                            }
-                            if st.finder_done && !st.member_done_dispatch {
-                                let n_cur = st.starts.len() - 1;
-                                if st.next_p1_idx < n_cur {
-                                    let tok_opt = st.free_tok_pool.pop().or_else(|| {
-                                        if st.tok_slots_created < cap {
-                                            st.tok_slots_created += 1;
-                                            Some(TokenBuf::with_chunk_cap(eff_cb))
-                                        } else {
-                                            None
-                                        }
-                                    });
-                                    if let Some(tok) = tok_opt {
-                                        let phi = st.free_phi_pool.pop().unwrap_or_else(|| {
-                                            vec![0u16; WINDOW].try_into().unwrap()
-                                        });
-                                        let idx = st.next_p1_idx;
-                                        st.next_p1_idx += 1;
-                                        let start_bp = st.starts[idx];
-                                        let stop_bp = chunk_stop_bp(
-                                            &st.starts,
-                                            idx,
-                                            st.provisional_body_end,
-                                            st.bounded_by_candidate,
-                                        );
-                                        if st.next_p1_idx >= n_cur {
-                                            st.member_done_dispatch = true;
-                                        }
-                                        st.in_flight_p1 += 1;
-                                        st.commit_queue.push_back(PendingCommit {
-                                            start_bp,
-                                            stop_bp,
-                                            done: None,
-                                        });
-                                        if !st.member_done_dispatch
-                                            && (!st.free_tok_pool.is_empty()
-                                                || st.tok_slots_created < cap)
-                                        {
-                                            cv.notify_one();
-                                        }
-                                        break PipeItem::StartP1(start_bp, stop_bp, tok, phi);
+                                DrainAction::ExtendPlan(resume_byte, skip_cand_upto) => {
+                                    if st.replay_queue.len() > r_before
+                                        || st.free_tok_pool.len() > f_before
+                                    {
+                                        cv.notify_all();
                                     }
+                                    break PipeItem::ExtendPlan(resume_byte, skip_cand_upto);
                                 }
+                                DrainAction::None => {}
                             }
-                            if all_done(&st) {
+                            if st.fatal.is_some() {
                                 cv.notify_all();
                                 break PipeItem::Done;
                             }
-                            st = cv.wait(st).unwrap();
-                        }
-                    };
-
-                    match item {
-                        PipeItem::Done => break,
-                        PipeItem::ExtendPlan(resume_byte, skip_cand_upto) => {
-                            let next_plan = find_chunks_repaired_after(
-                                raw,
-                                resume_byte,
-                                skip_cand_upto,
-                                data_len,
-                                eff_cb,
-                                1,
-                                fcfg,
-                            );
-                            let mut st = shared.lock().unwrap();
-                            if st.fatal.is_none() {
-                                let st_ref = &mut *st;
-                                let added = append_chunk_plan(
-                                    &mut st_ref.starts,
-                                    &mut st_ref.provisional_body_end,
-                                    &mut st_ref.bounded_by_candidate,
-                                    &mut st_ref.next_header_candidate,
-                                    next_plan,
-                                );
-                                st.chunks_found += added;
-                                let n = st.starts.len() - 1;
-                                if !st.member_finished && st.next_p1_idx < n {
-                                    st.member_done_dispatch = false;
-                                }
-                            }
-                            st.extending_plan = false;
-                            cv.notify_all();
-                        }
-                        PipeItem::ContinueFront(mut tok, mut phi, stop_bp) => {
-                            let p1 = p1_opt.get_or_insert_with(Pass1Worker::new);
-                            let prev_bp = tok.end_bitpos;
-                            let r = p1.run_continue(padded, body_end, stop_bp, &mut tok, &mut phi);
-                            let mut st = shared.lock().unwrap();
-                            st.continuing_front = false;
-                            match r {
-                                Ok(()) => {
-                                    if !tok.finished && tok.end_bitpos <= prev_bp {
-                                        st.fatal = Some("chunk chaining made no progress");
-                                        st.free_tok_pool.push(tok);
-                                        st.free_phi_pool.push(phi);
-                                    } else if let Some(front) = st.commit_queue.front_mut() {
-                                        front.done = Some(Ok((tok, phi)));
-                                    } else {
-                                        st.free_tok_pool.push(tok);
-                                        st.free_phi_pool.push(phi);
-                                    }
-                                }
-                                Err(e) => {
-                                    st.fatal = Some(e);
-                                    st.free_tok_pool.push(tok);
-                                    st.free_phi_pool.push(phi);
-                                }
-                            }
-                            cv.notify_all();
-                        }
-                        PipeItem::Replay(mut rjob) => {
-                            let out_len = rjob.tok.out_len;
-                            let res = match &mut rjob.dest {
-                                ReplayDest::Direct(slice) => {
-                                    replay_tokens_k4(&rjob.tok, &rjob.window, rjob.hist_len, slice)
-                                }
-                                ReplayDest::Spill(vec) => {
-                                    replay_tokens_k4(&rjob.tok, &rjob.window, rjob.hist_len, vec)
-                                }
-                            };
-                            let mut st = shared.lock().unwrap();
-                            st.in_flight_replay -= 1;
-                            st.free_tok_pool.push(rjob.tok);
-                            st.free_win_pool.push(rjob.window);
-                            match res {
-                                Ok(crc) => {
-                                    st.chunk_crcs.insert(rjob.seq, (crc, out_len));
-                                    if let ReplayDest::Spill(vec) = rjob.dest {
-                                        if !vec.is_empty() {
-                                            st.spills.insert(rjob.seq, vec);
-                                        }
-                                    }
-                                }
-                                Err(e) => {
-                                    st.fatal = Some(e);
-                                }
-                            }
-                            if all_done(&st) || st.fatal.is_some() {
-                                cv.notify_all();
-                            } else {
-                                cv.notify_one();
-                            }
-                        }
-                        PipeItem::StartP1(start_bp, stop_bp, mut tok, mut phi) => {
-                            let p1 = p1_opt.get_or_insert_with(Pass1Worker::new);
-                            let r = p1
-                                .run_start(padded, body_end, start_bp, stop_bp, &mut tok, &mut phi);
-                            let mut st = shared.lock().unwrap();
-                            st.in_flight_p1 -= 1;
-                            if let Some(entry) = st
-                                .commit_queue
-                                .iter_mut()
-                                .find(|e| e.start_bp == start_bp && e.done.is_none())
+                            let pushed_or_freed = st.replay_queue.len() > r_before
+                                || st.free_tok_pool.len() > f_before;
+                            if q_before != (st.next_seq, st.member_finished, st.fatal.is_some())
+                                || pushed_or_freed
                             {
-                                match r {
-                                    Ok(()) => entry.done = Some(Ok((tok, phi))),
-                                    Err(e) => {
-                                        entry.done = Some(Err(e));
-                                        st.free_tok_pool.push(tok);
-                                        st.free_phi_pool.push(phi);
-                                    }
+                                if st.member_finished
+                                    || st.replay_queue.len() + st.free_tok_pool.len() > 1
+                                {
+                                    cv.notify_all();
+                                } else {
+                                    cv.notify_one();
                                 }
-                            } else {
-                                // Speculative chunk was already cancelled by Direct-Front or BFINAL.
-                                st.free_tok_pool.push(tok);
-                                st.free_phi_pool.push(phi);
                             }
-                            if st.front_done || all_done(&st) {
-                                cv.notify_all();
-                            } else {
+                        }
+                        if let Some(rjob) = st.replay_queue.pop_front() {
+                            st.in_flight_replay += 1;
+                            if !st.replay_queue.is_empty() {
                                 cv.notify_one();
                             }
+                            break PipeItem::Replay(rjob);
+                        }
+                        if st.finder_done && !st.member_done_dispatch {
+                            let n_cur = st.starts.len() - 1;
+                            if st.next_p1_idx < n_cur {
+                                let tok_opt = st.free_tok_pool.pop().or_else(|| {
+                                    if st.tok_slots_created < cap {
+                                        st.tok_slots_created += 1;
+                                        Some(TokenBuf::with_chunk_cap(eff_cb))
+                                    } else {
+                                        None
+                                    }
+                                });
+                                if let Some(tok) = tok_opt {
+                                    let builder = st.free_builder_pool.pop();
+                                    let idx = st.next_p1_idx;
+                                    st.next_p1_idx += 1;
+                                    let start_bp = st.starts[idx];
+                                    let stop_bp = chunk_stop_bp(
+                                        &st.starts,
+                                        idx,
+                                        st.provisional_body_end,
+                                        st.bounded_by_candidate,
+                                    );
+                                    if st.next_p1_idx >= n_cur {
+                                        st.member_done_dispatch = true;
+                                    }
+                                    st.in_flight_p1 += 1;
+                                    st.commit_queue.push_back(PendingCommit {
+                                        start_bp,
+                                        stop_bp,
+                                        done: None,
+                                    });
+                                    if !st.member_done_dispatch
+                                        && (!st.free_tok_pool.is_empty()
+                                            || st.tok_slots_created < cap)
+                                    {
+                                        cv.notify_one();
+                                    }
+                                    break PipeItem::StartP1(start_bp, stop_bp, tok, builder);
+                                }
+                            }
+                        }
+                        if all_done(&st) {
+                            cv.notify_all();
+                            break PipeItem::Done;
+                        }
+                        st = cv.wait(st).unwrap();
+                    }
+                };
+
+                match item {
+                    PipeItem::Done => break,
+                    PipeItem::ExtendPlan(resume_byte, skip_cand_upto) => {
+                        let next_plan = find_chunks_repaired_after(
+                            raw,
+                            resume_byte,
+                            skip_cand_upto,
+                            data_len,
+                            eff_cb,
+                            1,
+                            fcfg,
+                        );
+                        let mut st = shared.lock().unwrap();
+                        if st.fatal.is_none() {
+                            let st_ref = &mut *st;
+                            let added = append_chunk_plan(
+                                &mut st_ref.starts,
+                                &mut st_ref.provisional_body_end,
+                                &mut st_ref.bounded_by_candidate,
+                                &mut st_ref.next_header_candidate,
+                                next_plan,
+                            );
+                            st.chunks_found += added;
+                            let n = st.starts.len() - 1;
+                            if !st.member_finished && st.next_p1_idx < n {
+                                st.member_done_dispatch = false;
+                            }
+                        }
+                        st.extending_plan = false;
+                        cv.notify_all();
+                    }
+                    PipeItem::ContinueFront(mut tok, mut builder, stop_bp) => {
+                        let prev_bp = tok.end_bitpos;
+                        let r = builder.resume_held(padded, body_end, stop_bp, &mut tok);
+                        let mut st = shared.lock().unwrap();
+                        st.continuing_front = false;
+                        match r {
+                            Ok(()) => {
+                                if !tok.finished && tok.end_bitpos <= prev_bp {
+                                    st.fatal = Some("chunk chaining made no progress");
+                                    st.free_tok_pool.push(tok);
+                                    st.free_builder_pool.push(builder);
+                                } else if let Some(front) = st.commit_queue.front_mut() {
+                                    front.done = Some(Ok((tok, builder)));
+                                } else {
+                                    st.free_tok_pool.push(tok);
+                                    st.free_builder_pool.push(builder);
+                                }
+                            }
+                            Err(e) => {
+                                st.fatal = Some(e);
+                                st.free_tok_pool.push(tok);
+                                st.free_builder_pool.push(builder);
+                            }
+                        }
+                        cv.notify_all();
+                    }
+                    PipeItem::Replay(mut rjob) => {
+                        let out_len = rjob.tok.out_len;
+                        let res = match &mut rjob.dest {
+                            ReplayDest::Direct(slice) => {
+                                replay_tokens_k4(&rjob.tok, &rjob.window, rjob.hist_len, slice)
+                            }
+                            ReplayDest::Spill(vec) => {
+                                replay_tokens_k4(&rjob.tok, &rjob.window, rjob.hist_len, vec)
+                            }
+                        };
+                        let mut st = shared.lock().unwrap();
+                        st.in_flight_replay -= 1;
+                        st.free_tok_pool.push(rjob.tok);
+                        st.free_win_pool.push(rjob.window);
+                        match res {
+                            Ok(crc) => {
+                                st.chunk_crcs.insert(rjob.seq, (crc, out_len));
+                                if let ReplayDest::Spill(vec) = rjob.dest {
+                                    if !vec.is_empty() {
+                                        st.spills.insert(rjob.seq, vec);
+                                    }
+                                }
+                            }
+                            Err(e) => {
+                                st.fatal = Some(e);
+                            }
+                        }
+                        if all_done(&st) || st.fatal.is_some() {
+                            cv.notify_all();
+                        } else {
+                            cv.notify_one();
+                        }
+                    }
+                    PipeItem::StartP1(start_bp, stop_bp, mut tok, available) => {
+                        // New slots are allocated outside the coordinator lock.
+                        let mut builder = available.unwrap_or_default();
+                        let r = builder.start_held(padded, body_end, start_bp, stop_bp, &mut tok);
+                        let mut st = shared.lock().unwrap();
+                        st.in_flight_p1 -= 1;
+                        if let Some(entry) = st
+                            .commit_queue
+                            .iter_mut()
+                            .find(|e| e.start_bp == start_bp && e.done.is_none())
+                        {
+                            match r {
+                                Ok(()) => entry.done = Some(Ok((tok, builder))),
+                                Err(e) => {
+                                    entry.done = Some(Err(e));
+                                    st.free_tok_pool.push(tok);
+                                    st.free_builder_pool.push(builder);
+                                }
+                            }
+                        } else {
+                            // Speculative chunk was already cancelled by Direct-Front or BFINAL.
+                            st.free_tok_pool.push(tok);
+                            st.free_builder_pool.push(builder);
+                        }
+                        if st.front_done || all_done(&st) {
+                            cv.notify_all();
+                        } else {
+                            cv.notify_one();
                         }
                     }
                 }
-            };
+            }
+        };
 
         let mut front_direct_bytes_out = 0usize;
         std::thread::scope(|sc| {
@@ -1678,8 +1673,8 @@ fn decode_one_member_pay_once(
                         }
                     }
                     // Phase C: Unified Pass 1 / ContinueFront / ExtendPlan / Replay loop.
-                    let mut p1_opt: Option<Pass1Worker> = None;
-                    worker_loop(shared_ref, cv_ref, &mut p1_opt);
+
+                    worker_loop(shared_ref, cv_ref);
                 });
             }
 
@@ -1707,9 +1702,9 @@ fn decode_one_member_pay_once(
                         while let Some(front_q) = st.commit_queue.front() {
                             if front_q.start_bp < bp {
                                 let mut skipped = st.commit_queue.pop_front().unwrap();
-                                if let Some(Ok((stok, sphi))) = skipped.done.take() {
+                                if let Some(Ok((stok, sbuilder))) = skipped.done.take() {
                                     st.free_tok_pool.push(stok);
-                                    st.free_phi_pool.push(sphi);
+                                    st.free_builder_pool.push(sbuilder);
                                 }
                                 st.fp_recoveries += 1;
                             } else {
@@ -1822,9 +1817,9 @@ fn decode_one_member_pay_once(
                         st.next_seq = 1;
                         st.chunks_kept = 1;
                         while let Some(mut later) = st.commit_queue.pop_front() {
-                            if let Some(Ok((ltok, lphi))) = later.done.take() {
+                            if let Some(Ok((ltok, lbuilder))) = later.done.take() {
                                 st.free_tok_pool.push(ltok);
-                                st.free_phi_pool.push(lphi);
+                                st.free_builder_pool.push(lbuilder);
                             }
                         }
                         cv.notify_all();
@@ -1850,9 +1845,9 @@ fn decode_one_member_pay_once(
                             while let Some(front_q) = st.commit_queue.front() {
                                 if front_q.start_bp < fres.end_bp {
                                     let mut skipped = st.commit_queue.pop_front().unwrap();
-                                    if let Some(Ok((stok, sphi))) = skipped.done.take() {
+                                    if let Some(Ok((stok, sbuilder))) = skipped.done.take() {
                                         st.free_tok_pool.push(stok);
-                                        st.free_phi_pool.push(sphi);
+                                        st.free_builder_pool.push(sbuilder);
                                     }
                                     st.fp_recoveries += 1;
                                 } else {
@@ -1867,8 +1862,8 @@ fn decode_one_member_pay_once(
                             st.front_done = true;
                             cv.notify_all();
                         }
-                        let mut p1_opt: Option<Pass1Worker> = None;
-                        worker_loop(&shared, &cv, &mut p1_opt);
+
+                        worker_loop(&shared, &cv);
                     }
                 }
             }

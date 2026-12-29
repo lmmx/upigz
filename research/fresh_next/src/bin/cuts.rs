@@ -7,12 +7,41 @@ use upigz_w5_candidate::{
     repairs::repaired_gzip::{parse_header_bounded, verify_trailer_bounded},
 };
 
+macro_rules! stage {
+    (owned, $w:ident, $phi:ident, $input:expr, $end:expr, $bp:ident,$stop:ident,$tok:ident) => {{
+        $w.start_held($input, $end, $bp, $stop, &mut $tok).unwrap();
+        black_box(&$w.ring);
+    }};
+    (copied, $w:ident, $phi:ident, $input:expr, $end:expr, $bp:ident,$stop:ident,$tok:ident) => {{
+        $w.run_start($input, $end, $bp, $stop, &mut $tok, &mut $phi)
+            .unwrap();
+    }};
+}
+
+macro_rules! resolve {
+    (owned,$k:ident,$w:ident,$phi:ident,$prev:ident,$hist:ident,$tok:ident,$next:ident) => {
+        $w.resolve_held(&$prev, $hist, &mut $next)
+    };
+    (copied,$k:ident,$w:ident,$phi:ident,$prev:ident,$hist:ident,$tok:ident,$next:ident) => {
+        $k::resolve_phi_valid(&$phi, &$prev, $hist, $tok.out_len, &mut $next)
+    };
+}
+
+macro_rules! temporary {
+    (owned,$k:ident) => {
+        ()
+    };
+    (copied,$k:ident) => {
+        Box::new([0u16; $k::WINDOW])
+    };
+}
+
 macro_rules! measure {
-    ($module:path, $input:expr, $end:expr, $body:expr, $cb:expr, $mode:expr, $size:expr) => {{
+    ($variant:ident, $module:path, $input:expr, $end:expr, $body:expr, $cb:expr, $mode:expr, $size:expr) => {{
         use $module as k;
         let mut worker=k::Pass1Worker::new();
         let mut tok=k::TokenBuf::with_chunk_cap($cb);
-        let mut phi=Box::new([0u16;k::WINDOW]);
+        #[allow(unused_mut)] let mut phi=temporary!($variant,k);
         let mut prev=Box::new([0u8;k::WINDOW]);
         let mut next=prev.clone();
         let mut bp=($body*8) as u64;
@@ -22,7 +51,7 @@ macro_rules! measure {
         let (mut n,mut lits,mut commands,mut chunks,mut peak,mut cap)=(0,0,0,0,0,0);
         loop {
             let stop=bp+($cb*8) as u64;
-            worker.run_start($input,$end,bp,stop,&mut tok,&mut phi).unwrap();
+            stage!($variant,worker,phi,$input,$end,bp,stop,tok);
             tok.finalize_cmds();
             black_box((&tok,&phi));
             chunks+=1;
@@ -34,7 +63,7 @@ macro_rules! measure {
             if $mode!="build" {
                 let c=k::replay_tokens_k4(&tok,&prev,hist,&mut output[n..end]).unwrap();
                 crc.combine(&crc32fast::Hasher::new_with_initial_len(c,tok.out_len as u64));
-                hist=k::resolve_phi_valid(&phi,&prev,hist,tok.out_len,&mut next);
+                hist=resolve!($variant,k,worker,phi,prev,hist,tok,next);
                 std::mem::swap(&mut prev,&mut next);
                 if $mode!="full" {assert_eq!(&prev[k::WINDOW-hist..],&output[end-hist..end]);}
             }
@@ -68,6 +97,7 @@ fn main() {
     drop(gz);
     match arm.as_str() {
         "po" => measure!(
+            copied,
             upigz_fresh_pay_once::pay_once_kernels,
             &input,
             end,
@@ -77,6 +107,7 @@ fn main() {
             size
         ),
         "next" => measure!(
+            owned,
             fresh_next::pay_once_kernels,
             &input,
             end,

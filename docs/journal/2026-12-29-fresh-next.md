@@ -247,3 +247,19 @@ decoder errors (86 CRC, 86 size, 84 input overruns). No byte, length or
 member-count mismatches. Exercise fake members in stored blocks, FHCRC,
 XLEN up to 65,535, Z_BLOCK and flush transitions, long headers and six
 chunk sizes. Keep the inherited strict zlib dynamic-header policy.
+
+### N22 — transfer the symbolic history too
+
+Instead of flattening each 64 KiB symbolic suffix, keep its builder with
+the pending chunk. Resolve at commit in at most two slices and recycle
+the builder before replay. Continue in the same ring even after a thread
+change. This removes the saved phi allocation and two continuation
+copies. data/held records 18 deterministic cuts and 70 matched fresh
+pairs, with the N16 binary separately pinned and ordered first exactly
+half the time. All 18 cuts use fewer instructions and writes, with small
+increases in simulated conditional misses. wd8/192 full 9.126 Ir/B
+and 0.862 Dw/B. Excess faults on wd-256 drop from 1,573/2,806 to
+1,412/2,500 and wd-64 from 1,553/2,615 to 1,396/2,449. CPU mixed
+within 4% on these four. Binary 20T used more slots and faults in this
+sample. Keep for the target. Try a concrete-history fast path next.
+N16 plan and evidence remain pinned pending another full review.

@@ -636,9 +636,9 @@ impl Pass1Worker {
         tok: &mut TokenBuf,
         phi: &mut [u16; WINDOW],
     ) -> Result<(), Err> {
-        tok.clear();
-        self.ring.reset();
-        self.run_inner(inp, data_end, bitpos, stop_bitpos, tok, phi)
+        self.start_held(inp, data_end, bitpos, stop_bitpos, tok)?;
+        self.ring.finish(phi);
+        Ok(())
     }
 
     /// Continue a chunk past a false-positive boundary (`phi` holds the chunk's end window).
@@ -650,9 +650,53 @@ impl Pass1Worker {
         tok: &mut TokenBuf,
         phi: &mut [u16; WINDOW],
     ) -> Result<(), Err> {
-        let bp = tok.end_bitpos;
         self.ring.restore_from_phi(phi, tok.out_len);
-        self.run_inner(inp, data_end, bp, stop_bitpos, tok, phi)
+        self.resume_held(inp, data_end, stop_bitpos, tok)?;
+        self.ring.finish(phi);
+        Ok(())
+    }
+
+    /// Keep the live history with the in-flight token slot up to commit.
+    pub fn start_held(
+        &mut self,
+        inp: &[u8],
+        end: usize,
+        bp: u64,
+        stop: u64,
+        tok: &mut TokenBuf,
+    ) -> Result<(), Err> {
+        tok.clear();
+        self.ring.reset();
+        self.run_inner(inp, end, bp, stop, tok)
+    }
+
+    /// Continue with exactly the same state, even on a different thread.
+    pub fn resume_held(
+        &mut self,
+        inp: &[u8],
+        end: usize,
+        stop: u64,
+        tok: &mut TokenBuf,
+    ) -> Result<(), Err> {
+        self.run_inner(inp, end, tok.end_bitpos, stop, tok)
+    }
+
+    /// Resolve the live trailing window from at most two contiguous slices.
+    /// Before the first fold the initialized symbolic prefix is on the same
+    /// lap. After a fold the older part ends at RING_REWIND_AT. An overshoot
+    /// is still contiguous in the initialized margin until the next fold.
+    pub fn resolve_held(&self, prev: &[u8; WINDOW], hist: usize, out: &mut [u8; WINDOW]) -> usize {
+        let size = hist.saturating_add(self.ring.total_out).min(WINDOW);
+        let end = self.ring.o;
+        let n = end.min(size);
+        let before = size - n;
+        let buf = self.ring.buf.as_slice();
+        let (older, newer) = out[WINDOW - size..].split_at_mut(before);
+        if before > 0 {
+            resolve_part(&buf[RING_REWIND_AT - before..RING_REWIND_AT], prev, older);
+        }
+        resolve_part(&buf[end - n..end], prev, newer);
+        size
     }
 
     fn read_stored<'a>(&self, b: &mut Bits<'a>) -> Result<&'a [u8], Err> {
@@ -685,7 +729,6 @@ impl Pass1Worker {
         bitpos: u64,
         stop_bitpos: u64,
         tok: &mut TokenBuf,
-        phi: &mut [u16; WINDOW],
     ) -> Result<(), Err> {
         let mut b = Bits::from_bitpos(inp, data_end, bitpos)?;
         let mut lit_run: u32 = tok.pending_lit_run;
@@ -694,7 +737,6 @@ impl Pass1Worker {
             if bp >= stop_bitpos {
                 tok.pending_lit_run = lit_run;
                 tok.out_len = self.ring.total_out;
-                self.ring.finish(phi);
                 tok.end_bitpos = bp;
                 tok.finished = false;
                 return Ok(());
@@ -719,7 +761,6 @@ impl Pass1Worker {
                 b.align();
                 tok.pending_lit_run = lit_run;
                 tok.out_len = self.ring.total_out;
-                self.ring.finish(phi);
                 tok.end_bitpos = b.bit_pos();
                 tok.finished = true;
                 return Ok(());
@@ -1024,6 +1065,18 @@ impl Pass1Worker {
         b.bb = bb;
         b.bc = bc;
         Ok((lits.len() - start) as u32)
+    }
+}
+
+#[inline(never)]
+fn resolve_part(src: &[u16], prev: &[u8; WINDOW], out: &mut [u8]) {
+    assert_eq!(src.len(), out.len());
+    for (dest, &v) in out.iter_mut().zip(src) {
+        *dest = if v & SYM_BASE == 0 {
+            v as u8
+        } else {
+            prev[(v & 0x7fff) as usize]
+        };
     }
 }
 
