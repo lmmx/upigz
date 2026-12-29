@@ -69,6 +69,8 @@ pub enum SfTokPolicy {
     Probe384kInFlight1W1,
     Probe384kInFlight1Late,
     Probe384kSelPrio,
+    Probe384kEvenHalfLate,
+    Probe384kSelLate,
 }
 
 impl SfTokPolicy {
@@ -94,6 +96,8 @@ impl SfTokPolicy {
                 | SfTokPolicy::Probe384kInFlight1W1
                 | SfTokPolicy::Probe384kInFlight1Late
                 | SfTokPolicy::Probe384kSelPrio
+                | SfTokPolicy::Probe384kEvenHalfLate
+                | SfTokPolicy::Probe384kSelLate
         )
     }
 
@@ -114,7 +118,9 @@ impl SfTokPolicy {
             | SfTokPolicy::Probe384kInFlight1
             | SfTokPolicy::Probe384kInFlight1W1
             | SfTokPolicy::Probe384kInFlight1Late
-            | SfTokPolicy::Probe384kSelPrio => Some(384 * 1024),
+            | SfTokPolicy::Probe384kSelPrio
+            | SfTokPolicy::Probe384kEvenHalfLate
+            | SfTokPolicy::Probe384kSelLate => Some(384 * 1024),
             _ => None,
         }
     }
@@ -124,7 +130,9 @@ impl SfTokPolicy {
         match self {
             SfTokPolicy::Probe384kAllBtLate => 1,
             SfTokPolicy::Probe384kAllS1Late => 2,
-            SfTokPolicy::Probe384kInFlight1Late => 3,
+            SfTokPolicy::Probe384kInFlight1Late
+            | SfTokPolicy::Probe384kEvenHalfLate
+            | SfTokPolicy::Probe384kSelLate => 3,
             _ => 0,
         }
     }
@@ -724,7 +732,8 @@ pub fn should_use_ringfree_ex(
         | SfTokPolicy::SelectiveSlab
         | SfTokPolicy::Probe384kSelective
         | SfTokPolicy::S1InlineSelective
-        | SfTokPolicy::Probe384kSelPrio => {
+        | SfTokPolicy::Probe384kSelPrio
+        | SfTokPolicy::Probe384kSelLate => {
             if is_last_unbounded {
                 return true;
             }
@@ -735,7 +744,9 @@ pub fn should_use_ringfree_ex(
             idx < drain_start && (idx % threads == 0)
         }
         SfTokPolicy::Probe384kHalf => is_last_unbounded || (idx % 2 == 1),
-        SfTokPolicy::Probe384kEvenHalf => is_last_unbounded || (idx >= 2 && idx % 2 == 0),
+        SfTokPolicy::Probe384kEvenHalf | SfTokPolicy::Probe384kEvenHalfLate => {
+            is_last_unbounded || (idx >= 2 && idx % 2 == 0)
+        }
         SfTokPolicy::Probe384kTwoThirds => is_last_unbounded || (idx % 3 != 0),
         SfTokPolicy::Probe384kInFlight1 | SfTokPolicy::Probe384kInFlight1Late => {
             if is_last_unbounded {
@@ -2976,5 +2987,21 @@ mod sftok_pipe_tests {
         // InFlight1W1 allows idx=1 when in_flight_rf==0.
         assert!(should_use_ringfree_ex(SfTokPolicy::Probe384kInFlight1W1, 1, 12, 4, false, 0));
         assert!(!should_use_ringfree_ex(SfTokPolicy::Probe384kInFlight1W1, 1, 12, 4, false, 1));
+
+        // Iter3 compositions: ehalf_late and sel_late match base selectors with handoff_prio=true and late_mode=3.
+        assert!(SfTokPolicy::Probe384kEvenHalfLate.handoff_prio());
+        assert_eq!(SfTokPolicy::Probe384kEvenHalfLate.late_mode(), 3);
+        assert!(SfTokPolicy::Probe384kSelLate.handoff_prio());
+        assert_eq!(SfTokPolicy::Probe384kSelLate.late_mode(), 3);
+        for idx in 0..12 {
+            assert_eq!(
+                should_use_ringfree_ex(SfTokPolicy::Probe384kEvenHalfLate, idx, 12, 4, false, 0),
+                should_use_ringfree_ex(SfTokPolicy::Probe384kEvenHalf, idx, 12, 4, false, 0)
+            );
+            assert_eq!(
+                should_use_ringfree_ex(SfTokPolicy::Probe384kSelLate, idx, 12, 4, false, 0),
+                should_use_ringfree_ex(SfTokPolicy::Probe384kSelective, idx, 12, 4, false, 0)
+            );
+        }
     }
 }

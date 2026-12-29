@@ -91,6 +91,8 @@ pub enum Arm {
     W6StreamHtProbe384kIf1W1,
     W6StreamHtProbe384kIf1Late,
     W6StreamHtProbe384kSelPrio,
+    W6StreamHtProbe384kEvenHalfLate,
+    W6StreamHtProbe384kSelLate,
     W6FreshW3Swar,
     // Composed W6-CP2 candidate
     W6Candidate,
@@ -142,6 +144,8 @@ impl Arm {
             Arm::W6StreamHtProbe384kIf1W1 => "w6_stream_ht_probe384k_if1_w1",
             Arm::W6StreamHtProbe384kIf1Late => "w6_stream_ht_probe384k_if1_late",
             Arm::W6StreamHtProbe384kSelPrio => "w6_stream_ht_probe384k_sel_prio",
+            Arm::W6StreamHtProbe384kEvenHalfLate => "w6_stream_ht_probe384k_ehalf_late",
+            Arm::W6StreamHtProbe384kSelLate => "w6_stream_ht_probe384k_sel_late",
             Arm::W6FreshW3Swar => "w6_fresh_w3_swar",
             Arm::W6Candidate => "w6_candidate",
         }
@@ -192,6 +196,8 @@ impl Arm {
             "w6_stream_ht_probe384k_if1_w1" => Some(Arm::W6StreamHtProbe384kIf1W1),
             "w6_stream_ht_probe384k_if1_late" => Some(Arm::W6StreamHtProbe384kIf1Late),
             "w6_stream_ht_probe384k_sel_prio" => Some(Arm::W6StreamHtProbe384kSelPrio),
+            "w6_stream_ht_probe384k_ehalf_late" => Some(Arm::W6StreamHtProbe384kEvenHalfLate),
+            "w6_stream_ht_probe384k_sel_late" => Some(Arm::W6StreamHtProbe384kSelLate),
             "w6_fresh_w3_swar" => Some(Arm::W6FreshW3Swar),
             "w6_candidate" => Some(Arm::W6Candidate),
             _ => None,
@@ -303,7 +309,9 @@ pub fn run_fresh(
         | Arm::W6StreamHtProbe384kIf1
         | Arm::W6StreamHtProbe384kIf1W1
         | Arm::W6StreamHtProbe384kIf1Late
-        | Arm::W6StreamHtProbe384kSelPrio => {
+        | Arm::W6StreamHtProbe384kSelPrio
+        | Arm::W6StreamHtProbe384kEvenHalfLate
+        | Arm::W6StreamHtProbe384kSelLate => {
             let (out, st) = decode_fresh_w3_with_swar_finder(padded, data_len, threads, chunk_bytes)?;
             let n = out.len() as u64;
             Ok((out, n, st))
@@ -434,6 +442,8 @@ pub fn run_stream<W: Write + Send>(
         Arm::W6StreamHtProbe384kIf1W1 => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::Probe384kInFlight1W1), chunk_bytes),
         Arm::W6StreamHtProbe384kIf1Late => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::Probe384kInFlight1Late), chunk_bytes),
         Arm::W6StreamHtProbe384kSelPrio => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::Probe384kSelPrio), chunk_bytes),
+        Arm::W6StreamHtProbe384kEvenHalfLate => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::Probe384kEvenHalfLate), chunk_bytes),
+        Arm::W6StreamHtProbe384kSelLate => (W6PipeConfig::composed_cp2_sftok(SfTokPolicy::Probe384kSelLate), chunk_bytes),
         Arm::W6M1 => (W6PipeConfig::m1_only(), chunk_bytes),
         Arm::W6M2 => (W6PipeConfig::m2_only(), chunk_bytes),
         Arm::W6M2c => (W6PipeConfig::m2c_only(), chunk_bytes),
