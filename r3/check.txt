@@ -1,0 +1,42 @@
+   Compiling upigz_m3a_repaired v0.1.0 (/workspace/upigz/research/m3a_repaired)
+    Finished `test` profile [optimized + debuginfo] target(s) in 5.72s
+     Running unittests src/lib.rs (research/m3a_repaired/target/debug/deps/upigz_m3a_repaired-0e7bf831eaefbc23)
+
+running 5 tests
+test fresh::tests::trailer_and_prefix_must_fit_the_logical_input ... ok
+test fresh::tests::speculative_finish_only_suspends_work_at_a_plausible_boundary ... ok
+test fresh::tests::continuation_is_bounded_and_counted_only_on_the_chain ... ok
+test fresh::tests::empty_searches_and_a_plausible_false_end_still_give_a_dense_prefix ... ok
+test stream::tests::a_worker_that_panics_ends_the_decode ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/parity.rs (research/m3a_repaired/target/debug/deps/parity-9ccab0abfa40afc5)
+
+running 15 tests
+test a_decode_while_unwinding_is_sound ... ok
+test a_file_cut_anywhere_is_an_error ... ok
+test a_scratch_serves_fewer_threads_and_other_repairs ... ok
+test a_false_end_of_the_member_is_passed ... ok
+test a_sink_that_panics_ends_the_decode ... ok
+test a_sink_that_panics_while_unwinding_ends_the_decode ... ok
+test a_sink_that_fails_is_an_error_and_the_buffers_are_good_again ... ok
+test an_ordinary_file_is_decoded_as_m3a_does ... ok
+test incomplete_codes_are_an_error_even_if_the_crc_fits ... ok
+test many_members_are_searched_once ... ok
+test a_member_longer_than_it_seemed_is_exact ... ok
+test a_distance_before_the_start_is_an_error_even_if_the_crc_fits has been running for over 60 seconds
+test a_distance_before_the_start_is_an_error_even_if_the_crc_fits ... ok
+test random_input ... ok
+test every_kind_of_damage_is_an_error has been running for over 60 seconds
+test valid_input_is_exact ... ok
+test every_kind_of_damage_is_an_error ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 86.39s
+
+   Doc-tests upigz_m3a_repaired
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
