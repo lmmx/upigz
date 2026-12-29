@@ -39,7 +39,19 @@ bench-i9-decoder-study DRY="":
     overrides=$(env | cut -d= -f1 | grep -E '^(CARGO_|RUST)' | grep -vxE 'CARGO_HOME|RUSTUP_HOME|RUST_BACKTRACE|RUST_LOG|CARGO_(HTTP|NET|TERM)_[A-Z_]+' || true)
     [ -z "$overrides" ] || fail "unset these, so the builds run the registered way: $(echo $overrides)"
     for t in git curl tar xz gcc g++ make ar cargo python3 lscpu timeout; do command -v "$t" >/dev/null || fail "$t is not installed"; done
-    python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' || fail "python3 is older than 3.11"
+    # Python: the first that can do what the study does. A build of 3.12 without os.memfd_create ended the
+    # first attempt before a decode (docs/journal/2026-12-29-i9-decoder-study-result.md)
+    can='import hashlib, os, resource, select, sys; assert sys.version_info >= (3, 11); os.close(os.memfd_create("x")); os.close(os.pidfd_open(os.getpid())); os.posix_spawn, os.wait4, os.waitstatus_to_exitcode, os.sched_setaffinity, hashlib.file_digest'
+    py=
+    for p in "$(command -v python3)" /usr/bin/python3; do
+      if "$p" -c "$can" 2>>"$W/python.txt"; then py=$p; break; else echo "$p can't run the study" | tee -a "$W/python.txt"; fi
+    done
+    [ -n "$py" ] || fail "no python3 here has what the study needs (python.txt)"
+    mkdir "$W/python"
+    printf '#!/bin/sh\nexec "%s" "$@"\n' "$py" > "$W/python/python3"
+    chmod +x "$W/python/python3"
+    export PATH=$W/python:$PATH
+    [ "$(command -v python3)" = "$W/python/python3" ] || fail "could not select $py"
     [ "$(g++ -dumpversion | cut -d. -f1)" -ge 12 ] || fail "g++ is older than 12"
     printf 'head %s\nstudy %s\nfreeze %s\n' "$(git rev-parse HEAD)" "$study" "$freeze" > "$W/commits.txt"
     lscpu > "$W/lscpu.txt"
@@ -84,7 +96,7 @@ bench-i9-decoder-study DRY="":
       mkdir -p "$cache/cmake-bin" && ln -sfn "$m/bin/cmake" "$cache/cmake-bin/cmake"
       export PATH=$cache/cmake-bin:$PATH
     fi
-    { nasm -v; cmake --version | head -1; g++ --version | head -1; python3 --version; } | tee "$W/tools.txt"
+    { nasm -v; cmake --version | head -1; g++ --version | head -1; python3 --version; echo "python3 is $py"; } | tee "$W/tools.txt"
     nv=$(nasm -v | sed -E 's/^NASM version ([0-9]+)\.([0-9]+).*/\1 \2/')
     [ "$(awk '{print $1 * 1000 + $2}' <<<"$nv")" -ge 2016 ] || fail "NASM is older than 2.16"
 
@@ -99,14 +111,18 @@ bench-i9-decoder-study DRY="":
 
     if [ -n "$dry" ]; then
       cd - >/dev/null
-      python3 bench/decoder_study_dry.py "$S" "$W" || fail "the dry checks failed"
+      python3 bench/decoder_study_dry.py local "$S" "$W" || fail "the dry checks failed"
       outcome="DRY: the study built, and its exact checks and damage probes passed at 1 and 4 CPUs (no timing sample)"
       exit 0
     fi
 
-    # 5. the one attempt, as the handoff gives it. Two idle minutes first let the build's heat go.
-    # The study's own cap is 45 minutes; the outer limit only frees the machine lock if it hangs.
+    # 5. real decodes before the attempt: every heldout-docs cell of the i9 grid and every damage probe,
+    # through the study's own functions, no timing kept. A fault in the machinery refuses here
     cd - >/dev/null
+    timeout 900 python3 bench/decoder_study_dry.py i9 "$S" "$W" || fail "the study's decodes don't run on this machine"
+
+    # 6. the one attempt, as the handoff gives it. Two idle minutes first let the build's heat go.
+    # The study's own cap is 45 minutes; the outer limit only frees the machine lock if it hangs.
     sleep 120
     outcome="INVALID or incomplete: the study stopped without a score, attempt spent (see console.log)"
     rc=0
