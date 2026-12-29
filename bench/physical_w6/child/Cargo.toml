@@ -1,0 +1,21 @@
+# One timed process of the W6 physical benchmark (bench/physical_w6/README.md). A crate of its own,
+# as W5's is, so that nothing it measures is changed. The release profile is theirs.
+[package]
+edition = "2021"
+name = "upigz_physical_w6_child"
+publish = false
+version = "0.1.0"
+
+[[bin]]
+name = "child"
+path = "src/main.rs"
+
+[dependencies]
+upigz_w6_retained = { path = "../../../research/w6_retained" }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+
+[workspace]
