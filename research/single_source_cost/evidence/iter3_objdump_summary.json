@@ -1,0 +1,203 @@
+[
+  {
+    "symbol": "replay_baseline_w6_l2_pad",
+    "full_symbol": "upigz_single_source_cost::baseline_w6::replay_baseline_w6_l2_pad",
+    "instructions": 1061,
+    "code_bytes": 4407,
+    "direct_calls": 47,
+    "got_libc_calls": 9,
+    "got_libc_targets": [
+      "memcpy@GLIBC_2.14",
+      "memmove@GLIBC_2.2.5"
+    ],
+    "vtable_indirect_calls": 0,
+    "indirect_jmps": 1,
+    "panic_or_bounds_calls": 22,
+    "direct_call_targets": [
+      "<<crc32fast::specialized::pclmulqdq::State>::detect_uncached>",
+      "<core::panicking::panic_bounds_check>",
+      "<core::panicking::panic_fmt>",
+      "<core::slice::index::slice_index_fail>",
+      "<crc32fast::baseline::update_fast_16>",
+      "<crc32fast::specialized::pclmulqdq::calculate>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx2>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx512>",
+      "<upigz_single_source_cost::baseline_w6::copy_match_with_window>",
+      "<upigz_single_source_cost::l2_copy::copy_overlap_u8_l2>"
+    ]
+  },
+  {
+    "symbol": "replay_fast_single_source",
+    "full_symbol": "upigz_single_source_cost::vocab::replay_fast_single_source",
+    "instructions": 1047,
+    "code_bytes": 4350,
+    "direct_calls": 43,
+    "got_libc_calls": 9,
+    "got_libc_targets": [
+      "memcpy@GLIBC_2.14",
+      "memmove@GLIBC_2.2.5"
+    ],
+    "vtable_indirect_calls": 0,
+    "indirect_jmps": 1,
+    "panic_or_bounds_calls": 18,
+    "direct_call_targets": [
+      "<<crc32fast::specialized::pclmulqdq::State>::detect_uncached>",
+      "<core::panicking::panic_bounds_check>",
+      "<core::panicking::panic_fmt>",
+      "<core::slice::index::slice_index_fail>",
+      "<crc32fast::baseline::update_fast_16>",
+      "<crc32fast::specialized::pclmulqdq::calculate>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx2>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx512>",
+      "<upigz_single_source_cost::baseline_w6::copy_match_with_window>",
+      "<upigz_single_source_cost::l2_copy::copy_overlap_u8_l2>"
+    ]
+  },
+  {
+    "symbol": "replay_counted_fast",
+    "full_symbol": "upigz_single_source_cost::vocab::replay_counted_fast",
+    "instructions": 1397,
+    "code_bytes": 6185,
+    "direct_calls": 46,
+    "got_libc_calls": 9,
+    "got_libc_targets": [
+      "memcpy@GLIBC_2.14",
+      "memmove@GLIBC_2.2.5"
+    ],
+    "vtable_indirect_calls": 0,
+    "indirect_jmps": 1,
+    "panic_or_bounds_calls": 21,
+    "direct_call_targets": [
+      "<<crc32fast::specialized::pclmulqdq::State>::detect_uncached>",
+      "<core::panicking::panic_bounds_check>",
+      "<core::panicking::panic_fmt>",
+      "<core::slice::index::slice_index_fail>",
+      "<crc32fast::baseline::update_fast_16>",
+      "<crc32fast::specialized::pclmulqdq::calculate>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx2>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx512>",
+      "<upigz_single_source_cost::baseline_w6::copy_match_with_window>",
+      "<upigz_single_source_cost::l2_copy::copy_overlap_u8_l2>"
+    ]
+  },
+  {
+    "symbol": "replay_cost_only_abstract",
+    "full_symbol": "upigz_single_source_cost::vocab::replay_cost_only_abstract",
+    "instructions": 367,
+    "code_bytes": 1471,
+    "direct_calls": 0,
+    "got_libc_calls": 0,
+    "got_libc_targets": [],
+    "vtable_indirect_calls": 0,
+    "indirect_jmps": 0,
+    "panic_or_bounds_calls": 0,
+    "direct_call_targets": []
+  },
+  {
+    "symbol": "replay_ref_bytes",
+    "full_symbol": "upigz_single_source_cost::vocab::replay_ref_bytes",
+    "instructions": 1343,
+    "code_bytes": 5498,
+    "direct_calls": 36,
+    "got_libc_calls": 0,
+    "got_libc_targets": [],
+    "vtable_indirect_calls": 0,
+    "indirect_jmps": 1,
+    "panic_or_bounds_calls": 18,
+    "direct_call_targets": [
+      "<<crc32fast::specialized::pclmulqdq::State>::detect_uncached>",
+      "<<upigz_single_source_cost::vocab::RefByteInterp as upigz_single_source_cost::vocab::ReplayOps>::crc_update_range>",
+      "<core::panicking::panic_bounds_check>",
+      "<core::slice::index::slice_index_fail>",
+      "<crc32fast::baseline::update_fast_16>",
+      "<crc32fast::specialized::pclmulqdq::calculate>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx2>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx512>"
+    ]
+  },
+  {
+    "symbol": "replay_counted_ref",
+    "full_symbol": "upigz_single_source_cost::vocab::replay_counted_ref",
+    "instructions": 1659,
+    "code_bytes": 7532,
+    "direct_calls": 41,
+    "got_libc_calls": 0,
+    "got_libc_targets": [],
+    "vtable_indirect_calls": 0,
+    "indirect_jmps": 1,
+    "panic_or_bounds_calls": 23,
+    "direct_call_targets": [
+      "<<crc32fast::specialized::pclmulqdq::State>::detect_uncached>",
+      "<<upigz_single_source_cost::vocab::RefByteInterp as upigz_single_source_cost::vocab::ReplayOps>::crc_update_range>",
+      "<core::panicking::panic_bounds_check>",
+      "<core::slice::index::slice_index_fail>",
+      "<crc32fast::baseline::update_fast_16>",
+      "<crc32fast::specialized::pclmulqdq::calculate>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx2>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx512>"
+    ]
+  },
+  {
+    "symbol": "replay_rejected_dyn_inner",
+    "full_symbol": "upigz_single_source_cost::rejected::replay_rejected_dyn_inner",
+    "instructions": 547,
+    "code_bytes": 2315,
+    "direct_calls": 0,
+    "got_libc_calls": 0,
+    "got_libc_targets": [],
+    "vtable_indirect_calls": 23,
+    "indirect_jmps": 0,
+    "panic_or_bounds_calls": 0,
+    "direct_call_targets": []
+  },
+  {
+    "symbol": "replay_rejected_unzoned",
+    "full_symbol": "upigz_single_source_cost::rejected::replay_rejected_unzoned",
+    "instructions": 280,
+    "code_bytes": 1135,
+    "direct_calls": 13,
+    "got_libc_calls": 2,
+    "got_libc_targets": [
+      "memcpy@GLIBC_2.14"
+    ],
+    "vtable_indirect_calls": 0,
+    "indirect_jmps": 1,
+    "panic_or_bounds_calls": 3,
+    "direct_call_targets": [
+      "<<crc32fast::specialized::pclmulqdq::State>::detect_uncached>",
+      "<core::slice::index::slice_index_fail>",
+      "<crc32fast::baseline::update_fast_16>",
+      "<crc32fast::specialized::pclmulqdq::calculate>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx2>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx512>",
+      "<upigz_single_source_cost::baseline_w6::copy_match_with_window>"
+    ]
+  },
+  {
+    "symbol": "replay_rejected_runtime_toggle",
+    "full_symbol": "upigz_single_source_cost::rejected::replay_rejected_runtime_toggle",
+    "instructions": 1190,
+    "code_bytes": 4934,
+    "direct_calls": 46,
+    "got_libc_calls": 9,
+    "got_libc_targets": [
+      "memcpy@GLIBC_2.14",
+      "memmove@GLIBC_2.2.5"
+    ],
+    "vtable_indirect_calls": 0,
+    "indirect_jmps": 1,
+    "panic_or_bounds_calls": 22,
+    "direct_call_targets": [
+      "<<crc32fast::specialized::pclmulqdq::State>::detect_uncached>",
+      "<core::panicking::panic_bounds_check>",
+      "<core::panicking::panic_fmt>",
+      "<core::slice::index::slice_index_fail>",
+      "<crc32fast::baseline::update_fast_16>",
+      "<crc32fast::specialized::pclmulqdq::calculate>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx2>",
+      "<crc32fast::specialized::pclmulqdq::calculate_avx512>",
+      "<upigz_single_source_cost::baseline_w6::copy_match_with_window>",
+      "<upigz_single_source_cost::l2_copy::copy_overlap_u8_l2>"
+    ]
+  }
+]

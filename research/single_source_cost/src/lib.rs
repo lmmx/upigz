@@ -53,13 +53,13 @@ mod tests {
             let (res_cr, cost_cr) = replay_counted_ref(&w.tok, &w.window, w.hist_len, &mut out_cr);
             let (res_abs, cost_abs) = replay_cost_only_abstract(&w.tok, w.hist_len);
             let mut cost_only_interp = crate::vocab::CostOnlyInterp::new();
-            let mut dummy_out = vec![0u8; n];
+            let mut unit_out = ();
             crate::vocab::replay_tokens_generic::<crate::vocab::CostOnlyInterp, false>(
                 &mut cost_only_interp,
                 &w.tok,
                 &w.window,
                 w.hist_len,
-                &mut dummy_out,
+                &mut unit_out,
             )
             .unwrap();
             assert_eq!(cost_only_interp.cost, cost_abs);

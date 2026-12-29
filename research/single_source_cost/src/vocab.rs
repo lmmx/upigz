@@ -92,34 +92,41 @@ pub fn static_token_distillate(cmds: &[u32]) -> ReplayCost {
 /// `replay_tokens_generic`. Swapping `O: ReplayOps` changes only how primitive steps
 /// execute and whether cost ticks are emitted.
 pub trait ReplayOps {
+    /// Output buffer representation (`[u8]` for byte-producing interpreters, `()` for the
+    /// zero-buffer abstract cost interpreter `CostOnlyInterp`, mirroring Lean's `ReplayAlg M St`).
+    type Out: ?Sized;
+
+    fn out_len_ok(&self, out: &Self::Out, out_len: usize) -> bool;
+    fn truncate_out<'a>(&self, out: &'a mut Self::Out, out_len: usize) -> &'a mut Self::Out;
+
     fn on_lit_only(&mut self, n: usize);
     fn on_match_cmd(&mut self, lit_run: usize, len: usize, dist: usize);
     fn on_match_dist_fail(&mut self, lit_run: usize);
 
-    fn copy_lits_exact(&mut self, lits: &[u8], lp: usize, out: &mut [u8], o: usize, n: usize);
-    fn copy_lits_fast8(&mut self, lits: &[u8], lp: usize, out: &mut [u8], o: usize, n: usize);
+    fn copy_lits_exact(&mut self, lits: &[u8], lp: usize, out: &mut Self::Out, o: usize, n: usize);
+    fn copy_lits_fast8(&mut self, lits: &[u8], lp: usize, out: &mut Self::Out, o: usize, n: usize);
 
     fn copy_match_window(
         &mut self,
         window: &[u8; WINDOW],
         hist_len: usize,
-        out: &mut [u8],
+        out: &mut Self::Out,
         o: usize,
         len: usize,
         dist: usize,
     ) -> Result<(), Err>;
 
-    fn copy_match_hot(&mut self, out: &mut [u8], o: usize, len: usize, dist: usize);
+    fn copy_match_hot(&mut self, out: &mut Self::Out, o: usize, len: usize, dist: usize);
 
     fn copy_match_tail(
         &mut self,
-        out: &mut [u8],
+        out: &mut Self::Out,
         o: usize,
         len: usize,
         dist: usize,
     ) -> Result<(), Err>;
 
-    fn crc_update(&mut self, data: &[u8]);
+    fn crc_update_range(&mut self, out: &Self::Out, start: usize, end: usize);
     fn crc_finalize(&mut self) -> u32;
 }
 
@@ -127,14 +134,16 @@ pub trait ReplayOps {
 ///
 /// Written ONCE against `ReplayOps`. Monomorphizing with `FastInterp` compiles away all
 /// cost hooks into zero instructions; wrapping with `CountingInterp` yields an exact
-/// resource-counting interpreter executing the exact same control flow.
+/// resource-counting interpreter executing the exact same control flow; monomorphizing
+/// with `CostOnlyInterp` (`Out = ()`) compiles away all byte movement and CRC work with
+/// zero output-buffer allocation.
 #[inline(always)]
 pub fn replay_tokens_generic<O: ReplayOps, const PAD_LITS: bool>(
     ops: &mut O,
     tok: &TokenStream,
     window: &[u8; WINDOW],
     hist_len: usize,
-    out: &mut [u8],
+    out: &mut O::Out,
 ) -> Result<u32, Err> {
     let out_len = tok.prefix_len;
     let lits_len = if tok.finalized {
@@ -148,10 +157,10 @@ pub fn replay_tokens_generic<O: ReplayOps, const PAD_LITS: bool>(
         }
         return Ok(0);
     }
-    if out.len() < out_len {
+    if !ops.out_len_ok(out, out_len) {
         return Err("output overrun");
     }
-    let out = &mut out[..out_len];
+    let out = ops.truncate_out(out, out_len);
     let mut o = 0usize;
     let mut hashed = 0usize;
     let mut lp = 0usize;
@@ -196,7 +205,7 @@ pub fn replay_tokens_generic<O: ReplayOps, const PAD_LITS: bool>(
             o += len;
         }
         if o - hashed >= STRIPE {
-            ops.crc_update(&out[hashed..o]);
+            ops.crc_update_range(out, hashed, o);
             hashed = o;
         }
     }
@@ -214,9 +223,11 @@ pub fn replay_tokens_generic<O: ReplayOps, const PAD_LITS: bool>(
                 let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
                 let dist = ((cmd & 0x7FFF) + 1) as usize;
                 if lit_run <= 8 {
-                    if !PAD_LITS && lp + lit_run > lits_len {
-                        return Err("token stream length mismatch");
-                    }
+                    // When `PAD_LITS == false`, `pad_ok == false` so `lits_safe == lits_len - 8`,
+                    // and `lp <= lits_safe` together with `lit_run <= 8` already guarantees
+                    // `lp + lit_run <= lits_len`. When `PAD_LITS == true`, 8 zero pad bytes allow
+                    // the unconditional 8-byte copy and the post-Zone-2 `lp > lits_len` check
+                    // rejects any overrun.
                     ops.copy_lits_fast8(lits, lp, out, o, lit_run);
                 } else {
                     if o + lit_run > out_safe || lp + lit_run > lits_len {
@@ -231,7 +242,7 @@ pub fn replay_tokens_generic<O: ReplayOps, const PAD_LITS: bool>(
                 ops.on_match_cmd(lit_run, len, dist);
                 o += len;
                 if o - hashed >= STRIPE {
-                    ops.crc_update(&out[hashed..o]);
+                    ops.crc_update_range(out, hashed, o);
                     hashed = o;
                 }
             } else {
@@ -244,7 +255,7 @@ pub fn replay_tokens_generic<O: ReplayOps, const PAD_LITS: bool>(
                 lp += n;
                 o += n;
                 if o - hashed >= STRIPE {
-                    ops.crc_update(&out[hashed..o]);
+                    ops.crc_update_range(out, hashed, o);
                     hashed = o;
                 }
                 if o > out_safe {
@@ -252,7 +263,7 @@ pub fn replay_tokens_generic<O: ReplayOps, const PAD_LITS: bool>(
                 }
             }
         }
-        if PAD_LITS && lp > lits_len {
+        if lp > lits_len {
             return Err("token stream length mismatch");
         }
     }
@@ -299,7 +310,7 @@ pub fn replay_tokens_generic<O: ReplayOps, const PAD_LITS: bool>(
             o += len;
         }
         if o - hashed >= STRIPE {
-            ops.crc_update(&out[hashed..o]);
+            ops.crc_update_range(out, hashed, o);
             hashed = o;
         }
     }
@@ -308,7 +319,7 @@ pub fn replay_tokens_generic<O: ReplayOps, const PAD_LITS: bool>(
         return Err("token stream length mismatch");
     }
     if hashed < out_len {
-        ops.crc_update(&out[hashed..out_len]);
+        ops.crc_update_range(out, hashed, out_len);
     }
     Ok(ops.crc_finalize())
 }
@@ -337,6 +348,18 @@ impl Default for FastInterp {
 }
 
 impl ReplayOps for FastInterp {
+    type Out = [u8];
+
+    #[inline(always)]
+    fn out_len_ok(&self, out: &[u8], out_len: usize) -> bool {
+        out.len() >= out_len
+    }
+
+    #[inline(always)]
+    fn truncate_out<'a>(&self, out: &'a mut [u8], out_len: usize) -> &'a mut [u8] {
+        &mut out[..out_len]
+    }
+
     #[inline(always)]
     fn on_lit_only(&mut self, _n: usize) {}
 
@@ -394,8 +417,8 @@ impl ReplayOps for FastInterp {
     }
 
     #[inline(always)]
-    fn crc_update(&mut self, data: &[u8]) {
-        self.hasher.update(data);
+    fn crc_update_range(&mut self, out: &[u8], start: usize, end: usize) {
+        self.hasher.update(&out[start..end]);
     }
 
     #[inline(always)]
@@ -440,6 +463,18 @@ impl Default for RefByteInterp {
 }
 
 impl ReplayOps for RefByteInterp {
+    type Out = [u8];
+
+    #[inline(always)]
+    fn out_len_ok(&self, out: &[u8], out_len: usize) -> bool {
+        out.len() >= out_len
+    }
+
+    #[inline(always)]
+    fn truncate_out<'a>(&self, out: &'a mut [u8], out_len: usize) -> &'a mut [u8] {
+        &mut out[..out_len]
+    }
+
     #[inline(always)]
     fn on_lit_only(&mut self, _n: usize) {}
 
@@ -509,8 +544,8 @@ impl ReplayOps for RefByteInterp {
         Ok(())
     }
 
-    fn crc_update(&mut self, data: &[u8]) {
-        self.hasher.update(data);
+    fn crc_update_range(&mut self, out: &[u8], start: usize, end: usize) {
+        self.hasher.update(&out[start..end]);
     }
 
     fn crc_finalize(&mut self) -> u32 {
@@ -533,7 +568,7 @@ pub fn replay_ref_bytes(
 // Interpreter 3: Tagless-Final Resource-Counting Product Combinator
 // =========================================================================
 
-/// Wraps any `Inner: ReplayOps` (`FastInterp` or `RefByteInterp`) to collect exact
+/// Wraps any `Inner: ReplayOps` (`FastInterp`, `RefByteInterp`, etc.) to collect exact
 /// `ReplayCost` ticks in the same step as execution.
 pub struct CountingInterp<Inner> {
     pub inner: Inner,
@@ -551,6 +586,18 @@ impl<Inner> CountingInterp<Inner> {
 }
 
 impl<Inner: ReplayOps> ReplayOps for CountingInterp<Inner> {
+    type Out = Inner::Out;
+
+    #[inline(always)]
+    fn out_len_ok(&self, out: &Self::Out, out_len: usize) -> bool {
+        self.inner.out_len_ok(out, out_len)
+    }
+
+    #[inline(always)]
+    fn truncate_out<'a>(&self, out: &'a mut Self::Out, out_len: usize) -> &'a mut Self::Out {
+        self.inner.truncate_out(out, out_len)
+    }
+
     #[inline(always)]
     fn on_lit_only(&mut self, n: usize) {
         self.cost.tick_lit_only(n);
@@ -570,12 +617,12 @@ impl<Inner: ReplayOps> ReplayOps for CountingInterp<Inner> {
     }
 
     #[inline(always)]
-    fn copy_lits_exact(&mut self, lits: &[u8], lp: usize, out: &mut [u8], o: usize, n: usize) {
+    fn copy_lits_exact(&mut self, lits: &[u8], lp: usize, out: &mut Self::Out, o: usize, n: usize) {
         self.inner.copy_lits_exact(lits, lp, out, o, n);
     }
 
     #[inline(always)]
-    fn copy_lits_fast8(&mut self, lits: &[u8], lp: usize, out: &mut [u8], o: usize, n: usize) {
+    fn copy_lits_fast8(&mut self, lits: &[u8], lp: usize, out: &mut Self::Out, o: usize, n: usize) {
         self.inner.copy_lits_fast8(lits, lp, out, o, n);
     }
 
@@ -584,7 +631,7 @@ impl<Inner: ReplayOps> ReplayOps for CountingInterp<Inner> {
         &mut self,
         window: &[u8; WINDOW],
         hist_len: usize,
-        out: &mut [u8],
+        out: &mut Self::Out,
         o: usize,
         len: usize,
         dist: usize,
@@ -594,14 +641,14 @@ impl<Inner: ReplayOps> ReplayOps for CountingInterp<Inner> {
     }
 
     #[inline(always)]
-    fn copy_match_hot(&mut self, out: &mut [u8], o: usize, len: usize, dist: usize) {
+    fn copy_match_hot(&mut self, out: &mut Self::Out, o: usize, len: usize, dist: usize) {
         self.inner.copy_match_hot(out, o, len, dist);
     }
 
     #[inline(always)]
     fn copy_match_tail(
         &mut self,
-        out: &mut [u8],
+        out: &mut Self::Out,
         o: usize,
         len: usize,
         dist: usize,
@@ -610,8 +657,8 @@ impl<Inner: ReplayOps> ReplayOps for CountingInterp<Inner> {
     }
 
     #[inline(always)]
-    fn crc_update(&mut self, data: &[u8]) {
-        self.inner.crc_update(data);
+    fn crc_update_range(&mut self, out: &Self::Out, start: usize, end: usize) {
+        self.inner.crc_update_range(out, start, end);
     }
 
     #[inline(always)]
@@ -657,12 +704,15 @@ pub fn replay_counted_ref(
 }
 
 // =========================================================================
-// Interpreter 4: Cost-Only `ReplayOps` Interpreter & Zero-Buffer Abstract Path
+// Interpreter 4: Zero-Buffer Cost-Only `ReplayOps` Interpreter (`Out = ()`)
 // =========================================================================
 
-/// `ReplayOps` interpreter that runs through the exact same `replay_tokens_generic`
-/// control flow while performing zero literal/output byte copies and zero CRC work,
-/// emitting exact `ReplayCost` ticks.
+static ZERO_WINDOW: [u8; WINDOW] = [0u8; WINDOW];
+
+/// `ReplayOps` interpreter with `type Out = ()` that runs through the exact same
+/// single-source `replay_tokens_generic` control flow with zero output-buffer allocation,
+/// zero literal/output byte copies, and zero CRC work, emitting exact `ReplayCost` ticks
+/// (including prefix cost on failure) — mirroring Lean's `instReplayAlgAbstract`.
 #[derive(Default)]
 pub struct CostOnlyInterp {
     pub cost: ReplayCost,
@@ -675,6 +725,18 @@ impl CostOnlyInterp {
 }
 
 impl ReplayOps for CostOnlyInterp {
+    type Out = ();
+
+    #[inline(always)]
+    fn out_len_ok(&self, _out: &(), _out_len: usize) -> bool {
+        true
+    }
+
+    #[inline(always)]
+    fn truncate_out<'a>(&self, out: &'a mut (), _out_len: usize) -> &'a mut () {
+        out
+    }
+
     #[inline(always)]
     fn on_lit_only(&mut self, n: usize) {
         self.cost.tick_lit_only(n);
@@ -691,17 +753,17 @@ impl ReplayOps for CostOnlyInterp {
     }
 
     #[inline(always)]
-    fn copy_lits_exact(&mut self, _lits: &[u8], _lp: usize, _out: &mut [u8], _o: usize, _n: usize) {}
+    fn copy_lits_exact(&mut self, _lits: &[u8], _lp: usize, _out: &mut (), _o: usize, _n: usize) {}
 
     #[inline(always)]
-    fn copy_lits_fast8(&mut self, _lits: &[u8], _lp: usize, _out: &mut [u8], _o: usize, _n: usize) {}
+    fn copy_lits_fast8(&mut self, _lits: &[u8], _lp: usize, _out: &mut (), _o: usize, _n: usize) {}
 
     #[inline(always)]
     fn copy_match_window(
         &mut self,
         _window: &[u8; WINDOW],
         hist_len: usize,
-        _out: &mut [u8],
+        _out: &mut (),
         o: usize,
         _len: usize,
         dist: usize,
@@ -713,12 +775,12 @@ impl ReplayOps for CostOnlyInterp {
     }
 
     #[inline(always)]
-    fn copy_match_hot(&mut self, _out: &mut [u8], _o: usize, _len: usize, _dist: usize) {}
+    fn copy_match_hot(&mut self, _out: &mut (), _o: usize, _len: usize, _dist: usize) {}
 
     #[inline(always)]
     fn copy_match_tail(
         &mut self,
-        _out: &mut [u8],
+        _out: &mut (),
         o: usize,
         _len: usize,
         dist: usize,
@@ -730,7 +792,7 @@ impl ReplayOps for CostOnlyInterp {
     }
 
     #[inline(always)]
-    fn crc_update(&mut self, _data: &[u8]) {}
+    fn crc_update_range(&mut self, _out: &(), _start: usize, _end: usize) {}
 
     #[inline(always)]
     fn crc_finalize(&mut self) -> u32 {
@@ -738,61 +800,22 @@ impl ReplayOps for CostOnlyInterp {
     }
 }
 
-/// Zero-output-allocation abstract distillate mirroring Lean's `instReplayAlgAbstract`:
-/// executes without allocating or touching an output buffer, recording exact `ReplayCost`
-/// ticks (including prefix cost on failure).
+/// Zero-output-allocation abstract distillate monomorphizing the exact same single-source
+/// `replay_tokens_generic::<CostOnlyInterp, false>` kernel with `Out = ()`.
 #[inline(never)]
 pub fn replay_cost_only_abstract(
     tok: &TokenStream,
     hist_len: usize,
 ) -> (Result<usize, Err>, ReplayCost) {
-    let out_len = tok.prefix_len;
-    let lits_len = if tok.finalized {
-        tok.lits_len
-    } else {
-        tok.lits.len()
-    };
-    let mut cost = ReplayCost::default();
-    if out_len == 0 {
-        if lits_len != 0 || !tok.cmds.is_empty() {
-            return (Err("token stream length mismatch"), cost);
-        }
-        return (Ok(0), cost);
-    }
-    let mut lp = 0usize;
-    let mut o = 0usize;
-    for &cmd in &tok.cmds {
-        if cmd >= LIT_ONLY_TAG {
-            let n = (cmd & MAX_LIT_ONLY) as usize;
-            if lp + n > lits_len || o + n > out_len {
-                return (Err("token stream length mismatch"), cost);
-            }
-            cost.tick_lit_only(n);
-            lp += n;
-            o += n;
-        } else {
-            let lit_run = (cmd >> 23) as usize;
-            let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
-            let dist = ((cmd & 0x7FFF) + 1) as usize;
-            if lp + lit_run > lits_len || o + lit_run > out_len {
-                return (Err("token stream length mismatch"), cost);
-            }
-            lp += lit_run;
-            o += lit_run;
-            if o + len > out_len {
-                cost.tick_lit_run(lit_run);
-                return (Err("token stream length mismatch"), cost);
-            }
-            if dist == 0 || dist > o + hist_len {
-                cost.tick_lit_run(lit_run);
-                return (Err("distance too far back"), cost);
-            }
-            cost.tick_match_cmd(lit_run, len, dist);
-            o += len;
-        }
-    }
-    if lp != lits_len || o != out_len {
-        return (Err("token stream length mismatch"), cost);
-    }
-    (Ok(o), cost)
+    let mut interp = CostOnlyInterp::new();
+    let mut unit_out = ();
+    let res = replay_tokens_generic::<CostOnlyInterp, false>(
+        &mut interp,
+        tok,
+        &ZERO_WINDOW,
+        hist_len,
+        &mut unit_out,
+    )
+    .map(|_| tok.prefix_len);
+    (res, interp.cost)
 }

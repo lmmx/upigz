@@ -23,7 +23,7 @@ use crate::vocab::{FastInterp, ReplayCost, ReplayOps};
 /// `&mut dyn ReplayOps` instead of a monomorphized generic `O: ReplayOps`.
 #[inline(never)]
 pub fn replay_rejected_dyn_inner(
-    ops: &mut dyn ReplayOps,
+    ops: &mut dyn ReplayOps<Out = [u8]>,
     tok: &TokenStream,
     window: &[u8; WINDOW],
     hist_len: usize,
@@ -84,7 +84,7 @@ pub fn replay_rejected_dyn_inner(
             o += len;
         }
         if o - hashed >= STRIPE {
-            ops.crc_update(&out[hashed..o]);
+            ops.crc_update_range(out, hashed, o);
             hashed = o;
         }
     }
@@ -115,7 +115,7 @@ pub fn replay_rejected_dyn_inner(
                 ops.on_match_cmd(lit_run, len, dist);
                 o += len;
                 if o - hashed >= STRIPE {
-                    ops.crc_update(&out[hashed..o]);
+                    ops.crc_update_range(out, hashed, o);
                     hashed = o;
                 }
             } else {
@@ -128,7 +128,7 @@ pub fn replay_rejected_dyn_inner(
                 lp += n;
                 o += n;
                 if o - hashed >= STRIPE {
-                    ops.crc_update(&out[hashed..o]);
+                    ops.crc_update_range(out, hashed, o);
                     hashed = o;
                 }
                 if o > out_safe {
@@ -177,7 +177,7 @@ pub fn replay_rejected_dyn_inner(
             o += len;
         }
         if o - hashed >= STRIPE {
-            ops.crc_update(&out[hashed..o]);
+            ops.crc_update_range(out, hashed, o);
             hashed = o;
         }
     }
@@ -186,7 +186,7 @@ pub fn replay_rejected_dyn_inner(
         return Err("token stream length mismatch");
     }
     if hashed < out_len {
-        ops.crc_update(&out[hashed..out_len]);
+        ops.crc_update_range(out, hashed, out_len);
     }
     Ok(ops.crc_finalize())
 }
@@ -199,14 +199,14 @@ pub fn replay_rejected_dyn(
     out: &mut [u8],
 ) -> Result<u32, Err> {
     let mut interp = FastInterp::new();
-    let dyn_ops: &mut dyn ReplayOps = &mut interp;
+    let dyn_ops: &mut dyn ReplayOps<Out = [u8]> = &mut interp;
     replay_rejected_dyn_inner(std::hint::black_box(dyn_ops), tok, window, hist_len, out)
 }
 
 /// Rejected R2: Monomorphized single-loop unzoned tagless-final kernel (no 3-zone BCE
 /// margin hoisting, no 8-byte padded literal copy, no L2 hot tier).
 #[inline(always)]
-pub fn replay_unzoned_generic<O: ReplayOps>(
+pub fn replay_unzoned_generic<O: ReplayOps<Out = [u8]>>(
     ops: &mut O,
     tok: &TokenStream,
     window: &[u8; WINDOW],
@@ -264,7 +264,7 @@ pub fn replay_unzoned_generic<O: ReplayOps>(
             o += len;
         }
         if o - hashed >= STRIPE {
-            ops.crc_update(&out[hashed..o]);
+            ops.crc_update_range(out, hashed, o);
             hashed = o;
         }
     }
@@ -272,7 +272,7 @@ pub fn replay_unzoned_generic<O: ReplayOps>(
         return Err("token stream length mismatch");
     }
     if hashed < out_len {
-        ops.crc_update(&out[hashed..out_len]);
+        ops.crc_update_range(out, hashed, out_len);
     }
     Ok(ops.crc_finalize())
 }

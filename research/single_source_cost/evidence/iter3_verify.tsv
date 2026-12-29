@@ -1,0 +1,6 @@
+workload	bytes	cmds	lits	match_copies	long_copies	overlap_copies	sentinels	status
+wikidata_like	2097152	44738	26532	44738	23232	3	0	PASS
+source_like	2097152	41256	17255	41256	25474	0	0	PASS
+high_match	2097152	8198	26912	8198	8073	8073	0	PASS
+mixed_stored	2097152	24985	1059612	24315	11771	0	670	PASS
+windowed_straddle	2097542	44741	26532	44741	23235	5	0	PASS
