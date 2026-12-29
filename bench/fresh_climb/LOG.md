@@ -81,3 +81,43 @@ Streaming uses the same search intervals in its original two steps.
 Predict earlier token work and fewer launches. Reject if the extra storage
 or waits for adjacent lookups outweigh the benefit on the target cells.
 Confirm actual simultaneous search and token spans in a separate trace.
+
+All 20 tests passed. The independent [R3 review](https://github.com/lmmx/upigz/blob/research/m3a-fresh-local-evidence/r3/R3.md)
+found the race resolved. Following its diagnostic comment, the trace at
+d9c968e includes failed speculative decodes. The 112 D traces (16 per cell)
+each observed intersecting search and token spans on different workers.
+The median union of their intersections was 17.30 / 9.83 ms for docs
+10/20T and 8.57 ms on binary 20T. These times include preemption and a
+logging lock. They cannot estimate time saved. Every search completed
+once. On docs, there were 17 token starts, three extensions, one discarded
+error and 14 replays. Binary had 19 starts, no extensions or errors and 19
+replays. The common traversal and finder interface changed on R3. The
+streaming algorithm still completes the same search before decoding.
+
+Price `9512db0`, seed 2903, 20 mirrored pairs per layout.
+2,000 new processes, 50 exact preflights. The incremental
+comparison is against R1. All figures are API ratios except the
+release column which includes output release.
+
+| cell | incremental [95%] | with release | vs fb898e1 | vs qualified | copy |
+|---|---:|---:|---:|---:|---:|
+| heldout-docs 10T | 0.888 [0.844, 0.933] | 0.886 | 0.847 | 0.864 | 0.930 |
+| heldout-docs 20T | 0.962 [0.910, 1.017] | 0.963 | 0.879 | 0.932 | 1.007 |
+| binary 20T | 0.966 [0.918, 1.016] | 0.967 | 0.936 | 0.952 | 1.016 |
+| wd-64 20T | 0.986 [0.926, 1.050] | 0.988 | 0.965 | 0.989 | 0.980 |
+| source 20T | 0.909 [0.826, 1.000] | 0.911 | 0.962 | 0.977 | 1.036 |
+
+**Carry R3 for further testing.** The docs 10T copy is itself 0.930.
+Its identical twin vs R1 is about 0.954. Binary incremental estimates
+by layout disagree (1.030 D vs 0.906 J). None of the 20 layout-specific
+copy intervals fit wholly inside 5%. The mechanism worked, but the
+magnitude is uncertain. Test further against R1 before selecting it.
+
+## R4. Advance the history as each replay starts
+
+Change just replay. Compute the next window, output slice and CRC slot
+on each ordered claim instead of retaining every window and waiting for
+the last one before starting the first replay. The lock covers the history
+update only. Test whether this hides handoff on binary and Wikidata and
+reduces memory. Reject if initial contention or per-worker allocations
+offset the gain. The exact-size output is still allocated after chaining.
