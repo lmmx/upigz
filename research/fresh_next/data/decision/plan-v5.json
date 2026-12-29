@@ -1,0 +1,458 @@
+{
+  "schema": 2,
+  "investigation": "fresh--contiguous",
+  "purpose": "comparative-development",
+  "recipe": "bench-fresh-next-rd",
+  "roles": {
+    "candidate": "dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25",
+    "baseline": "6e1f79a0c23e72ea34e0b40fd2d18a73cfb61a96"
+  },
+  "batches": 24,
+  "rounds_per_batch": 12,
+  "warmups": 1,
+  "batch_seconds": 900,
+  "budget_seconds": 14400,
+  "investigation_budget_seconds": 14400,
+  "wait_seconds": 1800,
+  "prespin_ms": 100,
+  "seed": 2026122907,
+  "original_sha256": "b283e2de058f72f9a98b421f263b7f751afe118fff120241c3dd12fd5be97d33",
+  "corpora": {
+    "wd-256": {
+      "file": "wd-256.json.gz",
+      "gz_sha256": "630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13",
+      "raw_sha256": "5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868",
+      "raw_bytes": 268385295,
+      "hash": "f31e51a9e6a1ca71",
+      "chunk_kib": 0,
+      "primary": true
+    },
+    "wd-64": {
+      "file": "wd-64.json.gz",
+      "gz_sha256": "6eacb241a1a2ea6589921a2203cf39e33dfbcaf094a75d6ce153d455bc67ea7b",
+      "raw_sha256": "f01838cbc75502c032a68d12c433b813bb9572a06b3508ba12bf10026e014ed3",
+      "raw_bytes": 67098931,
+      "hash": "38d6689956c661e8",
+      "chunk_kib": 0,
+      "primary": true
+    },
+    "binary": {
+      "file": "binary.tar.gz",
+      "gz_sha256": "5706fa95054126409220b2c82020000c4cd24085df694b99cc3bb9c636f49a96",
+      "raw_sha256": "bc871f1b1a706afef7932f4e97ef520631e9f2577ee3b9d0d096c3ecb76ab9e6",
+      "raw_bytes": 17428480,
+      "hash": "5d7610468cd66e43",
+      "chunk_kib": 0,
+      "primary": false
+    },
+    "source": {
+      "file": "source.tar.gz",
+      "gz_sha256": "c363af3bc09c654ce27dcabd7776f4cf20006930a1e2d233e3b30031efa59446",
+      "raw_sha256": "273ac5eac0e890d60e5ad74cfe6c2ddf3dbeff8cd9efe31619e1e96745b9a13d",
+      "raw_bytes": 1423360,
+      "hash": "6260e35954c45454",
+      "chunk_kib": 0,
+      "primary": false
+    },
+    "heldout-docs": {
+      "file": "heldout-docs.tar.gz",
+      "gz_sha256": "600d22edac6f4ac7a2a20e8dec12309a111fecb4ffe44b5247ff9758999bef01",
+      "raw_sha256": "fdd2141a8e840c654c2d788306062c031eb79710233f98d5a742231f8e9941de",
+      "raw_bytes": 33720320,
+      "hash": "d3732b969155dbf7",
+      "chunk_kib": 0,
+      "primary": false
+    },
+    "mm-lead2b-wd64": {
+      "file": "mm-lead2b-wd64.gz",
+      "gz_sha256": "34d0987bd5b5034d68d547e8a2378d68f9c85432e95c709838ed4eeda2b9417c",
+      "raw_sha256": "f5cf913cfa686fda1388338fe746f3f02729d6e59f3d52cf650be4c28be02eae",
+      "raw_bytes": 67098933,
+      "hash": "a2edbe4451ca3e29",
+      "chunk_kib": 0,
+      "primary": false
+    },
+    "mm-10x-wd": {
+      "file": "mm-10x-wd.gz",
+      "gz_sha256": "f03997a2b5e61556297708676bb52105537ea01326b9639437b6ad682457d2ff",
+      "raw_sha256": "f01838cbc75502c032a68d12c433b813bb9572a06b3508ba12bf10026e014ed3",
+      "raw_bytes": 67098931,
+      "hash": "38d6689956c661e8",
+      "chunk_kib": 0,
+      "primary": false
+    },
+    "mm-bgzf-64k": {
+      "file": "mm-bgzf-64k.gz",
+      "gz_sha256": "d2fbbd0651b22fc255f195e2270c7b2da8d58407c7162cee6956ce4ae59a8200",
+      "raw_sha256": "46ad35368b969e71e32176d80cc09746f3b1ba49a6aa1115386106895248e3c4",
+      "raw_bytes": 8388608,
+      "hash": "99633325c3c2bba9",
+      "chunk_kib": 0,
+      "primary": false
+    }
+  },
+  "panels": [
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-256",
+      "threads": 4,
+      "cand": "next:4:1024",
+      "ctrl": "w3_m3a_lin_composed:4:1024",
+      "cycles": 2,
+      "id": "p00",
+      "eff": 524288
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-256",
+      "threads": 10,
+      "cand": "next:10:1024",
+      "ctrl": "w3_m3a_lin_composed:10:1024",
+      "cycles": 2,
+      "id": "p01",
+      "eff": 196608
+    },
+    {
+      "route": "predecessor",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-256",
+      "threads": 10,
+      "cand": "next:10:1024",
+      "ctrl": "pay_once_fresh:10:1024",
+      "cycles": 2,
+      "id": "p02",
+      "eff": 196608
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-256",
+      "threads": 20,
+      "cand": "next:20:1024",
+      "ctrl": "w3_m3a_lin_composed:20:1024",
+      "cycles": 2,
+      "id": "p03",
+      "eff": 163840
+    },
+    {
+      "route": "predecessor",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-256",
+      "threads": 20,
+      "cand": "next:20:1024",
+      "ctrl": "pay_once_fresh:20:1024",
+      "cycles": 2,
+      "id": "p04",
+      "eff": 163840
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-64",
+      "threads": 4,
+      "cand": "next:4:1024",
+      "ctrl": "w3_m3a_lin_composed:4:1024",
+      "cycles": 2,
+      "id": "p05",
+      "eff": 524288
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-64",
+      "threads": 10,
+      "cand": "next:10:1024",
+      "ctrl": "w3_m3a_lin_composed:10:1024",
+      "cycles": 2,
+      "id": "p06",
+      "eff": 196608
+    },
+    {
+      "route": "predecessor",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-64",
+      "threads": 10,
+      "cand": "next:10:1024",
+      "ctrl": "pay_once_fresh:10:1024",
+      "cycles": 2,
+      "id": "p07",
+      "eff": 196608
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-64",
+      "threads": 20,
+      "cand": "next:20:1024",
+      "ctrl": "w3_m3a_lin_composed:20:1024",
+      "cycles": 2,
+      "id": "p08",
+      "eff": 163840
+    },
+    {
+      "route": "predecessor",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-64",
+      "threads": 20,
+      "cand": "next:20:1024",
+      "ctrl": "pay_once_fresh:20:1024",
+      "cycles": 2,
+      "id": "p09",
+      "eff": 163840
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-64",
+      "threads": 10,
+      "cand": "next:10:1024",
+      "ctrl": "w3_m3a_lin_composed:10:256",
+      "cycles": 2,
+      "id": "p10",
+      "eff": 196608
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-64",
+      "threads": 20,
+      "cand": "next:20:1024",
+      "ctrl": "w3_m3a_lin_composed:20:256",
+      "cycles": 2,
+      "id": "p11",
+      "eff": 163840
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "binary",
+      "threads": 4,
+      "cand": "next:4:256",
+      "ctrl": "w3_m3a_lin_composed:4:256",
+      "cycles": 2,
+      "id": "p12",
+      "eff": 262144
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "binary",
+      "threads": 10,
+      "cand": "next:10:256",
+      "ctrl": "w3_m3a_lin_composed:10:256",
+      "cycles": 2,
+      "id": "p13",
+      "eff": 262144
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "binary",
+      "threads": 20,
+      "cand": "next:20:256",
+      "ctrl": "w3_m3a_lin_composed:20:256",
+      "cycles": 4,
+      "id": "p14",
+      "eff": 262144
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "heldout-docs",
+      "threads": 4,
+      "cand": "next:4:1024",
+      "ctrl": "w3_m3a_lin_composed:4:1024",
+      "cycles": 2,
+      "id": "p15",
+      "eff": 524288
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "heldout-docs",
+      "threads": 10,
+      "cand": "next:10:1024",
+      "ctrl": "w3_m3a_lin_composed:10:1024",
+      "cycles": 2,
+      "id": "p16",
+      "eff": 262144
+    },
+    {
+      "route": "fresh_ht",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "source",
+      "threads": 4,
+      "cand": "next:4:64",
+      "ctrl": "w3_m3a_lin_composed:4:64",
+      "cycles": 2,
+      "id": "p17",
+      "eff": 65536
+    },
+    {
+      "route": "fresh_2t",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-64",
+      "threads": 2,
+      "cand": "next:2:1024",
+      "ctrl": "w5_split_direct_2t:2:1024",
+      "cycles": 2,
+      "id": "p18",
+      "eff": 1167581
+    },
+    {
+      "route": "fresh_2t",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-64",
+      "threads": 2,
+      "cand": "next:2:1024",
+      "ctrl": "w3_m3a_lin_composed:2:1024",
+      "cycles": 2,
+      "id": "p19",
+      "eff": 1167581
+    },
+    {
+      "route": "fresh_2t",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "wd-256",
+      "threads": 2,
+      "cand": "next:2:1024",
+      "ctrl": "w5_split_direct_2t:2:1024",
+      "cycles": 2,
+      "id": "p20",
+      "eff": 2097152
+    },
+    {
+      "route": "fresh_mm",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "mm-lead2b-wd64",
+      "threads": 4,
+      "cand": "next:4:1024",
+      "ctrl": "w3_m3a_lin_composed:4:1024",
+      "cycles": 2,
+      "id": "p21",
+      "eff": 524288
+    },
+    {
+      "route": "fresh_mm",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "mm-lead2b-wd64",
+      "threads": 10,
+      "cand": "next:10:1024",
+      "ctrl": "w3_m3a_lin_composed:10:1024",
+      "cycles": 2,
+      "id": "p22",
+      "eff": 196608
+    },
+    {
+      "route": "fresh_mm",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "mm-10x-wd",
+      "threads": 4,
+      "cand": "next:4:1024",
+      "ctrl": "w3_m3a_lin_composed:4:1024",
+      "cycles": 2,
+      "id": "p23",
+      "eff": 0
+    },
+    {
+      "route": "fresh_mm",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "mm-10x-wd",
+      "threads": 10,
+      "cand": "next:10:1024",
+      "ctrl": "w3_m3a_lin_composed:10:1024",
+      "cycles": 2,
+      "id": "p24",
+      "eff": 0
+    },
+    {
+      "route": "fresh_mm",
+      "mode": "oneshot",
+      "how": "calloc_4k",
+      "corpus": "mm-bgzf-64k",
+      "threads": 4,
+      "cand": "next:4:1024",
+      "ctrl": "w5_direct_1t:1:1024",
+      "cycles": 2,
+      "id": "p25",
+      "eff": 0
+    }
+  ],
+  "arms": [
+    "cand-D",
+    "same-D",
+    "ctrl-D",
+    "cand-J",
+    "same-J",
+    "ctrl-J"
+  ],
+  "policy": "research-only-v5",
+  "progress": {
+    "every_calls": 6,
+    "resumable": "verified-archive-only",
+    "before_setup": true,
+    "current_witness": true,
+    "charge_archive": true
+  },
+  "warmup_order": "panel-schedule-then-rotate-reverse-by-batch",
+  "input_identity": "filename-and-gzip-sha256-from-locked-input-set",
+  "dispatch": false,
+  "runtime": {
+    "rustc": "1.99.1",
+    "cpu": "x86-64-v3",
+    "min_mhz": 4000,
+    "max_c_exclusive": 95,
+    "max_quiet_total": 1.5,
+    "max_quiet_core": 0.5,
+    "quiet_probe_seconds": 2,
+    "max_outside": 1.0,
+    "max_high_share": 0.1,
+    "high_threshold": 2.0
+  },
+  "decision": {
+    "aa": [
+      0.95,
+      1.05
+    ],
+    "aa_bias_family": 0.05,
+    "ci_level": 0.95,
+    "primary_files": [
+      "wd-64",
+      "wd-256"
+    ],
+    "primary_threads": [
+      10,
+      20
+    ],
+    "unit": "batch",
+    "controls": "separate",
+    "adoption": false
+  }
+}

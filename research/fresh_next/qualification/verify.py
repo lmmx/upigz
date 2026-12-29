@@ -256,6 +256,7 @@ def protocol(plan, pins):
 
 def deep():
     """Rebuild the synthetic archive and exercise process-boundary and adversarial checks."""
+    same(DATA / "decision/risk.json", py("-I", "qualification/risk.py"))
     same(DATA / "power.json", py("-I", "qualification/precision.py"))
     same(REVIEW / "cross-check.json", py("-I", "qualification/bindings.py"))
     with TemporaryDirectory() as tmp:

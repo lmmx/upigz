@@ -232,3 +232,13 @@ toolchain, lockfile, linker, target flags and binary digests. Retain
 the final dry executable set, verify the exact copies on each batch
 and fail on any mismatch. Rebuilding elsewhere requires fresh review
 before spending an attempt. No change to the original freeze.
+
+
+### Cost and loss-family review
+
+[Decision review](DECISION.md) links each panel to a mechanism and
+estimates the cost from the W3 prior. Artificial neutral transfers
+show a high family loss rate under the draft 5 rule. Keep the plan
+on HOLD while checking a joint protection against both false flags
+and missed regressions. No change to either the original registration
+or the draft 5 score in this review.

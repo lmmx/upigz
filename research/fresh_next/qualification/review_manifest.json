@@ -43,6 +43,10 @@
       "files": 15,
       "sha256": "4fed5c82c41635c40df09b64aae2e9d3b374825e1454f5671125c101619308c7"
     },
+    "data/decision": {
+      "files": 3,
+      "sha256": "86023dc8cf87d8175459b9100144893f04b2b7c39e7e6666b652ead24a22aaa8"
+    },
     "data/differential": {
       "files": 3,
       "sha256": "ec64fa0163dcbad5be0e0006d4da6a61070dfc1705cbc793627d9a154e1b9042"
@@ -204,8 +208,8 @@
       "sha256": "7c8563be8e746b52139b8fcea99780feef4d1a21d70cca0da492ae863a25dc7f"
     },
     "qualification": {
-      "files": 26,
-      "sha256": "0b8c132e9d5ef6417893a2a109494832fc76e9c3bb32830db4359bb676844571"
+      "files": 28,
+      "sha256": "ed59e40b4918863b96963db91d7a4b4e32de1b66f968c58efeeafd36a5500bca"
     },
     "src": {
       "files": 7,
@@ -229,9 +233,10 @@
     "measure.sh": "e5e8d5deadf4f4d303cc134b9fcfdb7dfbd16b4cc70335374a98d5a19df31333",
     "overlaps.py": "2d2ec78d5b98176e745052273de07ba46e3c21fab3177ab7788a385830d45a4b",
     "paired.py": "41b0a54289b11ec16deb7d9e7092417ef0c1188cca202285ac024bfa57c7bd9c",
+    "qualification/DECISION.md": "cd2a3d9d8e412fc9bd79aa4dcf8867ab45d674f6f61a74084b3a69e88d2d4d05",
     "qualification/LICENSE-MIT": "06a35a790118aa46313c252343a185d0fe5e2cef7f1f96a8a9c402e2538a4e2f",
     "qualification/PROTOCOL.md": "445b3450feede3fc30432bf0c9323404cd5cb5d696eca57aaebf8f436eba59da",
-    "qualification/REVIEW.md": "09827a13520b5ccc75e1344525d014e28b47e4632c1b1bd58866a8aef2a148d4",
+    "qualification/REVIEW.md": "aa2fe7ebb313955a7068dfa5bba275e7e81de109b1b73ce09a4597152f0bb139",
     "qualification/bindings.py": "d856a35f8002052cc6c1b5dc6660dd0f1806203e5e9adacb40e9984f17e1dd21",
     "qualification/build.sh": "2e3963d77948566951b0b8a54e50ecd7cf73e8d8f28bc4ef32e5aa57ace87b7d",
     "qualification/check_builds.py": "882573c289ac89f96cea7209f4bbb398b8f44728c37d5e8197a8918475ed97c7",
@@ -251,10 +256,11 @@
     "qualification/rehearse.py": "a9ed7bfd52f4d3e1690c05c7d3963247667523c6a957d7df6427541fc559b014",
     "qualification/remap.sh": "fd4d872b4ae99c0895a590b95197d361a127240b5143e503221bebb4f0ddaec6",
     "qualification/replicate.py": "c8628f2c907f2be05bedaff015b58ab55fda53b745fb13858aceb18c639266d0",
+    "qualification/risk.py": "d1374521dfd318bf84a328cd22c73f7a332de74a7849b9b22d9d95c24bb3a05e",
     "qualification/seal.py": "ffc0a7286aba46d43967b7b3f975ddf0781d2aa75bee55f7575853f458d46785",
     "qualification/test_review.py": "aeca2baedad02729d4a8817ad4e6f6ae249de379f4bd504d8c332616b0e82a2b",
     "qualification/upstream.py": "c9f655827cacfa6608af6691578365dd276bc96ed3b859841790cec838b816fe",
-    "qualification/verify.py": "bb3161967ec21e6469c4db6694f3dd18bb67d4f875844df3efdb853d08337c11",
+    "qualification/verify.py": "f5154a0031b4f0486e570cf95098f82021a4f7407bcedd4796020d0daec94939",
     "retention.py": "8eaa38d54030bd2cff694f2e6f1ecf5e2a4815d3817a8f5ba3a12b5ad331e843",
     "review_data.py": "c2c21c899ff3ae788f99d1aef60a95382c7e531778e665a0d12ab72f911ea153",
     "routes.py": "6ac9ed016ff4811f8af29777938ad0a0736a6aba424cfbc68fbed9f6f822925f",
@@ -279,6 +285,6 @@
   "registration": "a703aa754665a9dc9cd2afe0abd098701915ee6e2a8fbf3c02395854c46b997c",
   "scope": "Git-indexed files relative to research/fresh_next except this manifest",
   "selected": "dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25",
-  "sha256": "4bcb615090e9f646f7b9b5db4ee1bf74930b0e09459dc9c71e7c05ae6c94ebe5",
-  "total_files": 1442
+  "sha256": "b4b501faf74062b2fe62a94fad8c06a750218861b5c38f0b3161ad567f0037dc",
+  "total_files": 1447
 }

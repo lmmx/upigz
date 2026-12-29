@@ -610,3 +610,20 @@ These builds share a host, toolchain and cache. No portability claim.
 Next review the full-grid resource cost, decision relevance and
 prospective false-loss sensitivity against cheaper designs without
 consulting partial data or changing the locked comparison.
+
+### N46 — the nominal transfer veto is too sensitive to noise
+
+[Decision review](../../research/fresh_next/qualification/DECISION.md)
+records the causal relevance and budget of all 26 panels. The synthetic
+planning file data/decision/risk.json uses a W3 prior and invented
+effects only. With 5% primary gains and neutral transfers, 4,441 of
+7,488 passing trials have at least one transfer loss flag. A primary-only
+design lacks the transfer checks. Halving all transfer rounds passes
+A/A only 5,141 times in 8,000. Keep draft 5 on HOLD. No observation
+or decision from the i9.
+
+Before the next simulation, fix the criteria at the end of the review.
+Test a one-sided familywise lower bound plus a 5% noninferiority
+guard and two targeted reductions in rounds against the full design,
+using a fresh seed. Retain nominal signals and require sensitivity to
+a single regression on any transfer. Preserve all earlier artifacts.
