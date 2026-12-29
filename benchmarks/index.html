@@ -66,11 +66,11 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=edeb065b8131">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=a3257c4ca298">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=edeb065b8131">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=a3257c4ca298">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=edeb065b8131">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=a3257c4ca298">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1187,9 +1187,17 @@ through registered recipes (<a href="https://github.com/lmmx/upigz/blob/master/d
   8/48 cells, all arms ran from one binary/process (single code layout), and <code>source 4T</code> saw a
   <code>powersave</code> clock dip. Explore the full figures on
   <a href="history/#physical-i9-qualification-status">History → Physical i9 qualification status</a>.</li>
-<li><strong>Stronger <code>#30</code> qualification (<code>bench-i9-physical</code>, running — not a result).</strong> Started
-  <code>2026-12-27T05:58:36Z</code> at <code>93cec9df</code> (<a href="https://github.com/lmmx/upigz/pull/30">PR #30</a>: fresh
-  process per sample, two code layouts, balanced cycles, 67,536 timed processes). No data exists yet.</li>
+<li><a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-physical-result.md"><strong>#30 · M3a</strong></a>
+  passed all five timing tests in two layouts. It accepts some invalid codes and is slow on
+  many small members. Both issues limit adoption.</li>
+<li><a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-w6-result.md"><strong>#33 · W6</strong></a>
+  returned a valid run. Streaming, single and guard lost. The stored-block decision was invalid
+  because an A/A interval exceeded the noise limit. Nothing qualified for adoption.</li>
+<li><a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-m3a-repaired-result.md"><strong>#34 · Repaired M3a</strong></a>
+  passed the streaming chunk tests and streaming guard. The fresh-output guard lost on
+  <code>heldout-docs</code>. Nothing was adopted. <a href="history/">History</a> shows both outcomes and
+  records the invalid attempts separately: #37 pay-once, #32 W5, the #39 calibration and the
+  #41 competitor study.</li>
 <li><strong>Forecasts and dry runs are not results.</strong> Analytical W3/W5 cost-model forecasts and cloud VM
   functional dry runs on <code>research/*</code> branches are excluded from all benchmark charts and tables.</li>
 </ul>
@@ -1676,7 +1684,7 @@ not speculative single-member decoding):</p>
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=edeb065b8131"></script>
+        <script src="../assets/javascripts/bench.js?v=a3257c4ca298"></script>
       
     
   </body>
