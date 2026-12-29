@@ -1,0 +1,112 @@
+"""Local experiments in fresh processes. See PLAN.md. Never a qualification runner."""
+
+import argparse
+import csv
+import json
+import os
+import random
+import subprocess
+import sys
+from pathlib import Path
+
+import lab
+
+
+def schedule(cells, pairs, arms, seed):
+    """Randomly rotate an arm permutation across pairs; reverse each one, preserving adjacency."""
+    rng = random.Random(seed)
+    order = []
+    for cell in cells:
+        for i in range(pairs):
+            if i % len(arms) == 0:
+                row = rng.sample(arms, len(arms))
+            row = row[1:] + row[:1]
+            for layout in lab.FLAGS:
+                order.append((cell, layout, i, row.copy()))
+    rng.shuffle(order)
+    for cell, layout, i, row in order:
+        for reverse in [0, 1]:
+            for pos, arm in enumerate(row[::-1] if reverse else row):
+                yield (*cell, layout, i, reverse, pos, arm)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("out", type=Path)
+    ap.add_argument("revision")
+    ap.add_argument("--prev", help="another repaired checkpoint as a fourth decoder")
+    ap.add_argument("--pairs", type=int, required=True)
+    ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--set", choices=["target", "screen", "guard", "validate"], default="target")
+    args = ap.parse_args()
+    out = args.out.resolve()
+    out.mkdir()
+    cells = lab.TARGETS
+    if args.set == "screen":
+        cells = cells + [("wd-64", 20), ("source", 20)]
+    if args.set in ("guard", "validate"):
+        cells = lab.GUARD
+    controls = {"base": lab.BASE}
+    if args.prev:
+        controls["prev"] = args.prev
+    # Final validation is the unmodified physical child, with no local adapter.
+    if args.set == "validate":
+        controls = {}
+    meta = lab.sources(out, args.revision, controls)
+    arms = list(meta)
+    if args.pairs % len(arms) != 0 or args.pairs < 6:
+        raise ValueError("use at least six pairs in full balanced cycles")
+    meta.update(
+        cells=cells,
+        arms=arms,
+        pairs=args.pairs,
+        seed=args.seed,
+        affinity=sorted(os.sched_getaffinity(0)),
+        rustc=subprocess.check_output(["rustc", "-Vv"], text=True),
+        flags=lab.FLAGS,
+        harness=lab.git("rev-parse", "HEAD"),
+        machine=subprocess.check_output(["lscpu"], text=True),
+        quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),
+    )
+    lab.verify_inputs(cells)
+    meta["builds"] = {layout: lab.build(out, layout) for layout in lab.FLAGS}
+    (out / "inputs.json").write_text(json.dumps(meta, indent=1) + "\n")
+    with (out / "preflight.jsonl").open("x") as f:
+        for cell in cells:
+            for layout in lab.FLAGS:
+                for arm in arms:
+                    result, err = lab.call(out / layout, arm, cell, check=True)
+                    if err:
+                        raise ValueError(err)
+                    print(json.dumps(dict(cell=cell, layout=layout, arm=arm, **result)), file=f)
+    print("all preflights exact", out, flush=True)
+    with (out / "samples.csv").open("x") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(
+            "file threads layout pair reverse position arm api_ms drop_ms cpu_ms faults rss_kib nivcsw hash bytes".split()
+        )
+        for row in schedule(cells, args.pairs, arms, args.seed):
+            key, t, layout, i, rev, pos, arm = row
+            r, err = lab.call(out / layout, arm, (key, t))
+            if err:
+                raise ValueError(err)
+            w.writerow(
+                [
+                    *row,
+                    r["api_ms"][0],
+                    r["drop_ms"],
+                    r["cpu_ms"][0],
+                    r["minflt"][0],
+                    r["rss_kb"],
+                    r["nivcsw"][0],
+                    r["hash"],
+                    r["out_bytes"],
+                ]
+            )
+            if pos == len(arms) - 1:
+                f.flush()
+    subprocess.run([sys.executable, lab.HERE / "analyze.py", out], check=True)
+
+
+if __name__ == "__main__":
+    main()
