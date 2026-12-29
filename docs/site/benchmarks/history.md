@@ -13,21 +13,27 @@ Loading the benchmark history…
 
 ## Reading the physical results
 
-The chart opens on the latest verified i9-10900K experiment. It remembers your selections
-until a newer verified experiment arrives. Select a run, timing
-boundary and corpus, then compare arms or isolate a thread count. Tap a point or focus it
-with Tab for its measured throughput. Select an arm in the legend to pin it.
+The page opens on **All results**: every verified i9-10900K measurement of one corpus under
+one timing boundary, on one GB/s scale. The left panel shows each decoder by thread count, the
+right panel the same results by experiment, oldest first.
 
-- **Streaming** times the call with reused scratch. **Fresh call** includes allocating the
-  output. **Fresh + drop** also includes releasing it. Throughput is decoded GB/s, higher
-  is faster. The table gives the paired candidate/control **time** ratio and its 95% interval.
+- **Select an experiment** to bring it forward while the others fade. **Pin decoders** in the
+  legend to compare any of them. The axes don't change, so what you see before and after
+  can be compared by eye.
+- **What shares a chart.** Only results with the same timing boundary, output pages and corpus
+  file. **Streaming** times the call with reused scratch. **First decode** is a new process's
+  first decode into fresh output. **Repeat decode** is fresh output in a process that has
+  already decoded, which only #24 measured. For fresh output the clock stops when the call
+  returns, or after the output is released. These are never drawn together.
+- **What is joined.** A line is one decoder, at one chunk size, in one trial. Repeats are drawn
+  over each other, never averaged. Nothing is joined across experiments, and no missing point is
+  estimated. W5's one-thread control is drawn at one thread.
+- **What decides.** Only a paired comparison within one trial does. A difference between two
+  experiments is a guide. **VALID** describes the run, and a measured loss can be valid.
+- **One experiment** shows a single run's arms with their paired time ratios and 95% intervals.
   Below 1 favours the candidate.
-- Each comparison keeps its own control, chunk size and allocation method. W6 timings against
-  different controls come from separate trials. The single-thread control stays at 1T across
-  the candidate's thread counts. No missing point is estimated.
-- **VALID** describes the run. A measured loss can be valid. Refused builds, invalid
-  decisions and runs awaiting receipts contribute no plotted measurements. Open the
-  workstation log under the chart for attempts and digests.
+- **The attempt ledger**, under both, lists every attempt with its digest. Refused and invalid
+  attempts have no plotted measurements.
 
 ## Physical i9 qualification status
 

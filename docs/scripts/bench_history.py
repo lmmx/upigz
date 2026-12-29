@@ -903,6 +903,114 @@ def _physical_run(read, attempt, commits):
     }
 
 
+DECODERS = {
+    "m0_master": "M0 master",
+    "m0_branchless_composed": "M0",
+    "m1_lin_composed": "M1",
+    "m3a_lin_composed": "M3a",
+    "w3_m3a_lin_composed": "M3a",
+    "w5_highthread": "W5",
+    "w5_direct_1t": "W5 one-thread",
+    "w6_retained": "W6",
+    "m3a_repaired": "Repaired M3a",
+}
+# The chunk sizes W3 fixed per corpus (the overnight run's corpus_manifest.json). #30's
+# harness ran the same ones, so its samples don't name a size.
+DEFAULT_CHUNK_KIB = {"wd-256": 1024, "wd-64": 1024, "binary": 256, "source": 64}
+
+
+def i9_overview(runs: list[dict]) -> dict:
+    """Every verified i9 throughput measurement, keyed by what it may be compared with.
+
+    Two series may share axes only if `timing`, `pages` and `corpus` (one gzip SHA-256) are
+    equal. The timing boundary is one of:
+    - stream: the call, into scratch reused after warm-up. Every run measured it that way.
+    - new, new_drop: a new process's first decode into fresh output, to the call's return or
+      until the output is released.
+    - warm, warm_drop: the same, but inside one long-lived process (the overnight run), whose
+      earlier decodes have warmed the allocator and the scratch. Not a first decode.
+
+    A series is one decoder and chunk size in one trial of one run. Trials are never averaged
+    or joined. Threads are those the decoder ran with: W5's one-thread control is at 1.
+    """
+    series, digests = [], {}
+    for run in runs:
+        warm = run["pr"] == 24
+        for track in run["tracks"]:
+            timing = {"stream": "stream", "fresh_call": "new", "fresh_drop": "new_drop"}[
+                track["id"]
+            ]
+            if warm and timing != "stream":
+                timing = timing.replace("new", "warm")
+            for corpus, work in track["workloads"].items():
+                if digests.setdefault(corpus, work["gz_sha256"]) != work["gz_sha256"]:
+                    raise ValueError(f"{corpus} is not the same file in every run")
+                for s in work["series"]:
+                    pairs = work["comparisons"][s["backing"]]
+                    groups = {}
+                    for p in s["points"]:
+                        name, threads, chunk = s["arm"], p["requested_threads"], None
+                        if ":" in (p.get("spec") or ""):
+                            name, threads, chunk = p["spec"].split(":")
+                        c = pairs[str(p["requested_threads"])]
+                        point = {
+                            "threads": int(threads),
+                            "gbps": p["gbps"],
+                            "mean_ms": p["mean_ms"],
+                            "n": p["n"],
+                            "variable": p["variable"],
+                            "clock_dip": bool(p.get("clock_caveat")),
+                        }
+                        if s["role"] == "candidate":
+                            point["ratio"] = c.get("ratio") or c["m3a_vs_m0"]
+                            point["decision"] = c.get("decision")
+                            point["verdict"] = c["verdict"]
+                        decoder = DECODERS.get(name, name)
+                        key = (decoder, int(chunk) if chunk else DEFAULT_CHUNK_KIB[corpus])
+                        points = groups.setdefault(key, [[]])
+                        # The one-thread control was timed once per candidate thread count.
+                        if any(q["threads"] == point["threads"] for q in points[-1]):
+                            points.append([])
+                        points[-1].append(point)
+                    backing = s["backing"]
+                    pages = (
+                        "reused"
+                        if timing == "stream"
+                        else "madv_hugepage"
+                        if backing.endswith("madv_hugepage")
+                        else "calloc_4k"
+                    )
+                    control = next(
+                        (
+                            x["label"]
+                            for x in work["series"]
+                            if x["backing"] == backing and x["role"] == "control"
+                        ),
+                        None,
+                    )
+                    for (decoder, chunk), trials in groups.items():
+                        for points in trials:
+                            series.append(
+                                {
+                                    "timing": timing,
+                                    "pages": pages,
+                                    "corpus": corpus,
+                                    "run": run["id"],
+                                    "pr": run["pr"],
+                                    "decoder": decoder,
+                                    "chunk_kib": chunk,
+                                    "trial": backing,
+                                    "against": control if s["role"] == "candidate" else None,
+                                    "points": points,
+                                }
+                            )
+    return {
+        "threads": sorted({p["threads"] for s in series for p in s["points"]}),
+        "corpora": digests,
+        "series": series,
+    }
+
+
 def _parse_evidence_tarball(
     raw: bytes,
     archive_path: str,
@@ -1132,6 +1240,7 @@ def i9_qualification(
             }
         ],
         "runs": runs,
+        "overview": i9_overview(runs),
     }
 
 

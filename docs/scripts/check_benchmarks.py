@@ -5,6 +5,7 @@ desktop/tablet/mobile SVG bounds and numerical identity against generated data.
 """
 
 import argparse
+from math import hypot
 from pathlib import Path
 
 from look_pages import ROOT, serve
@@ -97,6 +98,161 @@ def select_radio(hero, group, label):
     ).click()
 
 
+def check_pointing(page, hero, layout):
+    """A real click or tap at a mark's centre names and pins that mark's decoder, not a neighbour's."""
+    keys = hero.get_by_role("group", name="Pin decoders")
+    marks_js = """p => [...p.querySelectorAll('.bh-ov-point:not([aria-hidden])')].map(n => {
+      const b = n.querySelector('.bh-dot').getBoundingClientRect();
+      return [n.dataset.config, n.dataset.threads, b.x + b.width / 2, b.y + b.height / 2];
+    })"""
+
+    def click_at(panel, i):
+        # (placed afresh each time, as the readout and Clear pins can move the chart)
+        marks = panel.evaluate(marks_js)
+        config, threads, x, y = marks[i]
+        (page.touchscreen.tap if layout == "mobile" else page.mouse.click)(x, y)
+        gap = min((hypot(x - a, y - b) for c, _, a, b in marks if c != config), default=99)
+        pinned = keys.locator("[aria-pressed=true]").evaluate_all(
+            "ns => ns.map(n => n.dataset.config)"
+        )
+        tip = panel.locator(".bh-tip:visible").inner_text()
+        return config, threads, gap, pinned, tip
+
+    def check(panel):
+        panel.evaluate("p => p.scrollIntoView({block: 'center'})")
+        separate = 0
+        for i in range(len(panel.evaluate(marks_js))):
+            config, threads, gap, pinned, tip = click_at(panel, i)
+            where = f"{config} at {threads} threads, {gap:.1f} px from its neighbour"
+            assert config in pinned and config in tip, f"{where}: pinned {pinned}, named {tip!r}"
+            if gap >= 4:
+                separate += 1
+                assert pinned == [config], f"{where}: pinned {pinned}"
+            page.keyboard.press("Escape")
+            expect(keys.locator("[aria-pressed=true]")).to_have_count(0)
+
+            # Pinned first, it is the only one a click there names, and the click unpins it.
+            keys.locator(f'[data-config="{config}"]').evaluate("n => n.click()")
+            _, _, _, pinned, tip = click_at(panel, i)
+            assert pinned == [] and tip.startswith(config + " chunks"), f"{where}, pinned: {tip!r}"
+        assert separate
+
+    check(hero.locator(".is-threads"))
+    for t in ("1", "4", "20", "10"):
+        select_radio(hero, "Threads", t)
+        check(hero.locator(".is-runs"))
+
+
+def check_overview(page, hero, iq, output, layout, theme):
+    """The default view: every comparable result, on axes that selection never moves."""
+    o = iq["overview"]
+    group = hero.get_by_role
+    expect(group("radio", name="All results", exact=True)).to_have_attribute("aria-checked", "true")
+    expect(
+        hero.get_by_role("radiogroup", name="Experiment").get_by_role("radio", name="All")
+    ).to_have_attribute("aria-checked", "true")
+    left, right = hero.locator(".is-threads"), hero.locator(".is-runs")
+    live = ".bh-ov-point:not([aria-hidden])"
+
+    def expected(timing, corpus, pages, pr=None):
+        return sorted(
+            (f"{s['decoder']} · {'1 MiB' if s['chunk_kib'] == 1024 else str(s['chunk_kib']) + ' KiB'}",
+             str(p["threads"]), f"{p['gbps']:.3f}")
+            for s in o["series"]
+            if (s["timing"], s["corpus"], s["pages"]) == (timing, corpus, pages)
+            and pr in (None, s["pr"])
+            for p in s["points"]
+        )  # fmt: skip
+
+    def shown(panel):
+        rows = panel.locator(live).evaluate_all("ns => ns.map(n => n.dataset)")
+        return sorted((r["config"], r["threads"], r["value"]) for r in rows)
+
+    def axis():
+        return left.locator("text.bh-tick").evaluate_all(
+            "ts => ts.filter(t => /^[0-9.]+$/.test(t.textContent)).map(t => t.textContent)"
+        )
+
+    everything = expected("stream", "wd-256", "reused")
+    assert shown(left) == everything
+    assert shown(right) == [r for r in everything if r[1] == "10"]
+    assert {
+        n for n in right.locator(f"[data-run]:has({live})").evaluate_all("g=>g.map(x=>x.dataset.run)")
+    } == {"24", "30", "33", "34"}  # fmt: skip
+    scale = axis()
+    check_layout(page, "#bench-history", layout, theme, "overview")
+    save_shot(page, "#bench-hero", output, "overview", layout, theme)
+
+    # Selecting an experiment keeps the axes and fades the rest.
+    for run in iq["runs"]:
+        hero.get_by_role("radiogroup", name="Experiment").locator(
+            f"button:has-text('#{run['pr']} ')"
+        ).click()
+        assert shown(left) == expected("stream", "wd-256", "reused", run["pr"])
+        assert axis() == scale
+    select_radio(hero, "Experiment", "All")
+
+    # Pins add up, survive a change of timing, and clear.
+    pins = hero.get_by_role("group", name="Pin decoders")
+    for name in ("M3a · 1 MiB", "M0 · 1 MiB"):
+        pin = pins.get_by_role("button", name=name, exact=True)
+        pin.tap() if layout == "mobile" else pin.click()
+        expect(pin).to_have_attribute("aria-pressed", "true")
+    expect(left.locator(".bh-ov-series.is-on")).to_have_count(2)
+    select_radio(hero, "Timing", "First decode")
+    expect(pins.locator("[aria-pressed=true]")).to_have_count(2)
+    assert shown(left) == expected("new", "wd-256", "calloc_4k")
+    assert axis() == scale
+    expect(right).to_contain_text("none")
+    select_radio(hero, "Clock stops", "After release")
+    assert shown(left) == expected("new_drop", "wd-256", "calloc_4k")
+    select_radio(hero, "Output pages", "Huge")
+    assert shown(left) == expected("new_drop", "wd-256", "madv_hugepage")
+    select_radio(hero, "Timing", "Repeat decode")
+    assert shown(left) == expected("warm_drop", "wd-256", "madv_hugepage")
+    assert axis() == scale
+    check_layout(page, "#bench-history", layout, theme, "overview-fresh")
+    select_radio(hero, "Timing", "Streaming")
+    hero.get_by_role("button", name="Clear pins").click()
+    expect(pins.locator("[aria-pressed=true]")).to_have_count(0)
+
+    # A mark names every repeat of its result, by keyboard as well.
+    point = left.locator('[data-config="M3a · 1 MiB"][data-threads="10"][tabindex="0"]')
+    point.focus()
+    for pr in ("#24: 6.57", "#30: 6.61", "#33: 6.62", "#34: 6.62"):
+        expect(hero.locator(".bh-scaling-readout")).to_contain_text(pr)
+    point.press("Enter")
+    expect(left.locator(".bh-ov-series.is-on")).to_have_count(1)
+    point.press("Escape")
+    expect(hero.locator(".bh-ov-series.is-dim")).to_have_count(0)
+
+    check_pointing(page, hero, layout)
+
+    for corpus in sorted({s["corpus"] for s in o["series"]} - {"wd-256", "wd-64"}):
+        hero.get_by_label("Other corpora").select_option(corpus)
+        assert shown(left) == expected("stream", corpus, "reused"), corpus
+        check_layout(page, "#bench-history", layout, theme, "overview-" + corpus)
+    for t in ("1", "20"):
+        select_radio(hero, "Threads", t)
+        check_layout(page, "#bench-history", layout, theme, "overview-" + t)
+    hero.get_by_text("Every result in this chart").click()
+    check_layout(page, "#bench-history", layout, theme, "overview-table")
+    expect(hero.locator(".bh-ledger")).not_to_have_attribute("open", "")
+
+    # One experiment is a step away, and All results is what a new visit opens on.
+    hero.get_by_role("button", name="Compare the arms of #33 W6").click()
+    expect(hero.locator(".bh-hero-focus")).to_contain_text("#33 W6")
+    page.reload(wait_until="networkidle")
+    assert shown(left) == everything
+    hero.get_by_role("button", name="Compare the arms of #34 Repaired M3a").click()
+
+
+def open_detail(page, hero):
+    """A reload opens on All results; the single-experiment view keeps its own selection."""
+    page.reload(wait_until="networkidle")
+    select_radio(hero, "View", "One experiment")
+
+
 def check_history(browser, base_url, output, layout, theme):
     context, page, errors = make_context(browser, layout, theme)
     # Read the exact (versioned) JSON response consumed by the chart. An extra
@@ -119,6 +275,7 @@ def check_history(browser, base_url, output, layout, theme):
     assert [r["pr"] for r in runs] == [24, 30, 33, 34]
     assert iq["latest"] == runs[-1]["id"] and not iq["pending"]
     expect(hero).not_to_contain_text("All releases")
+    check_overview(page, hero, iq, output, layout, theme)
     latest = hero.get_by_role("button", name="Latest run #34 Repaired M3a")
     older = hero.get_by_label("Other runs")
     expect(latest).to_have_attribute("aria-pressed", "true")
@@ -144,7 +301,7 @@ def check_history(browser, base_url, output, layout, theme):
     expect(points).to_have_count(6)
     select_radio(hero, "Timing", "Fresh call")
     select_radio(hero, "Corpus", "heldout-docs")
-    page.reload(wait_until="networkidle")
+    open_detail(page, hero)
     expect(lead).to_contain_text("Fresh call · heldout-docs")
     hero.get_by_text("Measurements and paired time ratios").click()
     expect(hero.locator("table")).to_contain_text("1.0985")
@@ -181,10 +338,10 @@ def check_history(browser, base_url, output, layout, theme):
     expect(points).to_have_attribute("data-value", "7.365")
     select_radio(hero, "View", "CI, merge by merge")
     expect(points).to_have_count(0)
-    select_radio(hero, "View", "Physical qualification")
+    select_radio(hero, "View", "One experiment")
     expect(older).to_have_value(runs[2]["id"])
     expect(points).to_have_attribute("data-value", "7.365")
-    page.reload(wait_until="networkidle")
+    open_detail(page, hero)
     expect(older).to_have_value(runs[2]["id"])
     expect(points).to_have_count(1)
     expect(points).to_have_attribute("data-value", "7.365")
@@ -223,7 +380,7 @@ def check_history(browser, base_url, output, layout, theme):
                     float(p["value"]), expected[p["arm"], int(p["thread"])], 0.00051, label
                 )
             check_layout(page, "#bench-history", layout, theme, label)
-    hero.get_by_text("Workstation attempts and receipts").click()
+    hero.get_by_text("Attempt ledger").click()
     expect(hero).to_contain_text("REFUSED")
     expect(hero).not_to_contain_text("RUNNING")
     expect(hero).to_contain_text("#37 · INVALID (MACHINERY)")
@@ -237,7 +394,7 @@ def check_history(browser, base_url, output, layout, theme):
     for attempt in iq["attempts"]:
         expect(hero).to_contain_text(attempt["sha256"])
     check_layout(page, "#bench-history", layout, theme, "attempts")
-    hero.get_by_role("radio", name="Physical qualification").press("ArrowRight")
+    hero.get_by_role("radio", name="One experiment").press("ArrowRight")
     expect(hero.get_by_role("radio", name="CI, merge by merge")).to_be_focused()
     expect(points).to_have_count(0)
     expect(hero.locator(".bh-pt")).to_have_count(len(data["links"]))

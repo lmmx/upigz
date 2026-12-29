@@ -362,6 +362,57 @@ class TestBenchHistory(unittest.TestCase):
                     self.assertFalse(rejected["runs"])
                     self.assertTrue(rejected["pending"])
 
+    def test_overview_holds_every_measurement_and_separates_boundaries(self):
+        iq = bench_history.i9_qualification()
+        o = iq["overview"]
+        self.assertEqual(o["threads"], [1, 4, 10, 20])
+        # Every plotted figure of every experiment is there once, unchanged.
+        want = sorted(
+            (r["id"], corpus, p["gbps"], p["mean_ms"], p["n"])
+            for r in iq["runs"]
+            for t in r["tracks"]
+            for corpus, w in t["workloads"].items()
+            for s in w["series"]
+            for p in s["points"]
+        )
+        got = sorted(
+            (s["run"], s["corpus"], p["gbps"], p["mean_ms"], p["n"])
+            for s in o["series"]
+            for p in s["points"]
+        )
+        self.assertEqual(got, want)
+        self.assertEqual(len(got), 728)
+        for s in o["series"]:
+            threads = [p["threads"] for p in s["points"]]
+            self.assertEqual(threads, sorted(set(threads)))
+            self.assertEqual(s["pages"] == "reused", s["timing"] == "stream")
+            # Only the overnight run decoded repeatedly in one process.
+            if s["timing"] != "stream":
+                self.assertEqual(s["timing"].startswith("warm"), s["pr"] == 24)
+            if s["decoder"] == "W5 one-thread":
+                self.assertEqual(threads, [1])
+        wd = [s for s in o["series"] if (s["timing"], s["corpus"]) == ("stream", "wd-256")]
+        self.assertEqual({s["pr"] for s in wd}, {24, 30, 33, 34})
+        self.assertEqual(len(wd), 18)
+
+        def at10(decoder, kib):
+            return [
+                round(p["gbps"], 2)
+                for s in wd
+                if (s["decoder"], s["chunk_kib"]) == (decoder, kib)
+                for p in s["points"]
+                if p["threads"] == 10
+            ]
+
+        self.assertEqual(at10("M3a", 1024), [6.57, 6.61, 6.62, 6.62, 6.62])
+        self.assertEqual(at10("Repaired M3a", 256), [8.61])
+
+    def test_overview_refuses_a_corpus_that_changed(self):
+        runs = bench_history.i9_qualification()["runs"]
+        runs[-1]["tracks"][0]["workloads"]["wd-256"]["gz_sha256"] = "0" * 64
+        with self.assertRaises(ValueError):
+            bench_history.i9_overview(runs)
+
     def test_unverified_m3a_keeps_pending_and_previous_latest(self):
         import subprocess
 

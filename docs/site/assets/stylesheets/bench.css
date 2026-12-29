@@ -1284,4 +1284,147 @@
     flex: 1 1 6.5rem;
   }
 }
+
+/* Every i9 result (bench.js, overview): two panels on one GB/s scale */
+.bh-hero .bh-ov {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 0.4rem 1.2rem;
+  margin-top: 0.4rem;
+}
+& .bh-hero h3.bh-ov-title {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+/* the panels' plots line up when the second carries its thread selector */
+.bh-hero .bh-ov-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bh-hero .bh-ov-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.8rem;
+}
+.bh-hero .bh-ov .bh-legend-bar {
+  grid-column: 1 / -1;
+  order: 1;
+}
+.bh-hero .bh-ov .bh-tip {
+  width: max-content;
+}
+.bh-hero .bh-ov-panel .bh-hero-chart {
+  position: relative;
+  margin-top: auto;
+}
+.bh-hero .bh-ov-series {
+  transition: opacity 120ms ease-out;
+}
+.bh-hero .bh-ov-series .bh-line,
+.bh-hero .bh-ov-series .bh-leader,
+.bh-hero .bh-ov-key .bh-line {
+  stroke: var(--rc);
+  stroke-width: 2;
+}
+.bh-hero .bh-ov-series .bh-dot,
+.bh-hero .bh-ov-key .bh-dot {
+  fill: var(--rc);
+  stroke: var(--md-default-bg-color);
+  stroke-width: 1;
+}
+.bh-hero .bh-ov .is-hollow .bh-dot,
+.bh-hero .bh-ov-key .is-hollow .bh-dot {
+  fill: var(--md-default-bg-color);
+  stroke: var(--rc);
+  stroke-width: 2;
+}
+.bh-hero .bh-ov-series.is-dim {
+  opacity: 0.14;
+}
+.bh-hero .bh-ov-series.is-on .bh-line {
+  stroke-width: 3;
+}
+.bh-hero .bh-ov .is-ghost {
+  opacity: 0.13;
+  pointer-events: none;
+}
+/* The chart finds the nearest mark itself, so no mark takes the pointer from another. */
+.bh-hero .bh-ov-point,
+.bh-hero .bh-ov-point * {
+  pointer-events: none;
+}
+.bh-hero .bh-ov-point:focus-visible .bh-hit,
+.bh-hero .bh-ov-point.is-near .bh-hit {
+  fill: var(--bh-grid);
+  opacity: 0.6;
+}
+& .bh-hero .bh-ov-key {
+  font: inherit;
+  font-size: 0.66rem;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 28px;
+  padding: 0.1rem 0.5rem;
+  margin: 0 0.3rem 0.3rem 0;
+  border: 1px solid var(--bh-grid);
+  border-radius: 999px;
+  color: var(--bh-ink-2);
+  background: transparent;
+  cursor: pointer;
+}
+& .bh-hero .bh-ov-key svg {
+  width: 26px;
+  height: 10px;
+  flex: none;
+}
+& .bh-hero .bh-ov-key[aria-pressed="true"] {
+  border-color: var(--md-default-fg-color);
+  color: var(--md-default-fg-color);
+  font-weight: 600;
+}
+& .bh-hero .bh-ov-key.is-dim {
+  opacity: 0.6;
+}
+& .bh-hero .bh-ov-key:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.bh-hero .bh-ov-run {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.2rem 0.8rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--bh-grid);
+  font-size: 0.68rem;
+}
+.bh-hero .bh-ov-run span {
+  color: var(--bh-ink-2);
+}
+@media (max-width: 959px) {
+  .bh-hero .bh-ov {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bh-hero .bh-ov .is-runs {
+    order: 2;
+  }
+}
+@media (max-width: 599px) {
+  .bh-hero .bh-ov-run {
+    grid-template-columns: 1fr auto;
+  }
+  .bh-hero .bh-ov-run > strong,
+  .bh-hero .bh-ov-run > span {
+    grid-column: 1 / -1;
+  }
+  .bh-hero .bh-ov-run .bh-reset-focus {
+    justify-self: start;
+  }
+}
 }
