@@ -585,3 +585,15 @@ Simulation of conditional misses moves by up to 0.026 points. No native
 timing contrast. The updated manifest covers 1,421 files. Next test
 whether path remapping alone gives equal binaries across both roots.
 Keep the existing fixtures frozen regardless of outcome.
+
+### N44 — reject source-prefix remapping as a binary identity check
+
+The [two cold builds](../../research/fresh_next/data/remap/) share
+the compiler, crate trees and logical source prefix. The absolute
+source and build directories differ. Only the cuts .text matches.
+No whole ELF matches. Default crossings 2,527/2,531, aligned 11/11.
+This is a binary reproducibility test, with disassembly only.
+Do not replace measured binaries with a path-remapped build.
+Next hold the absolute source location fixed, start with independent
+empty target directories, keep the original rustflags, and require
+byte-for-byte equality against each N38 executable and layout.

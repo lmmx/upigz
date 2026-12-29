@@ -204,3 +204,17 @@ and four PO D/J records change split details relative to their previous
 counterparts. All candidate routes reproduce. These are extra local
 checks with their own hashes. They cannot amend or replace a preflight
 observation during a spent attempt.
+
+### Source location sensitivity
+
+[Remapping test](remap.sh) uses Rust's path-prefix option to map each
+of two different source locations to the same logical root. Cold
+release builds use their own target directories on the same host with
+the same toolchain, crate trees and flags except for the original prefix.
+Compare [first](../data/remap/one/) and [second](../data/remap/independent/)
+whole files and objcopy dumps of their executable sections. All four ELF
+digests differ. Only the cuts executable's .text digest matches.
+[Disassembly](layout.py) finds 2,527 and 2,531 default crossings and
+11 aligned crossings each. Passing a crossing threshold alone cannot
+identify the executable. No observations from these binaries enter
+any decoder comparison. Retain the original measured hashes.
