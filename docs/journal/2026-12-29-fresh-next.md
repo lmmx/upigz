@@ -148,3 +148,15 @@ at 192/160 KiB is 9.113/9.163 Ir/B vs original 9.959/10.013 at wd-256
 geometry. Seven-process wd-256 median excess faults 1,574/2,816 vs
 3,435/4,118 on pay-once. CPU and wall mixed. No speed claim. Check the
 whole process next, including scheduling and the alternate controls.
+
+### N13 — real-grid whole-process check
+
+data/whole contains 23 fresh cases with independent byte checks, compressed
+strace logs and full-process Cachegrind summaries. wd-256 at 10/20T uses
+10.616/10.785 Ir/B vs W3 12.021/12.030 and 1.054/1.070 Dw/B vs
+1.988/1.995. One mremap each vs 191/192. At wd-64, compare only with
+the two separate W3 controls. The old PO front ran to completion at 10T
+under instrumentation and also on binary. Those are route misses, not
+usable contrasts. Simulated conditional misses on the new arm rise vs W3
+on Wikidata. Next test masked wide copies with a cold overlap path. Require
+lower conditional misses without sacrificing the N12 full Ir and Dw gains.

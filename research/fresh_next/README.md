@@ -65,3 +65,12 @@ modulo-2^32 trailer. The ordinary suite covers corrupt headers and trailers,
 malformed codes, empty and mixed members, history isolation, fake starts,
 BGZF, high expansion, overflow and forced cyclic wraps. No allocations
 are assumed to succeed beyond the host address space or available memory.
+
+    python3 whole.py /tmp/whole
+
+The JSON per arm contains separate exact, strace and observed (Cachegrind)
+records and process totals, including input setup. Only use the exact row
+for parity. Never use times from any of these instrumented rows. The model
+uses a 20 MiB LL. Thread interleaving changes under instrumentation. Inspect
+front and chunks before interpreting any comparison. W3 reports neither.
+The single common mremap before workers tracks input buffer growth.
