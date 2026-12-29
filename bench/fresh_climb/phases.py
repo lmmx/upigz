@@ -55,6 +55,12 @@ def instrument(out):
         "            if ends(&c) {",
         'log("p1job",k,work,c.as_ref().map_or(0,|x| x.tok.out_len),c.as_ref().map_or(0,|x| x.ring.is_some() as usize));',
     )
+    if "extended: bool" in p.read_text():
+        mark(
+            p,
+            "            if ends(&c) {",
+            'if c.as_ref().is_ok_and(|x| x.extended) { log("extended",k,now(),0,0); }',
+        )
     mark(
         q,
         "                            let mut tok = TokenStream::default();\n                            let mut phi:",
