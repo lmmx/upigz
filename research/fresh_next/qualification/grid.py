@@ -56,7 +56,7 @@ def make():
         purpose="comparative-development",
         recipe=RECIPE,
         roles=dict(candidate=SOURCE, baseline=BASE),
-        batches=20,
+        batches=24,
         rounds_per_batch=12,
         warmups=1,
         batch_seconds=900,

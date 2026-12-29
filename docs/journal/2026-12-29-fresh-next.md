@@ -203,3 +203,12 @@ data/dry has 156/156 exact D/J processes with crossings 2,561/10 across
 19,158 branches each. data/synthetic contains invented durations, receipts,
 a restart and a separate interruption example. No physical dispatch.
 Review and mutation checks follow.
+
+### N18 — prospective budget review
+
+The 20-unit draft passed only 77% of simulated A/A families with 2%
+within-batch shared variance. data/design-sweep.json compares even counts
+20 through 28 from the W3 prior only. Select 24, estimated 10,398 seconds,
+91.1% at 2% shared variance. Retain the retired 20-unit fixture and replace
+only the new research plan. The exactness grid is unchanged. New synthetic
+final has 46,656 timed positions and requires 24 receipts.

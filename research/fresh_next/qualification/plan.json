@@ -7,7 +7,7 @@
     "candidate": "f91f8a810642dd5138b63d1d84a5cac30729ff85",
     "baseline": "6e1f79a0c23e72ea34e0b40fd2d18a73cfb61a96"
   },
-  "batches": 20,
+  "batches": 24,
   "rounds_per_batch": 12,
   "warmups": 1,
   "batch_seconds": 900,

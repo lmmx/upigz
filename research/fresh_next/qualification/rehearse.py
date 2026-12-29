@@ -90,7 +90,7 @@ def example():
         batches.append(b)
         events[f"batch-{i:04}"] = rec
     events["evidence"] = final_record(st, receipts)
-    return pl, env, exact, events, batches, T0 + timedelta(seconds=12000)
+    return pl, env, exact, events, batches, T0 + timedelta(seconds=pl["batches"] * 600)
 
 
 def prefix(events, n):
@@ -109,7 +109,7 @@ def main(out):
     flight = progress(p, st, 1, 216, stamp(665), 65, ev["batch-0000"], "interrupted")
     publish(out / "interrupted-example.json", flight)
     summaries = {}
-    for n in (0, 1, 10, 20):
+    for n in (0, 1, 10, p["batches"]):
         interim = judge(p, m, e, prefix(ev, n), bs[:n], now)
         require(set(interim) == {"progress"}, "partial comparison")
         summaries[str(n)] = interim["progress"]
