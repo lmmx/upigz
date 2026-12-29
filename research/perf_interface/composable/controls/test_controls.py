@@ -110,6 +110,12 @@ class XeonControlContractTests(unittest.TestCase):
                     with self.assertRaises(ValueError, msg=f"S1 accepted {field} on {arm}"):
                         xc.parse_child(case, arm, mut)
                     corruptions_tested += 1
+                if arm == "X" and len(raw["entry"]) > 1:
+                    ok_mut = copy.deepcopy(raw)
+                    delta = ok_mut["entry"][0]
+                    ok_mut["entry"][0] = 0
+                    ok_mut["threads"] += delta
+                    xc.parse_child(case, arm, ok_mut)
 
             # 2. S2, S3, S4 integer-vector smoke + comprehensive single-field corruption checks
             smoke_cases = [

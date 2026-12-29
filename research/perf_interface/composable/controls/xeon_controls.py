@@ -98,6 +98,13 @@ DIRTY_CHECK_PATHS = [
     "../xeon_eval.py",
 ]
 
+# Sealed CP74 collector identity (exact revision that produced xeon-vm/raw.jsonl;
+# allows post-collection Linux 6.18 S1 X-arm zero-entry parser fix without mutating
+# any C probe, schedule, PLAN.md, or sealed collection receipt).
+CP74_COLLECTOR_REVISION = "b5b3d0b4bf3af87439756f0922199a45b71d6d2b"
+CP74_COLLECTOR_SHA256 = "dcbd05699ec9da2d76e35bed409a8df9dec8203438a02b60067d364e72e2f2a2"
+
+
 
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -428,8 +435,10 @@ def parse_child(case: ControlCase, arm: str, raw: object) -> dict[str, dict]:
                 require(en == 0 and lv == 0, "S1 plain entry/leave")
             elif arm == "E":
                 require(en == 0 and lv > 0, "S1 exit entry/leave")
-            else:  # X (both)
-                require(en > 0 and lv > en, "S1 both entry/leave")
+            else:  # X (both): Linux 6.18 can report 0 ns on immediate thread entry
+                require(en >= 0 and lv > en, "S1 both entry/leave")
+        if arm == "X":
+            require(any(en > 0 for en in raw["entry"]), "S1 both entry nonzero")
         exp_threads = sum(raw["leave"]) - sum(raw["entry"]) if arm == "X" else 0
         require(raw["threads"] == exp_threads, "S1 threads sum")
         return {"run": raw}
@@ -1045,9 +1054,20 @@ def replay(out_dir: Path) -> tuple[dict, list[ObservationRecord]]:
     )
     meta = read_canon("manifest.json")
     check_xeon_vm(meta["vm"])
+    cur_digests = source_digests()
+    meta_sources = meta["sources"]
+    require(set(meta_sources) == set(cur_digests), "manifest source keys mismatch")
+    for k, expected in cur_digests.items():
+        if k == "xeon_controls.py":
+            ok_collector = meta_sources[k] == expected or (
+                meta["revision"] == CP74_COLLECTOR_REVISION
+                and meta_sources[k] == CP74_COLLECTOR_SHA256
+            )
+            require(ok_collector, "manifest collector digest mismatch")
+        else:
+            require(meta_sources[k] == expected, f"manifest source digest mismatch: {k}")
     require(
-        meta["sources"] == source_digests()
-        and meta["flags"] == FLAGS
+        meta["flags"] == FLAGS
         and set(meta["binaries"]) == set(SOURCES)
         and meta["blocks"] == BLOCKS
         and meta["schedule_seed"] == SCHEDULE_SEED
@@ -1193,6 +1213,12 @@ def replay(out_dir: Path) -> tuple[dict, list[ObservationRecord]]:
     rank_audit = design_identifiability(arm_a)
     s1_raw_failures = [f for f in failures if f.startswith("S1_closure/raw/4/")]
     non_s1_raw_failures = [f for f in failures if not f.startswith("S1_closure/raw/4/")]
+    s1_x_zero_entry_threads = sum(
+        sum(1 for en in s["run"]["entry"] if en == 0)
+        for (case, arm), samples in data.items()
+        if case.study == "S1_closure" and arm == "X"
+        for s in samples
+    )
 
     review = {
         "status": "HOLD",
@@ -1204,6 +1230,7 @@ def replay(out_dir: Path) -> tuple[dict, list[ObservationRecord]]:
         "failure_count": len(failures),
         "s1_raw_4w_expected_closure_failures": len(s1_raw_failures),
         "other_failure_count": len(non_s1_raw_failures),
+        "s1_x_zero_entry_threads": s1_x_zero_entry_threads,
         "tail_count": len(tails),
         "failures": failures,
         "tails": tails,

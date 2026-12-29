@@ -311,7 +311,7 @@ def evaluate_xeon(xeon_dir: Path, recovered: dict[str, list[ObservationRecord]] 
         ("xeon_staggered_vs_lane_n20_t1", "S2_firstuse/staggered/20/4096/400/100/7401/1/0/all4/A/run", "S2_firstuse/lane/20/4096/400/100/7401/1/0/all4/A/run"),
         ("xeon_aligned_vs_lane_n8_t1", "S2_firstuse/aligned/8/4096/400/100/7401/1/0/all4/A/run", "S2_firstuse/lane/8/4096/400/100/7401/1/0/all4/A/run"),
         ("xeon_page_first_vs_rewrite_base", "S5_pages/base/2/0/0/0/0/0/0/spread/A/first", "S5_pages/base/2/0/0/0/0/0/0/spread/A/rewrite"),
-        ("xeon_page_first_vs_rewrite_huge", "S5_pages/huge/2/0/0/0/0/0/0/spread/A/first", "S5_pages/huge/2/0/0/0/0/0/spread/A/rewrite"),
+        ("xeon_page_first_vs_rewrite_huge", "S5_pages/huge/2/0/0/0/0/0/0/spread/A/first", "S5_pages/huge/2/0/0/0/0/0/0/spread/A/rewrite"),
         ("xeon_smt_packed_vs_spread_walk", f"S2_firstuse/walk/2/128/{xc.WALK_STEPS}/0/7403/0/0/packed/A/run", f"S2_firstuse/walk/2/128/{xc.WALK_STEPS}/0/7403/0/0/spread/A/run"),
     ]
     h6_scorecard = {
