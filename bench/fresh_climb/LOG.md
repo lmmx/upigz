@@ -308,3 +308,60 @@ Use binary at 256 KiB and docs at 1024 KiB for all three thread
 counts. The local-only controls at four threads have no matching panel
 in the physical plan, so supply both descriptors explicitly. Check
 their retained chunk counts against the higher-thread cases.
+
+Price `9c6d4ec`, seed 2909, 40 mirrored pairs per layout.
+4,000 new processes, 50 exact preflights. The incremental
+comparison is against R6. All figures are API ratios except the
+release column which includes output release.
+
+| cell | incremental [95%] | with release | vs fb898e1 | vs qualified | copy |
+|---|---:|---:|---:|---:|---:|
+| heldout-docs 10T | 1.146 [1.112, 1.181] | 1.145 | 0.894 | 0.932 | 0.982 |
+| heldout-docs 20T | 1.097 [1.056, 1.140] | 1.094 | 0.891 | 0.949 | 0.971 |
+| binary 20T | 1.009 [0.976, 1.043] | 1.005 | 0.887 | 0.925 | 1.023 |
+| heldout-docs 4T | 1.165 [1.116, 1.216] | 1.157 | 0.935 | 0.965 | 1.017 |
+| binary 4T | 0.967 [0.937, 0.998] | 0.968 | 0.882 | 0.907 | 0.995 |
+
+**Restore R6.** Returning recovery to the chain cost 14.6% and
+9.7% in docs API at 10T and 20T, with both layouts adverse at both
+counts. The respective p95 ratios were 1.11 and 1.01. The four-thread
+docs cost was 16.5%. Binary 20T remained inconclusive with a p95 ratio
+of 0.97. The binary 4T comparison favors R9 even though its 19 starts
+require zero recoveries. Only five of 20 layout-specific copy intervals
+fit in the 5% band. All copies in this round are of R9.
+
+Instrumented D builds at `f670f0d` separately checked 70 calls each
+on R6 and R9. Every search interval ran once. R6 saw search and token
+wall spans intersect across workers in 69/70 calls, including every
+docs and binary call. The exception was one source call. Binary 20T
+had no extensions with either version. Docs always had 17 token
+starts, 14 replays and one speculative error. Only R6 ran the three
+worker extensions.
+
+| docs | R6 chain ms | R9 chain ms | R6 longest start ms | R9 longest start ms |
+|---|---:|---:|---:|---:|
+| 10T | 0.0068 | 10.70 | 35.18 | 27.63 |
+| 20T | 0.0076 | 10.79 | 51.81 | 38.16 |
+
+Medians of ten per-call observations. These separate instrumented
+runs show the trade. Even the combined wave alone at 20T took 58.39
+vs 43.40 ms in this trace, larger than the chain difference. Do not
+sum the medians or infer a speed ratio from these different builds
+with logging and descheduling. The price is the uninstrumented,
+interleaved whole API measurement above.
+
+## R9b. Check the unexpected binary difference
+
+Repeat the binary comparison alone with R6 as candidate, its identical
+copy and R9 as the extra decoder, changing their roles in the binary.
+Include 4T, 10T and 20T with 256 KiB throughout, plus the same two
+references. Use 60 mirrored pairs per layout and seed 2912. Inspect the
+new estimates separately. A consistent adverse point supported by both
+layouts and a pooled interval above 1 would be reason to investigate.
+In particular examine whether R9's advantage at 4T persists, and whether
+R6 is still ahead of qualified on binary. Four threads here do not earn
+or cost any physical credit. Do not add a thread-count switch.
+
+This comparison is sensitive to code placement. No actual extensions
+on this input means that a difference cannot be attributed to executing
+one. Preserve all the scheduled work and costs without pooling the runs.

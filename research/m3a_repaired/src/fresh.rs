@@ -15,6 +15,8 @@ struct Chunk {
     phi: Box<[u16; WINDOW]>,
     /// Kept only if the chunk ran past the next start, and so may have to go on
     ring: Option<RingLinear>,
+    /// Continued past one false guess before chaining.
+    extended: bool,
 }
 
 /// Pass 1's reused state, one for each worker
@@ -45,7 +47,7 @@ impl Pass1 {
     ) -> Result<Chunk, Err> {
         let mut tok = TokenStream::default();
         let mut phi: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
-        let target = successors.next().unwrap_or(stop);
+        let mut target = successors.next().unwrap_or(stop);
         self.dec.run_tokens_fused_lin_start_bce(
             padded,
             start,
@@ -54,9 +56,30 @@ impl Pass1 {
             &mut self.ring,
             &mut phi,
         )?;
+        // Only a straddled guess needs another search. Never extend to
+        // the stretch sentinel or through a second miss in a worker.
+        let mut extended = false;
+        if !tok.finished && tok.end_bitpos > target && target != stop {
+            if let Some(next) = successors.next().filter(|&at| tok.end_bitpos < at) {
+                self.dec.run_tokens_fused_lin_continue_bce(
+                    padded,
+                    next,
+                    &mut tok,
+                    &mut self.ring,
+                    &mut phi,
+                )?;
+                extended = true;
+                target = next;
+            }
+        }
         let on = !tok.finished && tok.end_bitpos != target && target != stop;
         let ring = on.then(|| std::mem::replace(&mut self.ring, RingLinear::new(RING)));
-        Ok(Chunk { tok, phi, ring })
+        Ok(Chunk {
+            tok,
+            phi,
+            ring,
+            extended,
+        })
     }
 }
 
@@ -276,6 +299,12 @@ fn stretch(
             .take()
             .expect("pass 1 decodes every chunk it is asked for")?;
         let mut j = k + 1;
+        if cur.extended {
+            // Also count the skipped guess when the continuation reached BFINAL.
+            results[j] = None;
+            stats.fp_recoveries += 1;
+            j += 1;
+        }
         let next = loop {
             if cur.tok.finished {
                 break None;
@@ -427,6 +456,52 @@ mod tests {
                     (27 * 8, true, 1)
                 );
             }
+        }
+    }
+
+    #[test]
+    fn continuation_is_bounded_and_counted_only_on_the_chain() {
+        // Three one-byte stored blocks. Guess inside the first, then
+        // in the second (further recovery) or on or after the last start.
+        let raw = [
+            0, 1, 0, 254, 255, b'a', 0, 1, 0, 254, 255, b'b', 1, 1, 0, 254, 255, b'c',
+        ];
+        let padded = crate::pad_input(&raw);
+        let mut p = Pass1::new(true);
+        for (second, fp, end) in [(11, 2, 12), (12, 1, 12), (13, 1, 18)] {
+            let starts = [0, 5 * 8, second * 8, u64::MAX];
+            let c = p.chunk(&padded, &starts, 0).unwrap();
+            assert!(c.extended);
+            assert_eq!(c.tok.end_bitpos, end * 8);
+            assert_eq!(c.ring.is_some(), second == 11);
+            for t in [1, 3] {
+                let mut out = vec![];
+                let mut stats = Stats::default();
+                let mut carry = Carry::new(0);
+                stretch(
+                    &padded,
+                    &raw,
+                    &starts,
+                    None,
+                    t,
+                    Repairs::default(),
+                    &mut None,
+                    &mut out,
+                    &mut carry,
+                    &mut stats,
+                )
+                .unwrap();
+                assert_eq!(out, b"abc");
+                assert_eq!(
+                    (carry.at, carry.finished, stats.fp_recoveries),
+                    (18 * 8, true, fp)
+                );
+            }
+        }
+        for j in [12 * 8, u64::MAX] {
+            let c = p.chunk(&padded, &[0, 5 * 8, j], 0).unwrap();
+            assert!(!c.extended);
+            assert!(c.ring.is_some());
         }
     }
 
