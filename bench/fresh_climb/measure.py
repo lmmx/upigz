@@ -46,6 +46,9 @@ def main():
     ap.add_argument(
         "--inputs", type=Path, help="directory created by extra.py, for --set extra or small"
     )
+    ap.add_argument(
+        "--interaction", action="store_true", help="include R1 and R3 in the R7 vs R6 comparison"
+    )
     args = ap.parse_args()
     out = args.out.resolve()
     out.mkdir()
@@ -57,6 +60,15 @@ def main():
     controls = {"base": lab.BASE}
     if args.prev:
         controls["prev"] = args.prev
+    if args.interaction:
+        if (
+            args.set != "screen"
+            or not args.prev
+            or lab.git("rev-parse", args.prev + "^{commit}")
+            != lab.git("rev-parse", "d4c07dd^{commit}")
+        ):
+            ap.error("the interaction comparison requires --set screen --prev d4c07dd")
+        controls.update(step="b0d56bc", join="9512db0")
     # Final validation is the unmodified physical child, with no local adapter.
     if args.set == "validate":
         controls = {}

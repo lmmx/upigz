@@ -115,92 +115,56 @@ fn find_block(
         .or_else(|| find_stored_block(inp, near, to, body_end))
 }
 
-/// The same search intervals for both APIs. A missing start is not a boundary.
-pub(super) struct Searches<'a> {
-    pub inp: &'a [u8],
-    pub start: u64,
-    pub stop: u64,
-    pub count: usize,
+/// Chunk starts, as bit positions: `start` itself, then at most one in each `chunk` bytes up to `end`.
+/// The last entry is where the stretch stops: `end`, or never if that is the end of the file.
+#[allow(clippy::too_many_arguments)]
+pub fn find_chunks<const FRESH: bool>(
+    inp: &[u8],
+    start: u64,
     end: usize,
     body_end: usize,
     chunk: usize,
+    threads: usize,
     stored_after: Option<usize>,
-}
-
-impl<'a> Searches<'a> {
-    pub fn new(
-        inp: &'a [u8],
-        start: u64,
-        end: usize,
-        body_end: usize,
-        chunk: usize,
-        stored_after: Option<usize>,
-    ) -> Self {
-        let base = (start / 8) as usize;
-        let stop = if end >= body_end {
-            u64::MAX
-        } else {
-            end as u64 * 8
-        };
-        let count = end.saturating_sub(base).div_ceil(chunk).max(1);
-        Self {
-            inp,
-            start,
-            stop,
-            count,
-            end,
-            body_end,
-            chunk,
-            stored_after,
-        }
+) -> Vec<u64> {
+    let base = (start / 8) as usize;
+    let stop = if end >= body_end {
+        u64::MAX
+    } else {
+        end as u64 * 8
+    };
+    let n = end.saturating_sub(base).div_ceil(chunk);
+    if n <= 1 {
+        return vec![start, stop];
     }
-
-    pub fn find(&self, lut: Option<&Lut16Nibble>, dec: &mut Decoder, k: usize) -> Option<u64> {
-        let base = (self.start / 8) as usize;
-        let from = (base + k * self.chunk) as u64 * 8;
-        let to = (base + (k + 1) * self.chunk).min(self.end) as u64 * 8;
-        find_block(
-            lut,
-            dec,
-            self.inp,
-            from,
-            to,
-            self.body_end,
-            self.stored_after,
-        )
-    }
-
-    /// Streaming and serial fresh still find all starts before decoding any.
-    pub fn find_chunks<const FRESH: bool>(&self, threads: usize) -> Vec<u64> {
-        let (start, stop, n) = (self.start, self.stop, self.count);
-        if n <= 1 {
-            return vec![start, stop];
+    let lut = (!FRESH).then(global_lut16_nib);
+    let find = |dec: &mut Decoder, k: usize| {
+        let from = (base + k * chunk) as u64 * 8;
+        let to = (base + (k + 1) * chunk).min(end) as u64 * 8;
+        find_block(lut, dec, inp, from, to, body_end, stored_after)
+    };
+    let mut found: Vec<Option<u64>> = vec![None; n];
+    found[0] = Some(start);
+    if threads <= 1 {
+        let mut dec = Decoder::default();
+        for (k, f) in found.iter_mut().enumerate().skip(1) {
+            *f = find(&mut dec, k);
         }
-        let lut = (!FRESH).then(global_lut16_nib);
-        let find = |dec: &mut Decoder, k: usize| self.find(lut, dec, k);
-        let mut found: Vec<Option<u64>> = vec![None; n];
-        found[0] = Some(start);
-        if threads <= 1 {
+    } else {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let slots: Vec<std::sync::Mutex<&mut Option<u64>>> =
+            found.iter_mut().map(std::sync::Mutex::new).collect();
+        let next = AtomicUsize::new(1);
+        crate::on_threads(threads.min(n - 1), || {
             let mut dec = Decoder::default();
-            for (k, f) in found.iter_mut().enumerate().skip(1) {
-                *f = find(&mut dec, k);
-            }
-        } else {
-            use std::sync::atomic::{AtomicUsize, Ordering};
-            let slots: Vec<std::sync::Mutex<&mut Option<u64>>> =
-                found.iter_mut().map(std::sync::Mutex::new).collect();
-            let next = AtomicUsize::new(1);
-            crate::on_threads(threads.min(n - 1), || {
-                let mut dec = Decoder::default();
-                loop {
-                    let k = next.fetch_add(1, Ordering::Relaxed);
-                    if k >= n {
-                        break;
-                    }
-                    **slots[k].lock().unwrap() = find(&mut dec, k);
+            loop {
+                let k = next.fetch_add(1, Ordering::Relaxed);
+                if k >= n {
+                    break;
                 }
-            });
-        }
-        found.into_iter().flatten().chain([stop]).collect()
+                **slots[k].lock().unwrap() = find(&mut dec, k);
+            }
+        });
     }
+    found.into_iter().flatten().chain([stop]).collect()
 }

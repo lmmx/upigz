@@ -155,7 +155,7 @@ mod tests {
         step: usize,
         cut: Option<usize>,
     ) -> Vec<u64> {
-        crate::finder::Searches::new(input, 5, end, body_end, step, cut).find_chunks::<FRESH>(1)
+        crate::finder::find_chunks::<FRESH>(input, 5, end, body_end, step, 1, cut)
     }
 
     // HCLEN=19. Precode 0 has length 1, 15 and either 1 or 16 have

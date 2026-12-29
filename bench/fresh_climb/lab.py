@@ -86,7 +86,8 @@ def sources(out, revision, controls):
             aliases.append(
                 f'"{arm}" => {{ let (out, s) = {package}::decode_fresh(&padded, len, d.threads, d.chunk, {package}::Repairs::default()).unwrap(); (out, Stats {{ members:s.members, stretches:s.stretches, chunks_found:s.chunks_found, chunks_kept:s.chunks_kept, fp_recoveries:s.fp_recoveries, out_bytes:s.out_bytes }}) }},'
             )
-        replace(child, '"cand" | "same" => cand,', '"cand" | "same" | "base" | "prev" => cand,')
+        names = " | ".join(f'"{a}"' for a in controls)
+        replace(child, '"cand" | "same" => cand,', f'"cand" | "same" | {names} => cand,')
         replace(
             child,
             'd.fresh(&padded, len).expect("decode, one shot");',
