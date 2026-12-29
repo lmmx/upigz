@@ -109,6 +109,32 @@ fn plausible_end(raw: &[u8], at: u64) -> bool {
         .is_some_and(|next| next.is_empty() || next.starts_with(&[0x1f, 0x8b, 8]))
 }
 
+/// Reserve one worker for the caller. A short queue can run dry during
+/// startup. A failed spawn just leaves more jobs for the existing workers.
+fn workers(
+    limit: usize,
+    next: &AtomicUsize,
+    end: usize,
+    stop: &AtomicBool,
+    work: impl Fn() + Sync,
+) {
+    let pending = || next.load(Ordering::Relaxed) < end && !stop.load(Ordering::Relaxed);
+    std::thread::scope(|scope| {
+        for _ in 1..limit {
+            if !pending()
+                || std::thread::Builder::new()
+                    .spawn_scoped(scope, &work)
+                    .is_err()
+            {
+                break;
+            }
+        }
+        if pending() {
+            work();
+        }
+    });
+}
+
 /// Stop handing out work at a plausible member end only on the first wave
 /// with the member horizon enabled. A retry always fills the remaining slots.
 #[allow(clippy::too_many_arguments)]
@@ -144,14 +170,15 @@ fn pass1(
     let over = AtomicBool::new(false);
     let slots: Vec<Mutex<&mut Option<Result<Chunk, Err>>>> =
         results.iter_mut().map(Mutex::new).collect();
-    crate::on_threads(threads.min(n - first), || {
-        let mut p = Pass1::new(repairs.strict_codes);
+    workers(threads.min(n - first), &next, n, &over, || {
+        let mut local = None;
         // (chunks are taken in order, so all before the one that ended are taken too)
         while !over.load(Ordering::Relaxed) {
             let k = next.fetch_add(1, Ordering::Relaxed);
             if k >= n {
                 break;
             }
+            let p = local.get_or_insert_with(|| Pass1::new(repairs.strict_codes));
             let c = p.chunk(padded, s, k);
             if ends(&c) {
                 over.store(true, Ordering::Relaxed);
@@ -281,7 +308,7 @@ fn stretch(
         let failed = AtomicBool::new(false);
         let count = jobs.len();
         let slots: Vec<_> = jobs.into_iter().zip(&mut crcs).map(Mutex::new).collect();
-        crate::on_threads(threads.min(count), || loop {
+        workers(threads.min(count), &next, count, &failed, || loop {
             let m = next.fetch_add(1, Ordering::Relaxed);
             if m >= count || failed.load(Ordering::Relaxed) {
                 break;
