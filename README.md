@@ -16,7 +16,8 @@ and every member's CRC-32 and length are checked.
 ## Command
 
 ```sh
-RUSTFLAGS="-C target-cpu=native" cargo install upigz
+pip install upigz                                      # the command, already built
+RUSTFLAGS="-C target-cpu=native" cargo install upigz   # built for your own CPU: faster
 
 upigz file.json.gz > file.json     # on every CPU
 upigz -p 8 -o file.json file.json.gz

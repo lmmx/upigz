@@ -1,15 +1,30 @@
-# upigz is a Rust crate with no Python package (yet). This file holds the Python tooling's
-# configuration only: the coordination scripts, the bench helpers and the docs site's scripts.
-# It is a virtual project (`uv sync --no-install-project`): nothing here is built or installed.
+# The wheels on PyPI (.github/workflows/CI.yml): they install the `upigz` command, built from the
+# crate, and have no Python bindings. The rest configures the repository's Python tooling: the
+# coordination scripts, the bench helpers and the docs site's scripts.
+
+[build-system]
+build-backend = "maturin"
+requires = ["maturin>=1.9.4,<2.0"]
 
 [project]
 authors = [{ email = "louismmx@gmail.com", name = "Louis Maddox" }]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Rust",
+  "Topic :: System :: Archiving :: Compression",
+]
 dependencies = []
-description = "Fast parallel gzip/DEFLATE decompression in Rust (the repository's Python tooling)"
+description = "A parallel gzip decoder in safe Rust that decodes even a single-member file on every core"
+# (the crate's version, from Cargo.toml)
+dynamic = ["version"]
+keywords = ["decompression", "deflate", "gzip", "parallel", "zcat"]
 license = "MIT"
-name = "upigz-tooling"
+license-files = ["LICENSE"]
+name = "upigz"
+readme = "README.md"
 requires-python = ">=3.10"
-version = "0.0.0"
 
 [project.urls]
 Documentation = "https://lmmx.github.io/upigz/"
@@ -17,6 +32,11 @@ Homepage = "https://github.com/lmmx/upigz"
 Issues = "https://github.com/lmmx/upigz/issues"
 Repository = "https://github.com/lmmx/upigz.git"
 
+[tool.maturin]
+bindings = "bin"
+strip = true
+
+# `uv sync` installs the tooling's dependencies, and doesn't build the crate
 [tool.uv]
 package = false
 

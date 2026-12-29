@@ -1,0 +1,103 @@
+# The wheels, and their publication to PyPI. Adapted from lmmx/mibz2's CI.yml, for a crate with
+# a command and no Python bindings: one wheel per platform installs the `upigz` binary.
+#
+# A `py-X.Y.Z` tag builds them and publishes them with PyPI's Trusted Publishing: PyPI trusts this
+# file in the `pypi` environment. A pull request that touches the packaging, or a run by hand on a
+# branch, builds them and publishes nothing.
+name: CI
+
+on:
+  push:
+    tags:
+      - "py-*"
+  pull_request:
+    paths:
+      - ".github/workflows/CI.yml"
+      - "pyproject.toml"
+      - "Cargo.toml"
+      - "Cargo.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: Wheel (${{ matrix.os }}, ${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, runner: ubuntu-22.04, target: x86_64, manylinux: auto, try: true }
+          - { os: linux, runner: ubuntu-22.04, target: aarch64, manylinux: "2_28" }
+          - { os: windows, runner: windows-latest, target: x64, try: true }
+          - { os: macos, runner: macos-15, target: x86_64 }
+          - { os: macos, runner: macos-15, target: aarch64, try: true }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: 3.x
+      # A wheel has to run on any processor of its kind: .cargo/config.toml asks for x86-64-v3
+      - name: Leave out the repository's build settings
+        shell: bash
+        run: rm -r .cargo
+      - name: Build
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          args: --release --locked --out dist
+          rust-toolchain: 1.99.1 # rust-toolchain.toml's (test.yml checks they agree)
+          manylinux: ${{ matrix.manylinux }}
+      - name: Install it and decode a file
+        if: matrix.try
+        shell: bash
+        run: |
+          pip install --no-index --find-links dist upigz
+          upigz --version
+          python -c 'import gzip; d = open("README.md", "rb").read(); open("t.gz", "wb").write(gzip.compress(d))'
+          upigz t.gz > t.out
+          cmp t.out README.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}
+          path: dist
+
+  sdist:
+    name: Source distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-sdist
+          path: dist
+
+  release:
+    name: Publish to PyPI
+    if: startsWith(github.ref, 'refs/tags/py-')
+    needs: [wheels, sdist]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      attestations: write # (the build's attestation)
+      contents: read
+      id-token: write # (PyPI's Trusted Publishing)
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: wheels-*
+      - name: The tag is the version built
+        run: test -f "wheels-sdist/upigz-${GITHUB_REF_NAME#py-}.tar.gz"
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: "wheels-*/*"
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: upload
+          args: --non-interactive --skip-existing wheels-*/*
