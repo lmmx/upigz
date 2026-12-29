@@ -1352,11 +1352,13 @@
   opacity: 0.13;
   pointer-events: none;
 }
-.bh-hero .bh-ov-point {
-  cursor: pointer;
+/* The chart finds the nearest mark itself, so no mark takes the pointer from another. */
+.bh-hero .bh-ov-point,
+.bh-hero .bh-ov-point * {
+  pointer-events: none;
 }
 .bh-hero .bh-ov-point:focus-visible .bh-hit,
-.bh-hero .bh-ov-point:hover .bh-hit {
+.bh-hero .bh-ov-point.is-near .bh-hit {
   fill: var(--bh-grid);
   opacity: 0.6;
 }
