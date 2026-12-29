@@ -66,11 +66,11 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=06000f1ab4a2">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=fb52183f622c">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=06000f1ab4a2">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=fb52183f622c">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=06000f1ab4a2">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=fb52183f622c">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -914,11 +914,14 @@
 
 <h1 id="getting-started">Getting started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h1>
 <h2 id="install-the-command">Install the command<a class="headerlink" href="#install-the-command" title="Permanent link">&para;</a></h2>
-<p>You need Rust 1.80 or later.</p>
+<p>The command, already built for Linux, macOS and Windows, from PyPI:</p>
+<div class="language-sh highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>upigz
+</code></pre></div>
+<p>It has no Python bindings. For the library, or a faster command, you need Rust 1.80 or later:</p>
 <div class="language-sh highlight"><pre><span></span><code><span class="nv">RUSTFLAGS</span><span class="o">=</span><span class="s2">"-C target-cpu=native"</span><span class="w"> </span>cargo<span class="w"> </span>install<span class="w"> </span>upigz
 </code></pre></div>
 <p>The flag builds for your own CPU. Without it the output is the same, but on x86-64 the decode is
-slower. Until 0.1.0 is on crates.io, <a href="#build-it-from-source">build it from source</a>.</p>
+slower.</p>
 <h2 id="decode-a-file">Decode a file<a class="headerlink" href="#decode-a-file" title="Permanent link">&para;</a></h2>
 <div class="language-sh highlight"><pre><span></span><code>upigz<span class="w"> </span>file.json.gz<span class="w"> </span>&gt;<span class="w"> </span>file.json
 upigz<span class="w"> </span>-p<span class="w"> </span><span class="m">8</span><span class="w"> </span>-o<span class="w"> </span>file.json<span class="w"> </span>file.json.gz
@@ -1092,7 +1095,7 @@ push.</p>
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=06000f1ab4a2"></script>
+        <script src="../assets/javascripts/bench.js?v=fb52183f622c"></script>
       
     
   </body>

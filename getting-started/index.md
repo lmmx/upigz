@@ -2,13 +2,19 @@
 
 ## Install the command
 
-You need Rust 1.80 or later.
+The command, already built for Linux, macOS and Windows, from PyPI:
+
+```sh
+pip install upigz
+```
+
+It has no Python bindings. For the library, or a faster command, you need Rust 1.80 or later:
 
 ```sh
 RUSTFLAGS="-C target-cpu=native" cargo install upigz
 ```
 
-The flag builds for your own CPU. Without it the output is the same, but on x86-64 the decode is slower. Until 0.1.0 is on crates.io, [build it from source](<#build-it-from-source>).
+The flag builds for your own CPU. Without it the output is the same, but on x86-64 the decode is slower.
 
 ## Decode a file
 
