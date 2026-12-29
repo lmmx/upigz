@@ -181,3 +181,53 @@ horizon, actual token decoder, replay and streaming finder. This changes
 neither chunk size nor decoding of precode symbols. Require differential
 tests against the original scanner and head-to-head measurements, including
 source and Wikidata. Reject divergence or lack of a clear benefit.
+
+The independent [static review](https://github.com/lmmx/upigz/blob/research/m3a-fresh-local-evidence/r6/r6-screen/SCREEN.md)
+covers the pre-formatting prototype. Its notes explain why 20 input bits
+suffice for the first mask and how the seven masked groups reproduce
+the exact tree-completeness decision. The full checker is unchanged.
+Nine unit tests passed, including all 2^20 mask inputs, all 512 table
+entries, HCLEN from 4 through 19, real starts at offsets 0 through 7 and
+different stored fallbacks on damaged data. A separate build checked all
+86 actual dynamic ranges in the five 20T preflights against the original
+finder, including the one empty range on source. All agreed.
+
+Price `d4c07dd`, seed 2906, 20 mirrored pairs per layout.
+2,000 new processes, 50 exact preflights. The incremental
+comparison is against R3. All figures are API ratios except the
+release column which includes output release.
+
+| cell | incremental [95%] | with release | vs fb898e1 | vs qualified | copy |
+|---|---:|---:|---:|---:|---:|
+| heldout-docs 10T | 0.916 [0.874, 0.961] | 0.920 | 0.794 | 0.830 | 0.991 |
+| heldout-docs 20T | 0.905 [0.870, 0.941] | 0.907 | 0.776 | 0.833 | 0.939 |
+| binary 20T | 0.916 [0.857, 0.980] | 0.916 | 0.895 | 0.909 | 1.012 |
+| wd-64 20T | 0.967 [0.925, 1.011] | 0.973 | 0.981 | 0.983 | 1.004 |
+| source 20T | 0.671 [0.622, 0.724] | 0.681 | 0.644 | 0.633 | 0.981 |
+
+**Carry the screen forward.** Each target improved in both layouts.
+For docs 20T the copy differs materially, with the twin still at about
+0.964 vs R3. The primary estimate on wd-64 remains uncertain.
+The reviewer-requested extra unit checks, after price, include an
+oversubscribed or invalid header's rejection, HCLEN 19 at the two
+load-boundary offsets, the stored search cutoff, both hits in one
+interval and arbitrary padding. All ten unit tests passed. No algorithm
+change in these tests. The public non-default `stored_after` multiplication
+can already overflow at extreme caller values with overflow checks on.
+This study does not change that shared policy or use such settings.
+
+## R7. Isolate the effect of overlap after the faster search
+
+The new screen shortens the very stage that R3 overlaps. Restore R1's
+separate finder and pass-1 waves with just the R6 search change. Test
+all four combinations in one new binary per layout. Include fb898e1
+and qualified M3a, plus the identical candidate control. The 35 mirrored
+pairs per cell and layout at seed 2907 give equal positional coverage
+of all seven arms. Use the same five cells as R6.
+
+Prefer the simpler two-wave version if the overlap benefit disappears
+after removing search work. Carry the combined version only for a
+consistent incremental target gain or a material benefit supported by
+both layouts with no repeatable guard loss. Compare the two search effects
+separately too. Require fresh final confirmation against qualified M3a
+without any added arms. All local decisions remain exploratory.
