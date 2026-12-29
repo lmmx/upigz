@@ -1,26 +1,52 @@
 [package]
+authors = ["Louis Maddox <louismmx@gmail.com>"]
+categories = ["command-line-utilities", "compression"]
+description = "A parallel gzip decoder in safe Rust that decodes even a single-member file on every core"
+documentation = "https://docs.rs/upigz"
 edition = "2021"
+homepage = "https://lmmx.github.io/upigz/"
+# The published crate is the library, its command and their tests. The research code
+# (harness/), journals, benches and team files stay in the repository
+include = [
+  "/CHANGELOG.md",
+  "/LICENSE",
+  "/README.md",
+  "/src/**/*.rs",
+  "/tests/**/*.rs",
+]
+keywords = ["decompression", "deflate", "gzip", "parallel", "zcat"]
+license = "MIT"
 name = "upigz"
-publish = false
-version = "0.0.0"
+readme = "README.md"
+repository = "https://github.com/lmmx/upigz"
+rust-version = "1.80"
+version = "0.1.0"
 
 [dependencies]
-crc32fast = "1"
-libdeflater = "1"
-libz-ng-sys = "1"
-libz-rs-sys = "0"
-miniz_oxide = "0"
+crc32fast = "1.4"
 
-[build-dependencies]
-cc = "1"
+[dev-dependencies]
+# The tests' encoder, and an independent decoder to check against
+miniz_oxide = "0.8"
 
-[features]
-# Counts symbols, matches and copy shapes (one thread, step() instrumented); never timed
-census = []
-# Research only: the fast loop's accesses unchecked (safety argument in src/fast.rs)
-unchecked = []
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
 
 [profile.release]
 codegen-units = 1
 debug = "line-tables-only"
 lto = "fat"
+
+[profile.test]
+opt-level = 2
+
+# The fuzz loop (tests/parity.rs) at release speed, with overflow and debug checks on
+[profile.checked]
+debug-assertions = true
+inherits = "release"
+overflow-checks = true
+
+# harness/ is the research code, with its own lock file and system libraries
+[workspace]
+exclude = ["harness"]
