@@ -90,8 +90,8 @@ in the run manifest. The Git build also checks the evidence commit.
 
 ### Later invalid attempts
 
-Four later attempts were invalid, for different reasons. None is a loss or a pass, and none
-gives a figure to plot. Two were cut off partway, one finished but failed its own quality
+Five later attempts were invalid, for different reasons. None is a loss or a pass, and none
+gives a figure to plot. Two were cut off partway, two finished but failed their own quality
 checks, and one never started a decode.
 
 - [**#37 · Pay-once fresh output**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-pay-once-result.md)
@@ -109,6 +109,11 @@ checks, and one never started a decode.
   default Python lacks `os.memfd_create`, which the study needs to capture output. Nothing was
   timed and no stability check was reached, so there is no i9 comparison with rapidgzip or
   any other decoder.
+- [**#44 · Repaired M3a's fresh output with R6**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-m3a-fresh-result.md)
+  was **INVALID (A/A)**. All 83 batches ran and every output was exact, but the decoder didn't
+  agree closely enough with an identical copy of itself. Five of 48 intervals went outside 0.95
+  to 1.05, on `binary` and `heldout-docs` at 10 threads. R6 isn't qualified for fresh output,
+  and #34's verdicts stand.
 
 ## CI history
 

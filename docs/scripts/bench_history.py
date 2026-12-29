@@ -740,21 +740,31 @@ RECEIPTS = {
         "3abd597572bc21d453fb9a086fc2da15904a95f856102039172189f0946f4a5e",
         "2026-12-29-i9-decoder-study-result",
     ),
+    "i9-m3a-fresh/20261229T203214Z": Receipt(
+        44,
+        "a79cad11d2b2495daa6f32a12fabbab6745b2819",
+        "67f5ac0f74ff46b8fb188951278a4730729f1f6f",
+        "b3b94119812ef0293ef63df3249e9a938740f2234fbfb2f5b9cca7d0cb6d8c4f",
+        "2026-12-29-m3a-fresh-result",
+    ),
 }
 
 
-def _verified_manifest(read, paths):
-    """Check every run file in archive order, including the raw samples."""
+RUN_FILES = {"run/report.json", "run/outcome.txt", "run/complete.txt"}
+
+
+def _verified_manifest(read, paths, root="run/", required=RUN_FILES):
+    """Check every file under root in archive order, including the raw samples."""
     sums = {}
-    for line in read("run/SHA256SUMS").decode().splitlines():
+    for line in read(root + "SHA256SUMS").decode().splitlines():
         checksum, path = line.split()
-        name = "run/" + path.removeprefix("./")
+        name = root + path.removeprefix("./")
         if name in sums:
             return False
         sums[name] = checksum
-    files = [p for p in paths if p.startswith("run/") and p != "run/SHA256SUMS"]
+    files = [p for p in paths if p.startswith(root) and p != root + "SHA256SUMS"]
     return (
-        {"run/report.json", "run/outcome.txt", "run/complete.txt"} <= sums.keys()
+        required <= sums.keys()
         and sums.keys() == set(files)
         and all(hashlib.sha256(read(p)).hexdigest() == sums[p] for p in files)
     )
@@ -1048,7 +1058,11 @@ def _parse_evidence_tarball(
             def text(path):
                 return read(path).decode().strip()
 
-            commits = dict(line.split(None, 1) for line in text("commits.txt").splitlines())
+            if pin.pr == 44:
+                # This recipe names its commit in attempt.json, not commits.txt.
+                commits = {"head": json.loads(read("attempt.json"))["source"]["head"]}
+            else:
+                commits = dict(line.split(None, 1) for line in text("commits.txt").splitlines())
             if commits["head"] != pin.head:
                 return None, None
             # W5's run was cut off before its recipe could write an outcome.
@@ -1147,6 +1161,31 @@ def _parse_evidence_tarball(
                     "the workstation's default Python lacks os.memfd_create. Nothing was timed. "
                     "No comparison.",
                     registration_url=f"{REPO}/blob/{pin.head}/docs/journal/2026-12-29-i9-decoder-study-registration.md",
+                )
+                return attempt, None
+
+            if pin.pr == 44:
+                # Finished, but the candidate missed the A/A gate against its own copy. The
+                # report prints ratios and a "verdict_if_valid": neither is a result.
+                report = json.loads(read("report.json"))
+                intervals = [cell["aa"][build] for cell in report["cells"] for build in ("D", "J")]
+                missed = sum(not (0.95 <= low and high <= 1.05) for _, low, high in intervals)
+                if (
+                    not outcome.startswith("INVALID (A/A):")
+                    or report["outcome"] != outcome
+                    or {d["verdict"] for d in report["decisions"].values()} != {"INVALID"}
+                    or not missed
+                    or not _verified_manifest(
+                        read, files, "", {"report.json", "outcome.txt", "run/complete.txt"}
+                    )
+                ):
+                    return None, None
+                attempt.update(
+                    outcome="INVALID (A/A)",
+                    reason="Repaired M3a's fresh output with R6 ran to the end, but "
+                    f"{missed}/{len(intervals)} intervals against its own identical copy missed "
+                    "the 0.95 to 1.05 limit. No verdict on R6.",
+                    registration_url=f"{REPO}/blob/{pin.head}/docs/journal/2026-12-29-m3a-fresh-qualification.md",
                 )
                 return attempt, None
 
