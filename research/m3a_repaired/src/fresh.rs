@@ -17,19 +17,6 @@ struct Chunk {
     ring: Option<RingLinear>,
     /// Continued past one false guess before chaining.
     extended: bool,
-    /// The next full history, when it doesn't depend on the preceding one.
-    ready: Option<Box<[u8; WINDOW]>>,
-}
-
-fn concrete(phi: &[u16; WINDOW]) -> Option<Box<[u8; WINDOW]>> {
-    if phi.iter().fold(0u16, |bits, &value| bits | value) >= 256 {
-        return None;
-    }
-    let mut bytes: Box<[u8; WINDOW]> = vec![0; WINDOW].try_into().unwrap();
-    for (b, &v) in bytes.iter_mut().zip(phi) {
-        *b = v as u8;
-    }
-    Some(bytes)
 }
 
 /// Pass 1's reused state, one for each worker
@@ -87,14 +74,7 @@ impl Pass1 {
         }
         let on = !tok.finished && tok.end_bitpos != target && target != stop;
         let ring = on.then(|| std::mem::replace(&mut self.ring, RingLinear::new(RING)));
-        // Never prepare a provisional window for a continuation.
-        let ready = if !on && !tok.finished && tok.out_len >= WINDOW {
-            concrete(&phi)
-        } else {
-            None
-        };
         Ok(Chunk {
-            ready,
             tok,
             phi,
             ring,
@@ -378,16 +358,8 @@ fn stretch(
 
     // 4. The windows, in order, then replay and CRC in parallel into disjoint slices
     let mut windows = Vec::with_capacity(kept.len());
-    for c in &mut kept {
-        let prev = if let Some(next) = c.ready.take() {
-            (
-                std::mem::replace(&mut carry.window, next),
-                std::mem::replace(&mut carry.hist, WINDOW),
-            )
-        } else {
-            carry.pass(&c.phi, &c.tok)
-        };
-        windows.push(prev);
+    for c in &kept {
+        windows.push(carry.pass(&c.phi, &c.tok));
     }
     let mut rest = &mut out[base..];
     let mut jobs = Vec::with_capacity(kept.len());
@@ -593,26 +565,6 @@ mod tests {
                     .collect();
                 assert_eq!(out, want);
             }
-        }
-    }
-
-    #[test]
-    fn concrete_windows_require_all_bytes() {
-        let mut phi: Box<[u16; WINDOW]> = (0..WINDOW)
-            .map(|i| i as u8 as u16)
-            .collect::<Vec<_>>()
-            .try_into()
-            .unwrap();
-        assert!(concrete(&phi)
-            .unwrap()
-            .iter()
-            .zip(&*phi)
-            .all(|(&b, &v)| u16::from(b) == v));
-        for i in [0, 31, 4096, WINDOW - 1] {
-            let v = phi[i];
-            phi[i] = 256 + i as u16;
-            assert!(concrete(&phi).is_none());
-            phi[i] = v;
         }
     }
 }

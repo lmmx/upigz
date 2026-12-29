@@ -265,3 +265,46 @@ history handling for every other case. This still allocates the exact
 output after chaining. Expect a shorter serial handoff on binary.
 Reject if the extra scan or earlier allocation offsets the gain, or if
 the improvement is too small to justify a second history route.
+
+Price `de54372`, seed 2908, 20 mirrored pairs per layout.
+2,000 new processes, 50 exact preflights. The incremental
+comparison is against R6. All figures are API ratios except the
+release column which includes output release.
+
+| cell | incremental [95%] | with release | vs fb898e1 | vs qualified | copy |
+|---|---:|---:|---:|---:|---:|
+| heldout-docs 10T | 0.983 [0.937, 1.030] | 0.981 | 0.806 | 0.819 | 0.994 |
+| heldout-docs 20T | 0.998 [0.936, 1.063] | 0.999 | 0.781 | 0.847 | 1.020 |
+| binary 20T | 1.013 [0.961, 1.068] | 1.021 | 0.890 | 0.883 | 1.038 |
+| wd-64 20T | 0.987 [0.936, 1.041] | 0.990 | 1.009 | 1.014 | 0.999 |
+| source 20T | 1.103 [0.911, 1.335] | 1.105 | 0.696 | 0.642 | 1.088 |
+
+**Reject R8.** The history change lost on binary in J and won in D.
+The combined API ratio was 1.013 with a p95 ratio of 1.22, and the
+incremental intervals cross 1 on every cell. The source copy also
+moved +8.8%. None of the 20 copy intervals by layout and metric
+were wholly within the 5% band. No consistent gain to justify the
+extra scan, allocation or history path. Return to R6.
+
+## R9. Does early continuation still pay with overlap and a faster finder?
+
+R1 shortened the serial end of chaining. It can give one worker a longer
+job and the R1 docs 20T result was marginal. Its interaction with the
+changed pass-1 start order hasn't been isolated yet. On the incumbent
+remove only speculative continuation, leaving false finishes, the shared
+worker wave, dynamic header screen and every repair in place. Check the
+two docs targets, and binary 20T where the extension never fires. Also
+test both files at four threads, the local CPU quota. Use 40 mirrored
+pairs per layout with seed 2909, plus the same controls. These two extra
+cells are exploratory, outside the qualification.
+
+Prefer ordinary continuation on the chain if there is no material docs
+benefit left. Keep worker continuation if it clearly helps at 10T or
+20T across layouts without a repeatable adverse effect elsewhere. Look
+separately at the longest jobs and tails, including the identical copy.
+Do not select by the four-thread cells alone.
+
+Use binary at 256 KiB and docs at 1024 KiB for all three thread
+counts. The local-only controls at four threads have no matching panel
+in the physical plan, so supply both descriptors explicitly. Check
+their retained chunk counts against the higher-thread cases.
