@@ -95,3 +95,11 @@ ring slice. data/group passes the full suite. Against N5/6, wd8/256 full
 Ir/B improves slightly to 9.753 but Dw/B rises to 1.093. Binary at 19.164
 and 2.101 loses both. Reject. Branch simulation is now recorded too. Next
 isolate a simpler circular copy at fixed width on N6.
+
+### N8 — reject unconditional 16-symbol lanes
+
+data/lane uses sequential AVX2-width slices at distance >=16. It lowers
+wd8/256 full writes to 0.960 references/B but raises work to 10.355 Ir/B
+and conditional misses from 0.086 to 0.095/B. Binary loses too. Keep the
+fallback-sensitive copy in N6. Try eliminating the per-symbol output
+counter and making the cyclic extent static.

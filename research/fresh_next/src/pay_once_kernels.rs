@@ -483,6 +483,25 @@ fn fold_ring(buf: &mut [u16], o: usize) -> usize {
 }
 #[inline(always)]
 fn cyclic_copy(buf: &mut [u16], o: usize, d: usize, n: usize) {
+    // The speculative width is one AVX2 register. Each read ends before
+    // its matching write, including self-referential copies. Up to two
+    // literal symbols can precede the match in a single iteration.
+    let s = o.wrapping_sub(d) & (RING_REWIND_AT - 1);
+    if d >= 16 && s + n <= RING_REWIND_AT {
+        let mut i = 0;
+        loop {
+            let lane: [u16; 16] = buf[s + i..s + i + 16].try_into().unwrap();
+            buf[o + i..o + i + 16].copy_from_slice(&lane);
+            i += 16;
+            if i >= n {
+                return;
+            }
+        }
+    }
+    rare_copy(buf, o, d, n)
+}
+#[inline(never)]
+fn rare_copy(buf: &mut [u16], o: usize, d: usize, n: usize) {
     if d <= o {
         if !match_copy_u16_l2(buf, o, d, n) {
             copy_match_u16_scalar(buf, o, n, d);
@@ -780,37 +799,36 @@ impl Pass1Worker {
                 let mut saved = bb;
                 consume!(e);
                 if (e as i32) < 0 {
-                    let a = (e >> 16) as u8;
+                    let l = (e >> 16) as u8;
                     e = lit[(bb & LM) as usize];
                     saved = bb;
                     consume!(e);
+                    lits.push(l);
+                    buf[o] = l as u16;
+                    o += 1;
+                    written += 1;
+                    lit_run += 1;
                     if (e as i32) < 0 {
-                        let b = (e >> 16) as u8;
+                        let l = (e >> 16) as u8;
                         e = lit[(bb & LM) as usize];
                         saved = bb;
                         consume!(e);
-                        if (e as i32) < 0 {
-                            let c = (e >> 16) as u8;
-                            e = lit[(bb & LM) as usize];
-                            refill!();
-                            lits.extend_from_slice(&[a, b, c]);
-                            buf[o..o + 3].copy_from_slice(&[a as u16, b as u16, c as u16]);
-                            o += 3;
-                            written += 3;
-                            lit_run += 3;
-                            continue;
-                        }
-                        lits.extend_from_slice(&[a, b]);
-                        buf[o..o + 2].copy_from_slice(&[a as u16, b as u16]);
-                        o += 2;
-                        written += 2;
-                        lit_run += 2;
-                    } else {
-                        lits.push(a);
-                        buf[o] = a as u16;
+                        lits.push(l);
+                        buf[o] = l as u16;
                         o += 1;
                         written += 1;
                         lit_run += 1;
+                        if (e as i32) < 0 {
+                            let l = (e >> 16) as u8;
+                            e = lit[(bb & LM) as usize];
+                            refill!();
+                            lits.push(l);
+                            buf[o] = l as u16;
+                            o += 1;
+                            written += 1;
+                            lit_run += 1;
+                            continue;
+                        }
                     }
                 }
                 if e & EXC != 0 {
