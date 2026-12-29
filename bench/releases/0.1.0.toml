@@ -1,0 +1,13 @@
+# What qualifies this version for release, checked by `bench/release.py verify`. `src_tree` is
+# `git rev-parse <commit>:src`: any later change to src/ needs this record looked at again.
+decision = "docs/journal/2026-12-29-v0.1.0-release.md"
+qualified = false
+src_tree = "0818aa55f794df4832c2ef7882d3cf341fa55a0c"
+version = "0.1.0"
+waiting_for = "the i9 verdict on the repaired M3a's in-memory output (R6), which decides the route Decoder::decode takes"
+
+[[evidence]]
+bundle = "i9-m3a/20261228T083714Z.tar.gz"
+commit = "ffc25ed83aec3ddd7ed8aa650c88646e71bf08d8"
+sha256 = "73099cb45e3d38d540443b452b9f6579f5b419cab36f1afbc7ef5e2200801a0c"
+verdict = "VALID: chunk10, chunk20 and the streaming guard PASS; the fresh guard LOSS"

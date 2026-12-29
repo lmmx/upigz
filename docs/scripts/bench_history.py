@@ -18,6 +18,8 @@ one result each. Writes:
   is the same. Each commit keeps the bench version that measured it. It also carries
   `i9_qualification`, containing verified physical i9-10900K runs only (never cloud VM
   timings, dry runs, or analytical forecasts);
+- docs/generated/releases.md, included by the History page: each released version, its commit
+  and its evidence, from the version tags and bench/releases/;
 - docs/generated/alternatives.md, included by the Alternatives page: the latest
   master result, upigz against every other decoder it ran (bench/report.py's tables);
 - docs/site/assets/alternatives.json, read by that page's chart (bench.js): the same
@@ -40,6 +42,7 @@ import re
 import subprocess
 import sys
 import tarfile
+import tomllib
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -1399,6 +1402,45 @@ def build(
     return data, (ordered[-1][1] if ordered else None)
 
 
+def releases_table(root: Path = ROOT) -> str:
+    """The History page's releases, newest first: the tags, with their release records.
+
+    A version is listed once its tag exists, which release.yml makes only after crates.io has it.
+    """
+
+    def git_at(*args: str) -> str:
+        cmd = ["git", "-C", str(root), *args]
+        return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+
+    rows = []
+    for tag in git_at("for-each-ref", "refs/tags/v*", "--format=%(refname:short)").split():
+        m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag)
+        if not m:
+            continue
+        version = tag[1:]
+        sha = git_at("rev-parse", f"{tag}^{{commit}}").strip()
+        record = tomllib.loads(git_at("show", f"{sha}:bench/releases/{version}.toml"))
+        date = git_at("for-each-ref", f"refs/tags/{tag}", "--format=%(creatordate:short)").strip()
+        evidence = "<br>".join(
+            f"[`{e['bundle'].removesuffix('.tar.gz')}`]({REPO}/blob/{e['commit']}/{e['bundle']}): "
+            f"{e['verdict']}"
+            for e in record["evidence"]
+        )
+        rows.append(
+            (
+                tuple(map(int, m.groups())),
+                f"| [{version}](https://crates.io/crates/upigz/{version}) | {date} "
+                f"| [`{sha[:8]}`]({REPO}/commit/{sha}) "
+                f"| [notes]({REPO}/releases/tag/{tag}), [decision]({REPO}/blob/{sha}/{record['decision']}) "
+                f"| {evidence} |",
+            )
+        )
+    if not rows:
+        return "No version is released yet.\n"
+    head = "| version | released | commit | record | i9 evidence |\n|---|---|---|---|---|\n"
+    return head + "\n".join(row for _, row in sorted(rows, reverse=True)) + "\n"
+
+
 def alternatives(res: dict | None) -> str:
     """The Alternatives page's tables, from the latest master result."""
     if res is None:
@@ -1477,6 +1519,7 @@ def main() -> None:
     OUT.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
     GENERATED.mkdir(parents=True, exist_ok=True)
     (GENERATED / "alternatives.md").write_text(alternatives(latest))
+    (GENERATED / "releases.md").write_text(releases_table())
     ALTERNATIVES.write_text(
         json.dumps(alternatives_data(latest, data), separators=(",", ":"), allow_nan=False)
     )

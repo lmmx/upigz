@@ -17,7 +17,7 @@ history's chain. Writes OUT_DIR/result.json (the summary), OUT_DIR/runs.jsonl
 (one line a timed run) and OUT_DIR/summary.md (its tables); `bench/report.py record` files them
 on the bench-results branch.
 
-Arms: upigz (`zcat`, at every thread count; 1 thread is its byte kernel, no speculation),
+Arms: upigz (`-p t` to stdout, at every thread count; `zcat` for commits before 0.1.0),
 rapidgzip 0.16.2 (`-P t --verify`, every thread count), and the single-threaded igzip,
 libdeflate-gunzip, pigz and gzip at 1 thread. Every arm checks the gzip CRC-32.
 """
@@ -44,6 +44,16 @@ SEED = 20261122
 PARALLEL = ("upigz", "upigz@base", "rapidgzip")
 
 
+def upigz(binary, gz, t):
+    """The decode's command line. Before 0.1.0 it was `zcat FILE THREADS CHUNK_KIB`, and that
+    prototype had no --version (it takes its first argument for a file). From 0.1.0 on, the
+    chunk size is the decoder's own choice."""
+    p = subprocess.run([binary, "--version"], capture_output=True, text=True, timeout=30)
+    if p.returncode == 0 and p.stdout.startswith("upigz "):
+        return [binary, "-p", str(t), gz]
+    return [binary, "zcat", gz, str(t), "1024"]
+
+
 def cmds(a, gz):
     single = {
         "igzip": ["igzip", "-dc", gz],
@@ -53,9 +63,9 @@ def cmds(a, gz):
     }
     cells = {}
     for t in a.threads:
-        cells[("upigz", t)] = [a.upigz, "zcat", gz, str(t), "1024"]
+        cells[("upigz", t)] = upigz(a.upigz, gz, t)
         if a.base_upigz:
-            cells[("upigz@base", t)] = [a.base_upigz, "zcat", gz, str(t), "1024"]
+            cells[("upigz@base", t)] = upigz(a.base_upigz, gz, t)
         else:
             cells[("rapidgzip", t)] = [a.rapidgzip, "-P", str(t), "--verify", "-dc", gz]
     if not a.base_upigz:

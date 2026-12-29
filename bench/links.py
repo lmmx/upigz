@@ -48,7 +48,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import report  # noqa: E402
 
-# bench.yml's own path filter: what a pull request's benchmark runs on
+# bench.yml's own path filter: what a pull request's benchmark runs on (build.rs and csrc are
+# in harness/ since 0.1.0, unbenched; the history's older commits have them here)
 PATHS = [
     "src",
     "Cargo.toml",

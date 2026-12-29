@@ -11,10 +11,13 @@ repositories share the workstation runner, and nothing else.
 
 From the journals (`docs/journal/`, 2026-11-22; the frontier is
 [`docs/team/research-charter/FRONTIER.md`](docs/team/research-charter/FRONTIER.md)):
-- **The single-thread kernel** (`src/fast.rs`) is libdeflate-style. On the research host it is
+- **The crate** (`src/`, 0.1.0) is the repaired M3a decoder: `src/decode/`, with the API in
+  `src/lib.rs` and the command in `src/main.rs`. The two entries below are the first prototype, now
+  `harness/` (not published).
+- **The single-thread kernel** (`harness/src/fast.rs`) is libdeflate-style. On the research host it is
   second in memory: ahead of ISA-L, zlib-rs and zlib-ng, behind libdeflate by 4–12% (the
   `unchecked` build) or about 20% (the safe build).
-- **The parallel decoder** (`src/par.rs`, `upigz zcat`) splits one member into chunks: a finder
+- **The parallel decoder** (`harness/src/par.rs`, `upigz_harness zcat`) splits one member into chunks: a finder
   for block starts, pass 1 to 16-bit symbols with window markers, windows handed on in order,
   then resolution and CRC in parallel, with bounded buffers. On the research host's 4 cores it
   decodes the 1.34 GB single-member Wikidata file at 1.21 GB/s (unchecked) or 1.15 GB/s (safe),
@@ -40,8 +43,8 @@ From the journals (`docs/journal/`, 2026-11-22; the frontier is
   data is seen (C2).
 - **`unsafe`.** New `unsafe` code needs a written safety argument; Miri, differential, fuzz and
   mutation testing; and an adversarial review by an agent other than its author (RULES B5). The
-  `unchecked` feature's fast-loop accesses (`src/fast.rs`) are research: the default build is
-  the safe one, and closing the safe-build tax without `unsafe` is on the frontier (F5).
+  crate forbids it (`Cargo.toml`). The harness's `unchecked` feature (`harness/src/fast.rs`) is
+  research, and closing the safe-build tax without `unsafe` is on the frontier (F5).
 - **No allocator changes.** The global allocator stays the system's.
 - **Exact checks never weaken:** byte-exact output against the reference before any timing,
   the CRC-32 and ISIZE checked on every member, `spectest` green.
@@ -110,9 +113,11 @@ unexplained), re-run only the failed job, paced to the outage. The green-head ga
 
 ## Releases
 
-upigz isn't published yet (`publish = false`). The coordinator is its release steward
-(`docs/STEWARDSHIP.md`); [`docs/RELEASING.md`](docs/RELEASING.md) is the runbook, to be filled
-in with the release machinery at the first release.
+The coordinator is the release steward (`docs/STEWARDSHIP.md`);
+[`docs/RELEASING.md`](docs/RELEASING.md) is the runbook. `.github/workflows/release.yml` is the only
+thing that publishes or tags. It runs only by hand, and refuses until Louis sets the repository
+variable `CRATES_IO_READY`. A change to `src/` after a version is qualified makes its record
+(`bench/releases/`) refuse too.
 
 ## Workstation recipes: one tarball back
 

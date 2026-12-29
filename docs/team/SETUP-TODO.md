@@ -35,6 +35,5 @@ Still to do:
   - `site.yml`'s deploy job: once GitHub Pages is set to serve the `gh-pages` branch.
 - [ ] **6. The workstation queue's first recipe.** The queue is empty: its first entry is the
   first registered i9 recipe (research-charter/FRONTIER.md F1 or F5).
-- [ ] **7. Optional:** mibz2's `CHATGPT.md` (the relay procedure of PROTOCOL.md §7), and its
-  release workflows (`deploy.yml`, `tag.yml`, `release-notes.yml`) when upigz first publishes
-  (docs/RELEASING.md).
+- [ ] **7. Optional:** mibz2's `CHATGPT.md` (the relay procedure of PROTOCOL.md §7). (Its release
+  workflows are here as `release.yml` since 0.1.0: docs/RELEASING.md.)

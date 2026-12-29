@@ -1,0 +1,127 @@
+name: Release
+
+# Releases one version of the crate from one commit of master: checks it, publishes it to
+# crates.io, tags the commit vX.Y.Z and makes its GitHub release from CHANGELOG.md. Adapted from
+# lmmx/mibz2's deploy.yml, tag.yml and release-notes.yml, for a crate with no Python package.
+# docs/RELEASING.md is the runbook.
+#
+# It runs only when someone starts it, and does nothing until the repository variable
+# CRATES_IO_READY is `yes`, which the maintainer sets once the crate is theirs on crates.io and
+# its Trusted Publisher is this file in the `crates-io` environment.
+#
+# - A version crates.io doesn't have: published with a short-lived token (Trusted Publishing), so
+#   no secret is stored. crates.io doesn't allow that for a new crate: its first version is
+#   published by hand.
+# - A version crates.io has already (the first, or a run that stopped half-way): not published
+#   again. It is tagged only if the published file is this commit's package, file for file.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version (X.Y.Z), as Cargo.toml has it"
+        type: string
+        required: true
+      commit:
+        description: "The commit of master to release (its full SHA)"
+        type: string
+        required: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+  COMMIT: ${{ inputs.commit }}
+  GH_TOKEN: ${{ github.token }}
+  CARGO_TERM_COLOR: never
+
+jobs:
+  check:
+    name: Check the candidate
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Is releasing switched on?
+        env:
+          READY: ${{ vars.CRATES_IO_READY }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/master ] || { echo "::error::run this from master"; exit 1; }
+          [ "$READY" = yes ] || { echo "::error::the repository variable CRATES_IO_READY is not yes (docs/RELEASING.md §4)"; exit 1; }
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - name: Release gate
+        run: python3 bench/release.py verify --version "$VERSION" --commit "$COMMIT"
+      - name: Package, compare with the commit, test and install
+        run: python3 bench/release.py package --commit "$COMMIT" --out target/release-package
+
+  release:
+    name: Publish, tag and announce
+    needs: check
+    runs-on: ubuntu-latest
+    environment: crates-io
+    permissions:
+      actions: write # (start the site's build)
+      contents: write # (the tag and the GitHub release)
+      id-token: write # (crates.io's Trusted Publishing)
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - name: Does crates.io have it?
+        id: before
+        run: |
+          code=0
+          python3 bench/release.py published --version "$VERSION" --commit "$COMMIT" || code=$?
+          case "$code" in
+            0) echo "publish=no" >> "$GITHUB_OUTPUT" ;;
+            3) echo "publish=yes" >> "$GITHUB_OUTPUT" ;;
+            4) echo "::error::the crate's first version is published by hand (docs/RELEASING.md §4)"; exit 1 ;;
+            *) exit 1 ;;
+          esac
+      - name: Get a crates.io token (Trusted Publishing)
+        id: auth
+        if: steps.before.outputs.publish == 'yes'
+        uses: rust-lang/crates-io-auth-action@v1
+      - name: Publish
+        if: steps.before.outputs.publish == 'yes'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          git worktree add -q --detach "$RUNNER_TEMP/candidate" "$COMMIT"
+          cd "$RUNNER_TEMP/candidate"
+          cargo publish --locked
+      - name: The published file is this commit's
+        if: steps.before.outputs.publish == 'yes'
+        run: python3 bench/release.py published --version "$VERSION" --commit "$COMMIT"
+      - name: Tag
+        run: |
+          if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+            [ "$(git rev-parse "v$VERSION^{commit}")" = "$COMMIT" ] || { echo "::error::v$VERSION is at another commit"; exit 1; }
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "v$VERSION" "$COMMIT" -m "upigz $VERSION"
+            git push origin "refs/tags/v$VERSION"
+          fi
+      - name: GitHub release
+        run: |
+          python3 bench/release.py notes --version "$VERSION" > "$RUNNER_TEMP/notes.md"
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            gh release edit "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+      # (a tag pushed with this token starts no workflow: the History page lists the release)
+      - name: Rebuild the site
+        run: gh workflow run site.yml --ref master
