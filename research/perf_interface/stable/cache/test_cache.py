@@ -12,6 +12,9 @@ HERE = Path(__file__).resolve().parent
 SPEC = spec_from_file_location("chase_study", HERE / "study.py")
 study = module_from_spec(SPEC)
 SPEC.loader.exec_module(study)
+SPEC = spec_from_file_location("chase_stress", HERE / "stress.py")
+stress = module_from_spec(SPEC)
+SPEC.loader.exec_module(stress)
 
 
 def fixture(change=lambda key, row: None):
@@ -89,6 +92,20 @@ class TestStudy(unittest.TestCase):
         _, _, chrono, alt = study.dispersion([10, 10, 20, 20] * 6)
         self.assertEqual(chrono, 0)
         self.assertGreater(alt, .20)
+
+    def test_ordering_stress(self):
+        for b in range(24):
+            block = stress.block(b)
+            self.assertEqual(len(set(block)), 36)
+            self.assertEqual([c[1:] for c in block],
+                             [c[1:] for c in reversed(stress.block(b ^ 1))])
+            for power, n in stress.CASES:
+                for mode, allowed in [("grouped", (1, 2)), ("separated", (6, 12))]:
+                    i, j = (block.index((b, mode, power, n, arm)) for arm in "AB")
+                    self.assertIn(abs(j - i), allowed)
+
+    def test_retained_stress(self):
+        stress.check(HERE / "stress-vm")
 
     def test_retained_study(self):
         study.check(HERE / "vm")
