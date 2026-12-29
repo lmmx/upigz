@@ -136,3 +136,15 @@ suffix tokens. Narrow cuts on heldout-docs 10T and binary 20T cost CPU.
 For the next screen bound inflated work per slot only on higher expansion
 (hint >=4x compressed span), keep prior cuts elsewhere. Treat the hint as
 scheduling only. Recheck both controls, transfer and longer lifetime.
+
+### N12 — combined successor
+
+data/next contains 60 exact preflights, 420 measured decoder calls and 21
+output-only probes. All eight files match Python gzip. A separate generated
+4 GiB + 123 single member passes at both 10 and 20 threads including real
+wrapped ISIZE and hundreds of spill segments. The adaptive geometry uses
+only the existing capped hint, never for correctness. Full work on wd8
+at 192/160 KiB is 9.113/9.163 Ir/B vs original 9.959/10.013 at wd-256
+geometry. Seven-process wd-256 median excess faults 1,574/2,816 vs
+3,435/4,118 on pay-once. CPU and wall mixed. No speed claim. Check the
+whole process next, including scheduling and the alternate controls.

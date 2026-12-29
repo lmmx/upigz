@@ -1,23 +1,6 @@
 #![forbid(unsafe_code)]
-//! Clean `#![forbid(unsafe_code)]` fresh-output pay-once DEFLATE kernels.
-//!
-//! Composes and repairs all four remaining `cc8d2643` kernel defects plus the
-//! `direct_1t` cross-member distance leak:
-//! - **K1 (True 192 KiB `RingLinear`):** `98,304` `u16` elements = exact `196,608 B`
-//!   (`192 KiB`, matching W3 `R192K` and staying strictly inside i9-10900K `256 KiB` L2,
-//!   fixing W5 `highthread`'s accidental `392 KiB` `u16` ring).
-//! - **K2 (4-symbol unrolled precode decode):** fast 4-symbol inner loop when `>= 56` real
-//!   input bits are available, with strict bounds-checked scalar tail near `data_end` and
-//!   `build_opt_inline_rfc` (`0 build_slow` hits, strict RFC 1951 §3.2.7 completeness).
-//! - **K3 (Hoisted `lit` load + refill):** prefetches the next `lit` entry and refills the
-//!   bitbuffer *before* executing `match_copy_u16_l2` / `match_copy_u8_l2`, hiding L1d load
-//!   latency behind match copy while strictly respecting `data_end` (zero `IN_PAD` reads).
-//! - **K4 (Clean Pass-2 replay):** unconditional 8-byte zero pad on `TokenBuf.lits` at
-//!   `finalize_cmds`, lean `L2` two-tier match copy, stripe-fused 64 KiB CRC-32, zero
-//!   runtime `PAD_LITS` flag overhead.
-//! - **Member-isolated `DirectSliceDecoder`:** every member starts at `o = 0` on its own
-//!   disjoint `&mut [u8]` slice, making cross-member LZ77 distance leaks structurally
-//!   impossible.
+//! Cyclic history, offset-counted literal runs, bounded DEFLATE readers
+//! and direct replay. Adapted from the frozen pay-once research kernels.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -38,7 +21,7 @@ pub const LIT_ONLY_TAG: u32 = 0xFF80_0000;
 pub const MAX_LIT_ONLY: u32 = 0x007F_FFFF;
 pub const SYM_BASE: u16 = 0x8000;
 
-/// Exact 192 KiB (`98,304` x `u16` = `196,608` bytes) linear-rewind ring geometry (K1).
+/// Exact 128 KiB + margin (`65,858` x `u16` = `131,716` bytes) cyclic ring geometry (K1).
 pub const RING_TOTAL_ELEMS: usize = 2 * WINDOW + LIN_OUT_MARGIN;
 pub const RING_REWIND_AT: usize = RING_TOTAL_ELEMS - LIN_OUT_MARGIN;
 
@@ -386,7 +369,7 @@ fn copy_match_u16_scalar(buf: &mut [u16], o: usize, len: usize, dist: usize) {
 }
 
 // ============================================================================
-// 1. Pre-sized Recycled `TokenBuf` & True 192 KiB `RingLinear` (K1 + K2 + K3 + K4)
+// 1. Pre-sized Recycled `TokenBuf` & True 128 KiB + margin `RingLinear` (K1 + K2 + K3 + K4)
 // ============================================================================
 
 /// Recycled compact split-lane token buffer (no `tail_buf`, pre-sized to eliminate `mremap`).
@@ -525,20 +508,20 @@ pub fn valid_dynamic_header_any_bfinal(inp: &[u8], body: usize, data_end: usize)
     decode_tables_k2(&mut b, 2, &mut lit, &mut dist).is_ok()
 }
 
-/// True `192 KiB` (`98,304` `u16` elements = `196,608 B`) worker-local Pass-1 linear ring (K1).
-pub struct Ring192K {
+/// True `128 KiB + margin` (`65,858` `u16` elements = `131,716 B`) worker-local Pass-1 cyclic ring (K1).
+pub struct CyclicHistory {
     pub buf: Box<[u16; RING_TOTAL_ELEMS]>,
     pub o: usize,
     pub total_out: usize,
 }
 
-impl Default for Ring192K {
+impl Default for CyclicHistory {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl Ring192K {
+impl CyclicHistory {
     pub fn new() -> Self {
         let mut buf = vec![0u16; RING_TOTAL_ELEMS];
         for i in 0..WINDOW {
@@ -598,11 +581,11 @@ impl Ring192K {
     }
 }
 
-/// Worker-local Pass-1 token decoder owning Huffman tables (`11 KiB`) + true `192 KiB` ring (`K1`).
+/// Worker-local Pass-1 token decoder owning Huffman tables (`11 KiB`) + true `128 KiB + margin` ring (`K1`).
 pub struct Pass1Worker {
     lit: [u32; LIT_ENOUGH],
     dist: [u32; DIST_ENOUGH],
-    pub ring: Ring192K,
+    pub ring: CyclicHistory,
 }
 
 impl Default for Pass1Worker {
@@ -616,7 +599,7 @@ impl Pass1Worker {
         Self {
             lit: [INVALID; LIT_ENOUGH],
             dist: [INVALID; DIST_ENOUGH],
-            ring: Ring192K::new(),
+            ring: CyclicHistory::new(),
         }
     }
 
@@ -2111,7 +2094,7 @@ mod ring_test {
     use super::*;
     #[test]
     fn lap_and_overlap() {
-        let mut r = Ring192K::new();
+        let mut r = CyclicHistory::new();
         let mut phi = [0; WINDOW];
         let mut model = (0..WINDOW).map(|i| i as u16 | SYM_BASE).collect::<Vec<_>>();
         for i in 0..40000usize {

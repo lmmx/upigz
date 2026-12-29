@@ -76,7 +76,7 @@ fn main() {
             mode,
             size
         ),
-        "offset" => measure!(
+        "next" => measure!(
             fresh_next::pay_once_kernels,
             &input,
             end,

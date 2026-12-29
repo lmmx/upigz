@@ -50,3 +50,18 @@ is distinct from resident memory. Check actual faults separately.
 
 To verify the spent evidence without extracting samples, run
 `python3 check37.py /path/to/clone-containing-b506ddfc` from this directory.
+
+The N12 candidate is `next`. Its standalone parity and lifetime reproduction is
+
+    cargo test --locked --release --lib --test parity
+    python3 wrap.py /tmp/wrap.gz
+    WRAP_GZ=/tmp/wrap.gz cargo test --locked --release --test wrap -- --ignored --nocapture
+    python3 screen.py /tmp/next next,po,control 7
+    CUTS=160,192,256,512 python3 work.py /tmp/next/cuts next,po wd8 binary heldout-docs
+
+Run the opt-in wrap test alone on a 64-bit machine with at least 12 GiB
+free. It checks all 4,294,967,419 output bytes and exercises a real
+modulo-2^32 trailer. The ordinary suite covers corrupt headers and trailers,
+malformed codes, empty and mixed members, history isolation, fake starts,
+BGZF, high expansion, overflow and forced cyclic wraps. No allocations
+are assumed to succeed beyond the host address space or available memory.

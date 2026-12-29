@@ -20,7 +20,7 @@
 //!     cooperative `repaired_finder` + early Pass 1, then publishes `rem_out` via `split_at_mut` and
 //!     joins the worker pool.
 //!   - Bounded recycled pre-sized `TokenBuf`s (`<= cap` slots, zero `mremap` doublings), worker-local
-//!     true `192 KiB` `Ring192K` (K1), K2 4-symbol precode, K3 hoisted `lit` load, K4 clean Pass-2
+//!     true `128 KiB + margin` `CyclicHistory` (K1), K2 4-symbol precode, K3 hoisted `lit` load, K4 clean Pass-2
 //!     direct-into-output replay with safe monotonic `split_at_mut` carving + `ReplayDest::Spill`
 //!     overflow fallback (trailer CRC/ISIZE verified BEFORE any spill stitch!).
 
@@ -1263,7 +1263,15 @@ fn decode_one_member_pay_once(
     }
 
     let t = threads.max(1);
-    let (eff_cb, cap, front_target_bytes) = choose_geometry(t, gz_span, caller_cb);
+    // A large expansion hint implies more replay work per compressed
+    // byte. Limit live commands in that regime. A false hint changes
+    // partitioning only. Never treat ISIZE as a decoded length or bound.
+    let request = if t >= 8 && cap_hint >= gz_span.saturating_mul(4) {
+        caller_cb.min(if t >= 12 { 160 * 1024 } else { 192 * 1024 })
+    } else {
+        caller_cb
+    };
+    let (eff_cb, cap, front_target_bytes) = choose_geometry(t, gz_span, request);
 
     // 1T or genuinely small member: isolated 1-pass direct into `&mut out[prefix.len()..]` (zero thread spawn).
     let total_rem_gz = body_end.saturating_sub(body);
