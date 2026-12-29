@@ -1,0 +1,71 @@
+
+running 1 test
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.32s
+
+
+running 1 test
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.32s
+
+
+running 1 test
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.33s
+
+
+running 1 test
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.36s
+
+
+running 1 test
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.40s
+
+
+running 1 test
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.33s
+
+
+running 1 test
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.33s
+
+
+running 1 test
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.32s
+
+
+running 1 test
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.32s
+
+
+running 1 test
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.34s
+
+
+running 1 test
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.42s
+
+
+running 1 test
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.33s

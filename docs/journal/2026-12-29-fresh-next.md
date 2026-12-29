@@ -77,3 +77,13 @@ remainder including any self-overlap. Full wd8/256 falls to 9.837 Ir/B and
 path assertion on three embedded headers, after byte equality. The front
 can pass the first candidate before the finder publishes. Fix publication
 before considering it. No failed sample removed.
+
+### N6 — wait at the earliest legal split
+
+Initialize the direct target to suffix_start_byte in bits. At that boundary
+wait for finder publication under the existing predicate and condition
+variable. All finders decrement remaining before taking any token slot.
+Zero-window plans are already published. This avoids crossing a valid split
+on scheduler delay. data/gate contains all eight input screens, 100 separate
+exact source checks, 12 fake-header test invocations and a 40,000-step
+cyclic overlap model. All pass. Keep gate and cyclic history together.

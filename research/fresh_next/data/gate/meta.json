@@ -1,0 +1,64 @@
+{
+  "binary": "da3bed03b023e29424b3fd26f803ed9de788de635d2d6c7ed3e67a185e217687",
+  "host": "x86_64",
+  "kernel": "6.18.64",
+  "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1\n",
+  "grid": {
+    "wd-256": [
+      "po:4:1024",
+      "gate:4:1024",
+      "po:10:1024",
+      "gate:10:1024",
+      "po:20:1024",
+      "gate:20:1024",
+      "po:2:1024",
+      "gate:2:1024"
+    ],
+    "wd-64": [
+      "po:4:1024",
+      "gate:4:1024",
+      "po:10:1024",
+      "gate:10:1024",
+      "po:20:1024",
+      "gate:20:1024",
+      "po:2:1024",
+      "gate:2:1024"
+    ],
+    "binary": [
+      "po:4:256",
+      "gate:4:256",
+      "po:10:256",
+      "gate:10:256",
+      "po:20:256",
+      "gate:20:256"
+    ],
+    "heldout-docs": [
+      "po:4:1024",
+      "gate:4:1024",
+      "po:10:1024",
+      "gate:10:1024"
+    ],
+    "source": [
+      "po:4:64",
+      "gate:4:64"
+    ],
+    "mm-lead2b-wd64": [
+      "po:4:1024",
+      "gate:4:1024",
+      "po:10:1024",
+      "gate:10:1024"
+    ],
+    "mm-10x-wd": [
+      "po:4:1024",
+      "gate:4:1024",
+      "po:10:1024",
+      "gate:10:1024"
+    ],
+    "mm-bgzf-64k": [
+      "po:4:1024",
+      "gate:4:1024"
+    ]
+  },
+  "reps": 3,
+  "seed": 371
+}

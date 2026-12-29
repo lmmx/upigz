@@ -39,8 +39,7 @@ use upigz_w5_candidate::repairs::repaired_gzip::{
 
 use crate::pay_once_kernels::{
     replay_tokens_k4, resolve_phi_valid, valid_dynamic_header_any_bfinal, DirectSliceDecoder, Err,
-    ExactSliceOutcome, Pass1Worker, TargetAction, TokenBuf, OUT_MARGIN, TARGET_NONE,
-    TARGET_PENDING, WINDOW,
+    ExactSliceOutcome, Pass1Worker, TargetAction, TokenBuf, OUT_MARGIN, TARGET_NONE, WINDOW,
 };
 
 /// Minimum required trailing padding past `data_len` (matches `upigz_w5_candidate::pad_input`).
@@ -1306,7 +1305,8 @@ fn decode_one_member_pay_once(
     let f_remaining = AtomicUsize::new(spawned_workers);
     let f_abort = AtomicBool::new(false);
     let f_found: Mutex<Vec<Option<u64>>> = Mutex::new(vec![None; n_win]);
-    let next_target_bp = AtomicU64::new(TARGET_PENDING);
+    // First possible hit. The front may run freely before this bit.
+    let next_target_bp = AtomicU64::new((suffix_start_byte as u64) * 8);
     let fcfg = finder_cfg();
     let lut = global_lut16_nib();
 
@@ -1688,6 +1688,11 @@ fn decode_one_member_pay_once(
                     let need_extend: Option<(usize, usize)>;
                     {
                         let mut st = shared.lock().unwrap();
+                        // Finder workers publish before entering the work pool. They
+                        // never need a token slot or the front to reach publication.
+                        while !st.finder_done && st.fatal.is_none() {
+                            st = cv.wait(st).unwrap();
+                        }
                         if st.fatal.is_some() {
                             return TargetAction::Continue(TARGET_NONE);
                         }

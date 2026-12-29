@@ -2099,3 +2099,46 @@ impl DirectSliceDecoder {
         }
     }
 }
+
+#[cfg(test)]
+mod ring_test {
+    use super::*;
+    #[test]
+    fn lap_and_overlap() {
+        let mut r = Ring192K::new();
+        let mut phi = [0; WINDOW];
+        let mut model = (0..WINDOW).map(|i| i as u16 | SYM_BASE).collect::<Vec<_>>();
+        for i in 0..40000usize {
+            if r.o >= RING_REWIND_AT {
+                r.o = fold_ring(&mut r.buf, r.o);
+            }
+            let d = [
+                1,
+                2,
+                3,
+                7,
+                15,
+                16,
+                17,
+                257,
+                258,
+                WINDOW - 1,
+                WINDOW,
+                1 + i * 347 % WINDOW,
+            ][i % 12];
+            let n = 3 + (i * 173) % 256;
+            cyclic_copy(&mut r.buf, r.o, d, n);
+            r.o += n;
+            for _ in 0..n {
+                model.push(model[model.len() - d]);
+            }
+            let l = i.to_le_bytes();
+            r.push_stored(&l);
+            model.extend(l.map(u16::from));
+            if i % 83 == 0 || r.o < 300 {
+                r.finish(&mut phi);
+                assert_eq!(phi[..], model[model.len() - WINDOW..]);
+            }
+        }
+    }
+}
