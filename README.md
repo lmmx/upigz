@@ -7,3 +7,11 @@ Local diagnostics on a quota-limited VM. These records are separate from the wor
 - Initial review and traces at fb898e1, including the independent decoder and methods checks, in [initial](initial). The instrumentation is in bench/fresh_climb at 55bec5e. Command from the source checkout with pinned toolchain, dependencies and inputs available:
   `taskset -c 0-3 python3 bench/fresh_climb/phases.py NEW_DIR fb898e1 18`.
   Each event is [label, job index, start ns, end ns, worker, size, detail]. Size is found jobs for finder/pass1 and output bytes for chunks. Detail is ring retained for p1job, command count for rjob, marker count for markers. The active counts refer to distinct workers that claimed work. Span is summed wall intervals divided by phase wall time, including scheduling delays. Marker census follows all phases. Do not use trace times for pricing.
+
+## Matched exploratory rounds
+
+The log and experiment code are in [bench/fresh_climb](https://github.com/lmmx/upigz/tree/research/m3a-fresh-followup/bench/fresh_climb). Each directory has inputs.json with git identities, layout hashes, affinity, compiler, flags, arms and order seed. D and J are separate builds with the identical arm set. Each arm runs once per half-pair in an individual process. The preflights include output SHA-256. Timed rows have an independent output hash and byte count, API, output release and peak RSS. The CPU field comes from process resource usage and is unreliable for short-lived workers. It is never used for selection or causal attribution.
+
+Use (cd NAME && sha256sum -c ../NAME.sha256) to verify. To reproduce a summary from the source tree use python3 bench/fresh_climb/analyze.py /absolute/path/to/NAME at its harness commit on a copy. summary.json has pooled and layout-specific exploratory geometric ratios with two-sided 95% Student intervals across mirrored pairs. Stats are median, p95, maximum. Price reports candidate over each comparator and median RSS ratio. The sample sizes are for mechanism selection. These are not i9 evidence or qualifying intervals.
+
+- [r1](r1) at [b0d56bc9701ba4ae1527586b299419a5b52c37e6](https://github.com/lmmx/upigz/commit/b0d56bc9701ba4ae1527586b299419a5b52c37e6) [checksums](r1.sha256).
