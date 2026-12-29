@@ -92,16 +92,35 @@ class TestBenchHistory(unittest.TestCase):
         self.assertEqual(data["i9_qualification"]["runs"], [])
         self.assertEqual(data["i9_qualification"]["attempts"][0]["outcome"], "REFUSED")
 
+    def test_bench_results_before_0_1_0(self):
+        results = "00ceb5ed5925921f3330d391d07e225b7eb6d5fe"
+        for master, gaps in (
+            ("bdfa97f594c98aa3edd065754a7d59212e36d71f", []),
+            # #45 changed the decoder, and these results are from before its link
+            ("51a749245555a530501068bec645f311b0f9a322", [45]),
+        ):
+            data, latest = bench_history.build(
+                bench_history.reader(None, results),
+                master,
+                evidence_ref=None,
+                evidence_store=Path("/nonexistent"),
+            )
+            self.assertIsNotNone(latest)
+            self.assertEqual(len(data["commits"]), 13)
+            self.assertEqual(len(data["links"]), 13)
+            self.assertEqual([g["pr"] for g in data["gaps"]], gaps)
+            self.assertEqual(data["default_cpu"], "EPYC 9V74")
+
     def test_real_bench_results_ref(self):
+        # The live history grows with every merge, so its counts are checked below, on fixed commits.
         data, latest = bench_history.build(
             bench_history.reader(None, "origin/bench-results"),
             "origin/master",
             evidence_ref="origin/evidence",
         )
         self.assertIsNotNone(latest)
-        self.assertEqual(len(data["commits"]), 13)
-        self.assertEqual(len(data["links"]), 13)
-        self.assertEqual(len(data["gaps"]), 0)
+        self.assertGreaterEqual(len(data["commits"]), 13)
+        self.assertGreaterEqual(len(data["links"]), 13)
         self.assertEqual(data["default_cpu"], "EPYC 9V74")
 
         iq = data["i9_qualification"]
