@@ -96,7 +96,9 @@ def verify(version, commit, root=ROOT, ci=True, master="origin/master", evidence
 
     record = tomllib.loads(show(f"bench/releases/{version}.toml").decode())
     need(record["version"] == version, f"the release record is for {record['version']}")
-    need(record.get("qualified") is True, f"not qualified: {record.get('waiting_for', 'no reason')}")
+    need(
+        record.get("qualified") is True, f"not qualified: {record.get('waiting_for', 'no reason')}"
+    )
     tree = git("rev-parse", f"{commit}:src", root=root)
     need(record["src_tree"] == tree, f"the record is of src {record['src_tree']}, not {tree}")
     show(record["decision"])

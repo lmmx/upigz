@@ -101,7 +101,9 @@ class Repo(unittest.TestCase):
         self.refused("no section", self.edit("CHANGELOG.md", "[0.1.0]", "[Unreleased]"))
 
     def test_a_crate_that_may_not_be_published_is_refused(self):
-        self.refused("doesn't allow", self.edit("Cargo.toml", "version =", "publish = false\nversion ="))
+        self.refused(
+            "doesn't allow", self.edit("Cargo.toml", "version =", "publish = false\nversion =")
+        )
 
     def test_source_changed_after_qualification_is_refused(self):
         self.refused("the record is of src", self.edit("src/lib.rs", "x", "y"))
@@ -135,7 +137,7 @@ class Repo(unittest.TestCase):
         def registry(versions, crate=None):
             def get(url):
                 if "/api/" in url:
-                    known = {"versions": [{"num": v} for v in versions]}
+                    known = {"versions": [{"num": v} for v in versions or []]}
                     return None if versions is None else json.dumps(known).encode()
                 return crate
 
