@@ -1,0 +1,200 @@
+//! What a decode did, beside its output: how many chunks it looked for, kept and went back on.
+
+use super::*;
+use miniz_oxide::deflate::compress_to_vec;
+
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        self.0
+    }
+
+    fn bytes(&mut self, n: usize) -> Vec<u8> {
+        (0..n).map(|_| self.next() as u8).collect()
+    }
+
+    fn text(&mut self, n: usize) -> Vec<u8> {
+        let mut v = Vec::new();
+        while v.len() < n {
+            let words = ["entity", "label", "\"value\":", "Q", ", ", "{\n"];
+            v.extend_from_slice(words[self.next() as usize % words.len()].as_bytes());
+            v.extend_from_slice((self.next() % 5000).to_string().as_bytes());
+        }
+        v.truncate(n);
+        v
+    }
+}
+
+fn wrap(deflate: &[u8], raw: &[u8]) -> Vec<u8> {
+    let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+    gz.extend(deflate);
+    gz.extend(crc32fast::hash(raw).to_le_bytes());
+    gz.extend((raw.len() as u32).to_le_bytes());
+    gz
+}
+
+fn member(raw: &[u8], level: u8) -> Vec<u8> {
+    wrap(&compress_to_vec(raw, level), raw)
+}
+
+fn decoded(gz: &[u8], raw: &[u8], threads: usize, chunk: usize) -> Stats {
+    let padded = pad(gz);
+    let mut out = Vec::new();
+    let scratch = &mut Scratch::default();
+    let cap = threads + 2;
+    let stats = decode_stream(
+        &padded,
+        gz.len(),
+        threads,
+        chunk,
+        cap,
+        &mut out,
+        scratch,
+        false,
+    )
+    .unwrap();
+    assert!(out == raw);
+    stats
+}
+
+#[test]
+fn an_ordinary_file_is_cut_in_every_interval() {
+    let raw = Rng(3).text(3_000_000);
+    let gz = member(&raw, 6);
+    for threads in [1, 2, 4, 10] {
+        for chunk in [65_536, 262_144] {
+            let st = decoded(&gz, &raw, threads, chunk);
+            assert_eq!((st.members, st.stretches, st.fp_recoveries), (1, 1, 0));
+            assert_eq!(st.chunks_kept, st.chunks_found);
+            // (the last interval may hold no start)
+            let intervals = (gz.len() - 18).div_ceil(chunk);
+            assert!(st.chunks_kept > 1 && st.chunks_kept + 1 >= intervals);
+        }
+    }
+}
+
+/// The work on a file of many members is in proportion to it. These have two blocks each, so that each has
+/// a start to find.
+#[test]
+fn many_members_are_searched_once() {
+    let mut r = Rng(23);
+    let (mut gz, mut raw) = (Vec::new(), Vec::new());
+    for i in 0..300 {
+        let one = r.text(60_000);
+        let mut m = member(&one, 6);
+        if i % 2 == 0 {
+            // an empty stored block that isn't the last, then the member's one block
+            m.splice(10..10, [0, 0, 0, 0xff, 0xff]);
+        }
+        gz.extend(m);
+        raw.extend(one);
+    }
+    let st = decoded(&gz, &raw, 4, 65_536);
+    assert_eq!((st.members, st.stretches, st.chunks_found), (300, 300, 300));
+}
+
+/// Members much longer than those before them, and gzip files stored inside a member, whose headers are taken
+/// for the next member's: the search is cut short, and goes on.
+#[test]
+fn a_member_longer_than_it_seemed_is_exact() {
+    let mut r = Rng(29);
+    let mut inner = r.bytes(3000);
+    for _ in 0..40 {
+        inner.extend(member(&r.text(40_000), 6));
+    }
+    inner.extend(r.bytes(2_000_000));
+    let sizes = [10, 3_000_000, 100, 700_000, 6_000_000, 1].map(|n| r.text(n));
+    let sized = sizes.iter().flat_map(|raw| member(raw, 6)).collect();
+    for (gz, raw) in [(member(&inner, 0), inner), (sized, sizes.concat())] {
+        for chunk in [16_384, 65_536, 262_144] {
+            let st = decoded(&gz, &raw, 4, chunk);
+            assert!(st.stretches > st.members, "{chunk}: {st:?}");
+        }
+    }
+}
+
+/// A false start whose data comes to a false end of the member: pass 1 stops there, and must take up the
+/// chunks after it again.
+#[test]
+fn a_false_end_of_the_member_is_passed() {
+    let mut r = Rng(31);
+    // Noise, stored, with a whole DEFLATE stream (two dynamic blocks, the second its last) now and then
+    let mut inner = Vec::new();
+    for _ in 0..12 {
+        inner.extend(r.bytes(70_000));
+        let one = compress_to_vec(&r.text(150_000), 6);
+        assert_eq!(one[0] & 7, 0b100, "a dynamic block, not the last");
+        inner.extend(one);
+    }
+    let gz = member(&inner, 0);
+    for chunk in [16_384, 65_536, 100_000] {
+        let st = decoded(&gz, &inner, 4, chunk);
+        assert!(st.fp_recoveries > 0, "{st:?}");
+    }
+}
+
+/// 256 KiB chunks are for a file of one member. Another one anywhere in it is seen before anything is
+/// written, whatever kind of block it starts with.
+#[test]
+fn a_second_member_is_seen_before_anything_is_written() {
+    let mut r = Rng(37);
+    let (long, words) = (r.text(2_000_000), r.text(90_000));
+    let long = member(&long, 6);
+    let run = |gz: &[u8], threads| {
+        let mut out = Vec::new();
+        let scratch = &mut Scratch::default();
+        let got = decode_stream(
+            &pad(gz),
+            gz.len(),
+            threads,
+            65_536,
+            threads + 2,
+            &mut out,
+            scratch,
+            true,
+        );
+        assert!(got.is_ok() || out.is_empty());
+        got
+    };
+    for (what, second) in [
+        ("empty", member(b"", 6)),
+        ("short, fixed codes", member(b"[\n", 6)),
+        // (only its start matters: the rest isn't valid)
+        ("fixed codes, flushed", {
+            let mut m = member(b"[\n", 6);
+            assert_eq!(m[10] & 7, 3);
+            m[10] &= !1;
+            m
+        }),
+        ("stored", member(&words, 0)),
+        ("one dynamic block", member(&words[..20_000], 6)),
+        ("dynamic blocks", member(&words, 9)),
+        ("with a name", {
+            let mut m = member(&words, 6);
+            m[3] = 8;
+            m.splice(10..10, *b"name\0");
+            m
+        }),
+    ] {
+        for threads in [1, 4, 10] {
+            assert!(run(&long, threads).is_ok());
+            for gz in [[&long[..], &second].concat(), [&second[..], &long].concat()] {
+                assert_eq!(run(&gz, threads), Err(SEVERAL_MEMBERS), "{what}");
+            }
+        }
+    }
+    // at every offset in the 64 bytes looked at together, and across an interval's edge
+    for shift in 0..70 {
+        let mut gz = member(&vec![b'x'; 65_536 - 80 + shift], 0);
+        gz.extend(member(b"", 6));
+        assert_eq!(run(&gz, 2), Err(SEVERAL_MEMBERS), "{shift}");
+    }
+    // a gzip header alone, in stored data, is none (in the first 128 KiB it would cut the search short)
+    let mut raw = vec![0xee; 300_000];
+    raw[200_000..200_010].copy_from_slice(&[0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3]);
+    assert!(run(&member(&raw, 0), 4).is_ok());
+}

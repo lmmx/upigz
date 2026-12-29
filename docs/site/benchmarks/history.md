@@ -35,6 +35,12 @@ right panel the same results by experiment, oldest first.
 - **The attempt ledger**, under both, lists every attempt with its digest. Refused and invalid
   attempts have no plotted measurements.
 
+## Releases
+
+Each version, the commit it was built from, and the evidence its decoder was released on.
+
+--8<-- "docs/generated/releases.md"
+
 ## Physical i9 qualification status
 
 The i9-10900K workstation (10 physical cores / 20 threads, dual-channel DDR4) decides rankings
@@ -151,8 +157,11 @@ relative change carries across runners. A missing decoder link starts a new segm
 - **Notable safe-build change.** PR `#16` (`37713bd`) moved the `unchecked` kernel to parity with
   libdeflate on the research host, but regressed the **safe default CI build** on `wd-256` by
   about `+4.5%` wall at 1 thread and `+6.2%` wall at 4 threads in the backfilled paired links.
-- **No release scaling curves.** upigz is `0.0.0` (`publish = false`) with no release tags, so
-  this page omits release-over-release scaling curves rather than inventing them.
+- **0.1.0's decoder.** From 0.1.0 the benchmark runs `upigz -p T`, the repaired M3a decoder, which
+  streams at every thread count. Commits before it ran the first prototype's `zcat`, so the pull
+  request that brought it in is a change of decoder, not a tuning of one.
+- **No release scaling curves yet.** They compare one release with the last, so they start with the
+  second release.
 
 Analytical W3/W5 cost-model forecasts and cloud VM dry runs prepared on `research/*` branches are
 planning and harness-verification artifacts, not benchmark results.

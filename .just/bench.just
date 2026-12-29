@@ -12,6 +12,8 @@
 # bench/i9_race.py. Needs uv, gzip, igzip (ISA-L) and libisal-dev on the machine. About 15
 # minutes, most of it the first corpus build; it ends with one .tar.gz.
 #   just submit bench-i9-race
+# It is frozen for the prototype (`upigz zcat`, the `unchecked` feature) and runs at the commit its
+# ready tag names. From 0.1.0 on the prototype is harness/, so it can't build on a later one.
 # A DRY value is a check of the recipe itself (two rounds), never evidence:
 #   just bench-i9-race 1
 bench-i9-race DRY="":

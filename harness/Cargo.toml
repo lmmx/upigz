@@ -1,0 +1,30 @@
+# The research harness: the 22 November prototype decoders and the libraries they were raced against.
+# Never published, and no part of the upigz crate.
+[package]
+edition = "2021"
+name = "upigz_harness"
+publish = false
+version = "0.0.0"
+
+[dependencies]
+crc32fast = "1"
+libdeflater = "1"
+libz-ng-sys = "1"
+libz-rs-sys = "0"
+miniz_oxide = "0"
+
+[build-dependencies]
+cc = "1"
+
+[features]
+# Counts symbols, matches and copy shapes (one thread, step() instrumented); never timed
+census = []
+# Research only: the fast loop's accesses unchecked (safety argument in src/fast.rs)
+unchecked = []
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+
+[workspace]

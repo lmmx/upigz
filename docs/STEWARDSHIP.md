@@ -76,10 +76,9 @@ When accepted production changes have landed on `master`, the steward owns the r
 - Never release unqualified experimental work.
 - Don't leave accepted production improvements indefinitely unreleased.
 
-upigz has not been released and isn't published (`publish = false` in `Cargo.toml`). Its first
-release brings over mibz2's release machinery (`deploy.yml`, `tag.yml`, `release-notes.yml`, the
-`just release` recipes) adapted to a crate-only release, and `docs/RELEASING.md` is filled in
-then. A release counts as done only when every publication it claims is verified (the registry
+`docs/RELEASING.md` is the runbook, and `.github/workflows/release.yml` publishes, tags and
+announces a version. The first, 0.1.0, is published by the maintainer by hand, since crates.io
+allows no other way for a new crate. A release counts as done only when every publication it claims is verified (the registry
 lists the version, the GitHub release exists, `CHANGELOG.md` has its entry); a partial
 publication is never left unresolved.
 
