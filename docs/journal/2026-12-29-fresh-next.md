@@ -225,3 +225,14 @@ data/receipts has the entire artificial export including 8,424 markers,
 a separate interrupted trace after call 215 of batch one (zero-based),
 and an external input example. A separate readback process reproduced
 the exact final result digest a7e160bd04ce. No real attempt or adapter.
+
+### N20 — adversarial review
+
+qualification/test_review.py checks all 46,656 ordinal positions without
+the schedule generator and compares every original control. All 14 test
+groups pass, including restarted reads of the exported synthetic archive,
+bad data and stale cursor rejection, incomplete final evidence, biased
+and imprecise A/A, a release-cost reversal, separate quarter-control loss
+and both outside-load gates. Log in data/review. qualification/REVIEW.md
+records the findings. Author review only. Trusted publication, adapter
+crash drills, independent review and owner approval remain physical gates.
