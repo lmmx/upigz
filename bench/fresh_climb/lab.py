@@ -143,17 +143,22 @@ def route_ok(key, row):
 def call(exe, arm, cell, *, check=False):
     key, t = cell
     pin = PLAN["corpora"][key]
-    (panel,) = [
+    matches = [
         p
         for p in PLAN["panels"]
         if p["mode"] == "oneshot" and p["threads"] == t and p["corpus"] == key
-    ] or [
-        {
-            "how": "calloc_4k",
-            "cand": f"m3a_repaired:{t}:1024",
-            "ctrl": f"w3_m3a_lin_composed:{t}:1024",
-        }
     ]
+    if not matches and t == 4 and key in ("heldout-docs", "binary"):
+        # Local comparison at the quota, with the same per-file chunks.
+        size = {"heldout-docs": 1024, "binary": 256}[key]
+        matches.append(
+            dict(
+                how="calloc_4k",
+                cand=f"m3a_repaired:{t}:{size}",
+                ctrl=f"w3_m3a_lin_composed:{t}:{size}",
+            )
+        )
+    (panel,) = matches
     desc = ",".join(panel[x] for x in ("how", "cand", "ctrl"))
     args = [exe, "oneshot", arm, desc, str(t), "0", GZ / pin["file"], str(pin["raw_bytes"])]
     run = subprocess.run(

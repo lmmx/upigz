@@ -74,3 +74,6 @@ accounting is unreliable with short-lived workers.
   decoders throughout, the selection and fb898e1. Check all bytes
   against gzip and compare counts. Exercise both APIs including
   reused streaming scratch across thread counts. No prices.
+- R9's `--set continuation --prev b6ef9ff` compares removing early
+  continuation. It adds four-thread diagnostics on docs and binary
+  at 1024 and 256 KiB respectively. These are local cases only.

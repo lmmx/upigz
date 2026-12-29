@@ -40,7 +40,7 @@ def main():
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument(
         "--set",
-        choices=["target", "screen", "guard", "validate", "extra", "small"],
+        choices=["target", "continuation", "screen", "guard", "validate", "extra", "small"],
         default="target",
     )
     ap.add_argument(
@@ -53,6 +53,8 @@ def main():
     out = args.out.resolve()
     out.mkdir()
     cells = lab.TARGETS
+    if args.set == "continuation":
+        cells = cells + [("heldout-docs", 4), ("binary", 4)]
     if args.set == "screen":
         cells = cells + [("wd-64", 20), ("source", 20)]
     if args.set in ("guard", "validate"):
