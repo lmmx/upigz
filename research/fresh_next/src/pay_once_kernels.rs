@@ -483,12 +483,15 @@ fn fold_ring(buf: &mut [u16], o: usize) -> usize {
 }
 #[inline(always)]
 fn cyclic_copy(buf: &mut [u16], o: usize, d: usize, n: usize) {
-    // For nonoverlapping matches mask the source once, without
+    // For vector matches mask the source once, without
     // distinguishing the current and previous laps. The physical ring
     // has twice the maximum distance. Short wild copies stay inside
     // the initialized margin and cannot overwrite any history.
     let src = o.wrapping_sub(d) & (RING_REWIND_AT - 1);
-    if d >= n.max(16) && src <= RING_REWIND_AT - 258 {
+    // The length need not fit the distance. Each load is at most
+    // 16 symbols, and at least its starting offset has been produced.
+    // This also holds for the exact final load starting at n - 16.
+    if d >= 16 && src <= RING_REWIND_AT - 258 {
         let x: [u16; 16] = buf[src..src + 16].try_into().unwrap();
         buf[o..o + 16].copy_from_slice(&x);
         if n > 16 {

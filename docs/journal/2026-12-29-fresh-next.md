@@ -394,3 +394,20 @@ Next try a vector source condition using the minimum safe dependency
 distance rather than the full length, initially on N26. Keep only if
 constructor and full work decrease on both cuts and transfer does not
 lose over 1% in total instructions or 5% in CPU.
+
+### N33 — admit long overlapping matches on the exact vector tail
+
+The next 16-symbol load is valid whenever distance is at least 16 and
+the source span is physically contiguous. Its last dependency precedes
+the destination. The exact final load starts at n−16, at most the
+number of symbols already produced by the preceding 16-symbol stores.
+Keep the wrapped and short-distance path. Unlike N8 the initial store
+is unrolled and the final partial group ends exactly at n.
+
+Against the matched N26 recompile in data/compact/control, data/lanes
+shows lower Ir in all 18 constructor and full profiles. wd8/192
+constructor 6.1944 → 6.0988 and full 9.1016 → 9.0060. Write counts
+essentially flat. CPU is mixed with the largest rise 4.0% on binary
+20T. All 19 release tests pass. Keep provisionally and next check
+every valid length/distance pair at both target thread counts.
+N26 and its existing protocol remain pinned until that review.
