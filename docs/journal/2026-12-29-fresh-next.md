@@ -627,3 +627,19 @@ Test a one-sided familywise lower bound plus a 5% noninferiority
 guard and two targeted reductions in rounds against the full design,
 using a fresh seed. Retain nominal signals and require sensitivity to
 a single regression on any transfer. Preserve all earlier artifacts.
+
+### N47 — prospective protection and schedule choice
+
+[Counts](../../research/fresh_next/data/decision/guards.json) come
+from 8,000 artificial trials per design and metric correlation at
+fresh seed 2026122947. The review criteria select halving transfer
+rounds only through W3 prior SD 0.07. Full coverage, 1,476 timed and
+156 warmups per unit. Estimated 134.30 minutes for planned work,
+down from 173.30. Both correlations pass the A/A, false loss, joint
+advancement and individual protection checks. A +5% regression on D
+alone blocks at least 98.1% of A/A-passing trials for each transfer
+and metric. A +2% regression can still pass frequently. The distinction
+between nominal warnings, familywise losses and uncertain upper bounds
+must be explicit. All primary conditions remain unchanged. No timing
+evidence. Preserve draft 5 and implement the selected alternative
+under a new, disabled registration identity.

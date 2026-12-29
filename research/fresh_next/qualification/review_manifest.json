@@ -44,8 +44,8 @@
       "sha256": "4fed5c82c41635c40df09b64aae2e9d3b374825e1454f5671125c101619308c7"
     },
     "data/decision": {
-      "files": 3,
-      "sha256": "86023dc8cf87d8175459b9100144893f04b2b7c39e7e6666b652ead24a22aaa8"
+      "files": 4,
+      "sha256": "911fdfcb6ef7fc189ce43252d3a9714246eba18096c5494f481740d395fa27ad"
     },
     "data/differential": {
       "files": 3,
@@ -208,8 +208,8 @@
       "sha256": "7c8563be8e746b52139b8fcea99780feef4d1a21d70cca0da492ae863a25dc7f"
     },
     "qualification": {
-      "files": 28,
-      "sha256": "ed59e40b4918863b96963db91d7a4b4e32de1b66f968c58efeeafd36a5500bca"
+      "files": 29,
+      "sha256": "668219ceec2b73024a89ded0c3383a6cc0da951e50babe2686e8e853201035f8"
     },
     "src": {
       "files": 7,
@@ -233,7 +233,7 @@
     "measure.sh": "e5e8d5deadf4f4d303cc134b9fcfdb7dfbd16b4cc70335374a98d5a19df31333",
     "overlaps.py": "2d2ec78d5b98176e745052273de07ba46e3c21fab3177ab7788a385830d45a4b",
     "paired.py": "41b0a54289b11ec16deb7d9e7092417ef0c1188cca202285ac024bfa57c7bd9c",
-    "qualification/DECISION.md": "cd2a3d9d8e412fc9bd79aa4dcf8867ab45d674f6f61a74084b3a69e88d2d4d05",
+    "qualification/DECISION.md": "376ab76da84331191a4e4e939f84a559c4161b34796ec2f45701359e06b0d351",
     "qualification/LICENSE-MIT": "06a35a790118aa46313c252343a185d0fe5e2cef7f1f96a8a9c402e2538a4e2f",
     "qualification/PROTOCOL.md": "445b3450feede3fc30432bf0c9323404cd5cb5d696eca57aaebf8f436eba59da",
     "qualification/REVIEW.md": "aa2fe7ebb313955a7068dfa5bba275e7e81de109b1b73ce09a4597152f0bb139",
@@ -245,6 +245,7 @@
     "qualification/dry.py": "b256fa6e7570432a0f25d5202df069aa6ca565590deb75ec49a4c5f31a2c2599",
     "qualification/experiment_lifecycle.py": "e88a6ca089479e65d01d1872d2036a1d62e164b417c7c52c70acff14b8aa4317",
     "qualification/grid.py": "dc168dd78d75529a87a1467134ae21a0f30333159d52dfaf82f0c73c67f40657",
+    "qualification/guards.py": "d8d4c1c0306878d10950f06d1dec8219495b3477cef07ca8925bedeb28f055f1",
     "qualification/judge.py": "f13153d3d66a4dcfa1ca223b1f880f901d74029c8212b247c68750ab78a39b49",
     "qualification/layout.py": "e8f7dcfc9bf3044fec9dcb10b1c08bdca5f8d1d317e822646dbf80fa88eb8666",
     "qualification/ledger.py": "842eae0bb0e9ea42533b28c5c2640b7e39b35a670f0b9bdb55259455c2de4692",
@@ -260,7 +261,7 @@
     "qualification/seal.py": "ffc0a7286aba46d43967b7b3f975ddf0781d2aa75bee55f7575853f458d46785",
     "qualification/test_review.py": "aeca2baedad02729d4a8817ad4e6f6ae249de379f4bd504d8c332616b0e82a2b",
     "qualification/upstream.py": "c9f655827cacfa6608af6691578365dd276bc96ed3b859841790cec838b816fe",
-    "qualification/verify.py": "f5154a0031b4f0486e570cf95098f82021a4f7407bcedd4796020d0daec94939",
+    "qualification/verify.py": "ac8c7190bf930f5a411fbef8eaa0186cc03f9415730a0a696ace4f265d43f873",
     "retention.py": "8eaa38d54030bd2cff694f2e6f1ecf5e2a4815d3817a8f5ba3a12b5ad331e843",
     "review_data.py": "c2c21c899ff3ae788f99d1aef60a95382c7e531778e665a0d12ab72f911ea153",
     "routes.py": "6ac9ed016ff4811f8af29777938ad0a0736a6aba424cfbc68fbed9f6f822925f",
@@ -285,6 +286,6 @@
   "registration": "a703aa754665a9dc9cd2afe0abd098701915ee6e2a8fbf3c02395854c46b997c",
   "scope": "Git-indexed files relative to research/fresh_next except this manifest",
   "selected": "dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25",
-  "sha256": "b4b501faf74062b2fe62a94fad8c06a750218861b5c38f0b3161ad567f0037dc",
-  "total_files": 1447
+  "sha256": "f7f2e583847fa23c589340c13bae967a2996462709a22b952a6b4ca576468995",
+  "total_files": 1449
 }

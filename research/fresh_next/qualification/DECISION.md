@@ -112,3 +112,43 @@ correlations 0.5 and 0.95 with 2% shared variance. Check the full
 * Prefer the lowest projected cost meeting all three criteria on both
   correlation probes. Otherwise keep HOLD. These thresholds select a
   design for review. They supply no authority or outcome on the i9.
+
+## Prospective comparison at a fresh seed
+
+[guards.py](guards.py) uses seed 2026122947 and the N46 criteria above.
+Recompute with `python3 -I qualification/guards.py`. The [counts](../data/decision/guards.json)
+include all 16 transfers × two metrics for each of five regression
+sizes on D alone or on both D and J. Each entry perturbs just one
+transfer and metric. Both clocks in all ten primary cells improve 5%
+in these regression challenges. Every A/A family contains 104 checks.
+Assessing all 64 possible lower bounds for losses uses Student critical
+values at two-sided level 0.1/64, giving a one-sided level 0.05/64.
+For advancement all 64 ordinary upper bounds must be below 1.05.
+Under the interval assumptions one unacceptable transfer suffices to
+limit a false all-pass at that boundary. This is an intersection of
+requirements. It does not turn the separate intervals into a joint
+95% confidence region. Rates after A/A are conditional simulation
+results. They need not match unconditional bounds.
+
+| Schedule | Projected minutes | Timed per unit | A/A passing at ρ = 0.5 / 0.95 | Selection |
+|---|---:|---:|---:|---|
+| Full | 173.30 | 1,944 | 7,312 / 7,439 | All checks pass |
+| Halve transfers through SD 0.06 | 141.62 | 1,584 | 7,311 / 7,438 | All checks pass |
+| Halve transfers through SD 0.07 | 134.30 | 1,476 | 7,297 / 7,429 | Lowest passing cost |
+
+In the selected schedule, with primary ratios 0.95 and neutral
+transfers, both clocks advance in 6,928/7,297 and 7,146/7,429 passing
+trials. Formal false losses occur in 321 and 251. A further 48 and 32
+fail to clear an upper bound. Every one of the 32 single-metric
+transfer challenges at +5% on D alone blocks at least 98.1% of
+eligible trials, measured among all A/A passes. With both layouts
+affected, at least 99.9% block. These include upper-bound holds.
+A loss flag alone catches as few as 88.6% of +5% D-only cases.
+
+Limits matter. With 2% primary improvements the joint advancement
+rates are only 15.6% and 26.6%. No joint advancement occurs under
+the complete null in either set of 8,000 trials. A single 2% D-only
+transfer regression can still advance about 78% of the time. Report
+all nominal warnings, including those below the family limit.
+This is a screen for substantial improvements. The simulation neither
+shows a decoder gain nor authorizes relaxing adoption requirements.
