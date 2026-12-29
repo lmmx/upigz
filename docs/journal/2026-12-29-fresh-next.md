@@ -1,0 +1,26 @@
+# Fresh contiguous output after #37 (2026-12-29)
+
+## Current State
+
+### N0 — baseline
+
+Resumed 0c10968 through the exact #37 head 6e1f79a. Keep the
+[registration](2026-12-28-i9-pay-once-registration.md) and frozen trees unchanged.
+The readback on master f20085f records evidence b506ddfc, **INVALID (MACHINERY)**,
+61/167 batches, spent. No partial timings inspected, no comparison, no retry.
+Calibration at 9d395291 also invalid. No cause inferred. No queue or production work.
+
+[Local lab](../../research/fresh_next/) uses the eight pinned files, the same executable
+for all arms, fresh processes and exact bytes before measurement. The 4-CPU quota
+cannot answer the 10/20T speed question. In data/base the 64 MiB allocation alone
+costs 3 minor faults vs 16,384 touching one byte per page or filling it. Above
+ceil(output/4096), original pay-once costs 2,201/3,642 faults at 10/20T. W3 1 MiB
+costs 6,301/6,021 and quarter chunks 6,104/6,344. Most output faults are compulsory.
+Target transient storage and duplicated constructor stores first.
+
+Selection rule before successors: parity and bounded safe semantics first. Compare
+constructor and total Ir, data writes and live token bytes on deterministic cuts,
+then fresh API through release faults, HWM and CPU on both Wikidata sizes at
+10 and 20 threads. Prefer reduced constructor and total work across sizes with
+no material memory increase. Retain tradeoffs and negative arms, check transfer
+separately, never choose by VM elapsed time. No physical verdict.
