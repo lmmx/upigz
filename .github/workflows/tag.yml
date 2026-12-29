@@ -1,0 +1,48 @@
+# Tags a commit of master py-X.Y.Z, at the version its Cargo.toml has, and starts CI.yml on the tag,
+# which publishes that commit's wheels to PyPI. Adapted from lmmx/mibz2's tag.yml. It runs only
+# when someone starts it, and refuses a commit that `bench/release.py verify` refuses.
+name: Tag Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "The commit of master to release (its full SHA)"
+        required: true
+        type: string
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  actions: write # (start CI on the tag)
+  contents: write # (the tag)
+
+jobs:
+  tag:
+    name: Tag the commit and start CI on the tag
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ inputs.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Check the commit
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::give the full SHA"; exit 1; }
+          version=$(git show "$SHA:Cargo.toml" | python3 -c 'import sys, tomllib; print(tomllib.load(sys.stdin.buffer)["package"]["version"])')
+          python3 bench/release.py verify --version "$version" --commit "$SHA"
+          echo "TAG=py-$version" >> "$GITHUB_ENV"
+      - name: Tag it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" "$SHA" -m "Python Release ${TAG#py-}"
+          git push origin "refs/tags/$TAG"
+      # A tag pushed with this workflow's token starts no workflow, so CI is started here
+      - name: Start CI on the tag
+        run: gh workflow run CI.yml --ref "$TAG"

@@ -104,8 +104,10 @@ published file is the candidate's file for file, and tags and announces it.
 
 ### PyPI
 
-The wheels install the `upigz` command. A `py-X.Y.Z` tag on the version's commit starts
-[CI](https://github.com/lmmx/upigz/actions/workflows/CI.yml), as in mibz2: it builds a wheel for each
+The wheels install the `upigz` command. As in mibz2, run
+[Tag Release](https://github.com/lmmx/upigz/actions/workflows/tag.yml) from master with the version's commit. It refuses
+unless `verify` passes, tags the commit `py-X.Y.Z` and starts
+[CI](https://github.com/lmmx/upigz/actions/workflows/CI.yml) on the tag, which builds a wheel for each
 platform and a source distribution, and publishes them with PyPI's Trusted Publishing (`CI.yml`, environment `pypi`).
 The version is Cargo.toml's, and a tag that names another is refused. Then check that PyPI has five wheels and the
 source distribution.
