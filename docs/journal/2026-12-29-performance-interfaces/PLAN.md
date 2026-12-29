@@ -39,3 +39,11 @@ Independent review of 9ae7ef6 checked both rank bounds, coverage and fixed-succe
 Review of 2b07cd8 reproduced the search. Sixteen configurations include eight equivalent ignores. A first-byte distinguishing match need not use only D over the rest of that match. Added explicit absent-history failure with an equal-length valid twin.
 
 Full and selected traces, 376 matched edges, exact tagged answers and byte replay from poisoned gaps. 37 primary edges. 170,252 of 1,212,416 requests remain, yet 6,243,758 of 7,454,826 live position visits (83.755%) and all 9,365,822 command reads. Even the *distinct residual sources* differ by just one in aggregate, 1,410 vs 1,411. Reject selection alone under both gates. Marker multiplicity and scan depth erase most of the savings predicted by counting requests. Keep the tape for the predeclared interior experiment.
+
+## 5 · Interior release
+
+Review of 3471be9 reconciled all 752 traces and identified a missing final consumer in the illustrative replay span. Fixed that denominator to include all speculative bodies. Storage columns model packed arrays, excluding harness oracles and byte output.
+
+Five arms on 376 edges. All 1,880 summaries match tagged windows on their domains, including fresh symbolic replay from each interior cut. All consumed exactly. q1/q2 miss both gates. q3 qualifies by command reads alone (25.063%, with visits 52.568%). Boundary location can be determined on the reverse sweep with at most one additional command lookahead per edge. But the primary q3 replay chain alone spans 75.224% of all speculative replay even if every summary is ready immediately. Defer q3 as a work-saving lead, reject as a general high-parallelism schedule. Waiting for full replay of A needs no reverse trace and chains 100%.
+
+Follow-up question after seeing these results. Can an oracle mix q1–3, selected and wait-for-end while still saving half the full reverse reads or visits at a replay span ≤ 1/4 or 1/10 of serial? Use the same 37 edges. Give free summaries, initial history and zero-cost handoff to this model. Bound this particular whole-replay release schedule only.

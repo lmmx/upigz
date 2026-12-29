@@ -44,7 +44,7 @@ for name, pin in pins.items():
     (tmp / name).write_bytes(gzip.decompress(check(path.read_bytes(), pin)))
 
 # Keep an uninstrumented Spec for the fresh run. Record match events on a scratch
-# copy only. Literal gaps (including stored payloads) are read from its output.
+# copy only. Literal gaps (including stored payloads) come from the verified raw bytes.
 spec = (root / "src/spec.rs").read_text()
 hook = "let s = out.len() - dst;"
 if spec.count(hook) != 1:

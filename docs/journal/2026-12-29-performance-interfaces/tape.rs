@@ -217,7 +217,7 @@ fn trace(t: &Tape, ids: &[usize], from: usize, cut: usize) -> (Vec<u16>, Work) {
 }
 
 pub fn header(f: &mut std::fs::File) {
-    writeln!(f,"stream,kib,i,mode,n,cmds,lits,tape,next_tape,discover,sets,cut,cut_cmd,d,reads,words,hits,moves,merges,lit_hits,roots,refs,keys").unwrap();
+    writeln!(f,"stream,kib,i,mode,n,cmds,lits,tape,next_tape,next_n,discover,sets,cut,cut_cmd,d,reads,words,hits,moves,merges,lit_hits,roots,refs,keys").unwrap();
 }
 
 pub fn price(
@@ -249,11 +249,32 @@ pub fn price(
                 .collect::<Vec<_>>()
         );
         let full: Vec<_> = (0..W).collect();
-        for mode in ["full", "selected"] {
+        let (mut cut, mut from, mut lp) = (0, 0, 0);
+        for (mode, q) in [
+            ("full", 0),
+            ("selected", 0),
+            ("q1", 1),
+            ("q2", 2),
+            ("q3", 3),
+        ] {
+            // Producer knows the target after parsing. Cost model below charges
+            // boundary discovery separately from this forward oracle walk.
+            while 4 * cut < q * a.n {
+                let (z, l, _) = unpack(a.cmd[from]);
+                from += 1;
+                cut += z + l;
+                lp += z;
+            }
             let ids = if mode == "full" { &full } else { &d };
-            let (cut, from) = (0, 0);
+
             let (out, w) = trace(a, ids, from, cut);
-            let win = &chunks[i].win;
+            let fresh;
+            let win = if q == 0 {
+                &chunks[i].win[..]
+            } else {
+                fresh = a.replay(from, markers(), lp);
+                &fresh[fresh.len() - W..]
+            };
             let mut history = vec![NIL; W];
             let mut keys = std::collections::BTreeSet::new();
             let mut refs = 0;
@@ -278,7 +299,7 @@ pub fn price(
             } else {
                 (discover, sets)
             };
-            writeln!(f,"{name},{kib},{i},{mode},{},{},{},{},{},{scan},{tries},{cut},{from},{},{},{},{},{},{},{},{},{refs},{}",a.n,a.cmd.len(),a.lit.len(),a.bytes(),b.bytes(),ids.len(),w.reads,w.words,w.hits,w.moves,w.merges,w.literals,w.roots,keys.len()).unwrap();
+            writeln!(f,"{name},{kib},{i},{mode},{},{},{},{},{},{},{scan},{tries},{cut},{from},{},{},{},{},{},{},{},{},{refs},{}",a.n,a.cmd.len(),a.lit.len(),a.bytes(),b.bytes(),b.n,ids.len(),w.reads,w.words,w.hits,w.moves,w.merges,w.literals,w.roots,keys.len()).unwrap();
         }
     }
 }

@@ -83,9 +83,11 @@ def prices():
                            (0 if arm == "full" else 4096+2*d))
                 shape += (d+7)//8 + d + r["refs"]
                 classes += 2 + 2*r["keys"] + d*(1 if r["keys"] <= 256 else 2)
+            longest = max(longest, start + a[-1]["next_n"])
+            total = t["n"] + a[-1]["next_n"]
             print(name, kib, arm, len(a), *t.values(),
                   pct(visits, baseline[0]), pct(t["reads"], baseline[1]),
-                  pct(sum(r["cut"] for r in a), t["n"]), pct(longest, t["n"]), peak,
+                  pct(sum(r["cut"] for r in a), t["n"]), pct(longest, total), peak,
                   2*t["d"], shape, classes, 2*t["d"]+t["refs"])
 
 if __name__ == "__main__":
