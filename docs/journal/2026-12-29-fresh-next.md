@@ -470,3 +470,33 @@ in every single-worker build and full process vs N33. Small effect, no
 measurable fault reduction claimed. Stable signatures across all seven
 paired cells. All 19 tests pass. Select this combination for the final
 structural and parity screen. Its patch includes N33 against N26.
+
+### N39 — selected dcee5fd on the complete screen
+
+[Per-control tables](../../research/fresh_next/data/chosen/report.md)
+and raw records in data/chosen supersede N27 for this decoder. All
+60 exact rows, 900 fresh immediate-release calls, 45 allocation probes,
+80 fixed profiles and 69 full-process profiles are retained. The native
+screen ran alone. Only structural counts and route checks from instrumented
+runs are used. Exact release and debug checks, 4 GiB + 123 at both
+thread counts, 2,304 generated valid calls and 512 damaged calls pass.
+All 8,388,608 match pairs again reach the parallel suffix at both counts.
+measure.sh documents the local reproduction. No i9 work.
+
+Relative to the rebuilt PO kernel with identical target cuts, constructor
+Ir falls 13.9–14.0%, full Ir 9.95–10.07%, constructor Dw 25.6–25.7% and
+full Dw 20.7–20.9%. The native total minor fault decrease vs PO is
+2.3–6.1%. Subtracting the nominal output page count gives 33.1–58.9%.
+The selected arm's maximum is below PO's minimum in all four primary
+fault populations. routes.py retains every observed split. Exclude all
+PO simulated whole comparisons for split drift.
+
+Against W3 1 MiB on those four, median process Ir drops 11.8–15.1%,
+Dw 52.3–56.5%, HWM 13.2–17.0%. Simulated conditional misses increase
+7.5–12.5%. Separate wd-64 quarter comparisons show 16.0–18.5% lower Ir
+and 56.7–58.8% lower Dw. All six instruction ranges separate. Binary
+Ir falls but binary 20T faults increase vs PO. Heldout-docs Ir ranges
+overlap, median +1.3% vs W3, conditional misses +58%. Native CPU and
+life are worse vs W3 full on all four primary cases. At 20T life is
+also worse vs PO. Select on the declared structural criteria only,
+with no timing or production verdict.

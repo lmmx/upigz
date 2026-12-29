@@ -20,6 +20,7 @@ JOBS = {
 
 
 def collect(d):
+    """Collect command frequencies on verified block boundaries."""
     d.mkdir()
     binary = Path("target/release/census")
     pin = sha(binary.read_bytes())
@@ -43,6 +44,7 @@ def collect(d):
 
 
 def report(d):
+    """Report literal and distance distributions and projected packing savings."""
     print(
         "corpus KiB chunks commands literal_bytes one_lit% same_dist% fit%_per_format saving%_per_format zero_lit% omit_high_byte_max%"
     )

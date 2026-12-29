@@ -14,14 +14,17 @@ from grid import make, require, old
 
 
 def read(f):
+    """Load one retained JSON record."""
     return json.loads(f.read_bytes())
 
 
 def signature(row):
+    """Return the fields that identify the actual split and any recovery."""
     return tuple(row[k] for k in ("n", "path", "front", "eff", "chunks", "members", "fp", "spills"))
 
 
 def audit_native(d):
+    """Check process coverage, output dimensions and every candidate route."""
     plan = make()
     meta = read(d / "meta.json")
     require(meta["grid"] == cases(["next", "po", "control"]) and meta["reps"] == 15, "screen")
@@ -66,6 +69,7 @@ def audit_native(d):
 
 
 def audit_cuts(d):
+    """Validate identical compressed geometry and token volume across both builds."""
     jobs = {"wd8", "wd-64", "wd-256", "binary", "heldout-docs"}
     sizes = (160, 192, 256, 512)
     paths = list((d / "cuts").glob("*.json"))
@@ -125,6 +129,7 @@ def audit_cuts(d):
 
 
 def audit_profiles(d, meta, groups):
+    """Recheck trace counts and withhold contrasts with varying front splits."""
     expected = {
         (k, a)
         for k, arms in meta["grid"].items()
@@ -197,6 +202,7 @@ def audit_profiles(d, meta, groups):
 
 
 def main(d):
+    """Print audited medians, ranges and deterministic costs."""
     meta, groups = audit_native(d)
     cuts = audit_cuts(d)
     profiles = audit_profiles(d, meta, groups)
@@ -231,4 +237,4 @@ def main(d):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1] if len(sys.argv) > 1 else "data/successor"))
+    main(Path(sys.argv[1] if len(sys.argv) > 1 else "data/chosen"))

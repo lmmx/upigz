@@ -9,6 +9,7 @@ base = "6e1f79a0c23e72ea34e0b40fd2d18a73cfb61a96"
 
 
 def digest(b):
+    """Identify the exact archived bytes without parsing their sample records."""
     return hashlib.sha256(b).hexdigest()
 
 

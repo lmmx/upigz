@@ -55,15 +55,18 @@ FAKE = gzip.compress(b"false member", mtime=0)
 
 
 def sha(value):
+    """Hash an input, output or compiled child."""
     return hashlib.sha256(value).hexdigest()
 
 
 def check(ok, msg):
+    """Stop on a failed oracle or provenance check."""
     if not ok:
         raise ValueError(msg)
 
 
 def make_member(rng, n, kind, flags, index):
+    """Build one gzip member with explicit optional fields and DEFLATE flushes."""
     if kind == 0:
         plain = rng.randbytes(n)
     elif kind == 1:
@@ -109,6 +112,7 @@ def make_member(rng, n, kind, flags, index):
 
 
 def packet(i):
+    """Reconstruct the concatenation and expected plaintext for one deterministic index."""
     rng = random.Random(SEED + i)
     count = (1, 1, 1, 2, 3, 8, 11, 4)[i % 8]
     members = []
@@ -125,6 +129,7 @@ def packet(i):
 
 
 def run(directory, count=512, source="data/final/meta.json"):
+    """Capture independent valid and damaged calls with the supplied build pin."""
     directory.mkdir()
     binary = sha(BINARY.read_bytes())
     check(binary == json.loads(Path(source).read_bytes())["binary"], "candidate hash")

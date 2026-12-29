@@ -14,11 +14,13 @@ from screen import cases, plan, root, sha
 
 
 def check(ok, why):
+    """Reject any missing row or change in experimental conditions."""
     if not ok:
         raise ValueError(why)
 
 
 def pair(dest, candidates, repetitions=10):
+    """Screen two executables with parity first and reversed order on adjacent pairs."""
     dest.mkdir()
     names = list(candidates)
     check(len(names) == 2 and repetitions % 2 == 0, "pair balance")
@@ -97,6 +99,7 @@ def pair(dest, candidates, repetitions=10):
 
 
 def report(dest):
+    """Summarize each build separately after verifying balance."""
     meta = json.loads((dest / "meta.json").read_text())
     groups = defaultdict(list)
     for line in (dest / "raw.jsonl").read_text().splitlines():

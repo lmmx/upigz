@@ -9,10 +9,12 @@ root = Path(os.environ.get("CORP", "/tmp/corp"))
 
 
 def sha(b):
+    """Identify the exact compressed or uncompressed content."""
     return hashlib.sha256(b).hexdigest()
 
 
 def cases(variants):
+    """Map registered panels to unique local executions without pooling controls."""
     grid = {}
     for p in plan["panels"]:
         k = p["corpus"]
@@ -29,6 +31,7 @@ def cases(variants):
 
 
 def screen(dest, variants, reps, subset=None):
+    """Run parity, then separately time fresh calls through immediate release."""
     grid = cases(variants)
     if subset:
         grid = {k: [a for a in grid[k] if a.split(":")[1] in ("10", "20")] for k in subset}

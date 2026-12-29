@@ -1,9 +1,12 @@
+"""Summarize resource observations from the native screen."""
+
 import json, statistics, sys
 from collections import defaultdict
 from pathlib import Path
 
 
 def stats(d):
+    """Group unconsumed calls by input and exact descriptor."""
     groups = defaultdict(list)
     for line in (Path(d) / "raw.jsonl").read_text().splitlines():
         row = json.loads(line)

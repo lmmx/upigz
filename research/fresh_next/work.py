@@ -7,6 +7,7 @@ import concurrent.futures as futures
 
 
 def work(d, arms, keys):
+    """Run deterministic parity and profile constructor and full processes separately."""
     dest = Path(d)
     dest.mkdir(parents=True, exist_ok=True)
     binary = Path("target/release/cuts")

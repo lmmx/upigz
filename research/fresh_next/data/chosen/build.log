@@ -1,0 +1,18 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+cargo 1.99.1 (5f94df478 2026-08-27)
+Python 3.12.14
+valgrind-3.24.0
+strace -- version 6.13
+Linux 6.18.64 x86_64
+/sys/fs/cgroup/cpu.max 400000 100000
+/sys/fs/cgroup/memory.max 17179869184
+/sys/kernel/mm/transparent_hugepage/enabled always [madvise] never
+4096
+d7b69ca2824241eda200b8e08f6ba53d157f05d0
+845a7599dd74d1daf008ae8d2e3c183db26444f2

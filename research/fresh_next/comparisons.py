@@ -1,18 +1,21 @@
 """Report separate structural and resource comparisons. Never ingest a workstation bundle."""
 
 import json
+import sys
 from pathlib import Path
 from statistics import median, quantiles
 from selected import audit_profiles, audit_native, audit_cuts, signature, read, require, make
 
-D = Path("data/successor")
+D = Path(sys.argv[1] if __name__ == "__main__" and len(sys.argv) > 1 else "data/chosen")
 
 
 def fraction(a, b):
+    """Report signed percentage change relative to the named control."""
     return round(100 * (float(a) / b - 1), 3)
 
 
 def summarize(d):
+    """Reconstruct the complete 26-panel comparison with no pooling or substitution."""
     meta, groups = audit_native(d)
     cuts = {(r["corpus"], r["cut"], r["mode"], r["arm"]): r for r in audit_cuts(d)}
     profiles = {(r["corpus"], r["arm"]): r for r in audit_profiles(d, meta, groups)}
@@ -89,6 +92,7 @@ def summarize(d):
 
 
 def generated(d):
+    """Verify build identity and coverage of valid and damaged cases."""
     checks = d / "differential"
     require(
         read(checks / "meta.json")["binary"] == read(d / "meta.json")["binary"], "generated binary"

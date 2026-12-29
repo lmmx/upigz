@@ -6,6 +6,7 @@ from screen import root, cases, plan, exe, sha
 
 
 def whole(dest):
+    """Record separate parity, syscall and simulated instruction processes."""
     dest = Path(dest)
     dest.mkdir()
     digest = sha(exe.read_bytes())
