@@ -2,7 +2,7 @@
 
 The release runbook. The coordinator follows it for every release, and it is referenced from
 `CLAUDE.md`. It is mibz2's runbook (lmmx/mibz2's `docs/RELEASING.md`), cut to what applies to a
-Rust crate with no Python package.
+Rust crate whose Python package holds only its command.
 
 The maintainer's standing instruction (in mibz2, carried over) is that the coordinator releases
 itself, without asking first, whenever merged work is worth releasing.
@@ -101,6 +101,14 @@ published file is the candidate's file for file, and tags and announces it.
 3. **A run that stops half-way is run again** with the same inputs: each step that is done is
    recognised. A partial publication is never left unresolved. A bad version is fixed with a patch
    release.
+
+### PyPI
+
+The wheels install the `upigz` command. A `py-X.Y.Z` tag on the version's commit starts
+[CI](https://github.com/lmmx/upigz/actions/workflows/CI.yml), as in mibz2: it builds a wheel for each
+platform and a source distribution, and publishes them with PyPI's Trusted Publishing (`CI.yml`, environment `pypi`).
+The version is Cargo.toml's, and a tag that names another is refused. Then check that PyPI has five wheels and the
+source distribution.
 
 Nothing else publishes or tags. To switch releasing off, delete `CRATES_IO_READY`.
 

@@ -26,6 +26,8 @@ The first release: a parallel gzip decoder in safe Rust, as a library and a comm
 ### Where it runs
 
 - Rust 1.80 or later, no `unsafe` code in the crate, one dependency (`crc32fast`).
+- `pip install upigz` installs the command, without Python bindings. Its wheels run on any x86-64 or ARM64
+  processor, so they lack the speed of a build for your own.
 - It is measured on x86-64 with AVX2 and BMI2: build with `RUSTFLAGS="-C target-cpu=native"` for
   that speed. The default build gives the same output, more slowly.
 - On one thread, a single-threaded decoder is the better choice.
