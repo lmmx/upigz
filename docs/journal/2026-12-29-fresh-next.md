@@ -435,3 +435,14 @@ test the same vector dependency argument for 32-byte local output
 replay, keeping the early history and exact tail phases unchanged.
 Require lower full Ir, no increased writes or more than 1% extra
 conditional misses on either wd8 or the transfers, and unchanged parity.
+
+### N36 — exact 32-byte output lanes
+
+data/replay includes a patch against N26 incorporating N33. It copies
+local matches with distance at least 32 in whole vectors ending with
+an exact last vector when the length exceeds 32. All tests pass.
+Compared with N33, full wd8/192 write references fall 6.74% but
+instructions rise 1.18% and conditional misses 0.74%. Instructions
+rise on both transfers too. Reject. Next try fixed-width copy_within
+through the final vector in the existing interior margin. Keep the
+same N35 work and branch guards.
