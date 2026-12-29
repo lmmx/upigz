@@ -11,7 +11,8 @@
   outside the repository, as a user would. Leaves the .crate and its SHA-256 in DIR.
 - `verify`: refuses unless the commit may be released as that version. The commit is on master;
   Cargo.toml, Cargo.lock and CHANGELOG.md have the version; its release record
-  (bench/releases/X.Y.Z.toml) says it is qualified, names the very src/ tree of the commit, and
+  (bench/releases/X.Y.Z.toml) says it is qualified, names the very src/,
+  Cargo.toml and Cargo.lock of the commit, and
   every evidence bundle it names is on the evidence branch with the digest it gives; the version's
   tag, if there is one, is at this commit; and the Test workflow passed on the commit.
 - `published`: whether crates.io has the version. Exit 0 if it does and the published file is this
@@ -99,8 +100,9 @@ def verify(version, commit, root=ROOT, ci=True, master="origin/master", evidence
     need(
         record.get("qualified") is True, f"not qualified: {record.get('waiting_for', 'no reason')}"
     )
-    tree = git("rev-parse", f"{commit}:src", root=root)
-    need(record["src_tree"] == tree, f"the record is of src {record['src_tree']}, not {tree}")
+    for path in ("src", "Cargo.toml", "Cargo.lock"):
+        want, got = record["source"].get(path), git("rev-parse", f"{commit}:{path}", root=root)
+        need(want == got, f"the record is of {path} {want}, not {got}")
     show(record["decision"])
     need(record.get("evidence"), "the release record names no evidence")
     for e in record["evidence"]:

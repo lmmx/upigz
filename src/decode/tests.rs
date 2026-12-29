@@ -169,6 +169,13 @@ fn a_second_member_is_seen_before_anything_is_written() {
     for (what, second) in [
         ("empty", member(b"", 6)),
         ("short, fixed codes", member(b"[\n", 6)),
+        // (only its start matters: the rest isn't valid)
+        ("fixed codes, flushed", {
+            let mut m = member(b"[\n", 6);
+            assert_eq!(m[10] & 7, 3);
+            m[10] &= !1;
+            m
+        }),
         ("stored", member(&words, 0)),
         ("one dynamic block", member(&words[..20_000], 6)),
         ("dynamic blocks", member(&words, 9)),

@@ -851,3 +851,43 @@ fn the_types_can_be_shared_and_sent() {
     both::<Input>();
     both::<Error>();
 }
+
+/// Header look-alikes whose names never end, in a file long enough for the look for a second member. Reading
+/// each to the end of the file would never be done.
+#[test]
+fn headers_that_never_end_take_no_time() {
+    watchdog();
+    const LEN: u16 = 0x5555;
+    let raw = [
+        vec![b'A'; 1 << 18],
+        [0x1f, 0x8b, 8, 8, 1, 1, 1, 1, 2, 3].repeat(700_000),
+    ]
+    .concat();
+    let blocks = raw.chunks_exact(LEN.into());
+    let raw = &raw[..blocks.len() * usize::from(LEN)];
+    let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+    for (left, block) in (0..blocks.len()).rev().zip(blocks) {
+        // (the padding bits are ones, so that no byte is zero)
+        gz.push(0xf8 | u8::from(left == 0));
+        gz.extend(LEN.to_le_bytes());
+        gz.extend((!LEN).to_le_bytes());
+        gz.extend(block);
+    }
+    gz.extend(crc32fast::hash(raw).to_le_bytes());
+    gz.extend((raw.len() as u32).to_le_bytes());
+    let mut out = Vec::new();
+    let mut decoder = Decoder::new().threads(10);
+    decoder.decode_to(&gz.into(), &mut out).unwrap();
+    assert!(out == raw);
+}
+
+#[test]
+fn any_thread_count_is_taken() {
+    let raw = b"hello".repeat(10_000);
+    let input = member(&raw, 6).into();
+    let mut decoder = Decoder::new().threads(usize::MAX);
+    assert_eq!(decoder.decode(&input).unwrap(), raw);
+    let mut out = Vec::new();
+    decoder.decode_to(&input, &mut out).unwrap();
+    assert_eq!(out, raw);
+}

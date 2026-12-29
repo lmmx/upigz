@@ -10,16 +10,18 @@ The first release: a parallel gzip decoder in safe Rust, as a library and a comm
 ### Library
 
 - `decompress` for bytes in memory.
-- `Decoder::decode_to` writes to any `Write` with a bounded number of chunks in memory, and
+- `Decoder::decode_to` writes to any `Write` as it goes, a few chunks of an ordinary file at a time, and
   `Decoder::decode` returns a `Vec<u8>`. Both decode one long member on many threads.
 - `Input` holds the compressed file, whole, in memory. There is no `Read` adapter.
 - Files of several members are decoded one member after another.
 - Every member's CRC-32 and length are checked. Damaged, cut or trailing data is an error.
+- Nothing limits the memory that a hostile file can take.
 
 ### Command
 
 - `upigz FILE > out` decodes to standard output. `-o`, `-t`, `-p` and `--chunk-kib` are its options.
-  It never changes or removes an input.
+  It never changes or removes an input. With `-f`, `-o` replaces a file only once the new one is
+  complete.
 
 ### Where it runs
 

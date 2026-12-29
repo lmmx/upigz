@@ -16,12 +16,12 @@
 //!
 //! # To a writer
 //!
-//! This holds a bounded number of chunks of the output at a time, however long the file is.
+//! This writes the output as it goes, and holds only a few chunks of an ordinary file's at a time.
 //!
 //! ```no_run
 //! use upigz::{Decoder, Input};
 //!
-//! let input = Input::open("latest-all.json.gz")?;
+//! let input = Input::open("big.json.gz")?;
 //! let written = Decoder::new().threads(8).decode_to(&input, std::io::stdout())?;
 //! eprintln!("{written} bytes");
 //! # Ok::<(), upigz::Error>(())
@@ -30,9 +30,10 @@
 //! # What to know before using it
 //!
 //! - **The compressed file is held in memory,** whole, in both modes. There is no `Read` adapter yet.
-//! - **[`Decoder::decode`] allocates the whole output.** gzip can expand a thousandfold, so for a file you
-//!   don't trust use [`Decoder::decode_to`] with a writer that stops at your limit. That still holds up
-//!   to `threads + 2` chunks of output, each up to about a thousand times its compressed size.
+//! - **Nothing limits the memory that a hostile file can take.** gzip can expand a thousandfold.
+//!   [`Decoder::decode`] allocates the whole output. [`Decoder::decode_to`] holds up to `threads + 2` chunks
+//!   of it, but a file can be made so that all of it is one chunk, decoded before the writer is first
+//!   called. So a writer that stops at a limit is no protection. Limit the process instead.
 //! - **Members are decoded one after another.** A file of many small members (BGZF, for one) is decoded
 //!   correctly, but gains nothing from more threads.
 //! - **Bytes after the last member are an error,** zero padding included. gzip warns and ignores them.
@@ -196,7 +197,8 @@ impl Decoder {
         Self::default()
     }
 
-    /// Decode on `n` threads. 0 means the default, [`std::thread::available_parallelism`].
+    /// Decode on `n` threads, or 1,024 if that is fewer. 0 means the default,
+    /// [`std::thread::available_parallelism`].
     pub fn threads(mut self, n: usize) -> Self {
         self.threads = NonZeroUsize::new(n);
         self
@@ -215,6 +217,7 @@ impl Decoder {
         self.threads
             .or_else(|| std::thread::available_parallelism().ok())
             .map_or(1, NonZeroUsize::get)
+            .min(MAX_THREADS)
     }
 
     /// Decode every member of `input` into one new buffer of exactly the output's size.
@@ -253,7 +256,7 @@ impl Decoder {
                 input.len(),
                 threads,
                 chunk,
-                threads.saturating_add(2),
+                threads + 2,
                 &mut sink,
                 &mut self.scratch,
                 one_member,
@@ -278,6 +281,9 @@ impl Decoder {
         }
     }
 }
+
+/// More would only cost memory
+const MAX_THREADS: usize = 1024;
 
 /// Streaming one member of at least `LONG` compressed bytes takes 256 KiB chunks from this many
 /// threads up, and 1 MiB chunks otherwise. That is what was measured on a 10-core i9-10900K, and only

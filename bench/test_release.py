@@ -65,10 +65,14 @@ class Repo(unittest.TestCase):
 
     def record(self):
         digest = hashlib.sha256(b"evidence").hexdigest()
+        ids = "".join(
+            f'"{p}" = "{self.git("rev-parse", f"HEAD:{p}")}"\n'
+            for p in ("src", "Cargo.toml", "Cargo.lock")
+        )
         self.write(
             "bench/releases/0.1.0.toml",
-            f'version = "0.1.0"\nqualified = true\nsrc_tree = "{self.git("rev-parse", "HEAD:src")}"\n'
-            f'decision = "journal.md"\n[[evidence]]\ncommit = "{self.evidence}"\n'
+            'version = "0.1.0"\nqualified = true\ndecision = "journal.md"\n'
+            f'[source]\n{ids}[[evidence]]\ncommit = "{self.evidence}"\n'
             f'bundle = "bundle.tar.gz"\nsha256 = "{digest}"\nverdict = "PASS"\n',
         )
 
@@ -107,6 +111,8 @@ class Repo(unittest.TestCase):
 
     def test_source_changed_after_qualification_is_refused(self):
         self.refused("the record is of src", self.edit("src/lib.rs", "x", "y"))
+        self.edit("src/lib.rs", "y", "x")
+        self.refused("the record is of Cargo.toml", self.edit("Cargo.toml", '"x"', '"y"'))
 
     def test_a_record_that_is_not_qualified_is_refused(self):
         path = "bench/releases/0.1.0.toml"

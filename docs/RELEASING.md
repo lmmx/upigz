@@ -41,7 +41,8 @@ One pull request prepares a version, and holds everything the release will be ch
 2. **`CHANGELOG.md`:** a dated section, `## [X.Y.Z] - YYYY-MM-DD`, saying what changed for users.
    Internal work isn't in it. It is written by hand, and becomes the GitHub release's notes.
 3. **The release record,** `bench/releases/X.Y.Z.toml`:
-   - `src_tree`: `git rev-parse HEAD:src`, the exact source that is qualified;
+   - `source`: the exact source that is qualified, as `git rev-parse HEAD:<path>` gives it for `src`,
+     `Cargo.toml` and `Cargo.lock`;
    - `evidence`: each i9 bundle it rests on, with its commit on `evidence`, SHA-256 and verdict, a
      LOSS included;
    - `decision`: the journal that says why that evidence is enough;
@@ -57,7 +58,7 @@ python3 bench/release.py verify --version X.Y.Z --commit <full SHA>
 python3 bench/release.py package --commit <full SHA> --out target/release-package
 ```
 
-A later commit doesn't change the candidate. If `src/` changes, the record has to be looked at again.
+A later commit doesn't change the candidate. If any of those three changes, the record has to be looked at again.
 
 ## 4. The release
 
@@ -73,6 +74,7 @@ candidate, then hands publication over:
    ```sh
    git clone https://github.com/lmmx/upigz upigz-release && cd upigz-release
    git checkout --detach <the candidate's full SHA>
+   python3 bench/release.py verify --version 0.1.0 --commit <the same SHA>   # stop if it refuses
    cargo publish --locked --dry-run
    cargo login        # paste the token
    cargo publish --locked

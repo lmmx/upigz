@@ -116,7 +116,7 @@ unexplained), re-run only the failed job, paced to the outage. The green-head ga
 The coordinator is the release steward (`docs/STEWARDSHIP.md`);
 [`docs/RELEASING.md`](docs/RELEASING.md) is the runbook. `.github/workflows/release.yml` is the only
 thing that publishes or tags. It runs only by hand, and refuses until Louis sets the repository
-variable `CRATES_IO_READY`. A change to `src/` after a version is qualified makes its record
+variable `CRATES_IO_READY`. A change to `src/`, `Cargo.toml` or `Cargo.lock` after a version is qualified makes its record
 (`bench/releases/`) refuse too.
 
 ## Workstation recipes: one tarball back

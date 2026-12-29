@@ -13,6 +13,9 @@ use super::lut::{
 const STORED_BLOCK: usize = 65_535 + 5 + 8;
 /// A stretch this short is never split. BGZF's members, and zlib's of one block, are shorter.
 const UNSPLIT: usize = 128 << 10;
+/// The longest header that the look for a second member reads, enough for a file's name. Without a
+/// limit, a file of look-alikes that never end would be read to its end from each of them.
+const HEADER: usize = 512;
 /// How much longer each stretch of one member is than the last
 const GROWTH: usize = 4;
 
@@ -87,8 +90,8 @@ fn like_header(h: &[u8]) -> bool {
 }
 
 /// Does a member seem to start at one of the bytes `from..to` of the file `raw`: a header, then a block
-/// that could be its first? This decides only the chunk size. In compressed data a wrong yes comes about
-/// once in a terabyte, and a header that no ordinary encoder writes is a no.
+/// that could be its first? This decides only the chunk size. In compressed data a wrong yes comes
+/// less than once in 500 GB, and a header that no ordinary encoder writes is a no.
 fn another_member(raw: &[u8], from: usize, to: usize) -> bool {
     const STEP: usize = 64;
     let mut at = from;
@@ -118,9 +121,11 @@ fn member_at(raw: &[u8], at: usize) -> bool {
     if !raw.get(at..at + 10).is_some_and(like_header) {
         return false;
     }
-    let Ok(body) = super::gzip::parse_header(raw, at) else {
+    let near = &raw[at..raw.len().min(at + HEADER)];
+    let Ok(header) = super::gzip::parse_header(near, 0) else {
         return false;
     };
+    let body = at + header;
     // The shortest body is 2 bytes, and the trailer 8
     let Some(b) = raw.get(body..body + 10) else {
         return false;
@@ -128,8 +133,8 @@ fn member_at(raw: &[u8], at: usize) -> bool {
     match b[0] & 7 {
         // stored
         0 | 1 => b[1] == !b[3] && b[2] == !b[4],
-        // fixed codes, in the member's only block
-        3 => true,
+        // fixed codes, which are a short member's only block, or its first if the encoder was flushed
+        2 | 3 => true,
         // dynamic
         4 | 5 => b[0] >> 3 <= 29 && b[1] & 31 <= 29 && precode_complete(raw, body as u64 * 8),
         _ => false,

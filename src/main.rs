@@ -1,9 +1,9 @@
 //! The `upigz` command: decompress gzip files to stdout or to a file.
 
 use std::ffi::OsString;
-use std::fs::OpenOptions;
+use std::fs::{File, Metadata, OpenOptions};
 use std::io::{self, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use upigz::{Decoder, Error, Input};
@@ -18,7 +18,7 @@ output, one file after another, and no input file is changed or removed.
 
 Options:
   -o, --output PATH     write to PATH, which must not exist yet
-  -f, --force           with -o, overwrite PATH
+  -f, --force           with -o, replace PATH, once the output is complete
   -t, --test            check the files and write nothing
   -p, --threads N       threads to decode on (default: one for each CPU)
       --chunk-kib N     compressed KiB for each thread at a time (default: automatic)
@@ -175,35 +175,75 @@ fn run(a: &Args) -> Result<(), (String, Error)> {
         decode(a, &mut out)?;
         return out.flush().map_err(named);
     };
-    let name = path.to_string_lossy();
-    let mut open = OpenOptions::new();
-    open.write(true);
-    if a.force {
-        open.create(true).truncate(true);
-    } else {
-        open.create_new(true);
-    }
-    // -f may name one of the inputs, which opening would empty
-    if a.force && a.files.iter().any(|f| f != "-" && same_file(f, path)) {
+    let named = |e: io::Error| (path.to_string_lossy().into_owned(), Error::Io(e));
+    let old = match std::fs::metadata(path) {
+        Ok(old) if a.force => old,
+        // Nothing to replace. (Without -f, `create_new` refuses a file that is there.)
+        _ => {
+            let out = create_new(path.as_ref()).map_err(named)?;
+            return decode_whole(a, out, path.as_ref());
+        }
+    };
+    if a.files.iter().any(|f| is_input(f, path, &old)) {
         let e = io::Error::new(io::ErrorKind::InvalidInput, "is also an input file");
-        return Err((name.into_owned(), e.into()));
+        return Err(named(e));
     }
-    let mut out = open
-        .open(path)
-        .map_err(|e| (name.clone().into_owned(), e.into()))?;
+    if !old.is_file() {
+        // A device or a pipe is written to, not replaced
+        let mut out = OpenOptions::new().write(true).open(path).map_err(named)?;
+        return decode(a, &mut out);
+    }
+    // The old file stays as it is until the new one, beside it, is complete. (A symbolic link stays
+    // a link: what it names is replaced.)
+    let path = std::fs::canonicalize(path).map_err(named)?;
+    let mut new = path.clone().into_os_string();
+    new.push(format!(".upigz-{}", std::process::id()));
+    let new = PathBuf::from(new);
+    let out = create_new(&new).map_err(named)?;
+    // (from the start, so that a private file's new contents are never public)
+    let kept = std::fs::set_permissions(&new, old.permissions());
+    decode_whole(a, out, &new)?;
+    kept.and_then(|()| std::fs::rename(&new, &path))
+        .map_err(|e| {
+            let _ = std::fs::remove_file(&new);
+            named(e)
+        })
+}
+
+fn create_new(path: &Path) -> io::Result<File> {
+    OpenOptions::new().write(true).create_new(true).open(path)
+}
+
+/// Decode to the new file `out`, at `path`, and remove it if that fails.
+fn decode_whole(a: &Args, mut out: File, path: &Path) -> Result<(), (String, Error)> {
     let done = decode(a, &mut out);
-    if done.is_err() && !a.force {
-        // This file is new, and incomplete. (With -f it may be a device, so it is left alone.)
+    if done.is_err() {
         drop(out);
         let _ = std::fs::remove_file(path);
     }
     done
 }
 
-fn same_file(a: impl AsRef<Path>, b: impl AsRef<Path>) -> bool {
-    match (std::fs::canonicalize(a), std::fs::canonicalize(b)) {
-        (Ok(a), Ok(b)) => a == b,
-        _ => false,
+/// Is the input `file` the file that is at `path`, by whatever name? Standard input can be told only
+/// on Unix.
+fn is_input(file: &OsString, path: &OsString, at_path: &Metadata) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::{fd::AsFd, unix::fs::MetadataExt};
+        let input = if file == "-" {
+            let stdin = io::stdin().as_fd().try_clone_to_owned();
+            stdin.and_then(|fd| File::from(fd).metadata())
+        } else {
+            std::fs::metadata(file)
+        };
+        let _ = path;
+        at_path.is_file()
+            && input.is_ok_and(|i| (i.dev(), i.ino()) == (at_path.dev(), at_path.ino()))
+    }
+    #[cfg(not(unix))]
+    {
+        let named = |p| std::fs::canonicalize(p).ok();
+        at_path.is_file() && file != "-" && named(file).is_some_and(|f| Some(f) == named(path))
     }
 }
 

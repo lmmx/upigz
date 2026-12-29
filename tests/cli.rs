@@ -167,3 +167,55 @@ fn help_version_and_misuse() {
         assert!(o.stdout.is_empty() && !o.stderr.is_empty());
     }
 }
+
+/// -f replaces a file only by a complete one, and never an input, by whatever name it is given
+#[test]
+fn forcing_loses_nothing() {
+    let dir = Dir::new("force");
+    let whole = gzip(b"hello\n");
+    let gz = dir.file("a.gz", &whole);
+    let bad = dir.file("bad.gz", &whole[..whole.len() - 9]);
+    let out = dir.file("out", b"mine");
+    for input in [&bad, &dir.0.join("absent.gz")] {
+        let mut c = upigz();
+        let o = c.arg("-fo").arg(&out).arg(input).output().unwrap();
+        assert_eq!(o.status.code(), Some(1));
+        assert_eq!(std::fs::read(&out).unwrap(), b"mine");
+    }
+    let link = dir.0.join("hard.gz");
+    std::fs::hard_link(&gz, &link).unwrap();
+    let mut c = upigz();
+    c.arg("-fo").arg(&link).arg(&gz).output().unwrap();
+    assert!(std::fs::read(&gz).unwrap() == whole);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert!(std::fs::read(&link).unwrap() == whole);
+        for path in [&gz, &link] {
+            let mut c = upigz();
+            c.stdin(std::fs::File::open(&gz).unwrap());
+            let o = c.arg("-fo").arg(path).output().unwrap();
+            assert_eq!(o.status.code(), Some(1));
+            assert!(std::fs::read(&gz).unwrap() == whole);
+        }
+        // A link stays a link, and the file it names keeps its permissions
+        let soft = dir.0.join("soft");
+        std::os::unix::fs::symlink(&out, &soft).unwrap();
+        std::fs::set_permissions(&out, PermissionsExt::from_mode(0o600)).unwrap();
+        let mut c = upigz();
+        assert!(c.arg("-fo").arg(&soft).arg(&gz).status().unwrap().success());
+        assert!(soft.is_symlink());
+        assert_eq!(std::fs::read(&out).unwrap(), b"hello\n");
+        assert_eq!(out.metadata().unwrap().permissions().mode() & 0o777, 0o600);
+        let mut c = upigz();
+        let o = c.args(["-fo", "/dev/null"]).arg(&gz).output().unwrap();
+        assert!(o.status.success(), "{}", stderr(&o));
+    }
+    // Nothing else is left behind
+    let names = std::fs::read_dir(&dir.0).unwrap();
+    let left = names.filter(|n| {
+        let name = n.as_ref().unwrap().file_name();
+        name.to_string_lossy().contains(".upigz-")
+    });
+    assert_eq!(left.count(), 0);
+}

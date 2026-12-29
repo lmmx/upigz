@@ -8,7 +8,7 @@
 μpigz: parallel gzip decompression in safe Rust, as a library and a command.
 
 It is built for the file that is hardest to decode in parallel: one long gzip member, such as the
-Wikidata JSON dump's single 157 GB member. Nothing in the format says where a second thread could
+157 GB one that is nearly all of the Wikidata JSON dump. Nothing in the format says where a second thread could
 start. upigz finds likely starts itself, decodes from all of them at once, and keeps a piece only if
 the one before it ends exactly where it began. A wrong guess can cost time, but never correctness,
 and every member's CRC-32 and length are checked.
@@ -40,8 +40,8 @@ fn main() -> Result<(), upigz::Error> {
     let bytes = upigz::decompress(&gz)?;
     println!("{} bytes", bytes.len());
 
-    // To a writer, holding a bounded part of the output
-    let input = Input::open("latest-all.json.gz")?;
+    // To a writer, as it goes
+    let input = Input::open("big.json.gz")?;
     Decoder::new().threads(8).decode_to(&input, std::io::stdout())?;
     Ok(())
 }
@@ -66,13 +66,19 @@ They are from [a registered run](https://github.com/lmmx/upigz/blob/master/docs/
 of the decoder this crate was made from. The
 [benchmarks](https://lmmx.github.io/upigz/benchmarks/) have the rest, other decoders included.
 
+- **These are files of one member,** which take 256 KiB chunks. A file of several takes 1 MiB chunks,
+  which ran at 6.62 and 6.25 GB/s on the first file. The Wikidata dump is one: a 22-byte member comes
+  before the long one.
 - **Build for your CPU,** as above. The default x86-64 build gives the same output, more slowly, and
   there is no choice of kernel at run time.
 - **On one thread, use something else.** The parallel method has a cost that one thread can't win back.
 
 ## Limits
 
-- The compressed file is held in memory, whole. There is no `Read` adapter yet.
+- The compressed file is held in memory, whole, so the Wikidata dump needs 157 GB. There is no `Read`
+  adapter yet.
+- Nothing limits the memory that a hostile file can take. A writer that stops at a limit doesn't help,
+  because a file can be made to decode as one piece. Limit the process instead.
 - A file of many small members (BGZF, for one) is decoded correctly, but on one member at a time, so
   more threads don't help it.
 - Bytes after the last member are an error, zero padding included. gzip ignores them with a warning.
