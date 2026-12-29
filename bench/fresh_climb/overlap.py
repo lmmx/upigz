@@ -1,4 +1,4 @@
-"""Observe finder/pass-1 overlap in R3; includes descheduling, never used for speed."""
+"""Observe finder/pass-1 overlap in the combined wave; includes descheduling, never used for speed."""
 
 import json
 import random
@@ -22,19 +22,22 @@ def instrument(out):
         f.write("\nuse crate::events::{log,now};\n")
     mark(p, "    let stats = each_stretch(", "let tick=now();")
     mark(p, "        stats.chunks_found +=", 'log("both",0,tick,starts.len()-1,searches.count);')
+    arg = "None" if "searches.find(None," in p.read_text() else "lut"
     lab.replace(
         p,
-        "|| searches.find(lut, &mut dec, k)",
+        f"|| searches.find({arg}, &mut dec, k)",
         """|| {
         let work=now();
-        let found=searches.find(lut, &mut dec, k);
+        let found=searches.find(ARG, &mut dec, k);
         log("search",k,work,0,found.is_some() as usize);
         found
-    }""",
+    }""".replace("ARG", arg),
     )
     # Time just token work, excluding the search for a right endpoint or second successor.
     for method, label, indent in [("start", "tokens", 8), ("continue", "extension", 16)]:
         anchor = f"self.dec.run_tokens_fused_lin_{method}_bce("
+        if method == "continue" and anchor not in p.read_text():
+            continue  # R9 has no worker-side extension
         lab.replace(p, anchor, "let job=now(); let result=" + anchor)
         end = "&mut phi,\n" + " " * indent + ")?;"
         lab.replace(
@@ -75,14 +78,34 @@ def describe(rows):
         for a, b in overlaps:
             total += max(0, b - max(a, right))
             right = max(right, b)
+        # Longest per-start span through a possible extension on the
+        # same worker. Time in between includes successor lookup.
+        done = {(e[0], e[3]): e[2] for e in events["extension"]}
+        longest = max(
+            (done.pop((i, w), end) - start) for i, start, end, w, _, _ in events["tokens"]
+        )
+        if done:
+            raise ValueError("extension without initial work")
+        token_count = len(events["tokens"])
+        if token_count != events["both"][0][-2]:
+            raise ValueError("missing starts on a single-member diagnostic file")
         by[key, t].append(
             [total / 1e6]
             + [
                 (events[l][0][2] - events[l][0][1]) / 1e6
                 for l in ("both", "chain", "handoff", "replay")
             ]
+            + [
+                longest / 1e6,
+                token_count,
+                len(events["extension"]),
+                len(events["rjob"]),
+                sum(row[-1] for row in events["tokens"] + events["extension"]),
+            ]
         )
-    print("file T calls overlapping_calls overlap_ms both_ms chain_ms handoff_ms replay_ms")
+    print(
+        "file T calls overlapping_calls overlap_ms both_ms chain_ms handoff_ms replay_ms longest_start_ms starts extensions replays errors"
+    )
     for k, v in sorted(by.items()):
         print(
             *k,
@@ -108,7 +131,7 @@ def main():
     for cell in work:
         lab.call(out / "D", "cand", cell, check=True)
     rows = []
-    rng = random.Random(2903)
+    rng = random.Random(2910)
     with (out / "events.jsonl").open("x") as f:
         for _ in range(int(sys.argv[3])):
             rng.shuffle(work)

@@ -31,10 +31,32 @@ def schedule(cells, pairs, arms, seed):
                 yield (*cell, layout, i, reverse, pos, arm)
 
 
+def risks(summary):
+    """Local diagnostic triggers fixed in LOG.md. Never a qualification score."""
+    flagged = []
+    for key, t in lab.GUARD:
+        q = summary[f"{key}/{t}"]["ratios"]["ctrl"]
+        watch = q["rss"] > 1.10
+        for m in ("api_ms", "incl"):
+            d, j, both = (q[m][x] for x in ("D", "J", "DJ"))
+            if lab.PLAN["corpora"][key]["primary"]:
+                watch |= max(d[0], j[0], both[2]) > 1.03
+            else:
+                watch |= max(d[2], j[0], both[2]) > 1.05
+        if watch:
+            flagged.append((key, t))
+    return flagged
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("out", type=Path)
     ap.add_argument("revision")
+    ap.add_argument(
+        "--recheck",
+        type=Path,
+        help="for --set guard, select ambiguous guard cells from a completed local validation",
+    )
     ap.add_argument("--prev", help="another repaired checkpoint as a fourth decoder")
     ap.add_argument("--pairs", type=int, required=True)
     ap.add_argument("--seed", type=int, required=True)
@@ -51,7 +73,6 @@ def main():
     )
     args = ap.parse_args()
     out = args.out.resolve()
-    out.mkdir()
     cells = lab.TARGETS
     if args.set == "continuation":
         cells = cells + [("heldout-docs", 4), ("binary", 4)]
@@ -59,6 +80,22 @@ def main():
         cells = cells + [("wd-64", 20), ("source", 20)]
     if args.set in ("guard", "validate"):
         cells = lab.GUARD
+    if args.recheck:
+        if args.set != "guard" or args.prev or args.pairs != 80 or args.seed != 2994:
+            ap.error("recheck requires --set guard --pairs 80 --seed 2994 and no --prev")
+        earlier = json.loads((args.recheck / "inputs.json").read_text())
+        if (
+            earlier["cand"] != lab.git("rev-parse", args.revision + "^{commit}")
+            or earlier["pairs"] != 60
+            or earlier["seed"] != 2991
+            or earlier["arms"] != ["cand", "same", "ctrl"]
+            or list(map(tuple, earlier["cells"])) != lab.GUARD
+        ):
+            ap.error("wrong validation comparison")
+        cells = risks(json.loads((args.recheck / "summary.json").read_text()))
+        if not cells:
+            print("No local guard follow-up indicated")
+            return
     controls = {"base": lab.BASE}
     if args.prev:
         controls["prev"] = args.prev
@@ -84,11 +121,14 @@ def main():
         cells = extra.EXTRA if args.set == "extra" else extra.SMALL
     elif args.inputs:
         ap.error("--inputs is for extra/small only")
+    out.mkdir()
     meta = lab.sources(out, args.revision, controls)
     # The qualified reference can take quadratic time on concatenations.
     if args.set == "small":
         del meta["ctrl"]
     arms = list(meta)
+    if args.recheck:
+        meta["validation_sha256"] = lab.sha(args.recheck / "summary.json")
     if pins:
         meta["extra_inputs"] = pins
     if args.pairs % len(arms) != 0 or args.pairs < 6:

@@ -77,3 +77,16 @@ accounting is unreliable with short-lived workers.
 - R9's `--set continuation --prev b6ef9ff` compares removing early
   continuation. It adds four-thread diagnostics on docs and binary
   at 1024 and 256 KiB respectively. These are local cases only.
+- For the R6/R9 mechanism check use `overlap.py NEW_DIR REV 10` at
+  this log's selection revision. Compare the longest start, over both
+  the initial job and any extension on the same worker. This is still
+  a trace containing waits and preemption. No speed ratio uses it.
+- `bash bench/fresh_climb/verify.sh NEW_DIR` checks the selected checkout
+  against the original physical machinery digest and corrected source,
+  runs the root spectest and two release test suites, and checks for
+  additional Clippy diagnostics. The archived logs exclude build trees.
+- See LOG.md for the final comparison sizes and seeds. After `--set
+  validate`, use `--set guard --recheck VALIDATION_DIR --pairs 80 --seed
+  2994` for a separate diagnostic if called for. It selects all indicated
+  cells from the completed summary and records that summary's SHA-256.
+  Never pool this comparison with confirmation.
