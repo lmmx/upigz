@@ -466,6 +466,30 @@ fn fold_ring(buf: &mut [u16], o: usize) -> usize {
 }
 #[inline(always)]
 fn cyclic_copy(buf: &mut [u16], o: usize, d: usize, n: usize) {
+    // For nonoverlapping matches mask the source once, without
+    // distinguishing the current and previous laps. The physical ring
+    // has twice the maximum distance. Short wild copies stay inside
+    // the initialized margin and cannot overwrite any history.
+    let src = o.wrapping_sub(d) & (RING_REWIND_AT - 1);
+    if d >= n.max(16) && src <= RING_REWIND_AT - 258 {
+        let x: [u16; 16] = buf[src..src + 16].try_into().unwrap();
+        buf[o..o + 16].copy_from_slice(&x);
+        if n > 16 {
+            let mut i = 16;
+            while i + 16 < n {
+                let x: [u16; 16] = buf[src + i..src + i + 16].try_into().unwrap();
+                buf[o + i..o + i + 16].copy_from_slice(&x);
+                i += 16;
+            }
+            let x: [u16; 16] = buf[src + n - 16..src + n].try_into().unwrap();
+            buf[o + n - 16..o + n].copy_from_slice(&x);
+        }
+    } else {
+        exceptional_copy(buf, o, d, n);
+    }
+}
+#[inline(never)]
+fn exceptional_copy(buf: &mut [u16], o: usize, d: usize, n: usize) {
     if d <= o {
         if !match_copy_u16_l2(buf, o, d, n) {
             copy_match_u16_scalar(buf, o, n, d);

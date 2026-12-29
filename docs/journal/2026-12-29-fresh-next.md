@@ -160,3 +160,13 @@ under instrumentation and also on binary. Those are route misses, not
 usable contrasts. Simulated conditional misses on the new arm rise vs W3
 on Wikidata. Next test masked wide copies with a cold overlap path. Require
 lower conditional misses without sacrificing the N12 full Ir and Dw gains.
+
+### N14 — mask the non-overlap source
+
+data/masked separates overlap and wraparound from a bounded 16-symbol
+copy using the power-of-two ring. At wd8/256 full Bcm/B falls from N12
+0.08855 to 0.08500, Dw/B from 0.953 to 0.883, Ir/B 9.106 to 9.139
+(still below the original 10.013). Binary improves all three. Keep this
+tradeoff. The VM CPU proxy is mixed, notably wd-64 at 20T. Next examine
+replay, keeping this constructor fixed. Preserve this point if replay does
+not improve total work.

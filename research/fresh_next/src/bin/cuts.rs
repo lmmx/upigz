@@ -76,7 +76,7 @@ fn main() {
             mode,
             size
         ),
-        "next" => measure!(
+        "masked" => measure!(
             fresh_next::pay_once_kernels,
             &input,
             end,
