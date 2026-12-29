@@ -1,0 +1,184 @@
+Pass False seconds 351.033
+Throttled blocks [4]
+Parse failures []
+Measurement refusals 101
+cache/base/1/1024/2097152/0/6103/0/spread/A/run cpu stability
+cache/base/1/1024/2097152/0/6103/0/spread/A/run wall stability
+cache/base/1/1024/2097152/0/6103/0/spread/B/run cpu A/A precision
+cache/base/1/1024/2097152/0/6103/0/spread/B/run wall A/A precision
+cache/base/4/1024/2097152/0/6103/0/spread/A/run cpu stability
+cache/base/4/1024/2097152/0/6103/0/spread/A/run wall stability
+cache/base/4/1024/2097152/0/6103/0/spread/B/run cpu A/A precision
+cache/base/4/1024/2097152/0/6103/0/spread/B/run wall A/A precision
+cache/base/4/1024/2097152/0/6103/0/spread/B/run wall stability
+cache/base/4/1024/2097152/0/6103/0/spread/O/run wall stability
+cache/huge/1/128/12582912/0/6102/0/spread/B/run cpu A/A precision
+cache/huge/1/128/12582912/0/6102/0/spread/B/run wall A/A precision
+cache/huge/4/128/12582912/0/6102/0/spread/B/run wall A/A precision
+cache/huge/4/128/8388608/0/6101/0/spread/B/run wall A/A precision
+cpu/raw/0/1572864/12/0/0/0/spread/B/run cpu A/A precision
+cpu/raw/0/1572864/12/0/0/0/spread/B/run wall A/A precision
+cpu/raw/0/98304/48/0/0/0/spread/B/run cpu A/A precision
+cpu/raw/0/98304/48/0/0/0/spread/B/run wall A/A precision
+cpu/yield/4/1572864/12/0/0/0/spread/B/run wall A/A precision
+cpu/yield/4/1572864/12/0/0/0/spread/X/run wall stability
+cpu/yield/4/98304/48/0/0/0/spread/A/run wall stability
+cpu/yield/4/98304/48/0/0/0/spread/B/run wall A/A precision
+cpu/yield/4/98304/48/0/0/0/spread/E/run wall stability
+cpu/yield/4/98304/48/0/0/0/spread/X/run wall stability
+mix/allocate/4/8192/1200/200/6104/0/spread/B/run wall A/A precision
+mix/allocate/4/8192/1200/200/6104/0/spread/B/run wall stability
+mix/allocate/4/8192/1200/200/6104/1/spread/A/run wall stability
+mix/allocate/4/8192/1200/200/6104/1/spread/B/run wall A/A precision
+mix/allocate/4/8192/1200/200/6104/1/spread/B/run wall stability
+mix/allocate/4/8192/1200/200/6104/4/spread/B/run wall A/A precision
+mix/inside/4/8192/1200/200/6104/0/spread/B/run wall A/A precision
+mix/inside/4/8192/1200/200/6104/1/spread/B/run wall A/A precision
+mix/inside/4/8192/1200/200/6104/1/spread/B/run wall stability
+mix/inside/4/8192/1200/200/6104/4/spread/B/run wall A/A precision
+mix/outside/4/8192/1200/200/6104/0/spread/B/run wall A/A precision
+mix/outside/4/8192/1200/200/6104/1/spread/A/run wall stability
+mix/outside/4/8192/1200/200/6104/1/spread/B/run wall A/A precision
+mix/outside/4/8192/1200/200/6104/4/spread/A/run wall stability
+mix/outside/4/8192/1200/200/6104/4/spread/B/run cpu stability
+mix/outside/4/8192/1200/200/6104/4/spread/B/run wall A/A precision
+mix/outside/4/8192/1200/200/6104/4/spread/B/run wall stability
+mix/single/20/8192/1200/200/6104/0/spread/A/run wall stability
+mix/single/20/8192/1200/200/6104/0/spread/B/run cpu A/A precision
+mix/single/20/8192/1200/200/6104/0/spread/B/run wall A/A precision
+mix/single/20/8192/1200/200/6104/0/spread/B/run wall stability
+mix/single/20/8192/1200/200/6104/1/spread/B/run cpu A/A precision
+mix/single/20/8192/1200/200/6104/1/spread/B/run wall A/A precision
+mix/single/20/8192/1200/200/6104/4/spread/B/run cpu A/A precision
+mix/single/20/8192/1200/200/6104/4/spread/B/run wall A/A precision
+pages/base/2/0/0/0/0/0/spread/A/first cpu stability
+pages/base/2/0/0/0/0/0/spread/A/first wall stability
+pages/base/2/0/0/0/0/0/spread/B/first cpu A/A precision
+pages/base/2/0/0/0/0/0/spread/B/first cpu observer or replica
+pages/base/2/0/0/0/0/0/spread/B/first cpu stability
+pages/base/2/0/0/0/0/0/spread/B/first wall A/A precision
+pages/base/2/0/0/0/0/0/spread/B/first wall observer or replica
+pages/base/2/0/0/0/0/0/spread/B/first wall stability
+pages/base/2/0/0/0/0/0/spread/B/rewrite cpu A/A precision
+pages/base/2/0/0/0/0/0/spread/B/rewrite wall A/A precision
+pages/base/2/0/0/0/0/0/spread/B/unmap cpu A/A precision
+pages/base/2/0/0/0/0/0/spread/B/unmap wall A/A precision
+pages/base/2/1/0/0/0/0/spread/A/first cpu stability
+pages/base/2/1/0/0/0/0/spread/A/first wall stability
+pages/base/2/1/0/0/0/0/spread/A/unmap cpu stability
+pages/base/2/1/0/0/0/0/spread/A/unmap wall stability
+pages/base/2/1/0/0/0/0/spread/B/first cpu A/A precision
+pages/base/2/1/0/0/0/0/spread/B/first cpu stability
+pages/base/2/1/0/0/0/0/spread/B/first wall A/A precision
+pages/base/2/1/0/0/0/0/spread/B/first wall stability
+pages/base/2/1/0/0/0/0/spread/B/rewrite wall A/A precision
+pages/base/2/1/0/0/0/0/spread/B/unmap cpu A/A precision
+pages/base/2/1/0/0/0/0/spread/B/unmap cpu stability
+pages/base/2/1/0/0/0/0/spread/B/unmap wall A/A precision
+pages/base/2/1/0/0/0/0/spread/B/unmap wall stability
+pages/huge/2/0/0/0/0/0/spread/A/first wall stability
+pages/huge/2/0/0/0/0/0/spread/B/first cpu A/A precision
+pages/huge/2/0/0/0/0/0/spread/B/first wall A/A precision
+pages/huge/2/0/0/0/0/0/spread/B/unmap cpu A/A precision
+pages/huge/2/0/0/0/0/0/spread/B/unmap wall A/A precision
+pages/huge/2/1/0/0/0/0/spread/A/rewrite wall stability
+pages/huge/2/1/0/0/0/0/spread/A/unmap cpu stability
+pages/huge/2/1/0/0/0/0/spread/A/unmap wall stability
+pages/huge/2/1/0/0/0/0/spread/B/first cpu A/A precision
+pages/huge/2/1/0/0/0/0/spread/B/first cpu stability
+pages/huge/2/1/0/0/0/0/spread/B/first wall A/A precision
+pages/huge/2/1/0/0/0/0/spread/B/first wall stability
+pages/huge/2/1/0/0/0/0/spread/B/rewrite cpu A/A precision
+pages/huge/2/1/0/0/0/0/spread/B/rewrite cpu stability
+pages/huge/2/1/0/0/0/0/spread/B/rewrite wall A/A precision
+pages/huge/2/1/0/0/0/0/spread/B/rewrite wall stability
+pages/huge/2/1/0/0/0/0/spread/B/unmap cpu A/A precision
+pages/huge/2/1/0/0/0/0/spread/B/unmap cpu stability
+pages/huge/2/1/0/0/0/0/spread/B/unmap wall A/A precision
+pages/huge/2/1/0/0/0/0/spread/B/unmap wall stability
+queue/signal/20/8192/6400/800/0/0/spread/A/run wall stability
+queue/signal/20/8192/6400/800/0/0/spread/B/run cpu A/A precision
+queue/signal/20/8192/6400/800/0/0/spread/B/run wall A/A precision
+queue/signal/20/8192/9600/800/0/0/spread/A/run wall stability
+queue/signal/20/8192/9600/800/0/0/spread/B/run wall A/A precision
+queue/signal/20/8192/9600/800/0/0/spread/B/run wall stability
+queue/signal/20/8192/9600/800/0/0/spread/O/run wall stability
+A/A median absolute errors and p90 in percent
+case	phase	wall	p90	CPU	p90
+cache/base/1/1024/2097152/0/6103/0/spread	run	13.51	65.21	13.53	63.70
+cache/base/4/1024/2097152/0/6103/0/spread	run	13.56	46.11	10.74	26.47
+cache/huge/1/128/12582912/0/6102/0/spread	run	10.90	33.29	9.58	33.41
+cache/huge/1/128/8388608/0/6101/0/spread	run	4.59	24.18	4.50	22.77
+cache/huge/4/128/12582912/0/6102/0/spread	run	10.24	26.72	3.13	15.51
+cache/huge/4/128/8388608/0/6101/0/spread	run	9.97	36.91	4.61	26.42
+cpu/raw/0/1572864/12/0/0/0/spread	run	8.88	18.84	8.87	24.78
+cpu/raw/0/98304/48/0/0/0/spread	run	8.55	36.15	9.19	36.53
+cpu/yield/1/1572864/12/0/0/0/spread	run	7.58	23.76	7.53	23.79
+cpu/yield/1/98304/48/0/0/0/spread	run	7.49	31.19	7.36	31.17
+cpu/yield/2/1572864/12/0/0/0/spread	run	7.50	31.12	5.17	25.10
+cpu/yield/2/98304/48/0/0/0/spread	run	5.69	22.23	3.60	16.60
+cpu/yield/4/1572864/12/0/0/0/spread	run	13.16	25.44	6.75	14.42
+cpu/yield/4/98304/48/0/0/0/spread	run	13.12	40.93	8.04	24.86
+mix/allocate/4/8192/1200/200/6104/0/spread	run	15.33	57.11	6.75	40.10
+mix/allocate/4/8192/1200/200/6104/1/spread	run	10.07	34.37	6.07	34.14
+mix/allocate/4/8192/1200/200/6104/4/spread	run	11.96	51.25	7.39	24.72
+mix/inside/4/8192/1200/200/6104/0/spread	run	11.08	57.42	8.15	22.24
+mix/inside/4/8192/1200/200/6104/1/spread	run	9.93	31.07	7.53	29.91
+mix/inside/4/8192/1200/200/6104/4/spread	run	9.42	33.13	6.21	16.99
+mix/outside/4/8192/1200/200/6104/0/spread	run	11.51	35.22	6.97	20.79
+mix/outside/4/8192/1200/200/6104/1/spread	run	11.27	30.82	7.26	19.79
+mix/outside/4/8192/1200/200/6104/4/spread	run	26.48	75.69	8.39	34.93
+mix/single/20/8192/1200/200/6104/0/spread	run	10.75	45.69	11.06	34.75
+mix/single/20/8192/1200/200/6104/1/spread	run	12.71	38.10	10.13	28.10
+mix/single/20/8192/1200/200/6104/4/spread	run	9.49	26.76	9.94	27.33
+pages/base/2/0/0/0/0/0/spread	first	35.80	118.60	27.95	159.87
+pages/base/2/0/0/0/0/0/spread	rewrite	10.91	34.53	9.20	34.25
+pages/base/2/0/0/0/0/0/spread	unmap	14.18	39.90	14.20	39.91
+pages/base/2/1/0/0/0/0/spread	first	57.50	140.74	47.00	102.25
+pages/base/2/1/0/0/0/0/spread	rewrite	11.81	39.19	7.40	33.85
+pages/base/2/1/0/0/0/0/spread	unmap	19.23	37.30	19.23	37.29
+pages/huge/2/0/0/0/0/0/spread	first	27.84	61.15	21.27	52.37
+pages/huge/2/0/0/0/0/0/spread	rewrite	4.70	39.64	7.68	27.00
+pages/huge/2/0/0/0/0/0/spread	unmap	11.33	39.68	11.30	39.74
+pages/huge/2/1/0/0/0/0/spread	first	16.66	47.29	15.99	45.49
+pages/huge/2/1/0/0/0/0/spread	rewrite	15.06	43.42	10.15	38.21
+pages/huge/2/1/0/0/0/0/spread	unmap	46.03	136.57	46.03	135.87
+queue/broadcast/20/8192/6400/800/0/0/spread	run	3.63	11.07	2.89	6.59
+queue/broadcast/20/8192/9600/800/0/0/spread	run	4.37	13.79	3.31	7.80
+queue/signal/20/8192/6400/800/0/0/spread	run	18.42	67.65	9.29	29.55
+queue/signal/20/8192/9600/800/0/0/spread	run	9.98	34.56	6.53	21.28
+Identity residuals in percent, paired spread and positive increments /24
+case	central	third	middle	tenth	positive
+cache/huge/1/128/12582912/0/6102/0/spread/cpu	-5.27	-6.16	-0.88	+10.46	23
+cache/huge/1/128/12582912/0/6102/0/spread/wall	-5.28	-6.19	-0.90	+10.41	23
+cache/huge/4/128/12582912/0/6102/0/spread/cpu	-2.17	-11.36	+0.49	+7.87	23
+cache/huge/4/128/12582912/0/6102/0/spread/wall	-3.40	-19.97	+2.62	+9.53	22
+mix/allocate/4/8192/1200/200/6104/1/spread/cpu	-7.84	-20.02	-10.32	+5.55	24
+mix/allocate/4/8192/1200/200/6104/1/spread/wall	-8.78	-15.52	-11.40	+15.29	20
+mix/allocate/4/8192/1200/200/6104/4/spread/cpu	-0.85	-12.80	-1.39	+12.62	24
+mix/allocate/4/8192/1200/200/6104/4/spread/wall	-2.53	-17.03	-6.09	+23.69	23
+mix/inside/4/8192/1200/200/6104/1/spread/cpu	-2.97	-4.93	+2.32	+12.35	21
+mix/inside/4/8192/1200/200/6104/1/spread/wall	+5.31	-1.70	+8.04	+41.65	16
+mix/inside/4/8192/1200/200/6104/4/spread/cpu	-4.69	-11.22	-1.60	+2.15	24
+mix/inside/4/8192/1200/200/6104/4/spread/wall	-4.67	-13.68	-6.22	+4.86	21
+mix/outside/4/8192/1200/200/6104/1/spread/cpu	-4.68	-7.21	-2.17	+2.22	24
+mix/outside/4/8192/1200/200/6104/1/spread/wall	+0.85	-3.13	-0.19	+10.37	19
+mix/outside/4/8192/1200/200/6104/4/spread/cpu	-10.60	-20.09	-6.78	+3.09	24
+mix/outside/4/8192/1200/200/6104/4/spread/wall	-21.08	-28.27	-9.37	+6.60	23
+mix/single/20/8192/1200/200/6104/1/spread/cpu	-90.59	-90.72	-89.66	-89.28	24
+mix/single/20/8192/1200/200/6104/1/spread/wall	-89.50	-89.25	-88.67	-87.74	24
+mix/single/20/8192/1200/200/6104/4/spread/cpu	-83.16	-83.33	-82.36	-80.66	24
+mix/single/20/8192/1200/200/6104/4/spread/wall	-83.03	-83.33	-81.55	-80.76	24
+queue/broadcast/20/8192/9600/800/0/0/spread/cpu	-1.25	-2.95	-1.64	+3.60	24
+queue/broadcast/20/8192/9600/800/0/0/spread/wall	-1.92	-4.89	-0.82	+5.52	24
+queue/signal/20/8192/9600/800/0/0/spread/cpu	-0.91	-5.80	+5.15	+14.22	23
+queue/signal/20/8192/9600/800/0/0/spread/wall	+1.81	-12.23	+8.26	+28.59	23
+wall cache 2/2 median absolute 4.34% worst 5.28%
+wall queue 2/2 median absolute 1.87% worst 1.92%
+wall mix 8/8 median absolute 7.04% worst 89.50%
+wall all 12/12 median absolute 4.98% worst 89.50%
+cpu cache 2/2 median absolute 3.72% worst 5.27%
+cpu queue 2/2 median absolute 1.08% worst 1.25%
+cpu mix 8/8 median absolute 6.26% worst 90.59%
+cpu all 12/12 median absolute 4.68% worst 90.59%
+Calibration withheld
