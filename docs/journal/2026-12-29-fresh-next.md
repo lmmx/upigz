@@ -112,3 +112,14 @@ to the base modulo usize. The initial history cancels at publication.
 At wd8/256 constructor 6.582 Ir/B vs 7.093, full 9.502 vs 10.013,
 full Dw/B 0.942 vs 1.090. Binary full falls to 18.500 from 19.298.
 Keep. Next replace the pending literal counter with an offset difference.
+
+### N10 — use the literal append offset
+
+data/offset derives pending run length from a cursor difference, with the
+same continuation and long-run flushing rules. Full wd8/256 goes to
+9.106 Ir/B, binary to 17.791. Constructor 6.186 and 12.187 respectively.
+Dw slightly above N9, both still below original. Keep. Next sweep smaller
+compressed cuts, requiring full Ir/B within 3% of this arm at the existing
+geometry, no byte, route or spill errors, enough slots for t, then prefer
+lower excess faults without a material (>5%) CPU increase across both
+Wikidata sizes. Keep transfer data separate.

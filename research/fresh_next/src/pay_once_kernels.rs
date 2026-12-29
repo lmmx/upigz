@@ -727,7 +727,7 @@ impl Pass1Worker {
         &mut self,
         b: &mut Bits<'_>,
         tok: &mut TokenBuf,
-        mut lit_run: u32,
+        lit_run: u32,
     ) -> Result<u32, Err> {
         let lit: &[u32; LIT_ENOUGH] = &self.lit;
         let dist: &[u32; DIST_ENOUGH] = &self.dist;
@@ -745,6 +745,10 @@ impl Pass1Worker {
         let buf = self.ring.buf.as_mut_slice();
         let lits = &mut tok.lits;
         let cmds = &mut tok.cmds;
+        // A pending literal run always ends at the append cursor. No
+        // second counter is updated by every literal. Flush at least
+        // every lap, so the difference fits u32 even for huge blocks.
+        let mut start = lits.len() - lit_run as usize;
 
         macro_rules! refill {
             () => {{
@@ -775,8 +779,9 @@ impl Pass1Worker {
                 if o >= RING_REWIND_AT {
                     lap = lap.wrapping_add(RING_REWIND_AT);
                     o = fold_ring(buf, o);
-                    if lit_run > MAX_LIT_ONLY {
-                        lit_run = flush_lits(cmds, lit_run);
+                    if lits.len() - start > MAX_LIT_ONLY as usize {
+                        let remaining = flush_lits(cmds, (lits.len() - start) as u32);
+                        start = lits.len() - remaining as usize;
                     }
                 }
                 let mut saved = bb;
@@ -790,7 +795,6 @@ impl Pass1Worker {
                     buf[o] = l as u16;
                     o += 1;
 
-                    lit_run += 1;
                     if (e as i32) < 0 {
                         let l = (e >> 16) as u8;
                         e = lit[(bb & LM) as usize];
@@ -800,7 +804,6 @@ impl Pass1Worker {
                         buf[o] = l as u16;
                         o += 1;
 
-                        lit_run += 1;
                         if (e as i32) < 0 {
                             let l = (e >> 16) as u8;
                             e = lit[(bb & LM) as usize];
@@ -809,7 +812,6 @@ impl Pass1Worker {
                             buf[o] = l as u16;
                             o += 1;
 
-                            lit_run += 1;
                             continue;
                         }
                     }
@@ -834,7 +836,6 @@ impl Pass1Worker {
                         buf[o] = l as u16;
                         o += 1;
 
-                        lit_run += 1;
                         continue;
                     }
                     if e & EXC != 0 {
@@ -875,11 +876,12 @@ impl Pass1Worker {
                 cyclic_copy(buf, o, dst, len);
                 o += len;
 
+                let mut lit_run = (lits.len() - start) as u32;
                 if lit_run > MAX_LIT_RUN {
                     lit_run = flush_lits(cmds, lit_run);
                 }
                 cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
-                lit_run = 0;
+                start = lits.len();
                 continue 'fast;
             }
         };
@@ -891,7 +893,7 @@ impl Pass1Worker {
             b.pos = pos;
             b.bb = bb;
             b.bc = bc;
-            return Ok(lit_run);
+            return Ok((lits.len() - start) as u32);
         }
 
         // Strict scalar tail (never reads past `safe_in`).
@@ -899,8 +901,9 @@ impl Pass1Worker {
             if o >= RING_REWIND_AT {
                 lap = lap.wrapping_add(RING_REWIND_AT);
                 o = fold_ring(buf, o);
-                if lit_run > MAX_LIT_ONLY {
-                    lit_run = flush_lits(cmds, lit_run);
+                if lits.len() - start > MAX_LIT_ONLY as usize {
+                    let remaining = flush_lits(cmds, (lits.len() - start) as u32);
+                    start = lits.len() - remaining as usize;
                 }
             }
             if bc < 28 {
@@ -947,7 +950,6 @@ impl Pass1Worker {
                 buf[o] = l as u16;
                 o += 1;
 
-                lit_run += 1;
                 continue;
             }
             if e & EOB != 0 {
@@ -1002,18 +1004,19 @@ impl Pass1Worker {
             cyclic_copy(buf, o, dst, len);
             o += len;
 
+            let mut lit_run = (lits.len() - start) as u32;
             if lit_run > MAX_LIT_RUN {
                 lit_run = flush_lits(cmds, lit_run);
             }
             cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
-            lit_run = 0;
+            start = lits.len();
         }
         self.ring.o = o;
         self.ring.total_out = lap.wrapping_add(o);
         b.pos = pos;
         b.bb = bb;
         b.bc = bc;
-        Ok(lit_run)
+        Ok((lits.len() - start) as u32)
     }
 }
 

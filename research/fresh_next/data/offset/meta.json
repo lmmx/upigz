@@ -1,0 +1,32 @@
+{
+  "binary": "abf937457be8dc8d25576d1b3295b505f3f9183b746e7d6e0990981fcb6b3b8e",
+  "host": "x86_64",
+  "kernel": "6.18.64",
+  "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1\n",
+  "grid": {
+    "wd-64": [
+      "po:10:1024",
+      "offset:10:1024",
+      "po:20:1024",
+      "offset:20:1024"
+    ],
+    "wd-256": [
+      "po:10:1024",
+      "offset:10:1024",
+      "po:20:1024",
+      "offset:20:1024"
+    ],
+    "binary": [
+      "po:10:256",
+      "offset:10:256",
+      "po:20:256",
+      "offset:20:256"
+    ],
+    "heldout-docs": [
+      "po:10:1024",
+      "offset:10:1024"
+    ]
+  },
+  "reps": 5,
+  "seed": 371
+}
