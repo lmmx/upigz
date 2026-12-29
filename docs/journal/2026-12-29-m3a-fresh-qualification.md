@@ -1,11 +1,20 @@
 # M3a fresh output on the i9, 29 December 2026
 
-**HOLD.** This is a proposed single new qualification of the selected research
-decoder. The owner has not granted this attempt or the one-off 3% repair
-exception. The recipe refuses physical use. No queue, signal or dispatch.
-A future release would require explicit authority for both, the team's C6
-review of the exact release head and method, green checks, and a reviewed
-freeze before data. The owner controls workstation execution under C5.
+**Frozen before its data, for one attempt.** This is a single new
+qualification of the selected research decoder. It was reviewed as a held
+proposal at `2e34f3b698b51b689b2b57a8cd5640e6f633b26a`. On 29 December 2026
+Louis asked the team to "review and complete the held R6 fresh-only
+qualification under its frozen gates", and gave this as "my authorization to
+advance the release and the necessary reviewed qualification, not to repeat
+any spent attempt". The 3% repair margin is one of those gates, so this
+reads his message as granting both this attempt and that margin, for this
+registration only. Nothing else in the release may use the margin.
+
+Releasing the hold changed the status, this text, its README and one recipe
+comment. The question, sources, plan, panels, margins, scorer, runner,
+budget and exclusions are byte for byte those reviewed at `2e34f3b`.
+Dispatch still needs the C6 review of the exact release head and green
+checks on it. No i9 data on this comparison exists yet.
 
 ## Question and prior evidence
 
@@ -24,7 +33,7 @@ or replication of #34. No data or arms from the pay-once campaign.
 The [separate calibration](https://github.com/lmmx/upigz/blob/f20085fb36548b2eea1a71e66838c68d4dc462b2/docs/journal/2026-12-29-i9-independent-result.md)
 released no model. No CPU-time extrapolation is used to predict a result.
 
-## Proposed input pins
+## Input pins
 
 [Selected source](https://github.com/lmmx/upigz/commit/d7a5afcce620a784a946c14179aed18adc0e7c2d) and
 [local selection record](2026-12-29-m3a-fresh-hillclimb.md).
@@ -51,7 +60,7 @@ checksums, header validation, all member trailers, stored fallback and
 the small-member horizon remain mandatory. The reference retains known
 correctness faults. It is a cost control only.
 
-The [held pin](../../bench/i9-m3a-fresh.frozen) binds the sources, the
+The [pin](../../bench/i9-m3a-fresh.frozen) binds the sources, the
 [plan](../../bench/physical_fresh/plan.json), recipe, registration, child,
 tests, corpus fetchers, bundle script and all runner and scoring inputs.
 Plan SHA-256 `24a045b8fa617ed29214e54e62b193480bc19348dc56a5799e8e3f8216a3cf92`.
@@ -159,4 +168,4 @@ batches, samples, timing and exit records, score and checksums. Require
 independent replay at its exact head against the registered identity.
 The dry recipe exercises only binary 20T and docs 10T with two short batches
 each on a local machine. It is never evidence, whatever its illustrative
-score. See [the held procedure](../../bench/physical_fresh/README.md).
+score. See [the procedure](../../bench/physical_fresh/README.md).

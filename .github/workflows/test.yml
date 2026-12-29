@@ -92,6 +92,10 @@ jobs:
         run: python3 bench/physical_w5/test_w5.py
       - name: The repaired M3a's grid, path check and rule
         run: python3 bench/physical_m3a/test_m3a.py
+      - name: The fresh-output guard's receipt and wrapper
+        run: |
+          python3 -I bench/physical_fresh/test_receipt.py
+          python3 -I bench/physical_fresh/test_wrapper.py
 
   # bench/physical end to end: the frozen recipe on six short cells, corpora and both builds
   # included. The timings of a shared runner mean nothing, so only the machinery is judged.
@@ -150,6 +154,26 @@ jobs:
           cat target/i9-m3a/*/outcome.txt
           ! grep -q MACHINERY target/i9-m3a/*/outcome.txt
           test -s target/i9-m3a/*/run/complete.txt
+
+  # The same for the fresh-output guard: two short cells, then an exact replay of the sealed receipt
+  physical-m3a-fresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: extractions/setup-just@v3
+      - name: The recipe, dry
+        # (the toolchain action sets CARGO_INCREMENTAL, which the recipe refuses)
+        run: env -u CARGO_INCREMENTAL just bench-i9-m3a-fresh 1
+      - name: Its receipt is whole and replays
+        run: |
+          cat target/i9-m3a-fresh/*/outcome.txt
+          grep -q '^DRY ONLY' target/i9-m3a-fresh/*/outcome.txt
+          ! grep -q MACHINERY target/i9-m3a-fresh/*/outcome.txt
+          dir=$(dirname target/i9-m3a-fresh/*/outcome.txt)
+          python3 -I bench/physical_fresh/qualification.py replay "$PWD/$dir" --dry
 
   # The repaired M3a against an independent decoder, on valid and on damaged input
   m3a-repaired:

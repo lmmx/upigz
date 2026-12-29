@@ -1,15 +1,15 @@
-# M3a fresh-output qualification, held
+# M3a fresh-output qualification
 
-[Proposed registration](../../docs/journal/2026-12-29-m3a-fresh-qualification.md)
+[Registration](../../docs/journal/2026-12-29-m3a-fresh-qualification.md)
 and [local results](../../docs/journal/2026-12-29-m3a-fresh-hillclimb.md).
 One fresh-output guard on twelve panels. Both API metrics use
 [the original scorer](../physical_m3a/m3a.py). No chunk comparison,
-streaming or other fresh-output study. No authority to run a qualification.
+streaming or other fresh-output study.
 
-The [pin](../i9-m3a-fresh.frozen) has status `held`. The recipe and
-entry point refuse a physical attempt. No queue or readiness entry is
-part of the proposal. An independently reviewed local proposal cannot
-supply the owner's consent to a new physical attempt or the 3% exception.
+The [pin](../i9-m3a-fresh.frozen) has status `frozen`. Louis authorized one
+physical attempt under the frozen gates on 29 December 2026, as the
+registration records. It is dispatched only through the shared workstation
+queue, after an independent review of the exact commit and green checks.
 
 ## Local checks
 

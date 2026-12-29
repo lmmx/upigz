@@ -1,4 +1,4 @@
-# Separate M3a fresh-output guard. HOLD. Only DRY=1 is enabled in this registration.
+# Separate M3a fresh-output guard (docs/journal/2026-12-29-m3a-fresh-qualification.md). One attempt. DRY=1 checks the machinery only.
 bench-i9-m3a-fresh DRY="":
     #!/usr/bin/env bash
     set -euo pipefail
