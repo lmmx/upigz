@@ -1,0 +1,41 @@
+'Upigz.SingleSourceCost.replayCost_add_assoc' depends on axioms: [propext]
+'Upigz.SingleSourceCost.replayCost_zero_add' depends on axioms: [propext]
+'Upigz.SingleSourceCost.replayCost_add_zero' depends on axioms: [propext]
+'Upigz.SingleSourceCost.replayCost_add_comm' depends on axioms: [propext]
+'Upigz.SingleSourceCost.tickMatchCmd_decomp' depends on axioms: [propext]
+'Upigz.SingleSourceCost.CostRes.pure_bind' depends on axioms: [propext]
+'Upigz.SingleSourceCost.CostRes.bind_pure' depends on axioms: [propext]
+'Upigz.SingleSourceCost.CostRes.bind_assoc' depends on axioms: [propext]
+'Upigz.SingleSourceCost.CostRes.step_add' does not depend on any axioms
+'Upigz.SingleSourceCost.CostRes.erase_pure' does not depend on any axioms
+'Upigz.SingleSourceCost.CostRes.erase_step' does not depend on any axioms
+'Upigz.SingleSourceCost.CostRes.erase_fail' does not depend on any axioms
+'Upigz.SingleSourceCost.CostRes.erase_bind' depends on axioms: [propext]
+'Upigz.SingleSourceCost.CostRes.mapVal_bind' depends on axioms: [propext]
+'Upigz.SingleSourceCost.CostRes.bind_ok_iff' depends on axioms: [propext]
+'Upigz.SingleSourceCost.CostRes.bind_ok_congr' depends on axioms: [propext]
+'Upigz.SingleSourceCost.runLZ77_ref_eq_resolveLZ77' depends on axioms: [propext]
+'Upigz.SingleSourceCost.runLZ77_cost_erase' depends on axioms: [propext]
+'Upigz.SingleSourceCost.runLZ77_cost_eq_distillate_of_ok' depends on axioms: [propext, Quot.sound]
+'Upigz.SingleSourceCost.decoupled_vs_decalf_failure_separation' depends on axioms: [propext]
+'Upigz.SingleSourceCost.replayRef_eq_replayTokens' depends on axioms: [propext]
+'Upigz.SingleSourceCost.replayCounted_erase' depends on axioms: [propext]
+'Upigz.SingleSourceCost.runReplay_cost_eq_distillate_of_ok' depends on axioms: [propext, Quot.sound]
+'Upigz.SingleSourceCost.replayCounted_cost_eq_distillate_of_ok' depends on axioms: [propext, Quot.sound]
+'Upigz.SingleSourceCost.runReplay_abstract_exact' depends on axioms: [propext, Quot.sound]
+'Upigz.SingleSourceCost.encodeSymbols_relational_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.SingleSourceCost.directSuffix_relational_saving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.SingleSourceCost.unpackCmd_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.SingleSourceCost.readExact8_padded_eq_exact' depends on axioms: [propext, Quot.sound]
+'Upigz.SingleSourceCost.readExact8_requires_pad_witness' does not depend on any axioms
+'Upigz.SingleSourceCost.copyOverlapDouble_eq_lzCopy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.SingleSourceCost.l2MatchCopy_eq_lzCopy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.SingleSourceCost.copyMatchWithWindowSeq_eq_lzCopy' depends on axioms: [propext, Quot.sound]
+'Upigz.SingleSourceCost.runReplayZonedPacked_refines_replayCounted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Upigz.SingleSourceCost.runReplayZonedPacked_erase_and_distillate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Upigz.SingleSourceCost.runReplayZonedPackedExact_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Upigz.SingleSourceCost.replayCountedExact_rejects_trailing_lits' depends on axioms: [propext]
