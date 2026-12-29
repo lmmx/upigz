@@ -170,3 +170,10 @@ copy using the power-of-two ring. At wd8/256 full Bcm/B falls from N12
 tradeoff. The VM CPU proxy is mixed, notably wd-64 at 20T. Next examine
 replay, keeping this constructor fixed. Preserve this point if replay does
 not improve total work.
+
+### N15 — reject replay shortcut
+
+data/local specializes short local matches and switches to wide copies
+earlier in replay. Full work rises to 9.453 and 18.267 Ir/B on wd8/256
+and binary, compared to 9.139 and 17.592 at N14. Keep N14. Check the
+selected source with longer runs and actual high-thread process profiles.
