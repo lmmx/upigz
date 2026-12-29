@@ -1,0 +1,4 @@
+all preflights exact /workspace/scratch/climb/small
+file T comparison   API [95%]    with drop [95%]  D  J   A/A [95%]  peak
+small 20 cand/base [1.01029, 0.97077, 1.05142] [1.01039, 0.97105, 1.05132] 1.02529 0.99551 [0.98554, 0.94403, 1.02887] 1.0
+small 4 cand/base [1.03459, 0.95197, 1.12439] [1.03492, 0.95297, 1.12392] 1.02341 1.04589 [1.03137, 0.95923, 1.10894] 1.0
