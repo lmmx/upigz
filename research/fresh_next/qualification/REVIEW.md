@@ -65,8 +65,9 @@ information about machine performance. All 15 review groups pass.
 `python3 -I qualification/upstream.py /path/to/mibz2` reads the three
 files at cb1d3f1beb1ce35c269798c526f4488a40e6f488 through git show.
 The local copies of the lifecycle and grid code must be identical. The
-driver must satisfy a separate SHA-256 pin. See the
-[drill record](../data/review-n26/upstream.json).
+driver must satisfy a separate SHA-256 pin. Compare the
+[original drill](../data/review-n26/upstream.json) with its
+[draft 6 replay](../data/review-v6/upstream.json).
 
 The existing cooperative driver represents one uniform measure grid.
 The full fresh-output design has different controls for the same file,
@@ -81,7 +82,8 @@ the tarballs by tree ID with fetch disabled, after the local state has
 been set aside. The 26 views cover restart indices 1 through 23. All
 282 restored panel records match byte for byte, with exactly the prior
 effort and next index. Upstream verify and verify_bundle accept the
-completed 624 panel records and 46,656 synthetic timed positions.
+624 completed panel records in both versions. N29 covered 46,656
+synthetic timed positions. Draft 6 covers 35,424.
 An open marker, local disagreement, changed archive and incomplete final
 are refused. No build, measurement or submission hook is called. The
 successor verifier additionally enforces total occupancy, progress,
@@ -90,9 +92,10 @@ preflight, outer order and a trusted current witness.
 ## Whole-grid persistence drill
 
 `python3 -I qualification/drill.py` replays the current synthetic fixture
-in a temporary directory. It publishes 8,424 progress files and 24 bundles
-with the same create-once writer as the receipts. A new isolated reader
-opens the files for each [snapshot](../data/review-n26/drill.jsonl).
+in a temporary directory. Draft 6 publishes 6,552 progress files and 24
+bundles with the same create-once writer as the receipts. A new isolated
+reader opens the files for each [snapshot](../data/review-v6/drill.jsonl).
+The [original N30 drill](../data/review-n26/drill.jsonl) used 8,424 markers.
 A spent start with no setup, opening, interrupted warmup or round, and
 the last round without an archive block advancement. A complete archived
 unit without its receipt also blocks. In that case reconstructing and

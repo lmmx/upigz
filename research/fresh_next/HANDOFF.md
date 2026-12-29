@@ -129,6 +129,14 @@ saved about 7.4% of payload and cost 12.8% more full work on wd8/192.
 lost on instructions or conditional misses. These remain useful
 tradeoffs if the objective changes.
 
+The [N49 retest](data/modern/summary.json) eliminates all token buffers
+on the N38 constructor. Compared with N38 in the same checkout it saves
+23.9% of constructor instructions on Wikidata and 1.2–7.1% of total
+threaded minor faults. The second entropy decode costs 7.8–8.2% more
+full instructions, 38–39% more simulated conditional misses and
+21.7–25.5% more native CPU. All transfer cuts also lose on instructions.
+Keep the [patch](data/modern/interval.patch.gz) as a memory alternative.
+
 ## Semantics and evidence limits
 
 The decoder crate forbids unsafe code and keeps the system allocator.

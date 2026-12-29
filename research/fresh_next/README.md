@@ -275,3 +275,53 @@ exhaust possible bit patterns, histories, scheduling or corruption.
 Each compares 18 profiles in the same build directory, requiring equal
 payloads, cuts, capacities and exact output. Gzipped patches in compact
 and lanes apply independently at the repository root at a6a0cd4.
+
+## N49 interval replay against the final constructor
+
+The [paired screen](data/modern/summary.json) compares N38 with a
+version that keeps only verified bit bounds, output size and the final
+flag in each slot. Both use the same history, split and ownership code.
+The patch includes the overlap test's one change in accounting. A
+nonempty suffix must have positive decoded size and **zero** stored
+tokens. All output, history, continuation, route and CRC checks remain.
+The original [N3 screen](data/again/) used a different constructor.
+
+Use `python3 modern.py` to recheck the retained records. To repeat the
+experiment, prepare CORP and the wrap input as above. Start from this
+directory with an offline Cargo cache and an empty temporary directory.
+Keep the paired step separate from instrumentation. Run the wrap test
+alone. The two builds use the same absolute location within the clone.
+
+    lab=$PWD
+    tmp=$(mktemp -d)
+    out=$tmp/results
+    mkdir "$out"
+    git clone --no-hardlinks --local --single-branch -b research/fresh-output-pay-once ../.. "$tmp/repo"
+    cd "$tmp/repo/research/fresh_next"
+    cargo build --locked --offline --release --bin fresh_next --bin cuts
+    cp target/release/fresh_next "$tmp/reference"
+    sha256sum target/release/{fresh_next,cuts} >"$out/base.sha256"
+    CUTS=160,192 python3 work.py "$out/control" next wd8 wd-64 wd-256 binary heldout-docs
+    gzip -dc "$lab/data/modern/interval.patch.gz" | git -C ../.. apply -
+    cargo build --locked --offline --release --bin fresh_next --bin cuts
+    cp target/release/fresh_next "$tmp/prototype"
+    sha256sum target/release/{fresh_next,cuts} >"$out/arm.sha256"
+    cargo test --locked --offline --release
+    sha256sum -c "$out/arm.sha256"
+    python3 paired.py "$out/lifetime" "n38=$tmp/reference" "n49=$tmp/prototype"
+    CUTS=160,192 python3 work.py "$out/interval" next wd8 wd-64 wd-256 binary heldout-docs
+    python3 screen.py "$out/exact" next 0
+    python3 -I differential.py "$out/exact/differential" 1024 "$out/exact/meta.json"
+    python3 -I overlaps.py "$out/overlaps"
+    WRAP_GZ="$scratch/wrap.gz" cargo test --locked --offline --release --test wrap -- --ignored --nocapture >"$out/wrap.log" 2>&1
+    cd "$lab"
+    python3 modern.py "$out"
+
+A change in the observed route relative to N38 blocks the summary.
+The local native diagnostic compares medians of each set of ten calls,
+with adjacent pairs in reversed order. Report total faults as well as
+the nominal floor subtraction in [native.txt](data/modern/native.txt).
+The deterministic cut profiles match the compressed digest, size and
+cut count. In contrast to the selected PO comparison the token volume
+necessarily differs. Reject N49 on total instructions, conditional
+misses and CPU. Keep its lower faults as evidence of the memory tradeoff.

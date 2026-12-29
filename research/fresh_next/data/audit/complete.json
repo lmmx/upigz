@@ -21,6 +21,12 @@
       "target/release/qual": "d8f171aef6fc5c1102482becd1f3e7579949bd69412960f776342fba8d640918"
     },
     "paired_screens": 10,
+    "interval_replay": {
+      "lower_full_instructions": false,
+      "conditional_miss_ceiling": false,
+      "lower_target_faults": true,
+      "target_cpu_ceiling": false
+    },
     "matched_screens": 6,
     "overlaps": {
       "streams": 64,
@@ -96,6 +102,18 @@
         "research/fresh_next/src/pay_once_kernels.rs": "37d487d6781e83a28b35b07e8938cb79ef3e16b82a2f7dcc8325bd53582cc69b"
       },
       "matches": "dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25"
+    },
+    "modern": {
+      "base": "dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25",
+      "files": {
+        "research/fresh_next/overlaps.py": "700559526a0f4223971344fac52868a683fc6ad30ad08ad7c4cdcc02511e4f5a",
+        "research/fresh_next/src/bin/census.rs": "b31d92a64fa4361eb66391079b51d9fa1a3b774d4771829e2338e7895e05043b",
+        "research/fresh_next/src/bin/cuts.rs": "537e5dee4f6345fdca116dcdf532d65dddaf3100201723c09636ddc57add37b8",
+        "research/fresh_next/src/pay_once.rs": "10c8601403a5365470cc859498ddd76dfc6f209f540562c66824bdef31da6859",
+        "research/fresh_next/src/pay_once_kernels.rs": "7ca9907b02bc47498e0b7e6fffe76efdd5b9fd438d55c7b99bb41fed4aecf6d0",
+        "research/fresh_next/tests/held.rs": "8c714726cbdd1761aa3f5fd54543d5f4e07a313a639a444323c856c98d942134",
+        "research/fresh_next/tests/wrap.rs": "07da997a1796f5efbe569107186de4fc178886ec196bab26104f858c0f60f25c"
+      }
     }
   },
   "protocol": {

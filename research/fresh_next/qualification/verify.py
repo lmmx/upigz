@@ -98,15 +98,28 @@ def original():
 def patches():
     """Apply every retained compressed patch in a disposable directory using its base."""
     checked = {}
-    for experiment in ("packed", "compact", "lanes", "guard", "replay", "interior", "seed"):
+    for experiment in (
+        "packed",
+        "compact",
+        "lanes",
+        "guard",
+        "replay",
+        "interior",
+        "seed",
+        "modern",
+    ):
         (path,) = (DATA / experiment).glob("*.patch.gz")
-        base = N23 if experiment == "packed" else N26
+        base = {"packed": N23, "modern": SOURCE}.get(experiment, N26)
         diff = gzip.decompress(path.read_bytes())
         files = [line[6:] for line in diff.decode().splitlines() if line.startswith("+++ b/")]
         require(
             files
             and all(
-                n.startswith(PACKAGE + "/") and n.endswith(".rs") and ".." not in Path(n).parts
+                n.startswith(PACKAGE + "/")
+                and ".." not in Path(n).parts
+                and (
+                    n.endswith(".rs") or (experiment == "modern" and n == PACKAGE + "/overlaps.py")
+                )
                 for n in files
             ),
             "patch scope",
@@ -162,6 +175,8 @@ def screen():
     same(DATA / "final/summary.txt", py("review_data.py"))
     require((DATA / "retention").is_dir(), "missing census")
     same(DATA / "retention/summary.txt", py("retention.py", "data/retention"))
+    same(DATA / "modern/summary.json", py("modern.py"))
+    same(DATA / "modern/native.txt", py("paired.py", "data/modern/lifetime"))
     pairs = sorted(DATA.glob("*/pairs/meta.json"))
     require(len(pairs) == 10, "paired arms")
     for pin in pairs:
@@ -201,6 +216,7 @@ def screen():
         selected=SOURCE,
         binaries=pins,
         paired_screens=len(pairs),
+        interval_replay=parse((DATA / "modern/summary.json").read_bytes())["checks"],
         matched_screens=len(work),
         overlaps=parse((chosen / "overlaps/summary.json").read_bytes()),
         generated=parse((chosen / "comparisons.json").read_bytes())["generated"],

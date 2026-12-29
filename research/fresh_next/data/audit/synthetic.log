@@ -46,6 +46,6 @@ test_archive_occupancy (__main__.Review.test_archive_occupancy)
 Include verified archive publication in per-unit and total occupancy. ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 17.723s
+Ran 23 tests in 18.170s
 
 OK

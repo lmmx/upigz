@@ -1,0 +1,16 @@
+{
+  "calls": 2816,
+  "by_path": {
+    "direct_1t_calloc": 670,
+    "crc": 172,
+    "single_scope_pay_once": 127,
+    "shape1_peel_pay_once": 424,
+    "isize": 170,
+    "shape2_b_recovered": 677,
+    "pure_stored": 259,
+    "truncated": 170,
+    "shape2_parallel_calloc": 114,
+    "shape2_option_b": 33
+  },
+  "failures": []
+}

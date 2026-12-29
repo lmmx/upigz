@@ -672,3 +672,40 @@ persistent 1% log shift still passes 16.7% of trials versus 4.2%
 under draft 5. Reduced cost comes with this limitation. All nominal
 transfer warnings remain in the output, including on ADVANCE.
 These calculations concern an offline design only.
+
+### N49 — retest zero-token replay with the selected constructor
+
+[The interval patch](../../research/fresh_next/data/modern/interval.patch.gz)
+applies to N38. Keep the final ring, live continuation, ownership,
+schedule, contiguous result and validation. Remove both token vectors
+and decode each verified compressed interval again at replay. The
+predeclared comparison requires exact parity, fewer full instructions,
+at most 1% more full simulated conditional misses on the target and
+transfer cuts, lower target faults and at most 5% more target CPU.
+
+[Matched records](../../research/fresh_next/data/modern/summary.json)
+use a separate clone of 99b3acf, the same source path and flags for both
+builds, 20 profiles per build and ten balanced pairs on seven cells.
+Both binaries matched all seven native split signatures throughout.
+The native pairs ran separately from instrumentation. Constructor Ir falls
+23.9% on the four Wikidata geometries. Full writes fall 30.2–30.7%,
+but full instructions rise 7.8–8.2% and conditional misses 38–39%.
+Total native faults fall 1.2–7.1% and CPU rises 21.7–25.5%.
+All transfer cuts lose full instructions too. Keep the lower-memory
+alternative and reject it for the joint goal.
+
+All 19 exact candidate descriptors, the regular release suite and
+4 GiB + 123 at 10 and 20 threads pass. The same 1,024 generated streams
+give 2,304 correct calls and 512 explicit rejections of damaged data.
+The overlap screen requires a nonempty decoded suffix with no tokens.
+All 8,388,608 legal match pairs reach it at both counts. The 1,615
+boundary checks match. The audit reapplies this patch, checks the
+records against the selected routes and reproduces the decision.
+The 23 review groups pass. Historical drill counts in the review now
+identify their drafts. The [manifest](../../research/fresh_next/qualification/review_manifest.json)
+covers 1,582 files with digest
+`29b38935cbb4b8e2f476139546be747c49556eedf5e6f1fcb84fe99c5f1aabc1`.
+
+Stop at N38 for structural selection and draft 6 for independent
+review. No change to #37 or its invalid disposition, no workstation
+request, no production change and no speed verdict.

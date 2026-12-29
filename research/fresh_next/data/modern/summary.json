@@ -1,0 +1,616 @@
+{
+  "local_only": true,
+  "percent_relative_to": "N38 in the same checkout",
+  "coverage": {
+    "exact": 19,
+    "generated": {
+      "valid_streams": 1024,
+      "members": 3968,
+      "valid_calls": 2304,
+      "damaged_calls": 512,
+      "plaintext_bytes": 298845429
+    },
+    "overlaps": {
+      "streams": 64,
+      "pairs_per_thread_count": 8388608,
+      "threads": [
+        10,
+        20
+      ],
+      "generated_bytes": 1113137151,
+      "match_bytes": 1094713344,
+      "verified_cuts": 1615,
+      "calls": 128,
+      "direct_limit": 131072,
+      "largest_direct": 81920,
+      "min_chunks": 2,
+      "max_chunks": 12,
+      "spills": 0,
+      "false_starts": 2694
+    },
+    "wrap": true
+  },
+  "checks": {
+    "lower_full_instructions": false,
+    "conditional_miss_ceiling": false,
+    "lower_target_faults": true,
+    "target_cpu_ceiling": false
+  },
+  "passed": false,
+  "fixed": [
+    {
+      "file": "wd-64",
+      "cut_kib": 160,
+      "mode": "build",
+      "chunks": 61,
+      "percent": {
+        "Ir": -23.913,
+        "Dr": -64.533,
+        "Dw": -60.298,
+        "Bcm": -0.13,
+        "D1mw": -9.346,
+        "DLmw": -59.851
+      },
+      "fewer_instructions": true,
+      "misses_within_limit": true
+    },
+    {
+      "file": "wd-64",
+      "cut_kib": 160,
+      "mode": "full",
+      "chunks": 61,
+      "percent": {
+        "Ir": 7.837,
+        "Dr": -34.294,
+        "Dw": -30.482,
+        "Bcm": 37.982,
+        "D1mw": -1.701,
+        "DLmw": -14.293
+      },
+      "fewer_instructions": false,
+      "misses_within_limit": false
+    },
+    {
+      "file": "wd-64",
+      "cut_kib": 192,
+      "mode": "build",
+      "chunks": 51,
+      "percent": {
+        "Ir": -23.916,
+        "Dr": -64.533,
+        "Dw": -60.323,
+        "Bcm": -0.125,
+        "D1mw": -9.384,
+        "DLmw": -59.844
+      },
+      "fewer_instructions": true,
+      "misses_within_limit": true
+    },
+    {
+      "file": "wd-64",
+      "cut_kib": 192,
+      "mode": "full",
+      "chunks": 51,
+      "percent": {
+        "Ir": 7.899,
+        "Dr": -34.361,
+        "Dw": -30.708,
+        "Bcm": 38.626,
+        "D1mw": -1.802,
+        "DLmw": -14.663
+      },
+      "fewer_instructions": false,
+      "misses_within_limit": false
+    },
+    {
+      "file": "wd-256",
+      "cut_kib": 160,
+      "mode": "build",
+      "chunks": 241,
+      "percent": {
+        "Ir": -23.885,
+        "Dr": -64.424,
+        "Dw": -60.284,
+        "Bcm": 0.017,
+        "D1mw": -9.212,
+        "DLmw": -60.216
+      },
+      "fewer_instructions": true,
+      "misses_within_limit": true
+    },
+    {
+      "file": "wd-256",
+      "cut_kib": 160,
+      "mode": "full",
+      "chunks": 241,
+      "percent": {
+        "Ir": 8.1,
+        "Dr": -33.941,
+        "Dw": -30.173,
+        "Bcm": 38.34,
+        "D1mw": -1.511,
+        "DLmw": -14.162
+      },
+      "fewer_instructions": false,
+      "misses_within_limit": false
+    },
+    {
+      "file": "wd-256",
+      "cut_kib": 192,
+      "mode": "build",
+      "chunks": 201,
+      "percent": {
+        "Ir": -23.889,
+        "Dr": -64.424,
+        "Dw": -60.318,
+        "Bcm": 0.019,
+        "D1mw": -9.25,
+        "DLmw": -60.22
+      },
+      "fewer_instructions": true,
+      "misses_within_limit": true
+    },
+    {
+      "file": "wd-256",
+      "cut_kib": 192,
+      "mode": "full",
+      "chunks": 201,
+      "percent": {
+        "Ir": 8.164,
+        "Dr": -34.02,
+        "Dw": -30.416,
+        "Bcm": 38.918,
+        "D1mw": -1.598,
+        "DLmw": -14.529
+      },
+      "fewer_instructions": false,
+      "misses_within_limit": false
+    },
+    {
+      "file": "binary",
+      "cut_kib": 160,
+      "mode": "build",
+      "chunks": 28,
+      "percent": {
+        "Ir": -24.371,
+        "Dr": -65.167,
+        "Dw": -62.076,
+        "Bcm": -1.282,
+        "D1mw": -14.942,
+        "DLmw": -60.006
+      },
+      "fewer_instructions": true,
+      "misses_within_limit": true
+    },
+    {
+      "file": "binary",
+      "cut_kib": 160,
+      "mode": "full",
+      "chunks": 28,
+      "percent": {
+        "Ir": 6.821,
+        "Dr": -36.43,
+        "Dw": -33.971,
+        "Bcm": 46.594,
+        "D1mw": -7.113,
+        "DLmw": -21.223
+      },
+      "fewer_instructions": false,
+      "misses_within_limit": false
+    },
+    {
+      "file": "binary",
+      "cut_kib": 192,
+      "mode": "build",
+      "chunks": 24,
+      "percent": {
+        "Ir": -24.391,
+        "Dr": -65.204,
+        "Dw": -62.183,
+        "Bcm": -1.29,
+        "D1mw": -15.106,
+        "DLmw": -60.005
+      },
+      "fewer_instructions": true,
+      "misses_within_limit": true
+    },
+    {
+      "file": "binary",
+      "cut_kib": 192,
+      "mode": "full",
+      "chunks": 24,
+      "percent": {
+        "Ir": 6.923,
+        "Dr": -36.472,
+        "Dw": -34.118,
+        "Bcm": 47.067,
+        "D1mw": -7.315,
+        "DLmw": -21.774
+      },
+      "fewer_instructions": false,
+      "misses_within_limit": false
+    },
+    {
+      "file": "heldout-docs",
+      "cut_kib": 160,
+      "mode": "build",
+      "chunks": 97,
+      "percent": {
+        "Ir": -28.917,
+        "Dr": -70.125,
+        "Dw": -70.117,
+        "Bcm": -0.116,
+        "D1mw": -17.214,
+        "DLmw": -59.146
+      },
+      "fewer_instructions": true,
+      "misses_within_limit": true
+    },
+    {
+      "file": "heldout-docs",
+      "cut_kib": 160,
+      "mode": "full",
+      "chunks": 97,
+      "percent": {
+        "Ir": 13.34,
+        "Dr": -35.76,
+        "Dw": -39.747,
+        "Bcm": 47.977,
+        "D1mw": -9.528,
+        "DLmw": -25.735
+      },
+      "fewer_instructions": false,
+      "misses_within_limit": false
+    },
+    {
+      "file": "heldout-docs",
+      "cut_kib": 192,
+      "mode": "build",
+      "chunks": 81,
+      "percent": {
+        "Ir": -28.936,
+        "Dr": -70.148,
+        "Dw": -70.205,
+        "Bcm": -0.129,
+        "D1mw": -17.419,
+        "DLmw": -59.796
+      },
+      "fewer_instructions": true,
+      "misses_within_limit": true
+    },
+    {
+      "file": "heldout-docs",
+      "cut_kib": 192,
+      "mode": "full",
+      "chunks": 81,
+      "percent": {
+        "Ir": 13.361,
+        "Dr": -35.942,
+        "Dw": -40.115,
+        "Bcm": 48.434,
+        "D1mw": -9.777,
+        "DLmw": -27.0
+      },
+      "fewer_instructions": false,
+      "misses_within_limit": false
+    },
+    {
+      "file": "wd8",
+      "cut_kib": 160,
+      "mode": "build",
+      "chunks": 7,
+      "percent": {
+        "Ir": -25.081,
+        "Dr": -66.937,
+        "Dw": -60.908,
+        "Bcm": -0.178,
+        "D1mw": -8.475,
+        "DLmw": -55.173
+      },
+      "fewer_instructions": true,
+      "misses_within_limit": true
+    },
+    {
+      "file": "wd8",
+      "cut_kib": 160,
+      "mode": "full",
+      "chunks": 7,
+      "percent": {
+        "Ir": 4.658,
+        "Dr": -38.232,
+        "Dw": -35.07,
+        "Bcm": 33.956,
+        "D1mw": -3.454,
+        "DLmw": -12.749
+      },
+      "fewer_instructions": false,
+      "misses_within_limit": false
+    },
+    {
+      "file": "wd8",
+      "cut_kib": 192,
+      "mode": "build",
+      "chunks": 6,
+      "percent": {
+        "Ir": -25.082,
+        "Dr": -66.933,
+        "Dw": -60.924,
+        "Bcm": -0.171,
+        "D1mw": -8.497,
+        "DLmw": -55.243
+      },
+      "fewer_instructions": true,
+      "misses_within_limit": true
+    },
+    {
+      "file": "wd8",
+      "cut_kib": 192,
+      "mode": "full",
+      "chunks": 6,
+      "percent": {
+        "Ir": 4.853,
+        "Dr": -38.212,
+        "Dw": -35.14,
+        "Bcm": 34.684,
+        "D1mw": -3.512,
+        "DLmw": -13.052
+      },
+      "fewer_instructions": false,
+      "misses_within_limit": false
+    }
+  ],
+  "native": [
+    {
+      "file": "binary",
+      "arm": "next:10:256",
+      "median": {
+        "n38": {
+          "api_ns": 13500736.5,
+          "drop_ns": 492357.0,
+          "life_ns": 14121786.0,
+          "life_us_cpu": 50542.0,
+          "life_fault": 6188.5,
+          "peak_kib": 30772.0,
+          "payload": 6767674.0,
+          "reserved": 7730500.0
+        },
+        "n49": {
+          "api_ns": 16120410.5,
+          "drop_ns": 691587.0,
+          "life_ns": 17030354.0,
+          "life_us_cpu": 58094.0,
+          "life_fault": 4839.5,
+          "peak_kib": 25372.0,
+          "payload": 0.0,
+          "reserved": 0.0
+        }
+      },
+      "percent": {
+        "api_ns": 19.404,
+        "drop_ns": 40.465,
+        "life_ns": 20.596,
+        "life_us_cpu": 14.942,
+        "life_fault": -21.798,
+        "peak_kib": -17.548,
+        "payload": -100.0,
+        "reserved": -100.0
+      }
+    },
+    {
+      "file": "binary",
+      "arm": "next:20:256",
+      "median": {
+        "n38": {
+          "api_ns": 14230188.5,
+          "drop_ns": 840257.5,
+          "life_ns": 14945573.5,
+          "life_us_cpu": 50324.0,
+          "life_fault": 6663.0,
+          "peak_kib": 32684.0,
+          "payload": 6830428.0,
+          "reserved": 10179904.0
+        },
+        "n49": {
+          "api_ns": 15875186.5,
+          "drop_ns": 467014.0,
+          "life_ns": 16499055.0,
+          "life_us_cpu": 59981.5,
+          "life_fault": 5179.0,
+          "peak_kib": 26644.0,
+          "payload": 0.0,
+          "reserved": 0.0
+        }
+      },
+      "percent": {
+        "api_ns": 11.56,
+        "drop_ns": -44.42,
+        "life_ns": 10.394,
+        "life_us_cpu": 19.191,
+        "life_fault": -22.272,
+        "peak_kib": -18.48,
+        "payload": -100.0,
+        "reserved": -100.0
+      }
+    },
+    {
+      "file": "heldout-docs",
+      "arm": "next:10:1024",
+      "median": {
+        "n38": {
+          "api_ns": 30192192.5,
+          "drop_ns": 1029929.5,
+          "life_ns": 31167031.5,
+          "life_us_cpu": 112643.0,
+          "life_fault": 11022.5,
+          "peak_kib": 61756.0,
+          "payload": 18566840.0,
+          "reserved": 9575066.0
+        },
+        "n49": {
+          "api_ns": 32450774.0,
+          "drop_ns": 970388.5,
+          "life_ns": 33461274.5,
+          "life_us_cpu": 135783.0,
+          "life_fault": 8814.5,
+          "peak_kib": 52902.0,
+          "payload": 0.0,
+          "reserved": 0.0
+        }
+      },
+      "percent": {
+        "api_ns": 7.481,
+        "drop_ns": -5.781,
+        "life_ns": 7.361,
+        "life_us_cpu": 20.543,
+        "life_fault": -20.032,
+        "peak_kib": -14.337,
+        "payload": -100.0,
+        "reserved": -100.0
+      }
+    },
+    {
+      "file": "wd-256",
+      "arm": "next:10:1024",
+      "median": {
+        "n38": {
+          "api_ns": 117690655.0,
+          "drop_ns": 7350711.5,
+          "life_ns": 125900915.0,
+          "life_us_cpu": 465612.0,
+          "life_fault": 66936.5,
+          "peak_kib": 308186.0,
+          "payload": 60640628.0,
+          "reserved": 4014080.0
+        },
+        "n49": {
+          "api_ns": 139030508.0,
+          "drop_ns": 8091924.0,
+          "life_ns": 146760324.0,
+          "life_us_cpu": 579664.0,
+          "life_fault": 66112.5,
+          "peak_kib": 304838.0,
+          "payload": 0.0,
+          "reserved": 0.0
+        }
+      },
+      "percent": {
+        "api_ns": 18.132,
+        "drop_ns": 10.084,
+        "life_ns": 16.568,
+        "life_us_cpu": 24.495,
+        "life_fault": -1.231,
+        "peak_kib": -1.086,
+        "payload": -100.0,
+        "reserved": -100.0
+      }
+    },
+    {
+      "file": "wd-256",
+      "arm": "next:20:1024",
+      "median": {
+        "n38": {
+          "api_ns": 137991524.5,
+          "drop_ns": 8707725.5,
+          "life_ns": 147301045.5,
+          "life_us_cpu": 487314.5,
+          "life_fault": 68030.0,
+          "peak_kib": 312556.0,
+          "payload": 60725248.0,
+          "reserved": 6717440.0
+        },
+        "n49": {
+          "api_ns": 161040455.0,
+          "drop_ns": 7218218.5,
+          "life_ns": 168210120.5,
+          "life_us_cpu": 593144.5,
+          "life_fault": 66657.5,
+          "peak_kib": 306976.0,
+          "payload": 0.0,
+          "reserved": 0.0
+        }
+      },
+      "percent": {
+        "api_ns": 16.703,
+        "drop_ns": -17.106,
+        "life_ns": 14.195,
+        "life_us_cpu": 21.717,
+        "life_fault": -2.017,
+        "peak_kib": -1.785,
+        "payload": -100.0,
+        "reserved": -100.0
+      }
+    },
+    {
+      "file": "wd-64",
+      "arm": "next:10:1024",
+      "median": {
+        "n38": {
+          "api_ns": 30959453.5,
+          "drop_ns": 1753923.0,
+          "life_ns": 33080285.0,
+          "life_us_cpu": 113039.5,
+          "life_fault": 17776.5,
+          "peak_kib": 82244.0,
+          "payload": 15145292.0,
+          "reserved": 4014080.0
+        },
+        "n49": {
+          "api_ns": 38781665.0,
+          "drop_ns": 1907056.5,
+          "life_ns": 41163722.5,
+          "life_us_cpu": 141906.0,
+          "life_fault": 16965.5,
+          "peak_kib": 78988.0,
+          "payload": 0.0,
+          "reserved": 0.0
+        }
+      },
+      "percent": {
+        "api_ns": 25.266,
+        "drop_ns": 8.731,
+        "life_ns": 24.436,
+        "life_us_cpu": 25.537,
+        "life_fault": -4.562,
+        "peak_kib": -3.959,
+        "payload": -100.0,
+        "reserved": -100.0
+      }
+    },
+    {
+      "file": "wd-64",
+      "arm": "next:20:1024",
+      "median": {
+        "n38": {
+          "api_ns": 38884732.5,
+          "drop_ns": 2102742.0,
+          "life_ns": 40775102.0,
+          "life_us_cpu": 126731.0,
+          "life_fault": 18839.5,
+          "peak_kib": 86458.0,
+          "payload": 15229600.0,
+          "reserved": 6717440.0
+        },
+        "n49": {
+          "api_ns": 44592820.0,
+          "drop_ns": 1976008.0,
+          "life_ns": 46587382.5,
+          "life_us_cpu": 154899.5,
+          "life_fault": 17495.0,
+          "peak_kib": 80968.0,
+          "payload": 0.0,
+          "reserved": 0.0
+        }
+      },
+      "percent": {
+        "api_ns": 14.68,
+        "drop_ns": -6.027,
+        "life_ns": 14.254,
+        "life_us_cpu": 22.227,
+        "life_fault": -7.137,
+        "peak_kib": -6.35,
+        "payload": -100.0,
+        "reserved": -100.0
+      }
+    }
+  ]
+}

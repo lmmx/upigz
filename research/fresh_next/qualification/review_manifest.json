@@ -17,7 +17,7 @@
     },
     "data/audit": {
       "files": 5,
-      "sha256": "82e8df89864cf5907d346c2d2ac2169b28ef01b24c181655289c64fd20d5e45b"
+      "sha256": "906f7a7f5c4ab04453a297076589d15078a73ff06415f69519ceb5d19a6b9e9d"
     },
     "data/base": {
       "files": 3,
@@ -114,6 +114,10 @@
     "data/masked": {
       "files": 15,
       "sha256": "a9993bc619e16cb4e5cdf979412352ce44a0b6dc5914ccca32482221a61ca0a1"
+    },
+    "data/modern": {
+      "files": 59,
+      "sha256": "107447c2a21baad6c3a3ff3312d7bfe6ff9870e0232333f0a19176237c53587d"
     },
     "data/move": {
       "files": 9,
@@ -216,12 +220,12 @@
       "sha256": "bf0a8e8cf47b92e159138f11fabb53f52ada58ec8294958cbe83c29e1120fca8"
     },
     "lab": {
-      "files": 21,
-      "sha256": "94e1bb200f50929cd2ed204ad32f08ef09c16a1bae71f27320164e746c9e4bec"
+      "files": 22,
+      "sha256": "15bf4b8daab16e369f2823b6c38d6f24d5bf45af03e7146d9009444b0ab58198"
     },
     "qualification": {
       "files": 29,
-      "sha256": "3691b43fc0bd86de67d64b6dff21d7a964d84dc162896e6a4a05f5c84d37316a"
+      "sha256": "a4ee86681cdf3bb5091acb4e960581997e360e7cacc5c66ad2c01fbe38a71dec"
     },
     "src": {
       "files": 7,
@@ -236,19 +240,20 @@
     ".cargo/config.toml": "7f30d6855f051b3cbcb731cbd663c69bf5ef8b5ce5cd46da3a0d406905b0ae0d",
     "Cargo.lock": "75379a0727c145f771d8d374c958459e5ab6e1009c2c0c74335644e9cec561e2",
     "Cargo.toml": "b12555a9ec9a8942c6a52529f7e2c1618eaca78231ecc14812da617345ceb79e",
-    "HANDOFF.md": "2690db6d94d2f8bd8cf33d2c9de6869797e89ceb639504bb830ab5685b8554cb",
-    "README.md": "1c5b1d9cef36c3f639d9bcf8b3e185295d4a430e0f5f097cda6018bca8c0e10c",
+    "HANDOFF.md": "fe310a34ba369885d7c95688c3865374977d2961fad32cec8b415f0db90ede02",
+    "README.md": "76aa07401e1156de1c11e4ca8c844d93067ea1155173c52126ba6bfc554e07f5",
     "check37.py": "fb5676c92cd0c6021cb17c90545faaafd01226b58f955967950198c6ea466474",
     "comparisons.py": "00bcd2d5f6d13eb947bdb5256598d4bee583cd127d0a3fc422a8a6724ae5dc34",
     "differential.py": "58415e3e6d0dbf7603f1da5737f67e8e1208d92f6768fd61c34ee3b8c7fae6b6",
     "frontier.py": "20db0dbc7aa9f66c33653907b0b83d66c4efd678e330373f59df223a4d845bef",
     "measure.sh": "e5e8d5deadf4f4d303cc134b9fcfdb7dfbd16b4cc70335374a98d5a19df31333",
+    "modern.py": "0871b4cd8cb1796b7659dc324722fc170d1101a912a476d93fe5f04cdc6f8de6",
     "overlaps.py": "2d2ec78d5b98176e745052273de07ba46e3c21fab3177ab7788a385830d45a4b",
     "paired.py": "41b0a54289b11ec16deb7d9e7092417ef0c1188cca202285ac024bfa57c7bd9c",
     "qualification/DECISION.md": "376ab76da84331191a4e4e939f84a559c4161b34796ec2f45701359e06b0d351",
     "qualification/LICENSE-MIT": "06a35a790118aa46313c252343a185d0fe5e2cef7f1f96a8a9c402e2538a4e2f",
     "qualification/PROTOCOL.md": "c458e20f5f871d5a2f80bc31f312757e949b5626d571ec4d72a1541df7f7a8c0",
-    "qualification/REVIEW.md": "fc1a6ddf835a57fbff91849dd5ef829e6abe4ed25af9a3ea3819f6401d00ab84",
+    "qualification/REVIEW.md": "b3995a56c1b7d641a3aa29a498ff441aa16168d489b8a05a1ee7f553f088cba3",
     "qualification/bindings.py": "dbc998dc6d6d2cfd12ed95090a896c0a9a917b612170258b8aff44e4c81b22f9",
     "qualification/build.sh": "2e3963d77948566951b0b8a54e50ecd7cf73e8d8f28bc4ef32e5aa57ace87b7d",
     "qualification/check_builds.py": "aebf4676972252fc66e02bdc135aefb44e5bfca29875749905e7853c38782458",
@@ -273,7 +278,7 @@
     "qualification/seal.py": "ffc0a7286aba46d43967b7b3f975ddf0781d2aa75bee55f7575853f458d46785",
     "qualification/test_review.py": "274e96cf9fb52d75b808c5b3f1ef2b335e7779d8b71dcb01c25c5fbafea0c3f3",
     "qualification/upstream.py": "29b10d30500a9da6a46605c20dae3348c4335ee1c1bf51dbde07ecefe6501a52",
-    "qualification/verify.py": "54ffdb83151c9e84604af253d30131244ed1fd917465ef8f763616a30a6efac2",
+    "qualification/verify.py": "62bff237f77477cc320b3ad33b0dede51bbf5457778ce43e078d1c5d82ad37da",
     "retention.py": "8eaa38d54030bd2cff694f2e6f1ecf5e2a4815d3817a8f5ba3a12b5ad331e843",
     "review_data.py": "c2c21c899ff3ae788f99d1aef60a95382c7e531778e665a0d12ab72f911ea153",
     "routes.py": "6ac9ed016ff4811f8af29777938ad0a0736a6aba424cfbc68fbed9f6f822925f",
@@ -298,6 +303,6 @@
   "registration": "d1d46e00542d6317f378be326fa547619b507497b188675f95e5e0b03c46f80c",
   "scope": "Git-indexed files relative to research/fresh_next except this manifest",
   "selected": "dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25",
-  "sha256": "b501f8287c16313b6fb0dad1a4dbaee4e44b9fbc0e55bc2d960fd2f3d5e7d131",
-  "total_files": 1522
+  "sha256": "29b38935cbb4b8e2f476139546be747c49556eedf5e6f1fcb84fe99c5f1aabc1",
+  "total_files": 1582
 }

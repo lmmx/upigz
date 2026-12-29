@@ -1,0 +1,18 @@
+{
+  "streams": 64,
+  "pairs_per_thread_count": 8388608,
+  "threads": [
+    10,
+    20
+  ],
+  "generated_bytes": 1113137151,
+  "match_bytes": 1094713344,
+  "verified_cuts": 1615,
+  "calls": 128,
+  "direct_limit": 131072,
+  "largest_direct": 81920,
+  "min_chunks": 2,
+  "max_chunks": 12,
+  "spills": 0,
+  "false_starts": 2694
+}
