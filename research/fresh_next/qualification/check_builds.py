@@ -28,7 +28,7 @@ def check():
     reference = DATA / "chosen"
     builds = {Path(k).name: v for k, v in pins(reference / "binaries.sha256").items()}
     source = (reference / "build.log").read_text().splitlines()[-2:]
-    layout = parse((DATA / "dry/layout.json").read_bytes())
+    layout = parse((DATA / "dry-v5/layout.json").read_bytes())
     results = {}
     for group, names in (("remap", ("one", "independent")), ("cold", ("a", "b"))):
         sets = []

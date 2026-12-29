@@ -1,0 +1,51 @@
+test_01_registration_and_controls (__main__.Review.test_01_registration_and_controls)
+Verify roles, all prior controls and the prohibition on adoption. ... ok
+test_02_independent_grid (__main__.Review.test_02_independent_grid)
+Reconstruct panel and arm order without using the schedule implementation. ... ok
+test_03_preflight (__main__.Review.test_03_preflight)
+Reject changed setup records and machine constraints. ... ok
+test_04_child_corruption (__main__.Review.test_04_child_corruption)
+Challenge descriptor, timing, path, load and output validation. ... ok
+test_05_unit_and_clocks (__main__.Review.test_05_unit_and_clocks)
+Reject impossible batch order, clocks and resource claims. ... ok
+test_06_trace_durability (__main__.Review.test_06_trace_durability)
+Challenge cursor sequencing, persistence and single-publication behavior. ... ok
+test_07_restart_and_spent (__main__.Review.test_07_restart_and_spent)
+Check stale evidence, recovery and suspension with no interim results. ... ok
+test_08_broken_chain (__main__.Review.test_08_broken_chain)
+Refuse ambiguous, missing or modified receipt and archive sequences. ... ok
+test_09_budget_and_overlap (__main__.Review.test_09_budget_and_overlap)
+Exhaust each budget and check both reservation and overrun failures. ... ok
+test_10_strict_export (__main__.Review.test_10_strict_export)
+Reject ambiguous JSON and numeric overflow. ... ok
+test_11_full_and_unpublished (__main__.Review.test_11_full_and_unpublished)
+Withhold even a complete prefix until the verified evidence record arrives. ... ok
+test_12_no_contrasts_on_aa_failure (__main__.Review.test_12_no_contrasts_on_aa_failure)
+Withhold every control contrast after bias or imprecision. ... ok
+test_13_control_loss_and_release_reversal (__main__.Review.test_13_control_loss_and_release_reversal)
+Keep all controls visible and separate API and drop decisions. ... ok
+test_14_load_gate (__main__.Review.test_14_load_gate)
+Exercise both absolute and high-share outside CPU limits. ... ok
+test_15_nonconstant_batch_inference (__main__.Review.test_15_nonconstant_batch_inference)
+Compare batch intervals with closed-form nonconstant expectations. ... ok
+test_16_input_alias_and_warm_position (__main__.Review.test_16_input_alias_and_warm_position)
+Check compressed identity even with equal plaintext, plus warmup balance. ... ok
+test_17_impossible_marker_burst (__main__.Review.test_17_impossible_marker_burst)
+Reject a late burst that cannot contain all the reported child calls. ... ok
+test_18_load_and_spend_receipts (__main__.Review.test_18_load_and_spend_receipts)
+Enforce irreversible load gates and distinguish sealed and partial spend. ... ok
+test_19_history_and_budget (__main__.Review.test_19_history_and_budget)
+Reject the draft 5 identity and verify every prospective schedule choice. ... ok
+test_20_family_and_upper_limits (__main__.Review.test_20_family_and_upper_limits)
+Match tabulated Student values and distinguish warnings, holds and loss. ... ok
+test_21_guard_end_to_end (__main__.Review.test_21_guard_end_to_end)
+Check a nominal warning alone and in combination with an uncertain guard. ... ok
+test_22_guard_loss_and_small_effect (__main__.Review.test_22_guard_loss_and_small_effect)
+A default-only loss on one transfer can halt a ten-gain result. ... ok
+test_archive_occupancy (__main__.Review.test_archive_occupancy)
+Include verified archive publication in per-unit and total occupancy. ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 18.037s
+
+OK

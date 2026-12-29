@@ -2,7 +2,7 @@
 
 import math
 from statistics import fmean, median, stdev
-from grid import old
+from grid import old, require
 from ledger import replay
 
 score = old.score
@@ -24,19 +24,37 @@ def interval(logs, alpha=0.05):
     return [math.exp(x) for x in (mid, mid - margin, mid + margin)]
 
 
-def decision(core, losses):
+def decision(core, losses, uncertain=(), warnings=()):
     """Apply the exploratory rule, retaining the losses even on STOP."""
     gains = [r["panel"] for r in core if r["gain"]]
     return dict(
         gains=gains,
         losses=losses,
+        uncertain=list(uncertain),
+        nominal_losses=list(warnings),
         decision="STOP"
         if not gains
         else "LOSS"
         if losses
         else "ADVANCE"
-        if len(gains) == len(core)
+        if len(gains) == len(core) and not uncertain
         else "HOLD",
+    )
+
+
+def transfer(logs, ordinary, gate):
+    """Control the loss family. Independently require every transfer upper bound."""
+    alpha = 2 * gate["one_sided_family"] / gate["comparisons"]
+    require(
+        gate["layouts"] == ["D", "pooled"] and gate["upper_confidence"] == 0.975, "transfer family"
+    )
+    lower = {key: interval(logs[key], alpha)[1] for key in gate["layouts"]}
+    upper = {key: ordinary[key][2] for key in gate["layouts"]}
+    return dict(
+        lower=lower,
+        upper=upper,
+        loss=any(value > 1 for value in lower.values()),
+        cleared=all(value < gate["upper_limit"] for value in upper.values()),
     )
 
 
@@ -47,6 +65,17 @@ def judge(plan, env, *args, **kwargs):
         return {"progress": status}
     scope = "synthetic" if env["host"] == "synthetic" else "comparative-development"
     policy = plan["decision"]
+    primary = {
+        p["id"]
+        for p in plan["panels"]
+        if p["corpus"] in policy["primary_files"] and p["threads"] in policy["primary_threads"]
+    }
+    gate = policy["transfer"]
+    require(
+        len(primary) == 10
+        and (len(plan["panels"]) - len(primary)) * 2 * len(gate["layouts"]) == gate["comparisons"],
+        "loss family size",
+    )
     results = []
     blocks = {}
     controls = {}
@@ -111,7 +140,16 @@ def judge(plan, env, *args, **kwargs):
             pooled = list(map(fmean, zip(*logs.values(), strict=True)))
             row["ab"]["pooled"] = interval(pooled)
             row["gain"] = score.faster(row["ab"])
-            row["loss"] = score.slower(row["ab"])
+            row["primary"] = p["id"] in primary
+            row["nominal_loss"] = score.slower(row["ab"])
+            if row["primary"]:
+                row["loss"] = row["nominal_loss"]
+                row["uncertain"] = False
+            else:
+                guard = transfer(dict(logs, pooled=pooled), row["ab"], gate)
+                row["transfer"] = guard
+                row["loss"] = guard["loss"]
+                row["uncertain"] = not guard["loss"] and not guard["cleared"]
             row["half_ratios"] = [
                 math.exp(fmean(a)) for a in (pooled[: len(pooled) // 2], pooled[len(pooled) // 2 :])
             ]
@@ -136,24 +174,23 @@ def judge(plan, env, *args, **kwargs):
                     drop=median(s["drop_ms"] for s in calls),
                 )
             results.append(row)
-    primary = {
-        p["id"]
-        for p in plan["panels"]
-        if p["corpus"] in policy["primary_files"] and p["threads"] in policy["primary_threads"]
-    }
     verdict = {}
     for metric in ("api", "drop_inc"):
         core = [r for r in results if r["metric"] == metric and r["panel"] in primary]
         losses = [r["panel"] for r in results if r["metric"] == metric and r["loss"]]
-        verdict[metric] = decision(core, losses)
+        uncertain = [r["panel"] for r in results if r["metric"] == metric and r["uncertain"]]
+        warnings = [r["panel"] for r in results if r["metric"] == metric and r["nominal_loss"]]
+        verdict[metric] = decision(core, losses, uncertain, warnings)
         controls[metric] = {}
         for key in sorted({r["control_group"] for r in core}):
             group = [r for r in core if r["control_group"] == key]
-            controls[metric][key] = decision(group, [r["panel"] for r in group if r["loss"]])
+            which = [r["panel"] for r in group if r["loss"]]
+            controls[metric][key] = decision(group, which, warnings=which)
     return dict(
         scope=scope,
         progress=status,
         decisions=verdict,
+        transfer_gate=gate,
         primary_controls=controls,
         cells=results,
         adoption=False,

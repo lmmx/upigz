@@ -8,7 +8,10 @@
     "baseline": "6e1f79a0c23e72ea34e0b40fd2d18a73cfb61a96"
   },
   "batches": 24,
-  "rounds_per_batch": 12,
+  "rounds_per_batch": 6,
+  "panel_rounds": "rounds_per_batch times panel.cycles",
+  "timed_per_batch": 1476,
+  "markers_per_batch": 273,
   "warmups": 1,
   "batch_seconds": 900,
   "budget_seconds": 14400,
@@ -100,7 +103,7 @@
       "threads": 4,
       "cand": "next:4:1024",
       "ctrl": "w3_m3a_lin_composed:4:1024",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p00",
       "eff": 524288
     },
@@ -160,7 +163,7 @@
       "threads": 4,
       "cand": "next:4:1024",
       "ctrl": "w3_m3a_lin_composed:4:1024",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p05",
       "eff": 524288
     },
@@ -244,7 +247,7 @@
       "threads": 4,
       "cand": "next:4:256",
       "ctrl": "w3_m3a_lin_composed:4:256",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p12",
       "eff": 262144
     },
@@ -256,7 +259,7 @@
       "threads": 10,
       "cand": "next:10:256",
       "ctrl": "w3_m3a_lin_composed:10:256",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p13",
       "eff": 262144
     },
@@ -280,7 +283,7 @@
       "threads": 4,
       "cand": "next:4:1024",
       "ctrl": "w3_m3a_lin_composed:4:1024",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p15",
       "eff": 524288
     },
@@ -292,7 +295,7 @@
       "threads": 10,
       "cand": "next:10:1024",
       "ctrl": "w3_m3a_lin_composed:10:1024",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p16",
       "eff": 262144
     },
@@ -304,7 +307,7 @@
       "threads": 4,
       "cand": "next:4:64",
       "ctrl": "w3_m3a_lin_composed:4:64",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p17",
       "eff": 65536
     },
@@ -316,7 +319,7 @@
       "threads": 2,
       "cand": "next:2:1024",
       "ctrl": "w5_split_direct_2t:2:1024",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p18",
       "eff": 1167581
     },
@@ -328,7 +331,7 @@
       "threads": 2,
       "cand": "next:2:1024",
       "ctrl": "w3_m3a_lin_composed:2:1024",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p19",
       "eff": 1167581
     },
@@ -340,7 +343,7 @@
       "threads": 2,
       "cand": "next:2:1024",
       "ctrl": "w5_split_direct_2t:2:1024",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p20",
       "eff": 2097152
     },
@@ -352,7 +355,7 @@
       "threads": 4,
       "cand": "next:4:1024",
       "ctrl": "w3_m3a_lin_composed:4:1024",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p21",
       "eff": 524288
     },
@@ -376,7 +379,7 @@
       "threads": 4,
       "cand": "next:4:1024",
       "ctrl": "w3_m3a_lin_composed:4:1024",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p23",
       "eff": 0
     },
@@ -400,7 +403,7 @@
       "threads": 4,
       "cand": "next:4:1024",
       "ctrl": "w5_direct_1t:1:1024",
-      "cycles": 2,
+      "cycles": 1,
       "id": "p25",
       "eff": 0
     }
@@ -413,7 +416,7 @@
     "same-J",
     "ctrl-J"
   ],
-  "policy": "research-only-v5",
+  "policy": "research-only-v6",
   "progress": {
     "every_calls": 6,
     "resumable": "verified-archive-only",
@@ -453,6 +456,17 @@
     ],
     "unit": "batch",
     "controls": "separate",
+    "transfer": {
+      "layouts": [
+        "D",
+        "pooled"
+      ],
+      "one_sided_family": 0.05,
+      "comparisons": 64,
+      "upper_limit": 1.05,
+      "upper_confidence": 0.975,
+      "nominal_warnings": true
+    },
     "adoption": false
   }
 }

@@ -242,7 +242,7 @@ def main(repo):
                 views.append(
                     exercise(mod, pl, p, grid[p["id"]], x["events"], Path(work), 1 + i % 23)
                 )
-    require(sum(v["verified_samples"] for v in views) == 46656, "missing projection")
+    require(sum(v["verified_samples"] for v in views) == 35424, "missing projection")
     print(
         json.dumps(
             dict(

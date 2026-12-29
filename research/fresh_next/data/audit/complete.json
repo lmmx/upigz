@@ -99,7 +99,7 @@
     }
   },
   "protocol": {
-    "registration": "a703aa754665a9dc9cd2afe0abd098701915ee6e2a8fbf3c02395854c46b997c",
+    "registration": "d1d46e00542d6317f378be326fa547619b507497b188675f95e5e0b03c46f80c",
     "preflights": 156,
     "layout": {
       "builds": {
@@ -118,9 +118,13 @@
       }
     },
     "dispatch": false,
-    "result": "774cfe82759ec5ce5ca1930b2ae291a9e6c2a80bd3cba2eefd6273853640eaca",
+    "result": "9909aea0622dc427946df1d4ec315b03480474173a666f540c0eb0b340d031d6",
     "synthetic": true,
-    "markers": 8424
+    "markers": 6552,
+    "warmups": 3744,
+    "timed": 35424,
+    "v5_preserved": true,
+    "projected_minutes": 134.2956460254721
   },
   "original_archive": "SHA-256 and inventory only",
   "corpus": true,
@@ -128,6 +132,7 @@
   "upstream_recovery": true,
   "synthetic_checks": {
     "precision": true,
+    "guard_selection": true,
     "witness_substitution": true,
     "rehearsal": true,
     "review_suite": true,

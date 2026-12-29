@@ -1,19 +1,19 @@
 # Offline review of the fresh-next comparative protocol
 
-Reviewed 2026-12-29 against the N19, N28 and N40 receipt contracts. Disposition **HOLD
+Reviewed 2026-12-29 against the N19, N28, N40 and N48 receipt contracts. Disposition **HOLD
 for physical use**. This is an author review backed by independent schedule
 construction, known-answer tests and adversarial replay. Independent approval and permission to spend a workstation attempt
 remain outstanding.
 
 Run `python3 -I qualification/test_review.py` from research/fresh_next.
-[Current receipt test log](../data/review-n38/receipt-tests.log). Only artificial
+[Current receipt test log](../data/review-v6/receipt-tests.log). Only artificial
 exported data and the frozen plan enter this suite.
 
 | Review question | Check and disposition |
 |---|---|
 | Does the successor silently reuse an old registration or omit an awkward control? | Compare a multiset of all 22 original file/thread/control tuples plus the four PO arms. D and J are layouts, never independent clocks for uncertainty. Quarter, full, PO, W5 and W3 remain separate. Registration alterations are refused. The attempt is explicitly exploratory. |
 | Can an interrupted prefix drive selection? | No result on one, several, or even all 24 sealed units without final evidence. A stale trusted tip, missing bundle, gap, arm swap, altered hardware, invocation, pin or evidence hash is refused. An opening, partial trace or awaiting-publication trace enters recovery. |
-| Is every batch balanced on its own? | A separate integer construction from the seed checks each of 46,656 positions. It uses neither the grid producer nor the mibz2 order functions. Both halves of each panel cycle visit every position. Paired batches invert panel order. |
+| Is every batch balanced on its own? | A separate integer construction from the seed checks each of 35,424 positions. It uses neither the grid producer nor the mibz2 order functions. Every panel visits every position. Short panels reverse each rotation in paired units. Paired batches invert panel order. |
 | Can a cursor be reused for timing? | Restart goes only to a clean boundary with a matching latest witness. Tests exercise repeated or skipped markers, cursor rewinds, partial warmup, interruption, overwrites, stale predecessors and missing open markers. Stalled, held, superseded and ended receipts have distinct outcomes. |
 | Can an implausible measurement pass? | Reject changes to output, preflight, routing, effective chunks, spills, process order, counters, temperatures, frequency, durations, executable hashes, JSON uniqueness and finite numeric values. Check quiet, per-unit cap, cumulative wait and active cap. Rebuilt complete archives exceeding either background-load guard fail. |
 | Are verdicts observable only after the A/A gate? | A constant copy offset triggers bias and alternating noise triggers imprecision. Neither emits A/B results. A deliberately slower quarter control comparison stays visible even with a gain on the same input against the full control. Added drop cost independently changes the decision. |
@@ -132,7 +132,7 @@ additional challenges.
   alone cannot distinguish them. Record the input path's filename and
   compressed SHA-256, tied to the checked input set. A substitution even
   on a control with the same decoder is refused. Record both sizes and
-  digests in [preflight](../data/dry/inputs.json).
+  digests in [preflight](../data/dry-v5/inputs.json).
 * Verify every warmup, including arm rotation over the 24 batches, and
   check every timed ordinal independently. The former fixed warmup order
   could leave the same arm last in every panel.
@@ -146,7 +146,7 @@ additional challenges.
   timed calls, quiet allowance and last marker digest. A partial cursor
   exposes a lower bound on unsealed time with no permission to continue.
 
-Both [upstream recovery](../data/review-n38/upstream.json) and the
+For draft 5, both [upstream recovery](../data/review-n38/upstream.json) and the
 [whole-grid file drill](../data/review-n38/drill.jsonl) are repeated at
 this registration. The closed synthetic case charges 12,480 s, 3,744
 warmups and 46,656 timed child positions. These are test values. The
@@ -165,8 +165,8 @@ row changed those fields. These local preflights ran during profiling.
 No timing is used. A failed physical preflight would still end its attempt.
 
 [Cross-check](../data/review-n38/cross-check.json) both dry files and
-the two artificial chains they generated with
-`python3 -I qualification/bindings.py`. Both chains verify separately.
+the two artificial chains they generated at
+[the draft 5 pin](https://github.com/lmmx/upigz/commit/50c7d4e791c9fcb204207d86dd32ba6860a21401). Both chains verify separately.
 Neither accepts the other chain's trusted tip or setup. This demonstrates
 why the registration digest alone cannot identify the latest progress.
 The two synthetic fixtures reuse a test identity to exercise this check.
@@ -242,3 +242,38 @@ show a high family loss rate under the draft 5 rule. Keep the plan
 on HOLD while checking a joint protection against both false flags
 and missed regressions. No change to either the original registration
 or the draft 5 score in this review.
+
+## Draft 6 review
+
+**Current decision remains HOLD for physical use.** Draft 6 keeps
+mibz2 lifecycle schema 2. A separate policy name, plan and digest bind
+the reduced rounds and transfer decision. The [decision audit](DECISION.md)
+used a fresh simulation seed with predeclared criteria. The 24 units keep
+all 26 panels. Thirteen transfer panels have one six-round cycle.
+The next paired unit reverses the arm order for every rotation of
+those panels. Every batch balances each arm and position.
+
+* The [two dry passes](../data/review-v6/cross-check.json) are both
+  156/156. Their builds match N38. One original PO control at p04/D
+  has 153 versus 151 chunks. No selected arm changed its route.
+  Both synthetic chains verify separately and reject all four witness
+  or setup substitutions. Registration equality does not imply
+  interchangeable receipt histories.
+* The [file drill](../data/review-v6/drill.jsonl) covers 6,552 durable
+  markers and 12 fresh-reader snapshots. The [unmodified upstream
+  reader](../data/review-v6/upstream.json) verifies all 35,424 timed
+  positions across 624 panel archives and restores 282 records byte
+  for byte. The simulated clocks include 12,480 seconds charged and
+  are deliberately unrelated to the W3 budget projection.
+* [All 23 groups](../data/review-v6/receipt-tests.log) pass. The new
+  checks independently enumerate the short cycles, reject the prior
+  draft's identity, compare against the df 23 one-sided Student
+  critical value 3.586057212489, check the strict 1.05 upper limit,
+  retain nominal warnings and distinguish API advancement from a
+  drop-inclusive hold. A default-only transfer loss defeats ten
+  primary gains while each primary control group remains visible.
+* This is an author review. The trusted physical adapter, actual
+  interruption tests, independent statistical and decoder review,
+  budget decision, new signed-off pins, CI, fresh dry receipt and
+  explicit workstation authorization are outstanding. Neither the
+  earlier review nor a simulated result grants that authority.

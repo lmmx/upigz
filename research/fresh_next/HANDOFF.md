@@ -163,13 +163,23 @@ memory still constrain fresh output.
 ## Decision requested at a future review
 
 **Review the new design only. Do not run, tag or enqueue this checkout.**
-The [draft 5 protocol](qualification/PROTOCOL.md), [plan](qualification/plan.json)
+The [draft 6 protocol](qualification/PROTOCOL.md), [plan](qualification/plan.json)
 and [review](qualification/REVIEW.md) describe an offline comparative
 research screen. The [manifest](qualification/review_manifest.json)
 binds its implementation and retained evidence. The plan digest is
-`a703aa754665a9dc9cd2afe0abd098701915ee6e2a8fbf3c02395854c46b997c`.
+`d1d46e00542d6317f378be326fa547619b507497b188675f95e5e0b03c46f80c`.
 Dispatch is disabled. The author review and local adversarial checks
 do not grant independent clearance.
+
+The [cost and decision review](qualification/DECISION.md) projects 134
+minutes of work before contingency, down from 173 in the retained draft
+5. A schedule with half the rounds on every transfer missed the A/A
+target. Draft 6 shortens only the 13 lower-variation transfers. Report
+all nominal loss signals. The 16 transfer panels use a one-sided family
+of 64 lower bounds for formal losses, plus an ordinary 95% upper bound
+below 1.05 on every D and pooled ratio to advance. A single uncertain
+transfer can hold the decision. The sensitivity study finds limited
+power for 2% effects. It does not estimate real decoder speed.
 
 1. Independently check this source, controls, resource gates, layout
    treatment, score rules and precision assumptions. Preserve the 22
@@ -181,16 +191,16 @@ do not grant independent clearance.
    current witness, monotonic watchdog, archive readback and immutable
    evidence commits. Test actual crash and restart at setup, mid-round,
    after archive and before final publication. The local
-   [restart drill](data/review-n38/drill.jsonl) and [pinned mibz2
-   recovery](data/review-n38/upstream.json) cover offline state only.
+   [restart drill](data/review-v6/drill.jsonl) and [pinned mibz2
+   recovery](data/review-v6/upstream.json) cover offline state only.
 3. Require a **new** owner-approved registration at the exact future
    adapter, source, plan, binaries and input pins. Require independent
    review, exact-commit CI, byte parity, a fresh dry receipt and explicit
    workstation authorization. Both local D/J passes were 156/156 with
-   2,550/11 crossings. Their six differing PO split records are retained.
+   2,550/11 crossings. One PO split changed between them. Both are retained.
    Do not repeat, replace or filter any failed physical process.
 4. Only a verified whole batch can resume. Each of 24 balanced units
-   visits all 26 panels, with 156 warmups, 1,944 timed calls and 351
+   visits all 26 panels, with 156 warmups, 1,476 timed calls and 273
    progress markers. Archive before yielding. An unresolved opening
    blocks advancement. Preserve partial evidence without comparing it.
    Reserve a full 900 seconds per next unit inside the four-hour active

@@ -40,7 +40,18 @@ def make():
     for row in src["panels"]:
         p = dict(row, cand=row["cand"].replace("pay_once_fresh", "next"))
         p.pop("batches")
-        p["cycles"] = 4 if p["corpus"] == "binary" and p["threads"] == 20 else 2
+        # One six-round cycle on transfers with W3 planning SD <= 0.07.
+        # These fixed identities are also checked against the planning sweep.
+        key = p["corpus"], p["threads"]
+        if key == ("binary", 20):
+            p["cycles"] = 4
+        elif (p["corpus"] in ("wd-64", "wd-256") and p["threads"] in (10, 20)) or key in (
+            ("mm-10x-wd", 10),
+            ("mm-lead2b-wd64", 10),
+        ):
+            p["cycles"] = 2
+        else:
+            p["cycles"] = 1
         cells.append(p)
         if (
             p["corpus"] in ("wd-64", "wd-256")
@@ -60,7 +71,10 @@ def make():
         recipe=RECIPE,
         roles=dict(candidate=SOURCE, baseline=BASE),
         batches=24,
-        rounds_per_batch=12,
+        rounds_per_batch=6,
+        panel_rounds="rounds_per_batch times panel.cycles",
+        timed_per_batch=1476,
+        markers_per_batch=273,
         warmups=1,
         batch_seconds=900,
         budget_seconds=14400,
@@ -72,7 +86,7 @@ def make():
         corpora=src["corpora"],
         panels=cells,
         arms=ARMS,
-        policy="research-only-v5",
+        policy="research-only-v6",
         progress=dict(
             every_calls=6,
             resumable="verified-archive-only",
@@ -103,8 +117,19 @@ def make():
             primary_threads=[10, 20],
             unit="batch",
             controls="separate",
+            transfer=dict(
+                layouts=["D", "pooled"],
+                one_sided_family=0.05,
+                comparisons=64,
+                upper_limit=1.05,
+                upper_confidence=0.975,
+                nominal_warnings=True,
+            ),
             adoption=False,
         ),
+    )
+    require(
+        6 * sum(p["cycles"] for p in cells) * len(ARMS) == plan["timed_per_batch"], "process count"
     )
     require(not life.validate_registration(plan), "lifecycle")
     require(
@@ -124,7 +149,7 @@ def load():
 def panel_plan(plan, p):
     """Build an upstream measurement grid for one comparison including its own control."""
     m = panels.measure_plan(plan, dict(p, batches=plan["batches"]))
-    m["rounds_per_batch"] = 6 * p["cycles"]
+    m["rounds_per_batch"] = plan["rounds_per_batch"] * p["cycles"]
     return m
 
 

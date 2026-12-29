@@ -1,0 +1,65 @@
+{
+  "synthetic": true,
+  "registration": "d1d46e00542d6317f378be326fa547619b507497b188675f95e5e0b03c46f80c",
+  "layout": {
+    "builds": {
+      "D": "d8f171aef6fc5c1102482becd1f3e7579949bd69412960f776342fba8d640918",
+      "J": "f43305486f8e8b93324dece39a91a26726a5876e9aced25c53b57c0b597ba1d0"
+    },
+    "crossings": {
+      "D": [
+        19232,
+        2550
+      ],
+      "J": [
+        19232,
+        11
+      ]
+    }
+  },
+  "exact_checks": [
+    156,
+    156
+  ],
+  "routing_changes": [
+    {
+      "panel": "p04",
+      "arm": "ctrl-D",
+      "decoder": "pay_once_fresh",
+      "chunks": [
+        153,
+        151
+      ],
+      "recoveries": [
+        0,
+        2
+      ]
+    }
+  ],
+  "valid_result_digests": [
+    "10a477c4ebb1fefacaa8a9c71833572faeda5c34cf609140ee9790f3499043a2",
+    "9909aea0622dc427946df1d4ec315b03480474173a666f540c0eb0b340d031d6"
+  ],
+  "crossed": [
+    {
+      "chain": "77879fd469f22a5767779b710be357093c2593e9e238a2c721a0e03135361e17",
+      "swapped": "witness",
+      "refusal": "stale or incomplete receipt log"
+    },
+    {
+      "chain": "77879fd469f22a5767779b710be357093c2593e9e238a2c721a0e03135361e17",
+      "swapped": "setup",
+      "refusal": "setup drift"
+    },
+    {
+      "chain": "4287f2caefaafd52cb97b9876d37dbb9a688145d7e27d48ab30af150803d1058",
+      "swapped": "witness",
+      "refusal": "stale or incomplete receipt log"
+    },
+    {
+      "chain": "4287f2caefaafd52cb97b9876d37dbb9a688145d7e27d48ab30af150803d1058",
+      "swapped": "setup",
+      "refusal": "setup drift"
+    }
+  ]
+}

@@ -7,6 +7,14 @@ The old #37 attempt remains **INVALID (MACHINERY)** and spent. The
 [research protocol](qualification/PROTOCOL.md) is on hold. No script
 here submits an experiment or edits the workstation queue.
 
+Draft 6 preserves the 22 original panels and four new PO controls.
+The [cost review](qualification/DECISION.md) explains the 24 balanced
+units, 35,424 timed positions and all 104 copy checks. The
+[restart review](qualification/REVIEW.md) identifies the limits of the
+offline evidence. Draft 5 is retained at [50c7d4e](https://github.com/lmmx/upigz/commit/50c7d4e791c9fcb204207d86dd32ba6860a21401).
+Its [receipt chain](data/receipts-v5/) and [preflight](data/dry-v5/)
+are checked against that commit.
+
 ## Verify the retained results
 
 Start here in a full Git checkout of the research branch, with Python

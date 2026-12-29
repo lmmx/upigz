@@ -34,10 +34,18 @@ test_17_impossible_marker_burst (__main__.Review.test_17_impossible_marker_burst
 Reject a late burst that cannot contain all the reported child calls. ... ok
 test_18_load_and_spend_receipts (__main__.Review.test_18_load_and_spend_receipts)
 Enforce irreversible load gates and distinguish sealed and partial spend. ... ok
+test_19_history_and_budget (__main__.Review.test_19_history_and_budget)
+Reject the draft 5 identity and verify every prospective schedule choice. ... ok
+test_20_family_and_upper_limits (__main__.Review.test_20_family_and_upper_limits)
+Match tabulated Student values and distinguish warnings, holds and loss. ... ok
+test_21_guard_end_to_end (__main__.Review.test_21_guard_end_to_end)
+Check a nominal warning alone and in combination with an uncertain guard. ... ok
+test_22_guard_loss_and_small_effect (__main__.Review.test_22_guard_loss_and_small_effect)
+A default-only loss on one transfer can halt a ten-gain result. ... ok
 test_archive_occupancy (__main__.Review.test_archive_occupancy)
 Include verified archive publication in per-unit and total occupancy. ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 17.401s
+Ran 23 tests in 17.723s
 
 OK

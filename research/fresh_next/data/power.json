@@ -3,15 +3,15 @@
   "numpy": "2.3.5",
   "seed": 2026122907,
   "batches": 24,
-  "projected_batch": 433.26161506368027,
-  "projected_active": 10398.278761528327,
-  "headroom": 4001.721238471673,
+  "projected_batch": 335.7391150636803,
+  "projected_active": 8057.738761528327,
+  "headroom": 6342.261238471673,
   "cells": [
     {
       "panel": "p00",
       "sd": 0.05,
-      "rounds": 12,
-      "seconds": 24.212500000000002
+      "rounds": 6,
+      "seconds": 13.0375
     },
     {
       "panel": "p01",
@@ -40,8 +40,8 @@
     {
       "panel": "p05",
       "sd": 0.05,
-      "rounds": 12,
-      "seconds": 15.762500000000001
+      "rounds": 6,
+      "seconds": 8.487499999999999
     },
     {
       "panel": "p06",
@@ -82,14 +82,14 @@
     {
       "panel": "p12",
       "sd": 0.05,
-      "rounds": 12,
-      "seconds": 13.243749999999999
+      "rounds": 6,
+      "seconds": 7.131249999999999
     },
     {
       "panel": "p13",
       "sd": 0.06816,
-      "rounds": 12,
-      "seconds": 12.891666666666666
+      "rounds": 6,
+      "seconds": 6.941666666666666
     },
     {
       "panel": "p14",
@@ -100,44 +100,44 @@
     {
       "panel": "p15",
       "sd": 0.05,
-      "rounds": 12,
-      "seconds": 15.4375
+      "rounds": 6,
+      "seconds": 8.3125
     },
     {
       "panel": "p16",
       "sd": 0.06816,
-      "rounds": 12,
-      "seconds": 14.462499999999999
+      "rounds": 6,
+      "seconds": 7.787499999999999
     },
     {
       "panel": "p17",
       "sd": 0.06572,
-      "rounds": 12,
-      "seconds": 12.295833333333333
+      "rounds": 6,
+      "seconds": 6.620833333333334
     },
     {
       "panel": "p18",
       "sd": 0.05,
-      "rounds": 12,
-      "seconds": 15.762500000000001
+      "rounds": 6,
+      "seconds": 8.487499999999999
     },
     {
       "panel": "p19",
       "sd": 0.05,
-      "rounds": 12,
-      "seconds": 15.762500000000001
+      "rounds": 6,
+      "seconds": 8.487499999999999
     },
     {
       "panel": "p20",
       "sd": 0.05,
-      "rounds": 12,
-      "seconds": 24.212500000000002
+      "rounds": 6,
+      "seconds": 13.0375
     },
     {
       "panel": "p21",
       "sd": 0.06,
-      "rounds": 12,
-      "seconds": 16.834999999999997
+      "rounds": 6,
+      "seconds": 9.065
     },
     {
       "panel": "p22",
@@ -148,8 +148,8 @@
     {
       "panel": "p23",
       "sd": 0.06,
-      "rounds": 12,
-      "seconds": 17.745
+      "rounds": 6,
+      "seconds": 9.555
     },
     {
       "panel": "p24",
@@ -160,8 +160,8 @@
     {
       "panel": "p25",
       "sd": 0.06,
-      "rounds": 12,
-      "seconds": 12.675
+      "rounds": 6,
+      "seconds": 6.825
     }
   ],
   "scenarios": [
@@ -170,45 +170,45 @@
       "shared_fraction": 0,
       "drift": 0,
       "runs": 4000,
-      "precise": 3987,
+      "precise": 3984,
       "bias": 183,
-      "pass_all": 3806
+      "pass_all": 3804
     },
     {
       "scale": 1,
       "shared_fraction": 0.02,
       "drift": 0,
       "runs": 4000,
-      "precise": 3814,
+      "precise": 3807,
       "bias": 183,
-      "pass_all": 3645
+      "pass_all": 3640
     },
     {
       "scale": 1,
       "shared_fraction": 0.05,
       "drift": 0,
       "runs": 4000,
-      "precise": 2761,
+      "precise": 2739,
       "bias": 183,
-      "pass_all": 2652
+      "pass_all": 2633
     },
     {
       "scale": 1.25,
       "shared_fraction": 0,
       "drift": 0,
       "runs": 4000,
-      "precise": 3214,
+      "precise": 3044,
       "bias": 183,
-      "pass_all": 3089
+      "pass_all": 2932
     },
     {
       "scale": 1,
       "shared_fraction": 0.02,
       "drift": 0.01,
       "runs": 4000,
-      "precise": 2141,
-      "bias": 3702,
-      "pass_all": 169
+      "precise": 1956,
+      "bias": 2777,
+      "pass_all": 666
     }
   ]
 }

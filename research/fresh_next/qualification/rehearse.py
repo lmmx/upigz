@@ -36,7 +36,7 @@ def trace(pl, st, i, previous, *, interrupted=None):
     return out
 
 
-def example():
+def example(preflight=None):
     """Assemble artificial costs and a self-consistent receipt chain."""
     pl = load()
     env = dict(
@@ -59,7 +59,8 @@ def example():
         files={c["file"]: c["gz_sha256"] for c in pl["corpora"].values()},
     )
     exact = []
-    for line in (HERE.parent / "data/dry/exactness.jsonl").read_text().splitlines():
+    directory = preflight or (HERE.parent / "data/dry")
+    for line in (directory / "exactness.jsonl").read_text().splitlines():
         # Copy only verified descriptors, output identifiers and routing.
         row = json.loads(line)
         row.update(
@@ -142,10 +143,10 @@ def prefix(events, n):
     }
 
 
-def main(out):
+def main(out, preflight=None):
     """Export the synthetic archive, witness and expected observations."""
     out.mkdir()
-    p, m, e, ev, bs, now = example()
+    p, m, e, ev, bs, now = example(preflight)
     st = ev["started"]
     for k, v in ev.items():
         publish(out / (k + ".json"), v)
@@ -192,4 +193,4 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(*map(Path, sys.argv[1:]))

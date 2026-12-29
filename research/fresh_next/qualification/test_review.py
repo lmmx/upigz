@@ -12,7 +12,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from grid import ARMS, digest, check_row, old, load, life
-from judge import judge
+from judge import judge, transfer, interval
 from ledger import start, check_setup, checked_receipt, verify_batch, witness, final_record
 from progress import Cursor, verify_trace, publish
 from readback import parse
@@ -116,7 +116,28 @@ class Review(unittest.TestCase):
                 p = self.owner[pid]
                 t = p["threads"]
                 file = self.plan["corpora"][p["corpus"]]["file"]
-                n = 24 if (p["corpus"], t) == ("binary", 20) else 12
+                # Independent lookup from the N47 schedule table.
+                n = (
+                    24
+                    if pid == "p14"
+                    else 12
+                    if pid
+                    in {
+                        "p01",
+                        "p02",
+                        "p03",
+                        "p04",
+                        "p06",
+                        "p07",
+                        "p08",
+                        "p09",
+                        "p10",
+                        "p11",
+                        "p22",
+                        "p24",
+                    }
+                    else 6
+                )
                 counts = Counter()
                 for r in range(i * n, (i + 1) * n):
                     for pos in range(6):
@@ -124,7 +145,7 @@ class Review(unittest.TestCase):
                         cells.append((pid, r, file, t, arm, pos))
                         counts[arm, pos] += 1
                 self.assertEqual(counts, Counter({(a, j): n // 6 for a in ARMS for j in range(6)}))
-            self.assertEqual(len(cells), 1944)
+            self.assertEqual(len(cells), 1476)
             self.assertEqual(
                 cells,
                 [
@@ -132,8 +153,8 @@ class Review(unittest.TestCase):
                     for s in b["samples"]
                 ],
             )
-            self.assertEqual(len(b["progress"]), 351)
-            self.assertEqual(b["progress"][-1]["completed"], 1944)
+            self.assertEqual(len(b["progress"]), 273)
+            self.assertEqual(b["progress"][-1]["completed"], 1476)
             self.assertEqual(len(b["warmup"]), 156)
 
     def test_03_preflight(self):
@@ -604,7 +625,7 @@ class Review(unittest.TestCase):
                 r["phase"],
                 r["warmed"],
                 r["completed"],
-                stamp(450) if r["sequence"] >= 348 else r["at"],
+                stamp(450) if r["sequence"] >= 270 else r["at"],
             )
             for r in b["progress"]
         ]
@@ -641,7 +662,7 @@ class Review(unittest.TestCase):
                 break
             prior.append(check()[0])
             self.assertEqual(prior[-1]["completed_warmups"], 156 * (i + 1))
-            self.assertEqual(prior[-1]["markers"], 351)
+            self.assertEqual(prior[-1]["markers"], 273)
             self.assertEqual(prior[-1]["last_marker"], digest(cur["progress"][-1]))
         tr = read("interrupted-example.json")
         status = self.run_read(prefix(self.ev, 1), self.bs[:1], flight=tr)["progress"]
@@ -650,6 +671,115 @@ class Review(unittest.TestCase):
         self.assertEqual(status["unsealed_elapsed_lower_bound"], tr[-1]["elapsed_seconds"])
         self.assertEqual(status["latest_receipt"], digest(self.ev["batch-0000"]))
         self.assertIsNone(status["next_batch"])
+
+    def test_19_history_and_budget(self):
+        """Reject the draft 5 identity and verify every prospective schedule choice."""
+        prior = read("../decision/plan-v5.json")
+        self.reject(start, prior, stamp(0), "f" * 40)
+        self.assertNotEqual(life.registration_digest(prior), self.st["registration"])
+        self.reject(self.run_read, {"started": read("../receipts-v5/started.json")}, [])
+        sweep = read("../decision/guards.json")
+        passing = [r for r in sweep["variants"] if r["passes"]]
+        chosen = min(passing, key=lambda r: r["projected_minutes"])
+        self.assertEqual(sweep["selected"], chosen["name"])
+        self.assertEqual([6 * p["cycles"] for p in self.plan["panels"]], chosen["rounds"])
+        self.assertEqual(self.plan["timed_per_batch"], 1476)
+        self.assertEqual(self.plan["markers_per_batch"], 273)
+        self.assertEqual(self.ev["batch-0023"]["completed_processes"], 35424)
+        self.assertEqual(sum(len(b["progress"]) for b in self.bs), 6552)
+        # Each short panel rotates all positions in each batch. Its paired
+        # batch supplies the reverse order for the same six rotations.
+        for i in range(0, 24, 2):
+            for pid, p in self.owner.items():
+                if p["cycles"] != 1:
+                    continue
+                cells = [
+                    [a["arm"] for a in self.bs[j]["samples"] if a["panel"] == pid]
+                    for j in (i, i + 1)
+                ]
+                for k in range(0, 36, 6):
+                    self.assertEqual(cells[0][k : k + 6], cells[1][k : k + 6][::-1])
+
+    def test_20_family_and_upper_limits(self):
+        """Match tabulated Student values and distinguish warnings, holds and loss."""
+        # t(23) at one-sided tail area .05/64. Independent reference
+        # scipy.stats.t.isf(.05/64, 23), SciPy 1.17.0.
+        critical = 3.5860572124892287
+        gate = self.plan["decision"]["transfer"]
+        self.assertEqual(
+            gate,
+            dict(
+                layouts=["D", "pooled"],
+                one_sided_family=0.05,
+                comparisons=64,
+                upper_limit=1.05,
+                upper_confidence=0.975,
+                nominal_warnings=True,
+            ),
+        )
+        for mu, se, expected in (
+            (0.015, 0.006, (False, True)),
+            (0.03, 0.012, (False, False)),
+            (0.02, 0.005, (True, True)),
+        ):
+            a = [mu + sign * math.sqrt(23) * se for sign in (1, -1)] * 12
+            logs = {"D": a, "pooled": [-0.05] * 24}
+            ordinary = {name: interval(row) for name, row in logs.items()}
+            t = transfer(logs, ordinary, gate)
+            self.assertEqual((t["loss"], t["cleared"]), expected)
+            self.assertGreater(ordinary["D"][1], 1)
+            self.assertAlmostEqual(t["lower"]["D"], math.exp(mu - critical * se), places=10)
+            self.assertAlmostEqual(t["upper"]["D"], math.exp(mu + 2.068657610419 * se), places=10)
+        # Strict upper limit, including a pooled-only concern.
+        zero = {name: [0.0] * 24 for name in gate["layouts"]}
+        for x in gate["layouts"]:
+            r = {name: [1.0, 1.0, 1.05 if x == name else 1.0] for name in gate["layouts"]}
+            self.assertFalse(transfer(zero, r, gate)["cleared"])
+
+    def test_21_guard_end_to_end(self):
+        """Check a nominal warning alone and in combination with an uncertain guard."""
+
+        def change(r, i):
+            if r["panel"] != "p16" or r["arm"] not in ("same-D", "cand-D"):
+                return r
+            # Mean .015 and standard error .006 on API give a nominal
+            # warning. The larger drop duration puts the life upper bound
+            # above 1.05 without crossing the family loss threshold.
+            d = (1 if i % 2 else -1) * math.sqrt(23)
+            api = 10 * math.exp(0.015 + 0.006 * d)
+            life = 10.3 * math.exp(0.03 + 0.012 * d)
+            self.assertGreater(life, api)
+            return dict(r, api_ms=[api], drop_ms=life - api)
+
+        report = self.modified(change)
+        api, life = report["decisions"].values()
+        for choice in (api, life):
+            self.assertEqual(choice["nominal_losses"], ["p16"])
+            self.assertEqual(choice["losses"], [])
+        self.assertEqual(api["decision"], "ADVANCE")
+        self.assertEqual(life["decision"], "HOLD")
+        self.assertEqual(life["uncertain"], ["p16"])
+        self.assertEqual(len([r for r in report["cells"] if "transfer" in r]), 32)
+        for cell in report["cells"]:
+            if "transfer" in cell:
+                self.assertEqual(set(cell["transfer"]["lower"]), {"D", "pooled"})
+                self.assertEqual(set(cell["transfer"]["upper"]), {"D", "pooled"})
+
+    def test_22_guard_loss_and_small_effect(self):
+        """A default-only loss on one transfer can halt a ten-gain result."""
+
+        def change(r, i):
+            if r["panel"] == "p14" and r["arm"] in ("same-D", "cand-D"):
+                return dict(r, api_ms=[10.5])
+            return r
+
+        report = self.modified(change)
+        for choice in report["decisions"].values():
+            self.assertEqual(choice["decision"], "LOSS")
+            self.assertEqual(choice["losses"], ["p14"])
+            self.assertEqual(len(choice["gains"]), 10)
+        for family in report["primary_controls"].values():
+            self.assertTrue(all(out["decision"] == "ADVANCE" for out in family.values()))
 
 
 if __name__ == "__main__":

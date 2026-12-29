@@ -18,12 +18,12 @@ from bindings import dry
 
 LAB = HERE.parent
 DATA = LAB / "data"
-REVIEW = DATA / "review-n38"
+REVIEW = DATA / "review-v6"
 PACKAGE = "research/fresh_next"
 N23 = "579898aefe6eb04764160df9ba8efa4b79487b4e"
 N26 = "a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb"
 N33 = "51c7bb89292168890e7c543331db86d93356970a"
-REG = "a703aa754665a9dc9cd2afe0abd098701915ee6e2a8fbf3c02395854c46b997c"
+REG = "d1d46e00542d6317f378be326fa547619b507497b188675f95e5e0b03c46f80c"
 
 
 def sha(b):
@@ -215,6 +215,36 @@ def protocol(plan, pins):
         and plan["roles"] == dict(candidate=SOURCE, baseline=BASE),
         "draft identity",
     )
+    previous = "50c7d4e791c9fcb204207d86dd32ba6860a21401"
+    for before, after in (
+        ("data/receipts", "data/receipts-v5"),
+        ("data/dry", "data/dry-v5"),
+        ("qualification/plan.json", "data/decision/plan-v5.json"),
+        ("qualification/PROTOCOL.md", "data/decision/protocol-v5.md"),
+        ("data/power.json", "data/decision/power-v5.json"),
+    ):
+        names = (
+            run("git", "ls-tree", "--name-only", "-r", previous, "--", before).decode().splitlines()
+        )
+        require(names, "missing historical draft")
+        for name in names:
+            same(
+                LAB / name.replace(before, after, 1),
+                run("git", "show", previous + ":" + PACKAGE + "/" + name),
+            )
+    selection = parse((DATA / "decision/guards.json").read_bytes())
+    chosen = min(
+        (x for x in selection["variants"] if x["passes"]), key=lambda x: x["projected_minutes"]
+    )
+    power = parse((DATA / "power.json").read_bytes())
+    require(
+        chosen["name"] == selection["selected"] == "through_070"
+        and chosen["rounds"]
+        == [p["cycles"] * 6 for p in plan["panels"]]
+        == [r["rounds"] for r in power["cells"]]
+        and abs(chosen["projected_minutes"] * 60 - power["projected_active"]) < 1e-7,
+        "planning projection",
+    )
     layout, rows = dry(plan, DATA / "dry")
     require(layout["builds"]["D"] == pins["target/release/qual"], "layout build")
     original = parse(
@@ -233,14 +263,18 @@ def protocol(plan, pins):
     require(
         len(drill) == 12
         and all("verified_result" not in r for r in drill[:-1])
-        and drill[-1]["verified_result"] == fixture["result_sha256"],
+        and drill[-1]["verified_result"] == fixture["result_sha256"]
+        and drill[-1]["markers"] == 6552
+        and drill[-1]["completed_processes"] == 35424
+        and drill[-1]["completed_warmups"] == 3744,
         "final visibility",
     )
     views = parse((REVIEW / "upstream.json").read_bytes())
     require(views["aggregate_registration"] == REG and len(views["views"]) == 26, "upstream")
     require(
         sum(v["recovered"] for v in views["views"]) == 282
-        and all(v["byte_identical"] for v in views["views"]),
+        and all(v["byte_identical"] for v in views["views"])
+        and sum(v["verified_samples"] for v in views["views"]) == 35424,
         "restart",
     )
     return dict(
@@ -251,6 +285,10 @@ def protocol(plan, pins):
         result=fixture["result_sha256"],
         synthetic=True,
         markers=drill[-1]["markers"],
+        warmups=drill[-1]["completed_warmups"],
+        timed=drill[-1]["completed_processes"],
+        v5_preserved=True,
+        projected_minutes=chosen["projected_minutes"],
     )
 
 
@@ -280,7 +318,12 @@ def deep():
     same(REVIEW / "drill.jsonl", py("-I", "qualification/drill.py"))
     py("-I", "qualification/test_review.py")
     return dict(
-        precision=True, witness_substitution=True, rehearsal=True, review_suite=True, drill=True
+        precision=True,
+        guard_selection=True,
+        witness_substitution=True,
+        rehearsal=True,
+        review_suite=True,
+        drill=True,
     )
 
 

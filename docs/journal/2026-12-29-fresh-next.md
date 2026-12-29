@@ -643,3 +643,32 @@ between nominal warnings, familywise losses and uncertain upper bounds
 must be explicit. All primary conditions remain unchanged. No timing
 evidence. Preserve draft 5 and implement the selected alternative
 under a new, disabled registration identity.
+
+### N48 — reviewed draft 6 and fresh receipt chain
+
+[Plan](../../research/fresh_next/qualification/plan.json) and
+[protocol](../../research/fresh_next/qualification/PROTOCOL.md)
+select the N47 schedule. Independent review and authority to spend a
+workstation attempt remain outstanding. The registration digest is
+`d1d46e00542d6317f378be326fa547619b507497b188675f95e5e0b03c46f80c`.
+The upstream lifecycle refused a local schema 3 projection before
+fixture creation. Keep its schema 2 unchanged and version the research
+policy separately. All earlier plans and fixtures remain at their own
+revisions. The offline audit also checks the draft 5 copies against
+50c7d4e. The original #37 remains spent and INVALID.
+
+The same selected binaries pass two new 156-call local D/J grids.
+One PO control's chunk count moved. Both artificial chains verify
+and all swapped witnesses and setups fail. [Results](../../research/fresh_next/data/review-v6/)
+include 23 passing review groups, all 35,424 positions checked
+independently, 6,552 durable markers, 12 interruption snapshots
+and 282 byte-identical upstream restorations across 26 views. The
+complete synthetic result digest starts 9909aea0622d. The full
+offline audit passes.
+
+The 4,000-trial independent-family simulation predicts 91.0% A/A
+passage at 2% shared variance. At 5% the rate falls to 65.8%. A
+persistent 1% log shift still passes 16.7% of trials versus 4.2%
+under draft 5. Reduced cost comes with this limitation. All nominal
+transfer warnings remain in the output, including on ADVANCE.
+These calculations concern an offline design only.

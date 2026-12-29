@@ -1,0 +1,136 @@
+{
+  "original": {
+    "commit": "6e1f79a0c23e72ea34e0b40fd2d18a73cfb61a96",
+    "frozen": {
+      "status": "frozen",
+      "pay_once": "b7ca5b2dd9ae991cfecef4e1ca64de26c76149f5",
+      "w5": "2489e911ca014cb21ed9cf23f42ccc74ce19f220",
+      "w3": "8214dcd680ab678a146ca40c05cb01e6cdfd2cc3",
+      "cargo": "1854a3f087a94d3d653b4b6e5c832e899b262079",
+      "toolchain": "2531363066597da03db142233145f41d1ce1d143",
+      "machinery": "ced1a73a6e7c7c71db8fe171d670ab0793c4e10daf38cc8d6314ca3f6e574bf6"
+    },
+    "manifest_files": 9,
+    "disposition": "INVALID (MACHINERY)"
+  },
+  "screen": {
+    "selected": "dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25",
+    "binaries": {
+      "target/release/fresh_next": "b3fe7d13a6bfe5e2f925302c6b56d39db641d882941e5b05df346f217b33d605",
+      "target/release/cuts": "2642949df2eb089445c36a899b9677c6ef79a36585545f6b6a366aff52589266",
+      "target/release/qual": "d8f171aef6fc5c1102482becd1f3e7579949bd69412960f776342fba8d640918"
+    },
+    "paired_screens": 10,
+    "matched_screens": 6,
+    "overlaps": {
+      "streams": 64,
+      "pairs_per_thread_count": 8388608,
+      "threads": [
+        10,
+        20
+      ],
+      "generated_bytes": 1113137151,
+      "match_bytes": 1094713344,
+      "verified_cuts": 1615,
+      "calls": 128,
+      "direct_limit": 131072,
+      "largest_direct": 81920,
+      "min_chunks": 2,
+      "max_chunks": 12,
+      "spills": 0,
+      "false_starts": 2694
+    },
+    "generated": {
+      "valid_streams": 1024,
+      "members": 3968,
+      "valid_calls": 2304,
+      "damaged_calls": 512,
+      "plaintext_bytes": 298845429
+    }
+  },
+  "patches": {
+    "packed": {
+      "base": "579898aefe6eb04764160df9ba8efa4b79487b4e",
+      "files": {
+        "research/fresh_next/src/bin/cuts.rs": "9ebe19787c704245705d4498cdb8627ecacc5efc37553641625bd271fe9c81b6",
+        "research/fresh_next/src/pay_once.rs": "6346b4201fc456417fc54fff1a95e57d3ee0c09fc457c0533a4cae013fdb3a4b",
+        "research/fresh_next/src/pay_once_kernels.rs": "1ad2b72947731abeed0fe9a25e512604d22645accc56ec57a604f37a9dcd5cd8"
+      }
+    },
+    "compact": {
+      "base": "a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb",
+      "files": {
+        "research/fresh_next/src/pay_once_kernels.rs": "664edb348c012eeaf2c243e027a8bfb3b27769fde864208e66a04b3b7b71e0ce",
+        "research/fresh_next/tests/held.rs": "37d2bd8f94505d33b55179d13a270b71cfffa82487d184ac0041a97abb7a9d2f"
+      }
+    },
+    "lanes": {
+      "base": "a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb",
+      "files": {
+        "research/fresh_next/src/pay_once_kernels.rs": "f1ca03ebda79063b112016be3fd963c27a1d7e9a34bdb3b87b8951f385beff5b"
+      },
+      "matches": "51c7bb89292168890e7c543331db86d93356970a"
+    },
+    "guard": {
+      "base": "a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb",
+      "files": {
+        "research/fresh_next/src/pay_once_kernels.rs": "cee701c266f18fa65cb362fc36c95cddccd5bc8cb1426a95b1c352c8ca6025c5",
+        "research/fresh_next/tests/held.rs": "37d2bd8f94505d33b55179d13a270b71cfffa82487d184ac0041a97abb7a9d2f"
+      }
+    },
+    "replay": {
+      "base": "a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb",
+      "files": {
+        "research/fresh_next/src/pay_once_kernels.rs": "75f598f259dc3b004fdbf712447dfa3b46076a1e982dacd9a3481728d6c0d929"
+      }
+    },
+    "interior": {
+      "base": "a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb",
+      "files": {
+        "research/fresh_next/src/pay_once_kernels.rs": "840c1cffbd4a7e98ec5a0eeca41f5c59898abb32b8ec2b0b99d52084117d6349"
+      }
+    },
+    "seed": {
+      "base": "a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb",
+      "files": {
+        "research/fresh_next/src/pay_once_kernels.rs": "37d487d6781e83a28b35b07e8938cb79ef3e16b82a2f7dcc8325bd53582cc69b"
+      },
+      "matches": "dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25"
+    }
+  },
+  "protocol": {
+    "registration": "a703aa754665a9dc9cd2afe0abd098701915ee6e2a8fbf3c02395854c46b997c",
+    "preflights": 156,
+    "layout": {
+      "builds": {
+        "D": "d8f171aef6fc5c1102482becd1f3e7579949bd69412960f776342fba8d640918",
+        "J": "f43305486f8e8b93324dece39a91a26726a5876e9aced25c53b57c0b597ba1d0"
+      },
+      "crossings": {
+        "D": [
+          19232,
+          2550
+        ],
+        "J": [
+          19232,
+          11
+        ]
+      }
+    },
+    "dispatch": false,
+    "result": "774cfe82759ec5ce5ca1930b2ae291a9e6c2a80bd3cba2eefd6273853640eaca",
+    "synthetic": true,
+    "markers": 8424
+  },
+  "original_archive": "SHA-256 and inventory only",
+  "corpus": true,
+  "built": true,
+  "upstream_recovery": true,
+  "synthetic_checks": {
+    "precision": true,
+    "witness_substitution": true,
+    "rehearsal": true,
+    "review_suite": true,
+    "drill": true
+  }
+}

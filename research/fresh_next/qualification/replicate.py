@@ -83,11 +83,11 @@ def compare(d):
         }
         if diff:
             changes.append(dict(corpus=k[0], arm=k[1], changed=diff))
-    dry_a = dry(p, DATA / "dry")
+    dry_a = dry(p, DATA / "dry-v5")
     dry_b = dry(p, d / "dry")
     require(dry_b[0]["builds"]["D"] == b["qual"], "D pin")
     require(
-        (d / "dry/inputs.json").read_bytes() == (DATA / "dry/inputs.json").read_bytes(),
+        (d / "dry/inputs.json").read_bytes() == (DATA / "dry-v5/inputs.json").read_bytes(),
         "preflight pins",
     )
     dry_changes = []

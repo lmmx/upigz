@@ -11,7 +11,7 @@ from judge import judge
 from readback import parse
 
 DATA = HERE.parent / "data"
-REVIEW = DATA / "review-n38"
+REVIEW = DATA / "review-v6"
 
 
 def dry(plan, directory):
