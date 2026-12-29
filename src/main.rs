@@ -153,6 +153,7 @@ impl Zrs {
     }
 }
 
+#[cfg(feature = "isal")]
 extern "C" {
     fn isal_shim_new() -> *mut core::ffi::c_void;
     fn isal_shim_raw(
@@ -163,7 +164,9 @@ extern "C" {
         out_len: u32,
     ) -> i64;
 }
+#[cfg(feature = "isal")]
 struct Isal(*mut core::ffi::c_void);
+#[cfg(feature = "isal")]
 impl Isal {
     fn decode(&mut self, inp: &[u8], out: &mut [u8]) -> usize {
         let n = unsafe {
@@ -183,12 +186,17 @@ impl Isal {
 // ---- arms ------------------------------------------------------------------------------
 
 enum Arm {
-    Ours { k: usize, b: usize, rolled: bool },
+    Ours {
+        k: usize,
+        b: usize,
+        rolled: bool,
+    },
     Fast(fast::Decoder),
     FastBase(fast_base::Decoder),
     Libdeflate(libdeflater::Decompressor),
     LibdeflateThreads(usize),
     ZlibNg(Zng),
+    #[cfg(feature = "isal")]
     Isal(Isal),
     ZlibRs(Zrs),
     Miniz(Box<miniz_oxide::inflate::core::DecompressorOxide>),
@@ -213,7 +221,12 @@ fn arm(name: &str) -> Arm {
         "fast-base" => Arm::FastBase(fast_base::Decoder::default()),
         "libdeflate" => Arm::Libdeflate(libdeflater::Decompressor::new()),
         "zlib-ng" => Arm::ZlibNg(Zng::new()),
+        #[cfg(feature = "isal")]
         "isal" => Arm::Isal(Isal(unsafe { isal_shim_new() })),
+        #[cfg(not(feature = "isal"))]
+        "isal" => panic!(
+            "arm `isal` requires `--features isal` (libisal-dev); use the `igzip` CLI arm instead"
+        ),
         "zlib-rs" => Arm::ZlibRs(Zrs::new()),
         "miniz" => Arm::Miniz(Box::default()),
         _ => panic!("unknown arm {name}"),
@@ -294,6 +307,7 @@ fn run(a: &mut Arm, inp: &[u8], ms: &[Member], outs: &mut [Vec<u8>]) {
                 assert_eq!(z.decode(&inp[m.body..m.end - 8], &mut o[..m.raw]), m.raw);
             }
         }
+        #[cfg(feature = "isal")]
         Arm::Isal(z) => {
             for (m, o) in ms.iter().zip(outs) {
                 assert_eq!(z.decode(&inp[m.body..m.end - 8], &mut o[..m.raw]), m.raw);

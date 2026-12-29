@@ -1,0 +1,7 @@
+# The i9 qualification screen's freeze (docs/journal/2026-12-26-i9-qual-screen-registration.md):
+# candidate: the reviewed commit whose source and harness HEAD must match, src/main.rs apart;
+# main.rs: SHA-256 of that commit's src/main.rs after cargo fmt, its only change;
+# recipe: SHA-256 of .just/i9-qual.just, bench/i9_qual_verdict.py, bench/qual_corpus.py and the registration, in that order, as reviewed.
+candidate ce34024c93dd55e741837eebf7268f596785c3df
+main.rs 2d41b33f851c62b87e560889fdb99075d9a1323d87041e4af077eefe6f762bfc
+recipe c06a0dc7bfda308b178bc9228d6c2e7499701694d917db3c168faa1ddec58851

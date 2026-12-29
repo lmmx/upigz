@@ -1,0 +1,93 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index f1b6b8d..d2a49c0 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -12,12 +12,14 @@ libz-rs-sys = "0"
+ miniz_oxide = "0"
+ 
+ [build-dependencies]
+ cc = "1"
+ 
+ [features]
+ # Counts symbols, matches and copy shapes (one thread, step() instrumented); never timed
+ census = []
+ # Research only: the fast loop's accesses unchecked (safety argument in src/fast.rs)
+ unchecked = []
++# Optional ISA-L C shim (off by default so builds never require system libisal-dev)
++isal = []
+ 
+ [profile.release]
+ codegen-units = 1
+diff --git a/build.rs b/build.rs
+index 0000000..1111111 100644
+--- a/build.rs
++++ b/build.rs
+@@ -1,8 +1,11 @@
+ fn main() {
+-    cc::Build::new()
+-        .file("csrc/isal_shim.c")
+-        .opt_level(3)
+-        .compile("isal_shim");
+-    println!("cargo:rustc-link-lib=isal");
+-    println!("cargo:rerun-if-changed=csrc/isal_shim.c");
++    #[cfg(feature = "isal")]
++    {
++        cc::Build::new()
++            .file("csrc/isal_shim.c")
++            .opt_level(3)
++            .compile("isal_shim");
++        println!("cargo:rustc-link-lib=isal");
++        println!("cargo:rerun-if-changed=csrc/isal_shim.c");
++    }
+ }
+diff --git a/src/main.rs b/src/main.rs
+index 2222222..3333333 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -153,6 +153,7 @@ impl Zrs {
+     }
+ }
+ 
++#[cfg(feature = "isal")]
+ extern "C" {
+     fn isal_shim_new() -> *mut core::ffi::c_void;
+     fn isal_shim_raw(
+@@ -163,7 +164,9 @@ extern "C" {
+         out_len: u32,
+     ) -> i64;
+ }
++#[cfg(feature = "isal")]
+ struct Isal(*mut core::ffi::c_void);
++#[cfg(feature = "isal")]
+ impl Isal {
+     fn decode(&mut self, inp: &[u8], out: &mut [u8]) -> usize {
+         let n = unsafe {
+@@ -189,6 +192,7 @@ enum Arm {
+     Libdeflate(libdeflater::Decompressor),
+     LibdeflateThreads(usize),
+     ZlibNg(Zng),
++    #[cfg(feature = "isal")]
+     Isal(Isal),
+     ZlibRs(Zrs),
+     Miniz(Box<miniz_oxide::inflate::core::DecompressorOxide>),
+@@ -213,7 +217,12 @@ fn arm(name: &str) -> Arm {
+         "fast-base" => Arm::FastBase(fast_base::Decoder::default()),
+         "libdeflate" => Arm::Libdeflate(libdeflater::Decompressor::new()),
+         "zlib-ng" => Arm::ZlibNg(Zng::new()),
++        #[cfg(feature = "isal")]
+         "isal" => Arm::Isal(Isal(unsafe { isal_shim_new() })),
++        #[cfg(not(feature = "isal"))]
++        "isal" => panic!(
++            "arm `isal` requires `--features isal` (libisal-dev); use the `igzip` CLI arm instead"
++        ),
+         "zlib-rs" => Arm::ZlibRs(Zrs::new()),
+         "miniz" => Arm::Miniz(Box::default()),
+         _ => panic!("unknown arm {name}"),
+@@ -294,6 +303,7 @@ fn run(a: &mut Arm, inp: &[u8], ms: &[Member], outs: &mut [Vec<u8>]) {
+                 assert_eq!(z.decode(&inp[m.body..m.end - 8], &mut o[..m.raw]), m.raw);
+             }
+         }
++        #[cfg(feature = "isal")]
+         Arm::Isal(z) => {
+             for (m, o) in ms.iter().zip(outs) {
+                 assert_eq!(z.decode(&inp[m.body..m.end - 8], &mut o[..m.raw]), m.raw);
