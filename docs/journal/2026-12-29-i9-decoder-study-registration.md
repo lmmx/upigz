@@ -44,3 +44,15 @@ them in 7 of its intervals over 105 minutes, and W6's in 19 over 329 minutes. Th
 minutes, had none. At those runs' rate, half an hour would more likely than not include one, which would end the attempt
 without a score. This study may load the machine less, because it hashes every output on one thread. The rule stays as
 frozen.
+
+## Second attempt (added after the first, before any data; not authorised yet)
+
+The first attempt stopped before its first decode (`2026-12-29-i9-decoder-study-result.md`): zero decodes and zero times,
+so nothing in this addition could be steered by data. A second attempt runs only if Louis approves it.
+
+- **Unchanged:** the study, its commit and freeze, the question, the decision rule, every gate and the caps.
+- **Changed, in the recipe only:** it picks a `python3` that has every function the study uses, and before the attempt it
+  runs the study's own exact checks on `heldout-docs` at 1, 10 and 20 CPUs and all 324 damage probes. Their times are
+  neither printed nor kept. A failure there is a REFUSED, with no attempt spent.
+- The two idle minutes come after those decodes. The attempt begins when the study's collection starts, and a failure
+  from then on spends it.
