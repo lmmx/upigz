@@ -297,6 +297,7 @@ def main():
         help="require byte identity with this checkout's retained binary hashes",
     )
     args = ap.parse_args()
+    run(sys.executable, "-I", "qualification/seal.py")
     pl = load()
     out = dict(original=original(), screen=screen(), patches=patches())
     out["protocol"] = protocol(pl, out["screen"]["binaries"])

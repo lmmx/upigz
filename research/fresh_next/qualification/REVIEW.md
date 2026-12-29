@@ -171,3 +171,25 @@ Neither accepts the other chain's trusted tip or setup. This demonstrates
 why the registration digest alone cannot identify the latest progress.
 The two synthetic fixtures reuse a test identity to exercise this check.
 Real attempt uniqueness remains the trusted writer's responsibility.
+
+## Handoff consistency check
+
+The [handoff](../HANDOFF.md) names the same decoder as the plan and
+the [retained build](../data/chosen/build.log). The [offline audit](verify.py)
+checks its source and test tree IDs, the unchanged original freeze and the
+mapping between retained measurements, binaries and the plan. The
+[review manifest](review_manifest.json) covers the tracked lab implementation,
+documentation and data, grouped by directory. Its Git commit is the
+reference for this author review. Editing the manifest along with a file
+would require a new independent review of the resulting commit.
+
+* The PO fixed-cut profiles share boundaries and token counts. Whole PO
+  profiles with differing splits are excluded. The two W3 sizes and PO
+  keep distinct rows. VM timing regressions and the heldout-docs result
+  remain visible. The nominal output-page subtraction never substitutes
+  for total faults.
+* The local no-consumer drop clock and future hashed-output drop clock
+  differ. A fresh preflight on the final layout is still required.
+* The original spent identity, synthetic status, missing independent
+  approval, disabled dispatch and outstanding physical-adapter work
+  are explicit. A successful audit does not change any of them.

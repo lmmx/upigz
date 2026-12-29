@@ -2,7 +2,7 @@
 
 **Selected for structural work only** — N38
 [`dcee5fd`](https://github.com/lmmx/upigz/commit/dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25).
-[See all 26 local comparisons](data/chosen/report.md).
+[Read the i9 handoff](HANDOFF.md) and [all 26 local comparisons](data/chosen/report.md).
 The old #37 attempt remains **INVALID (MACHINERY)** and spent. The
 [research protocol](qualification/PROTOCOL.md) is on hold. No script
 here submits an experiment or edits the workstation queue.
@@ -17,6 +17,13 @@ and recomputes the final tables, pair summaries, census, qualification
 plan and preflight checks. It never executes a measured decoder.
 
     python3 -I qualification/verify.py
+
+The audit also checks the [review manifest](qualification/review_manifest.json).
+For that check alone, run `python3 -I qualification/seal.py`. It binds
+the exact bytes of the tracked lab files, excluding the manifest itself,
+to the selected source and plan. Use the Git commit as the reference.
+It excludes untracked files, the journal and build products. This is a
+reproduction aid. A workstation would need a separately trusted pin.
 
 `--deep` also rebuilds the synthetic export, replays file interruption
 snapshots, challenges both witnesses, runs the review tests and repeats

@@ -2,6 +2,13 @@
 
 ## Current State
 
+**HOLD for physical use.** [N38 handoff](../../research/fresh_next/HANDOFF.md)
+and [all 26 panels](../../research/fresh_next/data/chosen/report.md).
+The selected dcee5fd reduces matched full-kernel instructions by about
+10% versus the rebuilt original. Native 10/20T CPU and whole lifetime
+are higher than W3 at 1 MiB on this four-CPU VM. No i9 speed verdict.
+The original #37 stays INVALID and spent. The new protocol is offline.
+
 ### N0 — baseline
 
 Resumed 0c10968 through the exact #37 head 6e1f79a. Keep the
@@ -538,3 +545,21 @@ including its ten existing dead-code warnings. The first root build
 needed CMake. A temporary 3.31.6 installation in /tmp supplied it.
 This separate check covers the project decoders. The selected
 research decoder's own evidence remains in data/chosen.
+
+### N42 — owner handoff and review manifest
+
+[The handoff](../../research/fresh_next/HANDOFF.md) records the
+structural selection, adverse results, limitations and the exact
+boundary of an independent review for the i9. Predecessor trees and
+registration, production, queue and tags are untouched. Author review
+only. No adapter clearance or physical run.
+
+The [manifest](../../research/fresh_next/qualification/review_manifest.json)
+pins 1,392 files below the lab, excluding itself. SHA-256 over the
+canonical path and file hash map is
+`ca543a4edc3b7c4b66f9d4085128d44c461c4c733b0d9d21bc76e293930b2b2b`.
+The full offline verification with binary, corpus, original archive
+identity, mibz2 and synthetic checks repeats data/audit/complete.json
+byte for byte. All 19 review groups, 64 relative documentation links,
+owned-package Rust formatting and 32 Python lint and formatting checks
+pass. The unmodified upstream lifecycle is excluded from reformatting.
