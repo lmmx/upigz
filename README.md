@@ -23,3 +23,4 @@ Use (cd NAME && sha256sum -c ../NAME.sha256) to verify. To reproduce a summary f
 - [r7](r7) at [9a104a61a77763d6d7cae96f609b344c7ec7bed0](https://github.com/lmmx/upigz/commit/9a104a61a77763d6d7cae96f609b344c7ec7bed0) [checksums](r7.sha256).
 - [r8](r8) at [de543727573689651e4162be9791fbaf0a142227](https://github.com/lmmx/upigz/commit/de543727573689651e4162be9791fbaf0a142227) [checksums](r8.sha256).
 - [r9](r9) at [9c6d4ec3d649fdc18e0a014a4c3a8142f31b526f](https://github.com/lmmx/upigz/commit/9c6d4ec3d649fdc18e0a014a4c3a8142f31b526f) [checksums](r9.sha256).
+- [r9b](r9b) at [b6ef9ff42fe2456abc32b31414916062788bc654](https://github.com/lmmx/upigz/commit/b6ef9ff42fe2456abc32b31414916062788bc654) [checksums](r9b.sha256).
