@@ -1241,6 +1241,11 @@
       el("strong", { text: `${CORPORA[corpus]} at ${tWord}: up to ${gb(Math.max(...best.ps.map((p) => p.gbps)))} GB/s` }, lead);
       lead.append(`, ${best.c.key} chunks (${refs(best.ps)}).`);
       if (first !== best) lead.append(` The earliest decoder here, ${first.c.decoder}, reached ${span(first.ps)} (${refs(first.ps)}).`);
+      if (best.c.decoder === "M3a") {
+        const fixed = here.filter((e) => e.c.decoder === "Repaired M3a")
+          .sort((a, b) => Math.max(...b.ps.map((p) => p.gbps)) - Math.max(...a.ps.map((p) => p.gbps)))[0];
+        lead.append(` M3a accepts some invalid codes${fixed ? `; Repaired M3a reached ${gb(Math.max(...fixed.ps.map((p) => p.gbps)))} (${refs(fixed.ps)})` : ""}.`);
+      }
       const rep = here.filter((e) => new Set(e.ps.map((p) => p.s.run)).size > 1)
         .sort((a, b) => new Set(b.ps.map((p) => p.s.run)).size - new Set(a.ps.map((p) => p.s.run)).size)[0];
       if (rep) repeat = ` ${rep.c.key} was timed in ${new Set(rep.ps.map((p) => p.s.run)).size} experiments and gave ${span(rep.ps)} GB/s at ${tWord}, so treat gaps that small between experiments as noise.`;
@@ -1258,24 +1263,30 @@
 
     const pins = state.oPins;
     const marks = []; // [element, config key], in both panels and the legend
-    let hover = null;
+    let hover = []; // the decoders under the pointer or focus
     const paint = () => {
       const live = [...pins].filter((k) => configs.has(k));
       for (const [node, key] of marks) {
-        const on = live.includes(key) || hover === key;
+        const on = live.includes(key) || hover.includes(key);
         node.classList.toggle("is-on", on);
-        node.classList.toggle("is-dim", !on && (live.length > 0 || hover !== null));
+        node.classList.toggle("is-dim", !on && (live.length > 0 || hover.length > 0));
         if (node.tagName === "BUTTON") node.setAttribute("aria-pressed", String(live.includes(key)));
       }
       reset.hidden = !live.length;
     };
-    const toggle = (key) => { if (!pins.delete(key)) pins.add(key); paint(); };
-    reset.addEventListener("click", () => { pins.clear(); hover = null; paint(); legend.querySelector("button")?.focus(); });
+    const toggle = (...keys) => {
+      const off = keys.every((k) => pins.has(k));
+      for (const k of keys) { if (off) pins.delete(k); else pins.add(k); }
+      paint();
+    };
+    reset.addEventListener("click", () => { pins.clear(); hover = []; paint(); legend.querySelector("button")?.focus(); });
 
+    // A verdict is its whole decision's, not this one mark's.
+    const verdictText = (p) => (p.decision ? (DECISIONS[p.decision] ? DECISIONS[p.decision] + " " : "") + "decision: " : "") + plain(p.verdict);
     const describe = (c, t) => at(c, t).map((p) => {
       let text = `#${p.s.pr}: ${gb(p.gbps)} GB/s, ${p.mean_ms.toFixed(1)} ms mean of ${p.n}`;
       if (p.ratio) text += `. ${p.ratio[0].toFixed(3)}× the time of ${p.s.against.replace(" (control)", "")} in the same trial`;
-      if (p.verdict) text += ` (${p.decision ? (DECISIONS[p.decision] || "decision") + " " : ""}${plain(p.verdict)})`;
+      if (p.verdict) text += ` (${verdictText(p)})`;
       if (p.variable) text += ". Variable";
       if (p.clock_dip) text += ". Clock dip";
       return text;
@@ -1296,6 +1307,68 @@
       panel(`By experiment, at ${tWord}`, "is-runs"),
     ];
 
+    const show = (f, pts) => {
+      hover = pts.map((p) => p.c.key);
+      paint();
+      for (const p of f.points) p.n.classList.toggle("is-near", pts.includes(p));
+      const [{ t, x, y }] = pts, threads = `${t} thread${t === 1 ? "" : "s"}`;
+      f.tip.textContent = "";
+      if (pts.length === 1) {
+        el("div", { class: "bh-tip-title", text: `${pts[0].c.key} chunks, ${threads}` }, f.tip);
+        for (const p of at(pts[0].c, t)) {
+          el("div", { class: "bh-tip-row", text: `#${p.s.pr}: ${gb(p.gbps)} GB/s${p.verdict ? " · " + verdictText(p) : ""}` }, f.tip);
+        }
+      } else {
+        el("div", { class: "bh-tip-title", text: `${pts.length} decoders meet here, ${threads}` }, f.tip);
+        for (const { c } of pts) {
+          const ps = at(c, t);
+          el("div", { class: "bh-tip-row", text: `${c.key}: ${span(ps)} GB/s (${refs(ps)})` }, f.tip);
+        }
+      }
+      f.tip.hidden = false;
+      clampTip(f.tip, f.s, f.body, f.W, x, y);
+      readout.textContent = pts.map(({ c }) => `${c.key} chunks, ${threads}. ${describe(c, t).join(". ")}`).join(". ");
+    };
+    const hide = (f) => {
+      hover = [];
+      f.tip.hidden = true;
+      for (const p of f.points) p.n.classList.remove("is-near");
+      paint();
+    };
+    // Marks lie closer together than a pointer's reach, so the chart picks the nearest one itself:
+    // a pinned decoder's first, then any. Marks too close to tell apart are named together.
+    const REACH = 16, TOUCHING = 3;
+    const nearest = (f, e) => {
+      const box = f.s.getBoundingClientRect(), k = f.W / box.width;
+      const px = (e.clientX - box.left) * k, py = (e.clientY - box.top) * k;
+      const pick = (pool) => {
+        const near = pool.map((p) => [Math.hypot(p.x - px, p.y - py), p])
+          .filter(([d]) => d <= REACH).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
+        const seen = new Set();
+        return near.filter((p) => Math.hypot(p.x - near[0].x, p.y - near[0].y) <= TOUCHING
+          && !seen.has(p.c.key) && seen.add(p.c.key));
+      };
+      const pinned = pick(f.points.filter((p) => pins.has(p.c.key)));
+      return pinned.length ? pinned : pick(f.points);
+    };
+    const aim = (f) => {
+      f.s.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
+        const pts = nearest(f, e);
+        f.s.style.cursor = pts.length ? "pointer" : "";
+        if (pts.length) show(f, pts);
+        else if (hover.length) hide(f);
+      });
+      f.s.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") hide(f); });
+      f.s.addEventListener("click", (e) => {
+        const pts = nearest(f, e);
+        if (!pts.length) return;
+        pts[0].n.focus({ preventScroll: true }); // so Escape and leaving the mark work as by keyboard
+        toggle(...pts.map((p) => p.c.key));
+        show(f, pts);
+      });
+    };
+
     const frame = (body, label, ends) => {
       const W = Math.max(260, Math.round(body.clientWidth) || 600), H = 340;
       const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "group", "aria-label": label }, body);
@@ -1310,7 +1383,9 @@
       }
       svg("text", { x: M.l, y: 12, class: "bh-unit" }, s).textContent = "GB/s decoded, up is faster";
       const tip = el("div", { class: "bh-tip", hidden: "", "aria-hidden": "true" }, body);
-      return { W, H, s, M, y, tip, body };
+      const f = { W, H, s, M, y, tip, body, points: [] };
+      aim(f);
+      return f;
     };
     const mark = (f, g, c, t, x, v, faded, focusable) => {
       const n = svg("g", {
@@ -1318,30 +1393,15 @@
         ...(faded ? { "aria-hidden": "true" } : { role: "button", tabindex: focusable ? 0 : -1, "aria-label": `${c.key}, ${t} threads. ${describe(c, t).join(". ")}` }),
       }, g);
       if (!faded) svg("circle", { cx: x, cy: f.y(v), r: 11, class: "bh-hit" }, n);
-      svg("circle", { cx: x, cy: f.y(v), r: 4, class: "bh-dot", "pointer-events": "none" }, n);
+      svg("circle", { cx: x, cy: f.y(v), r: 4, class: "bh-dot" }, n);
       if (faded) return;
-      const show = () => {
-        hover = c.key;
-        paint();
-        const rows = describe(c, t), name = `${c.key} chunks, ${t} thread${t === 1 ? "" : "s"}`;
-        f.tip.textContent = "";
-        el("div", { class: "bh-tip-title", text: name }, f.tip);
-        for (const p of at(c, t)) {
-          el("div", { class: "bh-tip-row", text: `#${p.s.pr}: ${gb(p.gbps)} GB/s${p.verdict ? " · " + (DECISIONS[p.decision] ? DECISIONS[p.decision] + " " : "") + plain(p.verdict) : ""}` }, f.tip);
-        }
-        f.tip.hidden = false;
-        clampTip(f.tip, f.s, f.body, f.W, x, f.y(v));
-        readout.textContent = `${name}. ${rows.join(". ")}`;
-      };
-      const hide = () => { hover = null; f.tip.hidden = true; paint(); };
-      n.addEventListener("pointerenter", show);
-      n.addEventListener("focus", show);
-      n.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") hide(); });
-      n.addEventListener("blur", hide);
-      n.addEventListener("click", () => { toggle(c.key); show(); });
+      const pt = { c, t, x, y: f.y(v), n };
+      f.points.push(pt);
+      n.addEventListener("focus", () => show(f, [pt]));
+      n.addEventListener("blur", () => hide(f));
       n.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") { pins.clear(); hide(); }
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(c.key); show(); }
+        if (e.key === "Escape") { pins.clear(); hide(f); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(c.key); show(f, [pt]); }
       });
     };
 
@@ -1414,8 +1474,8 @@
       if (!c.series.some(inRun)) b.disabled = true;
       marks.push([b, c.key]);
       b.addEventListener("click", () => toggle(c.key));
-      b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") { hover = c.key; paint(); } });
-      b.addEventListener("pointerleave", () => { hover = null; paint(); });
+      b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") { hover = [c.key]; paint(); } });
+      b.addEventListener("pointerleave", () => { hover = []; paint(); });
     }
     paint();
 

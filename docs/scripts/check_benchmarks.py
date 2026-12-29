@@ -5,6 +5,7 @@ desktop/tablet/mobile SVG bounds and numerical identity against generated data.
 """
 
 import argparse
+from math import hypot
 from pathlib import Path
 
 from look_pages import ROOT, serve
@@ -97,6 +98,51 @@ def select_radio(hero, group, label):
     ).click()
 
 
+def check_pointing(page, hero, layout):
+    """A real click or tap at a mark's centre names and pins that mark's decoder, not a neighbour's."""
+    keys = hero.get_by_role("group", name="Pin decoders")
+    marks_js = """p => [...p.querySelectorAll('.bh-ov-point:not([aria-hidden])')].map(n => {
+      const b = n.querySelector('.bh-dot').getBoundingClientRect();
+      return [n.dataset.config, n.dataset.threads, b.x + b.width / 2, b.y + b.height / 2];
+    })"""
+
+    def click_at(panel, i):
+        # (placed afresh each time, as the readout and Clear pins can move the chart)
+        marks = panel.evaluate(marks_js)
+        config, threads, x, y = marks[i]
+        (page.touchscreen.tap if layout == "mobile" else page.mouse.click)(x, y)
+        gap = min((hypot(x - a, y - b) for c, _, a, b in marks if c != config), default=99)
+        pinned = keys.locator("[aria-pressed=true]").evaluate_all(
+            "ns => ns.map(n => n.dataset.config)"
+        )
+        tip = panel.locator(".bh-tip:visible").inner_text()
+        return config, threads, gap, pinned, tip
+
+    def check(panel):
+        panel.evaluate("p => p.scrollIntoView({block: 'center'})")
+        separate = 0
+        for i in range(len(panel.evaluate(marks_js))):
+            config, threads, gap, pinned, tip = click_at(panel, i)
+            where = f"{config} at {threads} threads, {gap:.1f} px from its neighbour"
+            assert config in pinned and config in tip, f"{where}: pinned {pinned}, named {tip!r}"
+            if gap >= 4:
+                separate += 1
+                assert pinned == [config], f"{where}: pinned {pinned}"
+            page.keyboard.press("Escape")
+            expect(keys.locator("[aria-pressed=true]")).to_have_count(0)
+
+            # Pinned first, it is the only one a click there names, and the click unpins it.
+            keys.locator(f'[data-config="{config}"]').evaluate("n => n.click()")
+            _, _, _, pinned, tip = click_at(panel, i)
+            assert pinned == [] and tip.startswith(config + " chunks"), f"{where}, pinned: {tip!r}"
+        assert separate
+
+    check(hero.locator(".is-threads"))
+    for t in ("1", "4", "20", "10"):
+        select_radio(hero, "Threads", t)
+        check(hero.locator(".is-runs"))
+
+
 def check_overview(page, hero, iq, output, layout, theme):
     """The default view: every comparable result, on axes that selection never moves."""
     o = iq["overview"]
@@ -179,6 +225,8 @@ def check_overview(page, hero, iq, output, layout, theme):
     expect(left.locator(".bh-ov-series.is-on")).to_have_count(1)
     point.press("Escape")
     expect(hero.locator(".bh-ov-series.is-dim")).to_have_count(0)
+
+    check_pointing(page, hero, layout)
 
     for corpus in sorted({s["corpus"] for s in o["series"]} - {"wd-256", "wd-64"}):
         hero.get_by_label("Other corpora").select_option(corpus)
