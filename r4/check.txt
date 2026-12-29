@@ -1,0 +1,11 @@
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (research/m3a_repaired/target/debug/deps/upigz_m3a_repaired-0e7bf831eaefbc23)
+
+running 4 tests
+test fresh::tests::trailer_and_prefix_must_fit_the_logical_input ... ok
+test fresh::tests::speculative_finish_only_suspends_work_at_a_plausible_boundary ... ok
+test fresh::tests::continuation_is_bounded_and_counted_only_on_the_chain ... ok
+test fresh::tests::empty_searches_and_a_plausible_false_end_still_give_a_dense_prefix ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s
+
