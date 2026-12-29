@@ -14,4 +14,3 @@
 #
 # recipe                       branch                    what it measures
 bench-i9-race                master                    upigz vs rapidgzip 0.16.2 (4/8/10/20 threads) and igzip, single-member Wikidata; docs/journal/2026-11-22-i9-race-registration.md
-bench-i9-w5                  claude/project-thread-q1dl5s expect=3h  W5 direct, split and bypass against their registered controls, fresh and streaming, one attempt (#32 at 0e1bd343) after mibz2 #4161 at 87e6831d; docs/journal/2026-12-27-i9-w5-registration.md on that branch
