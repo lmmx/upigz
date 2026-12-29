@@ -121,3 +121,31 @@ the last one before starting the first replay. The lock covers the history
 update only. Test whether this hides handoff on binary and Wikidata and
 reduces memory. Reject if initial contention or per-worker allocations
 offset the gain. The exact-size output is still allocated after chaining.
+
+Price `86e2a9e`, seed 2904, 15 mirrored pairs per layout.
+1,500 new processes, 50 exact preflights. The incremental
+comparison is against R3. All figures are API ratios except the
+release column which includes output release.
+
+| cell | incremental [95%] | with release | vs fb898e1 | vs qualified | copy |
+|---|---:|---:|---:|---:|---:|
+| heldout-docs 10T | 0.974 [0.934, 1.016] | 0.975 | 0.819 | 0.826 | 0.982 |
+| heldout-docs 20T | 0.999 [0.946, 1.056] | 1.001 | 0.849 | 0.950 | 0.976 |
+| binary 20T | 0.969 [0.906, 1.036] | 0.970 | 0.948 | 0.969 | 1.010 |
+| wd-64 20T | 1.019 [0.961, 1.081] | 1.020 | 0.977 | 1.011 | 0.997 |
+| source 20T | 0.978 [0.909, 1.053] | 0.979 | 0.895 | 0.886 | 0.970 |
+
+**Set R4 aside.** Binary moved in the right direction in both layouts,
+but all incremental intervals include 1. Docs 20T was flat and the
+wd-64 estimate worsened. Relative median RSS against R3 was 0.990 on
+binary and within 1% on docs. This does not justify serializing claims
+around a whole window resolution. R5 starts again at R3.
+
+## R5. Prioritize long replays
+
+Try the original eager history pass followed by descending work order.
+Use command count plus output cache lines as a cheap proxy. Bind the
+window, output slice, original index and CRC slot before reordering.
+Only an earlier error in chain order masks a job. Expect shorter tails
+on docs where the penultimate of 14 replay jobs has the most commands.
+Drop if this adds scheduling work without a reliable improvement.
