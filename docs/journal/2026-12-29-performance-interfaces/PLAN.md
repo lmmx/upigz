@@ -59,3 +59,7 @@ Review of a032877 independently recovered the 4 and 10 optima and bounds. Relax 
 ## 7 · A real bypass changes the quarter-span conclusion
 
 Review of 79e884e confirmed the one-batch invariant when replay requires all U and a positive cut replaces the old batch. The [partial-publication search](early.py) found ten (producer, positive arm) resets among 148 possibilities, all after producers 1–3. At 1/4 it changes the best position count from 50.418% to 49.021% (3,654,395), **passes** by visits only, still 6,567,309 reads on that schedule. Neither 1/10 minimum passes. Check the constructive witness next. q2 on producer 3 leaves 163 late inputs for 4, yet all of 5 can start from early data via the selected summary of 4. This should survive actual poisoned replay before treating it as a lead.
+
+## 8 · Consume the bypass and account for backing
+
+Review of 6d1f4a1 matched all six optima via explicit four-edge prefixes and a suffix DP. It also independently checked chunk 5 with forward poison propagation. The constructed replay in tape.rs now builds both selected maps directly from tapes. 1,019 gathers all hit early literals. No raw history feeds this replay. Strengthened fresh-span checks for the full body demand set and following-body metrics, exercised four layout decoders, added actual reverse traversal controls with long gaps and short carries. [Ledger](evidence/ledger) prices the qualifying oracle's extra work. Its 59,404,958 bytes of backing tapes alone make a pointer-sized interface misleading. Preserve the example for testing, defer integration.

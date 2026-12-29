@@ -282,6 +282,15 @@ pub fn price(
         .zip(chunks)
         .map(|(c, a)| Tape::build(&raw[c.raw_start..c.raw_start + c.raw_len], &a.events))
         .collect();
+    if diag.is_some() {
+        let start = cs[5].raw_start;
+        witness(
+            &tapes[3],
+            &tapes[4],
+            &tapes[5],
+            &raw[start..start + cs[5].raw_len],
+        );
+    }
     for i in 1..cs.len() - 1 {
         let (a, b) = (&tapes[i], &tapes[i + 1]);
         let start = cs[i].raw_start;
@@ -333,12 +342,12 @@ pub fn price(
                 &fresh[fresh.len() - W..]
             };
             let mut history = vec![NIL; W];
-            let mut keys = std::collections::BTreeSet::new();
+            let key_count = layouts(&out);
             let mut refs = 0;
             for (&j, &v) in ids.iter().zip(&out) {
                 assert_eq!(v, win[j]);
                 refs += usize::from(v >= 256);
-                keys.insert(v);
+
                 history[j] = if v < 256 {
                     v
                 } else {
@@ -356,7 +365,139 @@ pub fn price(
             } else {
                 (discover, sets)
             };
-            writeln!(f,"{name},{kib},{i},{mode},{},{},{},{},{},{},{scan},{tries},{cut},{from},{},{},{},{},{},{},{},{},{refs},{}",a.n,a.cmd.len(),a.lit.len(),a.bytes(),b.bytes(),b.n,ids.len(),w.reads,w.words,w.hits,w.moves,w.merges,w.literals,w.roots,keys.len()).unwrap();
+            writeln!(f,"{name},{kib},{i},{mode},{},{},{},{},{},{},{scan},{tries},{cut},{from},{},{},{},{},{},{},{},{},{refs},{}",a.n,a.cmd.len(),a.lit.len(),a.bytes(),b.bytes(),b.n,ids.len(),w.reads,w.words,w.hits,w.moves,w.merges,w.literals,w.roots,key_count).unwrap();
+        }
+    }
+}
+
+// Exercise the four lossless field sets at full width. Each array has an
+// externally supplied length (d = request count, also known at consumption).
+fn layouts(v: &[u16]) -> usize {
+    let mut shape = vec![0u8; v.len().div_ceil(8)];
+    let (mut lits, mut refs, mut hi, mut lo) = (vec![], vec![], vec![], vec![]);
+    let mut dict = vec![NIL; W + 256];
+    let mut keys = vec![];
+    for (j, &x) in v.iter().enumerate() {
+        lo.push(x as u8);
+        hi.push((x >> 8) as u8);
+        if x >= 256 {
+            refs.push(x);
+            shape[j / 8] |= 1 << (j % 8);
+        } else {
+            lits.push(x as u8);
+        }
+        if dict[x as usize] == NIL {
+            dict[x as usize] = keys.len() as u16;
+            keys.push(x);
+        }
+    }
+    let wide = keys.len() > 256;
+    let mut codes = vec![];
+    for &x in v {
+        let b = dict[x as usize].to_le_bytes();
+        codes.push(b[0]);
+        if wide {
+            codes.push(b[1]);
+        }
+    }
+    let (mut l, mut r) = (0, 0);
+    for j in 0..v.len() {
+        let c = if wide {
+            u16::from_le_bytes([codes[2 * j], codes[2 * j + 1]])
+        } else {
+            codes[j] as u16
+        };
+        assert_eq!(keys[c as usize], v[j]);
+        assert_eq!(u16::from_le_bytes([lo[j], hi[j]]), v[j]);
+        let mark = shape[j / 8] >> (j % 8) & 1 != 0;
+        assert_eq!(mark, hi[j] != 0);
+        let s = if mark {
+            r += 1;
+            refs[r - 1]
+        } else {
+            l += 1;
+            lits[l - 1] as u16
+        };
+        assert_eq!(s, v[j]);
+    }
+    keys.len()
+}
+
+// Construct the early seed for body 5 using only tapes 3,4 and discovery
+// from 5. No bytes of the incoming history are supplied to either trace.
+fn witness(a: &Tape, b: &Tape, c: &Tape, expected: &[u8]) {
+    let (mut p, mut k) = (0, 0);
+    while 2 * p < a.n {
+        let (z, l, _) = unpack(a.cmd[k]);
+        p += z + l;
+        k += 1;
+    }
+    let (d, _, _) = b.demand();
+    let (e, _, _) = c.demand();
+    let (s, _) = trace(a, &d, k, p);
+    let (t, _) = trace(b, &e, 0, 0);
+    let mut early = vec![NIL; W];
+    let mut late = 0;
+    for (&j, v) in d.iter().zip(s) {
+        if v < 256 {
+            early[j] = v;
+        } else {
+            late += 1;
+        }
+    }
+    assert_eq!(late, 163);
+    let mut seed = vec![NIL; W];
+    let mut gathers = 0;
+    for (&j, v) in e.iter().zip(t) {
+        let x = apply(&early, v);
+        gathers += usize::from(v >= 256);
+        assert!(x < 256);
+        seed[j] = x;
+    }
+    assert_eq!((p, gathers), (3388136, 1019));
+    let actual = c.replay(0, seed, 0);
+    assert!(actual[W..]
+        .iter()
+        .copied()
+        .eq(expected.iter().map(|&x| x as u16)));
+    let (d, e, n) = (d.len(), e.len(), c.n);
+    std::fs::write("witness",format!("3 @ {p} -> 4: {late}/{d} late. 4 -> 5: {gathers} gathers, 0/{e} late. {n} bytes exact.\n")).unwrap();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn reverse_controls() {
+        // Check actual tape code on short carries, overlap through marker and
+        // literal seeds, wrap, maximal length/distance and a long stored gap.
+        let full: Vec<_> = (0..W).collect();
+        let sparse: Vec<_> = (0..W).step_by(47).collect();
+        for d in [1, 2, 3, 12, 257, W] {
+            for n in [0, 1, 128, 399] {
+                let mut events = vec![];
+                let mut len = 1;
+                for i in 0..n {
+                    if i == 27 {
+                        len += 2 * W + 9;
+                    }
+                    events.push((len, 258, d));
+                    len += 258;
+                }
+                let t = Tape::build(&vec![7; len], &events);
+                let out = t.replay(0, markers(), 0);
+                let used: std::collections::BTreeSet<_> = out[W..]
+                    .iter()
+                    .filter(|&&s| s >= 256)
+                    .map(|&s| s as usize - 256)
+                    .collect();
+                assert_eq!(t.demand().0, used.into_iter().collect::<Vec<_>>());
+                for ids in [&full, &sparse, &vec![]] {
+                    let (v, _) = trace(&t, ids, 0, 0);
+                    assert!(v.iter().copied().eq(ids.iter().map(|&j| out[t.n + j])));
+                    layouts(&v);
+                }
+            }
         }
     }
 }

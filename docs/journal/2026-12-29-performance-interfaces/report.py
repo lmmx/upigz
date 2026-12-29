@@ -1,10 +1,11 @@
 """Nearest-rank summaries. No pooling across targets or streams."""
 import csv
 import math
+import os
 from itertools import groupby
 from pathlib import Path
 
-out = Path("../../../target/demand")
+out = Path(os.environ.get("DEMAND_DATA", "evidence"))
 
 
 def rows(name):

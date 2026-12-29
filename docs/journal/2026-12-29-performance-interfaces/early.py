@@ -30,17 +30,22 @@ def solve(cost, reset, limit, metric):
                if t+cost[37]["F"]["next_n"] <= limit)
 
 
-def main():
+def problem():
     labels = dict(zip(["full", "selected", "q1", "q2", "q3", "end"], "FS123E"))
     reset = {(r["i"], labels[r["mode"]]): r["body"]
              for r in rows("release.csv") if r["late"] == 0}
-    print("first free body by preceding cut", sorted(reset.items()))
     cost = defaultdict(dict)
     for r in dict(groups(rows("cost.csv")))["wd-256", 1024]:
         cost[r["i"]][labels[r["mode"]]] = r
         cost[r["i"]]["E"] = dict(cut=r["n"], reads=0, moves=0, lit_hits=0)
     assert list(cost) == list(range(1, 38))
     total = sum(a["F"]["n"] for a in cost.values()) + cost[37]["F"]["next_n"]
+    return cost, reset, total
+
+
+def main():
+    cost, reset, total = problem()
+    print("first free body by preceding cut", sorted(reset.items()))
     for metric in ["reads", "visits"]:
         baseline = sum(work(a["F"], metric) for a in cost.values())
         for p in (2, 4, 10):

@@ -106,7 +106,7 @@ fn pull(a: &[u16], demand: &[Uses], len: usize) -> (usize, usize, usize, usize, 
 fn spans(name: &str, kib: usize, data: &[u8], raw: &[u8], cs: &[ChunkRange], chunks: &[Chunk]) {
     for i in 1..cs.len() {
         let end = (i + 16).min(cs.len());
-        let last = cs[end - 1];
+        let last = cs[end.min(cs.len() - 1)];
         // One fresh decode per start. Each intermediate block start indexes
         // exactly the seed+prefix that a shorter stop would have returned.
         let fresh = spec::Spec::default()
@@ -124,17 +124,24 @@ fn spans(name: &str, kib: usize, data: &[u8], raw: &[u8], cs: &[ChunkRange], chu
         let mut a = markers();
         let mut used = vec![false; W];
         let mut prev = W;
+        let mut checked = vec![false; W];
         for j in i..end {
             let c = cs[j];
             let len = c.raw_start + c.raw_len - start;
-            if j + 1 < end {
+            if j + 1 < cs.len() {
                 assert!(fresh.blocks.contains(&(c.end, len)));
+            }
+            for &s in &fresh.out[W + c.raw_start - start..W + len] {
+                if s >= 256 {
+                    checked[s as usize - 256] = true;
+                }
             }
             for (slot, u) in chunks[j].uses.iter().enumerate() {
                 if u.count > 0 && a[slot] >= 256 {
                     used[a[slot] as usize - 256] = true;
                 }
             }
+            assert_eq!(checked, used);
             a = compose(&a, &chunks[j].win);
             assert_eq!(&a, &fresh.out[len..len + W], "{name}/{kib}/{i}/{j}");
             let mut freq = vec![0usize; W];
@@ -175,6 +182,24 @@ fn spans(name: &str, kib: usize, data: &[u8], raw: &[u8], cs: &[ChunkRange], chu
             if let Some(b) = cs.get(j + 1) {
                 let n = b.raw_len;
                 let (d, m, r, h, p, f) = pull(&a, &chunks[j + 1].uses, n);
+                let body = &fresh.out[W + len..W + len + n];
+                let mut counts = vec![0usize; W];
+                let mut first = n;
+                for (off, &s) in body.iter().enumerate() {
+                    if s >= 256 {
+                        first = first.min(off);
+                        counts[s as usize - 256] += 1;
+                    }
+                }
+                assert_eq!(
+                    (r, h, p, f),
+                    (
+                        counts.iter().filter(|&&v| v != 0).count(),
+                        counts.iter().sum(),
+                        first,
+                        *counts.iter().max().unwrap()
+                    )
+                );
                 println!(",{n},{d},{m},{r},{h},{p},{f}");
             } else {
                 println!(",,,,,,,");
@@ -219,9 +244,7 @@ fn main() {
             )
             .unwrap();
             tape::price(&mut cost, name, kib, &raw, &cs, &chunks);
-            if std::env::var_os("COST_ONLY").is_none() {
-                spans(name, kib, &gz.data, &raw, &cs, &chunks);
-            }
+            spans(name, kib, &gz.data, &raw, &cs, &chunks);
         }
     }
 }

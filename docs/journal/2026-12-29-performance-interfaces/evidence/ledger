@@ -1,0 +1,19 @@
+quarter-span visit optimum 3654395 EE2SSSSSSSSSSSSSEESSESESSSEEEESSSSSS3
+all replay bytes 260560585
+all tapes 59404958
+wait edges (dense seed copies) 10 327680
+discover 31604
+sets 149577
+d 126451
+refs 34045
+reads 6567309
+words 12695112
+moves 3635736
+lit_hits 18659
+merges 107249
+roots 543
+bitmap words 13824
+tag + slot bytes 505804
+cut lookahead bound 2
+late slot IDs and second writes (excluding E) 15689
+three tapes for bypass 4824520
