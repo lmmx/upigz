@@ -66,11 +66,11 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=a3257c4ca298">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=090cfe7b7de3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=a3257c4ca298">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=090cfe7b7de3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=a3257c4ca298">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=090cfe7b7de3">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -991,21 +991,27 @@
 <p>Loading the benchmark history…</p>
 </div>
 <h2 id="reading-the-physical-results">Reading the physical results<a class="headerlink" href="#reading-the-physical-results" title="Permanent link">&para;</a></h2>
-<p>The chart opens on the latest verified i9-10900K experiment. It remembers your selections
-until a newer verified experiment arrives. Select a run, timing
-boundary and corpus, then compare arms or isolate a thread count. Tap a point or focus it
-with Tab for its measured throughput. Select an arm in the legend to pin it.</p>
+<p>The page opens on <strong>All results</strong>: every verified i9-10900K measurement of one corpus under
+one timing boundary, on one GB/s scale. The left panel shows each decoder by thread count, the
+right panel the same results by experiment, oldest first.</p>
 <ul>
-<li><strong>Streaming</strong> times the call with reused scratch. <strong>Fresh call</strong> includes allocating the
-  output. <strong>Fresh + drop</strong> also includes releasing it. Throughput is decoded GB/s, higher
-  is faster. The table gives the paired candidate/control <strong>time</strong> ratio and its 95% interval.
+<li><strong>Select an experiment</strong> to bring it forward while the others fade. <strong>Pin decoders</strong> in the
+  legend to compare any of them. The axes don't change, so what you see before and after
+  can be compared by eye.</li>
+<li><strong>What shares a chart.</strong> Only results with the same timing boundary, output pages and corpus
+  file. <strong>Streaming</strong> times the call with reused scratch. <strong>First decode</strong> is a new process's
+  first decode into fresh output. <strong>Repeat decode</strong> is fresh output in a process that has
+  already decoded, which only #24 measured. For fresh output the clock stops when the call
+  returns, or after the output is released. These are never drawn together.</li>
+<li><strong>What is joined.</strong> A line is one decoder, at one chunk size, in one trial. Repeats are drawn
+  over each other, never averaged. Nothing is joined across experiments, and no missing point is
+  estimated. W5's one-thread control is drawn at one thread.</li>
+<li><strong>What decides.</strong> Only a paired comparison within one trial does. A difference between two
+  experiments is a guide. <strong>VALID</strong> describes the run, and a measured loss can be valid.</li>
+<li><strong>One experiment</strong> shows a single run's arms with their paired time ratios and 95% intervals.
   Below 1 favours the candidate.</li>
-<li>Each comparison keeps its own control, chunk size and allocation method. W6 timings against
-  different controls come from separate trials. The single-thread control stays at 1T across
-  the candidate's thread counts. No missing point is estimated.</li>
-<li><strong>VALID</strong> describes the run. A measured loss can be valid. Refused builds, invalid
-  decisions and runs awaiting receipts contribute no plotted measurements. Open the
-  workstation log under the chart for attempts and digests.</li>
+<li><strong>The attempt ledger</strong>, under both, lists every attempt with its digest. Refused and invalid
+  attempts have no plotted measurements.</li>
 </ul>
 <h2 id="physical-i9-qualification-status">Physical i9 qualification status<a class="headerlink" href="#physical-i9-qualification-status" title="Permanent link">&para;</a></h2>
 <p>The i9-10900K workstation (10 physical cores / 20 threads, dual-channel DDR4) decides rankings
@@ -1295,7 +1301,7 @@ planning and harness-verification artifacts, not benchmark results.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=a3257c4ca298"></script>
+        <script src="../../assets/javascripts/bench.js?v=090cfe7b7de3"></script>
       
     
   </body>

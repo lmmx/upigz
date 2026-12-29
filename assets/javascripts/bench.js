@@ -1,11 +1,12 @@
 // Interactive benchmark charts for upigz:
-//   - History (#bench-history -> #bench-hero): chained paired CI changes, absolute
-//     runner-specific metrics, and physical i9 qualification (verified runs only).
+//   - History (#bench-history -> #bench-hero): every verified i9 result together (the
+//     default), one i9 experiment, and CI's chained paired changes and absolute records.
 //   - Alternatives (#alternatives-hero): latest master CI snapshot vs other decoders.
 //   - Benchmarks (#research-hero): archived research-host races from assets/data/results.json.
 //
 // History components from lmmx/mibz2@10320074 docs/site/assets/javascripts/bench.js.
-// The physical view plots arms within one pairing, independent of release history.
+// upigz has no releases: overview() plays the part of mibz2's All releases view, with
+// decoders in place of versions. physical() plots the arms within one pairing.
 (() => {
   "use strict";
   const SVG = "http://www.w3.org/2000/svg";
@@ -161,7 +162,8 @@
   };
   const state = {
     metric: "mb_s", threads: "all", cpu: null,
-    tCorpus: "wikidata", tThreads: "4", tFig: "wall", tView: "physical", tScale: "rel",
+    tCorpus: "wikidata", tThreads: "4", tFig: "wall", tView: "all", tScale: "rel",
+    oRun: "all", oTiming: "stream", oStop: "", oCorpus: "wd-256", oPages: "reused", oThreads: 10, oPins: new Set(),
     ...physicalDefaults,
   };
 
@@ -322,7 +324,7 @@
     const topRow = el("div", { class: "bh-hero-top" }, head);
     const titleText = state.tView === "ci"
       ? "Merge by merge, chained"
-      : "Physical i9-10900K";
+      : state.tView === "all" ? "Every i9-10900K result" : "One i9-10900K experiment";
     el("h2", { class: "bh-hero-title", id: "trajectory", text: titleText }, topRow);
 
     const change = (set, value, id) => {
@@ -356,7 +358,7 @@
       return container;
     };
 
-    const topViews = [["physical", "Physical qualification"], ["ci", "CI, merge by merge"]];
+    const topViews = [["all", "All results"], ["physical", "One experiment"], ["ci", "CI, merge by merge"]];
     makeSeg(topRow, "View", topViews, state.tView, (v) => (state.tView = v), { bare: true });
 
     const submenu = el("div", { class: "bh-submenu" }, head);
@@ -365,6 +367,14 @@
       releasePicker(parent, runs, version, key, all, disambiguate, change, opts);
     };
 
+    if (state.tView === "all") {
+      overview(data.i9_qualification, box, seg, change, (id) => {
+        Object.assign(state, physicalDefaults, { run: id, latest: data.i9_qualification.latest });
+        change((v) => (state.tView = v), "physical", "View-1");
+        root.scrollIntoView({ block: "start" });
+      });
+      return;
+    }
     if (state.tView === "physical") {
       physical(data.i9_qualification, box, seg, pick);
       return;
@@ -729,7 +739,7 @@
   function releaseOverlayChart(box, {
     releases, threads, point, unit, shortUnit = null, abs = true, zoom = false,
     discrete = false, xLabel = null, guideThread = null, refCurve = null,
-    legendExtras = [], ariaLabel = null,
+    legendExtras = [], ariaLabel = null, top = 0, colours = null,
   }) {
     const body = el("div", { class: "bh-hero-chart bh-whole-output-chart" }, box);
     const legendBar = el("div", { class: "bh-legend-bar" }, box);
@@ -759,7 +769,7 @@
     const H = narrow ? 268 : 320;
     const rawMin = Math.min(...values), rawMax = Math.max(...values);
     const lo = zoom ? rawMin * 0.96 : (abs ? 0 : Math.min(0, rawMin));
-    const hi = abs ? Math.max(rawMax, lo + 1) : Math.max(0, rawMax);
+    const hi = abs ? Math.max(rawMax, top, lo + 1) : Math.max(0, rawMax);
     const yt = ticks(lo, hi, narrow ? 4 : 5);
     const step = yt.length > 1 ? yt[1] - yt[0] : 1;
     while (yt.at(-1) < hi) yt.push(+(yt.at(-1) + step).toFixed(10));
@@ -903,8 +913,8 @@
     const cs = getComputedStyle(box), cv = (k) => cs.getPropertyValue(k).trim();
     const full = Ok.ramp([0, 1, 2, 3, 4].map((k) => cv(`--bh-rel-${k}`)));
     const muteL = [+cv("--bh-rel-mute-l0"), +cv("--bh-rel-mute-l1")], muteC = +cv("--bh-rel-mute-c");
-    const strong = releases.map((_, i) => (n < 2 ? full(1) : full(i / (n - 1))));
-    const base = releases.map((_, i) => {
+    const strong = colours || releases.map((_, i) => (n < 2 ? full(1) : full(i / (n - 1))));
+    const base = colours || releases.map((_, i) => {
       if (i >= old) return recent < 2 ? full(1) : full((i - old) / (recent - 1));
       const f = old < 2 ? 1 : i / (old - 1);
       return Ok.hex([muteL[0] + (muteL[1] - muteL[0]) * f, muteC, Ok.lch(strong[i])[2]]);
@@ -1109,6 +1119,407 @@
     applyHighlight();
   }
 
+  // Every verified i9 result on one pair of axes (docs/scripts/bench_history.py i9_overview).
+  // Series share a chart only if their timing boundary, output pages and corpus are equal.
+  // One line is one trial of one run: repeats lie over each other, and are never averaged.
+  const DECODER_ORDER = ["M0 master", "M0", "M1", "M3a", "W5 one-thread", "W5", "W6", "Repaired M3a"];
+  const DECODER_COLOURS = {
+    "M0 master": "var(--bh-old)", M0: "var(--bh-s5)", M1: "var(--bh-s7)", M3a: "var(--bh-s1)",
+    "W5 one-thread": "var(--bh-s4)", W5: "var(--bh-s4)", W6: "var(--bh-s3)", "Repaired M3a": "var(--bh-s2)",
+  };
+  const RUN_TITLES = { 34: "#34 Repaired M3a", 33: "#33 W6", 30: "#30 M3a", 24: "#24 Overnight" };
+  const runTitle = (r) => RUN_TITLES[r.pr] || r.id;
+  const CORPORA = {
+    "wd-256": "Wikidata 256 MiB", "wd-64": "Wikidata 64 MiB", "heldout-docs": "heldout-docs 34 MB",
+    binary: "binary 17 MB", source: "source 1.4 MB", "binary-32": "binary-32 34 MB",
+    "source-32": "source-32 36 MB", "inter-96": "inter-96 101 MB", "mixed-6": "mixed-6 6 MB",
+  };
+  const chunkText = (kib) => (kib === 1024 ? "1 MiB" : kib + " KiB");
+
+  function ledger(iq, box) {
+    const all = [...iq.attempts, ...iq.pending].reverse();
+    const valid = all.filter((a) => a.outcome.startsWith("VALID")).length;
+    const log = el("details", { class: "bh-table bh-ledger" }, box);
+    el("summary", {
+      text: `Attempt ledger: ${all.length} attempts, ${valid} valid, ${all.length - valid} with no result`,
+    }, log);
+    for (const a of all) {
+      const p = el("p", { class: "bh-hero-commit" }, log);
+      const pr = a.pr ? "#" + a.pr + " · " : "";
+      el("strong", { text: pr + a.outcome + " · " }, p);
+      el("a", { href: a.bundle_url || a.url, text: a.id }, p);
+      p.append(" · " + a.reason + " ");
+      if (a.journal_url) el("a", { href: a.journal_url, text: "Result" }, p);
+      if (a.sha256) el("code", { text: " SHA-256 " + a.sha256 }, p);
+    }
+  }
+
+  // The top of a corpus's GB/s axis: the same for every timing, experiment and view.
+  const corpusTop = (iq, corpus) => Math.max(...iq.overview.series
+    .filter((s) => s.corpus === corpus).flatMap((s) => s.points.map((p) => p.gbps)));
+
+  const DECISIONS = {
+    "chunk10 stream": "256 KiB chunks at 10 threads", "chunk20 stream": "at 20 threads",
+    "guard stream": "streaming guard", "guard oneshot": "fresh-output guard",
+    "stream api": "streaming", "stream stream": "streaming", "single stream": "against one thread", "stored oneshot": "stored blocks",
+  };
+  const plain = (v) => (/^[A-Z]+_[A-Z_]+$/.test(v) ? v.toLowerCase().replaceAll("_", " ") : v);
+
+  function overview(iq, box, seg, change, openRun) {
+    const o = iq.overview;
+    if (!o || !o.series.length) {
+      el("p", { text: "No verified physical receipt available." }, box);
+      ledger(iq, box);
+      return;
+    }
+    const runs = iq.runs; // oldest first
+    const choose = (label, key, options) => {
+      if (!options.some(([v]) => v === state[key])) state[key] = options[0][0];
+      seg(label, options, state[key], (v) => (state[key] = v));
+      return state[key];
+    };
+    // The two Wikidata files as buttons, as every other corpus has fewer results; the rest in a list.
+    const pickCorpus = (names, value) => {
+      const near = names.filter((c) => c.startsWith("wd-")), far = names.filter((c) => !near.includes(c));
+      const control = el("div", { class: "bh-control bh-control-release" }, box.querySelector(".bh-submenu"));
+      el("span", { class: "bh-control-label", text: "Corpus" }, control);
+      const group = el("div", { class: "bh-seg bh-release-picker", role: "group", "aria-label": "Corpus" }, control);
+      const set = (v) => { state.oCorpus = v; };
+      for (const c of near) {
+        el("button", { type: "button", "aria-pressed": String(c === value), "data-hero-id": "corpus-" + c, text: CORPORA[c] }, group)
+          .addEventListener("click", () => change(set, c, "corpus-" + c));
+      }
+      const select = el("select", { "aria-label": "Other corpora", "data-hero-id": "corpus-other" }, group);
+      el("option", { value: "", text: "Other corpora", disabled: "" }, select);
+      for (const c of far) el("option", { value: c, text: CORPORA[c] }, select);
+      select.value = far.includes(value) ? value : "";
+      select.addEventListener("change", () => change(set, select.value, "corpus-other"));
+    };
+    const experiment = choose("Experiment", "oRun", [["all", "All"], ...[...runs].reverse().map((r) => [r.id, runTitle(r)])]);
+    const process = choose("Timing", "oTiming", [
+      ["stream", "Streaming"], ["new", "First decode"], ["warm", "Repeat decode"],
+    ]);
+    const stop = process === "stream" ? "" : choose("Clock stops", "oStop", [["", "On return"], ["_drop", "After release"]]);
+    const timing = process + stop;
+    let pool = o.series.filter((s) => s.timing === timing);
+    const names = Object.keys(CORPORA).filter((c) => pool.some((s) => s.corpus === c));
+    if (!names.includes(state.oCorpus)) state.oCorpus = names[0];
+    const corpus = state.oCorpus;
+    pickCorpus(names, corpus);
+    pool = pool.filter((s) => s.corpus === corpus);
+    const kinds = [["calloc_4k", "4 KiB"], ["madv_hugepage", "Huge"]].filter(([v]) => pool.some((s) => s.pages === v));
+    const pages = !kinds.length ? "reused" : kinds.length === 1 ? kinds[0][0] : choose("Output pages", "oPages", kinds);
+    const T = state.oThreads;
+
+    // A configuration is a decoder and its chunk size: one colour, one dash, one legend entry.
+    const configs = new Map();
+    for (const s of pool.filter((s) => s.pages === pages)) {
+      const key = s.decoder + " · " + chunkText(s.chunk_kib);
+      if (!configs.has(key)) configs.set(key, { key, decoder: s.decoder, kib: s.chunk_kib, series: [] });
+      configs.get(key).series.push(s);
+    }
+    const list = [...configs.values()].sort((a, b) =>
+      DECODER_ORDER.indexOf(b.decoder) - DECODER_ORDER.indexOf(a.decoder) || a.kib - b.kib);
+    const largest = Math.max(...list.map((c) => c.kib));
+    const inRun = (s) => experiment === "all" || s.run === experiment;
+    const at = (c, t) => c.series.filter(inRun).flatMap((s) => s.points
+      .filter((p) => p.threads === t).map((p) => ({ ...p, s })));
+    const gb = (v) => v.toFixed(2);
+    const span = (ps) => {
+      const v = ps.map((p) => p.gbps), a = gb(Math.min(...v)), b = gb(Math.max(...v));
+      return a === b ? a : a + "–" + b;
+    };
+    const refs = (ps) => [...new Set(ps.map((p) => "#" + p.s.pr))].join(", ");
+
+    const lead = el("p", { class: "bh-hero-focus" }, box);
+    let repeat = "";
+    const here = list.map((c) => ({ c, ps: at(c, T) })).filter((e) => e.ps.length);
+    const tWord = T + (T === 1 ? " thread" : " threads");
+    if (here.length) {
+      const best = here.reduce((a, b) => (Math.max(...b.ps.map((p) => p.gbps)) > Math.max(...a.ps.map((p) => p.gbps)) ? b : a));
+      const first = here.at(-1);
+      el("strong", { text: `${CORPORA[corpus]} at ${tWord}: up to ${gb(Math.max(...best.ps.map((p) => p.gbps)))} GB/s` }, lead);
+      lead.append(`, ${best.c.key} chunks (${refs(best.ps)}).`);
+      if (first !== best) lead.append(` The earliest decoder here, ${first.c.decoder}, reached ${span(first.ps)} (${refs(first.ps)}).`);
+      if (best.c.decoder === "M3a") {
+        const fixed = here.filter((e) => e.c.decoder === "Repaired M3a")
+          .sort((a, b) => Math.max(...b.ps.map((p) => p.gbps)) - Math.max(...a.ps.map((p) => p.gbps)))[0];
+        lead.append(` M3a accepts some invalid codes${fixed ? `; Repaired M3a reached ${gb(Math.max(...fixed.ps.map((p) => p.gbps)))} (${refs(fixed.ps)})` : ""}.`);
+      }
+      const rep = here.filter((e) => new Set(e.ps.map((p) => p.s.run)).size > 1)
+        .sort((a, b) => new Set(b.ps.map((p) => p.s.run)).size - new Set(a.ps.map((p) => p.s.run)).size)[0];
+      if (rep) repeat = ` ${rep.c.key} was timed in ${new Set(rep.ps.map((p) => p.s.run)).size} experiments and gave ${span(rep.ps)} GB/s at ${tWord}, so treat gaps that small between experiments as noise.`;
+    } else {
+      lead.append(`${experiment === "all" ? "No experiment" : runTitle(runs.find((r) => r.id === experiment))} measured ${CORPORA[corpus]} this way at ${tWord}.`);
+    }
+
+    const wrap = el("div", { class: "bh-ov" }, box);
+    const legendBar = el("div", { class: "bh-legend-bar" }, wrap);
+    const legend = el("div", { class: "bh-scaling-legend", role: "group", "aria-label": "Pin decoders" }, legendBar);
+    const reset = el("button", { type: "button", class: "bh-reset-focus", text: "Clear pins", hidden: "" }, legendBar);
+    const readout = el("p", { class: "bh-hero-commit bh-scaling-readout", "aria-live": "polite" }, box);
+    const idle = "Select decoders to pin and compare them. Point at, tap or Tab to a mark for its figures.";
+    readout.textContent = idle;
+
+    const pins = state.oPins;
+    const marks = []; // [element, config key], in both panels and the legend
+    let hover = []; // the decoders under the pointer or focus
+    const paint = () => {
+      const live = [...pins].filter((k) => configs.has(k));
+      for (const [node, key] of marks) {
+        const on = live.includes(key) || hover.includes(key);
+        node.classList.toggle("is-on", on);
+        node.classList.toggle("is-dim", !on && (live.length > 0 || hover.length > 0));
+        if (node.tagName === "BUTTON") node.setAttribute("aria-pressed", String(live.includes(key)));
+      }
+      reset.hidden = !live.length;
+    };
+    const toggle = (...keys) => {
+      const off = keys.every((k) => pins.has(k));
+      for (const k of keys) { if (off) pins.delete(k); else pins.add(k); }
+      paint();
+    };
+    reset.addEventListener("click", () => { pins.clear(); hover = []; paint(); legend.querySelector("button")?.focus(); });
+
+    // A verdict is its whole decision's, not this one mark's.
+    const verdictText = (p) => (p.decision ? (DECISIONS[p.decision] ? DECISIONS[p.decision] + " " : "") + "decision: " : "") + plain(p.verdict);
+    const describe = (c, t) => at(c, t).map((p) => {
+      let text = `#${p.s.pr}: ${gb(p.gbps)} GB/s, ${p.mean_ms.toFixed(1)} ms mean of ${p.n}`;
+      if (p.ratio) text += `. ${p.ratio[0].toFixed(3)}× the time of ${p.s.against.replace(" (control)", "")} in the same trial`;
+      if (p.verdict) text += ` (${verdictText(p)})`;
+      if (p.variable) text += ". Variable";
+      if (p.clock_dip) text += ". Clock dip";
+      return text;
+    });
+
+    const yt = coverTicks(ticks(0, corpusTop(iq, corpus), 5), 0, corpusTop(iq, corpus));
+    const panel = (title, cls) => {
+      const p = el("div", { class: "bh-ov-panel " + cls }, wrap);
+      const top = el("div", { class: "bh-ov-head" }, p);
+      el("h3", { class: "bh-ov-title", text: title }, top);
+      if (cls === "is-runs") {
+        seg("Threads", o.threads.map((t) => [t, String(t)]), T, (v) => (state.oThreads = v), top);
+      }
+      return el("div", { class: "bh-hero-chart" }, p);
+    };
+    const bodies = [
+      panel("By thread count", "is-threads"),
+      panel(`By experiment, at ${tWord}`, "is-runs"),
+    ];
+
+    const show = (f, pts) => {
+      hover = pts.map((p) => p.c.key);
+      paint();
+      for (const p of f.points) p.n.classList.toggle("is-near", pts.includes(p));
+      const [{ t, x, y }] = pts, threads = `${t} thread${t === 1 ? "" : "s"}`;
+      f.tip.textContent = "";
+      if (pts.length === 1) {
+        el("div", { class: "bh-tip-title", text: `${pts[0].c.key} chunks, ${threads}` }, f.tip);
+        for (const p of at(pts[0].c, t)) {
+          el("div", { class: "bh-tip-row", text: `#${p.s.pr}: ${gb(p.gbps)} GB/s${p.verdict ? " · " + verdictText(p) : ""}` }, f.tip);
+        }
+      } else {
+        el("div", { class: "bh-tip-title", text: `${pts.length} decoders meet here, ${threads}` }, f.tip);
+        for (const { c } of pts) {
+          const ps = at(c, t);
+          el("div", { class: "bh-tip-row", text: `${c.key}: ${span(ps)} GB/s (${refs(ps)})` }, f.tip);
+        }
+      }
+      f.tip.hidden = false;
+      clampTip(f.tip, f.s, f.body, f.W, x, y);
+      readout.textContent = pts.map(({ c }) => `${c.key} chunks, ${threads}. ${describe(c, t).join(". ")}`).join(". ");
+    };
+    const hide = (f) => {
+      hover = [];
+      f.tip.hidden = true;
+      for (const p of f.points) p.n.classList.remove("is-near");
+      paint();
+    };
+    // Marks lie closer together than a pointer's reach, so the chart picks the nearest one itself:
+    // a pinned decoder's first, then any. Marks too close to tell apart are named together.
+    const REACH = 16, TOUCHING = 3;
+    const nearest = (f, e) => {
+      const box = f.s.getBoundingClientRect(), k = f.W / box.width;
+      const px = (e.clientX - box.left) * k, py = (e.clientY - box.top) * k;
+      const pick = (pool) => {
+        const near = pool.map((p) => [Math.hypot(p.x - px, p.y - py), p])
+          .filter(([d]) => d <= REACH).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
+        const seen = new Set();
+        return near.filter((p) => Math.hypot(p.x - near[0].x, p.y - near[0].y) <= TOUCHING
+          && !seen.has(p.c.key) && seen.add(p.c.key));
+      };
+      const pinned = pick(f.points.filter((p) => pins.has(p.c.key)));
+      return pinned.length ? pinned : pick(f.points);
+    };
+    const aim = (f) => {
+      f.s.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
+        const pts = nearest(f, e);
+        f.s.style.cursor = pts.length ? "pointer" : "";
+        if (pts.length) show(f, pts);
+        else if (hover.length) hide(f);
+      });
+      f.s.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") hide(f); });
+      f.s.addEventListener("click", (e) => {
+        const pts = nearest(f, e);
+        if (!pts.length) return;
+        pts[0].n.focus({ preventScroll: true }); // so Escape and leaving the mark work as by keyboard
+        toggle(...pts.map((p) => p.c.key));
+        show(f, pts);
+      });
+    };
+
+    const frame = (body, label, ends) => {
+      const W = Math.max(260, Math.round(body.clientWidth) || 600), H = 340;
+      const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "group", "aria-label": label }, body);
+      const m = createMeasurer(s);
+      const M = { l: Math.ceil(Math.max(...yt.map((v) => m.width(String(v))))) + 14, t: 22, b: 44, r: 12 };
+      if (ends) M.r = Math.ceil(Math.max(...list.map((c) => m.width(c.key)))) + 26;
+      m.done();
+      const y = (v) => M.t + (H - M.t - M.b) * (1 - v / yt.at(-1));
+      for (const v of yt) {
+        svg("line", { x1: M.l, x2: W - M.r, y1: y(v), y2: y(v), class: "bh-grid" }, s);
+        svg("text", { x: M.l - 6, y: y(v) + 4, class: "bh-tick", "text-anchor": "end" }, s).textContent = v;
+      }
+      svg("text", { x: M.l, y: 12, class: "bh-unit" }, s).textContent = "GB/s decoded, up is faster";
+      const tip = el("div", { class: "bh-tip", hidden: "", "aria-hidden": "true" }, body);
+      const f = { W, H, s, M, y, tip, body, points: [] };
+      aim(f);
+      return f;
+    };
+    const mark = (f, g, c, t, x, v, faded, focusable) => {
+      const n = svg("g", {
+        class: "bh-ov-point bh-pt", "data-config": c.key, "data-threads": t, "data-value": v.toFixed(3),
+        ...(faded ? { "aria-hidden": "true" } : { role: "button", tabindex: focusable ? 0 : -1, "aria-label": `${c.key}, ${t} threads. ${describe(c, t).join(". ")}` }),
+      }, g);
+      if (!faded) svg("circle", { cx: x, cy: f.y(v), r: 11, class: "bh-hit" }, n);
+      svg("circle", { cx: x, cy: f.y(v), r: 4, class: "bh-dot" }, n);
+      if (faded) return;
+      const pt = { c, t, x, y: f.y(v), n };
+      f.points.push(pt);
+      n.addEventListener("focus", () => show(f, [pt]));
+      n.addEventListener("blur", () => hide(f));
+      n.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { pins.clear(); hide(f); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(c.key); show(f, [pt]); }
+      });
+    };
+
+    // By thread count: a line for each trial, over the same four thread counts always
+    {
+      const wide = bodies[0].clientWidth >= 520;
+      const f = frame(bodies[0], `GB/s by thread count on ${CORPORA[corpus]}, every decoder`, wide);
+      const x = (t) => f.M.l + 10 + (f.W - f.M.l - f.M.r - 20) * (t - o.threads[0]) / (o.threads.at(-1) - o.threads[0]);
+      svg("line", { x1: x(T), x2: x(T), y1: f.M.t, y2: f.H - f.M.b, class: "bh-grid bh-guide" }, f.s);
+      for (const t of o.threads) svg("text", { x: x(t), y: f.H - 27, class: "bh-tick", "text-anchor": "middle" }, f.s).textContent = t;
+      svg("text", { x: (f.M.l + f.W - f.M.r) / 2, y: f.H - 8, class: "bh-tick", "text-anchor": "middle" }, f.s).textContent = "Threads";
+      const ends = [];
+      // drawn oldest first, so the newest lie on top
+      for (const c of [...list].reverse()) {
+        const g = svg("g", { class: "bh-ov-series", style: `--rc:${DECODER_COLOURS[c.decoder] || "var(--bh-old)"}`, "data-config": c.key }, f.s);
+        marks.push([g, c.key]);
+        for (const s of c.series) {
+          const own = svg("g", { class: inRun(s) ? "" : "is-ghost", "data-run": s.pr }, g);
+          if (s.points.length > 1) {
+            svg("polyline", {
+              points: s.points.map((p) => `${x(p.threads)},${f.y(p.gbps)}`).join(" "),
+              class: "bh-line", fill: "none", "stroke-dasharray": c.kib < largest ? "6 4" : null,
+            }, own);
+          }
+          for (const p of s.points) mark(f, own, c, p.threads, x(p.threads), p.gbps, !inRun(s), s === c.series.filter(inRun).filter((q) => q.points.some((r) => r.threads === p.threads)).at(-1));
+        }
+        const last = c.series.filter(inRun).at(-1)?.points.at(-1);
+        if (wide && last && last.threads === o.threads.at(-1)) ends.push({ c, g, y0: f.y(last.gbps), y: f.y(last.gbps) });
+      }
+      ends.sort((a, b) => a.y0 - b.y0);
+      ends.forEach((e, i) => { if (i) e.y = Math.max(e.y, ends[i - 1].y + 13); });
+      for (let i = ends.length - 1, floor = f.H - f.M.b; i >= 0; i--) { ends[i].y = Math.min(ends[i].y, floor); floor = ends[i].y - 13; }
+      for (const e of ends) {
+        const x0 = x(o.threads.at(-1));
+        svg("line", { x1: x0 + 6, x2: x0 + 15, y1: e.y0, y2: e.y, class: "bh-leader" }, e.g);
+        svg("text", { x: x0 + 18, y: e.y + 4, class: "bh-tick" }, e.g).textContent = e.c.key;
+      }
+    }
+
+    // By experiment: a column for each run, oldest first. Marks are not joined across runs.
+    {
+      const f = frame(bodies[1], `GB/s in each experiment at ${tWord} on ${CORPORA[corpus]}`, false);
+      const w = (f.W - f.M.l - f.M.r) / runs.length;
+      runs.forEach((r, k) => {
+        const x0 = f.M.l + k * w;
+        if (k) svg("line", { x1: x0, x2: x0, y1: f.M.t, y2: f.H - f.M.b, class: "bh-grid" }, f.s);
+        svg("text", { x: x0 + w / 2, y: f.H - 27, class: "bh-tick", "text-anchor": "middle" }, f.s).textContent = "#" + r.pr;
+        const [, mm, dd] = r.date.split("-");
+        svg("text", { x: x0 + w / 2, y: f.H - 11, class: "bh-tick", "text-anchor": "middle" }, f.s).textContent = `${+dd} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][mm - 1]}`;
+        const inside = [...list].reverse().filter((c) => c.series.some((s) => s.run === r.id && s.points.some((p) => p.threads === T)));
+        if (!inside.length) svg("text", { x: x0 + w / 2, y: f.H - f.M.b - 8, class: "bh-tick", "text-anchor": "middle" }, f.s).textContent = "none";
+        inside.forEach((c, i) => {
+          const x = x0 + (w * (i + 1)) / (inside.length + 1);
+          const g = svg("g", { class: "bh-ov-series", style: `--rc:${DECODER_COLOURS[c.decoder] || "var(--bh-old)"}`, "data-config": c.key }, f.s);
+          marks.push([g, c.key]);
+          for (const s of c.series.filter((s) => s.run === r.id)) {
+            const own = svg("g", { class: (inRun(s) ? "" : "is-ghost") + (c.kib < largest ? " is-hollow" : ""), "data-run": r.pr }, g);
+            for (const p of s.points.filter((p) => p.threads === T)) mark(f, own, c, T, x, p.gbps, !inRun(s), false);
+          }
+        });
+      });
+    }
+
+    for (const c of list) {
+      const b = el("button", { type: "button", class: "bh-ov-key", "aria-pressed": "false", "data-config": c.key, style: `--rc:${DECODER_COLOURS[c.decoder] || "var(--bh-old)"}` }, legend);
+      const k = svg("svg", { width: 26, height: 10, viewBox: "0 0 26 10", "aria-hidden": "true", class: c.kib < largest ? "is-hollow" : "" }, b);
+      svg("line", { x1: 0, x2: 26, y1: 5, y2: 5, class: "bh-line", "stroke-dasharray": c.kib < largest ? "6 4" : null }, k);
+      svg("circle", { cx: 13, cy: 5, r: 4, class: "bh-dot" }, k);
+      el("span", { text: c.key }, b);
+      if (!c.series.some(inRun)) b.disabled = true;
+      marks.push([b, c.key]);
+      b.addEventListener("click", () => toggle(c.key));
+      b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") { hover = [c.key]; paint(); } });
+      b.addEventListener("pointerleave", () => { hover = []; paint(); });
+    }
+    paint();
+
+    const note = {
+      stream: "Streaming times the call with scratch reused after warm-up. Every experiment timed streaming that way, so they share this chart. #24 ran every decoder in one process, the others a new process for each sample.",
+      new: "The first decode in a new process, into fresh output. #24 kept one process running, so it is under Repeat decode and not drawn here.",
+      warm: "Fresh output in a process that has already decoded, measured only by #24. First decodes are slower, so they have a chart of their own.",
+    }[process];
+    el("p", { class: "bh-hero-note", text: note + repeat + " Each line is one trial. The names give the chunk size, and dashes or hollow marks a smaller chunk. The GB/s scale stays the same for a corpus whatever you select." }, box);
+
+    const table = el("details", { class: "bh-table" }, box);
+    const rows = list.flatMap((c) => c.series.filter(inRun).map((s) => [c, s]));
+    el("summary", { text: `Every result in this chart (${rows.length} trials)` }, table);
+    const t = el("table", {}, el("div", { class: "bh-scroll" }, table));
+    const row = (cells, tag) => { const tr = el("tr", {}, t); cells.forEach((text) => el(tag, { text }, tr)); };
+    row(["Decoder", "Chunk", "Run", ...o.threads.map((n) => n + "T GB/s"), "Compared with", "Verdict"], "th");
+    for (const [c, s] of rows) {
+      const verdicts = [...new Set(s.points.filter((p) => p.verdict).map((p) => (p.decision ? (DECISIONS[p.decision] || p.decision) + " " : "") + plain(p.verdict)))];
+      row([c.decoder, chunkText(c.kib), "#" + s.pr, ...o.threads.map((n) => {
+        const p = s.points.find((p) => p.threads === n);
+        return p ? gb(p.gbps) + (p.variable ? " (variable)" : "") : "—";
+      }), s.against?.replace(" (control)", "") || "control", verdicts.join(", ") || "—"], "td");
+    }
+
+    el("h3", { class: "bh-ov-title", text: "The experiments" }, box);
+    const cards = el("div", { class: "bh-ov-runs" }, box);
+    for (const r of [...runs].reverse()) {
+      const card = el("div", { class: "bh-ov-run" }, cards);
+      el("strong", { text: runTitle(r) }, card);
+      const d = r.decisions;
+      const what = el("span", {}, card), verdicts = d ? Object.values(d) : [];
+      if (!d) what.append("Streaming and fresh output both PASS");
+      else if (new Set(verdicts).size === 1) what.append(`All ${verdicts.length} decisions ${verdicts[0]}`);
+      else Object.entries(d).forEach(([k, v], i) => {
+        what.append((i ? " · " : "") + (DECISIONS[k] || k) + " ");
+        el(v === "PASS" ? "span" : "strong", { text: v }, what);
+      });
+      const b = el("button", { type: "button", class: "bh-reset-focus", text: "Compare its arms", "aria-label": "Compare the arms of " + runTitle(r) }, card);
+      b.addEventListener("click", () => openRun(r.id));
+      el("a", { href: r.journal_url, text: "Result" }, card);
+    }
+    ledger(iq, box);
+  }
+
   function physical(iq, box, seg, pick) {
     const runs = iq.runs.filter((r) => r.valid === true && r.host_class === "physical_i9"
       && r.kind === "qualification" && r.bundle_sha256 && r.tracks?.length).reverse();
@@ -1120,9 +1531,7 @@
         for (const key of Object.keys(physicalDefaults)) state[key] = saved[key] ?? state[key];
       }
     }
-    const title = (r) => ({
-      34: "#34 Repaired M3a", 33: "#33 W6", 30: "#30 M3a", 24: "#24 Overnight",
-    })[r.pr] || r.id;
+    const title = runTitle;
     if (runs.length) {
       pick(runs, title, "run", false, (r) => r.id, undefined, { label: "Run" });
       const run = runs.find((r) => r.id === state.run);
@@ -1199,7 +1608,11 @@
         return { y: [p.gbps, p.gbps, p.gbps], text: text + decision };
       };
       releaseOverlayChart(box, {
-        releases: shown.map((s) => s.label), threads: counts, point, unit: "GB/s",
+        releases: shown.map((s) => s.label), point, unit: "GB/s",
+        // the overview's axes: every thread count, and the corpus's one GB/s scale
+        threads: t === "all" ? iq.overview.threads : counts, top: corpusTop(iq, corpus),
+        // (and its colours: a decoder keeps its own in every view)
+        colours: shown.map((s) => DECODER_COLOURS[s.label.replace(/ \(.*\)$/, "").replace("W5 1T", "W5")]),
         xLabel: pairing.includes("1T") ? "Candidate threads · W5 fixed at 1T" : "Requested threads",
         ariaLabel: title(run) + " " + boundary + " GB/s by requested threads on " + corpus,
       });
@@ -1228,17 +1641,7 @@
     } else {
       el("p", {text: "No verified physical receipt available."}, box);
     }
-    const log = el("details", { class: "bh-table" }, box);
-    el("summary", { text: "Workstation attempts and receipts" + iq.pending.map((a) => " · " + a.id + " " + a.outcome).join("") }, log);
-    for (const a of [...iq.attempts, ...iq.pending].reverse()) {
-      const p = el("p", {class: "bh-hero-commit"}, log);
-      const pr = a.pr ? "#" + a.pr + " · " : "";
-      el("strong", {text: pr + a.outcome + " · "}, p);
-      el("a", {href: a.bundle_url || a.url, text: a.id}, p);
-      p.append(" · " + a.reason);
-      if (a.journal_url) el("a", { href: a.journal_url, text: " Result" }, p);
-      if (a.sha256) el("code", {text: " SHA-256 " + a.sha256}, p);
-    }
+    ledger(iq, box);
   }
   function renderHistory(root, data) {
     root.textContent = "";
