@@ -230,6 +230,10 @@ def check_history(browser, base_url, output, layout, theme):
     expect(hero).to_contain_text("#39 · INVALID (quality)")
     expect(hero).to_contain_text("No calibration released")
     expect(hero).to_contain_text("61/167")
+    expect(hero).to_contain_text("#32 · INVALID (MACHINERY)")
+    expect(hero).to_contain_text("146/176")
+    expect(hero).to_contain_text("#41 · INVALID ·")
+    expect(hero).to_contain_text("before its first decode")
     for attempt in iq["attempts"]:
         expect(hero).to_contain_text(attempt["sha256"])
     check_layout(page, "#bench-history", layout, theme, "attempts")

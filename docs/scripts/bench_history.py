@@ -31,6 +31,7 @@ nothing is recorded yet.
 """
 
 import argparse
+import gzip
 import hashlib
 import io
 import json
@@ -725,6 +726,20 @@ RECEIPTS = {
         "8307b11a4dbbca760d7002584f6892d3560791d47d8265ca5d3eaafa5fac2adb",
         "2026-12-29-i9-independent-result",
     ),
+    "i9-w5/20261229T103444Z": Receipt(
+        32,
+        "0e1bd343cda1bc555aebae49cb7e429cd9f49308",
+        "d43e9c041959d08d653706e56c29bcf2c7c0ee96",
+        "0d50677c56dd740b794d6d10f5ec67f4132067863f27683040cef2f669545100",
+        "2026-12-29-i9-w5-result",
+    ),
+    "i9-decoder-study/20261229T153852Z": Receipt(
+        41,
+        "80bcc4806d03c0bbdce15b403e0807aa05aba7f1",
+        "19580da1d9672a5a8dbf6592fb1d45af49915f50",
+        "3abd597572bc21d453fb9a086fc2da15904a95f856102039172189f0946f4a5e",
+        "2026-12-29-i9-decoder-study-result",
+    ),
 }
 
 
@@ -928,7 +943,8 @@ def _parse_evidence_tarball(
             commits = dict(line.split(None, 1) for line in text("commits.txt").splitlines())
             if commits["head"] != pin.head:
                 return None, None
-            outcome = text("outcome.txt")
+            # W5's run was cut off before its recipe could write an outcome.
+            outcome = text("outcome.txt") if pin.pr != 32 else ""
             attempt = {
                 "id": stem,
                 "recipe": _recipe_name(stem),
@@ -984,6 +1000,45 @@ def _parse_evidence_tarball(
                     reason="Pay-once fresh output stopped after 61/167 batches when the "
                     "workstation hung. Cause unknown. No timing verdict.",
                     registration_url=f"{REPO}/blob/{pin.head}/docs/journal/2026-12-28-i9-pay-once-registration.md",
+                )
+                return attempt, None
+
+            if pin.pr == 32:
+                batches = len(text("run/batches.jsonl").splitlines())
+                if (
+                    {"outcome.txt", "run/complete.txt", "run/report.json"} & files.keys()
+                    or batches != 146
+                    or "batch 140 of 176" not in text("console.log")
+                ):
+                    return None, None
+                attempt.update(
+                    candidate=commits["w5"],
+                    outcome="INVALID (MACHINERY)",
+                    reason="W5's direct, split and bypass routes stopped after 146/176 batches. "
+                    "The run was cut off before it could record an outcome. Cause unknown. "
+                    "No verdict on any route.",
+                    registration_url=f"{REPO}/blob/{pin.head}/docs/journal/2026-12-27-i9-w5-registration.md",
+                )
+                return attempt, None
+
+            if pin.pr == 41:
+                # A recipe fault before the first decode: not a decoder, timing or
+                # stability failure.
+                error = json.loads(read("run/INVALID.json"))["error"]
+                if (
+                    not outcome.startswith("INVALID:")
+                    or "memfd_create" not in error
+                    or gzip.decompress(read("run/validation.jsonl.gz")).strip()
+                    or any("samples" in path for path in files)
+                ):
+                    return None, None
+                attempt.update(
+                    study=commits["study"],
+                    outcome="INVALID",
+                    reason="Competitor study stopped before its first decode, on a recipe fault: "
+                    "the workstation's default Python lacks os.memfd_create. Nothing was timed. "
+                    "No comparison.",
+                    registration_url=f"{REPO}/blob/{pin.head}/docs/journal/2026-12-29-i9-decoder-study-registration.md",
                 )
                 return attempt, None
 

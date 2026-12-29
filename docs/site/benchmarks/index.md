@@ -177,7 +177,8 @@ through registered recipes ([the research charter](https://github.com/lmmx/upigz
 - [**#34 · Repaired M3a**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-m3a-repaired-result.md)
   passed the streaming chunk tests and streaming guard. The fresh-output guard lost on
   `heldout-docs`. Nothing was adopted. [History](history.md) shows both outcomes and
-  records the invalid #37 pay-once attempt and #39 calibration separately.
+  records the invalid attempts separately: #37 pay-once, #32 W5, the #39 calibration and the
+  #41 competitor study.
 - **Forecasts and dry runs are not results.** Analytical W3/W5 cost-model forecasts and cloud VM
   functional dry runs on `research/*` branches are excluded from all benchmark charts and tables.
 

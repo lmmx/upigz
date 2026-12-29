@@ -121,6 +121,8 @@ class TestBenchHistory(unittest.TestCase):
                 ("i9-m3a/20261228T083714Z", "VALID"),
                 ("i9-pay-once/20261228T102458Z", "INVALID (MACHINERY)"),
                 ("i9-independent/20261229T003531Z", "INVALID (quality)"),
+                ("i9-w5/20261229T103444Z", "INVALID (MACHINERY)"),
+                ("i9-decoder-study/20261229T153852Z", "INVALID"),
             ],
         )
         self.assertEqual(
@@ -167,10 +169,13 @@ class TestBenchHistory(unittest.TestCase):
             self.assertEqual(cells["10"]["verdict"], "LOSS")
             if track is call:
                 self.assertEqual([round(c["ratio"][0], 3) for c in cells.values()], [1.099, 1.081])
-        pay_once, calibration = iq["attempts"][-2:]
+        pay_once, calibration, w5, study = iq["attempts"][-4:]
         self.assertIn("61/167", pay_once["reason"])
         self.assertIn("9 stability", calibration["reason"])
-        for a in (pay_once, calibration):
+        self.assertIn("146/176", w5["reason"])
+        self.assertIn("before its first decode", study["reason"])
+        self.assertEqual([a["pr"] for a in (pay_once, calibration, w5, study)], [37, 39, 32, 41])
+        for a in (pay_once, calibration, w5, study):
             self.assertNotIn("tracks", a)
             self.assertNotIn("calibration", a)
             self.assertNotIn("paired", a)
