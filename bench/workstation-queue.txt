@@ -14,3 +14,4 @@
 #
 # recipe                       branch                    what it measures
 bench-i9-race                master                    upigz vs rapidgzip 0.16.2 (4/8/10/20 threads) and igzip, single-member Wikidata; docs/journal/2026-11-22-i9-race-registration.md
+bench-i9-m3a-fresh           claude/project-thread-yeb4ox expect=1h  fresh output of the repaired M3a with R6 against the qualified M3a, same chunks, 3% repair margin, one attempt (#44 at a79cad11); docs/journal/2026-12-29-m3a-fresh-qualification.md on that branch
