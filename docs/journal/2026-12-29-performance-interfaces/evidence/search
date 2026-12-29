@@ -1,0 +1,88 @@
+rank, carry, absence, forgotten body, changed demand controls passed
+universal
+reject length-only
+  D=(0, 1, 2, 3) n=1 (0,) vs (1,) then ((3, 1),) -> 0 vs 1; require one of hist+lits+keys+low
+reject hist
+  D=(0, 1, 2, 3) n=2 (0, 1) vs (1, 0) then ((3, 2),) -> 0 vs 1; require one of lits+keys+low
+reject lits
+  D=(0, 1, 2, 3) n=3 ((3, 1),) vs ((3, 2),) then ((3, 3),) -> 5 vs 4; require one of rank+support+hist+refs+classes+keys+low
+reject keys
+  D=(0, 1, 2, 3) n=6 ((3, 2), (3, 2)) vs ((3, 2), (3, 3)) then ((3, 3),) -> 5 vs 4; require one of hist+refs+classes+low
+reject low
+  D=(0, 1, 2, 3) n=4 (1, (3, 3)) vs ((3, 3), 1) then ((3, 4),) -> 1 vs 3; require one of rank+support+hist+shape+lits+refs+classes+keys+high
+reject hist+lits
+  D=(0, 1, 2, 3) n=8 ((3, 2), (5, 2)) vs ((3, 2), (5, 3)) then ((3, 4),) -> 4 vs 5; require one of refs+classes+keys+low
+reject lits+refs
+  D=(0, 1, 2, 3) n=4 (0, (3, 4)) vs ((3, 3), 0) then ((3, 4),) -> 0 vs 3; require one of shape+keys+low+high
+reject hist+keys
+  D=(0, 1, 2, 3) n=6 ((3, 3), (3, 3)) vs ((3, 3), (3, 4)) then ((3, 3),) -> 3 vs 5; require one of refs+classes+low
+reject refs+keys
+  D=(0, 1, 2, 3) n=3 (0, 0, 1) vs (0, 1, 0) then ((3, 2),) -> 0 vs 1; require one of lits+classes+low
+reject rank+low
+  D=(0, 1, 2, 3) n=6 (0, (5, 4)) vs ((5, 4), 1) then ((3, 2),) -> 0 vs 2; require one of support+hist+shape+lits+refs+keys+high
+reject support+low
+  D=(0, 1, 2, 3) n=9 (0, (5, 4), (3, 1)) vs (1, (5, 4), (3, 2)) then ((3, 3),) -> 3 vs 1; require one of hist+shape+lits+refs+classes+keys+high
+reject hist+low
+  D=(0, 1, 2, 3) n=9 ((3, 3), 1, (5, 4)) vs ((5, 3), (3, 4), 1) then ((3, 2),) -> 1 vs 3; require one of shape+keys+high
+reject keys+low
+  D=(0, 1, 2, 3) n=7 ((3, 4), (3, 2), 1) vs ((5, 3), 1, 1) then ((3, 2),) -> 3 vs 1; require one of hist+shape+lits+refs+classes+high
+reject shape+lits+classes
+  D=(0, 1, 2, 3) n=6 ((3, 1), (3, 1)) vs ((3, 2), (3, 1)) then ((3, 4),) -> 5 vs 4; require one of support+hist+refs+keys+low
+reject lits+refs+keys
+  D=(0, 1, 2, 3) n=7 (0, (3, 3), (3, 3)) vs (0, (3, 3), (3, 4)) then ((3, 3),) -> 4 vs 0; require one of shape+classes+low+high
+reject support+shape+lits+classes
+  D=(0, 1, 2, 3) n=6 ((3, 2), (3, 2)) vs ((3, 3), (3, 2)) then ((3, 4),) -> 4 vs 5; require one of refs+keys+low
+minimal: classes+keys, shape+low, low+high, shape+lits+refs, hist+keys+low, lits+keys+low, refs+keys+low, lits+refs+high
+1111 examples, 16 witnesses, 364 pruned by witnesses
+reject at full width shape+low ((3, 257),) ((3, 513),) ((3, 3),) 126 125
+reject at full width lits+keys+low ((3, 257),) ((3, 513),) ((3, 3),) 126 125
+reject at full width hist+keys+low (0, (3, 259), (5, 1), 0, (3, 4)) (0, (3, 259), (5, 1), (3, 1), 0) ((3, 4),) 0 127
+reject at full width refs+keys+low (0, (3, 259), (5, 1), 0, (3, 4)) (0, (3, 259), (5, 1), (3, 1), 0) ((3, 4),) 0 127
+after widening ['classes+keys', 'low+high', 'shape+lits+refs', 'lits+refs+high']
+selected (includes universal)
+reject length-only
+  D=(0,) n=5 ((5, 1),) vs ((5, 3),) then ((3, 4),) -> 5 vs 4; require one of support+hist+refs+keys+low
+reject support
+  D=(0,) n=4 (0, (3, 1)) vs (1, (3, 1)) then ((3, 4),) -> 0 vs 1; require one of hist+lits+keys+low
+reject hist
+  D=(0, 1) n=5 ((5, 2),) vs ((5, 3),) then ((3, 4),) -> 5 vs 4; require one of refs+keys+low
+reject keys
+  D=(0, 1, 2) n=6 ((3, 2), (3, 2)) vs ((3, 2), (3, 3)) then ((3, 3),) -> 5 vs 4; require one of refs+classes+low
+reject low
+  D=(0,) n=4 (1, (3, 1)) vs ((3, 3), 0) then ((3, 4),) -> 1 vs 3; require one of rank+support+hist+shape+lits+refs+keys+high
+reject hist+refs
+  D=(0, 1) n=6 (0, (5, 2)) vs (0, (5, 3)) then ((3, 4),) -> 0 vs 5; require one of shape+keys+low+high
+reject refs+keys
+  D=(0, 1, 2) n=7 (0, (3, 2), (3, 2)) vs (0, (3, 2), (3, 3)) then ((3, 3),) -> 0 vs 5; require one of shape+classes+low+high
+reject rank+low
+  D=(0, 1) n=9 (0, (5, 4), (3, 1)) vs (1, (5, 4), (3, 2)) then ((3, 3),) -> 3 vs 1; require one of hist+shape+lits+refs+classes+keys+high
+reject hist+low
+  D=(0, 1) n=11 (1, (5, 4), (5, 2)) vs (1, (5, 4), (5, 3)) then ((3, 4),) -> 3 vs 1; require one of shape+keys+high
+reject keys+low
+  D=(0, 1, 3) n=11 ((5, 4), 0, (5, 3)) vs ((5, 4), (5, 1), 0) then ((3, 3),) -> 0 vs 2; require one of shape+classes+high
+reject hist+shape+refs
+  D=(0, 1) n=7 (0, 1, (5, 2)) vs (0, 1, (5, 3)) then ((3, 4),) -> 1 vs 0; require one of lits+keys+low
+reject shape+refs+keys
+  D=(0, 1, 3) n=7 (0, 1, (5, 3)) vs (0, (5, 1), 1) then ((3, 3),) -> 1 vs 0; require one of lits+classes+low
+minimal: classes+keys, shape+low, low+high, shape+lits+refs, lits+refs+high
+17776 examples, 12 witnesses, 396 pruned by witnesses
+reject at full width shape+low ((3, 257),) ((3, 513),) ((3, 3),) 126 125
+after widening ['classes+keys', 'low+high', 'shape+lits+refs', 'lits+refs+high']
+verified decoders ['shape+lits+refs', 'classes+keys', 'low+high', 'lits+refs+high'] on 438 views
+bounded minima lacking one of these decoders: []
+reject op ('gather', 0, False) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('gather', 0, True) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('gather', 255, False) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('gather', 255, True) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('gather', 257, False) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('gather', 257, True) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('ignore', 0, False) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('ignore', 0, True) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('ignore', 255, False) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('ignore', 255, True) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('ignore', 256, False) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('ignore', 256, True) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('ignore', 257, False) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('ignore', 257, True) ((3, 4),) ((3, 4),) (0,) expected (258,)
+reject op ('gather', 256, False) ((3, 4),) ((3, 4), (3, 4), 1) (3,) expected (1,)
+746496 ordered map-pair / demand tests, survivors [('gather', 256, True)]

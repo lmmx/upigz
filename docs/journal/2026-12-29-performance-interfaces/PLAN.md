@@ -27,3 +27,9 @@ Independent review of 79166fc confirmed archive, handoff scope and 376 eligible 
 Independent review re-elaborated 1451df1. The `used_join` bodies exclude the virtual seed. Equality on Option slots permits equal absences. Validity remains a separate condition.
 
 Rebuilt from bench-data 9a76bfde and its wd-64 whole-line prefix. Replay matched 16/16 W1 rows on speculative counts, bytes, scanned bits and false positives. All 5,034 full symbolic windows matched fresh runs. 376 speculative edges. At wd-256 / 1 MiB, 23 starts support all lengths. Median rank 14 → 7 → 3 → 2 → 2 at 1/2/4/8/16. Holding the *following body* fixed instead (22 bodies), only three are completely independent of the pre-span history even at 16. At eight, zero. Reject rank thresholds as independence certificates. See evidence/summary, generated with `python3 report.py` after `python3 run.py`. No timing.
+
+## 3 · Synthesis and negative witnesses
+
+Independent review of 9ae7ef6 checked both rank bounds, coverage and fixed-successor results. The three free bodies are consecutive (17–19). No positive-rank span with an observed successor made that whole successor independent in these data. Rank zero itself is sufficient.
+
+`python3 synth.py` → evidence/search. Search minimal field sets on 1,111 legal small words, refine with distinguishing contexts, widen the bounded minima with two adversarial full-width tests. Keep four lossless recipes. Widening only attacks the reported minima, not every superset. A low byte plus a marker flag, apparently exact at width four, fails for distances 257 and 513. Search 16 operators, keep one. Test its restricted-domain gather on 746,496 combinations. Selection works only with backwards-propagated domains. Price direct tags first since the other encodings still need their provenance and introduce more construction.
