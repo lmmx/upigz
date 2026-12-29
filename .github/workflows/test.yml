@@ -138,12 +138,14 @@ jobs:
           test -s target/i9-w5/*/run/complete.txt
 
   # The same for the repaired M3a's recipe: four short cells, one for each decision
+  # (at #34's frozen commit: the recipe pins that decoder and refuses any other, R6 included)
   physical-m3a:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          ref: d669270d4873a3ba7db249c6c55794c9358200c3
       - uses: dtolnay/rust-toolchain@1.99.1
       - uses: extractions/setup-just@v3
       - name: The recipe, dry
