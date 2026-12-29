@@ -25,3 +25,35 @@ the worker to the second guess. Never extend to the stretch sentinel or
 cascade speculative work. Count the false start only if chained. Expect
 less caller work on docs, with a possible longer worker tail. Reject if
 the tail or additional work costs the gain. No binary improvement expected.
+
+Price `b0d56bc`, 16 mirrored pairs per cell per layout, seed 2901,
+768 fresh processes and 24 exact preflights. Ratios are API / with drop.
+
+| cell | vs fb898e1 | vs qualified | copy API |
+|---|---:|---:|---:|
+| docs 10T | 0.848 / 0.852 | 0.939 / 0.939 | 0.967 |
+| docs 20T | 0.951 / 0.953 | 1.004 / 1.006 | 1.036 |
+| binary 20T | 1.033 / 1.030 | 1.050 / 1.049 | 1.013 |
+
+Exploratory intervals vs fb898e1 for docs API were [0.795, 0.905]
+and [0.905, 0.999]. Including release the latter reaches 1.0001.
+Binary is inconclusive [0.973, 1.096]. Every pooled copy interval
+extends beyond 5% in at least one direction. Carry the docs improvement
+forward for replication. This Xeon Platinum 8573C VM has a four-CPU
+quota. Do not pool prices with the earlier EPYC or with the i9.
+
+Ten new D traces per cell at b0d56bc using 23b543f's instrumenter
+found extensions at 1, 5 and 13 on every docs call and nowhere else.
+Median docs chain times fell to 0.009 and 0.008 ms. The longest pass-1
+worker grew to 36.4 and 41.0 ms, so total time is the relevant test.
+Independent review notes that the cap bounds continuation calls. A single
+block can still cross an arbitrary number of bits.
+
+## R2. Keep the caller working
+
+With R1 as the incumbent, count the caller toward the requested limit
+for pass 1 and replay, stop starting workers on exhausted queues and
+allocate worker scratch only on first claim. Test whether short replays
+and binary gain from fewer launches. Retain only with a consistent
+advantage or a demonstrable benefit in combination. Test the ordinary
+and failed-spawn paths before any selection.
