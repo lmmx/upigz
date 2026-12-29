@@ -13,22 +13,26 @@ from judge import judge
 
 
 def unique(pairs):
+    """Reject duplicate JSON object keys at any depth."""
     obj = dict(pairs)
     require(len(obj) == len(pairs), "duplicate JSON key")
     return obj
 
 
 def finite(token):
+    """Reject nonfinite values including overflow."""
     f = float(token)
     require(math.isfinite(f), "nonfinite JSON")
     return f
 
 
 def parse(raw):
+    """Decode an exported record without accepting ambiguous JSON."""
     return json.loads(raw, object_pairs_hook=unique, parse_float=finite, parse_constant=finite)
 
 
 def readback(path, trusted, now):
+    """Verify the supplied archive against the separately provided latest witness."""
     with gzip.open(path, "rb") as f:
         x = parse(f.read())
     require(set(x) == {"machine", "preflight", "events", "bundles", "inflight"}, "archive shape")

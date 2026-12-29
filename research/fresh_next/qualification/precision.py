@@ -9,6 +9,7 @@ from grid import HERE, load, old, require
 
 
 def simulate(batches=None):
+    """Simulate the joint copy gate and project occupancy using only the W3 planning prior."""
     p = load()
     orig = json.loads(
         (HERE.parents[1] / "fresh_output_pay_once/qualification/plan_frozen.json").read_text()

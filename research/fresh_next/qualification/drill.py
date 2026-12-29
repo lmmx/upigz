@@ -21,10 +21,12 @@ PLAN = load()
 
 
 def read(path):
+    """Read an individual receipt with strict JSON decoding."""
     return parse(path.read_bytes())
 
 
 def sequence(folder, prefix, n):
+    """Require an exact numbered prefix with no missing or extra record."""
     paths = sorted(folder.glob(prefix + "*.json"))
     require(
         [f.name for f in paths] == [f"{prefix}{i:04}.json" for i in range(n)],
@@ -96,6 +98,7 @@ def capture(root, now):
 
 def observe(root, scenario, now, state, expected):
     # Deliberately no in-memory state, CLI arguments carry only the path and clock.
+    """Start a new process and verify that only the expected boundary can advance."""
     raw = subprocess.check_output([sys.executable, "-I", __file__, "read", root, stamp(now)])
     rec = parse(raw)
     require((rec["state"], rec["next_batch"]) == (state, expected), scenario)
@@ -108,6 +111,7 @@ def observe(root, scenario, now, state, expected):
 
 
 def marks(root, i, trace):
+    """Store one durable create-once file per synthetic progress event."""
     folder = root / "authority" / "markers" / f"{i:04}"
     folder.mkdir()
     for m in trace:
@@ -115,6 +119,7 @@ def marks(root, i, trace):
 
 
 def main():
+    """Exercise isolated interruption snapshots and replay final publication from disk."""
     x = parse(gzip.decompress((EXAMPLE / "archive.json.gz").read_bytes()))
     ev = x["events"]
     st = ev["started"]

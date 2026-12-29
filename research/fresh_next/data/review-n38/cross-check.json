@@ -1,0 +1,130 @@
+{
+  "synthetic": true,
+  "registration": "a703aa754665a9dc9cd2afe0abd098701915ee6e2a8fbf3c02395854c46b997c",
+  "layout": {
+    "builds": {
+      "D": "d8f171aef6fc5c1102482becd1f3e7579949bd69412960f776342fba8d640918",
+      "J": "f43305486f8e8b93324dece39a91a26726a5876e9aced25c53b57c0b597ba1d0"
+    },
+    "crossings": {
+      "D": [
+        19232,
+        2550
+      ],
+      "J": [
+        19232,
+        11
+      ]
+    }
+  },
+  "exact_checks": [
+    156,
+    156
+  ],
+  "routing_changes": [
+    {
+      "panel": "p02",
+      "arm": "ctrl-J",
+      "decoder": "pay_once_fresh",
+      "chunks": [
+        75,
+        76
+      ],
+      "recoveries": [
+        1,
+        0
+      ]
+    },
+    {
+      "panel": "p04",
+      "arm": "ctrl-D",
+      "decoder": "pay_once_fresh",
+      "chunks": [
+        149,
+        147
+      ],
+      "recoveries": [
+        4,
+        6
+      ]
+    },
+    {
+      "panel": "p04",
+      "arm": "ctrl-J",
+      "decoder": "pay_once_fresh",
+      "chunks": [
+        143,
+        145
+      ],
+      "recoveries": [
+        10,
+        8
+      ]
+    },
+    {
+      "panel": "p07",
+      "arm": "ctrl-D",
+      "decoder": "pay_once_fresh",
+      "chunks": [
+        38,
+        39
+      ],
+      "recoveries": [
+        1,
+        0
+      ]
+    },
+    {
+      "panel": "p07",
+      "arm": "ctrl-J",
+      "decoder": "pay_once_fresh",
+      "chunks": [
+        38,
+        37
+      ],
+      "recoveries": [
+        1,
+        2
+      ]
+    },
+    {
+      "panel": "p09",
+      "arm": "ctrl-D",
+      "decoder": "pay_once_fresh",
+      "chunks": [
+        38,
+        37
+      ],
+      "recoveries": [
+        1,
+        2
+      ]
+    }
+  ],
+  "valid_result_digests": [
+    "43ae3cff6bd53b3f3676d4b73501b1c254475b5a3815ac27459ea7db0e4ba83f",
+    "774cfe82759ec5ce5ca1930b2ae291a9e6c2a80bd3cba2eefd6273853640eaca"
+  ],
+  "crossed": [
+    {
+      "chain": "6d87a1d89d78f8b41f647388e4ecbd8a0e806e4fcbf148152fdeaf93abb4dc0c",
+      "swapped": "witness",
+      "refusal": "stale or incomplete receipt log"
+    },
+    {
+      "chain": "6d87a1d89d78f8b41f647388e4ecbd8a0e806e4fcbf148152fdeaf93abb4dc0c",
+      "swapped": "setup",
+      "refusal": "setup drift"
+    },
+    {
+      "chain": "76e1b23277384655cf639007478ca9a842abb69c4fa384203b629ccbebead2b2",
+      "swapped": "witness",
+      "refusal": "stale or incomplete receipt log"
+    },
+    {
+      "chain": "76e1b23277384655cf639007478ca9a842abb69c4fa384203b629ccbebead2b2",
+      "swapped": "setup",
+      "refusal": "setup drift"
+    }
+  ]
+}

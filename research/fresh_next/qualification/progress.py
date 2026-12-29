@@ -2,7 +2,7 @@
 
 import os, json, tempfile
 from pathlib import Path
-from grid import ARMS, require, life, digest, expected
+from grid import ARMS, require, life, digest, expected, warmups
 
 
 def publish(path, record):
@@ -30,7 +30,8 @@ class Cursor:
 
     def __init__(self, plan, st, i, previous, opened):
         self.jobs = list(expected(plan, i))
-        self.warm = [(p["id"], a) for p in plan["panels"] for a in ARMS]
+        self.warm = list(warmups(plan, i))
+        require(plan["progress"]["every_calls"] == len(ARMS), "progress interval")
         self.step = len(ARMS)
         self.opened = life.ts(opened)
         require(st["registration"] == life.registration_digest(plan), "registration drift")
@@ -112,23 +113,28 @@ class Cursor:
 
 
 def verify_trace(plan, st, i, previous, trace, until, *, bundle=None):
+    """Replay every cursor transition and enforce elapsed time through each observed round."""
     require(type(trace) is list and trace, "opening missing")
     cursor = Cursor(plan, st, i, previous, trace[0]["at"])
-    minimum = 0
+    earliest = 0.0
     seen = 0
     if bundle is not None:
         require(bundle["active_started_at"] == trace[0]["at"], "opening time")
         rows = bundle["warmup"] + bundle["samples"]
+        earliest = sum(p["seconds"] for p in bundle["quiet_probes"])
     for got in trace:
         want = cursor.advance(got["phase"], got["warmed"], got["completed"], got["at"])
         require(digest(got) == digest(want) and life.ts(got["at"]) <= until, "progress drift")
         if bundle is not None:
             end = got["warmed"] + got["completed"]
-            minimum += sum(r["wall"] + r["prespin_ms"] / 1000 for r in rows[seen:end])
+            # A long setup or earlier pause cannot pay for impossibly close
+            # later markers. UTC receipts have one-second resolution.
+            earliest += sum(r["wall"] + r["prespin_ms"] / 1000 for r in rows[seen:end])
             require(
-                not end or minimum + bundle["quiet_seconds"] <= got["elapsed_seconds"] + 1,
+                not end or earliest <= got["elapsed_seconds"] + 1,
                 "progress earlier than work",
             )
+            earliest = max(earliest, got["elapsed_seconds"])
             seen = end
     if bundle is not None:
         require(cursor.last["phase"] == "awaiting-archive", "unsealed progress")

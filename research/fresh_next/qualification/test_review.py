@@ -22,12 +22,16 @@ RECORDS = Path(__file__).resolve().parents[1] / "data/receipts"
 
 
 def read(path):
+    """Decode one retained synthetic record."""
     return parse((RECORDS / path).read_bytes())
 
 
 class Review(unittest.TestCase):
+    """Exercise protocol invariants independently of any physical collection."""
+
     @classmethod
     def setUpClass(cls):
+        """Load the artificial archive, reference plan and fixed observation clock."""
         cls.plan = load()
         archive = parse(gzip.decompress((RECORDS / "archive.json.gz").read_bytes()))
         cls.env, cls.pre = archive["machine"], archive["preflight"]
@@ -39,10 +43,12 @@ class Review(unittest.TestCase):
         cls.owner = {p["id"]: p for p in cls.plan["panels"]}
 
     def reject(self, call, *args, **kwargs):
+        """Require an explicit rejection of invalid input."""
         with self.assertRaises((KeyError, TypeError, ValueError)):
             call(*args, **kwargs)
 
     def run_read(self, ev, bs, *, now=None, flight=None, trusted=None):
+        """Submit a synthetic export with a recomputed or deliberately stale witness."""
         return judge(
             self.plan,
             self.env,
@@ -55,6 +61,7 @@ class Review(unittest.TestCase):
         )
 
     def test_01_registration_and_controls(self):
+        """Verify roles, all prior controls and the prohibition on adoption."""
         original = parse(Path(old.PLAN).read_bytes())
         want = Counter((p["corpus"], p["threads"], p["ctrl"]) for p in original["panels"])
         want.update(
@@ -87,6 +94,7 @@ class Review(unittest.TestCase):
 
     def test_02_independent_grid(self):
         # Independent ordinal construction, without calling schedule, expected or coop.
+        """Reconstruct panel and arm order without using the schedule implementation."""
         self.assertEqual(len(self.bs), 24)
         prior = []
         for i, b in enumerate(self.bs):
@@ -98,6 +106,11 @@ class Review(unittest.TestCase):
             if i % 2:
                 self.assertEqual(order, prior[::-1])
             prior = order
+            warm_order = [ARMS[(i + (pos if i % 12 < 6 else 5 - pos)) % 6] for pos in range(6)]
+            self.assertEqual(
+                [(p, a) for p in order for a in warm_order],
+                [(r["panel"], r["arm"]) for r in b["warmup"]],
+            )
             cells = []
             for pid in order:
                 p = self.owner[pid]
@@ -124,6 +137,7 @@ class Review(unittest.TestCase):
             self.assertEqual(len(b["warmup"]), 156)
 
     def test_03_preflight(self):
+        """Reject changed setup records and machine constraints."""
         check = partial(check_setup, self.plan, self.st)
         self.reject(check, self.env, self.pre[:-1])
         self.reject(check, self.env, [self.pre[1]] + self.pre[1:])
@@ -145,6 +159,7 @@ class Review(unittest.TestCase):
                 self.reject(check, dict(self.env, **{k: v}), self.pre)
 
     def test_04_child_corruption(self):
+        """Challenge descriptor, timing, path, load and output validation."""
         row = next(r for r in self.first["samples"] if r["arm"] == "cand-D" and r["panel"] == "p01")
         for k, v in (
             ("api_ms", [float("nan")]),
@@ -153,6 +168,12 @@ class Review(unittest.TestCase):
             ("cpu_ms", [-1]),
             ("cpu", float("inf")),
             ("cpu", 0.001),
+            ("cpu", 2.0),
+            ("busy_s", -0.01),
+            ("busy_s", 0.01),
+            ("others_s", -1.0),
+            ("input_sha256", "0" * 64),
+            ("file", "other.gz"),
             ("wall", 0.001),
             ("read_ms", 0),
             ("mhz_after", 3999),
@@ -193,11 +214,13 @@ class Review(unittest.TestCase):
             self.reject(check_row, self.plan, self.owner[pid], "ctrl-D", dict(row, **{key: value}))
 
     def test_05_unit_and_clocks(self):
+        """Reject impossible batch order, clocks and resource claims."""
         b = self.first
         s = b["samples"]
         check = partial(verify_batch, self.plan, self.st, self.setup, 0)
         for k, v in (
             ("warmup", b["warmup"][:-1]),
+            ("warmup", [b["warmup"][1], b["warmup"][0]] + b["warmup"][2:]),
             ("warmup", [dict(b["warmup"][0], hash="0")] + b["warmup"][1:]),
             ("machine_after", dict(self.env, kernel="updated")),
             ("machine", dict(self.env, boot_id="new")),
@@ -226,6 +249,7 @@ class Review(unittest.TestCase):
         self.reject(check, dict(b, effort_seconds=200, active_ended_at=stamp(200)))
 
     def test_06_trace_durability(self):
+        """Challenge cursor sequencing, persistence and single-publication behavior."""
         tr = self.first["progress"]
         check = partial(
             verify_trace, self.plan, self.st, 0, self.st, until=self.now, bundle=self.first
@@ -260,6 +284,7 @@ class Review(unittest.TestCase):
             self.assertEqual(list(Path(tmp).iterdir()), [p])
 
     def test_07_restart_and_spent(self):
+        """Check stale evidence, recovery and suspension with no interim results."""
         ev = prefix(self.ev, 1)
         bs = self.bs[:1]
         for view, now, state, n in (
@@ -304,6 +329,7 @@ class Review(unittest.TestCase):
         self.reject(self.run_read, ev, bs, flight=[])
 
     def test_08_broken_chain(self):
+        """Refuse ambiguous, missing or modified receipt and archive sequences."""
         ev = prefix(self.ev, 2)
         bs = self.bs[:2]
         for vv, bb in (
@@ -337,7 +363,8 @@ class Review(unittest.TestCase):
 
     def test_09_budget_and_overlap(self):
         # Keep all clocks and chains coherent while exhausting a per-attempt cap.
-        for wait, span, stop in ((200, 500, 9), (30, 900, 16)):
+        """Exhaust each budget and check both reservation and overrun failures."""
+        for wait, span, stop in ((198, 500, 9), (200, 500, 9), (30, 900, 16)):
             prior = []
             for i in range(stop + 1):
                 b = dict(
@@ -349,9 +376,9 @@ class Review(unittest.TestCase):
                     active_ended_at=stamp(i * span + span),
                     active_started_at=stamp(i * span),
                 )
-                if i and wait == 30:
+                if i and wait != 198:
                     self.assertEqual(prior[-1]["next_batch"], i if i < stop else None)
-                if i == stop and wait == 30:
+                if i == stop and wait != 198:
                     self.reject(Cursor, self.plan, self.st, i, prior[-1], stamp(i * span))
                     break
                 c = Cursor(self.plan, self.st, i, prior[-1] if i else self.st, stamp(i * span))
@@ -388,6 +415,7 @@ class Review(unittest.TestCase):
         self.reject(Cursor, self.plan, self.st, 1, self.ev["batch-0000"], stamp(499))
 
     def test_archive_occupancy(self):
+        """Include verified archive publication in per-unit and total occupancy."""
         rec = self.ev["batch-0000"]
         self.assertEqual(rec["total_seconds"], 520)
         self.assertEqual(rec["effort_seconds"], 500)
@@ -400,10 +428,12 @@ class Review(unittest.TestCase):
         self.reject(partial_receipt, stamp(901))
 
     def test_10_strict_export(self):
+        """Reject ambiguous JSON and numeric overflow."""
         for s in ('{"a":1,"a":2}', '{"x":NaN}', '{"x":1e500}', '{"x":-Infinity}', '{"x":1}[]'):
             self.reject(parse, s)
 
     def test_11_full_and_unpublished(self):
+        """Withhold even a complete prefix until the verified evidence record arrives."""
         self.assertEqual(digest(self.bs), read("fixture.json")["grid_sha256"])
         status = self.run_read(prefix(self.ev, 24), self.bs)
         self.assertEqual(set(status), {"progress"})
@@ -423,6 +453,7 @@ class Review(unittest.TestCase):
                 self.assertAlmostEqual(r["ab"][a][0], 0.9 if r["metric"] == "api" else 9.3 / 10.3)
 
     def modified(self, change, outside=None):
+        """Rebuild a valid chain after changing synthetic costs or outside load."""
         receipts = []
         batches = []
         events = {"started": self.st}
@@ -436,7 +467,14 @@ class Review(unittest.TestCase):
             if outside:
                 unit["outside"] = outside(i)
                 for key in ("samples", "warmup"):
-                    unit[key] = [dict(s, others_s=s["wall"] * outside(i)) for s in unit[key]]
+                    unit[key] = [
+                        dict(
+                            s,
+                            others_s=s["wall"] * outside(i),
+                            busy_s=s["cpu"] + s["wall"] * outside(i),
+                        )
+                        for s in unit[key]
+                    ]
             r, _ = checked_receipt(
                 self.plan,
                 self.st,
@@ -453,6 +491,8 @@ class Review(unittest.TestCase):
         return self.run_read(events, batches)
 
     def test_12_no_contrasts_on_aa_failure(self):
+        """Withhold every control contrast after bias or imprecision."""
+
         def bias(r, i):
             if r["panel"] == "p01" and r["arm"] == "same-J":
                 return dict(r, api_ms=[9.1])
@@ -468,6 +508,8 @@ class Review(unittest.TestCase):
         self.assertEqual(len(result["aa"]), 52)
 
     def test_13_control_loss_and_release_reversal(self):
+        """Keep all controls visible and separate API and drop decisions."""
+
         def reversal(r, i):
             if r["arm"].startswith("ctrl"):
                 return r
@@ -485,6 +527,7 @@ class Review(unittest.TestCase):
         self.assertEqual(len(drop["losses"]), 26)
 
     def test_14_load_gate(self):
+        """Exercise both absolute and high-share outside CPU limits."""
         self.reject(self.modified, lambda r, i: r, lambda i: 3.1 if i < 3 else 0.1)
         self.reject(self.modified, lambda r, i: r, lambda i: 1.05)
 
@@ -492,6 +535,8 @@ class Review(unittest.TestCase):
         # A within-round oscillation cancels in each batch. Across batches the
         # two layouts move in opposite directions. Treating rounds or layouts
         # as independent would give the wrong answers, even for binary 20T.
+        """Compare batch intervals with closed-form nonconstant expectations."""
+
         def change(r, i):
             if r["arm"].startswith("ctrl"):
                 return r
@@ -523,6 +568,88 @@ class Review(unittest.TestCase):
                     self.assertAlmostEqual(actual, 0.9 * math.exp(x), places=10)
             for actual, x in zip(cell["half_ratios"], (0.02, -0.02), strict=True):
                 self.assertAlmostEqual(actual, 0.9 * math.exp(x), places=10)
+
+    def test_16_input_alias_and_warm_position(self):
+        # Identical plaintext and decoder descriptors can mask a switch to a
+        # different compressed stream in the control. Bind the input itself.
+        """Check compressed identity even with equal plaintext, plus warmup balance."""
+        a, b = (self.plan["corpora"][k] for k in ("wd-64", "mm-10x-wd"))
+        self.assertEqual((a["hash"], a["raw_sha256"]), (b["hash"], b["raw_sha256"]))
+        self.assertNotEqual(a["gz_sha256"], b["gz_sha256"])
+        row = next(r for r in self.pre if r["panel"] == "p06" and r["arm"] == "ctrl-J")
+        self.reject(
+            check_row,
+            self.plan,
+            self.owner["p06"],
+            "ctrl-J",
+            dict(row, file=b["file"], input_sha256=b["gz_sha256"]),
+            True,
+        )
+        warm = Counter(
+            (r["panel"], r["arm"], i % 6) for unit in self.bs for i, r in enumerate(unit["warmup"])
+        )
+        self.assertEqual(
+            warm,
+            Counter({(pid, arm, i): 4 for pid in self.owner for arm in ARMS for i in range(6)}),
+        )
+
+    def test_17_impossible_marker_burst(self):
+        # Even a large pause before the first round cannot pay for the last
+        # three rounds all squeezed into the same UTC second.
+        """Reject a late burst that cannot contain all the reported child calls."""
+        b = self.first
+        c = Cursor(self.plan, self.st, 0, self.st, stamp(0))
+        burst = [
+            c.advance(
+                r["phase"],
+                r["warmed"],
+                r["completed"],
+                stamp(450) if r["sequence"] >= 348 else r["at"],
+            )
+            for r in b["progress"]
+        ]
+        self.reject(verify_trace, self.plan, self.st, 0, self.st, burst, self.now, bundle=b)
+
+    def test_18_load_and_spend_receipts(self):
+        """Enforce irreversible load gates and distinguish sealed and partial spend."""
+        prior = []
+        for i in range(3):
+            b = self.bs[i]
+            cur = dict(
+                b,
+                outside=3.0,
+                progress=trace(self.plan, self.st, i, prior[-1] if prior else self.st),
+            )
+            for k in ("warmup", "samples"):
+                cur[k] = [
+                    dict(s, others_s=3 * s["wall"], busy_s=s["cpu"] + 3 * s["wall"]) for s in b[k]
+                ]
+            receipt = self.ev[f"batch-{i:04}"]
+            check = partial(
+                checked_receipt,
+                self.plan,
+                self.st,
+                self.setup,
+                prior,
+                cur,
+                receipt["evidence_commit"],
+                receipt["archived_at"],
+            )
+            if i == 2:
+                with self.assertRaisesRegex(ValueError, "irrecoverable outside load"):
+                    check()
+                break
+            prior.append(check()[0])
+            self.assertEqual(prior[-1]["completed_warmups"], 156 * (i + 1))
+            self.assertEqual(prior[-1]["markers"], 351)
+            self.assertEqual(prior[-1]["last_marker"], digest(cur["progress"][-1]))
+        tr = read("interrupted-example.json")
+        status = self.run_read(prefix(self.ev, 1), self.bs[:1], flight=tr)["progress"]
+        self.assertEqual(status["charged_seconds"], 520)
+        self.assertEqual(status["remaining_quiet_seconds"], 1770)
+        self.assertEqual(status["unsealed_elapsed_lower_bound"], tr[-1]["elapsed_seconds"])
+        self.assertEqual(status["latest_receipt"], digest(self.ev["batch-0000"]))
+        self.assertIsNone(status["next_batch"])
 
 
 if __name__ == "__main__":

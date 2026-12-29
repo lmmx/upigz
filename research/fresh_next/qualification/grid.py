@@ -14,22 +14,25 @@ panels = old.panels
 coop = panels.coop_measure
 ARMS = panels.ARMS
 BASE = "6e1f79a0c23e72ea34e0b40fd2d18a73cfb61a96"
-SOURCE = "a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb"
+SOURCE = "dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25"
 RECIPE = "bench-fresh-next-rd"
 
 
 def require(ok, why):
+    """Refuse ambiguous or incomplete evidence even when assertions are disabled."""
     if not ok:
         raise ValueError(why)
 
 
 def digest(x):
+    """Hash canonical compact JSON for an internal receipt or payload."""
     return hashlib.sha256(
         json.dumps(x, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     ).hexdigest()
 
 
 def make():
+    """Project the frozen panel definitions into the separate research design."""
     original = Path(old.PLAN).read_bytes()
     require(hashlib.sha256(original).hexdigest() == old.PLAN_SHA256, "#37 plan")
     src = json.loads(original)
@@ -69,7 +72,16 @@ def make():
         corpora=src["corpora"],
         panels=cells,
         arms=ARMS,
-        policy="research-only-v3",
+        policy="research-only-v5",
+        progress=dict(
+            every_calls=6,
+            resumable="verified-archive-only",
+            before_setup=True,
+            current_witness=True,
+            charge_archive=True,
+        ),
+        warmup_order="panel-schedule-then-rotate-reverse-by-batch",
+        input_identity="filename-and-gzip-sha256-from-locked-input-set",
         dispatch=False,
         runtime=dict(
             rustc="1.99.1",
@@ -103,18 +115,21 @@ def make():
 
 
 def load():
+    """Require the recorded plan to match the deterministic projection."""
     plan = json.loads((HERE / "plan.json").read_text())
     require(digest(plan) == digest(make()), "unregistered plan")
     return plan
 
 
 def panel_plan(plan, p):
+    """Build an upstream measurement grid for one comparison including its own control."""
     m = panels.measure_plan(plan, dict(p, batches=plan["batches"]))
     m["rounds_per_batch"] = 6 * p["cycles"]
     return m
 
 
 def schedule(plan, i):
+    """Determine panel order, reversing the entire permutation in the paired unit."""
     require(type(i) is int and 0 <= i < plan["batches"], "batch index")
     # Adjacent pairs invert panel position. Inside each cell the upstream
     # rotate/reverse cycles already balance every process position.
@@ -122,7 +137,16 @@ def schedule(plan, i):
     return order if i % 2 == 0 else order[::-1]
 
 
+def warmups(plan, i):
+    """Emit one warmup for each arm, balancing its position across batches."""
+    order = coop.arm_order(i, len(ARMS))
+    for p in schedule(plan, i):
+        for k in order:
+            yield (p["id"], ARMS[k])
+
+
 def expected(plan, i):
+    """Emit every global timed position in execution order."""
     for p in schedule(plan, i):
         m = panel_plan(plan, p)
         for cell in coop.expected_cells(m, coop.batch_rounds(m, i)):
@@ -130,11 +154,14 @@ def expected(plan, i):
 
 
 def positive(v):
+    """Accept a finite, positive JSON number and reject booleans."""
     return type(v) in (int, float) and math.isfinite(v) and v > 0
 
 
 def check_row(plan, p, arm, r, exact=False):
+    """Check one invocation against the exact descriptor, file, route and process gates."""
     c = plan["corpora"][p["corpus"]]
+    require(r["file"] == c["file"] and r["input_sha256"] == c["gz_sha256"], "input identity")
     want = p["ctrl"] if arm.startswith("ctrl") else p["cand"]
     name, t, cb = want.split(":")
     require(
@@ -205,3 +232,9 @@ def check_row(plan, p, arm, r, exact=False):
         )
         require("sha256" not in r, "timed SHA-256")
         require(type(r["others_s"]) in (float, int) and math.isfinite(r["others_s"]), "outside CPU")
+        require(
+            type(r["busy_s"]) in (float, int) and math.isfinite(r["busy_s"]) and r["busy_s"] >= 0,
+            "system busy time",
+        )
+        require(abs(r["busy_s"] - r["cpu"] - r["others_s"]) <= 1e-6, "outside CPU subtraction")
+        require(r["cpu"] <= 20 * r["wall"] + 0.001, "child CPU impossible")

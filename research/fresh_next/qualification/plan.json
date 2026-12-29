@@ -4,7 +4,7 @@
   "purpose": "comparative-development",
   "recipe": "bench-fresh-next-rd",
   "roles": {
-    "candidate": "a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb",
+    "candidate": "dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25",
     "baseline": "6e1f79a0c23e72ea34e0b40fd2d18a73cfb61a96"
   },
   "batches": 24,
@@ -413,7 +413,16 @@
     "same-J",
     "ctrl-J"
   ],
-  "policy": "research-only-v3",
+  "policy": "research-only-v5",
+  "progress": {
+    "every_calls": 6,
+    "resumable": "verified-archive-only",
+    "before_setup": true,
+    "current_witness": true,
+    "charge_archive": true
+  },
+  "warmup_order": "panel-schedule-then-rotate-reverse-by-batch",
+  "input_identity": "filename-and-gzip-sha256-from-locked-input-set",
   "dispatch": false,
   "runtime": {
     "rustc": "1.99.1",

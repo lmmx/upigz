@@ -25,10 +25,12 @@ EXAMPLE = HERE.parent / "data/receipts"
 
 
 def git(repo, *args):
+    """Run a local Git command in the disposable fixture or pinned source checkout."""
     return subprocess.check_output(["git", "-C", repo, *args])
 
 
 def driver_from_git(repo, scratch):
+    """Check exact upstream hashes and import the verified driver in isolation."""
     import hashlib
 
     require(
@@ -59,16 +61,19 @@ def driver_from_git(repo, scratch):
 
 
 def bundle(root, path, names):
+    """Put an artificial payload in the tar layout expected by the upstream reader."""
     with tarfile.open(path, "w:gz", compresslevel=1) as tf:
         for n in names:
             tf.add(root / n, arcname="artificial/" + n)
 
 
 def encoded(x):
+    """Serialize a synthetic record consistently for round-trip comparison."""
     return json.dumps(x, sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
 
 
 def refusal(fn, expect):
+    """Check that the upstream verifier refuses the intended broken case."""
     try:
         fn()
     except ValueError as e:
@@ -80,6 +85,7 @@ def refusal(fn, expect):
 def exercise(mod, pl, p, subgrid, events, work, interruption):
     # The upstream driver offers one uniform measure grid, so exercise
     # each cell separately. These are synthetic, non-dispatchable views.
+    """Project one panel and exercise restart recovery without any remote."""
     view = dict(pl, panels=[p], **panel_plan(pl, p))
     view["recipe"] = "synthetic-" + p["id"]
     mod.validate(view)
@@ -209,6 +215,7 @@ def exercise(mod, pl, p, subgrid, events, work, interruption):
 
 
 def main(repo):
+    """Verify all synthetic panel projections using the original cooperative readers."""
     pl = make()
     x = parse(gzip.decompress((EXAMPLE / "archive.json.gz").read_bytes()))
     w = parse((EXAMPLE / "witness.json").read_bytes())

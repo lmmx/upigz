@@ -7,6 +7,7 @@ import math
 from statistics import fmean
 from grid import (
     ARMS,
+    warmups,
     life,
     coop,
     require,
@@ -21,10 +22,12 @@ from grid import (
 
 
 def pin(x, n=64):
+    """Recognize an exact lowercase hexadecimal identifier."""
     return isinstance(x, str) and re.fullmatch("[a-f0-9]{" + str(n) + "}", x)
 
 
 def start(plan, stamp, head):
+    """Build the irreversible attempt identity from a pin and the fixed research plan."""
     require(digest(plan) == digest(make()), "unfrozen plan")
     require(pin(head, 40) and life.ts(stamp), "start identity")
     reg = life.registration_digest(plan)
@@ -53,6 +56,7 @@ def start(plan, stamp, head):
 
 
 def check_setup(plan, st, env, preflight):
+    """Check machine and executable fingerprints, input set and preflight records."""
     require(env["machine"] == "i9-10900K" and env["cpus"] == list(range(20)), "wrong CPU")
     old.verify_machine(env)
     require(all(type(cpu) is int for cpu in env["cpus"]), "malformed CPU set")
@@ -116,6 +120,7 @@ def quiet_interval(plan, probes):
 
 
 def verify_batch(plan, st, setup, i, b):
+    """Recompute order, workload, duration and machine gates for one entire unit."""
     require(
         type(b["index"]) is int
         and b["index"] == i
@@ -156,9 +161,9 @@ def verify_batch(plan, st, setup, i, b):
     require(type(b["outside"]) in (int, float) and 0 <= b["outside"] <= 20, "outside load")
     people = {p["id"]: p for p in plan["panels"]}
     # Warming is separate and exactly one row per cell and arm.
-    for (p, a), r in zip(((p, a) for p in plan["panels"] for a in ARMS), b["warmup"], strict=True):
-        require((r["panel"], r["arm"]) == (p["id"], a), "warm-up order")
-        check_row(plan, p, a, r)
+    for (pid, a), r in zip(warmups(plan, i), b["warmup"], strict=True):
+        require((r["panel"], r["arm"]) == (pid, a), "warm-up order")
+        check_row(plan, people[pid], a, r)
     grouped = defaultdict(list)
     for want, r in zip(expected(plan, i), b["samples"], strict=True):
         got = tuple(r[k] for k in ("panel", "round", "file", "threads", "arm", "position"))
@@ -179,6 +184,7 @@ def verify_batch(plan, st, setup, i, b):
 
 
 def checked_receipt(plan, st, setup, prior, b, archive_commit, archived_at):
+    """Validate a complete unit and charge verified archival before returning its receipt."""
     i = len(prior)
     grouped = verify_batch(plan, st, setup, i, b)
     require(pin(archive_commit, 40), "archive commit")
@@ -196,6 +202,15 @@ def checked_receipt(plan, st, setup, prior, b, archive_commit, archived_at):
     total = prev.get("total_seconds", 0) + occupancy
     wait = prev.get("total_wait", 0) + b["quiet_seconds"]
     require(total <= plan["budget_seconds"] and wait <= plan["wait_seconds"], "budget")
+    # An impossible aggregate load gate is terminal even with zero outside
+    # load in every remaining unit. This check never examines arm times.
+    rt = plan["runtime"]
+    load = [r["outside"] for r in prior] + [b["outside"]]
+    require(
+        math.fsum(load) <= rt["max_outside"] * plan["batches"]
+        and sum(v > rt["high_threshold"] for v in load) <= rt["max_high_share"] * plan["batches"],
+        "irrecoverable outside load",
+    )
     mark = life.completeness_record(st["attempt"], st["registration"], i, plan["batches"])
     run = life.batch_id(st["attempt"], i)
     rec = dict(
@@ -220,16 +235,23 @@ def checked_receipt(plan, st, setup, prior, b, archive_commit, archived_at):
         remaining_seconds=plan["budget_seconds"] - total,
         processes=len(b["samples"]),
         completed_processes=prev.get("completed_processes", 0) + len(b["samples"]),
+        completed_warmups=prev.get("completed_warmups", 0) + len(b["warmup"]),
+        last_marker=digest(b["progress"][-1]),
+        markers=len(b["progress"]),
+        outside=b["outside"],
         completed_batches=i + 1,
         planned_batches=plan["batches"],
         next_batch=None
-        if life.bundle_is_final(mark) or plan["budget_seconds"] - total < plan["batch_seconds"]
+        if life.bundle_is_final(mark)
+        or plan["budget_seconds"] - total < plan["batch_seconds"]
+        or plan["wait_seconds"] - wait < rt["quiet_probe_seconds"]
         else i + 1,
     )
     return rec, grouped
 
 
 def final_record(st, receipts):
+    """Bind a final publication to the complete ordered receipt chain and roles."""
     require(
         len(receipts) == st["batches"] and receipts[-1]["completeness"] == "final", "incomplete"
     )
@@ -250,6 +272,7 @@ def witness(events, inflight):
 
 
 def replay(plan, env, preflight, events, bundles, now, *, trusted, inflight):
+    """Reconstruct trusted progress and expose a grid only after final verification."""
     require(
         pin(trusted) and trusted == witness(events, inflight), "stale or incomplete receipt log"
     )
@@ -303,12 +326,20 @@ def replay(plan, env, preflight, events, bundles, now, *, trusted, inflight):
         require("evidence" not in events, "inflight conflict")
         cursor = verify_trace(plan, st, len(prior), prior[-1] if prior else st, inflight, now)
         status["unsealed"] = cursor
+        status["unsealed_elapsed_lower_bound"] = cursor["elapsed_seconds"]
         status["state"] = "recovery-required"
         status["detail"] = "unsealed progress, no replay or retry"
     if prior and status["state"] in ("yielded", "stalled") and prior[-1]["next_batch"] is None:
-        status.update(state="recovery-required", detail="less than one batch budget remains")
+        status.update(
+            state="recovery-required",
+            detail="insufficient active or quiet budget for the next batch",
+        )
     status.update(
         completed_processes=prior[-1]["completed_processes"] if prior else 0,
+        completed_warmups=prior[-1]["completed_warmups"] if prior else 0,
+        latest_receipt=digest(prior[-1] if prior else st),
+        charged_seconds=prior[-1]["total_seconds"] if prior else 0,
+        remaining_quiet_seconds=plan["wait_seconds"] - (prior[-1]["total_wait"] if prior else 0),
         remaining_seconds=prior[-1]["remaining_seconds"] if prior else plan["budget_seconds"],
         next_batch=len(prior) if status["state"] in ("yielded", "stalled") else None,
     )

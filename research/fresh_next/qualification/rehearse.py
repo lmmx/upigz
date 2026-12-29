@@ -5,7 +5,7 @@ from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from grid import HERE, load, life, expected, digest, require
+from grid import HERE, load, life, expected, digest, require, warmups
 from ledger import start, check_setup, checked_receipt, final_record, witness
 from progress import Cursor, publish
 from judge import judge
@@ -14,11 +14,13 @@ T0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
 
 def stamp(seconds):
+    """Map a simulated offset to a synthetic UTC timestamp."""
     return (T0 + timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def trace(pl, st, i, previous, *, interrupted=None):
     # Artificial UTC times. One invented second per six processes.
+    """Emit a deterministic sequence of complete or interrupted progress events."""
     offset = 600 * i
     cursor = Cursor(pl, st, i, previous, stamp(offset))
     out = [cursor.advance("opened", 0, 0, stamp(offset))]
@@ -35,6 +37,7 @@ def trace(pl, st, i, previous, *, interrupted=None):
 
 
 def example():
+    """Assemble artificial costs and a self-consistent receipt chain."""
     pl = load()
     env = dict(
         host="synthetic",
@@ -84,6 +87,7 @@ def example():
             wall=0.032,
             cpu=0.051,
             others_s=0.0096,
+            busy_s=0.0606,
         )
         del s["sha256"]
         warm.append(s)
@@ -117,7 +121,7 @@ def example():
             overran=False,
             outside=0.3,
             throttle_delta=0,
-            warmup=warm,
+            warmup=[lookup[pair] for pair in warmups(pl, i)],
             samples=samples,
         )
         rec, _ = checked_receipt(
@@ -131,6 +135,7 @@ def example():
 
 
 def prefix(events, n):
+    """Take only the first n sealed batches and the started receipt."""
     return {
         "started": events["started"],
         **{k: v for k, v in events.items() if k.startswith("batch-") and v["index"] < n},
@@ -138,6 +143,7 @@ def prefix(events, n):
 
 
 def main(out):
+    """Export the synthetic archive, witness and expected observations."""
     out.mkdir()
     p, m, e, ev, bs, now = example()
     st = ev["started"]

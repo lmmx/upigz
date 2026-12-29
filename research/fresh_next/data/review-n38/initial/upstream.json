@@ -1,0 +1,304 @@
+{
+  "upstream": "cb1d3f1beb1ce35c269798c526f4488a40e6f488",
+  "pins": {
+    "bench/cooperative.py": "4774c42b548144ab8c246b0bf281547657233995730aae073893edca9f0d8800",
+    "bench/coop_measure.py": "1ae4a4443ae4ab8eec59407f727f9fc3121613516419854d1b957cdbac07547d",
+    "frontier/tools/experiment_lifecycle.py": "e88a6ca089479e65d01d1872d2036a1d62e164b417c7c52c70acff14b8aa4317"
+  },
+  "synthetic": true,
+  "aggregate_registration": "a703aa754665a9dc9cd2afe0abd098701915ee6e2a8fbf3c02395854c46b997c",
+  "fixture_sha256": "93f1112a400dd38fc2abe6b1fb7a7549c1920697e845872a1e58d63e817b16d0",
+  "views": [
+    {
+      "panel": "p00",
+      "projection": "e42624dadbd5cdd39d98b514d69b055129821de6a9a9e5cbd3004ff083d7ad4d",
+      "recovered": 1,
+      "byte_identical": true,
+      "retained_effort": 500,
+      "charged_with_archival": 520,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p01",
+      "projection": "feeeae79e90fb5d5d53d4f27c55485ae49c8ef2853773679b6d504bede14c7e2",
+      "recovered": 2,
+      "byte_identical": true,
+      "retained_effort": 1000,
+      "charged_with_archival": 1040,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {
+        "partial_final": "incomplete grid",
+        "open": "an interrupted measurement stays interrupted; no retry",
+        "local_drift": "local progress disagrees with the archived batches",
+        "archive_drift": "archived bundle for batch 0001 does not match its receipt digest"
+      }
+    },
+    {
+      "panel": "p02",
+      "projection": "737ae85d01095c266edbf270aa4195b0a4fffa77716762466ab54b3459fbb9f9",
+      "recovered": 3,
+      "byte_identical": true,
+      "retained_effort": 1500,
+      "charged_with_archival": 1560,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p03",
+      "projection": "d17d58d66b88d68c3da7fa5cd0b90256f4a257af541cbf4b24eb958d701783d6",
+      "recovered": 4,
+      "byte_identical": true,
+      "retained_effort": 2000,
+      "charged_with_archival": 2080,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p04",
+      "projection": "85414ca9e1e67c2c90c1c0d7beec319bf18ef8730b3f2c2c25c4d45ae85ebf63",
+      "recovered": 5,
+      "byte_identical": true,
+      "retained_effort": 2500,
+      "charged_with_archival": 2600,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p05",
+      "projection": "34a93bdbd2f54435b022260bd1ae0c68e2377ff7df02b7e2ed159ab7e62d2ad3",
+      "recovered": 6,
+      "byte_identical": true,
+      "retained_effort": 3000,
+      "charged_with_archival": 3120,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p06",
+      "projection": "b663a9182501fe90f6af06950d6d63edd8204d5fec91e9268111a28447f8ec74",
+      "recovered": 7,
+      "byte_identical": true,
+      "retained_effort": 3500,
+      "charged_with_archival": 3640,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p07",
+      "projection": "820b6aceedbfda2c0c5ebf459d3fd4cac929c80fd5eb9eba80d38c00e19ba8d2",
+      "recovered": 8,
+      "byte_identical": true,
+      "retained_effort": 4000,
+      "charged_with_archival": 4160,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p08",
+      "projection": "e2b8612414e918b4944da7bd2facc80d9bf8e194e8fa62e0cae2c458d66285ea",
+      "recovered": 9,
+      "byte_identical": true,
+      "retained_effort": 4500,
+      "charged_with_archival": 4680,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p09",
+      "projection": "b9b87b80429e2960be6d9ba3c60a98f9a017b2c4e7eecda43d9b8d6de498f302",
+      "recovered": 10,
+      "byte_identical": true,
+      "retained_effort": 5000,
+      "charged_with_archival": 5200,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p10",
+      "projection": "df0f7050c94dc1fd8e33cd7aebcae74959c30bfd385ca3b91a36f9a410a8ac9d",
+      "recovered": 11,
+      "byte_identical": true,
+      "retained_effort": 5500,
+      "charged_with_archival": 5720,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p11",
+      "projection": "cfe514888394774fcfc52b5890ac5d2166d31f15bac43ac9bba4e7183716eed5",
+      "recovered": 12,
+      "byte_identical": true,
+      "retained_effort": 6000,
+      "charged_with_archival": 6240,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p12",
+      "projection": "6e59ff0ed75c99048e63823449594bcda72643fe7f00fce4323fea95df6215e9",
+      "recovered": 13,
+      "byte_identical": true,
+      "retained_effort": 6500,
+      "charged_with_archival": 6760,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p13",
+      "projection": "05c9397397da58cf8ec2773a3e8e6219028977b1b78517b29c018f1ea3c08ddd",
+      "recovered": 14,
+      "byte_identical": true,
+      "retained_effort": 7000,
+      "charged_with_archival": 7280,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p14",
+      "projection": "3ccfe144760ba6f5e88665d011912fc97b65566517b794ffbcfab65609611c1d",
+      "recovered": 15,
+      "byte_identical": true,
+      "retained_effort": 7500,
+      "charged_with_archival": 7800,
+      "final_batches": 24,
+      "verified_samples": 3456,
+      "refusals": {}
+    },
+    {
+      "panel": "p15",
+      "projection": "eb9353b90f0a7dcbf401d2986019df935f23c2617db96f6f05ee3ef64335186c",
+      "recovered": 16,
+      "byte_identical": true,
+      "retained_effort": 8000,
+      "charged_with_archival": 8320,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p16",
+      "projection": "d58ec189c0f4b0b209d2529b4992e5da8d8c9095cb3c864408bf27b86828e603",
+      "recovered": 17,
+      "byte_identical": true,
+      "retained_effort": 8500,
+      "charged_with_archival": 8840,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p17",
+      "projection": "6c0229c60c99647f69b0ebe8709b0d2fe2e905330c2433ee78455906921245ff",
+      "recovered": 18,
+      "byte_identical": true,
+      "retained_effort": 9000,
+      "charged_with_archival": 9360,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p18",
+      "projection": "7c1e5bb24b7d83e3237811aee249fc2555dc008b4d3d3123621c6012ec155aff",
+      "recovered": 19,
+      "byte_identical": true,
+      "retained_effort": 9500,
+      "charged_with_archival": 9880,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p19",
+      "projection": "3fab7376a203375b902649fc1e8de246b4522464b0adbb978d878ece5dcbd229",
+      "recovered": 20,
+      "byte_identical": true,
+      "retained_effort": 10000,
+      "charged_with_archival": 10400,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p20",
+      "projection": "aa069793e0c50149dcfe1678cc9bfae357e4a3c66454b70293ce578ba0ebe745",
+      "recovered": 21,
+      "byte_identical": true,
+      "retained_effort": 10500,
+      "charged_with_archival": 10920,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p21",
+      "projection": "aaf46d63c84965a362c7fb64089dbbb8de22166b99b53e195362ed5d4bf729be",
+      "recovered": 22,
+      "byte_identical": true,
+      "retained_effort": 11000,
+      "charged_with_archival": 11440,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p22",
+      "projection": "bf9cbdc4f1a128ea3a688d4d8fa65baec3d9dbc8bc17d96ec1abe95bf7aa46a6",
+      "recovered": 23,
+      "byte_identical": true,
+      "retained_effort": 11500,
+      "charged_with_archival": 11960,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p23",
+      "projection": "31e1da0c1b51a5cda6318c27d0dcfdeb44ae2c8cceab1dd8172284dbce2be650",
+      "recovered": 1,
+      "byte_identical": true,
+      "retained_effort": 500,
+      "charged_with_archival": 520,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p24",
+      "projection": "eec42bfe32c921a157163fdb4e046d55f5c9592a4c3b16b57c15a97af4596cea",
+      "recovered": 2,
+      "byte_identical": true,
+      "retained_effort": 1000,
+      "charged_with_archival": 1040,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    },
+    {
+      "panel": "p25",
+      "projection": "d5d04fe6772aaf64f24707eb35cc4ea0a9792dd7c9587693c3f580bbff6224c8",
+      "recovered": 3,
+      "byte_identical": true,
+      "retained_effort": 1500,
+      "charged_with_archival": 1560,
+      "final_batches": 24,
+      "verified_samples": 1728,
+      "refusals": {}
+    }
+  ]
+}

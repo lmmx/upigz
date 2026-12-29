@@ -500,3 +500,22 @@ overlap, median +1.3% vs W3, conditional misses +58%. Native CPU and
 life are worse vs W3 full on all four primary cases. At 20T life is
 also worse vs PO. Select on the declared structural criteria only,
 with no timing or production verdict.
+
+### N40 — reviewed comparative draft 5 for dcee5fd
+
+The plan digest is a703aa754665a9dc9cd2afe0abd098701915ee6e2a8fbf3c02395854c46b997c.
+Dispatch and adoption are false. Keep the 24 balanced research units
+and separate controls. Warmup order now rotates too. Record actual
+compressed identity even when two streams decode identically. Recompute
+outside load and refuse irrecoverable gates before later units. Validate
+elapsed time between milestones and expose verified charges, allowance,
+last receipt and unsealed time separately. See qualification/REVIEW.md.
+
+Both local D/J preflights pass 156/156. Crossings 2,550/11 of 19,232
+branches each. The second adds compressed size and final input rehash.
+Six original PO rows have different kept chunks, no selected row.
+All 19 review groups pass. Both artificial chains verify independently
+and all four crossed setup or witness substitutions fail. New final
+synthetic result digest 774cfe82759e. Both the upstream recovery and
+the 8,424-marker file drill pass at the new identity. data/dry-n26
+and data/receipts-n26 preserve draft 4. No physical approval or run.

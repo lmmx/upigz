@@ -1,12 +1,12 @@
 # Offline review of the fresh-next comparative protocol
 
-Reviewed 2026-12-29 against the N19 and N28 receipt contracts. Disposition **HOLD
+Reviewed 2026-12-29 against the N19, N28 and N40 receipt contracts. Disposition **HOLD
 for physical use**. This is an author review backed by independent schedule
-construction, known-answer tests and adversarial replay. It is not a sign-off
-from another person or permission to spend a workstation attempt.
+construction, known-answer tests and adversarial replay. Independent approval and permission to spend a workstation attempt
+remain outstanding.
 
 Run `python3 -I qualification/test_review.py` from research/fresh_next.
-[Receipt test log](../data/review-n26/receipt-tests.log). Only artificial
+[Current receipt test log](../data/review-n38/receipt-tests.log). Only artificial
 exported data and the frozen plan enter this suite.
 
 | Review question | Check and disposition |
@@ -121,3 +121,53 @@ Both panels reproduce the analytic points, intervals and half ratios to
 ten decimal places. A separate neutral PO cell in the same example makes
 the overall API verdict and PO group HOLD while the full W3 group still
 advances. All 16 groups pass. Synthetic only.
+
+## Draft 5, selected decoder
+
+The N40 projection names dcee5fd and preserves all 26 panels. The
+[19 review groups](../data/review-n38/receipt-tests.log) include these
+additional challenges.
+
+* wd-64 and mm-10x-wd have the same decoded SHA-256. A verified output
+  alone cannot distinguish them. Record the input path's filename and
+  compressed SHA-256, tied to the checked input set. A substitution even
+  on a control with the same decoder is refused. Record both sizes and
+  digests in [preflight](../data/dry/inputs.json).
+* Verify every warmup, including arm rotation over the 24 batches, and
+  check every timed ordinal independently. The former fixed warmup order
+  could leave the same arm last in every panel.
+* Reconstruct the earliest possible completion through each six-process
+  interval. Moving the last four markers into one second after a pause
+  fails even when overall duration is plausible.
+* Verify signed outside CPU from system busy and child CPU counters.
+  Three high-load batches already exceed 10% of the 24 allowed units.
+  The third fails even when all subsequent outside load could be zero.
+* Show sealed CPU-load records, charged occupancy, cumulative warmups,
+  timed calls, quiet allowance and last marker digest. A partial cursor
+  exposes a lower bound on unsealed time with no permission to continue.
+
+Both [upstream recovery](../data/review-n38/upstream.json) and the
+[whole-grid file drill](../data/review-n38/drill.jsonl) are repeated at
+this registration. The closed synthetic case charges 12,480 s, 3,744
+warmups and 46,656 timed child positions. These are test values. The
+earlier logs remain at their own revisions. The disposition for the
+workstation remains **HOLD** pending an independent review, a real
+trusted adapter and explicit owner clearance.
+
+### Crossed witnesses
+
+Two independent local dry passes use identical executables. The first
+checked both digests and output size. The second also checks compressed
+size against the original input registration and rehashes the locked
+input set after preflight. Both pass 156/156. The outputs agree. Six PO
+control rows vary in kept chunks and recoveries. No selected decoder
+row changed those fields. These local preflights ran during profiling.
+No timing is used. A failed physical preflight would still end its attempt.
+
+[Cross-check](../data/review-n38/cross-check.json) both dry files and
+the two artificial chains they generated with
+`python3 -I qualification/bindings.py`. Both chains verify separately.
+Neither accepts the other chain's trusted tip or setup. This demonstrates
+why the registration digest alone cannot identify the latest progress.
+The two synthetic fixtures reuse a test identity to exercise this check.
+Real attempt uniqueness remains the trusted writer's responsibility.

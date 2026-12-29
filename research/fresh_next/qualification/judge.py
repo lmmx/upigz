@@ -9,6 +9,8 @@ score = old.score
 
 
 def paired(rows, metric, k, r):
+    """Average paired log ratios within a single balanced batch and layout."""
+
     def value(x):
         return x["api_ms"][0] + (x["drop_ms"] if metric == "drop_inc" else 0)
 
@@ -16,12 +18,14 @@ def paired(rows, metric, k, r):
 
 
 def interval(logs, alpha=0.05):
+    """Construct a two-sided Student interval over independent batch summaries."""
     mid = fmean(logs)
     margin = score.t_at(len(logs) - 1, alpha) * stdev(logs) / math.sqrt(len(logs))
     return [math.exp(x) for x in (mid, mid - margin, mid + margin)]
 
 
 def decision(core, losses):
+    """Apply the exploratory rule, retaining the losses even on STOP."""
     gains = [r["panel"] for r in core if r["gain"]]
     return dict(
         gains=gains,
@@ -37,6 +41,7 @@ def decision(core, losses):
 
 
 def judge(plan, env, *args, **kwargs):
+    """Verify the complete archive and all A/A cells before computing any A/B contrast."""
     status, grid = replay(plan, env, *args, **kwargs)
     if grid is None:
         return {"progress": status}
