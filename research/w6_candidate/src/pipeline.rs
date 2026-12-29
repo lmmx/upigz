@@ -64,6 +64,11 @@ pub enum SfTokPolicy {
     Probe384kAllFwdPhi,
     Probe384kAllBtLate,
     Probe384kAllS1Late,
+    Probe384kEvenHalf,
+    Probe384kInFlight1,
+    Probe384kInFlight1W1,
+    Probe384kInFlight1Late,
+    Probe384kSelPrio,
 }
 
 impl SfTokPolicy {
@@ -81,6 +86,18 @@ impl SfTokPolicy {
     }
 
     #[inline(always)]
+    pub const fn handoff_prio(self) -> bool {
+        matches!(
+            self,
+            SfTokPolicy::Probe384kEvenHalf
+                | SfTokPolicy::Probe384kInFlight1
+                | SfTokPolicy::Probe384kInFlight1W1
+                | SfTokPolicy::Probe384kInFlight1Late
+                | SfTokPolicy::Probe384kSelPrio
+        )
+    }
+
+    #[inline(always)]
     pub const fn probe_limit(self) -> Option<usize> {
         match self {
             SfTokPolicy::Probe384kLast
@@ -92,7 +109,12 @@ impl SfTokPolicy {
             | SfTokPolicy::Probe384kAllBtBudget
             | SfTokPolicy::Probe384kAllFwdPhi
             | SfTokPolicy::Probe384kAllBtLate
-            | SfTokPolicy::Probe384kAllS1Late => Some(384 * 1024),
+            | SfTokPolicy::Probe384kAllS1Late
+            | SfTokPolicy::Probe384kEvenHalf
+            | SfTokPolicy::Probe384kInFlight1
+            | SfTokPolicy::Probe384kInFlight1W1
+            | SfTokPolicy::Probe384kInFlight1Late
+            | SfTokPolicy::Probe384kSelPrio => Some(384 * 1024),
             _ => None,
         }
     }
@@ -102,6 +124,7 @@ impl SfTokPolicy {
         match self {
             SfTokPolicy::Probe384kAllBtLate => 1,
             SfTokPolicy::Probe384kAllS1Late => 2,
+            SfTokPolicy::Probe384kInFlight1Late => 3,
             _ => 0,
         }
     }
@@ -513,6 +536,7 @@ struct PendingCommit {
     start_bp: u64,
     stop_bp: u64,
     done: Option<Result<TokenSlot, Err>>,
+    is_rf_flight: bool,
 }
 
 struct ReplayJob {
@@ -521,6 +545,7 @@ struct ReplayJob {
     window: Box<[u8; WINDOW]>,
     hist_len: usize,
     needs_window_handoff: bool,
+    is_rf_flight: bool,
 }
 
 struct WriteJob {
@@ -541,6 +566,7 @@ struct StreamState {
     extending_plan: bool,
     c0_active: bool,
     waiting_rf_window: bool,
+    in_flight_rf: usize,
     next_p1_idx: usize,
     member_done_dispatch: bool,
     commit_queue: VecDeque<PendingCommit>,
@@ -644,7 +670,7 @@ fn append_chunk_plan(
 
 #[inline(always)]
 fn pipe_all_done(st: &StreamState, cap: usize) -> bool {
-    !st.c0_active
+    let done = !st.c0_active
         && !st.waiting_rf_window
         && st.member_finished
         && !st.extending_plan
@@ -654,7 +680,11 @@ fn pipe_all_done(st: &StreamState, cap: usize) -> bool {
         && !st.writing
         && st.next_write_seq == st.next_seq
         && st.free_tok_pool.len() == cap
-        && st.free_out_pool.len() == cap
+        && st.free_out_pool.len() == cap;
+    if done {
+        debug_assert_eq!(st.in_flight_rf, 0, "in_flight_rf leaked at pipe_all_done");
+    }
+    done
 }
 
 /// Stream-agnostic selector assigning ring-free `SF-TOK` (`RingFreeTok`) chunks.
@@ -667,20 +697,35 @@ pub fn should_use_ringfree(
     threads: usize,
     bounded_by_candidate: bool,
 ) -> bool {
+    should_use_ringfree_ex(policy, idx, n_cur, threads, bounded_by_candidate, 0)
+}
+
+/// Extended selector that also accounts for currently in-flight interior `RingFreeTok` chunks.
+#[inline]
+pub fn should_use_ringfree_ex(
+    policy: SfTokPolicy,
+    idx: usize,
+    n_cur: usize,
+    threads: usize,
+    bounded_by_candidate: bool,
+    in_flight_rf: usize,
+) -> bool {
     if idx == 0 {
         return false;
     }
+    let is_last_unbounded = idx + 1 == n_cur && !bounded_by_candidate;
     match policy {
         SfTokPolicy::Off => false,
         SfTokPolicy::LastOnlyDirect
         | SfTokPolicy::LastOnlySlab
         | SfTokPolicy::Probe384kLast
-        | SfTokPolicy::S1InlineLast => idx + 1 == n_cur && !bounded_by_candidate,
+        | SfTokPolicy::S1InlineLast => is_last_unbounded,
         SfTokPolicy::SelectiveDirect
         | SfTokPolicy::SelectiveSlab
         | SfTokPolicy::Probe384kSelective
-        | SfTokPolicy::S1InlineSelective => {
-            if idx + 1 == n_cur && !bounded_by_candidate {
+        | SfTokPolicy::S1InlineSelective
+        | SfTokPolicy::Probe384kSelPrio => {
+            if is_last_unbounded {
                 return true;
             }
             if threads < 3 || threads > 10 || n_cur <= threads + 2 {
@@ -689,11 +734,28 @@ pub fn should_use_ringfree(
             let drain_start = n_cur.saturating_sub(1 + threads.saturating_sub(2));
             idx < drain_start && (idx % threads == 0)
         }
-        SfTokPolicy::Probe384kHalf => {
-            (idx + 1 == n_cur && !bounded_by_candidate) || (idx % 2 == 1)
+        SfTokPolicy::Probe384kHalf => is_last_unbounded || (idx % 2 == 1),
+        SfTokPolicy::Probe384kEvenHalf => is_last_unbounded || (idx >= 2 && idx % 2 == 0),
+        SfTokPolicy::Probe384kTwoThirds => is_last_unbounded || (idx % 3 != 0),
+        SfTokPolicy::Probe384kInFlight1 | SfTokPolicy::Probe384kInFlight1Late => {
+            if is_last_unbounded {
+                return true;
+            }
+            if n_cur <= threads + 2 {
+                return false;
+            }
+            let drain_start = n_cur.saturating_sub(threads.saturating_sub(1).max(1));
+            idx >= 2 && idx < drain_start && in_flight_rf == 0
         }
-        SfTokPolicy::Probe384kTwoThirds => {
-            (idx + 1 == n_cur && !bounded_by_candidate) || (idx % 3 != 0)
+        SfTokPolicy::Probe384kInFlight1W1 => {
+            if is_last_unbounded {
+                return true;
+            }
+            if n_cur <= threads + 2 {
+                return false;
+            }
+            let drain_start = n_cur.saturating_sub(threads.saturating_sub(1).max(1));
+            idx >= 1 && idx < drain_start && in_flight_rf == 0
         }
         SfTokPolicy::AllSpecDirect
         | SfTokPolicy::AllSpecSlab
@@ -778,7 +840,12 @@ fn signal_state_change(
     }
 }
 
-fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAction, Option<u64>) {
+fn drain_commits(
+    st: &mut StreamState,
+    match_start_bp: Option<u64>,
+    handoff_prio: bool,
+    cap: usize,
+) -> (DrainAction, Option<u64>) {
     let mut matched_seq = None;
     if st.c0_active || st.waiting_rf_window {
         return (DrainAction::None, None);
@@ -789,18 +856,28 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
         }
         let mut entry = st.commit_queue.pop_front().unwrap();
         let entry_start_bp = entry.start_bp;
+        let entry_rf_flight = entry.is_rf_flight;
         let mut slot = match entry.done.take().unwrap() {
             Ok(sl) => sl,
             Err(e) => {
+                if entry_rf_flight {
+                    st.in_flight_rf = st.in_flight_rf.saturating_sub(1);
+                }
                 st.fatal = Some(e);
                 return (DrainAction::None, None);
             }
         };
         let end_bp = slot.tok.end_bitpos;
         if slot.tok.finished {
+            if entry_rf_flight {
+                st.in_flight_rf = st.in_flight_rf.saturating_sub(1);
+            }
             st.member_done_dispatch = true;
             st.member_end_bitpos = Some(end_bp);
             while let Some(mut later) = st.commit_queue.pop_front() {
+                if later.is_rf_flight {
+                    st.in_flight_rf = st.in_flight_rf.saturating_sub(1);
+                }
                 if let Some(Ok(sl)) = later.done.take() {
                     st.free_tok_pool.push(sl);
                 }
@@ -839,6 +916,7 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
                 window: win,
                 hist_len: hist,
                 needs_window_handoff: false,
+                is_rf_flight: false,
             });
             st.member_finished = true;
             break;
@@ -847,6 +925,9 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
         while let Some(next_q) = st.commit_queue.front() {
             if next_q.start_bp < end_bp {
                 let mut skipped = st.commit_queue.pop_front().unwrap();
+                if skipped.is_rf_flight {
+                    st.in_flight_rf = st.in_flight_rf.saturating_sub(1);
+                }
                 if let Some(Ok(sl)) = skipped.done.take() {
                     st.free_tok_pool.push(sl);
                 }
@@ -912,14 +993,23 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
                 }
                 st.waiting_rf_window = true;
                 st.rf_waits += 1;
-                st.replay_queue.push_back(ReplayJob {
+                let rjob = ReplayJob {
                     seq,
                     slot,
                     window: win,
                     hist_len: hist,
                     needs_window_handoff: true,
-                });
+                    is_rf_flight: entry_rf_flight,
+                };
+                if handoff_prio && seq < st.next_write_seq + cap as u64 {
+                    st.replay_queue.push_front(rjob);
+                } else {
+                    st.replay_queue.push_back(rjob);
+                }
                 break;
+            }
+            if entry_rf_flight {
+                st.in_flight_rf = st.in_flight_rf.saturating_sub(1);
             }
             if is_rf && !slot.tok.extinct && slot.tok.phi_ready {
                 st.phi_ready_hits += 1;
@@ -952,6 +1042,7 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
                 window: win,
                 hist_len: hist,
                 needs_window_handoff: false,
+                is_rf_flight: false,
             });
         } else {
             entry.stop_bp = next_bp;
@@ -983,13 +1074,19 @@ fn take_next_p1(st: &mut StreamState, cfg: W6PipeConfig, threads: usize) -> Opti
                 st.provisional_body_end,
                 st.bounded_by_candidate,
             );
-            let is_rf = should_use_ringfree(
+            let is_rf = should_use_ringfree_ex(
                 cfg.sftok,
                 idx,
                 n_cur,
                 threads,
                 st.bounded_by_candidate,
+                st.in_flight_rf,
             );
+            let is_last_unbounded = idx + 1 == n_cur && !st.bounded_by_candidate;
+            let is_rf_flight = is_rf && !is_last_unbounded;
+            if is_rf_flight {
+                st.in_flight_rf += 1;
+            }
             if st.next_p1_idx >= n_cur {
                 st.member_done_dispatch = true;
             }
@@ -997,6 +1094,7 @@ fn take_next_p1(st: &mut StreamState, cfg: W6PipeConfig, threads: usize) -> Opti
                 start_bp,
                 stop_bp,
                 done: None,
+                is_rf_flight,
             });
             return Some(PipeItem::StartP1(start_bp, stop_bp, slot, is_rf));
         }
@@ -1199,6 +1297,10 @@ fn run_slot_start(
                 slot.dec.run_start_probe_rf_late::<2>(
                     padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi, slabs, limit,
                 )
+            } else if lm == 3 {
+                slot.dec.run_start_probe_rf_late::<3>(
+                    padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi, slabs, limit,
+                )
             } else {
                 slot.dec.run_start_probe_rf::<false>(
                     padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi, slabs, limit,
@@ -1246,6 +1348,10 @@ fn run_slot_continue(
                 )
             } else if lm == 2 {
                 slot.dec.run_continue_probe_rf_late::<2>(
+                    padded, body_end, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi, slabs, limit,
+                )
+            } else if lm == 3 {
+                slot.dec.run_continue_probe_rf_late::<3>(
                     padded, body_end, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi, slabs, limit,
                 )
             } else {
@@ -1310,7 +1416,7 @@ fn worker_loop_body(
                     break PipeItem::Done;
                 }
                 let q_before = (st.next_seq, st.member_finished, st.fatal.is_some());
-                let (act, _) = drain_commits(&mut st, None);
+                let (act, _) = drain_commits(&mut st, None, cfg.sftok.handoff_prio(), cap);
                 match act {
                     DrainAction::ContinueFront(slot, stop_bp) => {
                         signal_state_change(&mut st, cfg, cap, worker_cv, writer_cv);
@@ -1395,7 +1501,7 @@ fn worker_loop_body(
                     }
                 }
                 if cfg.l2_affinity && start_bp_opt.is_some() && st.fatal.is_none() {
-                    let (act, mseq) = drain_commits(&mut st, start_bp_opt);
+                    let (act, mseq) = drain_commits(&mut st, start_bp_opt, cfg.sftok.handoff_prio(), cap);
                     match act {
                         DrainAction::ContinueFront(sl, nb) => {
                             pending_item = Some(PipeItem::ContinueFront(sl, nb));
@@ -1418,10 +1524,14 @@ fn worker_loop_body(
             PipeItem::Replay(rjob, out_buf) => {
                 let seq = rjob.seq;
                 let need_handoff = rjob.needs_window_handoff;
+                let rf_flight = rjob.is_rf_flight;
                 let (slot, mut out_buf, prefix_len, tail_buf, tail_len, out_win, final_r) =
                     run_replay_item(rjob, out_buf);
                 let mut st = shared.lock().unwrap();
                 st.free_tok_pool.push(slot);
+                if rf_flight {
+                    st.in_flight_rf = st.in_flight_rf.saturating_sub(1);
+                }
                 if need_handoff {
                     if let Some((nw, nh)) = out_win {
                         st.prev_win = nw;
@@ -1477,7 +1587,7 @@ fn worker_loop_body(
                     st.free_tok_pool.push(slot);
                 }
                 if cfg.l2_affinity && completed_ok && st.fatal.is_none() {
-                    let (act, mseq) = drain_commits(&mut st, Some(start_bp));
+                    let (act, mseq) = drain_commits(&mut st, Some(start_bp), cfg.sftok.handoff_prio(), cap);
                     match act {
                         DrainAction::ContinueFront(sl, nb) => {
                             pending_item = Some(PipeItem::ContinueFront(sl, nb));
@@ -1555,6 +1665,9 @@ fn calling_thread_c0<W: Write>(
             while let Some(next_q) = st.commit_queue.front() {
                 if next_q.start_bp < cur_bp {
                     let mut skipped = st.commit_queue.pop_front().unwrap();
+                    if skipped.is_rf_flight {
+                        st.in_flight_rf = st.in_flight_rf.saturating_sub(1);
+                    }
                     if let Some(Ok(sl)) = skipped.done.take() {
                         st.free_tok_pool.push(sl);
                     }
@@ -1631,6 +1744,9 @@ fn calling_thread_c0<W: Write>(
                 st.member_finished = true;
                 st.member_end_bitpos = Some(end_bp);
                 while let Some(mut later) = st.commit_queue.pop_front() {
+                    if later.is_rf_flight {
+                        st.in_flight_rf = st.in_flight_rf.saturating_sub(1);
+                    }
                     if let Some(Ok(sl)) = later.done.take() {
                         st.free_tok_pool.push(sl);
                     }
@@ -1664,6 +1780,9 @@ fn calling_thread_c0<W: Write>(
                     while let Some(next_q) = st.commit_queue.front() {
                         if next_q.start_bp < end_bp {
                             let mut skipped = st.commit_queue.pop_front().unwrap();
+                            if skipped.is_rf_flight {
+                                st.in_flight_rf = st.in_flight_rf.saturating_sub(1);
+                            }
                             if let Some(Ok(sl)) = skipped.done.take() {
                                 st.free_tok_pool.push(sl);
                             }
@@ -1760,7 +1879,7 @@ fn calling_thread_loop<W: Write>(
                     break PipeItem::Done;
                 }
                 let q_before = (st.next_seq, st.member_finished, st.fatal.is_some());
-                let (act, _) = drain_commits(&mut st, None);
+                let (act, _) = drain_commits(&mut st, None, cfg.sftok.handoff_prio(), cap);
                 match act {
                     DrainAction::ContinueFront(slot, stop_bp) => {
                         signal_state_change(&mut st, cfg, cap, worker_cv, writer_cv);
@@ -1883,7 +2002,7 @@ fn calling_thread_loop<W: Write>(
                     }
                 }
                 if cfg.l2_affinity && start_bp_opt.is_some() && st.fatal.is_none() {
-                    let (act, mseq) = drain_commits(&mut st, start_bp_opt);
+                    let (act, mseq) = drain_commits(&mut st, start_bp_opt, cfg.sftok.handoff_prio(), cap);
                     match act {
                         DrainAction::ContinueFront(sl, nb) => {
                             pending_item = Some(PipeItem::ContinueFront(sl, nb));
@@ -1906,10 +2025,14 @@ fn calling_thread_loop<W: Write>(
             PipeItem::Replay(rjob, out_buf) => {
                 let seq = rjob.seq;
                 let need_handoff = rjob.needs_window_handoff;
+                let rf_flight = rjob.is_rf_flight;
                 let (slot, mut out_buf, prefix_len, tail_buf, tail_len, out_win, final_r) =
                     run_replay_item(rjob, out_buf);
                 let mut st = shared.lock().unwrap();
                 st.free_tok_pool.push(slot);
+                if rf_flight {
+                    st.in_flight_rf = st.in_flight_rf.saturating_sub(1);
+                }
                 if need_handoff {
                     if let Some((nw, nh)) = out_win {
                         st.prev_win = nw;
@@ -1965,7 +2088,7 @@ fn calling_thread_loop<W: Write>(
                     st.free_tok_pool.push(slot);
                 }
                 if cfg.l2_affinity && completed_ok && st.fatal.is_none() {
-                    let (act, mseq) = drain_commits(&mut st, Some(start_bp));
+                    let (act, mseq) = drain_commits(&mut st, Some(start_bp), cfg.sftok.handoff_prio(), cap);
                     match act {
                         DrainAction::ContinueFront(sl, nb) => {
                             pending_item = Some(PipeItem::ContinueFront(sl, nb));
@@ -2010,6 +2133,7 @@ fn make_initial_stream_state(
         extending_plan: false,
         c0_active,
         waiting_rf_window: false,
+        in_flight_rf: 0,
         next_p1_idx: if c0_active { 1 } else { 0 },
         member_done_dispatch: if c0_active { n_init <= 1 } else { n_init == 0 },
         commit_queue: VecDeque::with_capacity(cap),
@@ -2814,5 +2938,43 @@ mod sftok_pipe_tests {
             assert!(should_use_ringfree(SfTokPolicy::AllSpecDirect, idx, 12, 4, false));
             assert!(should_use_ringfree(SfTokPolicy::AllSpecSlab, idx, 12, 20, true));
         }
+    }
+
+    #[test]
+    fn phase2_selectors_respect_wave0_drain_tail_and_inflight_cap() {
+        // EvenHalf: C0=false, idx=1=false (BridgePhi leads wave 0), even idx>=2=true, last unbounded=true.
+        assert!(!should_use_ringfree_ex(SfTokPolicy::Probe384kEvenHalf, 0, 12, 4, false, 0));
+        assert!(!should_use_ringfree_ex(SfTokPolicy::Probe384kEvenHalf, 1, 12, 4, false, 0));
+        assert!(should_use_ringfree_ex(SfTokPolicy::Probe384kEvenHalf, 2, 12, 4, false, 0));
+        assert!(!should_use_ringfree_ex(SfTokPolicy::Probe384kEvenHalf, 3, 12, 4, false, 0));
+        assert!(should_use_ringfree_ex(SfTokPolicy::Probe384kEvenHalf, 11, 12, 4, false, 0));
+        assert!(!should_use_ringfree_ex(SfTokPolicy::Probe384kEvenHalf, 11, 12, 4, true, 0));
+
+        // SelPrio matches Selective selector exactly and sets handoff_prio=true.
+        assert!(SfTokPolicy::Probe384kSelPrio.handoff_prio());
+        assert!(!SfTokPolicy::Probe384kSelective.handoff_prio());
+        for idx in 0..12 {
+            assert_eq!(
+                should_use_ringfree_ex(SfTokPolicy::Probe384kSelPrio, idx, 12, 4, false, 0),
+                should_use_ringfree_ex(SfTokPolicy::Probe384kSelective, idx, 12, 4, false, 0)
+            );
+        }
+
+        // InFlight1: t=4, n=12 => drain_start = 12 - 3 = 9; interior RF requires idx>=2, idx<9, in_flight_rf==0.
+        assert!(SfTokPolicy::Probe384kInFlight1.handoff_prio());
+        assert_eq!(SfTokPolicy::Probe384kInFlight1Late.late_mode(), 3);
+        assert!(!should_use_ringfree_ex(SfTokPolicy::Probe384kInFlight1, 1, 12, 4, false, 0));
+        assert!(should_use_ringfree_ex(SfTokPolicy::Probe384kInFlight1, 2, 12, 4, false, 0));
+        assert!(!should_use_ringfree_ex(SfTokPolicy::Probe384kInFlight1, 2, 12, 4, false, 1));
+        assert!(should_use_ringfree_ex(SfTokPolicy::Probe384kInFlight1, 8, 12, 4, false, 0));
+        assert!(!should_use_ringfree_ex(SfTokPolicy::Probe384kInFlight1, 9, 12, 4, false, 0));
+        assert!(should_use_ringfree_ex(SfTokPolicy::Probe384kInFlight1, 11, 12, 4, false, 1));
+        // Short file n <= t + 2 disables interior RF.
+        assert!(!should_use_ringfree_ex(SfTokPolicy::Probe384kInFlight1, 2, 6, 4, false, 0));
+        assert!(should_use_ringfree_ex(SfTokPolicy::Probe384kInFlight1, 5, 6, 4, false, 0));
+
+        // InFlight1W1 allows idx=1 when in_flight_rf==0.
+        assert!(should_use_ringfree_ex(SfTokPolicy::Probe384kInFlight1W1, 1, 12, 4, false, 0));
+        assert!(!should_use_ringfree_ex(SfTokPolicy::Probe384kInFlight1W1, 1, 12, 4, false, 1));
     }
 }

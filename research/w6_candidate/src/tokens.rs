@@ -1987,7 +1987,11 @@ impl TokenDecoder {
         tok.clear();
         tok.ringfree = false;
         tok.probe_active = true;
-        tok.late_ext_next_check = probe_limit.saturating_add(512 * 1024);
+        tok.late_ext_next_check = if LATE_MODE == 3 {
+            probe_limit
+        } else {
+            probe_limit.saturating_add(512 * 1024)
+        };
         ring.reset();
         slabs.ext_tracker.reset(crate::sftok_ext::RfExtMode::None);
         slabs.ext_kind = 0;
@@ -2065,6 +2069,7 @@ impl TokenDecoder {
     ) -> Result<(), Err> {
         let mut b = Bits::at(inp, bitpos)?;
         let mut lit_run: u32 = tok.pending_lit_run;
+        let mut late_lit_acc: usize = 0;
         loop {
             let bp = b.bitpos();
             if bp >= stop_bitpos {
@@ -2083,6 +2088,16 @@ impl TokenDecoder {
                 tok.finished = false;
                 return Ok(());
             }
+            let blk_out0 = if LATE_MODE == 3 {
+                if tok.ringfree {
+                    tok.prefix_len
+                } else {
+                    ring.len()
+                }
+            } else {
+                0
+            };
+            let blk_lit0 = if LATE_MODE == 3 { tok.lits.len() } else { 0 };
             tok.blocks += 1;
             let last = b.take(1)? == 1;
             let t = b.take(2)?;
@@ -2218,7 +2233,41 @@ impl TokenDecoder {
                     }
                 }
             }
-            if LATE_MODE != 0
+            if LATE_MODE == 3
+                && !last
+                && tok.ringfree
+                && !tok.extinct
+            {
+                let blk_out = tok.prefix_len.saturating_sub(blk_out0);
+                let blk_lits = tok.lits.len().saturating_sub(blk_lit0);
+                if blk_out > 0 && blk_lits.saturating_mul(4) >= blk_out {
+                    late_lit_acc = late_lit_acc.saturating_add(blk_out);
+                } else if blk_out >= 1024 {
+                    late_lit_acc = 0;
+                }
+                if late_lit_acc >= WINDOW
+                    && tok.prefix_len >= WINDOW
+                    && tok.prefix_len >= tok.late_ext_next_check
+                {
+                    tok.late_ext_next_check = tok.prefix_len.saturating_add(64 * 1024);
+                    late_lit_acc = 0;
+                    tok.bt_calls += 1;
+                    let (ok, mat_b) =
+                        crate::sftok_parplay::s1_check_trailing(tok, lit_run, 128 * 1024)?;
+                    if ok {
+                        lit_run = 0;
+                        slabs.ext_kind = 1;
+                        slabs.ext_mat_bytes = mat_b;
+                        tok.extinct = true;
+                        tok.extinct_by_stored = false;
+                        tok.late_extinct += 1;
+                        tok.bt_extinct += 1;
+                        tok.tail_len = 0;
+                        tok.tail_hashed = 0;
+                        tok.tail_crc = crc32fast::Hasher::new();
+                    }
+                }
+            } else if (LATE_MODE == 1 || LATE_MODE == 2)
                 && !last
                 && tok.ringfree
                 && !tok.extinct

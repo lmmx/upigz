@@ -873,4 +873,154 @@ mod tests {
             assert_eq!(&tok2.tail_buf[..WINDOW], &raw[raw.len() - WINDOW..]);
         }
     }
+
+    #[test]
+    fn l2_lit_standalone_late_extinction_exact() {
+        use crate::tokens::{advance_window, replay_prefix_bce_crc_stripe, RfSlabs};
+
+        // Build stream where a mid-stream speculative chunk chains symbolic ancestry past 384 KiB:
+        // - 40_000 B pseudorandom prefix (yields a deterministic block boundary after ~36 KB compressed)
+        // - 26 repeats of seed_blk (30_000 B, < miniz_oxide MAX_DIST=32_506) with 1 byte mutated
+        //   every 2048 B so miniz emits dynamic blocks with dist=30_000 keeping >99.9% symbolic ancestry alive past 384 KiB
+        // - 80 KiB dynamic literal-rich burst with local 8 B repeat every 1024 B (lit_run < 32 KiB)
+        // - 520 KiB repetitive structured text decoded in 1-pass direct mode after L2-lit fires
+        let mut s = 0xDEAD_BEEF_9988_7766u64;
+        let mut raw = Vec::with_capacity(1_460_000);
+        for _ in 0..40_000 {
+            raw.push((xorshift(&mut s) & 0x7F) as u8);
+        }
+        let seed_blk = raw[40_000 - 30_000..40_000].to_vec();
+        for rep in 0..26u8 {
+            let mut blk = seed_blk.clone();
+            for k in (0..30_000).step_by(2048) {
+                blk[k] = (blk[k] ^ rep.wrapping_add(1)) & 0x7F;
+            }
+            raw.extend_from_slice(&blk);
+        }
+        for i in 0..80 * 1024 {
+            if i >= 64 && (i % 1024) < 8 {
+                let b = raw[raw.len() - 64];
+                raw.push(b);
+            } else {
+                raw.push(((xorshift(&mut s) & 0x7F) | 0x80) as u8);
+            }
+        }
+        let pat = b"{\"rec\":\"late_extinct_l2_lit_test_record\",\"v\":42}\n";
+        for i in 0..520 * 1024 {
+            raw.push(pat[i % pat.len()]);
+        }
+
+        // Compress with deterministic Sync flushes between segments so block 0 ends right after
+        // the 40_000 B prefix, block 1 chains past 384 KiB into RingFreeTok, block 2 is a clean
+        // literal-rich dynamic block where L2-lit fires, and block 3 runs in 1-pass direct mode.
+        use miniz_oxide::deflate::core::{
+            compress, create_comp_flags_from_zip_params, CompressorOxide, TDEFLFlush, TDEFLStatus,
+        };
+        let mut comp = CompressorOxide::new(create_comp_flags_from_zip_params(6, 0, 0));
+        let mut defl = Vec::with_capacity(raw.len() + 4096);
+        let segs: &[(usize, usize, TDEFLFlush)] = &[
+            (0, 40_000, TDEFLFlush::Sync),
+            (40_000, 40_000 + 26 * 30_000, TDEFLFlush::Sync),
+            (
+                40_000 + 26 * 30_000,
+                40_000 + 26 * 30_000 + 80 * 1024,
+                TDEFLFlush::Sync,
+            ),
+            (40_000 + 26 * 30_000 + 80 * 1024, raw.len(), TDEFLFlush::Finish),
+        ];
+        let mut tmp = vec![0u8; 512 * 1024];
+        let mut b0_end_bytes = 0usize;
+        for (si, &(lo, hi, flush)) in segs.iter().enumerate() {
+            let mut off = lo;
+            loop {
+                let (st, nin, nout) = compress(&mut comp, &raw[off..hi], &mut tmp, flush);
+                defl.extend_from_slice(&tmp[..nout]);
+                off += nin;
+                if matches!(st, TDEFLStatus::Done) {
+                    break;
+                }
+                assert!(matches!(st, TDEFLStatus::Okay), "unexpected compress status: {st:?}");
+                if flush != TDEFLFlush::Finish && off == hi && nout == 0 {
+                    break;
+                }
+                if flush == TDEFLFlush::Sync && off == hi && nout < tmp.len() {
+                    break;
+                }
+            }
+            if si == 0 {
+                b0_end_bytes = defl.len();
+            }
+        }
+        let gz = wrap_gzip(&defl, &raw, &GzipOpts::default());
+        let body_end = gz.len() - 8;
+        let mut padded = gz.clone();
+        padded.resize(gz.len() + 64, 0);
+
+        // Start speculative chunk right after segment 0's Sync flush.
+        let mut dec0 = TokenDecoder::default();
+        let mut tok0 = TokenStream::default();
+        let mut ring0 = RingLinear::new(RewindSize::R192K);
+        let mut phi0: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
+        dec0.run_start::<true, true, false>(
+            &padded,
+            body_end,
+            80,
+            ((10 + b0_end_bytes) * 8) as u64,
+            &mut tok0,
+            &mut ring0,
+            &mut phi0,
+        )
+        .expect("prefix chunk");
+        let start_bp = tok0.end_bitpos;
+        let chunk_raw_offset = tok0.out_len;
+        assert!(
+            !tok0.finished && chunk_raw_offset >= WINDOW && chunk_raw_offset < 250 * 1024,
+            "unexpected prefix split: finished={} out_len={} end_bp={} body_end_bp={} b0_end_bytes={}",
+            tok0.finished,
+            chunk_raw_offset,
+            start_bp,
+            body_end * 8,
+            b0_end_bytes
+        );
+        let mut win0 = [0u8; WINDOW];
+        win0.copy_from_slice(&raw[chunk_raw_offset - WINDOW..chunk_raw_offset]);
+
+        let mut dec = TokenDecoder::default();
+        let mut tok = TokenStream::default();
+        let mut ring = RingLinear::new(RewindSize::R192K);
+        let mut phi: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
+        let mut slabs = RfSlabs::default();
+        dec.run_start_probe_rf_late::<3>(
+            &padded, body_end, start_bp, u64::MAX, &mut tok, &mut ring, &mut phi, &mut slabs, 384 * 1024,
+        )
+        .expect("l2_lit run");
+        assert!(tok.finished);
+        assert!(
+            tok.ringfree,
+            "expected probe to transition to RingFreeTok (prefix={}, out_len={}, extinct={})",
+            tok.prefix_len, tok.out_len, tok.extinct
+        );
+        assert!(
+            tok.extinct,
+            "expected L2-lit to extinguish (prefix={}, bt_calls={}, late_ext={})",
+            tok.prefix_len, tok.bt_calls, tok.late_extinct
+        );
+        assert!(
+            tok.late_extinct >= 1,
+            "expected late_extinct >= 1 (prefix={}, bt_calls={}, late_ext={}, stored={})",
+            tok.prefix_len, tok.bt_calls, tok.late_extinct, tok.extinct_by_stored
+        );
+
+        // Verify full byte-for-byte parity with exact win0 and trailing window parity.
+        let mut out = vec![0u8; tok.prefix_len];
+        let _ = replay_prefix_bce_crc_stripe::<true, true>(&tok, &win0, WINDOW, &mut out).unwrap();
+        let end = WINDOW + tok.tail_len;
+        out.extend_from_slice(&tok.tail_buf[WINDOW..end]);
+        let want = &raw[chunk_raw_offset..];
+        assert_eq!(out, want, "L2-lit output mismatch");
+        let mut win_out = [0u8; WINDOW];
+        let _ = advance_window(&win0, WINDOW, want, &mut win_out);
+        assert_eq!(&tok.tail_buf[end - WINDOW..end], &win_out[..], "L2-lit window mismatch");
+        assert_eq!(&win_out[..], &raw[raw.len() - WINDOW..]);
+    }
 }
