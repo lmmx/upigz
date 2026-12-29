@@ -123,8 +123,14 @@ class TestBenchHistory(unittest.TestCase):
                 ("i9-independent/20261229T003531Z", "INVALID (quality)"),
                 ("i9-w5/20261229T103444Z", "INVALID (MACHINERY)"),
                 ("i9-decoder-study/20261229T153852Z", "INVALID"),
+                ("i9-m3a-fresh/20261229T203214Z", "INVALID (A/A)"),
             ],
         )
+        # R6's report prints ratios and a verdict it would have had: neither is a result.
+        fresh = iq["attempts"][-1]
+        self.assertIn("5/48 intervals", fresh["reason"])
+        self.assertNotIn("LOSS", json.dumps(fresh))
+        self.assertNotIn(44, {s["pr"] for s in iq["overview"]["series"]})
         self.assertEqual(
             iq["attempts"][0]["evidence_commit"], "66172b7e6474f88fcaad254f0eb663a89d81fdcb"
         )
@@ -169,7 +175,7 @@ class TestBenchHistory(unittest.TestCase):
             self.assertEqual(cells["10"]["verdict"], "LOSS")
             if track is call:
                 self.assertEqual([round(c["ratio"][0], 3) for c in cells.values()], [1.099, 1.081])
-        pay_once, calibration, w5, study = iq["attempts"][-4:]
+        pay_once, calibration, w5, study = iq["attempts"][-5:-1]
         self.assertIn("61/167", pay_once["reason"])
         self.assertIn("9 stability", calibration["reason"])
         self.assertIn("146/176", w5["reason"])
