@@ -80,3 +80,22 @@ jobs:
         run: python3 bench/test_run_queue_multi.py
       - name: The two-arm verdict
         run: python3 bench/test_two_arm.py
+
+  # The i9 competitor comparison's recipe end to end, without its timing: the frozen study is cloned,
+  # built and tested, and its exact checks and damage probes run at 1 and 4 CPUs
+  decoder-study:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: extractions/setup-just@v3
+      - name: The recipe, dry
+        # (the toolchain action sets CARGO_INCREMENTAL, which the recipe refuses)
+        run: env -u CARGO_INCREMENTAL just bench-i9-decoder-study 1
+      - name: Its checks ran
+        run: |
+          cat target/i9-decoder-study/*/outcome.txt target/i9-decoder-study/*/tools.txt
+          grep -q '^DRY: ' target/i9-decoder-study/*/outcome.txt
+          test -s target/i9-decoder-study/*/dry.txt
