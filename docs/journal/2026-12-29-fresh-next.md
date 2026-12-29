@@ -378,3 +378,19 @@ round counts. A neutral PO cell produces HOLD with nine gains even
 though the full W3 group advances. All 16 synthetic review groups pass.
 See data/review-n26/statistical-tests.log. The plan and selected
 decoder remain unchanged.
+
+### N32 — smaller physical history, separate space frontier
+
+data/compact contains a patch against N26. A 33,280-symbol lap leaves
+512 symbols between the cursor and any previous-lap source. Even a
+258-symbol match is shorter. The new 67,204-byte array saves 64,512
+bytes per live builder. The paired excess faults fall 11–13% across
+all four primary cases. All 19 tests pass. Replacing the index mask by
+conditional subtraction increases wd8/192 constructor Ir/B from 6.1944
+to 6.3967 and full from 9.1016 to 9.3041. Transfer instructions also
+rise. Keep as a memory alternative and retain N26 for the joint work
+goal. frontier.py checks identical cuts, capacity, length and payload.
+Next try a vector source condition using the minimum safe dependency
+distance rather than the full length, initially on N26. Keep only if
+constructor and full work decrease on both cuts and transfer does not
+lose over 1% in total instructions or 5% in CPU.

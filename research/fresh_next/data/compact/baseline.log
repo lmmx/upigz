@@ -1,0 +1,9 @@
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling adler2 v2.0.1
+   Compiling miniz_oxide v0.9.1
+   Compiling upigz_integration_candidate v0.1.0 (/tmp/small-ring/research/integration_candidate)
+   Compiling upigz_w5_candidate v0.1.0 (/tmp/small-ring/research/w5_candidate)
+   Compiling upigz_fresh_pay_once v0.1.0 (/tmp/small-ring/research/fresh_output_pay_once)
+   Compiling fresh_next v0.1.0 (/tmp/small-ring/research/fresh_next)
+    Finished `release` profile [optimized + debuginfo] target(s) in 15.57s
