@@ -1,0 +1,1 @@
+INCOMPLETE. VM session interrupted after manifest creation and before first complete child record. No measured rows, no review, no restart.
