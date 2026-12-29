@@ -386,10 +386,27 @@ pub struct TokenBuf {
 
 impl TokenBuf {
     pub fn with_chunk_cap(eff_cb: usize) -> Self {
+        Self::with_estimate(eff_cb, false)
+    }
+
+    /// Only initial reservations. Matcher, literal and continuation
+    /// lengths are never limited by an expected expansion ratio.
+    pub fn with_estimate(eff_cb: usize, high_expansion: bool) -> Self {
         let lits_cap = (eff_cb.saturating_add(8192)).clamp(64 * 1024, 2 * 1024 * 1024 + 8192);
         let cmds_cap = (eff_cb / 3)
             .saturating_add(4096)
             .clamp(16 * 1024, 768 * 1024);
+        let (lits_cap, cmds_cap) = if high_expansion {
+            // Keep space for a block straddling the nominal compressed cut.
+            let l = eff_cb.saturating_mul(3) / 4;
+            let c = eff_cb.saturating_mul(5) / 16;
+            (
+                l.saturating_add(8192).clamp(64 * 1024, lits_cap),
+                c.clamp(16 * 1024, cmds_cap),
+            )
+        } else {
+            (lits_cap, cmds_cap)
+        };
         Self {
             lits: Vec::with_capacity(lits_cap),
             lits_len: 0,

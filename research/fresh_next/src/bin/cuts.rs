@@ -36,11 +36,21 @@ macro_rules! temporary {
     };
 }
 
+macro_rules! slot {
+    (owned, $k:ident,$input:expr,$end:expr,$body:expr,$cb:expr) => {{
+        let hint = upigz_w5_candidate::lowthread::direct_1t::bomb_safe_prealloc_cap($input, $end);
+        $k::TokenBuf::with_estimate($cb, hint >= ($end - $body).saturating_mul(4))
+    }};
+    (copied, $k:ident,$input:expr,$end:expr,$body:expr,$cb:expr) => {
+        $k::TokenBuf::with_chunk_cap($cb)
+    };
+}
+
 macro_rules! measure {
     ($variant:ident, $module:path, $input:expr, $end:expr, $body:expr, $cb:expr, $mode:expr, $size:expr) => {{
         use $module as k;
         let mut worker=k::Pass1Worker::new();
-        let mut tok=k::TokenBuf::with_chunk_cap($cb);
+        let mut tok=slot!($variant,k,$input,$end,$body,$cb);
         #[allow(unused_mut)] let mut phi=temporary!($variant,k);
         let mut prev=Box::new([0u8;k::WINDOW]);
         let mut next=prev.clone();

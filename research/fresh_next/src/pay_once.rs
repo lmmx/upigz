@@ -1249,7 +1249,8 @@ fn decode_one_member_pay_once(
     // A large expansion hint implies more replay work per compressed
     // byte. Limit live commands in that regime. A false hint changes
     // partitioning only. Never treat ISIZE as a decoded length or bound.
-    let request = if t >= 8 && cap_hint >= gz_span.saturating_mul(4) {
+    let high_expansion = t >= 8 && cap_hint >= gz_span.saturating_mul(4);
+    let request = if high_expansion {
         caller_cb.min(if t >= 12 { 160 * 1024 } else { 192 * 1024 })
     } else {
         caller_cb
@@ -1440,7 +1441,7 @@ fn decode_one_member_pay_once(
                                 let tok_opt = st.free_tok_pool.pop().or_else(|| {
                                     if st.tok_slots_created < cap {
                                         st.tok_slots_created += 1;
-                                        Some(TokenBuf::with_chunk_cap(eff_cb))
+                                        Some(TokenBuf::with_estimate(eff_cb, high_expansion))
                                     } else {
                                         None
                                     }

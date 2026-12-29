@@ -297,3 +297,16 @@ CPU also increases. Reject by the N24 total-work rule. Next reduce the
 initial capacity in high-expansion slots using the census envelope.
 Require lower median reservations without over 2% more target faults,
 1% more full work or 5% more CPU, and all byte checks.
+
+### N26 — smaller growth estimates
+
+Keep the fixed four-byte commands. In the already selected high-expansion
+regime reserve three quarters of the compressed cut plus 8 KiB for
+literals and five sixteenths of the cut in commands. Both grow freely.
+data/reserve has 18 fixed cuts and 70 balanced pairs. On both target
+files reservation falls from 4,833,280 / 8,137,360 bytes to 4,014,080 /
+6,717,440 at 10/20T. Payload unchanged. No claim of physical memory
+savings from this step. Excess faults within 0.6%, median CPU within
+3.1%, full Ir differences at most 102 instructions per process.
+Select for lower retained capacity. Next recheck the full candidate,
+large deterministic cuts, transfer and all controls.
