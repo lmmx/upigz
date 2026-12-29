@@ -1,0 +1,21 @@
+[package]
+edition = "2021"
+name = "decoder_study_child"
+publish = false
+version = "0.1.0"
+
+[[bin]]
+name = "child"
+path = "src/main.rs"
+
+[dependencies]
+upigz_w5_candidate = { path = "../../../research/w5_candidate" }
+upigz_integration_candidate = { path = "../../../research/integration_candidate" }
+upigz_m3a_repaired = { path = "../../../research/m3a_repaired" }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+
+[workspace]

@@ -1,4 +1,4 @@
-// Built inside the pinned #34 child crate, preserving its dependencies and profile.
+// Built beside the pinned #34 sources with the same release profile.
 #[allow(dead_code)]
 #[path = "../../../../research/integration_candidate/src/bin/upigz_qual/sys.rs"]
 mod sys;
@@ -6,6 +6,7 @@ use std::io::{self, Write};
 use std::time::Instant;
 use upigz_integration_candidate::m3a as w3;
 use upigz_m3a_repaired as fixed;
+use upigz_w5_candidate::{self as extra, Arm};
 
 fn cpu() -> i64 {
     let u = sys::rusage_self();
@@ -41,20 +42,35 @@ fn main() {
     let expected = raw.parse::<usize>().unwrap();
     let input = std::fs::read(path).unwrap();
     let len = input.len();
-    let data = fixed::pad_input(&input);
-    drop(input);
-    let ring = w3::RewindSize::R192K;
-    let repaired = match name.as_str() {
-        "repaired" => true,
-        "w3" => false,
+    let other = match name.as_str() {
+        "w5-direct" if t == 1 => Some(Arm::W5Direct1t),
+        "w3-direct" if t == 1 && mode == "fresh" => Some(Arm::W3FastBceDirect),
+        "m1" => Some(Arm::W3M1Composed),
+        "w3" | "repaired" => None,
         _ => panic!(),
     };
+    let data = if other.is_some() {
+        extra::pad_input(&input)
+    } else {
+        fixed::pad_input(&input)
+    };
+    drop(input);
+    let ring = w3::RewindSize::R192K;
+    let repaired = name == "repaired";
+    let mut pools = extra::CandidatePools::default();
     let mut a = fixed::Scratch::default();
     let mut b = w3::M3aStreamScratch::default();
     use std::os::fd::AsFd;
     let mut stdout = std::fs::File::from(io::stdout().as_fd().try_clone_to_owned().unwrap());
     let mut stream = |emit: bool| {
         let mut sink = Sink(emit.then_some(&mut stdout), 0);
+        if let Some(arm) = other {
+            let n = extra::run_stream(arm, &data, len, t, k, &mut sink, &mut pools)
+                .unwrap_or_else(reject);
+            assert_eq!(n as usize, expected);
+            assert_eq!(sink.1, expected);
+            return 0;
+        }
         let (members, chunks) = if repaired {
             let s = fixed::decode_stream(
                 &data,
@@ -96,6 +112,11 @@ fn main() {
     let before = cpu();
     let start = Instant::now();
     let (out, chunks) = match mode.as_str() {
+        "fresh" if other.is_some() => {
+            let (v, n) = extra::run_fresh(other.unwrap(), &data, len, t, k).unwrap_or_else(reject);
+            assert_eq!(n as usize, expected);
+            (Some(v), 0)
+        }
         "fresh" if repaired => {
             let (v, s) =
                 fixed::decode_fresh(&data, len, t, k, Default::default()).unwrap_or_else(reject);

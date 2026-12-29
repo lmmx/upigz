@@ -6,16 +6,18 @@ out=$PWD/target
 mkdir -p "$out"
 exec > >(tee "$out/build.log") 2>&1
 set -x
+export LC_ALL=C
 ref=d669270d4873a3ba7db249c6c55794c9358200c3
 git cat-file -e "$ref^{commit}" || git fetch origin "$ref"
 test "$(git rev-parse "$ref:research/m3a_repaired")" = f5514a396b074a06e1acfd4d7acbabce458b1f3e
 test "$(git rev-parse "$ref:research/integration_candidate")" = 8214dcd680ab678a146ca40c05cb01e6cdfd2cc3
+test "$(git rev-parse "$ref:research/w5_candidate")" = 2489e911ca014cb21ed9cf23f42ccc74ce19f220
 cd "$out"
 rm -f build.sha256
 rm -rf src bin
 mkdir src bin
 cd src
-git -C "$here/../.." archive "$ref" research/{m3a_repaired,integration_candidate} bench/physical_m3a/child .cargo rust-toolchain.toml | tar xf -
+git -C "$here/../.." archive "$ref" research/{m3a_repaired,integration_candidate,w5_candidate} .cargo rust-toolchain.toml | tar xf -
 while read -r sha dir url; do
     file="$out/$dir.tgz"
     if ! test -s "$file"; then
@@ -51,4 +53,4 @@ cp gnu/gzip pig/pigz "$out/bin"
 "$here/compile.sh"
 
 cd "$here"
-sha256sum build.sh compile.sh child.rs native.cpp sources.lock rapid_isal.py target/bin/* > target/build.sha256
+sha256sum build.sh compile.sh child.rs child.toml child.lock native.cpp sources.lock rapid_isal.py target/bin/* > target/build.sha256

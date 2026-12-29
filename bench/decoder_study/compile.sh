@@ -11,6 +11,9 @@ flags=(-std=c++20 -O3 -march=x86-64-v3 -DNDEBUG -pthread -DLIBRAPIDARCHIVE_WITH_
        -DLIBRAPIDARCHIVE_WITH_ZLIB -I$r -I$r/external -I$r/external/cxxopts/include
        -I$r/external/libsais/include -I$r/external/isa-l/include -Iz -Idef -Ing/b -Ing)
 g++ "${flags[@]}" "$r/tools/rapidgzip.cpp" rapid/private.a z/libz.a -o "$out/bin/rapidgzip"
+mkdir -p bench/physical_m3a/child/src
+cp "$here/child.toml" bench/physical_m3a/child/Cargo.toml
+cp "$here/child.lock" bench/physical_m3a/child/Cargo.lock
 cp "$here/child.rs" bench/physical_m3a/child/src/main.rs
 cargo build --release --locked --manifest-path bench/physical_m3a/child/Cargo.toml
 cp bench/physical_m3a/child/target/release/child "$out/bin/upigz-study"

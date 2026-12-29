@@ -11,8 +11,13 @@ PRIMARY = ("wd-256", 10, "reuse")
 
 
 def arms(mode, cpus):
-    names = ["repaired", "duplicate", "w3", "rapidgzip", "rapidgzip-512"]
+    names = ["repaired", "duplicate", "w3", "m1", "rapidgzip", "rapidgzip-512"]
+    if cpus >= 10 and mode != "fresh":
+        names.append("w3-256")
     if cpus == 1:
+        names.append("w5-direct")
+        if mode == "fresh":
+            names.append("w3-direct")
         if mode == "cli":
             names += ["igzip", "libdeflate-gunzip", "gzip", "pigz"]
         else:
@@ -29,7 +34,9 @@ def command(arm, mode, cpus, path, raw):
     if arm == "duplicate":
         arm = "repaired"
     t = str(cpus)
-    if arm in ("w3", "repaired"):
+    if arm == "w3-256":
+        return ["upigz-study", "w3", mode, t, "256", path, str(raw)]
+    if arm in ("w3", "repaired", "m1", "w3-direct", "w5-direct"):
         k = 256 if arm == "repaired" and mode != "fresh" and cpus >= 10 else 1024
         return ["upigz-study", arm, mode, t, str(k), path, str(raw)]
     if arm.startswith("rapidgzip"):
