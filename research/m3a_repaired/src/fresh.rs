@@ -560,7 +560,9 @@ mod tests {
                 assert_eq!(carry.finished, end == body_end);
                 assert_eq!(carry.at, blocks as u64 * 192 * 8);
                 let want: Vec<_> = raw[..blocks * 192]
-                    .chunks_exact(192)
+                    .as_chunks::<192>()
+                    .0
+                    .iter()
                     .flat_map(|b| b[5..].iter().copied())
                     .collect();
                 assert_eq!(out, want);

@@ -417,3 +417,13 @@ replacement of the original confirmation, dropping points or expanding
 a physical sample. A repeat point above the relevant guard in both
 experiments is a reason to stop and investigate. No post hoc choice
 of control. Reserved inputs remain diagnostic only.
+
+### Test-only cleanup before confirmation
+
+Both release configurations passed all 25 tests at `5769a8e`. The
+all-target Clippy comparison found one extra warning for constant-size
+chunks in R3's stored-block fixture. Switch its expected-output loop
+to `as_chunks::<192>()`. The fixture takes exactly a whole number of
+blocks. Keep the original diagnostics and repeat verification. This
+changes only the test module in the crate. Use the new revision for
+all confirmation and reserved workloads.
