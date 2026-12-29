@@ -1,0 +1,4 @@
+spawn=true
+counts Counter({('consecutive-damage', False): 20, ('uneven', True): 20, ('uneven-invalid', False): 8, ('consecutive-noise', True): 5, ('consecutive-prefix', True): 5, ('consecutive-error', True): 5, ('consecutive-next', True): 5, ('consecutive-real-damage', False): 5, ('consecutive-distance', True): 5, ('empty-chunks', True): 4, ('finite-stop', True): 3, ('no-horizon-noise', True): 2, ('none-stored-noise', True): 2, ('no-horizon-prefix', True): 2, ('none-stored-prefix', True): 2, ('no-horizon-error', True): 2, ('none-stored-error', True): 2, ('no-horizon-next', True): 2, ('none-stored-next', True): 2, ('no-horizon-distance', True): 2, ('none-stored-distance', True): 2, ('empty-sequence', True): 2, ('multi-stretch', True): 2})
+rejects Counter({'error ISIZE mismatch': 18, 'error CRC-32 mismatch': 10, 'error invalid block type': 5})
+final done 109 valid 76

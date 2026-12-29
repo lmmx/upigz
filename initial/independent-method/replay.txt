@@ -1,0 +1,11 @@
+uniform reference => VALID: 1 of 1 decided: guard oneshot PASS
+cross-panel batches exchanged => VALID: 1 of 1 decided: guard oneshot PASS
+uniformly wrong file pins => VALID: 1 of 1 decided: guard oneshot PASS
+fake executable hashes => VALID: 1 of 1 decided: guard oneshot PASS
+sum effort 4150 seconds => VALID: 1 of 1 decided: guard oneshot PASS
+missing timed termination => VALID: 1 of 1 decided: guard oneshot PASS
+failed preflight, length 0 => VALID: 1 of 1 decided: guard oneshot PASS
+nonempty file replaced by empty completion => VALID: 1 of 1 decided: guard oneshot PASS
+bad timed output => INVALID (MACHINERY): guard-oneshot-calloc_4k-binary-20-vs-w3_m3a_lin_composed_20_256 round 0 cand-D: wrong output
+candidate path mismatch => INVALID (MACHINERY): cand-D on guard-oneshot-calloc_4k-wd-256-4-vs-w3_m3a_lin_composed_4_1024 took fallback, not m3a_repaired
+release-only source loss => VALID: 1 of 1 decided: guard oneshot LOSS

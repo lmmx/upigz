@@ -1,0 +1,13 @@
+spawn=true
+noise (1, 1, 10, 5, 5)
+prefix (1, 1, 10, 5, 5)
+chain (1, 1, 10, 5, 5)
+malformed (1, 1, 10, 5, 5)
+scale 1024 (1, 1, 14, 7, 7)
+scale 16384 (1, 1, 14, 7, 7)
+scale 32768 (1, 1, 14, 7, 7)
+wide 262144 (1, 1, 19, 16, 3)
+wide 1048576 (1, 1, 19, 16, 3)
+counts Counter({('false-concat', True): 96, ('mutate', False): 80, ('false-nohorizon', True): 64, ('false-crc', False): 64, ('false-size', False): 64, ('flags', True): 64, ('cut', False): 54, ('false-noise', True): 40, ('false-prefix', True): 40, ('false-chain', True): 40, ('false-malformed', True): 40, ('bad-fhcrc', False): 32, ('trailing', False): 18, ('false-scale', True): 15, ('backref', True): 15, ('backref-concat', True): 15, ('padding', True): 10, ('wide', True): 6, ('replay-distance', False): 5, ('replay-late', False): 5, ('padding', False): 5, ('tiny-chain', True): 5, ('tiny-zero', True): 3, ('empty-input', False): 3})
+rejects Counter({'error CRC-32 mismatch': 110, 'error ISIZE mismatch': 64, 'error truncated gzip trailer': 54, 'error FHCRC mismatch': 32, 'error bad gzip magic': 16, 'error input overrun': 16, 'error truncated gzip header': 14, 'error distance too far back': 10, 'error input missing padding': 5, 'error truncated FEXTRA length': 4, 'error empty gzip input': 3, 'error stored length mismatch': 2})
+final done 783 valid 453
