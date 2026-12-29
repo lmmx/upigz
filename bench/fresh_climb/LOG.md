@@ -231,3 +231,37 @@ consistent incremental target gain or a material benefit supported by
 both layouts with no repeatable guard loss. Compare the two search effects
 separately too. Require fresh final confirmation against qualified M3a
 without any added arms. All local decisions remain exploratory.
+
+The R7 build at `9a104a6` completed 4,900 new processes and 70
+exact preflights. The columns below are API ratios. The incremental
+comparison here is **R6 divided by R7**, so a smaller number favors
+overlap. The three targets also favor overlap including release, at
+0.945, 0.954 and 0.948.
+
+| cell | R3/R1 | R6/R7 [95%] | D | J | R7/R1 | R6/R3 | R6/qualified | R7 copy |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| docs 10T | 0.949 | 0.944 [0.904, 0.985] | 0.927 | 0.961 | 0.927 | 0.921 | 0.845 | 0.999 |
+| docs 20T | 0.975 | 0.954 [0.911, 0.998] | 0.964 | 0.944 | 0.928 | 0.909 | 0.837 | 0.982 |
+| binary 20T | 0.945 | 0.947 [0.911, 0.985] | 0.982 | 0.914 | 0.912 | 0.914 | 0.907 | 1.002 |
+| wd-64 20T | 0.968 | 0.973 [0.938, 1.009] | 0.977 | 0.969 | 0.988 | 0.992 | 0.971 | 1.002 |
+| source 20T | 0.911 | 0.960 [0.894, 1.029] | 0.967 | 0.953 | 0.656 | 0.691 | 0.646 | 1.002 |
+
+**Keep the combined R6.** Cheaper search still helps even with
+overlap. Overlap still helps with cheaper search. The incremental
+sign agrees across layouts on every target, with some individual
+layout intervals crossing 1. The copy is close in point estimates
+but its pooled docs 20T interval still extends below 0.95. This
+replication favors paying for the additional synchronization.
+Restore the R6 source with the extra tests (`b6ef9ff`).
+
+## R8. Overlap preparation of independent windows
+
+One serial cost survives both search variants. All 13 non-final docs
+windows and 15/18 binary windows in the baseline traces held bytes only.
+When a completed chunk cannot need continuation, is not final, has at
+least a full window of output and has no markers, pack the bytes on its
+worker. Use the result only at its place on the chain. Keep the original
+history handling for every other case. This still allocates the exact
+output after chaining. Expect a shorter serial handoff on binary.
+Reject if the extra scan or earlier allocation offsets the gain, or if
+the improvement is too small to justify a second history route.

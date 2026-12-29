@@ -2,9 +2,10 @@
 //! stretch's chunks, chaining, one allocation of the exact size, then replay and CRC in parallel.
 
 use crate::tokens::{RingLinear, TokenDecoder};
-use crate::{decode_members, Carry, Err, Repairs, Stats, RING};
+use crate::{each_stretch, finder::Searches, Carry, Err, Repairs, Stats, RING};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
+use upigz_integration_candidate::fast_bce::Decoder;
 use upigz_integration_candidate::m3a::tokens::{
     replay_u8_fast_bce_direct_crc_stripe, TokenStream, WINDOW,
 };
@@ -33,33 +34,45 @@ impl Pass1 {
     }
 
     fn chunk(&mut self, padded: &[u8], s: &[u64], k: usize) -> Result<Chunk, Err> {
+        let n = s.len() - 1;
+        self.decode(padded, s[k], s[n], s[k + 1..n].iter().copied())
+    }
+
+    fn decode(
+        &mut self,
+        padded: &[u8],
+        start: u64,
+        stop: u64,
+        mut successors: impl Iterator<Item = u64>,
+    ) -> Result<Chunk, Err> {
         let mut tok = TokenStream::default();
         let mut phi: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
+        let mut target = successors.next().unwrap_or(stop);
         self.dec.run_tokens_fused_lin_start_bce(
             padded,
-            s[k],
-            s[k + 1],
+            start,
+            target,
             &mut tok,
             &mut self.ring,
             &mut phi,
         )?;
-        // If this was a true start, its block proves the next guess false.
-        // Do at most one continuation here, never to the stretch sentinel.
-        let extended = !tok.finished
-            && k + 3 < s.len()
-            && s[k + 1] < tok.end_bitpos
-            && tok.end_bitpos < s[k + 2];
-        let j = k + 1 + usize::from(extended);
-        if extended {
-            self.dec.run_tokens_fused_lin_continue_bce(
-                padded,
-                s[j],
-                &mut tok,
-                &mut self.ring,
-                &mut phi,
-            )?;
+        // Only a straddled guess needs another search. Never extend to
+        // the stretch sentinel or through a second miss in a worker.
+        let mut extended = false;
+        if !tok.finished && tok.end_bitpos > target && target != stop {
+            if let Some(next) = successors.next().filter(|&at| tok.end_bitpos < at) {
+                self.dec.run_tokens_fused_lin_continue_bce(
+                    padded,
+                    next,
+                    &mut tok,
+                    &mut self.ring,
+                    &mut phi,
+                )?;
+                extended = true;
+                target = next;
+            }
         }
-        let on = !tok.finished && tok.end_bitpos != s[j] && j + 1 < s.len();
+        let on = !tok.finished && tok.end_bitpos != target && target != stop;
         let ring = on.then(|| std::mem::replace(&mut self.ring, RingLinear::new(RING)));
         Ok(Chunk {
             tok,
@@ -81,17 +94,17 @@ pub fn decode_fresh(
     let threads = threads.max(1);
     let mut out = Vec::new();
     let mut one = None;
-    let stats = decode_members::<true>(padded, len, threads, chunk, repairs, |s, carry, stats| {
+    let stats = each_stretch(padded, len, chunk, repairs, |searches, carry, stats| {
+        let raw = &padded[..len];
+        let (starts, ready) = if threads > 1 && searches.count > 1 {
+            let (s, results) = overlap(searches, raw, threads, repairs);
+            (s, Some(results))
+        } else {
+            (searches.find_chunks::<true>(threads), None)
+        };
+        stats.chunks_found += starts.len() - 1;
         stretch(
-            padded,
-            &padded[..len],
-            s,
-            threads,
-            repairs,
-            &mut one,
-            &mut out,
-            carry,
-            stats,
+            padded, raw, &starts, ready, threads, repairs, &mut one, &mut out, carry, stats,
         )
     })?;
     Ok((out, stats))
@@ -99,7 +112,7 @@ pub fn decode_fresh(
 
 /// A finished token stream is byte-aligned. Look past space for its trailer in the
 /// *unpadded* input. An embedded stream can pass this test too: only chaining and
-/// decode_members() establish the boundary and validate the trailer and any next header.
+/// each_stretch() establish the boundary and validate the trailer and any next header.
 fn plausible_end(raw: &[u8], at: u64) -> bool {
     let Ok(end) = usize::try_from(at / 8) else {
         return false;
@@ -107,6 +120,91 @@ fn plausible_end(raw: &[u8], at: u64) -> bool {
     raw.get(end..)
         .and_then(|tail| tail.get(8..))
         .is_some_and(|next| next.is_empty() || next.starts_with(&[0x1f, 0x8b, 8]))
+}
+
+type ResultSlot = Option<Result<Chunk, Err>>;
+
+fn ends(c: &Result<Chunk, Err>, stop_at_member: Option<&[u8]>) -> bool {
+    c.as_ref().is_ok_and(|c| {
+        c.tok.finished && stop_at_member.is_some_and(|raw| plausible_end(raw, c.tok.end_bitpos))
+    })
+}
+
+/// Search and decode on the same workers. One initializer only searches
+/// its own interval, never waits for a second slot, and holds no queue lock.
+/// A worker can therefore finish alone, even if every spawn fails.
+fn overlap(
+    searches: &Searches<'_>,
+    raw: &[u8],
+    threads: usize,
+    repairs: Repairs,
+) -> (Vec<u64>, Vec<ResultSlot>) {
+    #[derive(Default)]
+    struct Slot {
+        found: OnceLock<Option<u64>>,
+        // A stretch may have many empty intervals. Pay for a token
+        // stream only at a real guess, discarding this indirection at join.
+        result: OnceLock<Box<Result<Chunk, Err>>>,
+    }
+    let n = searches.count;
+    let slots: Vec<_> = (0..n).map(|_| Slot::default()).collect();
+    slots[0].found.set(Some(searches.start)).unwrap();
+    let queue = Mutex::new((0usize, false));
+    crate::on_threads(threads.min(n), || {
+        let mut dec = Decoder::default();
+        let mut pass = None;
+        let mut at = |k: usize| {
+            *slots[k]
+                .found
+                .get_or_init(|| searches.find(None, &mut dec, k))
+        };
+        loop {
+            // Claim the index and permission together. Even after an end
+            // suspends pass 1, complete all searches for chaining and retry.
+            let (k, suspended) = {
+                let mut q = queue.lock().unwrap();
+                if q.0 == n {
+                    break;
+                }
+                let job = *q;
+                q.0 += 1;
+                job
+            };
+            // Start with the right edge so the first workers usually search
+            // different intervals. Only present starts scan across gaps.
+            if k + 1 < n {
+                at(k + 1);
+            }
+            if suspended {
+                continue;
+            }
+            let Some(start) = at(k) else {
+                continue;
+            };
+            let p = pass.get_or_insert_with(|| Pass1::new(repairs.strict_codes));
+            let c = p.decode(
+                searches.inp,
+                start,
+                searches.stop,
+                (k + 1..n).filter_map(&mut at),
+            );
+            if ends(&c, repairs.member_horizon.then_some(raw)) {
+                queue.lock().unwrap().1 = true;
+            }
+            assert!(slots[k].result.set(Box::new(c)).is_ok());
+        }
+    });
+    let mut starts = Vec::new();
+    let mut results = Vec::new();
+    for slot in slots {
+        if let Some(start) = slot.found.into_inner().expect("every interval searched") {
+            starts.push(start);
+            results.push(slot.result.into_inner().map(|c| *c));
+        }
+    }
+    starts.push(searches.stop);
+    debug_assert!(!results.windows(2).any(|p| p[0].is_none() && p[1].is_some()));
+    (starts, results)
 }
 
 /// Stop handing out work at a plausible member end only on the first wave
@@ -123,16 +221,11 @@ fn pass1(
     results: &mut [Option<Result<Chunk, Err>>],
 ) {
     let n = results.len();
-    let ends = |c: &Result<Chunk, Err>| {
-        c.as_ref().is_ok_and(|c| {
-            c.tok.finished && stop_at_member.is_some_and(|raw| plausible_end(raw, c.tok.end_bitpos))
-        })
-    };
     if threads == 1 || n - first == 1 {
         let p = one.get_or_insert_with(|| Pass1::new(repairs.strict_codes));
         for k in first..n {
             let c = p.chunk(padded, s, k);
-            let over = ends(&c);
+            let over = ends(&c, stop_at_member);
             results[k] = Some(c);
             if over {
                 break;
@@ -153,7 +246,7 @@ fn pass1(
                 break;
             }
             let c = p.chunk(padded, s, k);
-            if ends(&c) {
+            if ends(&c, stop_at_member) {
                 over.store(true, Ordering::Relaxed);
             }
             **slots[k].lock().unwrap() = Some(c);
@@ -166,6 +259,7 @@ fn stretch(
     padded: &[u8],
     raw: &[u8],
     s: &[u64],
+    ready: Option<Vec<ResultSlot>>,
     threads: usize,
     repairs: Repairs,
     one: &mut Option<Pass1>,
@@ -175,17 +269,20 @@ fn stretch(
 ) -> Result<(), Err> {
     let n = s.len() - 1;
     // 1. Pass 1. An error in a chunk after the first counts only if chaining lands on its start.
-    let mut results: Vec<Option<Result<Chunk, Err>>> = (0..n).map(|_| None).collect();
-    pass1(
-        padded,
-        s,
-        0,
-        threads,
-        repairs,
-        repairs.member_horizon.then_some(raw),
-        one,
-        &mut results,
-    );
+    let mut results = ready.unwrap_or_else(|| {
+        let mut results = (0..n).map(|_| None).collect::<Vec<_>>();
+        pass1(
+            padded,
+            s,
+            0,
+            threads,
+            repairs,
+            repairs.member_horizon.then_some(raw),
+            one,
+            &mut results,
+        );
+        results
+    });
 
     // 2. Chain the chunks: each must end where the next starts. One that doesn't is decoded further,
     // past every start that its data shows to be false.
@@ -349,8 +446,8 @@ mod tests {
                 let mut stats = Stats::default();
                 let mut carry = Carry::new(0);
                 stretch(
-                    &padded, &raw, &starts, threads, repairs, &mut None, &mut out, &mut carry,
-                    &mut stats,
+                    &padded, &raw, &starts, None, threads, repairs, &mut None, &mut out,
+                    &mut carry, &mut stats,
                 )
                 .unwrap();
                 assert_eq!(out, [&raw[5..21], b"x"].concat());
@@ -385,6 +482,7 @@ mod tests {
                     &padded,
                     &raw,
                     &starts,
+                    None,
                     t,
                     Repairs::default(),
                     &mut None,
@@ -404,6 +502,69 @@ mod tests {
             let c = p.chunk(&padded, &[0, 5 * 8, j], 0).unwrap();
             assert!(!c.extended);
             assert!(c.ring.is_some());
+        }
+    }
+
+    #[test]
+    fn empty_searches_and_a_plausible_false_end_still_give_a_dense_prefix() {
+        // Six 192-byte stored blocks. At 64, embed a separate stored
+        // block and a final fixed one, eight bytes and a gzip prefix.
+        // The real first block straddles the fake and lands at 192.
+        let mut raw = Vec::new();
+        for k in 0..6 {
+            raw.extend([u8::from(k == 5), 187, 0, 68, 255]);
+            // Nonzero high bits prevent a second, misaligned stored
+            // header candidate just before the desired byte boundary.
+            raw.extend([0xf8; 187]);
+        }
+        raw[64..72].copy_from_slice(&[0, 1, 0, 254, 255, b'!', 3, 0]);
+        raw[80..83].copy_from_slice(&[0x1f, 0x8b, 8]);
+        let body_end = raw.len();
+        raw.extend([0; 8]);
+        let padded = crate::pad_input(&raw);
+        let repairs = Repairs::default();
+        for end in [745, body_end] {
+            let searches = Searches::new(&padded, 0, end, body_end, 32, repairs.stored_after);
+            let serial = searches.find_chunks::<false>(1);
+            assert_eq!(serial[1], 64 * 8);
+            assert_eq!(serial[2], 192 * 8);
+            assert!(searches.count > serial.len() * 3);
+            for threads in [1, 2, 9] {
+                let (s, slots) = overlap(&searches, &raw, threads, repairs);
+                assert_eq!(s, serial);
+                let issued = slots.iter().take_while(|x| x.is_some()).count();
+                assert!(slots[issued..].iter().all(Option::is_none));
+                if threads == 1 {
+                    assert_eq!(issued, 2);
+                }
+                let mut out = Vec::new();
+                let mut stats = Stats::default();
+                let mut carry = Carry::new(0);
+                stretch(
+                    &padded,
+                    &raw,
+                    &s,
+                    Some(slots),
+                    threads,
+                    repairs,
+                    &mut None,
+                    &mut out,
+                    &mut carry,
+                    &mut stats,
+                )
+                .unwrap();
+                let blocks = if end == body_end { 6 } else { 4 };
+                assert_eq!(stats.fp_recoveries, 1);
+                // Only non-final stored blocks are proposed as starts.
+                assert_eq!(stats.chunks_kept, blocks.min(5));
+                assert_eq!(carry.finished, end == body_end);
+                assert_eq!(carry.at, blocks as u64 * 192 * 8);
+                let want: Vec<_> = raw[..blocks * 192]
+                    .chunks_exact(192)
+                    .flat_map(|b| b[5..].iter().copied())
+                    .collect();
+                assert_eq!(out, want);
+            }
         }
     }
 }

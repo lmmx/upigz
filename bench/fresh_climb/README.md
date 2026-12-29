@@ -70,3 +70,7 @@ accounting is unreliable with short-lived workers.
   and `join` (R3). Run `interaction.py ROUND_DIR` for the four paired
   mechanisms. It verifies the main summary before computing the contrasts.
   Both the ordinary and aligned comparisons retain the original pair identities.
+- `parity.py NEW_DIR SELECTED_REV NEW_INPUTS` uses the same two
+  decoders throughout, the selection and fb898e1. Check all bytes
+  against gzip and compare counts. Exercise both APIs including
+  reused streaming scratch across thread counts. No prices.
