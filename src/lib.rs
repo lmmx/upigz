@@ -205,7 +205,7 @@ impl Decoder {
     }
 
     /// Give each thread about this many compressed bytes at a time. 0 means the default, which is
-    /// chosen by the file's size and the thread count: 64 KiB to 1 MiB.
+    /// 1 MiB, or 256 KiB for one long member on 10 threads or more.
     ///
     /// The output is the same at any size. Smaller chunks take less memory, and larger ones less work.
     pub fn chunk_size(mut self, bytes: usize) -> Self {
@@ -220,18 +220,25 @@ impl Decoder {
             .min(MAX_THREADS)
     }
 
-    /// Decode every member of `input` into one new buffer of exactly the output's size.
+    /// Decode every member of `input` into one new buffer.
+    ///
+    /// This is [`Decoder::decode_to`] with that buffer for its writer.
     ///
     /// # Errors
     ///
-    /// If the input isn't valid gzip. No partial output is returned.
-    pub fn decode(&self, input: &Input) -> Result<Vec<u8>, Error> {
-        let chunk = self
-            .chunk
-            .map_or_else(|| memory_chunk(input.len()), NonZeroUsize::get);
-        decode::decode_fresh(&input.padded, input.len(), self.thread_count(), chunk)
-            .map(|(out, _)| out)
-            .map_err(Error::Invalid)
+    /// If the input isn't valid gzip, or the system refuses the memory for the output. No partial output is
+    /// returned.
+    pub fn decode(&mut self, input: &Input) -> Result<Vec<u8>, Error> {
+        let mut out = Output(Vec::new());
+        // The file ends with the last member's length, modulo 2^32. It is only a hint, so it isn't trusted
+        // past what DEFLATE can expand to, and a refusal is left to the writes.
+        if let Some(size) = input.as_bytes().last_chunk() {
+            let size = u32::from_le_bytes(*size) as usize;
+            let most = input.len().saturating_mul(1032);
+            let _ = out.0.try_reserve_exact(size.min(most));
+        }
+        self.decode_to(input, &mut out)?;
+        Ok(out.0)
     }
 
     /// Decode every member of `input` to `writer`, in order, and return how many bytes that was.
@@ -292,15 +299,18 @@ const MAX_THREADS: usize = 1024;
 const SMALL_CHUNKS_FROM: usize = 10;
 const LONG: usize = 6 * MIB;
 
-/// In memory, the chunks each size of file was measured with on that i9: 64 KiB for one of 0.4 MB,
-/// 256 KiB for one of 4.9 MB, and 1 MiB from 10 MB up. The sizes between are guesses.
-fn memory_chunk(len: usize) -> usize {
-    if len < 2 * MIB {
-        64 * KIB
-    } else if len < LONG {
-        256 * KIB
-    } else {
-        MIB
+/// A vector that gives an error, where `Vec`'s own `Write` would abort, if there is no memory for more
+struct Output(Vec<u8>);
+
+impl Write for Output {
+    fn write(&mut self, b: &[u8]) -> io::Result<usize> {
+        self.0.try_reserve(b.len())?;
+        self.0.extend_from_slice(b);
+        Ok(b.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
     }
 }
 

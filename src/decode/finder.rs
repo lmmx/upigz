@@ -1,8 +1,7 @@
 //! Where to cut a member into chunks, with a bound on how far to look.
 //!
-//! Streaming looks for dynamic headers with a nibble table ([`super::lut`]); in-memory output screens
-//! the same candidates in groups ([`super::screen`]). Both then check the whole header. A start is
-//! only a guess: a chunk counts only if the one before it ends exactly there.
+//! A nibble table finds likely dynamic headers ([`super::lut`]), and then the whole header is checked. A
+//! start is only a guess: a chunk counts only if the one before it ends exactly there.
 
 use super::header::Decoder;
 use super::lut::{
@@ -143,9 +142,9 @@ fn member_at(raw: &[u8], at: usize) -> bool {
 
 /// The first likely block start in the bits `from..to`: a dynamic block, or if there is none a stored
 /// one. With `stored_after`, a search of that many bytes without a dynamic block turns to the stored
-/// ones close by before it goes on. Both screens test the same candidates in the same order.
+/// ones close by before it goes on.
 fn find_block(
-    lut: Option<&Lut16Nibble>,
+    lut: &Lut16Nibble,
     dec: &mut Decoder,
     inp: &[u8],
     from: u64,
@@ -153,10 +152,7 @@ fn find_block(
     body_end: usize,
     stored_after: Option<usize>,
 ) -> Option<u64> {
-    let mut dynamic = |from, to| match lut {
-        Some(lut) => lut_find_block_nibble(lut, dec, inp, from, to),
-        None => super::screen::dynamic(dec, inp, from, to),
-    };
+    let mut dynamic = |from, to| lut_find_block_nibble(lut, dec, inp, from, to);
     let mid = stored_after.map_or(to, |n| from.saturating_add(n as u64 * 8).min(to));
     if let Some(at) = dynamic(from, mid) {
         return Some(at);
@@ -170,12 +166,12 @@ fn find_block(
         .or_else(|| find_stored_block(inp, near, to, body_end))
 }
 
-/// The same search intervals for both APIs. A missing start is not a boundary.
+/// A stretch's search intervals. A missing start is not a boundary.
 pub struct Searches<'a> {
-    pub inp: &'a [u8],
-    pub start: u64,
-    pub stop: u64,
-    pub count: usize,
+    inp: &'a [u8],
+    start: u64,
+    stop: u64,
+    count: usize,
     end: usize,
     body_end: usize,
     chunk: usize,
@@ -210,7 +206,7 @@ impl<'a> Searches<'a> {
         }
     }
 
-    pub fn find(&self, lut: Option<&Lut16Nibble>, dec: &mut Decoder, k: usize) -> Option<u64> {
+    fn find(&self, lut: &Lut16Nibble, dec: &mut Decoder, k: usize) -> Option<u64> {
         let base = (self.start / 8) as usize;
         let from = (base + k * self.chunk) as u64 * 8;
         let to = (base + (k + 1) * self.chunk).min(self.end) as u64 * 8;
@@ -234,11 +230,7 @@ impl<'a> Searches<'a> {
 
     /// Every start, before any of them is decoded. With `one_member`, None if this isn't all of the file
     /// or another member seems to start in it. The search for one is shared out with the rest.
-    pub fn find_chunks<const FRESH: bool>(
-        &self,
-        threads: usize,
-        one_member: bool,
-    ) -> Option<Vec<u64>> {
+    pub fn find_chunks(&self, threads: usize, one_member: bool) -> Option<Vec<u64>> {
         let (start, stop, n) = (self.start, self.stop, self.count);
         if one_member && stop != u64::MAX {
             return None;
@@ -247,7 +239,7 @@ impl<'a> Searches<'a> {
             let several = one_member && self.another_member(0);
             return (!several).then(|| vec![start, stop]);
         }
-        let lut = (!FRESH).then(global_lut16_nib);
+        let lut = global_lut16_nib();
         let find = |dec: &mut Decoder, k: usize| self.find(lut, dec, k);
         let mut found: Vec<Option<u64>> = vec![None; n];
         found[0] = Some(start);

@@ -3,22 +3,19 @@
 //! replayed to bytes and checksummed in parallel.
 //!
 //! This is M3a with its repairs, as measured on the i9 (docs/journal/2026-12-28-i9-m3a-repaired-result.md
-//! in the repository), with the research crates' switches and alternatives taken out.
+//! in the repository), streaming only, with the research crates' switches and alternatives taken out.
 
 mod finder;
-mod fresh;
 mod gzip;
 mod header;
 mod lut;
 mod replay;
-mod screen;
 mod stream;
 mod tables;
 #[cfg(test)]
 mod tests;
 mod tokens;
 
-pub use fresh::decode_fresh;
 pub use stream::{decode_stream, Scratch};
 
 use replay::{resolve_phi_valid, TokenStream, WINDOW};
@@ -106,23 +103,6 @@ fn members(
     one_member: bool,
     mut stretch: impl FnMut(&[u64], &mut Carry, &mut Stats) -> Result<(), Err>,
 ) -> Result<Stats, Err> {
-    each_stretch(padded, len, chunk, |searches, carry, stats| {
-        let first = one_member && stats.stretches == 1;
-        let starts = searches
-            .find_chunks::<false>(threads, first)
-            .ok_or(SEVERAL_MEMBERS)?;
-        stats.chunks_found += starts.len() - 1;
-        stretch(&starts, carry, stats)
-    })
-}
-
-/// Parse and validate members independently of how a stretch schedules its searches.
-fn each_stretch(
-    padded: &[u8],
-    len: usize,
-    chunk: usize,
-    mut stretch: impl FnMut(&finder::Searches<'_>, &mut Carry, &mut Stats) -> Result<(), Err>,
-) -> Result<Stats, Err> {
     use gzip::{parse_header, verify_trailer};
     if len == 0 {
         return Err("empty gzip input");
@@ -147,7 +127,11 @@ fn each_stretch(
             let searches =
                 finder::Searches::new(padded, carry.at, end, len - 8, chunk, STORED_AFTER);
             stats.stretches += 1;
-            stretch(&searches, &mut carry, &mut stats)?;
+            let starts = searches
+                .find_chunks(threads, one_member && stats.stretches == 1)
+                .ok_or(SEVERAL_MEMBERS)?;
+            stats.chunks_found += starts.len() - 1;
+            stretch(&starts, &mut carry, &mut stats)?;
             if carry.finished {
                 break;
             }

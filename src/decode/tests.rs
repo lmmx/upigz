@@ -41,14 +41,12 @@ fn member(raw: &[u8], level: u8) -> Vec<u8> {
     wrap(&compress_to_vec(raw, level), raw)
 }
 
-fn both(gz: &[u8], raw: &[u8], threads: usize, chunk: usize) -> [Stats; 2] {
+fn decoded(gz: &[u8], raw: &[u8], threads: usize, chunk: usize) -> Stats {
     let padded = pad(gz);
-    let (out, fresh) = decode_fresh(&padded, gz.len(), threads, chunk).unwrap();
-    assert!(out == raw);
     let mut out = Vec::new();
     let scratch = &mut Scratch::default();
     let cap = threads + 2;
-    let stream = decode_stream(
+    let stats = decode_stream(
         &padded,
         gz.len(),
         threads,
@@ -60,7 +58,7 @@ fn both(gz: &[u8], raw: &[u8], threads: usize, chunk: usize) -> [Stats; 2] {
     )
     .unwrap();
     assert!(out == raw);
-    [fresh, stream]
+    stats
 }
 
 #[test]
@@ -69,13 +67,12 @@ fn an_ordinary_file_is_cut_in_every_interval() {
     let gz = member(&raw, 6);
     for threads in [1, 2, 4, 10] {
         for chunk in [65_536, 262_144] {
-            for st in both(&gz, &raw, threads, chunk) {
-                assert_eq!((st.members, st.stretches, st.fp_recoveries), (1, 1, 0));
-                assert_eq!(st.chunks_kept, st.chunks_found);
-                // (the last interval may hold no start)
-                let intervals = (gz.len() - 18).div_ceil(chunk);
-                assert!(st.chunks_kept > 1 && st.chunks_kept + 1 >= intervals);
-            }
+            let st = decoded(&gz, &raw, threads, chunk);
+            assert_eq!((st.members, st.stretches, st.fp_recoveries), (1, 1, 0));
+            assert_eq!(st.chunks_kept, st.chunks_found);
+            // (the last interval may hold no start)
+            let intervals = (gz.len() - 18).div_ceil(chunk);
+            assert!(st.chunks_kept > 1 && st.chunks_kept + 1 >= intervals);
         }
     }
 }
@@ -96,9 +93,8 @@ fn many_members_are_searched_once() {
         gz.extend(m);
         raw.extend(one);
     }
-    for st in both(&gz, &raw, 4, 65_536) {
-        assert_eq!((st.members, st.stretches, st.chunks_found), (300, 300, 300));
-    }
+    let st = decoded(&gz, &raw, 4, 65_536);
+    assert_eq!((st.members, st.stretches, st.chunks_found), (300, 300, 300));
 }
 
 /// Members much longer than those before them, and gzip files stored inside a member, whose headers are taken
@@ -115,9 +111,8 @@ fn a_member_longer_than_it_seemed_is_exact() {
     let sized = sizes.iter().flat_map(|raw| member(raw, 6)).collect();
     for (gz, raw) in [(member(&inner, 0), inner), (sized, sizes.concat())] {
         for chunk in [16_384, 65_536, 262_144] {
-            for st in both(&gz, &raw, 4, chunk) {
-                assert!(st.stretches > st.members, "{chunk}: {st:?}");
-            }
+            let st = decoded(&gz, &raw, 4, chunk);
+            assert!(st.stretches > st.members, "{chunk}: {st:?}");
         }
     }
 }
@@ -137,9 +132,8 @@ fn a_false_end_of_the_member_is_passed() {
     }
     let gz = member(&inner, 0);
     for chunk in [16_384, 65_536, 100_000] {
-        for st in both(&gz, &inner, 4, chunk) {
-            assert!(st.fp_recoveries > 0, "{st:?}");
-        }
+        let st = decoded(&gz, &inner, 4, chunk);
+        assert!(st.fp_recoveries > 0, "{st:?}");
     }
 }
 
