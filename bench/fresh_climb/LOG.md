@@ -137,7 +137,7 @@ release column which includes output release.
 
 **Set R4 aside.** Binary moved in the right direction in both layouts,
 but all incremental intervals include 1. Docs 20T was flat and the
-wd-64 estimate worsened. Relative median RSS against R3 was 0.990 on
+wd-64 estimate worsened. Relative median RSS against R3 was 0.988 on
 binary and within 1% on docs. This does not justify serializing claims
 around a whole window resolution. R5 starts again at R3.
 
