@@ -4,7 +4,30 @@ M3a (`research/integration_candidate`) passed its i9 qualification on 27 Decembe
 because of faults that have nothing to do with its speed. This crate is M3a with those faults mended. The
 qualified crate is untouched and is the control. There is no `unsafe` code here.
 
-**Not measured on the i9.** Every figure below is from a shared cloud VM with 4 CPUs, and is indicative.
+## Current research branch
+
+The measurements below date from before
+[the valid #34 readback](https://github.com/lmmx/upigz/blob/edeb065b813196abce296573a4f944edbf3b7e1b/docs/journal/2026-12-28-i9-m3a-repaired-result.md).
+That i9 run passed both streaming chunk comparisons and the streaming
+guard. For one member of at least 6 MiB compressed, the selected
+streaming size from 10 threads up is 256 KiB. Otherwise it is 1 MiB.
+Callers still supply the chunk size. The same-chunk fresh guard lost
+on docs. The earlier tables remain historical VM measurements.
+
+This branch keeps [the corrected stop hint](../../docs/journal/2026-12-28-m3a-fresh-followup.md)
+and explores only fresh output. A plausible last block can suspend
+issuing token jobs. Chaining resumes missing work and member validation
+is unchanged. Workers can search and decode concurrently and continue
+one straddled guess to the following real guess. A grouped dynamic-header
+screen checks the same positions before the original full check. Streaming
+retains its earlier finder and separate search phase. The three repair
+switches do not revert the new scheduling or the unconditional fixes.
+
+See the [local selection log](../../bench/fresh_climb/LOG.md) for the
+separate mechanisms, prices, adverse results and limitations. The
+combined decoder has no physical qualification or adoption decision.
+
+## Original research record
 
 ## The repairs
 

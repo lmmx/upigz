@@ -365,3 +365,55 @@ or cost any physical credit. Do not add a thread-count switch.
 This comparison is sensitive to code placement. No actual extensions
 on this input means that a difference cannot be attributed to executing
 one. Preserve all the scheduled work and costs without pooling the runs.
+
+Price `b6ef9ff`, seed 2912, 60 mirrored pairs per layout.
+3,600 new processes, 30 exact preflights. The incremental
+comparison is against R9. All figures are API ratios except the
+release column which includes output release.
+
+| cell | incremental [95%] | with release | vs fb898e1 | vs qualified | copy |
+|---|---:|---:|---:|---:|---:|
+| binary 4T | 1.004 [0.971, 1.038] | 1.002 | 0.918 | 0.925 | 1.013 |
+| binary 10T | 0.989 [0.959, 1.020] | 0.993 | 0.865 | 0.910 | 0.969 |
+| binary 20T | 1.003 [0.977, 1.030] | 1.000 | 0.876 | 0.899 | 0.997 |
+
+**Select R6** (`b6ef9ff`, including the extra screen tests).
+The 4T difference did not reproduce. At 20T the relative incremental
+estimate is 1.003 with no material change to the price including
+release. Against qualified on binary 20T the API ratios were 0.914
+D, 0.884 J and 0.899 [0.875, 0.923] pooled. At 4T and 10T the
+pooled estimates were 0.925 and 0.910. Only two of twelve D and J copy
+intervals fit wholly within 5%. The independent cost checks still need
+the selected version in a child without added arms. The selection
+changes the crate README to distinguish historical measurements.
+Every decoder source file is identical to the tested R6 tree.
+
+## Confirmation, after selecting the decoder
+
+Run a full fresh-process confirmation from the unchanged physical child
+with no exploratory arms. Both layouts, all twelve fresh cells, 60 new
+mirrored pairs per layout with seed 2991. This is a local oversubscribed
+Xeon with no i9 prespin or machine gate. Do not combine with exploration.
+Inspect API and API plus release, per-layout and pooled candidate/qualified
+and copy intervals, tails and peak memory. Compare point estimates to the
+repair margins only as a risk screen. If a guard is adverse or unclear
+check a distinct targeted comparison against both reference decoders on
+that workload to diagnose reproducibility. Retain every result. No
+physical clearance for a measurement failure or unresolved material risk.
+
+Separately run the reserved alternate files at 24 pairs per layout
+(seed 2992), the combined-member control at 12 pairs (2993) and the
+selected build's release correctness, reference and stress checks.
+
+For the local diagnostic follow-up, select guard cells mechanically.
+Include a primary if either metric has pooled upper bound above 1.03
+or either layout point above 1.03. Include a secondary if its D or
+pooled upper bound exceeds 1.05 or J point exceeds 1.05. Also include
+any cell over 1.10 median peak RSS ratio. If any are flagged, use
+the same selected tree in a separate four-arm binary at 80 pairs
+per layout, seed 2994, adding fb898e1. This changes the code layout,
+so report both experiments separately, including adverse reads. No
+replacement of the original confirmation, dropping points or expanding
+a physical sample. A repeat point above the relevant guard in both
+experiments is a reason to stop and investigate. No post hoc choice
+of control. Reserved inputs remain diagnostic only.
