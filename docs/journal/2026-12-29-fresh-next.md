@@ -423,3 +423,15 @@ recoveries. Independent exact replay checks 1,615 cut boundaries.
 data/overlaps retains descriptors and SHA-256 pins. No time comparison.
 Next combine the N32 guard with N33 to see if the space savings can
 fit within 1% of N33 full work on the three small profiles per file.
+
+### N35 — guarded lap with vector overlap
+
+data/guard uses a single borrow to correct the physical source and the
+N33 dependency rule. The patch includes both changes against N26. This
+narrows the N32 penalty. Full Ir on wd8 is still 1.52% above N33 at
+all three sizes, beyond the 1% work guard. Keep as a smaller-memory
+point only. The paired primary excess faults are again lower. Next
+test the same vector dependency argument for 32-byte local output
+replay, keeping the early history and exact tail phases unchanged.
+Require lower full Ir, no increased writes or more than 1% extra
+conditional misses on either wd8 or the transfers, and unchanged parity.
