@@ -33,14 +33,16 @@ def instrument(out):
     }""",
     )
     # Time just token work, excluding the search for a right endpoint or second successor.
-    mark(p, "        self.dec.run_tokens_fused_lin_start_bce(", "let job=now();")
-    mark(p, "        // Only a straddled", 'log("tokens",start as usize,job,tok.out_len,0);')
-    mark(p, "                self.dec.run_tokens_fused_lin_continue_bce(", "let extra=now();")
-    mark(
-        p,
-        "                extended = true;",
-        'log("extension",start as usize,extra,tok.out_len,0);',
-    )
+    for method, label, indent in [("start", "tokens", 8), ("continue", "extension", 16)]:
+        anchor = f"self.dec.run_tokens_fused_lin_{method}_bce("
+        lab.replace(p, anchor, "let job=now(); let result=" + anchor)
+        end = "&mut phi,\n" + " " * indent + ")?;"
+        lab.replace(
+            p,
+            end,
+            end[:-2]
+            + f'; log("{label}",start as usize,job,tok.out_len,result.is_err() as usize); result?;',
+        )
     for anchor, body in [
         ("    // 2. Chain the chunks", "let chain=now();"),
         ("    // 3. One allocation", 'log("chain",0,chain,0,0); let alloc=now();'),
