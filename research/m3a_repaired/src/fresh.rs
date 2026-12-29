@@ -375,20 +375,30 @@ fn stretch(
             *crc = replay_u8_fast_bce_direct_crc_stripe(tok, window, *hist, dst);
         }
     } else {
-        let next = AtomicUsize::new(0);
-        let failed = AtomicBool::new(false);
+        // Windows, destinations and CRC slots are in chain order before
+        // scheduling. Estimate replay work by commands plus cache lines.
         let count = jobs.len();
-        let slots: Vec<_> = jobs.into_iter().zip(&mut crcs).map(Mutex::new).collect();
+        let mut order: Vec<_> = jobs.into_iter().zip(&mut crcs).enumerate().collect();
+        order.sort_unstable_by_key(|(i, ((tok, _, _), _))| {
+            (
+                std::cmp::Reverse(tok.cmds.len().saturating_add(tok.out_len / 64)),
+                *i,
+            )
+        });
+        let jobs = Mutex::new(order.into_iter());
+        let failed = AtomicUsize::new(count);
         crate::on_threads(threads.min(count), || loop {
-            let m = next.fetch_add(1, Ordering::Relaxed);
-            if m >= count || failed.load(Ordering::Relaxed) {
+            let Some((index, ((tok, (window, hist), dst), crc))) = jobs.lock().unwrap().next()
+            else {
                 break;
+            };
+            // Only an earlier error in the original order may mask this one.
+            if index > failed.load(Ordering::Relaxed) {
+                continue;
             }
-            let mut slot = slots[m].lock().unwrap();
-            let ((tok, (window, hist), dst), crc) = &mut *slot;
-            **crc = replay_u8_fast_bce_direct_crc_stripe(tok, window, *hist, dst);
+            *crc = replay_u8_fast_bce_direct_crc_stripe(tok, window, *hist, dst);
             if crc.is_err() {
-                failed.store(true, Ordering::Relaxed);
+                failed.fetch_min(index, Ordering::Relaxed);
             }
         });
     }
