@@ -2,6 +2,59 @@
 
 Local diagnostics on a quota-limited VM. These records are separate from the workstation evidence archive. No i9 qualification, approval or dispatch.
 
+## Decision on 29 December 2026
+
+Keep [R6 at d7a5afc](https://github.com/lmmx/upigz/commit/d7a5afcce620a784a946c14179aed18adc0e7c2d)
+for research. [Results, method and limits](https://github.com/lmmx/upigz/blob/2e34f3b698b51b689b2b57a8cd5640e6f633b26a/docs/journal/2026-12-29-m3a-fresh-hillclimb.md)
+and the [fresh-only proposal](https://github.com/lmmx/upigz/blob/2e34f3b698b51b689b2b57a8cd5640e6f633b26a/docs/journal/2026-12-29-m3a-fresh-qualification.md)
+are pinned at the reviewed head `2e34f3b`. **HELD**. The existing i9
+decisions stand, including the streaming chunk rule. The new proposal
+keeps all 12 fresh guard panels, both metrics and all original gates.
+It requires separate owner authority, review of any release head and
+green checks before release.
+
+[Local confirmation](validate) used fresh calls against qualified M3a.
+Each row pools 60 mirrored pairs across the ordinary and aligned builds.
+Values are candidate time divided by control time, with exploratory 95%
+intervals. Release includes dropping the output after hashing.
+
+| Cell | API | With release |
+|---|---:|---:|
+| heldout-docs 10T | 0.838 [0.812, 0.864] | 0.840 [0.815, 0.867] |
+| heldout-docs 20T | 0.879 [0.855, 0.904] | 0.882 [0.858, 0.907] |
+| binary 20T | 0.898 [0.872, 0.925] | 0.901 [0.875, 0.928] |
+
+Only 19/48 copy intervals in confirmation fit the 5% band. Docs was a
+tuning input. The [many-member check](small) against the earlier correction
+has adverse but uncertain points at both thread counts. The [dry machinery
+check](held-dry) is **INVALID (A/A)**, 0/8. Its sealed receipt replays
+exactly. No local result establishes performance on the workstation.
+
+### Where to verify the work
+
+| Record | What to check |
+|---|---|
+| [Pre-measurement plan](https://github.com/lmmx/upigz/blob/bd7e0043e63a6ddcce99b7b074cfd288ee69799c/bench/fresh_climb/PLAN.md) and [round log](https://github.com/lmmx/upigz/blob/2e34f3b698b51b689b2b57a8cd5640e6f633b26a/bench/fresh_climb/LOG.md) | Ten exploratory comparisons, including rejected variants, 23,768 timed calls and 474 preflights |
+| [R7](r7/contrasts.txt), [R9](r9) and [R9b](r9b) | Separate search cost from overlap, remove early continuation, reverse binary roles |
+| [Correctness](correctness) and [independent decoder review](correctness/independent/SELECTED.md) | Both APIs, byte and statistics parity, malformed input, worker failure and limits |
+| [Confirmation](validate), [reserved files](extra) and [small members](small) | 10,464 further timed calls and 116 preflights after selection |
+| [Independent price audit](selected-audit/REVIEW.md) and [full tables](selected-audit/TABLES.md) | 22,964 timed calls and 266 preflights recomputed from six of the above comparisons |
+| [Independent registration review](exact-review/REVIEW.md) and [scripts](exact-review/README.md) | Source, scoring, prior objections, budget, local dry receipt and rejection tests at 2e34f3b |
+
+Audit counts overlap the measurements. The separate dry check, traces
+and the earlier fb898e1 archive are excluded from the 34,232 timed calls.
+Verify this record branch from its root with Bash and GNU coreutils.
+
+```bash
+set -euo pipefail
+(cd fb898e1 && sha256sum -c SHA256SUMS)
+for sums in *.sha256; do
+  (cd "$(basename "$sums" .sha256)" && sha256sum -c "../$sums")
+done
+```
+
+## Starting point
+
 - [fb898e19659262cd5211a8b9c82a7a3371572540](https://github.com/lmmx/upigz/commit/fb898e19659262cd5211a8b9c82a7a3371572540) holds the initial false-end correction and report. Its archive includes raw prices, scripts and the explicitly invalid local dry check. The embedded head identifies the preceding dry-check commit. Verify the tarball against the adjacent SHA256SUMS and its contents against diagnostics/MANIFEST.sha256.
 
 - Initial review and traces at fb898e1, including the independent decoder and methods checks, in [initial](initial). The instrumentation is in bench/fresh_climb at 55bec5e. Command from the source checkout with pinned toolchain, dependencies and inputs available:
