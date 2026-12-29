@@ -1,0 +1,20 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+spectest: 50 streams, 99 block starts checked (both decoders), 56 with history shorter than 32 KiB; no counterexample
+release -C target-cpu=x86-64-v3 M3A_CASES=1000 M3A_SEED=1
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+318 valid, 667 refused
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 130.43s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+checked -C target-cpu=x86-64-v3 -C debug-assertions -C overflow-checks M3A_CASES=500 M3A_SEED=2911
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+170 valid, 324 refused
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 101.73s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Clippy diagnostics, base 22, selected 23
+additional warnings Counter({('clippy::chunks_exact_to_as_chunks', 'using `chunks_exact` with a constant chunk size'): 1})

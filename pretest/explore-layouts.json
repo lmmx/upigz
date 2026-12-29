@@ -1,0 +1,433 @@
+{
+ "r1": {
+  "commit": "b0d56bc9701ba4ae1527586b299419a5b52c37e6",
+  "sha256": {
+   "D": "786be3f6984182f375b33c45f0b06230f98fc4a9bc3b2888fade268df85f92f9",
+   "J": "76ac744bb5155bdb2f77894a8bba5ebca88fe32fb551f251dc612d29215e64ac"
+  },
+  "registered": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     4606,
+     551
+    ],
+    "J": [
+     4606,
+     5
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  },
+  "including_aliases": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired",
+    "local_base"
+   ],
+   "total_and_crossings": {
+    "D": [
+     6514,
+     796
+    ],
+    "J": [
+     6514,
+     7
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  }
+ },
+ "r2": {
+  "commit": "a796166e96a1d35972fedf7ed8c5bf93c1fde2e2",
+  "sha256": {
+   "D": "50a062091cf6ef10b0695ad5da5d3d864ad9b27dac322ef24ef94795794c0b57",
+   "J": "2b0a3c62fe1f42bbd8b7a845f02d3efd910059e81f5947dfdc9bea5590de3a97"
+  },
+  "registered": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     4568,
+     558
+    ],
+    "J": [
+     4568,
+     4
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  },
+  "including_aliases": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired",
+    "local_base",
+    "local_prev"
+   ],
+   "total_and_crossings": {
+    "D": [
+     8427,
+     1022
+    ],
+    "J": [
+     8427,
+     7
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  }
+ },
+ "r3": {
+  "commit": "9512db03fc2601b0cb02e5a8f816dfc0c5684592",
+  "sha256": {
+   "D": "98b9cb855b921cbb290ffd7107d0667750ccc6ccc79e30a2d1397b0aaf86eba7",
+   "J": "eb8ceb63a080b590796d4f7c4556f58ff59da3092339fdd9dc9d20ea27b502ef"
+  },
+  "registered": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     4887,
+     636
+    ],
+    "J": [
+     4887,
+     7
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  },
+  "including_aliases": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired",
+    "local_base",
+    "local_prev"
+   ],
+   "total_and_crossings": {
+    "D": [
+     8708,
+     1106
+    ],
+    "J": [
+     8708,
+     9
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  }
+ },
+ "r4": {
+  "commit": "86e2a9e202b78d4744d4ead30875c5548eb18deb",
+  "sha256": {
+   "D": "73675e1eb5c4f581c3ac7e0ced1cb63e3253ebf83ae57db0c4b89dfbeb8ad5e4",
+   "J": "20e4dc0bc6a55201725e9c8170d3272fb0b0fbfaf8008ce3860ad6631dc3d37d"
+  },
+  "registered": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     4887,
+     635
+    ],
+    "J": [
+     4887,
+     7
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  },
+  "including_aliases": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired",
+    "local_base",
+    "local_prev"
+   ],
+   "total_and_crossings": {
+    "D": [
+     9027,
+     1138
+    ],
+    "J": [
+     9027,
+     11
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  }
+ },
+ "r5": {
+  "commit": "2c8042371486de5ab9d00c2e15d5689a67a0cc7d",
+  "sha256": {
+   "D": "c61a515c565555e9385ede62f42068c59f0de16ea71998f13668c04a2eb73b31",
+   "J": "a8d82187501b35c70fb1debfe8229fe9dbdc13e55e3a53e3dbaafc312224af6d"
+  },
+  "registered": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     4893,
+     601
+    ],
+    "J": [
+     4893,
+     6
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  },
+  "including_aliases": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired",
+    "local_base",
+    "local_prev"
+   ],
+   "total_and_crossings": {
+    "D": [
+     9112,
+     1120
+    ],
+    "J": [
+     9112,
+     11
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  }
+ },
+ "r6": {
+  "commit": "d4c07dd01bb30a519fc29a7335cef94a02cb9931",
+  "sha256": {
+   "D": "13a9f393fe433f429956e8fbacd7c9dfc399ceddcf8e8387f0de333585e65491",
+   "J": "7ea10a264dea212f684f2c1c902a6e24b01078e18cc0e372070f3fc3e0416cb0"
+  },
+  "registered": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     5369,
+     636
+    ],
+    "J": [
+     5369,
+     7
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  },
+  "including_aliases": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired",
+    "local_base",
+    "local_prev"
+   ],
+   "total_and_crossings": {
+    "D": [
+     9585,
+     1161
+    ],
+    "J": [
+     9585,
+     12
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  }
+ },
+ "r7": {
+  "commit": "9a104a61a77763d6d7cae96f609b344c7ec7bed0",
+  "sha256": {
+   "D": "f10384afcbf5bbb5f9a76c60b3b0d626bb292f33ee2e5cd7059bffacb3fe4f73",
+   "J": "7069171096b8cbd69fc328e56ce57369a9ef0b2c2cccbc48267daa09c0060a50"
+  },
+  "registered": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     5112,
+     611
+    ],
+    "J": [
+     5112,
+     4
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  },
+  "including_aliases": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired",
+    "local_base",
+    "local_prev",
+    "local_step",
+    "local_join"
+   ],
+   "total_and_crossings": {
+    "D": [
+     13469,
+     1642
+    ],
+    "J": [
+     13469,
+     11
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  }
+ },
+ "r8": {
+  "commit": "de543727573689651e4162be9791fbaf0a142227",
+  "sha256": {
+   "D": "bc3e33f05f09b207f5c341612fd924c13955c70e75448d7499aa8388c4ecaa3e",
+   "J": "3c21562117a094815e759e02efe8707fc9dbfa09193c73aab553db9ab8249dfe"
+  },
+  "registered": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     5493,
+     680
+    ],
+    "J": [
+     5493,
+     8
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  },
+  "including_aliases": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired",
+    "local_base",
+    "local_prev"
+   ],
+   "total_and_crossings": {
+    "D": [
+     9721,
+     1180
+    ],
+    "J": [
+     9721,
+     13
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  }
+ },
+ "r9": {
+  "commit": "9c6d4ec3d649fdc18e0a014a4c3a8142f31b526f",
+  "sha256": {
+   "D": "07b3f94f6ec04d78f58d313f596a1fb5d48f4c996ba349b5062e4d6c5ec246fb",
+   "J": "ce616e702c8c04ac46a56ec1391b501a18cc4d5b3c12ca06434401f22bc8f312"
+  },
+  "registered": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     5418,
+     661
+    ],
+    "J": [
+     5418,
+     7
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  },
+  "including_aliases": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired",
+    "local_base",
+    "local_prev"
+   ],
+   "total_and_crossings": {
+    "D": [
+     9618,
+     1173
+    ],
+    "J": [
+     9618,
+     11
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  }
+ },
+ "r9b": {
+  "commit": "b6ef9ff42fe2456abc32b31414916062788bc654",
+  "sha256": {
+   "D": "d3ed25cca3b8850e4bd243c16051f9f523aba5f5ac2e883abb532ef94ad91d44",
+   "J": "6c5b8f670ec8a80afa20a6ad08dae1be85f5eebad1833204ccaf9aa338fe0a74"
+  },
+  "registered": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     5398,
+     659
+    ],
+    "J": [
+     5398,
+     8
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  },
+  "including_aliases": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired",
+    "local_base",
+    "local_prev"
+   ],
+   "total_and_crossings": {
+    "D": [
+     9560,
+     1157
+    ],
+    "J": [
+     9560,
+     11
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  }
+ }
+}

@@ -1,0 +1,8 @@
+4 clippy::chunks_exact_to_as_chunks using `chunks_exact_mut` with a constant chunk size
+3 clippy::chunks_exact_to_as_chunks using `chunks_exact` with a constant chunk size
+1 clippy::manual_is_multiple_of manual implementation of `.is_multiple_of()`
+2 clippy::manual_pop_if manual implementation of `VecDeque::pop_front_if`
+8 clippy::needless_range_loop the loop variable `i` is only used to index `l`
+2 clippy::needless_range_loop the loop variable `k` is used to index `results`
+2 clippy::unnecessary_cast casting to the same type is unnecessary (`u32` -> `u32`)
+1 clippy::unnecessary_lazy_evaluations unnecessary closure used to substitute value for `Result::Err`
