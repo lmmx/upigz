@@ -5,10 +5,10 @@ use crate::tokens::{RingLinear, TokenDecoder};
 use crate::{each_stretch, finder::Searches, Carry, Err, Repairs, Stats, RING};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
+use upigz_integration_candidate::fast_bce::Decoder;
 use upigz_integration_candidate::m3a::tokens::{
     replay_u8_fast_bce_direct_crc_stripe, TokenStream, WINDOW,
 };
-use upigz_integration_candidate::{fast_bce::Decoder, lut_finder::global_lut16_nib};
 
 struct Chunk {
     tok: TokenStream,
@@ -100,7 +100,7 @@ pub fn decode_fresh(
             let (s, results) = overlap(searches, raw, threads, repairs);
             (s, Some(results))
         } else {
-            (searches.find_chunks(threads), None)
+            (searches.find_chunks::<true>(threads), None)
         };
         stats.chunks_found += starts.len() - 1;
         stretch(
@@ -149,7 +149,6 @@ fn overlap(
     let n = searches.count;
     let slots: Vec<_> = (0..n).map(|_| Slot::default()).collect();
     slots[0].found.set(Some(searches.start)).unwrap();
-    let lut = global_lut16_nib();
     let queue = Mutex::new((0usize, false));
     crate::on_threads(threads.min(n), || {
         let mut dec = Decoder::default();
@@ -157,7 +156,7 @@ fn overlap(
         let mut at = |k: usize| {
             *slots[k]
                 .found
-                .get_or_init(|| searches.find(lut, &mut dec, k))
+                .get_or_init(|| searches.find(None, &mut dec, k))
         };
         loop {
             // Claim the index and permission together. Even after an end
@@ -526,7 +525,7 @@ mod tests {
         let repairs = Repairs::default();
         for end in [745, body_end] {
             let searches = Searches::new(&padded, 0, end, body_end, 32, repairs.stored_after);
-            let serial = searches.find_chunks(1);
+            let serial = searches.find_chunks::<false>(1);
             assert_eq!(serial[1], 64 * 8);
             assert_eq!(serial[2], 192 * 8);
             assert!(searches.count > serial.len() * 3);

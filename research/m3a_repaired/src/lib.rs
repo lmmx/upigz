@@ -7,6 +7,7 @@
 
 mod finder;
 mod fresh;
+mod screen;
 mod stream;
 mod tables;
 mod tokens;
@@ -118,7 +119,7 @@ fn members(
     mut stretch: impl FnMut(&[u64], &mut Carry, &mut Stats) -> Result<(), Err>,
 ) -> Result<Stats, Err> {
     each_stretch(padded, len, chunk, repairs, |searches, carry, stats| {
-        let starts = searches.find_chunks(threads);
+        let starts = searches.find_chunks::<false>(threads);
         stats.chunks_found += starts.len() - 1;
         stretch(&starts, carry, stats)
     })
