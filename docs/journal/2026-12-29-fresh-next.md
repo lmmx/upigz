@@ -193,3 +193,13 @@ halve. Excess faults vs PO fall 27–54%. Old PO changes front under
 instrumentation on all four, so compare its kernel only at fixed cuts.
 VM elapsed and CPU are mixed. Heldout-docs costs more instructions than
 W3. Structural candidate only, no timing verdict.
+
+### N17 — offline successor protocol and rehearsal
+
+qualification/PROTOCOL.md defines 26 distinct panels, 20 balanced archive
+units, a 4 h ceiling and no adoption authority. The unchanged mibz2
+lifecycle and existing grid checker verify synthetic final-only readback.
+data/dry has 156/156 exact D/J processes with crossings 2,561/10 across
+19,158 branches each. data/synthetic contains invented durations, receipts,
+a restart and a separate interruption example. No physical dispatch.
+Review and mutation checks follow.

@@ -1,0 +1,157 @@
+"""The successor research grid. No scheduler, lock, dispatch or network."""
+
+import json, sys, hashlib, math
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "bench/physical_pay_once"))
+import experiment_lifecycle as life
+import pay_once as old
+
+panels = old.panels
+coop = panels.coop_measure
+ARMS = panels.ARMS
+BASE = "6e1f79a0c23e72ea34e0b40fd2d18a73cfb61a96"
+SOURCE = "f91f8a810642dd5138b63d1d84a5cac30729ff85"
+RECIPE = "bench-fresh-next-rd"
+
+
+def require(ok, why):
+    if not ok:
+        raise ValueError(why)
+
+
+def digest(x):
+    return hashlib.sha256(
+        json.dumps(x, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()
+
+
+def make():
+    original = Path(old.PLAN).read_bytes()
+    require(hashlib.sha256(original).hexdigest() == old.PLAN_SHA256, "#37 plan")
+    src = json.loads(original)
+    cells = []
+    for row in src["panels"]:
+        p = dict(row, cand=row["cand"].replace("pay_once_fresh", "next"))
+        p.pop("batches")
+        p["cycles"] = 4 if p["corpus"] == "binary" and p["threads"] == 20 else 2
+        cells.append(p)
+        if (
+            p["corpus"] in ("wd-64", "wd-256")
+            and p["threads"] in (10, 20)
+            and p["ctrl"].endswith(":1024")
+        ):
+            cells.append(dict(p, ctrl=row["cand"], route="predecessor"))
+    for i, p in enumerate(cells):
+        p["id"] = f"p{i:02}"
+        p["eff"] = old.EFFECTIVE[p["corpus"]][p["threads"]]
+        if p["corpus"] in ("wd-64", "wd-256", "mm-lead2b-wd64") and p["threads"] >= 8:
+            p["eff"] = (160 if p["threads"] >= 12 else 192) * 1024
+    plan = dict(
+        schema=2,
+        investigation="fresh--contiguous",
+        purpose="comparative-development",
+        recipe=RECIPE,
+        roles=dict(candidate=SOURCE, baseline=BASE),
+        batches=20,
+        rounds_per_batch=12,
+        warmups=1,
+        batch_seconds=900,
+        budget_seconds=14400,
+        investigation_budget_seconds=14400,
+        wait_seconds=1800,
+        prespin_ms=100,
+        seed=2026122907,
+        original_sha256=old.PLAN_SHA256,
+        corpora=src["corpora"],
+        panels=cells,
+        arms=ARMS,
+        policy="research-only-v2",
+        dispatch=False,
+    )
+    require(not life.validate_registration(plan), "lifecycle")
+    require(
+        len(cells) == 26 and len({(p["corpus"], p["threads"], p["ctrl"]) for p in cells}) == 26,
+        "panel IDs",
+    )
+    return plan
+
+
+def load():
+    plan = json.loads((HERE / "plan.json").read_text())
+    require(digest(plan) == digest(make()), "unregistered plan")
+    return plan
+
+
+def panel_plan(plan, p):
+    m = panels.measure_plan(plan, dict(p, batches=plan["batches"]))
+    m["rounds_per_batch"] = 6 * p["cycles"]
+    return m
+
+
+def schedule(plan, i):
+    require(type(i) is int and 0 <= i < plan["batches"], "batch index")
+    # Adjacent pairs invert panel position. Inside each cell the upstream
+    # rotate/reverse cycles already balance every process position.
+    order = sorted(plan["panels"], key=lambda p: digest([plan["seed"], i // 2, p["id"]]))
+    return order if i % 2 == 0 else order[::-1]
+
+
+def expected(plan, i):
+    for p in schedule(plan, i):
+        m = panel_plan(plan, p)
+        for cell in coop.expected_cells(m, coop.batch_rounds(m, i)):
+            yield (p["id"], *cell)
+
+
+def positive(v):
+    return type(v) in (int, float) and math.isfinite(v) and v > 0
+
+
+def check_row(plan, p, arm, r, exact=False):
+    c = plan["corpora"][p["corpus"]]
+    want = p["ctrl"] if arm.startswith("ctrl") else p["cand"]
+    name, t, cb = want.split(":")
+    require(
+        r["decoder"] == name
+        and r["threads_actual"] == int(t)
+        and r["chunk_requested"] == int(cb) * 1024,
+        "wrong descriptor",
+    )
+    old.verify_process(p, r, c)
+    require(
+        type(r["out_bytes"]) is int
+        and positive(r["api_ms"][0])
+        and positive(r["cpu_ms"][0])
+        and positive(r["drop_ms"]),
+        "call counters",
+    )
+    require(
+        type(r["drop_minflt"]) is int
+        and r["drop_minflt"] >= 0
+        and (
+            positive(r["drop_cpu_ms"])
+            or type(r["drop_cpu_ms"]) in (float, int)
+            and r["drop_cpu_ms"] == 0
+        ),
+        "release counters",
+    )
+    if exact:
+        require(r["sha256"] == c["raw_sha256"], "SHA-256")
+    if name in ("next", "pay_once_fresh"):
+        want_eff = p["eff"] if name == "next" else old.EFFECTIVE[p["corpus"]][p["threads"]]
+        require(type(r["eff_cb"]) is int and r["eff_cb"] == want_eff, "effective chunk")
+        # Delegate all remaining telemetry checks to the unchanged adapter.
+        proxy = dict(r, eff_cb=old.EFFECTIVE[p["corpus"]][p["threads"]])
+        why = old.misrouted(p, "cand-D", proxy)
+        require(why is None, why)
+    else:
+        require(r["path"] == name, "wrong control")
+    if not exact:
+        for field in ["wall", "cpu", "mhz_before", "mhz_after", "package_c"]:
+            require(positive(r[field]), field)
+        require(min(r["mhz_before"], r["mhz_after"]) >= 4000 and r["package_c"] < 95, "environment")
+        require(r["prespin_ms"] == plan["prespin_ms"], "missing pre-spin")
