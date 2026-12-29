@@ -1,0 +1,44 @@
+{
+ "extra": {
+  "commit": "d7a5afcce620a784a946c14179aed18adc0e7c2d",
+  "sha256": {
+   "D": "687c504a801daf193422f0a046fe2effad055525f88908412c6f095868af10da",
+   "J": "a22912d3ca664ba04fc0006755fa003e401ecaf9e01763603d13af7db716d44d"
+  },
+  "registered": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     5440,
+     648
+    ],
+    "J": [
+     5440,
+     8
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  },
+  "including_aliases": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired",
+    "local_base"
+   ],
+   "total_and_crossings": {
+    "D": [
+     7357,
+     862
+    ],
+    "J": [
+     7357,
+     10
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  }
+ }
+}
