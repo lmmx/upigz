@@ -1,0 +1,43 @@
+{
+ "validate": {
+  "commit": "d7a5afcce620a784a946c14179aed18adc0e7c2d",
+  "sha256": {
+   "D": "4866e04dd0e34510603064367e11ea14974606d689c9d831edb42683aa35ca5c",
+   "J": "ec84878854fcac09ccedc2d0d778b1ec1b01d8356a8466c3b3bf0f0091c3b186"
+  },
+  "registered": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     5467,
+     676
+    ],
+    "J": [
+     5467,
+     9
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  },
+  "including_aliases": {
+   "crates": [
+    "upigz_integration_candidate",
+    "upigz_m3a_repaired"
+   ],
+   "total_and_crossings": {
+    "D": [
+     5467,
+     676
+    ],
+    "J": [
+     5467,
+     9
+    ]
+   },
+   "positive_D_and_J_at_most_D_over_20": true
+  }
+ }
+}
