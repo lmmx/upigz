@@ -1,0 +1,17 @@
+   Compiling upigz_m3a_repaired v0.1.0 (/workspace/upigz/research/m3a_repaired)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.83s
+     Running unittests src/lib.rs (research/m3a_repaired/target/debug/deps/upigz_m3a_repaired-0e7bf831eaefbc23)
+
+running 9 tests
+test fresh::tests::trailer_and_prefix_must_fit_the_logical_input ... ok
+test fresh::tests::speculative_finish_only_suspends_work_at_a_plausible_boundary ... ok
+test screen::tests::groups_and_unused_lengths ... ok
+test fresh::tests::continuation_is_bounded_and_counted_only_on_the_chain ... ok
+test screen::tests::truncated_and_malformed_searches_with_mixed_fallbacks ... ok
+test screen::tests::every_header_mask ... ok
+test fresh::tests::empty_searches_and_a_plausible_false_end_still_give_a_dense_prefix ... ok
+test screen::tests::same_first_dynamic_start_at_every_offset ... ok
+test stream::tests::a_worker_that_panics_ends_the_decode ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
