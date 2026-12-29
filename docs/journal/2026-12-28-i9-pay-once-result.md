@@ -34,10 +34,15 @@ Nothing recorded points to one:
 - **Heat:** at most 88 C, and 73 C after the last batch. 18 throttle events were counted between the first and last batches.
 - **Other work:** the longest timed process took 0.23 s, and the machine was quiet before every batch.
 
-A kernel, driver or hardware fault would leave nothing in this bundle. The system journal of the boot that hung may show it.
+A kernel, driver or hardware fault would leave nothing in this bundle.
+
+Louis reported on 2026-12-29 that the logs of the boot that hung show no cause, and that six isolated decodes of
+`mm-10x-wd` at 10 threads, one for each arm, passed after the reboot. Neither is in the bundle. Those decodes are a check
+of the machine, not part of this attempt.
 
 ## What follows
 
 - Pay-once stays unqualified on the i9. Nothing is adopted.
-- Measuring it again needs a new registration and Louis's approval. The cause of the hang should be looked for first.
+- This is an interrupted attempt, neither a LOSS nor a pass to repeat. Louis ruled out a retry on 2026-12-29. Measuring
+  it again would need a new registration and his approval.
 - The queue row is removed and the ready tag cleared.
