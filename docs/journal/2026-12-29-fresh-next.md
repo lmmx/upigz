@@ -458,3 +458,15 @@ bytes stored by issuing even more speculative copies. The patch
 includes N33 and applies against N26. Next isolate a redundant write
 of the initial marker prefix in each new builder. Require fewer writes
 and instructions at build and through release with no route change.
+
+### N38 — seed the symbolic prefix once per start
+
+The worker constructor allocates fully initialized zero storage. Each
+new chunk seeds its own 32,768 symbolic entries in start_held, including
+the first. Continuation keeps the previous contents intact. Standalone
+CyclicHistory::new still supplies the seeded ring. data/seed shows
+exactly 2,049 fewer write references and 4,332–5,124 fewer instructions
+in every single-worker build and full process vs N33. Small effect, no
+measurable fault reduction claimed. Stable signatures across all seven
+paired cells. All 19 tests pass. Select this combination for the final
+structural and parity screen. Its patch includes N33 against N26.

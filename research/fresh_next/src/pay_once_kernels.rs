@@ -567,12 +567,16 @@ impl Default for CyclicHistory {
 
 impl CyclicHistory {
     pub fn new() -> Self {
-        let mut buf = vec![0u16; RING_TOTAL_ELEMS];
-        for i in 0..WINDOW {
-            buf[i] = SYM_BASE | (i as u16);
-        }
+        let mut ring = Self::empty();
+        ring.reset();
+        ring
+    }
+
+    // The first start of a worker installs its symbolic prefix. Keep
+    // the whole array initialized, avoiding an identical earlier seed.
+    fn empty() -> Self {
         Self {
-            buf: buf.try_into().unwrap(),
+            buf: vec![0u16; RING_TOTAL_ELEMS].try_into().unwrap(),
             o: WINDOW,
             total_out: 0,
         }
@@ -639,11 +643,13 @@ impl Default for Pass1Worker {
 }
 
 impl Pass1Worker {
+    /// A new decoder has no active chunk. Start a chunk before
+    /// resolving its history or requesting a continuation.
     pub fn new() -> Self {
         Self {
             lit: [INVALID; LIT_ENOUGH],
             dist: [INVALID; DIST_ENOUGH],
-            ring: CyclicHistory::new(),
+            ring: CyclicHistory::empty(),
         }
     }
 
