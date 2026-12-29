@@ -4,7 +4,7 @@ Loading the benchmark history…
 
 ## Reading the physical results
 
-The chart opens on the latest verified i9-10900K qualification. Select a run, timing boundary and corpus, then compare arms or isolate a thread count. Tap a point or focus it with Tab for its measured throughput. Select an arm in the legend to pin it.
+The chart opens on the latest verified i9-10900K experiment. It remembers your selections until a newer verified experiment arrives. Select a run, timing boundary and corpus, then compare arms or isolate a thread count. Tap a point or focus it with Tab for its measured throughput. Select an arm in the legend to pin it.
 
 - **Streaming** times the call with reused scratch. **Fresh call** includes allocating the output. **Fresh + drop** also includes releasing it. Throughput is decoded GB/s, higher is faster. The table gives the paired candidate/control **time** ratio and its 95% interval. Below 1 favours the candidate.
 - Each comparison keeps its own control, chunk size and allocation method. W6 timings against different controls come from separate trials. The single-thread control stays at 1T across the candidate's thread counts. No missing point is estimated.
@@ -29,10 +29,16 @@ Key limitations of the overnight `VALID_PASS` run (`m3a_lin_composed` at `ce3402
 
 ### Two-layout qualifications
 
-Each sample ran in a fresh process. The charts use the scorer's pooled measurements from the ordinary and 32-byte-aligned layouts. The build verifies each archive against its SHA-256 sidecar and the digest in the result journal, then checks the run manifest.
+Each sample ran in a fresh process. The charts use the scorer's pooled measurements from the ordinary and 32-byte-aligned layouts. The build verifies each archive against its SHA-256 sidecar, the journal digest and the registered commit, then checks every file in the run manifest. The Git build also checks the evidence commit.
 
 - [**\#30 · M3a**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-physical-result.md>) passed all five timing tests in two layouts. It accepts some invalid codes and is slow on many small members. Both issues limit adoption.
 - [**\#33 · W6**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-w6-result.md>) returned a valid run. Streaming, single and guard lost. The stored-block decision was invalid because an A/A interval exceeded the noise limit. Nothing qualified for adoption.
+- [**\#34 · Repaired M3a**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-m3a-repaired-result.md>) passed both streaming chunk decisions and the same-size streaming guard. On `wd-256` at 10 threads, 256 KiB chunks reached **8.61 GB/s** against M3a's **6.62 GB/s** with 1 MiB chunks. The scorer flagged this cell as variable. The paired time ratio was 0.769 (95% interval 0.767–0.772). The **fresh-output guard was a LOSS**. With equal chunks, fresh calls on `heldout-docs` took 9.9% longer at 10 threads and 8.1% longer at 20, exceeding the 5% limit. Nothing was adopted.
+
+### Later invalid attempts
+
+- [**\#37 · Pay-once fresh output**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-pay-once-result.md>) was **INVALID (MACHINERY)**. The workstation hung after 61 of 167 batches. The cause is unknown and the partial timings give no verdict.
+- [**\#39 · Decoder-free calibration**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-i9-independent-result.md>) was **INVALID (quality)**. Nine stability and observer checks failed. The protocol withholds the contrasts and releases no calibration.
 
 ## CI history
 
