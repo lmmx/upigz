@@ -5,7 +5,7 @@
 //   - Benchmarks (#research-hero): archived research-host races from assets/data/results.json.
 //
 // History components from lmmx/mibz2@10320074 docs/site/assets/javascripts/bench.js.
-// Physical runs replace releases, and the shared overlay plots arms within one pairing.
+// The physical view plots arms within one pairing, independent of release history.
 (() => {
   "use strict";
   const SVG = "http://www.w3.org/2000/svg";
@@ -23,6 +23,7 @@
     gzip: "var(--bh-s7)",
   };
   const DEFAULT_STATE = {
+    physical: null,
     cmpMetric: "wall",
     cmpThreads: "1",
     resStudy: "parallel",
@@ -155,10 +156,13 @@
     ["rss_mb", "Peak RSS", "MB", (v) => v.toFixed(1)],
   ];
   const SLOTS = 4; // categorical slots (bench.css: --bh-s1..s4), then muted
+  const physicalDefaults = {
+    run: null, track: "stream", corpus: "wd-256", pairing: null, arm: "all", threadsShown: "all",
+  };
   const state = {
     metric: "mb_s", threads: "all", cpu: null,
     tCorpus: "wikidata", tThreads: "4", tFig: "wall", tView: "physical", tScale: "rel",
-    track: "stream", corpus: "wd-256", arm: "all", threadsShown: "all",
+    ...physicalDefaults,
   };
 
   // runner's classes take the first slots; past the slots, muted
@@ -1108,8 +1112,17 @@
   function physical(iq, box, seg, pick) {
     const runs = iq.runs.filter((r) => r.valid === true && r.host_class === "physical_i9"
       && r.kind === "qualification" && r.bundle_sha256 && r.tracks?.length).reverse();
-    if (!state.run) state.run = iq.latest;
-    const title = (r) => ({ 33: "#33 W6", 30: "#30 M3a", 24: "#24 Overnight" })[r.pr] || r.id;
+    // Restore only physical selectors, and only until the next verified receipt.
+    if (state.latest !== iq.latest) {
+      const saved = comparisonState.physical;
+      Object.assign(state, physicalDefaults, { run: iq.latest, latest: iq.latest });
+      if (saved?.latest === iq.latest && runs.some((r) => r.id === saved.run)) {
+        for (const key of Object.keys(physicalDefaults)) state[key] = saved[key] ?? state[key];
+      }
+    }
+    const title = (r) => ({
+      34: "#34 Repaired M3a", 33: "#33 W6", 30: "#30 M3a", 24: "#24 Overnight",
+    })[r.pr] || r.id;
     if (runs.length) {
       pick(runs, title, "run", false, (r) => r.id, undefined, { label: "Run" });
       const run = runs.find((r) => r.id === state.run);
@@ -1130,29 +1143,50 @@
         b, b.replace(/^(stream|guard) · vs /, "").replace(" · calloc_4k", ""),
       ]);
       const pairing = choices.length === 1 ? choices[0][0]
-        : choose(run.pr === 33 ? "Comparison" : "Backing", "pairing", choices);
+        : choose([33, 34].includes(run.pr) ? "Comparison" : "Backing", "pairing", choices);
       const series = workload.series.filter((s) => s.backing === pairing);
       const threads = [...new Set(series.flatMap((s) => s.points.map((p) => p.requested_threads)))].sort((a, b) => a - b);
       const t = choose("Threads", "threadsShown", [["all", "All"], ...threads.map((n) => [n, String(n)])]);
       const arm = choose("Arm", "arm", [["all", "All"], ...series.map((s) => [s.arm, s.label])]);
+      const selection = { latest: iq.latest };
+      for (const key of Object.keys(physicalDefaults)) selection[key] = state[key];
+      comparisonState.physical = selection;
+      saveState();
       const shown = series.filter((s) => arm === "all" || s.arm === arm).reverse();
       const counts = t === "all" ? threads : [t];
       const comparisons = workload.comparisons[pairing];
       const lead = el("p", { class: "bh-hero-focus" }, box);
       const boundary = {stream: "Streaming call", fresh_call: "Fresh call", fresh_drop: "Fresh call + release"}[timing];
       el("strong", { text: title(run) + " · " + boundary + " · " + corpus }, lead);
-      const top = counts.at(-1);
+      const top = run.pr === 34 && counts.includes(10) ? 10 : counts.at(-1);
       const rates = shown.slice().reverse().flatMap((s) => {
         const p = s.points.find((p) => p.requested_threads === top);
-        return p ? [s.label + " " + p.gbps.toFixed(3)] : [];
+        return p ? [{ label: s.label, ...p }] : [];
       });
-      lead.append(" · " + pairing + " · " + track.timing + ". At " + top + "T, " + rates.join(" / ") + " GB/s.");
+      lead.append(" · " + pairing + ". At " + top + "T, ");
+      if (run.pr === 34) {
+        el("strong", { text: rates.map((p) => p.gbps.toFixed(2)).join(" vs ") + " GB/s" }, lead);
+        lead.append(" (" + rates.map((p) => p.label).join(" vs ") + ").");
+        if (rates.some((p) => p.variable)) lead.append(" Flagged as variable.");
+      } else {
+        lead.append(rates.map((p) => p.label + " " + p.gbps.toFixed(3)).join(" / ") + " GB/s.");
+      }
       const verdict = el("p", { class: "bh-hero-commit" }, box);
       el("strong", { text: run.verdict + " · " }, verdict);
-      verdict.append(run.pr === 33
-        ? Object.entries(run.decisions).map(([key, v]) => key.split(" ")[0] + " " + v).join(" · ") + ". No W6 adoption."
-        : run.pr === 30 ? "PASS on all five timings. Invalid code acceptance and slow multi-member decoding limit adoption."
-        : "Single layout, shared process. 8/48 variable cells. Source at 4T has understated throughput.");
+      if (run.pr === 34) {
+        const d = run.decisions;
+        const fresh = run.tracks.find((t) => t.id === "fresh_call").workloads["heldout-docs"];
+        const guard = fresh.comparisons[fresh.backings[0]];
+        const loss = (n) => ((guard[n].ratio[0] - 1) * 100).toFixed(1) + "%";
+        verdict.append(`Streaming chunks 10T ${d["chunk10 stream"]} · 20T ${d["chunk20 stream"]} · guard ${d["guard stream"]}. `);
+        el("strong", { text: "Fresh output guard " + d["guard oneshot"] + "." }, verdict);
+        verdict.append(` On heldout-docs the fresh call took ${loss(10)} longer at 10T and ${loss(20)} longer at 20T. No adoption.`);
+      } else {
+        verdict.append(run.pr === 33
+          ? Object.entries(run.decisions).map(([key, v]) => key.split(" ")[0] + " " + v).join(" · ") + ". No W6 adoption."
+          : run.pr === 30 ? "PASS on all five timings. Invalid code acceptance and slow multi-member decoding limit adoption."
+          : "Single layout, shared process. 8/48 variable cells. Source at 4T has understated throughput.");
+      }
       const point = (name, n) => {
         const s = shown.find((s) => s.label === name);
         const p = s.points.find((p) => p.requested_threads === n);
@@ -1160,7 +1194,9 @@
         const text = p.gbps.toFixed(3) + " GB/s · " + p.mean_ms.toFixed(3) + " ms mean · " +
           p.n + " samples" + (p.variable ? " · variable" : "") + (p.clock_caveat ? " · clock dip" : "");
         // The receipt's confidence interval is on the time ratio, never on GB/s.
-        return { y: [p.gbps, p.gbps, p.gbps], text };
+        const c = comparisons[n];
+        const decision = c.decision ? " · " + c.decision + " " + c.verdict : "";
+        return { y: [p.gbps, p.gbps, p.gbps], text: text + decision };
       };
       releaseOverlayChart(box, {
         releases: shown.map((s) => s.label), threads: counts, point, unit: "GB/s",
@@ -1168,7 +1204,7 @@
         ariaLabel: title(run) + " " + boundary + " GB/s by requested threads on " + corpus,
       });
       const info = el("p", { class: "bh-hero-note" }, box);
-      info.append(run.layout_scope + ". " + run.id + " · " + run.head.slice(0, 8) + " · ");
+      info.append(run.layout_scope + " · " + track.timing + ". " + run.id + " · " + run.head.slice(0, 8) + " · ");
       for (const [label, href] of [["Registration", run.registration_url], ["Result", run.journal_url], ["Bundle", run.bundle_url]]) {
         el("a", { text: label, href }, info);
         info.append(" ");
@@ -1196,9 +1232,11 @@
     el("summary", { text: "Workstation attempts and receipts" + iq.pending.map((a) => " · " + a.id + " " + a.outcome).join("") }, log);
     for (const a of [...iq.attempts, ...iq.pending].reverse()) {
       const p = el("p", {class: "bh-hero-commit"}, log);
-      el("strong", {text: a.outcome + " · "}, p);
+      const pr = a.pr ? "#" + a.pr + " · " : "";
+      el("strong", {text: pr + a.outcome + " · "}, p);
       el("a", {href: a.bundle_url || a.url, text: a.id}, p);
       p.append(" · " + a.reason);
+      if (a.journal_url) el("a", { href: a.journal_url, text: " Result" }, p);
       if (a.sha256) el("code", {text: " SHA-256 " + a.sha256}, p);
     }
   }

@@ -36,13 +36,13 @@ import io
 import json
 import math
 import re
-import statistics
 import subprocess
 import sys
 import tarfile
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "site" / "assets" / "bench-history.json"
@@ -401,18 +401,6 @@ def is_verified_physical_i9_run(record: object) -> bool:
     return True
 
 
-def _registration_url(stem: str, head: str | None) -> str:
-    prefix = stem.split("/", 1)[0]
-    if prefix == "i9-race":
-        return f"{REPO}/blob/master/docs/journal/2026-11-22-i9-race-registration.md"
-    if prefix == "i9-qual-overnight":
-        ref = head or "1813c282e3ef6024529561edcab508c4bd121704"
-        return f"{REPO}/blob/{ref}/docs/journal/2026-12-27-i9-qual-overnight-registration.md"
-    if prefix == "i9-qual":
-        return f"{REPO}/pull/24"
-    return f"{REPO}/tree/evidence/{prefix}"
-
-
 def _recipe_name(stem: str) -> str:
     prefix = stem.split("/", 1)[0]
     if prefix == "i9-qual":
@@ -431,28 +419,13 @@ def _cell_key(track: str, backing: str, corpus: str, threads: int) -> str:
     return f"{track} {backing} {corpus} {threads}T"
 
 
-def _build_overnight_i9_run(
-    stem: str,
-    date_str: str,
-    outcome: str,
-    commits: dict[str, str],
-    read_text,
-    *,
-    sha256: str,
-    evidence_commit: str | None,
-) -> tuple[dict | None, dict | None]:
+def _build_overnight_i9_run(attempt, outcome, commits, read_text):
     """Build attempt + verified run from a VALID overnight i9 qualification tarball."""
-    try:
-        rj = json.loads(read_text("report.json"))
-        ss = json.loads(read_text("summary_stream.json"))
-        sf = json.loads(read_text("summary_fresh.json"))
-        cm = json.loads(read_text("corpus_manifest.json"))
-    except json.JSONDecodeError:
-        return None, None
+    rj = json.loads(read_text("report.json"))
+    ss = json.loads(read_text("summary_stream.json"))
+    sf = json.loads(read_text("summary_fresh.json"))
+    cm = json.loads(read_text("corpus_manifest.json"))
 
-    lscpu_txt = read_text("lscpu.txt")
-    if "i9-10900K" not in lscpu_txt:
-        return None, None
     if not (
         ss.get("aa_gate_pass") is True
         and sf.get("aa_gate_pass") is True
@@ -461,11 +434,6 @@ def _build_overnight_i9_run(
         and rj.get("environment_problems") == []
     ):
         return None, None
-
-    prefix = stem.split("/", 1)[0]
-    bundle_url = f"{REPO}/tree/{evidence_commit or 'evidence'}/{prefix}"
-    reg_url = _registration_url(stem, commits.get("head"))
-    journal_url = f"{REPO}/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md"
 
     aa_all = list(ss.get("aa_results", [])) + list(sf.get("aa_results", []))
     aa_pass = sum(1 for a in aa_all if a.get("aa_pass"))
@@ -618,14 +586,9 @@ def _build_overnight_i9_run(
     ]
 
     attempt = {
-        "id": stem,
-        "recipe": _recipe_name(stem),
-        "pr": 24,
-        "date": date_str,
-        "head": commits.get("head"),
-        "candidate": commits.get("candidate"),
-        "evidence_commit": evidence_commit,
-        "sha256": sha256,
+        **attempt,
+        "candidate": commits["candidate"],
+        "registration_url": f"{REPO}/blob/{attempt['head']}/docs/journal/2026-12-27-i9-qual-overnight-registration.md",
         "outcome": "VALID_PASS",
         "reason": (
             f"Track B (streaming) and Track A (fresh) VALID_PASS; "
@@ -637,32 +600,20 @@ def _build_overnight_i9_run(
             for fig in rj.get("figures", [])
             if "m3a_lin_composed" in fig.get("arms", {})
         ),
-        "bundle_url": bundle_url,
-        "registration_url": reg_url,
-        "journal_url": journal_url,
     }
     run = {
-        "id": stem,
-        "recipe": _recipe_name(stem),
-        "pr": 24,
-        "date": date_str,
+        **attempt,
         "host_class": "physical_i9",
         "valid": True,
         "kind": "qualification",
         "verdict": "VALID_PASS",
         "outcome": outcome,
-        "head": commits.get("head"),
-        "candidate": commits.get("candidate"),
         "candidate_arm": ss.get("candidate"),
         "control_arm": ss.get("control"),
-        "evidence_commit": evidence_commit,
-        "bundle_path": f"{stem}.tar.gz",
-        "bundle_sha256": sha256,
+        "bundle_path": f"{attempt['id']}.tar.gz",
+        "bundle_sha256": attempt["sha256"],
         "build": "safe (#![forbid(unsafe_code)])",
         "layout_scope": "single build, shared process (same binary, one code layout)",
-        "registration_url": reg_url,
-        "journal_url": journal_url,
-        "bundle_url": bundle_url,
         "validity": {
             "aa_pass": aa_pass,
             "aa_total": len(aa_all),
@@ -708,65 +659,126 @@ def _build_overnight_i9_run(
     return attempt, run if is_verified_physical_i9_run(run) else None
 
 
-# Frozen outer digests in the two result journals. The sidecar alone cannot establish
-# which machine or registration produced an arbitrary plan/report pair.
-PHYSICAL_RECEIPTS = {
-    "i9-physical/20261227T055836Z": (
+# A sidecar checks the transfer. Only the exact receipts reviewed in the journals
+# establish the registration, evidence revision and contents of each attempt.
+class Receipt(NamedTuple):
+    pr: int | None
+    head: str
+    evidence_commit: str
+    sha256: str
+    journal: str | None = None
+
+
+M3A = "i9-m3a/20261228T083714Z"
+RECEIPTS = {
+    REFUSED_I9_ATTEMPT["id"]: Receipt(
+        None,
+        REFUSED_I9_ATTEMPT["head"],
+        "66172b7e6474f88fcaad254f0eb663a89d81fdcb",
+        "12902a786ad8428f960b7a53af7f4f7c2dfe2b14e15b8fe2ecc0b2f0af1a5162",
+    ),
+    "i9-qual/20261227T002842Z": Receipt(
+        24,
+        "e08462a3329c58fd990bb732e7fdf8f2e9980b5c",
+        "3a53669aa42ea799c36e15e253e53deb7fa20e55",
+        "679d950ef4713801564b0e90049f2f16ad1d2fe7ff77f938e1dba657bb0660dc",
+    ),
+    "i9-qual-overnight/20261227T013206Z": Receipt(
+        24,
+        "1813c282e3ef6024529561edcab508c4bd121704",
+        "832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba",
+        "4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907",
+        "2026-12-27-i9-qual-overnight-result",
+    ),
+    "i9-physical/20261227T055836Z": Receipt(
         30,
         "93cec9df852d993d9d2fed4f11ed6aa7dd4ab34f",
+        "269128ff8ae104b124a3a3f95a8ef0bd325a778e",
         "e6d4211c82f41ce98888ceb7feb024452567195262de4670c747b8ff332007fb",
+        "2026-12-27-i9-physical-result",
     ),
-    "i9-w6/20261227T123656Z": (
+    "i9-w6/20261227T123656Z": Receipt(
         33,
         "15649f7fc58b0f9084284c0b9db5b4b7fe17ee64",
+        "8f1a13e9b60e5ee0caf9d1b60ae7dad632e0dc09",
         "52b59060e9989c3eb4ac5747ab5f97d6e01711209a6a87be4dc8366f8fa52e5d",
+        "2026-12-27-i9-w6-result",
+    ),
+    M3A: Receipt(
+        34,
+        "d669270d4873a3ba7db249c6c55794c9358200c3",
+        "ffc25ed83aec3ddd7ed8aa650c88646e71bf08d8",
+        "73099cb45e3d38d540443b452b9f6579f5b419cab36f1afbc7ef5e2200801a0c",
+        "2026-12-28-i9-m3a-repaired-result",
+    ),
+    "i9-pay-once/20261228T102458Z": Receipt(
+        37,
+        "6e1f79a0c23e72ea34e0b40fd2d18a73cfb61a96",
+        "b506ddfc2beadac792d9c878bc3d166d2f8fc191",
+        "dda5e078c0feb5008ea57e4e9925b7298245b72ca5182fb59efeee9be5bcdece",
+        "2026-12-28-i9-pay-once-result",
+    ),
+    "i9-independent/20261229T003531Z": Receipt(
+        39,
+        "a736602b9e44f22a28463681bbc039075b9be169",
+        "9d39529146403dd95ab99f9babcebeff8c23f098",
+        "8307b11a4dbbca760d7002584f6892d3560791d47d8265ca5d3eaafa5fac2adb",
+        "2026-12-29-i9-independent-result",
     ),
 }
 
 
-def _physical_run(tf, stem, date, commits, digest, evidence_commit):
-    """Read the two-layout scorer's cells. Keep each paired experiment independent."""
-    pr, head, pinned = PHYSICAL_RECEIPTS[stem]
-    prefix, timestamp = stem.split("/")
-    if digest != pinned or commits.get("head") != head:
-        return None, None
-
-    def read(path):
-        return tf.extractfile(f"{timestamp}/{path}").read()
-
-    if b"i9-10900K" not in read("lscpu.txt"):
-        return None, None
+def _verified_manifest(read, paths):
+    """Check every run file in archive order, including the raw samples."""
+    sums = {}
     for line in read("run/SHA256SUMS").decode().splitlines():
         checksum, path = line.split()
-        if hashlib.sha256(read("run/" + path.removeprefix("./"))).hexdigest() != checksum:
-            return None, None
+        name = "run/" + path.removeprefix("./")
+        if name in sums:
+            return False
+        sums[name] = checksum
+    files = [p for p in paths if p.startswith("run/") and p != "run/SHA256SUMS"]
+    return (
+        {"run/report.json", "run/outcome.txt", "run/complete.txt"} <= sums.keys()
+        and sums.keys() == set(files)
+        and all(hashlib.sha256(read(p)).hexdigest() == sums[p] for p in files)
+    )
+
+
+def _chunk_size(kib):
+    return "1 MiB" if kib == 1024 else f"{kib} KiB"
+
+
+def _physical_run(read, attempt, commits):
+    """Read the two-layout scorer's cells. Keep each paired experiment independent."""
+    pr = attempt["pr"]
+    stem = attempt["id"]
+    if pr == 34 and (
+        commits["repaired"] != "f5514a396b074a06e1acfd4d7acbabce458b1f3e"
+        or commits["w3"] != "8214dcd680ab678a146ca40c05cb01e6cdfd2cc3"
+        or commits["machinery"]
+        != "6dd72e54d4580a7ba871e2f866abb959eb2affe1612332812393485123018908"
+    ):
+        return None, None
     plan = json.loads(read("run/plan.json"))
     report = json.loads(read("run/report.json"))
     outcome = report["outcome"]
-    if not outcome.startswith("VALID:") or any(
-        read(path).decode().strip() != outcome for path in ("outcome.txt", "run/outcome.txt")
-    ):
+    if read("run/outcome.txt").decode().strip() != outcome:
         return None, None
 
     decisions = {
         key: value["verdict"]
         for key, value in (report.get("decisions") or report["verdicts_if_valid"]).items()
     }
-    attempt = {
-        "id": stem,
-        "recipe": _recipe_name(stem),
-        "date": date,
-        "pr": pr,
-        "head": head,
-        "candidate": commits.get("w6") or commits["candidate"],
-        "evidence_commit": evidence_commit,
-        "sha256": digest,
-        "outcome": "VALID",
-        "reason": outcome.removeprefix("VALID: "),
-        "bundle_url": f"{REPO}/tree/{evidence_commit or 'evidence'}/{prefix}",
-        "registration_url": f"{REPO}/blob/{head}/{plan['registration']}",
-        "journal_url": f"{REPO}/blob/master/docs/journal/2026-12-27-{prefix}-result.md",
-    }
+    candidate = {30: "candidate", 33: "w6", 34: "repaired"}[pr]
+    attempt.update(
+        candidate=commits[candidate],
+        outcome="VALID",
+        reason=outcome.removeprefix("VALID: "),
+        registration_url=f"{REPO}/blob/{attempt['head']}/{plan['registration']}",
+    )
+    if pr == 34:
+        attempt.update(control=commits["w3"], machinery_sha256=commits["machinery"])
     tracks = {}
     for tid, label, mode, _, _ in I9_TRACK_SPECS:
         tracks[tid] = {
@@ -785,14 +797,26 @@ def _physical_run(tf, stem, date, commits, digest, evidence_commit):
         track = tracks[
             "stream" if stream else "fresh_call" if c["metric"] == "api" else "fresh_drop"
         ]
-        if pr == 33:
+        if pr in (33, 34):
             key = f"{c['route']} {c['mode']}"
             if decisions[key] == "INVALID":
                 invalid.append(index)
                 continue
-            cand, ctrl = "W6", controls[c["ctrl"].split(":")[0]]
+            ctrl = controls[c["ctrl"].split(":")[0]]
             chunk = int(c["cand"].split(":")[2])
-            pairing = f"{c['route']} · vs {ctrl} · {chunk} KiB"
+            if pr == 34:
+                # chunk10 and chunk20 share a comparison, but each thread
+                # count keeps its own registered decision. Never fold in guard.
+                cand = "Repaired M3a"
+                control_chunk = int(c["ctrl"].split(":")[2])
+                pairing = (
+                    f"Guard · both {_chunk_size(chunk)}"
+                    if c["route"] == "guard"
+                    else f"Chunks · {_chunk_size(chunk)} vs {_chunk_size(control_chunk)}"
+                )
+            else:
+                cand = "W6"
+                pairing = f"{c['route']} · vs {ctrl} · {chunk} KiB"
             if not stream:
                 pairing += f" · {c['how']}"
         else:
@@ -853,7 +877,7 @@ def _physical_run(tf, stem, date, commits, digest, evidence_commit):
         "valid": True,
         "host_class": "physical_i9",
         "kind": "qualification",
-        "bundle_sha256": digest,
+        "bundle_sha256": attempt["sha256"],
         "bundle_path": f"{stem}.tar.gz",
         "verdict": "VALID",
         "outcome": outcome,
@@ -872,111 +896,127 @@ def _parse_evidence_tarball(
     expected_sha256: str | None = None,
 ) -> tuple[dict | None, dict | None]:
     """Extract an attempt record or a verified physical i9 run summary from a bundle tarball."""
-    actual_sha = hashlib.sha256(raw).hexdigest()
-    if not expected_sha256 or actual_sha.lower() != expected_sha256.lower():
+    stem = archive_path.removesuffix(".tar.gz")
+    pin = RECEIPTS.get(stem)
+    if not pin or archive_path != f"{stem}.tar.gz":
+        return None, None
+    if evidence_commit is not None and evidence_commit != pin.evidence_commit:
+        return None, None
+    if (expected_sha256 or "").lower() != pin.sha256:
+        return None, None
+    if hashlib.sha256(raw).hexdigest() != pin.sha256:
         return None, None
 
-    attempt = None
-    run = None
+    prefix, timestamp = stem.split("/")
+    date = datetime.strptime(timestamp, "%Y%m%dT%H%M%SZ").date().isoformat()
     try:
         with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
-            names = {m.name.rsplit("/", 1)[-1]: m for m in tf.getmembers() if m.isfile()}
+            files = {}
+            for member in tf:
+                if member.isfile():
+                    path = member.name.removeprefix(timestamp + "/")
+                    if path == member.name or path in files:
+                        return None, None
+                    files[path] = member
 
-            def read_text(fname: str) -> str:
-                m = names.get(fname)
-                if not m:
-                    return ""
-                f = tf.extractfile(m)
-                return f.read().decode("utf-8", errors="replace").strip() if f else ""
+            def read(path):
+                return tf.extractfile(files[path]).read()
 
-            outcome = read_text("outcome.txt")
-            commits_txt = read_text("commits.txt")
-            commits = {}
-            for line in commits_txt.splitlines():
-                parts = line.split(None, 1)
-                if len(parts) == 2:
-                    commits[parts[0]] = parts[1].strip()
-            console = read_text("console.log")
-            stem = archive_path.removesuffix(".tar.gz")
-            prefix = stem.split("/", 1)[0]
-            date_match = re.search(r"(\d{4})(\d{2})(\d{2})T\d+Z", stem)
-            date_str = (
-                f"{date_match.group(1)}-{date_match.group(2)}-{date_match.group(3)}"
-                if date_match
-                else ""
-            )
-            bundle_url = f"{REPO}/tree/{evidence_commit or 'evidence'}/{prefix}"
-            reg_url = _registration_url(stem, commits.get("head"))
+            def text(path):
+                return read(path).decode().strip()
 
-            if stem in PHYSICAL_RECEIPTS:
-                return _physical_run(tf, stem, date_str, commits, actual_sha, evidence_commit)
+            commits = dict(line.split(None, 1) for line in text("commits.txt").splitlines())
+            if commits["head"] != pin.head:
+                return None, None
+            outcome = text("outcome.txt")
+            attempt = {
+                "id": stem,
+                "recipe": _recipe_name(stem),
+                "date": date,
+                "pr": pin.pr,
+                "head": pin.head,
+                "evidence_commit": pin.evidence_commit,
+                "sha256": pin.sha256,
+                "bundle_url": f"{REPO}/tree/{pin.evidence_commit}/{prefix}",
+            }
+            if pin.journal:
+                attempt["journal_url"] = f"{REPO}/blob/master/docs/journal/{pin.journal}.md"
 
-            if outcome.startswith(("REFUSED", "INVALID", "FAILED")):
-                kind = outcome.split(":", 1)[0].strip()
-                reason = outcome.split(":", 1)[1].strip() if ":" in outcome else outcome
-                if "isa-l/igzip_lib.h" in console:
-                    reason = (
-                        "Safe build failed before timing: csrc/isal_shim.c requires "
-                        "isa-l/igzip_lib.h (absent on workstation)."
+            if prefix == "i9-race" and outcome.startswith("REFUSED:"):
+                return {**REFUSED_I9_ATTEMPT, **attempt}, None
+
+            if pin.pr == 39:
+                # The outer outcome is generic. The completed review distinguishes
+                # a quality refusal from an interrupted calibration.
+                manifest = json.loads(read("manifest.json"))
+                complete = json.loads(read("complete.json"))
+                review = json.loads(read("review.json"))
+                if (
+                    manifest["identity"]["revision"] != pin.head
+                    or "i9-10900K" not in manifest["machine"]["model"]
+                    or any(
+                        hashlib.sha256(read(p)).hexdigest() != complete[p]
+                        for p in ("manifest.json", "raw.jsonl")
                     )
-                elif kind == "INVALID" and "summary_track_b.json" in names:
-                    try:
-                        sb = json.loads(read_text("summary_track_b.json"))
-                        sa = json.loads(read_text("summary_track_a.json"))
-                        b_fail = sum(1 for a in sb.get("aa_results", []) if not a.get("aa_pass"))
-                        b_tot = len(sb.get("aa_results", []))
-                        a_fail = sum(1 for a in sa.get("aa_results", []) if not a.get("aa_pass"))
-                        a_tot = len(sa.get("aa_results", []))
-                        adv_pass, adv_total = _parse_adversarial_summary(read_text("verify.txt"))
-                        adv_note = (
-                            f"; {adv_pass}/{adv_total} adversarial checks passed"
-                            if adv_pass is not None
-                            else ""
-                        )
-                        reason = (
-                            f"INVALID_AA_NOISE_GATE on both tracks ({b_fail}/{b_tot} streaming "
-                            f"and {a_fail}/{a_tot} fresh A/A cells failed{adv_note}; verdict stands)."
-                        )
-                    except json.JSONDecodeError:
-                        pass
-                attempt = {
-                    "id": stem,
-                    "recipe": _recipe_name(stem),
-                    "date": date_str,
-                    "head": commits.get("head"),
-                    "candidate": commits.get("candidate"),
-                    "evidence_commit": evidence_commit,
-                    "sha256": actual_sha,
-                    "outcome": kind,
-                    "reason": reason,
-                    "timed_rounds": 0 if kind == "REFUSED" else None,
-                    "bundle_url": bundle_url,
-                    "registration_url": reg_url,
-                }
+                    or not outcome.startswith("INVALID")
+                    or review["valid"] is not False
+                    or review["calibration"]
+                    or review["paired"]
+                ):
+                    return None, None
+                failures = len(review["cpu_failures"]) + len(review["wall_failures"])
+                attempt.update(
+                    outcome="INVALID (quality)",
+                    reason=f"Decoder-free calibration completed. {failures} stability and observer "
+                    "checks failed. No calibration released or contrasts reported.",
+                    registration_url=f"{REPO}/blob/{pin.head}/research/perf_interface/independent_i9/README.md",
+                )
+                return attempt, None
+
+            if "i9-10900K" not in text("lscpu.txt"):
+                return None, None
+            if pin.pr == 37:
+                if not outcome.startswith("INVALID (MACHINERY):") or "run/complete.txt" in files:
+                    return None, None
+                attempt.update(
+                    candidate=commits["pay_once"],
+                    outcome="INVALID (MACHINERY)",
+                    reason="Pay-once fresh output stopped after 61/167 batches when the "
+                    "workstation hung. Cause unknown. No timing verdict.",
+                    registration_url=f"{REPO}/blob/{pin.head}/docs/journal/2026-12-28-i9-pay-once-registration.md",
+                )
+                return attempt, None
+
+            if prefix == "i9-qual" and outcome.startswith("INVALID:"):
+
+                def failed(track):
+                    aa = json.loads(read(f"screen/summary_track_{track}.json"))["aa_results"]
+                    return f"{sum(not a['aa_pass'] for a in aa)}/{len(aa)}"
+
+                passed, total = _parse_adversarial_summary(text("screen/verify.txt"))
+                attempt.update(
+                    candidate=commits["candidate"],
+                    outcome="INVALID",
+                    reason=f"INVALID_AA_NOISE_GATE on both tracks ({failed('b')} streaming "
+                    f"and {failed('a')} fresh A/A cells failed, {passed}/{total} "
+                    "adversarial checks passed).",
+                    registration_url=f"{REPO}/pull/24",
+                )
                 return attempt, None
 
             if (
-                stem == "i9-qual-overnight/20261227T013206Z"
-                and actual_sha == "4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907"
-                and outcome.startswith("VALID:")
-                and "report.json" in names
-                and "summary_stream.json" in names
-                and "summary_fresh.json" in names
-                and "corpus_manifest.json" in names
+                not outcome.startswith("VALID:")
+                or text("run/outcome.txt") != outcome
+                or not _verified_manifest(read, files)
             ):
+                return None, None
+            if prefix == "i9-qual-overnight":
                 return _build_overnight_i9_run(
-                    stem,
-                    date_str,
-                    outcome,
-                    commits,
-                    read_text,
-                    sha256=actual_sha,
-                    evidence_commit=evidence_commit,
+                    attempt, outcome, commits, lambda name: text("run/" + name)
                 )
-
-    except (tarfile.TarError, json.JSONDecodeError, OSError, EOFError):
+            return _physical_run(read, attempt, commits)
+    except (tarfile.TarError, KeyError, ValueError, OSError, EOFError):
         return None, None
-    return attempt, run
 
 
 def i9_qualification(
@@ -986,27 +1026,32 @@ def i9_qualification(
     attempts = []
     runs = []
     paths = _list_evidence_paths(evidence_store, evidence_ref)
-    for path in paths:
-        if path.endswith(".tar.gz"):
-            raw = _read_bytes(evidence_store, evidence_ref, path)
-            if raw is None:
-                continue
-            sidecar = _read_bytes(evidence_store, evidence_ref, f"{path}.sha256")
-            tokens = sidecar.decode("utf-8", errors="replace").split() if sidecar else []
-            if len(tokens) != 2 or tokens[1] != Path(path).name:
-                continue
-            expected_sha = tokens[0]
-            ev_commit = None if evidence_store is not None else _evidence_commit(evidence_ref, path)
-            attempt, run = _parse_evidence_tarball(
-                raw,
-                path,
-                evidence_commit=ev_commit,
-                expected_sha256=expected_sha,
-            )
-            if attempt:
-                attempts.append(attempt)
-            if run:
-                runs.append(run)
+    for stem in RECEIPTS:
+        path = f"{stem}.tar.gz"
+        if path not in paths:
+            continue
+        sidecar = _read_bytes(evidence_store, evidence_ref, f"{path}.sha256")
+        if not sidecar or len(sidecar.splitlines()) != 1:
+            continue
+        tokens = sidecar.decode("utf-8", errors="replace").split()
+        if len(tokens) != 2 or tokens[1] != Path(path).name:
+            continue
+        ev_commit = None if evidence_store is not None else _evidence_commit(evidence_ref, path)
+        if evidence_store is None and not ev_commit:
+            continue
+        raw = _read_bytes(evidence_store, evidence_ref, path)
+        if raw is None:
+            continue
+        attempt, run = _parse_evidence_tarball(
+            raw,
+            path,
+            evidence_commit=ev_commit,
+            expected_sha256=tokens[0],
+        )
+        if attempt:
+            attempts.append(attempt)
+        if run:
+            runs.append(run)
 
     def _attempt_sort_key(a: dict) -> tuple[str, str]:
         m = re.search(r"(\d{8}T\d{6}Z)", a.get("id", ""))
@@ -1022,12 +1067,12 @@ def i9_qualification(
         "attempts": attempts,
         "latest": runs[-1]["id"] if runs else None,
         "pending": []
-        if any(p.startswith("i9-m3a/") for p in paths)
+        if any(r["id"] == M3A for r in runs)
         else [
             {
                 "id": "bench-i9-m3a (#34)",
-                "outcome": "RUNNING",
-                "reason": "Started 2026-12-28 08:37 UTC at d669270d. Awaiting a receipt.",
+                "outcome": "PENDING",
+                "reason": "Started 2026-12-28 08:37 UTC at d669270d. No verified receipt in this build.",
                 "url": f"{REPO}/pull/2#issuecomment-8144485805",
             }
         ],

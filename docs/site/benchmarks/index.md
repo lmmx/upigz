@@ -174,6 +174,10 @@ through registered recipes ([the research charter](https://github.com/lmmx/upigz
 - [**#33 · W6**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-w6-result.md)
   returned a valid run. Streaming, single and guard lost. The stored-block decision was invalid
   because an A/A interval exceeded the noise limit. Nothing qualified for adoption.
+- [**#34 · Repaired M3a**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-m3a-repaired-result.md)
+  passed the streaming chunk tests and streaming guard. The fresh-output guard lost on
+  `heldout-docs`. Nothing was adopted. [History](history.md) shows both outcomes and
+  records the invalid #37 pay-once attempt and #39 calibration separately.
 - **Forecasts and dry runs are not results.** Analytical W3/W5 cost-model forecasts and cloud VM
   functional dry runs on `research/*` branches are excluded from all benchmark charts and tables.
 

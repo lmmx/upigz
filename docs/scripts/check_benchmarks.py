@@ -99,7 +99,14 @@ def select_radio(hero, group, label):
 
 def check_history(browser, base_url, output, layout, theme):
     context, page, errors = make_context(browser, layout, theme)
-    page.goto(base_url + "benchmarks/history/", wait_until="networkidle")
+    # Read the exact (versioned) JSON response consumed by the chart. An extra
+    # unversioned fetch can return an older deployment from the Pages cache.
+    with page.expect_response(
+        lambda r: r.url.split("?")[0].endswith("/assets/bench-history.json")
+    ) as response:
+        page.goto(base_url + "benchmarks/history/", wait_until="networkidle")
+    assert response.value.ok, response.value.url
+    data = response.value.json()
     # At localhost / an extra ../ resolves to the same URL. On Pages it escapes
     # the repository (or PR preview) prefix and the chart gets a 404.
     expect(page.locator("#bench-history")).to_have_attribute(
@@ -107,17 +114,49 @@ def check_history(browser, base_url, output, layout, theme):
     )
     hero = page.locator("#bench-hero")
     expect(hero).to_be_visible()
-    data = page.evaluate(
-        "fetch(document.querySelector('#bench-history').dataset.src).then(r => r.json())"
+    iq = data["i9_qualification"]
+    runs = iq["runs"]
+    assert [r["pr"] for r in runs] == [24, 30, 33, 34]
+    assert iq["latest"] == runs[-1]["id"] and not iq["pending"]
+    expect(hero).not_to_contain_text("All releases")
+    latest = hero.get_by_role("button", name="Latest run #34 Repaired M3a")
+    older = hero.get_by_label("Other runs")
+    expect(latest).to_have_attribute("aria-pressed", "true")
+    assert older.locator("option").all_text_contents() == [
+        "More runs",
+        "#33 W6",
+        "#30 M3a",
+        "#24 Overnight",
+    ]
+    lead = hero.locator(".bh-hero-focus")
+    expect(lead).to_contain_text(
+        "At 10T, 8.61 vs 6.62 GB/s (Repaired M3a vs M3a). Flagged as variable."
     )
-    runs = data["i9_qualification"]["runs"]
-    assert runs[-1]["pr"] == 33
-    expect(hero.locator(".bh-hero-focus")).to_contain_text("#33 W6")
-    expect(hero.locator(".bh-hero-commit").first).to_contain_text("stored INVALID")
+    expect(hero.locator(".bh-hero-commit").first).to_contain_text("Fresh output guard LOSS")
+    expect(hero).to_contain_text("9.9% longer at 10T and 8.1% longer at 20T")
+    points = hero.locator(".bh-scaling-point")
+    expect(points).to_have_count(4)
     check_layout(page, "#bench-history", layout, theme, "latest")
     save_shot(page, "#bench-hero", output, "latest", layout, theme)
-
-    points = hero.locator(".bh-scaling-point")
+    hero.locator('.bh-scaling-point[data-thread="10"][data-arm="Repaired M3a"]').focus()
+    expect(hero.locator(".bh-scaling-readout")).to_contain_text("chunk10 stream PASS")
+    select_radio(hero, "Comparison", "Guard · both 1 MiB")
+    expect(points).to_have_count(6)
+    select_radio(hero, "Timing", "Fresh call")
+    select_radio(hero, "Corpus", "heldout-docs")
+    page.reload(wait_until="networkidle")
+    expect(lead).to_contain_text("Fresh call · heldout-docs")
+    hero.get_by_text("Measurements and paired time ratios").click()
+    expect(hero.locator("table")).to_contain_text("1.0985")
+    expect(hero.locator("table")).to_contain_text("1.0806")
+    check_layout(page, "#bench-history", layout, theme, "fresh-loss")
+    select_radio(hero, "Timing", "Streaming")
+    expect(lead).to_contain_text("Guard · both 1 MiB")
+    select_radio(hero, "Corpus", "wd-256")
+    older.select_option(runs[2]["id"])
+    expect(hero.locator(".bh-hero-focus")).to_contain_text("#33 W6")
+    expect(hero.locator(".bh-hero-commit").first).to_contain_text("stored INVALID")
+    check_layout(page, "#bench-history", layout, theme, "w6")
     expect(points).to_have_count(6)
     target = hero.locator('.bh-scaling-point[data-thread="10"][data-arm="W6"]')
     target.focus()
@@ -140,14 +179,25 @@ def check_history(browser, base_url, output, layout, theme):
     expect(points).to_have_count(1)
     select_radio(hero, "Comparison", "M3a · 256 KiB")
     expect(points).to_have_attribute("data-value", "7.365")
+    select_radio(hero, "View", "CI, merge by merge")
+    expect(points).to_have_count(0)
+    select_radio(hero, "View", "Physical qualification")
+    expect(older).to_have_value(runs[2]["id"])
+    expect(points).to_have_attribute("data-value", "7.365")
+    page.reload(wait_until="networkidle")
+    expect(older).to_have_value(runs[2]["id"])
+    expect(points).to_have_count(1)
+    expect(points).to_have_attribute("data-value", "7.365")
     select_radio(hero, "Threads", "All")
     select_radio(hero, "Arm", "All")
     select_radio(hero, "Corpus", "wd-64")
     select_radio(hero, "Corpus", "wd-256")
 
     for run in reversed(runs):
-        if run.get("pr") != 33:
-            hero.get_by_label("Other runs").select_option(run["id"])
+        if run["id"] == iq["latest"]:
+            latest.click()
+        else:
+            older.select_option(run["id"])
         for track, label in zip(
             run["tracks"], ["Streaming", "Fresh call", "Fresh + drop"], strict=True
         ):
@@ -157,7 +207,7 @@ def check_history(browser, base_url, output, layout, theme):
             if len(work["backings"]) > 1:
                 select_radio(
                     hero,
-                    "Comparison" if run.get("pr") == 33 else "Backing",
+                    "Comparison" if run["pr"] in (33, 34) else "Backing",
                     pairing.removeprefix("stream · vs "),
                 )
             expected = {
@@ -175,7 +225,13 @@ def check_history(browser, base_url, output, layout, theme):
             check_layout(page, "#bench-history", layout, theme, label)
     hero.get_by_text("Workstation attempts and receipts").click()
     expect(hero).to_contain_text("REFUSED")
-    expect(hero).to_contain_text("RUNNING")
+    expect(hero).not_to_contain_text("RUNNING")
+    expect(hero).to_contain_text("#37 · INVALID (MACHINERY)")
+    expect(hero).to_contain_text("#39 · INVALID (quality)")
+    expect(hero).to_contain_text("No calibration released")
+    expect(hero).to_contain_text("61/167")
+    for attempt in iq["attempts"]:
+        expect(hero).to_contain_text(attempt["sha256"])
     check_layout(page, "#bench-history", layout, theme, "attempts")
     hero.get_by_role("radio", name="Physical qualification").press("ArrowRight")
     expect(hero.get_by_role("radio", name="CI, merge by merge")).to_be_focused()

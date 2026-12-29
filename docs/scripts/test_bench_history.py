@@ -1,5 +1,6 @@
 """Unit tests for docs/scripts/figures.py and docs/scripts/bench_history.py."""
 
+import hashlib
 import json
 import sys
 import tempfile
@@ -105,7 +106,9 @@ class TestBenchHistory(unittest.TestCase):
 
         iq = data["i9_qualification"]
         self.assertEqual(iq["status"], "verified")
-        self.assertEqual(len(iq["runs"]), 3)
+        self.assertEqual([r["pr"] for r in iq["runs"]], [24, 30, 33, 34])
+        self.assertEqual(iq["pending"], [])
+        self.assertTrue(all("version" in r and "link" in r for r in data["releases"]))
         self.assertEqual(iq["runs"][0]["id"], "i9-qual-overnight/20261227T013206Z")
         self.assertEqual(
             [(a["id"], a["outcome"]) for a in iq["attempts"]],
@@ -115,6 +118,9 @@ class TestBenchHistory(unittest.TestCase):
                 ("i9-qual-overnight/20261227T013206Z", "VALID_PASS"),
                 ("i9-physical/20261227T055836Z", "VALID"),
                 ("i9-w6/20261227T123656Z", "VALID"),
+                ("i9-m3a/20261228T083714Z", "VALID"),
+                ("i9-pay-once/20261228T102458Z", "INVALID (MACHINERY)"),
+                ("i9-independent/20261229T003531Z", "INVALID (quality)"),
             ],
         )
         self.assertEqual(
@@ -130,7 +136,47 @@ class TestBenchHistory(unittest.TestCase):
             iq["attempts"][2]["sha256"],
             "4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907",
         )
-        self.assertEqual(iq["latest"], "i9-w6/20261227T123656Z")
+        self.assertEqual(iq["latest"], "i9-m3a/20261228T083714Z")
+        m3a = iq["runs"][-1]
+        self.assertEqual(m3a["candidate"], "f5514a396b074a06e1acfd4d7acbabce458b1f3e")
+        self.assertEqual(m3a["control"], "8214dcd680ab678a146ca40c05cb01e6cdfd2cc3")
+        self.assertEqual(m3a["head"], "d669270d4873a3ba7db249c6c55794c9358200c3")
+        self.assertEqual(m3a["evidence_commit"], "ffc25ed83aec3ddd7ed8aa650c88646e71bf08d8")
+        self.assertIn("2026-12-28-i9-m3a-repaired-result.md", m3a["journal_url"])
+        self.assertEqual(
+            m3a["decisions"],
+            {
+                "chunk10 stream": "PASS",
+                "chunk20 stream": "PASS",
+                "guard stream": "PASS",
+                "guard oneshot": "LOSS",
+            },
+        )
+        stream, call, drop = m3a["tracks"]
+        wd = stream["workloads"]["wd-256"]
+        chunks, guard = wd["backings"]
+        self.assertEqual(set(wd["comparisons"][chunks]), {"10", "20"})
+        self.assertEqual(set(wd["comparisons"][guard]), {"4", "10", "20"})
+        self.assertEqual(
+            [round(s["points"][0]["gbps"], 2) for s in wd["series"] if s["backing"] == chunks],
+            [8.61, 6.62],
+        )
+        for track in (call, drop):
+            work = track["workloads"]["heldout-docs"]
+            cells = work["comparisons"][work["backings"][0]]
+            self.assertEqual(cells["10"]["verdict"], "LOSS")
+            if track is call:
+                self.assertEqual([round(c["ratio"][0], 3) for c in cells.values()], [1.099, 1.081])
+        pay_once, calibration = iq["attempts"][-2:]
+        self.assertIn("61/167", pay_once["reason"])
+        self.assertIn("9 stability", calibration["reason"])
+        for a in (pay_once, calibration):
+            self.assertNotIn("tracks", a)
+            self.assertNotIn("calibration", a)
+            self.assertNotIn("paired", a)
+            self.assertNotIn("decisions", a)
+            self.assertIn(a["head"], a["registration_url"])
+            self.assertIn(a["evidence_commit"], a["bundle_url"])
         self.assertEqual(list(iq["runs"][1]["decisions"].values()), ["PASS"] * 5)
         self.assertEqual(
             iq["runs"][2]["decisions"],
@@ -255,7 +301,7 @@ class TestBenchHistory(unittest.TestCase):
                 plan = json.load(tar.extractfile(folder + "plan.json"))
             cells = report["cells"]
             self.assertEqual(run["outcome"], report["outcome"])
-            self.assertEqual(len(cells), 80 if run["pr"] == 30 else 116)
+            self.assertEqual(len(cells), {30: 80, 33: 116, 34: 44}[run["pr"]])
             invalid = {i for i, c in enumerate(cells) if c.get("route") == "stored"}
             self.assertEqual(invalid, set(run["invalid_cell_indices"]))
             seen = []
@@ -279,8 +325,16 @@ class TestBenchHistory(unittest.TestCase):
                             self.assertAlmostEqual(
                                 p["gbps"], size / 1e6 / c["spread"][side]["mean"], places=12
                             )
-                            if run["pr"] == 33:
+                            if run["pr"] in (33, 34):
                                 self.assertEqual(p["spec"], c[side])
+                                self.assertEqual(pair["decision"], c["route"] + " " + c["mode"])
+                                self.assertEqual(
+                                    pair["verdict"], run["decisions"][pair["decision"]]
+                                )
+                                self.assertEqual(pair["aa"], c["aa"]["pooled"])
+                                self.assertEqual(pair["aa_pass"], c["aa_pass"])
+                                self.assertEqual(p["n"], c["spread"][side]["n"])
+                                self.assertEqual(p["variable"], side == "cand" and c["variable"])
                             elif c["mode"] == "oneshot":
                                 self.assertEqual(s["backing"], c["how"])
             self.assertCountEqual(
@@ -299,7 +353,79 @@ class TestBenchHistory(unittest.TestCase):
                 for sidecar in (None, "malformed", "0" * 64):
                     if sidecar:
                         Path(str(path) + ".sha256").write_text(sidecar)
-                    self.assertFalse(bench_history.i9_qualification(None, Path(tmp))["runs"])
+                    rejected = bench_history.i9_qualification(None, Path(tmp))
+                    self.assertFalse(rejected["runs"])
+                    self.assertTrue(rejected["pending"])
+
+    def test_unverified_m3a_keeps_pending_and_previous_latest(self):
+        import subprocess
+
+        def archive(stem):
+            return subprocess.check_output(
+                ["git", "show", f"origin/evidence:{stem}.tar.gz"], cwd=ROOT
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp)
+
+            def write(stem, raw):
+                path = store / (stem + ".tar.gz")
+                path.parent.mkdir(exist_ok=True)
+                path.write_bytes(raw)
+                sidecar = Path(str(path) + ".sha256")
+                sidecar.write_text(f"{hashlib.sha256(raw).hexdigest()}  {path.name}\n")
+                return sidecar
+
+            previous = "i9-w6/20261227T123656Z"
+            raw = archive(previous)
+            write(previous, raw)
+            # A genuine, self-consistent receipt at the wrong path cannot clear #34.
+            write(bench_history.M3A, raw)
+            iq = bench_history.i9_qualification(None, store)
+            self.assertEqual(iq["latest"], previous)
+            self.assertEqual([a["id"] for a in iq["attempts"]], [previous])
+            self.assertIn("#34", iq["pending"][0]["id"])
+
+            raw = archive(bench_history.M3A)
+            write("i9-m3a/20261228T083715Z", raw)
+            sidecar = write(bench_history.M3A, raw)
+            digest = hashlib.sha256(raw).hexdigest()
+            self.assertEqual(
+                bench_history._parse_evidence_tarball(
+                    raw + b"tampered", bench_history.M3A + ".tar.gz", expected_sha256=digest
+                ),
+                (None, None),
+            )
+            self.assertEqual(
+                bench_history._parse_evidence_tarball(
+                    raw,
+                    bench_history.M3A + ".tar.gz",
+                    expected_sha256=digest,
+                    evidence_commit="0" * 40,
+                ),
+                (None, None),
+            )
+            sidecar.write_text(f"{digest}  wrong.tar.gz")
+            iq = bench_history.i9_qualification(None, store)
+            self.assertEqual(iq["latest"], previous)
+            self.assertTrue(iq["pending"])
+            write(bench_history.M3A, raw)
+            iq = bench_history.i9_qualification(None, store)
+            self.assertEqual(iq["latest"], bench_history.M3A)
+            self.assertFalse(iq["pending"])
+
+    def test_manifest_requires_every_file_and_correct_digest(self):
+        files = {f"run/{p}": b"ok" for p in ("report.json", "outcome.txt", "complete.txt")}
+        digest = hashlib.sha256(b"ok").hexdigest()
+        files["run/SHA256SUMS"] = "".join(
+            f"{digest}  ./{Path(path).name}\n" for path in files
+        ).encode()
+        self.assertTrue(bench_history._verified_manifest(files.__getitem__, files))
+        files["run/report.json"] = b"altered"
+        self.assertFalse(bench_history._verified_manifest(files.__getitem__, files))
+        files["run/report.json"] = b"ok"
+        files["run/unlisted"] = b"extra"
+        self.assertFalse(bench_history._verified_manifest(files.__getitem__, files))
 
     def test_tampered_sha256_sidecar_rejected(self):
         import subprocess
