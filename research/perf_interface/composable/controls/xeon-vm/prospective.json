@@ -3105,7 +3105,7 @@
   "status": "HOLD",
   "xeon_elapsed_s": 741.236,
   "xeon_failure_count": 179,
-  "xeon_other_failures": 175,
+  "xeon_other_failures": 179,
   "xeon_quality_pass": false,
   "xeon_realized_rank": {
     "condition_number": 15.804,
@@ -3113,6 +3113,6 @@
     "nullity": 0,
     "rank": 18
   },
-  "xeon_s1_raw_4w_failures": 4,
+  "xeon_s1_raw_4w_failures": 0,
   "xeon_throttled_blocks": []
 }

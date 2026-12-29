@@ -527,7 +527,7 @@ def cross_host_identifiability_audit(
         "commit.inside_minus_outside_cpu": {
             "tier": TIER_4,
             "mechanism": "serialized_commit",
-            "verdict": "REFUSED WITHOUT TARGET MEASUREMENT: sign flips across hosts (+10.9% on EPYC VM where KVM futex dominates vs -17% to -63% on #39 i9 where concurrent memory-bandwidth stall dominates).",
+            "verdict": "REFUSED WITHOUT TARGET MEASUREMENT: sign flips across hosts (+10.3% on EPYC VM where KVM futex dominates vs -17% to -63% on #39 i9 where concurrent memory-bandwidth stall dominates).",
             "evidence": {
                 "epyc_4w_cpu_ratio": epyc_inside_vs_outside["cpu_ratio_median"],
                 "i9_4w_cpu_ratio_diag": i9_inside_vs_outside_n4["cpu_ratio_median"],
@@ -537,7 +537,7 @@ def cross_host_identifiability_audit(
         "signalling.broadcast_minus_signal_wall": {
             "tier": TIER_4,
             "mechanism": "signalling",
-            "verdict": "REFUSED WITHOUT TARGET TOPOLOGY: oversubscribed 4-lane EPYC VM shows +175% broadcast wall penalty, whereas 20-lane #39 i9 shows -22% to -38% (overlapping wakes on dedicated lanes).",
+            "verdict": "REFUSED WITHOUT TARGET TOPOLOGY: oversubscribed 4-lane EPYC VM shows +167% broadcast wall penalty, whereas 20-lane #39 i9 shows -20% to -38% (overlapping wakes on dedicated lanes).",
             "evidence": {
                 "epyc_20w_4lane_wall_ratio": epyc_bcast_vs_sig["wall_ratio_median"],
                 "i9_20w_20lane_short_wall_ratio_diag": i9_bcast_vs_sig_n20_short["wall_ratio_median"],

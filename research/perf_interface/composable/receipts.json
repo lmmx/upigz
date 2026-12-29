@@ -1,0 +1,9 @@
+{
+  "controls/design.json": "9e3ba91539a5eb7074c9f17a115a277841ebc87f3aa494939dbcaf59717e55ff",
+  "controls/xeon-vm/complete.json": "5d92d5d0987ba26d73e6faceb40f0ab79ec66b1e342a6ff0e36b6f08633439dc",
+  "controls/xeon-vm/manifest.json": "d1b77e69d201360f87676c5d3e145ffab75851abb16673792561ea4582cbdbc6",
+  "controls/xeon-vm/prospective.json": "2a372f5b1fd4904628b75a359a36eea106802bc2a96dcba7c2ba346902c3a93f",
+  "controls/xeon-vm/raw.jsonl": "4c4d6704b8c5268e69ce60bce62765c39e78ee6d8054f7943e22670d8ec508d5",
+  "controls/xeon-vm/review.json": "3003487bc758b92ed6f4a82cd7aecad6dfa44cde58f185dc050b1cabd5887310",
+  "identifiability.svg": "fd4114bcb7b44245f45a23617ca191e4c805001ac6c38df10a3e1411a3d73a16"
+}

@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="748" viewBox="0 0 1360 748">
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+<rect x="0" y="0" width="1360" height="748" fill="#fcfcfd"/>
+<text x="28" y="34" font-size="19" font-weight="700" fill="#1f2933">Composable Structural Performance Interface: Three-Host Identifiability &amp; Falsification</text>
+<text x="28" y="55" font-size="12" fill="#52606d">26,280 observation records (19,464 EPYC/#39 recovered + 6,816 Xeon VM controls; 0 calibration-eligible) | Status: HOLD | #39: INVALID | Calibration map: empty</text>
+<rect x="28" y="76" width="412" height="290" rx="6" fill="#ffffff" stroke="#d8dee9"/>
+<text x="44" y="100" font-size="13.5" font-weight="700" fill="#1f2933">A. Algebraic Rank Audit (18 Design Features)</text>
+<text x="44" y="117" font-size="11" fill="#52606d">Deterministic feature matrix before vs after S1-S5 controls</text>
+<text x="44" y="158" font-size="11.5" font-weight="600" fill="#1f2933">EPYC panel_vm</text>
+<rect x="160" y="144" width="182" height="18" rx="3" fill="#e5e9f0"/>
+<rect x="160" y="144" width="161.8" height="18" rx="3" fill="#cbd5e1"/>
+<rect x="160" y="144" width="121.3" height="18" rx="3" fill="#c06c14"/>
+<text x="350" y="157" font-size="10.6" class="mono" fill="#1f2933">12/16 (n=4)</text>
+<text x="160" y="175" font-size="10" fill="#52606d">unexercised=2, nullity=4, cond=inf</text>
+<text x="44" y="204" font-size="11.5" font-weight="600" fill="#1f2933">EPYC return_path</text>
+<rect x="160" y="190" width="182" height="18" rx="3" fill="#e5e9f0"/>
+<rect x="160" y="190" width="80.9" height="18" rx="3" fill="#cbd5e1"/>
+<rect x="160" y="190" width="60.7" height="18" rx="3" fill="#c06c14"/>
+<text x="350" y="203" font-size="10.6" class="mono" fill="#1f2933">6/8 (n=2)</text>
+<text x="160" y="221" font-size="10" fill="#52606d">unexercised=10, nullity=2, cond=inf</text>
+<text x="44" y="250" font-size="11.5" font-weight="600" fill="#1f2933">EPYC combined</text>
+<rect x="160" y="236" width="182" height="18" rx="3" fill="#e5e9f0"/>
+<rect x="160" y="236" width="161.8" height="18" rx="3" fill="#cbd5e1"/>
+<rect x="160" y="236" width="141.6" height="18" rx="3" fill="#b83232"/>
+<text x="350" y="249" font-size="10.6" class="mono" fill="#1f2933">14/16 (n=2)</text>
+<text x="160" y="267" font-size="10" fill="#52606d">unexercised=2, nullity=2, cond=inf</text>
+<text x="44" y="296" font-size="11.5" font-weight="600" fill="#1f2933">Xeon S1-S5 (new)</text>
+<rect x="160" y="282" width="182" height="18" rx="3" fill="#e5e9f0"/>
+<rect x="160" y="282" width="182.0" height="18" rx="3" fill="#cbd5e1"/>
+<rect x="160" y="282" width="182.0" height="18" rx="3" fill="#1b7f5a"/>
+<text x="350" y="295" font-size="10.6" class="mono" fill="#1f2933">18/18 (n=0)</text>
+<text x="160" y="313" font-size="10" fill="#52606d">unexercised=0, nullity=0, cond=15.8</text>
+<text x="44" y="351" font-size="9.6" fill="#52606d">Color = independent rank; gray = collinear active; track = 18 total.</text>
+<rect x="28" y="384" width="412" height="336" rx="6" fill="#ffffff" stroke="#d8dee9"/>
+<text x="44" y="408" font-size="13.5" font-weight="700" fill="#1f2933">B. Fair NNLS Negative Controls (Matched Non-Page)</text>
+<text x="44" y="425" font-size="10.5" fill="#52606d">Zero-intercept, per-lane wall, 1/y^2 weighted, 0 negative weights</text>
+<text x="44" y="465" font-size="11" font-weight="600" fill="#1f2933">EPYC -&gt; return_path</text>
+<rect x="178" y="452" width="165" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="178" y="452" width="23.7" height="16" rx="3" fill="#c06c14"/>
+<text x="351" y="464" font-size="10.5" class="mono" fill="#1f2933">21.5%</text>
+<text x="178" y="481" font-size="9.8" fill="#52606d">worst |err| = 226% (wall med |err|)</text>
+<text x="44" y="509" font-size="11" font-weight="600" fill="#1f2933">EPYC -&gt; Xeon (prosp.)</text>
+<rect x="178" y="496" width="165" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="178" y="496" width="60.9" height="16" rx="3" fill="#b83232"/>
+<text x="351" y="508" font-size="10.5" class="mono" fill="#1f2933">55.4%</text>
+<text x="178" y="525" font-size="9.8" fill="#52606d">worst |err| = 103% (wall med |err|)</text>
+<text x="44" y="553" font-size="11" font-weight="600" fill="#1f2933">EPYC -&gt; #39 non-page</text>
+<rect x="178" y="540" width="165" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="178" y="540" width="79.1" height="16" rx="3" fill="#b83232"/>
+<text x="351" y="552" font-size="10.5" class="mono" fill="#1f2933">71.9%</text>
+<text x="178" y="569" font-size="9.8" fill="#52606d">worst |err| = 542% (wall med |err|)</text>
+<text x="44" y="597" font-size="11" font-weight="600" fill="#1f2933">Xeon 18/18 -&gt; EPYC</text>
+<rect x="178" y="584" width="165" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="178" y="584" width="64.8" height="16" rx="3" fill="#b83232"/>
+<text x="351" y="596" font-size="10.5" class="mono" fill="#1f2933">58.9%</text>
+<text x="178" y="613" font-size="9.8" fill="#52606d">worst |err| = 176% (wall med |err|)</text>
+<text x="44" y="641" font-size="11" font-weight="600" fill="#1f2933">Xeon 18/18 -&gt; #39</text>
+<rect x="178" y="628" width="165" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="178" y="628" width="142.5" height="16" rx="3" fill="#7f1d1d"/>
+<text x="351" y="640" font-size="10.5" class="mono" fill="#1f2933">129.6%</text>
+<text x="178" y="657" font-size="9.8" fill="#52606d">worst |err| = 1677% (wall med |err|)</text>
+<text x="44" y="694" font-size="9.8" font-weight="600" fill="#b83232">Even full-rank 18/18 NNLS collapses on matched non-page targets:</text>
+<text x="44" y="708" font-size="9.8" font-weight="600" fill="#b83232">cross-host failure is physical/structural, not rank deficiency.</text>
+<rect x="458" y="76" width="874" height="240" rx="6" fill="#ffffff" stroke="#d8dee9"/>
+<text x="474" y="100" font-size="13.5" font-weight="700" fill="#1f2933">C. Competing Models M0-M3: Directional Accuracy, Wrong Calls &amp; Abstention Discipline</text>
+<text x="474" y="117" font-size="11" fill="#52606d">Left: Retrospective EPYC + #39 (62 contrasts) | Right: Prospective unseen Xeon VM (40 contrasts, frozen models.py)</text>
+<text x="474" y="141" font-size="11.5" font-weight="700" fill="#1f2933">Retrospective (EPYC + #39)</text>
+<text x="474" y="169" font-size="11" font-weight="600" fill="#1f2933">M0 AdditiveWarm</text>
+<rect x="632" y="156" width="152" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="632" y="156" width="76.0" height="16" rx="3" fill="#64748b"/>
+<text x="792" y="168" font-size="10.5" class="mono" fill="#1f2933"> 50.0% (28/56)</text>
+<text x="632" y="184" font-size="9.6" fill="#52606d">wrong=28  tie_calls=6  refused=0</text>
+<text x="474" y="205" font-size="11" font-weight="600" fill="#1f2933">M1 FirstTourAdd</text>
+<rect x="632" y="192" width="152" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="632" y="192" width="86.9" height="16" rx="3" fill="#2b5c8f"/>
+<text x="792" y="204" font-size="10.5" class="mono" fill="#1f2933"> 57.1% (32/56)</text>
+<text x="632" y="220" font-size="9.6" fill="#52606d">wrong=24  tie_calls=6  refused=0</text>
+<text x="474" y="241" font-size="11" font-weight="600" fill="#1f2933">M2 OccHeuristic (neg.)</text>
+<rect x="632" y="228" width="152" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="632" y="228" width="119.4" height="16" rx="3" fill="#c06c14"/>
+<text x="792" y="240" font-size="10.5" class="mono" fill="#1f2933"> 78.6% (44/56)</text>
+<text x="632" y="256" font-size="9.6" fill="#52606d">wrong=12  tie_calls=6  refused=0</text>
+<text x="474" y="277" font-size="11" font-weight="600" fill="#1f2933">M3 ComposableInterface</text>
+<rect x="632" y="264" width="152" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="632" y="264" width="152.0" height="16" rx="3" fill="#1b7f5a"/>
+<text x="792" y="276" font-size="10.5" class="mono" fill="#1f2933">100.0% (25/25)</text>
+<text x="632" y="292" font-size="9.6" fill="#52606d">wrong=0  tie_calls=0  refused=37</text>
+<text x="908" y="141" font-size="11.5" font-weight="700" fill="#1f2933">Prospective (Unseen Xeon VM)</text>
+<text x="908" y="169" font-size="11" font-weight="600" fill="#1f2933">M0 AdditiveWarm</text>
+<rect x="1066" y="156" width="152" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="1066" y="156" width="82.9" height="16" rx="3" fill="#64748b"/>
+<text x="1226" y="168" font-size="10.5" class="mono" fill="#1f2933"> 54.5% (18/33)</text>
+<text x="1066" y="184" font-size="9.6" fill="#52606d">wrong=15  tie_calls=7  refused=0</text>
+<text x="908" y="205" font-size="11" font-weight="600" fill="#1f2933">M1 FirstTourAdd</text>
+<rect x="1066" y="192" width="152" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="1066" y="192" width="110.5" height="16" rx="3" fill="#2b5c8f"/>
+<text x="1226" y="204" font-size="10.5" class="mono" fill="#1f2933"> 72.7% (24/33)</text>
+<text x="1066" y="220" font-size="9.6" fill="#52606d">wrong=9  tie_calls=7  refused=0</text>
+<text x="908" y="241" font-size="11" font-weight="600" fill="#1f2933">M2 OccHeuristic (neg.)</text>
+<rect x="1066" y="228" width="152" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="1066" y="228" width="147.4" height="16" rx="3" fill="#c06c14"/>
+<text x="1226" y="240" font-size="10.5" class="mono" fill="#1f2933"> 97.0% (32/33)</text>
+<text x="1066" y="256" font-size="9.6" fill="#52606d">wrong=1  tie_calls=7  refused=0</text>
+<text x="908" y="277" font-size="11" font-weight="600" fill="#1f2933">M3 ComposableInterface</text>
+<rect x="1066" y="264" width="152" height="16" rx="3" fill="#e5e9f0"/>
+<rect x="1066" y="264" width="152.0" height="16" rx="3" fill="#1b7f5a"/>
+<text x="1226" y="276" font-size="10.5" class="mono" fill="#1f2933">100.0% (18/18)</text>
+<text x="1066" y="292" font-size="9.6" fill="#52606d">wrong=0  tie_calls=0  refused=22</text>
+<rect x="458" y="334" width="874" height="386" rx="6" fill="#ffffff" stroke="#d8dee9"/>
+<text x="474" y="358" font-size="13.5" font-weight="700" fill="#1f2933">D. Cross-Host Ratio Spectrum: Tier-2 Portable Signs vs Tier-4 Sign Flips (Log2 Scale)</text>
+<text x="474" y="375" font-size="11" fill="#52606d">Dashed vertical line = 1.0x parity. Tier-2 stays strictly &gt;1.0x across all 3 hosts; every Tier-4 row crosses 1.0x.</text>
+<line x1="759.3" y1="396" x2="759.3" y2="676" stroke="#e5e9f0" stroke-width="1"/>
+<text x="759.3" y="692" text-anchor="middle" font-size="10.2" class="mono" fill="#52606d">0.35x</text>
+<line x1="820.1" y1="396" x2="820.1" y2="676" stroke="#e5e9f0" stroke-width="1"/>
+<text x="820.1" y="692" text-anchor="middle" font-size="10.2" class="mono" fill="#52606d">0.5x</text>
+<line x1="938.3" y1="396" x2="938.3" y2="676" stroke="#1f2933" stroke-width="1.4" stroke-dasharray="4,3"/>
+<text x="938.3" y="692" text-anchor="middle" font-size="10.2" class="mono" fill="#52606d">1x</text>
+<line x1="1056.6" y1="396" x2="1056.6" y2="676" stroke="#e5e9f0" stroke-width="1"/>
+<text x="1056.6" y="692" text-anchor="middle" font-size="10.2" class="mono" fill="#52606d">2x</text>
+<line x1="1174.8" y1="396" x2="1174.8" y2="676" stroke="#e5e9f0" stroke-width="1"/>
+<text x="1174.8" y="692" text-anchor="middle" font-size="10.2" class="mono" fill="#52606d">4x</text>
+<line x1="1270.2" y1="396" x2="1270.2" y2="676" stroke="#e5e9f0" stroke-width="1"/>
+<text x="1270.2" y="692" text-anchor="middle" font-size="10.2" class="mono" fill="#52606d">7x</text>
+<line x1="474" y1="497" x2="1316" y2="497" stroke="#d8dee9" stroke-dasharray="3,3"/>
+<rect x="474" y="402" width="44" height="15" rx="3" fill="#1b7f5a" fill-opacity="0.14"/>
+<text x="496" y="413" text-anchor="middle" font-size="9.6" font-weight="700" fill="#1b7f5a">Tier 2</text>
+<text x="526" y="414" font-size="11" font-weight="600" fill="#1f2933">Page first / rewrite (wall)</text>
+<line x1="1107.3" y1="410" x2="1257.7" y2="410" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="1107.3" cy="410" r="4.5" fill="#b83232" stroke="#ffffff" stroke-width="1"/>
+<text x="1107.3" y="403" text-anchor="middle" font-size="9" class="mono" fill="#b83232">#39 2.69x</text>
+<circle cx="1188.4" cy="410" r="4.5" fill="#0b7285" stroke="#ffffff" stroke-width="1"/>
+<text x="1188.4" y="423" text-anchor="middle" font-size="9" class="mono" fill="#0b7285">Xeon 4.33x</text>
+<circle cx="1257.7" cy="410" r="4.5" fill="#2b5c8f" stroke="#ffffff" stroke-width="1"/>
+<text x="1257.7" y="403" text-anchor="middle" font-size="9" class="mono" fill="#2b5c8f">EPYC 6.50x</text>
+<rect x="474" y="437" width="44" height="15" rx="3" fill="#1b7f5a" fill-opacity="0.14"/>
+<text x="496" y="448" text-anchor="middle" font-size="9.6" font-weight="700" fill="#1b7f5a">Tier 2</text>
+<text x="526" y="449" font-size="11" font-weight="600" fill="#1f2933">Broadcast / signal (CPU)</text>
+<line x1="1029.3" y1="445" x2="1242.8" y2="445" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="1029.3" cy="445" r="4.5" fill="#0b7285" stroke="#ffffff" stroke-width="1"/>
+<text x="1029.3" y="438" text-anchor="middle" font-size="9" class="mono" fill="#0b7285">Xeon n3d 1.70x</text>
+<circle cx="1133.9" cy="445" r="4.5" fill="#b83232" stroke="#ffffff" stroke-width="1"/>
+<text x="1133.9" y="458" text-anchor="middle" font-size="9" class="mono" fill="#b83232">#39 long 3.15x</text>
+<circle cx="1178.7" cy="445" r="4.5" fill="#1b7f5a" stroke="#ffffff" stroke-width="1"/>
+<text x="1178.7" y="438" text-anchor="middle" font-size="9" class="mono" fill="#1b7f5a">Xeon n12s 4.09x</text>
+<circle cx="1242.8" cy="445" r="4.5" fill="#2b5c8f" stroke="#ffffff" stroke-width="1"/>
+<text x="1242.8" y="458" text-anchor="middle" font-size="9" class="mono" fill="#2b5c8f">EPYC 5.96x</text>
+<rect x="474" y="472" width="44" height="15" rx="3" fill="#1b7f5a" fill-opacity="0.14"/>
+<text x="496" y="483" text-anchor="middle" font-size="9.6" font-weight="700" fill="#1b7f5a">Tier 2</text>
+<text x="526" y="484" font-size="11" font-weight="600" fill="#1f2933">Inside / outside commit (wall)</text>
+<line x1="1008.3" y1="480" x2="1085.6" y2="480" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="1008.3" cy="480" r="4.5" fill="#2b5c8f" stroke="#ffffff" stroke-width="1"/>
+<text x="1003.3" y="473" text-anchor="end" font-size="9" class="mono" fill="#2b5c8f">EPYC 1.51x</text>
+<circle cx="1025.8" cy="480" r="4.5" fill="#0b7285" stroke="#ffffff" stroke-width="1"/>
+<text x="1025.8" y="493" text-anchor="middle" font-size="9" class="mono" fill="#0b7285">Xeon n4 1.67x</text>
+<circle cx="1085.6" cy="480" r="4.5" fill="#b83232" stroke="#ffffff" stroke-width="1"/>
+<text x="1090.6" y="473" text-anchor="start" font-size="9" class="mono" fill="#b83232">#39 20w 2.37x</text>
+<rect x="474" y="513" width="44" height="15" rx="3" fill="#b83232" fill-opacity="0.14"/>
+<text x="496" y="524" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b83232">Tier 4</text>
+<text x="526" y="525" font-size="11" font-weight="600" fill="#1f2933">Broadcast / signal (wall)</text>
+<line x1="856.0" y1="521" x2="1105.7" y2="521" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="856.0" cy="521" r="4.5" fill="#b83232" stroke="#ffffff" stroke-width="1"/>
+<text x="856.0" y="514" text-anchor="middle" font-size="9" class="mono" fill="#b83232">#39 long 0.62x</text>
+<circle cx="927.7" cy="521" r="4.5" fill="#0b7285" stroke="#ffffff" stroke-width="1"/>
+<text x="921.7" y="534" text-anchor="end" font-size="9" class="mono" fill="#0b7285">Xeon n3d 0.94x</text>
+<circle cx="999.7" cy="521" r="4.5" fill="#1b7f5a" stroke="#ffffff" stroke-width="1"/>
+<text x="999.7" y="514" text-anchor="middle" font-size="9" class="mono" fill="#1b7f5a">Xeon n3s 1.43x</text>
+<circle cx="1105.7" cy="521" r="4.5" fill="#2b5c8f" stroke="#ffffff" stroke-width="1"/>
+<text x="1105.7" y="534" text-anchor="middle" font-size="9" class="mono" fill="#2b5c8f">EPYC 2.67x</text>
+<rect x="474" y="548" width="44" height="15" rx="3" fill="#b83232" fill-opacity="0.14"/>
+<text x="496" y="559" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b83232">Tier 4</text>
+<text x="526" y="560" font-size="11" font-weight="600" fill="#1f2933">Inside / outside commit (CPU)</text>
+<line x1="771.0" y1="556" x2="978.6" y2="556" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="771.0" cy="556" r="4.5" fill="#b83232" stroke="#ffffff" stroke-width="1"/>
+<text x="771.0" y="549" text-anchor="middle" font-size="9" class="mono" fill="#b83232">#39 20w 0.37x</text>
+<circle cx="948.0" cy="556" r="4.5" fill="#0b7285" stroke="#ffffff" stroke-width="1"/>
+<text x="942.0" y="569" text-anchor="end" font-size="9" class="mono" fill="#0b7285">Xeon n4 1.06x</text>
+<circle cx="955.1" cy="556" r="4.5" fill="#2b5c8f" stroke="#ffffff" stroke-width="1"/>
+<text x="955.1" y="549" text-anchor="middle" font-size="9" class="mono" fill="#2b5c8f">EPYC 1.10x</text>
+<circle cx="978.6" cy="556" r="4.5" fill="#1b7f5a" stroke="#ffffff" stroke-width="1"/>
+<text x="984.6" y="569" text-anchor="start" font-size="9" class="mono" fill="#1b7f5a">Xeon n2 1.27x</text>
+<rect x="474" y="583" width="44" height="15" rx="3" fill="#b83232" fill-opacity="0.14"/>
+<text x="496" y="594" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b83232">Tier 4</text>
+<text x="526" y="595" font-size="11" font-weight="600" fill="#1f2933">Cross-CPU wake (wall)</text>
+<line x1="928.3" y1="591" x2="1148.7" y2="591" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="928.3" cy="591" r="4.5" fill="#b83232" stroke="#ffffff" stroke-width="1"/>
+<text x="922.3" y="584" text-anchor="end" font-size="9" class="mono" fill="#b83232">#39 4v1 0.94x</text>
+<circle cx="989.8" cy="591" r="4.5" fill="#2b5c8f" stroke="#ffffff" stroke-width="1"/>
+<text x="995.8" y="604" text-anchor="start" font-size="9" class="mono" fill="#2b5c8f">EPYC ded 1.35x</text>
+<circle cx="1148.7" cy="591" r="4.5" fill="#0b7285" stroke="#ffffff" stroke-width="1"/>
+<text x="1148.7" y="584" text-anchor="middle" font-size="9" class="mono" fill="#0b7285">Xeon n1 3.43x</text>
+<rect x="474" y="618" width="44" height="15" rx="3" fill="#b83232" fill-opacity="0.14"/>
+<text x="496" y="629" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b83232">Tier 4</text>
+<text x="526" y="630" font-size="11" font-weight="600" fill="#1f2933">SMT packed / spread (wall)</text>
+<line x1="927.9" y1="626" x2="1010.7" y2="626" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="927.9" cy="626" r="4.5" fill="#b83232" stroke="#ffffff" stroke-width="1"/>
+<text x="920.9" y="619" text-anchor="end" font-size="9" class="mono" fill="#b83232">#39 8M 0.94x</text>
+<circle cx="939.7" cy="626" r="4.5" fill="#0b7285" stroke="#ffffff" stroke-width="1"/>
+<text x="939.7" y="639" text-anchor="middle" font-size="9" class="mono" fill="#0b7285">Xeon walk 1.01x</text>
+<circle cx="1010.7" cy="626" r="4.5" fill="#b83232" stroke="#ffffff" stroke-width="1"/>
+<text x="1017.7" y="619" text-anchor="start" font-size="9" class="mono" fill="#b83232">#39 128K 1.53x</text>
+<rect x="474" y="653" width="44" height="15" rx="3" fill="#b83232" fill-opacity="0.14"/>
+<text x="496" y="664" text-anchor="middle" font-size="9.6" font-weight="700" fill="#b83232">Tier 4</text>
+<text x="526" y="665" font-size="11" font-weight="600" fill="#1f2933">Allocate / inside (wall)</text>
+<line x1="929.4" y1="661" x2="955.9" y2="661" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="929.4" cy="661" r="4.5" fill="#0b7285" stroke="#ffffff" stroke-width="1"/>
+<text x="922.4" y="654" text-anchor="end" font-size="9" class="mono" fill="#0b7285">Xeon 128K 0.95x</text>
+<circle cx="930.3" cy="661" r="4.5" fill="#b83232" stroke="#ffffff" stroke-width="1"/>
+<text x="923.3" y="674" text-anchor="end" font-size="9" class="mono" fill="#b83232">#39 long 0.95x</text>
+<circle cx="937.2" cy="661" r="4.5" fill="#2b5c8f" stroke="#ffffff" stroke-width="1"/>
+<text x="944.2" y="674" text-anchor="start" font-size="9" class="mono" fill="#2b5c8f">EPYC 4w 0.99x</text>
+<circle cx="955.9" cy="661" r="4.5" fill="#b83232" stroke="#ffffff" stroke-width="1"/>
+<text x="962.9" y="654" text-anchor="start" font-size="9" class="mono" fill="#b83232">#39 short 1.11x</text>
+<circle cx="476" cy="704" r="4" fill="#2b5c8f"/>
+<text x="485" y="708" font-size="10" fill="#52606d">EPYC VM (4-CPU quota)</text>
+<circle cx="688" cy="704" r="4" fill="#0b7285"/>
+<text x="697" y="708" font-size="10" fill="#52606d">Xeon VM (Skylake-SP, S1-S5)</text>
+<circle cx="900" cy="704" r="4" fill="#1b7f5a"/>
+<text x="909" y="708" font-size="10" fill="#52606d">Xeon VM (alternate regime)</text>
+<circle cx="1112" cy="704" r="4" fill="#b83232"/>
+<text x="1121" y="708" font-size="10" fill="#52606d">#39 i9-10900K (INVALID diagnostic)</text>
+</svg>

@@ -1211,8 +1211,16 @@ def replay(out_dir: Path) -> tuple[dict, list[ObservationRecord]]:
 
     arm_a = [r for r in obs_records if r.inventory.observability.arm == "A"]
     rank_audit = design_identifiability(arm_a)
-    s1_raw_failures = [f for f in failures if f.startswith("S1_closure/raw/4/")]
-    non_s1_raw_failures = [f for f in failures if not f.startswith("S1_closure/raw/4/")]
+
+    def _is_s1_raw_4w_closure_failure(msg: str) -> bool:
+        if not msg.startswith("S1_closure/raw/4/"):
+            return False
+        return msg.endswith(" loops coverage") or (
+            ("/E/" in msg or "/X/" in msg) and msg.endswith(" cpu ratio")
+        )
+
+    s1_raw_failures = [f for f in failures if _is_s1_raw_4w_closure_failure(f)]
+    non_s1_raw_failures = [f for f in failures if not _is_s1_raw_4w_closure_failure(f)]
     s1_x_zero_entry_threads = sum(
         sum(1 for en in s["run"]["entry"] if en == 0)
         for (case, arm), samples in data.items()
