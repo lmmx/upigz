@@ -76,7 +76,7 @@ fn main() {
             mode,
             size
         ),
-        "gate" => measure!(
+        "group" => measure!(
             fresh_next::pay_once_kernels,
             &input,
             end,

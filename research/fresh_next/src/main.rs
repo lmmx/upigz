@@ -43,7 +43,7 @@ fn main() {
             }
             v
         }
-        "gate" => {
+        "group" => {
             let (out, s) =
                 fresh_next::pay_once::decode_fresh_pay_once_stats(&padded, len, t, cb).unwrap();
             (path, front, chunks, eff, spills, members, fp) = (

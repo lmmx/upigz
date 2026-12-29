@@ -87,3 +87,11 @@ Zero-window plans are already published. This avoids crossing a valid split
 on scheduler delay. data/gate contains all eight input screens, 100 separate
 exact source checks, 12 fake-header test invocations and a 40,000-step
 cyclic overlap model. All pass. Keep gate and cyclic history together.
+
+### N7 — group literal writes
+
+Group two or three consecutive literals into a single extend and a single
+ring slice. data/group passes the full suite. Against N5/6, wd8/256 full
+Ir/B improves slightly to 9.753 but Dw/B rises to 1.093. Binary at 19.164
+and 2.101 loses both. Reject. Branch simulation is now recorded too. Next
+isolate a simpler circular copy at fixed width on N6.

@@ -31,7 +31,7 @@ def work(d,arms,keys):
             k,gzsha,arm,cb,mode,args,exact=job
             path=dest/f'{k}-{arm}-{cb}-{mode}'
             out=Path(tmp)/path.name
-            cmd=['valgrind','--tool=cachegrind','--cache-sim=yes','--D1=32768,8,64','--I1=32768,8,64','--LL=262144,8,64','--cachegrind-out-file='+str(out)]+args[:-2]+[mode,args[-1]]
+            cmd=['valgrind','--tool=cachegrind','--cache-sim=yes','--branch-sim=yes','--D1=32768,8,64','--I1=32768,8,64','--LL=262144,8,64','--cachegrind-out-file='+str(out)]+args[:-2]+[mode,args[-1]]
             p=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=600)
             if p.returncode: raise RuntimeError(p.stderr.decode())
             info=json.loads(p.stdout)

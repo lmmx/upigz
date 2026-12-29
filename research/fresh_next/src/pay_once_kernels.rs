@@ -780,36 +780,37 @@ impl Pass1Worker {
                 let mut saved = bb;
                 consume!(e);
                 if (e as i32) < 0 {
-                    let l = (e >> 16) as u8;
+                    let a = (e >> 16) as u8;
                     e = lit[(bb & LM) as usize];
                     saved = bb;
                     consume!(e);
-                    lits.push(l);
-                    buf[o] = l as u16;
-                    o += 1;
-                    written += 1;
-                    lit_run += 1;
                     if (e as i32) < 0 {
-                        let l = (e >> 16) as u8;
+                        let b = (e >> 16) as u8;
                         e = lit[(bb & LM) as usize];
                         saved = bb;
                         consume!(e);
-                        lits.push(l);
-                        buf[o] = l as u16;
+                        if (e as i32) < 0 {
+                            let c = (e >> 16) as u8;
+                            e = lit[(bb & LM) as usize];
+                            refill!();
+                            lits.extend_from_slice(&[a, b, c]);
+                            buf[o..o + 3].copy_from_slice(&[a as u16, b as u16, c as u16]);
+                            o += 3;
+                            written += 3;
+                            lit_run += 3;
+                            continue;
+                        }
+                        lits.extend_from_slice(&[a, b]);
+                        buf[o..o + 2].copy_from_slice(&[a as u16, b as u16]);
+                        o += 2;
+                        written += 2;
+                        lit_run += 2;
+                    } else {
+                        lits.push(a);
+                        buf[o] = a as u16;
                         o += 1;
                         written += 1;
                         lit_run += 1;
-                        if (e as i32) < 0 {
-                            let l = (e >> 16) as u8;
-                            e = lit[(bb & LM) as usize];
-                            refill!();
-                            lits.push(l);
-                            buf[o] = l as u16;
-                            o += 1;
-                            written += 1;
-                            lit_run += 1;
-                            continue;
-                        }
                     }
                 }
                 if e & EXC != 0 {
