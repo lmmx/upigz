@@ -71,6 +71,8 @@ of the decoder this crate was made from. The
   before the long one.
 - **Build for your CPU,** as above. The default x86-64 build gives the same output, more slowly, and
   there is no choice of kernel at run time.
+- **They are for streaming.** In-memory output uses the same decoder, and hasn't been timed on that
+  machine.
 - **On one thread, use something else.** The parallel method has a cost that one thread can't win back.
 
 ## Limits

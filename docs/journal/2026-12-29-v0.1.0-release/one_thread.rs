@@ -1,14 +1,13 @@
 //! One thread, old decoder against new, whole output against whole output and bounded against bounded
 //! (2026-12-29-v0.1.0-release.md). Built with the repository's .cargo/config.toml and profile, and the paths
-//! below pointed at harness/src and src/decode. Arguments: ROUNDS FILE...
+//! below pointed at harness/src, and the crate as a dependency. Arguments: ROUNDS FILE...
 
 #![allow(dead_code, unexpected_cfgs)]
-#[path = "/home/user/upigz/src/decode/mod.rs"]
-mod decode;
 #[path = "/home/user/upigz/harness/src/fast.rs"]
 mod fast;
 #[path = "/home/user/upigz/harness/src/par.rs"]
 mod par;
+
 use std::io::Write;
 use std::time::Instant;
 struct Null(crc32fast::Hasher);
@@ -55,6 +54,7 @@ fn main() {
                     continue;
                 }
                 let t0 = Instant::now();
+                let mut skip = std::time::Duration::ZERO;
                 let ok = match k {
                     0 => {
                         let mut d = fast::Decoder::default();
@@ -65,19 +65,10 @@ fn main() {
                         h.finalize() == wc
                     }
                     1 => {
-                        let (o, _) = decode::decode_fresh(
-                            &p,
-                            n,
-                            1,
-                            if n < 2 << 20 {
-                                64 << 10
-                            } else if n < 6 << 20 {
-                                256 << 10
-                            } else {
-                                1 << 20
-                            },
-                        )
-                        .unwrap();
+                        let i = upigz::Input::from(&g[..]);
+                        let t1 = Instant::now();
+                        let o = upigz::Decoder::new().threads(1).decode(&i).unwrap();
+                        skip = t1 - t0;
                         o.len() as u32 == want
                     }
                     2 => std::panic::catch_unwind(|| {
@@ -87,22 +78,17 @@ fn main() {
                     })
                     .unwrap_or(false),
                     _ => {
-                        decode::decode_stream(
-                            &p,
-                            n,
-                            1,
-                            1 << 20,
-                            3,
-                            Null(crc32fast::Hasher::new()),
-                            &mut Default::default(),
-                            false,
-                        )
-                        .unwrap()
-                        .out_bytes as u32
-                            == want
+                        let i = upigz::Input::from(&g[..]);
+                        let t1 = Instant::now();
+                        let o = upigz::Decoder::new()
+                            .threads(1)
+                            .decode_to(&i, Null(crc32fast::Hasher::new()))
+                            .unwrap();
+                        skip = t1 - t0;
+                        o as u32 == want
                     }
                 };
-                let t = t0.elapsed().as_secs_f64() * 1e3;
+                let t = (t0.elapsed() - skip).as_secs_f64() * 1e3;
                 if !ok {
                     bad[k] = true;
                     continue;

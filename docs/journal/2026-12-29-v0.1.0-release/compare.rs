@@ -1,12 +1,11 @@
 //! The comparison in 2026-12-29-v0.1.0-release.md: the crate's src/decode against research/m3a_repaired at 2e34f3b.
 //! Built in a crate of its own, with that one as the dependency `r6` and the path below pointed at src/decode.
-//! `files F...`, `fuzz SEED CASES` (seeds 11 and 12, 2,500 cases each), `time F THREADS KIB ROUNDS`, `one F ARM KIB`.
+//! `files F...`, `fuzz SEED CASES` (seeds 11 and 12, 2,500 cases each).
 
 #![allow(dead_code)]
 #[path = "/home/user/upigz/src/decode/mod.rs"]
 mod decode;
 use r6::Repairs;
-use std::time::Instant;
 struct Rng(u64);
 impl Rng {
     fn n(&mut self) -> u64 {
@@ -40,22 +39,6 @@ fn sd(s: &decode::Stats) -> [u64; 6] {
     ]
 }
 fn same(p: &[u8], n: usize, t: usize, c: usize) -> bool {
-    let a = r6::decode_fresh(p, n, t, c, Repairs::default());
-    let b = decode::decode_fresh(p, n, t, c);
-    let ok = match (&a, &b) {
-        (Ok((x, s)), Ok((y, u))) => {
-            assert!(x == y);
-            assert_eq!(st(s), sd(u), "fresh {t} {c}");
-            true
-        }
-        (Err(x), Err(y)) => {
-            if t == 1 {
-                assert_eq!(x, y)
-            };
-            false
-        }
-        _ => panic!("fresh {t} {c}: {:?} {:?}", a.err(), b.err()),
-    };
     let (mut x, mut y) = (vec![], vec![]);
     let a = r6::decode_stream(
         p,
@@ -70,14 +53,18 @@ fn same(p: &[u8], n: usize, t: usize, c: usize) -> bool {
     let b = decode::decode_stream(p, n, t, c, t + 2, &mut y, &mut Default::default(), false);
     match (&a, &b) {
         (Ok(s), Ok(u)) => {
-            assert!(ok);
             assert!(x == y);
-            assert_eq!(st(s), sd(u), "stream {t} {c}")
+            assert_eq!(st(s), sd(u), "stream {t} {c}");
+            true
         }
-        (Err(_), Err(_)) => assert!(!ok),
+        (Err(x), Err(y)) => {
+            if t == 1 {
+                assert_eq!(x, y)
+            };
+            false
+        }
         _ => panic!("stream {t} {c}: {a:?} {b:?}"),
     }
-    ok
 }
 fn main() {
     let a: Vec<String> = std::env::args().collect();
@@ -155,136 +142,6 @@ fn main() {
                 }
             }
             println!("{v} valid {e} refused, all alike");
-        }
-        "time" => {
-            let g = std::fs::read(&a[2]).unwrap();
-            let n = g.len();
-            let p = r6::pad_input(&g);
-            let t: usize = a[3].parse().unwrap();
-            let c: usize = a[4].parse::<usize>().unwrap() << 10;
-            let rounds: usize = a[5].parse().unwrap();
-            let mut z: [Vec<f64>; 5] = Default::default();
-            let mut s1 = r6::Scratch::default();
-            let mut s2 = decode::Scratch::default();
-            let mut s3 = decode::Scratch::default();
-            for i in 0..rounds {
-                for q in 0..5 {
-                    let k = if i % 2 == 0 { q } else { 4 - q };
-                    let t0 = Instant::now();
-                    match k {
-                        0 => {
-                            std::hint::black_box(
-                                r6::decode_fresh(&p, n, t, c, Repairs::default()).unwrap(),
-                            );
-                        }
-                        1 => {
-                            std::hint::black_box(decode::decode_fresh(&p, n, t, c).unwrap());
-                        }
-                        2 => {
-                            r6::decode_stream(
-                                &p,
-                                n,
-                                t,
-                                c,
-                                t + 2,
-                                std::io::sink(),
-                                &mut s1,
-                                Repairs::default(),
-                            )
-                            .unwrap();
-                        }
-                        3 => {
-                            decode::decode_stream(
-                                &p,
-                                n,
-                                t,
-                                c,
-                                t + 2,
-                                std::io::sink(),
-                                &mut s2,
-                                false,
-                            )
-                            .unwrap();
-                        }
-                        _ => {
-                            decode::decode_stream(
-                                &p,
-                                n,
-                                t,
-                                c,
-                                t + 2,
-                                std::io::sink(),
-                                &mut s3,
-                                true,
-                            )
-                            .unwrap();
-                        }
-                    }
-                    z[k].push(t0.elapsed().as_secs_f64() * 1e3);
-                }
-            }
-            let m: Vec<f64> = z
-                .iter_mut()
-                .map(|v| {
-                    v.sort_by(f64::total_cmp);
-                    v[v.len() / 2]
-                })
-                .collect();
-            println!("{} t{t} c{}K fresh r6 {:.1} prod {:.1} ({:.3}) | stream r6 {:.1} prod {:.1} ({:.3}) one_member {:.1} ({:.3})",a[2],c>>10,m[0],m[1],m[1]/m[0],m[2],m[3],m[3]/m[2],m[4],m[4]/m[2]);
-        }
-        "one" => {
-            let g = std::fs::read(&a[2]).unwrap();
-            let n = g.len();
-            let p = r6::pad_input(&g);
-            let c: usize = a[4].parse::<usize>().unwrap() << 10;
-            match a[3].as_str() {
-                "rf" => {
-                    r6::decode_fresh(&p, n, 1, c, Repairs::default()).unwrap();
-                }
-                "pf" => {
-                    decode::decode_fresh(&p, n, 1, c).unwrap();
-                }
-                "rs" => {
-                    r6::decode_stream(
-                        &p,
-                        n,
-                        1,
-                        c,
-                        3,
-                        std::io::sink(),
-                        &mut Default::default(),
-                        Repairs::default(),
-                    )
-                    .unwrap();
-                }
-                "ps" => {
-                    decode::decode_stream(
-                        &p,
-                        n,
-                        1,
-                        c,
-                        3,
-                        std::io::sink(),
-                        &mut Default::default(),
-                        false,
-                    )
-                    .unwrap();
-                }
-                "p1" => {
-                    decode::decode_stream(
-                        &p,
-                        n,
-                        1,
-                        c,
-                        3,
-                        std::io::sink(),
-                        &mut Default::default(),
-                        true,
-                    )
-                    .unwrap();
-                }
-                _ => {}
-            }
         }
         _ => {}
     }
