@@ -263,3 +263,16 @@ and 0.862 Dw/B. Excess faults on wd-256 drop from 1,573/2,806 to
 within 4% on these four. Binary 20T used more slots and faults in this
 sample. Keep for the target. Try a concrete-history fast path next.
 N16 plan and evidence remain pinned pending another full review.
+
+### N23 — narrow known concrete lanes
+
+Resolve groups of 16 symbols without predecessor indexing when the bitwise
+OR has no marker. Otherwise use exact per-symbol resolution. This skips
+nothing on faith. data/concrete shows identical constructor counts within
+rounding and lower full Ir/B and Dw/B on all nine cuts. wd8/192 full
+9.102 and 0.855 vs 9.126 and 0.862 at N22. Simulated conditional misses
+rise by 0.00041/B. The fresh pairs show little target fault change,
+CPU from about -1% to +4% across the four. Keep. New scalar comparison
+covers 833 combinations including both sides of the lap and overshoot.
+The moved continuation also passes. Next inspect how much command and
+literal retention can be avoided at a tolerable total cost.

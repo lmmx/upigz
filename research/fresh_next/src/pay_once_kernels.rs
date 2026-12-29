@@ -1068,16 +1068,31 @@ impl Pass1Worker {
     }
 }
 
+/// A literal has no high bit. Test a 16-way OR before indexing
+/// the predecessor. This also works on copied marker runs and on
+/// any prefix with less than a full external window.
 #[inline(never)]
 fn resolve_part(src: &[u16], prev: &[u8; WINDOW], out: &mut [u8]) {
-    assert_eq!(src.len(), out.len());
-    for (dest, &v) in out.iter_mut().zip(src) {
-        *dest = if v & SYM_BASE == 0 {
-            v as u8
-        } else {
-            prev[(v & 0x7fff) as usize]
-        };
+    fn scalar(src: &[u16], prev: &[u8; WINDOW], out: &mut [u8]) {
+        for (dest, &v) in out.iter_mut().zip(src) {
+            *dest = if v & SYM_BASE == 0 {
+                v as u8
+            } else {
+                prev[(v & 0x7fff) as usize]
+            };
+        }
     }
+    assert_eq!(src.len(), out.len());
+    let (lanes, rem) = src.as_chunks::<16>();
+    let (dest, tail) = out.as_chunks_mut::<16>();
+    for (v, d) in lanes.iter().zip(dest) {
+        if v.iter().fold(0u16, |x, y| x | y) & SYM_BASE == 0 {
+            *d = v.map(|x| x as u8);
+        } else {
+            scalar(v, prev, d);
+        }
+    }
+    scalar(rem, prev, tail);
 }
 
 /// Branchless symbolic window composition (`phi` x `prev_win` -> `out_win`).
