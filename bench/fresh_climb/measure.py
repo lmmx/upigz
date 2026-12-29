@@ -62,7 +62,16 @@ def main():
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument(
         "--set",
-        choices=["target", "continuation", "screen", "guard", "validate", "extra", "small"],
+        choices=[
+            "target",
+            "binary",
+            "continuation",
+            "screen",
+            "guard",
+            "validate",
+            "extra",
+            "small",
+        ],
         default="target",
     )
     ap.add_argument(
@@ -74,6 +83,8 @@ def main():
     args = ap.parse_args()
     out = args.out.resolve()
     cells = lab.TARGETS
+    if args.set == "binary":
+        cells = [("binary", t) for t in (4, 10, 20)]
     if args.set == "continuation":
         cells = cells + [("heldout-docs", 4), ("binary", 4)]
     if args.set == "screen":

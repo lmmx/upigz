@@ -90,3 +90,6 @@ accounting is unreliable with short-lived workers.
   2994` for a separate diagnostic if called for. It selects all indicated
   cells from the completed summary and records that summary's SHA-256.
   Never pool this comparison with confirmation.
+- R9b uses `--set binary --prev 9c6d4ec` with R6 as candidate and
+  copy. This reverses their code placement roles relative to R9. All
+  cases use 256 KiB. No new thread-count rule is fitted to these data.
