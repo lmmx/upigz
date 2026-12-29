@@ -357,38 +357,31 @@ fn stretch(
         out.resize(base.checked_add(total).ok_or("output size overflow")?, 0);
     }
 
-    // 4. The windows, in order, then replay and CRC in parallel into disjoint slices
-    let mut windows = Vec::with_capacity(kept.len());
-    for c in &kept {
-        windows.push(carry.pass(&c.phi, &c.tok));
-    }
+    // 4. Claim in order. Each claim advances the history once and owns
+    // its output and CRC slots. No worker holds the lock during replay.
     let mut rest = &mut out[base..];
-    let mut jobs = Vec::with_capacity(kept.len());
-    for (c, w) in kept.iter().zip(&windows) {
-        let (dst, tail) = rest.split_at_mut(c.tok.out_len);
-        jobs.push((&c.tok, w, dst));
-        rest = tail;
-    }
     let mut crcs: Vec<Result<u32, Err>> = vec![Ok(0); kept.len()];
+    let jobs = kept.iter().zip(&mut crcs).map(|(c, crc)| {
+        let (dst, tail) = std::mem::take(&mut rest).split_at_mut(c.tok.out_len);
+        rest = tail;
+        (&c.tok, carry.pass(&c.phi, &c.tok), dst, crc)
+    });
     if threads == 1 || kept.len() == 1 {
-        for ((tok, (window, hist), dst), crc) in jobs.into_iter().zip(&mut crcs) {
-            *crc = replay_u8_fast_bce_direct_crc_stripe(tok, window, *hist, dst);
+        for (tok, (window, hist), dst, crc) in jobs {
+            *crc = replay_u8_fast_bce_direct_crc_stripe(tok, &window, hist, dst);
         }
     } else {
-        let next = AtomicUsize::new(0);
+        let jobs = Mutex::new(jobs);
         let failed = AtomicBool::new(false);
-        let count = jobs.len();
-        let slots: Vec<_> = jobs.into_iter().zip(&mut crcs).map(Mutex::new).collect();
-        crate::on_threads(threads.min(count), || loop {
-            let m = next.fetch_add(1, Ordering::Relaxed);
-            if m >= count || failed.load(Ordering::Relaxed) {
-                break;
-            }
-            let mut slot = slots[m].lock().unwrap();
-            let ((tok, (window, hist), dst), crc) = &mut *slot;
-            **crc = replay_u8_fast_bce_direct_crc_stripe(tok, window, *hist, dst);
-            if crc.is_err() {
-                failed.store(true, Ordering::Relaxed);
+        crate::on_threads(threads.min(kept.len()), || {
+            while !failed.load(Ordering::Relaxed) {
+                let Some((tok, (window, hist), dst, crc)) = jobs.lock().unwrap().next() else {
+                    break;
+                };
+                *crc = replay_u8_fast_bce_direct_crc_stripe(tok, &window, hist, dst);
+                if crc.is_err() {
+                    failed.store(true, Ordering::Relaxed);
+                }
             }
         });
     }
