@@ -2,7 +2,11 @@
 
 **Origin** — ChatGPT Astra chat at 11:55am on Tuesday 29 December 2026 (London, GMT).
 
-**Status** — Proposed investigations. See the [verbatim response archived in mibz2](https://github.com/lmmx/mibz2/blob/2011367f0f8f474a648c4d52bf5608c6fbbf8617/docs/journal/2026-12-29-performance-interfaces/chat.md) and [mibz2 implications](https://github.com/lmmx/mibz2/blob/118c52c7b3b2ff86f50634c891f4c302608194dc/docs/journal/2026-12-29-performance-interfaces/README.md). No new benchmark or proof run accompanies this entry.
+**Follow-up** · [What we learned, for Louis](LOUIS.md) · [Technical results and reproduction](RESULTS.md) · [Decisions and reviews](PLAN.md)
+
+A later chunk replayed exactly while its predecessor was missing 163 inputs. The useful breaks clustered near the beginning of Wikidata. We retained the executable example and deferred decoder changes. The original proposal follows.
+
+**Original status** — Proposed investigations. See the [verbatim response archived in mibz2](https://github.com/lmmx/mibz2/blob/2011367f0f8f474a648c4d52bf5608c6fbbf8617/docs/journal/2026-12-29-performance-interfaces/chat.md) and [mibz2 implications](https://github.com/lmmx/mibz2/blob/118c52c7b3b2ff86f50634c891f4c302608194dc/docs/journal/2026-12-29-performance-interfaces/README.md). No new benchmark or proof run accompanies this entry.
 
 **First question.** Can we compute the history needed to start the next chunk much more cheaply than by propagating a symbol for every decoded byte? Start with a census using the checked decoder. Keep the [frontier's F2 ring timing and F1 re-decode comparison](../../team/research-charter/FRONTIER.md) as the controls.
 
