@@ -1,5 +1,9 @@
 # Single-member decoder study
 
+[Local results and replay](LOCAL.md) · [Frozen protocol](PROTOCOL.md) · [Independent review and owner-only handoff](REVIEW.md)
+
+**No physical run was dispatched.** The local test measured current libraries and tools under matched contracts. In 23 of 24 panels the identical control missed the stability band. The comparison supports no record claim.
+
 ## What the historical numbers answer
 
 [Receipts](history.md) are regenerated from the repository root with
@@ -18,7 +22,7 @@ python3 bench/decoder_study/recover.py | diff - bench/decoder_study/history.md
 
 ## Building the comparison
 
-Use a Linux x86-64-v3 checkout with Python 3.11+, Git, curl, tar/xz, GCC/G++ 12+ with C++20, CMake, NASM 2.16+, make, and the pinned Rust 1.99.1. Run as an ordinary user. From this directory:
+Use a Linux x86-64-v3 checkout with Python 3.11+, Git, curl, tar/xz, GCC/G++ 12+ with C++20, CMake, NASM 2.16+, make, and the pinned Rust 1.99.1. Run as an ordinary user. Run these steps from the study directory.
 
 ```sh
 python3 inputs.py fetch
@@ -43,4 +47,4 @@ python3 study.py local target/local-run
 python3 report.py target/local-run
 ```
 
-The budget calculation needs the evidence commit above. Each collection requires a new directory. Keep the entire directory together. Online collection writes build log, host, commands, raw data, probes, file checksums and the report. Offline replay needs the frozen checkout, Python and the bundle only. It regenerates cells.csv and report.md in place. Checksums detect drift and accidental changes. They do not authenticate a third party's files. Use the published Git objects to identify the exact inputs and implementation.
+The budget calculation needs the evidence commit above. Each collection requires a new directory. Keep the entire directory together. Collection writes build log, host, commands, raw data, probes, file checksums and the report. Offline replay needs the frozen checkout, Python and the bundle only. It regenerates cells.csv and report.md in place. Checksums detect drift and accidental changes. They do not authenticate a third party's files. Use the published Git objects to identify the exact inputs and implementation.

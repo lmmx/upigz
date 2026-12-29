@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Single-member gzip · VM readback</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f5ef;color:#152d31;font:16px/1.45 system-ui,sans-serif;margin:0}
+main{max-width:1160px;margin:auto;padding:36px 24px}
+header{border-top:5px solid #134f52;padding:18px 0 12px}
+small,th,label{letter-spacing:.07em;text-transform:uppercase;font-weight:700;font-size:12px}
+h1{font:normal clamp(32px,5vw,57px)/1.08 Georgia,serif;margin:10px 0;letter-spacing:-.035em}
+p{max-width:90ch;margin:8px 0}
+form{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}
+label{flex:auto}
+select{display:block;margin-top:6px;font:600 15px system-ui;width:100%;padding:10px;border:1px solid #738887;background:white;color:inherit;border-radius:4px}
+#note{font-weight:600;color:#87471c}
+.table{background:white;border-top:2px solid;overflow:auto;margin-top:20px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:12px;border-bottom:1px solid #dce3e0}
+td:first-child,th:first-child{text-align:left}
+th{color:#435d5c;background:#e1ece7}
+td:first-child{font-weight:650}
+td:nth-child(2){width:36%}
+.bar{display:flex;gap:14px;align-items:center}
+.rail{flex:1;min-width:100px;background:#f2f4f1}
+i{display:block;height:14px;background:#546ea0}
+.rust i{background:#14736c}
+.dup i{background:#7d908e}
+b{min-width:56px}
+footer{font-size:14px;margin-top:18px;color:#425c5e}
+code{overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:700}
+@media(max-width:650px){main{padding:16px}td,th{padding:9px 7px}.rail{min-width:60px}form{display:grid;grid-template-columns:1fr 1fr;gap:10px}select{font-size:13px}label{min-width:0}td:first-child,th:first-child{position:sticky;left:0;background:#f6faf6}}
+</style>
+<main>
+<header><small>upigz &nbsp; / &nbsp; shared VM &nbsp; / &nbsp; 29 Dec 2026</small>
+<h1>Single-member gzip decoding</h1>
+<p id="machine"></p>
+<p>One unindexed member per file, CRC-32 and ISIZE checked. Each panel uses one CPU budget and one output contract. These measurements cannot establish an i9 ranking or a record.</p>
+</header>
+<form>
+<label>Input<select id="file"><option>wd-256</option><option>heldout-docs</option><option>binary-32</option></select></label>
+<label>CPU budget<select id="cpu"><option value="4">4 CPUs</option><option value="1">1 CPU</option></select></label>
+<label>Contract<select id="mode">
+<option value="reuse">Warm stream</option><option value="stream">First stream</option>
+<option value="fresh">Fresh output</option><option value="drop">Fresh + release</option>
+<option value="cli">CLI to RAM file</option></select></label>
+<label>Measure<select id="metric"><option value="GB_s">Decoded GB/s</option><option value="compressed_GB_s">Input GB/s</option><option value="mean_ms">Mean ms</option><option value="median_ms">Median ms</option></select></label>
+</form>
+<p id="boundary"></p><p id="note" role="status"></p>
+<div class="table" tabindex="0" aria-label="Decoder measurements">
+<table><thead><tr><th>Decoder</th><th id="head"></th><th>Time ratio [95%]</th><th>CPU ms</th><th>Peak MiB</th><th>Tasks seen</th></tr></thead><tbody></tbody></table>
+</div>
+<footer>
+<p>Each time ratio divides the arm’s time by repaired M3a time. Above 1 favors repaired M3a. Intervals use three paired cycles, each with forward and reverse rounds. All contrasts are descriptive. Bars start at zero and scale to this panel.</p>
+<p>Peak process RSS includes input, startup and verification. It has a launcher floor and excludes separate RAM file storage. Tasks are sampled during validation. Helpers share the CPU budget. Scroll the table to see all columns.</p>
+<details><summary>Decoder versions and input identity</summary>
+<p>W3 M3a, W3 M1 and repaired M3a use 1 MiB chunks here. W5 direct is exploratory. W3 direct has a whole-member buffer. rapidgzip 0.17.0 uses its 4 MiB default or the indicated 512 KiB spacing, ISA-L and igzip 2.32.1, libdeflate 1.27, zlib-ng 2.3.3, zlib 1.4, GNU gzip 1.15 and pigz 2.8.</p>
+<p id="bytes"></p><code id="digest"></code><p id="rev"></p></details>
+</footer>
+</main>
+<script>
+const data=__PAYLOAD__;
+const el=id=>document.getElementById(id);
+const names={repaired:'Repaired M3a',duplicate:'M3a duplicate',w3:'W3 M3a',m1:'W3 M1','rapidgzip-512':'rapidgzip 512 KiB','w5-direct':'W5 direct','w3-direct':'W3 direct',isal:'ISA-L'};
+const desc={
+reuse:'One warm-up, then one timed ordered count. Rust reuses scratch. rapidgzip creates a fresh reader each pass. Output bytes are verified on a separate pass.',
+stream:'First ordered count from resident input, including scratch allocation. Output bytes are verified on a separate pass.',
+fresh:'First call from resident input to a new contiguous buffer, including allocation. Output release is excluded.',
+drop:'First call plus output release. Verification output between them is excluded. No release-inclusive CPU metric was collected.',
+cli:'Process launch through exit, including file input and all stdout written to a fresh Linux memfd. Rust rows use research wrappers.'};
+el('machine').textContent=data.model+' · six observations per arm';
+el('rev').textContent='Collection revision '+data.commit;
+function draw(){
+ const key=el('file').value, pin=data.pins[key], mode=el('mode').value, metric=el('metric').value;
+ const rows=data.rows.filter(r=>r.corpus===key&&r.cpus===el('cpu').value&&(r.fence==='call+release'?'drop':r.mode)===mode);
+ const high=Math.max(...rows.map(r=>+r[metric]));
+ el('boundary').textContent=desc[mode];
+ el('note').textContent=rows[0].aa_ok==='True'?'Duplicate check within ±5%.':'Duplicate interval extends outside ±5%. Treat small gaps with caution.';
+ el('head').textContent=el('metric').selectedOptions[0].textContent;
+ el('bytes').textContent=pin.file+' · '+pin.gz_bytes.toLocaleString('en-US')+' compressed bytes · '+pin.raw_bytes.toLocaleString('en-US')+' decoded bytes';
+ el('digest').textContent='Gzip SHA-256 '+pin.gz_sha256;
+ const body=document.querySelector('tbody');body.replaceChildren();
+ for(const r of rows){
+  const tr=body.insertRow();
+  tr.className=r.arm==='duplicate'?'dup':/^(w[35]|m1|repaired)/.test(r.arm)?'rust':'';
+  tr.insertCell().textContent=names[r.arm]||r.arm;
+  const bar=tr.insertCell();bar.innerHTML='<div class="bar"><div class="rail"><i></i></div><b></b></div>';
+  bar.querySelector('i').style.width=(100*r[metric]/high)+'%';
+  bar.querySelector('b').textContent=(+r[metric]).toFixed(metric.includes('GB')?3:2);
+  tr.insertCell().textContent=r.arm==='repaired'?'Reference':(+r.ratio).toFixed(3)+' ['+(+r.lo).toFixed(3)+', '+(+r.hi).toFixed(3)+']';
+  tr.insertCell().textContent=r.cpu_ms?(+r.cpu_ms).toFixed(2):'—';
+  tr.insertCell().textContent=(+r.max_process_MiB).toFixed(1);
+  tr.insertCell().textContent=r.tasks_seen==='0'?'—':r.tasks_seen;
+ }
+}
+document.querySelector('form').addEventListener('change',draw);draw();
+</script></html>
