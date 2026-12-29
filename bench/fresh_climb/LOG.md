@@ -57,3 +57,27 @@ allocate worker scratch only on first claim. Test whether short replays
 and binary gain from fewer launches. Retain only with a consistent
 advantage or a demonstrable benefit in combination. Test the ordinary
 and failed-spawn paths before any selection.
+
+Price `a796166` vs R1, seed 2902, 15 mirrored pairs per layout,
+1,500 new processes, 50 exact preflights. API / with drop were
+1.029 / 1.030 and 1.011 / 1.010 for docs 10T and 20T, 1.051 / 1.048 for
+binary 20T, 1.014 / 1.008 for wd-64 20T and 0.980 / 0.987 for source
+20T. All five API intervals cross 1. The docs 20T copy itself reads
+1.073 [1.016, 1.133]. Binary was slower in both layouts. There is
+no convincing benefit. **Reject R2** and remove its worker changes.
+
+## R3. Overlap finder and token decoding
+
+Compare directly to R1 to isolate the change. One fresh-only worker wave
+takes search slots in order. Each slot's lookup is cached exactly once,
+with no nested lock. Each worker looks up the right edge first so a ready
+pair of boundaries can begin pass 1 before slower searches finish. Every
+search still runs. Claim the index and stop permission together under a
+short lock to prevent a delayed worker from creating a hole. Only present
+starts scan across gaps to their next successor, and optionally one more
+for R1. Preserve the ordered retry, exact allocation and separate replay.
+Streaming uses the same search intervals in its original two steps.
+
+Predict earlier token work and fewer launches. Reject if the extra storage
+or waits for adjacent lookups outweigh the benefit on the target cells.
+Confirm actual simultaneous search and token spans in a separate trace.
