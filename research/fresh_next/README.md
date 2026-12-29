@@ -83,3 +83,14 @@ a star marks a PO front that differs from its first native measurement.
 Omit those instrumented PO contrasts. The native faults and HWM are from
 separate uninstrumented children. N16 D/J child builds also ran during
 part of the process simulation. No elapsed values from simulation are used.
+
+    python3 -I differential.py /tmp/generated
+
+The N21 supplemental screen uses the N16 release child. It checks 512
+generated streams (1,984 members) against both known plaintext and Python
+gzip, including optional fields, stored, dynamic and fixed Huffman,
+flush transitions, fake embedded members and long header fields. It also
+checks CRC, size and truncation failures. Only an explicit decoder error
+at the CLI's Result unwrap counts as rejection. The pinned compiler,
+Python, zlib, binary and seeds are in data/final and data/differential.
+The project uses the existing strict zlib-compatible dynamic-header limits.

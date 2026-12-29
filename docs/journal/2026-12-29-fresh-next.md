@@ -236,3 +236,14 @@ and imprecise A/A, a release-cost reversal, separate quarter-control loss
 and both outside-load gates. Log in data/review. qualification/REVIEW.md
 records the findings. Author review only. Trusted publication, adapter
 crash drills, independent review and owner approval remain physical gates.
+
+### N21 — generated member differential
+
+data/differential records 1,408 calls on the identical f72fa5b364f6
+release executable. 512 independently generated streams with 1,984
+members and 149,547,036 plaintext bytes match the oracle at 10 and 20T
+plus 128 low-thread checks. All 256 damaged calls returned explicit
+decoder errors (86 CRC, 86 size, 84 input overruns). No byte, length or
+member-count mismatches. Exercise fake members in stored blocks, FHCRC,
+XLEN up to 65,535, Z_BLOCK and flush transitions, long headers and six
+chunk sizes. Keep the inherited strict zlib dynamic-header policy.
