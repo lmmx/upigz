@@ -1,11 +1,68 @@
-# Fresh output successor lab
+# Fresh contiguous output research
 
-Run here with Rust 1.99.1 on Linux x86-64-v3. Set CORP (default /tmp/corp).
-Extract wd-256.json.gz, binary.tar.gz and source.tar.gz from origin/bench-data
-9a76bfde, heldout-docs.tar.gz from origin/research/w5-bench-data e4875289.
-Use python3 ../../bench/qual_corpus.py fetch "$CORP" wd-64 then
-python3 ../../bench/pay_once_corpus.py make "$CORP". Every screen rechecks both
-digests against the #37 plan. The original registration is spent and immutable.
+**Selected for structural work only** — N38
+[`dcee5fd`](https://github.com/lmmx/upigz/commit/dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25).
+[See all 26 local comparisons](data/chosen/report.md).
+The old #37 attempt remains **INVALID (MACHINERY)** and spent. The
+[research protocol](qualification/PROTOCOL.md) is on hold. No script
+here submits an experiment or edits the workstation queue.
+
+## Verify the retained results
+
+Start here in a full Git checkout of the research branch, with Python
+3.12 on Linux. The standard audit needs no corpus, compiler, network
+or workstation. It checks the historical trees and manifest, applies
+all retained patches to their actual bases in temporary directories,
+and recomputes the final tables, pair summaries, census, qualification
+plan and preflight checks. It never executes a measured decoder.
+
+    python3 -I qualification/verify.py
+
+`--deep` also rebuilds the synthetic export, replays file interruption
+snapshots, challenges both witnesses, runs the review tests and repeats
+the prospective simulation with NumPy 2.3.5. The following optional
+checks each take a local directory. Use full checkouts with the indicated
+commits. Nothing is fetched by the audit.
+
+    python3 -I qualification/verify.py --deep \
+        --mibz2 /path/to/mibz2 --evidence /path/to/evidence-checkout \
+        --corpus "$CORP"
+
+The mibz2 pin is `cb1d3f1b`. The original evidence commit is `b506ddfc`.
+Its audit checks the sealed archive by SHA-256 and member names only.
+`--binaries` additionally requires the exact local binaries recorded for
+this checkout, including target/preflight/D and J. File hashes can vary
+with build paths. The numerical work records are tied to their own builds.
+
+## Reproduce the selected local screen
+
+Use Rust 1.99.1, x86-64-v3, 4 KiB pages, Linux, strace, Python 3.12,
+zlib 1.3.2 and Valgrind 3.24. The wrap check needs a 64-bit host with
+at least 12 GiB free. Keep other work off the host for the native phase.
+Choose fresh paths. The following commands assume both data commits are
+available locally.
+
+    export CORP=$(mktemp -d)
+    for file in wd-256.json.gz binary.tar.gz source.tar.gz; do
+        git show "9a76bfdeeed84de68fa05a8dd64de30a084acd74:$file" >"$CORP/$file"
+    done
+    git show e4875289d69f1dace3f9d8d820a028c2993c0756:heldout-docs.tar.gz >"$CORP/heldout-docs.tar.gz"
+    python3 ../../bench/qual_corpus.py fetch "$CORP" wd-64
+    python3 ../../bench/pay_once_corpus.py make "$CORP"
+    scratch=$(mktemp -d)
+    python3 wrap.py "$scratch/wrap.gz"
+    bash measure.sh "$scratch/screen" "$scratch/wrap.gz"
+    bash qualification/build.sh
+    python3 -I qualification/dry.py target/preflight "$CORP" "$scratch/dry"
+
+The [selected records](data/chosen/) use the N38 decoder. N16 is
+[data/final](data/final/) and N26 is [data/successor](data/successor/).
+Those directories belong to earlier builds. Current synthetic fixtures
+are in [data/receipts](data/receipts/) and carry no timing information
+about the i9. The [journal](../../docs/journal/2026-12-29-fresh-next.md)
+identifies each experiment's build and decision.
+
+## Individual tools and earlier experiments
 
     cargo build --locked --release
     python3 screen.py /tmp/base po,control 3
@@ -106,11 +163,11 @@ bits for literal count with all ones reserved for an escape. The estimate
 uses three bytes plus a further four on escape. The last column instead
 assumes saving one byte on each zero-literal command with no overhead.
 
-## Selected N26 source
+## Historical N26 screen
 
 Use a clean checkout of the research branch with the candidate Rust sources
 at a6a0cd47d907f11f2c270b36da2b3a0a7a2c7edb. The historical directory
-`data/final` belongs to N16. The selected build and the following complete
+`data/final` belongs to N16. The N26 build and the following complete
 screen are in `data/successor`. Use an empty output path.
 
     cargo build --locked --release
@@ -126,8 +183,8 @@ screen are in `data/successor`. Use an empty output path.
     python3 selected.py /tmp/selected
 
 Run the large wrap test separately as above. From the retained evidence,
-`python3 selected.py | diff - data/successor/summary.txt` and
-`python3 comparisons.py | diff - data/successor/comparisons.json` verify
+`python3 selected.py data/successor | diff - data/successor/summary.txt` and
+`python3 comparisons.py data/successor | diff - data/successor/comparisons.json` verify
 the structural summary and the individual comparison records. Each profile
 checks every simulated, traced, native and exact invocation against its
 route signature when available. PO profiles whose front or chunk count

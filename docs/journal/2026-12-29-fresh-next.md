@@ -519,3 +519,22 @@ and all four crossed setup or witness substitutions fail. New final
 synthetic result digest 774cfe82759e. Both the upstream recovery and
 the 8,424-marker file drill pass at the new identity. data/dry-n26
 and data/receipts-n26 preserve draft 4. No physical approval or run.
+
+### N41 — end-to-end offline audit
+
+qualification/verify.py rechecks the unmodified registration, all
+nine frozen hashes, the original machinery digest and crate trees,
+source scope, all seven archived patches, ten paired summaries, six
+matched screens, N16/N26 tables, N38 controls, split ranges, preflight
+records and protocol pins. The lanes and seed patches reproduce their
+respective committed sources byte for byte. data/audit/complete.json
+records a passing deep audit with the local eight files, N38 binary
+hashes, sealed archive identity and inventory, checked mibz2 transport,
+synthetic restart drills and all 19 review groups. No collection.
+
+The unchanged repository also passes its own release spectest 50
+with 99 block starts and 56 short histories. See the project build log
+including its ten existing dead-code warnings. The first root build
+needed CMake. A temporary 3.31.6 installation in /tmp supplied it.
+This separate check covers the project decoders. The selected
+research decoder's own evidence remains in data/chosen.
