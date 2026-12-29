@@ -1,0 +1,2768 @@
+{
+  "build": {
+    "build.sh": "47fc98cc86e75e2c45af571fc315ec5e2b39c4c11abfbd548edad1f301a8dae2",
+    "child.lock": "a3d35413f8d07a64a951b7edfb459d42d98627e53866a25004e206aa4fdda7b5",
+    "child.rs": "7582db4a461fe325e6550d97a5fd620d2e32e6d37a4fa546f936f609a84c4a4f",
+    "child.toml": "06704dfa9fbc870a72ce934f9607c497cb5d634b63a0c78767cbaa6dc6bd5e87",
+    "compile.sh": "8de58354c6c5a8d9109be2ce661c91a24f5c22425a8e1a126adace6f70cc1451",
+    "native.cpp": "43d773f9f0edfe4cbd742f92fa14d322058f76a7657f7b3d18f26334c2b173b3",
+    "rapid_isal.py": "f36880da617c99e9f6fe1383d9f110a9dffd0446fe442c115a6b891d29359d58",
+    "sources.lock": "25146c39c849d83a152371a35423826ec0f4943fd12aaad073cbd6315f31832b",
+    "target/bin/gzip": "93203455f3bf8a5c26c2350894b9bf88441b428025a58897d6c275a827aba89d",
+    "target/bin/igzip": "9d3a72ab5457f20a3aeaf3d4c3006448f9179ea971fd577096f4edeed8b4454d",
+    "target/bin/libdeflate-gunzip": "5042dde8e81698124e5d58ae05b7e91570853b7a6e9f29e293167ae6501648b4",
+    "target/bin/libdeflate-gzip": "5042dde8e81698124e5d58ae05b7e91570853b7a6e9f29e293167ae6501648b4",
+    "target/bin/parallel": "08b196a757201f5d68501c82762dc697b5839083e3cad0c4b95ce03d8c37a5b7",
+    "target/bin/pigz": "16306cfcf6eaefffa3eb1d7d63693d2d999a8a19b5f2286c074feabf39817957",
+    "target/bin/rapidgzip": "532f8b7328d9f370606cf9ce88b4a95b51c49f59fd85bd72af2c6b4aad2777ff",
+    "target/bin/serial": "5acdb6a4fd7c10e9df989730f842575106e7c8ff933ba1100fb9e2aaa777249a",
+    "target/bin/upigz-study": "be94328a5414453340b07d05fb603fb0351f67b43a885d73e874a0d21eb32f38"
+  },
+  "commands": [
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "fresh",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "repaired",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "fresh",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w3",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "fresh",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "m1",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "fresh",
+        "1",
+        "4096",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "fresh",
+        "1",
+        "512",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w5-direct",
+        "fresh",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w5-direct",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3-direct",
+        "fresh",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w3-direct",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "serial",
+        "isal",
+        "fresh",
+        "1",
+        "0",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "isal",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib-ng",
+        "fresh",
+        "1",
+        "0",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "zlib-ng",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib",
+        "fresh",
+        "1",
+        "0",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "zlib",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "serial",
+        "libdeflate",
+        "fresh",
+        "1",
+        "0",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "libdeflate",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "stream",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "repaired",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "stream",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w3",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "stream",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "m1",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "stream",
+        "1",
+        "4096",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "stream",
+        "1",
+        "512",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w5-direct",
+        "stream",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w5-direct",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "serial",
+        "isal",
+        "stream",
+        "1",
+        "0",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "isal",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib-ng",
+        "stream",
+        "1",
+        "0",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "zlib-ng",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib",
+        "stream",
+        "1",
+        "0",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "zlib",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "reuse",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "repaired",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "reuse",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w3",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "reuse",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "m1",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "reuse",
+        "1",
+        "4096",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "reuse",
+        "1",
+        "512",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w5-direct",
+        "reuse",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w5-direct",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "serial",
+        "isal",
+        "reuse",
+        "1",
+        "0",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "isal",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib-ng",
+        "reuse",
+        "1",
+        "0",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "zlib-ng",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib",
+        "reuse",
+        "1",
+        "0",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "zlib",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "cli",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "repaired",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "cli",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w3",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "cli",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "m1",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "rapidgzip",
+        "-P",
+        "1",
+        "--verify",
+        "-dc",
+        "wd-256.json.gz"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "rapidgzip",
+        "-P",
+        "1",
+        "--verify",
+        "--chunk-size",
+        "512",
+        "-dc",
+        "wd-256.json.gz"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w5-direct",
+        "cli",
+        "1",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w5-direct",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "igzip",
+        "-dc",
+        "wd-256.json.gz"
+      ],
+      "arm": "igzip",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "libdeflate-gunzip",
+        "-c",
+        "wd-256.json.gz"
+      ],
+      "arm": "libdeflate-gunzip",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "gzip",
+        "-dc",
+        "wd-256.json.gz"
+      ],
+      "arm": "gzip",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "pigz",
+        "-p",
+        "1",
+        "-dc",
+        "wd-256.json.gz"
+      ],
+      "arm": "pigz",
+      "corpus": "wd-256",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "fresh",
+        "4",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "repaired",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "fresh",
+        "4",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w3",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "fresh",
+        "4",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "m1",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "fresh",
+        "4",
+        "4096",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "fresh",
+        "4",
+        "512",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "stream",
+        "4",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "repaired",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "stream",
+        "4",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w3",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "stream",
+        "4",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "m1",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "stream",
+        "4",
+        "4096",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "stream",
+        "4",
+        "512",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "reuse",
+        "4",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "repaired",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "reuse",
+        "4",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w3",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "reuse",
+        "4",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "m1",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "reuse",
+        "4",
+        "4096",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "reuse",
+        "4",
+        "512",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "cli",
+        "4",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "repaired",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "cli",
+        "4",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "w3",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "cli",
+        "4",
+        "1024",
+        "wd-256.json.gz",
+        "268385295"
+      ],
+      "arm": "m1",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "rapidgzip",
+        "-P",
+        "4",
+        "--verify",
+        "-dc",
+        "wd-256.json.gz"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "rapidgzip",
+        "-P",
+        "4",
+        "--verify",
+        "--chunk-size",
+        "512",
+        "-dc",
+        "wd-256.json.gz"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "pigz",
+        "-p",
+        "4",
+        "-dc",
+        "wd-256.json.gz"
+      ],
+      "arm": "pigz",
+      "corpus": "wd-256",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "fresh",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "repaired",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "fresh",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w3",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "fresh",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "m1",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "fresh",
+        "1",
+        "4096",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "fresh",
+        "1",
+        "512",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w5-direct",
+        "fresh",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w5-direct",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3-direct",
+        "fresh",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w3-direct",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "serial",
+        "isal",
+        "fresh",
+        "1",
+        "0",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "isal",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib-ng",
+        "fresh",
+        "1",
+        "0",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "zlib-ng",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib",
+        "fresh",
+        "1",
+        "0",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "zlib",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "serial",
+        "libdeflate",
+        "fresh",
+        "1",
+        "0",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "libdeflate",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "stream",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "repaired",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "stream",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w3",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "stream",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "m1",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "stream",
+        "1",
+        "4096",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "stream",
+        "1",
+        "512",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w5-direct",
+        "stream",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w5-direct",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "serial",
+        "isal",
+        "stream",
+        "1",
+        "0",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "isal",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib-ng",
+        "stream",
+        "1",
+        "0",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "zlib-ng",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib",
+        "stream",
+        "1",
+        "0",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "zlib",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "reuse",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "repaired",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "reuse",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w3",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "reuse",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "m1",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "reuse",
+        "1",
+        "4096",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "reuse",
+        "1",
+        "512",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w5-direct",
+        "reuse",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w5-direct",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "serial",
+        "isal",
+        "reuse",
+        "1",
+        "0",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "isal",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib-ng",
+        "reuse",
+        "1",
+        "0",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "zlib-ng",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib",
+        "reuse",
+        "1",
+        "0",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "zlib",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "cli",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "repaired",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "cli",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w3",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "cli",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "m1",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "rapidgzip",
+        "-P",
+        "1",
+        "--verify",
+        "-dc",
+        "heldout-docs.tar.gz"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "rapidgzip",
+        "-P",
+        "1",
+        "--verify",
+        "--chunk-size",
+        "512",
+        "-dc",
+        "heldout-docs.tar.gz"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w5-direct",
+        "cli",
+        "1",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w5-direct",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "igzip",
+        "-dc",
+        "heldout-docs.tar.gz"
+      ],
+      "arm": "igzip",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "libdeflate-gunzip",
+        "-c",
+        "heldout-docs.tar.gz"
+      ],
+      "arm": "libdeflate-gunzip",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "gzip",
+        "-dc",
+        "heldout-docs.tar.gz"
+      ],
+      "arm": "gzip",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "pigz",
+        "-p",
+        "1",
+        "-dc",
+        "heldout-docs.tar.gz"
+      ],
+      "arm": "pigz",
+      "corpus": "heldout-docs",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "fresh",
+        "4",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "repaired",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "fresh",
+        "4",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w3",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "fresh",
+        "4",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "m1",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "fresh",
+        "4",
+        "4096",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "fresh",
+        "4",
+        "512",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "stream",
+        "4",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "repaired",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "stream",
+        "4",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w3",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "stream",
+        "4",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "m1",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "stream",
+        "4",
+        "4096",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "stream",
+        "4",
+        "512",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "reuse",
+        "4",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "repaired",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "reuse",
+        "4",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w3",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "reuse",
+        "4",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "m1",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "reuse",
+        "4",
+        "4096",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "reuse",
+        "4",
+        "512",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "cli",
+        "4",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "repaired",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "cli",
+        "4",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "w3",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "cli",
+        "4",
+        "1024",
+        "heldout-docs.tar.gz",
+        "33720320"
+      ],
+      "arm": "m1",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "rapidgzip",
+        "-P",
+        "4",
+        "--verify",
+        "-dc",
+        "heldout-docs.tar.gz"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "rapidgzip",
+        "-P",
+        "4",
+        "--verify",
+        "--chunk-size",
+        "512",
+        "-dc",
+        "heldout-docs.tar.gz"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "pigz",
+        "-p",
+        "4",
+        "-dc",
+        "heldout-docs.tar.gz"
+      ],
+      "arm": "pigz",
+      "corpus": "heldout-docs",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "fresh",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "repaired",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "fresh",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w3",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "fresh",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "m1",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "fresh",
+        "1",
+        "4096",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "fresh",
+        "1",
+        "512",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w5-direct",
+        "fresh",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w5-direct",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3-direct",
+        "fresh",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w3-direct",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "serial",
+        "isal",
+        "fresh",
+        "1",
+        "0",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "isal",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib-ng",
+        "fresh",
+        "1",
+        "0",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "zlib-ng",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib",
+        "fresh",
+        "1",
+        "0",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "zlib",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "serial",
+        "libdeflate",
+        "fresh",
+        "1",
+        "0",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "libdeflate",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "stream",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "repaired",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "stream",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w3",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "stream",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "m1",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "stream",
+        "1",
+        "4096",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "stream",
+        "1",
+        "512",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w5-direct",
+        "stream",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w5-direct",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "serial",
+        "isal",
+        "stream",
+        "1",
+        "0",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "isal",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib-ng",
+        "stream",
+        "1",
+        "0",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "zlib-ng",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib",
+        "stream",
+        "1",
+        "0",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "zlib",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "reuse",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "repaired",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "reuse",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w3",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "reuse",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "m1",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "reuse",
+        "1",
+        "4096",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "reuse",
+        "1",
+        "512",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w5-direct",
+        "reuse",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w5-direct",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "serial",
+        "isal",
+        "reuse",
+        "1",
+        "0",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "isal",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib-ng",
+        "reuse",
+        "1",
+        "0",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "zlib-ng",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "serial",
+        "zlib",
+        "reuse",
+        "1",
+        "0",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "zlib",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "cli",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "repaired",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "cli",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w3",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "cli",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "m1",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "rapidgzip",
+        "-P",
+        "1",
+        "--verify",
+        "-dc",
+        "binary-32.tar.gz"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "rapidgzip",
+        "-P",
+        "1",
+        "--verify",
+        "--chunk-size",
+        "512",
+        "-dc",
+        "binary-32.tar.gz"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w5-direct",
+        "cli",
+        "1",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w5-direct",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "igzip",
+        "-dc",
+        "binary-32.tar.gz"
+      ],
+      "arm": "igzip",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "libdeflate-gunzip",
+        "-c",
+        "binary-32.tar.gz"
+      ],
+      "arm": "libdeflate-gunzip",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "gzip",
+        "-dc",
+        "binary-32.tar.gz"
+      ],
+      "arm": "gzip",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "pigz",
+        "-p",
+        "1",
+        "-dc",
+        "binary-32.tar.gz"
+      ],
+      "arm": "pigz",
+      "corpus": "binary-32",
+      "cpus": 1,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "fresh",
+        "4",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "repaired",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "fresh",
+        "4",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w3",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "fresh",
+        "4",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "m1",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "fresh",
+        "4",
+        "4096",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "fresh",
+        "4",
+        "512",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "fresh"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "stream",
+        "4",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "repaired",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "stream",
+        "4",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w3",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "stream",
+        "4",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "m1",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "stream",
+        "4",
+        "4096",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "stream",
+        "4",
+        "512",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "stream"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "reuse",
+        "4",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "repaired",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "reuse",
+        "4",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w3",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "reuse",
+        "4",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "m1",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "reuse",
+        "4",
+        "4096",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "parallel",
+        "rapidgzip",
+        "reuse",
+        "4",
+        "512",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "reuse"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "repaired",
+        "cli",
+        "4",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "repaired",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "w3",
+        "cli",
+        "4",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "w3",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "upigz-study",
+        "m1",
+        "cli",
+        "4",
+        "1024",
+        "binary-32.tar.gz",
+        "33730560"
+      ],
+      "arm": "m1",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "rapidgzip",
+        "-P",
+        "4",
+        "--verify",
+        "-dc",
+        "binary-32.tar.gz"
+      ],
+      "arm": "rapidgzip",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "rapidgzip",
+        "-P",
+        "4",
+        "--verify",
+        "--chunk-size",
+        "512",
+        "-dc",
+        "binary-32.tar.gz"
+      ],
+      "arm": "rapidgzip-512",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "cli"
+    },
+    {
+      "argv": [
+        "pigz",
+        "-p",
+        "4",
+        "-dc",
+        "binary-32.tar.gz"
+      ],
+      "arm": "pigz",
+      "corpus": "binary-32",
+      "cpus": 4,
+      "mode": "cli"
+    }
+  ],
+  "commit": "f3074c1e5d76263daed1881b44e59b620bf832be",
+  "host": {
+    "cpus": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "governor": null,
+    "hypervisor": true,
+    "kernel": "6.18.64",
+    "lscpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  5\nOn-line CPU(s) list:                     0-4\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 9V74 80-Core Processor\nCPU family:                              25\nModel:                                   17\nThread(s) per core:                      1\nCore(s) per socket:                      5\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5192.27\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext cpuid_fault vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx512_bf16 clzero xsaveerptr arat npt nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm arch_capabilities\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               96 KiB (3 instances)\nL1i cache:                               96 KiB (3 instances)\nL2 cache:                                3 MiB (3 instances)\nL3 cache:                                32 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-4\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers\nVulnerability Spectre v2:                Vulnerable; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected",
+    "memory": "17179869184",
+    "model": "AMD EPYC 9V74 80-Core Processor",
+    "profile": "local",
+    "python": "3.12.14",
+    "quota": {
+      ".": "400000 100000"
+    },
+    "thp": "always [madvise] never",
+    "topology": {
+      "0": [
+        0,
+        0
+      ],
+      "1": [
+        0,
+        1
+      ],
+      "2": [
+        0,
+        2
+      ],
+      "3": [
+        0,
+        3
+      ],
+      "4": [
+        0,
+        4
+      ]
+    }
+  },
+  "initial": {},
+  "inputs": {
+    "binary-32": {
+      "commit": "e4875289d69f1dace3f9d8d820a028c2993c0756",
+      "file": "binary-32.tar.gz",
+      "gz_bytes": 14674211,
+      "gz_sha256": "debce28716e9eef04be7e36678bc585895ca7fe488e7b7af207a85dfa09d53b6",
+      "raw_bytes": 33730560,
+      "raw_sha256": "39f344e8196dc3b4faf212f26831b1031c41efbfcabaa470145ab673aaf1f848"
+    },
+    "heldout-docs": {
+      "commit": "e4875289d69f1dace3f9d8d820a028c2993c0756",
+      "file": "heldout-docs.tar.gz",
+      "gz_bytes": 16814485,
+      "gz_sha256": "600d22edac6f4ac7a2a20e8dec12309a111fecb4ffe44b5247ff9758999bef01",
+      "raw_bytes": 33720320,
+      "raw_sha256": "fdd2141a8e840c654c2d788306062c031eb79710233f98d5a742231f8e9941de"
+    },
+    "wd-256": {
+      "commit": "9a76bfdeeed84de68fa05a8dd64de30a084acd74",
+      "file": "wd-256.json.gz",
+      "gz_bytes": 40095641,
+      "gz_sha256": "630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13",
+      "raw_bytes": 268385295,
+      "raw_sha256": "5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868"
+    }
+  },
+  "machinery": {
+    "PROTOCOL.md": "537ca4b1616f574e25c39fe33ee8e354f6e47df482a516a311fa6c19bcce2e52",
+    "adapters.py": "ded34c5b989dd629787aee2d3884f511cf04155aacc3bb4e89d30d73729e4dc7",
+    "budget.py": "288e31f5540728c836d793a3af1eccf2c533d718fd9f2ca8e3ecef213a50002d",
+    "build.sh": "47fc98cc86e75e2c45af571fc315ec5e2b39c4c11abfbd548edad1f301a8dae2",
+    "child.lock": "a3d35413f8d07a64a951b7edfb459d42d98627e53866a25004e206aa4fdda7b5",
+    "child.rs": "7582db4a461fe325e6550d97a5fd620d2e32e6d37a4fa546f936f609a84c4a4f",
+    "child.toml": "06704dfa9fbc870a72ce934f9607c497cb5d634b63a0c78767cbaa6dc6bd5e87",
+    "compile.sh": "8de58354c6c5a8d9109be2ce661c91a24f5c22425a8e1a126adace6f70cc1451",
+    "host.py": "24648fc9467699cbc0fc2d13b111d8f31f39adf6e47bb37bbc75903d9597aa58",
+    "inputs.json": "2f692e60f975775895817edd0c9280cd55d588864bf58f24ad82a6c1fd5313cb",
+    "inputs.py": "ff7c8c7ab33c92dd184d29f4bd1c719eea3b91d897706c0d77fbb3f51cafddd1",
+    "native.cpp": "43d773f9f0edfe4cbd742f92fa14d322058f76a7657f7b3d18f26334c2b173b3",
+    "plan.py": "46a46aafa6a57923fb3efac3ffc514df343aa0868731ced5868556f3903c2fd5",
+    "rapid_isal.py": "f36880da617c99e9f6fe1383d9f110a9dffd0446fe442c115a6b891d29359d58",
+    "recover.py": "1e68be2b7fea79f62939997852ae03738d3baed120544035d5278d42051b11d5",
+    "report.py": "c0b27ebf8e729adc8eb375933749b06ee6e7894fecf6f8fdff0322de2cc524ab",
+    "sources.lock": "25146c39c849d83a152371a35423826ec0f4943fd12aaad073cbd6315f31832b",
+    "study.py": "f7b28a775aebdf784c6c3a26e5104b875c459b83327daca6d65cd3333280b02f",
+    "test_study.py": "7c181746831c34e640dda4d27c09586b42f725587c1a78a0167fe2c83ec358a9"
+  },
+  "start": "2026-12-29T10:34:52.148160+00:00"
+}
