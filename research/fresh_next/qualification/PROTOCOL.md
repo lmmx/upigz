@@ -1,4 +1,4 @@
-# Fresh-next comparative development, draft 2
+# Fresh-next comparative development, draft 3
 
 **HOLD. Offline design and dry checks only.** No authority to run, queue,
 tag or adopt. The original #37 registration is spent and INVALID (machinery).
@@ -32,7 +32,7 @@ timed processes and 156 warmups per batch, 46,656 timed processes overall.
 Each batch has a 900 s ceiling, total 14,400 s active including preparation
 and archival and 1,800 s cumulative quiet wait inside that budget. Charge
 start-up to batch zero. Exclude time yielded to other work. If the budget
-cannot cover another unit stop and preserve partial evidence.
+cannot reserve the next 900 seconds stop and preserve partial evidence.
 
 ## Gates
 
@@ -53,10 +53,13 @@ A bad gate stops the attempt. Never replace or filter a process.
 ## Restart contract
 
 Start spends the attempt. One trusted append-only started receipt binds the
-dispatch pin, candidate and baseline roles, canonical registration digest,
-preflight and regime. Use progress.py under the machine lock to durably
-publish an opening marker before work and numbered progress records after
-each six-arm round. Record the last completed and next expected process,
+dispatch pin, candidate and baseline roles and canonical registration
+digest **before preflight**. Opening batch zero shares its UTC start.
+No missing or failed setup can start another attempt. Each bundle binds
+the checked preflight and regime along with that start. Use progress.py
+under the machine lock to durably publish an opening marker before work
+and numbered, hash-linked progress records after each six-arm round,
+including each warmup panel. Each sealed unit has 351 markers. Record the last completed and next expected process,
 attempt, index, phase, elapsed seconds and previous receipt digest. The
 live cursor is diagnostic. Never restart from an in-batch cursor.
 
@@ -74,6 +77,33 @@ does not grant a new attempt. Suspension, stall and supersession follow the
 upstream lifecycle. Only final evidence with every verified batch and role
 can enter analysis. Do not publish intermediate ratios or inspect them to
 decide continuation.
+
+A witness is the SHA-256 over canonical JSON of the latest event map
+and open progress trace (explicit null on a clean boundary). Advance it
+under the same exclusive lock as the journal, with a durable opening
+before setup or work, and close it only after verified archival. Witness
+and log must both come from the current trusted store. A stale log, an
+unavailable store or a crash between writes requires reconciliation
+before proceeding. The archive cannot vouch for its own freshness. The
+offline verifier requires this input but does not provide storage,
+authentication or the machine lock. A stalled status is a scheduling
+observation. The next eligible batch on it is no authorization to run.
+The exploratory lane never satisfies adoption evidence.
+
+For a separate-process test only, replay the synthetic export. The witness
+in the same directory is solely a test vector. No such adjacent digest
+is trusted for workstation use.
+
+    python3 -I qualification/readback.py data/receipts/archive.json.gz \
+        --now 2026-01-01T04:00:00Z --trusted e66f4637e25b1037353c853b12141596651ddabfe0db6ac416c5929a3a217389
+
+This export contains the same typed records as the 24 archived units.
+Verify the outer tarball and transport digest separately in a real adapter.
+Every receipt hashes its JSON payload in sorted compact form, including
+the marker trace, machine before and after, child copies and upstream
+completeness record. Reject duplicate JSON keys and nonfinite fields.
+The 20 and initial 24 batch examples in data/synthetic* are historical
+drafts. The current replay example is data/receipts.
 
 ## Final analysis
 

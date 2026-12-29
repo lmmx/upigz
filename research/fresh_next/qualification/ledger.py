@@ -1,5 +1,6 @@
 """Offline replay of trusted append-only workstation receipts. No execution."""
 
+from progress import verify_trace
 from collections import defaultdict
 import re
 from statistics import fmean
@@ -22,9 +23,35 @@ def pin(x, n=64):
     return isinstance(x, str) and re.fullmatch("[a-f0-9]{" + str(n) + "}", x)
 
 
-def start(plan, stamp, head, env, preflight):
+def start(plan, stamp, head):
     require(digest(plan) == digest(make()), "unfrozen plan")
     require(pin(head, 40) and life.ts(stamp), "start identity")
+    reg = life.registration_digest(plan)
+    attempt = plan["recipe"] + "/" + life.ts(stamp).strftime("%Y%m%dT%H%M%SZ") + "-" + head[:12]
+    return dict(
+        cooperative=True,
+        started_at=stamp,
+        attempt=attempt,
+        pin=head,
+        registration=reg,
+        experiment=life.experiment_id(plan["recipe"], head, reg),
+        recipe=plan["recipe"],
+        lane="exploratory",
+        **{
+            k: plan[k]
+            for k in (
+                "investigation",
+                "purpose",
+                "roles",
+                "batches",
+                "batch_seconds",
+                "budget_seconds",
+            )
+        },
+    )
+
+
+def check_setup(plan, st, env, preflight):
     require(env["machine"] == "i9-10900K" and env["cpus"] == list(range(20)), "wrong CPU")
     old.verify_machine(env)
     for k in (
@@ -54,36 +81,14 @@ def start(plan, stamp, head, env, preflight):
         and 20 * layout["J"] <= layout["D"],
         "layouts",
     )
-    reg = life.registration_digest(plan)
-    attempt = plan["recipe"] + "/" + life.ts(stamp).strftime("%Y%m%dT%H%M%SZ") + "-" + head[:12]
     rows = [(p, a) for p in plan["panels"] for a in ARMS]
     for (p, a), r in zip(rows, preflight, strict=True):
         require((r["panel"], r["arm"]) == (p["id"], a), "exactness order")
         check_row(plan, p, a, r, True)
-    return dict(
-        cooperative=True,
-        started_at=stamp,
-        attempt=attempt,
-        pin=head,
-        registration=reg,
-        experiment=life.experiment_id(plan["recipe"], head, reg),
-        identity=digest(env),
-        exactness=digest(preflight),
-        **{
-            k: plan[k]
-            for k in (
-                "investigation",
-                "purpose",
-                "roles",
-                "batches",
-                "batch_seconds",
-                "budget_seconds",
-            )
-        },
-    )
+    return dict(started=digest(st), identity=digest(env), exactness=digest(preflight))
 
 
-def verify_batch(plan, st, i, b):
+def verify_batch(plan, st, setup, i, b):
     require(
         type(b["index"]) is int
         and b["index"] == i
@@ -91,7 +96,19 @@ def verify_batch(plan, st, i, b):
         and b["registration"] == st["registration"],
         "batch identity",
     )
-    require(digest(b["machine"]) == st["identity"], "regime drift")
+    require(
+        digest(b["machine"]) == setup["identity"]
+        and digest(b["machine_after"]) == setup["identity"],
+        "regime drift",
+    )
+    builds = b["machine"]["executables"]
+    require(b["copies"] == {a: builds[a[-1]] for a in ARMS}, "executable drift")
+    require(b["setup"] == digest(setup), "setup drift")
+    require(
+        digest(b["completeness"])
+        == digest(life.completeness_record(st["attempt"], st["registration"], i, plan["batches"])),
+        "completeness drift",
+    )
     begin, end = map(life.ts, [b["active_started_at"], b["active_ended_at"]])
     require(begin and end and begin >= life.ts(st["started_at"]) and end > begin, "time")
     elapsed = (end - begin).total_seconds()
@@ -105,7 +122,10 @@ def verify_batch(plan, st, i, b):
         and b["quiet"] is True,
         "quiet gate",
     )
-    require(b["throttle_delta"] == 0 and b["overran"] is False, "throttle or overrun")
+    require(
+        type(b["throttle_delta"]) is int and b["throttle_delta"] == 0 and b["overran"] is False,
+        "throttle or overrun",
+    )
     require(type(b["outside"]) in (int, float) and 0 <= b["outside"] <= 20, "outside load")
     people = {p["id"]: p for p in plan["panels"]}
     # Warming is separate and exactly one row per cell and arm.
@@ -128,11 +148,13 @@ def verify_batch(plan, st, i, b):
     return grouped
 
 
-def receipt(plan, st, prior, b, archive_commit):
+def checked_receipt(plan, st, setup, prior, b, archive_commit):
     i = len(prior)
-    verify_batch(plan, st, i, b)
+    grouped = verify_batch(plan, st, setup, i, b)
     require(pin(archive_commit, 40), "archive commit")
+    require(archive_commit not in {r["evidence_commit"] for r in prior}, "duplicate archive commit")
     prev = prior[-1] if prior else st
+    verify_trace(plan, st, i, prev, b["progress"], life.ts(b["active_ended_at"]), bundle=b)
     require(
         life.ts(b["active_started_at"]) >= life.ts(prev.get("active_ended_at", st["started_at"])),
         "overlap",
@@ -142,7 +164,7 @@ def receipt(plan, st, prior, b, archive_commit):
     require(total <= plan["budget_seconds"] and wait <= plan["wait_seconds"], "budget")
     mark = life.completeness_record(st["attempt"], st["registration"], i, plan["batches"])
     run = life.batch_id(st["attempt"], i)
-    return dict(
+    rec = dict(
         index=i,
         run=run,
         registration=st["registration"],
@@ -163,8 +185,11 @@ def receipt(plan, st, prior, b, archive_commit):
         completed_processes=prev.get("completed_processes", 0) + len(b["samples"]),
         completed_batches=i + 1,
         planned_batches=plan["batches"],
-        next_batch=None if life.bundle_is_final(mark) else i + 1,
+        next_batch=None
+        if life.bundle_is_final(mark) or plan["budget_seconds"] - total < plan["batch_seconds"]
+        else i + 1,
     )
+    return rec, grouped
 
 
 def final_record(st, receipts):
@@ -182,13 +207,42 @@ def final_record(st, receipts):
     )
 
 
-def replay(plan, env, preflight, events, bundles, now, *, inflight=None):
+def witness(events, inflight):
+    """For the trusted writer. The reader must obtain the latest value independently."""
+    return digest({"events": events, "inflight": inflight})
+
+
+def replay(plan, env, preflight, events, bundles, now, *, trusted, inflight):
+    require(
+        pin(trusted) and trusted == witness(events, inflight), "stale or incomplete receipt log"
+    )
+    require(
+        all(life.EVENT.fullmatch(k) and type(v) is dict and v for k, v in events.items()),
+        "malformed event",
+    )
+    require("started" in events, "no started receipt")
     st = events["started"]
     require(
-        digest(st) == digest(start(plan, st["started_at"], st["pin"], env, preflight)),
+        digest(st) == digest(start(plan, st["started_at"], st["pin"])),
         "start mismatch",
     )
-    require(all(life.EVENT.fullmatch(k) for k in events), "unknown event")
+    require(life.ts(st["started_at"]) <= now, "future start")
+    if "suspended" in events:
+        suspend = events["suspended"]
+        require(
+            "evidence" not in events
+            and "ended" not in events
+            and suspend.get("reason") in life.SUSPEND_REASONS
+            and suspend.get("attempt") == st["attempt"],
+            "bad suspension",
+        )
+    if "ended" in events:
+        require(
+            events["ended"].get("attempt") == st["attempt"]
+            and type(events["ended"].get("exit")) is int,
+            "bad end",
+        )
+    setup = check_setup(plan, st, env, preflight)
     status = life.interpret(events, now, st["attempt"])
     require(
         status["state"] != "malformed" and len(bundles) == status["batches_done"],
@@ -198,21 +252,26 @@ def replay(plan, env, preflight, events, bundles, now, *, inflight=None):
     grid = defaultdict(list)
     for i, b in enumerate(bundles):
         got = events[f"batch-{i:04}"]
-        want = receipt(plan, st, prior, b, got["evidence_commit"])
+        want, grouped = checked_receipt(plan, st, setup, prior, b, got["evidence_commit"])
+        require(life.ts(want["active_ended_at"]) <= now, "future batch")
         require(digest(got) == digest(want), "receipt drift")
         prior.append(got)
-        for k, rows in verify_batch(plan, st, i, b).items():
+        for k, rows in grouped.items():
             grid[k].append(
                 dict(samples=rows, machine=env, index=i, effort_seconds=b["effort_seconds"])
             )
     if inflight is not None:
         require("evidence" not in events, "inflight conflict")
+        cursor = verify_trace(plan, st, len(prior), prior[-1] if prior else st, inflight, now)
+        status["unsealed"] = cursor
         status["state"] = "recovery-required"
         status["detail"] = "unsealed progress, no replay or retry"
+    if prior and status["state"] in ("yielded", "stalled") and prior[-1]["next_batch"] is None:
+        status.update(state="recovery-required", detail="less than one batch budget remains")
     status.update(
         completed_processes=prior[-1]["completed_processes"] if prior else 0,
         remaining_seconds=prior[-1]["remaining_seconds"] if prior else plan["budget_seconds"],
-        next_batch=len(prior) if status["state"] == "yielded" else None,
+        next_batch=len(prior) if status["state"] in ("yielded", "stalled") else None,
     )
     if status["state"] != "complete":
         return status, None

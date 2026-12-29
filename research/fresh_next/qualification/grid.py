@@ -116,11 +116,21 @@ def check_row(plan, p, arm, r, exact=False):
     want = p["ctrl"] if arm.startswith("ctrl") else p["cand"]
     name, t, cb = want.split(":")
     require(
-        r["decoder"] == name
+        type(r["threads_actual"]) is int
+        and type(r["chunk_requested"]) is int
+        and r["decoder"] == name
         and r["threads_actual"] == int(t)
         and r["chunk_requested"] == int(cb) * 1024,
         "wrong descriptor",
     )
+    require(
+        all(
+            type(r[k]) is list and len(r[k]) == 1 for k in ("api_ms", "cpu_ms", "minflt", "nivcsw")
+        ),
+        "missing process counters",
+    )
+    require(type(r["nivcsw"][0]) is int and r["nivcsw"][0] >= 0, "context switches")
+    require(positive(r["read_ms"]) and r["err"] == "", "read/child status")
     old.verify_process(p, r, c)
     require(
         type(r["out_bytes"]) is int
@@ -142,6 +152,7 @@ def check_row(plan, p, arm, r, exact=False):
     if exact:
         require(r["sha256"] == c["raw_sha256"], "SHA-256")
     if name in ("next", "pay_once_fresh"):
+        require(type(r["fp_recoveries"]) is int and r["fp_recoveries"] >= 0, "recoveries")
         want_eff = p["eff"] if name == "next" else old.EFFECTIVE[p["corpus"]][p["threads"]]
         require(type(r["eff_cb"]) is int and r["eff_cb"] == want_eff, "effective chunk")
         # Delegate all remaining telemetry checks to the unchanged adapter.
@@ -154,4 +165,16 @@ def check_row(plan, p, arm, r, exact=False):
         for field in ["wall", "cpu", "mhz_before", "mhz_after", "package_c"]:
             require(positive(r[field]), field)
         require(min(r["mhz_before"], r["mhz_after"]) >= 4000 and r["package_c"] < 95, "environment")
-        require(r["prespin_ms"] == plan["prespin_ms"], "missing pre-spin")
+        require(
+            type(r["prespin_ms"]) is int and r["prespin_ms"] == plan["prespin_ms"],
+            "missing pre-spin",
+        )
+        require(
+            1000 * r["wall"] >= r["api_ms"][0] + r["drop_ms"] + r["read_ms"],
+            "child shorter than clocks",
+        )
+        require(
+            1000 * r["cpu"] + 1 >= r["cpu_ms"][0] + r["drop_cpu_ms"],
+            "child CPU shorter than clocks",
+        )
+        require("sha256" not in r, "timed SHA-256")

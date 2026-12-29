@@ -212,3 +212,16 @@ within-batch shared variance. data/design-sweep.json compares even counts
 91.1% at 2% shared variance. Retain the retired 20-unit fixture and replace
 only the new research plan. The exactness grid is unchanged. New synthetic
 final has 46,656 timed positions and requires 24 receipts.
+
+### N19 — make restart evidence explicit
+
+The earlier draft could mistake a stale receipt prefix for the latest
+clean yield. Require an independently witnessed current log and the
+explicit open trace, with no implicit clean default. Move start ahead
+of exactness. Bind machine snapshots, equal-copy hashes, setup, global
+order, 351 append-only progress markers per unit and the upstream
+completeness record. Require a full 900 s reservation for a new unit.
+data/receipts has the entire artificial export including 8,424 markers,
+a separate interrupted trace after call 215 of batch one (zero-based),
+and an external input example. A separate readback process reproduced
+the exact final result digest a7e160bd04ce. No real attempt or adapter.

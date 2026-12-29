@@ -1,13 +1,13 @@
 """Synthetic protocol fixtures only. No hardware reads or dispatch."""
 
-import json, sys
+import gzip, json, sys
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from grid import HERE, load, life, expected, digest, require
-from ledger import start, receipt, final_record
-from progress import progress, publish
+from ledger import start, check_setup, checked_receipt, final_record, witness
+from progress import Cursor, publish
 from judge import judge
 
 T0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
@@ -15,6 +15,23 @@ T0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
 def stamp(seconds):
     return (T0 + timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def trace(pl, st, i, previous, *, interrupted=None):
+    # Artificial UTC times. One invented second per six processes.
+    offset = 600 * i
+    cursor = Cursor(pl, st, i, previous, stamp(offset))
+    out = [cursor.advance("opened", 0, 0, stamp(offset))]
+    for warm in range(6, len(cursor.warm) + 1, 6):
+        out.append(cursor.advance("warming", warm, 0, stamp(offset + warm // 6)))
+    for done in range(6, len(cursor.jobs) + 1, 6):
+        phase = "awaiting-archive" if done == len(cursor.jobs) else "running"
+        at = stamp(offset + (len(cursor.warm) + done) // 6)
+        if interrupted is not None and done >= interrupted:
+            out.append(cursor.advance("interrupted", len(cursor.warm), interrupted, at))
+            break
+        out.append(cursor.advance(phase, len(cursor.warm), done, at))
+    return out
 
 
 def example():
@@ -53,7 +70,8 @@ def example():
             drop_minflt=0,
         )
         exact.append(row)
-    st = start(pl, stamp(0), "f" * 40, env, exact)
+    st = start(pl, stamp(0), "f" * 40)
+    setup = check_setup(pl, st, env, exact)
     warm = []
     for r in exact:
         s = dict(
@@ -74,6 +92,13 @@ def example():
             registration=st["registration"],
             index=i,
             machine=env,
+            machine_after=env,
+            setup=digest(setup),
+            copies={a: env["executables"][a[-1]] for a in pl["arms"]},
+            completeness=life.completeness_record(
+                st["attempt"], st["registration"], i, pl["batches"]
+            ),
+            progress=trace(pl, st, i, receipts[-1] if i else st),
             active_started_at=stamp(600 * i),
             active_ended_at=stamp(600 * i + 500),
             effort_seconds=500,
@@ -85,7 +110,7 @@ def example():
             warmup=warm,
             samples=samples,
         )
-        rec = receipt(pl, st, receipts, b, digest(["synthetic", i])[:40])
+        rec, _ = checked_receipt(pl, st, setup, receipts, b, digest(["synthetic", i])[:40])
         receipts.append(rec)
         batches.append(b)
         events[f"batch-{i:04}"] = rec
@@ -106,17 +131,33 @@ def main(out):
     st = ev["started"]
     for k, v in ev.items():
         publish(out / (k + ".json"), v)
-    flight = progress(p, st, 1, 216, stamp(665), 65, ev["batch-0000"], "interrupted")
+    flight = trace(p, st, 1, ev["batch-0000"], interrupted=215)
+    # Preserve the whole fixture, including every round marker, in a portable format.
+    payload = dict(machine=m, preflight=e, events=ev, bundles=bs, inflight=None)
+    with (out / "archive.json.gz").open("xb") as f:
+        f.write(
+            gzip.compress(
+                json.dumps(
+                    payload, sort_keys=True, separators=(",", ":"), allow_nan=False
+                ).encode(),
+                mtime=0,
+            )
+        )
+    publish(
+        out / "witness.json",
+        dict(synthetic=True, sha256=witness(ev, None), at=stamp(p["batches"] * 600)),
+    )
     publish(out / "interrupted-example.json", flight)
     summaries = {}
     for n in (0, 1, 10, p["batches"]):
-        interim = judge(p, m, e, prefix(ev, n), bs[:n], now)
+        part = prefix(ev, n)
+        interim = judge(p, m, e, part, bs[:n], now, trusted=witness(part, None), inflight=None)
         require(set(interim) == {"progress"}, "partial comparison")
         summaries[str(n)] = interim["progress"]
-    summaries["interrupted"] = judge(p, m, e, prefix(ev, 1), bs[:1], now, inflight=flight)[
-        "progress"
-    ]
-    final = judge(p, m, e, ev, bs, now)
+    summaries["interrupted"] = judge(
+        p, m, e, prefix(ev, 1), bs[:1], now, trusted=witness(prefix(ev, 1), flight), inflight=flight
+    )["progress"]
+    final = judge(p, m, e, ev, bs, now, trusted=witness(ev, None), inflight=None)
     require(all(v["decision"] == "ADVANCE" for v in final["decisions"].values()), "known answer")
     summaries["complete"] = final["progress"]
     publish(

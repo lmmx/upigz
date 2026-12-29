@@ -2,7 +2,7 @@
 
 import os, json, tempfile
 from pathlib import Path
-from grid import require, life, digest, expected
+from grid import ARMS, require, life, digest, expected
 
 
 def publish(path, record):
@@ -25,28 +25,108 @@ def publish(path, record):
         os.unlink(name)
 
 
-def progress(plan, st, i, done, at, elapsed, previous, phase):
-    jobs = list(expected(plan, i))
-    require(type(done) is int and 0 <= done <= len(jobs), "invalid cursor")
-    require(phase in ("opened", "running", "interrupted", "awaiting-archive"), "progress phase")
-    require(life.ts(at) and type(elapsed) is int and elapsed >= 0, "invalid progress clock")
-    require(st["registration"] == life.registration_digest(plan), "registration drift")
-    if phase == "opened":
-        require(done == 0, "open mid-batch")
-    if phase == "awaiting-archive":
-        require(done == len(jobs), "incomplete batch")
-    return dict(
-        attempt=st["attempt"],
-        registration=st["registration"],
-        batch=i,
-        run=life.batch_id(st["attempt"], i),
-        phase=phase,
-        at=at,
-        elapsed_seconds=elapsed,
-        planned=len(jobs),
-        completed=done,
-        last=jobs[done - 1] if done else None,
-        pending=jobs[done] if done < len(jobs) else None,
-        prior_receipt=digest(previous),
-        resumable=False,
-    )
+class Cursor:
+    """Six-call durability boundaries. Every instance starts from a sealed unit."""
+
+    def __init__(self, plan, st, i, previous, opened):
+        self.jobs = list(expected(plan, i))
+        self.warm = [(p["id"], a) for p in plan["panels"] for a in ARMS]
+        self.step = len(ARMS)
+        self.opened = life.ts(opened)
+        require(st["registration"] == life.registration_digest(plan), "registration drift")
+        require(self.opened and self.opened >= life.ts(st["started_at"]), "bad opening")
+        if i:
+            require(
+                previous["run"] == life.batch_id(st["attempt"], i - 1)
+                and previous["next_batch"] == i
+                and previous["registration"] == st["registration"]
+                and self.opened >= life.ts(previous["active_ended_at"]),
+                "stale predecessor",
+            )
+        else:
+            require(
+                digest(previous) == digest(st) and opened == st["started_at"],
+                "unbilled preparation",
+            )
+        self.identity = dict(
+            attempt=st["attempt"],
+            registration=st["registration"],
+            batch=i,
+            run=life.batch_id(st["attempt"], i),
+            prior_receipt=digest(previous),
+            planned=len(self.jobs),
+            warmups=len(self.warm),
+            resumable=False,
+        )
+        self.last = None
+
+    def advance(self, phase, warm, done, at):
+        """Return the next record to publish, fail closed on skips or rewinds."""
+        stamp = life.ts(at)
+        require(stamp and stamp >= self.opened, "progress time")
+        require(
+            type(warm) is int
+            and 0 <= warm <= len(self.warm)
+            and type(done) is int
+            and 0 <= done <= len(self.jobs),
+            "invalid cursor",
+        )
+        require(not done or warm == len(self.warm), "timed before warmup")
+        pos = warm + done
+        prev = self.last
+        if prev is None:
+            require(phase == "opened" and pos == 0 and stamp == self.opened, "missing opening")
+        else:
+            require(prev["phase"] not in ("interrupted", "awaiting-archive"), "terminal cursor")
+            require(stamp >= life.ts(prev["at"]), "progress rewind")
+            step = pos - prev["warmed"] - prev["completed"]
+            if phase == "interrupted":
+                require(0 <= step <= self.step, "missing round before interruption")
+            else:
+                want = (
+                    "warming"
+                    if not done
+                    else "running"
+                    if done < len(self.jobs)
+                    else "awaiting-archive"
+                )
+                require(phase == want and step == self.step, "missing or duplicate progress")
+        record = dict(
+            **self.identity,
+            phase=phase,
+            at=at,
+            sequence=prev["sequence"] + 1 if prev else 0,
+            previous=digest(prev) if prev else None,
+            elapsed_seconds=int((stamp - self.opened).total_seconds()),
+            warmed=warm,
+            completed=done,
+            last=self.jobs[done - 1] if done else self.warm[warm - 1] if warm else None,
+            pending=self.warm[warm]
+            if warm < len(self.warm)
+            else self.jobs[done]
+            if done < len(self.jobs)
+            else None,
+        )
+        self.last = record
+        return record
+
+
+def verify_trace(plan, st, i, previous, trace, until, *, bundle=None):
+    require(type(trace) is list and trace, "opening missing")
+    cursor = Cursor(plan, st, i, previous, trace[0]["at"])
+    minimum = 0
+    seen = 0
+    if bundle is not None:
+        require(bundle["active_started_at"] == trace[0]["at"], "opening time")
+        rows = bundle["warmup"] + bundle["samples"]
+    for got in trace:
+        want = cursor.advance(got["phase"], got["warmed"], got["completed"], got["at"])
+        require(digest(got) == digest(want) and life.ts(got["at"]) <= until, "progress drift")
+        if bundle is not None:
+            end = got["warmed"] + got["completed"]
+            minimum += sum(r["wall"] + r["prespin_ms"] / 1000 for r in rows[seen:end])
+            require(minimum <= got["elapsed_seconds"] + 1, "progress earlier than work")
+            seen = end
+    if bundle is not None:
+        require(cursor.last["phase"] == "awaiting-archive", "unsealed progress")
+    return cursor.last
