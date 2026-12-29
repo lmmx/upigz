@@ -958,4 +958,156 @@ mod tests {
             .update_and_check(RfExtMode::ExactBitset(usize::MAX), &tok, WINDOW as u32)
             .is_some());
     }
+
+    #[test]
+    fn continue_split_boundaries_probe_and_s1_inline() {
+        use crate::tokens::{advance_window, replay_prefix_bce_crc_stripe, resolve_phi_valid};
+        // Construct a ~900 KiB compressible stream that crosses multiple 192K rewinds and blocks.
+        let mut raw = Vec::with_capacity(900 * 1024);
+        let mut s = 0xCAFE_BABE_1234_5678u64;
+        let pat = b"{\"k\":\"split_continue_test_record_0123456789\"}\n";
+        for i in 0..900 * 1024 {
+            if (i / 1024) % 4 == 0 {
+                raw.push(pat[i % pat.len()]);
+            } else {
+                raw.push(((xorshift(&mut s) % 60) as u8) + 33);
+            }
+        }
+        let defl = miniz_oxide::deflate::compress_to_vec(&raw, 6);
+        let gz = wrap_gzip(&defl, &raw, &GzipOpts::default());
+        let body_end = gz.len() - 8;
+        let mut padded = gz.clone();
+        padded.resize(gz.len() + 64, 0);
+
+        // Reference full decode via BridgePhi
+        let mut dec = TokenDecoder::default();
+        let mut tok_b = TokenStream::default();
+        let mut ring_b = RingLinear::new(RewindSize::R192K);
+        let mut phi_b: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
+        dec.run_start::<true, true, false>(&padded, body_end, 80, u64::MAX, &mut tok_b, &mut ring_b, &mut phi_b)
+            .expect("bridge full");
+        if !tok_b.extinct {
+            tok_b.finalize_cmds();
+        }
+        let win0 = [0x33u8; WINDOW];
+        let mut want_out = vec![0u8; tok_b.prefix_len];
+        let want_crc = replay_prefix_bce_crc_stripe::<true, true>(&tok_b, &win0, WINDOW, &mut want_out).unwrap();
+        let mut want_win = [0u8; WINDOW];
+        if tok_b.extinct {
+            let end = WINDOW + tok_b.tail_len;
+            want_win.copy_from_slice(&tok_b.tail_buf[end - WINDOW..end]);
+            want_out.extend_from_slice(&tok_b.tail_buf[WINDOW..end]);
+        } else {
+            let _ = resolve_phi_valid(&phi_b, &win0, WINDOW, tok_b.out_len, &mut want_win);
+        }
+
+        // Split early (before 384K) and late (after 384K) using bit offsets inside the deflate body
+        let total_bits = (body_end * 8) as u64;
+        for split_frac in [0.15f64, 0.55f64] {
+            let mid_bp = 80 + (((total_bits - 80) as f64) * split_frac) as u64;
+
+            // 1. ProbeBridgeToRf(384K) start + continue
+            let mut tok = TokenStream::default();
+            let mut ring = RingLinear::new(RewindSize::R192K);
+            let mut phi: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
+            let mut slabs = RfSlabs::default();
+            dec.run_start_probe_rf::<false>(
+                &padded, body_end, 80, mid_bp, &mut tok, &mut ring, &mut phi, &mut slabs, 384 * 1024,
+            )
+            .expect("probe start");
+            assert!(tok.probe_active);
+            if !tok.finished {
+                dec.run_continue_probe_rf::<false>(
+                    &padded, body_end, u64::MAX, &mut tok, &mut ring, &mut phi, &mut slabs, 384 * 1024,
+                )
+                .expect("probe continue");
+            }
+            assert!(tok.finished);
+            if !tok.extinct {
+                tok.finalize_cmds();
+            }
+            let mut got_out = vec![0u8; tok.prefix_len];
+            let got_crc = replay_prefix_bce_crc_stripe::<true, true>(&tok, &win0, WINDOW, &mut got_out).unwrap();
+            let mut got_win = [0u8; WINDOW];
+            if tok.extinct {
+                let end = WINDOW + tok.tail_len;
+                got_win.copy_from_slice(&tok.tail_buf[end - WINDOW..end]);
+                got_out.extend_from_slice(&tok.tail_buf[WINDOW..end]);
+            } else if tok.ringfree {
+                let _ = advance_window(&win0, WINDOW, &got_out[..tok.prefix_len], &mut got_win);
+            } else {
+                let _ = resolve_phi_valid(&phi, &win0, WINDOW, tok.out_len, &mut got_win);
+            }
+            assert_eq!(got_out, want_out, "probe output mismatch split={split_frac}");
+            assert_eq!(got_win, want_win, "probe window mismatch split={split_frac}");
+            if !tok.extinct && !tok_b.extinct {
+                assert_eq!(got_crc, want_crc, "probe crc mismatch split={split_frac}");
+            }
+
+            // 2. ScalarCleanInline start + continue
+            let mut tok2 = TokenStream::default();
+            let mut slabs2 = RfSlabs::default();
+            dec.run_start_ringfree_ext::<false>(
+                &padded, body_end, 80, mid_bp, &mut tok2, &mut slabs2, RfExtMode::ScalarCleanInline,
+            )
+            .expect("s1i start");
+            if !tok2.finished {
+                dec.run_continue_ringfree_ext::<false>(
+                    &padded, body_end, u64::MAX, &mut tok2, &mut slabs2, RfExtMode::ScalarCleanInline,
+                )
+                .expect("s1i continue");
+            }
+            assert!(tok2.finished);
+            if !tok2.extinct {
+                tok2.finalize_cmds();
+            }
+            let mut got_out2 = vec![0u8; tok2.prefix_len];
+            let _ = replay_prefix_bce_crc_stripe::<true, true>(&tok2, &win0, WINDOW, &mut got_out2).unwrap();
+            let mut got_win2 = [0u8; WINDOW];
+            if tok2.extinct {
+                let end = WINDOW + tok2.tail_len;
+                got_win2.copy_from_slice(&tok2.tail_buf[end - WINDOW..end]);
+                got_out2.extend_from_slice(&tok2.tail_buf[WINDOW..end]);
+            } else {
+                let _ = advance_window(&win0, WINDOW, &got_out2[..tok2.prefix_len], &mut got_win2);
+            }
+            assert_eq!(got_out2, want_out, "s1i output mismatch split={split_frac}");
+            assert_eq!(got_win2, want_win, "s1i window mismatch split={split_frac}");
+        }
+    }
+
+    #[test]
+    fn truncated_unpadded_sub_dist_returns_err_no_panic() {
+        // Compress data producing diverse distance codes (including >8-bit SUB codes in dynamic blocks).
+        let mut raw = vec![0u8; 64 * 1024];
+        let mut s = 0x1357_9BDF_2468_ACE0u64;
+        for i in 0..raw.len() {
+            raw[i] = if i % 37 == 0 {
+                (xorshift(&mut s) % 256) as u8
+            } else {
+                (b'a' + (xorshift(&mut s) % 26) as u8)
+            };
+        }
+        let defl = miniz_oxide::deflate::compress_to_vec(&raw, 9);
+        let gz = wrap_gzip(&defl, &raw, &GzipOpts::default());
+        let body_end = gz.len() - 8;
+
+        // Sweep unpadded truncations across the body: must return Err (never panic/underflow).
+        for trunc in (11..body_end).step_by(3) {
+            let unpadded = &gz[..trunc];
+            let mut dec = TokenDecoder::default();
+            let mut tok = TokenStream::default();
+            let mut slabs = RfSlabs::default();
+            let res_rf = dec.run_start_ringfree::<false>(
+                unpadded, trunc, 80, u64::MAX, &mut tok, &mut slabs,
+            );
+            assert!(res_rf.is_err(), "ringfree should error on truncated len={trunc}");
+
+            tok.clear();
+            let res_s1i = dec.run_start_ringfree_ext::<false>(
+                unpadded, trunc, 80, u64::MAX, &mut tok, &mut slabs, RfExtMode::ScalarCleanInline,
+            );
+            assert!(res_s1i.is_err(), "s1i should error on truncated len={trunc}");
+        }
+    }
 }

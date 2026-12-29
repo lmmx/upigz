@@ -1085,7 +1085,37 @@ fn worker_loop_body(
             }
             PipeItem::ContinueFront(mut slot, stop_bp) => {
                 let prev_bp = slot.tok.end_bitpos;
-                let r = if slot.tok.ringfree {
+                let r = if slot.tok.probe_active {
+                    if let Some(limit) = cfg.sftok.probe_limit() {
+                        slot.dec.run_continue_probe_rf::<false>(
+                            padded,
+                            body_end,
+                            stop_bp,
+                            &mut slot.tok,
+                            &mut slot.ring,
+                            &mut slot.phi,
+                            &mut slot.rf_slabs,
+                            limit,
+                        )
+                    } else if slot.tok.ringfree {
+                        slot.dec.run_continue_ringfree::<false>(
+                            padded,
+                            body_end,
+                            stop_bp,
+                            &mut slot.tok,
+                            &mut slot.rf_slabs,
+                        )
+                    } else {
+                        slot.dec.run_continue::<true, true, false>(
+                            padded,
+                            body_end,
+                            stop_bp,
+                            &mut slot.tok,
+                            &mut slot.ring,
+                            &mut slot.phi,
+                        )
+                    }
+                } else if slot.tok.ringfree {
                     if cfg.sftok.is_s1_inline() {
                         slot.dec.run_continue_ringfree_ext::<false>(
                             padded,
@@ -1635,7 +1665,37 @@ fn calling_thread_loop<W: Write>(
             }
             PipeItem::ContinueFront(mut slot, stop_bp) => {
                 let prev_bp = slot.tok.end_bitpos;
-                let r = if slot.tok.ringfree {
+                let r = if slot.tok.probe_active {
+                    if let Some(limit) = cfg.sftok.probe_limit() {
+                        slot.dec.run_continue_probe_rf::<false>(
+                            padded,
+                            body_end,
+                            stop_bp,
+                            &mut slot.tok,
+                            &mut slot.ring,
+                            &mut slot.phi,
+                            &mut slot.rf_slabs,
+                            limit,
+                        )
+                    } else if slot.tok.ringfree {
+                        slot.dec.run_continue_ringfree::<false>(
+                            padded,
+                            body_end,
+                            stop_bp,
+                            &mut slot.tok,
+                            &mut slot.rf_slabs,
+                        )
+                    } else {
+                        slot.dec.run_continue::<true, true, false>(
+                            padded,
+                            body_end,
+                            stop_bp,
+                            &mut slot.tok,
+                            &mut slot.ring,
+                            &mut slot.phi,
+                        )
+                    }
+                } else if slot.tok.ringfree {
                     if cfg.sftok.is_s1_inline() {
                         slot.dec.run_continue_ringfree_ext::<false>(
                             padded,

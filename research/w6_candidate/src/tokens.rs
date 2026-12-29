@@ -101,6 +101,8 @@ pub struct TokenStream {
     pub direct_c0: bool,
     /// When `true`, chunk was decoded via ring-free `SF-TOK` (`RingFreeTok`: no `RingLinear`, no `phi`).
     pub ringfree: bool,
+    /// When `true`, chunk started under `ProbeBridgeToRf` and must continue via `run_continue_probe_rf`.
+    pub probe_active: bool,
     /// Reusable buffer:
     /// - `tail_buf[..WINDOW]` holds the 32 KiB concrete window at `prefix_len`
     ///   (unused when `direct_c0 == true` or `extinct_by_stored == true`).
@@ -128,6 +130,7 @@ impl Default for TokenStream {
             extinct_by_stored: false,
             direct_c0: false,
             ringfree: false,
+            probe_active: false,
             tail_buf: Vec::new(),
             tail_len: 0,
             tail_hashed: 0,
@@ -153,6 +156,7 @@ impl TokenStream {
         self.extinct_by_stored = false;
         self.direct_c0 = false;
         self.ringfree = false;
+        self.probe_active = false;
         // Preserve `self.tail_buf` allocation/capacity without zero-refilling!
         self.tail_len = 0;
         self.tail_hashed = 0;
@@ -1888,6 +1892,7 @@ impl TokenDecoder {
     ) -> Result<(), Err> {
         tok.clear();
         tok.ringfree = false;
+        tok.probe_active = true;
         ring.reset();
         slabs.ext_tracker.reset(if USE_S1_AFTER {
             crate::sftok_ext::RfExtMode::ScalarCleanInline
@@ -2768,6 +2773,9 @@ impl TokenDecoder {
                             let c = d & 0x3f;
                             if tmp_b.bc < c {
                                 tmp_b.refill()?;
+                                if tmp_b.bc < c {
+                                    return Err("input overrun");
+                                }
                             }
                             tmp_b.bb >>= c;
                             tmp_b.bc -= c;
@@ -3168,6 +3176,10 @@ impl TokenDecoder {
                             let c = d & 0x3f;
                             if tmp_b.bc < c {
                                 tmp_b.refill()?;
+                                if tmp_b.bc < c {
+                                    flush_all!();
+                                    return Err("input overrun");
+                                }
                             }
                             tmp_b.bb >>= c;
                             tmp_b.bc -= c;
