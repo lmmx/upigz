@@ -1,0 +1,423 @@
+{
+  "prior_count": 31,
+  "prior_tar_unique_hashes": 5303,
+  "prior_cdc_unique_hashes": 52114,
+  "prior": {
+    "cal/cal_wd-2.json.gz": {
+      "raw_bytes": 1958817,
+      "gz_bytes": 276331,
+      "sha256": "8cb820856a873a9ca47ba9e38f06fa40d7906a2137babb4b34dce8ccca376385",
+      "tar_members": 0,
+      "cdc_chunks": 292
+    },
+    "cal/cg_binary-8.tar.gz": {
+      "raw_bytes": 8388608,
+      "gz_bytes": 3500892,
+      "sha256": "3b1f3ca975b9eebb57d900d8a46a4cdf89c9f600ac1234570e6a32108fc6c0f2",
+      "tar_members": 77,
+      "cdc_chunks": 1183
+    },
+    "cal/cg_source-8.tar.gz": {
+      "raw_bytes": 8388608,
+      "gz_bytes": 1333137,
+      "sha256": "9ef29c425ebbeb0fe50944bf1689cb0ca13ab1282ae5a1be4a6e3c12795d359b",
+      "tar_members": 484,
+      "cdc_chunks": 1409
+    },
+    "cal/cg_wd-16.json.gz": {
+      "raw_bytes": 16706190,
+      "gz_bytes": 2399093,
+      "sha256": "418617f20a8e9aa5b9dd42d770a5bcb8a0ddace4fcf7f9c8cf604ea37e8bc46e",
+      "tar_members": 0,
+      "cdc_chunks": 2296
+    },
+    "cal/source-small.tar.gz": {
+      "raw_bytes": 860160,
+      "gz_bytes": 238727,
+      "sha256": "93e65f82222e080ce27a05da72eb1509c7b76ae624063b59f460f8e3f1ebcbd5",
+      "tar_members": 76,
+      "cdc_chunks": 177
+    },
+    "dev/dev_bin_like_l6.gz": {
+      "raw_bytes": 10485760,
+      "gz_bytes": 7488350,
+      "sha256": "ae6f6f624f147b2dabb0462889df3ba0e0366ebaa9b8ce5266b16b9a6763daf7",
+      "tar_members": 0,
+      "cdc_chunks": 1708
+    },
+    "dev/dev_bin_like_l9.gz": {
+      "raw_bytes": 10485760,
+      "gz_bytes": 7482756,
+      "sha256": "9841ad8c7ed3e4770a9a9260b1589566ae57220e02da7ee77d2165c7613acc75",
+      "tar_members": 0,
+      "cdc_chunks": 1689
+    },
+    "dev/dev_dyn_16m.json.gz": {
+      "raw_bytes": 16777216,
+      "gz_bytes": 2522134,
+      "sha256": "00e814a3916a6f885d0e1e10cb74b4002ac65ef14f631fea5592c63d83f0abd3",
+      "tar_members": 0,
+      "cdc_chunks": 1332
+    },
+    "dev/dev_dyn_big_60m.json.gz": {
+      "raw_bytes": 62914699,
+      "gz_bytes": 9561509,
+      "sha256": "df68a253bd3758bc7ceaee757d33f4499770cbac4c8e24abd0cb92943864d823",
+      "tar_members": 0,
+      "cdc_chunks": 5222
+    },
+    "dev/dev_mixed_sd.gz": {
+      "raw_bytes": 9051328,
+      "gz_bytes": 7265433,
+      "sha256": "9c69515947db1e6c985e8457232b702a3456729dac9d4603d05221729c1e4465",
+      "tar_members": 0,
+      "cdc_chunks": 1436
+    },
+    "dev/dev_multimember_8m.gz": {
+      "raw_bytes": 8423424,
+      "gz_bytes": 4566116,
+      "sha256": "abf6d056587b69650e36f4ac56df0993957c6a35b7ab4f5945f4b10ea8e7ad56",
+      "tar_members": 0,
+      "cdc_chunks": 1135
+    },
+    "dev/dev_sparse_long_dist.gz": {
+      "raw_bytes": 8388608,
+      "gz_bytes": 5942444,
+      "sha256": "adb60c0cf6e3cb9079f83401125fe65cee5f0ccf5a7c5f33cc6fa479512801b6",
+      "tar_members": 0,
+      "cdc_chunks": 1236
+    },
+    "dev/dev_stored_6m.gz": {
+      "raw_bytes": 6291456,
+      "gz_bytes": 6291964,
+      "sha256": "e0c3b36f1a5f2fd0611a08fd2faf26da8a881154f6184901a2dde5fa608da1ab",
+      "tar_members": 0,
+      "cdc_chunks": 1187
+    },
+    "v2/val2-bin-elf-10.tar.gz": {
+      "raw_bytes": 52131840,
+      "gz_bytes": 17668079,
+      "sha256": "200790ca6a0f4be7c4a352927dffb8e94c34cceeb3ec75d80be075e30784bb3c",
+      "tar_members": 19,
+      "cdc_chunks": 7029
+    },
+    "v2/val2-dense-l9-10.json.gz": {
+      "raw_bytes": 14680064,
+      "gz_bytes": 2562187,
+      "sha256": "962bcfde947962648de4eaeb6f83f326ffb279779d2b1bccb670be406d27b24a",
+      "tar_members": 0,
+      "cdc_chunks": 1267
+    },
+    "v2/val2-docs-12.tar.gz": {
+      "raw_bytes": 13137920,
+      "gz_bytes": 2317797,
+      "sha256": "66c87cb16eeaf605e5001dceb577a2a0c7bd4c3992b45402f0d84087a1b31831",
+      "tar_members": 977,
+      "cdc_chunks": 2073
+    },
+    "v2/val2-fast-l1-10.tar.gz": {
+      "raw_bytes": 10946560,
+      "gz_bytes": 3506752,
+      "sha256": "f814e245c37d28df9ac7cea508a84658d0a5a78c157e65337a2da0296705449d",
+      "tar_members": 525,
+      "cdc_chunks": 1495
+    },
+    "v2/val2-jsonl-16.json.gz": {
+      "raw_bytes": 16777216,
+      "gz_bytes": 3125483,
+      "sha256": "65049a5ebfde591f7dfee492ac2d6fdd7c64b10bea6d6d198b810d86303ed07c",
+      "tar_members": 0,
+      "cdc_chunks": 1396
+    },
+    "v2/val2-large-48m.json.gz": {
+      "raw_bytes": 50331648,
+      "gz_bytes": 9405111,
+      "sha256": "c61d68ec259795a653e519119ae78cde41e32c23738d19ed3985e671b3a2549d",
+      "tar_members": 0,
+      "cdc_chunks": 4388
+    },
+    "v2/val2-mixed-stored-dyn-6.gz": {
+      "raw_bytes": 6291456,
+      "gz_bytes": 3732084,
+      "sha256": "1ce92ffdd7918a3e3a1b9559b7a50ab167f2614929566733948ec50912375e38",
+      "tar_members": 0,
+      "cdc_chunks": 853
+    },
+    "v2/val2-multimember-large.gz": {
+      "raw_bytes": 8388626,
+      "gz_bytes": 2482246,
+      "sha256": "326ef08ba960b9133082f901f0d7868df7b44a26bd2a6a6c4eb4f6d66938d287",
+      "tar_members": 0,
+      "cdc_chunks": 839
+    },
+    "v2/val2-pylib-10.tar.gz": {
+      "raw_bytes": 10967040,
+      "gz_bytes": 1891534,
+      "sha256": "ab4de1f899a8cd594fbf405e8781d604216d31dea49d84b466066d8de338acf4",
+      "tar_members": 616,
+      "cdc_chunks": 1886
+    },
+    "v2/val2-short-bypass-1500k.tar.gz": {
+      "raw_bytes": 5115904,
+      "gz_bytes": 1710817,
+      "sha256": "5b70f38847300a97126c49d9c7c3de09776a0902a452cbfabbf73cc9e0c5e182",
+      "tar_members": 0,
+      "cdc_chunks": 537
+    },
+    "v2/val2-stored-6.gz": {
+      "raw_bytes": 6291456,
+      "gz_bytes": 6291959,
+      "sha256": "3fa13399e43fdae5be1e34debe3020d009bc2cec80a7b5314672e40259515dc7",
+      "tar_members": 0,
+      "cdc_chunks": 1185
+    },
+    "v2/val2-sub32k-16k.json.gz": {
+      "raw_bytes": 16384,
+      "gz_bytes": 3347,
+      "sha256": "e9624e16e45794ad15679cf18de94a162a3594cddf2e43659ee8f3566c8da244",
+      "tar_members": 0,
+      "cdc_chunks": 1
+    },
+    "v2/val2-tiny-48k.json.gz": {
+      "raw_bytes": 49152,
+      "gz_bytes": 9549,
+      "sha256": "7842852f88dd6d27726e7a4ddf71fa7a184d316fbe81ca5bab7948fa270d08b7",
+      "tar_members": 0,
+      "cdc_chunks": 3
+    },
+    "val1/heldout-docs.tar.gz": {
+      "raw_bytes": 33720320,
+      "gz_bytes": 16814485,
+      "sha256": "fdd2141a8e840c654c2d788306062c031eb79710233f98d5a742231f8e9941de",
+      "tar_members": 2926,
+      "cdc_chunks": 5852
+    },
+    "val1/heldout-elf-l9.tar.gz": {
+      "raw_bytes": 25538560,
+      "gz_bytes": 8625627,
+      "sha256": "05ee8d520b8ab63549ccadd0761d7f4b80c97946d01f9ea817b952a3e763cc59",
+      "tar_members": 489,
+      "cdc_chunks": 3235
+    },
+    "val1/w3_binary.tar.gz": {
+      "raw_bytes": 17428480,
+      "gz_bytes": 4914340,
+      "sha256": "bc871f1b1a706afef7932f4e97ef520631e9f2577ee3b9d0d096c3ecb76ab9e6",
+      "tar_members": 9,
+      "cdc_chunks": 2195
+    },
+    "val1/w3_source.tar.gz": {
+      "raw_bytes": 1423360,
+      "gz_bytes": 387871,
+      "sha256": "273ac5eac0e890d60e5ad74cfe6c2ddf3dbeff8cd9efe31619e1e96745b9a13d",
+      "tar_members": 222,
+      "cdc_chunks": 272
+    },
+    "disjoint1/disjoint-py312-10.tar.gz": {
+      "raw_bytes": 10557440,
+      "gz_bytes": 2336339,
+      "sha256": "38d32d2f743480e7cd0da280d06ec82f90419423cf4856ea31ff790785f342e5",
+      "tar_members": 511,
+      "cdc_chunks": 1802
+    }
+  },
+  "disjoint_v2": {
+    "dv2-vim-10": {
+      "path": "/home/antigravity/upigz-disjoint-v2/dv2-vim-10.tar.gz",
+      "gz_bytes": 2949913,
+      "raw_bytes": 11264000,
+      "sha256": "f1fbff4106179a068ce3c4427696abcdbe439861b3bc6624d6edbed394be7319",
+      "exact_match": null,
+      "is_tar": true,
+      "tar_members": 350,
+      "tar_overlap_members": 0,
+      "tar_overlap_bytes": 0,
+      "tar_overlap_pct": 0.0,
+      "cdc_chunks": 2560,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "status": "CLEAN"
+    },
+    "dv2-man-10": {
+      "path": "/home/antigravity/upigz-disjoint-v2/dv2-man-10.tar.gz",
+      "gz_bytes": 2842994,
+      "raw_bytes": 11274240,
+      "sha256": "18dfa3408dad95282b91506738174188cbcb03b870d39930d2f6619e9c596936",
+      "exact_match": null,
+      "is_tar": true,
+      "tar_members": 1021,
+      "tar_overlap_members": 0,
+      "tar_overlap_bytes": 0,
+      "tar_overlap_pct": 0.0,
+      "cdc_chunks": 1943,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "status": "CLEAN"
+    },
+    "dv2-perl-10": {
+      "path": "/home/antigravity/upigz-disjoint-v2/dv2-perl-10.tar.gz",
+      "gz_bytes": 2757345,
+      "raw_bytes": 11100160,
+      "sha256": "e23499b9fbd08df55f2af9eb6aefb1b04174908d204f3176676ff3d500f7235f",
+      "exact_match": null,
+      "is_tar": true,
+      "tar_members": 573,
+      "tar_overlap_members": 0,
+      "tar_overlap_bytes": 0,
+      "tar_overlap_pct": 0.0,
+      "cdc_chunks": 1930,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "status": "CLEAN"
+    },
+    "dv2-cmake-10": {
+      "path": "/home/antigravity/upigz-disjoint-v2/dv2-cmake-10.tar.gz",
+      "gz_bytes": 1637019,
+      "raw_bytes": 9400320,
+      "sha256": "727cac8a06e5d6db85cf8adb2ab57d81adbedadbf33527e1ab288de9fd1e6e58",
+      "exact_match": null,
+      "is_tar": true,
+      "tar_members": 3034,
+      "tar_overlap_members": 0,
+      "tar_overlap_bytes": 0,
+      "tar_overlap_pct": 0.0,
+      "cdc_chunks": 1282,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "status": "CLEAN"
+    },
+    "dv2-nmap-10": {
+      "path": "/home/antigravity/upigz-disjoint-v2/dv2-nmap-10.tar.gz",
+      "gz_bytes": 2720915,
+      "raw_bytes": 12124160,
+      "sha256": "56968adf84bc395dcf3c0a2842493d738986ae81420068a42791bea4fde4d356",
+      "exact_match": null,
+      "is_tar": true,
+      "tar_members": 32,
+      "tar_overlap_members": 0,
+      "tar_overlap_bytes": 0,
+      "tar_overlap_pct": 0.0,
+      "cdc_chunks": 4453,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "status": "CLEAN"
+    },
+    "dv2-llvm-elf-16": {
+      "path": "/home/antigravity/upigz-disjoint-v2/dv2-llvm-elf-16.tar.gz",
+      "gz_bytes": 10460917,
+      "raw_bytes": 33249280,
+      "sha256": "23eb9c04c413eeab6a4ffb919b073ec77666da98475cdc78e70c104457cbb1d4",
+      "exact_match": null,
+      "is_tar": true,
+      "tar_members": 3,
+      "tar_overlap_members": 0,
+      "tar_overlap_bytes": 0,
+      "tar_overlap_pct": 0.0,
+      "cdc_chunks": 3956,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "status": "CLEAN"
+    },
+    "dv2-llvm-elf-l9-12": {
+      "path": "/home/antigravity/upigz-disjoint-v2/dv2-llvm-elf-l9-12.tar.gz",
+      "gz_bytes": 8832635,
+      "raw_bytes": 32788480,
+      "sha256": "9ec435a789a214c6422bbed1f099f357fb399c7db1e6a1234638e31bcc385a8b",
+      "exact_match": null,
+      "is_tar": true,
+      "tar_members": 22,
+      "tar_overlap_members": 0,
+      "tar_overlap_bytes": 0,
+      "tar_overlap_pct": 0.0,
+      "cdc_chunks": 3751,
+      "cdc_overlap_bytes": 1363257,
+      "cdc_overlap_pct": 4.157731617934104,
+      "status": "EXCLUDED_OVERLAP"
+    },
+    "dv2-fonts-12": {
+      "path": "/home/antigravity/upigz-disjoint-v2/dv2-fonts-12.tar.gz",
+      "gz_bytes": 8847536,
+      "raw_bytes": 12779520,
+      "sha256": "3e7c1b63b50b200c25817a2b49ab291efa877aa85eafd117aedb89e8324b540d",
+      "exact_match": null,
+      "is_tar": true,
+      "tar_members": 10,
+      "tar_overlap_members": 0,
+      "tar_overlap_bytes": 0,
+      "tar_overlap_pct": 0.0,
+      "cdc_chunks": 2147,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "status": "CLEAN"
+    },
+    "dv2-mixed-sd-10": {
+      "path": "/home/antigravity/upigz-disjoint-v2/dv2-mixed-sd-10.gz",
+      "gz_bytes": 2649733,
+      "raw_bytes": 10260000,
+      "sha256": "6b88c72ba775248a4cd033636eb7cb82da59336a1f47d26d261ed3a25cc4b23c",
+      "exact_match": null,
+      "is_tar": false,
+      "tar_members": 0,
+      "tar_overlap_members": 0,
+      "tar_overlap_bytes": 0,
+      "tar_overlap_pct": 0.0,
+      "cdc_chunks": 2664,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "status": "CLEAN"
+    },
+    "dv2-stored-8": {
+      "path": "/home/antigravity/upigz-disjoint-v2/dv2-stored-8.gz",
+      "gz_bytes": 8389271,
+      "raw_bytes": 8388608,
+      "sha256": "adf388199e9c0b50daefe2ce9045ddfaf036e52e1ea824f570673c767e8e5b47",
+      "exact_match": null,
+      "is_tar": false,
+      "tar_members": 0,
+      "tar_overlap_members": 0,
+      "tar_overlap_bytes": 0,
+      "tar_overlap_pct": 0.0,
+      "cdc_chunks": 1542,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "status": "CLEAN"
+    },
+    "dv2-multimember-10": {
+      "path": "/home/antigravity/upigz-disjoint-v2/dv2-multimember-10.gz",
+      "gz_bytes": 5245189,
+      "raw_bytes": 10718000,
+      "sha256": "66bc180a5c5b7f73279313866db34bd8b24151144da978fa4e20589f5d7e5d17",
+      "exact_match": null,
+      "is_tar": false,
+      "tar_members": 0,
+      "tar_overlap_members": 0,
+      "tar_overlap_bytes": 0,
+      "tar_overlap_pct": 0.0,
+      "cdc_chunks": 1526,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "status": "CLEAN"
+    },
+    "dv2-big-dyn-multiwave": {
+      "path": "/home/antigravity/upigz-disjoint-v2/dv2-big-dyn-multiwave.gz",
+      "gz_bytes": 19206915,
+      "raw_bytes": 50331648,
+      "sha256": "6aa13000c79007601dd02cc6aaaf740730c00eda6a8cba299830ec8a5a0fa047",
+      "exact_match": null,
+      "is_tar": false,
+      "tar_members": 0,
+      "tar_overlap_members": 0,
+      "tar_overlap_bytes": 0,
+      "tar_overlap_pct": 0.0,
+      "cdc_chunks": 9161,
+      "cdc_overlap_bytes": 0,
+      "cdc_overlap_pct": 0.0,
+      "status": "CLEAN"
+    }
+  },
+  "summary": {
+    "total": 12,
+    "clean": 11,
+    "excluded": 1
+  }
+}
