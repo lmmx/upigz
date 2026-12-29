@@ -563,3 +563,25 @@ identity, mibz2 and synthetic checks repeats data/audit/complete.json
 byte for byte. All 19 review groups, 64 relative documentation links,
 owned-package Rust formatting and 32 Python lint and formatting checks
 pass. The unmodified upstream lifecycle is excluded from reformatting.
+
+### N43 — separate checkout and rebuild
+
+A clean clone of the remote branch at 42573546 passes the normal and
+deep checks. One extra newline in a disposable copy of the raw native
+file correctly blocks the audit. Restored before rebuilding. The
+[new checkout](../../research/fresh_next/data/rebuild/) has a different
+path and an empty build directory. All 60 untimed byte comparisons and
+156 preflight arms pass. Only PO routes change, seven on local checks
+and four on D/J. Default crossings 2,546 versus 2,550, aligned 11 in
+both. All binary hashes differ.
+
+[Every profile](../../research/fresh_next/data/rebuild/comparison.json)
+of the four target geometries × two stages × two decoders reproduces
+the original compressed identity, length, command and literal counts,
+cuts, peak token and capacity. The largest whole-process count drift
+is 267 instructions and 48 writes. The largest change in relative
+reduction is below 0.000005 and 0.000094 percentage points respectively.
+Simulation of conditional misses moves by up to 0.026 points. No native
+timing contrast. The updated manifest covers 1,421 files. Next test
+whether path remapping alone gives equal binaries across both roots.
+Keep the existing fixtures frozen regardless of outcome.

@@ -1,0 +1,27 @@
+wd-256
+wd-64
+binary
+heldout-docs
+source
+mm-lead2b-wd64
+mm-10x-wd
+mm-bgzf-64k
+/tmp/fresh-check-s23BWN/replica/cuts/wd-64-next-160-build 7.0223 1.5585 0.7117 0.0048 0.0061
+/tmp/fresh-check-s23BWN/replica/cuts/wd-64-next-192-build 7.0215 1.5585 0.7114 0.0048 0.0061
+/tmp/fresh-check-s23BWN/replica/cuts/wd-64-next-160-full 10.3338 2.1812 0.957 0.0095 0.0232
+/tmp/fresh-check-s23BWN/replica/cuts/wd-64-po-160-build 8.1652 1.7807 0.9582 0.005 0.0101
+/tmp/fresh-check-s23BWN/replica/cuts/wd-64-po-192-build 8.1638 1.7805 0.9577 0.005 0.0101
+/tmp/fresh-check-s23BWN/replica/cuts/wd-64-next-192-full 10.2995 2.1769 0.9512 0.0093 0.023
+/tmp/fresh-check-s23BWN/replica/cuts/wd-64-po-160-full 11.4899 2.4295 1.2086 0.0097 0.0279
+/tmp/fresh-check-s23BWN/replica/cuts/wd-64-po-192-full 11.453 2.4208 1.2018 0.0095 0.0276
+/tmp/fresh-check-s23BWN/replica/cuts/wd-256-next-160-build 6.9248 1.5374 0.7014 0.0047 0.0059
+/tmp/fresh-check-s23BWN/replica/cuts/wd-256-next-192-build 6.9241 1.5374 0.7012 0.0047 0.0059
+/tmp/fresh-check-s23BWN/replica/cuts/wd-256-next-160-full 10.1915 2.1522 0.943 0.0094 0.0231
+/tmp/fresh-check-s23BWN/replica/cuts/wd-256-po-160-build 8.0437 1.7563 0.9433 0.0049 0.0099
+/tmp/fresh-check-s23BWN/replica/cuts/wd-256-next-192-full 10.1545 2.1473 0.9371 0.0092 0.0228
+/tmp/fresh-check-s23BWN/replica/cuts/wd-256-po-160-full 11.3174 2.3969 1.1892 0.0095 0.0276
+/tmp/fresh-check-s23BWN/replica/cuts/wd-256-po-192-build 8.0423 1.7562 0.9429 0.0049 0.0095
+/tmp/fresh-check-s23BWN/replica/cuts/wd-256-po-192-full 11.2792 2.3875 1.1825 0.0093 0.027
+target/release/fresh_next: OK
+target/release/cuts: OK
+target/release/qual: OK

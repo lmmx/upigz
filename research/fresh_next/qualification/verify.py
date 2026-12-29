@@ -146,6 +146,7 @@ def screen():
         "Cargo.toml",
         "Cargo.lock",
     )
+    same(DATA / "rebuild/comparison.json", py("-I", "qualification/replicate.py"))
     chosen = DATA / "chosen"
     for suffix, script in (
         ("summary.txt", "selected"),

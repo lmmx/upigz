@@ -41,6 +41,31 @@ Its audit checks the sealed archive by SHA-256 and member names only.
 this checkout, including target/preflight/D and J. File hashes can vary
 with build paths. The numerical work records are tied to their own builds.
 
+## Verify a separate build
+
+[Clean clone](data/rebuild/clone.log) of the N42 handoff at
+`425735463678fe6dfbd0bf342fc41b3b71e78b04` passed the audit and
+rejected an extra newline in a temporary copy of the native file. With
+a new target directory and a different checkout path, the [rebuilt
+measurements](data/rebuild/comparison.json) check 60 exact calls, the
+16 primary constructor and complete profiles and 156 untimed D/J
+preflights. This separate run has its own binary hashes. Reproduce
+using the current [script](qualification/rebuild.sh) at an absolute
+path, with `CORP` exported, and with the crate dependencies cached.
+Use an empty destination outside the checkout.
+
+    lab=$PWD
+    tmp=$(mktemp -d)
+    git clone --no-hardlinks --local --single-branch -b research/fresh-output-pay-once ../.. "$tmp/repo"
+    git -C "$tmp/repo" checkout --detach 425735463678fe6dfbd0bf342fc41b3b71e78b04
+    (cd "$tmp/repo/research/fresh_next" && bash "$lab/qualification/rebuild.sh" "$tmp/records")
+    python3 -I qualification/replicate.py "$tmp/records"
+
+Use `python3 -I qualification/replicate.py` to recompute the retained
+comparison. The N43 records include the complete raw setup and
+profiles. The D/J build and preflight overlapped the simulations.
+No native elapsed values are used. The script serializes both steps.
+
 ## Reproduce the selected local screen
 
 Use Rust 1.99.1, x86-64-v3, 4 KiB pages, Linux, strace, Python 3.12,

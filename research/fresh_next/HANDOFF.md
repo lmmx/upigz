@@ -47,6 +47,13 @@ respectively. A write can span multiple bytes. The rebuilt PO control
 uses identical cuts and token volume here. Its whole-process split
 varied, so all seven instrumented whole-process PO contrasts are withheld.
 
+A [clean rebuild](data/rebuild/comparison.json) at a different path
+repeated all 16 target profiles. The largest change in the N38 versus PO
+reduction was 0.000005 percentage points for instructions and 0.000094
+for writes. The binary hashes changed. All 60 exact outputs and 156
+preflights passed. The D/J branch crossings moved to 2,546/11. Original
+PO splits varied again. Preserve each measurement with its own binaries.
+
 Total native minor faults fall **2.3–6.1%**. Subtracting
 `ceil(decoded bytes / 4096)` gives a 33.1–58.9% reduction in the
 remainder. This subtraction is a scale reference. It cannot identify

@@ -193,3 +193,14 @@ would require a new independent review of the resulting commit.
 * The original spent identity, synthetic status, missing independent
   approval, disabled dispatch and outstanding physical-adapter work
   are explicit. A successful audit does not change any of them.
+
+### Separate build of the reviewed pin
+
+The [clean rebuild](../data/rebuild/comparison.json) uses the same source
+and test trees and a fresh target directory. All 60 exact checks and
+156 D/J preflights pass. Default crossings change from 2,550 to 2,546
+of 19,232. Aligned crossings stay at 11. Seven local PO decoder records
+and four PO D/J records change split details relative to their previous
+counterparts. All candidate routes reproduce. These are extra local
+checks with their own hashes. They cannot amend or replace a preflight
+observation during a spent attempt.
