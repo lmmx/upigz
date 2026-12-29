@@ -1,14 +1,10 @@
 """Exercise History, Alternatives, and Benchmarks pages in live Chromium with Playwright.
 
-Verifies navigation hierarchy, keyboard roving tabindex, localStorage migration,
-focus/pin/reset/Escape behavior, runner & build separation, pending physical i9 gate
-(plus synthetic verified-i9 fixture route test), non-grey alternative decoder colours,
-desktop/tablet/mobile SVG bounds & overflow, and exact numerical identity against JSON data.
+Check the physical receipts, timing selectors, CI view, keyboard and touch focus,
+desktop/tablet/mobile SVG bounds and numerical identity against generated data.
 """
 
 import argparse
-import json
-import math
 from pathlib import Path
 
 from look_pages import ROOT, serve
@@ -41,108 +37,6 @@ SVG_BOUNDS_JS = r"""
   return [...new Set(problems)];
 }
 """
-
-SYNTHETIC_I9_RUNS = [
-    {
-        "id": "i9-valid-fixture",
-        "host_class": "physical_i9",
-        "valid": True,
-        "kind": "qualification",
-        "tracks": [
-            {
-                "id": "stream",
-                "workloads": {
-                    "wikidata-single": {
-                        "workload_class": "single member",
-                        "series": [
-                            {
-                                "arm": "upigz",
-                                "build": "safe",
-                                "timing": "call_ms",
-                                "points": [
-                                    {
-                                        "requested_threads": 4,
-                                        "active_workers": 5,
-                                        "gbps": 2.41,
-                                        "lo": 2.35,
-                                        "hi": 2.47,
-                                    },
-                                    {
-                                        "requested_threads": 10,
-                                        "active_workers": 11,
-                                        "gbps": 4.12,
-                                        "lo": 4.01,
-                                        "hi": 4.23,
-                                    },
-                                ],
-                            },
-                            {
-                                "arm": "upigz",
-                                "build": "unchecked",
-                                "timing": "call_ms",
-                                "points": [
-                                    {
-                                        "requested_threads": 4,
-                                        "active_workers": 5,
-                                        "gbps": 2.65,
-                                        "lo": 2.58,
-                                        "hi": 2.72,
-                                    },
-                                    {
-                                        "requested_threads": 10,
-                                        "active_workers": 11,
-                                        "gbps": 4.44,
-                                        "lo": 4.30,
-                                        "hi": 4.58,
-                                    },
-                                ],
-                            },
-                        ],
-                    }
-                },
-            },
-            {
-                "id": "fresh",
-                "workloads": {
-                    "wikidata-single": {
-                        "workload_class": "single member",
-                        "series": [
-                            {
-                                "arm": "upigz",
-                                "build": "safe",
-                                "timing": "call_ms",
-                                "backing": "madv_hugepage",
-                                "points": [
-                                    {
-                                        "requested_threads": 10,
-                                        "active_workers": 10,
-                                        "gbps": 3.85,
-                                        "lo": 3.74,
-                                        "hi": 3.96,
-                                    },
-                                ],
-                            }
-                        ],
-                    }
-                },
-            },
-        ],
-    },
-    {
-        "id": "cloud-vm-rejected",
-        "host_class": "cloud_vm",
-        "valid": True,
-        "kind": "qualification",
-        "tracks": [],
-    },
-    {
-        "id": "w5-model-rejected",
-        "host_class": "physical_i9",
-        "valid": True,
-        "kind": "model_forecast",
-        "tracks": [],
-    },
-]
 
 
 def assert_close(actual, expected, tol, label):
@@ -205,221 +99,156 @@ def select_radio(hero, group, label):
 
 def check_history(browser, base_url, output, layout, theme):
     context, page, errors = make_context(browser, layout, theme)
-    page.goto(base_url + "benchmarks/history/", wait_until="networkidle")
+    # Read the exact (versioned) JSON response consumed by the chart. An extra
+    # unversioned fetch can return an older deployment from the Pages cache.
+    with page.expect_response(
+        lambda r: r.url.split("?")[0].endswith("/assets/bench-history.json")
+    ) as response:
+        page.goto(base_url + "benchmarks/history/", wait_until="networkidle")
+    assert response.value.ok, response.value.url
+    data = response.value.json()
+    # At localhost / an extra ../ resolves to the same URL. On Pages it escapes
+    # the repository (or PR preview) prefix and the chart gets a 404.
+    expect(page.locator("#bench-history")).to_have_attribute(
+        "data-src", "../../assets/bench-history.json"
+    )
     hero = page.locator("#bench-hero")
     expect(hero).to_be_visible()
-
-    data = page.evaluate(
-        "fetch(document.querySelector('#bench-history').dataset.src).then(r => r.json())"
+    iq = data["i9_qualification"]
+    runs = iq["runs"]
+    assert [r["pr"] for r in runs] == [24, 30, 33, 34]
+    assert iq["latest"] == runs[-1]["id"] and not iq["pending"]
+    expect(hero).not_to_contain_text("All releases")
+    latest = hero.get_by_role("button", name="Latest run #34 Repaired M3a")
+    older = hero.get_by_label("Other runs")
+    expect(latest).to_have_attribute("aria-pressed", "true")
+    assert older.locator("option").all_text_contents() == [
+        "More runs",
+        "#33 W6",
+        "#30 M3a",
+        "#24 Overnight",
+    ]
+    lead = hero.locator(".bh-hero-focus")
+    expect(lead).to_contain_text(
+        "At 10T, 8.61 vs 6.62 GB/s (Repaired M3a vs M3a). Flagged as variable."
     )
-    view_group = hero.get_by_role("radiogroup", name="View", exact=True)
-    expect(view_group.get_by_role("radio")).to_have_count(3)
-    expect(
-        view_group.get_by_role("radio", name="Chained CI changes", exact=True)
-    ).to_have_attribute("aria-checked", "true")
-
-    # 1. Chained CI changes (default 4 threads, relative)
-    idx16 = next(i for i, l in enumerate(data["links"]) if l["pr"] == 16)
-    idx21 = next(i for i, l in enumerate(data["links"]) if l["pr"] == 21)
-    pt16 = hero.locator('.bh-ci-point[data-pr="16"]')
-    expect(pt16).to_be_visible()
-    expected_own16 = 100 * (math.exp(-data["changes"]["wikidata|4"]["wall"][idx16][0]) - 1)
-    assert_close(float(pt16.get_attribute("data-own")), expected_own16, 0.05, "ci 4t PR#16 own")
-    check_layout(page, "#bench-hero", layout, theme, "hist-ci-4t-rel")
-    save_shot(page, "#bench-hero", output, "history-ci-4t", layout, theme)
-
-    # Pin focus + Reset focus + Escape
-    reset_btn = hero.get_by_role("button", name="Reset focus", exact=True)
-    expect(reset_btn).to_be_hidden()
-    pt16.focus()
-    pt16.press("Enter")
-    expect(reset_btn).to_be_visible()
-    expect(hero.locator(".bh-scaling-readout")).to_contain_text("#16")
-    reset_btn.click()
-    expect(reset_btn).to_be_hidden()
-    pt16.focus()
-    pt16.press("Enter")
-    expect(reset_btn).to_be_visible()
-    pt16.press("Escape")
-    expect(reset_btn).to_be_hidden()
-
-    # 1 thread mode shift at PR #21 (Peak RSS)
-    select_radio(hero, "Threads", "1 thread")
-    select_radio(hero, "Figure", "Peak RSS")
-    pt21 = hero.locator('.bh-ci-point[data-pr="21"]')
-    expected_rss21 = 100 * (math.exp(data["changes"]["wikidata|1"]["rss"][idx21][0]) - 1)
-    assert_close(float(pt21.get_attribute("data-own")), expected_rss21, 0.1, "ci 1t PR#21 rss own")
-    expect(hero.locator(".bh-hero-chart svg")).to_contain_text("#21")
-    check_layout(page, "#bench-hero", layout, theme, "hist-ci-1t-rss")
-
-    # All threads overlay (Absolute)
-    select_radio(hero, "Figure", "Throughput")
-    select_radio(hero, "Threads", "All threads")
-    select_radio(hero, "Scale", "Absolute")
-    expect(hero.locator(".bh-ovl-series")).to_have_count(3)
-    check_layout(page, "#bench-hero", layout, theme, "hist-ci-all-abs")
-    if layout == "desktop" and theme == "default":
-        save_shot(page, "#bench-hero", output, "history-ci-all", layout, theme)
-
-    # 2. Absolute by runner (never mix runner CPU models on one axis)
-    select_radio(hero, "View", "Absolute by runner")
-    select_radio(hero, "Runner", "EPYC 7763 (2)")
-    select_radio(hero, "Figure", "Peak RSS")
-    for t_str in ("1", "4"):
-        sr = next(
-            s for s in data["series"] if s["corpus"] == "wikidata" and str(s["threads"]) == t_str
-        )
-        exp_rss = next(
-            p["rss_mb"][0]
-            for line in sr["lines"]
-            if data["classes_meta"][line["class"]]["cpu"] == "EPYC 7763"
-            for p in line["points"]
-            if data["commits"][p["c"]]["pr"] == 22
-        )
-        expect(
-            hero.locator(f'.bh-scaling-point[data-series="{t_str}"][data-pr="22"]')
-        ).to_have_attribute("data-value", f"{exp_rss:.4f}")
-    check_layout(page, "#bench-hero", layout, theme, "hist-abs-7763-rss")
-
-    select_radio(hero, "Runner", "All runners (separate)")
-    expect(hero.locator(".bh-runner-card")).to_have_count(2)
-    expect(hero.locator(".bh-runner-card svg")).to_have_count(2)
-    check_layout(page, "#bench-hero", layout, theme, "hist-abs-separate")
-    if layout in ("desktop", "mobile") and theme == "default":
-        save_shot(page, "#bench-hero", output, "history-abs-runners", layout, theme)
-
-    # 3. Physical i9 qualification (reconciled W3 evidence: REFUSED, INVALID, VALID_PASS + #30 running)
-    select_radio(hero, "View", "Physical i9 qualification")
-    expect(hero).to_contain_text("VALID_PASS")
-    expect(hero).to_contain_text("20261227T013206Z")
-    expect(hero).to_contain_text("832366c2")
-    expect(hero).to_contain_text("4ae1d2df8426e400")
-    expect(hero).to_contain_text("REFUSED")
-    expect(hero).to_contain_text("20261122T160855Z")
-    expect(hero).to_contain_text("INVALID")
-    expect(hero).to_contain_text("20261227T002842Z")
-    expect(hero).to_contain_text("#30 running")
-    expect(hero).to_contain_text("single layout")
-    expect(hero).to_contain_text("8/48")
-
-    # Streaming (call_ms) default on wd-256
-    run = data["i9_qualification"]["runs"][0]
-    stream_t = next(t for t in run["tracks"] if t["id"] == "stream")
-    wd256_m3a = next(
-        s for s in stream_t["workloads"]["wd-256"]["series"] if s["arm"] == "m3a_lin_composed"
-    )
-    exp_stream_10 = next(p["gbps"] for p in wd256_m3a["points"] if p["requested_threads"] == 10)
-    expect(
-        hero.locator('.bh-scaling-point[data-series="m3a_lin_composed"][data-x="10"]')
-    ).to_have_attribute("data-value", f"{exp_stream_10:.4f}")
-    check_layout(page, "#bench-hero", layout, theme, "hist-i9-stream")
-    if layout in ("desktop", "mobile") and theme == "default":
-        save_shot(page, "#bench-hero", output, "history-i9-stream", layout, theme)
-
-    # Fresh output (call_ms) calloc_4k
-    select_radio(hero, "Measurement", "Fresh output (call_ms)")
-    select_radio(hero, "Backing", "calloc_4k")
-    fc_t = next(t for t in run["tracks"] if t["id"] == "fresh_call")
-    fc_m3a = next(
-        s
-        for s in fc_t["workloads"]["wd-256"]["series"]
-        if s["backing"] == "calloc_4k" and s["arm"] == "m3a_lin_composed"
-    )
-    exp_fc_20 = next(p["gbps"] for p in fc_m3a["points"] if p["requested_threads"] == 20)
-    expect(
-        hero.locator('.bh-scaling-point[data-series="m3a_lin_composed"][data-x="20"]')
-    ).to_have_attribute("data-value", f"{exp_fc_20:.4f}")
-    check_layout(page, "#bench-hero", layout, theme, "hist-i9-fresh-call")
-    if layout in ("desktop", "mobile") and theme == "default":
-        save_shot(page, "#bench-hero", output, "history-i9-fresh-call", layout, theme)
-
-    # Fresh output (drop_inc_ms) calloc_4k
-    select_radio(hero, "Measurement", "Fresh output (drop_inc_ms)")
-    fd_t = next(t for t in run["tracks"] if t["id"] == "fresh_drop")
-    fd_m3a = next(
-        s
-        for s in fd_t["workloads"]["wd-256"]["series"]
-        if s["backing"] == "calloc_4k" and s["arm"] == "m3a_lin_composed"
-    )
-    exp_fd_20 = next(p["gbps"] for p in fd_m3a["points"] if p["requested_threads"] == 20)
-    expect(
-        hero.locator('.bh-scaling-point[data-series="m3a_lin_composed"][data-x="20"]')
-    ).to_have_attribute("data-value", f"{exp_fd_20:.4f}")
-    check_layout(page, "#bench-hero", layout, theme, "hist-i9-fresh-drop")
-    if layout == "desktop" and theme == "default":
-        save_shot(page, "#bench-hero", output, "history-i9-fresh-drop", layout, theme)
-
-    # Paired M3a / M0 time ratio on wd-64 (variable cells)
-    select_radio(hero, "Workload", "wd-64")
-    select_radio(hero, "Figure", "M3a / M0 time ratio")
-    exp_rat_10 = fd_t["workloads"]["wd-64"]["comparisons"]["calloc_4k"]["10"]["m3a_vs_m0"][0]
-    expect(
-        hero.locator('.bh-scaling-point[data-series="m3a_vs_m0"][data-x="10"]')
-    ).to_have_attribute("data-value", f"{exp_rat_10:.4f}")
-    expect(hero.locator(".bh-hero-chart svg")).to_contain_text("10")
-    check_layout(page, "#bench-hero", layout, theme, "hist-i9-ratio")
-    if layout == "desktop" and theme == "default":
-        save_shot(page, "#bench-hero", output, "history-i9-ratio", layout, theme)
-
-    # Keyboard navigation & legacy localStorage migration
-    select_radio(hero, "View", "Chained CI changes")
-    view_group.get_by_role("radio", name="Chained CI changes").press("ArrowRight")
-    expect(view_group.get_by_role("radio", name="Absolute by runner")).to_be_focused()
-    page.evaluate("localStorage.setItem('upigz-bench', JSON.stringify({tView: 'ws'}))")
+    expect(hero.locator(".bh-hero-commit").first).to_contain_text("Fresh output guard LOSS")
+    expect(hero).to_contain_text("9.9% longer at 10T and 8.1% longer at 20T")
+    points = hero.locator(".bh-scaling-point")
+    expect(points).to_have_count(4)
+    check_layout(page, "#bench-history", layout, theme, "latest")
+    save_shot(page, "#bench-hero", output, "latest", layout, theme)
+    hero.locator('.bh-scaling-point[data-thread="10"][data-arm="Repaired M3a"]').focus()
+    expect(hero.locator(".bh-scaling-readout")).to_contain_text("chunk10 stream PASS")
+    select_radio(hero, "Comparison", "Guard · both 1 MiB")
+    expect(points).to_have_count(6)
+    select_radio(hero, "Timing", "Fresh call")
+    select_radio(hero, "Corpus", "heldout-docs")
     page.reload(wait_until="networkidle")
-    expect(
-        hero.get_by_role("radiogroup", name="View", exact=True).get_by_role(
-            "radio", name="Physical i9 qualification"
-        )
-    ).to_have_attribute("aria-checked", "true")
+    expect(lead).to_contain_text("Fresh call · heldout-docs")
+    hero.get_by_text("Measurements and paired time ratios").click()
+    expect(hero.locator("table")).to_contain_text("1.0985")
+    expect(hero.locator("table")).to_contain_text("1.0806")
+    check_layout(page, "#bench-history", layout, theme, "fresh-loss")
+    select_radio(hero, "Timing", "Streaming")
+    expect(lead).to_contain_text("Guard · both 1 MiB")
+    select_radio(hero, "Corpus", "wd-256")
+    older.select_option(runs[2]["id"])
+    expect(hero.locator(".bh-hero-focus")).to_contain_text("#33 W6")
+    expect(hero.locator(".bh-hero-commit").first).to_contain_text("stored INVALID")
+    check_layout(page, "#bench-history", layout, theme, "w6")
+    expect(points).to_have_count(6)
+    target = hero.locator('.bh-scaling-point[data-thread="10"][data-arm="W6"]')
+    target.focus()
+    expect(hero.locator(".bh-scaling-readout")).to_contain_text("6.249 GB/s")
+    target.press("Enter")
+    reset = hero.get_by_role("button", name="Reset focus")
+    expect(reset).to_be_visible()
+    target.press("Escape")
+    expect(reset).to_be_hidden()
+    button = hero.locator('.bh-ws-item[data-key="W6"]')
+    if layout == "mobile":
+        button.tap()
+    else:
+        button.click()
+    expect(button).to_have_attribute("aria-pressed", "true")
+    reset.click()
+    expect(reset).to_be_hidden()
+    select_radio(hero, "Threads", "10")
+    select_radio(hero, "Arm", "W6")
+    expect(points).to_have_count(1)
+    select_radio(hero, "Comparison", "M3a · 256 KiB")
+    expect(points).to_have_attribute("data-value", "7.365")
+    select_radio(hero, "View", "CI, merge by merge")
+    expect(points).to_have_count(0)
+    select_radio(hero, "View", "Physical qualification")
+    expect(older).to_have_value(runs[2]["id"])
+    expect(points).to_have_attribute("data-value", "7.365")
+    page.reload(wait_until="networkidle")
+    expect(older).to_have_value(runs[2]["id"])
+    expect(points).to_have_count(1)
+    expect(points).to_have_attribute("data-value", "7.365")
+    select_radio(hero, "Threads", "All")
+    select_radio(hero, "Arm", "All")
+    select_radio(hero, "Corpus", "wd-64")
+    select_radio(hero, "Corpus", "wd-256")
 
-    # Route-mocked pending/empty-runs state (zero chart SVGs) and cloud/forecast rejection check
-    if layout == "desktop" and theme == "default":
-        pending_mock = dict(data)
-        pending_mock["i9_qualification"] = dict(data["i9_qualification"])
-        pending_mock["i9_qualification"]["status"] = "pending"
-        pending_mock["i9_qualification"]["runs"] = []
-        page.route(
-            "**/assets/bench-history.json",
-            lambda route: route.fulfill(
-                content_type="application/json", body=json.dumps(pending_mock)
-            ),
-        )
-        page.reload(wait_until="networkidle")
-        expect(hero.locator(".bh-hero-focus")).to_contain_text(
-            "No verified physical i9-10900K measurements exist yet"
-        )
-        expect(hero.locator(".bh-hero-chart svg")).to_have_count(0)
-        page.unroute("**/assets/bench-history.json")
-
-        mock = dict(data)
-        mock["i9_qualification"] = dict(data["i9_qualification"])
-        mock["i9_qualification"]["status"] = "verified"
-        mock["i9_qualification"]["runs"] = SYNTHETIC_I9_RUNS
-        page.route(
-            "**/assets/bench-history.json",
-            lambda route: route.fulfill(content_type="application/json", body=json.dumps(mock)),
-        )
-        page.reload(wait_until="networkidle")
-        expect(hero.locator(".bh-ovl-series")).to_have_count(2)
-        expect(
-            hero.locator(
-                '.bh-scaling-point[data-series="i9-valid-fixture:upigz:safe"][data-x="10"]'
-            )
-        ).to_have_attribute("data-value", "4.1200")
-        expect(
-            hero.locator(
-                '.bh-scaling-point[data-series="i9-valid-fixture:upigz:unchecked"][data-x="10"]'
-            )
-        ).to_have_attribute("data-value", "4.4400")
-        expect(hero).not_to_contain_text("cloud-vm-rejected")
-        expect(hero).not_to_contain_text("w5-model-rejected")
-        select_radio(hero, "Measurement", "Fresh output")
-        expect(hero.locator(".bh-ovl-series")).to_have_count(1)
-        expect(hero.locator(".bh-scaling-point").first).to_have_attribute("data-value", "3.8500")
-        check_layout(page, "#bench-hero", layout, theme, "hist-i9-synthetic")
-
-    assert not errors, f"history {layout}/{theme}: {errors}"
+    for run in reversed(runs):
+        if run["id"] == iq["latest"]:
+            latest.click()
+        else:
+            older.select_option(run["id"])
+        for track, label in zip(
+            run["tracks"], ["Streaming", "Fresh call", "Fresh + drop"], strict=True
+        ):
+            select_radio(hero, "Timing", label)
+            work = track["workloads"]["wd-256"]
+            pairing = work["backings"][0]
+            if len(work["backings"]) > 1:
+                select_radio(
+                    hero,
+                    "Comparison" if run["pr"] in (33, 34) else "Backing",
+                    pairing.removeprefix("stream · vs "),
+                )
+            expected = {
+                (s["label"], p["requested_threads"]): p["gbps"]
+                for s in work["series"]
+                if s["backing"] == pairing
+                for p in s["points"]
+            }
+            actual = points.evaluate_all("pts => pts.map(p=>p.dataset)")
+            assert len(actual) == len(expected)
+            for p in actual:
+                assert_close(
+                    float(p["value"]), expected[p["arm"], int(p["thread"])], 0.00051, label
+                )
+            check_layout(page, "#bench-history", layout, theme, label)
+    hero.get_by_text("Workstation attempts and receipts").click()
+    expect(hero).to_contain_text("REFUSED")
+    expect(hero).not_to_contain_text("RUNNING")
+    expect(hero).to_contain_text("#37 · INVALID (MACHINERY)")
+    expect(hero).to_contain_text("#39 · INVALID (quality)")
+    expect(hero).to_contain_text("No calibration released")
+    expect(hero).to_contain_text("61/167")
+    expect(hero).to_contain_text("#32 · INVALID (MACHINERY)")
+    expect(hero).to_contain_text("146/176")
+    expect(hero).to_contain_text("#41 · INVALID ·")
+    expect(hero).to_contain_text("before its first decode")
+    for attempt in iq["attempts"]:
+        expect(hero).to_contain_text(attempt["sha256"])
+    check_layout(page, "#bench-history", layout, theme, "attempts")
+    hero.get_by_role("radio", name="Physical qualification").press("ArrowRight")
+    expect(hero.get_by_role("radio", name="CI, merge by merge")).to_be_focused()
+    expect(points).to_have_count(0)
+    expect(hero.locator(".bh-pt")).to_have_count(len(data["links"]))
+    select_radio(hero, "Scale", "Absolute")
+    for fig in ("Throughput", "CPU time", "Peak RSS"):
+        select_radio(hero, "Figure", fig)
+        check_layout(page, "#bench-history", layout, theme, "ci-" + fig)
+    page.locator(".bh-controls select").last.select_option(index=1)
+    expect(page.locator(".bh-legend li")).to_have_count(1)
+    save_shot(page, "#bench-hero", output, "ci", layout, theme)
+    assert not errors, errors
     context.close()
 
 
@@ -522,6 +351,7 @@ def check_benchmarks(browser, base_url, output, layout, theme):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base-url", help="Check a deployed site instead of the local build")
     parser.add_argument("--site", type=Path, default=ROOT / "site")
     parser.add_argument("--chromium", default=DEFAULT_CHROMIUM)
     parser.add_argument("--out", type=Path)
@@ -529,7 +359,9 @@ def main():
     args = parser.parse_args()
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
-    server, base_url = serve(args.site)
+    server, base_url = (
+        (None, args.base_url.rstrip("/") + "/") if args.base_url else serve(args.site)
+    )
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=args.chromium)
@@ -546,7 +378,8 @@ def main():
             finally:
                 browser.close()
     finally:
-        server.shutdown()
+        if server:
+            server.shutdown()
 
 
 if __name__ == "__main__":
