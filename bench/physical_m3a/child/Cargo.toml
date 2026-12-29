@@ -1,0 +1,22 @@
+# One timed process of the repaired M3a's benchmark (bench/physical_m3a/README.md). A crate of its own,
+# as W5's is, so that nothing it measures is changed. The release profile is theirs.
+[package]
+edition = "2021"
+name = "upigz_physical_m3a_child"
+publish = false
+version = "0.1.0"
+
+[[bin]]
+name = "child"
+path = "src/main.rs"
+
+[dependencies]
+upigz_integration_candidate = { path = "../../../research/integration_candidate" }
+upigz_m3a_repaired = { path = "../../../research/m3a_repaired" }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+
+[workspace]
