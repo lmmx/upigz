@@ -168,9 +168,16 @@ through registered recipes ([the research charter](https://github.com/lmmx/upigz
   8/48 cells, all arms ran from one binary/process (single code layout), and `source 4T` saw a
   `powersave` clock dip. Explore the full figures on
   [History → Physical i9 qualification status](history.md#physical-i9-qualification-status).
-- **Stronger `#30` qualification (`bench-i9-physical`, running — not a result).** Started
-  `2026-12-27T05:58:36Z` at `93cec9df` ([PR #30](https://github.com/lmmx/upigz/pull/30): fresh
-  process per sample, two code layouts, balanced cycles, 67,536 timed processes). No data exists yet.
+- [**#30 · M3a**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-physical-result.md)
+  passed all five timing tests in two layouts. It accepts some invalid codes and is slow on
+  many small members. Both issues limit adoption.
+- [**#33 · W6**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-w6-result.md)
+  returned a valid run. Streaming, single and guard lost. The stored-block decision was invalid
+  because an A/A interval exceeded the noise limit. Nothing qualified for adoption.
+- [**#34 · Repaired M3a**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-m3a-repaired-result.md)
+  passed the streaming chunk tests and streaming guard. The fresh-output guard lost on
+  `heldout-docs`. Nothing was adopted. [History](history.md) shows both outcomes and
+  records the invalid #37 pay-once attempt and #39 calibration separately.
 - **Forecasts and dry runs are not results.** Analytical W3/W5 cost-model forecasts and cloud VM
   functional dry runs on `research/*` branches are excluded from all benchmark charts and tables.
 
