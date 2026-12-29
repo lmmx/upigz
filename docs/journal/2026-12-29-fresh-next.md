@@ -177,3 +177,19 @@ data/local specializes short local matches and switches to wide copies
 earlier in replay. Full work rises to 9.453 and 18.267 Ir/B on wd8/256
 and binary, compared to 9.139 and 17.592 at N14. Keep N14. Check the
 selected source with longer runs and actual high-thread process profiles.
+
+### N16 — chosen decoder and full evidence
+
+Restore N14 as next. data/final includes 60 exact preflights, 660 independent
+fresh calls, 33 construction probes, 48 fixed-cut and 23 full-process
+profiles. Python review_data.py recomputes summary.txt. All candidate
+routes keep multiple chunks without spills. The opt-in real wrap test and
+a >23-bit literal run ending at maximum distance both pass. Include a
+separate hash-checking child for local exactness and future review only.
+
+Across both Wikidata sizes and both thread counts vs W3 1 MiB, simulated
+whole-process instructions fall 10.5–14.1% and write references roughly
+halve. Excess faults vs PO fall 27–54%. Old PO changes front under
+instrumentation on all four, so compare its kernel only at fixed cuts.
+VM elapsed and CPU are mixed. Heldout-docs costs more instructions than
+W3. Structural candidate only, no timing verdict.

@@ -369,10 +369,10 @@ fn copy_match_u16_scalar(buf: &mut [u16], o: usize, len: usize, dist: usize) {
 }
 
 // ============================================================================
-// 1. Pre-sized Recycled `TokenBuf` & True 128 KiB + margin `RingLinear` (K1 + K2 + K3 + K4)
+// 1. Pre-sized Recycled `TokenBuf` & True 128 KiB + margin `CyclicHistory` (K1 + K2 + K3 + K4)
 // ============================================================================
 
-/// Recycled compact split-lane token buffer (no `tail_buf`, pre-sized to eliminate `mremap`).
+/// Recycled compact split-lane token buffer (no `tail_buf`, reserved from the chunk estimate, growable).
 pub struct TokenBuf {
     pub lits: Vec<u8>,
     pub lits_len: usize,
@@ -1077,18 +1077,6 @@ fn copy_match_with_window(
     Ok(())
 }
 
-// A match within the current output can use the same 32-byte fast
-// copy in the history phase once the source is local.
-#[inline(always)]
-fn local_copy(out: &mut [u8], o: usize, d: usize, n: usize) {
-    if d >= 32 && n <= 32 {
-        let a: [u8; 32] = out[o - d..o - d + 32].try_into().unwrap();
-        out[o..o + 32].copy_from_slice(&a);
-    } else if !match_copy_u8_l2(out, o, d, n) {
-        copy_match_u8_scalar(out, o, n, d);
-    }
-}
-
 /// K4 clean Pass-2 replay directly into exact output slice `out[..tok.out_len]` with stripe-fused
 /// 64 KiB CRC-32 and unconditional 8-byte zero-padded `tok.lits`.
 #[inline(never)]
@@ -1145,11 +1133,7 @@ pub fn replay_tokens_k4(
             if o + len > out_len {
                 return Err("token stream length mismatch");
             }
-            if dist <= o && out.len() - o >= LIN_OUT_MARGIN {
-                local_copy(out, o, dist, len);
-            } else {
-                copy_match_with_window(window, hist_len, out, o, len, dist)?;
-            }
+            copy_match_with_window(window, hist_len, out, o, len, dist)?;
             o += len;
         }
         if o - hashed >= STRIPE {
@@ -1181,7 +1165,9 @@ pub fn replay_tokens_k4(
                 }
                 lp += lit_run;
                 o += lit_run;
-                local_copy(out, o, dist, len);
+                if !match_copy_u8_l2(out, o, dist, len) {
+                    copy_match_u8_scalar(out, o, len, dist);
+                }
                 o += len;
                 if o - hashed >= STRIPE {
                     h.update(&out[hashed..o]);

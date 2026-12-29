@@ -1,0 +1,9 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+     Running tests/wrap.rs (target/release/deps/wrap-02b2005f9548798f)
+
+running 1 test
+10 threads PayOnceStats { path: "single_scope_pay_once", members: 1, chunks_found: 72, chunks_kept: 72, fp_recoveries: 0, spills: 361, eff_cb: 262144, cap: 10, front_direct_bytes: 76082138, out_bytes: 4294967419, crc32_last: 1697194847, slots: 10, token_reserved: 17339680, token_payload: 65409649, largest: 63402210 }
+20 threads PayOnceStats { path: "single_scope_pay_once", members: 1, chunks_found: 72, chunks_kept: 72, fp_recoveries: 0, spills: 345, eff_cb: 262144, cap: 20, front_direct_bytes: 71855324, out_bytes: 4294967419, crc32_last: 1697194847, slots: 20, token_reserved: 34679360, token_payload: 65475181, largest: 63402210 }
+test real_isize_wrap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 10.92s

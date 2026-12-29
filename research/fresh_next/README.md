@@ -74,3 +74,12 @@ for parity. Never use times from any of these instrumented rows. The model
 uses a 20 MiB LL. Thread interleaving changes under instrumentation. Inspect
 front and chunks before interpreting any comparison. W3 reports neither.
 The single common mremap before workers tracks input buffer growth.
+
+For the chosen N16 build use 11 repetitions instead of 7 and direct the
+screen, whole and cuts to data/final in a fresh output tree. Run
+`python3 review_data.py` against the retained tree to verify completeness,
+parity, candidate routing and deterministic token equality. In summary.txt
+a star marks a PO front that differs from its first native measurement.
+Omit those instrumented PO contrasts. The native faults and HWM are from
+separate uninstrumented children. N16 D/J child builds also ran during
+part of the process simulation. No elapsed values from simulation are used.

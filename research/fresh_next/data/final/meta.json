@@ -1,0 +1,86 @@
+{
+  "binary": "f72fa5b364f61b5a13018d62725f548b538bcd75ef8f95b71e5eee8fbd8f4c27",
+  "host": "x86_64",
+  "kernel": "6.18.64",
+  "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1\n",
+  "grid": {
+    "wd-256": [
+      "next:4:1024",
+      "po:4:1024",
+      "w3_m3a_lin_composed:4:1024",
+      "next:10:1024",
+      "po:10:1024",
+      "w3_m3a_lin_composed:10:1024",
+      "next:20:1024",
+      "po:20:1024",
+      "w3_m3a_lin_composed:20:1024",
+      "next:2:1024",
+      "po:2:1024",
+      "w5_split_direct_2t:2:1024"
+    ],
+    "wd-64": [
+      "next:4:1024",
+      "po:4:1024",
+      "w3_m3a_lin_composed:4:1024",
+      "next:10:1024",
+      "po:10:1024",
+      "w3_m3a_lin_composed:10:1024",
+      "next:20:1024",
+      "po:20:1024",
+      "w3_m3a_lin_composed:20:1024",
+      "w3_m3a_lin_composed:10:256",
+      "w3_m3a_lin_composed:20:256",
+      "next:2:1024",
+      "po:2:1024",
+      "w5_split_direct_2t:2:1024",
+      "w3_m3a_lin_composed:2:1024"
+    ],
+    "binary": [
+      "next:4:256",
+      "po:4:256",
+      "w3_m3a_lin_composed:4:256",
+      "next:10:256",
+      "po:10:256",
+      "w3_m3a_lin_composed:10:256",
+      "next:20:256",
+      "po:20:256",
+      "w3_m3a_lin_composed:20:256"
+    ],
+    "heldout-docs": [
+      "next:4:1024",
+      "po:4:1024",
+      "w3_m3a_lin_composed:4:1024",
+      "next:10:1024",
+      "po:10:1024",
+      "w3_m3a_lin_composed:10:1024"
+    ],
+    "source": [
+      "next:4:64",
+      "po:4:64",
+      "w3_m3a_lin_composed:4:64"
+    ],
+    "mm-lead2b-wd64": [
+      "next:4:1024",
+      "po:4:1024",
+      "w3_m3a_lin_composed:4:1024",
+      "next:10:1024",
+      "po:10:1024",
+      "w3_m3a_lin_composed:10:1024"
+    ],
+    "mm-10x-wd": [
+      "next:4:1024",
+      "po:4:1024",
+      "w3_m3a_lin_composed:4:1024",
+      "next:10:1024",
+      "po:10:1024",
+      "w3_m3a_lin_composed:10:1024"
+    ],
+    "mm-bgzf-64k": [
+      "next:4:1024",
+      "po:4:1024",
+      "w5_direct_1t:1:1024"
+    ]
+  },
+  "reps": 11,
+  "seed": 371
+}

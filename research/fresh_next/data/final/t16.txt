@@ -1,0 +1,38 @@
+   Compiling fresh_next v0.1.0 (/workspace/upigz/research/fresh_next)
+    Finished `release` profile [optimized + debuginfo] target(s) in 13.64s
+     Running unittests src/lib.rs (target/release/deps/fresh_next-3f3fa5d62626131b)
+
+running 1 test
+test pay_once_kernels::ring_test::lap_and_overlap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/parity.rs (target/release/deps/parity-d9fcf103dde53a30)
+
+running 16 tests
+test cross_member_corrupt_backref_distance_rejected ... ok
+test empty_member_and_zero_byte_concat ... ok
+test baseline_545_upstream_adversarial_suite_zero_gaps ... ok
+test bgzf_valid_and_corrupt_bc_handling ... ok
+test fault_3_incomplete_dynamic_huffman_limits_py_parity ... ok
+test multi_member_bomb_global_budget_rejected_without_oom ... ok
+test fake_embedded_gzip_and_back_to_back_headers_exact ... ok
+test pure_stored_and_mixed_stored_dynamic_exact ... ok
+test rfc1951_incomplete_and_single_sym_huffman_parity ... ok
+test pay_once_direct_12_category_adversarial_suite_ge_600_cases ... ok
+test shape1_lead2b_and_trailing_member_exact ... ok
+test strict_rfc1952_headers_truncation_and_trailing_garbage ... ok
+test valid_high_ratio_overflow_and_spill_stitch_exact ... ok
+test spectest_random_streams_and_w3_parity ... ok
+test fault_2_bgzf_bfinal_single_block_members_parity_and_fast ... ok
+test fault_1_match_before_member_start_refused ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.62s
+
+     Running tests/wrap.rs (target/release/deps/wrap-02b2005f9548798f)
+
+running 2 tests
+test real_isize_wrap ... ignored, run with WRAP_GZ from wrap.py and at least 12 GiB free
+test long_literal_run_and_exact_max_distance ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.23s

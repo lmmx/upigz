@@ -1,28 +1,11 @@
 #![forbid(unsafe_code)]
-//! Unified opt-in `#![forbid(unsafe_code)]` fresh-output pay-once gzip decoder (`A + C + D`).
-//!
-//! Composes the three non-overlapping constructor-first winners from `PRICING_AND_SWARM.md`:
-//! - **Family D (Front-end & Multi-Member Pay-Once):**
-//!   - Pure-stored `BTYPE=0` fast path (`1.51 Ir/B`, single `calloc`, parallel `copy_from_slice` + CRC).
-//!   - 2-tier member indexer: BGZF `FEXTRA` `BC` `O(M)` jump walk + 2-stage SWAR `1f 8b 08` Probe A.
-//!   - **Shape 1** (leading tiny member(s) + huge member, e.g. `mm-lead2b-wd64`): peels verified tiny
-//!     prefix via isolated `DirectSliceDecoder`, then hands `prefix` to the single-member engine for
-//!     ONE `calloc` (`prefix + huge`), zero eager `memset(0)`, zero cross-member Pass 1.
-//!   - **Shape 2** (`M >= 2` medium/small members, e.g. `mm-10x-wd`, `mm-bgzf-64k`): bomb-safe Rule B1
-//!     -> Option (a) ONE `calloc` (`sum(ISIZE)`) + 1-pass parallel member-isolated `DirectSliceDecoder`
-//!     into disjoint slices (`o = 0`) + strict `(I1)-(I4)` verification + exact sequential fallback on
-//!     any fake header / wrapped `>4 GiB` `ISIZE` / error; Option (b) bounded parallel fallback if Rule B1 trips.
-//! - **Family A + C (Unified Single-Scope Single-Member Engine):**
-//!   - Strict `t` threads inside ONE `std::thread::scope` (calling thread = Worker 0).
-//!   - Adaptive L3-resident chunk sizing (`256 KiB` / `384 KiB` / `512 KiB`) + stall-free Direct-Front
-//!     (`f_0(t)` bounded by `cap` so Pass-1 workers never stall waiting for Worker 0!).
-//!   - Worker 0 runs 1-pass `Direct-Front` directly into `&mut out[prefix.len()..]` concurrently with
-//!     cooperative `repaired_finder` + early Pass 1, then publishes `rem_out` via `split_at_mut` and
-//!     joins the worker pool.
-//!   - Bounded recycled pre-sized `TokenBuf`s (`<= cap` slots, zero `mremap` doublings), worker-local
-//!     true `128 KiB + margin` `CyclicHistory` (K1), K2 4-symbol precode, K3 hoisted `lit` load, K4 clean Pass-2
-//!     direct-into-output replay with safe monotonic `split_at_mut` carving + `ReplayDest::Spill`
-//!     overflow fallback (trailer CRC/ISIZE verified BEFORE any spill stitch!).
+//! Experimental fresh output decoder based on #37. The direct prefix and
+//! ordered suffix replays write into disjoint slices of a single allocation
+//! when the bounded size hint suffices. Speculative workers construct
+//! token streams and a symbolic trailing window. Ownership of the concrete
+//! incoming history moves to replay after the next history is resolved.
+//! Oversized outputs spill in order. CRC and length are checked per member.
+//! Multi-member discovery and the stored path are inherited from #37.
 
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
@@ -891,7 +874,7 @@ fn decode_remaining_sequential(
 // ============================================================================
 
 /// Pure structural geometry selector (zero corpus sniffing).
-/// Returns `(eff_cb, cap, front_target_bytes)` guaranteeing stall-free Direct-Front overlap
+/// Returns `(eff_cb, cap, front_target_bytes)` targeting Direct-Front overlap
 /// with the `cap` bounded `TokenBuf` slots.
 #[inline]
 fn choose_geometry(threads: usize, gz_span: usize, caller_cb: usize) -> (usize, usize, usize) {
@@ -917,7 +900,7 @@ fn choose_geometry(threads: usize, gz_span: usize, caller_cb: usize) -> (usize, 
         // Small-to-medium member at low thread count (`t <= 4`): exact 1-chunk-per-worker split
         // (`1` Direct-Front + `t - 1` suffix chunks, `cap = t - 1`) — minimizes finder windows,
         // avoids FP multiplication, eliminates pipeline stalls (`n_win == cap`), and bounds live
-        // TokenBufs to `t - 1`. At `t >= 8` (`wd-64`, `binary`), fall through to `256 KiB`
+        // TokenBufs to `t - 1`. At `t >= 8` (`wd-64`, `binary`), fall through to smaller
         // L3-resident chunking so SMT / high-thread runs retain `>= 2x` chunks/core.
         let ideal_f0 = if t == 3 {
             0.34
@@ -1967,7 +1950,7 @@ fn decode_one_member_pay_once(
 /// Opt-in safe-Rust fresh-output pay-once gzip decoder (`A + C + D`).
 ///
 /// Preserves exact RFC 1952/1951 byte, CRC-32, ISIZE, multi-member, and error semantics while
-/// eliminating redundant intermediate traffic, eager zeroing, `mremap` doublings, and L3 cliffs.
+/// with bounded speculative slots and direct output when the size hint suffices.
 pub fn decode_fresh_pay_once_stats(
     padded: &[u8],
     data_len: usize,
