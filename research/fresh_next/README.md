@@ -94,3 +94,14 @@ checks CRC, size and truncation failures. Only an explicit decoder error
 at the CLI's Result unwrap counts as rejection. The pinned compiler,
 Python, zlib, binary and seeds are in data/final and data/differential.
 The project uses the existing strict zlib-compatible dynamic-header limits.
+
+    cargo build --locked --release --bin census
+    python3 retention.py /tmp/retention
+
+For each exact cut, census.rs records ten literal-run bins (0 to 7, 8 or
+more, literal-only), log2 bins of length minus three with zero separate,
+and how many commands fit a 24-bit encoding. Candidate format columns
+are in meta.json order (distance bits, length bits), leaving the remaining
+bits for literal count with all ones reserved for an escape. The estimate
+uses three bytes plus a further four on escape. The last column instead
+assumes saving one byte on each zero-literal command with no overhead.

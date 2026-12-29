@@ -276,3 +276,13 @@ CPU from about -1% to +4% across the four. Keep. New scalar comparison
 covers 833 combinations including both sides of the lap and overshoot.
 The moved continuation also passes. Next inspect how much command and
 literal retention can be avoided at a tolerable total cost.
+
+### N24 — inspect retained commands
+
+data/retention counts 638 exact cuts with independent output and tail
+checks. Of 9.67M commands on wd-256, only 4.89% repeat the previous
+distance. The best of five 24-bit encodings with u32 escapes would save
+3.86% of payload vs 4.22% on wd-64. About 47% have no literals.
+Eliding the upper byte on just those could save 7.4–7.5%. Try this
+variable-width arm and retain only if total work stays within 2% of N23
+and both target sizes use fewer faults without losing parity.
