@@ -1,0 +1,16 @@
+{
+  "status": "INVALID (MACHINERY)",
+  "registration": "6e1f79a0c23e72ea34e0b40fd2d18a73cfb61a96",
+  "pins": {
+    "bench/i9-pay-once.frozen": "9e6b7e37f9b5cf808c5eaeadc5b5716297579d558c4fbbdfff6ff411e0dc9789",
+    "bench/physical_pay_once/plan.json": "b283e2de058f72f9a98b421f263b7f751afe118fff120241c3dd12fd5be97d33",
+    "docs/journal/2026-12-28-i9-pay-once-registration.md": "f81191ea863b31d38abf7fbe3bf2cf6aa7f5599f1fd4ffec8942e23f03ac59ee",
+    "research/fresh_output_pay_once/qualification/plan_frozen.json": "ce9f93d511d343842bfc1aeeca446d404980b04d21fb60ef776479ee363a6e73"
+  },
+  "evidence": "b506ddfc2beadac792d9c878bc3d166d2f8fc191",
+  "archive": "i9-pay-once/20261228T102458Z.tar.gz",
+  "sha256": "dda5e078c0feb5008ea57e4e9925b7298245b72ca5182fb59efeee9be5bcdece",
+  "complete_marker": false,
+  "compared": false,
+  "retry": false
+}

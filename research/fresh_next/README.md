@@ -35,3 +35,18 @@ simulation models local pressure only. Actual threaded screens include finder,
 front, cancellation, allocation, synchronization and release. They cannot
 be replaced by these deterministic kernels. Use the commit of each checkpoint
 for its variant names and executable.
+
+For the geometry experiment use
+
+    CUTS=96,128,160,192,224,256,384,512 python3 work.py /tmp/sizes offset wd8 binary
+    python3 screen.py /tmp/grid offset@96,offset@128,offset@160,offset@192,offset@224,offset@256,offset 5 wd-64 wd-256 binary heldout-docs
+
+The last arm passes the original caller setting. The 256 setting on binary
+is a duplicate and is measured once. Post-N10 telemetry on the single-member
+path reports created slots, sum of capacities in the returned pool (bytes),
+total committed suffix token bytes with padding, and maximum suffix output
+length. Capacity excludes allocator rounding and temporary allocations, and
+is distinct from resident memory. Check actual faults separately.
+
+To verify the spent evidence without extracting samples, run
+`python3 check37.py /path/to/clone-containing-b506ddfc` from this directory.

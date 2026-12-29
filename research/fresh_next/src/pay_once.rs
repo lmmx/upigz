@@ -69,6 +69,10 @@ pub struct PayOnceStats {
     pub front_direct_bytes: usize,
     pub out_bytes: u64,
     pub crc32_last: u32,
+    pub slots: usize,
+    pub token_reserved: usize,
+    pub token_payload: usize,
+    pub largest: usize,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -992,6 +996,8 @@ struct FreshState<'scope> {
     replay_queue: VecDeque<ReplayJob<'scope>>,
     free_tok_pool: Vec<TokenBuf>,
     tok_slots_created: usize,
+    token_payload: usize,
+    largest: usize,
     free_phi_pool: Vec<Box<[u16; WINDOW]>>,
     free_win_pool: Vec<Box<[u8; WINDOW]>>,
     chunk_crcs: BTreeMap<u64, (u32, usize)>,
@@ -1126,6 +1132,8 @@ fn drain_commits<'scope>(st: &mut FreshState<'scope>) -> DrainAction {
             }
             st.free_phi_pool.push(phi);
             tok.finalize_cmds();
+            st.token_payload += tok.lits.len() + 4 * tok.cmds.len();
+            st.largest = st.largest.max(tok.out_len);
             let mut win = st
                 .free_win_pool
                 .pop()
@@ -1196,6 +1204,8 @@ fn drain_commits<'scope>(st: &mut FreshState<'scope>) -> DrainAction {
             st.cur_hist = new_hist;
             st.free_phi_pool.push(phi);
             tok.finalize_cmds();
+            st.token_payload += tok.lits.len() + 4 * tok.cmds.len();
+            st.largest = st.largest.max(tok.out_len);
             let dest = carve_dest(&mut st.rem_out, &mut st.direct_written, tok.out_len);
             let seq = st.next_seq;
             st.next_seq += 1;
@@ -1321,6 +1331,10 @@ fn decode_one_member_pay_once(
         chunks_kept,
         fp_recoveries,
         front_direct_bytes,
+        slots,
+        token_reserved,
+        token_payload,
+        largest,
     ) = {
         let (_, out_body) = out.split_at_mut(prefix.len());
         let shared = Mutex::new(FreshState {
@@ -1344,6 +1358,8 @@ fn decode_one_member_pay_once(
             replay_queue: VecDeque::with_capacity(cap + 2),
             free_tok_pool: Vec::with_capacity(cap),
             tok_slots_created: 0,
+            token_payload: 0,
+            largest: 0,
             free_phi_pool: Vec::with_capacity(cap),
             free_win_pool: Vec::with_capacity(cap),
             chunk_crcs: BTreeMap::new(),
@@ -1887,6 +1903,13 @@ fn decode_one_member_pay_once(
             st.chunks_kept,
             st.fp_recoveries,
             front_direct_bytes_out,
+            st.tok_slots_created,
+            st.free_tok_pool
+                .iter()
+                .map(|t| t.lits.capacity() + 4 * t.cmds.capacity())
+                .sum(),
+            st.token_payload,
+            st.largest,
         )
     };
 
@@ -1919,6 +1942,10 @@ fn decode_one_member_pay_once(
         eff_cb,
         cap,
         front_direct_bytes,
+        slots,
+        token_reserved,
+        token_payload,
+        largest,
         out_bytes: out.len() as u64,
         crc32_last: member_crc,
     };

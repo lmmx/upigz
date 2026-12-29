@@ -123,3 +123,16 @@ compressed cuts, requiring full Ir/B within 3% of this arm at the existing
 geometry, no byte, route or spill errors, enough slots for t, then prefer
 lower excess faults without a material (>5%) CPU increase across both
 Wikidata sizes. Keep transfer data separate.
+
+### N11 — size and retention frontier
+
+Verified archive SHA-256, absence of complete.txt and #37 pins in
+data/spent.json. No sample extraction. data/size contains 32 deterministic
+cut processes and the 96–256 KiB high-thread sweep plus unchanged geometry.
+192 KiB at 10T and 160 at 20T are the smallest passing both Wikidata CPU
+guards and the cut-work guard. wd-256 excess falls from 2,830/3,556 to
+1,569/2,809. Slot reservations 4.83/8.14 MB for 60.6/60.7 MB cumulative
+suffix tokens. Narrow cuts on heldout-docs 10T and binary 20T cost CPU.
+For the next screen bound inflated work per slot only on higher expansion
+(hint >=4x compressed span), keep prior cuts elsewhere. Treat the hint as
+scheduling only. Recheck both controls, transfer and longer lifetime.

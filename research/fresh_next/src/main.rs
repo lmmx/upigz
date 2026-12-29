@@ -28,6 +28,7 @@ fn main() {
     drop(gz);
     let mut path = kind;
     let (mut front, mut chunks, mut eff, mut spills, mut members, mut fp) = (0, 0, 0, 0, 0, 0);
+    let mut telemetry = (0, 0, 0, 0);
     let before = sys::rusage_self();
     let start = Instant::now();
     let out = match kind {
@@ -55,6 +56,7 @@ fn main() {
                 s.members,
                 s.fp_recoveries,
             );
+            telemetry = (s.slots, s.token_reserved, s.token_payload, s.largest);
             assert_eq!(s.out_bytes, n as u64);
             out
         }
@@ -107,7 +109,11 @@ fn main() {
         .parse::<usize>()
         .unwrap();
     println!(
-        r#"{{"arm":"{arm}","n":{n},"path":"{path}","front":{front},"chunks":{chunks},"eff":{eff},"spills":{spills},"members":{members},"fp":{fp},"parity":{parity},"api_ns":{api},"drop_ns":{drop_ns},"api_us_cpu":{},"life_us_cpu":{},"api_fault":{},"life_fault":{},"major":{},"peak_kib":{peak}}}"#,
+        r#"{{"arm":"{arm}","n":{n},"path":"{path}","front":{front},"chunks":{chunks},"eff":{eff},"spills":{spills},"members":{members},"fp":{fp},"parity":{parity},"api_ns":{api},"drop_ns":{drop_ns},"slots":{},"reserved":{},"payload":{},"largest":{},"api_us_cpu":{},"life_us_cpu":{},"api_fault":{},"life_fault":{},"major":{},"peak_kib":{peak}}}"#,
+        telemetry.0,
+        telemetry.1,
+        telemetry.2,
+        telemetry.3,
         cpu(&mid) - cpu(&before),
         cpu(&end) - cpu(&before),
         mid.ru_minflt - before.ru_minflt,
