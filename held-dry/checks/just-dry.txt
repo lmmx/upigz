@@ -1,0 +1,45 @@
+wd-64: cached
+wd-256: cached
+source: cached
+binary: cached
+  cached  heldout-docs           (heldout-docs.tar.gz)
+FETCH_SUMMARY count=1 status=PASS
+...............................exactness: 12 decodes, every one the pinned SHA-256
+batch 0 of 4, 299 s left
+..exactness: 12 decodes, every one the pinned SHA-256
+batch 0 of 4, 299 s left
+..exactness: 12 decodes, every one the pinned SHA-256
+batch 0 of 4, 299 s left
+.exactness: 12 decodes, every one the pinned SHA-256
+batch 0 of 4, 0 s left
+......................
+----------------------------------------------------------------------
+Ran 58 tests in 53.700s
+
+OK
+.............................
+----------------------------------------------------------------------
+Ran 29 tests in 4.349s
+
+OK
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 6.271s
+
+OK
+........
+----------------------------------------------------------------------
+Ran 8 tests in 3.910s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.287s
+
+OK
+exactness: 12 decodes, every one the pinned SHA-256
+settled for 0 s
+batch 0 of 4, 3464 s left
+DRY ONLY. No qualification. INVALID (A/A): no decision's cells all pass
+
+Upload this one file: /workspace/upigz/target/i9-m3a-fresh/20261229T120247Z.tar.gz (8.8M)

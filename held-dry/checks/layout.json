@@ -1,0 +1,76 @@
+{
+  "D": {
+    "confirmation": {
+      "file_sha256": "4866e04dd0e34510603064367e11ea14974606d689c9d831edb42683aa35ca5c",
+      "text_sha256": "8e3259cdb458c9900be42bbf709d6d4543c5daa88ad97e13a017a80a3800bb66",
+      "text_length": 529112,
+      "text_base": "0x1fc70",
+      "base_mod_32": 16,
+      "decoder_functions": 135,
+      "function_offsets_sha256": "d70a21bdfc233e2cf1fc74ebb1166d1039ce25e3766c62fa285d91931f91855a",
+      "decoder_instructions": 38023,
+      "offset_length_mnemonic_sha256": "2edfee7e7eb339014270924520fa0365561f0ff19c79f7e42909ea7767b1cad4",
+      "registered_branches_and_crossings": [
+        5467,
+        676
+      ]
+    },
+    "dry": {
+      "file_sha256": "ab28e71d5d8211216673699a9b644ba0713df3775481502e4d2a3ebcc80e89f7",
+      "text_sha256": "9fbd51d96ada680b750cc83d41cfb1da5ad1f78e6f652bb4c2bd0052ff173cd9",
+      "text_length": 529112,
+      "text_base": "0x1fbb0",
+      "base_mod_32": 16,
+      "decoder_functions": 135,
+      "function_offsets_sha256": "d70a21bdfc233e2cf1fc74ebb1166d1039ce25e3766c62fa285d91931f91855a",
+      "decoder_instructions": 38023,
+      "offset_length_mnemonic_sha256": "2edfee7e7eb339014270924520fa0365561f0ff19c79f7e42909ea7767b1cad4",
+      "registered_branches_and_crossings": [
+        5467,
+        676
+      ]
+    },
+    "differ": [
+      "file_sha256",
+      "text_sha256",
+      "text_base"
+    ]
+  },
+  "J": {
+    "confirmation": {
+      "file_sha256": "ec84878854fcac09ccedc2d0d778b1ec1b01d8356a8466c3b3bf0f0091c3b186",
+      "text_sha256": "d85eccb9106793789faf900dd89aaaa91814a9f237f9a1e24aa2dd60e9c587d9",
+      "text_length": 548237,
+      "text_base": "0x1fca0",
+      "base_mod_32": 0,
+      "decoder_functions": 135,
+      "function_offsets_sha256": "fda5422fc2b5abe973dc4e59ff2d1dc79b0622c8401fff8fa120920ee252c944",
+      "decoder_instructions": 40261,
+      "offset_length_mnemonic_sha256": "2bdfab7cf935d2488066c6b1cd1a8d5a8a3c2205f0a12928d4129cdb2229a174",
+      "registered_branches_and_crossings": [
+        5467,
+        9
+      ]
+    },
+    "dry": {
+      "file_sha256": "d508dcc3e7e2ee985ed40d5535b121a889c229adebb3b388b893dc5579502ac8",
+      "text_sha256": "b1ca95015ca34f2eeb5f21b05d3d7b36b896b81f7cacda89613af0411091b767",
+      "text_length": 548237,
+      "text_base": "0x1fbc0",
+      "base_mod_32": 0,
+      "decoder_functions": 135,
+      "function_offsets_sha256": "fda5422fc2b5abe973dc4e59ff2d1dc79b0622c8401fff8fa120920ee252c944",
+      "decoder_instructions": 40261,
+      "offset_length_mnemonic_sha256": "2bdfab7cf935d2488066c6b1cd1a8d5a8a3c2205f0a12928d4129cdb2229a174",
+      "registered_branches_and_crossings": [
+        5467,
+        9
+      ]
+    },
+    "differ": [
+      "file_sha256",
+      "text_sha256",
+      "text_base"
+    ]
+  }
+}

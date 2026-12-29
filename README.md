@@ -36,3 +36,5 @@ Use (cd NAME && sha256sum -c ../NAME.sha256) to verify. To reproduce a summary f
 - [small](small) at [d7a5afcce620a784a946c14179aed18adc0e7c2d](https://github.com/lmmx/upigz/commit/d7a5afcce620a784a946c14179aed18adc0e7c2d) [checksums](small.sha256).
 
 - [selected-audit](selected-audit) Independent audit of the prices through 1dd0a12. See [limits and disposition](selected-audit/REVIEW.md) and [tables](selected-audit/TABLES.md). [Checksums](selected-audit.sha256).
+
+- [held-dry](held-dry) Local dry check of [the held proposal](https://github.com/lmmx/upigz/commit/2e34f3b698b51b689b2b57a8cd5640e6f633b26a), INVALID (A/A). No physical attempt. [Checksums](held-dry.sha256).

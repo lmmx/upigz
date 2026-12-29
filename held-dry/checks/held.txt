@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/upigz/bench/physical_fresh/qualification.py", line 528, in <module>
+    main()
+  File "/workspace/upigz/bench/physical_fresh/qualification.py", line 499, in main
+    print(json.dumps(identity(a.dry)))
+                     ^^^^^^^^^^^^^^^
+  File "/workspace/upigz/bench/physical_fresh/qualification.py", line 85, in identity
+    require(dry or pin["status"] == "frozen", "HOLD. No physical release or dispatch.")
+  File "/workspace/upigz/bench/physical_fresh/receipt.py", line 28, in require
+    raise ValueError(reason)
+ValueError: HOLD. No physical release or dispatch.

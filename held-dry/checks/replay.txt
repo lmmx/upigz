@@ -1,0 +1,36 @@
+cd16dba50bdf4a103f0267f3df36bd55d984ca715ac099e5d27afdda3edb9914  target/i9-m3a-fresh/20261229T120247Z.tar.gz
+attempt.json: OK
+build/D: OK
+build/J: OK
+build-D.txt: OK
+build-J.txt: OK
+console.log: OK
+exit-status.txt: OK
+first-batch.json: OK
+lscpu.txt: OK
+machine.json: OK
+outcome.txt: OK
+report.json: OK
+report.md: OK
+run/batches.jsonl: OK
+run/bin/cand-D: OK
+run/bin/cand-J: OK
+run/bin/ctrl-D: OK
+run/bin/ctrl-J: OK
+run/bin/same-D: OK
+run/bin/same-J: OK
+run/complete.txt: OK
+run/exactness.jsonl: OK
+run/layout.json: OK
+run/plan.json: OK
+run/samples.jsonl: OK
+scored.json: OK
+timeline.json: OK
+toolchain.txt: OK
+DRY ONLY. No qualification. INVALID (A/A): no decision's cells all pass
+Raw recomputation by original M3a judge: exact after dry prefix
+Exact calls: 12 batches: 4 timed rows: 288 total calls: 324
+Crossings D,J: {'D': [5467, 676], 'J': [5467, 9]}
+Checksummable exit: 0 measured until: 215.189293765 through report: 216.5689874690006
+A/A in band: 0 / 8
+Original machine outcome: INVALID (A/A): no decision's cells all pass
