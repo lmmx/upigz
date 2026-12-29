@@ -76,7 +76,7 @@ fn main() {
             mode,
             size
         ),
-        "lane" => measure!(
+        "lap" => measure!(
             fresh_next::pay_once_kernels,
             &input,
             end,

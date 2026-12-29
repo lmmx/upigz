@@ -483,25 +483,6 @@ fn fold_ring(buf: &mut [u16], o: usize) -> usize {
 }
 #[inline(always)]
 fn cyclic_copy(buf: &mut [u16], o: usize, d: usize, n: usize) {
-    // The speculative width is one AVX2 register. Each read ends before
-    // its matching write, including self-referential copies. Up to two
-    // literal symbols can precede the match in a single iteration.
-    let s = o.wrapping_sub(d) & (RING_REWIND_AT - 1);
-    if d >= 16 && s + n <= RING_REWIND_AT {
-        let mut i = 0;
-        loop {
-            let lane: [u16; 16] = buf[s + i..s + i + 16].try_into().unwrap();
-            buf[o + i..o + i + 16].copy_from_slice(&lane);
-            i += 16;
-            if i >= n {
-                return;
-            }
-        }
-    }
-    rare_copy(buf, o, d, n)
-}
-#[inline(never)]
-fn rare_copy(buf: &mut [u16], o: usize, d: usize, n: usize) {
     if d <= o {
         if !match_copy_u16_l2(buf, o, d, n) {
             copy_match_u16_scalar(buf, o, n, d);
@@ -546,7 +527,7 @@ pub fn valid_dynamic_header_any_bfinal(inp: &[u8], body: usize, data_end: usize)
 
 /// True `192 KiB` (`98,304` `u16` elements = `196,608 B`) worker-local Pass-1 linear ring (K1).
 pub struct Ring192K {
-    pub buf: Vec<u16>,
+    pub buf: Box<[u16; RING_TOTAL_ELEMS]>,
     pub o: usize,
     pub total_out: usize,
 }
@@ -564,7 +545,7 @@ impl Ring192K {
             buf[i] = SYM_BASE | (i as u16);
         }
         Self {
-            buf,
+            buf: buf.try_into().unwrap(),
             o: WINDOW,
             total_out: 0,
         }
@@ -592,7 +573,7 @@ impl Ring192K {
         let mut rem = src;
         while !rem.is_empty() {
             if self.o >= RING_REWIND_AT {
-                self.o = fold_ring(&mut self.buf, self.o);
+                self.o = fold_ring(self.buf.as_mut_slice(), self.o);
             }
             let space = (RING_REWIND_AT - self.o).max(1);
             let n = rem.len().min(space);
@@ -758,9 +739,10 @@ impl Pass1Worker {
         const LM: u64 = (1 << LB) - 1;
         const DM: u64 = (1 << DB) - 1;
         let mut o = self.ring.o;
-        let base_total = self.ring.total_out;
-        let mut written = 0usize;
-        let buf = &mut self.ring.buf;
+        // Keep the base fixed within each lap. It may be negative
+        // modulo usize in the first lap because history precedes output.
+        let mut lap = self.ring.total_out.wrapping_sub(o);
+        let buf = self.ring.buf.as_mut_slice();
         let lits = &mut tok.lits;
         let cmds = &mut tok.cmds;
 
@@ -791,6 +773,7 @@ impl Pass1Worker {
                     break false;
                 }
                 if o >= RING_REWIND_AT {
+                    lap = lap.wrapping_add(RING_REWIND_AT);
                     o = fold_ring(buf, o);
                     if lit_run > MAX_LIT_ONLY {
                         lit_run = flush_lits(cmds, lit_run);
@@ -806,7 +789,7 @@ impl Pass1Worker {
                     lits.push(l);
                     buf[o] = l as u16;
                     o += 1;
-                    written += 1;
+
                     lit_run += 1;
                     if (e as i32) < 0 {
                         let l = (e >> 16) as u8;
@@ -816,7 +799,7 @@ impl Pass1Worker {
                         lits.push(l);
                         buf[o] = l as u16;
                         o += 1;
-                        written += 1;
+
                         lit_run += 1;
                         if (e as i32) < 0 {
                             let l = (e >> 16) as u8;
@@ -825,7 +808,7 @@ impl Pass1Worker {
                             lits.push(l);
                             buf[o] = l as u16;
                             o += 1;
-                            written += 1;
+
                             lit_run += 1;
                             continue;
                         }
@@ -850,7 +833,7 @@ impl Pass1Worker {
                         lits.push(l);
                         buf[o] = l as u16;
                         o += 1;
-                        written += 1;
+
                         lit_run += 1;
                         continue;
                     }
@@ -891,7 +874,7 @@ impl Pass1Worker {
                 refill!();
                 cyclic_copy(buf, o, dst, len);
                 o += len;
-                written += len;
+
                 if lit_run > MAX_LIT_RUN {
                     lit_run = flush_lits(cmds, lit_run);
                 }
@@ -904,7 +887,7 @@ impl Pass1Worker {
         bc &= 0xff;
         if ended {
             self.ring.o = o;
-            self.ring.total_out = base_total + written;
+            self.ring.total_out = lap.wrapping_add(o);
             b.pos = pos;
             b.bb = bb;
             b.bc = bc;
@@ -914,6 +897,7 @@ impl Pass1Worker {
         // Strict scalar tail (never reads past `safe_in`).
         loop {
             if o >= RING_REWIND_AT {
+                lap = lap.wrapping_add(RING_REWIND_AT);
                 o = fold_ring(buf, o);
                 if lit_run > MAX_LIT_ONLY {
                     lit_run = flush_lits(cmds, lit_run);
@@ -962,7 +946,7 @@ impl Pass1Worker {
                 lits.push(l);
                 buf[o] = l as u16;
                 o += 1;
-                written += 1;
+
                 lit_run += 1;
                 continue;
             }
@@ -1017,7 +1001,7 @@ impl Pass1Worker {
             }
             cyclic_copy(buf, o, dst, len);
             o += len;
-            written += len;
+
             if lit_run > MAX_LIT_RUN {
                 lit_run = flush_lits(cmds, lit_run);
             }
@@ -1025,7 +1009,7 @@ impl Pass1Worker {
             lit_run = 0;
         }
         self.ring.o = o;
-        self.ring.total_out = base_total + written;
+        self.ring.total_out = lap.wrapping_add(o);
         b.pos = pos;
         b.bb = bb;
         b.bc = bc;
@@ -2129,7 +2113,7 @@ mod ring_test {
         let mut model = (0..WINDOW).map(|i| i as u16 | SYM_BASE).collect::<Vec<_>>();
         for i in 0..40000usize {
             if r.o >= RING_REWIND_AT {
-                r.o = fold_ring(&mut r.buf, r.o);
+                r.o = fold_ring(r.buf.as_mut_slice(), r.o);
             }
             let d = [
                 1,
@@ -2146,7 +2130,7 @@ mod ring_test {
                 1 + i * 347 % WINDOW,
             ][i % 12];
             let n = 3 + (i * 173) % 256;
-            cyclic_copy(&mut r.buf, r.o, d, n);
+            cyclic_copy(r.buf.as_mut_slice(), r.o, d, n);
             r.o += n;
             for _ in 0..n {
                 model.push(model[model.len() - d]);

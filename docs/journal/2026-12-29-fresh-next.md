@@ -103,3 +103,12 @@ wd8/256 full writes to 0.960 references/B but raises work to 10.355 Ir/B
 and conditional misses from 0.086 to 0.095/B. Binary loses too. Keep the
 fallback-sensitive copy in N6. Try eliminating the per-symbol output
 counter and making the cyclic extent static.
+
+### N9 — count laps, fix the ring extent
+
+data/lap keeps the cyclic extent in the type and derives output from
+lap base plus cursor. Folding subtracts 65,536 from the cursor and adds it
+to the base modulo usize. The initial history cancels at publication.
+At wd8/256 constructor 6.582 Ir/B vs 7.093, full 9.502 vs 10.013,
+full Dw/B 0.942 vs 1.090. Binary full falls to 18.500 from 19.298.
+Keep. Next replace the pending literal counter with an offset difference.
