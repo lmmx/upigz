@@ -13,7 +13,7 @@ RUSTFLAGS="-C target-cpu=native" cargo install upigz
 ```
 
 The flag builds for your own CPU. Without it the output is the same, but on x86-64 the decode is
-slower.
+slower. Until 0.1.0 is on crates.io, [build it from source](#build-it-from-source).
 
 ## Decode a file
 
