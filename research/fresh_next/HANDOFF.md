@@ -52,7 +52,10 @@ repeated all 16 target profiles. The largest change in the N38 versus PO
 reduction was 0.000005 percentage points for instructions and 0.000094
 for writes. The binary hashes changed. All 60 exact outputs and 156
 preflights passed. The D/J branch crossings moved to 2,546/11. Original
-PO splits varied again. Preserve each measurement with its own binaries.
+PO splits varied again. [Two cold builds](data/cold/result.json) at the
+original absolute source location reproduce all original executable
+hashes. Pin that location and the final binaries in any new dry receipt.
+Preserve each measurement with its own binaries.
 
 Total native minor faults fall **2.3–6.1%**. Subtracting
 `ceil(decoded bytes / 4096)` gives a 33.1–58.9% reduction in the

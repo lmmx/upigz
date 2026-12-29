@@ -27,6 +27,10 @@
       "files": 237,
       "sha256": "45e7aa1d295619709795a6152355ea7856c3e69f8715010c506ddd9c86d141a7"
     },
+    "data/cold": {
+      "files": 7,
+      "sha256": "d3a589170d09b4fcbbde10f6d968da8b001779a31301933ac68ef1a96a5802d9"
+    },
     "data/compact": {
       "files": 43,
       "sha256": "d4221366cf95e1b34bb99dd936df1dd801640b240b0b70a9441d6cae0f30b889"
@@ -197,11 +201,11 @@
     },
     "lab": {
       "files": 21,
-      "sha256": "c7f3221e28b460791625c6a098063ee136f47e0cef792a5fcecd810b85fb2391"
+      "sha256": "7c8563be8e746b52139b8fcea99780feef4d1a21d70cca0da492ae863a25dc7f"
     },
     "qualification": {
-      "files": 24,
-      "sha256": "fbb484bc08089713d183c46679677cc7fc06f16e592ea97ce801a8ac3917f525"
+      "files": 26,
+      "sha256": "0b8c132e9d5ef6417893a2a109494832fc76e9c3bb32830db4359bb676844571"
     },
     "src": {
       "files": 7,
@@ -216,8 +220,8 @@
     ".cargo/config.toml": "7f30d6855f051b3cbcb731cbd663c69bf5ef8b5ce5cd46da3a0d406905b0ae0d",
     "Cargo.lock": "75379a0727c145f771d8d374c958459e5ab6e1009c2c0c74335644e9cec561e2",
     "Cargo.toml": "b12555a9ec9a8942c6a52529f7e2c1618eaca78231ecc14812da617345ceb79e",
-    "HANDOFF.md": "8e31890a30299c57ccfc4f478cd9c07c5282686901f38edd5c808d93c3df0d94",
-    "README.md": "3f734dc30e549b849c1a7c5c2bee42fde78521088196c777d17d0dc9c2169ee1",
+    "HANDOFF.md": "4bf3d2f3a21cdca3d3be47eb8be2ae4fbe7db4e5f3072395dfd4bafed6c51fbe",
+    "README.md": "3c4d3b05bb5216c9b3ad196e541c311998c47554a287ccba11395ae11b5b400b",
     "check37.py": "fb5676c92cd0c6021cb17c90545faaafd01226b58f955967950198c6ea466474",
     "comparisons.py": "00bcd2d5f6d13eb947bdb5256598d4bee583cd127d0a3fc422a8a6724ae5dc34",
     "differential.py": "58415e3e6d0dbf7603f1da5737f67e8e1208d92f6768fd61c34ee3b8c7fae6b6",
@@ -227,9 +231,11 @@
     "paired.py": "41b0a54289b11ec16deb7d9e7092417ef0c1188cca202285ac024bfa57c7bd9c",
     "qualification/LICENSE-MIT": "06a35a790118aa46313c252343a185d0fe5e2cef7f1f96a8a9c402e2538a4e2f",
     "qualification/PROTOCOL.md": "445b3450feede3fc30432bf0c9323404cd5cb5d696eca57aaebf8f436eba59da",
-    "qualification/REVIEW.md": "41943e94f08191aa7c7be27dd5a9cf042f9fc8c699eac60aa69a2281d6755b2a",
+    "qualification/REVIEW.md": "09827a13520b5ccc75e1344525d014e28b47e4632c1b1bd58866a8aef2a148d4",
     "qualification/bindings.py": "d856a35f8002052cc6c1b5dc6660dd0f1806203e5e9adacb40e9984f17e1dd21",
     "qualification/build.sh": "2e3963d77948566951b0b8a54e50ecd7cf73e8d8f28bc4ef32e5aa57ace87b7d",
+    "qualification/check_builds.py": "882573c289ac89f96cea7209f4bbb398b8f44728c37d5e8197a8918475ed97c7",
+    "qualification/cold.sh": "acaddf2653957343e42592bfa8488348cea77e3db5890d40be0287aee972f338",
     "qualification/drill.py": "7a3f0a60627d35e69b06251f1c75b55fc1e322663b63b0119b7e2127e36b2b48",
     "qualification/dry.py": "b256fa6e7570432a0f25d5202df069aa6ca565590deb75ec49a4c5f31a2c2599",
     "qualification/experiment_lifecycle.py": "e88a6ca089479e65d01d1872d2036a1d62e164b417c7c52c70acff14b8aa4317",
@@ -248,7 +254,7 @@
     "qualification/seal.py": "ffc0a7286aba46d43967b7b3f975ddf0781d2aa75bee55f7575853f458d46785",
     "qualification/test_review.py": "aeca2baedad02729d4a8817ad4e6f6ae249de379f4bd504d8c332616b0e82a2b",
     "qualification/upstream.py": "c9f655827cacfa6608af6691578365dd276bc96ed3b859841790cec838b816fe",
-    "qualification/verify.py": "b54064d0096526b4502af9e3e187e6763aeecb64ee18d44826f31562d25a3847",
+    "qualification/verify.py": "bb3161967ec21e6469c4db6694f3dd18bb67d4f875844df3efdb853d08337c11",
     "retention.py": "8eaa38d54030bd2cff694f2e6f1ecf5e2a4815d3817a8f5ba3a12b5ad331e843",
     "review_data.py": "c2c21c899ff3ae788f99d1aef60a95382c7e531778e665a0d12ab72f911ea153",
     "routes.py": "6ac9ed016ff4811f8af29777938ad0a0736a6aba424cfbc68fbed9f6f822925f",
@@ -273,6 +279,6 @@
   "registration": "a703aa754665a9dc9cd2afe0abd098701915ee6e2a8fbf3c02395854c46b997c",
   "scope": "Git-indexed files relative to research/fresh_next except this manifest",
   "selected": "dcee5fd8ca43ff7ae0cde6ef472a18a648b40b25",
-  "sha256": "9ca7a5bbe7d45bbc1dfe28db9f1ee477bc80bd26b75720dd288f1f57e504b6f5",
-  "total_files": 1433
+  "sha256": "4bcb615090e9f646f7b9b5db4ee1bf74930b0e09459dc9c71e7c05ae6c94ebe5",
+  "total_files": 1442
 }

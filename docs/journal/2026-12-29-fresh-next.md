@@ -597,3 +597,16 @@ Do not replace measured binaries with a path-remapped build.
 Next hold the absolute source location fixed, start with independent
 empty target directories, keep the original rustflags, and require
 byte-for-byte equality against each N38 executable and layout.
+
+### N45 — reproduce the selected binaries with independent cold targets
+
+Holding the absolute source location and original flags fixed, two
+separate empty target directories with offline Cargo reproduce all
+N38 ELF hashes, including both preflight layouts. D/J 2,550/11 of
+19,232 in each build. [Results](../../research/fresh_next/data/cold/result.json)
+and raw logs in data/cold. No decoder execution. The handoff now
+identifies the source location as part of a future dry receipt.
+These builds share a host, toolchain and cache. No portability claim.
+Next review the full-grid resource cost, decision relevance and
+prospective false-loss sensitivity against cheaper designs without
+consulting partial data or changing the locked comparison.

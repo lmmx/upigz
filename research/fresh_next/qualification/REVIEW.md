@@ -218,3 +218,17 @@ digests differ. Only the cuts executable's .text digest matches.
 11 aligned crossings each. Passing a crossing threshold alone cannot
 identify the executable. No observations from these binaries enter
 any decoder comparison. Retain the original measured hashes.
+
+### Holding the source path fixed
+
+The [cold build script](cold.sh) creates two independent empty sets of
+target directories, uses the unchanged checkout location and original
+rustflags, builds from the locked offline cache and compares the three
+release binaries and both D/J builds byte for byte by SHA-256.
+[Both attempts reproduce the selected identities](../data/cold/result.json)
+including crossing counts. This is a same-host reproducibility result.
+For any future physical adapter record the absolute source location,
+toolchain, lockfile, linker, target flags and binary digests. Retain
+the final dry executable set, verify the exact copies on each batch
+and fail on any mismatch. Rebuilding elsewhere requires fresh review
+before spending an attempt. No change to the original freeze.

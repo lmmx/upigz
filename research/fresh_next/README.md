@@ -66,6 +66,15 @@ comparison. The N43 records include the complete raw setup and
 profiles. The D/J build and preflight overlapped the simulations.
 No native elapsed values are used. The script serializes both steps.
 
+Two [cold builds](data/cold/) used empty targets at the original
+absolute checkout path. With the same compiler and dependencies they
+reproduce all selected executable hashes and both layout counts.
+`bash qualification/cold.sh /tmp/new-empty-targets` repeats that local
+test. A different absolute checkout path can fail this byte-identity
+test even when all decoded bytes and structural conclusions reproduce.
+[Path remapping](data/remap/) alone failed the build identity check.
+See `python3 -I qualification/check_builds.py` for both outcomes.
+
 ## Reproduce the selected local screen
 
 Use Rust 1.99.1, x86-64-v3, 4 KiB pages, Linux, strace, Python 3.12,

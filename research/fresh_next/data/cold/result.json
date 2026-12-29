@@ -1,0 +1,65 @@
+{
+  "remap": {
+    "crossings": [
+      {
+        "D": [
+          19232,
+          2527
+        ],
+        "J": [
+          19232,
+          11
+        ]
+      },
+      {
+        "D": [
+          19232,
+          2531
+        ],
+        "J": [
+          19232,
+          11
+        ]
+      }
+    ],
+    "matches": {
+      "D-cuts": false,
+      "D-cuts.text": true,
+      "D-fresh_next": false,
+      "D-fresh_next.text": false,
+      "D-qual": false,
+      "D-qual.text": false,
+      "J-qual": false,
+      "J-qual.text": false
+    }
+  },
+  "cold": {
+    "crossings": [
+      {
+        "D": [
+          19232,
+          2550
+        ],
+        "J": [
+          19232,
+          11
+        ]
+      },
+      {
+        "D": [
+          19232,
+          2550
+        ],
+        "J": [
+          19232,
+          11
+        ]
+      }
+    ],
+    "matches": {
+      "fresh_next": true,
+      "cuts": true,
+      "qual": true
+    }
+  }
+}
