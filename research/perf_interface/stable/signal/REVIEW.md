@@ -49,3 +49,51 @@ returns, checksum, lookup or stamp count, backing or longest gap, and
 first worker claim gave 594 rejections in 594 trials. These tiny,
 off-grid smoke cases do not test timing quality or prove absence of
 data races.
+
+## CP64 independent protocol review
+
+Reviewed commit [f8bb3f0bb71e90fe6ddf71a4bb43ca1c1f0759a0](https://github.com/lmmx/upigz/commit/f8bb3f0bb71e90fe6ddf71a4bb43ca1c1f0759a0).
+I compared the [proposed calibration](../CALIBRATION.md), registry,
+signal and mixed binaries, parser contracts, receipt handling and
+contrast calculations. I authored the signal probe and its local screen.
+This is a peer review of the composition and proposed protocol.
+The queue implementation itself still needs external review before
+physical use.
+
+* The 15 input files match their Git objects. Independent SHA-256
+  over the canonical digest map gave
+  `ccb11d5b213bb4268e4c02d377e051f8ba111cbddd490069d081dc834a38e6ca`.
+* Independently translating the written registry and sorting 79 cases
+  and their arms, reversing both orders every second block, gave
+  205 observations per block, 4,920 children and order digest
+  `33abf53cfd9172cb9fffb40df1030f2a96ce802ec6c8fa3482140bc9f6408eec`.
+  Both values match [design.json](../design.json).
+* The 1,008 queue children entail 7,257,600 handoffs including
+  warmup and 252,680,601,600 dependent multiplies. The 1,152 history
+  children issue 564,480 bursts. The estimated 18–32 min for the
+  complete grid is plausible given the stated planning assumptions.
+  Pre-spins and first quiet readings consume 540 s before probe
+  and launch costs. A full wait for quiet can add 432 s.
+* All 11 protocol tests passed. An additional [independent
+  check](protocol_review.py) uses the protocol's invented raw fixture
+  with varying signed perturbations of both clocks. After mirroring,
+  the 12 intended pair factors span −5 to +6. All 96 signed results
+  matched the expected third, median and tenth values, including
+  the sign reversal for negative factors, CPU denominators and the
+  direction of both history contrasts. The synthetic success retained
+  the hold.
+* The offline receipt reader requires external pins and compares
+  binary hashes without executing archived programs. Its elapsed and
+  telemetry bounds cannot establish actual execution of every spin,
+  placement, inherited quota or operator authenticity. The proposed
+  future collection boundary explicitly retains these responsibilities.
+
+**Keep HOLD.** No blocking discrepancy was found between the
+written proposal and these offline checks. The disjoint VM panel failed
+quality. Readback and algebra tests do not qualify transfer, release a
+table, or authorize a workstation attempt. No physical launcher was
+tested or requested.
+
+To check the protocol reviewer from here, run
+`python3 -I protocol_review.py` and `python3 -I ../test_protocol.py`.
+The former requires the exact CP64 input digests.
