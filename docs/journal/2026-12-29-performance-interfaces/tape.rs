@@ -1,0 +1,284 @@
+// Successor-specific reverse extraction from the split M3 tape.
+// Logical payload counters only. No decoder timing.
+use super::*;
+const NIL: u16 = u16::MAX;
+const R: usize = 2 * W;
+const ONLY: u32 = 511 << 23;
+
+struct Tape {
+    cmd: Vec<u32>,
+    lit: Vec<u8>,
+    n: usize,
+}
+
+fn unpack(x: u32) -> (usize, usize, usize) {
+    if x >= ONLY {
+        ((x - ONLY) as usize, 0, 1)
+    } else {
+        (
+            (x >> 23) as usize,
+            ((x >> 15) & 255) as usize + 3,
+            (x & 32767) as usize + 1,
+        )
+    }
+}
+
+impl Tape {
+    fn build(raw: &[u8], events: &[Event]) -> Self {
+        let mut cmd = Vec::new();
+        let mut lit = Vec::new();
+        let mut p = 0;
+        for &(q, l, d) in events.iter().chain([(raw.len(), 0, 0)].iter()) {
+            lit.extend_from_slice(&raw[p..q]); // literal/stored gap from checked trace
+            let mut z = q - p;
+            while z > 510 || (l == 0 && z != 0) {
+                let m = z.min((1 << 23) - 1);
+                cmd.push(ONLY + m as u32);
+                z -= m;
+            }
+            if l != 0 {
+                cmd.push(((z << 23) | ((l - 3) << 15) | (d - 1)) as u32);
+            }
+            p = q + l;
+        }
+        Self { cmd, lit, n: p }
+    }
+    fn bytes(&self) -> usize {
+        4 * self.cmd.len() + self.lit.len()
+    }
+
+    // Only prefix match metadata. Include tokens crossing the horizon.
+    fn demand(&self) -> (Vec<usize>, usize, usize) {
+        let mut bits = [0u64; W / 64];
+        let (mut p, mut scanned, mut sets) = (0, 0, 0);
+        for &x in &self.cmd {
+            if p >= W {
+                break;
+            }
+            scanned += 1;
+            let (z, l, d) = unpack(x);
+            p += z;
+            if p < d {
+                let first = W + p - d;
+                for j in first..(first + l).min(W) {
+                    sets += 1;
+                    bits[j / 64] |= 1 << (j % 64);
+                }
+            }
+            p += l;
+        }
+        let mut ids = vec![];
+        for (i, mut word) in bits.into_iter().enumerate() {
+            while word != 0 {
+                ids.push(64 * i + word.trailing_zeros() as usize);
+                word &= word - 1;
+            }
+        }
+        (ids, scanned, sets)
+    }
+
+    fn replay(&self, from: usize, mut a: Vec<u16>, mut lp: usize) -> Vec<u16> {
+        for &x in &self.cmd[from..] {
+            let (z, l, d) = unpack(x);
+            a.extend(self.lit[lp..lp + z].iter().map(|&x| x as u16));
+            lp += z;
+            for _ in 0..l {
+                let s = a[a.len() - d];
+                assert_ne!(s, NIL);
+                a.push(s);
+            }
+        }
+        assert_eq!(lp, self.lit.len());
+        a
+    }
+}
+
+#[derive(Default)]
+struct Work {
+    reads: usize,
+    words: usize,
+    hits: usize,
+    moves: usize,
+    merges: usize,
+    literals: usize,
+    roots: usize,
+}
+
+// At a reverse boundary p, live source positions are in [p-W,p).
+// During a match allow the union of the two windows (width <= W+258).
+// One linked list per position contains the indices of all requests it satisfies.
+struct Live {
+    bits: Vec<u64>,
+    head: Vec<u16>,
+    tail: Vec<u16>,
+    next: Vec<u16>,
+    out: Vec<u16>,
+    groups: usize,
+}
+
+impl Live {
+    fn new(n: usize) -> Self {
+        Self {
+            bits: vec![0; R / 64],
+            head: vec![0; R],
+            tail: vec![0; R],
+            next: vec![NIL; n],
+            out: vec![NIL; n],
+            groups: 0,
+        }
+    }
+    fn put(&mut self, p: usize, h: u16, t: u16) -> bool {
+        let i = p % R;
+        let bit = 1 << (i % 64);
+        let merge = self.bits[i / 64] & bit != 0;
+        if merge {
+            self.next[self.tail[i] as usize] = h;
+        } else {
+            self.groups += 1;
+            self.head[i] = h;
+            self.bits[i / 64] |= bit;
+        }
+        self.tail[i] = t;
+        merge
+    }
+    fn drain(
+        &mut self,
+        lo: usize,
+        hi: usize,
+        w: &mut Work,
+        mut visit: impl FnMut(&mut Self, usize, u16, u16, &mut Work),
+    ) {
+        // Literal gaps may be arbitrarily long. Only their last window can be live.
+        let mut p = lo.max(hi.saturating_sub(W));
+        while p < hi && self.groups != 0 {
+            let len = (hi - p).min(64 - p % 64);
+            let i = p % R / 64;
+            let mut bits = self.bits[i] & ((u64::MAX >> (64 - len)) << (p % 64));
+            self.bits[i] &= !bits;
+            w.words += 1;
+            while bits != 0 {
+                let q = p / 64 * 64 + bits.trailing_zeros() as usize;
+                bits &= bits - 1;
+                self.groups -= 1;
+                visit(self, q, self.head[q % R], self.tail[q % R], w);
+            }
+            p += len;
+        }
+    }
+    fn resolve(&mut self, mut h: u16, v: u16) {
+        while h != NIL {
+            let j = h as usize;
+            self.out[j] = v;
+            h = self.next[j];
+        }
+    }
+}
+
+fn trace(t: &Tape, ids: &[usize], from: usize, cut: usize) -> (Vec<u16>, Work) {
+    let mut live = Live::new(ids.len());
+    for (i, &j) in ids.iter().enumerate() {
+        assert!(!live.put(t.n + j, i as u16, i as u16));
+    }
+    let (mut p, mut lp) = (W + t.n, t.lit.len());
+    let mut w = Work::default();
+    for &x in t.cmd[from..].iter().rev() {
+        if live.groups == 0 {
+            break;
+        }
+        w.reads += 1;
+        let (z, l, d) = unpack(x);
+        let before = w.moves + w.literals;
+        p -= l;
+        live.drain(p, p + l, &mut w, |s, q, h, tail, w| {
+            w.moves += 1;
+            if s.put(p - d + (q - p) % d, h, tail) {
+                w.merges += 1;
+            }
+        });
+        p -= z;
+        lp -= z;
+        live.drain(p, p + z, &mut w, |s, q, h, _, w| {
+            w.literals += 1;
+            s.resolve(h, t.lit[lp + (q - p)] as u16);
+        });
+        w.hits += usize::from(before < w.moves + w.literals);
+    }
+    if live.groups != 0 {
+        assert_eq!(p, W + cut);
+        live.drain(cut, p, &mut w, |s, q, h, _, w| {
+            w.roots += 1;
+            s.resolve(h, (256 + q - cut) as u16);
+        });
+    }
+    assert_eq!(live.groups, 0);
+    assert_eq!(w.roots + w.literals + w.merges, ids.len());
+    assert!(!live.out.contains(&NIL));
+    (live.out, w)
+}
+
+pub fn header(f: &mut std::fs::File) {
+    writeln!(f,"stream,kib,i,mode,n,cmds,lits,tape,next_tape,discover,sets,cut,cut_cmd,d,reads,words,hits,moves,merges,lit_hits,roots,refs,keys").unwrap();
+}
+
+pub fn price(
+    f: &mut std::fs::File,
+    name: &str,
+    kib: usize,
+    raw: &[u8],
+    cs: &[ChunkRange],
+    chunks: &[Chunk],
+) {
+    let tapes: Vec<_> = cs
+        .iter()
+        .zip(chunks)
+        .map(|(c, a)| Tape::build(&raw[c.raw_start..c.raw_start + c.raw_len], &a.events))
+        .collect();
+    for i in 1..cs.len() - 1 {
+        let (a, b) = (&tapes[i], &tapes[i + 1]);
+        let start = cs[i].raw_start;
+        let end = start + a.n;
+        assert!(start >= W && a.n >= W && b.n >= W);
+        let (d, discover, sets) = b.demand();
+        assert_eq!(
+            d,
+            chunks[i + 1]
+                .uses
+                .iter()
+                .enumerate()
+                .filter_map(|(j, u)| (u.count != 0).then_some(j))
+                .collect::<Vec<_>>()
+        );
+        let full: Vec<_> = (0..W).collect();
+        for mode in ["full", "selected"] {
+            let ids = if mode == "full" { &full } else { &d };
+            let (cut, from) = (0, 0);
+            let (out, w) = trace(a, ids, from, cut);
+            let win = &chunks[i].win;
+            let mut history = vec![NIL; W];
+            let mut keys = std::collections::BTreeSet::new();
+            let mut refs = 0;
+            for (&j, &v) in ids.iter().zip(&out) {
+                assert_eq!(v, win[j]);
+                refs += usize::from(v >= 256);
+                keys.insert(v);
+                history[j] = if v < 256 {
+                    v
+                } else {
+                    raw[start + cut - W + (v as usize - 256)] as u16
+                };
+                assert_eq!(history[j], raw[end - W + j] as u16);
+            }
+            let actual = b.replay(0, history, 0);
+            assert!(actual[W..]
+                .iter()
+                .copied()
+                .eq(raw[end..end + b.n].iter().map(|&x| x as u16)));
+            let (scan, tries) = if mode == "full" {
+                (0, 0)
+            } else {
+                (discover, sets)
+            };
+            writeln!(f,"{name},{kib},{i},{mode},{},{},{},{},{},{scan},{tries},{cut},{from},{},{},{},{},{},{},{},{},{refs},{}",a.n,a.cmd.len(),a.lit.len(),a.bytes(),b.bytes(),ids.len(),w.reads,w.words,w.hits,w.moves,w.merges,w.literals,w.roots,keys.len()).unwrap();
+        }
+    }
+}

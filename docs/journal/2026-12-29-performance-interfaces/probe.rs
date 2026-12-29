@@ -4,6 +4,7 @@ mod events;
 mod fast;
 mod gz;
 mod spec;
+mod tape;
 use gz::ChunkRange;
 use spec::WINDOW as W;
 use std::io::Write;
@@ -183,6 +184,8 @@ fn spans(name: &str, kib: usize, data: &[u8], raw: &[u8], cs: &[ChunkRange], chu
 }
 
 fn main() {
+    let mut cost = std::fs::File::create("cost.csv").unwrap();
+    tape::header(&mut cost);
     let mut cells = std::fs::File::create("cells").unwrap();
     println!("stream,kib,i,k,start_bit,end_bit,start_raw,len,body_need,rank,runs,fan,next_len,requests,unbound,roots,dependent,prefix,next_fan");
     for name in ["wd-256", "wd-64", "source", "binary"] {
@@ -215,7 +218,10 @@ fn main() {
                 stats.false_positives
             )
             .unwrap();
-            spans(name, kib, &gz.data, &raw, &cs, &chunks);
+            tape::price(&mut cost, name, kib, &raw, &cs, &chunks);
+            if std::env::var_os("COST_ONLY").is_none() {
+                spans(name, kib, &gz.data, &raw, &cs, &chunks);
+            }
         }
     }
 }

@@ -188,6 +188,13 @@ def controls():
     else:
         raise AssertionError
     # Tail alone cannot certify legality of the discarded body.
+    assert run((0,)*7, ())[0] == (0,)*7
+    try:
+        run(((3, 1), 0, 0, 0, 0), ())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError
     assert run(((3, 1), 0, 0, 0, 0))[1] == (0,)*W
     # Specialization is not closed under arbitrary right extension.
     assert run((0,))[1][0] == run((1,))[1][0]

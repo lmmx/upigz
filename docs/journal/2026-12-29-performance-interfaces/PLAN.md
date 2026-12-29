@@ -33,3 +33,9 @@ Rebuilt from bench-data 9a76bfde and its wd-64 whole-line prefix. Replay matched
 Independent review of 9ae7ef6 checked both rank bounds, coverage and fixed-successor results. The three free bodies are consecutive (17–19). No positive-rank span with an observed successor made that whole successor independent in these data. Rank zero itself is sufficient.
 
 `python3 synth.py` → evidence/search. Search minimal field sets on 1,111 legal small words, refine with distinguishing contexts, widen the bounded minima with two adversarial full-width tests. Keep four lossless recipes. Widening only attacks the reported minima, not every superset. A low byte plus a marker flag, apparently exact at width four, fails for distances 257 and 513. Search 16 operators, keep one. Test its restricted-domain gather on 746,496 combinations. Selection works only with backwards-propagated domains. Price direct tags first since the other encodings still need their provenance and introduce more construction.
+
+## 4 · Stop successor projection alone
+
+Review of 2b07cd8 reproduced the search. Sixteen configurations include eight equivalent ignores. A first-byte distinguishing match need not use only D over the rest of that match. Added explicit absent-history failure with an equal-length valid twin.
+
+Full and selected traces, 376 matched edges, exact tagged answers and byte replay from poisoned gaps. 37 primary edges. 170,252 of 1,212,416 requests remain, yet 6,243,758 of 7,454,826 live position visits (83.755%) and all 9,365,822 command reads. Even the *distinct residual sources* differ by just one in aggregate, 1,410 vs 1,411. Reject selection alone under both gates. Marker multiplicity and scan depth erase most of the savings predicted by counting requests. Keep the tape for the predeclared interior experiment.

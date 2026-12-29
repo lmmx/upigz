@@ -53,5 +53,41 @@ def spans():
                     print()
 
 
+
+
+def prices():
+    print("stream kib mode edges n tape cmds discover sets d refs reads words hits moves lit_hits merges roots visits% reads% cut% chain% pairPeak payload(tags/shape/classes/high)")
+    for (name, kib), g in groups(rows("cost.csv")):
+        keys = "n tape cmds discover sets d refs reads words hits moves lit_hits merges roots".split()
+        for arm in dict.fromkeys(r["mode"] for r in g):
+            a = [r for r in g if r["mode"] == arm]
+            t = {k: sum(r[k] for r in a) for k in keys}
+            visits = t["moves"] + t["lit_hits"]
+            if arm == "full":
+                baseline = visits, t["reads"]
+            def pct(x, y):
+                return round(100*x/y, 3)
+            # Replay-only critical path for one chain. All summaries prebuilt,
+            # earliest bytes ready at t=0. Uniform per-byte work, unlimited workers.
+            start = longest = 0
+            peak = 0
+            shape = classes = 0
+            for r in a:
+                longest = max(longest, start+r["n"])
+                if r["roots"]:
+                    start += r["cut"]
+                else:
+                    start = 0
+                d = r["d"]
+                peak = max(peak, r["tape"]+r["next_tape"]+d*4+4*65536+8192+
+                           (0 if arm == "full" else 4096+2*d))
+                shape += (d+7)//8 + d + r["refs"]
+                classes += 2 + 2*r["keys"] + d*(1 if r["keys"] <= 256 else 2)
+            print(name, kib, arm, len(a), *t.values(),
+                  pct(visits, baseline[0]), pct(t["reads"], baseline[1]),
+                  pct(sum(r["cut"] for r in a), t["n"]), pct(longest, t["n"]), peak,
+                  2*t["d"], shape, classes, 2*t["d"]+t["refs"])
+
 if __name__ == "__main__":
     spans()
+    prices()
