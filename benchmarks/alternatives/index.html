@@ -66,11 +66,11 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=bdfa97f594c9">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=06000f1ab4a2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=bdfa97f594c9">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=06000f1ab4a2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=bdfa97f594c9">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=06000f1ab4a2">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -850,8 +850,8 @@ peak memory) than upigz at that requested thread count.</p>
 <tbody>
 <tr>
 <td>upigz (reference)</td>
-<td>safe default <code>cargo build --release</code>: <code>upigz zcat file T 1024</code></td>
-<td>1t: fresh whole-output buffer, 1 thread (since <code>#21</code>); 2t/4t: <code>par::stream</code>, <code>T</code> workers + 1 coordinator; checks CRC-32 and ISIZE</td>
+<td><code>cargo build --release</code>: <code>upigz -p T file</code> from 0.1.0, <code>upigz zcat file T 1024</code> before</td>
+<td>bounded output at every thread count from 0.1.0; before, a whole-output buffer at 1 thread (since <code>#21</code>) and <code>T</code> workers + 1 coordinator above; checks CRC-32 and ISIZE</td>
 </tr>
 <tr>
 <td>rapidgzip</td>
@@ -883,16 +883,16 @@ peak memory) than upigz at that requested thread count.</p>
 <ul>
 <li><strong>Single-threaded decoders run at 1 thread only.</strong> At 2 and 4 requested threads, only upigz and
   rapidgzip are measured.</li>
-<li><strong>Peak RSS reflects output mode.</strong> At 1 thread (from PR <code>#21</code> onward), upigz allocates a fresh
-  whole-output buffer (<code>want_len + 128 KiB</code>, ~553 MB RSS on <code>wd-256</code>). At 2 and 4 threads,
-  <code>par::stream</code> bounds chunks in flight at <code>T + 2</code> (~189–261 MB RSS, with the 40 MB compressed
-  input read upfront).</li>
+<li><strong>Peak RSS reflects output mode.</strong> From 0.1.0, upigz holds at most <code>T + 2</code> chunks of
+  output at every thread count, and the 40 MB compressed input. In records from before it, 1 thread
+  (from PR <code>#21</code> onward) allocated a fresh whole-output buffer (~553 MB RSS on <code>wd-256</code>), and 2 and
+  4 threads held <code>T + 2</code> chunks (~189–261 MB RSS).</li>
 <li><strong>These are one cloud runner's figures, not a ranking.</strong> The 4-vCPU research-host races are on
   <a href="../">Benchmarks</a>; rankings and defaults are decided on the physical i9-10900K
   (<a href="../history/#physical-i9-qualification-status">physical i9 qualification status</a>).</li>
 </ul>
-<p>The latest record: <a href="https://github.com/lmmx/upigz/commit/7e092a6ea42377f0f127aa970f9f35c1b10dabfc"><code>7e092a6</code></a> (2026-11-22).</p>
-<p><strong>bench 1.0.0</strong>, 10 rounds, on AMD EPYC 7763 64-Core Processor (4 cores) · <a href="https://github.com/lmmx/upigz/actions/runs/45063025782">run</a>. Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).</p>
+<p>The latest record: <a href="https://github.com/lmmx/upigz/commit/51a749245555a530501068bec645f311b0f9a322"><code>51a7492</code></a> (2026-12-29).</p>
+<p><strong>bench 1.0.0</strong>, 10 rounds, on AMD EPYC 9V74 80-Core Processor (4 cores) · <a href="https://github.com/lmmx/upigz/actions/runs/52616320861">run</a>. Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).</p>
 <p>Versions: rustc 1.99.1, rapidgzip 0.16.2, igzip 2.31.1, libdeflate 1.23, pigz 2.8, gzip 1.14.</p>
 <h2 id="wikidata">wikidata<a class="headerlink" href="#wikidata" title="Permanent link">&para;</a></h2>
 <p>wd-256.json.gz: 40,095,641 bytes compressed, 268,385,295 decoded. wikidata-20261116-all.json.gz: the first 256 MiB, whole lines, gzip -6 -n (bench/ci_corpus.py)</p>
@@ -912,92 +912,92 @@ peak memory) than upigz at that requested thread count.</p>
 <tr>
 <td>1</td>
 <td>upigz</td>
-<td>515</td>
-<td>0.521</td>
-<td>0.521</td>
-<td>553.3</td>
+<td>834</td>
+<td>0.322</td>
+<td>0.323</td>
+<td>50.9</td>
 <td>1 (reference)</td>
 </tr>
 <tr>
 <td>1</td>
 <td>rapidgzip</td>
-<td>833</td>
-<td>0.322</td>
-<td>0.322</td>
+<td>1032</td>
+<td>0.260</td>
+<td>0.260</td>
 <td>81.3</td>
-<td>0.621 [0.615, 0.627]</td>
+<td>0.807 [0.805, 0.810]</td>
 </tr>
 <tr>
 <td>1</td>
 <td>igzip</td>
-<td>1052</td>
-<td>0.255</td>
-<td>0.255</td>
+<td>1363</td>
+<td>0.197</td>
+<td>0.197</td>
 <td>24.7</td>
-<td>0.491 [0.488, 0.493]</td>
+<td>0.611 [0.609, 0.613]</td>
 </tr>
 <tr>
 <td>1</td>
 <td>libdeflate</td>
-<td>814</td>
-<td>0.330</td>
-<td>0.330</td>
+<td>994</td>
+<td>0.270</td>
+<td>0.270</td>
 <td>295.7</td>
-<td>0.634 [0.630, 0.637]</td>
+<td>0.837 [0.833, 0.841]</td>
 </tr>
 <tr>
 <td>1</td>
 <td>pigz</td>
-<td>522</td>
-<td>0.514</td>
-<td>0.708</td>
+<td>602</td>
+<td>0.446</td>
+<td>0.617</td>
 <td>24.7</td>
-<td>0.992 [0.977, 1.007]</td>
+<td>1.384 [1.373, 1.396]</td>
 </tr>
 <tr>
 <td>1</td>
 <td>gzip</td>
-<td>576</td>
-<td>0.466</td>
-<td>0.466</td>
+<td>663</td>
+<td>0.405</td>
+<td>0.404</td>
 <td>24.7</td>
-<td>0.897 [0.893, 0.902]</td>
+<td>1.257 [1.250, 1.264]</td>
 </tr>
 <tr>
 <td>2</td>
 <td>upigz</td>
-<td>778</td>
-<td>0.345</td>
-<td>0.644</td>
-<td>189.4</td>
+<td>1506</td>
+<td>0.178</td>
+<td>0.331</td>
+<td>62.0</td>
 <td>1 (reference)</td>
 </tr>
 <tr>
 <td>2</td>
 <td>rapidgzip</td>
-<td>614</td>
-<td>0.437</td>
-<td>0.834</td>
-<td>178.4</td>
-<td>1.270 [1.256, 1.283]</td>
+<td>734</td>
+<td>0.366</td>
+<td>0.697</td>
+<td>185.9</td>
+<td>2.082 [2.020, 2.146]</td>
 </tr>
 <tr>
 <td>4</td>
 <td>upigz</td>
-<td>879</td>
-<td>0.305</td>
-<td>1.036</td>
-<td>261.4</td>
+<td>1937</td>
+<td>0.139</td>
+<td>0.468</td>
+<td>82.9</td>
 <td>1 (reference)</td>
 </tr>
 <tr>
 <td>4</td>
 <td>rapidgzip</td>
-<td>702</td>
-<td>0.382</td>
-<td>1.249</td>
-<td>334.2</td>
-<td>1.235 [1.173, 1.300]</td>
+<td>868</td>
+<td>0.309</td>
+<td>1.004</td>
+<td>321.3</td>
+<td>2.213 [2.181, 2.245]</td>
 </tr>
 </tbody>
 </table>
@@ -1137,7 +1137,7 @@ peak memory) than upigz at that requested thread count.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=bdfa97f594c9"></script>
+        <script src="../../assets/javascripts/bench.js?v=06000f1ab4a2"></script>
       
     
   </body>

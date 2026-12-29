@@ -10,7 +10,7 @@ https://lmmx.github.io/upigz/.
 ## Start here
 
 - [Home](<https://lmmx.github.io/upigz/index.md>): A fast parallel gzip/DEFLATE decoder in Rust, built for the single-member file.
-- [Get started](<https://lmmx.github.io/upigz/getting-started/index.md>): Building upigz from source and running its parallel zcat, and what the prototype doesn't do yet.
+- [Get started](<https://lmmx.github.io/upigz/getting-started/index.md>): Installing upigz, decoding a gzip file from the command line or from Rust, and what it doesn't do yet.
 
 ## Benchmarks
 

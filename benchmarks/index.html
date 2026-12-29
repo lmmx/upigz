@@ -66,11 +66,11 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=bdfa97f594c9">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=06000f1ab4a2">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=bdfa97f594c9">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=06000f1ab4a2">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=bdfa97f594c9">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=06000f1ab4a2">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -860,6 +860,8 @@ runner history (<a href="history/">History</a>), the latest CI decoder snapshot
 <li><strong>The build</strong> targets <code>x86-64-v3</code> (AVX2 and BMI2, the i9's instruction set; no AVX-512).
   <strong>Safe default</strong> (<code>cargo build --release</code>) and <strong>unchecked research</strong>
   (<code>--features unchecked</code>) builds are labelled separately throughout.</li>
+<li><strong>The decoder</strong> is the first prototype (<code>upigz zcat</code>), now <code>harness/</code> in the repository. The
+  published crate's decoder is a later one, measured on the i9 (<a href="history/">History</a>).</li>
 </ul>
 <p>The corpora are 64 MiB each of real Wikidata JSON (the head of <code>latest-all.json.gz</code>), source
 code and binaries — as single members at <code>gzip -6</code> and <code>-9</code>, as 1 MiB members (<code>m1M</code>), and as
@@ -1684,7 +1686,7 @@ not speculative single-member decoding):</p>
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=bdfa97f594c9"></script>
+        <script src="../assets/javascripts/bench.js?v=06000f1ab4a2"></script>
       
     
   </body>

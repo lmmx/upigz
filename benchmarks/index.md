@@ -10,6 +10,7 @@ How the research-host figures are made:
 - **Ratios** are the geometric mean of per-round time ratios, with a 95% t interval on the log scale (`scripts/ratio.py`, `docs/scripts/figures.py`). Below `1.000` is faster. An A/A duplicate arm lands within about ±4%, so the harness resolves differences of about 5%.
 - **Correctness first.** Every arm is checked byte-exact against the reference before timing.
 - **The build** targets `x86-64-v3` (AVX2 and BMI2, the i9's instruction set; no AVX-512). **Safe default** (`cargo build --release`) and **unchecked research** (`--features unchecked`) builds are labelled separately throughout.
+- **The decoder** is the first prototype (`upigz zcat`), now `harness/` in the repository. The published crate's decoder is a later one, measured on the i9 ([History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>)).
 
 The corpora are 64 MiB each of real Wikidata JSON (the head of `latest-all.json.gz`), source code and binaries — as single members at `gzip -6` and `-9`, as 1 MiB members (`m1M`), and as BGZF — plus the 1.34 GB single-member Wikidata file and 10.77 GB single-member zbMATH Open KG tarball for the parallel races.
 

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Building upigz from source and running its parallel zcat, and what the prototype doesn't do yet.">
+        <meta name="description" content="Installing upigz, decoding a gzip file from the command line or from Rust, and what it doesn't do yet.">
       
       
         <meta name="author" content="Louis Maddox">
@@ -66,11 +66,11 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=bdfa97f594c9">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=06000f1ab4a2">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=bdfa97f594c9">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=06000f1ab4a2">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=bdfa97f594c9">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=06000f1ab4a2">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -82,11 +82,11 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="upigz">
   <meta property="og:title" content="Get started">
-  <meta property="og:description" content="Building upigz from source and running its parallel zcat, and what the prototype doesn't do yet.">
+  <meta property="og:description" content="Installing upigz, decoding a gzip file from the command line or from Rust, and what it doesn't do yet.">
   <meta property="og:url" content="https://lmmx.github.io/upigz/getting-started/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Get started">
-  <meta name="twitter:description" content="Building upigz from source and running its parallel zcat, and what the prototype doesn't do yet.">
+  <meta name="twitter:description" content="Installing upigz, decoding a gzip file from the command line or from Rust, and what it doesn't do yet.">
 
   </head>
   
@@ -344,10 +344,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#build" class="md-nav__link">
+  <a href="#install-the-command" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Build
+        Install the command
       </span>
     </span>
   </a>
@@ -366,10 +366,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#check-the-speculative-decode" class="md-nav__link">
+  <a href="#use-it-from-rust" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Check the speculative decode
+        Use it from Rust
       </span>
     </span>
   </a>
@@ -381,6 +381,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Not yet
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-it-from-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build it from source
       </span>
     </span>
   </a>
@@ -817,10 +828,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#build" class="md-nav__link">
+  <a href="#install-the-command" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Build
+        Install the command
       </span>
     </span>
   </a>
@@ -839,10 +850,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#check-the-speculative-decode" class="md-nav__link">
+  <a href="#use-it-from-rust" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Check the speculative decode
+        Use it from Rust
       </span>
     </span>
   </a>
@@ -854,6 +865,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Not yet
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-it-from-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build it from source
       </span>
     </span>
   </a>
@@ -891,36 +913,55 @@
 
 
 <h1 id="getting-started">Getting started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h1>
-<p>upigz is a research prototype: it is not on crates.io, and its command line will change.</p>
-<h2 id="build">Build<a class="headerlink" href="#build" title="Permanent link">&para;</a></h2>
-<p>You need Rust (the version is pinned in <code>rust-toolchain.toml</code>, so <code>rustup</code> fetches it) and
-ISA-L's development files, for the <code>isal</code> comparison arm (<code>libisal-dev</code> on Debian and Ubuntu).
-The build targets <code>x86-64-v3</code>, that is AVX2 and BMI2 (<code>.cargo/config.toml</code>).</p>
+<h2 id="install-the-command">Install the command<a class="headerlink" href="#install-the-command" title="Permanent link">&para;</a></h2>
+<p>You need Rust 1.80 or later.</p>
+<div class="language-sh highlight"><pre><span></span><code><span class="nv">RUSTFLAGS</span><span class="o">=</span><span class="s2">"-C target-cpu=native"</span><span class="w"> </span>cargo<span class="w"> </span>install<span class="w"> </span>upigz
+</code></pre></div>
+<p>The flag builds for your own CPU. Without it the output is the same, but on x86-64 the decode is
+slower. Until 0.1.0 is on crates.io, <a href="#build-it-from-source">build it from source</a>.</p>
+<h2 id="decode-a-file">Decode a file<a class="headerlink" href="#decode-a-file" title="Permanent link">&para;</a></h2>
+<div class="language-sh highlight"><pre><span></span><code>upigz<span class="w"> </span>file.json.gz<span class="w"> </span>&gt;<span class="w"> </span>file.json
+upigz<span class="w"> </span>-p<span class="w"> </span><span class="m">8</span><span class="w"> </span>-o<span class="w"> </span>file.json<span class="w"> </span>file.json.gz
+upigz<span class="w"> </span>-t<span class="w"> </span>file.json.gz
+</code></pre></div>
+<p>The first uses every CPU, the second 8 threads. The third checks the file and writes nothing. upigz
+never changes or removes its input. It checks each member's CRC-32 and length, and exits with status
+1 if the file is damaged, cut short or followed by something else. What it had already written by
+then stays written, except to a file named with <code>-o</code>: that is only there once it is complete.</p>
+<h2 id="use-it-from-rust">Use it from Rust<a class="headerlink" href="#use-it-from-rust" title="Permanent link">&para;</a></h2>
+<div class="language-sh highlight"><pre><span></span><code>cargo<span class="w"> </span>add<span class="w"> </span>upigz
+</code></pre></div>
+<div class="language-rust highlight"><pre><span></span><code><span class="k">use</span><span class="w"> </span><span class="n">upigz</span><span class="p">::{</span><span class="n">Decoder</span><span class="p">,</span><span class="w"> </span><span class="n">Input</span><span class="p">};</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">upigz</span><span class="p">::</span><span class="n">decompress</span><span class="p">(</span><span class="o">&amp;</span><span class="n">gz</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Input</span><span class="p">::</span><span class="n">open</span><span class="p">(</span><span class="s">"big.json.gz"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<span class="n">Decoder</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">threads</span><span class="p">(</span><span class="mi">8</span><span class="p">).</span><span class="n">decode_to</span><span class="p">(</span><span class="o">&amp;</span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">io</span><span class="p">::</span><span class="n">stdout</span><span class="p">())</span><span class="o">?</span><span class="p">;</span>
+</code></pre></div>
+<p><code>decompress</code> returns the whole output. <code>decode_to</code> writes it as it goes, holding a few chunks of an
+ordinary file at a time. Neither limits the memory that a hostile file can take. The API is documented on <a href="https://docs.rs/upigz">docs.rs</a>.</p>
+<h2 id="not-yet">Not yet<a class="headerlink" href="#not-yet" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A <code>Read</code> adapter: the compressed file is held in memory, whole.</li>
+<li>Many members at once. A file of small members (BGZF, for one) is decoded correctly, one member
+  after another.</li>
+<li>Zero padding after the last member, which gzip ignores with a warning: here it is an error.</li>
+<li>A choice of kernel at run time.</li>
+</ul>
+<h2 id="build-it-from-source">Build it from source<a class="headerlink" href="#build-it-from-source" title="Permanent link">&para;</a></h2>
 <div class="language-sh highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/lmmx/upigz
 <span class="nb">cd</span><span class="w"> </span>upigz
 cargo<span class="w"> </span>build<span class="w"> </span>--release
 </code></pre></div>
-<h2 id="decode-a-file">Decode a file<a class="headerlink" href="#decode-a-file" title="Permanent link">&para;</a></h2>
-<div class="language-sh highlight"><pre><span></span><code>target/release/upigz<span class="w"> </span>zcat<span class="w"> </span>file.gz<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">1024</span><span class="w"> </span>&gt;<span class="w"> </span>file
+<p>Inside the repository the build targets <code>x86-64-v3</code>, that is AVX2 and BMI2 (<code>.cargo/config.toml</code>).</p>
+<p><code>harness/</code> is the research prototype that the early journals and the research-host benchmarks used,
+with its comparison arms. It isn't published. It needs ISA-L's development files (<code>libisal-dev</code> on
+Debian and Ubuntu):</p>
+<div class="language-sh highlight"><pre><span></span><code>just<span class="w"> </span>spectest<span class="w"> </span><span class="m">50</span>
 </code></pre></div>
-<p>The arguments are the file, the thread count and the chunk size in KiB. An optional fourth
-caps how many chunks are in flight at once (by default, threads + 2). The output goes to
-stdout, and the CRC-32 and ISIZE are checked against the trailer: a mismatch aborts.
-<code>UPIGZ_STATS=1</code> prints the number of chunks and the finder's time to stderr.</p>
-<h2 id="check-the-speculative-decode">Check the speculative decode<a class="headerlink" href="#check-the-speculative-decode" title="Permanent link">&para;</a></h2>
-<div class="language-sh highlight"><pre><span></span><code>target/release/upigz<span class="w"> </span>spectest<span class="w"> </span><span class="m">50</span>
-</code></pre></div>
-<p>This builds 50 random DEFLATE streams and checks, at every block start, that decoding without
-the history and then filling it in gives exactly the sequential decoder's output. CI runs it on
-every push.</p>
-<h2 id="not-yet">Not yet<a class="headerlink" href="#not-yet" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Files with more than one gzip member (the Wikidata dump starts with a 22-byte one).</li>
-<li>Recovering when the finder's guess is wrong: today it stops with an error.</li>
-<li>Chunks shorter than a 32 KiB window.</li>
-<li>The same errors as zlib on corrupt input.</li>
-<li>Fuzzing.</li>
-</ul>
+<p>This builds 50 random DEFLATE streams and checks, at every block start, that decoding without the
+history and then filling it in gives exactly the sequential decoder's output. CI runs it on every
+push.</p>
 
 
 
@@ -1051,7 +1092,7 @@ every push.</p>
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=bdfa97f594c9"></script>
+        <script src="../assets/javascripts/bench.js?v=06000f1ab4a2"></script>
       
     
   </body>

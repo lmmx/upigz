@@ -66,11 +66,11 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=bdfa97f594c9">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=06000f1ab4a2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=bdfa97f594c9">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=06000f1ab4a2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=bdfa97f594c9">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=06000f1ab4a2">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -443,6 +443,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Reading the physical results
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Releases
       </span>
     </span>
   </a>
@@ -879,6 +890,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Releases
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#physical-i9-qualification-status" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1013,6 +1035,9 @@ right panel the same results by experiment, oldest first.</p>
 <li><strong>The attempt ledger</strong>, under both, lists every attempt with its digest. Refused and invalid
   attempts have no plotted measurements.</li>
 </ul>
+<h2 id="releases">Releases<a class="headerlink" href="#releases" title="Permanent link">&para;</a></h2>
+<p>Each version, the commit it was built from, and the evidence its decoder was released on.</p>
+<p>No version is released yet.</p>
 <h2 id="physical-i9-qualification-status">Physical i9 qualification status<a class="headerlink" href="#physical-i9-qualification-status" title="Permanent link">&para;</a></h2>
 <p>The i9-10900K workstation (10 physical cores / 20 threads, dual-channel DDR4) decides rankings
 and defaults under <a href="https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/README.md">the research charter</a>.
@@ -1156,8 +1181,11 @@ relative change carries across runners. A missing decoder link starts a new segm
 <li><strong>Notable safe-build change.</strong> PR <code>#16</code> (<code>37713bd</code>) moved the <code>unchecked</code> kernel to parity with
   libdeflate on the research host, but regressed the <strong>safe default CI build</strong> on <code>wd-256</code> by
   about <code>+4.5%</code> wall at 1 thread and <code>+6.2%</code> wall at 4 threads in the backfilled paired links.</li>
-<li><strong>No release scaling curves.</strong> upigz is <code>0.0.0</code> (<code>publish = false</code>) with no release tags, so
-  this page omits release-over-release scaling curves rather than inventing them.</li>
+<li><strong>0.1.0's decoder.</strong> From 0.1.0 the benchmark runs <code>upigz -p T</code>, the repaired M3a decoder, which
+  streams at every thread count. Commits before it ran the first prototype's <code>zcat</code>, so the pull
+  request that brought it in is a change of decoder, not a tuning of one.</li>
+<li><strong>No release scaling curves yet.</strong> They compare one release with the last, so they start with the
+  second release.</li>
 </ul>
 <p>Analytical W3/W5 cost-model forecasts and cloud VM dry runs prepared on <code>research/*</code> branches are
 planning and harness-verification artifacts, not benchmark results.</p>
@@ -1306,7 +1334,7 @@ planning and harness-verification artifacts, not benchmark results.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=bdfa97f594c9"></script>
+        <script src="../../assets/javascripts/bench.js?v=06000f1ab4a2"></script>
       
     
   </body>

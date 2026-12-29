@@ -13,6 +13,12 @@ The page opens on **All results**: every verified i9-10900K measurement of one c
 - **One experiment** shows a single run's arms with their paired time ratios and 95% intervals. Below 1 favours the candidate.
 - **The attempt ledger**, under both, lists every attempt with its digest. Refused and invalid attempts have no plotted measurements.
 
+## Releases
+
+Each version, the commit it was built from, and the evidence its decoder was released on.
+
+No version is released yet.
+
 ## Physical i9 qualification status
 
 The i9-10900K workstation (10 physical cores / 20 threads, dual-channel DDR4) decides rankings and defaults under [the research charter](<https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/README.md>). The early attempts are recorded on [`evidence`](<https://github.com/lmmx/upigz/tree/evidence>):
@@ -61,7 +67,8 @@ CI measures the safe default build on GitHub Actions. Chaining assumes each pair
 - **Build.** CI benchmarks build `cargo build --release` — the **safe default build**, without `--features unchecked`.
 - **Requested vs active workers, and streaming vs fresh output.** At 2 and 4 requested threads, `upigz zcat` runs `par::stream` with `T` worker threads plus 1 coordinator/writer thread (`cap = T + 2` chunks in flight, compressed file read upfront, CRC-32 and ISIZE checked). At 1 requested thread, merges `#10`–`#20` ran `par::stream` (\~132 MB peak RSS on EPYC 9V74); PR `#21` (`2913d1e`) switched 1-thread `zcat` to a fresh whole-output buffer (`fast::Decoder::run::<u8>` into `vec![0; want_len + 128 KiB]`, \~553 MB peak RSS on EPYC 7763, `-15.4%` wall time and `+318%` peak RSS in that paired link).
 - **Notable safe-build change.** PR `#16` (`37713bd`) moved the `unchecked` kernel to parity with libdeflate on the research host, but regressed the **safe default CI build** on `wd-256` by about `+4.5%` wall at 1 thread and `+6.2%` wall at 4 threads in the backfilled paired links.
-- **No release scaling curves.** upigz is `0.0.0` (`publish = false`) with no release tags, so this page omits release-over-release scaling curves rather than inventing them.
+- **0.1.0's decoder.** From 0.1.0 the benchmark runs `upigz -p T`, the repaired M3a decoder, which streams at every thread count. Commits before it ran the first prototype's `zcat`, so the pull request that brought it in is a change of decoder, not a tuning of one.
+- **No release scaling curves yet.** They compare one release with the last, so they start with the second release.
 
 Analytical W3/W5 cost-model forecasts and cloud VM dry runs prepared on `research/*` branches are planning and harness-verification artifacts, not benchmark results.
 

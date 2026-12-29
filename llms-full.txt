@@ -20,13 +20,13 @@ https://lmmx.github.io/upigz/.
 
 A chunk start is used only if the previous chunk's decode lands on it exactly, so a wrong guess by the finder can cost time but never correctness.
 
-On a 4-core research host it decodes a 1.34 GB single-member Wikidata file at 1.21 GB/s (unchecked; 1.15 GB/s safe build in a separate race) end to end, against rapidgzip's 0.80 on the same cores: [the benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) have the figures and their caveats. They are indicative only. A 10-core workstation decides the ranking.
+On a 4-core research host its first prototype decoded a 1.34 GB single-member Wikidata file at 1.21 GB/s (unchecked; 1.15 GB/s safe build in a separate race) end to end, against rapidgzip's 0.80 on the same cores: [the benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) have the figures and their caveats. They are indicative only. A 10-core workstation decides the ranking.
 
-upigz is a research prototype: see [getting started](<https://lmmx.github.io/upigz/getting-started/index.md>) for building it and what it doesn't do yet.
+upigz is a Rust library and a command: see [getting started](<https://lmmx.github.io/upigz/getting-started/index.md>) for installing it and what it doesn't do yet.
 
 ## Where to go
 
-- [Getting started](<https://lmmx.github.io/upigz/getting-started/index.md>): building upigz and running its parallel `zcat`.
+- [Getting started](<https://lmmx.github.io/upigz/getting-started/index.md>): installing upigz, the command and the library.
 - [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>): the research host's figures, single thread and parallel.
 - [History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>): CI benchmark history (safe build) and physical i9 qualification results and status.
 - [Alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>): latest CI comparison against other gzip decoders.
@@ -36,11 +36,51 @@ upigz is a research prototype: see [getting started](<https://lmmx.github.io/upi
 
 # Getting started
 
-upigz is a research prototype: it is not on crates.io, and its command line will change.
+## Install the command
 
-## Build
+You need Rust 1.80 or later.
 
-You need Rust (the version is pinned in `rust-toolchain.toml`, so `rustup` fetches it) and ISA-L's development files, for the `isal` comparison arm (`libisal-dev` on Debian and Ubuntu). The build targets `x86-64-v3`, that is AVX2 and BMI2 (`.cargo/config.toml`).
+```sh
+RUSTFLAGS="-C target-cpu=native" cargo install upigz
+```
+
+The flag builds for your own CPU. Without it the output is the same, but on x86-64 the decode is slower. Until 0.1.0 is on crates.io, [build it from source](<#build-it-from-source>).
+
+## Decode a file
+
+```sh
+upigz file.json.gz > file.json
+upigz -p 8 -o file.json file.json.gz
+upigz -t file.json.gz
+```
+
+The first uses every CPU, the second 8 threads. The third checks the file and writes nothing. upigz never changes or removes its input. It checks each member's CRC-32 and length, and exits with status 1 if the file is damaged, cut short or followed by something else. What it had already written by then stays written, except to a file named with `-o`: that is only there once it is complete.
+
+## Use it from Rust
+
+```sh
+cargo add upigz
+```
+
+```rust
+use upigz::{Decoder, Input};
+
+let bytes = upigz::decompress(&gz)?;
+
+let input = Input::open("big.json.gz")?;
+Decoder::new().threads(8).decode_to(&input, std::io::stdout())?;
+```
+
+`decompress` returns the whole output. `decode_to` writes it as it goes, holding a few chunks of an ordinary file at a time. Neither limits the memory that a hostile file can take. The API is documented on [docs.rs](<https://docs.rs/upigz>).
+
+## Not yet
+
+- A `Read` adapter: the compressed file is held in memory, whole.
+- Many members at once. A file of small members (BGZF, for one) is decoded correctly, one member after another.
+- Zero padding after the last member, which gzip ignores with a warning: here it is an error.
+- A choice of kernel at run time.
+
+## Build it from source
 
 ```sh
 git clone https://github.com/lmmx/upigz
@@ -48,29 +88,15 @@ cd upigz
 cargo build --release
 ```
 
-## Decode a file
+Inside the repository the build targets `x86-64-v3`, that is AVX2 and BMI2 (`.cargo/config.toml`).
+
+`harness/` is the research prototype that the early journals and the research-host benchmarks used, with its comparison arms. It isn't published. It needs ISA-L's development files (`libisal-dev` on Debian and Ubuntu):
 
 ```sh
-target/release/upigz zcat file.gz 4 1024 > file
-```
-
-The arguments are the file, the thread count and the chunk size in KiB. An optional fourth caps how many chunks are in flight at once (by default, threads + 2). The output goes to stdout, and the CRC-32 and ISIZE are checked against the trailer: a mismatch aborts. `UPIGZ_STATS=1` prints the number of chunks and the finder's time to stderr.
-
-## Check the speculative decode
-
-```sh
-target/release/upigz spectest 50
+just spectest 50
 ```
 
 This builds 50 random DEFLATE streams and checks, at every block start, that decoding without the history and then filling it in gives exactly the sequential decoder's output. CI runs it on every push.
-
-## Not yet
-
-- Files with more than one gzip member (the Wikidata dump starts with a 22-byte one).
-- Recovering when the finder's guess is wrong: today it stops with an error.
-- Chunks shorter than a 32 KiB window.
-- The same errors as zlib on corrupt input.
-- Fuzzing.
 
 # Benchmarks
 
@@ -86,6 +112,7 @@ How the research-host figures are made:
 - **Ratios** are the geometric mean of per-round time ratios, with a 95% t interval on the log scale (`scripts/ratio.py`, `docs/scripts/figures.py`). Below `1.000` is faster. An A/A duplicate arm lands within about ±4%, so the harness resolves differences of about 5%.
 - **Correctness first.** Every arm is checked byte-exact against the reference before timing.
 - **The build** targets `x86-64-v3` (AVX2 and BMI2, the i9's instruction set; no AVX-512). **Safe default** (`cargo build --release`) and **unchecked research** (`--features unchecked`) builds are labelled separately throughout.
+- **The decoder** is the first prototype (`upigz zcat`), now `harness/` in the repository. The published crate's decoder is a later one, measured on the i9 ([History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>)).
 
 The corpora are 64 MiB each of real Wikidata JSON (the head of `latest-all.json.gz`), source code and binaries — as single members at `gzip -6` and `-9`, as 1 MiB members (`m1M`), and as BGZF — plus the 1.34 GB single-member Wikidata file and 10.77 GB single-member zbMATH Open KG tarball for the parallel races.
 
@@ -265,6 +292,12 @@ The page opens on **All results**: every verified i9-10900K measurement of one c
 - **One experiment** shows a single run's arms with their paired time ratios and 95% intervals. Below 1 favours the candidate.
 - **The attempt ledger**, under both, lists every attempt with its digest. Refused and invalid attempts have no plotted measurements.
 
+## Releases
+
+Each version, the commit it was built from, and the evidence its decoder was released on.
+
+No version is released yet.
+
 ## Physical i9 qualification status
 
 The i9-10900K workstation (10 physical cores / 20 threads, dual-channel DDR4) decides rankings and defaults under [the research charter](<https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/README.md>). The early attempts are recorded on [`evidence`](<https://github.com/lmmx/upigz/tree/evidence>):
@@ -313,7 +346,8 @@ CI measures the safe default build on GitHub Actions. Chaining assumes each pair
 - **Build.** CI benchmarks build `cargo build --release` — the **safe default build**, without `--features unchecked`.
 - **Requested vs active workers, and streaming vs fresh output.** At 2 and 4 requested threads, `upigz zcat` runs `par::stream` with `T` worker threads plus 1 coordinator/writer thread (`cap = T + 2` chunks in flight, compressed file read upfront, CRC-32 and ISIZE checked). At 1 requested thread, merges `#10`–`#20` ran `par::stream` (\~132 MB peak RSS on EPYC 9V74); PR `#21` (`2913d1e`) switched 1-thread `zcat` to a fresh whole-output buffer (`fast::Decoder::run::<u8>` into `vec![0; want_len + 128 KiB]`, \~553 MB peak RSS on EPYC 7763, `-15.4%` wall time and `+318%` peak RSS in that paired link).
 - **Notable safe-build change.** PR `#16` (`37713bd`) moved the `unchecked` kernel to parity with libdeflate on the research host, but regressed the **safe default CI build** on `wd-256` by about `+4.5%` wall at 1 thread and `+6.2%` wall at 4 threads in the backfilled paired links.
-- **No release scaling curves.** upigz is `0.0.0` (`publish = false`) with no release tags, so this page omits release-over-release scaling curves rather than inventing them.
+- **0.1.0's decoder.** From 0.1.0 the benchmark runs `upigz -p T`, the repaired M3a decoder, which streams at every thread count. Commits before it ran the first prototype's `zcat`, so the pull request that brought it in is a change of decoder, not a tuning of one.
+- **No release scaling curves yet.** They compare one release with the last, so they start with the second release.
 
 Analytical W3/W5 cost-model forecasts and cloud VM dry runs prepared on `research/*` branches are planning and harness-verification artifacts, not benchmark results.
 
@@ -333,7 +367,7 @@ upigz's **safe default build** beside other gzip decoders on master's latest rec
 
 | decoder | what runs | threading and check |
 | --- | --- | --- |
-| upigz (reference) | safe default `cargo build --release`: `upigz zcat file T 1024` | 1t: fresh whole-output buffer, 1 thread (since `#21`); 2t/4t: `par::stream`, `T` workers + 1 coordinator; checks CRC-32 and ISIZE |
+| upigz (reference) | `cargo build --release`: `upigz -p T file` from 0.1.0, `upigz zcat file T 1024` before | bounded output at every thread count from 0.1.0; before, a whole-output buffer at 1 thread (since `#21`) and `T` workers + 1 coordinator above; checks CRC-32 and ISIZE |
 | rapidgzip | 0.16.2, from PyPI: `rapidgzip -P T --verify -dc` | chunk-parallel; `--verify` checks CRC of decoded output, but exits `0` on truncated input ([truncation journal](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-truncation.md>)) |
 | igzip | ISA-L's command-line tool: `igzip -dc` | single-threaded; checks CRC-32 and exits non-zero on truncation |
 | libdeflate | `libdeflate-gunzip -c` (Ubuntu's `libdeflate-tools`) | single-threaded; checks CRC-32 |
@@ -341,12 +375,12 @@ upigz's **safe default build** beside other gzip decoders on master's latest rec
 | gzip | GNU gzip: `gzip -dc` | single-threaded; checks CRC-32 and exits non-zero on truncation |
 
 - **Single-threaded decoders run at 1 thread only.** At 2 and 4 requested threads, only upigz and rapidgzip are measured.
-- **Peak RSS reflects output mode.** At 1 thread (from PR `#21` onward), upigz allocates a fresh whole-output buffer (`want_len + 128 KiB`, \~553 MB RSS on `wd-256`). At 2 and 4 threads, `par::stream` bounds chunks in flight at `T + 2` (\~189–261 MB RSS, with the 40 MB compressed input read upfront).
+- **Peak RSS reflects output mode.** From 0.1.0, upigz holds at most `T + 2` chunks of output at every thread count, and the 40 MB compressed input. In records from before it, 1 thread (from PR `#21` onward) allocated a fresh whole-output buffer (\~553 MB RSS on `wd-256`), and 2 and 4 threads held `T + 2` chunks (\~189–261 MB RSS).
 - **These are one cloud runner's figures, not a ranking.** The 4-vCPU research-host races are on [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>); rankings and defaults are decided on the physical i9-10900K ([physical i9 qualification status](<https://lmmx.github.io/upigz/benchmarks/history/#physical-i9-qualification-status>)).
 
-The latest record: [`7e092a6`](<https://github.com/lmmx/upigz/commit/7e092a6ea42377f0f127aa970f9f35c1b10dabfc>) (2026-11-22).
+The latest record: [`51a7492`](<https://github.com/lmmx/upigz/commit/51a749245555a530501068bec645f311b0f9a322>) (2026-12-29).
 
-**bench 1.0.0**, 10 rounds, on AMD EPYC 7763 64-Core Processor (4 cores) · [run](<https://github.com/lmmx/upigz/actions/runs/45063025782>). Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).
+**bench 1.0.0**, 10 rounds, on AMD EPYC 9V74 80-Core Processor (4 cores) · [run](<https://github.com/lmmx/upigz/actions/runs/52616320861>). Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).
 
 Versions: rustc 1.99.1, rapidgzip 0.16.2, igzip 2.31.1, libdeflate 1.23, pigz 2.8, gzip 1.14.
 
@@ -356,16 +390,16 @@ wd-256.json.gz: 40,095,641 bytes compressed, 268,385,295 decoded. wikidata-20261
 
 | threads | arm | MB/s | wall s | CPU s | peak RSS MB | wall vs upigz |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | upigz | 515 | 0.521 | 0.521 | 553.3 | 1 (reference) |
-| 1 | rapidgzip | 833 | 0.322 | 0.322 | 81.3 | 0.621 \[0.615, 0.627\] |
-| 1 | igzip | 1052 | 0.255 | 0.255 | 24.7 | 0.491 \[0.488, 0.493\] |
-| 1 | libdeflate | 814 | 0.330 | 0.330 | 295.7 | 0.634 \[0.630, 0.637\] |
-| 1 | pigz | 522 | 0.514 | 0.708 | 24.7 | 0.992 \[0.977, 1.007\] |
-| 1 | gzip | 576 | 0.466 | 0.466 | 24.7 | 0.897 \[0.893, 0.902\] |
-| 2 | upigz | 778 | 0.345 | 0.644 | 189.4 | 1 (reference) |
-| 2 | rapidgzip | 614 | 0.437 | 0.834 | 178.4 | 1.270 \[1.256, 1.283\] |
-| 4 | upigz | 879 | 0.305 | 1.036 | 261.4 | 1 (reference) |
-| 4 | rapidgzip | 702 | 0.382 | 1.249 | 334.2 | 1.235 \[1.173, 1.300\] |
+| 1 | upigz | 834 | 0.322 | 0.323 | 50.9 | 1 (reference) |
+| 1 | rapidgzip | 1032 | 0.260 | 0.260 | 81.3 | 0.807 \[0.805, 0.810\] |
+| 1 | igzip | 1363 | 0.197 | 0.197 | 24.7 | 0.611 \[0.609, 0.613\] |
+| 1 | libdeflate | 994 | 0.270 | 0.270 | 295.7 | 0.837 \[0.833, 0.841\] |
+| 1 | pigz | 602 | 0.446 | 0.617 | 24.7 | 1.384 \[1.373, 1.396\] |
+| 1 | gzip | 663 | 0.405 | 0.404 | 24.7 | 1.257 \[1.250, 1.264\] |
+| 2 | upigz | 1506 | 0.178 | 0.331 | 62.0 | 1 (reference) |
+| 2 | rapidgzip | 734 | 0.366 | 0.697 | 185.9 | 2.082 \[2.020, 2.146\] |
+| 4 | upigz | 1937 | 0.139 | 0.468 | 82.9 | 1 (reference) |
+| 4 | rapidgzip | 868 | 0.309 | 1.004 | 321.3 | 2.213 \[2.181, 2.245\] |
 
 # Journals
 
