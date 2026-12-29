@@ -44,7 +44,7 @@ ignore = ["D401"]
 select = ["D"]
 
 [tool.ruff.lint.per-file-ignores]
-".github/coordination/*" = ["D"]
+".github/*" = ["D"]
 "bench/*" = ["D"]
 "docs/*" = ["D"]
 

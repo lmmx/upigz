@@ -1,0 +1,258 @@
+# Signature and Axiom Comparison (Distilled 0515b150 vs Strengthened)
+
+- Baseline (0515b150) public entries: 329 (169 theorems)
+- Strengthened public entries: 551 (319 theorems)
+- Missing 0515b150 entries: 0
+- Kind mismatches: 0
+- Exact string type matches: 327
+- Type-string diffs (intentionally strengthened signatures): 2
+- Newly added public entries: 222
+
+## Type-String Differences (Intentionally Upgraded Signatures)
+- Upigz.BackwardPhi.traceBack_checkpoint_jump
+  BEFORE: ∀ {n : ℕ} (init : List (Upigz.Composition.WindowSym n)) (cmds : List Upigz.BackwardPhi.OffsetCmd) (cp : Upigz.BackwardPhi.Checkpoint) (j pos : ℕ), Upigz.BackwardPhi.validCmds init.length cmds → Upigz.BackwardPhi.Checkpoint.validFor init.length cmds cp → cp.cmdIdx ≤ j → j < cmds.length → pos < Upigz.BackwardPhi.outEnd init.length (List.take (j + 1) cmds) → Upigz.BackwardPhi.traceBack init cmds pos = Upigz.BackwardPhi.traceBack init (List.take (j + 1) cmds) pos
+  AFTER:  ∀ {n : ℕ} (init : List (Upigz.Composition.WindowSym n)) (cmds : List Upigz.BackwardPhi.OffsetCmd) (cp : Upigz.BackwardPhi.Checkpoint) (j pos : ℕ), Upigz.BackwardPhi.validCmds init.length cmds → Upigz.BackwardPhi.Checkpoint.validFor init.length cmds cp → cp.outPos ≤ pos → Upigz.BackwardPhi.findCmdFrom cmds cp.cmdIdx pos = some j → cp.cmdIdx ≤ j ∧ j < cmds.length ∧ Upigz.BackwardPhi.traceBack init cmds pos = Upigz.BackwardPhi.traceBack init (List.take (j + 1) cmds) pos
+- Upigz.RingLinear.rewindIfFull_length
+  BEFORE: ∀ {α : Type} (n rewindAt : ℕ), n ≤ rewindAt → ∀ (r : List α), n ≤ r.length → (n ≤ (Upigz.RingLinear.rewindIfFull n rewindAt r).length ∧ (Upigz.RingLinear.rewindIfFull n rewindAt r).length < rewindAt + if rewindAt = n then 1 else 0) ∨ (Upigz.RingLinear.rewindIfFull n rewindAt r).length ≤ rewindAt
+  AFTER:  ∀ {α : Type} (n rewindAt : ℕ), n ≤ rewindAt → ∀ (r : List α), n ≤ r.length → n ≤ (Upigz.RingLinear.rewindIfFull n rewindAt r).length ∧ (Upigz.RingLinear.rewindIfFull n rewindAt r).length < rewindAt + if rewindAt = n then 1 else 0
+
+## Axiom Set Changes on Retained 0515b150 Theorems
+- Upigz.RingLinear.rewindIfFull_length: [Quot.sound, propext] -> [Classical.choice, Quot.sound, propext]
+
+## Axiom Breakdown — Distilled (0515b150)
+-   86  [Quot.sound, propext]
+-   47  [Classical.choice, Quot.sound, propext]
+-   16  [propext]
+-   13  []
+-    7  [Quot.sound]
+
+## Axiom Breakdown — Strengthened
+-  152  [Quot.sound, propext]
+-  117  [Classical.choice, Quot.sound, propext]
+-   25  [propext]
+-   18  []
+-    7  [Quot.sound]
+
+## Newly Added Public Entries
+- def       Upigz.BackwardPhi.findCmdFrom
+- def       Upigz.BackwardPhi.findCmdFromAux
+- theorem   Upigz.BackwardPhi.findCmdFrom_sound
+- theorem   Upigz.BackwardPhi.findCmdFrom_spec
+- def       Upigz.BackwardPhi.selectCheckpoint
+- theorem   Upigz.BackwardPhi.selectCheckpoint_valid
+- def       Upigz.BackwardPhi.traceBackChecked
+- def       Upigz.BackwardPhi.traceBackCheckedRev
+- theorem   Upigz.BackwardPhi.traceBackChecked_eq_forward
+- theorem   Upigz.BackwardPhi.traceBackChecked_getD_eq_traceBack
+- theorem   Upigz.BackwardPhi.traceBackChecked_invalid_dist_none
+- theorem   Upigz.BackwardPhi.traceBackChecked_out_of_range_none
+- theorem   Upigz.BackwardPhi.traceBackChecked_short_history_bot
+- theorem   Upigz.BackwardPhi.traceBack_via_checkpoint_init
+- theorem   Upigz.BackwardPhi.traceBack_via_checkpoint_search
+- def       Upigz.BitDecoder.alignByte
+- theorem   Upigz.BitDecoder.alignByte_ge
+- def       Upigz.BitDecoder.decodeDeflateBlockStep
+- theorem   Upigz.BitDecoder.decodeDeflateBlockStep_distsValid
+- theorem   Upigz.BitDecoder.decodeDeflateBlockStep_eobFree
+- theorem   Upigz.BitDecoder.decodeDeflateBlockStep_nonEmpty
+- theorem   Upigz.BitDecoder.decodeDeflateBlockStep_prefix_invariant
+- theorem   Upigz.BitDecoder.decodeDeflateBlockStep_progress
+- def       Upigz.BitDecoder.decodeDeflateStream
+- def       Upigz.BitDecoder.decodeDeflateStreamLoop
+- theorem   Upigz.BitDecoder.decodeDeflateStreamLoop_fuel_mono
+- theorem   Upigz.BitDecoder.decodeDeflateStreamLoop_prefix_invariant
+- theorem   Upigz.BitDecoder.decodeDeflateStreamLoop_progress
+- theorem   Upigz.BitDecoder.decodeDeflateStream_prefix_invariant
+- theorem   Upigz.BitDecoder.decodeDeflateStream_progress
+- def       Upigz.BitDecoder.decodeFixedBody
+- def       Upigz.BitDecoder.decodeFixedBodyLoop
+- theorem   Upigz.BitDecoder.decodeFixedBodyLoop_fuel_mono
+- theorem   Upigz.BitDecoder.decodeFixedBodyLoop_prefix_invariant
+- theorem   Upigz.BitDecoder.decodeFixedBodyLoop_spec
+- theorem   Upigz.BitDecoder.decodeFixedBody_distsValid
+- theorem   Upigz.BitDecoder.decodeFixedBody_eobFree
+- theorem   Upigz.BitDecoder.decodeFixedBody_nonEmpty
+- theorem   Upigz.BitDecoder.decodeFixedBody_prefix_invariant
+- theorem   Upigz.BitDecoder.decodeFixedBody_progress
+- theorem   Upigz.BitDecoder.decodeFixedBody_refBounds
+- def       Upigz.BitDecoder.decodeFixedDist
+- theorem   Upigz.BitDecoder.decodeFixedDist_bounds
+- theorem   Upigz.BitDecoder.decodeFixedDist_prefix_invariant
+- theorem   Upigz.BitDecoder.decodeFixedDist_progress
+- def       Upigz.BitDecoder.decodeFixedLitLen
+- theorem   Upigz.BitDecoder.decodeFixedLitLen_prefix_invariant
+- theorem   Upigz.BitDecoder.decodeFixedLitLen_progress
+- def       Upigz.BitDecoder.decodeGzipMemberOne
+- def       Upigz.BitDecoder.decodeStoredBlock
+- theorem   Upigz.BitDecoder.decodeStoredBlock_distsValid
+- theorem   Upigz.BitDecoder.decodeStoredBlock_encodeStoredBlock
+- theorem   Upigz.BitDecoder.decodeStoredBlock_eobFree
+- theorem   Upigz.BitDecoder.decodeStoredBlock_nonEmpty
+- theorem   Upigz.BitDecoder.decodeStoredBlock_prefix_invariant
+- theorem   Upigz.BitDecoder.decodeStoredBlock_progress
+- def       Upigz.BitDecoder.distBaseExtra
+- theorem   Upigz.BitDecoder.distBaseExtra_bounds
+- def       Upigz.BitDecoder.encodeStoredBlock
+- def       Upigz.BitDecoder.encodeU16LE
+- def       Upigz.BitDecoder.lengthBaseExtra
+- theorem   Upigz.BitDecoder.lengthBaseExtra_bounds
+- def       Upigz.BitDecoder.parseGzipHeader
+- theorem   Upigz.BitDecoder.parseGzipHeader_bounds
+- theorem   Upigz.BitDecoder.parseGzipHeader_prefix_invariant
+- def       Upigz.BitDecoder.readBit
+- theorem   Upigz.BitDecoder.readBit_prefix_invariant
+- theorem   Upigz.BitDecoder.readBit_some_bound
+- def       Upigz.BitDecoder.readBitsLSB
+- theorem   Upigz.BitDecoder.readBitsLSB_lt
+- theorem   Upigz.BitDecoder.readBitsLSB_prefix_invariant
+- theorem   Upigz.BitDecoder.readBitsLSB_progress
+- def       Upigz.BitDecoder.readBitsMSB
+- theorem   Upigz.BitDecoder.readBitsMSB_lt
+- theorem   Upigz.BitDecoder.readBitsMSB_prefix_invariant
+- theorem   Upigz.BitDecoder.readBitsMSB_progress
+- def       Upigz.BitDecoder.readBytes
+- theorem   Upigz.BitDecoder.readBytes_length
+- theorem   Upigz.BitDecoder.readBytes_prefix_invariant
+- def       Upigz.BitDecoder.readU16LE
+- theorem   Upigz.BitDecoder.readU16LE_bound
+- theorem   Upigz.BitDecoder.readU16LE_prefix_invariant
+- def       Upigz.BitDecoder.rfc1951BlockDecoder
+- theorem   Upigz.BitDecoder.rfc1951BlockDecoder_prefix_invariant
+- def       Upigz.BitDecoder.rfc1952MemberDecoder
+- theorem   Upigz.BitDecoder.rfc1952MemberDecoder_rejects_bad_crc
+- theorem   Upigz.BitDecoder.rfc1952MemberDecoder_rejects_bad_isize
+- theorem   Upigz.BitDecoder.rfc1952MemberDecoder_rejects_truncated_trailer
+- def       Upigz.BitDecoder.skipNullTerminated
+- def       Upigz.BitDecoder.skipNullTerminatedLoop
+- theorem   Upigz.BitDecoder.skipNullTerminatedLoop_bounds
+- theorem   Upigz.BitDecoder.skipNullTerminatedLoop_fuel_mono
+- theorem   Upigz.BitDecoder.skipNullTerminatedLoop_prefix_invariant
+- theorem   Upigz.BitDecoder.skipNullTerminated_bounds
+- theorem   Upigz.BitDecoder.skipNullTerminated_prefix_invariant
+- theorem   Upigz.BitDecoder.two_member_gzip_vector
+- def       Upigz.BitDecoder.vectorMember1
+- theorem   Upigz.BitDecoder.vectorMember1_valid
+- def       Upigz.BitDecoder.vectorMember2
+- theorem   Upigz.BitDecoder.vectorMember2_valid
+- def       Upigz.BitDecoder.vectorPayload1
+- def       Upigz.BitDecoder.vectorPayload2
+- inductive Upigz.Composition.WellFormedBlockDecoder
+- theorem   Upigz.Composition.WellFormedBlockDecoder.distsValid
+- theorem   Upigz.Composition.WellFormedBlockDecoder.eobFree
+- theorem   Upigz.Composition.WellFormedBlockDecoder.nonEmpty
+- def       Upigz.Composition.WellFormedBlockDecoder.toBlockDecoder
+- def       Upigz.Composition.chunkWindowMap
+- theorem   Upigz.Composition.chunkWindowMap_append
+- theorem   Upigz.Composition.chunkWindowMap_isBotFree
+- theorem   Upigz.Composition.chunkWindowMap_resolveLZ77_drop
+- theorem   Upigz.Composition.decodeUntilStop_distsValid
+- theorem   Upigz.Composition.decodeUntilStop_eobFree
+- theorem   Upigz.Composition.decodeUntilStop_final_spec
+- theorem   Upigz.Composition.decodeUntilStop_final_stop_ge
+- theorem   Upigz.Composition.decodeUntilStop_nonEmpty
+- theorem   Upigz.Composition.fallback_merge_resolve_wellFormed
+- theorem   Upigz.Composition.foldl_applyList_eq_prod
+- def       Upigz.Composition.isFinalBoundary
+- theorem   Upigz.Composition.pipeline_resolveLZ77_exact
+- theorem   Upigz.Composition.pipeline_soundness_full
+- theorem   Upigz.Composition.pipeline_windowMap_sound
+- theorem   Upigz.Composition.runChunked_distsValid
+- theorem   Upigz.Composition.runChunked_eobFree
+- theorem   Upigz.Composition.runChunked_nonEmpty
+- theorem   Upigz.Composition.runChunked_resolveLZ77_cons
+- inductive Upigz.RingLinear.RingItem
+- def       Upigz.RingLinear.RingItem.ctorElim
+- def       Upigz.RingLinear.RingItem.ctorElimType
+- def       Upigz.RingLinear.RingItem.distsWithin
+- def       Upigz.RingLinear.RingItem.toLZ77
+- theorem   Upigz.RingLinear.RingItem.toLZ77_map_ofLZ77
+- def       Upigz.RingLinear.RingItem.toSyms
+- def       Upigz.RingLinear.instDecidableEqRingItem
+- def       Upigz.RingLinear.instReprRingItem
+- theorem   Upigz.RingLinear.ringLinearItems_160k_byte_sound
+- theorem   Upigz.RingLinear.ringLinearItems_192k_byte_sound
+- def       Upigz.RingLinear.runRingItems
+- theorem   Upigz.RingLinear.runRingItems_byte_eq_resolveLZ77
+- theorem   Upigz.RingLinear.runRingItems_map_sym
+- theorem   Upigz.RingLinear.runRingItems_suffix_tailN_eq_resolve
+- theorem   Upigz.RingLinear.runRingItems_tailN_eq_resolve
+- theorem   Upigz.RingLinear.runRing_length_bound
+- theorem   Upigz.RingLinear.runRing_length_bound_deflate
+- theorem   Upigz.RingLinear.runRing_length_bound_deflate_le
+- inductive Upigz.StreamIntegrity.SelfDelimitingMemberDecoder
+- theorem   Upigz.StreamIntegrity.SelfDelimitingMemberDecoder.selfDelimiting
+- def       Upigz.StreamIntegrity.SelfDelimitingMemberDecoder.toMemberDecoder
+- inductive Upigz.StreamIntegrity.VerifiedMemberDecoder
+- def       Upigz.StreamIntegrity.VerifiedMemberDecoder.toSelfDelimitingMemberDecoder
+- theorem   Upigz.StreamIntegrity.VerifiedMemberDecoder.trailerSound
+- theorem   Upigz.StreamIntegrity.VerifiedMemberDecoder.trailer_matches
+- theorem   Upigz.StreamIntegrity.decodeAllMembers_list_exact_sd
+- theorem   Upigz.StreamIntegrity.decodeAllMembers_rejects_trailing_garbage_sd
+- theorem   Upigz.StreamIntegrity.encodeTrailer_parseTrailer
+- theorem   Upigz.StreamIntegrity.encodeU32LE_decodeU32LE
+- def       Upigz.TokenReplay.TokenCmd.canonical
+- theorem   Upigz.TokenReplay.TokenCmd.canonical_implies_valid
+- def       Upigz.TokenReplay.decodeCmdsExact
+- theorem   Upigz.TokenReplay.decodeCmdsExact_encodeSymbols
+- theorem   Upigz.TokenReplay.decodeCmdsExact_rejects_extra_lits
+- theorem   Upigz.TokenReplay.decodeCmdsSym_append_pad
+- theorem   Upigz.TokenReplay.decodeCmdsSym_isSome_iff
+- theorem   Upigz.TokenReplay.decodeCmdsSym_short_lits_none
+- theorem   Upigz.TokenReplay.decodeCmds_encodeSymbols
+- theorem   Upigz.TokenReplay.encodeSymbols_canonical_cmds
+- theorem   Upigz.TokenReplay.encodeSymbols_exact_litNeed
+- theorem   Upigz.TokenReplay.flushAllLits_canonical
+- theorem   Upigz.TokenReplay.flushLits_canonical
+- def       Upigz.TokenReplay.replayTokensExact
+- theorem   Upigz.TokenReplay.replayTokensExact_encodeSymbols
+- theorem   Upigz.TokenReplay.replayTokensExact_rejects_extra_lits
+- theorem   Upigz.TokenReplay.replayTokensSym_append_pad
+- theorem   Upigz.TokenReplay.replayTokens_litOnly_zero_noop
+- theorem   Upigz.TokenReplay.replayTokens_zero_pad_invariance
+- def       Upigz.TokenReplay.takeBeforeEob
+- def       Upigz.Wave5Composition.PeriodInv
+- inductive Upigz.Wave5Composition.SplitOutcome
+- def       Upigz.Wave5Composition.SplitOutcome.bytes
+- def       Upigz.Wave5Composition.SplitOutcome.ctorElim
+- def       Upigz.Wave5Composition.SplitOutcome.ctorElimType
+- theorem   Upigz.Wave5Composition.directAfterDeath_crc_combine
+- theorem   Upigz.Wave5Composition.directAfterDeath_crc_empty_prefix
+- theorem   Upigz.Wave5Composition.directAfterDeath_crc_empty_tail
+- theorem   Upigz.Wave5Composition.directAfterDeath_output_equiv
+- theorem   Upigz.Wave5Composition.directAfterDeath_window_independent
+- def       Upigz.Wave5Composition.directSuffixDecode
+- def       Upigz.Wave5Composition.doubleLoop
+- theorem   Upigz.Wave5Composition.doubleLoop_preserves_inv
+- theorem   Upigz.Wave5Composition.doubleLoop_reaches_len
+- def       Upigz.Wave5Composition.doubleStep
+- theorem   Upigz.Wave5Composition.doubleStep_preserves_inv
+- def       Upigz.Wave5Composition.emitLitRunExact
+- def       Upigz.Wave5Composition.emitLitRunPadded
+- def       Upigz.Wave5Composition.instDecidableEqSplitOutcome
+- def       Upigz.Wave5Composition.instDecidableEqSplitOutcome.decEq
+- def       Upigz.Wave5Composition.instReprSplitOutcome
+- def       Upigz.Wave5Composition.instReprSplitOutcome.repr
+- def       Upigz.Wave5Composition.l2CopyDist1
+- def       Upigz.Wave5Composition.l2CopyNonOverlap
+- def       Upigz.Wave5Composition.l2CopyOverlap
+- theorem   Upigz.Wave5Composition.l2_dist1_eq_resolveLZ77
+- theorem   Upigz.Wave5Composition.l2_dist1_equiv
+- theorem   Upigz.Wave5Composition.l2_nonoverlap_eq_resolveLZ77
+- theorem   Upigz.Wave5Composition.l2_nonoverlap_equiv
+- theorem   Upigz.Wave5Composition.l2_overlap_eq_resolveLZ77
+- theorem   Upigz.Wave5Composition.l2_overlap_equiv
+- theorem   Upigz.Wave5Composition.litRun_zero_pad_equiv
+- theorem   Upigz.Wave5Composition.litRun_zero_pad_in_bounds
+- def       Upigz.Wave5Composition.lzCopyRef
+- theorem   Upigz.Wave5Composition.lzCopyRef_eq_resolveLZ77
+- theorem   Upigz.Wave5Composition.lzCopyRef_length
+- theorem   Upigz.Wave5Composition.lzCopyRef_mod
+- theorem   Upigz.Wave5Composition.lzCopyRef_recurrence
+- theorem   Upigz.Wave5Composition.resolveLZ77_prefix
+- theorem   Upigz.Wave5Composition.skip_zero_lit_sound
+- theorem   Upigz.Wave5Composition.splitDirect_chaining_crc_equiv
+- theorem   Upigz.Wave5Composition.splitDirect_crc_assoc
+- theorem   Upigz.Wave5Composition.splitDirect_extinct_mid_equiv
+- theorem   Upigz.Wave5Composition.splitDirect_fp_fallback_equiv
+- theorem   Upigz.Wave5Composition.wave5_replayTokens_zero_pad
+- theorem   Upigz.Wave5Composition.zero_lit_chunk_pad_sound

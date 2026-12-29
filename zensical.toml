@@ -124,9 +124,9 @@ https://lmmx.github.io/upigz/.
   { "getting-started/index.md" = "Building upigz from source and running its parallel zcat, and what the prototype doesn't do yet." },
 ]
 "Benchmarks" = [
-  { "benchmarks/index.md" = "upigz's figures so far, from the research host: the parallel single-member decoder against rapidgzip and igzip, and the single-thread kernel against libdeflate." },
-  { "benchmarks/history.md" = "upigz's decoding speed, CPU time and peak memory, commit by commit on master: the CI benchmark's absolute figures on one runner CPU model at a time." },
-  { "benchmarks/alternatives.md" = "upigz beside other gzip decoders on master's latest CI benchmark run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired ratios and 95% intervals." },
+  { "benchmarks/index.md" = "Research-host (4-vCPU cloud VM) baselines for upigz: parallel single-member Wikidata and zbMATH races, single-thread kernel parity, and physical i9 qualification status." },
+  { "benchmarks/history.md" = "upigz's CI benchmark history (chained paired PR changes and runner-specific absolutes) plus physical i9-10900K qualification results and status." },
+  { "benchmarks/alternatives.md" = "upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals." },
 ]
 "Journals" = [
   { "journal/index.md" = "upigz's research journals: where they are, and what each one records." },

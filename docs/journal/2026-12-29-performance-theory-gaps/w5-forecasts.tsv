@@ -1,0 +1,16 @@
+id	a	b	v5_ratio	shrunk_ratio	p_a_faster
+registration_w5/005/fresh_4k_call	wd-256/w5_candidate/2/1024/fresh_4k_call	wd-256/w3_m3a_lin_composed/2/1024/fresh_4k_call	1.1292	1.0926	0.910
+registration_w5/005/fresh_4k_drop	wd-256/w5_candidate/2/1024/fresh_4k_drop	wd-256/w3_m3a_lin_composed/2/1024/fresh_4k_drop	1.1229	1.0882	0.900
+registration_w5/006/fresh_4k_call	wd-256/w5_candidate/2/1024/fresh_4k_call	wd-256/w5_direct_1t/1/1024/fresh_4k_call	1.1487	1.1063	0.937
+registration_w5/006/fresh_4k_drop	wd-256/w5_candidate/2/1024/fresh_4k_drop	wd-256/w5_direct_1t/1/1024/fresh_4k_drop	1.1415	1.1012	0.928
+registration_w5/008/fresh_4k_call	wd-64/w5_candidate/2/1024/fresh_4k_call	wd-64/w5_direct_1t/1/1024/fresh_4k_call	1.1380	1.0988	0.923
+registration_w5/008/fresh_4k_drop	wd-64/w5_candidate/2/1024/fresh_4k_drop	wd-64/w5_direct_1t/1/1024/fresh_4k_drop	1.1314	1.0942	0.914
+registration_w5/010/fresh_4k_call	binary/w5_candidate/2/256/fresh_4k_call	binary/w5_direct_1t/1/1024/fresh_4k_call	1.2640	1.1862	0.995
+registration_w5/010/fresh_4k_drop	binary/w5_candidate/2/256/fresh_4k_drop	binary/w5_direct_1t/1/1024/fresh_4k_drop	1.2547	1.1799	0.994
+registration_w5/012/fresh_4k_call	heldout-docs/w5_candidate/2/1024/fresh_4k_call	heldout-docs/w5_direct_1t/1/1024/fresh_4k_call	1.1544	1.1103	0.944
+registration_w5/012/fresh_4k_drop	heldout-docs/w5_candidate/2/1024/fresh_4k_drop	heldout-docs/w5_direct_1t/1/1024/fresh_4k_drop	1.1485	1.1062	0.937
+registration_w5/017/streaming	wd-256/w5_candidate/1/1024/streaming	wd-256/w3_fast_bce_direct/1/1024/streaming	1.2481	1.1753	0.993
+registration_w5/018/streaming	wd-64/w5_candidate/1/1024/streaming	wd-64/w3_fast_bce_direct/1/1024/streaming	1.2245	1.1591	0.987
+registration_w5/019/streaming	binary/w5_candidate/1/1024/streaming	binary/w3_fast_bce_direct/1/1024/streaming	1.2347	1.1661	0.990
+registration_w5/020/streaming	source/w5_candidate/1/1024/streaming	source/w3_fast_bce_direct/1/1024/streaming	1.1668	1.1190	0.956
+registration_w5/021/streaming	heldout-docs/w5_candidate/1/1024/streaming	heldout-docs/w3_fast_bce_direct/1/1024/streaming	1.1482	1.1059	0.936
