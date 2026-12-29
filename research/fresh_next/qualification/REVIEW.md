@@ -86,3 +86,23 @@ An open marker, local disagreement, changed archive and incomplete final
 are refused. No build, measurement or submission hook is called. The
 successor verifier additionally enforces total occupancy, progress,
 preflight, outer order and a trusted current witness.
+
+## Whole-grid persistence drill
+
+`python3 -I qualification/drill.py` replays the current synthetic fixture
+in a temporary directory. It publishes 8,424 progress files and 24 bundles
+with the same create-once writer as the receipts. A new isolated reader
+opens the files for each [snapshot](../data/review-n26/drill.jsonl).
+A spent start with no setup, opening, interrupted warmup or round, and
+the last round without an archive block advancement. A complete archived
+unit without its receipt also blocks. In that case reconstructing and
+publishing the receipt from retained bytes recovers the clean boundary.
+The reader yields next indices 1, 2, 12 and 23. Even the complete prefix
+with all 24 batches needs final publication. Only then does the judge
+reproduce the expected final digest.
+
+These are file snapshots and fresh reader processes on a local filesystem.
+No power loss, lock service, network or workstation was involved. The
+trusted journal and payloads are separate directories under one temporary
+root. This checks the protocol state transitions and leaves the external
+custody, crash and watchdog tests above open.

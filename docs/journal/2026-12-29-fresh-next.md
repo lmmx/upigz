@@ -357,3 +357,14 @@ indices across 26 projections. All 282 restored partial panel records
 are byte-identical. All 624 final panel records verify. Four negative
 transport cases fail closed. The aggregate design needs its own trusted
 adapter and retains HOLD. No shared runner edited.
+
+### N30 — replay progress from disk at interruption boundaries
+
+qualification/drill.py writes 8,424 markers and all 24 synthetic archives
+through the create-once writer. Twelve fresh-reader snapshots in
+data/review-n26/drill.jsonl cover a spent start, partial work, recovery
+from an intact archive without remeasurement, clean yields and missing
+final publication. Only the last snapshot exposes the verified final
+digest f999315a2708. The drill models a local journal under exclusive
+custody. A real adapter still requires an independent crash and lock
+review. No physical activity.
