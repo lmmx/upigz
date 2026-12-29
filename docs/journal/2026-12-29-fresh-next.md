@@ -346,3 +346,14 @@ and total occupancy through archive verification, including overlap
 and budget guards. Never form contrasts before the whole A/A gate.
 Report each primary control group as well as each individual cell.
 All 15 review groups pass in data/review-n26. No dispatch authority.
+
+### N29 — upstream restart drill
+
+qualification/upstream.py loads mibz2's exact cooperative.py from
+cb1d3f1b and checks the byte identity of grid and lifecycle. Local-only
+synthetic panel views exercise recover with no fetch, records, verify
+and verify_bundle. data/review-n26/upstream.json records all 23 restart
+indices across 26 projections. All 282 restored partial panel records
+are byte-identical. All 624 final panel records verify. Four negative
+transport cases fail closed. The aggregate design needs its own trusted
+adapter and retains HOLD. No shared runner edited.
