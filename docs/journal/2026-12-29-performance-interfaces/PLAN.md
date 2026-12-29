@@ -21,3 +21,9 @@ Research only, from 5cd6584009aeb57753035555f1dac3e786e6da4e. No change to decod
 Independent review of 79166fc confirmed archive, handoff scope and 376 eligible edges. Adopt its clarifications before pricing. Pool sums over the **37** speculative → speculative wd-256 1 MiB edges, same producers for all arms, last chunk excluded. Round interior cuts up to a command end in decoded bytes. Count every command scanned separately from hits, and distinct live positions encountered in each contributing command. Include waiting for complete byte replay as the no-trace serial control and quantify the dependency chain.
 
 [Demand.lean](Demand.lean) extends the pinned Composition proof. Run `sh check.sh` here after fetching the programme-synthesis commit. Checked with Lean 4.35.0-rc2, only standard axioms. Also ran base `cargo run --release --locked -- spectest 1000` with default checked accesses on Rust 1.99.1. Both decoders passed 2,705 starts, including 1,260 with short history. This is a counterexample hunt, independent of the algebra. It does not certify finder candidates.
+
+## 2 · Adjacent replay
+
+Independent review re-elaborated 1451df1. The `used_join` bodies exclude the virtual seed. Equality on Option slots permits equal absences. Validity remains a separate condition.
+
+Rebuilt from bench-data 9a76bfde and its wd-64 whole-line prefix. Replay matched 16/16 W1 rows on speculative counts, bytes, scanned bits and false positives. All 5,034 full symbolic windows matched fresh runs. 376 speculative edges. At wd-256 / 1 MiB, 23 starts support all lengths. Median rank 14 → 7 → 3 → 2 → 2 at 1/2/4/8/16. Holding the *following body* fixed instead (22 bodies), only three are completely independent of the pre-span history even at 16. At eight, zero. Reject rank thresholds as independence certificates. See evidence/summary, generated with `python3 report.py` after `python3 run.py`. No timing.
