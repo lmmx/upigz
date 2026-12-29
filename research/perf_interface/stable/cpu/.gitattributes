@@ -1,0 +1,3 @@
+# Empty final fields are tabs in the sealed, fixed-width column sets.
+controls.tsv whitespace=-blank-at-eol
+train-controls.tsv whitespace=-blank-at-eol

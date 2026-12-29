@@ -1,0 +1,360 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1472" viewBox="0 0 1160 1472">
+<title>CP62 absolute repeat error on identical work</title>
+<desc>Median absolute B over A error exceeded 8.5 percent for 34 wall and 19 CPU series. Segments reach the 90th percentile on logarithmic axes.</desc>
+<rect width="1160" height="1472" fill="white"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="32" y="38" font-size="14" fill="#4a6375" font-weight="bold" text-anchor="start">CP62   /   VM DIAGNOSTICS</text>
+<text x="32" y="78" font-size="30" fill="#162c42" font-weight="bold" text-anchor="start">How different were identical launches?</text>
+<text x="32" y="108" font-size="16" fill="#162c42" font-weight="normal" text-anchor="start">Absolute B/A error across 24 blocks for each of 42 paired phases. Both columns use a logarithmic scale.</text>
+<circle cx="38" cy="137" r="4.6" fill="#086865"/>
+<text x="50" y="142" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Median ≤8.5%</text>
+<circle cx="184" cy="137" r="4.6" fill="#ae4022"/>
+<text x="196" y="142" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Median above gate</text>
+<path d="M361 137 L396 137" stroke="#4a6375" stroke-width="2" stroke-dasharray="none"/>
+<path d="M396 132 L396 142" stroke="#4a6375" stroke-width="2" stroke-dasharray="none"/>
+<text x="407" y="142" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">90th percentile</text>
+<text x="1120" y="142" font-size="14" fill="#ae4022" font-weight="bold" text-anchor="end">QUALITY FAILED   /   NO CALIBRATION</text>
+<text x="370" y="181" font-size="18" fill="#162c42" font-weight="bold" text-anchor="start">Elapsed time</text>
+<text x="712" y="181" font-size="14" fill="#ae4022" font-weight="bold" text-anchor="end">34 above gate</text>
+<text x="370.0" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">2%</text>
+<path d="M370.0 219 L370.0 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="421.48" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">4%</text>
+<path d="M421.48 219 L421.48 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="477.45" y="209" font-size="12" fill="#ae4022" font-weight="bold" text-anchor="middle">8.5%</text>
+<path d="M477.45 219 L477.45 1405" stroke="#ae4022" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="519.64" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">15%</text>
+<path d="M519.64 219 L519.64 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="571.11" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">30%</text>
+<path d="M571.11 219 L571.11 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="622.59" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">60%</text>
+<path d="M622.59 219 L622.59 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="660.52" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">100%</text>
+<path d="M660.52 219 L660.52 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="712.0" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">200%</text>
+<path d="M712.0 219 L712.0 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="780" y="181" font-size="18" fill="#162c42" font-weight="bold" text-anchor="start">Process CPU</text>
+<text x="1122" y="181" font-size="14" fill="#ae4022" font-weight="bold" text-anchor="end">19 above gate</text>
+<text x="780.0" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">2%</text>
+<path d="M780.0 219 L780.0 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="831.48" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">4%</text>
+<path d="M831.48 219 L831.48 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="887.45" y="209" font-size="12" fill="#ae4022" font-weight="bold" text-anchor="middle">8.5%</text>
+<path d="M887.45 219 L887.45 1405" stroke="#ae4022" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="929.64" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">15%</text>
+<path d="M929.64 219 L929.64 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="981.11" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">30%</text>
+<path d="M981.11 219 L981.11 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="1032.59" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">60%</text>
+<path d="M1032.59 219 L1032.59 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="1070.52" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">100%</text>
+<path d="M1070.52 219 L1070.52 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="1122.0" y="209" font-size="12" fill="#4a6375" font-weight="normal" text-anchor="middle">200%</text>
+<path d="M1122.0 219 L1122.0 1405" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<rect x="22" y="220" width="1116" height="25" fill="#ecf1f5"/>
+<text x="32" y="238" font-size="13" fill="#4a6375" font-weight="bold" text-anchor="start">PRIVATE WALK</text>
+<text x="32" y="268" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">1 lane · 1024 KiB · 2 Mi steps</text>
+<path d="M511.88 263 L628.77 263" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M628.77 259 L628.77 267" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="511.88" cy="263" r="4.6" fill="#ae4022"/>
+<path d="M922.0 263 L1037.03 263" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M1037.03 259 L1037.03 267" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="922.0" cy="263" r="4.6" fill="#ae4022"/>
+<text x="32" y="293" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">4 lanes · 1024 KiB · 2 Mi steps</text>
+<path d="M512.12 288 L603.04 288" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M603.04 284 L603.04 292" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="512.12" cy="288" r="4.6" fill="#ae4022"/>
+<path d="M904.8 288 L971.82 288" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M971.82 284 L971.82 292" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="904.8" cy="288" r="4.6" fill="#ae4022"/>
+<text x="32" y="318" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">1 lane · 128 KiB · 12 Mi steps</text>
+<path d="M495.89 313 L578.85 313" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M578.85 309 L578.85 317" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="495.89" cy="313" r="4.6" fill="#ae4022"/>
+<path d="M896.32 313 L989.1 313" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M989.1 309 L989.1 317" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="896.32" cy="313" r="4.6" fill="#ae4022"/>
+<text x="32" y="343" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">1 lane · 128 KiB · 8 Mi steps</text>
+<path d="M431.64 338 L555.09 338" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M555.09 334 L555.09 342" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="431.64" cy="338" r="4.6" fill="#086865"/>
+<path d="M840.17 338 L960.64 338" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M960.64 334 L960.64 342" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="840.17" cy="338" r="4.6" fill="#086865"/>
+<text x="32" y="368" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">4 lanes · 128 KiB · 12 Mi steps</text>
+<path d="M491.25 363 L562.5 363" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M562.5 359 L562.5 367" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="491.25" cy="363" r="4.6" fill="#ae4022"/>
+<path d="M813.32 363 L932.1 363" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M932.1 359 L932.1 367" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="813.32" cy="363" r="4.6" fill="#086865"/>
+<text x="32" y="393" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">4 lanes · 128 KiB · 8 Mi steps</text>
+<path d="M489.32 388 L586.5 388" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M586.5 384 L586.5 392" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="489.32" cy="388" r="4.6" fill="#ae4022"/>
+<path d="M841.99 388 L971.68 388" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M971.68 384 L971.68 392" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="841.99" cy="388" r="4.6" fill="#086865"/>
+<rect x="22" y="398" width="1116" height="25" fill="#ecf1f5"/>
+<text x="32" y="416" font-size="13" fill="#4a6375" font-weight="bold" text-anchor="start">THREAD CONTROLS</text>
+<text x="32" y="446" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">caller · 12 waves × 1,572,864</text>
+<path d="M480.68 441 L536.57 441" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M536.57 437 L536.57 445" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="480.68" cy="441" r="4.6" fill="#ae4022"/>
+<path d="M890.59 441 L966.93 441" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M966.93 437 L966.93 445" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="890.59" cy="441" r="4.6" fill="#ae4022"/>
+<text x="32" y="471" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">caller · 48 waves × 98,304</text>
+<path d="M477.92 466 L584.95 466" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M584.95 462 L584.95 470" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="477.92" cy="466" r="4.6" fill="#ae4022"/>
+<path d="M893.24 466 L995.74 466" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M995.74 462 L995.74 470" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="893.24" cy="466" r="4.6" fill="#ae4022"/>
+<text x="32" y="496" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">1 worker · 12 waves × 1,572,864</text>
+<path d="M468.9 491 L553.78 491" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M553.78 487 L553.78 495" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="468.9" cy="491" r="4.6" fill="#086865"/>
+<path d="M878.44 491 L963.9 491" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M963.9 487 L963.9 495" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="878.44" cy="491" r="4.6" fill="#086865"/>
+<text x="32" y="521" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">1 worker · 48 waves × 98,304</text>
+<path d="M468.1 516 L573.99 516" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M573.99 512 L573.99 520" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="468.1" cy="516" r="4.6" fill="#086865"/>
+<path d="M876.79 516 L983.95 516" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M983.95 512 L983.95 520" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="876.79" cy="516" r="4.6" fill="#086865"/>
+<text x="32" y="546" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">2 workers · 12 waves × 1,572,864</text>
+<path d="M468.16 541 L573.82 541" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M573.82 537 L573.82 545" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="468.16" cy="541" r="4.6" fill="#086865"/>
+<path d="M850.56 541 L967.85 541" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M967.85 537 L967.85 545" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="850.56" cy="541" r="4.6" fill="#086865"/>
+<text x="32" y="571" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">2 workers · 48 waves × 98,304</text>
+<path d="M447.59 566 L548.86 566" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M548.86 562 L548.86 570" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="447.59" cy="566" r="4.6" fill="#086865"/>
+<path d="M823.67 566 L937.15 566" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M937.15 562 L937.15 570" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="823.67" cy="566" r="4.6" fill="#086865"/>
+<text x="32" y="596" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">4 workers · 12 waves × 1,572,864</text>
+<path d="M509.93 591 L558.88 591" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M558.88 587 L558.88 595" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="509.93" cy="591" r="4.6" fill="#ae4022"/>
+<path d="M870.39 591 L926.73 591" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M926.73 587 L926.73 595" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="870.39" cy="591" r="4.6" fill="#086865"/>
+<text x="32" y="621" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">4 workers · 48 waves × 98,304</text>
+<path d="M509.71 616 L594.19 616" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M594.19 612 L594.19 620" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="509.71" cy="616" r="4.6" fill="#ae4022"/>
+<path d="M883.37 616 L967.16 616" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M967.16 612 L967.16 620" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="883.37" cy="616" r="4.6" fill="#086865"/>
+<rect x="22" y="626" width="1116" height="25" fill="#ecf1f5"/>
+<text x="32" y="644" font-size="13" fill="#4a6375" font-weight="bold" text-anchor="start">MIXED SERVICE</text>
+<text x="32" y="674" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Allocate · 4 workers · 0 tours</text>
+<path d="M521.24 669 L618.92 669" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M618.92 665 L618.92 673" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="521.24" cy="669" r="4.6" fill="#ae4022"/>
+<path d="M870.31 669 L1002.66 669" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M1002.66 665 L1002.66 673" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="870.31" cy="669" r="4.6" fill="#086865"/>
+<text x="32" y="699" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Allocate · 4 workers · 1 tour</text>
+<path d="M490.05 694 L581.21 694" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M581.21 690 L581.21 698" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="490.05" cy="694" r="4.6" fill="#ae4022"/>
+<path d="M862.48 694 L990.71 694" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M990.71 690 L990.71 698" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="862.48" cy="694" r="4.6" fill="#086865"/>
+<text x="32" y="724" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Allocate · 4 workers · 4 tours</text>
+<path d="M502.82 719 L610.88 719" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M610.88 715 L610.88 723" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="502.82" cy="719" r="4.6" fill="#ae4022"/>
+<path d="M877.03 719 L966.75 719" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M966.75 715 L966.75 723" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="877.03" cy="719" r="4.6" fill="#086865"/>
+<text x="32" y="749" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Inside · 4 workers · 0 tours</text>
+<path d="M497.12 744 L619.32 744" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M619.32 740 L619.32 748" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="497.12" cy="744" r="4.6" fill="#ae4022"/>
+<path d="M884.35 744 L958.89 744" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M958.89 740 L958.89 748" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="884.35" cy="744" r="4.6" fill="#086865"/>
+<text x="32" y="774" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Inside · 4 workers · 1 tour</text>
+<path d="M488.99 769 L573.71 769" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M573.71 765 L573.71 773" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="488.99" cy="769" r="4.6" fill="#ae4022"/>
+<path d="M878.43 769 L980.9 769" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M980.9 765 L980.9 773" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="878.43" cy="769" r="4.6" fill="#086865"/>
+<text x="32" y="799" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Inside · 4 workers · 4 tours</text>
+<path d="M485.1 794 L578.48 794" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M578.48 790 L578.48 798" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="485.1" cy="794" r="4.6" fill="#ae4022"/>
+<path d="M864.15 794 L938.89 794" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M938.89 790 L938.89 798" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="864.15" cy="794" r="4.6" fill="#086865"/>
+<text x="32" y="824" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Outside · 4 workers · 0 tours</text>
+<path d="M499.98 819 L583.02 819" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M583.02 815 L583.02 823" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="499.98" cy="819" r="4.6" fill="#ae4022"/>
+<path d="M872.73 819 L953.89 819" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M953.89 815 L953.89 823" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="872.73" cy="819" r="4.6" fill="#086865"/>
+<text x="32" y="849" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Outside · 4 workers · 1 tour</text>
+<path d="M498.42 844 L573.11 844" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M573.11 840 L573.11 848" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="498.42" cy="844" r="4.6" fill="#ae4022"/>
+<path d="M875.7 844 L950.21 844" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M950.21 840 L950.21 848" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="875.7" cy="844" r="4.6" fill="#086865"/>
+<text x="32" y="874" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Outside · 4 workers · 4 tours</text>
+<path d="M561.86 869 L639.84 869" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M639.84 865 L639.84 873" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="561.86" cy="869" r="4.6" fill="#ae4022"/>
+<path d="M886.48 869 L992.4 869" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M992.4 865 L992.4 873" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="886.48" cy="869" r="4.6" fill="#086865"/>
+<text x="32" y="899" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Single · 20 workers · 0 tours</text>
+<path d="M494.9 894 L602.35 894" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M602.35 890 L602.35 898" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="494.9" cy="894" r="4.6" fill="#ae4022"/>
+<path d="M906.97 894 L992.03 894" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M992.03 890 L992.03 898" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="906.97" cy="894" r="4.6" fill="#ae4022"/>
+<text x="32" y="924" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Single · 20 workers · 1 tour</text>
+<path d="M507.33 919 L588.87 919" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M588.87 915 L588.87 923" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="507.33" cy="919" r="4.6" fill="#ae4022"/>
+<path d="M900.48 919 L976.25 919" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M976.25 915 L976.25 923" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="900.48" cy="919" r="4.6" fill="#ae4022"/>
+<text x="32" y="949" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Single · 20 workers · 4 tours</text>
+<path d="M485.6 944 L562.62 944" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M562.62 940 L562.62 948" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="485.6" cy="944" r="4.6" fill="#ae4022"/>
+<path d="M899.1 944 L974.2 944" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M974.2 940 L974.2 948" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="899.1" cy="944" r="4.6" fill="#ae4022"/>
+<rect x="22" y="954" width="1116" height="25" fill="#ecf1f5"/>
+<text x="32" y="972" font-size="13" fill="#4a6375" font-weight="bold" text-anchor="start">PAGE PHASES</text>
+<text x="32" y="1002" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Base · contiguous · first</text>
+<path d="M584.24 997 L673.19 997" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M673.19 993 L673.19 1001" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="584.24" cy="997" r="4.6" fill="#ae4022"/>
+<path d="M975.85 997 L1105.37 997" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M1105.37 993 L1105.37 1001" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="975.85" cy="997" r="4.6" fill="#ae4022"/>
+<text x="32" y="1027" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Base · contiguous · rewrite</text>
+<path d="M495.98 1022 L581.56 1022" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M581.56 1018 L581.56 1026" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="495.98" cy="1022" r="4.6" fill="#ae4022"/>
+<path d="M893.33 1022 L990.96 1022" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M990.96 1018 L990.96 1026" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="893.33" cy="1022" r="4.6" fill="#ae4022"/>
+<text x="32" y="1052" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Base · contiguous · unmap</text>
+<path d="M515.44 1047 L592.3 1047" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M592.3 1043 L592.3 1051" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="515.44" cy="1047" r="4.6" fill="#ae4022"/>
+<path d="M925.56 1047 L1002.31 1047" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M1002.31 1043 L1002.31 1051" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="925.56" cy="1047" r="4.6" fill="#ae4022"/>
+<text x="32" y="1077" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Base · striped · first</text>
+<path d="M619.42 1072 L685.9 1072" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M685.9 1068 L685.9 1076" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="619.42" cy="1072" r="4.6" fill="#ae4022"/>
+<path d="M1014.46 1072 L1072.18 1072" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M1072.18 1068 L1072.18 1076" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="1014.46" cy="1072" r="4.6" fill="#ae4022"/>
+<text x="32" y="1102" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Base · striped · rewrite</text>
+<path d="M501.88 1097 L590.95 1097" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M590.95 1093 L590.95 1101" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="501.88" cy="1097" r="4.6" fill="#ae4022"/>
+<path d="M877.13 1097 L990.08 1097" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M990.08 1093 L990.08 1101" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="877.13" cy="1097" r="4.6" fill="#086865"/>
+<text x="32" y="1127" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Base · striped · unmap</text>
+<path d="M538.07 1122 L587.29 1122" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M587.29 1118 L587.29 1126" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="538.07" cy="1122" r="4.6" fill="#ae4022"/>
+<path d="M948.08 1122 L997.28 1122" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M997.28 1118 L997.28 1126" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="948.08" cy="1122" r="4.6" fill="#ae4022"/>
+<text x="32" y="1152" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Huge · contiguous · first</text>
+<path d="M565.57 1147 L624.0 1147" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M624.0 1143 L624.0 1151" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="565.57" cy="1147" r="4.6" fill="#ae4022"/>
+<path d="M955.58 1147 L1022.48 1147" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M1022.48 1143 L1022.48 1151" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="955.58" cy="1147" r="4.6" fill="#ae4022"/>
+<text x="32" y="1177" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Huge · contiguous · rewrite</text>
+<path d="M433.42 1172 L591.81 1172" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M591.81 1168 L591.81 1176" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="433.42" cy="1172" r="4.6" fill="#086865"/>
+<path d="M879.94 1172 L973.28 1172" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M973.28 1168 L973.28 1176" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="879.94" cy="1172" r="4.6" fill="#086865"/>
+<text x="32" y="1202" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Huge · contiguous · unmap</text>
+<path d="M498.83 1197 L591.88 1197" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M591.88 1193 L591.88 1201" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="498.83" cy="1197" r="4.6" fill="#ae4022"/>
+<path d="M908.58 1197 L1001.99 1197" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M1001.99 1193 L1001.99 1201" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="908.58" cy="1197" r="4.6" fill="#ae4022"/>
+<text x="32" y="1227" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Huge · striped · first</text>
+<path d="M527.44 1222 L604.91 1222" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M604.91 1218 L604.91 1226" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="527.44" cy="1222" r="4.6" fill="#ae4022"/>
+<path d="M934.37 1222 L1012.03 1222" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M1012.03 1218 L1012.03 1226" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="934.37" cy="1222" r="4.6" fill="#ae4022"/>
+<text x="32" y="1252" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Huge · striped · rewrite</text>
+<path d="M519.92 1247 L598.57 1247" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M598.57 1243 L598.57 1251" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="519.92" cy="1247" r="4.6" fill="#ae4022"/>
+<path d="M900.62 1247 L999.07 1247" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M999.07 1243 L999.07 1251" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="900.62" cy="1247" r="4.6" fill="#ae4022"/>
+<text x="32" y="1277" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Huge · striped · unmap</text>
+<path d="M602.9 1272 L683.67 1272" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M683.67 1268 L683.67 1276" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="602.9" cy="1272" r="4.6" fill="#ae4022"/>
+<path d="M1012.9 1272 L1093.29 1272" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M1093.29 1268 L1093.29 1276" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="1012.9" cy="1272" r="4.6" fill="#ae4022"/>
+<rect x="22" y="1282" width="1116" height="25" fill="#ecf1f5"/>
+<text x="32" y="1300" font-size="13" fill="#4a6375" font-weight="bold" text-anchor="start">20-WORKER HANDOFF</text>
+<text x="32" y="1330" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Broadcast · 6,400 tickets</text>
+<path d="M414.32 1325 L497.05 1325" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M497.05 1321 L497.05 1329" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="414.32" cy="1325" r="4.6" fill="#086865"/>
+<path d="M807.42 1325 L868.51 1325" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M868.51 1321 L868.51 1329" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="807.42" cy="1325" r="4.6" fill="#086865"/>
+<text x="32" y="1355" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Broadcast · 9,600 tickets</text>
+<path d="M428.11 1350 L513.39 1350" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M513.39 1346 L513.39 1354" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="428.11" cy="1350" r="4.6" fill="#086865"/>
+<path d="M817.32 1350 L881.1 1350" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M881.1 1346 L881.1 1354" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="817.32" cy="1350" r="4.6" fill="#086865"/>
+<text x="32" y="1380" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Signal · 6,400 tickets</text>
+<path d="M534.88 1375 L631.5 1375" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M631.5 1371 L631.5 1379" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="534.88" cy="1375" r="4.6" fill="#ae4022"/>
+<path d="M894.08 1375 L979.99 1375" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M979.99 1371 L979.99 1379" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="894.08" cy="1375" r="4.6" fill="#ae4022"/>
+<text x="32" y="1405" font-size="14" fill="#162c42" font-weight="normal" text-anchor="start">Signal · 9,600 tickets</text>
+<path d="M489.4 1400 L581.61 1400" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M581.61 1396 L581.61 1404" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="489.4" cy="1400" r="4.6" fill="#ae4022"/>
+<path d="M867.88 1400 L955.62 1400" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<path d="M955.62 1396 L955.62 1404" stroke="#4a6375" stroke-width="1.6" stroke-dasharray="none"/>
+<circle cx="867.88" cy="1400" r="4.6" fill="#086865"/>
+<path d="M32 1426 L1128 1426" stroke="#e1e8ed" stroke-width="1" stroke-dasharray="none"/>
+<text x="32" y="1453" font-size="14" fill="#4a6375" font-weight="normal" text-anchor="start">A and B run the same binary and arguments. Error = 100 × |B/A − 1|. Tails above 15% are warnings.</text>
+</g>
+</svg>
