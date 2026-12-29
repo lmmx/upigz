@@ -15,3 +15,4 @@ The log and experiment code are in [bench/fresh_climb](https://github.com/lmmx/u
 Use (cd NAME && sha256sum -c ../NAME.sha256) to verify. To reproduce a summary from the source tree use python3 bench/fresh_climb/analyze.py /absolute/path/to/NAME at its harness commit on a copy. summary.json has pooled and layout-specific exploratory geometric ratios with two-sided 95% Student intervals across mirrored pairs. Stats are median, p95, maximum. Price reports candidate over each comparator and median RSS ratio. The sample sizes are for mechanism selection. These are not i9 evidence or qualifying intervals.
 
 - [r1](r1) at [b0d56bc9701ba4ae1527586b299419a5b52c37e6](https://github.com/lmmx/upigz/commit/b0d56bc9701ba4ae1527586b299419a5b52c37e6) [checksums](r1.sha256).
+- [r2](r2) at [a796166e96a1d35972fedf7ed8c5bf93c1fde2e2](https://github.com/lmmx/upigz/commit/a796166e96a1d35972fedf7ed8c5bf93c1fde2e2) [checksums](r2.sha256).
