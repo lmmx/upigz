@@ -103,6 +103,14 @@ pub struct TokenStream {
     pub ringfree: bool,
     /// When `true`, chunk started under `ProbeBridgeToRf` and must continue via `run_continue_probe_rf`.
     pub probe_active: bool,
+    pub phi_ready: bool,
+    pub late_ext_next_check: usize,
+    pub bt_calls: u64,
+    pub bt_extinct: u64,
+    pub bt_aborted: u64,
+    pub bt_cmds_visited: u64,
+    pub bt_bytes_walked: u64,
+    pub late_extinct: u64,
     /// Reusable buffer:
     /// - `tail_buf[..WINDOW]` holds the 32 KiB concrete window at `prefix_len`
     ///   (unused when `direct_c0 == true` or `extinct_by_stored == true`).
@@ -131,6 +139,14 @@ impl Default for TokenStream {
             direct_c0: false,
             ringfree: false,
             probe_active: false,
+            phi_ready: false,
+            late_ext_next_check: 0,
+            bt_calls: 0,
+            bt_extinct: 0,
+            bt_aborted: 0,
+            bt_cmds_visited: 0,
+            bt_bytes_walked: 0,
+            late_extinct: 0,
             tail_buf: Vec::new(),
             tail_len: 0,
             tail_hashed: 0,
@@ -157,6 +173,14 @@ impl TokenStream {
         self.direct_c0 = false;
         self.ringfree = false;
         self.probe_active = false;
+        self.phi_ready = false;
+        self.late_ext_next_check = 0;
+        self.bt_calls = 0;
+        self.bt_extinct = 0;
+        self.bt_aborted = 0;
+        self.bt_cmds_visited = 0;
+        self.bt_bytes_walked = 0;
+        self.late_extinct = 0;
         // Preserve `self.tail_buf` allocation/capacity without zero-refilling!
         self.tail_len = 0;
         self.tail_hashed = 0;
@@ -344,6 +368,11 @@ fn copy_match_u16_w5(buf: &mut [u16], o: usize, len: usize, dist: usize) {
             t += 1;
         }
     }
+}
+
+#[inline(always)]
+pub(crate) fn copy_match_u16_w5_pub(buf: &mut [u16], o: usize, len: usize, dist: usize) {
+    copy_match_u16_w5(buf, o, len, dist);
 }
 
 #[inline(always)]
@@ -1702,10 +1731,10 @@ pub fn replay_prefix_bce_crc_stripe<const L2: bool, const PAD_LITS: bool>(
 pub const RF_LIT_SLAB: usize = 4096;
 pub const RF_CMD_SLAB: usize = 1024;
 
-/// Reusable L1-resident staging slabs allocated once per `TokenSlot` (zero per-block zero-init).
+/// Reusable L1-resident staging slabs (allocated lazily only when `USE_SLAB` is true).
 pub struct RfSlabs {
-    pub lits: Box<[u8; RF_LIT_SLAB]>,
-    pub cmds: Box<[u32; RF_CMD_SLAB]>,
+    pub lits: Vec<u8>,
+    pub cmds: Vec<u32>,
     pub ext_tracker: crate::sftok_ext::RfExtTracker,
     pub ext_kind: u8,
     pub ext_mat_bytes: usize,
@@ -1714,8 +1743,8 @@ pub struct RfSlabs {
 impl Default for RfSlabs {
     fn default() -> Self {
         Self {
-            lits: vec![0u8; RF_LIT_SLAB].try_into().unwrap(),
-            cmds: vec![0u32; RF_CMD_SLAB].try_into().unwrap(),
+            lits: Vec::new(),
+            cmds: Vec::new(),
             ext_tracker: crate::sftok_ext::RfExtTracker::default(),
             ext_kind: 0,
             ext_mat_bytes: 0,
@@ -1940,8 +1969,89 @@ impl TokenDecoder {
         )
     }
 
+    /// Start a bounded-`BridgePhi` probe chunk with optional sparse block-boundary late-extinction check.
+    /// `LATE_MODE`: `0 = None`, `1 = SparseBackTraceCheck (L1)`, `2 = SparseS1BlockCheck (L2)`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn run_start_probe_rf_late<const LATE_MODE: u8>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        bitpos: u64,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        phi: &mut [u16; WINDOW],
+        slabs: &mut RfSlabs,
+        probe_limit: usize,
+    ) -> Result<(), Err> {
+        tok.clear();
+        tok.ringfree = false;
+        tok.probe_active = true;
+        tok.late_ext_next_check = probe_limit.saturating_add(512 * 1024);
+        ring.reset();
+        slabs.ext_tracker.reset(crate::sftok_ext::RfExtMode::None);
+        slabs.ext_kind = 0;
+        slabs.ext_mat_bytes = 0;
+        self.run_probe_rf_inner_late::<false, LATE_MODE>(
+            inp,
+            raw_end,
+            bitpos,
+            stop_bitpos,
+            tok,
+            ring,
+            phi,
+            slabs,
+            probe_limit,
+        )
+    }
+
+    /// Continue a bounded-`BridgePhi` probe chunk with optional sparse late-extinction check.
+    #[allow(clippy::too_many_arguments)]
+    pub fn run_continue_probe_rf_late<const LATE_MODE: u8>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        phi: &mut [u16; WINDOW],
+        slabs: &mut RfSlabs,
+        probe_limit: usize,
+    ) -> Result<(), Err> {
+        let bp = tok.end_bitpos;
+        self.run_probe_rf_inner_late::<false, LATE_MODE>(
+            inp,
+            raw_end,
+            bp,
+            stop_bitpos,
+            tok,
+            ring,
+            phi,
+            slabs,
+            probe_limit,
+        )
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn run_probe_rf_inner<const USE_S1_AFTER: bool>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        bitpos: u64,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        phi: &mut [u16; WINDOW],
+        slabs: &mut RfSlabs,
+        probe_limit: usize,
+    ) -> Result<(), Err> {
+        self.run_probe_rf_inner_late::<USE_S1_AFTER, 0>(
+            inp, raw_end, bitpos, stop_bitpos, tok, ring, phi, slabs, probe_limit,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn run_probe_rf_inner_late<const USE_S1_AFTER: bool, const LATE_MODE: u8>(
         &mut self,
         inp: &[u8],
         raw_end: usize,
@@ -2105,6 +2215,65 @@ impl TokenDecoder {
                             lit_run =
                                 self.body_tokens_ringfree::<false>(&mut b, tok, lit_run, slabs)?;
                         }
+                    }
+                }
+            }
+            if LATE_MODE != 0
+                && !last
+                && tok.ringfree
+                && !tok.extinct
+                && tok.prefix_len >= WINDOW
+                && tok.prefix_len >= tok.late_ext_next_check
+            {
+                tok.late_ext_next_check = tok.prefix_len.saturating_add(512 * 1024);
+                if LATE_MODE == 1 {
+                    let saved_lr = tok.pending_lit_run;
+                    tok.pending_lit_run = lit_run;
+                    let res = crate::sftok_parplay::backtrace_phi(
+                        tok,
+                        &mut ring.buf,
+                        phi,
+                        64 * 1024,
+                        65_536,
+                    );
+                    tok.bt_calls += 1;
+                    tok.bt_cmds_visited += res.cmds_visited as u64;
+                    tok.bt_bytes_walked += res.bytes_walked as u64;
+                    if res.completed && res.concrete_window {
+                        tok.finalize_cmds();
+                        lit_run = 0;
+                        ensure_tail_cap(&mut tok.tail_buf, 2 * WINDOW + 512);
+                        for (dst, &v) in tok.tail_buf[..WINDOW].iter_mut().zip(phi.iter()) {
+                            *dst = v as u8;
+                        }
+                        tok.extinct = true;
+                        tok.extinct_by_stored = false;
+                        tok.late_extinct += 1;
+                        tok.bt_extinct += 1;
+                        tok.tail_len = 0;
+                        tok.tail_hashed = 0;
+                        tok.tail_crc = crc32fast::Hasher::new();
+                    } else {
+                        tok.pending_lit_run = saved_lr;
+                        if !res.completed {
+                            tok.bt_aborted += 1;
+                        }
+                    }
+                } else if LATE_MODE == 2 {
+                    tok.bt_calls += 1;
+                    let (ok, mat_b) =
+                        crate::sftok_parplay::s1_check_trailing(tok, lit_run, 64 * 1024)?;
+                    if ok {
+                        lit_run = 0;
+                        slabs.ext_kind = 1;
+                        slabs.ext_mat_bytes = mat_b;
+                        tok.extinct = true;
+                        tok.extinct_by_stored = false;
+                        tok.late_extinct += 1;
+                        tok.bt_extinct += 1;
+                        tok.tail_len = 0;
+                        tok.tail_hashed = 0;
+                        tok.tail_crc = crc32fast::Hasher::new();
                     }
                 }
             }
@@ -2994,8 +3163,16 @@ impl TokenDecoder {
         if tok.cmds.capacity() == 0 {
             tok.cmds.reserve(32_768);
         }
-        let lit_slab: &mut [u8; RF_LIT_SLAB] = &mut slabs.lits;
-        let cmd_slab: &mut [u32; RF_CMD_SLAB] = &mut slabs.cmds;
+        if USE_SLAB {
+            if slabs.lits.len() < RF_LIT_SLAB {
+                slabs.lits.resize(RF_LIT_SLAB, 0);
+            }
+            if slabs.cmds.len() < RF_CMD_SLAB {
+                slabs.cmds.resize(RF_CMD_SLAB, 0);
+            }
+        }
+        let lit_slab: &mut [u8] = &mut slabs.lits;
+        let cmd_slab: &mut [u32] = &mut slabs.cmds;
         let mut lp = 0usize;
         let mut cp = 0usize;
         let mut written = 0usize;

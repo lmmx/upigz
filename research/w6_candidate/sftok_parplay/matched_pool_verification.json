@@ -1,0 +1,217 @@
+{
+  "results": {
+    "dev_stored_6m": {
+      "t4": {
+        "LL20M": {
+          "none_matched_Ir": 2325635,
+          "none_matched_memset": 382299,
+          "arms": {
+            "w6_stream_ht": {
+              "abs_Ir": 23371822,
+              "net_Ir": 21046187,
+              "abs_memset_Ir": 818389,
+              "net_memset_Ir": 436090
+            },
+            "w6_stream_ht_probe384k_sel": {
+              "abs_Ir": 23362253,
+              "net_Ir": 21036618,
+              "abs_memset_Ir": 818460,
+              "net_memset_Ir": 436161
+            },
+            "w6_stream_ht_probe384k_all": {
+              "abs_Ir": 23349858,
+              "net_Ir": 21024223,
+              "abs_memset_Ir": 818460,
+              "net_memset_Ir": 436161
+            },
+            "w6_stream_ht_probe384k_bt": {
+              "abs_Ir": 23381908,
+              "net_Ir": 21056273,
+              "abs_memset_Ir": 818460,
+              "net_memset_Ir": 436161
+            }
+          }
+        },
+        "LL256K": {
+          "none_matched_Ir": 2325575,
+          "none_matched_memset": 382299,
+          "arms": {
+            "w6_stream_ht": {
+              "abs_Ir": 23348981,
+              "net_Ir": 21023406,
+              "abs_memset_Ir": 818389,
+              "net_memset_Ir": 436090
+            },
+            "w6_stream_ht_probe384k_sel": {
+              "abs_Ir": 23349421,
+              "net_Ir": 21023846,
+              "abs_memset_Ir": 818460,
+              "net_memset_Ir": 436161
+            },
+            "w6_stream_ht_probe384k_all": {
+              "abs_Ir": 23359749,
+              "net_Ir": 21034174,
+              "abs_memset_Ir": 818460,
+              "net_memset_Ir": 436161
+            },
+            "w6_stream_ht_probe384k_bt": {
+              "abs_Ir": 23349190,
+              "net_Ir": 21023615,
+              "abs_memset_Ir": 818460,
+              "net_memset_Ir": 436161
+            }
+          }
+        }
+      },
+      "t10": {
+        "LL20M": {
+          "none_matched_Ir": 2924708,
+          "none_matched_memset": 650945,
+          "arms": {
+            "w6_stream_ht": {
+              "abs_Ir": 24106063,
+              "net_Ir": 21181355,
+              "abs_memset_Ir": 1120879,
+              "net_memset_Ir": 469934
+            },
+            "w6_stream_ht_probe384k_sel": {
+              "abs_Ir": 24106130,
+              "net_Ir": 21181422,
+              "abs_memset_Ir": 1120975,
+              "net_memset_Ir": 470030
+            },
+            "w6_stream_ht_probe384k_all": {
+              "abs_Ir": 24201918,
+              "net_Ir": 21277210,
+              "abs_memset_Ir": 1120975,
+              "net_memset_Ir": 470030
+            },
+            "w6_stream_ht_probe384k_bt": {
+              "abs_Ir": 24179368,
+              "net_Ir": 21254660,
+              "abs_memset_Ir": 1120975,
+              "net_memset_Ir": 470030
+            }
+          }
+        },
+        "LL256K": {
+          "none_matched_Ir": 2924648,
+          "none_matched_memset": 650945,
+          "arms": {
+            "w6_stream_ht": {
+              "abs_Ir": 24162900,
+              "net_Ir": 21238252,
+              "abs_memset_Ir": 1120879,
+              "net_memset_Ir": 469934
+            },
+            "w6_stream_ht_probe384k_sel": {
+              "abs_Ir": 24186194,
+              "net_Ir": 21261546,
+              "abs_memset_Ir": 1120975,
+              "net_memset_Ir": 470030
+            },
+            "w6_stream_ht_probe384k_all": {
+              "abs_Ir": 24156375,
+              "net_Ir": 21231727,
+              "abs_memset_Ir": 1120975,
+              "net_memset_Ir": 470030
+            },
+            "w6_stream_ht_probe384k_bt": {
+              "abs_Ir": 24221761,
+              "net_Ir": 21297113,
+              "abs_memset_Ir": 1120975,
+              "net_memset_Ir": 470030
+            }
+          }
+        }
+      }
+    },
+    "cg_wd-16": {
+      "t4": {
+        "LL20M": {
+          "none_matched_Ir": 1562825,
+          "none_matched_memset": 382299,
+          "arms": {
+            "w6_stream_ht": {
+              "abs_Ir": 170756578,
+              "net_Ir": 169193753,
+              "abs_memset_Ir": 9841023,
+              "net_memset_Ir": 9458724
+            },
+            "w6_stream_ht_probe384k_sel": {
+              "abs_Ir": 165233530,
+              "net_Ir": 163670705,
+              "abs_memset_Ir": 9841094,
+              "net_memset_Ir": 9458795
+            },
+            "w6_stream_ht_probe384k_all": {
+              "abs_Ir": 143309604,
+              "net_Ir": 141746779,
+              "abs_memset_Ir": 9873887,
+              "net_memset_Ir": 9491588
+            },
+            "w6_stream_ht_probe384k_bt": {
+              "abs_Ir": 187682422,
+              "net_Ir": 186119597,
+              "abs_memset_Ir": 9845207,
+              "net_memset_Ir": 9462908
+            }
+          }
+        },
+        "LL256K": {
+          "none_matched_Ir": 1562765,
+          "none_matched_memset": 382299,
+          "arms": {
+            "w6_stream_ht": {
+              "abs_Ir": 170756508,
+              "net_Ir": 169193743,
+              "abs_memset_Ir": 9841023,
+              "net_memset_Ir": 9458724
+            },
+            "w6_stream_ht_probe384k_sel": {
+              "abs_Ir": 165331619,
+              "net_Ir": 163768854,
+              "abs_memset_Ir": 9841094,
+              "net_memset_Ir": 9458795
+            },
+            "w6_stream_ht_probe384k_all": {
+              "abs_Ir": 143308518,
+              "net_Ir": 141745753,
+              "abs_memset_Ir": 9873887,
+              "net_memset_Ir": 9491588
+            },
+            "w6_stream_ht_probe384k_bt": {
+              "abs_Ir": 187681543,
+              "net_Ir": 186118778,
+              "abs_memset_Ir": 9845207,
+              "net_memset_Ir": 9462908
+            }
+          }
+        }
+      }
+    }
+  },
+  "checks": {
+    "dev_stored_6m_t4_memset_spread": {
+      "spread": 71,
+      "pass": true
+    },
+    "dev_stored_6m_t4_w6_stream_ht_probe384k_sel_ir_pct": {
+      "pct": -0.0455,
+      "pass": true
+    },
+    "dev_stored_6m_t4_w6_stream_ht_probe384k_all_ir_pct": {
+      "pct": -0.1044,
+      "pass": true
+    },
+    "dev_stored_6m_t4_w6_stream_ht_probe384k_bt_ir_pct": {
+      "pct": 0.0479,
+      "pass": true
+    },
+    "dev_stored_6m_t10_memset_spread": {
+      "spread": 96,
+      "pass": true
+    }
+  },
+  "all_pass": true
+}

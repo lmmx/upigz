@@ -56,11 +56,13 @@ fn cmd_cg(args: &[String]) {
     let chunk_bytes: usize = args[3].parse().expect("chunk_bytes");
     let threads: usize = args[4].parse().expect("threads");
     let mut show_stats = false;
+    let mut matched_pool = false;
     let mut repeat = 1usize;
     let mut idx = 5usize;
     while idx < args.len() {
         match args[idx].as_str() {
             "--stats" => show_stats = true,
+            "--matched-pool" => matched_pool = true,
             "--repeat" => {
                 idx += 1;
                 repeat = args.get(idx).and_then(|s| s.parse().ok()).unwrap_or(1).max(1);
@@ -79,6 +81,13 @@ fn cmd_cg(args: &[String]) {
 
     if mode == "none" {
         println!("NOOP bytes={}", raw.len());
+        return;
+    }
+    if mode == "none-matched" {
+        let mut pools = W6Pools::default();
+        pools.preinit_matched(threads, chunk_bytes);
+        drop(pools);
+        println!("NOOP_MATCHED bytes={}", raw.len());
         return;
     }
 
@@ -102,6 +111,9 @@ fn cmd_cg(args: &[String]) {
         }
     } else if mode == "stream" {
         let mut pools = W6Pools::default();
+        if matched_pool {
+            pools.preinit_matched(threads, chunk_bytes);
+        }
         for _ in 0..repeat {
             let mut sink = CountingSink(0);
             let t0 = Instant::now();
@@ -131,7 +143,7 @@ fn cmd_cg(args: &[String]) {
 
     if show_stats {
         println!(
-            "STATS arm={} mode={} t={} cb={} repeat={} out={} call_us={} drop_us={} members={} chunks_found={} chunks_kept={} extinct={} extinct_stored={} direct_c0={} rf_chunks={} fp_rec={} spawned_max={} cv_waits={} cv_wakes={} notify_all={} affinity_hits={} finder_us={} c0_us={} w_max_us={} w_mean_us={} skew={:.3}",
+            "STATS arm={} mode={} t={} cb={} repeat={} out={} call_us={} drop_us={} members={} chunks_found={} chunks_kept={} extinct={} extinct_stored={} direct_c0={} rf_chunks={} fp_rec={} spawned_max={} cv_waits={} cv_wakes={} notify_all={} affinity_hits={} finder_us={} c0_us={} w_max_us={} w_mean_us={} skew={:.3} bt_calls={} bt_extinct={} bt_aborted={} bt_cmds={} bt_bytes={} late_ext={} phi_hits={} rf_waits={}",
             arm.name(),
             mode,
             threads,
@@ -158,6 +170,14 @@ fn cmd_cg(args: &[String]) {
             last_st.worker_max_us,
             last_st.worker_mean_us,
             last_st.skew_ratio,
+            last_st.bt_calls,
+            last_st.bt_extinct,
+            last_st.bt_aborted,
+            last_st.bt_cmds_visited,
+            last_st.bt_bytes_walked,
+            last_st.late_extinct,
+            last_st.phi_ready_hits,
+            last_st.rf_waits,
         );
     } else {
         println!("OK arm={} mode={} t={} out={total_bytes}", arm.name(), mode, threads);
@@ -1113,10 +1133,201 @@ fn cmd_price_ext(args: &[String]) {
     );
 }
 
+fn cmd_diagnose_parplay(args: &[String]) {
+    if args.len() < 2 {
+        eprintln!("usage: diagnose-parplay <chunk_bytes> <path...>");
+        std::process::exit(2);
+    }
+    let cb: usize = args[0].parse().expect("chunk_bytes");
+    let fcfg = upigz_w5_candidate::repairs::repaired_finder::FinderConfig {
+        dyn_budget_bytes: 0,
+        stored_probe_bytes: 65_544,
+        member_aware: true,
+    };
+    let checkpoints = [32_768usize, 65_536, 131_072, 262_144, 524_288, 1_048_576];
+    let mut dec = upigz_w6_candidate::tokens::TokenDecoder::default();
+    let mut tok = upigz_w6_candidate::tokens::TokenStream::default();
+    let mut ring = upigz_w6_candidate::tokens::RingLinear::new(upigz_w6_candidate::tokens::RewindSize::R192K);
+    let mut phi: Box<[u16; upigz_w6_candidate::tokens::WINDOW]> =
+        vec![0u16; upigz_w6_candidate::tokens::WINDOW].try_into().unwrap();
+    let mut slabs = upigz_w6_candidate::tokens::RfSlabs::default();
+
+    for path in &args[1..] {
+        let raw = std::fs::read(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
+        let padded = pad_input(&raw);
+        let body = upigz_w5_candidate::repairs::repaired_gzip::parse_header_bounded(&padded[..raw.len()], 0, raw.len())
+            .expect("hdr");
+        let plan = upigz_w6_candidate::swar_finder::find_chunks_swar(&padded, body, raw.len(), cb, 4, fcfg);
+        let n_chunks = plan.starts.len().saturating_sub(1);
+        let body_end = raw.len() - 8;
+        for k in 1..n_chunks {
+            let sbp = plan.starts[k];
+            let ebp = if k + 1 < n_chunks { plan.starts[k + 1] } else { u64::MAX };
+            tok.clear();
+            let r = dec.run_start_probe_rf::<false>(
+                &padded, body_end, sbp, ebp, &mut tok, &mut ring, &mut phi, &mut slabs, 384 * 1024,
+            );
+            if r.is_err() || tok.extinct || !tok.ringfree {
+                continue;
+            }
+            let (res, samples) = upigz_w6_candidate::sftok_parplay::backtrace_decay_profile(
+                &tok, &mut ring.buf, &mut phi, &checkpoints,
+            );
+            let prof_s: Vec<String> = samples
+                .iter()
+                .map(|s| format!("{}:{}:{}", s.back_bytes, s.live, s.active_pos))
+                .collect();
+            println!(
+                "DECAY path={path} k={k} prefix={} cmds={} completed={} concrete={} walked={} steps={} prof={}",
+                tok.prefix_len,
+                tok.cmds.len(),
+                res.completed as u8,
+                res.concrete_window as u8,
+                res.bytes_walked,
+                res.work_steps,
+                prof_s.join(","),
+            );
+        }
+    }
+}
+
+fn cmd_price_parplay(args: &[String]) {
+    if args.len() < 4 {
+        eprintln!("usage: price-parplay <mode> <chunk_bytes> <stage:ctor|phi|all> <path...>");
+        std::process::exit(2);
+    }
+    let mode_str = &args[0];
+    let cb: usize = args[1].parse().expect("chunk_bytes");
+    let stage = &args[2];
+    let do_phi = stage == "phi" || stage == "all";
+    let do_rep = stage == "all";
+    let fcfg = upigz_w5_candidate::repairs::repaired_finder::FinderConfig {
+        dyn_budget_bytes: 0,
+        stored_probe_bytes: 65_544,
+        member_aware: true,
+    };
+    let mut dec = upigz_w6_candidate::tokens::TokenDecoder::default();
+    let mut tok = upigz_w6_candidate::tokens::TokenStream::default();
+    let mut ring = upigz_w6_candidate::tokens::RingLinear::new(upigz_w6_candidate::tokens::RewindSize::R192K);
+    let mut phi: Box<[u16; upigz_w6_candidate::tokens::WINDOW]> =
+        vec![0u16; upigz_w6_candidate::tokens::WINDOW].try_into().unwrap();
+    let mut slabs = upigz_w6_candidate::tokens::RfSlabs::default();
+    let mut out_buf: Vec<u8> = Vec::with_capacity(2 * cb);
+    let mut prev_win = [0x5Au8; upigz_w6_candidate::tokens::WINDOW];
+    let mut next_win = [0u8; upigz_w6_candidate::tokens::WINDOW];
+
+    let mut ok = 0u64;
+    let mut ext = 0u64;
+    let mut late_ext = 0u64;
+    let mut bt_ab = 0u64;
+    let mut bt_steps = 0u64;
+    let mut prefix_b = 0u64;
+    let mut tail_b = 0u64;
+    let mut crc_sink = 0u32;
+
+    for path in &args[3..] {
+        let raw = std::fs::read(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
+        let padded = pad_input(&raw);
+        let body = upigz_w5_candidate::repairs::repaired_gzip::parse_header_bounded(&padded[..raw.len()], 0, raw.len())
+            .expect("hdr");
+        let plan = upigz_w6_candidate::swar_finder::find_chunks_swar(&padded, body, raw.len(), cb, 4, fcfg);
+        let n_chunks = plan.starts.len().saturating_sub(1);
+        let body_end = raw.len() - 8;
+        for k in 1..n_chunks {
+            let sbp = plan.starts[k];
+            let ebp = if k + 1 < n_chunks { plan.starts[k + 1] } else { u64::MAX };
+            tok.clear();
+            let r = match mode_str.as_str() {
+                "bridge" => dec.run_start::<true, true, false>(&padded, body_end, sbp, ebp, &mut tok, &mut ring, &mut phi),
+                "rf_none" => dec.run_start_ringfree::<false>(&padded, body_end, sbp, ebp, &mut tok, &mut slabs),
+                "probe_384k" | "probe_384k_bt" | "probe_384k_bt_budget" | "probe_384k_fwdphi" => {
+                    dec.run_start_probe_rf::<false>(&padded, body_end, sbp, ebp, &mut tok, &mut ring, &mut phi, &mut slabs, 384 * 1024)
+                }
+                "probe_384k_bt_late" => {
+                    dec.run_start_probe_rf_late::<1>(&padded, body_end, sbp, ebp, &mut tok, &mut ring, &mut phi, &mut slabs, 384 * 1024)
+                }
+                "probe_384k_s1late" => {
+                    dec.run_start_probe_rf_late::<2>(&padded, body_end, sbp, ebp, &mut tok, &mut ring, &mut phi, &mut slabs, 384 * 1024)
+                }
+                other => panic!("unknown price-parplay mode: {other}"),
+            };
+            if r.is_err() {
+                continue;
+            }
+            if do_phi && tok.ringfree && !tok.extinct {
+                match mode_str.as_str() {
+                    "probe_384k_bt" | "probe_384k_bt_late" | "probe_384k_s1late" => {
+                        let res = upigz_w6_candidate::sftok_parplay::backtrace_phi(
+                            &tok, &mut ring.buf, &mut phi, usize::MAX, usize::MAX,
+                        );
+                        bt_steps += res.work_steps as u64;
+                        if res.completed {
+                            tok.phi_ready = true;
+                        } else {
+                            bt_ab += 1;
+                        }
+                    }
+                    "probe_384k_bt_budget" => {
+                        let res = upigz_w6_candidate::sftok_parplay::backtrace_phi(
+                            &tok, &mut ring.buf, &mut phi, 256 * 1024, 128 * 1024,
+                        );
+                        bt_steps += res.work_steps as u64;
+                        if res.completed {
+                            tok.phi_ready = true;
+                        } else {
+                            bt_ab += 1;
+                        }
+                    }
+                    "probe_384k_fwdphi" => {
+                        upigz_w6_candidate::sftok_parplay::forward_replay_phi(&tok, &mut ring, &mut phi);
+                        tok.phi_ready = true;
+                    }
+                    _ => {}
+                }
+            }
+            ok += 1;
+            if tok.extinct {
+                ext += 1;
+            }
+            late_ext += tok.late_extinct;
+            prefix_b += tok.prefix_len as u64;
+            tail_b += tok.tail_len as u64;
+
+            if do_rep {
+                if !tok.extinct {
+                    tok.finalize_cmds();
+                }
+                let plen = tok.prefix_len;
+                if out_buf.len() < plen {
+                    out_buf.resize(plen, 0);
+                }
+                let p_crc = upigz_w6_candidate::tokens::replay_prefix_bce_crc_stripe::<true, true>(
+                    &tok, &prev_win, upigz_w6_candidate::tokens::WINDOW, &mut out_buf[..plen],
+                ).expect("replay");
+                if tok.extinct {
+                    let end = upigz_w6_candidate::tokens::WINDOW + tok.tail_len;
+                    next_win.copy_from_slice(&tok.tail_buf[end - upigz_w6_candidate::tokens::WINDOW..end]);
+                    crc_sink ^= p_crc ^ tok.finalize_tail_crc();
+                } else if tok.ringfree && !tok.phi_ready {
+                    let _ = upigz_w6_candidate::tokens::advance_window(&prev_win, upigz_w6_candidate::tokens::WINDOW, &out_buf[..plen], &mut next_win);
+                    crc_sink ^= p_crc;
+                } else {
+                    let _ = upigz_w6_candidate::tokens::resolve_phi_valid(&phi, &prev_win, upigz_w6_candidate::tokens::WINDOW, tok.out_len, &mut next_win);
+                    crc_sink ^= p_crc;
+                }
+                std::mem::swap(&mut prev_win, &mut next_win);
+            }
+        }
+    }
+    println!(
+        "PRICE_PARPLAY mode={mode_str} stage={stage} ok={ok} ext={ext} late_ext={late_ext} bt_ab={bt_ab} bt_steps={bt_steps} prefix_b={prefix_b} tail_b={tail_b} crc={crc_sink:08x}"
+    );
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some(cmd) = args.first().map(String::as_str) else {
-        eprintln!("usage: upigz_w6_candidate <cg|verify|adversarial|spectest|zcat|price-sftok|diagnose-ext|price-ext|sha> ...");
+        eprintln!("usage: upigz_w6_candidate <cg|verify|adversarial|spectest|zcat|price-sftok|diagnose-ext|price-ext|diagnose-parplay|price-parplay|sha> ...");
         std::process::exit(2);
     };
     match cmd {
@@ -1131,6 +1342,8 @@ fn main() {
         "price-sftok" => cmd_price_sftok(&args[1..]),
         "diagnose-ext" => cmd_diagnose_ext(&args[1..]),
         "price-ext" => cmd_price_ext(&args[1..]),
+        "diagnose-parplay" => cmd_diagnose_parplay(&args[1..]),
+        "price-parplay" => cmd_price_parplay(&args[1..]),
         "sha" => cmd_sha(&args[1..]),
         other => {
             eprintln!("unknown subcommand: {other}");

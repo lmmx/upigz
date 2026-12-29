@@ -35,6 +35,14 @@ use upigz_w5_candidate::repairs::repaired_gzip::{
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PhiMode {
+    None,
+    Backtrace,
+    BacktraceBudget,
+    FwdPhi,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SfTokPolicy {
     Off,
     LastOnlyDirect,
@@ -49,6 +57,13 @@ pub enum SfTokPolicy {
     S1InlineLast,
     S1InlineSelective,
     S1InlineAll,
+    Probe384kHalf,
+    Probe384kTwoThirds,
+    Probe384kAllBt,
+    Probe384kAllBtBudget,
+    Probe384kAllFwdPhi,
+    Probe384kAllBtLate,
+    Probe384kAllS1Late,
 }
 
 impl SfTokPolicy {
@@ -70,8 +85,36 @@ impl SfTokPolicy {
         match self {
             SfTokPolicy::Probe384kLast
             | SfTokPolicy::Probe384kSelective
-            | SfTokPolicy::Probe384kAll => Some(384 * 1024),
+            | SfTokPolicy::Probe384kAll
+            | SfTokPolicy::Probe384kHalf
+            | SfTokPolicy::Probe384kTwoThirds
+            | SfTokPolicy::Probe384kAllBt
+            | SfTokPolicy::Probe384kAllBtBudget
+            | SfTokPolicy::Probe384kAllFwdPhi
+            | SfTokPolicy::Probe384kAllBtLate
+            | SfTokPolicy::Probe384kAllS1Late => Some(384 * 1024),
             _ => None,
+        }
+    }
+
+    #[inline(always)]
+    pub const fn late_mode(self) -> u8 {
+        match self {
+            SfTokPolicy::Probe384kAllBtLate => 1,
+            SfTokPolicy::Probe384kAllS1Late => 2,
+            _ => 0,
+        }
+    }
+
+    #[inline(always)]
+    pub const fn phi_mode(self) -> PhiMode {
+        match self {
+            SfTokPolicy::Probe384kAllBt
+            | SfTokPolicy::Probe384kAllBtLate
+            | SfTokPolicy::Probe384kAllS1Late => PhiMode::Backtrace,
+            SfTokPolicy::Probe384kAllBtBudget => PhiMode::BacktraceBudget,
+            SfTokPolicy::Probe384kAllFwdPhi => PhiMode::FwdPhi,
+            _ => PhiMode::None,
         }
     }
 
@@ -233,6 +276,14 @@ pub struct W6RunStats {
     pub tok_bytes: u64,
     pub crc32_last: u32,
     pub cap: usize,
+    pub bt_calls: u64,
+    pub bt_extinct: u64,
+    pub bt_aborted: u64,
+    pub bt_cmds_visited: u64,
+    pub bt_bytes_walked: u64,
+    pub late_extinct: u64,
+    pub phi_ready_hits: u64,
+    pub rf_waits: u64,
 }
 
 #[inline(always)]
@@ -254,7 +305,7 @@ struct TokenSlot {
     tok: TokenStream,
     ring: RingLinear,
     phi: Box<[u16; WINDOW]>,
-    rf_slabs: RfSlabs,
+    rf_slabs: Option<Box<RfSlabs>>,
 }
 
 impl TokenSlot {
@@ -264,7 +315,7 @@ impl TokenSlot {
             tok: TokenStream::default(),
             ring: RingLinear::new(rewind),
             phi: vec![0u16; WINDOW].try_into().unwrap(),
-            rf_slabs: RfSlabs::default(),
+            rf_slabs: None,
         }
     }
 }
@@ -420,6 +471,44 @@ pub struct W6StreamScratch {
     persistent_pool: Option<PersistentPool>,
 }
 
+impl W6StreamScratch {
+    pub fn preinit_matched(&mut self, cfg: W6PipeConfig, cap: usize, chunk_bytes: usize) {
+        let cap = cap.max(1);
+        let tail_sz = 2 * 1024 * 1024;
+        let out_cap = chunk_bytes.saturating_mul(2).max(256 * 1024);
+        if self.rewind != Some(cfg.rewind) {
+            self.free_tok_pool.clear();
+            self.rewind = Some(cfg.rewind);
+        }
+        while self.free_tok_pool.len() < cap {
+            let mut slot = TokenSlot::new(cfg.rewind);
+            slot.tok.tail_buf = vec![0u8; tail_sz];
+            self.free_tok_pool.push(slot);
+        }
+        for slot in &mut self.free_tok_pool[..cap] {
+            if slot.tok.tail_buf.len() < tail_sz {
+                slot.tok.tail_buf.resize(tail_sz, 0);
+            }
+        }
+        while self.free_tail_pool.len() < cap {
+            self.free_tail_pool.push(vec![0u8; tail_sz]);
+        }
+        for tb in &mut self.free_tail_pool[..cap] {
+            if tb.len() < tail_sz {
+                tb.resize(tail_sz, 0);
+            }
+        }
+        while self.free_out_pool.len() < cap {
+            self.free_out_pool.push(Vec::with_capacity(out_cap));
+        }
+        for ob in &mut self.free_out_pool[..cap] {
+            if ob.capacity() < out_cap {
+                ob.reserve(out_cap - ob.capacity());
+            }
+        }
+    }
+}
+
 struct PendingCommit {
     start_bp: u64,
     stop_bp: u64,
@@ -481,6 +570,14 @@ struct StreamState {
     direct_c0_chunks: usize,
     ringfree_chunks: usize,
     tok_bytes: u64,
+    bt_calls: u64,
+    bt_extinct: u64,
+    bt_aborted: u64,
+    bt_cmds_visited: u64,
+    bt_bytes_walked: u64,
+    late_extinct: u64,
+    phi_ready_hits: u64,
+    rf_waits: u64,
     // Synchronization telemetry
     idle_workers: usize,
     writer_waiting: bool,
@@ -592,10 +689,21 @@ pub fn should_use_ringfree(
             let drain_start = n_cur.saturating_sub(1 + threads.saturating_sub(2));
             idx < drain_start && (idx % threads == 0)
         }
+        SfTokPolicy::Probe384kHalf => {
+            (idx + 1 == n_cur && !bounded_by_candidate) || (idx % 2 == 1)
+        }
+        SfTokPolicy::Probe384kTwoThirds => {
+            (idx + 1 == n_cur && !bounded_by_candidate) || (idx % 3 != 0)
+        }
         SfTokPolicy::AllSpecDirect
         | SfTokPolicy::AllSpecSlab
         | SfTokPolicy::Probe384kAll
-        | SfTokPolicy::S1InlineAll => true,
+        | SfTokPolicy::S1InlineAll
+        | SfTokPolicy::Probe384kAllBt
+        | SfTokPolicy::Probe384kAllBtBudget
+        | SfTokPolicy::Probe384kAllFwdPhi
+        | SfTokPolicy::Probe384kAllBtLate
+        | SfTokPolicy::Probe384kAllS1Late => true,
     }
 }
 
@@ -700,6 +808,12 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
             if slot.tok.ringfree {
                 st.ringfree_chunks += 1;
             }
+            st.bt_calls += slot.tok.bt_calls;
+            st.bt_extinct += slot.tok.bt_extinct;
+            st.bt_aborted += slot.tok.bt_aborted;
+            st.bt_cmds_visited += slot.tok.bt_cmds_visited;
+            st.bt_bytes_walked += slot.tok.bt_bytes_walked;
+            st.late_extinct += slot.tok.late_extinct;
             if !slot.tok.extinct {
                 slot.tok.finalize_cmds();
             } else {
@@ -770,6 +884,12 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
             if is_rf {
                 st.ringfree_chunks += 1;
             }
+            st.bt_calls += slot.tok.bt_calls;
+            st.bt_extinct += slot.tok.bt_extinct;
+            st.bt_aborted += slot.tok.bt_aborted;
+            st.bt_cmds_visited += slot.tok.bt_cmds_visited;
+            st.bt_bytes_walked += slot.tok.bt_bytes_walked;
+            st.late_extinct += slot.tok.late_extinct;
             if !slot.tok.extinct {
                 slot.tok.finalize_cmds();
             } else {
@@ -783,7 +903,7 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
             st.member_tail_bytes += slot.tok.tail_len as u64;
             let win = st.prev_win.clone();
             let hist = st.cur_hist;
-            if is_rf && !slot.tok.extinct {
+            if is_rf && !slot.tok.extinct && !slot.tok.phi_ready {
                 let seq = st.next_seq;
                 st.next_seq += 1;
                 st.chunks_kept += 1;
@@ -791,6 +911,7 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
                     matched_seq = Some(seq);
                 }
                 st.waiting_rf_window = true;
+                st.rf_waits += 1;
                 st.replay_queue.push_back(ReplayJob {
                     seq,
                     slot,
@@ -799,6 +920,9 @@ fn drain_commits(st: &mut StreamState, match_start_bp: Option<u64>) -> (DrainAct
                     needs_window_handoff: true,
                 });
                 break;
+            }
+            if is_rf && !slot.tok.extinct && slot.tok.phi_ready {
+                st.phi_ready_hits += 1;
             }
             let new_hist = if slot.tok.extinct {
                 let end = WINDOW + slot.tok.tail_len;
@@ -998,6 +1122,170 @@ fn run_replay_item(
     (rjob.slot, out_buf, prefix_len, tail_buf, tail_len, out_win, final_r)
 }
 
+#[inline]
+fn compute_parplay_phi(slot: &mut TokenSlot, policy: SfTokPolicy) {
+    let pmode = policy.phi_mode();
+    if pmode == PhiMode::None || !slot.tok.ringfree || slot.tok.extinct || slot.tok.finished {
+        return;
+    }
+    match pmode {
+        PhiMode::None => {}
+        PhiMode::Backtrace => {
+            let res = crate::sftok_parplay::backtrace_phi(
+                &slot.tok,
+                &mut slot.ring.buf,
+                &mut slot.phi,
+                usize::MAX,
+                usize::MAX,
+            );
+            slot.tok.bt_calls += 1;
+            slot.tok.bt_cmds_visited += res.cmds_visited as u64;
+            slot.tok.bt_bytes_walked += res.bytes_walked as u64;
+            if res.completed {
+                slot.tok.phi_ready = true;
+                if res.concrete_window {
+                    slot.tok.bt_extinct += 1;
+                }
+            } else {
+                slot.tok.bt_aborted += 1;
+            }
+        }
+        PhiMode::BacktraceBudget => {
+            let res = crate::sftok_parplay::backtrace_phi(
+                &slot.tok,
+                &mut slot.ring.buf,
+                &mut slot.phi,
+                256 * 1024,
+                128 * 1024,
+            );
+            slot.tok.bt_calls += 1;
+            slot.tok.bt_cmds_visited += res.cmds_visited as u64;
+            slot.tok.bt_bytes_walked += res.bytes_walked as u64;
+            if res.completed {
+                slot.tok.phi_ready = true;
+                if res.concrete_window {
+                    slot.tok.bt_extinct += 1;
+                }
+            } else {
+                slot.tok.bt_aborted += 1;
+            }
+        }
+        PhiMode::FwdPhi => {
+            crate::sftok_parplay::forward_replay_phi(&slot.tok, &mut slot.ring, &mut slot.phi);
+            slot.tok.phi_ready = true;
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_slot_start(
+    slot: &mut TokenSlot,
+    padded: &[u8],
+    body_end: usize,
+    start_bp: u64,
+    stop_bp: u64,
+    is_rf: bool,
+    policy: SfTokPolicy,
+) -> Result<(), Err> {
+    let r = if is_rf {
+        if let Some(limit) = policy.probe_limit() {
+            let lm = policy.late_mode();
+            let slabs = slot.rf_slabs.get_or_insert_with(|| Box::new(RfSlabs::default()));
+            if lm == 1 {
+                slot.dec.run_start_probe_rf_late::<1>(
+                    padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi, slabs, limit,
+                )
+            } else if lm == 2 {
+                slot.dec.run_start_probe_rf_late::<2>(
+                    padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi, slabs, limit,
+                )
+            } else {
+                slot.dec.run_start_probe_rf::<false>(
+                    padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi, slabs, limit,
+                )
+            }
+        } else if policy.is_s1_inline() {
+            let slabs = slot.rf_slabs.get_or_insert_with(|| Box::new(RfSlabs::default()));
+            slot.dec.run_start_ringfree_ext::<false>(
+                padded, body_end, start_bp, stop_bp, &mut slot.tok, slabs,
+                crate::sftok_ext::RfExtMode::ScalarCleanInline,
+            )
+        } else if policy.use_slab() {
+            let slabs = slot.rf_slabs.get_or_insert_with(|| Box::new(RfSlabs::default()));
+            slot.dec.run_start_ringfree::<true>(padded, body_end, start_bp, stop_bp, &mut slot.tok, slabs)
+        } else {
+            let slabs = slot.rf_slabs.get_or_insert_with(|| Box::new(RfSlabs::default()));
+            slot.dec.run_start_ringfree::<false>(padded, body_end, start_bp, stop_bp, &mut slot.tok, slabs)
+        }
+    } else {
+        slot.dec.run_start::<true, true, false>(
+            padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi,
+        )
+    };
+    if r.is_ok() && is_rf {
+        compute_parplay_phi(slot, policy);
+    }
+    r
+}
+
+fn run_slot_continue(
+    slot: &mut TokenSlot,
+    padded: &[u8],
+    body_end: usize,
+    stop_bp: u64,
+    policy: SfTokPolicy,
+) -> Result<(), Err> {
+    slot.tok.phi_ready = false;
+    let r = if slot.tok.probe_active {
+        if let Some(limit) = policy.probe_limit() {
+            let lm = policy.late_mode();
+            let slabs = slot.rf_slabs.get_or_insert_with(|| Box::new(RfSlabs::default()));
+            if lm == 1 {
+                slot.dec.run_continue_probe_rf_late::<1>(
+                    padded, body_end, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi, slabs, limit,
+                )
+            } else if lm == 2 {
+                slot.dec.run_continue_probe_rf_late::<2>(
+                    padded, body_end, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi, slabs, limit,
+                )
+            } else {
+                slot.dec.run_continue_probe_rf::<false>(
+                    padded, body_end, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi, slabs, limit,
+                )
+            }
+        } else if slot.tok.ringfree {
+            let slabs = slot.rf_slabs.get_or_insert_with(|| Box::new(RfSlabs::default()));
+            slot.dec.run_continue_ringfree::<false>(padded, body_end, stop_bp, &mut slot.tok, slabs)
+        } else {
+            slot.dec.run_continue::<true, true, false>(
+                padded, body_end, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi,
+            )
+        }
+    } else if slot.tok.ringfree {
+        if policy.is_s1_inline() {
+            let slabs = slot.rf_slabs.get_or_insert_with(|| Box::new(RfSlabs::default()));
+            slot.dec.run_continue_ringfree_ext::<false>(
+                padded, body_end, stop_bp, &mut slot.tok, slabs,
+                crate::sftok_ext::RfExtMode::ScalarCleanInline,
+            )
+        } else if policy.use_slab() {
+            let slabs = slot.rf_slabs.get_or_insert_with(|| Box::new(RfSlabs::default()));
+            slot.dec.run_continue_ringfree::<true>(padded, body_end, stop_bp, &mut slot.tok, slabs)
+        } else {
+            let slabs = slot.rf_slabs.get_or_insert_with(|| Box::new(RfSlabs::default()));
+            slot.dec.run_continue_ringfree::<false>(padded, body_end, stop_bp, &mut slot.tok, slabs)
+        }
+    } else {
+        slot.dec.run_continue::<true, true, false>(
+            padded, body_end, stop_bp, &mut slot.tok, &mut slot.ring, &mut slot.phi,
+        )
+    };
+    if r.is_ok() && slot.tok.ringfree {
+        compute_parplay_phi(slot, policy);
+    }
+    r
+}
+
 #[allow(clippy::too_many_arguments)]
 fn worker_loop_body(
     padded: &[u8],
@@ -1085,61 +1373,7 @@ fn worker_loop_body(
             }
             PipeItem::ContinueFront(mut slot, stop_bp) => {
                 let prev_bp = slot.tok.end_bitpos;
-                let r = if slot.tok.probe_active {
-                    if let Some(limit) = cfg.sftok.probe_limit() {
-                        slot.dec.run_continue_probe_rf::<false>(
-                            padded,
-                            body_end,
-                            stop_bp,
-                            &mut slot.tok,
-                            &mut slot.ring,
-                            &mut slot.phi,
-                            &mut slot.rf_slabs,
-                            limit,
-                        )
-                    } else if slot.tok.ringfree {
-                        slot.dec.run_continue_ringfree::<false>(
-                            padded,
-                            body_end,
-                            stop_bp,
-                            &mut slot.tok,
-                            &mut slot.rf_slabs,
-                        )
-                    } else {
-                        slot.dec.run_continue::<true, true, false>(
-                            padded,
-                            body_end,
-                            stop_bp,
-                            &mut slot.tok,
-                            &mut slot.ring,
-                            &mut slot.phi,
-                        )
-                    }
-                } else if slot.tok.ringfree {
-                    if cfg.sftok.is_s1_inline() {
-                        slot.dec.run_continue_ringfree_ext::<false>(
-                            padded,
-                            body_end,
-                            stop_bp,
-                            &mut slot.tok,
-                            &mut slot.rf_slabs,
-                            crate::sftok_ext::RfExtMode::ScalarCleanInline,
-                        )
-                    } else if cfg.sftok.use_slab() {
-                        slot.dec.run_continue_ringfree::<true>(padded, body_end, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
-                    } else {
-                        slot.dec.run_continue_ringfree::<false>(padded, body_end, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
-                    }
-                } else {
-                    slot.dec.run_continue::<true, true, false>(
-                        padded,
-                        body_end,
-                        stop_bp,
-                        &mut slot.tok,
-                        &mut slot.ring,
-                        &mut slot.phi,
-                    )
-                };
+                let r = run_slot_continue(&mut slot, padded, body_end, stop_bp, cfg.sftok);
                 let mut st = shared.lock().unwrap();
                 st.continuing_front = false;
                 let mut start_bp_opt = None;
@@ -1221,45 +1455,7 @@ fn worker_loop_body(
                 signal_state_change(&mut st, cfg, cap, worker_cv, writer_cv);
             }
             PipeItem::StartP1(start_bp, stop_bp, mut slot, is_rf) => {
-                let r = if is_rf {
-                    if let Some(limit) = cfg.sftok.probe_limit() {
-                        slot.dec.run_start_probe_rf::<false>(
-                            padded,
-                            body_end,
-                            start_bp,
-                            stop_bp,
-                            &mut slot.tok,
-                            &mut slot.ring,
-                            &mut slot.phi,
-                            &mut slot.rf_slabs,
-                            limit,
-                        )
-                    } else if cfg.sftok.is_s1_inline() {
-                        slot.dec.run_start_ringfree_ext::<false>(
-                            padded,
-                            body_end,
-                            start_bp,
-                            stop_bp,
-                            &mut slot.tok,
-                            &mut slot.rf_slabs,
-                            crate::sftok_ext::RfExtMode::ScalarCleanInline,
-                        )
-                    } else if cfg.sftok.use_slab() {
-                        slot.dec.run_start_ringfree::<true>(padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
-                    } else {
-                        slot.dec.run_start_ringfree::<false>(padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
-                    }
-                } else {
-                    slot.dec.run_start::<true, true, false>(
-                        padded,
-                        body_end,
-                        start_bp,
-                        stop_bp,
-                        &mut slot.tok,
-                        &mut slot.ring,
-                        &mut slot.phi,
-                    )
-                };
+                let r = run_slot_start(&mut slot, padded, body_end, start_bp, stop_bp, is_rf, cfg.sftok);
                 let mut st = shared.lock().unwrap();
                 let mut completed_ok = false;
                 if let Some(entry) = st
@@ -1665,61 +1861,7 @@ fn calling_thread_loop<W: Write>(
             }
             PipeItem::ContinueFront(mut slot, stop_bp) => {
                 let prev_bp = slot.tok.end_bitpos;
-                let r = if slot.tok.probe_active {
-                    if let Some(limit) = cfg.sftok.probe_limit() {
-                        slot.dec.run_continue_probe_rf::<false>(
-                            padded,
-                            body_end,
-                            stop_bp,
-                            &mut slot.tok,
-                            &mut slot.ring,
-                            &mut slot.phi,
-                            &mut slot.rf_slabs,
-                            limit,
-                        )
-                    } else if slot.tok.ringfree {
-                        slot.dec.run_continue_ringfree::<false>(
-                            padded,
-                            body_end,
-                            stop_bp,
-                            &mut slot.tok,
-                            &mut slot.rf_slabs,
-                        )
-                    } else {
-                        slot.dec.run_continue::<true, true, false>(
-                            padded,
-                            body_end,
-                            stop_bp,
-                            &mut slot.tok,
-                            &mut slot.ring,
-                            &mut slot.phi,
-                        )
-                    }
-                } else if slot.tok.ringfree {
-                    if cfg.sftok.is_s1_inline() {
-                        slot.dec.run_continue_ringfree_ext::<false>(
-                            padded,
-                            body_end,
-                            stop_bp,
-                            &mut slot.tok,
-                            &mut slot.rf_slabs,
-                            crate::sftok_ext::RfExtMode::ScalarCleanInline,
-                        )
-                    } else if cfg.sftok.use_slab() {
-                        slot.dec.run_continue_ringfree::<true>(padded, body_end, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
-                    } else {
-                        slot.dec.run_continue_ringfree::<false>(padded, body_end, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
-                    }
-                } else {
-                    slot.dec.run_continue::<true, true, false>(
-                        padded,
-                        body_end,
-                        stop_bp,
-                        &mut slot.tok,
-                        &mut slot.ring,
-                        &mut slot.phi,
-                    )
-                };
+                let r = run_slot_continue(&mut slot, padded, body_end, stop_bp, cfg.sftok);
                 let mut st = shared.lock().unwrap();
                 st.continuing_front = false;
                 let mut start_bp_opt = None;
@@ -1801,45 +1943,7 @@ fn calling_thread_loop<W: Write>(
                 signal_state_change(&mut st, cfg, cap, worker_cv, writer_cv);
             }
             PipeItem::StartP1(start_bp, stop_bp, mut slot, is_rf) => {
-                let r = if is_rf {
-                    if let Some(limit) = cfg.sftok.probe_limit() {
-                        slot.dec.run_start_probe_rf::<false>(
-                            padded,
-                            body_end,
-                            start_bp,
-                            stop_bp,
-                            &mut slot.tok,
-                            &mut slot.ring,
-                            &mut slot.phi,
-                            &mut slot.rf_slabs,
-                            limit,
-                        )
-                    } else if cfg.sftok.is_s1_inline() {
-                        slot.dec.run_start_ringfree_ext::<false>(
-                            padded,
-                            body_end,
-                            start_bp,
-                            stop_bp,
-                            &mut slot.tok,
-                            &mut slot.rf_slabs,
-                            crate::sftok_ext::RfExtMode::ScalarCleanInline,
-                        )
-                    } else if cfg.sftok.use_slab() {
-                        slot.dec.run_start_ringfree::<true>(padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
-                    } else {
-                        slot.dec.run_start_ringfree::<false>(padded, body_end, start_bp, stop_bp, &mut slot.tok, &mut slot.rf_slabs)
-                    }
-                } else {
-                    slot.dec.run_start::<true, true, false>(
-                        padded,
-                        body_end,
-                        start_bp,
-                        stop_bp,
-                        &mut slot.tok,
-                        &mut slot.ring,
-                        &mut slot.phi,
-                    )
-                };
+                let r = run_slot_start(&mut slot, padded, body_end, start_bp, stop_bp, is_rf, cfg.sftok);
                 let mut st = shared.lock().unwrap();
                 let mut completed_ok = false;
                 if let Some(entry) = st
@@ -1935,6 +2039,14 @@ fn make_initial_stream_state(
         direct_c0_chunks: 0,
         ringfree_chunks: 0,
         tok_bytes: 0,
+        bt_calls: 0,
+        bt_extinct: 0,
+        bt_aborted: 0,
+        bt_cmds_visited: 0,
+        bt_bytes_walked: 0,
+        late_extinct: 0,
+        phi_ready_hits: 0,
+        rf_waits: 0,
         idle_workers: 0,
         writer_waiting: false,
         cv_waits: 0,
@@ -2658,6 +2770,14 @@ fn accumulate_stats(stats: &mut W6RunStats, worker_us_all: &mut Vec<u64>, st: &S
     stats.prefix_bytes += st.member_prefix_bytes;
     stats.tail_bytes += st.member_tail_bytes;
     stats.tok_bytes += st.tok_bytes;
+    stats.bt_calls += st.bt_calls;
+    stats.bt_extinct += st.bt_extinct;
+    stats.bt_aborted += st.bt_aborted;
+    stats.bt_cmds_visited += st.bt_cmds_visited;
+    stats.bt_bytes_walked += st.bt_bytes_walked;
+    stats.late_extinct += st.late_extinct;
+    stats.phi_ready_hits += st.phi_ready_hits;
+    stats.rf_waits += st.rf_waits;
     stats.crc32_last = got_crc;
     worker_us_all.extend_from_slice(&st.worker_us);
 }

@@ -130,8 +130,8 @@ pub struct RfExtTracker {
     pub taint128: u128,
     pub last_b9: usize,
 
-    // S3: exact 1-bit/byte circular taint (4 KiB, allocated once per slot)
-    pub bitset: Box<[u64; BITSET_WORDS]>,
+    // S3: exact 1-bit/byte circular taint (4 KiB, allocated lazily only when S3 mode is used)
+    pub bitset: Vec<u64>,
     pub s3_dead: bool,
 }
 
@@ -148,7 +148,7 @@ impl Default for RfExtTracker {
             last_b10: 0,
             taint128: INIT_TAINT128,
             last_b9: 0,
-            bitset: vec![u64::MAX; BITSET_WORDS].try_into().unwrap(),
+            bitset: Vec::new(),
             s3_dead: false,
         }
     }
@@ -172,7 +172,11 @@ impl RfExtTracker {
             mode,
             RfExtMode::ExactBitset(_) | RfExtMode::ExactBitsetCutoff(_) | RfExtMode::HybridS1InlineS3(_)
         ) {
-            self.bitset.fill(u64::MAX);
+            if self.bitset.len() != BITSET_WORDS {
+                self.bitset.resize(BITSET_WORDS, u64::MAX);
+            } else {
+                self.bitset.fill(u64::MAX);
+            }
         }
     }
 
