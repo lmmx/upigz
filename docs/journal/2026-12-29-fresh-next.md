@@ -446,3 +446,15 @@ instructions rise 1.18% and conditional misses 0.74%. Instructions
 rise on both transfers too. Reject. Next try fixed-width copy_within
 through the final vector in the existing interior margin. Keep the
 same N35 work and branch guards.
+
+### N37 — use the interior padding
+
+data/interior uses fixed-width copies for the last local group too,
+within the proven 314-byte minimum remaining output space. All tests
+pass. Full wd8/192 Ir/B falls from 9.0060 to 8.9719 with 6.74% fewer
+writes, but conditional misses increase 1.56%. Binary full Ir also
+increases 0.34%. Reject under the N35 guard. Avoid amplifying actual
+bytes stored by issuing even more speculative copies. The patch
+includes N33 and applies against N26. Next isolate a redundant write
+of the initial marker prefix in each new builder. Require fewer writes
+and instructions at build and through release with no route change.
