@@ -768,10 +768,328 @@ fn cmd_price_sftok(args: &[String]) {
     );
 }
 
+fn cmd_diagnose_ext(args: &[String]) {
+    use upigz_w5_candidate::repairs::repaired_finder::FinderConfig;
+    use upigz_w5_candidate::repairs::repaired_gzip::parse_header_bounded;
+    use upigz_w6_candidate::sftok_ext::RfExtMode;
+    use upigz_w6_candidate::swar_finder::find_chunks_swar;
+    use upigz_w6_candidate::tokens::{
+        advance_window, replay_prefix_bce_crc_stripe, resolve_phi_valid, RewindSize, RfSlabs,
+        RingLinear, TokenDecoder, TokenStream, WINDOW,
+    };
+
+    if args.len() < 2 {
+        eprintln!("usage: diagnose-ext <path> <chunk_bytes>");
+        std::process::exit(2);
+    }
+    let path = &args[0];
+    let chunk_bytes: usize = args[1].parse().expect("chunk_bytes");
+    let raw = std::fs::read(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
+    let padded = pad_input(&raw);
+    let body = parse_header_bounded(&padded[..raw.len()], 0, raw.len())
+        .unwrap_or_else(|e| panic!("parse header {path}: {e}"));
+    let fcfg = FinderConfig {
+        dyn_budget_bytes: 0,
+        stored_probe_bytes: 65_544,
+        member_aware: true,
+    };
+    let plan = find_chunks_swar(&padded, body, raw.len(), chunk_bytes, 1, fcfg);
+    let body_end = plan.provisional_body_end;
+
+    let modes = [
+        ("bridge", None),
+        ("rf_none", Some(RfExtMode::None)),
+        ("s1", Some(RfExtMode::ScalarClean)),
+        ("s2a_256k", Some(RfExtMode::Taint64(256 * 1024))),
+        ("s2a_512k", Some(RfExtMode::Taint64(512 * 1024))),
+        ("s2a_unlim", Some(RfExtMode::Taint64(usize::MAX))),
+        ("s2b_512k", Some(RfExtMode::Taint128(512 * 1024))),
+        ("s2b_unlim", Some(RfExtMode::Taint128(usize::MAX))),
+        ("s3_512k", Some(RfExtMode::ExactBitset(512 * 1024))),
+        ("s3_unlim", Some(RfExtMode::ExactBitset(usize::MAX))),
+        ("s4_512k", Some(RfExtMode::HybridCleanTaint64(512 * 1024))),
+    ];
+
+    // Record exact reference per-chunk CRCs and outgoing windows from BridgePhi
+    let mut ref_crcs: Vec<(usize, u32, usize, [u8; WINDOW])> = Vec::new();
+    let mut dec = TokenDecoder::default();
+    let mut tok = TokenStream::default();
+    let mut ring = RingLinear::new(RewindSize::R192K);
+    let mut phi: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
+    let mut slabs = RfSlabs::default();
+    let dummy_win: Box<[u8; WINDOW]> = vec![0x5Au8; WINDOW].try_into().unwrap();
+    let mut next_win: Box<[u8; WINDOW]> = vec![0u8; WINDOW].try_into().unwrap();
+    let mut out_buf: Vec<u8> = Vec::new();
+
+    if plan.starts.len() >= 3 {
+        for k in 1..plan.starts.len() - 1 {
+            let sbp = plan.starts[k];
+            let ebp = plan.starts[k + 1];
+            if dec
+                .run_start::<true, true, false>(&padded, body_end, sbp, ebp, &mut tok, &mut ring, &mut phi)
+                .is_err()
+            {
+                continue;
+            }
+            if !tok.extinct {
+                tok.finalize_cmds();
+            }
+            let plen = tok.prefix_len;
+            if out_buf.len() < plen {
+                out_buf.resize(plen, 0);
+            }
+            let p_crc = replay_prefix_bce_crc_stripe::<true, true>(&tok, &dummy_win, WINDOW, &mut out_buf[..plen])
+                .expect("bridge replay");
+            let mut full_crc = p_crc;
+            if tok.extinct {
+                let tl = tok.tail_len;
+                let t_crc = tok.finalize_tail_crc();
+                let mut h = crc32fast::Hasher::new_with_initial_len(p_crc, plen as u64);
+                h.combine(&crc32fast::Hasher::new_with_initial_len(t_crc, tl as u64));
+                full_crc = h.finalize();
+                let end = WINDOW + tl;
+                next_win.copy_from_slice(&tok.tail_buf[end - WINDOW..end]);
+            } else {
+                let _ = resolve_phi_valid(&phi, &dummy_win, WINDOW, tok.out_len, &mut next_win);
+            }
+            ref_crcs.push((k, full_crc, tok.out_len, *next_win));
+        }
+    }
+
+    for (label, ext_opt) in modes {
+        let mut ok_chunks = 0usize;
+        let mut ext_cnt = 0usize;
+        let mut ext_st = 0usize;
+        let mut prefix_b = 0u64;
+        let mut tail_b = 0u64;
+        let mut tok_b = 0u64;
+        let mut mat_b = 0u64;
+        let mut k1 = 0usize;
+        let mut k2 = 0usize;
+        let mut k3 = 0usize;
+        let mut k4 = 0usize;
+        let mut parity_fail = 0usize;
+
+        for (idx, &(k, want_crc, want_len, ref want_win)) in ref_crcs.iter().enumerate() {
+            let sbp = plan.starts[k];
+            let ebp = plan.starts[k + 1];
+            let res = match ext_opt {
+                None => dec.run_start::<true, true, false>(
+                    &padded, body_end, sbp, ebp, &mut tok, &mut ring, &mut phi,
+                ),
+                Some(em) => dec.run_start_ringfree_ext::<false>(
+                    &padded, body_end, sbp, ebp, &mut tok, &mut slabs, em,
+                ),
+            };
+            res.unwrap_or_else(|e| panic!("diag {label} chunk {k}: {e}"));
+            if !tok.extinct {
+                tok.finalize_cmds();
+            } else {
+                ext_cnt += 1;
+                if tok.extinct_by_stored {
+                    ext_st += 1;
+                }
+            }
+            if ext_opt.is_some() {
+                mat_b += slabs.ext_mat_bytes as u64;
+                match slabs.ext_kind {
+                    1 => k1 += 1,
+                    2 => k2 += 1,
+                    3 => k3 += 1,
+                    4 => k4 += 1,
+                    _ => {}
+                }
+            }
+            let plen = tok.prefix_len;
+            if out_buf.len() < plen {
+                out_buf.resize(plen, 0);
+            }
+            let p_crc = replay_prefix_bce_crc_stripe::<true, true>(&tok, &dummy_win, WINDOW, &mut out_buf[..plen])
+                .expect("diag replay");
+            let mut full_crc = p_crc;
+            if tok.extinct {
+                let tl = tok.tail_len;
+                let t_crc = tok.finalize_tail_crc();
+                let mut h = crc32fast::Hasher::new_with_initial_len(p_crc, plen as u64);
+                h.combine(&crc32fast::Hasher::new_with_initial_len(t_crc, tl as u64));
+                full_crc = h.finalize();
+                let end = WINDOW + tl;
+                next_win.copy_from_slice(&tok.tail_buf[end - WINDOW..end]);
+            } else if ext_opt.is_some() {
+                let _ = advance_window(&dummy_win, WINDOW, &out_buf[..plen], &mut next_win);
+            } else {
+                let _ = resolve_phi_valid(&phi, &dummy_win, WINDOW, tok.out_len, &mut next_win);
+            }
+            if full_crc != want_crc || tok.out_len != want_len || *next_win != *want_win {
+                parity_fail += 1;
+                eprintln!("DIAG_PARITY_FAIL mode={label} idx={idx} chunk={k} got_len={} want_len={want_len}", tok.out_len);
+            }
+            ok_chunks += 1;
+            prefix_b += tok.prefix_len as u64;
+            tail_b += tok.tail_len as u64;
+            tok_b += tok.tok_bytes() as u64;
+        }
+        println!(
+            "DIAG mode={label} ok={ok_chunks} ext={ext_cnt} ext_st={ext_st} prefix_b={prefix_b} tail_b={tail_b} tok_b={tok_b} mat_b={mat_b} k1={k1} k2={k2} k3={k3} k4={k4} pfail={parity_fail}"
+        );
+        if parity_fail > 0 {
+            std::process::exit(1);
+        }
+    }
+}
+
+fn cmd_price_ext(args: &[String]) {
+    use upigz_w5_candidate::repairs::repaired_finder::FinderConfig;
+    use upigz_w5_candidate::repairs::repaired_gzip::parse_header_bounded;
+    use upigz_w6_candidate::sftok_ext::RfExtMode;
+    use upigz_w6_candidate::swar_finder::find_chunks_swar;
+    use upigz_w6_candidate::tokens::{
+        advance_window, replay_prefix_bce_crc_stripe, resolve_phi_valid, RewindSize, RfSlabs,
+        RingLinear, TokenDecoder, TokenStream, WINDOW,
+    };
+
+    if args.len() < 3 {
+        eprintln!("usage: price-ext <none|ctor_bridge|total_bridge|ctor_<ext>|total_<ext>> <path> <chunk_bytes>");
+        std::process::exit(2);
+    }
+    let mode_str = args[0].as_str();
+    let path = &args[1];
+    let chunk_bytes: usize = args[2].parse().expect("chunk_bytes");
+
+    let raw = std::fs::read(path).unwrap_or_else(|e| panic!("read {path}: {e}"));
+    let padded = pad_input(&raw);
+    let body = parse_header_bounded(&padded[..raw.len()], 0, raw.len())
+        .unwrap_or_else(|e| panic!("parse header {path}: {e}"));
+    let fcfg = FinderConfig {
+        dyn_budget_bytes: 0,
+        stored_probe_bytes: 65_544,
+        member_aware: true,
+    };
+    let plan = find_chunks_swar(&padded, body, raw.len(), chunk_bytes, 1, fcfg);
+    let body_end = plan.provisional_body_end;
+
+    if mode_str == "none" {
+        println!(
+            "PRICE_EXT_NOOP bytes={} chunks={}",
+            raw.len(),
+            plan.starts.len().saturating_sub(2)
+        );
+        return;
+    }
+
+    let (ext_opt, do_replay) = if mode_str == "ctor_bridge" {
+        (None, false)
+    } else if mode_str == "total_bridge" {
+        (None, true)
+    } else if let Some(rest) = mode_str.strip_prefix("ctor_") {
+        let em = RfExtMode::parse(rest).unwrap_or_else(|| {
+            eprintln!("unknown ext mode: {rest}");
+            std::process::exit(2);
+        });
+        (Some(em), false)
+    } else if let Some(rest) = mode_str.strip_prefix("total_") {
+        let em = RfExtMode::parse(rest).unwrap_or_else(|| {
+            eprintln!("unknown ext mode: {rest}");
+            std::process::exit(2);
+        });
+        (Some(em), true)
+    } else {
+        eprintln!("unknown price-ext mode: {mode_str}");
+        std::process::exit(2);
+    };
+
+    let mut dec = TokenDecoder::default();
+    let mut tok = TokenStream::default();
+    let mut ring = RingLinear::new(RewindSize::R192K);
+    let mut phi: Box<[u16; WINDOW]> = vec![0u16; WINDOW].try_into().unwrap();
+    let mut slabs = RfSlabs::default();
+    let mut prev_win: Box<[u8; WINDOW]> = vec![0u8; WINDOW].try_into().unwrap();
+    let mut next_win: Box<[u8; WINDOW]> = vec![0u8; WINDOW].try_into().unwrap();
+    let mut out_buf: Vec<u8> = Vec::new();
+
+    let mut ok_chunks = 0usize;
+    let mut err_chunks = 0usize;
+    let mut ext_cnt = 0usize;
+    let mut ext_st = 0usize;
+    let mut prefix_b = 0u64;
+    let mut tail_b = 0u64;
+    let mut tok_b = 0u64;
+    let mut mat_b = 0u64;
+    let mut crc_sink = 0u32;
+
+    if plan.starts.len() >= 3 {
+        for k in 1..plan.starts.len() - 1 {
+            let start_bp = plan.starts[k];
+            let stop_bp = plan.starts[k + 1];
+            let res = match ext_opt {
+                None => dec.run_start::<true, true, false>(
+                    &padded, body_end, start_bp, stop_bp, &mut tok, &mut ring, &mut phi,
+                ),
+                Some(RfExtMode::None) => dec.run_start_ringfree::<false>(
+                    &padded, body_end, start_bp, stop_bp, &mut tok, &mut slabs,
+                ),
+                Some(em) => dec.run_start_ringfree_ext::<false>(
+                    &padded, body_end, start_bp, stop_bp, &mut tok, &mut slabs, em,
+                ),
+            };
+            if res.is_err() {
+                err_chunks += 1;
+                continue;
+            }
+            if !tok.extinct {
+                tok.finalize_cmds();
+            } else {
+                ext_cnt += 1;
+                if tok.extinct_by_stored {
+                    ext_st += 1;
+                }
+            }
+            if matches!(ext_opt, Some(em) if !matches!(em, RfExtMode::None)) {
+                mat_b += slabs.ext_mat_bytes as u64;
+            }
+            ok_chunks += 1;
+            prefix_b += tok.prefix_len as u64;
+            tail_b += tok.tail_len as u64;
+            tok_b += tok.tok_bytes() as u64;
+
+            if do_replay {
+                let plen = tok.prefix_len;
+                if out_buf.len() < plen {
+                    out_buf.resize(plen, 0);
+                }
+                let p_crc = replay_prefix_bce_crc_stripe::<true, true>(
+                    &tok,
+                    &prev_win,
+                    WINDOW,
+                    &mut out_buf[..plen],
+                )
+                .unwrap_or_else(|e| panic!("price-ext replay fail {path} chunk={k}: {e}"));
+                if tok.extinct {
+                    let t_crc = tok.finalize_tail_crc();
+                    let end = WINDOW + tok.tail_len;
+                    next_win.copy_from_slice(&tok.tail_buf[end - WINDOW..end]);
+                    crc_sink ^= p_crc ^ t_crc;
+                } else if ext_opt.is_some() {
+                    let _ = advance_window(&prev_win, WINDOW, &out_buf[..plen], &mut next_win);
+                    crc_sink ^= p_crc;
+                } else {
+                    let _ = resolve_phi_valid(&phi, &prev_win, WINDOW, tok.out_len, &mut next_win);
+                    crc_sink ^= p_crc;
+                }
+                std::mem::swap(&mut prev_win, &mut next_win);
+            }
+        }
+    }
+
+    println!(
+        "PRICE_EXT mode={mode_str} ok={ok_chunks} err={err_chunks} ext={ext_cnt} ext_st={ext_st} prefix_b={prefix_b} tail_b={tail_b} tok_b={tok_b} mat_b={mat_b} crc={crc_sink:08x}"
+    );
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some(cmd) = args.first().map(String::as_str) else {
-        eprintln!("usage: upigz_w6_candidate <cg|verify|adversarial|spectest|zcat|price-sftok|sha> ...");
+        eprintln!("usage: upigz_w6_candidate <cg|verify|adversarial|spectest|zcat|price-sftok|diagnose-ext|price-ext|sha> ...");
         std::process::exit(2);
     };
     match cmd {
@@ -784,6 +1102,8 @@ fn main() {
         }
         "zcat" => cmd_zcat(&args[1..]),
         "price-sftok" => cmd_price_sftok(&args[1..]),
+        "diagnose-ext" => cmd_diagnose_ext(&args[1..]),
+        "price-ext" => cmd_price_ext(&args[1..]),
         "sha" => cmd_sha(&args[1..]),
         other => {
             eprintln!("unknown subcommand: {other}");

@@ -23,6 +23,7 @@ pub mod fast_tables;
 pub mod fresh_w6;
 pub mod l2_copy;
 pub mod pipeline;
+pub mod sftok_ext;
 pub mod swar_finder;
 pub mod tokens;
 

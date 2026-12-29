@@ -213,7 +213,7 @@ fn flush_lits(cmds: &mut Vec<u32>, mut lit_run: u32) -> u32 {
 }
 
 #[inline(always)]
-fn ensure_tail_cap(buf: &mut Vec<u8>, need: usize) {
+pub(crate) fn ensure_tail_cap(buf: &mut Vec<u8>, need: usize) {
     if buf.len() < need {
         let next = (buf.len().saturating_mul(2)).max(need).max(262_144);
         buf.resize(next, 0);
@@ -343,7 +343,7 @@ fn copy_match_u16_w5(buf: &mut [u16], o: usize, len: usize, dist: usize) {
 }
 
 #[inline(always)]
-fn copy_match_u8_base(out: &mut [u8], o: usize, len: usize, dist: usize) {
+pub(crate) fn copy_match_u8_base(out: &mut [u8], o: usize, len: usize, dist: usize) {
     let s = o - dist;
     if dist >= len {
         out.copy_within(s..s + len, o);
@@ -1702,6 +1702,9 @@ pub const RF_CMD_SLAB: usize = 1024;
 pub struct RfSlabs {
     pub lits: Box<[u8; RF_LIT_SLAB]>,
     pub cmds: Box<[u32; RF_CMD_SLAB]>,
+    pub ext_tracker: crate::sftok_ext::RfExtTracker,
+    pub ext_kind: u8,
+    pub ext_mat_bytes: usize,
 }
 
 impl Default for RfSlabs {
@@ -1709,6 +1712,9 @@ impl Default for RfSlabs {
         Self {
             lits: vec![0u8; RF_LIT_SLAB].try_into().unwrap(),
             cmds: vec![0u32; RF_CMD_SLAB].try_into().unwrap(),
+            ext_tracker: crate::sftok_ext::RfExtTracker::default(),
+            ext_kind: 0,
+            ext_mat_bytes: 0,
         }
     }
 }
@@ -1821,6 +1827,147 @@ impl TokenDecoder {
                     self.body_direct_u8::<true, false, false>(&mut b, tok)?;
                 } else {
                     lit_run = self.body_tokens_ringfree::<USE_SLAB>(&mut b, tok, lit_run, slabs)?;
+                }
+            }
+            if last {
+                b.align();
+                tok.pending_lit_run = lit_run;
+                tok.out_len = tok.prefix_len + tok.tail_len;
+                tok.end_bitpos = b.bitpos();
+                tok.finished = true;
+                return Ok(());
+            }
+        }
+    }
+
+    /// Start a ring-free `SF-TOK` chunk with conservative dynamic extinction recovery (`RfExtMode`).
+    pub fn run_start_ringfree_ext<const USE_SLAB: bool>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        bitpos: u64,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        slabs: &mut RfSlabs,
+        ext_mode: crate::sftok_ext::RfExtMode,
+    ) -> Result<(), Err> {
+        tok.clear();
+        tok.ringfree = true;
+        slabs.ext_tracker.reset(ext_mode);
+        slabs.ext_kind = 0;
+        slabs.ext_mat_bytes = 0;
+        self.run_ringfree_ext_inner::<USE_SLAB>(inp, raw_end, bitpos, stop_bitpos, tok, slabs, ext_mode)
+    }
+
+    /// Continue a ring-free `SF-TOK` chunk with conservative dynamic extinction recovery.
+    pub fn run_continue_ringfree_ext<const USE_SLAB: bool>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        slabs: &mut RfSlabs,
+        ext_mode: crate::sftok_ext::RfExtMode,
+    ) -> Result<(), Err> {
+        let bp = tok.end_bitpos;
+        self.run_ringfree_ext_inner::<USE_SLAB>(inp, raw_end, bp, stop_bitpos, tok, slabs, ext_mode)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn run_ringfree_ext_inner<const USE_SLAB: bool>(
+        &mut self,
+        inp: &[u8],
+        raw_end: usize,
+        bitpos: u64,
+        stop_bitpos: u64,
+        tok: &mut TokenStream,
+        slabs: &mut RfSlabs,
+        ext_mode: crate::sftok_ext::RfExtMode,
+    ) -> Result<(), Err> {
+        let mut b = Bits::at(inp, bitpos)?;
+        let mut lit_run: u32 = tok.pending_lit_run;
+        loop {
+            let bp = b.bitpos();
+            if bp >= stop_bitpos {
+                tok.pending_lit_run = lit_run;
+                tok.out_len = tok.prefix_len + tok.tail_len;
+                tok.end_bitpos = bp;
+                tok.finished = false;
+                return Ok(());
+            }
+            tok.blocks += 1;
+            let last = b.take(1)? == 1;
+            let t = b.take(2)?;
+            if t == 0 {
+                let src = self.read_stored(&mut b, raw_end)?;
+                if tok.extinct {
+                    self.append_stored_direct(tok, src);
+                } else if src.len() >= WINDOW {
+                    // O(1) stored extinction identical to `run_inner` (`W6-M4(b0)`).
+                    tok.pending_lit_run = lit_run;
+                    tok.finalize_cmds();
+                    lit_run = 0;
+                    tok.extinct = true;
+                    tok.extinct_by_stored = true;
+                    tok.tail_len = 0;
+                    tok.tail_hashed = 0;
+                    tok.tail_crc = crc32fast::Hasher::new();
+                    self.append_stored_direct(tok, src);
+                } else {
+                    tok.lits.extend_from_slice(src);
+                    tok.prefix_len += src.len();
+                    lit_run = lit_run.saturating_add(src.len() as u32);
+                    while lit_run > MAX_LIT_ONLY {
+                        tok.cmds.push(LIT_ONLY_TAG | MAX_LIT_ONLY);
+                        lit_run -= MAX_LIT_ONLY;
+                    }
+                    if !last && !matches!(ext_mode, crate::sftok_ext::RfExtMode::None) {
+                        if let Some(trig) = slabs.ext_tracker.update_and_check(ext_mode, tok, lit_run) {
+                            tok.pending_lit_run = lit_run;
+                            tok.finalize_cmds();
+                            lit_run = 0;
+                            let mat_b = crate::sftok_ext::materialize_window_ring(
+                                tok,
+                                trig.start_cmd,
+                                trig.start_lit,
+                                trig.zero_dummy_win,
+                            )?;
+                            slabs.ext_kind = trig.kind;
+                            slabs.ext_mat_bytes = mat_b;
+                            tok.extinct = true;
+                            tok.extinct_by_stored = false;
+                            tok.tail_len = 0;
+                            tok.tail_hashed = 0;
+                            tok.tail_crc = crc32fast::Hasher::new();
+                        }
+                    }
+                }
+            } else {
+                self.tables_opt(&mut b, t)?;
+                if tok.extinct {
+                    self.body_direct_u8::<true, false, false>(&mut b, tok)?;
+                } else {
+                    lit_run = self.body_tokens_ringfree::<USE_SLAB>(&mut b, tok, lit_run, slabs)?;
+                    if !last && !matches!(ext_mode, crate::sftok_ext::RfExtMode::None) {
+                        if let Some(trig) = slabs.ext_tracker.update_and_check(ext_mode, tok, lit_run) {
+                            tok.pending_lit_run = lit_run;
+                            tok.finalize_cmds();
+                            lit_run = 0;
+                            let mat_b = crate::sftok_ext::materialize_window_ring(
+                                tok,
+                                trig.start_cmd,
+                                trig.start_lit,
+                                trig.zero_dummy_win,
+                            )?;
+                            slabs.ext_kind = trig.kind;
+                            slabs.ext_mat_bytes = mat_b;
+                            tok.extinct = true;
+                            tok.extinct_by_stored = false;
+                            tok.tail_len = 0;
+                            tok.tail_hashed = 0;
+                            tok.tail_crc = crc32fast::Hasher::new();
+                        }
+                    }
                 }
             }
             if last {
