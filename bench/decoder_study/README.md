@@ -12,7 +12,7 @@
 git fetch origin 9d39529146403dd95ab99f9babcebeff8c23f098
 git fetch origin d669270d4873a3ba7db249c6c55794c9358200c3
 git fetch origin 00ceb5ed5925921f3330d391d07e225b7eb6d5fe
-python3 bench/decoder_study/recover.py | diff - bench/decoder_study/history.md
+python3 bench/decoder_study/recover.py | diff -Z - bench/decoder_study/history.md
 ```
 
 * The shared 4-vCPU VM's [race](../../scripts/race.py) timed complete processes to /dev/null, 1,342,125,409 decoded bytes. Round zero excluded, unchecked P4 1 MiB gave 1.221 GB/s, rapidgzip -P4 --verify 0.844, igzip single 0.824. The [safe race](../../scripts/race_safe.py) omitted --verify. The [zbMATH run](../../docs/journal/2026-11-22-zbmath-corpus.md) used a different 10.77 GB single member. Its igzip single took close to the wall time of four upigz workers at much lower CPU cost. The sota tables are old in-memory kernel measurements on smaller inputs, including a different Wikidata cut. None establishes today's ordering. The rolling [CI comparison](../../docs/site/benchmarks/alternatives.md) also measures a different decoder and host.

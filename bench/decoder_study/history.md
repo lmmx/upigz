@@ -150,7 +150,7 @@ Physical archives at 9d39529146403dd95ab99f9babcebeff8c23f098 • SHA-256 checke
   - stream-8+8-wd-256-20 / ctrl-J • 96 children • 2.581 GB/s
   - stream-8+8-wd-256-20 / same-D • 96 children • 6.271 GB/s
   - stream-8+8-wd-256-20 / same-J • 96 children • 6.216 GB/s
-- i9-qual-overnight/20261227T013206Z.tar.gz `4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907` (997 inner checks) VALID: Track B's registered rule: PASS. Track B (streaming) VALID_PASS; Track A (fresh) VALID_PASS. M3a's own variability: PERSISTS, in 8 of 48 cells over each 
+- i9-qual-overnight/20261227T013206Z.tar.gz `4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907` (997 inner checks) VALID: Track B's registered rule: PASS. Track B (streaming) VALID_PASS; Track A (fresh) VALID_PASS. M3a's own variability: PERSISTS, in 8 of 48 cells over each
 - i9-qual/20261227T002842Z.tar.gz `679d950ef4713801564b0e90049f2f16ad1d2fe7ff77f938e1dba657bb0660dc` (0 inner checks) INVALID: Track B (streaming) INVALID_AA_NOISE_GATE; Track A (fresh) INVALID_AA_NOISE_GATE
 - i9-race/20261122T160855Z.tar.gz `12902a786ad8428f960b7a53af7f4f7c2dfe2b14e15b8fe2ecc0b2f0af1a5162` (0 inner checks) REFUSED: the safe build failed
 - i9-w6/20261227T123656Z.tar.gz `52b59060e9989c3eb4ac5747ab5f97d6e01711209a6a87be4dc8366f8fa52e5d` (9 inner checks) VALID: 3 of 4 decided: stream stream LOSS; single stream LOSS; stored oneshot INVALID; guard oneshot LOSS

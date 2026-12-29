@@ -1,0 +1,82 @@
+=== parity ===
+Compiling crc32fast v1.5.6
+   Compiling adler2 v2.0.1
+   Compiling cfg-if v1.0.5
+   Compiling miniz_oxide v0.9.1
+   Compiling upigz_integration_candidate v0.1.0 (/workspace/upigz/bench/decoder_study/target/src/research/integration_candidate)
+   Compiling upigz_m3a_repaired v0.1.0 (/workspace/upigz/bench/decoder_study/target/src/research/m3a_repaired)
+    Finished `release` profile [optimized + debuginfo] target(s) in 20.49s
+     Running unittests src/lib.rs (research/m3a_repaired/target/release/deps/upigz_m3a_repaired-e62f915de89ac192)
+
+running 1 test
+test stream::tests::a_worker_that_panics_ends_the_decode ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/parity.rs (research/m3a_repaired/target/release/deps/parity-30716de5749a2eba)
+
+running 15 tests
+test a_decode_while_unwinding_is_sound ... ok
+test a_file_cut_anywhere_is_an_error ... ok
+test a_scratch_serves_fewer_threads_and_other_repairs ... ok
+test a_false_end_of_the_member_is_passed ... ok
+test a_sink_that_panics_ends_the_decode ... ok
+test a_sink_that_panics_while_unwinding_ends_the_decode ... ok
+test a_sink_that_fails_is_an_error_and_the_buffers_are_good_again ... ok
+test an_ordinary_file_is_decoded_as_m3a_does ... ok
+test incomplete_codes_are_an_error_even_if_the_crc_fits ... ok
+test many_members_are_searched_once ... ok
+test a_member_longer_than_it_seemed_is_exact ... ok
+test a_distance_before_the_start_is_an_error_even_if_the_crc_fits ... ok
+test random_input ... ok
+test valid_input_is_exact ... ok
+test every_kind_of_damage_is_an_error ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 41.79s
+
+   Doc-tests upigz_m3a_repaired
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== spec ===
+Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling adler2 v2.0.1
+   Compiling miniz_oxide v0.9.1
+   Compiling upigz_integration_candidate v0.1.0 (/workspace/upigz/bench/decoder_study/target/src/research/integration_candidate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 16.28s
+     Running `research/integration_candidate/target/release/upigz_integration_candidate spectest 2000`
+SPECTEST_SUMMARY streams=2000 short_lt32k=1200 checks=10000 failures=0
+
+=== verify ===
+=== 1. Adversarial Suite (545 checks across ALL 5 arms fresh + stream) ===
+ADV_SUMMARY total=545 pass=545 fail=0 panic=0 known_gap=0
+
+=== 2. Spectest 2000 (stored/fixed/dynamic levels 0..=10, short history, all 5 arms) ===
+SPECTEST_SUMMARY streams=2000 short_lt32k=1200 checks=10000 failures=0
+
+=== w5 ===
+Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling adler2 v2.0.1
+   Compiling miniz_oxide v0.9.1
+   Compiling upigz_integration_candidate v0.1.0 (/workspace/upigz/bench/decoder_study/target/src/research/integration_candidate)
+   Compiling upigz_w5_candidate v0.1.0 (/workspace/upigz/bench/decoder_study/target/src/research/w5_candidate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 30.42s
+     Running unittests src/lib.rs (research/w5_candidate/target/release/deps/upigz_w5_candidate-96705600bd81a0ed)
+
+running 10 tests
+test tests::dispatch_rule_stream_agnostic ... ok
+test tests::concat_multimember_and_stored_exact ... ok
+test tests::f2_valid_fname_truncated_body_no_panic_debug_or_release ... ok
+test tests::adversarial_suite_all_545_zero_gaps ... ok
+test tests::f8_rfc1951_incomplete_litlen_rejected_across_all_w5_arms ... ok
+test tests::strict_rfc1952_and_truncation_gz_len_minus_1 ... ok
+test tests::w3_fast_bce_direct_parity_and_truncation ... ok
+test tests::f5_barrier_ablation_and_trailing_member_stats ... ok
+test tests::f3_fake_gzip_header_preserves_parallelism_and_multimember_bounds ... ok
+test tests::distance_before_the_member_start_refused_by_every_route ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 43.04s

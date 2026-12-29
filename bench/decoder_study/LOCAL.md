@@ -2,7 +2,7 @@
 
 **The measurement pipeline completed. The VM did not establish an ordering.** The duplicate repaired-M3a control's paired 95% interval extended outside the ±5% band in 23 of the 24 input × CPU × mode panels. Only heldout-docs fresh at one CPU fit the band. All results below are descriptive. No retiming, filtering, best-of selection, pooled speedup or record claim.
 
-[Raw bundle](evidence/vm-20261229) · [All panels](evidence/vm-20261229/report.md) · [258 rows including output release](evidence/vm-20261229/cells.csv) · [Commands, build digests and host](evidence/vm-20261229/manifest.json)
+[Supplementary correctness tests](readback/checks.md) · [Raw bundle](evidence/vm-20261229) · [All panels](evidence/vm-20261229/report.md) · [258 rows including output release](evidence/vm-20261229/cells.csv) · [Commands, build digests and host](evidence/vm-20261229/manifest.json)
 
 The shared EPYC 9V74 VM exposed five CPUs under a four-CPU quota. Every child was confined to CPU 0 or CPUs 0–3, including any helpers. The collection used f3074c1, lasted 506.2 s and estimated 0.03 outside CPUs across the monitored windows. All 180 positive checks, 180 damage probes and 1,224 measured children completed. The 24 panels each have six reversed-order observations per arm, three scheduling cycles for interval calculation. CPU frequency and throttling gates apply to the physical profile only. The [build log](evidence/vm-20261229/build.log.gz) preserves GCC 14.2's inlined standard-library memcmp bound warning in the rapidgzip CLI build. This build passed the byte and corruption checks.
 
