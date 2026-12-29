@@ -1,0 +1,7 @@
+first free body by preceding cut [((1, '1'), 4), ((1, '2'), 4), ((1, '3'), 4), ((1, 'E'), 4), ((2, '1'), 4), ((2, '2'), 4), ((2, '3'), 5), ((2, 'E'), 5), ((3, '1'), 5), ((3, '2'), 5)]
+reads 2 3764138 40.190% EE2FE3EF3E3EF33FF1FF222F3221E3E3E31EE resets [((3, '2'), 5, 17629402)] {'reads': 3764138, 'visits': 4422662}
+reads 4 6210905 66.315% EE2FE1EF33FFF22FF1FFF2FF3FFFFFE3F2FFE resets [((3, '2'), 5, 17629402)] {'reads': 6210905, 'visits': 6258954}
+reads 10 7789269 83.167% EE2FE1FFF1FFFF2FF1FFFFFFFFF1FFFFFFFFE resets [((3, '2'), 5, 17629402)] {'reads': 7789269, 'visits': 6799728}
+visits 2 1815621 24.355% EE2SSSSSSEEESSEEEESEEEESESEEEESSSESSE resets [((3, '2'), 5, 17629402)] {'reads': 4221703, 'visits': 1815621}
+visits 4 3654395 49.021% EE2SSSSSSSSSSSSSEESSESESSSEEEESSSSSS3 resets [((3, '2'), 5, 17629402)] {'reads': 6567309, 'visits': 3654395}
+visits 10 5236788 70.247% EE2SSSSSSSSSSSSS1ESSSSESSSSSSSSSSSSSE resets [((3, '2'), 5, 17629402)] {'reads': 7950189, 'visits': 5236788}

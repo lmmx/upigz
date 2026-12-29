@@ -220,6 +220,50 @@ pub fn header(f: &mut std::fs::File) {
     writeln!(f,"stream,kib,i,mode,n,cmds,lits,tape,next_tape,next_n,discover,sets,cut,cut_cmd,d,reads,words,hits,moves,merges,lit_hits,roots,refs,keys").unwrap();
 }
 
+// Give each positive cut exactly one late batch. Substitute all early
+// literals through successive zero-cut views; record first complete bypass.
+fn release(
+    f: &mut std::fs::File,
+    i: usize,
+    label: &str,
+    ids: &[usize],
+    view: Option<&[u16]>,
+    chunks: &[Chunk],
+) {
+    let mut late = vec![None; W];
+    for (k, &j) in ids.iter().enumerate() {
+        late[j] = Some(view.is_none_or(|v| v[k] >= 256));
+    }
+    for j in i + 1..chunks.len() {
+        let mut count = 0;
+        let mut unbound = 0;
+        let mut dependent = 0;
+        for (k, u) in chunks[j].uses.iter().enumerate() {
+            if u.count > 0 {
+                count += 1;
+                if late[k].unwrap() {
+                    unbound += 1;
+                    dependent += u.count;
+                }
+            }
+        }
+        writeln!(f, "{i},{label},{j},{count},{unbound},{dependent}").unwrap();
+        if unbound == 0 || j + 1 == chunks.len() {
+            break;
+        }
+        // Need only the next demanded slots. A full-length producer's
+        // marker sources belong to its body demand, even in the sparse case.
+        let mut next = vec![None; W];
+        for (k, u) in chunks[j + 1].uses.iter().enumerate() {
+            if u.count > 0 {
+                let s = chunks[j].win[k];
+                next[k] = Some(s >= 256 && late[s as usize - 256].unwrap());
+            }
+        }
+        late = next;
+    }
+}
+
 pub fn price(
     f: &mut std::fs::File,
     name: &str,
@@ -228,6 +272,11 @@ pub fn price(
     cs: &[ChunkRange],
     chunks: &[Chunk],
 ) {
+    let mut diag = (name == "wd-256" && kib == 1024).then(|| {
+        let mut file = std::fs::File::create("release.csv").unwrap();
+        writeln!(file, "i,mode,body,requests,late,dependent").unwrap();
+        file
+    });
     let tapes: Vec<_> = cs
         .iter()
         .zip(chunks)
@@ -248,6 +297,9 @@ pub fn price(
                 .filter_map(|(j, u)| (u.count != 0).then_some(j))
                 .collect::<Vec<_>>()
         );
+        if let Some(f) = diag.as_mut() {
+            release(f, i, "end", &d, None, chunks);
+        }
         let full: Vec<_> = (0..W).collect();
         let (mut cut, mut from, mut lp) = (0, 0, 0);
         for (mode, q) in [
@@ -268,6 +320,11 @@ pub fn price(
             let ids = if mode == "full" { &full } else { &d };
 
             let (out, w) = trace(a, ids, from, cut);
+            if q > 0 {
+                if let Some(f) = diag.as_mut() {
+                    release(f, i, mode, ids, Some(&out), chunks);
+                }
+            }
             let fresh;
             let win = if q == 0 {
                 &chunks[i].win[..]

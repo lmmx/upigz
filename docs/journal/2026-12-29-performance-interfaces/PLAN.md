@@ -55,3 +55,7 @@ Review of f8b0b59 reproduced primary dependencies and the corrected span. [bound
 ### Beyond whole-history barriers · before the next run
 
 Review of a032877 independently recovered the 4 and 10 optima and bounds. Relax exactly one restriction. Publish the known literals of an interior projection immediately. For each subsequent selected zero-cut summary, substitute the partially known values even before the delayed roots arrive. A later demand may avoid every delayed source and start a new chain. Model one delayed batch at the cut, keep wait-to-end fully delayed. Same arm set, costs and budgets. Record whether this changes either rejection, even with free early publication. A positive answer must identify the concrete bypass and pay the additional composition work before any performance inference.
+
+## 7 · A real bypass changes the quarter-span conclusion
+
+Review of 79e884e confirmed the one-batch invariant when replay requires all U and a positive cut replaces the old batch. The [partial-publication search](early.py) found ten (producer, positive arm) resets among 148 possibilities, all after producers 1–3. At 1/4 it changes the best position count from 50.418% to 49.021% (3,654,395), **passes** by visits only, still 6,567,309 reads on that schedule. Neither 1/10 minimum passes. Check the constructive witness next. q2 on producer 3 leaves 163 late inputs for 4, yet all of 5 can start from early data via the selected summary of 4. This should survive actual poisoned replay before treating it as a lead.
