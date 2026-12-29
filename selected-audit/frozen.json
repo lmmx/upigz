@@ -1,0 +1,17 @@
+{
+  "repo": "/workspace/upigz",
+  "evidence": "1dd0a125639c184459ca615798906c190205ffcb",
+  "selected": "d7a5afcce620a784a946c14179aed18adc0e7c2d",
+  "decoder": "d7a5afcce620a784a946c14179aed18adc0e7c2d",
+  "corpus": "/workspace/upigz/target/i9-qual/corpus",
+  "extra_inputs": "/workspace/scratch/climb/extra-inputs",
+  "buildroot": "/workspace/scratch/climb",
+  "rounds": {
+    "r7": {"seed": 2907, "pairs": 35},
+    "r9": {"seed": 2909, "pairs": 40},
+    "r9b": {"seed": 2912, "pairs": 60},
+    "validate": {"seed": 2991, "pairs": 60},
+    "extra": {"seed": 2992, "pairs": 24},
+    "small": {"seed": 2993, "pairs": 12}
+  }
+}

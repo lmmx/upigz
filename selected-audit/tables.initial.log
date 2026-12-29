@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/overlap-review/selected-audit/tables.py", line 121, in <module>
+    show()
+  File "/workspace/scratch/overlap-review/selected-audit/tables.py", line 71, in show
+    ids = match_history()
+          ^^^^^^^^^^^^^^^
+  File "/workspace/scratch/overlap-review/selected-audit/tables.py", line 31, in match_history
+    require(git("diff","--name-only",before,S).splitlines()==[name+"/fresh.rs"],"unexpected files")
+  File "/workspace/scratch/overlap-review/selected-audit/tables.py", line 21, in require
+    raise ValueError(failure)
+ValueError: unexpected files

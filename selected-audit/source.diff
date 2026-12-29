@@ -1,0 +1,33 @@
+diff --git a/bench/fresh_climb/LOG.md b/bench/fresh_climb/LOG.md
+index d9a19ef..9683fab 100644
+--- a/bench/fresh_climb/LOG.md
++++ b/bench/fresh_climb/LOG.md
+@@ -417,3 +417,13 @@ replacement of the original confirmation, dropping points or expanding
+ a physical sample. A repeat point above the relevant guard in both
+ experiments is a reason to stop and investigate. No post hoc choice
+ of control. Reserved inputs remain diagnostic only.
++
++### Test-only cleanup before confirmation
++
++Both release configurations passed all 25 tests at `5769a8e`. The
++all-target Clippy comparison found one extra warning for constant-size
++chunks in R3's stored-block fixture. Switch its expected-output loop
++to `as_chunks::<192>()`. The fixture takes exactly a whole number of
++blocks. Keep the original diagnostics and repeat verification. This
++changes only the test module in the crate. Use the new revision for
++all confirmation and reserved workloads.
+diff --git a/research/m3a_repaired/src/fresh.rs b/research/m3a_repaired/src/fresh.rs
+index df75ddc..b0a12a2 100644
+--- a/research/m3a_repaired/src/fresh.rs
++++ b/research/m3a_repaired/src/fresh.rs
+@@ -560,7 +560,9 @@ mod tests {
+                 assert_eq!(carry.finished, end == body_end);
+                 assert_eq!(carry.at, blocks as u64 * 192 * 8);
+                 let want: Vec<_> = raw[..blocks * 192]
+-                    .chunks_exact(192)
++                    .as_chunks::<192>()
++                    .0
++                    .iter()
+                     .flat_map(|b| b[5..].iter().copied())
+                     .collect();
+                 assert_eq!(out, want);

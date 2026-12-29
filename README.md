@@ -34,3 +34,5 @@ Use (cd NAME && sha256sum -c ../NAME.sha256) to verify. To reproduce a summary f
 - [validate](validate) at [d7a5afcce620a784a946c14179aed18adc0e7c2d](https://github.com/lmmx/upigz/commit/d7a5afcce620a784a946c14179aed18adc0e7c2d) [checksums](validate.sha256).
 - [extra](extra) at [d7a5afcce620a784a946c14179aed18adc0e7c2d](https://github.com/lmmx/upigz/commit/d7a5afcce620a784a946c14179aed18adc0e7c2d) [checksums](extra.sha256).
 - [small](small) at [d7a5afcce620a784a946c14179aed18adc0e7c2d](https://github.com/lmmx/upigz/commit/d7a5afcce620a784a946c14179aed18adc0e7c2d) [checksums](small.sha256).
+
+- [selected-audit](selected-audit) Independent audit of the prices through 1dd0a12. See [limits and disposition](selected-audit/REVIEW.md) and [tables](selected-audit/TABLES.md). [Checksums](selected-audit.sha256).

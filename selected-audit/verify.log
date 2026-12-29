@@ -1,0 +1,9 @@
+Python 3.12.14
+Synthetic t, metric, order, corruption, trigger, rounding and recurrence checks passed.
+Full independent raw rescore matched recomputed.json byte for byte
+Exact source delta and rounded report tables checked, TABLES.md matched byte for byte
+Complete commit diff matched source.diff
+a4e187a3b78f446a284c14a0482106a1938b24355e8928dc46792e98ad6615cf  post_audit.py
+9455c0406a0ecf103d53e22b0a34da69f625475e5226ed4436e763ce339f4b69  frozen.json
+76c88bdd2f1f879e8e3e6b3b95cce32d35dbc47c77f3a81bfe3d53d19426f38b  recomputed.json
+3aa09ce5697ea2ee3a56737f1f659fc1fe5733ca0fb98122234607855426c3f6  TABLES.md

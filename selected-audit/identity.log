@@ -1,0 +1,79 @@
+1dd0a125639c184459ca615798906c190205ffcb
+d7a5afcce620a784a946c14179aed18adc0e7c2d
+d7a5afc Use an exact array slice for the stored-block overlap fixture
+5769a8e Select R6 after R9b binary replication and fix the independent confirmation plan
+d277db2 R9b: reverse the comparison on binary at fixed 256 KiB with 4, 10 and 20 threads
+aa8a2d0 Restore R6 after R9, track its recovery tail and check binary with swapped roles
+README.md
+correctness.sha256
+correctness
+extra.sha256
+extra
+fb898e1
+initial.sha256
+initial
+pretest.sha256
+pretest
+r1.sha256
+r1
+r2.sha256
+r2
+r3.sha256
+r3
+r4.sha256
+r4
+r5.sha256
+r5
+r6.sha256
+r6
+r7.sha256
+r7
+r8.sha256
+r8
+r9.sha256
+r9
+r9b.sha256
+r9b
+small.sha256
+small
+validate.sha256
+validate
+ research/m3a_repaired/README.md | 25 ++++++++++++++++++++++++-
+ 1 file changed, 24 insertions(+), 1 deletion(-)
+ research/m3a_repaired/src/fresh.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+diff --git a/research/m3a_repaired/src/fresh.rs b/research/m3a_repaired/src/fresh.rs
+index df75ddc..b0a12a2 100644
+--- a/research/m3a_repaired/src/fresh.rs
++++ b/research/m3a_repaired/src/fresh.rs
+@@ -560,7 +560,9 @@ mod tests {
+                 assert_eq!(carry.finished, end == body_end);
+                 assert_eq!(carry.at, blocks as u64 * 192 * 8);
+                 let want: Vec<_> = raw[..blocks * 192]
+-                    .chunks_exact(192)
++                    .as_chunks::<192>()
++                    .0
++                    .iter()
+                     .flat_map(|b| b[5..].iter().copied())
+                     .collect();
+                 assert_eq!(out, want);
+3c491320c635de48344a5c9f92d43fd18ec8db01
+3c491320c635de48344a5c9f92d43fd18ec8db01
+c600d131c4ad12ec85a5d9c7c858bc4aa054c2e0
+/workspace/scratch/climb/extra
+/workspace/scratch/climb/extra-inputs
+/workspace/scratch/climb/r7
+/workspace/scratch/climb/r9
+/workspace/scratch/climb/r9b
+/workspace/scratch/climb/small
+/workspace/scratch/climb/validate
+/workspace/upigz/target/i9-qual/corpus
+400:#[cfg(test)]
+401:mod tests {
+563:                    .as_chunks::<192>()
+5769a8e35cadcc5eee1715bab49f313480c7db84
+b6ef9ff42fe2456abc32b31414916062788bc654
+9455c0406a0ecf103d53e22b0a34da69f625475e5226ed4436e763ce339f4b69  frozen.json
+a4e187a3b78f446a284c14a0482106a1938b24355e8928dc46792e98ad6615cf  post_audit.py
+Python 3.12.14
+Synthetic t, metric, order, corruption, trigger, rounding and recurrence checks passed.
