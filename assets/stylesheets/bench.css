@@ -1498,23 +1498,23 @@
   .rs-pending { padding: .8rem; }
 }
 
-/* Let both output contracts and every receipt fit on a phone without sideways scrolling. */
+/* Keep the release, worker count and their intervals together on narrow screens. */
 @media (max-width: 44em) {
-  .md-typeset :is(.rs-records, .rs-contracts) table:not([class]),
-  .md-typeset :is(.rs-records, .rs-contracts) tbody {
+  .md-typeset :is(.rs-records, .rs-contracts, .rs-data) table:not([class]),
+  .md-typeset :is(.rs-records, .rs-contracts, .rs-data) tbody {
     display: block;
     width: 100%;
     min-width: 0;
   }
-  .md-typeset :is(.rs-records, .rs-contracts) thead {
+  .md-typeset :is(.rs-records, .rs-contracts, .rs-data) thead {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .md-typeset :is(.rs-records, .rs-contracts) tr { display: grid; }
-  .md-typeset :is(.rs-records, .rs-contracts) table:not([class]) td {
+  .md-typeset :is(.rs-records, .rs-contracts, .rs-data) tr { display: grid; }
+  .md-typeset :is(.rs-records, .rs-contracts, .rs-data) table:not([class]) td {
     display: block;
     padding: .45rem .65rem;
     min-width: 0;
@@ -1524,13 +1524,29 @@
     background: var(--blush);
     font-weight: 700;
   }
-  .md-typeset :is(.rs-records, .rs-contracts) td::before { font-weight: 700; margin-right: .45em; }
+  .md-typeset :is(.rs-records, .rs-contracts, .rs-data) td::before { font-weight: 700; margin-right: .45em; }
   .rs-records td:first-child::before { content: "upigz"; }
   .rs-records td:nth-child(2)::before { content: "Published"; }
   .rs-records td:nth-child(3)::before { content: "Source"; }
   .rs-records td:nth-child(4)::before { content: "Physical i9"; }
   .rs-contracts td:nth-child(2)::before { content: "upigz"; }
   .rs-contracts td:nth-child(3)::before { content: "libdeflate · 1 thread"; }
+  .rs-data tr { grid-template-columns: 1fr 1fr; }
+  .md-typeset .rs-data table:not([class]) td {
+    display: flex;
+    flex-wrap: wrap;
+    padding: .35rem .5rem;
+  }
+  .rs-data td:nth-child(-n+2) { background: var(--blush); }
+  .rs-data td:nth-child(2) { justify-content: flex-end; }
+  .rs-data td:nth-child(n+3) { grid-column: 1 / -1; justify-content: space-between; }
+  .rs-data td:first-child::before { content: "upigz"; }
+  .rs-data td:nth-child(2)::before { content: "Workers"; }
+  .rs-data td:nth-child(3)::before { content: "Decoded GB/s"; }
+  .rs-data td:nth-child(4)::before { content: "× libdeflate"; }
+}
+@media (max-width: 22em) {
+  .rs-data td:nth-child(n+3)::before { flex-basis: 100%; }
 }
 
 /* Contain wide research tables even before the theme inserts its scroll wrapper. */
