@@ -1,77 +1,272 @@
-/* upigz's palette: a teal on the light scheme, an amber on the dark one. */
-:root > * {
-  --md-primary-fg-color: #0f6e74;
-  --md-primary-fg-color--light: #1a8a91;
-  --md-primary-fg-color--dark: #0a5459;
-  --md-accent-fg-color: #0f6e74;
+/* Latin subsets from Fontsource, with their OFL licences in ../fonts. */
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("../fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
 }
 
-[data-md-color-scheme="slate"] {
-  --md-primary-fg-color: #f2b544;
-  --md-primary-fg-color--light: #f6c76c;
-  --md-primary-fg-color--dark: #d99a26;
-  --md-accent-fg-color: #f6c76c;
+:root {
+  --md-text-font: "DM Sans";
+  --md-code-font: "IBM Plex Mono";
 }
 
-/* Copying a pycon block copies the code only: the prompts (.gp) and the output (.go)
-   are hidden while the copy button reads the text. */
-[data-md-copying] .gp,
-[data-md-copying] .go {
-  display: none;
+/* Pig ink, blush and snout pink. Reserve stronger berry tones for small text. */
+body[data-md-color-scheme="default"] {
+  --ink: #350a23;
+  --blush: #fff3f6;
+  --line: #efdee5;
+  --md-default-fg-color: #352431;
+  --md-default-fg-color--light: #695560;
+  --md-default-fg-color--lighter: #967783;
+  --md-default-fg-color--lightest: #42102812;
+  --md-primary-fg-color: #aa2352;
+  --md-accent-fg-color: #cf1553;
+  --md-code-bg-color: #f8f4f6;
+  --md-code-fg-color: #51223b;
+}
+body[data-md-color-scheme="slate"] {
+  --ink: #fff2f6;
+  --blush: #301a2a;
+  --line: #4b3142;
+  --md-default-bg-color: #1c141e;
+  --md-default-bg-color--light: #1c141ed9;
+  --md-default-fg-color: #f7e9f1;
+  --md-default-fg-color--light: #d2bbc9;
+  --md-default-fg-color--lighter: #a28597;
+  --md-default-fg-color--lightest: #fcc0cc1f;
+  --md-primary-fg-color: #ffa8bd;
+  --md-accent-fg-color: #ffccda;
+  --md-code-bg-color: #2c212f;
+  --md-code-fg-color: #f9d7e4;
+}
+body[data-md-color-scheme] {
+  --md-typeset-a-color: var(--md-primary-fg-color);
+  --md-accent-fg-color--transparent: #fc839e26;
+  --md-typeset-table-color: var(--line);
+  --md-typeset-table-color--light: var(--blush);
 }
 
-/* The home page's hero: the illustration (docs/scripts/hero.py), then the name and the
-   tagline, centred. */
-.md-typeset .home-hero {
+/* The built-in tabs share a row with search and theme controls. */
+.md-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 1.6rem;
-  margin: 1.2rem 0 2rem;
+  min-height: 3.4rem;
+  padding-inline: max(1rem, (100% - 56rem) / 2);
+  background: var(--md-default-bg-color);
+  box-shadow: 0 1px var(--line);
+  color: var(--ink);
 }
-.md-typeset .home-hero-image {
-  width: 13rem;
-  height: auto;
-  flex: none;
+.md-header__inner { display: contents; }
+.md-header .md-logo {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: 0;
+  margin: 0 auto 0 0;
 }
-.md-typeset .home-hero h1 {
+.md-header .md-logo img { height: 1.5rem; }
+.md-header .md-logo::after {
+  content: "upigz";
+  font-size: 1.3rem;
+  font-weight: 850;
+  letter-spacing: -.06em;
+}
+.md-header__title, .md-header__source .md-source__repository { display: none; }
+.md-header .md-header__source { width: auto; margin-left: .25rem; }
+.md-header .md-source__icon { width: auto; }
+.md-header__option { order: 2; margin-left: .5rem; }
+.md-header__source { order: 3; }
+.md-header .md-tabs { width: auto; order: -1; margin-right: auto; }
+.md-tabs__item { height: 3.4rem; padding-inline: 0; margin-inline: .8rem; }
+.md-tabs__link {
+  align-items: center;
   margin: 0;
-  font-size: 2.8rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--md-default-fg-color);
+  height: 100%;
+  font-weight: 600;
+  font-size: .76rem;
+  opacity: .8;
 }
-/* the heading's permalink would pull the centred name off centre */
-.md-typeset .home-hero h1 .headerlink {
-  display: none;
+.md-tabs__item--active { color: var(--md-primary-fg-color); border-bottom: 3px solid #fc839e; }
+@media screen and (min-width: 76.25em) {
+  .md-header .md-logo { order: -2; margin-right: 2rem; }
 }
-.md-typeset .home-hero-tagline {
-  margin: 0.3rem 0 0;
-  max-width: 22rem;
-  font-size: 1.05rem;
-  line-height: 1.45;
-  color: var(--md-default-fg-color--light);
+@media screen and (max-width: 76.234375em) {
+  .md-header { min-height: 3rem; padding-inline: .4rem; }
+  .md-header__button[for="__drawer"] { order: -1; }
+  .md-header .md-logo { margin-left: .3rem; }
+  .md-header__option { margin-left: 0; }
 }
-@media screen and (max-width: 44.9375em) {
-  .md-typeset .home-hero {
-    clear: both;
-    flex-direction: column;
-    gap: 0.8rem;
-    text-align: center;
-  }
-  .md-typeset .home-hero-tagline {
-    margin: 0.3rem auto 0;
-  }
-  .md-typeset .home-hero-image {
-    width: 10rem;
-  }
+[data-md-color-scheme="slate"] .md-logo img,
+[data-md-color-scheme="slate"] .home-pig img {
+  filter: drop-shadow(0 0 2px #fc839e88);
 }
 
-/* Tables of what is kept and what is refused: full width, first column unbroken */
+.md-typeset :is(h1, h2, h3) {
+  color: var(--ink);
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+.md-typeset h1 { margin-bottom: .7em; }
+.md-typeset h2 { margin-top: 1.6em; }
 .md-typeset table:not([class]) {
   display: table;
   width: 100%;
 }
-.md-typeset table:not([class]) td:first-child {
-  white-space: nowrap;
+.md-typeset table:not([class]) th { background: var(--blush); }
+.md-typeset table:not([class]) td:first-child { white-space: nowrap; }
+[data-md-copying] .gp,
+[data-md-copying] .go { display: none; }
+
+/* Let the front page span both sidebars. */
+.md-main__inner:has(.home-hero) {
+  max-width: none;
+  margin-top: 0;
+  overflow-x: clip;
+}
+.md-typeset:has(.home-hero) {
+  --gutter: max(1.2rem, (100% - 56rem) / 2);
+  margin: 0;
+  padding: 0 var(--gutter) 3rem;
+  font-size: .86rem;
+}
+.md-typeset:has(.home-hero)::before { display: none; }
+.md-typeset:has(.home-hero) > .md-content__button { display: none; }
+.md-typeset .home-hero {
+  display: grid;
+  grid-template-columns: 48% 52%;
+  align-items: center;
+  position: relative;
+  padding-block: 2.7rem 3rem;
+  background: var(--blush);
+  box-shadow: 0 0 0 100vmax var(--blush);
+  clip-path: inset(0 -100vmax);
+}
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12% 0 38%;
+  background: radial-gradient(#e360892f 1px, transparent 1.3px) center / 18px 18px;
+  mask-image: radial-gradient(ellipse, black 20%, transparent 72%);
+  pointer-events: none;
+}
+.md-typeset .home-copy h1 {
+  font-size: clamp(4rem, 8vw, 5.6rem);
+  line-height: 1.05;
+  font-weight: 870;
+  letter-spacing: -.057em;
+  margin: 0 0 .85rem -.05em;
+  text-shadow: .025em .035em #fc839e70;
+}
+.home-copy .headerlink { display: none; }
+.home-copy p {
+  max-width: 23rem;
+  margin: .6rem 0;
+  line-height: 1.55;
+  color: var(--md-default-fg-color--light);
+}
+.home-copy .home-tagline {
+  max-width: none;
+  font-size: clamp(1rem, 2.25vw, 1.5rem);
+  text-wrap: balance;
+  line-height: 1.25;
+  font-weight: 680;
+  color: var(--ink);
+  letter-spacing: -.035em;
+}
+.home-copy .home-actions {
+  display: flex;
+  gap: .65rem;
+  margin: 1.4rem 0 0;
+}
+.md-typeset .home-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .55rem 1rem;
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: .8rem;
+  font-weight: 700;
+}
+.md-typeset .home-actions .start {
+  background: var(--ink);
+  color: var(--md-default-bg-color);
+  border-color: transparent;
+}
+.md-typeset .home-actions a:hover { box-shadow: 0 0 0 3px #fc839e88; }
+.start::after, .measure::before {
+  content: "";
+  width: 1.1em;
+  height: 1.1em;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.start::after {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12h16m-7-7 7 7-7 7' fill='none' stroke='black' stroke-linecap='round' stroke-width='2.5'/%3E%3C/svg%3E");
+}
+.measure::before {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 20v-7m7 7V4m7 16V9' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.home-pig {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 3;
+  background: url("../images/streams.svg") center / contain no-repeat;
+}
+.home-pig img { width: 48%; height: auto; }
+
+.md-typeset:has(.home-hero) h2 {
+  font-size: 1.65rem;
+  margin: 2.25rem 0 .6rem;
+}
+.md-typeset:has(.home-hero) > p { max-width: 45rem; }
+.md-typeset:has(.home-hero) ol {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 1.6rem 0;
+  gap: 1.6rem;
+  list-style: none;
+}
+.md-typeset:has(.home-hero) ol li {
+  margin: 0;
+  color: var(--md-default-fg-color--light);
+  font-size: .78rem;
+}
+.md-typeset:has(.home-hero) ol li::before {
+  display: block;
+  content: counter(list-item, decimal-leading-zero);
+  color: var(--md-primary-fg-color);
+  font: .75rem var(--md-code-font-family);
+  border-top: 2px solid #fc839e;
+  padding-top: .8rem;
+}
+.md-typeset:has(.home-hero) ol strong {
+  display: block;
+  margin: .4rem 0 .3rem;
+  color: var(--ink);
+  font-size: 1rem;
+  letter-spacing: -.02em;
+}
+@media screen and (max-width: 52em) {
+  .md-typeset .home-hero { grid-template-columns: 1fr; padding: 1rem 0 2.2rem; text-align: center; }
+  .home-hero::before { inset: 0 0 50%; }
+  .home-pig { grid-row: 1; width: min(100%, 19rem); margin: auto; }
+  .home-copy p { margin-inline: auto; text-wrap: balance; }
+  .home-copy .home-actions { justify-content: center; }
+  .md-typeset:has(.home-hero) ol { grid-template-columns: repeat(2, 1fr); }
+}
+@media screen and (max-width: 32em) {
+  .md-typeset:has(.home-hero) ol { grid-template-columns: 1fr; }
+  .md-typeset .home-actions a { padding-inline: .6rem; gap: .3rem; font-size: .75rem; }
 }

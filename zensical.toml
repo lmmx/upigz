@@ -71,14 +71,15 @@ features = [
   "navigation.indexes",
   "navigation.instant",
   "navigation.instant.prefetch",
+  "navigation.tabs",
+  "navigation.tabs.sticky",
   "navigation.top",
   "search.highlight",
   "search.suggest",
   "toc.follow",
 ]
 favicon = "assets/images/favicon.svg"
-font.code = "IBM Plex Mono"
-font.text = "IBM Plex Sans"
+font = false
 language = "en"
 logo = "assets/images/upigz.svg"
 variant = "modern"
