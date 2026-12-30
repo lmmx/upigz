@@ -509,6 +509,55 @@ def check_benchmarks(browser, base_url, output, layout, theme):
     context.close()
 
 
+def check_release_points(page, root, shown, layout, theme):
+    """Match every plotted worker count to the replayed release series."""
+    measured = [r for r in shown if r["tracks"]]
+    if not measured:
+        return
+    for track, label in (
+        ("fresh", "Fresh whole-output API"),
+        ("cli", "CLI end-to-end"),
+        ("stream", "Bounded streaming API"),
+    ):
+        select_radio(root, "Measurement", label)
+        cells = {r["version"]: r["tracks"][track] for r in measured}
+        matched = track != "stream"
+        expect(root.locator(".bh-rel")).to_have_count(len(cells))
+        expect(root.locator(".rs-reference")).to_have_count(len(cells) if matched else 0)
+        if matched:
+            for i, (version, cell) in enumerate(cells.items()):
+                ref = root.locator(".rs-reference").nth(i)
+                expect(ref).to_contain_text(version)
+                rate = float(ref.locator("b").inner_text().split()[0])
+                assert_close(rate, cell["baseline"][0], 0.000501, (track, version))
+        else:
+            expect(root.get_by_role("radiogroup", name="Scale")).to_have_count(0)
+            expect(root.locator(".rs-data th")).to_have_count(3)
+
+        points = {(v, p["threads"]): p for v, c in cells.items() for p in c["points"]}
+        expect(root.locator(".rs-data tbody tr")).to_have_count(len(points))
+        for metric, title in (("gbps", "Decoded GB/s"), ("relative", "× libdeflate")):
+            if matched:
+                select_radio(root, "Scale", title)
+            elif metric == "relative":
+                continue
+            expect(root.locator(".rs-parity")).to_have_count(int(metric == "relative"))
+            marks = root.locator(".bh-scaling-point").evaluate_all(
+                "marks => marks.map(m => [m.dataset.arm, +m.dataset.thread, +m.dataset.value])"
+            )
+            assert len(marks) == len(points)
+            assert {(version, t) for version, t, _ in marks} == points.keys()
+            for version, t, rate in marks:
+                expected = points[version, t][metric][0]
+                assert_close(rate, expected, 0.000501, (version, track, t, metric))
+            check_layout(page, "#release-scaling", layout, theme, (track, metric))
+        root.locator(".rs-data summary").click()
+        expect(root.locator(".rs-data tbody tr").first).to_be_visible()
+        table = root.locator(".rs-data .bh-scroll")
+        assert table.evaluate("el => el.scrollWidth <= el.clientWidth + 1"), (layout, track)
+        check_layout(page, "#release-scaling", layout, theme, (track, "table"))
+
+
 def check_releases(browser, base_url, output, layout, theme):
     """Exercise the public pages first, then simulated receipts without writing fixture data."""
     context, page, errors = make_context(browser, layout, theme)
@@ -550,6 +599,7 @@ def check_releases(browser, base_url, output, layout, theme):
         expect(root.get_by_role("radiogroup", name="Scale")).to_have_count(0)
         expect(root).to_contain_text("no matching streaming API")
         check_layout(page, "#release-scaling", layout, theme, "stream")
+        check_release_points(page, root, shown, layout, theme)
 
     # Two different baseline measurements. Each version has one point per upigz thread.
     from release_scaling import protocol
@@ -607,6 +657,7 @@ def check_releases(browser, base_url, output, layout, theme):
     select_radio(root, "Measurement", "Bounded streaming API")
     expect(root.locator(".rs-reference, .rs-parity")).to_have_count(0)
     expect(point).to_have_attribute("data-value", "0.895")
+    check_release_points(page, root, data["releases"][-1:], layout, theme)
     assert not errors, errors
     context.close()
 

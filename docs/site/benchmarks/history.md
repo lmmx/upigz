@@ -22,6 +22,11 @@ The release records below list published versions and the status of their measur
 
 </div>
 
+The [0.1.0 run and replay](https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md)
+document the three control checks and the one-thread reference for each matched measurement.
+The [earlier attempt](../journal/experiments.md#physical-i9-qualification-status) failed a
+control check and contributes no points.
+
 A newly tagged release appears here even before its crate archive is pinned for testing.
 A point appears only after the
 [workstation bundle](https://github.com/lmmx/upigz/tree/evidence) for that exact archive
