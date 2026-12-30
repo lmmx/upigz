@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tarfile
@@ -170,6 +171,7 @@ def main():
     parser.add_argument("--dry", action="store_true")
     parser.add_argument("--inputs", action="store_true")
     args = parser.parse_args()
+    socket.setdefaulttimeout(60)  # a server that goes silent mustn't use up the attempt
     base = Path(os.environ.get("XDG_CACHE_HOME", ""))
     cache = (base if base.is_absolute() else Path.home() / ".cache") / "upigz/compete"
     cache.mkdir(parents=True, exist_ok=True)

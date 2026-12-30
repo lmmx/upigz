@@ -28,6 +28,12 @@ bench-i9-compete-0-1-0 DRY="":
     esac
     timeout 7200 python3 -I bench/compete/i9.py "$work" "${flags[@]}"
 
-# Untimed: fetch that comparison's three input files into the cache, checked against their digests, before the run needs them.
+# Untimed: fetch that comparison's three input files into the cache, checked against their digests, before the run needs them. It takes the machine lock, so it never shares the workstation with a timed run.
 i9-compete-inputs:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    lock=${XDG_STATE_HOME:-$HOME/.local/state}/workstation/queue.lock
+    mkdir -p "${lock%/*}"
+    exec 9>>"$lock"
+    flock -n 9 || { echo "a workstation run holds $lock: try again when it ends"; exit 1; }
     python3 -I bench/compete/i9.py --inputs
