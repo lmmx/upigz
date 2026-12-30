@@ -5,9 +5,8 @@ name: Release
 # lmmx/mibz2's deploy.yml, tag.yml and release-notes.yml, for a crate with no Python package.
 # docs/RELEASING.md is the runbook.
 #
-# It runs only when someone starts it, and does nothing until the repository variable
-# CRATES_IO_READY is `yes`, which the maintainer sets once the crate is theirs on crates.io and
-# its Trusted Publisher is this file in the `crates-io` environment.
+# It runs only when someone starts it. crates.io trusts this file in the `crates-io` environment
+# (its Trusted Publisher), and refuses to publish from anywhere else.
 #
 # - A version crates.io doesn't have: published with a short-lived token (Trusted Publishing), so
 #   no secret is stored. crates.io doesn't allow that for a new crate: its first version is
@@ -48,12 +47,9 @@ jobs:
       actions: read
       contents: read
     steps:
-      - name: Is releasing switched on?
-        env:
-          READY: ${{ vars.CRATES_IO_READY }}
+      - name: Is this master?
         run: |
           [ "$GITHUB_REF" = refs/heads/master ] || { echo "::error::run this from master"; exit 1; }
-          [ "$READY" = yes ] || { echo "::error::the repository variable CRATES_IO_READY is not yes (docs/RELEASING.md §4)"; exit 1; }
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
