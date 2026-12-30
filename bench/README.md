@@ -28,6 +28,7 @@ published crate, once, as `bench-i9-release-0-1-1-v2`. At its registered head, r
 
 [0.1.2's registration](../docs/journal/2026-12-30-i9-release-0.1.2/registration.md) does the same, once, as
 `bench-i9-release-0-1-2-v2`. At its registered head, run `sha256sum -c bench/i9-release-0.1.2-v2.frozen`.
+Its [result](../docs/journal/2026-12-30-i9-release-0.1.2/result.md) is **VALID**.
 
 ## Extending the release charts
 

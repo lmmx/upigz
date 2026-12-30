@@ -23,7 +23,8 @@ The release records below list published versions and the status of their measur
 </div>
 
 The [0.1.0 run and replay](https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md)
-and the [0.1.1 run](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md)
+and the runs of [0.1.1](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md)
+and [0.1.2](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md)
 document the three control checks and the one-thread reference for each matched measurement.
 The [earlier attempt](../journal/experiments.md#physical-i9-qualification-status) failed a
 control check and contributes no points.
@@ -37,6 +38,17 @@ The [series record](../assets/release-scaling.json) includes the source and inpu
 Compatible releases share the same workload, machine, build policy, libdeflate version and
 timing boundaries. Each uses its own paired one-thread reference. Switching the output
 method selects a separate comparison. A missing measurement stays blank.
+
+## From 0.1.1 to 0.1.2
+
+0.1.2 fixes files that were flushed often, such as a log compressed line by line. On one thread, 0.1.1
+wrote at every flush. 0.1.2 joins those writes.
+
+The curves above don't show it, because their file has no flushes: 0.1.2's lie within 0.6% of 0.1.1's. In a
+[side-by-side run](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.2/result.md)
+on 500,000 lines flushed one by one, one thread was 1.40 times as fast streaming and 1.55 times into a
+pipe. The registered rule asked for 2 times into the pipe, so the verdict is a fail, and 0.1.2 was
+[released by exception](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-v0.1.2-release.md).
 
 ## From 0.1.0 to 0.1.1
 
