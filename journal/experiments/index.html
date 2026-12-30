@@ -60,11 +60,11 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=ddc9c37c5cce">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=6a04beea1f44">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=ddc9c37c5cce">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=6a04beea1f44">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=ddc9c37c5cce">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=6a04beea1f44">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -763,6 +763,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#012s-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        0.1.2's candidate
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#later-invalid-attempts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1131,6 +1142,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#012s-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        0.1.2's candidate
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#later-invalid-attempts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1340,6 +1362,15 @@ Both runs were valid, and both <strong>failed</strong> the registered rule. Thos
   (<a href="https://github.com/lmmx/upigz/blob/b94c1fb8226a76136ddd75323bf2101c38664d50/i9-qual-0-1-1-v2/20261230T170849Z.tar.gz">bundle</a>)
   added targeted thread wakeups and was <strong>VALID: FAIL (primary_no_loss, secondary_bounded)</strong>. At 10 threads, fresh
   output took 7.5% longer on <code>wd-256</code> and 8.5% longer on Silesia. It is rejected.</li>
+</ul>
+<h3 id="012s-candidate">0.1.2's candidate<a class="headerlink" href="#012s-candidate" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.2/result.md"><strong>#66 · Joined writes</strong></a>
+  (<a href="https://github.com/lmmx/upigz/blob/c587e97dec7fb4949d712da236363337513edc4d/i9-qual-0-1-2/20261230T195801Z.tar.gz">bundle</a>)
+  was <strong>VALID: FAIL (sync_1t_gain)</strong> against the published 0.1.1. On a file flushed after every line, one thread was 1.40
+  times as fast streaming and 1.55 times into a pipe, where the rule asked for 2. Every other condition
+  passed, and <code>wd-256</code> and Silesia moved by 1% at most. The verdict stands. Louis accepted the smaller gain, and it is
+  <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-v0.1.2-release.md">released as 0.1.2</a>.</li>
 </ul>
 <h3 id="later-invalid-attempts">Later invalid attempts<a class="headerlink" href="#later-invalid-attempts" title="Permanent link">&para;</a></h3>
 <p>The following attempts produced no figures to plot. Some stopped early. Others finished
@@ -1559,7 +1590,7 @@ planning and harness-verification artifacts, not benchmark results.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=ddc9c37c5cce"></script>
+        <script src="../../assets/javascripts/bench.js?v=6a04beea1f44"></script>
       
     
   </body>
