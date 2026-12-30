@@ -1,0 +1,180 @@
+"""The registered replay on the i9-10900K: one attempt. `i9.py WORK --dry` stops after the exactness checks.
+
+The programs are the ones that ran on the research VM, built there by build.sh and packed in i9-bins.tar.xz,
+so nothing is compiled here. The machine, placement, temperature and ready-tag rules are bench/scaling's own.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parent / "scaling")]
+import conform  # noqa: E402
+import measure  # noqa: E402
+import run as scaling  # noqa: E402
+import wikidata_corpus  # noqa: E402
+from contracts import FILES, arms, need  # noqa: E402
+from protocol import SERIES  # noqa: E402
+
+ROOT = HERE.parents[1]
+I9 = json.loads((HERE / "i9.json").read_text())
+RECIPE = "bench-i9-compete-0-1-0"
+SILESIA = "https://sun.aei.polsl.pl/~sdeor/corpus/silesia.zip"
+
+
+def gate(head):
+    """The commit is the tagged one, nothing holds it, and every frozen file is as reviewed."""
+    tag = f"refs/tags/ready/{RECIPE}"
+    refs = scaling.output(
+        "git", "ls-remote", "--tags", "origin", tag, tag + "^{}", f"refs/tags/hold/{RECIPE}"
+    )
+    tags = {ref: sha for sha, ref in map(str.split, refs.splitlines())}
+    need(tags.get(tag + "^{}", tags.get(tag)) == head, "no ready signal at this commit")
+    need(not any("/hold/" in k for k in tags), "held")
+    need(
+        not scaling.output("git", "status", "--porcelain", "--untracked-files=all"),
+        "dirty checkout",
+    )
+
+
+def programs(dest):
+    with tarfile.open(HERE / "i9-bins.tar.xz") as tar:
+        tar.extractall(dest, filter="data")
+    got = {p.name: measure.digest(p) for p in dest.iterdir()}
+    need(got == I9["bins"], "the packed programs are not the registered ones")
+
+
+def first(name, *places):
+    """A copy already on the machine, if it is the registered file."""
+    pin = FILES[name]
+    for p in places:
+        if (
+            p.exists()
+            and p.stat().st_size == pin["gzip_bytes"]
+            and measure.digest(p) == pin["gzip_sha256"]
+        ):
+            return p
+    return None
+
+
+def corpora(cache, bins):
+    """The three registered .gz files under `cache`. Any that can't be had exactly refuses the run."""
+    cache.mkdir(parents=True, exist_ok=True)
+    wanted = {step["file"] for step in I9["plan"]}
+    for name in wanted:
+        dest = cache / f"{name}.gz"
+        if first(name, dest):
+            continue
+        dest.unlink(missing_ok=True)
+        if name == "wd-256":
+            found = first(name, ROOT / "target/i9-qual/corpus/wd-256.json.gz")
+            if found:
+                shutil.copyfile(found, dest)
+            else:
+                scaling.output("git", "fetch", "-q", "origin", "bench-data")
+                with dest.open("wb") as f:
+                    subprocess.run(
+                        ["git", "show", "FETCH_HEAD:wd-256.json.gz"], stdout=f, check=True
+                    )
+        elif name == "wd-race":
+            found = first(name, ROOT / "target/i9-race/corpus/wd-race.json.gz")
+            if not found:
+                wikidata_corpus.build(str(cache / "wikidata"))
+                found = cache / "wikidata/wd-race.json.gz"
+            shutil.copyfile(found, dest)
+        else:
+            with tempfile.TemporaryDirectory(dir=cache) as d:
+                subprocess.run(
+                    ["bash", HERE / "silesia.sh", SILESIA, d, dest, bins / "gzip"], check=True
+                )
+        need(first(name, dest), f"{name} is not the registered file")
+
+
+def exact(work, bins, cache):
+    """Every arm that will be timed, at every worker count, against the registered digest. Never in parallel."""
+    with (work / "checks.jsonl").open("x") as log, tempfile.TemporaryDirectory(dir=cache) as d:
+        for step in I9["plan"]:
+            pin = FILES[step["file"]]
+            for arm in planned(step):
+                status, dest, err = conform.run(bins, cache / f"{step['file']}.gz", arm, Path(d))
+                good = status == 0 and measure.digest(dest) == pin["decoded_sha256"]
+                dest.unlink()
+                print(json.dumps([step["file"], *arm, good, err]), file=log, flush=True)
+                need(good, f"{arm} on {step['file']} is not exact: {status} {err}")
+
+
+def planned(step):
+    return arms(step["contract"], step["file"], I9["threads"], I9["roster"])
+
+
+def steady(records):
+    """bench/scaling's temperature, governor and quota gate on each record, and no new throttling."""
+    for r in records:
+        scaling.check_health([r], preflight=True)
+        need(
+            r["throttles"] == records[0]["throttles"] and r["governors"] == records[0]["governors"],
+            "throttled",
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("work", type=Path)
+    parser.add_argument("--dry", action="store_true")
+    args = parser.parse_args()
+    work = args.work.resolve()
+    head = scaling.output("git", "rev-parse", "HEAD")
+    machine = scaling.machine(work, args.dry)
+    (work / "identity.json").write_text(
+        json.dumps({"head": head, "plan": I9, "machine": machine, "dry": args.dry}, indent=1)
+    )
+    subprocess.run(
+        ["sha256sum", "-c", "--quiet", "bench/i9-compete-0.1.0.frozen"], check=True, cwd=ROOT
+    )
+    if not args.dry:
+        scaling.check_machine(machine, SERIES)
+        gate(head)
+        steady([scaling.health()])
+    base = Path(os.environ.get("XDG_CACHE_HOME", ""))
+    cache = (base if base.is_absolute() else Path.home() / ".cache") / "upigz/compete"
+    with tempfile.TemporaryDirectory(prefix="compete-") as tmp:
+        bins = Path(tmp)
+        programs(bins)
+        corpora(cache, bins)
+        exact(work, bins, cache)
+        if args.dry:
+            print("DRY: every arm is exact; nothing was timed")
+            return
+        runs = []
+        with (work / "health.jsonl").open("x") as stats:
+            records = []
+
+            def watch():
+                records.append(scaling.health())
+                print(json.dumps(records[-1]), file=stats, flush=True)
+
+            watch()
+            for step in I9["plan"]:
+                out = work / f"{step['file']}-{step['contract'].split(',')[0]}.jsonl"
+                measure.measure(bins, cache, out, step, I9["threads"], RECIPE, I9["roster"], watch)
+                runs.append(out)
+        steady(records)
+    report = [measure.read(p) for p in runs]
+    measure.table(report)
+    (work / "report.json").write_text(json.dumps(report, indent=1) + "\n")
+    cells = {f"{r['file']} {c}": ok for r in report for c, ok in r["valid"].items()}
+    print("CELLS", json.dumps(cells))
+    (work / "cells.json").write_text(json.dumps(cells, indent=1) + "\n")
+    names = sorted(p.name for p in work.iterdir() if p.name not in ("console.log", "SHA256SUMS"))
+    (work / "SHA256SUMS").write_text("".join(f"{measure.digest(work / n)}  {n}\n" for n in names))
+
+
+if __name__ == "__main__":
+    main()
