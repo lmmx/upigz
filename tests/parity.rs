@@ -241,7 +241,7 @@ fn valid_input_is_exact() {
     watchdog();
     let mut decoder = Decoder::new();
     for (what, gz) in cases() {
-        for chunk in [16_384, 65_536, 262_144, 1 << 20] {
+        for chunk in [0, 16_384, 65_536, 262_144, 1 << 20] {
             assert!(
                 check(what, &gz, chunk, &mut decoder),
                 "{what}: the oracle refused it"
@@ -277,7 +277,9 @@ fn every_kind_of_damage_is_an_error() {
         b.extend([0xde, 0xad, 0xbe, 0xef]);
         bad.push((format!("{what}, bytes after the end"), b));
         for (what, b) in bad {
-            damaged += usize::from(!check(&what, &b, 65_536, &mut decoder));
+            for chunk in [0, 65_536] {
+                damaged += usize::from(!check(&what, &b, chunk, &mut decoder));
+            }
         }
     }
     let fixed = |bits: &[u8]| {
@@ -291,10 +293,14 @@ fn every_kind_of_damage_is_an_error() {
         ("a distance before the start", &[3, 0x80, 0x20]),
         ("LEN and NLEN unlike", &[1, 4, 0, 4, 0]),
     ] {
-        assert!(!check(what, &fixed(bits), 65_536, &mut decoder), "{what}");
-        damaged += 1;
+        for chunk in [0, 65_536] {
+            assert!(!check(what, &fixed(bits), chunk, &mut decoder), "{what}");
+            damaged += 1;
+        }
     }
-    assert!(!check("nothing", b"", 65_536, &mut decoder));
+    for chunk in [0, 65_536] {
+        assert!(!check("nothing", b"", chunk, &mut decoder));
+    }
     assert!(damaged > 100, "{damaged}");
 }
 
@@ -397,7 +403,7 @@ fn a_distance_before_the_start_is_an_error_even_if_the_crc_fits() {
                     before + 5 + over,
                     after,
                 ));
-                for chunk in [16_384, 65_536] {
+                for chunk in [0, 16_384, 65_536] {
                     let what = format!(
                         "{} bytes, then {before}, then {over} too far",
                         earlier.len()
@@ -542,20 +548,24 @@ fn incomplete_codes_are_an_error_even_if_the_crc_fits() {
             ),
         ] {
             let gz = with_codes(&mut r, before, pre, lit, dist, far);
-            for t in THREADS {
-                for fresh in [true, false] {
-                    let got = decode(fresh, &gz, t, 65_536, &mut decoder);
-                    let at = format!("{what} after {before} bytes, {t} threads, fresh {fresh}");
-                    match got {
-                        Ok(out) => {
-                            assert!(valid, "{at}: accepted");
-                            assert_eq!(
-                                crc32fast::hash(&out).to_le_bytes(),
-                                gz[gz.len() - 8..][..4],
-                                "{at}"
-                            );
+            for chunk in [0, 65_536] {
+                for t in THREADS {
+                    for fresh in [true, false] {
+                        let got = decode(fresh, &gz, t, chunk, &mut decoder);
+                        let at = format!(
+                            "{what} after {before} bytes, {t} threads, chunk {chunk}, fresh {fresh}"
+                        );
+                        match got {
+                            Ok(out) => {
+                                assert!(valid, "{at}: accepted");
+                                assert_eq!(
+                                    crc32fast::hash(&out).to_le_bytes(),
+                                    gz[gz.len() - 8..][..4],
+                                    "{at}"
+                                );
+                            }
+                            Err(e) => assert!(!valid && e != "PANIC", "{at}: {e}"),
                         }
-                        Err(e) => assert!(!valid && e != "PANIC", "{at}: {e}"),
                     }
                 }
             }
@@ -580,11 +590,16 @@ fn a_file_cut_anywhere_is_an_error() {
         let gz = member(&raw, level);
         for cut in 1..gz.len().min(6000) {
             let gz = &gz[..gz.len() - cut];
-            for (fresh, t) in [(true, 1), (false, 2)] {
-                let got = decode(fresh, gz, t, 65_536, &mut decoder);
+            for (fresh, t, chunk) in [
+                (true, 1, 0),
+                (false, 1, 0),
+                (true, 1, 65_536),
+                (false, 2, 65_536),
+            ] {
+                let got = decode(fresh, gz, t, chunk, &mut decoder);
                 assert!(
                     got.as_ref().is_err_and(|e| e != "PANIC"),
-                    "level {level}, {cut} bytes cut, fresh {fresh}"
+                    "level {level}, {cut} bytes cut, fresh {fresh}, t {t}, chunk {chunk}"
                 );
             }
         }
@@ -629,7 +644,7 @@ fn random_input() {
                 gz.drain(at..to);
             }
         }
-        let chunk = [16_384, 32_768, 65_536, 262_144][r.below(4)];
+        let chunk = [0, 16_384, 32_768, 65_536, 262_144][r.below(5)];
         if gz.get(..4) != Some(&[0x1f, 0x8b, 8, 0]) || flagged(&gz) {
             continue; // (the oracle knows plain headers alone)
         }
@@ -675,19 +690,21 @@ fn a_writer_that_fails_gives_its_own_error_and_the_buffers_are_good_again() {
     let gz = member(&raw, 6);
     let input = Input::from(&gz[..]);
     let mut decoder = Decoder::new();
-    for t in THREADS {
-        for left in [0, 1, 40_000, 700_000, 1_900_000] {
-            decoder = decoder.threads(t).chunk_size(65_536);
-            let got = decoder.decode_to(&input, Full { left });
-            assert!(
-                matches!(&got, Err(Error::Io(e)) if e.to_string() == "full"),
-                "{t} threads, room for {left}: {got:?}"
-            );
-            let after = decode(false, &gz, t, 65_536, &mut decoder);
-            assert!(
-                after.as_deref() == Ok(&raw[..]),
-                "{t} threads, after room for {left}"
-            );
+    for chunk in [0, 65_536] {
+        for t in THREADS {
+            for left in [0, 1, 40_000, 700_000, 1_900_000] {
+                decoder = decoder.threads(t).chunk_size(chunk);
+                let got = decoder.decode_to(&input, Full { left });
+                assert!(
+                    matches!(&got, Err(Error::Io(e)) if e.to_string() == "full"),
+                    "{t} threads, chunk {chunk}, room for {left}: {got:?}"
+                );
+                let after = decode(false, &gz, t, chunk, &mut decoder);
+                assert!(
+                    after.as_deref() == Ok(&raw[..]),
+                    "{t} threads, chunk {chunk}, after room for {left}"
+                );
+            }
         }
     }
 }
@@ -711,14 +728,16 @@ fn a_writer_that_panics_ends_the_decode() {
     watchdog();
     let gz = member(&text(&mut Rng(37), 3_000_000), 6);
     let input = Input::from(&gz[..]);
-    for t in THREADS {
-        let mut decoder = Decoder::new().threads(t).chunk_size(65_536);
-        let r = catch_unwind(AssertUnwindSafe(|| {
-            decoder.decode_to(&input, Bomb(900_000))
-        }));
-        assert!(r.is_err(), "{t} threads");
-        PROGRESS.fetch_add(1, Ordering::Relaxed);
-        decode(false, &gz, t, 65_536, &mut decoder).unwrap();
+    for chunk in [0, 65_536] {
+        for t in THREADS {
+            let mut decoder = Decoder::new().threads(t).chunk_size(chunk);
+            let r = catch_unwind(AssertUnwindSafe(|| {
+                decoder.decode_to(&input, Bomb(900_000))
+            }));
+            assert!(r.is_err(), "{t} threads, chunk {chunk}");
+            PROGRESS.fetch_add(1, Ordering::Relaxed);
+            decode(false, &gz, t, chunk, &mut decoder).unwrap();
+        }
     }
 }
 
@@ -779,8 +798,17 @@ fn one_decoder_serves_any_thread_count() {
     let raw = text(&mut Rng(41), 3_000_000);
     let gz = member(&raw, 6);
     let mut decoder = Decoder::new();
-    for t in [10, 2, 4, 1, 20, 3] {
-        assert!(decode(false, &gz, t, 65_536, &mut decoder).as_deref() == Ok(&raw[..]));
+    for (t, chunk) in [
+        (10, 65_536),
+        (1, 0),
+        (2, 65_536),
+        (4, 0),
+        (1, 65_536),
+        (20, 0),
+        (1, 0),
+        (3, 65_536),
+    ] {
+        assert!(decode(false, &gz, t, chunk, &mut decoder).as_deref() == Ok(&raw[..]));
     }
 }
 
@@ -890,4 +918,418 @@ fn any_thread_count_is_taken() {
     let mut out = Vec::new();
     decoder.decode_to(&input, &mut out).unwrap();
     assert_eq!(out, raw);
+}
+
+/// Build a gzip member with arbitrary RFC 1952 header flags and optional fields.
+fn member_with_header(
+    raw: &[u8],
+    level: u8,
+    ftext: bool,
+    extra: Option<&[u8]>,
+    fname: Option<&[u8]>,
+    fcomment: Option<&[u8]>,
+    fhcrc: bool,
+) -> Vec<u8> {
+    let mut flg = 0u8;
+    if ftext {
+        flg |= 1;
+    }
+    if fhcrc {
+        flg |= 2;
+    }
+    if extra.is_some() {
+        flg |= 4;
+    }
+    if fname.is_some() {
+        flg |= 8;
+    }
+    if fcomment.is_some() {
+        flg |= 16;
+    }
+    let mut gz = vec![0x1f, 0x8b, 8, flg, 1, 2, 3, 4, 0, 3];
+    if let Some(ex) = extra {
+        gz.extend((ex.len() as u16).to_le_bytes());
+        gz.extend_from_slice(ex);
+    }
+    if let Some(name) = fname {
+        gz.extend_from_slice(name);
+        gz.push(0);
+    }
+    if let Some(comm) = fcomment {
+        gz.extend_from_slice(comm);
+        gz.push(0);
+    }
+    if fhcrc {
+        let crc16 = (crc32fast::hash(&gz) & 0xffff) as u16;
+        gz.extend(crc16.to_le_bytes());
+    }
+    gz.extend(compress_to_vec(raw, level));
+    gz.extend(crc32fast::hash(raw).to_le_bytes());
+    gz.extend((raw.len() as u32).to_le_bytes());
+    gz
+}
+
+#[test]
+fn all_gzip_header_flags_and_fhcrc_match_across_paths() {
+    watchdog();
+    let mut r = Rng(0x7001);
+    let raw1 = text(&mut r, 40_000);
+    let raw2 = payload(&mut r, 200_000);
+    let routes = [
+        (1, 0, true),
+        (1, 0, false),
+        (1, 16_384, true),
+        (1, 16_384, false),
+        (4, 0, true),
+        (4, 0, false),
+    ];
+    let mut decoder = Decoder::new();
+
+    // Valid flag combinations, single and concatenated members
+    let valid_cases: Vec<(&str, Vec<u8>, Vec<u8>)> = vec![
+        (
+            "ftext",
+            member_with_header(&raw1, 6, true, None, None, None, false),
+            raw1.clone(),
+        ),
+        (
+            "fextra_empty",
+            member_with_header(&raw1, 6, false, Some(b""), None, None, false),
+            raw1.clone(),
+        ),
+        (
+            "fextra_data",
+            member_with_header(
+                &raw1,
+                6,
+                false,
+                Some(b"BC\x02\x00\x12\x34"),
+                None,
+                None,
+                false,
+            ),
+            raw1.clone(),
+        ),
+        (
+            "fname",
+            member_with_header(&raw1, 6, false, None, Some(b"example.json"), None, false),
+            raw1.clone(),
+        ),
+        (
+            "fcomment",
+            member_with_header(&raw1, 6, false, None, None, Some(b"comment text"), false),
+            raw1.clone(),
+        ),
+        (
+            "fhcrc",
+            member_with_header(&raw1, 6, false, None, None, None, true),
+            raw1.clone(),
+        ),
+        (
+            "all_flags",
+            member_with_header(
+                &raw2,
+                6,
+                true,
+                Some(b"extra-payload"),
+                Some(b"all.bin"),
+                Some(b"note"),
+                true,
+            ),
+            raw2.clone(),
+        ),
+        (
+            "concat_mixed_headers",
+            [
+                member_with_header(&raw1, 6, true, Some(b"x"), Some(b"a"), Some(b"c1"), true),
+                member_with_header(b"", 6, false, None, Some(b"empty"), None, true),
+                member_with_header(&raw2, 0, false, Some(b"yz"), None, Some(b"c3"), false),
+            ]
+            .concat(),
+            [&raw1[..], &raw2[..]].concat(),
+        ),
+    ];
+    for (name, gz, expected) in &valid_cases {
+        for &(t, chunk, fresh) in &routes {
+            let got = decode(fresh, gz, t, chunk, &mut decoder);
+            assert_eq!(
+                got.as_deref(),
+                Ok(&expected[..]),
+                "{name}: t={t} chunk={chunk} fresh={fresh}"
+            );
+        }
+    }
+
+    // Invalid header variants must fail identically across direct and parallel paths
+    let mut bad_fhcrc =
+        member_with_header(&raw1, 6, true, Some(b"ab"), Some(b"f"), Some(b"c"), true);
+    // Flip a bit in FHCRC (right after header fields: 10 + 2 + 2 + 2 + 2 = 18)
+    bad_fhcrc[18] ^= 0x01;
+    let mut bad_cm = member(&raw1, 6);
+    bad_cm[2] = 9;
+    let mut bad_reserved_20 = member(&raw1, 6);
+    bad_reserved_20[3] = 0x20;
+    let mut bad_reserved_80 = member(&raw1, 6);
+    bad_reserved_80[3] = 0x80;
+    let trunc_fextra = vec![0x1f, 0x8b, 8, 4, 0, 0, 0, 0, 0, 3, 10, 0, 1, 2, 3];
+    let unterm_fname = vec![0x1f, 0x8b, 8, 8, 0, 0, 0, 0, 0, 3, b'a', b'b', b'c'];
+    let unterm_fcomment = vec![0x1f, 0x8b, 8, 16, 0, 0, 0, 0, 0, 3, b'x', b'y'];
+    let trunc_fhcrc = vec![0x1f, 0x8b, 8, 2, 0, 0, 0, 0, 0, 3, 0x12];
+
+    for (name, gz) in [
+        ("bad_fhcrc", bad_fhcrc),
+        ("bad_cm", bad_cm),
+        ("reserved_0x20", bad_reserved_20),
+        ("reserved_0x80", bad_reserved_80),
+        ("trunc_fextra", trunc_fextra),
+        ("unterm_fname", unterm_fname),
+        ("unterm_fcomment", unterm_fcomment),
+        ("trunc_fhcrc", trunc_fhcrc),
+    ] {
+        for &(t, chunk, fresh) in &routes {
+            let got = decode(fresh, &gz, t, chunk, &mut decoder);
+            assert!(
+                got.as_ref().is_err_and(|e| e != "PANIC"),
+                "{name}: t={t} chunk={chunk} fresh={fresh}: expected error, got {got:?}"
+            );
+        }
+    }
+}
+
+/// Emit a fixed-Huffman match of arbitrary `len` (3..=258) and `dist` (1..=32768).
+fn write_fixed_match(w: &mut BitWriter, len: usize, dist: usize) {
+    const LEN_BASE: [usize; 29] = [
+        3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115,
+        131, 163, 195, 227, 258,
+    ];
+    const LEN_EXTRA: [u32; 29] = [
+        0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0,
+    ];
+    let li = (0..29)
+        .rev()
+        .find(|&i| LEN_BASE[i] <= len && len < LEN_BASE[i] + (1 << LEN_EXTRA[i]))
+        .expect("valid DEFLATE length");
+    let sym = 257 + li;
+    if sym <= 279 {
+        w.code(sym - 256, 7);
+    } else {
+        w.code(0xc0 + (sym - 280), 8);
+    }
+    if LEN_EXTRA[li] > 0 {
+        w.bits(len - LEN_BASE[li], LEN_EXTRA[li]);
+    }
+    let (mut dsym, mut base, mut extra) = (0usize, 1usize, 0u32);
+    while base + (1 << extra) <= dist {
+        base += 1 << extra;
+        dsym += 1;
+        extra = (dsym as u32 / 2).saturating_sub(1);
+    }
+    w.code(dsym, 5);
+    if extra > 0 {
+        w.bits(dist - base, extra);
+    }
+}
+
+/// Exhaustively test overlap copy semantics across `dst = 1..=64` + `32768` and boundary lengths
+/// `3..=258`, including matches crossing the `128 KiB` streaming rewind boundary and near EOF.
+#[test]
+fn direct_overlap_distances_and_rewind_boundaries() {
+    watchdog();
+    let mut r = Rng(0x8002);
+    // Seed >= 32768 distinct-looking prefix bytes so every distance 1..=32768 is valid.
+    let prefix = r.bytes(33_000);
+    let mut raw = prefix.clone();
+    let mut w = BitWriter::default();
+    w.stored(&prefix);
+    // Non-final fixed Huffman block with exhaustive overlap matrix across > 160 KiB (crossing rewind)
+    w.bits(1 << 1, 3); // BFINAL=0, BTYPE=1
+    let lengths = [
+        3, 4, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63, 64, 65, 129, 257, 258,
+    ];
+    let mut distances: Vec<usize> = (1..=64).collect();
+    distances.extend([65, 127, 128, 256, 257, 258, 1024, 32_767, 32_768]);
+    for &dist in &distances {
+        for &len in &lengths {
+            // Mix a literal every few matches to exercise the 3-literal fast loop + match transition
+            if (dist + len) % 5 == 0 {
+                let lit = ((dist * 31 + len) & 0x7f) as u8;
+                w.code(0x30 + lit as usize, 8);
+                raw.push(lit);
+            }
+            write_fixed_match(&mut w, len, dist);
+            for _ in 0..len {
+                let b = raw[raw.len() - dist];
+                raw.push(b);
+            }
+        }
+    }
+    w.code(0, 7); // EOB
+                  // Final fixed block right at the tail (exercises SlowTail overlap copies near EOF)
+    w.bits(1 | (1 << 1), 3); // BFINAL=1, BTYPE=1
+    for &(dist, len) in &[
+        (1, 35),
+        (2, 19),
+        (7, 40),
+        (8, 33),
+        (13, 65),
+        (32, 97),
+        (33, 100),
+        (32_768, 258),
+    ] {
+        write_fixed_match(&mut w, len, dist);
+        for _ in 0..len {
+            let b = raw[raw.len() - dist];
+            raw.push(b);
+        }
+    }
+    w.code(0, 7); // EOB
+    let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+    gz.extend(w.out);
+    gz.extend(crc32fast::hash(&raw).to_le_bytes());
+    gz.extend((raw.len() as u32).to_le_bytes());
+
+    let mut decoder = Decoder::new();
+    for chunk in [0, 16_384, 65_536] {
+        assert!(check("overlap_matrix", &gz, chunk, &mut decoder));
+    }
+}
+
+/// Exercise 15-bit Huffman subtables (literals, max-extra lengths, EOB, and 15-bit max-extra
+/// distances up to 32768), max 65535-byte stored blocks, empty stored blocks, and misleading ISIZE hints.
+#[test]
+fn deep_15bit_subtable_codes_and_edge_block_types() {
+    watchdog();
+    const ORDER: [usize; 19] = [
+        16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,
+    ];
+    let mut r = Rng(0x9003);
+    // Start with a max-size 65535-byte stored block and an empty stored block
+    let mut raw = r.bytes(65_535);
+    let mut w = BitWriter::default();
+    w.stored(&raw);
+    w.stored(b"");
+
+    // Craft a complete 15-bit literal/length code:
+    // Lengths 1..=14 each get 1 symbol, length 15 gets 2 symbols -> sum(2^-l) = 1.
+    // Assign length 15 to symbol 256 (EOB) and symbol 284 (len base 227 + 5 extra = up to 258),
+    // length 14 to literal b'Z', length 13 to symbol 257 (len 3), and lengths 1..=12 to literals.
+    let mut lit = [0u8; 286];
+    for (idx, len) in (1u8..=12).enumerate() {
+        lit[b'a' as usize + idx] = len;
+    }
+    lit[257] = 13; // subtable length
+    lit[b'Z' as usize] = 14; // subtable literal
+    lit[284] = 15; // subtable max-extra length (base 227 + 5 extra)
+    lit[256] = 15; // subtable EOB
+
+    // Craft a complete 15-bit distance code:
+    // Lengths 1..=14 get 1 symbol each, length 15 gets 2 symbols (sym 28 and sym 29 -> up to dist 32768).
+    let mut dist = [0u8; 30];
+    for (i, d) in dist.iter_mut().enumerate().take(14) {
+        *d = (i + 1) as u8;
+    }
+    dist[28] = 15; // subtable distance (base 16385 + 13 extra)
+    dist[29] = 15; // subtable max distance (base 24577 + 13 extra = 32768)
+
+    // Complete 4-bit precode covering code lengths 0..=15
+    let mut pre = [4u8; 19];
+    pre[16..].fill(0);
+
+    w.bits(1 | (2 << 1), 3); // BFINAL=1, BTYPE=2 (dynamic)
+    w.bits(lit.len() - 257, 5);
+    w.bits(dist.len() - 1, 5);
+    w.bits(15, 4);
+    ORDER.iter().for_each(|&i| w.bits(pre[i] as usize, 3));
+    let pre_codes = canonical(&pre);
+    for &l in lit.iter().chain(dist.iter()) {
+        w.code(pre_codes[l as usize].0, pre_codes[l as usize].1);
+    }
+    let lit_codes = canonical(&lit);
+    let dist_codes = canonical(&dist);
+
+    // Emit subtable literal 'Z', fast literals 'a'..'c', subtable length 258 at subtable distance 32768,
+    // repeated enough times to run in both the fast loop (crossing 128 KiB rewind) and slow tail.
+    for iter in 0..700 {
+        w.code(lit_codes[b'Z' as usize].0, lit_codes[b'Z' as usize].1);
+        raw.push(b'Z');
+        for &c in b"abc" {
+            w.code(lit_codes[c as usize].0, lit_codes[c as usize].1);
+            raw.push(c);
+        }
+        // Match via 15-bit length sym 284 (227 + 31 = 258) and 15-bit dist sym 29 (24577 + 8191 = 32768)
+        let extra_len = (iter % 32) as usize;
+        let mlen = 227 + extra_len;
+        let extra_dst = if iter % 2 == 0 { 8191 } else { 1234 };
+        let mdst = 24_577 + extra_dst;
+        w.code(lit_codes[284].0, lit_codes[284].1);
+        w.bits(extra_len, 5);
+        w.code(dist_codes[29].0, dist_codes[29].1);
+        w.bits(extra_dst, 13);
+        for _ in 0..mlen {
+            let b = raw[raw.len() - mdst];
+            raw.push(b);
+        }
+    }
+    w.code(lit_codes[256].0, lit_codes[256].1); // 15-bit subtable EOB
+
+    let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+    gz.extend(w.out);
+    gz.extend(crc32fast::hash(&raw).to_le_bytes());
+    gz.extend((raw.len() as u32).to_le_bytes());
+
+    let mut decoder = Decoder::new();
+    for chunk in [0, 16_384] {
+        assert!(check("deep_15bit_subtables", &gz, chunk, &mut decoder));
+    }
+
+    // Misleading ISIZE hint (huge bogus ISIZE on invalid trailer must return Invalid, never OOM/abort)
+    let mut bogus_isize = member(b"short", 6);
+    let n = bogus_isize.len();
+    bogus_isize[n - 4..].copy_from_slice(&u32::MAX.to_le_bytes());
+    for chunk in [0, 16_384] {
+        assert!(!check("bogus_max_isize", &bogus_isize, chunk, &mut decoder));
+    }
+}
+
+/// Reusing one `Decoder` across default direct (t=1, chunk=0), explicit chunk (t=1, chunk>0),
+/// parallel (t>1), fresh/stream, and valid/invalid calls must stay exact with zero state bleed.
+#[test]
+fn explicit_chunk_size_and_decoder_reuse_parity() {
+    watchdog();
+    let mut r = Rng(0xa004);
+    let raw_small = text(&mut r, 10_000);
+    let raw_big = payload(&mut r, 350_000);
+    let gz_small = member(&raw_small, 6);
+    let gz_big = member(&raw_big, 6);
+    let mut bad = gz_big.clone();
+    let n = bad.len();
+    bad[n - 6] ^= 0xff; // bad CRC
+
+    let mut decoder = Decoder::new();
+    type Step<'a> = (usize, usize, bool, &'a [u8], Option<&'a [u8]>);
+    let plan: &[Step<'_>] = &[
+        (1, 0, true, &gz_big, Some(&raw_big)),
+        (1, 0, false, &bad, None),
+        (1, 16_384, false, &gz_big, Some(&raw_big)),
+        (4, 0, true, &gz_big, Some(&raw_big)),
+        (1, 0, false, &gz_small, Some(&raw_small)),
+        (1, 0, true, &bad, None),
+        (1, 0, true, &gz_small, Some(&raw_small)),
+        (4, 32_768, false, &gz_big, Some(&raw_big)),
+        (1, 0, false, &gz_big, Some(&raw_big)),
+    ];
+    for (step, &(t, chunk, fresh, gz, expect)) in plan.iter().enumerate() {
+        let got = decode(fresh, gz, t, chunk, &mut decoder);
+        match expect {
+            Some(want) => assert_eq!(
+                got.as_deref(),
+                Ok(want),
+                "step {step}: t={t} chunk={chunk} fresh={fresh}"
+            ),
+            None => assert!(
+                got.as_ref().is_err_and(|e| e != "PANIC"),
+                "step {step}: t={t} chunk={chunk} fresh={fresh}: expected error"
+            ),
+        }
+    }
 }

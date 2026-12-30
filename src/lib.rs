@@ -229,6 +229,13 @@ impl Decoder {
     /// If the input isn't valid gzip, or the system refuses the memory for the output. No partial output is
     /// returned.
     pub fn decode(&mut self, input: &Input) -> Result<Vec<u8>, Error> {
+        if self.thread_count() == 1 && self.chunk.is_none() {
+            return decode::decode_direct_vec(
+                &input.padded,
+                input.len(),
+                self.scratch.direct_mut(),
+            );
+        }
         let mut out = Output(Vec::new());
         // The file ends with the last member's length, modulo 2^32. It is only a hint, so it isn't trusted
         // past what DEFLATE can expand to, and a refusal is left to the writes.
@@ -257,6 +264,19 @@ impl Decoder {
             writer,
             failed: None,
         };
+        if threads == 1 && self.chunk.is_none() {
+            let result = decode::decode_direct_to(
+                &input.padded,
+                input.len(),
+                &mut sink,
+                self.scratch.direct_mut(),
+            );
+            return match (result, sink.failed) {
+                (Ok(out_bytes), _) => Ok(out_bytes),
+                (Err(_), Some(e)) => Err(Error::Io(e)),
+                (Err(e), None) => Err(Error::Invalid(e)),
+            };
+        }
         let mut run = |chunk, one_member| {
             decode::decode_stream(
                 &input.padded,
