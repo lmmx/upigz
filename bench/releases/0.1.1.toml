@@ -1,0 +1,24 @@
+# What qualifies this version for release, checked by `bench/release.py verify`. [source] is
+# `git rev-parse <commit>:<path>`: a later change to any of them needs this record looked at again.
+decision = "docs/journal/2026-12-30-v0.1.1-release.md"
+qualified = true
+version = "0.1.1"
+
+[source]
+"Cargo.lock" = "9002c1117d3820a41e51cfdcf04cf518ae05601b"
+"Cargo.toml" = "feb82e9c0d9115869685dbef1048f1abfc7fc3f9"
+src = "e190cd3427fcffeb0c4aadf72b1a85ca9795c559"
+
+# Released by Louis's exception for the one failing cell: the verdict stands (the decision says so)
+[[evidence]]
+bundle = "i9-qual-0-1-1/20261230T162918Z.tar.gz"
+commit = "fd0cd0f2632a16aeed6a28d04948a88bcfcd5324"
+sha256 = "30a3b9830293729b350ca8a906bf576a6dec871ae2aff442d91acfd7841b0a44"
+verdict = "VALID: FAIL (primary_no_loss): wd-256 fresh at 20 threads, 1.0061 [1.0007, 1.0115]; accepted by Louis for 0.1.1 only"
+
+# V2, which isn't released: its targeted wakeups are not in the crate
+[[evidence]]
+bundle = "i9-qual-0-1-1-v2/20261230T170849Z.tar.gz"
+commit = "b94c1fb8226a76136ddd75323bf2101c38664d50"
+sha256 = "0e82472afc84b1a83c8043f1dc113a112da63f5541d08a36bf039ac26c5fa038"
+verdict = "VALID: FAIL (primary_no_loss, secondary_bounded): V2 is rejected"

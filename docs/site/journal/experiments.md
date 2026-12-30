@@ -92,6 +92,21 @@ in the run manifest. The Git build also checks the evidence commit.
   exceeding the 5% limit. The [release decision](../benchmarks/history.md#research-behind-010)
   later adopted the streaming route. This run measured a research build.
 
+### 0.1.1's candidates
+
+Two candidates for 0.1.1 were each measured once against the published 0.1.0, on `wd-256` and Silesia.
+Both runs were valid, and both **failed** the registered rule. Those verdicts stand.
+
+- [**#56 · V1**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.1/result.md)
+  ([bundle](https://github.com/lmmx/upigz/blob/fd0cd0f2632a16aeed6a28d04948a88bcfcd5324/i9-qual-0-1-1/20261230T162918Z.tar.gz))
+  was **VALID: FAIL (primary_no_loss)**. One thread was 1.13 to 1.63 times as fast. One cell of 24 failed: fresh
+  output on `wd-256` at 20 threads took 0.61% longer (time ratio 1.0061, 95% interval 1.0007–1.0115).
+  Louis accepted that one loss, and V1 is [released as 0.1.1](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-v0.1.1-release.md).
+- [**#56 · V2**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.1-v2/result.md)
+  ([bundle](https://github.com/lmmx/upigz/blob/b94c1fb8226a76136ddd75323bf2101c38664d50/i9-qual-0-1-1-v2/20261230T170849Z.tar.gz))
+  added targeted thread wakeups and was **VALID: FAIL (primary_no_loss, secondary_bounded)**. At 10 threads, fresh
+  output took 7.5% longer on `wd-256` and 8.5% longer on Silesia. It is rejected.
+
 ### Later invalid attempts
 
 The following attempts produced no figures to plot. Some stopped early. Others finished
