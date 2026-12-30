@@ -98,6 +98,10 @@ struct State<'a> {
     fatal: Option<Err>,
     kept: usize,
     recoveries: usize,
+    /// Workers currently waiting on `work_cv`
+    sleeping: usize,
+    /// Writer thread currently waiting on `write_cv`
+    writer_waiting: bool,
 }
 
 enum Work {
@@ -185,12 +189,28 @@ impl State<'_> {
             && self.slots.len() == cap
             && self.outs.len() == cap
     }
+
+    /// Number of currently runnable replay and pass-1 jobs available to sleeping workers.
+    fn runnable_workers(&self, n: usize, cap: usize) -> usize {
+        let replays = self.replays.front().map_or(0, |r| {
+            let limit = self.written.saturating_add(cap as u64);
+            (limit.saturating_sub(r.seq) as usize)
+                .min(self.replays.len())
+                .min(self.outs.len())
+        });
+        let starts = if !self.dispatched && self.next < n {
+            (n - self.next).min(self.slots.len())
+        } else {
+            0
+        };
+        replays + starts
+    }
 }
 
 /// Ends the decode if its thread unwinds, so that no other thread waits for it for ever. A thread that
 /// ends well disarms its own. (`thread::panicking` wouldn't do: it is also true of a decode called while
 /// its thread unwinds.)
-struct Alarm<'a, 'b>(&'a Mutex<State<'b>>, &'a Condvar);
+struct Alarm<'a, 'b>(&'a Mutex<State<'b>>, &'a Condvar, &'a Condvar);
 
 impl Alarm<'_, '_> {
     fn disarm(self) {
@@ -202,6 +222,7 @@ impl Drop for Alarm<'_, '_> {
     fn drop(&mut self) {
         self.0.lock().unwrap_or_else(|e| e.into_inner()).fatal = Some("a thread panicked");
         self.1.notify_all();
+        self.2.notify_one();
     }
 }
 
@@ -303,8 +324,11 @@ fn pipeline(
         fatal: None,
         kept: 0,
         recoveries: 0,
+        sleeping: 0,
+        writer_waiting: false,
     });
-    let cv = Condvar::new();
+    let work_cv = Condvar::new();
+    let write_cv = Condvar::new();
     // What a worker does next. Replay comes before pass 1, so that the tokens' memory is reused soon
     let take = || {
         let mut st = shared.lock().unwrap();
@@ -315,11 +339,20 @@ fn pipeline(
                 None
             };
             if st.fatal.is_some() {
-                cv.notify_all();
+                let wake_writer = st.writer_waiting;
+                drop(st);
+                work_cv.notify_all();
+                if wake_writer {
+                    write_cv.notify_one();
+                }
                 return Work::Done;
             }
             if let Some((slot, stop)) = further {
-                cv.notify_all();
+                let wake = st.runnable_workers(n, cap).min(st.sleeping);
+                drop(st);
+                for _ in 0..wake {
+                    work_cv.notify_one();
+                }
                 return Work::GoOn(slot, stop);
             }
             if st
@@ -328,7 +361,13 @@ fn pipeline(
                 .is_some_and(|r| r.seq < st.written + cap as u64)
             {
                 if let Some(out) = st.outs.pop() {
-                    return Work::Replay(st.replays.pop_front().unwrap(), out);
+                    let replay = st.replays.pop_front().unwrap();
+                    let wake = st.runnable_workers(n, cap).min(st.sleeping);
+                    drop(st);
+                    for _ in 0..wake {
+                        work_cv.notify_one();
+                    }
+                    return Work::Replay(replay, out);
                 }
             }
             if !st.dispatched && st.next < n {
@@ -340,17 +379,30 @@ fn pipeline(
                         start: s[k],
                         done: None,
                     });
+                    let wake = st.runnable_workers(n, cap).min(st.sleeping);
+                    drop(st);
+                    for _ in 0..wake {
+                        work_cv.notify_one();
+                    }
                     return Work::Start(s[k], s[k + 1], slot);
                 }
             }
             if st.finished(cap) {
+                let wake_writer = st.writer_waiting;
+                drop(st);
+                work_cv.notify_all();
+                if wake_writer {
+                    write_cv.notify_one();
+                }
                 return Work::Done;
             }
-            st = cv.wait(st).unwrap();
+            st.sleeping += 1;
+            st = work_cv.wait(st).unwrap();
+            st.sleeping -= 1;
         }
     };
     let worker = || {
-        let alarm = Alarm(&shared, &cv);
+        let alarm = Alarm(&shared, &work_cv, &write_cv);
         loop {
             match take() {
                 Work::Done => {
@@ -384,11 +436,20 @@ fn pipeline(
                     let mut st = shared.lock().unwrap();
                     st.slots.push(r.slot);
                     st.windows.push(r.window);
-                    match crc {
+                    let wake_writer = match crc {
                         Ok(crc) => {
-                            st.ready.insert(r.seq, Ready { out, len, crc });
+                            let seq = r.seq;
+                            st.ready.insert(seq, Ready { out, len, crc });
+                            st.writer_waiting && seq == st.written
                         }
-                        Err(e) => st.fatal = Some(e),
+                        Err(e) => {
+                            st.fatal = Some(e);
+                            st.writer_waiting
+                        }
+                    };
+                    drop(st);
+                    if wake_writer {
+                        write_cv.notify_one();
                     }
                 }
                 Work::Start(start, stop, mut slot) => {
@@ -412,11 +473,10 @@ fn pipeline(
                     }
                 }
             }
-            cv.notify_all();
         }
     };
     std::thread::scope(|sc| {
-        let alarm = Alarm(&shared, &cv);
+        let alarm = Alarm(&shared, &work_cv, &write_cv);
         // The system may refuse a thread. The ones that started are enough, if there is one.
         let started = (0..threads.min(cap))
             .take_while(|_| std::thread::Builder::new().spawn_scoped(sc, worker).is_ok())
@@ -430,13 +490,17 @@ fn pipeline(
             let job = loop {
                 if st.fatal.is_some() || st.finished(cap) {
                     alarm.disarm();
+                    drop(st);
+                    work_cv.notify_all();
                     return;
                 }
                 let seq = st.written;
                 if let Some(job) = st.ready.remove(&seq) {
                     break job;
                 }
-                st = cv.wait(st).unwrap();
+                st.writer_waiting = true;
+                st = write_cv.wait(st).unwrap();
+                st.writer_waiting = false;
             };
             drop(st);
             let wrote = sink.write_all(&job.out[..job.len]);
@@ -446,12 +510,27 @@ fn pipeline(
             let mut st = shared.lock().unwrap();
             if wrote.is_err() {
                 st.fatal = Some("sink write failed");
+                drop(st);
+                work_cv.notify_all();
             } else {
                 st.carry.checksum(job.crc, job.len);
                 st.written += 1;
                 st.outs.push(job.out);
+                let done = st.finished(cap);
+                let wake = if done {
+                    0
+                } else {
+                    st.runnable_workers(n, cap).min(st.sleeping)
+                };
+                drop(st);
+                if done {
+                    work_cv.notify_all();
+                } else {
+                    for _ in 0..wake {
+                        work_cv.notify_one();
+                    }
+                }
             }
-            cv.notify_all();
         }
     });
     let st = shared.into_inner().unwrap();
@@ -532,6 +611,123 @@ mod tests {
                 "{threads} threads, after the fault"
             );
         }
+        drop(done);
+    }
+
+    #[test]
+    fn targeted_condvar_wakeups_under_backpressure_and_errors() {
+        let (done, waiting) = std::sync::mpsc::channel::<()>();
+        std::thread::spawn(move || {
+            if waiting.recv_timeout(Duration::from_secs(60)) == Err(RecvTimeoutError::Timeout) {
+                eprintln!("HANG: pipeline stalled under targeted condvar wakeups");
+                std::process::abort();
+            }
+        });
+        let mut x = 7u32;
+        let raw: Vec<u8> = (0..800_000)
+            .map(|_| {
+                x = x.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                b'a' + (x >> 28) as u8
+            })
+            .collect();
+        let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+        gz.extend(miniz_oxide::deflate::compress_to_vec(&raw, 6));
+        gz.extend(crc32fast::hash(&raw).to_le_bytes());
+        gz.extend((raw.len() as u32).to_le_bytes());
+        let padded = super::super::pad(&gz);
+        let mut scratch = Scratch::default();
+
+        struct SlowWriter {
+            buf: Vec<u8>,
+            writes: usize,
+            fail_at: Option<usize>,
+        }
+        impl Write for SlowWriter {
+            fn write(&mut self, data: &[u8]) -> std::io::Result<usize> {
+                self.writes += 1;
+                if self.fail_at == Some(self.writes) {
+                    return Err(std::io::Error::other("injected sink failure"));
+                }
+                std::thread::yield_now();
+                self.buf.extend_from_slice(data);
+                Ok(data.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+
+        // Backpressure across thread counts including 20T with small cap
+        for (threads, cap) in [(2, 4), (4, 6), (10, 4), (20, 6), (20, 22)] {
+            let mut sink = SlowWriter {
+                buf: Vec::new(),
+                writes: 0,
+                fail_at: None,
+            };
+            decode_stream(
+                &padded,
+                gz.len(),
+                threads,
+                16_384,
+                cap,
+                &mut sink,
+                &mut scratch,
+                false,
+            )
+            .expect("slow writer decode must succeed");
+            assert_eq!(sink.buf, raw, "threads={threads} cap={cap}");
+        }
+
+        // Writer failure mid-backpressure must wake all workers cleanly and leave Scratch reusable
+        let mut failing = SlowWriter {
+            buf: Vec::new(),
+            writes: 0,
+            fail_at: Some(3),
+        };
+        assert!(decode_stream(
+            &padded,
+            gz.len(),
+            20,
+            16_384,
+            6,
+            &mut failing,
+            &mut scratch,
+            false,
+        )
+        .is_err());
+
+        // Mid-stream corruption under 20T must wake writer and workers cleanly
+        let mut bad = gz.clone();
+        let mid = bad.len() / 2;
+        bad[mid] ^= 0xff;
+        let bad_padded = super::super::pad(&bad);
+        let mut sink = Vec::new();
+        assert!(decode_stream(
+            &bad_padded,
+            bad.len(),
+            20,
+            16_384,
+            6,
+            &mut sink,
+            &mut scratch,
+            false,
+        )
+        .is_err());
+
+        // Scratch remains healthy for subsequent valid decode
+        let mut recovered = Vec::new();
+        decode_stream(
+            &padded,
+            gz.len(),
+            20,
+            16_384,
+            22,
+            &mut recovered,
+            &mut scratch,
+            false,
+        )
+        .expect("recovered decode after errors");
+        assert_eq!(recovered, raw);
         drop(done);
     }
 }
