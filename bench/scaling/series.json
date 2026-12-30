@@ -34,6 +34,13 @@
         "bundle": "i9-release-0-1-1-v2/20261230T182824Z.tar.gz",
         "sha256": "d65dd7abd1abae6c2d3c30d5ba453e710858230ce65c293a5be04d63d15acdaf"
       }
+    },
+    {
+      "version": "0.1.2",
+      "date": "2026-12-30",
+      "source": "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a",
+      "crate_sha256": "bbb89093f2d754b8bfb4c93c6edb026eb547b109fd279595808b1b0db0e8c724",
+      "receipt": null
     }
   ]
 }
