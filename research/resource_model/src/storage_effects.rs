@@ -527,10 +527,72 @@ pub fn check_direct_u8_linear_rewind_and_fault1() -> CheckOutcome {
     }
 }
 
+/// Witness 4: Cross-member write coalescing in `decode_direct_to` (Candidate B):
+/// Member 1 ends near `safe_limit - 50` without flushing; Member 2 starts at `member_base = o`,
+/// emits 60 bytes triggering a mid-member rewind when `member_out = 60 < WINDOW`.
+/// Verifies:
+///   (a) At Member 2 start (`o = safe_limit - 50`, `member_base = o`), `dist = 1` is rejected;
+///   (b) After emitting 60 bytes and rewinding (`copy_within(o - WINDOW..o, 0)`, `o = WINDOW`,
+///       `member_base = WINDOW - 60`), `dist = 60` reads Member 2's first byte and `dist = 61`
+///       is rejected (never reading Member 1's bytes residing in `buf[0..WINDOW - 60]`);
+///   (c) An empty stored block leaves `o`, `member_base`, and live history unchanged.
+pub fn check_direct_coalesce_across_members_fault1() -> CheckOutcome {
+    const STRIPE: usize = 128 * 1024;
+    let safe_limit = WINDOW + STRIPE;
+    let mut buf: Vec<Cell> = (0..safe_limit + LIN_OUT_MARGIN)
+        .map(|i| Cell::Stale(i as u32))
+        .collect();
+    // Member 1 writes STRIPE - 50 bytes without triggering a flush
+    let m1_len = STRIPE - 50;
+    let mut o = WINDOW;
+    for k in 0..m1_len {
+        buf[o + k] = Cell::Written {
+            pos: k,
+            val: 0x100 + (k & 0xff) as u16,
+        };
+    }
+    o += m1_len;
+    // Member 2 starts at current `o` (no flush yet!)
+    let mut member_base = o;
+    let mut member_out = 0usize;
+    let reject_at_start = 1 > (o - member_base);
+
+    // Emit 60 bytes in Member 2 (crosses `safe_limit` by 10 bytes)
+    for k in 0..60 {
+        buf[o + k] = Cell::Written {
+            pos: k,
+            val: 0x200 + k as u16,
+        };
+    }
+    o += 60;
+    member_out += 60;
+    let crossed = o >= safe_limit;
+
+    // Mid-member flush + rewind while `member_out = 60 < WINDOW`
+    buf.copy_within(o - WINDOW..o, 0);
+    o = WINDOW;
+    member_base = WINDOW - member_out.min(WINDOW);
+
+    // Distance 60 must hit Member 2 byte 0 (`0x200`); distance 61 must be rejected!
+    let d60_ok = 60 <= (o - member_base) && buf[o - 60] == Cell::Written { pos: 0, val: 0x200 };
+    let d61_rejected = 61 > (o - member_base);
+    let m1_tail_present =
+        matches!(buf[o - 61], Cell::Written { val, .. } if val >= 0x100 && val < 0x200);
+
+    CheckOutcome {
+        name: "witness_direct_coalesce_across_members_fault1",
+        passed: reject_at_start && crossed && d60_ok && d61_rejected && m1_tail_present,
+        detail: format!(
+            "reject_at_start={reject_at_start} crossed={crossed} d60_ok={d60_ok} d61_rejected={d61_rejected} m1_tail_present={m1_tail_present}"
+        ),
+    }
+}
+
 pub fn run_all_static_witnesses() -> Vec<CheckOutcome> {
     vec![
         check_unsafe_modulo_ring_splat(),
         check_capacity_bound_w_plus_18_vs_19(),
         check_direct_u8_linear_rewind_and_fault1(),
+        check_direct_coalesce_across_members_fault1(),
     ]
 }

@@ -107,6 +107,15 @@ Both runs were valid, and both **failed** the registered rule. Those verdicts st
   added targeted thread wakeups and was **VALID: FAIL (primary_no_loss, secondary_bounded)**. At 10 threads, fresh
   output took 7.5% longer on `wd-256` and 8.5% longer on Silesia. It is rejected.
 
+### 0.1.2's candidate
+
+- [**#66 · Joined writes**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.2/result.md)
+  ([bundle](https://github.com/lmmx/upigz/blob/c587e97dec7fb4949d712da236363337513edc4d/i9-qual-0-1-2/20261230T195801Z.tar.gz))
+  was **VALID: FAIL (sync_1t_gain)** against the published 0.1.1. On a file flushed after every line, one thread was 1.40
+  times as fast streaming and 1.55 times into a pipe, where the rule asked for 2. Every other condition
+  passed, and `wd-256` and Silesia moved by 1% at most. The verdict stands. Louis accepted the smaller gain, and it is
+  [released as 0.1.2](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-v0.1.2-release.md).
+
 ### Later invalid attempts
 
 The following attempts produced no figures to plot. Some stopped early. Others finished

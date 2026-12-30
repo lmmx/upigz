@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 
+mod direct_model;
 mod model;
 mod schedule;
 mod storage_effects;
@@ -202,6 +203,88 @@ fn cmd_run_010(gz_path: &Path, threads: usize, contract: &str) {
     writeln!(stderr, "{n} {ns}").ok();
 }
 
+fn cmd_analyze_direct(cache_dir: &Path, json_out: Option<&Path>) {
+    println!("=== Static Storage-Effect Witnesses ===");
+    for w in storage_effects::run_all_static_witnesses() {
+        println!(
+            "  [{}] {}: {}",
+            if w.passed { "PASS" } else { "FAIL" },
+            w.name,
+            w.detail
+        );
+        assert!(w.passed, "static witness failed: {}", w.name);
+    }
+
+    println!("\n=== Damaged-Input Prefix Leak Witnesses ===");
+    for (wname, pol, leaked, err) in direct_model::run_damaged_leak_witnesses() {
+        println!("  {wname:30} | {pol:32} | leaked={leaked:6} B | err={err}");
+    }
+
+    println!("\n=== Executable 0.1.1 Direct-Streaming Resource Model ===");
+    let workloads = direct_model::ensure_direct_workloads(cache_dir);
+    let mut rows = Vec::new();
+    for (name, path) in &workloads {
+        let gz = fs::read(path).expect("read direct workload gz");
+        let inp = Input::from(gz.clone());
+        let ref_out = Decoder::new()
+            .threads(1)
+            .decode(&inp)
+            .expect("published 0.1.1 decode");
+        let ref_crc = crc32fast::hash(&ref_out);
+        let ref_len = ref_out.len();
+        drop(ref_out);
+
+        for &pol in direct_model::DirectPolicy::all() {
+            let (rep, out) = direct_model::run_direct_model(name, &gz, pol, true)
+                .expect("direct resource model decode");
+            assert_eq!(out.len(), ref_len, "len mismatch on {name} {}", pol.name());
+            assert_eq!(
+                crc32fast::hash(&out),
+                ref_crc,
+                "crc mismatch on {name} {}",
+                pol.name()
+            );
+            println!(
+                "{:24} | {:31} | writes={:7} med={:7}B <4k={:7} | first={:7}B maxBuf={:7}B | rew={:7} ({:7.1}M) | crcCalls={:7} (<64={:6})",
+                rep.workload,
+                rep.policy,
+                rep.sink_writes,
+                rep.sink_bytes_median,
+                rep.small_writes_lt_4k,
+                rep.first_write_bytes,
+                rep.max_buffered_bytes,
+                rep.rewind_calls,
+                rep.rewind_bytes_rw as f64 / 1e6,
+                rep.crc_update_calls,
+                rep.crc_small_calls_lt_64,
+            );
+            rows.push(rep.to_json());
+        }
+        // Comparator: published 0.1.1 explicit-chunk 1 MiB streaming path (`--chunk-kib 1024`)
+        let cmp =
+            direct_model::measure_decoder_sink_calls(name, "p5_stream_1m_chunk", &gz, 1, 1 << 20);
+        assert_eq!(cmp.decoded_bytes as usize, ref_len);
+        println!(
+            "{:24} | {:31} | writes={:7} med={:7}B <4k={:7} | first={:7}B maxBuf={:7}B | (explicit 1 MiB chunk comparator)",
+            cmp.workload,
+            cmp.policy,
+            cmp.sink_writes,
+            cmp.sink_bytes_median,
+            cmp.small_writes_lt_4k,
+            cmp.first_write_bytes,
+            cmp.max_buffered_bytes,
+        );
+        rows.push(cmp.to_json());
+    }
+    if let Some(p) = json_out {
+        if let Some(parent) = p.parent() {
+            fs::create_dir_all(parent).ok();
+        }
+        fs::write(p, format!("[\n{}\n]\n", rows.join(",\n"))).expect("write direct model json");
+        println!("\nWrote JSON direct resource receipt to {}", p.display());
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
@@ -213,6 +296,14 @@ fn main() {
             let json_out = args.get(3).map(PathBuf::from);
             cmd_analyze(&cache_dir, json_out.as_deref());
         }
+        Some("analyze-direct") => {
+            let cache_dir = args
+                .get(2)
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("target/workloads-direct"));
+            let json_out = args.get(3).map(PathBuf::from);
+            cmd_analyze_direct(&cache_dir, json_out.as_deref());
+        }
         Some("run-010") => {
             let gz_path = PathBuf::from(args.get(2).expect("gz path"));
             let threads: usize = args.get(3).expect("threads").parse().expect("usize");
@@ -222,6 +313,7 @@ fn main() {
         _ => {
             eprintln!("Usage:");
             eprintln!("  upigz-resource-model analyze [CACHE_DIR] [JSON_OUT]");
+            eprintln!("  upigz-resource-model analyze-direct [CACHE_DIR] [JSON_OUT]");
             eprintln!("  upigz-resource-model run-010 GZ_PATH THREADS stream|fresh");
             std::process::exit(2);
         }

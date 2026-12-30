@@ -3,6 +3,37 @@
 What changed for users of upigz: speed and memory, the API and the command, fixes, and where it
 runs. The work behind each version is in the repository's journals (`docs/journal/`).
 
+## [0.1.2] - 2026-12-30
+
+Fixes 0.1.1's slow one-thread writing of files that were flushed often. The API, the command's options and the
+decoded bytes of a sound file are unchanged. What a damaged file gives before its error has changed.
+
+All of this applies to `Decoder::decode_to` and the command on one thread, when no chunk size is set. Many threads and
+`Decoder::decode` work as before.
+
+### Speed
+
+- **Output is written in pieces of about 128 KiB,** however often the compressor was flushed and however small the
+  file's stored blocks or members are. 0.1.1 wrote at least once for each flush, stored block and member. The `BufWriter` that 0.1.1's notes suggested is no longer
+  needed.
+- **A file flushed after every line** decodes 1.40 times as fast as in 0.1.1 to a stream that discards it, and 1.55 times
+  by the command into a pipe. That is 500,000 lines of 42 bytes on an i9-10900K, built for `x86-64-v3`: 161 writes
+  instead of 500,000.
+- **Ordinary files** are as fast as before: Wikidata JSON and the Silesia corpus moved by 1% at most, at 1, 4, 10 and 20 threads.
+- **Files made of 64 KiB blocks or members,** as BGZF's are, can be slower into a pipe than in 0.1.1, because two of them
+  now share one write that a pipe takes in two parts. On a 4-CPU cloud machine two such files took 13 and 29% longer. This
+  hasn't been timed on the i9.
+
+Memory is unchanged.
+
+### Damaged files
+
+- **The last 128 KiB or so before an error is no longer written.** A damaged file that decodes to less than that gives no
+  output at all, and that includes sound members before the damaged one, or a sound file with other data after it. The error
+  is the same. If the fault is a bad checksum, or other data after a sound file, more than one thread or a chunk size
+  (`--chunk-kib 1024`) still writes the whole output. For a file that is cut short or damaged in the middle, those can write
+  less than one thread does: only 0.1.1 on one thread gives exactly what it gave.
+
 ## [0.1.1] - 2026-12-30
 
 Faster on one thread, faster streaming on many, and less memory on one. The decoded bytes, the API and the

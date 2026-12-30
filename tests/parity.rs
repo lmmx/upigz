@@ -1333,3 +1333,137 @@ fn explicit_chunk_size_and_decoder_reuse_parity() {
         }
     }
 }
+
+/// Direct single-worker write coalescing under short writes, EINTR retries, failing writers
+/// (mid-stream and final EOF flush), tiny inputs, sync-flushed streams, and concatenated members.
+#[test]
+fn direct_coalescing_short_writes_and_writer_errors() {
+    use std::io::{self, ErrorKind, Write};
+    watchdog();
+
+    // Build a multi-member + sync-flushed payload crossing multiple 128 KiB stripes (~300 KiB)
+    let mut r = Rng(0xb005);
+    let mut raw = Vec::new();
+    let mut gz = Vec::new();
+    // 1. Tiny member (0 B), 1 B member, 100 B member
+    for tiny in [&b""[..], &b"x"[..], &[b't'; 100][..]] {
+        raw.extend_from_slice(tiny);
+        gz.extend_from_slice(&member(tiny, 6));
+    }
+    // 2. Sync-flushed multi-block member (empty stored blocks between blocks)
+    let mut w = BitWriter::default();
+    let mut sync_raw = Vec::new();
+    for _ in 0..400 {
+        let seg = r.bytes(100);
+        w.stored(&seg);
+        w.stored(b"");
+        sync_raw.extend_from_slice(&seg);
+    }
+    let tail_text = text(&mut r, 260_000);
+    sync_raw.extend_from_slice(&tail_text);
+    let mut sync_gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+    sync_gz.extend_from_slice(&w.out);
+    sync_gz.extend_from_slice(&compress_to_vec(&tail_text, 6));
+    sync_gz.extend_from_slice(&crc32fast::hash(&sync_raw).to_le_bytes());
+    sync_gz.extend_from_slice(&(sync_raw.len() as u32).to_le_bytes());
+    raw.extend_from_slice(&sync_raw);
+    gz.extend_from_slice(&sync_gz);
+
+    let mut decoder = Decoder::new();
+    // Parity across default direct (t=1, chunk=0), explicit chunk (t=1), and parallel (t=4)
+    for chunk in [0, 16_384] {
+        assert!(check("coalesced_mixed_members", &gz, chunk, &mut decoder));
+    }
+
+    // Short writer accepting at most `max_step` bytes per call with periodic Interrupted errors
+    struct ShortWriter {
+        out: Vec<u8>,
+        max_step: usize,
+        calls: usize,
+    }
+    impl Write for ShortWriter {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            self.calls += 1;
+            if self.calls % 5 == 0 {
+                return Err(io::Error::from(ErrorKind::Interrupted));
+            }
+            let take = buf.len().min(self.max_step);
+            self.out.extend_from_slice(&buf[..take]);
+            Ok(take)
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    let input = Input::from(gz.clone());
+    let mut dec = Decoder::new().threads(1);
+    for max_step in [1usize, 7, 13, 4096] {
+        let mut sw = ShortWriter {
+            out: Vec::new(),
+            max_step,
+            calls: 0,
+        };
+        let n = dec.decode_to(&input, &mut sw).expect("short write decode");
+        assert_eq!(n as usize, raw.len());
+        assert_eq!(sw.out, raw, "short writer step={max_step}");
+    }
+
+    // Failing writer on write #1 (mid-stream stripe), write #2, and final EOF flush
+    struct FailAtWriter {
+        writes: usize,
+        fail_at: usize,
+        kind: ErrorKind,
+    }
+    impl Write for FailAtWriter {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            self.writes += 1;
+            if self.writes == self.fail_at {
+                return Err(io::Error::new(self.kind, "injected writer failure"));
+            }
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    // First count exact number of sink writes for `gz`
+    struct CountOnly(usize);
+    impl Write for CountOnly {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            self.0 += 1;
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let mut counter = CountOnly(0);
+    dec.decode_to(&input, &mut counter).unwrap();
+    assert!(
+        counter.0 >= 3,
+        "expected >=3 coalesced writes, got {}",
+        counter.0
+    );
+
+    for (fail_at, kind) in [
+        (1, ErrorKind::BrokenPipe),
+        (2, ErrorKind::PermissionDenied),
+        (counter.0, ErrorKind::WriteZero),
+    ] {
+        let mut fw = FailAtWriter {
+            writes: 0,
+            fail_at,
+            kind,
+        };
+        match dec.decode_to(&input, &mut fw) {
+            Err(upigz::Error::Io(e)) => assert_eq!(e.kind(), kind, "fail_at={fail_at}"),
+            other => panic!("fail_at={fail_at}: expected Error::Io({kind:?}), got {other:?}"),
+        }
+        // Decoder must recover cleanly for the next call after every writer failure
+        let mut recovered = Vec::new();
+        dec.decode_to(&input, &mut recovered).unwrap();
+        assert_eq!(recovered, raw, "recovery after fail_at={fail_at}");
+    }
+}

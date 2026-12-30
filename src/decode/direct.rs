@@ -605,6 +605,11 @@ impl DirectScratch {
 }
 
 /// Direct single-worker bounded-streaming decoder (`Decoder::decode_to` with `threads == 1`).
+///
+/// Coalesces output inside the single reusable L2-resident buffer (`WINDOW + DIRECT_STRIPE +
+/// LIN_OUT_MARGIN`) across empty stored blocks (sync flushes), non-empty stored blocks, and
+/// valid concatenated members, flushing to `sink` when a full stripe (`DIRECT_STRIPE = 128 KiB`)
+/// is ready or once at EOF after every member's CRC-32 and ISIZE trailer has been verified.
 pub fn decode_direct_to(
     padded: &[u8],
     len: usize,
@@ -624,6 +629,12 @@ pub fn decode_direct_to(
     let mut pos = 0usize;
     let mut total_out = 0u64;
     let safe_limit = WINDOW + DIRECT_STRIPE;
+    // Cursors inside `st.buf`: `WINDOW <= hashed_o <= o`.
+    // - `st.buf[WINDOW..o]` holds decoded bytes not yet written to `sink` (may start with
+    //   already-verified earlier members followed by the current member).
+    // - `st.buf[hashed_o..o]` holds current-member bytes not yet fed to `crc`.
+    let mut o = WINDOW;
+    let mut hashed_o = WINDOW;
 
     while pos < len {
         let body_start = parse_header(raw, pos)?;
@@ -633,41 +644,39 @@ pub fn decode_direct_to(
         let mut b = Bits::at(padded, len, body_start)?;
         let mut crc = crc32fast::Hasher::new();
         let mut member_out = 0u64;
-        // Start each member at `o = WINDOW` with `member_base = WINDOW` so `o - member_base == 0`
-        // prevents any match from reading prior-member bytes in `buf[0..WINDOW]`.
-        let mut o = WINDOW;
-        let mut member_base = WINDOW;
+        // Start each member with `member_base = o` so `o - member_base == 0` prevents any
+        // match from reading prior-member bytes in `st.buf[..o]`.
+        let mut member_base = o;
 
         loop {
             let last = b.take(1)? == 1;
             let t = b.take(2)?;
             if t == 0 {
                 let src = st.read_stored(&mut b)?;
-                // Flush pending buffered bytes before writing stored payload directly
-                if o > WINDOW {
-                    let slice = &st.buf[WINDOW..o];
-                    crc.update(slice);
-                    sink.write_all(slice).map_err(|_| "sink write failed")?;
-                    if src.len() < WINDOW {
-                        st.buf.copy_within(o - WINDOW..o, 0);
+                // Empty stored blocks (e.g. Z_SYNC_FLUSH) emit no bytes and preserve both
+                // buffered output and member-local history without flushing or rewinding.
+                let mut rem = src;
+                while !rem.is_empty() {
+                    if o >= safe_limit {
+                        if o > hashed_o {
+                            crc.update(&st.buf[hashed_o..o]);
+                        }
+                        sink.write_all(&st.buf[WINDOW..o])
+                            .map_err(|_| "sink write failed")?;
+                        let h = member_out.min(WINDOW as u64) as usize;
+                        if h > 0 {
+                            st.buf.copy_within(o - h..o, WINDOW - h);
+                        }
+                        o = WINDOW;
+                        hashed_o = WINDOW;
+                        member_base = WINDOW - h;
                     }
-                    o = WINDOW;
+                    let take = rem.len().min(safe_limit - o);
+                    st.buf[o..o + take].copy_from_slice(&rem[..take]);
+                    o += take;
+                    member_out += take as u64;
+                    rem = &rem[take..];
                 }
-                if !src.is_empty() {
-                    crc.update(src);
-                    sink.write_all(src).map_err(|_| "sink write failed")?;
-                    if src.len() >= WINDOW {
-                        st.buf[..WINDOW].copy_from_slice(&src[src.len() - WINDOW..]);
-                    } else {
-                        // Slide existing tail in `buf[0..WINDOW]` and append `src`
-                        let keep = WINDOW - src.len();
-                        st.buf.copy_within(src.len()..WINDOW, 0);
-                        st.buf[keep..WINDOW].copy_from_slice(src);
-                    }
-                    member_out += src.len() as u64;
-                }
-                // `o == WINDOW` here; valid history of the current member is `buf[WINDOW - h..WINDOW]`.
-                member_base = WINDOW - member_out.min(WINDOW as u64) as usize;
             } else {
                 st.tables_opt(&mut b, t)?;
                 loop {
@@ -685,13 +694,18 @@ pub fn decode_direct_to(
                     match stop {
                         BodyStop::EndOfBlock => break,
                         BodyStop::NeedRoom => {
-                            let slice = &st.buf[WINDOW..o];
-                            crc.update(slice);
-                            sink.write_all(slice).map_err(|_| "sink write failed")?;
-                            st.buf.copy_within(o - WINDOW..o, 0);
+                            if o > hashed_o {
+                                crc.update(&st.buf[hashed_o..o]);
+                            }
+                            sink.write_all(&st.buf[WINDOW..o])
+                                .map_err(|_| "sink write failed")?;
+                            let h = member_out.min(WINDOW as u64) as usize;
+                            if h > 0 {
+                                st.buf.copy_within(o - h..o, WINDOW - h);
+                            }
                             o = WINDOW;
-                            // `o >= safe_limit = WINDOW + DIRECT_STRIPE` guarantees `member_out >= WINDOW`
-                            member_base = 0;
+                            hashed_o = WINDOW;
+                            member_base = WINDOW - h;
                         }
                     }
                 }
@@ -702,10 +716,8 @@ pub fn decode_direct_to(
             }
         }
 
-        if o > WINDOW {
-            let slice = &st.buf[WINDOW..o];
-            crc.update(slice);
-            sink.write_all(slice).map_err(|_| "sink write failed")?;
+        if o > hashed_o {
+            crc.update(&st.buf[hashed_o..o]);
         }
         let end = (b.bitpos() / 8) as usize;
         if end > len {
@@ -713,6 +725,17 @@ pub fn decode_direct_to(
         }
         pos = verify_trailer(raw, end, crc.finalize(), member_out as u32)?;
         total_out += member_out;
+        if o >= safe_limit {
+            sink.write_all(&st.buf[WINDOW..o])
+                .map_err(|_| "sink write failed")?;
+            o = WINDOW;
+        }
+        hashed_o = o;
+    }
+
+    if o > WINDOW {
+        sink.write_all(&st.buf[WINDOW..o])
+            .map_err(|_| "sink write failed")?;
     }
 
     Ok(total_out)

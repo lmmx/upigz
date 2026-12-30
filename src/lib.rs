@@ -250,8 +250,9 @@ impl Decoder {
 
     /// Decode every member of `input` to `writer`, in order, and return how many bytes that was.
     ///
-    /// `writer` is called on this thread. Each call gets a large piece of the output, so it needs no
-    /// buffer of its own, and it is not flushed. The decoder keeps its buffers for the next call.
+    /// `writer` is called on this thread. Each call gets a large piece of the output (except at the
+    /// end of a file, or on multiple threads with small members), so it needs no buffer of its own,
+    /// and it is not flushed. The decoder keeps its buffers for the next call.
     ///
     /// # Errors
     ///
