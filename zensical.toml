@@ -76,10 +76,11 @@ features = [
   "search.suggest",
   "toc.follow",
 ]
+favicon = "assets/images/favicon.svg"
 font.code = "IBM Plex Mono"
 font.text = "IBM Plex Sans"
 language = "en"
-# the home page's illustration without its shadows (docs/scripts/hero.py mark), as PNG
+logo = "assets/images/upigz.svg"
 variant = "modern"
 custom_dir = "docs/overrides"
 
