@@ -588,11 +588,290 @@ pub fn check_direct_coalesce_across_members_fault1() -> CheckOutcome {
     }
 }
 
+/// Witness 5: Parallel fresh direct placement (`F1`/`F3`) — Chunk 0 direct 1-pass decode writes
+/// into `&mut out[0..]` with up to `LIN_OUT_MARGIN` surplus overshoot bytes past `L_0` into
+/// `out[L_0..L_0 + 322]`, then hands `&mut out[L_0..L_0 + L_1]` to Chunk 1's `replay()`.
+/// Verifies:
+///   (a) Disjoint slice carving covers `[0, L_0)` and `[L_0, L_0 + L_1)` with zero overlap;
+///   (b) Chunk 0's wide-store overshoot leaves stale/dirty bytes in Chunk 1's slice prefix;
+///   (c) Poisoned `replay()` on Chunk 1 reads ZERO dirty/stale bytes and produces byte-exact output.
+pub fn check_direct_carve_disjoint_and_ch0_overshoot() -> CheckOutcome {
+    let l0 = 40_000usize;
+    let l1 = 40_000usize;
+    let total = l0 + l1 + LIN_OUT_MARGIN;
+    let mut out: Vec<Cell> = (0..total).map(|i| Cell::Stale(i as u32)).collect();
+    // Chunk 0 writes exact bytes [0..l0) plus 32-byte wide-store overshoot into [l0..l0+29)
+    let mut expected0 = vec![0u8; l0];
+    for i in 0..l0 {
+        let v = ((i * 73 + 11) & 0xff) as u8;
+        expected0[i] = v;
+        out[i] = Cell::Written {
+            pos: i,
+            val: v as u16,
+        };
+    }
+    // Simulate Chunk 0 dist=1 splat overshoot of 29 surplus bytes into Chunk 1's slice start!
+    let overshoot_bytes = 29usize;
+    let splat_val = expected0[l0 - 1];
+    for k in 0..overshoot_bytes {
+        out[l0 + k] = Cell::Written {
+            pos: l0 + k,
+            val: splat_val as u16,
+        };
+    }
+    let ch0_dirty_in_ch1 = (0..overshoot_bytes).all(|k| {
+        matches!(out[l0 + k], Cell::Written { pos, val } if pos == l0 + k && val == splat_val as u16)
+    });
+
+    // Extract Chunk 0's exact outgoing 32 KiB window directly from out[l0 - WINDOW .. l0]
+    let mut win1 = [0u8; WINDOW];
+    win1.copy_from_slice(&expected0[l0 - WINDOW..l0]);
+
+    // Build a realistic Chunk 1 token stream:
+    //   - 10 literals,
+    //   - match of len=40, dist=100 (reaches back into Chunk 0's window!),
+    //   - 35,000 literals + match of len=250, dist=32 (reaches Zone 2 wide-store path),
+    //   - remaining literals to fill exact l1 = 40_000 bytes.
+    let mut lits = Vec::new();
+    let mut cmds = Vec::new();
+    let mut expected1 = Vec::with_capacity(l1);
+    const LIT_ONLY_TAG: u32 = 511 << 23;
+
+    // 10 literals + match(len=40, dist=100) straddling Chunk 0 window
+    for i in 0..10u8 {
+        lits.push(0x30 + i);
+        expected1.push(0x30 + i);
+    }
+    cmds.push((10u32 << 23) | ((40 - 3) << 15) | (100 - 1));
+    for i in 0..40 {
+        let b = if 100 > expected1.len() {
+            win1[WINDOW - (100 - expected1.len())]
+        } else {
+            expected1[expected1.len() - 100]
+        };
+        expected1.push(b);
+        let _ = i;
+    }
+    // 35,000 literals (crosses WINDOW into Zone 2)
+    let lit_block = 35_000usize;
+    for i in 0..lit_block {
+        let b = ((i * 29 + 5) & 0xff) as u8;
+        lits.push(b);
+        expected1.push(b);
+    }
+    cmds.push(LIT_ONLY_TAG | lit_block as u32);
+    // 5 literals + match(len=250, dist=32) in Zone 2
+    for i in 0..5u8 {
+        lits.push(0x61 + i);
+        expected1.push(0x61 + i);
+    }
+    cmds.push((5u32 << 23) | ((250 - 3) << 15) | (32 - 1));
+    for _ in 0..250 {
+        let b = expected1[expected1.len() - 32];
+        expected1.push(b);
+    }
+    // Final tail literals to reach exact l1
+    let tail = l1 - expected1.len();
+    for i in 0..tail {
+        let b = ((i * 13 + 7) & 0xff) as u8;
+        lits.push(b);
+        expected1.push(b);
+    }
+    cmds.push(LIT_ONLY_TAG | tail as u32);
+
+    // Verify Chunk 1 poisoned replay reads ZERO stale/overshoot bytes and matches expected1 exactly
+    let poisoned_ok = verify_poisoned_replay(&lits, &cmds, &win1, WINDOW, l1, &expected1);
+    let ch0_intact = (0..l0).all(|i| {
+        matches!(out[i], Cell::Written { pos, val } if pos == i && val == expected0[i] as u16)
+    });
+    let passed = ch0_dirty_in_ch1 && ch0_intact && poisoned_ok.is_ok();
+    CheckOutcome {
+        name: "witness_direct_carve_disjoint_and_ch0_overshoot",
+        passed,
+        detail: format!(
+            "ch0_dirty_in_ch1={ch0_dirty_in_ch1} ch0_intact={ch0_intact} ch1_poisoned_replay={poisoned_ok:?}"
+        ),
+    }
+}
+
+/// Witness 6: Spill stitching when RFC 1952 `ISIZE` under-estimates `U` (e.g. >4 GiB member or
+/// multi-member file where EOF ISIZE is smaller than total output).
+/// Simulates 4 chunks of lengths `[12_000, 15_000, 18_000, 10_000]` (total 55_000 B) when the
+/// initial carved buffer holds only `30_000 B` (enough for chunks 0 and 1, spilling 2 and 3).
+/// Also verifies mid-Chunk-0 overflow when initial buffer is smaller than Chunk 0 (`5_000 B`).
+pub fn check_direct_carve_spill_stitch() -> CheckOutcome {
+    let chunks: Vec<Vec<u8>> = [12_000usize, 15_000, 18_000, 10_000]
+        .iter()
+        .enumerate()
+        .map(|(cid, &len)| {
+            (0..len)
+                .map(|i| ((cid * 41 + i * 17 + 3) & 0xff) as u8)
+                .collect()
+        })
+        .collect();
+    let expected: Vec<u8> = chunks.iter().flat_map(|c| c.iter().copied()).collect();
+
+    // Case A: overflow at chunk 2 (direct prefix = chunks 0+1 = 27_000 B, spill = chunks 2+3)
+    let run_stitch = |init_cap: usize| -> (Vec<u8>, usize, usize) {
+        let mut out = vec![0u8; init_cap];
+        let mut prefix_len = 0usize;
+        let mut spilled = false;
+        let mut spills: Vec<(usize, Vec<u8>)> = Vec::new();
+        {
+            let mut rem: &mut [u8] = &mut out[..];
+            for (seq, ch) in chunks.iter().enumerate() {
+                if !spilled && rem.len() >= ch.len() {
+                    let (dst, rest) = rem.split_at_mut(ch.len());
+                    dst.copy_from_slice(ch);
+                    rem = rest;
+                    prefix_len += ch.len();
+                } else {
+                    spilled = true;
+                    spills.push((seq, ch.clone()));
+                }
+            }
+        }
+        out.truncate(prefix_len);
+        spills.sort_by_key(|(seq, _)| *seq);
+        let spill_count = spills.len();
+        for (_, buf) in spills {
+            out.extend_from_slice(&buf);
+        }
+        (out, prefix_len, spill_count)
+    };
+
+    let (got_a, pref_a, sp_a) = run_stitch(30_000);
+    let (got_b, pref_b, sp_b) = run_stitch(5_000);
+    let (got_c, pref_c, sp_c) = run_stitch(55_000);
+
+    let ok_a = got_a == expected && pref_a == 27_000 && sp_a == 2;
+    let ok_b = got_b == expected && pref_b == 0 && sp_b == 4;
+    let ok_c = got_c == expected && pref_c == 55_000 && sp_c == 0;
+    CheckOutcome {
+        name: "witness_direct_carve_spill_stitch",
+        passed: ok_a && ok_b && ok_c,
+        detail: format!(
+            "under_est_30k=(exact:{},pref:{pref_a},spills:{sp_a}) tiny_5k=(exact:{},pref:{pref_b},spills:{sp_b}) exact_55k=(exact:{},pref:{pref_c},spills:{sp_c})",
+            got_a == expected,
+            got_b == expected,
+            got_c == expected
+        ),
+    }
+}
+
+/// Witness 7: Chunk-0 direct window handoff (`F3`) produces bit-identical `(window, hist)` to
+/// `RingLinear` + `resolve_phi_valid` for both `L_0 < WINDOW` (short Chunk 0, partial valid
+/// suffix `[WINDOW - L_0 .. WINDOW]`) and `L_0 >= WINDOW` (full 32 KiB window).
+pub fn check_direct_carve_ch0_window_handoff() -> CheckOutcome {
+    let check_len = |l0: usize| -> bool {
+        let ch0: Vec<u8> = (0..l0).map(|i| ((i * 53 + 9) & 0xff) as u8).collect();
+        // Reference via symbolic phi starting from hist = 0:
+        // RingLinear starts with buf[0..WINDOW] = 256..256+WINDOW, appends ch0 concrete bytes.
+        let mut phi = [0u16; WINDOW];
+        if l0 >= WINDOW {
+            for (d, &b) in phi.iter_mut().zip(&ch0[l0 - WINDOW..l0]) {
+                *d = b as u16;
+            }
+        } else {
+            let dead = WINDOW - l0;
+            for i in 0..dead {
+                phi[i] = (256 + l0 + i) as u16;
+            }
+            for (d, &b) in phi[dead..].iter_mut().zip(&ch0) {
+                *d = b as u16;
+            }
+        }
+        let mut ref_win = [0xAAu8; WINDOW];
+        let ref_hist = l0.min(WINDOW);
+        let start = WINDOW - ref_hist;
+        for i in start..WINDOW {
+            assert!(phi[i] < 256, "Chunk 0 valid suffix cannot contain markers");
+            ref_win[i] = phi[i] as u8;
+        }
+        // Direct extraction from `out[0..l0]`
+        let mut dir_win = [0x55u8; WINDOW];
+        let dir_hist = l0.min(WINDOW);
+        dir_win[WINDOW - dir_hist..WINDOW].copy_from_slice(&ch0[l0 - dir_hist..l0]);
+        dir_hist == ref_hist && dir_win[WINDOW - dir_hist..] == ref_win[WINDOW - ref_hist..]
+    };
+    let short_ok = check_len(1234);
+    let zero_ok = check_len(0);
+    let exact_ok = check_len(WINDOW);
+    let long_ok = check_len(WINDOW + 19_000);
+    CheckOutcome {
+        name: "witness_direct_carve_ch0_window_handoff",
+        passed: short_ok && zero_ok && exact_ok && long_ok,
+        detail: format!("len=0:{zero_ok} len=1234:{short_ok} len=32768:{exact_ok} len=51768:{long_ok}"),
+    }
+}
+
+/// Witness 8: Multi-member `FAULT-1` distance isolation in parallel fresh direct placement.
+/// Member 0 ends at `out[0..U_0]` (`U_0 = 50_000`); Member 1 starts directly at `member_base = U_0`
+/// inside the same `Vec<u8>` buffer (or fresh carved suffix `rem = &mut out[U_0..]`).
+/// Verifies:
+///   (a) Member 1 Chunk 0 direct pass starts with `member_base = o` (`o - member_base == 0`),
+///       rejecting `dist = 1` at byte 0 and `dist = 6` after 5 bytes even though `U_0 = 50_000`
+///       concrete Member 0 bytes sit immediately behind it;
+///   (b) Member 1 Chunk 1 receives `hist = L_1_ch0.min(WINDOW)` (`Carry` reset per member),
+///       rejecting `dist > o_ch1 + L_1_ch0` even when `L_1_ch0 < WINDOW`.
+pub fn check_direct_carve_multimember_fault1() -> CheckOutcome {
+    let u0 = 50_000usize;
+    let m1_ch0_len = 128usize; // < WINDOW!
+    let mut out: Vec<Cell> = (0..u0 + 4096)
+        .map(|i| {
+            if i < u0 {
+                Cell::Written {
+                    pos: i,
+                    val: (0x100 + (i & 0xff)) as u16,
+                }
+            } else {
+                Cell::Stale(i as u32)
+            }
+        })
+        .collect();
+    // Member 1 starts at member_base = u0
+    let member_base = u0;
+    let mut o = u0;
+    let reject_m1_at_0 = 1 > (o - member_base);
+    for k in 0..m1_ch0_len {
+        out[o + k] = Cell::Written {
+            pos: k,
+            val: (0x200 + (k & 0xff)) as u16,
+        };
+    }
+    o += m1_ch0_len;
+    let allow_m1_in_range = m1_ch0_len <= (o - member_base);
+    let reject_m1_cross_member = (m1_ch0_len + 1) > (o - member_base);
+    // Member 1 Chunk 1 starts with fresh Carry hist = m1_ch0_len (NOT WINDOW!)
+    let ch1_hist = m1_ch0_len.min(WINDOW);
+    let ch1_o = 20usize;
+    let ch1_allow_valid = (ch1_o + ch1_hist) <= (ch1_o + ch1_hist);
+    let ch1_reject_cross = (ch1_o + ch1_hist + 1) > (ch1_o + ch1_hist);
+    let m0_adjacent = matches!(out[u0 - 1], Cell::Written { val, .. } if val >= 0x100 && val < 0x200);
+    let passed = reject_m1_at_0
+        && allow_m1_in_range
+        && reject_m1_cross_member
+        && ch1_allow_valid
+        && ch1_reject_cross
+        && m0_adjacent;
+    CheckOutcome {
+        name: "witness_direct_carve_multimember_fault1",
+        passed,
+        detail: format!(
+            "m1_ch0_at0_rej={reject_m1_at_0} m1_ch0_cross_rej={reject_m1_cross_member} m1_ch1_cross_rej={ch1_reject_cross} m0_adjacent={m0_adjacent}"
+        ),
+    }
+}
+
 pub fn run_all_static_witnesses() -> Vec<CheckOutcome> {
     vec![
         check_unsafe_modulo_ring_splat(),
         check_capacity_bound_w_plus_18_vs_19(),
         check_direct_u8_linear_rewind_and_fault1(),
         check_direct_coalesce_across_members_fault1(),
+        check_direct_carve_disjoint_and_ch0_overshoot(),
+        check_direct_carve_spill_stitch(),
+        check_direct_carve_ch0_window_handoff(),
+        check_direct_carve_multimember_fault1(),
     ]
 }

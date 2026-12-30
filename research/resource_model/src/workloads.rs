@@ -543,3 +543,75 @@ pub fn ensure_workload(cache_dir: &Path, spec: &WorkloadSpec) -> PathBuf {
     fs::rename(&tmp, &gz_path).expect("rename gz");
     gz_path
 }
+
+pub struct FreshWorkloadSpec {
+    pub name: &'static str,
+    pub pair: &'static str,
+    pub description: &'static str,
+    pub expected_raw_bytes: usize,
+    pub gz_generator: fn() -> Vec<u8>,
+}
+
+/// Four held-out fresh-output stress workloads (never used to fit primitive hardware weights):
+///   - `wd_like_128m`: 128 MiB single member (>3x L3, >32 MiB glibc max M_MMAP_THRESHOLD)
+///   - `mm_lead2b_wd32m`: 2-member (2 B leading member + 32 MiB Wikidata-like member)
+///   - `mm_8x_wd32m`: 8 concatenated 4 MiB Wikidata-like members (EOF ISIZE = 1/8 total!)
+///   - `stored_32m`: 32 MiB pure incompressible stored blocks (isolates pure copy/fault/CRC)
+pub fn fresh_stress_workloads() -> Vec<FreshWorkloadSpec> {
+    vec![
+        FreshWorkloadSpec {
+            name: "wd_like_128m",
+            pair: "F_stress_large",
+            description: "128 MiB single-member Wikidata-like JSON (>3x L3, >32 MiB mmap threshold)",
+            expected_raw_bytes: 128 << 20,
+            gz_generator: || gzip_compress(&gen_wikidata_realistic(0x5744_1280, 128 << 20)),
+        },
+        FreshWorkloadSpec {
+            name: "mm_lead2b_wd32m",
+            pair: "F_stress_mm",
+            description: "2-member: 2 B prefix member + 32 MiB Wikidata-like member (ISIZE ~= 32 MiB)",
+            expected_raw_bytes: 2 + (32 << 20),
+            gz_generator: || {
+                let mut gz = gzip_compress(b"ok");
+                gz.extend(gzip_compress(&gen_wikidata_realistic(0x5744_3201, 32 << 20)));
+                gz
+            },
+        },
+        FreshWorkloadSpec {
+            name: "mm_8x_wd32m",
+            pair: "F_stress_mm",
+            description: "8 concatenated 4 MiB Wikidata-like members (EOF ISIZE = 1/8 of 32 MiB)",
+            expected_raw_bytes: 32 << 20,
+            gz_generator: || {
+                let mut gz = Vec::new();
+                for i in 0..8u64 {
+                    gz.extend(gzip_compress(&gen_wikidata_realistic(
+                        0x5744_8000 + i,
+                        4 << 20,
+                    )));
+                }
+                gz
+            },
+        },
+        FreshWorkloadSpec {
+            name: "stored_32m",
+            pair: "F_stress_stored",
+            description: "32 MiB incompressible stored blocks (isolates copy/fault/CRC ceiling)",
+            expected_raw_bytes: 32 << 20,
+            gz_generator: || gzip_compress(&gen_incompressible(0x5354_3200, 32 << 20)),
+        },
+    ]
+}
+
+pub fn ensure_fresh_workload(cache_dir: &Path, spec: &FreshWorkloadSpec) -> PathBuf {
+    fs::create_dir_all(cache_dir).expect("create workload cache dir");
+    let gz_path = cache_dir.join(format!("{}.gz", spec.name));
+    if gz_path.exists() {
+        return gz_path;
+    }
+    let gz = (spec.gz_generator)();
+    let tmp = cache_dir.join(format!("{}.gz.tmp", spec.name));
+    fs::write(&tmp, &gz).expect("write tmp gz");
+    fs::rename(&tmp, &gz_path).expect("rename gz");
+    gz_path
+}
