@@ -10,7 +10,7 @@ hide:
 The published series starts at **0.1.0**. Each curve follows one crate across requested
 thread counts on the i9-10900K. [Benchmarks](index.md) explains the clocks and output buffers.
 
-<div id="release-scaling" class="bh-root" data-src="../../assets/release-scaling.json" data-view="all">
+<div id="release-scaling" class="bh-root" data-src="../../assets/release-scaling.json" data-view="all" markdown>
 The release records below list published versions and the status of their measurements.
 </div>
 

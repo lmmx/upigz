@@ -11,8 +11,8 @@ How fast does the latest published upigz decode one gzip member?
 Compare it with **libdeflate 1.25** on the same Intel Core i9-10900K, or
 [compare releases in History](history.md).
 
-<div id="release-scaling" class="bh-root" data-src="../assets/release-scaling.json" data-view="latest">
-See the <a href="history/">release records</a> for measurement status.
+<div id="release-scaling" class="bh-root" data-src="../assets/release-scaling.json" data-view="latest" markdown>
+See the [release records](history.md) for measurement status.
 </div>
 
 ## What the clock includes

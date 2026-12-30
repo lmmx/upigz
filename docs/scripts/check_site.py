@@ -53,7 +53,7 @@ class Links(HTMLParser):
         self.links, self.ids = [], set()
 
     def handle_starttag(self, tag, attrs):
-        """Record the tag's id or anchor name, and its href or src."""
+        """Record the tag's id or anchor name, links and dynamically loaded data."""
         attrs = dict(attrs)
         if "id" in attrs:
             self.ids.add(attrs["id"])
@@ -62,7 +62,7 @@ class Links(HTMLParser):
         if tag == "meta" and (attrs.get("property") or attrs.get("name")) in PREVIEW_URLS:
             if attrs.get("content"):
                 self.links.append(attrs["content"])
-        for key in ("href", "src"):
+        for key in ("href", "src", "data-src"):
             value = attrs.get(key)
             if value and not (tag == "link" and attrs.get("rel") in ("preconnect", "dns-prefetch")):
                 self.links.append(value)

@@ -516,6 +516,9 @@ def check_releases(browser, base_url, output, layout, theme):
         ) as response:
             page.goto(base_url + route, wait_until="networkidle")
         assert response.value.ok
+        # At the domain root an extra ../ goes unnoticed. On Pages it escapes the site.
+        prefix = "../" if route == "benchmarks/" else "../../"
+        expect(root).to_have_attribute("data-src", prefix + "assets/release-scaling.json")
         data = response.value.json()
         assert data["releases"][0]["version"] == "0.1.0"
         expect(root).to_contain_text("libdeflate " + data["libdeflate"])
