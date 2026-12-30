@@ -1,6 +1,8 @@
 """Does each arm decode exactly, and what does it do with a damaged file? Nothing here is timed.
 
-conform.py BIN CORPUS OUT.jsonl [exact|damage]   CORPUS holds the pinned .gz files.
+conform.py BIN CORPUS OUT.jsonl exact|damage [ARM]   CORPUS holds the pinned .gz files.
+With ARM, only that arm, one decode at a time.
+conform.py table DAMAGE.jsonl prints what each arm did with each damaged file.
 """
 
 import gzip
@@ -18,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from protocol import CONTRACTS, FILES, SIDE, arms, command, need  # noqa: E402
+from contracts import CONTRACTS, FILES, SIDE, arms, command, need  # noqa: E402
 
 GRID = (1, 2, 4, 10, 20)
 # A damaged file must not take the machine down with it: a child over 3 GiB resident is killed, and
@@ -64,11 +66,16 @@ def run(bins, path, arm, scratch, cap=None):
     return killed or p.returncode, dest, err[-1][:160] if err else ""
 
 
-def exact(bins, corpus, scratch, log):
+def exact(bins, corpus, scratch, log, only=None):
     for name, pin in FILES.items():
         gz = corpus / f"{name}.gz"
         need(digest(gz) == pin["gzip_sha256"], f"wrong {name}")
-        todo = [a for c in (*CONTRACTS, *SIDE) for a in arms(c, name, GRID) if a[1] != "duplicate"]
+        todo = [
+            a
+            for c in (*CONTRACTS, *SIDE)
+            for a in arms(c, name, GRID)
+            if a[1] != "duplicate" and only in (None, a[1])
+        ]
 
         def one(arm):
             status, dest, err = run(bins, gz, arm, scratch)
@@ -81,7 +88,7 @@ def exact(bins, corpus, scratch, log):
             return {"file": name, "arm": arm, "status": status, "exact": good, "stderr": err}
 
         # (two at a time on the largest file, whose outputs would fill the memory)
-        with ThreadPoolExecutor(2 if pin["decoded_bytes"] > 1 << 30 else 4) as pool:
+        with ThreadPoolExecutor(1 if only else 2 if pin["decoded_bytes"] > 1 << 30 else 4) as pool:
             for r in pool.map(one, todo):
                 print(json.dumps(r), file=log, flush=True)
 
@@ -141,7 +148,7 @@ def cases(raw):
     }
 
 
-def damage(bins, corpus, scratch, log):
+def damage(bins, corpus, scratch, log, only=None):
     with gzip.open(corpus / "wd-256.gz") as f:
         raw = f.read(32 << 20)
     todo = []
@@ -150,7 +157,9 @@ def damage(bins, corpus, scratch, log):
         path.write_bytes(data)
         for c in (*CONTRACTS, *SIDE):
             todo += [
-                (name, path, want, a) for a in arms(c, "wd-256", (1, 4)) if a[1] != "duplicate"
+                (name, path, want, a)
+                for a in arms(c, "wd-256", (1, 4))
+                if a[1] != "duplicate" and only in (None, a[1])
             ]
 
     def one(job):
@@ -170,12 +179,39 @@ def damage(bins, corpus, scratch, log):
             "stderr": err,
         }
 
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(1 if only else 4) as pool:
         for r in pool.map(one, todo):
             print(json.dumps(r), file=log, flush=True)
 
 
+def outcome(r):
+    """One word for one decode. A damaged file accepted with status 0 is the only silent failure."""
+    if isinstance(r["status"], str):
+        return r["status"]  # 'memory' or 'timeout'
+    if r["status"] == 0:
+        return "ACCEPTED" if r["must_fail"] else "exact" if r["exact"] else "WRONG"
+    return "refused"
+
+
+def table(path):
+    """Arms that behave alike at every worker count share a line."""
+    seen = {}
+    for r in map(json.loads, path.read_text().splitlines()):
+        contract, name, _ = r["arm"]
+        seen.setdefault(r["case"], {}).setdefault(outcome(r), {}).setdefault(contract, set()).add(
+            name
+        )
+    for case, by in seen.items():
+        for what, arms_ in by.items():
+            print(
+                f"{case:28} {what:9}",
+                "; ".join(f"{c}: {' '.join(sorted(a))}" for c, a in arms_.items()),
+            )
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "table":
+        sys.exit(table(Path(sys.argv[2])))
     bins, corpus, out = (Path(p).resolve() for p in sys.argv[1:4])
     with tempfile.TemporaryDirectory(dir=out.parent) as d, out.open("x") as log:
-        {"exact": exact, "damage": damage}[sys.argv[4]](bins, corpus, Path(d), log)
+        {"exact": exact, "damage": damage}[sys.argv[4]](bins, corpus, Path(d), log, *sys.argv[5:])

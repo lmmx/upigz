@@ -1,7 +1,7 @@
 """Times every arm of one file, in mirrored rounds, and reads the result back.
 
-run.py measure BIN CORPUS OUT.jsonl --file wd-256 --threads 1,2,4 --pairs 6 [--contracts cli,fresh]
-run.py report OUT.jsonl... --out REPORT.json
+measure.py measure BIN CORPUS OUT.jsonl --file wd-256 --threads 1,2,4 --pairs 6 [--contracts cli,fresh]
+measure.py report OUT.jsonl... --out REPORT.json
 """
 
 import argparse
@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from protocol import CONTRACTS, FILES, SIDE, arms, command, interval, need, rounds, verdict  # noqa: E402
+from contracts import CONTRACTS, FILES, SIDE, arms, command, interval, need, rounds, verdict  # noqa: E402
 
 ENV = {"LC_ALL": "C", "PATH": "/usr/bin:/bin"}
 ALL = (*CONTRACTS, *SIDE)

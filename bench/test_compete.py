@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "compete"))
-import protocol as p  # noqa: E402
-import run  # noqa: E402
+import contracts as p  # noqa: E402
+import measure  # noqa: E402
 
 
 class Compete(unittest.TestCase):
@@ -99,7 +99,7 @@ class Compete(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d:
                 f = Path(d) / "x.jsonl"
                 f.write_text("\n".join(map(json.dumps, [head, *rows])))
-                return run.read(f)
+                return measure.read(f)
 
         got = {(x["arm"], x["workers"]): x for x in read(rows)["points"]}
         self.assertAlmostEqual(got["zlib-ng", 1]["upigz_over"][0], 2)

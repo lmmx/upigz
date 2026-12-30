@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds every arm of protocol.py from pinned, unmodified sources, for x86-64-v3.
+# Builds every arm of contracts.py from pinned, unmodified sources, for x86-64-v3.
 #   build.sh BIN WORK [step...]
 # BIN gets the executables. WORK gets sources, tools and objects, and can be thrown away. Steps are
 # independent once `fetch` has run: c rapidgzip rust gzfast lean riptide generic.
