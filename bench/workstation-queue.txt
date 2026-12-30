@@ -15,4 +15,3 @@
 # recipe                       branch                    what it measures
 bench-i9-race                master                    upigz vs rapidgzip 0.16.2 (4/8/10/20 threads) and igzip, single-member Wikidata; docs/journal/2026-11-22-i9-race-registration.md
 bench-i9-compete-0-1-0         master                    published upigz 0.1.0 beside current gzip decoders, about 65 min, one attempt; docs/journal/2026-12-30-compete-0.1.0/registration.md
-bench-i9-qual-0-1-1-v2         feat/c1-c2-c3-direct      sharpened C1+C2+C3+targeted-cv candidate vs released 0.1.0 on wd-256 and Silesia (1/4/10/20T, stream/fresh/cli, ~10 min, #56 at 99382fea); docs/journal/2026-12-30-i9-qual-0.1.1-v2/registration.md
