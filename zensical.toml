@@ -71,15 +71,17 @@ features = [
   "navigation.indexes",
   "navigation.instant",
   "navigation.instant.prefetch",
+  "navigation.tabs",
+  "navigation.tabs.sticky",
   "navigation.top",
   "search.highlight",
   "search.suggest",
   "toc.follow",
 ]
-font.code = "IBM Plex Mono"
-font.text = "IBM Plex Sans"
+favicon = "assets/images/favicon.svg"
+font = false
 language = "en"
-# the home page's illustration without its shadows (docs/scripts/hero.py mark), as PNG
+logo = "assets/images/upigz.svg"
 variant = "modern"
 custom_dir = "docs/overrides"
 
