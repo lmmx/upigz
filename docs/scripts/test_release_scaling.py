@@ -110,6 +110,47 @@ class ReleaseScaling(unittest.TestCase):
         for seq in ([second], [first, first], [first, second, first]):
             with patch.dict(v1.SERIES, releases=seq), self.assertRaises(ValueError):
                 public.build(None)
+        with (
+            patch.dict(v1.SERIES, releases=[first, {**second, "libdeflate": "1.24"}]),
+            self.assertRaisesRegex(ValueError, "override"),
+        ):
+            public.build(None)
+
+    def test_publication_precedes_measurement(self):
+        first = {**v1.SERIES["releases"][0], "receipt": None}
+        src = "3" * 40
+        date = "2030-01-01"
+
+        def git(*cmd):
+            if cmd[0] == "for-each-ref":
+                return "\n".join(
+                    f"refs/tags/v{s} {date}" for s in ("0.0.1", "0.10.0", "0.2.0", "1.0.0-rc.1")
+                )
+            if cmd[0] == "rev-parse":
+                if cmd[1].startswith("refs/tags/"):
+                    return src if cmd[1].startswith("refs/tags/v0.2.") else "4" * 40
+                return "5" * 40
+            self.assertEqual(cmd[0], "show")
+            version = "0.2.0" if cmd[1].startswith(src) else "0.10.0"
+            if cmd[1].endswith(":Cargo.toml"):
+                return f'[package]\nname = "upigz"\nversion = "{version}"'
+            self.assertTrue(cmd[1].endswith(f":bench/releases/{version}.toml"))
+            return (
+                f'version = "{version}"\nqualified = true\nevidence = ["research"]\n[source]\n'
+                + "".join(f'"{p}" = "{"5" * 40}"\n' for p in ("src", "Cargo.toml", "Cargo.lock"))
+            )
+
+        tags = list(public.published_tags(git))
+        with patch.dict(v1.SERIES, releases=[first]):
+            data, table = public.build(None, [*tags, (VERSION, first["source"], date)])
+            self.assertEqual([r["version"] for r in data["releases"]], [VERSION, "0.2.0", "0.10.0"])
+            self.assertEqual(data["releases"][0]["date"], first["date"])
+            self.assertIsNone(data["releases"][1]["crate_sha256"])
+            self.assertTrue(all(r["tracks"] is None for r in data["releases"]))
+            self.assertEqual(table.count("awaiting archive pin"), 2)
+            self.assertNotIn("research", table)
+            with self.assertRaisesRegex(ValueError, "differs"):
+                public.build(None, [(VERSION, src, date)])
 
     def test_design(self):
         grid = list(v1.arms())

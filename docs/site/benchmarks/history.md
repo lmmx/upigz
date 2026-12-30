@@ -22,7 +22,8 @@ The release records below list published versions and the status of their measur
 
 </div>
 
-A version enters the list when its crate is published. A point appears only after the
+A newly tagged release appears here even before its crate archive is pinned for testing.
+A point appears only after the
 [workstation bundle](https://github.com/lmmx/upigz/tree/evidence) for that exact archive
 has been checked and its raw rounds reproduce the reported result.
 

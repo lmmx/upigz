@@ -6,6 +6,7 @@ import json
 import re
 import sys
 import tarfile
+import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bench"))
@@ -13,6 +14,43 @@ from scaling import protocol as v1  # noqa: E402
 from scaling.protocol import need  # noqa: E402
 
 REPO = "https://github.com/lmmx/upigz"
+
+
+def version_key(version):
+    need(re.fullmatch(r"\d+\.\d+\.\d+", version), "invalid version")
+    key = tuple(map(int, version.split(".")))
+    need(".".join(map(str, key)) == version, "noncanonical version")
+    return key
+
+
+def published_tags(git):
+    """Release.yml tags the checked crate after publication, then rebuilds the site.
+
+    A tag can supply a pending row before there is a scaling registration. Its release
+    decision and qualification bundles are never direct measurements of the crate.
+    """
+    refs = git("for-each-ref", "refs/tags/v*", "--format=%(refname) %(creatordate:short)")
+    for line in refs.splitlines():
+        tag, date = line.split()
+        match = re.fullmatch(r"refs/tags/v(\d+\.\d+\.\d+)", tag)
+        if not match or version_key(match[1]) < (0, 1, 0):
+            continue
+        version = match[1]
+        src = git("rev-parse", f"{tag}^{{commit}}").strip()
+        record = tomllib.loads(git("show", f"{src}:bench/releases/{version}.toml"))
+        package = tomllib.loads(git("show", f"{src}:Cargo.toml"))["package"]
+        need(
+            record["version"] == version == package["version"]
+            and record["qualified"] is True
+            and package["name"] == "upigz",
+            f"wrong release record for {tag}",
+        )
+        for path in ("src", "Cargo.toml", "Cargo.lock"):
+            need(
+                git("rev-parse", f"{src}:{path}").strip() == record["source"][path],
+                f"unqualified {path} for {tag}",
+            )
+        yield version, src, date
 
 
 def replay(version, receipt, read):
@@ -60,27 +98,45 @@ def replay(version, receipt, read):
     return tracks
 
 
-def build(read):
+def build(read, tags=()):
     releases = []
     table = [
         "| Published crate | Date | Source | Physical i9 evidence |",
         "|---|---|---|---|",
     ]
+    pinned = {}
     previous = None
     for item in v1.SERIES["releases"]:
-        version, src, receipt = item["version"], item["source"], item["receipt"]
-        need(re.fullmatch(r"\d+\.\d+\.\d+", version), "invalid version")
-        current = tuple(map(int, version.split(".")))
+        need(
+            set(item) == {"version", "source", "date", "crate_sha256", "receipt"},
+            "a release cannot override the series protocol",
+        )
+        version = item["version"]
+        current = version_key(version)
         need(current > previous if previous else version == "0.1.0", "wrong release sequence")
         previous = current
         need(
-            re.fullmatch("[0-9a-f]{40}", src)
+            re.fullmatch("[0-9a-f]{40}", item["source"])
             and re.fullmatch("[0-9a-f]{64}", item["crate_sha256"]),
             "missing publication identity",
         )
+        pinned[version] = item
+    need(pinned, "empty release series")
+    for version, src, date in tags:
+        if version in pinned:
+            need(pinned[version]["source"] == src, f"v{version} differs from the published crate")
+        else:
+            pinned[version] = dict(
+                version=version, source=src, date=date, crate_sha256=None, receipt=None
+            )
+    for version in sorted(pinned, key=version_key):
+        item = pinned[version]
+        src, receipt = item["source"], item["receipt"]
         tracks = None
         status = "Awaiting verified measurements"
-        if receipt is not None:
+        if item["crate_sha256"] is None:
+            status = "Published · awaiting archive pin"
+        elif receipt is not None:
             tracks = replay(version, receipt, read)
             status = f"[Verified bundle]({REPO}/blob/{receipt['commit']}/{receipt['bundle']})"
         releases.append({**item, "tracks": tracks})
@@ -88,5 +144,4 @@ def build(read):
             f"| [{version}](https://crates.io/crates/upigz/{version}) | {item['date']} "
             f"| [`{src[:8]}`]({REPO}/commit/{src}) | {status} |"
         )
-    need(releases, "empty release series")
     return {**v1.SERIES, "releases": releases}, "\n".join(table) + "\n"

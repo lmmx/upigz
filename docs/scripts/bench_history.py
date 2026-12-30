@@ -19,7 +19,7 @@ one result each. Writes:
   `i9_qualification`, containing verified physical i9-10900K runs only (never cloud VM
   timings, dry runs, or analytical forecasts);
 - docs/generated/releases.md, included by the History page: each released version, its commit
-  and its evidence, from bench/scaling/series.json. The same release records and their
+  and its evidence, from bench/scaling/series.json and publication tags. These records and their
   verified measurements go to docs/site/assets/release-scaling.json;
 - docs/generated/alternatives.md, included by the Alternatives page: the latest
   master result, upigz against every other decoder it ran (bench/report.py's tables);
@@ -1555,7 +1555,7 @@ def main() -> None:
             raise ValueError("unverified evidence commit")
         return _read_bytes(a.evidence_store, commit, path)
 
-    releases, table = release_scaling.build(read_receipt)
+    releases, table = release_scaling.build(read_receipt, release_scaling.published_tags(git))
     (GENERATED / "releases.md").write_text(table)
     (OUT.parent / "release-scaling.json").write_text(json.dumps(releases, allow_nan=False))
     ALTERNATIVES.write_text(
