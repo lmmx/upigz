@@ -1,8 +1,8 @@
 {
-  "candidate_commit": "03f4342eef42c7a1f9e6ca84912424c724f35c84",
+  "candidate_commit": "4179dda5452c6bc5d61488114ae72bac9827289d",
   "candidate_source": {
-    "src": "05d6d5ac57773c480ca362d5cbfff0ee41a57718",
-    "Cargo.toml": "e2c79749e4e6816f496bd86201fcee9411607c29",
+    "src": "169468c61779adca5362638c9765b69400287262",
+    "Cargo.toml": "b4e84caf8fff5f287bfd451b1254adafe5950604",
     "Cargo.lock": "89be36498d4129f0033a4bbc281de3e3f2dd95fa"
   }
 }

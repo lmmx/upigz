@@ -35,3 +35,10 @@ Audited branch `research/0-1-3-fresh-output` at pre-freeze head `b34c25a85770902
 - **Advisories addressed prior to freezing `bench/i9-qual-0.1.3.frozen`:**
   1. Updated Section 1.1 of `docs/journal/2026-12-30-0-1-3-fresh-output-direct-placement.md` so candidate provenance cites both pre-audit `36c8e20` (VM receipt baseline) and reviewed qualification candidate `03f4342` (`bytemuck 1.25.2`).
   2. Committed this `review.md` and generated `bench/i9-qual-0.1.3.frozen` before running the untimed dry run and setting `ready/bench-i9-qual-0-1-3`.
+
+## 5. Post-CI Delta Verification (`4179dda`)
+
+- Initial PR `#72` CI at `fc5de14` passed `rust`, `msrv` (Rust 1.80.0 with `bytemuck 1.25.2`), `package`, `harness`, `python` (`test_qual_0_1_3.py`), `bench`, `portability (ARM64, Windows)`, wheels, and `no-ai-attribution`, and caught two non-runtime issues:
+  1. `portability (i686-unknown-linux-gnu)`: unit test `try_alloc_zeroed_bogus_isize_does_not_abort` (`src/decode/fresh.rs:666`) asserted `try_alloc_zeroed(usize::MAX / 2).is_none()`, which equals `isize::MAX` (`2 GiB`) on 32-bit `i686` and can succeed under Linux virtual-memory overcommit. Changed to `(isize::MAX as usize) + 1`, which exceeds `Layout::array`'s `isize::MAX` bound on both 32-bit and 64-bit targets.
+  2. `pre-commit.ci`: `Cargo.toml` inline dependency line exceeded `taplo`'s 80-column limit; reformatted as a sorted `[dependencies.bytemuck]` table verified with `taplo lint`, `taplo format --check`, and `whitespace-format --check-only`.
+- Commit `4179dda5452c6bc5d61488114ae72bac9827289d` (`src` `169468c61779adca5362638c9765b69400287262`, `Cargo.toml` `b4e84caf8fff5f287bfd451b1254adafe5950604`, `Cargo.lock` `89be36498d4129f0033a4bbc281de3e3f2dd95fa`) has zero runtime code changes relative to `03f4342`. `pin.json`, `registration.md`, and `bench/i9-qual-0.1.3.frozen` are updated to match `4179dda`.
