@@ -1,0 +1,24 @@
+# Callers of each candidate's own Rust API, one process per measurement. Never published.
+[package]
+edition = "2021"
+name = "compete-api"
+publish = false
+version = "0.0.0"
+
+[dependencies]
+gzippy = "=1.1.2"
+libc = "0.2"
+rapidgzip-core = "=0.3.2"
+upigz = "=0.1.0"
+zune-inflate = "=0.2.56"
+
+[dependencies.djinn-gzip]
+git = "https://github.com/shenniger/rust-djinn"
+package = "gzip"
+rev = "5cf583017433c58c0b0177acca67506752e0e1a3"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+
+[workspace]

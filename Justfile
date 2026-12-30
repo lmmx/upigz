@@ -1,5 +1,6 @@
 import ".just/bench.just"
 import ".just/commit.just"
+import ".just/compete.just"
 import ".just/docs.just"
 import ".just/submit.just"
 import ".just/python.just"
