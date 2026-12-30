@@ -224,7 +224,8 @@ body[data-md-color-scheme] {
   aspect-ratio: 5 / 3;
   background: url("../images/streams.svg") center / contain no-repeat;
 }
-.home-pig img { width: 48%; height: auto; }
+.home-pig picture { width: 48%; }
+.home-pig img { display: block; height: auto; }
 
 .md-typeset:has(.home-hero) h2 {
   font-size: 1.65rem;

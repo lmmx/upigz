@@ -23,7 +23,10 @@ even the 157 GB Wikidata JSON dump.
 </div>
 
 <div class="home-pig">
-  <img src="assets/images/upigz.svg" alt="The pink upigz pig" width="1026" height="790">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/upigz.svg#still">
+    <img src="assets/images/upigz.svg" alt="The pink upigz pig" width="1026" height="790">
+  </picture>
 </div>
 </div>
 

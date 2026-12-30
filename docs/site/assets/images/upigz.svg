@@ -1,7 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="111 235 1026 790" fill="#350a23">
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="111 235 1026 790" fill="#350a23">
   <title>upigz</title>
   <style>
     .still { display: none }
+    :target .still { display: inline }
+    :target .blink { display: none }
     @media (prefers-reduced-motion: reduce) {
       .still { display: inline }
       .blink { display: none }
