@@ -161,10 +161,12 @@ class Workflow(unittest.TestCase):
 
     text = (ROOT / ".github/workflows/release.yml").read_text()
 
-    def test_it_starts_by_hand_only_and_is_switched_off_by_default(self):
+    def test_it_starts_by_hand_only_from_master_in_the_trusted_environment(self):
         on = re.search(r"^on:\n(.*?)^\S", self.text, re.M | re.S).group(1)
         self.assertEqual(re.findall(r"^  (\w+):", on, re.M), ["workflow_dispatch"])
-        self.assertLess(self.text.index('[ "$READY" = yes ] ||'), self.text.index("checkout@"))
+        master = self.text.index('[ "$GITHUB_REF" = refs/heads/master ] ||')
+        self.assertLess(master, self.text.index("checkout@"))
+        self.assertIn("    environment: crates-io\n", self.text)
         self.assertIn("needs: check", self.text)
 
     def test_no_other_workflow_publishes_or_tags_a_version(self):

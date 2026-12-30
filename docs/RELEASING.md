@@ -84,8 +84,6 @@ candidate, then hands publication over:
    Then revoke the token. A version can't be replaced or deleted once published, only yanked.
 2. **Trusted Publisher.** At <https://crates.io/crates/upigz/settings>, add a GitHub publisher:
    owner `lmmx`, repository `upigz`, workflow `release.yml`, environment `crates-io`.
-3. **Switch releasing on.** At <https://github.com/lmmx/upigz/settings/variables/actions>, add the
-   repository variable `CRATES_IO_READY` with the value `yes`.
 
 The coordinator then runs the workflow below for 0.1.0. It finds the version published, checks that the
 published file is the candidate's file for file, and tags and announces it.
@@ -112,7 +110,7 @@ platform and a source distribution, and publishes them with PyPI's Trusted Publi
 The version is Cargo.toml's, and a tag that names another is refused. Then check that PyPI has five wheels and the
 source distribution.
 
-Nothing else publishes or tags. To switch releasing off, delete `CRATES_IO_READY`.
+Nothing else publishes or tags. To switch crate releasing off, remove the publisher in the crate's settings.
 
 ## 5. Release scaling: the new release against the last, on the workstation
 
