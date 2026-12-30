@@ -1,0 +1,3 @@
+{"file": "wd-256", "arm": ["cli", "lean-zip", 1], "status": 0, "exact": true, "stderr": ""}
+{"file": "wd-race", "arm": ["cli", "lean-zip", 1], "status": 0, "exact": true, "stderr": ""}
+{"file": "silesia", "arm": ["cli", "lean-zip", 1], "status": 0, "exact": true, "stderr": ""}
