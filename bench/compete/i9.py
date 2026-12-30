@@ -64,43 +64,53 @@ def first(name, *places):
     return None
 
 
-def corpora(cache, bins):
-    """The three registered .gz files under `cache`. Any that can't be had exactly refuses the run."""
-    cache.mkdir(parents=True, exist_ok=True)
-    wanted = {step["file"] for step in I9["plan"]}
-    for name in wanted:
-        dest = cache / f"{name}.gz"
-        if first(name, dest):
-            continue
-        dest.unlink(missing_ok=True)
-        if name == "wd-256":
-            found = first(name, ROOT / "target/i9-qual/corpus/wd-256.json.gz")
-            if found:
-                shutil.copyfile(found, dest)
-            else:
-                scaling.output("git", "fetch", "-q", "origin", "bench-data")
-                with dest.open("wb") as f:
-                    subprocess.run(
-                        ["git", "show", "FETCH_HEAD:wd-256.json.gz"], stdout=f, check=True
-                    )
-        elif name == "wd-race":
-            found = first(name, ROOT / "target/i9-race/corpus/wd-race.json.gz")
-            if not found:
-                wikidata_corpus.build(str(cache / "wikidata"))
-                found = cache / "wikidata/wd-race.json.gz"
+def fetch(name, cache, bins):
+    dest = cache / f"{name}.gz"
+    if first(name, dest):
+        return
+    dest.unlink(missing_ok=True)
+    if name == "wd-256":
+        found = first(name, ROOT / "target/i9-qual/corpus/wd-256.json.gz")
+        if found:
             shutil.copyfile(found, dest)
         else:
-            with tempfile.TemporaryDirectory(dir=cache) as d:
-                subprocess.run(
-                    ["bash", HERE / "silesia.sh", SILESIA, d, dest, bins / "gzip"], check=True
-                )
-        need(first(name, dest), f"{name} is not the registered file")
+            scaling.output("git", "fetch", "-q", "origin", "bench-data")
+            with dest.open("wb") as f:
+                subprocess.run(["git", "show", "FETCH_HEAD:wd-256.json.gz"], stdout=f, check=True)
+    elif name == "wd-race":
+        # The queued race before this one leaves its copy here. Else it is rebuilt from the dated dump.
+        found = first(name, ROOT / "target/i9-race/corpus/wd-race.json.gz")
+        if not found:
+            wikidata_corpus.build(str(cache / "wikidata"))
+            found = cache / "wikidata/wd-race.json.gz"
+        shutil.copyfile(found, dest)
+    else:
+        with tempfile.TemporaryDirectory(dir=cache) as d:
+            subprocess.run(
+                ["bash", HERE / "silesia.sh", SILESIA, d, dest, bins / "gzip"], check=True
+            )
+    need(first(name, dest), f"{name} is not the registered file")
 
 
-def exact(work, bins, cache):
+def corpora(cache, bins):
+    """The files that can be had exactly. Without wd-256 nothing runs; either other file is then left out
+    whole, before any timing, and recorded. None is ever replaced."""
+    missing = {}
+    for name in dict.fromkeys(step["file"] for step in I9["plan"]):
+        try:
+            fetch(name, cache, bins)
+        except (Exception, SystemExit) as e:
+            if name == "wd-256":
+                raise
+            missing[name] = repr(e)
+            print(f"LEFT OUT: {name}: {e!r}")
+    return missing
+
+
+def exact(work, plan, bins, cache):
     """Every arm that will be timed, at every worker count, against the registered digest. Never in parallel."""
     with (work / "checks.jsonl").open("x") as log, tempfile.TemporaryDirectory(dir=cache) as d:
-        for step in I9["plan"]:
+        for step in plan:
             pin = FILES[step["file"]]
             for arm in planned(step):
                 status, dest, err = conform.run(bins, cache / f"{step['file']}.gz", arm, Path(d))
@@ -111,7 +121,11 @@ def exact(work, bins, cache):
 
 
 def planned(step):
-    return arms(step["contract"], step["file"], I9["threads"], I9["roster"])
+    return [
+        a
+        for c in step["contract"].split(",")
+        for a in arms(c, step["file"], step["threads"], step["roster"])
+    ]
 
 
 def steady(records):
@@ -144,11 +158,14 @@ def main():
         steady([scaling.health()])
     base = Path(os.environ.get("XDG_CACHE_HOME", ""))
     cache = (base if base.is_absolute() else Path.home() / ".cache") / "upigz/compete"
-    with tempfile.TemporaryDirectory(prefix="compete-") as tmp:
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="bins-", dir=cache) as tmp:
         bins = Path(tmp)
         programs(bins)
-        corpora(cache, bins)
-        exact(work, bins, cache)
+        missing = corpora(cache, bins)
+        (work / "left-out.json").write_text(json.dumps(missing, indent=1) + "\n")
+        plan = [step for step in I9["plan"] if step["file"] not in missing]
+        exact(work, plan, bins, cache)
         if args.dry:
             print("DRY: every arm is exact; nothing was timed")
             return
@@ -161,9 +178,11 @@ def main():
                 print(json.dumps(records[-1]), file=stats, flush=True)
 
             watch()
-            for step in I9["plan"]:
+            for step in plan:
                 out = work / f"{step['file']}-{step['contract'].split(',')[0]}.jsonl"
-                measure.measure(bins, cache, out, step, I9["threads"], RECIPE, I9["roster"], watch)
+                measure.measure(
+                    bins, cache, out, step, step["threads"], RECIPE, step["roster"], watch
+                )
                 runs.append(out)
         steady(records)
     report = [measure.read(p) for p in runs]

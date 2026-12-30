@@ -106,9 +106,39 @@ class Compete(unittest.TestCase):
         self.assertEqual(got["zlib-ng", 1]["verdict"], "ahead")
         self.assertAlmostEqual(got["duplicate", 4]["aa"][0], 1)
         self.assertAlmostEqual(got["upigz", 1]["gbps"][0], 0.268385295)
+        slow = [[*r[:4], r[4] * 2 if r[2] == "duplicate" else r[4], *r[5:]] for r in rows]
+        got = read(slow)
+        self.assertFalse(got["valid"]["stream"])
+        self.assertEqual({x["verdict"] for x in got["points"] if "verdict" in x}, {"withheld"})
         for bad in (rows[:-1], rows + rows[-1:], [rows[1], rows[0], *rows[2:]]):
             with self.assertRaises(ValueError):
                 read(bad)
+
+    def test_batches_only_ever_widen(self):
+        drift = [
+            math.exp(x) for x in (0, 0, 0, 0, 0.1, 0.1, 0.1, 0.1, 0, 0, 0, 0, 0.1, 0.1, 0.1, 0.1)
+        ]
+        self.assertGreater(p.interval(drift, 1, 2)[2], p.interval(drift)[2])
+        with self.assertRaises(ValueError):
+            p.interval(drift, 1, 3)
+
+    def test_the_i9_plan(self):
+        """Every step has upigz at each worker count, its control at 10, and only registered rivals."""
+        i9 = json.loads((Path(p.__file__).parent / "i9.json").read_text())
+        programs = {"launch"}
+        self.assertEqual({s["file"] for s in i9["plan"]}, set(p.FILES))
+        for s in i9["plan"]:
+            self.assertEqual(s["pairs"] % s["batch"], 0)
+            for c in s["contract"].split(","):
+                arms = p.arms(c, s["file"], s["threads"], s["roster"])
+                programs |= {Path(p.command(Path("/b"), Path("/f"), a)[0]).name for a in arms}
+                rivals = {a[1] for a in arms} - {"upigz", "duplicate"}
+                self.assertEqual(rivals, set(s["roster"][c]))
+                self.assertNotIn("lean-zip", rivals)
+                if c in p.CONTRACTS:
+                    self.assertEqual([a[2] for a in arms if a[1] == "duplicate"], [10])
+                    self.assertEqual([a[2] for a in arms if a[1] == "upigz"], s["threads"])
+        self.assertEqual(programs, set(i9["bins"]))
 
 
 if __name__ == "__main__":

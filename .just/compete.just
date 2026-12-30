@@ -26,4 +26,4 @@ bench-i9-compete-0-1-0 DRY="":
       1) flags=(--dry); echo "Not evidence" >"$work/DRY-RUN.txt" ;;
       *) exit 2 ;;
     esac
-    timeout 5400 python3 -I bench/compete/i9.py "$work" "${flags[@]}"
+    timeout 7200 python3 -I bench/compete/i9.py "$work" "${flags[@]}"

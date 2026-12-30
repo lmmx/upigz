@@ -15,7 +15,18 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from contracts import CONTRACTS, FILES, SIDE, arms, command, interval, need, rounds, verdict  # noqa: E402
+from contracts import (
+    CONTRACTS,
+    FILES,
+    SIDE,
+    aa_holds,
+    arms,
+    command,
+    interval,
+    need,
+    rounds,
+    verdict,
+)  # noqa: E402
 
 ENV = {"LC_ALL": "C", "PATH": "/usr/bin:/bin"}
 ALL = (*CONTRACTS, *SIDE)
@@ -49,20 +60,24 @@ def sample(bins, path, arm, size, err):
     return ns, cpu, rss
 
 
-def measure(a):
-    pin = FILES[a.file]
-    gz = a.corpus / f"{a.file}.gz"
+def measure(bins, corpus, out, step, threads, tag, roster=None, watch=None):
+    """One step ({file, contract, pairs, batch}) into one new file. `watch` runs after every sample."""
+    file, contracts = step["file"], step["contract"]
+    pin = FILES[file]
+    gz = corpus / f"{file}.gz"
     need(digest(gz) == pin["gzip_sha256"], "wrong input")
-    active = [arm for c in a.contracts.split(",") for arm in arms(c, a.file, a.threads)]
-    used = sorted({command(a.bins, gz, arm)[0] for arm in active})
-    err = a.out.with_suffix(".stderr")
-    with a.out.open("x") as log:
+    active = [arm for c in contracts.split(",") for arm in arms(c, file, threads, roster)]
+    used = sorted({command(bins, gz, arm)[0] for arm in active})
+    err = out.with_suffix(".stderr")
+    with out.open("x") as log:
         head = {
-            "file": a.file,
-            "threads": a.threads,
-            "pairs": a.pairs,
-            "tag": a.tag,
-            "contracts": a.contracts,
+            "file": file,
+            "threads": threads,
+            "pairs": step["pairs"],
+            "batch": step.get("batch", 1),
+            "tag": tag,
+            "contracts": contracts,
+            "roster": roster,
             "bins": {Path(p).name: digest(p) for p in used},
             "host": platform.node(),
             "kernel": platform.release(),
@@ -70,10 +85,13 @@ def measure(a):
             "start": time.time(),
         }
         print(json.dumps(head), file=log, flush=True)
-        for r, arm in rounds(f"{a.tag}/{a.file}", active, a.pairs):
-            ns, cpu, rss = sample(a.bins, gz, arm, pin["decoded_bytes"], err)
+        for r, arm in rounds(f"{tag}/{file}", active, step["pairs"]):
+            ns, cpu, rss = sample(bins, gz, arm, pin["decoded_bytes"], err)
             print(json.dumps([r, *arm, ns, cpu, rss]), file=log, flush=True)
+            if watch:
+                watch()
     err.unlink()
+    need(digest(gz) == pin["gzip_sha256"], "the input changed")
 
 
 def read(path):
@@ -83,7 +101,8 @@ def read(path):
     file, threads = head["file"], head["threads"]
     size = FILES[file]["decoded_bytes"]
     contracts = head["contracts"].split(",")
-    active = [arm for c in contracts for arm in arms(c, file, threads)]
+    active = [arm for c in contracts for arm in arms(c, file, threads, head.get("roster"))]
+    batch = head.get("batch", 1)
     expected = [[r, *arm] for r, arm in rounds(f"{head['tag']}/{file}", active, head["pairs"])]
     need([r[:4] for r in rows] == expected, f"{path}: incomplete or out of order")
     got = {arm: [] for arm in active}
@@ -101,28 +120,34 @@ def read(path):
                 "contract": c,
                 "arm": arm[1],
                 "workers": arm[2],
-                "gbps": interval([size / x for x in ns]),
-                "seconds": interval([x / 1e9 for x in ns])[0],
+                "gbps": interval([size / x for x in ns], 1, batch),
+                "seconds": interval([x / 1e9 for x in ns], 1, batch)[0],
                 "cpus": sum(x[1] for x in got[arm]) / sum(ns),
                 "rss_mib": max(x[2] for x in got[arm]) / 1024,
             }
             base = got.get(("cli" if c in SIDE else c, "upigz", arm[2]))
             if arm in rivals and base:
-                ratio = interval([x / y[0] for x, y in zip(ns, base)], len(rivals))
+                ratio = interval([x / y[0] for x, y in zip(ns, base)], len(rivals), batch)
                 point.update(upigz_over=ratio, verdict=verdict(ratio))
-            if (
-                c in SIDE
-            ):  # the time of the same program's row in the verified table over this row's
+            # The time of the same program's row in the verified table over this row's.
+            if c in SIDE:
                 own = got["cli", arm[1].removesuffix("-generic"), arm[2]]
-                point["speedup_over_own"] = interval([y[0] / x for x, y in zip(ns, own)])
+                point["speedup_over_own"] = interval([y[0] / x for x, y in zip(ns, own)], 1, batch)
             if arm[1] == "duplicate":
-                point["aa"] = interval([y[0] / x for x, y in zip(ns, base)])
+                point["aa"] = interval([y[0] / x for x, y in zip(ns, base)], 1, batch)
             out.append(point)
+    # A contract whose upigz doesn't match its own duplicate keeps its throughputs and loses its verdicts.
+    valid = {p["contract"]: aa_holds(p["aa"]) for p in out if "aa" in p}
+    valid.update({c: valid["cli"] for c in contracts if c in SIDE})
+    for p in out:
+        if "verdict" in p and not valid[p["contract"]]:
+            p["verdict"] = "withheld"
     return {
         **{
             k: head[k]
             for k in ("file", "threads", "pairs", "tag", "host", "kernel", "cpus", "bins")
         },
+        "valid": valid,
         "points": out,
     }
 
@@ -160,7 +185,8 @@ def main():
     r.add_argument("--out", type=Path)
     a = parser.parse_args()
     if a.do == "measure":
-        return measure(a)
+        step = {"file": a.file, "contract": a.contracts, "pairs": a.pairs}
+        return measure(a.bins, a.corpus, a.out, step, a.threads, a.tag)
     report = [read(p) for p in a.runs]
     table(report)
     if a.out:

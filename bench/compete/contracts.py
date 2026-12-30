@@ -59,8 +59,11 @@ def need(ok, why):
         raise ValueError(why)
 
 
-def arms(contract, file, threads):
-    """Every (contract, arm, workers) of one contract. `duplicate` is upigz again, for the A/A."""
+def arms(contract, file, threads, roster=None):
+    """Every (contract, arm, workers) of one contract. `duplicate` is upigz again, for the A/A: at 10
+    workers where they are in the grid (the i9's core count, as in bench/scaling), else at the most.
+    A `roster` ({contract: [arm]}) keeps only its own arms.
+    """
     large = FILES[file]["decoded_bytes"] > 1 << 30
     if contract == "cli":
         parallel, serial = PARALLEL_CLI, [*SERIAL_CLI, *HELPED_CLI]
@@ -71,8 +74,10 @@ def arms(contract, file, threads):
     out = [(contract, a, t) for a in parallel for t in threads]
     out += [(contract, a, 1) for a in serial if not (large and a in GIB_LIMIT)]
     if contract in CONTRACTS:
-        out.append((contract, "duplicate", threads[-1]))
-    return out
+        out.append((contract, "duplicate", 10 if 10 in threads else threads[-1]))
+    return [
+        a for a in out if not roster or a[1] in (*roster.get(contract, ()), "upigz", "duplicate")
+    ]
 
 
 def command(bins, path, arm, checking=False):
@@ -117,18 +122,31 @@ def t_quantile(p, df):
     return hi
 
 
-def interval(ratios, comparisons=1):
+def half_width(values, comparisons):
+    n = len(values)
+    return t_quantile(1 - 0.025 / comparisons, n - 1) * statistics.stdev(values) / math.sqrt(n)
+
+
+def interval(ratios, comparisons=1, batch=1):
     """Geometric mean and a 95% interval, simultaneous over `comparisons` (Bonferroni).
 
     `ratios` are in round order. The two rounds of a mirrored pair are averaged first, so a drift
-    across the pair cancels, and the pairs are the sample.
+    across the pair cancels, and the pairs are the sample. With `batch`, the means of that many
+    consecutive pairs are a second sample, and the wider of the two half-widths is used, as in
+    bench/scaling: it guards against slow drift.
     """
     logs = [math.log(r) for r in ratios]
     need(len(logs) >= 4 and len(logs) % 2 == 0, "incomplete pairs")
     pairs = [(a + b) / 2 for a, b in zip(logs[::2], logs[1::2])]
-    n, m = len(pairs), statistics.mean(pairs)
-    half = t_quantile(1 - 0.025 / comparisons, n - 1) * statistics.stdev(pairs) / math.sqrt(n)
+    need(len(pairs) % batch == 0, "incomplete batch")
+    m = statistics.mean(pairs)
+    batches = [statistics.mean(pairs[i : i + batch]) for i in range(0, len(pairs), batch)]
+    half = max(half_width(x, comparisons) for x in ([pairs, batches] if batch > 1 else [pairs]))
     return [math.exp(x) for x in (m, m - half, m + half)]
+
+
+def aa_holds(ratio):
+    return ratio[1] >= 0.95 and ratio[2] <= 1.05
 
 
 def verdict(ratio):
