@@ -15,7 +15,7 @@ bench-i9-qual-0-1-1 DRY="":
       outcome=REFUSED
       if [[ -e "$work/samples.jsonl" ]]; then outcome=INVALID; fi
       if [[ -e "$work/report.json" ]]; then
-        outcome=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$work/report.json")
+        outcome=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$work/report.json" 2>/dev/null) || outcome=INVALID
       fi
       if [[ -e "$work/DRY-RUN.txt" ]]; then outcome="DRY: exit $rc (not evidence)"; fi
       echo "$outcome" >"$work/outcome.txt"

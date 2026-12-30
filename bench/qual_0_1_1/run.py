@@ -43,8 +43,8 @@ CPU = Path("/sys/devices/system/cpu")
 SILESIA_URL = "https://sun.aei.polsl.pl/~sdeor/corpus/silesia.zip"
 
 
-def output(*cmd, cwd=None):
-    return subprocess.check_output(cmd, text=True, cwd=cwd).strip()
+def output(*cmd, cwd=None, env=None):
+    return subprocess.check_output(cmd, text=True, cwd=cwd, env=env).strip()
 
 
 def digest(path):
@@ -162,12 +162,15 @@ def fetch_corpus(name, cache):
     return dest
 
 
-def prepare_binaries(work, scratch, head, pin):
-    # 1. Exact published 0.1.0 from crates.io (cached by SHA-256 in scratch/cache)
-    archive = scratch / f"upigz-{BASELINE['version']}.crate"
-    with urllib.request.urlopen(BASELINE["url"], timeout=120) as r, archive.open("wb") as f:
-        shutil.copyfileobj(r, f)
-    need(digest(archive) == BASELINE["crate_sha256"], "0.1.0 crate digest mismatch")
+def prepare_binaries(work, scratch, cache, head, pin):
+    # 1. Exact published 0.1.0 from crates.io (cached by SHA-256 under cache)
+    archive = cache / f"upigz-{BASELINE['version']}.crate"
+    if not (archive.exists() and digest(archive) == BASELINE["crate_sha256"]):
+        tmp_dl = scratch / f"upigz-{BASELINE['version']}.crate"
+        with urllib.request.urlopen(BASELINE["url"], timeout=120) as r, tmp_dl.open("wb") as f:
+            shutil.copyfileobj(r, f)
+        need(digest(tmp_dl) == BASELINE["crate_sha256"], "0.1.0 crate digest mismatch")
+        shutil.copyfile(tmp_dl, archive)
     with tarfile.open(archive) as tar:
         tar.extractall(scratch, filter="data")
     base_dir = scratch / f"upigz-{BASELINE['version']}"
@@ -193,10 +196,13 @@ def prepare_binaries(work, scratch, head, pin):
 
     env = {k: os.environ[k] for k in ("PATH", "HOME", "RUSTUP_HOME", "CARGO_HOME") if k in os.environ}
     env.update(LC_ALL="C", RUSTUP_TOOLCHAIN=MACHINE["rust"])
-    need(output("rustc", "--version").split()[1] == MACHINE["rust"], "unexpected rustc toolchain")
+    need(
+        output("rustc", "--version", cwd=ROOT, env=env).split()[1] == MACHINE["rust"],
+        "unexpected rustc toolchain",
+    )
     (work / "build.txt").write_text(
         "\n".join(
-            output(*c)
+            output(*c, cwd=ROOT, env=env)
             for c in (
                 ["gcc", "-v", "-dumpfullversion"],
                 ["ld", "--version"],
@@ -324,7 +330,7 @@ def main():
             + "".join(f"{CORPORA[n]['gzip_sha256']}  {n}.gz\n" for n in ("wd-256", "silesia"))
             + "".join(f"{CORPORA[n]['decoded_sha256']}  {n}.decoded\n" for n in ("wd-256", "silesia"))
         )
-        prepare_binaries(work, scratch, head, pin)
+        prepare_binaries(work, scratch, cache, head, pin)
         exact_checks(work, corpora, scratch)
         if args.dry:
             print("DRY: all 48 byte-exact checks passed; no timed rounds")
@@ -335,6 +341,7 @@ def main():
         err_path = scratch / "sample.err"
         with (work / "samples.jsonl").open("x") as slog, (work / "health.jsonl").open("x") as hlog:
             h0 = health()
+            check_health([h0], preflight=True)
             health_records.append(h0)
             print(json.dumps(h0), file=hlog, flush=True)
             for file_name, contract, pairs, _batch in STEPS:
@@ -349,7 +356,6 @@ def main():
                     health_records.append(hr)
                     print(json.dumps(hr), file=hlog, flush=True)
                     # Immediate mid-run thermal/throttle check
-                    check_health([h0], preflight=True)
                     need(
                         0 < hr["temp_mc"] < 90000
                         and hr["throttles"] == h0["throttles"]

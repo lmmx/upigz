@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Silesia corpus as one reproducible tar and one gzip -6 -n member matching pins.json.
+# Build the Silesia corpus as one reproducible tar and one gzip -6 -n member matching protocol.py.
 set -euo pipefail
 export LC_ALL=C
 url=$1
