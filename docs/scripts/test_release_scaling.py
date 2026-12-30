@@ -116,6 +116,22 @@ class ReleaseScaling(unittest.TestCase):
         ):
             public.build(None)
 
+    def test_exclusion_explains_only_the_matching_gap(self):
+        first = {**v1.SERIES["releases"][0], "receipt": None}
+        second = {**first, "version": "0.2.0", "source": "3" * 40}
+        note = {"reason": "control", "url": "https://example.org/journal"}
+        excluded = {(VERSION, first["source"]): note, ("0.2.0", "2" * 40): note}
+        with patch.dict(v1.SERIES, releases=[first, second]):
+            data, table = public.build(None, exclusions=excluded)
+            a, b = data["releases"]
+            self.assertEqual(a["exclusion"], note)
+            self.assertIsNone(a["tracks"])
+            self.assertIsNone(a["receipt"])
+            self.assertNotIn("exclusion", first)
+            self.assertNotIn("exclusion", b)
+            self.assertEqual(table.count("Invalid · control check failed"), 1)
+            self.assertEqual(table.count("Awaiting verified"), 1)
+
     def test_publication_precedes_measurement(self):
         first = {**v1.SERIES["releases"][0], "receipt": None}
         src = "3" * 40
@@ -184,9 +200,9 @@ class ReleaseScaling(unittest.TestCase):
             with self.assertRaises(ValueError):
                 v1.score(bad)
         for row in rows:
-            if row[2] == "duplicate":
+            if row[1:3] == ["stream", "duplicate"]:
                 row[-1] *= 2
-        with self.assertRaisesRegex(ValueError, "A/A"):
+        with self.assertRaisesRegex(ValueError, "stream A/A"):
             v1.score(rows)
 
     def test_replay(self):

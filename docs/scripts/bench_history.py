@@ -752,6 +752,13 @@ RECEIPTS = {
         "b3b94119812ef0293ef63df3249e9a938740f2234fbfb2f5b9cca7d0cb6d8c4f",
         "2026-12-29-m3a-fresh-result",
     ),
+    "i9-release-0-1-0/20261230T100124Z": Receipt(
+        51,
+        "37c2b57525b73422aea9e03d32c63f8026dab7ac",
+        "09164f455d7880a4865bd590f11e313bb8847285",
+        "d4480327753d7044a060614be33d7e0d6ab1f1d74774125cb9ff9cd4df3804b3",
+        "2026-12-30-i9-release-0.1.0-result",
+    ),
 }
 
 
@@ -1087,6 +1094,31 @@ def _parse_evidence_tarball(
 
             if prefix == "i9-race" and outcome.startswith("REFUSED:"):
                 return {**REFUSED_I9_ATTEMPT, **attempt}, None
+
+            if pin.pr == 51:
+                # The pinned archive failed before writing a report. The journal
+                # replays its controls. Only the exclusion belongs in the ledger.
+                identity = json.loads(read("identity.json"))
+                release = identity["pin"]
+                if (
+                    outcome != "INVALID"
+                    or identity["dry"] is not False
+                    or identity["head"] != pin.head
+                    or release["version"] != "0.1.0"
+                    or release["protocol"] != "wd256-i9-v1"
+                    or commits["crate"] != release["source"]
+                    or "stream A/A outside 5%" not in text("console.log")
+                ):
+                    return None, None
+                attempt.update(
+                    release=release["version"],
+                    source=release["source"],
+                    outcome="INVALID (A/A)",
+                    reason="Repeated 10-worker streaming times varied beyond the limit. "
+                    "All three results were excluded.",
+                    registration_url=f"{REPO}/blob/{pin.head}/docs/journal/2026-12-30-i9-release-0.1.0-registration.md",
+                )
+                return attempt, None
 
             if pin.pr == 39:
                 # The outer outcome is generic. The completed review distinguishes
@@ -1555,7 +1587,14 @@ def main() -> None:
             raise ValueError("unverified evidence commit")
         return _read_bytes(a.evidence_store, commit, path)
 
-    releases, table = release_scaling.build(read_receipt, release_scaling.published_tags(git))
+    exclusions = {
+        (a["release"], a["source"]): {"reason": a["reason"], "url": a["journal_url"]}
+        for a in data["i9_qualification"]["attempts"]
+        if "release" in a and a["outcome"].startswith("INVALID")
+    }
+    releases, table = release_scaling.build(
+        read_receipt, release_scaling.published_tags(git), exclusions=exclusions
+    )
     (GENERATED / "releases.md").write_text(table)
     (OUT.parent / "release-scaling.json").write_text(json.dumps(releases, allow_nan=False))
     ALTERNATIVES.write_text(

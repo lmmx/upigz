@@ -6,9 +6,12 @@ defines `bench-i9-release-0-1-0` in [.just/bench.just](../.just/bench.just). Its
 Verify the frozen files with `sha256sum -c bench/i9-release-0.1.0.frozen`. The registration
 alone does not put a job on the workstation. Follow PROTOCOL §9 for readiness and submission.
 
-## Pre-data note for #2
+## 0.1.0 registration and outcome
 
-The coordinator can use these three lines under RULES C1a when recording the registration.
+The [registration on #2](https://github.com/lmmx/upigz/pull/2#issuecomment-8206865643)
+is closed. The [single attempt](../docs/journal/2026-12-30-i9-release-0.1.0-result.md) was
+**INVALID (A/A)**. Its streaming control exceeded the limit. Leave the 0.1.0 receipt
+unset and keep the bundle in the journal.
 
 - **30 December 2026** · How does published upigz 0.1.0 scale on wd-256 on the i9-10900K, compared with one thread of libdeflate 1.25?
 - **Rule** · One attempt under `bench-i9-release-0-1-0`. Require exact bytes, all rounds in order, stable hardware and all three 95% control intervals inside 0.95–1.05. Retain any failure and report no figures from it.
