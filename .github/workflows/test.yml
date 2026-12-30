@@ -156,6 +156,9 @@ jobs:
         run: python3 bench/test_run_queue_multi.py
       - name: The two-arm verdict
         run: python3 bench/test_two_arm.py
+      # bench/compete's schedule, interval and verdict, on made-up times
+      - name: The competitive benchmark's reader
+        run: python3 bench/test_compete.py
       # the release gate and the package comparison (bench/release.py), on scratch repositories
       - name: The release tools
         run: python3 bench/test_release.py

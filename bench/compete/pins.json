@@ -1,0 +1,229 @@
+{
+  "files": {
+    "wd-256": {
+      "what": "the release benchmark's fixture: 256 MiB of Wikidata JSON",
+      "gzip_sha256": "630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13",
+      "gzip_bytes": 40095641,
+      "decoded_bytes": 268385295,
+      "decoded_sha256": "5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868"
+    },
+    "wd-race": {
+      "what": "the registered i9 race's file: 1.34 GB of Wikidata JSON (bench/wikidata_corpus.py)",
+      "gzip_sha256": "0c398665cadb8f50b1118d813eecf73fd41c243559ee74a3e01f9c7334e996b4",
+      "gzip_bytes": 194936431,
+      "decoded_bytes": 1342125409,
+      "decoded_sha256": "9b4322c6ae2a3614edb66fb94a1a99dcaa4344ac2cf5723199fb650fba8abb8a"
+    },
+    "silesia": {
+      "what": "the Silesia corpus as one tar: prose, source, binaries, databases, images",
+      "gzip_sha256": "61007abb11b2634791524523d2214c0702e0c03201534ba508ad249d12fcc4a5",
+      "gzip_bytes": 68238516,
+      "decoded_bytes": 211957760,
+      "decoded_sha256": "0b5ec70c8048321525f820bc1d76429840bd22ee2c7a116175253a0fec2c724d"
+    }
+  },
+  "candidates": {
+    "upigz": {
+      "version": "0.1.0",
+      "from": "crates.io",
+      "sha256": "92b74f88880f281ad63a1283bc1f28c11c0833bd518542daa57a72d29b449c4e",
+      "commit": "51a749245555a530501068bec645f311b0f9a322",
+      "one_member": "parallel",
+      "contracts": [
+        "cli",
+        "fresh",
+        "stream"
+      ]
+    },
+    "rapidgzip": {
+      "version": "0.17.0",
+      "from": "github.com/mxmlnkn/rapidgzip",
+      "commit": "c854574a11b6d79481e8d49e124b3e7c58e60490",
+      "one_member": "parallel",
+      "contracts": [
+        "cli",
+        "fresh",
+        "stream"
+      ],
+      "note": "CRC-32 is checked only when asked: --verify, or setCRC32Enabled. Built with ISA-L and its own allocator (rpmalloc), as it ships"
+    },
+    "rapidgzip-rust": {
+      "version": "0.3.2",
+      "from": "github.com/COMBINE-lab/rapidgzip-rust",
+      "commit": "716e8f86075e76e2523f0d9ea76ce21120bff37e",
+      "one_member": "parallel",
+      "contracts": [
+        "cli",
+        "fresh",
+        "stream"
+      ],
+      "note": "-P is a maximum: it times its serial and speculative paths and picks one per file"
+    },
+    "gzippy": {
+      "version": "1.1.2",
+      "from": "crates.io",
+      "sha256": "40708ad43b21e71234f73741cf462bb0919d3bd54c07a11d495ff5518ec19094",
+      "one_member": "parallel",
+      "contracts": [
+        "cli",
+        "fresh",
+        "stream"
+      ]
+    },
+    "gzfast": {
+      "version": "0.4.0",
+      "from": "github.com/telatin/gzfast",
+      "commit": "06139d163c1ef06ad7fee79a17fa3205648ad8e6",
+      "one_member": "serial by default at any -t; parallel only with --marker-path, which it calls experimental",
+      "contracts": [
+        "cli"
+      ]
+    },
+    "riptide": {
+      "version": "no release",
+      "from": "github.com/DarkDS13/riptide",
+      "commit": "e2e38d565d72b3292ab4e5ac9ac2979277ad032d",
+      "one_member": "parallel",
+      "contracts": [
+        "cli"
+      ],
+      "note": "holds the whole output in memory"
+    },
+    "libdeflate": {
+      "version": "1.27",
+      "from": "github.com/ebiggers/libdeflate",
+      "commit": "d168ceba9e89e6db03f463dfb0b05e1cf5dd2cf3",
+      "one_member": "serial",
+      "contracts": [
+        "cli",
+        "fresh"
+      ],
+      "note": "the release history keeps 1.25"
+    },
+    "isa-l": {
+      "version": "2.32.1",
+      "from": "github.com/intel/isa-l",
+      "commit": "7c3479e0a9dac17f448603ec1ad64c7c625f530c",
+      "one_member": "serial",
+      "contracts": [
+        "cli",
+        "fresh",
+        "stream"
+      ],
+      "note": "igzip -T threads compression only"
+    },
+    "zlib-ng": {
+      "version": "2.3.3",
+      "from": "github.com/zlib-ng/zlib-ng",
+      "commit": "12731092979c6d07f42da27da673a9f6c7b13586",
+      "one_member": "serial",
+      "contracts": [
+        "fresh",
+        "stream"
+      ],
+      "note": "a library: its minigzip is a test program"
+    },
+    "zlib-rs": {
+      "version": "0.6.10",
+      "from": "crates.io, libz-rs-sys-cdylib",
+      "sha256": "f9cfa142e58cb57afc878a20b8d804aa2224e1ee2743724a50bdbedc554d3eda",
+      "one_member": "serial",
+      "contracts": [
+        "fresh",
+        "stream"
+      ],
+      "note": "through its C API, with the driver zlib-ng gets"
+    },
+    "zune-inflate": {
+      "version": "0.2.56",
+      "from": "crates.io",
+      "sha256": "f41c20b71bae2b388b396e3316503f6f3a02174633e33fa0f8bda9d8ecd3e7e1",
+      "one_member": "serial",
+      "contracts": [
+        "fresh"
+      ],
+      "note": "decode_gzip checks both; its streaming decoder reads raw DEFLATE and checks neither"
+    },
+    "gzip": {
+      "version": "1.15",
+      "from": "ftp.gnu.org",
+      "sha256": "9aa0cc780dec156b8282844833b342ab7cb08c25d2cd9a1869cdd0df31deff48",
+      "one_member": "serial",
+      "contracts": [
+        "cli"
+      ]
+    },
+    "pigz": {
+      "version": "2.8",
+      "from": "github.com/madler/pigz",
+      "commit": "fe4894f57739e3039a2ffc2a2a360d35e19bacbe",
+      "one_member": "serial; helper threads read, write and check",
+      "contracts": [
+        "cli"
+      ]
+    },
+    "lean-zip": {
+      "version": "master, 19 December 2026",
+      "from": "github.com/kim-em/lean-zip",
+      "commit": "0ec87527f685364142e677fd0f1793ee2d92cbfc",
+      "one_member": "serial",
+      "contracts": [
+        "cli"
+      ],
+      "note": "its release tags hold an older zlib binding, not the verified decoder. It has no command, so ours is lean/Main.lean"
+    },
+    "rust-djinn": {
+      "version": "master, 23 December 2026, example/gzip",
+      "from": "github.com/shenniger/rust-djinn",
+      "commit": "5cf583017433c58c0b0177acca67506752e0e1a3",
+      "one_member": "serial",
+      "contracts": [
+        "cli",
+        "fresh"
+      ],
+      "note": "output limited to 1 GiB by its proofs. Built with DJINN_GATE=off, because its committed proof report predates its own tool; we did not re-run the proofs"
+    }
+  },
+  "excluded": [
+    [
+      "pugz (Piezoid), pugz-rs",
+      "parallel on one member, but only for text in a restricted byte range; neither takes arbitrary gzip"
+    ],
+    [
+      "pgunzip / ptgzip",
+      "parallel only on files its own compressor has marked with chunk sizes"
+    ],
+    [
+      "crabz, gzp, htslib's bgzip",
+      "parallel only on BGZF or their own multi-member files"
+    ],
+    [
+      "klauspost/pgzip",
+      "parallel compression; its reader decodes serially, reading ahead"
+    ],
+    [
+      "indexed_deflate, indexed_gzip, zran",
+      "random access through an index built by an earlier serial pass"
+    ],
+    [
+      "pigzpp",
+      "a compressor; one member is inflated serially by zlib-ng or ISA-L, both measured here directly"
+    ],
+    [
+      "rapidgzip-rs, python-isal, libdeflater, flate2",
+      "bindings to decoders measured here directly"
+    ],
+    [
+      "lib-rapidgzip (Java)",
+      "a port of rapidgzip for the JVM: another runtime's start-up and memory, not another algorithm"
+    ],
+    [
+      "smrdotgg/bgzip",
+      "a serial decoder in Blood that puts itself at 91-95% of libdeflate. Its binaries and compiler come only from GitHub releases, which this host's proxy refused, so it was not built. libdeflate stands for its class"
+    ],
+    [
+      "miniz_oxide, fdeflate",
+      "serial Rust decoders; six serial libraries are measured already, and these two weren't. A gap, not a finding"
+    ]
+  ]
+}
