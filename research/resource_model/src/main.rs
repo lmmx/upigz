@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 mod model;
 mod schedule;
 mod storage_effects;
@@ -124,7 +126,12 @@ fn to_json(name: &str, pair: &str, r: &ResourceReport) -> String {
 fn cmd_analyze(cache_dir: &Path, json_out: Option<&Path>) {
     println!("=== Static Storage-Effect Witnesses (SLOT_FIXED_BYTES = {SLOT_FIXED_BYTES} B) ===");
     for w in storage_effects::run_all_static_witnesses() {
-        println!("  [{}] {}: {}", if w.passed { "PASS" } else { "FAIL" }, w.name, w.detail);
+        println!(
+            "  [{}] {}: {}",
+            if w.passed { "PASS" } else { "FAIL" },
+            w.name,
+            w.detail
+        );
         assert!(w.passed, "static witness failed: {}", w.name);
     }
 
@@ -136,7 +143,10 @@ fn cmd_analyze(cache_dir: &Path, json_out: Option<&Path>) {
         let gz = fs::read(&gz_path).expect("read gz");
         // Reference check against exact published upigz 0.1.0
         let inp = Input::from(gz.clone());
-        let ref_out = Decoder::new().threads(1).decode(&inp).expect("upigz 0.1.0 decode");
+        let ref_out = Decoder::new()
+            .threads(1)
+            .decode(&inp)
+            .expect("upigz 0.1.0 decode");
         for &threads in &[1usize, 4usize] {
             let verify_poison = threads == 1;
             let (report, model_out) = analyze_published_0_1_0(&gz, threads, None, verify_poison)
@@ -155,7 +165,12 @@ fn cmd_analyze(cache_dir: &Path, json_out: Option<&Path>) {
                 spec.name,
                 threads
             );
-            assert!(model_out == ref_out, "byte mismatch on {} t={}", spec.name, threads);
+            assert!(
+                model_out == ref_out,
+                "byte mismatch on {} t={}",
+                spec.name,
+                threads
+            );
             print_report_summary(spec.name, spec.pair, &report);
             json_rows.push(to_json(spec.name, spec.pair, &report));
         }

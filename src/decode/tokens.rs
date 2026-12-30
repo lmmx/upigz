@@ -183,9 +183,8 @@ impl<'a> Bits<'a> {
 
 #[inline(always)]
 fn extra_fast(saved: u64, e: u32) -> usize {
-    let lo = (e >> 8) & 0xf;
-    let hi = e & 0x3f;
-    ((saved >> lo) & ((1u64 << hi.wrapping_sub(lo)) - 1)) as usize
+    let low = saved & ((1u64 << (e & 31)) - 1);
+    low.wrapping_shr(e >> 8) as usize
 }
 
 #[inline(always)]

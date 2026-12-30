@@ -43,21 +43,45 @@ impl Rng {
 /// nested JSON keys, entity IDs, multilingual labels, and long cross-record matches.
 fn gen_wikidata_like(seed: u64, target_bytes: usize) -> Vec<u8> {
     let mut r = Rng::new(seed);
-    let langs = ["en", "de", "fr", "es", "it", "nl", "pl", "ru", "ja", "zh", "pt", "sv"];
-    let props = ["P31", "P279", "P17", "P131", "P569", "P570", "P106", "P21", "P27", "P735", "P625", "P18"];
+    let langs = [
+        "en", "de", "fr", "es", "it", "nl", "pl", "ru", "ja", "zh", "pt", "sv",
+    ];
+    let props = [
+        "P31", "P279", "P17", "P131", "P569", "P570", "P106", "P21", "P27", "P735", "P625", "P18",
+    ];
     let words = [
-        "municipality", "commune", "village", "district", "province", "republic",
-        "university", "researcher", "scientist", "historian", "writer", "politician",
-        "species", "genus", "family", "kingdom", "protein", "chromosome", "pathway",
-        "painting", "sculpture", "building", "railway", "station", "river", "mountain",
+        "municipality",
+        "commune",
+        "village",
+        "district",
+        "province",
+        "republic",
+        "university",
+        "researcher",
+        "scientist",
+        "historian",
+        "writer",
+        "politician",
+        "species",
+        "genus",
+        "family",
+        "kingdom",
+        "protein",
+        "chromosome",
+        "pathway",
+        "painting",
+        "sculpture",
+        "building",
+        "railway",
+        "station",
+        "river",
+        "mountain",
     ];
     let mut out = Vec::with_capacity(target_bytes + 4096);
     let mut qid: u64 = 1000;
     while out.len() < target_bytes {
         qid += 1 + (r.next() % 7);
-        let s = format!(
-            "{{\"type\":\"item\",\"id\":\"Q{qid}\",\"labels\":{{"
-        );
+        let s = format!("{{\"type\":\"item\",\"id\":\"Q{qid}\",\"labels\":{{");
         out.extend_from_slice(s.as_bytes());
         for (idx, lang) in langs.iter().enumerate() {
             if idx > 0 {
@@ -66,7 +90,8 @@ fn gen_wikidata_like(seed: u64, target_bytes: usize) -> Vec<u8> {
             let w1 = words[r.below(words.len())];
             let w2 = words[r.below(words.len())];
             let num = r.next() % 200;
-            let entry = format!("\"{lang}\":{{\"language\":\"{lang}\",\"value\":\"{w1} {w2} {num}\"}}");
+            let entry =
+                format!("\"{lang}\":{{\"language\":\"{lang}\",\"value\":\"{w1} {w2} {num}\"}}");
             out.extend_from_slice(entry.as_bytes());
         }
         out.extend_from_slice(b"},\"descriptions\":{\"en\":{\"language\":\"en\",\"value\":\"");
@@ -100,7 +125,9 @@ fn gen_prose_like(seed: u64, target_bytes: usize) -> Vec<u8> {
         .map(|i| {
             let len = 3 + ((i * 7 + 3) % 9);
             let mut w = String::with_capacity(len);
-            let mut v = (i as u64).wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let mut v = (i as u64)
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             for _ in 0..len {
                 v = v.wrapping_mul(6364136223846793005).wrapping_add(1);
                 let ch = b'a' + ((v >> 33) as u8 % 26);
@@ -267,9 +294,13 @@ fn gen_wikidata_realistic(seed: u64, target_bytes: usize) -> Vec<u8> {
     let mut qid: u64 = 10000;
     while out.len() < target_bytes {
         qid += 1 + (r.next() % 13);
-        out.extend_from_slice(format!("{{\"type\":\"item\",\"id\":\"Q{qid}\",\"labels\":{{").as_bytes());
+        out.extend_from_slice(
+            format!("{{\"type\":\"item\",\"id\":\"Q{qid}\",\"labels\":{{").as_bytes(),
+        );
         for (idx, lang) in langs.iter().enumerate() {
-            if idx > 0 { out.push(b','); }
+            if idx > 0 {
+                out.push(b',');
+            }
             let h = r.next();
             let entry = format!(
                 "\"{lang}\":{{\"language\":\"{lang}\",\"value\":\"item_{:06x}_{:04x}\"}}",
@@ -280,7 +311,9 @@ fn gen_wikidata_realistic(seed: u64, target_bytes: usize) -> Vec<u8> {
         }
         out.extend_from_slice(b"},\"claims\":{");
         for (ci, prop) in props.iter().take(4).enumerate() {
-            if ci > 0 { out.push(b','); }
+            if ci > 0 {
+                out.push(b',');
+            }
             let tq = 100 + (r.next() % 99999);
             let h1 = r.next() & 0xffff_ffff;
             let h2 = r.next() & 0xffff_ffff;
@@ -387,7 +420,8 @@ pub fn all_workloads() -> Vec<WorkloadSpec> {
         WorkloadSpec {
             name: "silesia_like_64m",
             pair: "P1_macro_analog",
-            description: "Silesia-like mixed heterogeneous tar analog (64 MiB decoded, ~3.1x ratio)",
+            description:
+                "Silesia-like mixed heterogeneous tar analog (64 MiB decoded, ~3.1x ratio)",
             raw_bytes: 64 << 20,
             generator: || gen_silesia_like(0x5349_0001, 64 << 20),
         },
@@ -436,7 +470,8 @@ pub fn all_workloads() -> Vec<WorkloadSpec> {
         WorkloadSpec {
             name: "imbalanced_32m",
             pair: "P4_chunk_skew",
-            description: "Skewed per-chunk expansion ratio (same ingredients grouped, 32 MiB decoded)",
+            description:
+                "Skewed per-chunk expansion ratio (same ingredients grouped, 32 MiB decoded)",
             raw_bytes: 32 << 20,
             generator: || gen_imbalanced_chunks(0x4241_0004, 32 << 20),
         },

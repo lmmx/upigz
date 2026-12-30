@@ -36,7 +36,7 @@ pub fn check_unsafe_modulo_ring_splat() -> CheckOutcome {
     let cap = WINDOW;
     let mut ring: Vec<Cell> = (0..cap).map(|i| Cell::Origin(i as u32)).collect();
     let mut o = 0usize; // next write at slot 0; newest is slot WINDOW-1
-    // Match 1: len=3, dist=1 with naive 4-word (16-u16) splat modulo cap
+                        // Match 1: len=3, dist=1 with naive 4-word (16-u16) splat modulo cap
     let src = (o + cap - 1) % cap;
     let x = ring[src];
     let mut clobbered_slot = None;
@@ -141,7 +141,10 @@ pub fn verify_poisoned_replay(
         if cmd >= LIT_ONLY_TAG {
             let n = (cmd & MAX_LIT_ONLY) as usize;
             for k in 0..n {
-                out[o + k] = Cell::Written { pos: o + k, val: lits[lp + k] as u16 };
+                out[o + k] = Cell::Written {
+                    pos: o + k,
+                    val: lits[lp + k] as u16,
+                };
             }
             lp += n;
             o += n;
@@ -150,7 +153,10 @@ pub fn verify_poisoned_replay(
             let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
             let dist = ((cmd & 0x7FFF) + 1) as usize;
             for k in 0..lit_run {
-                out[o + k] = Cell::Written { pos: o + k, val: lits[lp + k] as u16 };
+                out[o + k] = Cell::Written {
+                    pos: o + k,
+                    val: lits[lp + k] as u16,
+                };
             }
             lp += lit_run;
             o += lit_run;
@@ -166,11 +172,17 @@ pub fn verify_poisoned_replay(
                 let from_win = (dist - o).min(len);
                 let win_start = WINDOW - (dist - o);
                 for i in 0..from_win {
-                    out[o + i] = Cell::Written { pos: o + i, val: window[win_start + i] as u16 };
+                    out[o + i] = Cell::Written {
+                        pos: o + i,
+                        val: window[win_start + i] as u16,
+                    };
                 }
                 for i in 0..(len - from_win) {
                     let v = check_read(out[i], &mut stale_reads);
-                    out[o + from_win + i] = Cell::Written { pos: o + from_win + i, val: v };
+                    out[o + from_win + i] = Cell::Written {
+                        pos: o + from_win + i,
+                        val: v,
+                    };
                 }
             }
             o += len;
@@ -191,7 +203,10 @@ pub fn verify_poisoned_replay(
                 if lit_run <= 8 {
                     // Wide 8-byte literal write
                     for k in 0..8 {
-                        out[o + k] = Cell::Written { pos: o + k, val: lits[lp + k] as u16 };
+                        out[o + k] = Cell::Written {
+                            pos: o + k,
+                            val: lits[lp + k] as u16,
+                        };
                     }
                     surplus_writes += 8 - lit_run;
                 } else {
@@ -200,7 +215,10 @@ pub fn verify_poisoned_replay(
                         break;
                     }
                     for k in 0..lit_run {
-                        out[o + k] = Cell::Written { pos: o + k, val: lits[lp + k] as u16 };
+                        out[o + k] = Cell::Written {
+                            pos: o + k,
+                            val: lits[lp + k] as u16,
+                        };
                     }
                 }
                 lp += lit_run;
@@ -227,26 +245,45 @@ pub fn verify_poisoned_replay(
                                 if filled + 32 <= dist {
                                     for k in 0..32 {
                                         let v = check_read(out[s + filled + k], &mut stale_reads);
-                                        out[o + filled + k] = Cell::Written { pos: o + filled + k, val: v };
+                                        out[o + filled + k] = Cell::Written {
+                                            pos: o + filled + k,
+                                            val: v,
+                                        };
                                     }
-                                    if 32 > step { surplus_writes += 32 - step; }
+                                    if 32 > step {
+                                        surplus_writes += 32 - step;
+                                    }
                                 } else if filled >= dist {
                                     for k in 0..32 {
-                                        let v = check_read(out[o + filled - dist + k], &mut stale_reads);
-                                        out[o + filled + k] = Cell::Written { pos: o + filled + k, val: v };
+                                        let v = check_read(
+                                            out[o + filled - dist + k],
+                                            &mut stale_reads,
+                                        );
+                                        out[o + filled + k] = Cell::Written {
+                                            pos: o + filled + k,
+                                            val: v,
+                                        };
                                     }
-                                    if 32 > step { surplus_writes += 32 - step; }
+                                    if 32 > step {
+                                        surplus_writes += 32 - step;
+                                    }
                                 } else {
                                     let h_n = (dist - filled).min(step);
                                     for k in 0..h_n {
                                         let v = check_read(out[s + filled + k], &mut stale_reads);
-                                        out[o + filled + k] = Cell::Written { pos: o + filled + k, val: v };
+                                        out[o + filled + k] = Cell::Written {
+                                            pos: o + filled + k,
+                                            val: v,
+                                        };
                                     }
                                     if step > h_n {
                                         let rem = step - h_n;
                                         for k in 0..rem {
                                             let v = check_read(out[o + k], &mut stale_reads);
-                                            out[o + filled + h_n + k] = Cell::Written { pos: o + filled + h_n + k, val: v };
+                                            out[o + filled + h_n + k] = Cell::Written {
+                                                pos: o + filled + h_n + k,
+                                                val: v,
+                                            };
                                         }
                                     }
                                 }
@@ -258,33 +295,52 @@ pub fn verify_poisoned_replay(
                             let v = check_read(out[s + k], &mut stale_reads);
                             out[o + k] = Cell::Written { pos: o + k, val: v };
                         }
-                        if 8 > len { surplus_writes += 8 - len; }
+                        if 8 > len {
+                            surplus_writes += 8 - len;
+                        }
                         let mut filled = 8usize;
                         while filled < len {
                             let step = 8.min(len - filled);
                             if filled + 8 <= dist {
                                 for k in 0..8 {
                                     let v = check_read(out[s + filled + k], &mut stale_reads);
-                                    out[o + filled + k] = Cell::Written { pos: o + filled + k, val: v };
+                                    out[o + filled + k] = Cell::Written {
+                                        pos: o + filled + k,
+                                        val: v,
+                                    };
                                 }
-                                if 8 > step { surplus_writes += 8 - step; }
+                                if 8 > step {
+                                    surplus_writes += 8 - step;
+                                }
                             } else if filled >= dist {
                                 for k in 0..8 {
-                                    let v = check_read(out[o + filled - dist + k], &mut stale_reads);
-                                    out[o + filled + k] = Cell::Written { pos: o + filled + k, val: v };
+                                    let v =
+                                        check_read(out[o + filled - dist + k], &mut stale_reads);
+                                    out[o + filled + k] = Cell::Written {
+                                        pos: o + filled + k,
+                                        val: v,
+                                    };
                                 }
-                                if 8 > step { surplus_writes += 8 - step; }
+                                if 8 > step {
+                                    surplus_writes += 8 - step;
+                                }
                             } else {
                                 let h_n = (dist - filled).min(step);
                                 for k in 0..h_n {
                                     let v = check_read(out[s + filled + k], &mut stale_reads);
-                                    out[o + filled + k] = Cell::Written { pos: o + filled + k, val: v };
+                                    out[o + filled + k] = Cell::Written {
+                                        pos: o + filled + k,
+                                        val: v,
+                                    };
                                 }
                                 if step > h_n {
                                     let rem = step - h_n;
                                     for k in 0..rem {
                                         let v = check_read(out[o + k], &mut stale_reads);
-                                        out[o + filled + h_n + k] = Cell::Written { pos: o + filled + h_n + k, val: v };
+                                        out[o + filled + h_n + k] = Cell::Written {
+                                            pos: o + filled + h_n + k,
+                                            val: v,
+                                        };
                                     }
                                 }
                             }
@@ -294,7 +350,10 @@ pub fn verify_poisoned_replay(
                         let pat = check_read(out[s], &mut stale_reads);
                         let rounded = (len + 31) & !31;
                         for k in 0..rounded {
-                            out[o + k] = Cell::Written { pos: o + k, val: pat };
+                            out[o + k] = Cell::Written {
+                                pos: o + k,
+                                val: pat,
+                            };
                         }
                         surplus_writes += rounded - len;
                     } else {
@@ -308,7 +367,10 @@ pub fn verify_poisoned_replay(
                             let step = filled.min(len - filled);
                             for k in 0..step {
                                 let v = check_read(out[o + k], &mut stale_reads);
-                                out[o + filled + k] = Cell::Written { pos: o + filled + k, val: v };
+                                out[o + filled + k] = Cell::Written {
+                                    pos: o + filled + k,
+                                    val: v,
+                                };
                             }
                             filled += step;
                         }
@@ -324,7 +386,10 @@ pub fn verify_poisoned_replay(
             } else {
                 let n = (cmd & MAX_LIT_ONLY) as usize;
                 for k in 0..n {
-                    out[o + k] = Cell::Written { pos: o + k, val: lits[lp + k] as u16 };
+                    out[o + k] = Cell::Written {
+                        pos: o + k,
+                        val: lits[lp + k] as u16,
+                    };
                 }
                 lp += n;
                 o += n;
@@ -339,7 +404,10 @@ pub fn verify_poisoned_replay(
         if cmd >= LIT_ONLY_TAG {
             let n = (cmd & MAX_LIT_ONLY) as usize;
             for k in 0..n {
-                out[o + k] = Cell::Written { pos: o + k, val: lits[lp + k] as u16 };
+                out[o + k] = Cell::Written {
+                    pos: o + k,
+                    val: lits[lp + k] as u16,
+                };
             }
             lp += n;
             o += n;
@@ -348,7 +416,10 @@ pub fn verify_poisoned_replay(
             let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
             let dist = ((cmd & 0x7FFF) + 1) as usize;
             for k in 0..lit_run {
-                out[o + k] = Cell::Written { pos: o + k, val: lits[lp + k] as u16 };
+                out[o + k] = Cell::Written {
+                    pos: o + k,
+                    val: lits[lp + k] as u16,
+                };
             }
             lp += lit_run;
             o += lit_run;
@@ -361,11 +432,17 @@ pub fn verify_poisoned_replay(
                 let from_win = (dist - o).min(len);
                 let win_start = WINDOW - (dist - o);
                 for i in 0..from_win {
-                    out[o + i] = Cell::Written { pos: o + i, val: window[win_start + i] as u16 };
+                    out[o + i] = Cell::Written {
+                        pos: o + i,
+                        val: window[win_start + i] as u16,
+                    };
                 }
                 for i in 0..(len - from_win) {
                     let v = check_read(out[i], &mut stale_reads);
-                    out[o + from_win + i] = Cell::Written { pos: o + from_win + i, val: v };
+                    out[o + from_win + i] = Cell::Written {
+                        pos: o + from_win + i,
+                        val: v,
+                    };
                 }
             }
             o += len;
@@ -376,7 +453,10 @@ pub fn verify_poisoned_replay(
         return Err(format!("read {stale_reads} stale bytes from prior chunk!"));
     }
     if o != out_len || lp != lits.len() {
-        return Err(format!("cursor mismatch o={o}/{out_len} lp={lp}/{}", lits.len()));
+        return Err(format!(
+            "cursor mismatch o={o}/{out_len} lp={lp}/{}",
+            lits.len()
+        ));
     }
     for (i, (&exp, &cell)) in expected.iter().zip(out.iter()).enumerate() {
         match cell {
@@ -405,7 +485,10 @@ pub fn check_direct_u8_linear_rewind_and_fault1() -> CheckOutcome {
     let mut o = WINDOW;
     let mut member_out = 0usize;
     for step in 0..(STRIPE - 1) {
-        buf[o] = Cell::Written { pos: member_out, val: (step & 0xff) as u16 };
+        buf[o] = Cell::Written {
+            pos: member_out,
+            val: (step & 0xff) as u16,
+        };
         o += 1;
         member_out += 1;
     }
@@ -416,18 +499,19 @@ pub fn check_direct_u8_linear_rewind_and_fault1() -> CheckOutcome {
     }
     o += 3;
     member_out += 3;
+    debug_assert_eq!(member_out, STRIPE + 2);
     // Verify history [o - WINDOW, o) was NOT clobbered by the 29 surplus writes at [o, o+29)
-    let hist_intact = (0..WINDOW).all(|j| match buf[o - WINDOW + j] {
-        Cell::Written { .. } => true,
-        _ => false,
-    });
+    let hist_intact = (0..WINDOW).all(|j| matches!(buf[o - WINDOW + j], Cell::Written { .. }));
     // Now rewind: copy [o - WINDOW, o) -> [0, WINDOW)
     buf.copy_within(o - WINDOW..o, 0);
     o = WINDOW;
     // Now start Member 2 in the SAME buffer (dirty member-1 history sits in buf[0..WINDOW]!)
     let member2_out = 5usize; // suppose 5 literals emitted in member 2
     for k in 0..member2_out {
-        buf[o + k] = Cell::Written { pos: k, val: 0x41 + k as u16 };
+        buf[o + k] = Cell::Written {
+            pos: k,
+            val: 0x41 + k as u16,
+        };
     }
     o += member2_out;
     // A hostile match in member 2 asks for dist = 6 (which is <= o = 32773, so naive `dst > o`

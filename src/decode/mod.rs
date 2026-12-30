@@ -5,6 +5,7 @@
 //! This is M3a with its repairs, as measured on the i9 (docs/journal/2026-12-28-i9-m3a-repaired-result.md
 //! in the repository), streaming only, with the research crates' switches and alternatives taken out.
 
+mod direct;
 mod finder;
 mod gzip;
 mod header;
@@ -16,6 +17,7 @@ mod tables;
 mod tests;
 mod tokens;
 
+pub use direct::{decode_direct_to, decode_direct_vec};
 pub use stream::{decode_stream, Scratch};
 
 use replay::{resolve_phi_valid, TokenStream, WINDOW};
@@ -74,12 +76,21 @@ impl Carry {
     }
 
     /// Move the window over the chunk `tok`, whose last window is `phi`, unless the member ends with it.
+    /// Reuses `spare` if supplied so chunks do not allocate a fresh 32 KiB box every time.
     /// The chunk's own window is returned.
-    fn pass(&mut self, phi: &[u16; WINDOW], tok: &TokenStream) -> (Box<[u8; WINDOW]>, usize) {
+    fn pass(
+        &mut self,
+        phi: &[u16; WINDOW],
+        tok: &TokenStream,
+        spare: Option<Box<[u8; WINDOW]>>,
+    ) -> (Box<[u8; WINDOW]>, usize) {
         if tok.finished {
-            return (self.window.clone(), self.hist);
+            let mut copy = spare.unwrap_or_else(|| vec![0; WINDOW].try_into().unwrap());
+            let valid = WINDOW - self.hist;
+            copy[valid..].copy_from_slice(&self.window[valid..]);
+            return (copy, self.hist);
         }
-        let mut next: Box<[u8; WINDOW]> = vec![0; WINDOW].try_into().unwrap();
+        let mut next = spare.unwrap_or_else(|| vec![0; WINDOW].try_into().unwrap());
         let hist = resolve_phi_valid(phi, &self.window, self.hist, tok.out_len, &mut next);
         (
             std::mem::replace(&mut self.window, next),

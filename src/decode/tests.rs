@@ -198,3 +198,79 @@ fn a_second_member_is_seen_before_anything_is_written() {
     raw[200_000..200_010].copy_from_slice(&[0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3]);
     assert!(run(&member(&raw, 0), 4).is_ok());
 }
+
+/// An empty stored block after `< 32 KiB` of output must preserve valid history for subsequent
+/// back-references in the direct single-worker streaming path, while still rejecting cross-member
+/// matches in a following member.
+#[test]
+fn direct_empty_stored_block_preserves_member_history() {
+    // Craft: block 1 (non-final fixed Huffman: "abcd"), block 2 (non-final empty stored),
+    // block 3 (final fixed Huffman: match len=3, dist=4 -> "abc"). Expected output: "abcdabc".
+    let mut bits = Vec::new();
+    let push = |bits: &mut Vec<u8>, v: u32, n: u32| {
+        for i in 0..n {
+            bits.push(((v >> i) & 1) as u8);
+        }
+    };
+    let push_rev = |bits: &mut Vec<u8>, v: u32, n: u32| {
+        for i in (0..n).rev() {
+            bits.push(((v >> i) & 1) as u8);
+        }
+    };
+    // Block 1: BFINAL=0, BTYPE=1 (fixed)
+    push(&mut bits, 0, 1);
+    push(&mut bits, 1, 2);
+    for &b in b"abcd" {
+        // Fixed Huffman: literals 0..=143 are 8-bit codes 00110000 + b (MSB first)
+        push_rev(&mut bits, 0x30 + b as u32, 8);
+    }
+    push_rev(&mut bits, 0, 7); // EOB (256)
+                               // Block 2: BFINAL=0, BTYPE=0 (empty stored)
+    push(&mut bits, 0, 1);
+    push(&mut bits, 0, 2);
+    while bits.len() % 8 != 0 {
+        bits.push(0);
+    }
+    let mut deflate = Vec::new();
+    for ch in bits.chunks(8) {
+        let mut byte = 0u8;
+        for (i, &bit) in ch.iter().enumerate() {
+            byte |= bit << i;
+        }
+        deflate.push(byte);
+    }
+    deflate.extend_from_slice(&[0x00, 0x00, 0xff, 0xff]); // LEN=0, NLEN=0xffff
+                                                          // Block 3: BFINAL=1, BTYPE=1 (fixed): match len=3 (sym 257 -> 7-bit 0000001), dist=4 (code 3 -> 5-bit 00011), EOB
+    let mut bits3 = Vec::new();
+    push(&mut bits3, 1, 1);
+    push(&mut bits3, 1, 2);
+    push_rev(&mut bits3, 1, 7); // sym 257 (len=3)
+    push_rev(&mut bits3, 3, 5); // dist code 3 (dist=4)
+    push_rev(&mut bits3, 0, 7); // EOB
+    while bits3.len() % 8 != 0 {
+        bits3.push(0);
+    }
+    for ch in bits3.chunks(8) {
+        let mut byte = 0u8;
+        for (i, &bit) in ch.iter().enumerate() {
+            byte |= bit << i;
+        }
+        deflate.push(byte);
+    }
+    let expected = b"abcdabc";
+    let gz = wrap(&deflate, expected);
+    // Prepend a large first member (> 64 KiB) so DirectScratch::buf has prior-member bytes in buf[0..WINDOW]
+    let m1_raw = Rng(41).text(80_000);
+    let m1 = member(&m1_raw, 6);
+    let combined = [&m1[..], &gz[..]].concat();
+    let combined_raw = [&m1_raw[..], &expected[..]].concat();
+
+    let mut direct = None;
+    let mut streamed = Vec::new();
+    let n = decode_direct_to(&pad(&combined), combined.len(), &mut streamed, &mut direct).unwrap();
+    assert_eq!(n as usize, combined_raw.len());
+    assert_eq!(streamed, combined_raw);
+
+    let vec_out = decode_direct_vec(&pad(&combined), combined.len(), &mut direct).unwrap();
+    assert_eq!(vec_out, combined_raw);
+}

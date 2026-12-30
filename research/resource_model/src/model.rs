@@ -511,7 +511,12 @@ impl<'a> Bits<'a> {
         if pos >= inp.len() {
             return Err("input overrun");
         }
-        let mut b = Self { inp, pos, bb: 0, bc: 0 };
+        let mut b = Self {
+            inp,
+            pos,
+            bb: 0,
+            bc: 0,
+        };
         b.refill()?;
         let skip = (bitpos % 8) as u32;
         if skip > 0 {
@@ -526,7 +531,10 @@ impl<'a> Bits<'a> {
     }
     #[inline(always)]
     fn refill(&mut self) -> Result<(), &'static str> {
-        let w = self.inp.get(self.pos..self.pos + 8).ok_or("input overrun")?;
+        let w = self
+            .inp
+            .get(self.pos..self.pos + 8)
+            .ok_or("input overrun")?;
         self.bb |= u64::from_le_bytes(w.try_into().unwrap()) << self.bc;
         self.pos += (7 - ((self.bc >> 3) & 7)) as usize;
         self.bc |= 56;
@@ -552,8 +560,12 @@ impl<'a> Bits<'a> {
 
 fn header_ok_ticked(inp: &[u8], bitpos: u64, report: &mut ResourceReport) -> bool {
     report.finder_header_ok_calls += 1;
-    let Ok(mut b) = Bits::at(inp, bitpos) else { return false };
-    let (Ok(0), Ok(2)) = (b.take(1), b.take(2)) else { return false };
+    let Ok(mut b) = Bits::at(inp, bitpos) else {
+        return false;
+    };
+    let (Ok(0), Ok(2)) = (b.take(1), b.take(2)) else {
+        return false;
+    };
     let (Ok(hlit_r), Ok(hdist_r), Ok(hclen_r)) = (b.take(5), b.take(5), b.take(4)) else {
         return false;
     };
@@ -575,7 +587,15 @@ fn header_ok_ticked(inp: &[u8], bitpos: u64, report: &mut ResourceReport) -> boo
         return false;
     }
     let mut pt = [INVALID; 128];
-    if build_opt(&mut pt, &pl, 7, |s, l| ((s as u32) << 16) | l, Allow::Incomplete).is_err() {
+    if build_opt(
+        &mut pt,
+        &pl,
+        7,
+        |s, l| ((s as u32) << 16) | l,
+        Allow::Incomplete,
+    )
+    .is_err()
+    {
         return false;
     }
     let total = hlit + hdist;
@@ -817,11 +837,15 @@ fn parse_gzip_header(f: &[u8], at: usize) -> Result<usize, &'static str> {
         p += 2 + xlen;
     }
     if flg & 8 != 0 {
-        while f[p] != 0 { p += 1; }
+        while f[p] != 0 {
+            p += 1;
+        }
         p += 1;
     }
     if flg & 16 != 0 {
-        while f[p] != 0 { p += 1; }
+        while f[p] != 0 {
+            p += 1;
+        }
         p += 1;
     }
     if flg & 2 != 0 {
@@ -1010,7 +1034,13 @@ fn pass1_run_ticked(
                     pl[i] = b.take(3)? as u8;
                 }
                 let mut pt = [INVALID; 128];
-                build_opt(&mut pt, &pl, 7, |s, l| ((s as u32) << 16) | l, Allow::Complete)?;
+                build_opt(
+                    &mut pt,
+                    &pl,
+                    7,
+                    |s, l| ((s as u32) << 16) | l,
+                    Allow::Complete,
+                )?;
                 let total = hlit + hdist;
                 ct.header_code_entries += total as u64;
                 let mut l = [0u8; 320 + 160];
@@ -1032,7 +1062,9 @@ fn pass1_run_ticked(
                             l[i] = sym as u8;
                             i += 1;
                         } else if sym == 16 {
-                            if i == 0 { return Err("repeat no prev"); }
+                            if i == 0 {
+                                return Err("repeat no prev");
+                            }
                             let n = 3 + (b.bb & 3) as usize;
                             b.bb >>= 2;
                             b.bc -= 2;
@@ -1061,7 +1093,13 @@ fn pass1_run_ticked(
                     return Err("bad dynamic header");
                 }
                 build_opt(&mut lit_tab, &l[..hlit], LB, lit_entry, Allow::OneBit)?;
-                build_opt(&mut dist_tab, &l[hlit..total], DB, dist_entry, Allow::OneBitOrNone)?;
+                build_opt(
+                    &mut dist_tab,
+                    &l[hlit..total],
+                    DB,
+                    dist_entry,
+                    Allow::OneBitOrNone,
+                )?;
             } else {
                 return Err("invalid block type");
             }
@@ -1112,7 +1150,11 @@ fn pass1_run_ticked(
                 b.bc -= e & 0xff;
                 let lo = (e >> 8) & 0xf;
                 let n_ex = (e & 0x3f) - lo;
-                let ex = if n_ex == 0 { 0 } else { ((saved >> lo) & ((1u64 << n_ex) - 1)) as usize };
+                let ex = if n_ex == 0 {
+                    0
+                } else {
+                    ((saved >> lo) & ((1u64 << n_ex) - 1)) as usize
+                };
                 let len = ((e >> 16) as usize + ex).min(258);
 
                 let mut d = dist_tab[(b.bb & DM) as usize];
@@ -1132,7 +1174,11 @@ fn pass1_run_ticked(
                 b.bc -= d & 0xff;
                 let lo = (d >> 8) & 0xf;
                 let n_ex = (d & 0x3f) - lo;
-                let ex = if n_ex == 0 { 0 } else { ((saved >> lo) & ((1u64 << n_ex) - 1)) as usize };
+                let ex = if n_ex == 0 {
+                    0
+                } else {
+                    ((saved >> lo) & ((1u64 << n_ex) - 1)) as usize
+                };
                 let dst = (d >> 16) as usize + ex;
                 if dst == 0 || dst > ring.o {
                     return Err("distance too far back");
@@ -1380,7 +1426,8 @@ pub fn analyze_published_0_1_0(
 ) -> Result<(ResourceReport, Vec<u8>), &'static str> {
     let threads = threads.max(1);
     let cap = threads + 2;
-    let one_member = chunk_override.is_none() && threads >= SMALL_CHUNKS_FROM && gz.len() >= LONG_MEMBER;
+    let one_member =
+        chunk_override.is_none() && threads >= SMALL_CHUNKS_FROM && gz.len() >= LONG_MEMBER;
     let chunk_size = match chunk_override {
         Some(c) => c.max(1),
         None if one_member => 256 << 10,
@@ -1451,7 +1498,11 @@ pub fn analyze_published_0_1_0(
                     if n / 5 > unsplit / 2 { chunk_size } else { n },
                 ),
             };
-            let stop = if end >= body_end { u64::MAX } else { end as u64 * 8 };
+            let stop = if end >= body_end {
+                u64::MAX
+            } else {
+                end as u64 * 8
+            };
             let n_int = end.saturating_sub(from_b).div_ceil(stretch_chunk).max(1);
             report.stretches += 1;
             report.intervals += n_int as u64;
@@ -1469,7 +1520,8 @@ pub fn analyze_published_0_1_0(
                 for k in 1..n_int {
                     let f = (from_b + k * stretch_chunk) as u64 * 8;
                     let t = (from_b + (k + 1) * stretch_chunk).min(end) as u64 * 8;
-                    if let Some(bp) = find_block_ticked(&lut, &padded, f, t, body_end, &mut report) {
+                    if let Some(bp) = find_block_ticked(&lut, &padded, f, t, body_end, &mut report)
+                    {
                         starts.push(bp);
                     }
                 }
@@ -1499,7 +1551,9 @@ pub fn analyze_published_0_1_0(
                     ..Default::default()
                 };
                 ring.reset(&mut ct);
-                pass1_run_ticked(&padded, c_start, c_stop, &mut tok, &mut ring, &mut phi, &mut ct)?;
+                pass1_run_ticked(
+                    &padded, c_start, c_stop, &mut tok, &mut ring, &mut phi, &mut ct,
+                )?;
 
                 // Advance idx past false starts before `tok.end_bitpos` and continue via `GoOn` if needed
                 let mut next_idx = idx + 1;
@@ -1526,7 +1580,9 @@ pub fn analyze_published_0_1_0(
                     c_stop = next_bp;
                     ct.goon_continuations += 1;
                     report.goon_continuations += 1;
-                    pass1_run_ticked(&padded, c_end, c_stop, &mut tok, &mut ring, &mut phi, &mut ct)?;
+                    pass1_run_ticked(
+                        &padded, c_end, c_stop, &mut tok, &mut ring, &mut phi, &mut ct,
+                    )?;
                 }
 
                 tok.finalize_cmds();
@@ -1598,7 +1654,8 @@ pub fn analyze_published_0_1_0(
 
                 // Pass 2: replay + CRC-32
                 let mut chunk_out = vec![0u8; len];
-                let chunk_crc = replay_ticked(&tok, &prev_window, prev_hist, &mut chunk_out, &mut ct)?;
+                let chunk_crc =
+                    replay_ticked(&tok, &prev_window, prev_hist, &mut chunk_out, &mut ct)?;
 
                 if verify_poisoned && (seq_in_stretch < 4 || tok.finished) {
                     let sw = verify_poisoned_replay(
@@ -1614,7 +1671,9 @@ pub fn analyze_published_0_1_0(
                     report.poisoned_replay_surplus_writes += sw as u64;
                 }
 
-                crc.combine(&crc32fast::Hasher::new_with_initial_len(chunk_crc, len as u64));
+                crc.combine(&crc32fast::Hasher::new_with_initial_len(
+                    chunk_crc, len as u64,
+                ));
                 member_out_bytes += len as u64;
                 full_out.extend_from_slice(&chunk_out);
 

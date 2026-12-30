@@ -224,6 +224,62 @@ def cmd_cachegrind(args):
     print(f"\nSaved Cachegrind counts to {out_path}")
 
 
+def cmd_ab(args):
+    workloads = args.workloads.split(",")
+    threads_list = [int(t) for t in args.threads.split(",")]
+    contracts = args.contracts.split(",")
+    results = []
+    for wl in workloads:
+        gz = WORKLOAD_DIR / f"{wl}.gz"
+        for contract in contracts:
+            for t in threads_list:
+                arms = [
+                    ("ref", [args.ref_bin, "run-010", str(gz), str(t), contract]),
+                    ("cand", [args.cand_bin, "run-010", str(gz), str(t), contract]),
+                ]
+                samples = run_mirrored_suite(arms, args.pairs)
+                ref_w = [x[1] for x in samples["ref"]]
+                cand_w = [x[1] for x in samples["cand"]]
+                ref_c = [x[2] for x in samples["ref"]]
+                cand_c = [x[2] for x in samples["cand"]]
+                n_bytes = samples["ref"][0][0]
+                assert n_bytes == samples["cand"][0][0], "decoded byte count mismatch!"
+                rw_m, rw_lo, rw_hi = paired_ratio_ci(cand_w, ref_w)
+                rc_m, rc_lo, rc_hi = paired_ratio_ci(cand_c, ref_c)
+                ref_gbs = (n_bytes / 1e9) / geo_ci(ref_w)[0]
+                cand_gbs = (n_bytes / 1e9) / geo_ci(cand_w)[0]
+                ref_rss = statistics.median([x[3] for x in samples["ref"]]) / (1024 * 1024)
+                cand_rss = statistics.median([x[3] for x in samples["cand"]]) / (1024 * 1024)
+                verdict = "FASTER" if rw_hi < 1.0 else ("SLOWER" if rw_lo > 1.0 else "INCONCLUSIVE")
+                print(
+                    f"{wl:20s} {contract:6s} t={t} | ref={ref_gbs:5.2f}G cand={cand_gbs:5.2f}G | wall={rw_m:.3f}x [{rw_lo:.3f},{rw_hi:.3f}] cpu={rc_m:.3f}x | rss={ref_rss:4.1f}->{cand_rss:4.1f}M | {verdict}"
+                )
+                results.append(
+                    {
+                        "workload": wl,
+                        "contract": contract,
+                        "threads": t,
+                        "decoded_bytes": n_bytes,
+                        "ref_gb_s": ref_gbs,
+                        "cand_gb_s": cand_gbs,
+                        "wall_ratio": rw_m,
+                        "wall_lo": rw_lo,
+                        "wall_hi": rw_hi,
+                        "cpu_ratio": rc_m,
+                        "cpu_lo": rc_lo,
+                        "cpu_hi": rc_hi,
+                        "ref_rss_mib": ref_rss,
+                        "cand_rss_mib": cand_rss,
+                        "verdict": verdict,
+                    }
+                )
+    if args.out:
+        out_p = Path(args.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(results, indent=2) + "\n")
+        print(f"Saved A/B receipt to {out_p}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -236,11 +292,22 @@ def main():
     p2.add_argument("--subcmd", default="run-010")
     p2.add_argument("--out", default=None)
 
+    p3 = sub.add_parser("ab")
+    p3.add_argument("--ref-bin", required=True)
+    p3.add_argument("--cand-bin", required=True)
+    p3.add_argument("--workloads", default="wd_like_64m,silesia_like_64m,short_match_32m,balanced_32m")
+    p3.add_argument("--threads", default="1,4")
+    p3.add_argument("--contracts", default="stream,fresh")
+    p3.add_argument("--pairs", type=int, default=5)
+    p3.add_argument("--out", default=None)
+
     args = ap.parse_args()
     if args.cmd == "baseline":
         cmd_baseline(args)
     elif args.cmd == "cachegrind":
         cmd_cachegrind(args)
+    elif args.cmd == "ab":
+        cmd_ab(args)
 
 
 if __name__ == "__main__":

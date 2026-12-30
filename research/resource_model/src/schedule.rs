@@ -154,11 +154,9 @@ pub fn simulate_pipeline(
             // Find earliest queued replay within `seq < written + cap`
             let mut picked_replay = None;
             if free_outs > 0 {
-                for seq in written..n.min(written + cap) {
-                    if replay_queued[seq] {
-                        picked_replay = Some(seq);
-                        break;
-                    }
+                let end = n.min(written + cap);
+                if let Some(off) = replay_queued[written..end].iter().position(|&q| q) {
+                    picked_replay = Some(written + off);
                 }
             }
             if let Some(seq) = picked_replay {
