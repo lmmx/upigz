@@ -1,0 +1,24 @@
+{"what": "gzippy -p 1 -dc wd-256", "status": 0, "seconds": 0.209, "cpus": 0.97, "peak_rss_bytes": 25477120}
+{"what": "gzippy -p 2 -dc wd-256", "status": 0, "seconds": 0.277, "cpus": 0.98, "peak_rss_bytes": 25554944}
+{"what": "gzippy -p 4 -dc wd-256", "status": 0, "seconds": 0.197, "cpus": 0.98, "peak_rss_bytes": 25427968}
+{"what": "gzippy -p 5 -dc wd-256", "status": 0, "seconds": 0.203, "cpus": 0.97, "peak_rss_bytes": 25460736}
+{"what": "gzippy -p 6 -dc wd-256", "status": 0, "seconds": 0.235, "cpus": 3.51, "peak_rss_bytes": 359067648}
+{"what": "gzippy -p 8 -dc wd-256", "status": 0, "seconds": 0.259, "cpus": 3.32, "peak_rss_bytes": 376520704}
+{"what": "gzippy -p 1 -dc wd-race", "status": 0, "seconds": 0.94, "cpus": 0.99, "peak_rss_bytes": 25346048}
+{"what": "gzippy -p 2 -dc wd-race", "status": 0, "seconds": 0.976, "cpus": 1.0, "peak_rss_bytes": 25374720}
+{"what": "gzippy -p 4 -dc wd-race", "status": 0, "seconds": 0.952, "cpus": 0.99, "peak_rss_bytes": 25325568}
+{"what": "gzippy -p 5 -dc wd-race", "status": 0, "seconds": 0.953, "cpus": 0.99, "peak_rss_bytes": 25260032}
+{"what": "gzippy -p 6 -dc wd-race", "status": 0, "seconds": 1.056, "cpus": 3.66, "peak_rss_bytes": 623206400}
+{"what": "gzippy -p 8 -dc wd-race", "status": 0, "seconds": 1.186, "cpus": 3.69, "peak_rss_bytes": 976396288}
+{"what": "gzippy -p 1 -dc silesia", "status": 0, "seconds": 0.245, "cpus": 0.99, "peak_rss_bytes": 24391680}
+{"what": "gzippy -p 2 -dc silesia", "status": 0, "seconds": 0.249, "cpus": 0.98, "peak_rss_bytes": 24428544}
+{"what": "gzippy -p 4 -dc silesia", "status": 0, "seconds": 0.176, "cpus": 3.47, "peak_rss_bytes": 153763840}
+{"what": "gzippy -p 5 -dc silesia", "status": 0, "seconds": 0.202, "cpus": 3.58, "peak_rss_bytes": 186802176}
+{"what": "gzippy -p 6 -dc silesia", "status": 0, "seconds": 0.162, "cpus": 3.57, "peak_rss_bytes": 208269312}
+{"what": "gzippy -p 8 -dc silesia", "status": 0, "seconds": 0.211, "cpus": 3.32, "peak_rss_bytes": 218882048}
+{"what": "gzippy -p 1 -dc: first 32 MiB of wd-256 as gzip -6 (4869809 bytes) cut at 10%, 6 GiB cap", "status": 1, "seconds": 3.897, "cpus": 1.0, "peak_rss_bytes": 1317158912}
+{"what": "gzippy -p 4 -dc: first 32 MiB of wd-256 as gzip -6 (4869809 bytes) cut at 10%, 6 GiB cap", "status": 1, "seconds": 3.921, "cpus": 1.0, "peak_rss_bytes": 1317175296}
+{"what": "gzippy -p 1 -dc: first 32 MiB of wd-256 as gzip -6 (4869809 bytes) cut at 50%, 6 GiB cap", "status": "stopped at the cap", "seconds": 8.764, "cpus": 0.99, "peak_rss_bytes": 6444220416}
+{"what": "gzippy -p 4 -dc: first 32 MiB of wd-256 as gzip -6 (4869809 bytes) cut at 50%, 6 GiB cap", "status": "stopped at the cap", "seconds": 8.881, "cpus": 1.0, "peak_rss_bytes": 6445125632}
+{"what": "gzippy -p 1 -dc: first 32 MiB of wd-256 as gzip -6 (4869809 bytes) cut at 90%, 6 GiB cap", "status": "stopped at the cap", "seconds": 8.57, "cpus": 1.0, "peak_rss_bytes": 6444220416}
+{"what": "gzippy -p 4 -dc: first 32 MiB of wd-256 as gzip -6 (4869809 bytes) cut at 90%, 6 GiB cap", "status": "stopped at the cap", "seconds": 9.184, "cpus": 1.0, "peak_rss_bytes": 6444982272}

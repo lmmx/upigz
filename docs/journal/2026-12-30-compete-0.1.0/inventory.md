@@ -64,7 +64,7 @@ missed.
 Every arm decoded all three files at 1, 2, 4, 10 and 20 requested workers, where it takes a worker
 count, and every output matched the reference's SHA-256: 304 of 304. One arm needed a second try.
 lean-zip was killed on the 1.34 GB file while other work shared the VM's 16 GB. Alone, it was exact,
-with a peak of 12.0 GB.
+with a peak of 12.3 GB in the timed runs.
 
 ## Damaged input
 
@@ -78,7 +78,7 @@ the edges:
 
 | Case | What happened |
 |---|---|
-| Truncated file | **gzippy 1.1.2 doesn't fail cleanly.** It goes on decoding past the end and its memory grows until something stops it: more than 6 GB for a 5 MB file. The CLI and both API calls do it, at 1 and 4 workers. It never reported success. A cut at 10% did end in an error, after 2.6 GB |
+| Truncated file | **gzippy 1.1.2 doesn't fail cleanly.** It goes on decoding past the end and its memory grows until something stops it: more than 6 GB for a 5 MB file. The CLI and both API calls do it, at 1 and 4 workers. It never reported success. A cut at 10% did end in an error, after 1.3 GB ([observations](vm/observations.jsonl)) |
 | Wrong CRC-32 or flipped bit, rapidgzip without `--verify` | **Accepted, with wrong bytes.** This is why it has its own table |
 | Truncated file, rapidgzip | Refused. Version 0.16.2 exited 0 here ([our note of 22 November](../2026-11-22-truncation.md)), and 0.17.0 has fixed it |
 | A 10-byte header and nothing else | rapidgzip exits 0 with no output. Every other arm refuses |

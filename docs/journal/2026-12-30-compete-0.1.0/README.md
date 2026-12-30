@@ -7,8 +7,8 @@ result yet.** This is a one-off. The release history and its libdeflate 1.25 bas
   can install today compare with the decoders they could install instead?
 - **What the VM can say:** with 4 workers, upigz had the highest throughput on both Wikidata files,
   in every contract. On Silesia it didn't: rapidgzip was as fast or faster in two of the three
-  contracts. With 1 worker, upigz was in the middle or lower on every file, behind gzippy, ISA-L,
-  libdeflate and rapidgzip.
+  contracts. With 1 worker, it was behind gzippy, ISA-L and libdeflate wherever they ran, and behind
+  rapidgzip in all but fresh output on Wikidata.
 - **What it can't say:** most of those orders carry no verdict. The VM was too noisy to pass its own
   control in 8 of the 9 cells. That is why the i9 run exists.
 
@@ -84,7 +84,11 @@ their best on wd-256. **Except for wd-256 fresh, read these as throughputs, not 
 | zlib-ng | 0.95 |  |  | 1.05 |  |  | 0.60 |  |  | 188 MiB |
 
 - **gzippy at 2 and 4 workers on Wikidata is serial by its own choice.** Its cost model expected no
-  gain, and it used one CPU. At 6 workers on the same file it used several.
+  gain, and it used one CPU. From 6 workers on the same files it used several
+  ([observations](vm/observations.jsonl)).
+- **One upigz worker used 1.13 to 1.21 CPUs in the fresh contract,** because the calling thread copies
+  output while the worker decodes. Its one-worker rivals there used one. riptide used 1.9 at `-P 1`. So
+  a one-worker row isn't quite a comparison of kernels.
 - **Peak memory includes the input** in the two library contracts, where it is held in memory.
 - [report.json](vm/report.json) has elapsed time, CPUs used, memory and intervals for every row.
 
@@ -100,7 +104,7 @@ interval, the cell can't separate decoders that differ by 5%.
 | silesia | 1.036 [0.968, 1.108] | 0.957 [0.908, 1.009] | 1.020 [0.948, 1.099] |
 
 The interval had to lie inside 0.95 to 1.05. One cell passed, wd-256 fresh. Above 1 means upigz was
-faster. The intervals are corrected for the 18 comparisons in the cell.
+faster. The intervals are corrected for the 15 comparisons in the cell.
 
 | Rival | Workers | Its time over upigz's | Verdict on upigz |
 |---|---:|---:|---|
@@ -144,5 +148,7 @@ In eight of the nine rows the interval includes no cost at all. On wd-race at 4 
   Wikidata, and they are where it does best. Silesia is the check on that, and upigz does worse.
 - **All `gzip -6`.** Other compressors and levels make other block structures.
 - **Warm input, output discarded.** No disk is measured.
-- **One build recipe.** Everything is built for x86-64-v3, not as each project's own packages ship.
+- **One build recipe, and it suits upigz.** Everything is built for x86-64-v3. upigz has no run-time
+  choice of kernel, so it gains more from that than ISA-L, zlib-ng, libdeflate, rapidgzip and gzippy,
+  which have one. Its PyPI wheels aren't built this way and will be slower. They weren't measured.
 - **Gaps:** smrdotgg/bgzip, miniz_oxide and fdeflate weren't measured.
