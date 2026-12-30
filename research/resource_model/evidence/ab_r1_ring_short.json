@@ -1,0 +1,53 @@
+[
+  {
+    "workload": "silesia_like_64m",
+    "contract": "stream",
+    "threads": 4,
+    "decoded_bytes": 67108864,
+    "ref_gb_s": 0.6464836023385732,
+    "cand_gb_s": 0.5633070738516455,
+    "wall_ratio": 1.1476575252609615,
+    "wall_lo": 1.03870624743407,
+    "wall_hi": 1.2680368473202202,
+    "cpu_ratio": 1.0914157920276097,
+    "cpu_lo": 1.0029466055648457,
+    "cpu_hi": 1.1876887807166905,
+    "ref_rss_mib": 72.8984375,
+    "cand_rss_mib": 73.00390625,
+    "verdict": "SLOWER"
+  },
+  {
+    "workload": "short_match_32m",
+    "contract": "stream",
+    "threads": 4,
+    "decoded_bytes": 33554432,
+    "ref_gb_s": 0.5043892537603807,
+    "cand_gb_s": 0.4289225337094089,
+    "wall_ratio": 1.1759448714394187,
+    "wall_lo": 1.0906349637247075,
+    "wall_hi": 1.2679277546192094,
+    "cpu_ratio": 1.1568325651576723,
+    "cpu_lo": 1.0361068954016739,
+    "cpu_hi": 1.2916250145121062,
+    "ref_rss_mib": 43.2890625,
+    "cand_rss_mib": 40.958984375,
+    "verdict": "SLOWER"
+  },
+  {
+    "workload": "dynamic_only_16m",
+    "contract": "stream",
+    "threads": 4,
+    "decoded_bytes": 16777216,
+    "ref_gb_s": 0.4611379034624273,
+    "cand_gb_s": 0.38574394506995663,
+    "wall_ratio": 1.1954507889392736,
+    "wall_lo": 1.0793253135924352,
+    "wall_hi": 1.3240702972293819,
+    "cpu_ratio": 1.1638316100583497,
+    "cpu_lo": 1.0555408466111185,
+    "cpu_hi": 1.2832322130590517,
+    "ref_rss_mib": 30.673828125,
+    "cand_rss_mib": 28.48046875,
+    "verdict": "SLOWER"
+  }
+]
