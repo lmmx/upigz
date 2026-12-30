@@ -5,8 +5,8 @@ runs. The work behind each version is in the repository's journals (`docs/journa
 
 ## [0.1.1] - 2026-12-30
 
-Faster on one thread, faster streaming on many, and less memory on one. The API, the command and the output
-are unchanged.
+Faster on one thread, faster streaming on many, and less memory on one. The decoded bytes, the API and the
+command's options are unchanged. How one thread writes its output has changed.
 
 ### Speed
 
@@ -24,6 +24,16 @@ corpus, each as one gzip member:
 
 - On one thread, peak memory falls by 17 to 20% when streaming and by 4 to 5% when returning a vector. On more
   threads it is unchanged.
+
+### Writing on one thread
+
+These apply to `Decoder::decode_to` and the command on one thread, when no chunk size is set:
+
+- **Output is written in smaller pieces,** at least one for each stored block, and so for each point where the
+  compressor was flushed. A file flushed after every line gives a write for every line, which can be slower than 0.1.0 into
+  a pipe or an unbuffered file. Wrap the writer in a `BufWriter`, or set a chunk size (`--chunk-kib 1024` for the
+  command) to decode as 0.1.0 did.
+- **A damaged file may give some output before its error** where 0.1.0 gave none. The error's text can differ too.
 
 ## [0.1.0] - 2026-12-29
 
