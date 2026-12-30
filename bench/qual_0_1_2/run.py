@@ -293,10 +293,13 @@ def exact_checks(work, corpora, scratch):
                     err_ok = not said
                     if count_writes:
                         parts = said.split()
-                        err_ok = len(parts) == 2 and int(parts[0]) == spec["decoded_bytes"]
-                        if err_ok:
-                            writes = int(parts[1])
-                            write_counts[arm] = writes
+                        try:
+                            err_ok = len(parts) == 2 and int(parts[0]) == spec["decoded_bytes"]
+                            if err_ok:
+                                writes = int(parts[1])
+                                write_counts[arm] = writes
+                        except ValueError:
+                            err_ok = False
                     ok = (
                         status == 0
                         and err_ok

@@ -261,11 +261,15 @@ def score(rows, write_counts=None):
         c = by_key[("sync-500k", ct, 1)]
         if not (c["ratio"][2] < bound):
             g1_problems.append(f"sync-500k:{ct}:1t hi={c['ratio'][2]:.4f} >= {bound}")
-    if write_counts is not None:
-        if write_counts.get("base") != 500_000:
-            g1_problems.append(f"sync-500k base writes={write_counts.get('base')} != 500000")
-        if not (isinstance(write_counts.get("cand"), int) and 0 < write_counts["cand"] <= 200):
-            g1_problems.append(f"sync-500k cand writes={write_counts.get('cand')} > 200")
+    if not isinstance(write_counts, dict):
+        g1_problems.append("sync-500k write_counts missing")
+    else:
+        base_w = write_counts.get("base")
+        cand_w = write_counts.get("cand")
+        if type(base_w) is not int or base_w != 500_000:
+            g1_problems.append(f"sync-500k base writes={base_w!r} != 500000")
+        if type(cand_w) is not int or not (0 < cand_w <= 200):
+            g1_problems.append(f"sync-500k cand writes={cand_w!r} not in 1..=200")
 
     # Gate 2: No primary loss on wd-256 at any contract or worker count (PERFORMANCE-POLICY.md §2 rule 2).
     g2_problems = []

@@ -70,10 +70,11 @@ class TestQual012Protocol(unittest.TestCase):
 
     def test_sync_1t_write_count_gate_fails(self):
         rows = synth_rows(good_ratio)
-        rep = p.score(rows, write_counts={"base": 500_000, "cand": 5000})
-        self.assertTrue(rep["valid"])
-        self.assertFalse(rep["adopted"])
-        self.assertFalse(rep["gates"]["sync_1t_gain"]["ok"])
+        for bad in ({"base": 500_000, "cand": 5000}, None, {"base": 500_000, "cand": True}):
+            rep = p.score(rows, write_counts=bad)
+            self.assertTrue(rep["valid"])
+            self.assertFalse(rep["adopted"])
+            self.assertFalse(rep["gates"]["sync_1t_gain"]["ok"])
 
     def test_primary_regression_fails(self):
         rows = synth_rows(

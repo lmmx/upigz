@@ -68,7 +68,7 @@ All four gates must pass on a `VALID` attempt for `VALID: PASS`:
 
 ## 6. Cost and Queue Coordination (§4a)
 
-- **Estimated workstation time:** ~14 minutes total (~1.5 min build + 56 exactness checks; ~9.5 min `wd-256` + `silesia` matching `qual_0_1_1`'s measured 9m 42s; ~3.0 min `sync-500k` `stream` + `pipe`), well below the 30-minute §4a threshold (35-minute hard timeout).
+- **Estimated workstation time:** ~17–21 minutes total (~1.5 min build + 56 exactness checks; ~9.5 min `wd-256` + `silesia` matching `qual_0_1_1`'s measured 9m 42s; ~6–9 min `sync-500k` `stream` + `pipe`), comfortably below both the 30-minute §4a threshold and the 35-minute hard timeout (`timeout 2100`).
 - **Why cheaper evidence is insufficient:** VM measurements run on 4 virtual AVX-512 CPUs with host scheduling jitter (failing A/A and unable to measure 10T/20T i9 SMT behavior or real native i9 pipe/kernel latency).
 - **Queue order:** Enters `bench/workstation-queue.txt` behind existing entries (`bench-i9-race`, `bench-i9-compete-0-1-0`, `bench-i9-release-0-1-1-v2`). Leaves all existing frozen manifests (`bench/i9-compete-0.1.0.frozen`, `bench/i9-qual-0.1.1.frozen`, `bench/i9-release-0.1.1-v2.frozen`) byte-for-byte untouched.
 - **Untimed dry run:** `just bench-i9-qual-0-1-2 1`.

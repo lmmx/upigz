@@ -31,7 +31,7 @@ int main(int argc, char **argv) {
         }
         if (posix_spawn_file_actions_adddup2(&io, pfd[1], 1) ||
             posix_spawn_file_actions_addclose(&io, pfd[0]) ||
-            posix_spawn_file_actions_addclose(&io, pfd[1]))
+            (pfd[1] != 1 && posix_spawn_file_actions_addclose(&io, pfd[1])))
             return 2;
     } else {
         if (posix_spawn_file_actions_addopen(&io, 1, argv[1], O_WRONLY | O_CREAT | O_TRUNC, 0644))
@@ -43,12 +43,20 @@ int main(int argc, char **argv) {
     pid_t pid;
     int status;
     clock_gettime(CLOCK_MONOTONIC, &a);
-    if ((errno = posix_spawn(&pid, argv[3], &io, NULL, argv + 3, environ))) {
+    int spawn_rc = posix_spawn(&pid, argv[3], &io, NULL, argv + 3, environ);
+    posix_spawn_file_actions_destroy(&io);
+    if (spawn_rc != 0) {
+        errno = spawn_rc;
         perror(argv[3]);
+        if (use_pipe) {
+            close(pfd[0]);
+            close(pfd[1]);
+        }
         return 2;
     }
 
     unsigned long long pipe_bytes = 0;
+    int read_err = 0;
     if (use_pipe) {
         close(pfd[1]);
         static unsigned char drain[65536];
@@ -60,8 +68,8 @@ int main(int argc, char **argv) {
                 break;
             } else if (errno != EINTR) {
                 perror("read");
-                close(pfd[0]);
-                return 2;
+                read_err = 1;
+                break;
             }
         }
         close(pfd[0]);
@@ -69,6 +77,7 @@ int main(int argc, char **argv) {
 
     while (wait4(pid, &status, 0, &r) < 0)
         if (errno != EINTR) return 2;
+    if (read_err) return 2;
     clock_gettime(CLOCK_MONOTONIC, &b);
 
     long long wall = (b.tv_sec - a.tv_sec) * 1000000000LL + b.tv_nsec - a.tv_nsec;
