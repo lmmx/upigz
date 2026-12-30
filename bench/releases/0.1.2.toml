@@ -1,0 +1,17 @@
+# What qualifies this version for release, checked by `bench/release.py verify`. [source] is
+# `git rev-parse <commit>:<path>`: a later change to any of them needs this record looked at again.
+decision = "docs/journal/2026-12-30-v0.1.2-release.md"
+qualified = true
+version = "0.1.2"
+
+[source]
+"Cargo.lock" = "21b4cb72be496ada9e6dc80d3ca138eb60b92f6c"
+"Cargo.toml" = "0b59274a933e4bdd6bd8fd05c0742503a11558c5"
+src = "a3da15389e3e740d55dfa013bc7b61f97b122f81"
+
+# Released by Louis's one-time exception for the one missed target: the verdict stands (the decision says so)
+[[evidence]]
+bundle = "i9-qual-0-1-2/20261230T195801Z.tar.gz"
+commit = "c587e97dec7fb4949d712da236363337513edc4d"
+sha256 = "99d7b9b7ed33a20d8da13f8fb55c9530342c5cc8d4514edee66057004df3fbc1"
+verdict = "VALID: FAIL (sync_1t_gain): sync-500k into a pipe at 1 thread, 0.6453 [0.6398, 0.6508], 1.55x where 2.0x was required; accepted by Louis for 0.1.2 only"
