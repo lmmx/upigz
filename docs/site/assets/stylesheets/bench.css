@@ -1531,3 +1531,11 @@
   .rs-contracts td:nth-child(2)::before { content: "upigz"; }
   .rs-contracts td:nth-child(3)::before { content: "libdeflate · 1 thread"; }
 }
+
+/* Contain wide research tables even before the theme inserts its scroll wrapper. */
+.md-typeset:has(#research-hero, #bench-history, #alternatives-hero) > table:not([class]) {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
