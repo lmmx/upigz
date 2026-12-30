@@ -1,6 +1,7 @@
 //! Streaming output: at most `cap` chunks in flight, windows handed on in order, writes in order on the
 //! calling thread. A stretch of one chunk starts no threads.
 
+use super::direct::DirectScratch;
 use super::replay::{replay, TokenStream, WINDOW};
 use super::tokens::{RingLinear, TokenDecoder};
 use super::{members, Carry, Err, Stats, NO_THREAD};
@@ -48,6 +49,14 @@ impl Slot {
 pub struct Scratch {
     slots: Vec<Slot>,
     outs: Vec<Vec<u8>>,
+    windows: Vec<Box<[u8; WINDOW]>>,
+    direct: Option<DirectScratch>,
+}
+
+impl Scratch {
+    pub(crate) fn direct_mut(&mut self) -> &mut Option<DirectScratch> {
+        &mut self.direct
+    }
 }
 
 struct Replay {
@@ -83,6 +92,7 @@ struct State<'a> {
     written: u64,
     slots: Vec<Slot>,
     outs: Vec<Vec<u8>>,
+    windows: Vec<Box<[u8; WINDOW]>>,
     /// The stretch's last chunk is known, and committed
     ended: bool,
     fatal: Option<Err>,
@@ -100,7 +110,8 @@ enum Work {
 impl State<'_> {
     fn commit(&mut self, mut slot: Slot) {
         slot.tok.finalize_cmds();
-        let (window, hist) = self.carry.pass(&slot.phi, &slot.tok);
+        let spare = self.windows.pop();
+        let (window, hist) = self.carry.pass(&slot.phi, &slot.tok, spare);
         self.replays.push_back(Replay {
             seq: self.seq,
             slot,
@@ -208,9 +219,6 @@ pub fn decode_stream(
     one_member: bool,
 ) -> Result<Stats, Err> {
     let (threads, cap) = (threads.max(1), cap.max(1));
-    // (exactly `cap` of each: the pipeline knows it is done when all are back)
-    scratch.slots.resize_with(cap, Slot::new);
-    scratch.outs.resize_with(cap, Vec::new);
     members(
         padded,
         len,
@@ -236,6 +244,12 @@ fn alone(
     carry: &mut Carry,
     stats: &mut Stats,
 ) -> Result<(), Err> {
+    if scratch.slots.is_empty() {
+        scratch.slots.push(Slot::new());
+    }
+    if scratch.outs.is_empty() {
+        scratch.outs.push(Vec::new());
+    }
     let (slot, out) = (&mut scratch.slots[0], &mut scratch.outs[0]);
     slot.start(padded, s[0], s[1])?;
     slot.tok.finalize_cmds();
@@ -243,8 +257,11 @@ fn alone(
     if out.len() < len {
         out.resize(len, 0);
     }
-    let (window, hist) = carry.pass(&slot.phi, &slot.tok);
-    let crc = replay(&slot.tok, &window, hist, &mut out[..len])?;
+    let spare = scratch.windows.pop();
+    let (window, hist) = carry.pass(&slot.phi, &slot.tok, spare);
+    let crc = replay(&slot.tok, &window, hist, &mut out[..len]);
+    scratch.windows.push(window);
+    let crc = crc?;
     sink.write_all(&out[..len])
         .map_err(|_| "sink write failed")?;
     carry.checksum(crc, len);
@@ -265,6 +282,9 @@ fn pipeline(
     carry: &mut Carry,
     stats: &mut Stats,
 ) -> Result<(), Err> {
+    // (exactly `cap` of each: the pipeline knows it is done when all are back)
+    scratch.slots.resize_with(cap, Slot::new);
+    scratch.outs.resize_with(cap, Vec::new);
     let n = s.len() - 1;
     let shared = Mutex::new(State {
         next: 0,
@@ -278,6 +298,7 @@ fn pipeline(
         written: 0,
         slots: std::mem::take(&mut scratch.slots),
         outs: std::mem::take(&mut scratch.outs),
+        windows: std::mem::take(&mut scratch.windows),
         ended: false,
         fatal: None,
         kept: 0,
@@ -362,6 +383,7 @@ fn pipeline(
                     let crc = replay(&r.slot.tok, &r.window, r.hist, &mut out[..len]);
                     let mut st = shared.lock().unwrap();
                     st.slots.push(r.slot);
+                    st.windows.push(r.window);
                     match crc {
                         Ok(crc) => {
                             st.ready.insert(r.seq, Ready { out, len, crc });
@@ -371,7 +393,7 @@ fn pipeline(
                 }
                 Work::Start(start, stop, mut slot) => {
                     #[cfg(test)]
-                    tests::fault();
+                    tests::fault(padded.as_ptr() as usize);
                     let r = slot.start(padded, start, stop);
                     let mut st = shared.lock().unwrap();
                     // (it is no longer there if an earlier chunk ran past it, or ended the member)
@@ -405,7 +427,7 @@ fn pipeline(
         // This thread writes, so that the sink needn't be `Send`
         loop {
             let mut st = shared.lock().unwrap();
-            let mut job = loop {
+            let job = loop {
                 if st.fatal.is_some() || st.finished(cap) {
                     alarm.disarm();
                     return;
@@ -418,7 +440,9 @@ fn pipeline(
             };
             drop(st);
             let wrote = sink.write_all(&job.out[..job.len]);
-            job.out.clear(); // (so the next chunk in it is zeroed first)
+            // Keep `job.out.len()` across recycled chunks: `replay()` writes every byte in
+            // `0..len` before reading it or hashing it, and aborts without calling `sink` on
+            // error, so `out.resize(len, 0)` only needs to zero newly grown high-water bytes.
             let mut st = shared.lock().unwrap();
             if wrote.is_err() {
                 st.fatal = Some("sink write failed");
@@ -438,22 +462,26 @@ fn pipeline(
     stats.fp_recoveries += st.recoveries;
     scratch.slots = st.slots;
     scratch.outs = st.outs;
+    scratch.windows = st.windows;
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::mpsc::RecvTimeoutError;
     use std::time::Duration;
 
-    static FAULT: AtomicBool = AtomicBool::new(false);
+    static FAULT_PTR: AtomicUsize = AtomicUsize::new(0);
 
-    /// Panics in the first worker to take a chunk once `FAULT` is set
-    pub(super) fn fault() {
+    /// Panics in the first worker to take a chunk for the armed input buffer
+    pub(super) fn fault(ptr: usize) {
         assert!(
-            !FAULT.swap(false, Ordering::Relaxed),
+            ptr == 0
+                || FAULT_PTR
+                    .compare_exchange(ptr, 0, Ordering::Relaxed, Ordering::Relaxed)
+                    .is_err(),
             "a worker's fault, on purpose"
         );
     }
@@ -495,10 +523,10 @@ mod tests {
                 )
                 .map(|_| out)
             };
-            FAULT.store(true, Ordering::Relaxed);
+            FAULT_PTR.store(padded.as_ptr() as usize, Ordering::Relaxed);
             let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(&mut run));
             assert!(!matches!(r, Ok(Ok(_))), "{threads} threads");
-            assert!(!FAULT.load(Ordering::Relaxed), "no worker ran");
+            assert_eq!(FAULT_PTR.load(Ordering::Relaxed), 0, "no worker ran");
             assert!(
                 run() == Ok(raw.clone()),
                 "{threads} threads, after the fault"

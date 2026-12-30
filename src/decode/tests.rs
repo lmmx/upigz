@@ -198,3 +198,201 @@ fn a_second_member_is_seen_before_anything_is_written() {
     raw[200_000..200_010].copy_from_slice(&[0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3]);
     assert!(run(&member(&raw, 0), 4).is_ok());
 }
+
+/// An empty stored block after `< 32 KiB` of output must preserve valid history for subsequent
+/// back-references in the direct single-worker streaming path, while still rejecting cross-member
+/// matches in a following member.
+#[test]
+fn direct_empty_stored_block_preserves_member_history() {
+    // Craft: block 1 (non-final fixed Huffman: "abcd"), block 2 (non-final empty stored),
+    // block 3 (final fixed Huffman: match len=3, dist=4 -> "abc"). Expected output: "abcdabc".
+    let mut bits = Vec::new();
+    let push = |bits: &mut Vec<u8>, v: u32, n: u32| {
+        for i in 0..n {
+            bits.push(((v >> i) & 1) as u8);
+        }
+    };
+    let push_rev = |bits: &mut Vec<u8>, v: u32, n: u32| {
+        for i in (0..n).rev() {
+            bits.push(((v >> i) & 1) as u8);
+        }
+    };
+    // Block 1: BFINAL=0, BTYPE=1 (fixed)
+    push(&mut bits, 0, 1);
+    push(&mut bits, 1, 2);
+    for &b in b"abcd" {
+        // Fixed Huffman: literals 0..=143 are 8-bit codes 00110000 + b (MSB first)
+        push_rev(&mut bits, 0x30 + b as u32, 8);
+    }
+    push_rev(&mut bits, 0, 7); // EOB (256)
+                               // Block 2: BFINAL=0, BTYPE=0 (empty stored)
+    push(&mut bits, 0, 1);
+    push(&mut bits, 0, 2);
+    while bits.len() % 8 != 0 {
+        bits.push(0);
+    }
+    let mut deflate = Vec::new();
+    for ch in bits.chunks(8) {
+        let mut byte = 0u8;
+        for (i, &bit) in ch.iter().enumerate() {
+            byte |= bit << i;
+        }
+        deflate.push(byte);
+    }
+    deflate.extend_from_slice(&[0x00, 0x00, 0xff, 0xff]); // LEN=0, NLEN=0xffff
+                                                          // Block 3: BFINAL=1, BTYPE=1 (fixed): match len=3 (sym 257 -> 7-bit 0000001), dist=4 (code 3 -> 5-bit 00011), EOB
+    let mut bits3 = Vec::new();
+    push(&mut bits3, 1, 1);
+    push(&mut bits3, 1, 2);
+    push_rev(&mut bits3, 1, 7); // sym 257 (len=3)
+    push_rev(&mut bits3, 3, 5); // dist code 3 (dist=4)
+    push_rev(&mut bits3, 0, 7); // EOB
+    while bits3.len() % 8 != 0 {
+        bits3.push(0);
+    }
+    for ch in bits3.chunks(8) {
+        let mut byte = 0u8;
+        for (i, &bit) in ch.iter().enumerate() {
+            byte |= bit << i;
+        }
+        deflate.push(byte);
+    }
+    let expected = b"abcdabc";
+    let gz = wrap(&deflate, expected);
+    // Prepend a large first member (> 64 KiB) so DirectScratch::buf has prior-member bytes in buf[0..WINDOW]
+    let m1_raw = Rng(41).text(80_000);
+    let m1 = member(&m1_raw, 6);
+    let combined = [&m1[..], &gz[..]].concat();
+    let combined_raw = [&m1_raw[..], &expected[..]].concat();
+
+    let mut direct = None;
+    let mut streamed = Vec::new();
+    let n = decode_direct_to(&pad(&combined), combined.len(), &mut streamed, &mut direct).unwrap();
+    assert_eq!(n as usize, combined_raw.len());
+    assert_eq!(streamed, combined_raw);
+
+    let vec_out = decode_direct_vec(&pad(&combined), combined.len(), &mut direct).unwrap();
+    assert_eq!(vec_out, combined_raw);
+}
+
+/// `decode_direct_vec` must not trigger an end-of-file doubling reallocation on exact-ISIZE inputs
+/// or inflate tiny inputs to a 64 KiB allocation.
+#[test]
+fn direct_vec_respects_isize_hint_without_doubling() {
+    let mut direct = None;
+    let margin = replay::LIN_OUT_MARGIN + 1;
+    let cases: Vec<(&str, Vec<u8>, u8)> = vec![
+        ("empty", Vec::new(), 6),
+        ("hello", b"hello".to_vec(), 6),
+        ("exact_64k_huff", Rng(51).text(65_536), 6),
+        ("non_multiple_260k_huff", Rng(52).text(260_123), 6),
+        ("stored_200k", Rng(53).bytes(200_000), 0),
+    ];
+    for (name, raw, level) in cases {
+        let gz = member(&raw, level);
+        let out = decode_direct_vec(&pad(&gz), gz.len(), &mut direct).unwrap();
+        assert_eq!(out, raw, "{name}: output mismatch");
+        assert!(
+            out.capacity() <= raw.len() + margin + 64,
+            "{name}: capacity {} exceeded exact hint {} + margin",
+            out.capacity(),
+            raw.len() + margin
+        );
+    }
+}
+
+/// C1 invariant: `replay()` writes every byte in `0..out_len` before reading or hashing it, so
+/// pre-existing stale bytes in a recycled output buffer cannot affect output bytes or CRC-32.
+#[test]
+fn replay_is_independent_of_stale_output_bytes() {
+    let raw = Rng(61).text(250_000);
+    let gz = member(&raw, 6);
+    let padded = pad(&gz);
+    let body = gzip::parse_header(&gz, 0).unwrap();
+    let mut dec = tokens::TokenDecoder::new();
+    let mut ring = tokens::RingLinear::new();
+    let mut tok = replay::TokenStream::default();
+    let mut phi = Box::new([0u16; WINDOW]);
+    dec.start(
+        &padded,
+        body as u64 * 8,
+        (gz.len() - 8) as u64 * 8,
+        &mut tok,
+        &mut ring,
+        &mut phi,
+    )
+    .unwrap();
+    tok.finalize_cmds();
+    let win = [0u8; WINDOW];
+    let mut clean = vec![0u8; tok.out_len];
+    let crc_clean = replay::replay(&tok, &win, 0, &mut clean).unwrap();
+    for poison in [0xA5u8, 0xFF, 0x5A] {
+        let mut dirty = vec![poison; tok.out_len + 1024];
+        let crc_dirty = replay::replay(&tok, &win, 0, &mut dirty[..tok.out_len]).unwrap();
+        assert_eq!(crc_dirty, crc_clean, "poison {poison:#x}: CRC diverged");
+        assert_eq!(
+            &dirty[..tok.out_len],
+            &raw[..],
+            "poison {poison:#x}: bytes diverged"
+        );
+        assert!(
+            dirty[tok.out_len..].iter().all(|&b| b == poison),
+            "poison {poison:#x}: replay wrote past out_len"
+        );
+    }
+}
+
+/// C3 invariant: recycling poisoned `Box<[u8; WINDOW]>` across short and long chunks leaves only
+/// the valid suffix `[WINDOW - hist..WINDOW]` observable.
+#[test]
+fn carry_pass_recycles_poisoned_windows_soundly() {
+    let raw = Rng(73).text(200_000);
+    let gz = member(&raw, 6);
+    let padded = pad(&gz);
+    let body = gzip::parse_header(&gz, 0).unwrap();
+    let mut carry = Carry::new(body);
+    let mut dec = tokens::TokenDecoder::new();
+    let mut ring = tokens::RingLinear::new();
+    let mut tok = replay::TokenStream::default();
+    let mut phi = Box::new([0u16; WINDOW]);
+    // Decode a short first chunk (< WINDOW output bytes), then the rest.
+    dec.start(
+        &padded,
+        body as u64 * 8,
+        (body + 2_000) as u64 * 8,
+        &mut tok,
+        &mut ring,
+        &mut phi,
+    )
+    .unwrap();
+    tok.finalize_cmds();
+    let poisoned_spare: Box<[u8; WINDOW]> = vec![0xA5u8; WINDOW].try_into().unwrap();
+    let (w0, h0) = carry.pass(&phi, &tok, Some(poisoned_spare));
+    assert_eq!(h0, 0);
+    let mut out = vec![0x5Au8; tok.out_len];
+    let crc0 = replay::replay(&tok, &w0, h0, &mut out).unwrap();
+    carry.checksum(crc0, tok.out_len);
+    let mut all = out;
+
+    let end0 = tok.end_bitpos;
+    if !tok.finished {
+        dec.start(
+            &padded,
+            end0,
+            (gz.len() - 8) as u64 * 8,
+            &mut tok,
+            &mut ring,
+            &mut phi,
+        )
+        .unwrap();
+        tok.finalize_cmds();
+        let poisoned_spare2: Box<[u8; WINDOW]> = vec![0x3Cu8; WINDOW].try_into().unwrap();
+        let (w1, h1) = carry.pass(&phi, &tok, Some(poisoned_spare2));
+        let mut out1 = vec![0xC3u8; tok.out_len];
+        let crc1 = replay::replay(&tok, &w1, h1, &mut out1).unwrap();
+        carry.checksum(crc1, tok.out_len);
+        all.extend_from_slice(&out1);
+    }
+    assert_eq!(all, raw);
+    assert_eq!(carry.crc.finalize(), crc32fast::hash(&raw));
+}
