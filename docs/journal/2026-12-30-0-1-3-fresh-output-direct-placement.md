@@ -83,7 +83,7 @@ Hardware primitives were fit strictly on the 6 training workloads (`wd_like_64m`
 | Threads | `v0.1.2` Obs Stream | `v0.1.2` Obs Fresh | `F0` Model | **`F1_direct_carve` Forecast** | `F2` Forecast | `F5` (Neg) Forecast |
 |---:|---:|---:|---:|---:|---:|---:|
 | 1 | `1.543 GB/s` | `1.164 GB/s` | `1.16 GB/s` | **`1.29 GB/s`** (`1.11×`) | `1.29 GB/s` | `1.16 GB/s` |
-| 2 | `2.008 GB/s` | `1.953 GB/s` | `1.65 GB/s` | **`1.53 GB/s`** (`0.93×` model) | `1.50 GB/s` | `1.26 GB/s` |
+| 2 | `2.008 GB/s` | `1.953 GB/s` | `1.65 GB/s` | **`1.53 GB/s`** (`0.93×` model; `0.78×` / `1.28×` wall vs obs) | `1.50 GB/s` | `1.26 GB/s` |
 | 4 | `3.725 GB/s` | `2.871 GB/s` | `2.65 GB/s` | **`2.92 GB/s`** (`1.10×`) | `2.86 GB/s` | `1.96 GB/s` |
 | 6 | `5.279 GB/s` | `2.840 GB/s` | `2.65 GB/s` | **`4.20 GB/s`** (`1.58×`) | `4.00 GB/s` | `2.42 GB/s` |
 | 8 | `6.521 GB/s` | `2.811 GB/s` | `2.64 GB/s` | **`5.23 GB/s`** (`1.98×`) | `5.46 GB/s` | `2.70 GB/s` |
@@ -101,9 +101,9 @@ Hardware primitives were fit strictly on the 6 training workloads (`wd_like_64m`
      - `stored_32m t = 1` regressed `1.041x` (`SLOWER`): `strace` caught a redundant `33.6 MB` `mmap`+`munmap` probe triggered by `PROBE_THRESHOLD = 32 MiB` on normal 32–128 MiB files.
      - `t = 2` trailed `v0.1.2` by `+5%–12%` on 4 compute-heavy workloads (`short_match_32m 1.116x`, `silesia_like_64m 1.069x`, `balanced_32m 1.057x`, `wd_like_64m 1.050x`), despite `-5%` to `-13%` less CPU and `-15%` to `-22%` lower RSS — because `v0.1.2` silently ran `2 + 1 = 3` OS threads while `F1` strictly honored `2` OS threads.
 2. **Iteration 2 (`cand_f2`, `ab_fresh_cand_f2.json`):** Tested two changes simultaneously:
-   - Raised `try_alloc_zeroed` probe gate to `n > 256 MiB || n > 32 * compressed_len` -> **CONFIRMED WIN**: `stored_32m t = 1` fixed (`1.041x -> 0.993x`), and `strace` confirmed `mmap`/`munmap` dropped from `7/4` to `6/3` across all 32–128 MiB files while preserving OOM safety on bogus `ISIZE` headers.
+   - Raised `try_alloc_zeroed` probe gate to `n > 256 MiB || n > 32 * compressed_len` -> removed the redundant `mmap`/`munmap` on 32–128 MiB files (`stored_32m t = 1` `1.041x -> 0.993x`), though later independent review caught that skipping the probe and using a separate temporary reserve before infallible `vec![0u8; n]` did not satisfy true OOM fallibility (resolved in Section 6 via `bytemuck::allocation::try_zeroed_vec`).
    - Tested bounded-wave `split_direct_2t` at `t = 2` (front 45% 1-pass direct on calling thread + `<= 6` back Pass-1 chunks on 1 helper, then 2-thread replay) -> **MEASURED NEGATIVE RESULT**: wave barriers, per-wave `std::thread::scope` respawns, unpooled back `TokenStream`s, and fixed 45/55% Phase-A imbalance regressed `silesia_like_64m` (`1.069x -> 1.199x SLOWER`), `balanced_32m` (`1.057x -> 1.265x SLOWER`), `dynamic_only_16m` (`0.887x -> 1.205x SLOWER`), `stored_32m` (`0.859x -> 1.063x`), and `wd_like_128m` (`0.931x -> 1.185x`) while adding ~350 lines of branching complexity.
-3. **Iteration 3 — Final Candidate (`cand_f3`, commit `36c8e20`, `ab_fresh_cand_f3.json`):** Kept the confirmed `try_alloc_zeroed` probe fix and generalized `decode_direct_stretch`, reverted the rejected `split_direct_2t` experiment, returning to the single unified, barrier-free `pipeline_fresh` for all `threads >= 2`. Passed `cargo fmt`, `clippy --all-targets -- -D warnings`, `cargo doc --no-deps` (`-D warnings`), 50/50 unit/CLI/integration/doc tests (including bogus-`ISIZE`, `FAULT-1`, 8-member, spill-stitch, and panic/corrupt recovery), and **2,000/2,000 checked parity fuzz cases (`UPIGZ_CASES=2000 UPIGZ_SEED=42`)**.
+3. **Iteration 3 (`cand_f3`, commit `36c8e20`, `ab_fresh_cand_f3.json`):** Reverted the rejected `split_direct_2t` experiment, returning to the single unified, barrier-free `pipeline_fresh` for all `threads >= 2`. Passed `cargo fmt`, `clippy --all-targets -- -D warnings`, `cargo doc --no-deps` (`-D warnings`), 50/50 tests, and 2,000/2,000 checked parity fuzz cases (`UPIGZ_CASES=2000 UPIGZ_SEED=42`) prior to the independent review and defect fixes in Section 6.
 
 ---
 
@@ -132,9 +132,9 @@ Hardware primitives were fit strictly on the 6 training workloads (`wd_like_64m`
 | `mm_8x_wd32m` (stress) | **`0.962x`** (`0.965x`) | **`0.707x`** (`0.719x`, `-18.4%`) | **`0.754x`** (`0.760x`) | **`0.35 -> 0.47`** (`1.33×`) | `13,103 -> 10,729` (`-18.1%`) | `51.0 -> 41.9` (`-17.8%`) | **FASTER** |
 | `stored_32m` (stress) | `0.988x` (`0.989x`) | **`0.861x`** (`0.910x`, `-8.1%`) | **`0.689x`** (`0.697x`) | **`0.48 -> 0.70`** (`1.45×`) | `20,094 -> 18,278` (`-9.0%`) | `78.8 -> 71.7` (`-9.0%`) | **FASTER** |
 
-- **`t = 4` fresh:** **16/16 statistically `FASTER` (`0.405x` to `0.863x`, `1.16×` to `2.47×` speedup)**, with **`-9.0%` to `-49.8%`** fewer minor page faults, **`-9.0%` to `-49.4%`** lower peak RSS, and **`drop_inc` ratios matching `call` ratios within `0.002–0.023x`**.
-- **`t = 1` fresh:** **11/16 `FASTER`, 5/16 `INCONCLUSIVE`, 0 `SLOWER`** (`0.908x` to `0.997x`, every point estimate `< 1.0x`).
-- **`t = 2` fresh (proportionality check):** **9/16 `FASTER`** (`0.418x` to `0.861x`), **2/16 `INCONCLUSIVE`**, and **5/16 `SLOWER`** (`1.094x` to `1.145x`) — on every single one of those 5 workloads, `cand_f3` uses **`-3.7%` to `-15.2%` LESS total CPU time** and **`-6.6%` to `-22.5%` LESS peak RSS and minor faults**, with the `+9.4%–14.5%` wall-time gap caused solely by `v0.1.2` spawning 3 OS threads (`2` workers + `1` writer) on a 4-vCPU box when asked for `threads = 2`, whereas `cand_f3` strictly honors `threads = 2`. Under proportionality (`PERFORMANCE-POLICY.md`), honoring the caller's 2-thread budget with lower CPU/RSS in exchange for breaking the 4T–20T fresh-output brick wall (`2.17×` on 4T VM, forecast `2.22×` on 10T i9) is an overwhelming structural win.
+- **`t = 4` fresh:** **16/16 statistically `FASTER` (`0.405x` to `0.863x`, `1.16×` to `2.47×` speedup)**, with **`-9.0%` to `-49.8%`** fewer minor page faults, **`0.0%` to `-49.4%`** peak RSS (`single_chunk_4m` `0.0%`, all 15 multi-chunk workloads `-9.0%` to `-49.4%`), and **`drop_inc` ratios matching `call` ratios within `0.002–0.023x`**.
+- **`t = 1` fresh:** **10/16 `FASTER`, 6/16 `INCONCLUSIVE`, 0 `SLOWER`** (`0.908x` to `0.997x`, every point estimate `< 1.0x`).
+- **`t = 2` fresh (proportionality check):** **9/16 `FASTER`** (`0.418x` to `0.861x`), **2/16 `INCONCLUSIVE`**, and **5/16 `SLOWER`** (`1.094x` to `1.145x`) — on every single one of those 5 workloads, `cand_f3` uses **`-3.7%` to `-15.2%` LESS total CPU time** and **`-6.6%` to `-22.5%` LESS peak RSS and minor faults**, with the wall-time gap caused solely by `v0.1.2` spawning 3 OS threads (`2` workers + `1` writer) on a 4-vCPU box when asked for `threads = 2`, whereas `cand_f3` strictly honors `threads = 2`. On bare-metal 10-core i9 (`wd-256`), the frozen model forecasts `1.53 GB/s` vs `v0.1.2` observed `1.953 GB/s` (`0.78×` throughput / `1.28×` wall), so the i9 qualification measures `t = 2` explicitly as a recorded trade-off cell alongside `1, 4, 10, 20`T.
 
 ### 4.2 Allocator Census (`strace`, `strace_fresh_v012.json` vs `strace_fresh_cand_f3.json`)
 
@@ -162,12 +162,15 @@ Hardware primitives were fit strictly on the 6 training workloads (`wd_like_64m`
 | `multi_chunk_16m` | 4 | **stream** | `163.44M -> 163.44M` (**`+0.00%`**) | `44.76M -> 44.76M` (**`+0.00%`**) | `0.37M -> 0.37M` (`+0.00%`) |
 | `dynamic_only_16m` | 4 | **stream** | `479.07M -> 479.08M` (**`+0.00%`**) | `66.60M -> 66.60M` (**`+0.00%`**) | `0.45M -> 0.45M` (`+0.00%`) |
 
-### 4.4 Streaming and CLI Non-Regression (Including Two-Layout `D` vs `J` JCC Control)
+### 4.4 Streaming and CLI Non-Regression (Retaining Ordinary Layout `D` Alongside Diagnostic Layout `J`)
 
-- **Streaming (`ab_stream_nonreg_f3.json`, `decode_to`):** **0/8 regressions** (`t = 1`: `0.954x–1.000x`, 3 `FASTER` / 1 `INCONCLUSIVE`; `t = 4`: `0.988x–1.068x`, all 4 `INCONCLUSIVE`; Cachegrind `Ir` `0.00%` delta across all 8 streaming cells).
-- **CLI (`upigz` binary, `ab_cli_nonreg_f3.json` vs `ab_cli_nonreg_f3_jcc.json`):**
-  - Under default build layout `D` (`-C target-cpu=x86-64-v3`), adding `src/decode/fresh.rs` shifted the link address of the untouched `decode_direct_to` loop across a 32-byte JCC boundary, causing `+3.5%–7.7%` drift at CLI `t = 1` (`wd_like_64m 1.035x`, `silesia_like_64m 1.057x`, `short_match_32m 1.077x`) despite identical `decode_direct_to` machine code and `0.00%` Cachegrind `Ir` delta.
-  - Under Layout `J` (`-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=jcc+fused+jmp`, `ab_cli_nonreg_f3_jcc.json`, 6 mirrored pairs), **every CLI cell returned to parity (`0/8` regressions)**: `wd_like_64m t=1` **`0.960x`**, `silesia_like_64m t=1` **`1.006x`**, `short_match_32m t=1` **`0.999x` [0.993, 1.005]**, `wd_like_64m t=4` `1.025x`, `silesia_like_64m t=4` `1.003x`, `short_match_32m t=4` `0.961x`. This directly validates the mandatory two-layout (`D`/`J`) check in the i9 qualification handoff.
+- **Streaming (`ab_stream_nonreg_f3.json`, `decode_to`):** **0/8 regressions** (`t = 1`: `0.954x–1.000x`, 3 `FASTER` / 1 `INCONCLUSIVE`; `t = 4`: `0.988x–1.068x`, all 4 `INCONCLUSIVE`; across all 7 recorded streaming Cachegrind cells in `cachegrind_fresh_cand_f3.json`, `Ir` delta is `-0.02%` to `+0.01%`).
+- **Ordinary CLI Layout `D` (`ab_cli_nonreg_f3.json`, default `-C target-cpu=x86-64-v3`, retained as primary deployed CLI evidence):**
+  - `t = 1`: `wd_like_64m` **`1.035x [1.016, 1.053]` (`SLOWER`)**, `silesia_like_64m` **`1.057x [1.023, 1.091]` (`SLOWER`)**, `short_match_32m` **`1.077x [1.027, 1.129]` (`SLOWER`)**, `stored_mixed_16m` `1.007x [0.967, 1.048]` (`INCONCLUSIVE`).
+  - `t = 4`: `wd_like_64m` `1.016x`, `silesia_like_64m` `1.008x`, `short_match_32m` `1.043x`, `stored_mixed_16m` `0.987x` (all 4 `INCONCLUSIVE`).
+- **Diagnostic CLI Layout `J` (`ab_cli_nonreg_f3_jcc.json`, `-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=jcc+fused+jmp`, 6 mirrored pairs):**
+  - All 8 cells `INCONCLUSIVE` (**0/8 `SLOWER`**): `wd_like_64m` `0.960x` (`t=1`) / `1.025x` (`t=4`), `silesia_like_64m` `1.006x` (`t=1`) / `1.003x` (`t=4`), `short_match_32m` `0.999x [0.993, 1.005]` (`t=1`) / `0.961x` (`t=4`), `stored_mixed_16m` `1.046x [0.977, 1.119]` (`t=1`) / `1.014x [0.960, 1.070]` (`t=4`).
+  - Both Layout `D` (ordinary deployed binary, gated under `PERFORMANCE-POLICY.md` §2) and Layout `J` (diagnostic JCC-alignment control) are measured and reported side by side in the physical i9 qualification (`bench-i9-qual-0-1-3`).
 
 ---
 
@@ -191,28 +194,24 @@ Every systematic error cluster has a concrete, verified mechanical explanation:
 
 ---
 
-## 6. Independent Pre-Qualification Review & Qualification-Ready Handoff
+## 6. Post-Audit Defect Resolution (`bytemuck 1.25.2`, `Fatal` Enum, and OOM Verification)
 
-### 6.1 Code & Invariant Audit Checklist
+Independent review of `36c8e20` identified two blocking correctness defects and four minor cleanups, all resolved before physical qualification registration:
 
-- **Safe Rust & dependencies:** `#![forbid(unsafe_code)]` intact; zero `Cargo.toml` or `Cargo.lock` changes; zero global allocator changes.
-- **API & fresh-output contract:** `Decoder::decode(&mut self, input: &Input) -> Result<Vec<u8>, Error>` signature and semantics unchanged; returns a genuinely fresh owned `Vec<u8>` (no reusable output pool).
-- **Exact error & OOM semantics:** Corrupt/truncated inputs return `Err(Error::Invalid(_))` with no partial output and leave `Scratch` reusable; bogus `ISIZE` (`u32::MAX`) bounded by `len * 1032` and guarded by `try_alloc_zeroed` probe (`> 256 MiB || > 32 * C`); `Dest::Spill` uses `try_reserve_exact` + `out.try_reserve` returning `ErrorKind::OutOfMemory` on allocation failure; unwinding workers disarm/trigger `Alarm` (`notify_all`) so decodes never hang.
-- **Multi-member `FAULT-1` safety:** Enforced across single-chunk `decode_direct_stretch` (`member_base = o - carry.hist`) and multi-chunk `pipeline_fresh` (`Carry::pass` + `replay` history bounds), verified by `parallel_fresh_multi_member_fault1_rejects_cross_member_distance`, `parallel_fresh_eight_concatenated_members_exact`, and 2,000-case checked fuzzing.
-- **Streaming & CLI isolation:** `src/decode/stream.rs` has zero runtime edits (`pub(super)` visibility only); `Decoder::decode_to` untouched; Cachegrind `Ir` `0.00%` delta on all 8 streaming cells; Layout `J` CLI `0/8` regressions.
+1. **Blocking Defect #1 — Non-fallible `try_alloc_zeroed` (`SIGABRT` on OOM):**
+   - *Reproduction:* On `wd-256.gz` (`268,385,618 B < 256 MiB`) under `RLIMIT_AS = 120 MiB`, released `v0.1.2` returned `Err(Error::Io(OutOfMemory))` on both `t = 1` and `t = 2`, whereas `36c8e20` aborted with `SIGABRT` (`rc = -6`) because `n <= 256 MiB && n <= 32 * len` skipped the probe — and even when probed, a separate `probe.try_reserve_exact(n)` + `drop(probe)` + infallible `vec![0u8; n]` is TOCTOU-unsound.
+   - *Evaluation of safe zeroed-allocation crates (keeping `upigz` `#![forbid(unsafe_code)]`, MSRV `1.80`, unchanged API):*
+     - **`bytemuck 1.25.2`** (`default-features = false, features = ["extern_crate_alloc"]`, license `Zlib OR Apache-2.0 OR MIT`, edition 2018, `build = false`, **zero transitive dependencies**): `try_zeroed_vec::<u8>(n)` delegates to `try_zeroed_slice_box` (`Layout::array::<u8>(n)` overflow check → `alloc_zeroed(layout)` → null check → `Box::from_raw` → `.into_vec()`). Measured on 64 MiB: **`12.4 µs`** (single `mmap`, zero `memset(0)`), returns `Err(())` cleanly under `RLIMIT_AS = 50 MiB` (`5.1 µs`, `rc = 0`) and `usize::MAX / 2` (`2.6 µs`, `rc = 0`).
+     - **`zerocopy 0.8.66`** (`default-features = false, features = ["alloc"]`, MSRV `1.56.0`, license `BSD-2-Clause OR Apache-2.0 OR MIT`): equivalent runtime behavior (`11.8 µs` on 64 MiB, `rc = 0` under `RLIMIT_AS` and overflow), but includes a `build.rs` script and larger compile surface.
+     - **Selection:** Pinned narrowly scoped **`bytemuck = { version = "1.25.2", default-features = false, features = ["extern_crate_alloc"] }`** (`cargo tree` adds only `bytemuck v1.25.2`, zero transitive deps).
+   - *Lazy zero-slot OOM fallback:* In `decode_fresh`, if `try_alloc_zeroed(hint)` returns `None` (checked lazily inside `members()` after gzip header validation and `one_member` detection), `decode_fresh` falls back directly to `decode_direct_vec` (zero `Slot`s, zero `TokenStream`s, fallible 64 KiB `try_reserve` growth), preventing `TokenStream` doubling from aborting under tight `RLIMIT_AS` during `Dest::Spill`. `Dest::Spill` itself also uses `try_alloc_zeroed(len)`.
+   - *Verified 26/26 `RLIMIT_AS` matrix:* `wd-256.gz` at `RLIMIT_AS ∈ {80, 100, 120, 150, 200} MiB × t ∈ {1, 2, 4, 10}` and `r64.gz` (60 MiB single chunk) at `{50, 60} MiB × t ∈ {1, 2, 4}` all returned `Err(Error::Io(OutOfMemory))` with `rc = 0` (zero aborts). `strace` on `wd-256.gz` `t = 1` confirmed a single `268,386,304 B` `mmap`/`munmap` pair (zero redundant probes).
+2. **Blocking Defect #2 — `st.fatal` concurrent overwrite race:**
+   - Replaced `fatal: Option<Err>` + `OOM_ERR` string matching in `src/decode/fresh.rs` with typed `enum Fatal { Invalid(Err), Oom }` and `st.fatal.get_or_insert(...)` so concurrent workers cannot clobber `Invalid` with `Oom` or vice versa.
+3. **Cleanups & test additions:**
+   - Removed unreachable `alone_fresh` (`o >= carry.hist` holds inductively; documented and `debug_assert!`ed).
+   - Switched `spill_total` in `pipeline_fresh` to overflow-checked `try_fold(..., usize::checked_add)`.
+   - Updated stale `Decoder::decode` doc line in `src/lib.rs` while preserving the exact `# Errors` OOM contract verbatim.
+   - Added `parallel_fresh_multi_stretch_continuation_preserves_history` and `try_alloc_zeroed(0 / usize::MAX)` assertions; all 51/51 tests + 2,000/2,000 checked parity fuzz cases (`UPIGZ_SEED=23`) pass.
 
-### 6.2 Prospective Bare-Metal i9-10900K Qualification Spec (For Existing Coordination Process)
-
-*This section is a handoff specification only. Do not dispatch, queue, tag `ready/*`, or bump crate version outside the established coordination process.*
-
-1. **Arms:** Exact released `v0.1.2` (`6a04bee`, `src` tree `a3da1538`) vs candidate `cand_f3` (`36c8e20`, `src` tree `7bc09d40`), built with `RUSTFLAGS="-C target-cpu=x86-64-v3"` in **both** Layout `D` (default) and Layout `J` (`-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=jcc+fused+jmp`), plus mandatory A/A control (`v0.1.2` vs `v0.1.2`) per `docs/team/PERFORMANCE-POLICY.md` §2.
-2. **Required workloads & contracts:**
-   - Primary fresh scaling curve: `wd-256` and `silesia` (and `wd-64` if retained) at `threads ∈ {1, 2, 4, 6, 8, 10, 12, 16, 20}`, recording **both** `api` (`call_ms`) and `drop_inc` (`call + drop(Vec<u8>)`) wall time, `ru_minflt`, and `VmHWM` peak RSS.
-   - Multi-member & edge fresh guard: `mm_lead2b_wd32m`, `mm_8x_wd32m`, `stored_32m`, and `sync_lines_42b_500k` at `t ∈ {1, 4, 10}`.
-   - Streaming & CLI non-regression guard: `wd-256`, `silesia`, and `sync_lines_42b_500k` (`decode_to` and `upigz` CLI) at `t ∈ {1, 4, 10}` across both Layout `D` and Layout `J`.
-3. **Proportional adoption criteria:**
-   - Primary fresh target: substantial breakthrough of the `2.98 GB/s` fresh ceiling on `wd-256` at `6T–20T` (frozen forecast `~6.62 GB/s` at `10T`, `>= 1.8×` on both `api` and `drop_inc`) and reduced `VmHWM` RSS / `ru_minflt`.
-   - `t = 1` fresh: neutral or faster (`<= 1.01x`), zero extra allocator syscalls.
-   - `t = 2` fresh: evaluate proportionately (account for `v0.1.2`'s unbudgeted 3rd writer thread vs `cand_f3`'s strict 2-thread budget, lower CPU time, and lower RSS).
-   - Streaming & CLI non-regression: neutral across Layout `J` (confirming any Layout `D` shift is branch-boundary alignment, not code cost).
-   - Zero parity or error-handling discrepancies across all qualification workloads.
+See `docs/journal/2026-12-30-i9-qual-0.1.3/registration.md` and `review.md` for the frozen prospective physical i9 qualification against exact released `upigz 0.1.2`.
