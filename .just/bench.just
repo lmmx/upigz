@@ -97,3 +97,32 @@ bench-i9-race DRY="":
     else
       outcome="REPORT ERROR: i9_race.py exited $rc without writing its report"
     fi
+
+# Release scaling v1. Only the reviewed, ready head may time an attempt.
+bench-i9-release-0-1-0 DRY="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export LC_ALL=C
+    base=target/i9-release-0-1-0
+    work=$base/$(date -u +%Y%m%dT%H%M%SZ)
+    mkdir -p "$base"
+    mkdir "$work"
+    exec > >(tee -a "$work/console.log") 2>&1
+    finish() {
+      rc=$?
+      outcome=REFUSED
+      if [[ -e "$work/samples.jsonl" ]]; then outcome=INVALID; fi
+      if [[ $rc == 0 ]]; then outcome=VALID; fi
+      if [[ -e "$work/DRY-RUN.txt" ]]; then outcome="DRY: exit $rc (not evidence)"; fi
+      echo "$outcome" >"$work/outcome.txt"
+      echo "$outcome"
+      bash bench/bundle.sh "$work"
+      exit "$rc"
+    }
+    trap finish EXIT
+    case "{{DRY}}" in
+      "") flags=() ;;
+      1) flags=(--dry); echo "Not evidence" >"$work/DRY-RUN.txt" ;;
+      *) exit 2 ;;
+    esac
+    timeout 1800 python3 -I bench/scaling/run.py "$work" 0.1.0 "${flags[@]}"
