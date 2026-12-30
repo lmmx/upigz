@@ -8,7 +8,7 @@ The release records below list published versions and the status of their measur
 
 | Published crate | Date | Source | Physical i9 evidence |
 | --- | --- | --- | --- |
-| [0.1.0](<https://crates.io/crates/upigz/0.1.0>) | 2026-12-29 | [`51a74924`](<https://github.com/lmmx/upigz/commit/51a749245555a530501068bec645f311b0f9a322>) | Awaiting verified measurements |
+| [0.1.0](<https://crates.io/crates/upigz/0.1.0>) | 2026-12-29 | [`51a74924`](<https://github.com/lmmx/upigz/commit/51a749245555a530501068bec645f311b0f9a322>) | [Invalid · control check failed](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.0-result.md>) |
 
 A newly tagged release appears here even before its crate archive is pinned for testing. A point appears only after the [workstation bundle](<https://github.com/lmmx/upigz/tree/evidence>) for that exact archive has been checked and its raw rounds reproduce the reported result.
 

@@ -2275,7 +2275,8 @@
     const metric = matched ? state.metric : "gbps";
     const measured = selected.filter((r) => r.tracks);
     const versions = measured.map((r) => r.version);
-    const pending = selected.filter((r) => !r.tracks).map((r) => r.version);
+    const pending = selected.filter((r) => !r.tracks && !r.exclusion).map((r) => r.version);
+    const excluded = selected.filter((r) => !r.tracks && r.exclusion);
     const reference = "libdeflate " + data.libdeflate;
     const unit = metric === "gbps" ? "Decoded GB/s" : "Throughput × libdeflate";
     root.replaceChildren();
@@ -2313,10 +2314,17 @@
     if (matched) choose("metric", "Scale", [["gbps", "Decoded GB/s"], ["relative", "× libdeflate"]]);
     el("p", { class: "rs-boundary", text: contracts[track][1] }, box);
     const live = el("div", { "aria-live": "polite" }, box);
-    if (pending.length) {
+    if (pending.length || excluded.length) {
       const note = el("div", { class: "rs-pending" }, live);
-      el("strong", { text: "Awaiting verified i9 measurements" }, note);
-      el("span", { text: "upigz " + pending.join(", ") + " · " + contracts[track][0] }, note);
+      for (const { version, exclusion } of excluded) {
+        el("strong", { text: "No verified i9 result for upigz " + version }, note);
+        note.append(exclusion.reason + " ");
+        el("a", { href: exclusion.url, text: "Read the journal" }, note);
+      }
+      if (pending.length) {
+        el("strong", { text: "Awaiting verified i9 measurements" }, note);
+        el("span", { text: "upigz " + pending.join(", ") + " · " + contracts[track][0] }, note);
+      }
       if (!measured.length) {
         const grid = el("div", { class: "rs-plan" }, note);
         const row = (name, value) => {
