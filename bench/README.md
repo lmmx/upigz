@@ -1,21 +1,22 @@
 # bench/: the workstation's infrastructure
 
-The [release scaling registration](../docs/journal/2026-12-30-i9-release-0.1.0-registration.md)
-defines `bench-i9-release-0-1-0` in [.just/bench.just](../.just/bench.just). Its
-[review](../docs/journal/2026-12-30-i9-release-0.1.0-review.md) records the independent checks.
-Verify the frozen files with `sha256sum -c bench/i9-release-0.1.0.frozen`. The registration
-alone does not put a job on the workstation. Follow PROTOCOL §9 for readiness and submission.
+## Release scaling on the i9
 
-## 0.1.0 registration and outcome
+[Registration v2](../docs/journal/2026-12-30-i9-release-0.1.0-v2/registration.md)
+defines `bench-i9-release-0-1-0-v2` in [.just/bench.just](../.just/bench.just).
+See the [sample budget](../docs/journal/2026-12-30-i9-release-0.1.0-v2/budget.py)
+and [independent review](../docs/journal/2026-12-30-i9-release-0.1.0-v2/review.md).
+At the registered head, run `sha256sum -c bench/i9-release-0.1.0-v2.frozen`.
+Readiness and submission follow [PROTOCOL §9](../docs/team/PROTOCOL.md#9-the-workstation-queue).
 
-The [registration on #2](https://github.com/lmmx/upigz/pull/2#issuecomment-8206865643)
-is closed. The [single attempt](../docs/journal/2026-12-30-i9-release-0.1.0-result.md) was
-**INVALID (A/A)**. Its streaming control exceeded the limit. Leave the 0.1.0 receipt
-unset and keep the bundle in the journal.
-
-- **30 December 2026** · How does published upigz 0.1.0 scale on wd-256 on the i9-10900K, compared with one thread of libdeflate 1.25?
-- **Rule** · One attempt under `bench-i9-release-0-1-0`. Require exact bytes, all rounds in order, stable hardware and all three 95% control intervals inside 0.95–1.05. Retain any failure and report no figures from it.
+- **Question, 30 December 2026** · How does published upigz 0.1.0 scale on wd-256 on the i9-10900K, compared with one thread of libdeflate 1.25?
+- **Rule** · One new attempt. Require exact bytes, the entire schedule, stable hardware and all three 95% control intervals inside 0.95–1.05. Retain any failure and report no figures from it.
 - **Decision** · A verified receipt fills the 0.1.0 release charts. Compare fresh output and CLI separately. Report bounded streaming in GB/s alone. No adoption decision.
+
+The [v1 registration](https://github.com/lmmx/upigz/pull/2#issuecomment-8206865643)
+is closed. Its [only attempt](../docs/journal/2026-12-30-i9-release-0.1.0-result.md) was
+**INVALID (A/A)**. Its checksums apply at [the original head](https://github.com/lmmx/upigz/tree/37c2b57525b73422aea9e03d32c63f8026dab7ac).
+The journal keeps that receipt permanently. No v1 samples enter the v2 results.
 
 ## Extending the release charts
 

@@ -1,4 +1,4 @@
-"""Release scaling v1. Shared by the workstation and the evidence reader."""
+"""Release scaling v2. Shared by the workstation and the evidence reader."""
 
 import hashlib
 import json
@@ -9,13 +9,17 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SERIES = json.loads((HERE / "series.json").read_text())
-TRACKS = ("fresh", "cli", "stream")
-BLOCKS = 16
+BLOCKS_PER_BATCH = {"fresh": 1, "cli": 2, "stream": 4}
+TRACKS = tuple(BLOCKS_PER_BATCH)
+BATCHES = 56
+# Two-sided 95% Student t critical values, indexed by sample size (df = n - 1).
+T975 = {56: 2.0040447833, 112: 1.9815667571, 224: 1.9706589609}
 BINS = ("upigz", "upigz-api", "libdeflate-gzip", "libdeflate-api")
 
 
 MANIFEST = (
     *BINS,
+    "commits.txt",
     "identity.json",
     "checks.jsonl",
     "samples.jsonl",
@@ -46,12 +50,17 @@ def need(ok, why):
 
 
 def pin(version):
+    need(SERIES["protocol"] == "wd256-i9-v2", "unknown scaling protocol")
     matches = [r for r in SERIES["releases"] if r["version"] == version]
     need(len(matches) == 1, "unknown or duplicate version")
     return {
         **{k: v for k, v in SERIES.items() if k != "releases"},
         **{k: v for k, v in matches[0].items() if k != "receipt"},
     }
+
+
+def recipe(version):
+    return "bench-i9-release-" + version.replace(".", "-") + "-v2"
 
 
 def arms():
@@ -64,20 +73,47 @@ def arms():
 
 
 def plan():
-    # Fixed shuffles independent of Python's PRNG. Round 0 warms every arm.
-    for b in range(BLOCKS + 1):
-        order = sorted(arms(), key=lambda a: hashlib.sha256(f"v1/{b}/{a}".encode()).digest())
-        for i, group in enumerate([order, order[::-1]] if b else [order]):
-            for track, arm, t in group:
-                yield (2 * b - 1 + i if b else 0), track, arm, t
+    # Rotate the extra tracks through all four block positions in each cycle
+    # of four batches. Each active track always brings its entire grid.
+    def order(block, active):
+        return sorted(
+            (a for a in arms() if a[0] in active),
+            key=lambda a: hashlib.sha256(f"v2/{block}/{a}".encode()).digest(),
+        )
+
+    for key in order(0, TRACKS):
+        yield (0, *key)
+    for batch in range(BATCHES):
+        for slot in range(4):
+            phase = (slot - batch) % 4
+            active = ["stream"]
+            if phase == 0:
+                active.append("fresh")
+            elif phase in (1, 3):
+                active.append("cli")
+            b = 4 * batch + slot + 1
+            shuffled = order(b, active)
+            for key in shuffled:
+                yield (2 * b - 1, *key)
+            for key in reversed(shuffled):
+                yield (2 * b, *key)
 
 
-def interval(values):
-    # Each independent observation is the mean of two mirrored log rates.
+def half_width(values):
+    n = len(values)
+    return T975[n] * statistics.stdev(values) / math.sqrt(n)
+
+
+def interval(track, values):
+    # Average mirror pairs, then guard against short-range dependence with
+    # consecutive batch means. Grouping can only widen the original interval.
+    size = BLOCKS_PER_BATCH[track]
+    need(len(values) == 2 * BATCHES * size, "wrong track sample count")
     logs = [math.log(v) for v in values]
     blocks = [(a + b) / 2 for a, b in zip(logs[::2], logs[1::2])]
+    batches = [statistics.mean(blocks[i : i + size]) for i in range(0, len(blocks), size)]
     m = statistics.mean(blocks)
-    h = 2.13145 * statistics.stdev(blocks) / math.sqrt(BLOCKS)  # t(.975, 15)
+    h = max(half_width(blocks), half_width(batches))
     return [math.exp(x) for x in (m, m - h, m + h)]
 
 
@@ -86,9 +122,12 @@ def score(rows):
     need(len(rows) == len(expected), "incomplete run")
     times = {a: [] for a in arms()}
     for row, key in zip(rows, expected):
-        need(row[:4] == list(key), "wrong round, arm or order")
+        need(
+            len(row) == 5 and type(row[0]) is int and type(row[3]) is int and row[:4] == list(key),
+            "wrong round, arm or order",
+        )
         ns = row[4]
-        need(len(row) == 5 and type(ns) is int and 0 < ns < 60_000_000_000, "bad clock")
+        need(type(ns) is int and 0 < ns < 60_000_000_000, "bad clock")
         if key[0]:
             times[key[1:]].append(ns)
 
@@ -96,7 +135,7 @@ def score(rows):
     for track in TRACKS:
         control = times[track, "upigz", 10]
         repeat = times[track, "duplicate", 10]
-        aa = interval([x / y for x, y in zip(control, repeat)])
+        aa = interval(track, [x / y for x, y in zip(control, repeat)])
         need(aa[1] >= 0.95 and aa[2] <= 1.05, f"{track} A/A outside 5%: {aa}")
         ref = times.get((track, "libdeflate", 1))
         points = []
@@ -105,13 +144,15 @@ def score(rows):
             points.append(
                 {
                     "threads": t,
-                    "gbps": interval([SERIES["decoded_bytes"] / x for x in ns]),
-                    "relative": interval([x / y for x, y in zip(ref, ns)]) if ref else None,
+                    "gbps": interval(track, [SERIES["decoded_bytes"] / x for x in ns]),
+                    "relative": interval(track, [x / y for x, y in zip(ref, ns)]) if ref else None,
                 }
             )
         result[track] = {
             "aa": aa,
-            "baseline": interval([SERIES["decoded_bytes"] / x for x in ref]) if ref else None,
+            "baseline": interval(track, [SERIES["decoded_bytes"] / x for x in ref])
+            if ref
+            else None,
             "points": points,
         }
     return result

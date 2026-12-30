@@ -24,6 +24,7 @@ from protocol import (
     need,
     pin,
     plan,
+    recipe,
     score,
     check_machine,
     check_health,
@@ -215,10 +216,10 @@ def health():
 
 
 def gate(version, head):
-    recipe = "bench-i9-release-" + version.replace(".", "-")
-    tag = "refs/tags/ready/" + recipe
+    name = recipe(version)
+    tag = "refs/tags/ready/" + name
     refs = output(
-        "git", "ls-remote", "--tags", "origin", tag, tag + "^{}", "refs/tags/hold/" + recipe
+        "git", "ls-remote", "--tags", "origin", tag, tag + "^{}", "refs/tags/hold/" + name
     )
     tags = {ref: sha for sha, ref in map(str.split, refs.splitlines())}
     need(
@@ -226,7 +227,7 @@ def gate(version, head):
         "no ready signal at this commit, or held",
     )
     need(not output("git", "status", "--porcelain", "--untracked-files=all"), "dirty checkout")
-    subprocess.run(["sha256sum", "-c", f"bench/i9-release-{version}.frozen"], check=True)
+    subprocess.run(["sha256sum", "-c", f"bench/i9-release-{version}-v2.frozen"], check=True)
 
 
 def main():
