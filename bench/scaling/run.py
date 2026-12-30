@@ -247,7 +247,14 @@ def main():
         check_machine(m, p)
         gate(args.version, head)
         check_health([health()], preflight=True)
-    with tempfile.TemporaryDirectory(dir=work.parent) as tmp:
+    # A package below the checkout inherits its enclosing Cargo workspace on
+    # release-era master. Keep the archive intact and build outside that tree.
+    cache = Path(os.environ.get("XDG_CACHE_HOME", ""))
+    if not cache.is_absolute():
+        cache = Path.home() / ".cache"
+    cache = cache / "upigz"
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="release-", dir=cache) as tmp:
         gz, raw = prepare(work, Path(tmp), p)
         exact(work, p, gz, raw)
         if args.dry:
