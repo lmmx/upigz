@@ -132,7 +132,7 @@ def gate(head, pin):
         "dirty checkout",
     )
     subprocess.run(
-        ["sha256sum", "-c", "--quiet", "bench/i9-qual-0.1.1.frozen"], check=True, cwd=ROOT
+        ["sha256sum", "-c", "--quiet", "bench/i9-qual-0.1.1-v2.frozen"], check=True, cwd=ROOT
     )
     for path, want in pin["candidate_source"].items():
         got = output("git", "rev-parse", f"{head}:{path}", cwd=ROOT)

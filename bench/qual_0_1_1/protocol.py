@@ -10,7 +10,7 @@ import statistics
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-RECIPE = "bench-i9-qual-0-1-1"
+RECIPE = "bench-i9-qual-0-1-1-v2"
 THREADS = (1, 4, 10, 20)
 CONTRACTS = ("stream", "fresh", "cli")
 
@@ -107,7 +107,7 @@ def step_plan(file_name, contract, pairs):
         return sorted(
             arms,
             key=lambda a: hashlib.sha256(
-                f"qual-0.1.1/{file_name}/{contract}/{block}/{a[0]}/{a[1]}".encode()
+                f"qual-0.1.1-v2/{file_name}/{contract}/{block}/{a[0]}/{a[1]}".encode()
             ).digest(),
         )
 
