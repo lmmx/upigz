@@ -159,6 +159,9 @@ jobs:
       # bench/compete's schedule, interval and verdict, on made-up times
       - name: The competitive benchmark's reader
         run: python3 bench/test_compete.py
+      # bench/qual_0_1_1's schedule, intervals, A/A gate and adoption rules
+      - name: The 0.1.1 qualification protocol
+        run: python3 bench/qual_0_1_1/test_qual_0_1_1.py
       # the release gate and the package comparison (bench/release.py), on scratch repositories
       - name: The release tools
         run: python3 bench/test_release.py
