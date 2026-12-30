@@ -19,14 +19,14 @@ A chunk start is used only if the previous chunk's decode lands on it exactly, s
 
 ## Performance
 
-On a 4-core research host its first prototype decoded a 1.34 GB single-member Wikidata file at 1.21 GB/s (unchecked; 1.15 GB/s safe build in a separate race) end to end, against rapidgzip's 0.80 on the same cores: [the benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) have the figures and their caveats. They are indicative only. A 10-core workstation decides the ranking.
+[Release benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) compare upigz with libdeflate on one gzip member. Choose the command line, a fresh output buffer or a bounded writer. The [research journal](<https://lmmx.github.io/upigz/journal/index.md>) keeps the prototype races and qualification runs.
 
 ## Where to go
 
 - [Getting started](<https://lmmx.github.io/upigz/getting-started/index.md>) Install the command or library and see what it supports.
-- [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) Compare single-thread and parallel results on the research host.
-- [History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>) Explore safe-build CI history and physical i9 qualification results.
-- [Alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>) Compare gzip decoders on the latest CI run.
+- [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) Compare published upigz with libdeflate.
+- [History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>) Explore thread scaling by release.
+- [CI alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>) Compare gzip decoders on the latest CI run.
 - [Journals](<https://lmmx.github.io/upigz/journal/index.md>) Follow the research record, entry by entry.
 - [Blog](<https://lmmx.github.io/upigz/blog/index.md>) Read about the experiments and their findings.
 

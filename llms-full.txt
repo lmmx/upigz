@@ -4,7 +4,7 @@
 
 upigz is a parallel gzip/DEFLATE decoder in Rust, built for large single-member files: it
 decodes chunks speculatively, before their 32 KiB history is known, then resolves them. It is
-a research prototype. Each link below is the Markdown version of a page of
+available on crates.io. Each link below is the Markdown version of a page of
 https://lmmx.github.io/upigz/.
 
 # Start here
@@ -30,14 +30,14 @@ A chunk start is used only if the previous chunk's decode lands on it exactly, s
 
 ## Performance
 
-On a 4-core research host its first prototype decoded a 1.34 GB single-member Wikidata file at 1.21 GB/s (unchecked; 1.15 GB/s safe build in a separate race) end to end, against rapidgzip's 0.80 on the same cores: [the benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) have the figures and their caveats. They are indicative only. A 10-core workstation decides the ranking.
+[Release benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) compare upigz with libdeflate on one gzip member. Choose the command line, a fresh output buffer or a bounded writer. The [research journal](<https://lmmx.github.io/upigz/journal/index.md>) keeps the prototype races and qualification runs.
 
 ## Where to go
 
 - [Getting started](<https://lmmx.github.io/upigz/getting-started/index.md>) Install the command or library and see what it supports.
-- [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) Compare single-thread and parallel results on the research host.
-- [History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>) Explore safe-build CI history and physical i9 qualification results.
-- [Alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>) Compare gzip decoders on the latest CI run.
+- [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) Compare published upigz with libdeflate.
+- [History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>) Explore thread scaling by release.
+- [CI alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>) Compare gzip decoders on the latest CI run.
 - [Journals](<https://lmmx.github.io/upigz/journal/index.md>) Follow the research record, entry by entry.
 - [Blog](<https://lmmx.github.io/upigz/blog/index.md>) Read about the experiments and their findings.
 
@@ -117,7 +117,183 @@ This builds 50 random DEFLATE streams and checks, at every block start, that dec
 
 # Benchmarks
 
-Every figure on this page comes from the **research host**, a shared 4-vCPU cloud VM (a Sapphire Rapids-class Xeon at 2.1 GHz, 4 real cores, no hardware PMU), copied unchanged from the journals and `runs/*.txt`. **They are indicative only.** They are never mixed with GitHub Actions CI runner history ([History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>)), the latest CI decoder snapshot ([Alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>)), or physical i9-10900K qualification runs.
+How fast does the latest published upigz decode one gzip member? Compare it with **libdeflate 1.25** on the same Intel Core i9-10900K, or [compare releases in History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>).
+
+See the [release records](<https://lmmx.github.io/upigz/benchmarks/history/index.md>) for measurement status.
+
+## What the clock includes
+
+All three tests use the same Wikidata file. The clock stops at a different point in each test. Choose the one that matches how you use the decoder.
+
+| Measurement | upigz | libdeflate 1.25 · one thread |
+| --- | --- | --- |
+| **Fresh whole-output API** | `Decoder::decode` returns a new vector. | Allocate a new buffer of the known size and call `libdeflate_gzip_decompress_ex`. |
+| **CLI end-to-end** | `upigz -p T FILE` streams to `/dev/null`. | `libdeflate-gzip -dc FILE` buffers the output before writing to `/dev/null`. |
+| **Bounded streaming API** | `Decoder::decode_to` writes to `/dev/null` with at most T + 2 chunks in flight. | No matching writer API. This view reports only upigz GB/s. |
+
+Each sample starts a new process. **API** timing starts with the compressed input in memory and the decoder ready. It includes allocation and the first decode through return, excluding output release and process teardown. **CLI** timing runs from launch through exit, including reading a cached file, decoding, writing and cleanup. Both commands have the same destination but different memory requirements.
+
+## Reading the numbers
+
+Decoded GB/s counts a billion **output** bytes per second. Relative throughput divides upigz GB/s by libdeflate GB/s in the same round and measurement. **1× means equal speed**. Higher is faster on both scales. The one-thread reference stays fixed across upigz thread counts. A request for T workers also has a calling thread that handles output.
+
+The [registered method](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.0-registration.md>) fixes the following choices before timing.
+
+- **Input** is one `gzip -6 -n` member, `wd-256.json.gz`, from the 16 November 2026 Wikidata dump. It expands from 40,095,641 to 268,385,295 bytes.
+- **Correctness** requires both file hashes, byte-for-byte output checks before timing, and CRC-32 and ISIZE checks during decoding.
+- **Sampling** uses one warmup and 32 measured rounds in 16 shuffled, reverse-order pairs. Points show geometric means with 95% intervals across the pairs.
+- **Hardware** is one physical i9-10900K with 10 cores and 20 logical CPUs. Both builds target x86-64-v3. upigz uses the published crate’s default features and automatic chunk size.
+
+[Research experiments](<https://lmmx.github.io/upigz/journal/experiments/index.md>), [prototype races](<https://lmmx.github.io/upigz/journal/prototype/index.md>) and [CI alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>) have their own records and comparison rules.
+
+# History
+
+The published series starts at **0.1.0**. Each curve follows one crate across requested thread counts on the i9-10900K. [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) explains the clocks and output buffers.
+
+The release records below list published versions and the status of their measurements.
+
+## Release records
+
+| Published crate | Date | Source | Physical i9 evidence |
+| --- | --- | --- | --- |
+| [0.1.0](<https://crates.io/crates/upigz/0.1.0>) | 2026-12-29 | [`51a74924`](<https://github.com/lmmx/upigz/commit/51a749245555a530501068bec645f311b0f9a322>) | Awaiting verified measurements |
+
+A newly tagged release appears here even before its crate archive is pinned for testing. A point appears only after the [workstation bundle](<https://github.com/lmmx/upigz/tree/evidence>) for that exact archive has been checked and its raw rounds reproduce the reported result.
+
+The [series record](<https://lmmx.github.io/upigz/assets/release-scaling.json>) includes the source and input hashes. Compatible releases share the same workload, machine, build policy, libdeflate version and timing boundaries. Each uses its own paired one-thread reference. Switching the output method selects a separate comparison. A missing measurement stays blank.
+
+## Research behind 0.1.0
+
+[Experiment \#34](<https://lmmx.github.io/upigz/journal/experiments/#physical-i9-qualification-status>) tested repaired M3a and informed the choice of streaming decoder. The published crate adds a member scan and uses that decoder to fill a vector. The experiment timed neither the published crate nor that vector path. The [release decision](<https://github.com/lmmx/upigz/blob/51a749245555a530501068bec645f311b0f9a322/docs/journal/2026-12-29-v0.1.0-release.md>) explains the distinction.
+
+Explore the [physical experiments and CI history](<https://lmmx.github.io/upigz/journal/experiments/index.md>) or the [early cloud races](<https://lmmx.github.io/upigz/journal/prototype/index.md>) in the research journal.
+
+# CI alternatives
+
+This is a GitHub Actions **CLI end-to-end** comparison. Its time ratios use upigz as the reference. [Release benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) use libdeflate as the throughput reference.
+
+Loading the chart…
+
+upigz's **safe default build** beside other gzip decoders on master's latest recorded commit, decoded in the same shuffled rounds on one GitHub Actions runner ([CI history](<https://lmmx.github.io/upigz/journal/experiments/#ci-history>) has the method). The workload is one gzip member: `wd-256.json.gz` (256 MiB decoded, `gzip -6 -n`, SHA-256 checked before timing). A ratio above `1×` means the alternative takes longer (or more peak memory) than upigz at that requested thread count.
+
+| decoder | what runs | threading and check |
+| --- | --- | --- |
+| upigz (reference) | `cargo build --release`: `upigz -p T file` from 0.1.0, `upigz zcat file T 1024` before | bounded output at every thread count from 0.1.0; before, a whole-output buffer at 1 thread (since `#21`) and `T` workers + 1 coordinator above; checks CRC-32 and ISIZE |
+| rapidgzip | 0.16.2, from PyPI: `rapidgzip -P T --verify -dc` | chunk-parallel; `--verify` checks CRC of decoded output, but exits `0` on truncated input ([truncation journal](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-truncation.md>)) |
+| igzip | ISA-L's command-line tool: `igzip -dc` | single-threaded; checks CRC-32 and exits non-zero on truncation |
+| libdeflate | `libdeflate-gunzip -c` (Ubuntu's `libdeflate-tools`) | single-threaded; checks CRC-32 |
+| pigz | `pigz -dc` | single-threaded inflate, with reading, writing and CRC check in helper threads |
+| gzip | GNU gzip: `gzip -dc` | single-threaded; checks CRC-32 and exits non-zero on truncation |
+
+- **Single-threaded decoders run at 1 thread only.** At 2 and 4 requested threads, only upigz and rapidgzip are measured.
+- **Peak RSS reflects output mode.** From 0.1.0, upigz holds at most `T + 2` chunks of output at every thread count, and the 40 MB compressed input. In records from before it, 1 thread (from PR `#21` onward) allocated a fresh whole-output buffer (\~553 MB RSS on `wd-256`), and 2 and 4 threads held `T + 2` chunks (\~189–261 MB RSS).
+- **These are one cloud runner's figures, not a ranking.** The 4-vCPU research-host races are on [Prototype races](<https://lmmx.github.io/upigz/journal/prototype/index.md>); rankings and defaults are decided on the physical i9-10900K ([physical i9 qualification status](<https://lmmx.github.io/upigz/journal/experiments/#physical-i9-qualification-status>)).
+
+The latest record: [`51a7492`](<https://github.com/lmmx/upigz/commit/51a749245555a530501068bec645f311b0f9a322>) (2026-12-29).
+
+**bench 1.0.0**, 10 rounds, on AMD EPYC 9V74 80-Core Processor (4 cores) · [run](<https://github.com/lmmx/upigz/actions/runs/52616320861>). Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).
+
+Versions: rustc 1.99.1, rapidgzip 0.16.2, igzip 2.31.1, libdeflate 1.23, pigz 2.8, gzip 1.14.
+
+## wikidata
+
+wd-256.json.gz: 40,095,641 bytes compressed, 268,385,295 decoded. wikidata-20261116-all.json.gz: the first 256 MiB, whole lines, gzip -6 -n (bench/ci\_corpus.py)
+
+| threads | arm | MB/s | wall s | CPU s | peak RSS MB | wall vs upigz |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | upigz | 834 | 0.322 | 0.323 | 50.9 | 1 (reference) |
+| 1 | rapidgzip | 1032 | 0.260 | 0.260 | 81.3 | 0.807 \[0.805, 0.810\] |
+| 1 | igzip | 1363 | 0.197 | 0.197 | 24.7 | 0.611 \[0.609, 0.613\] |
+| 1 | libdeflate | 994 | 0.270 | 0.270 | 295.7 | 0.837 \[0.833, 0.841\] |
+| 1 | pigz | 602 | 0.446 | 0.617 | 24.7 | 1.384 \[1.373, 1.396\] |
+| 1 | gzip | 663 | 0.405 | 0.404 | 24.7 | 1.257 \[1.250, 1.264\] |
+| 2 | upigz | 1506 | 0.178 | 0.331 | 62.0 | 1 (reference) |
+| 2 | rapidgzip | 734 | 0.366 | 0.697 | 185.9 | 2.082 \[2.020, 2.146\] |
+| 4 | upigz | 1937 | 0.139 | 0.468 | 82.9 | 1 (reference) |
+| 4 | rapidgzip | 868 | 0.309 | 1.004 | 321.3 | 2.213 \[2.181, 2.245\] |
+
+# Journals
+
+# Workstation experiments and CI history
+
+These experiments test research builds and individual commits. For published crates, see [release scaling](<https://lmmx.github.io/upigz/benchmarks/history/index.md>).
+
+Loading the benchmark history…
+
+## Reading the physical results
+
+The page opens on **All results**: every verified i9-10900K measurement of one corpus under one timing boundary, on one GB/s scale. The left panel shows each decoder by thread count, the right panel the same results by experiment, oldest first.
+
+- **Select an experiment** to bring it forward while the others fade. **Pin decoders** in the legend to compare any of them. The axes don't change, so what you see before and after can be compared by eye.
+- **What shares a chart.** Only results with the same timing boundary, output pages and corpus file. **Streaming** times the call with reused scratch. **First decode** is a new process's first decode into fresh output. **Repeat decode** is fresh output in a process that has already decoded, which only \#24 measured. For fresh output the clock stops when the call returns, or after the output is released. These are never drawn together.
+- **What is joined.** A line is one decoder, at one chunk size, in one trial. Repeats are drawn over each other, never averaged. Nothing is joined across experiments, and no missing point is estimated. W5's one-thread control is drawn at one thread.
+- **What decides.** Only a paired comparison within one trial does. A difference between two experiments is a guide. **VALID** describes the run, and a measured loss can be valid.
+- **One experiment** shows a single run's arms with their paired time ratios and 95% intervals. Below 1 favours the candidate.
+- **The attempt ledger**, under both, lists every attempt with its digest. Refused and invalid attempts have no plotted measurements.
+
+## Physical i9 qualification status
+
+The i9-10900K workstation (10 physical cores / 20 threads, dual-channel DDR4) decides rankings and defaults under [the research charter](<https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/README.md>). The early attempts are recorded on [`evidence`](<https://github.com/lmmx/upigz/tree/evidence>):
+
+| attempt | date | outcome | evidence commit | bundle SHA-256 | summary |
+| --- | --- | --- | --- | --- | --- |
+| `i9-race/20261122T160855Z` | 2026-11-22 | **`REFUSED`** | [`66172b7e`](<https://github.com/lmmx/upigz/tree/66172b7e6474f88fcaad254f0eb663a89d81fdcb/i9-race>) | `12902a786ad8428f960b7a53af7f4f7c2dfe2b14e15b8fe2ecc0b2f0af1a5162` | Safe build failed before timing: `csrc/isal_shim.c` required `isa-l/igzip_lib.h`. Zero timed rounds. ([registration](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-i9-race-registration.md>)) |
+| `i9-qual/20261227T002842Z` | 2026-12-27 | **`INVALID`** | [`3a53669a`](<https://github.com/lmmx/upigz/tree/3a53669aa42ea799c36e15e253e53deb7fa20e55/i9-qual>) | `679d950ef4713801564b0e90049f2f16ad1d2fe7ff77f938e1dba657bb0660dc` | `INVALID_AA_NOISE_GATE` on both tracks (6/16 streaming and 14/64 fresh A/A cells failed; 545/545 adversarial checks passed). First screen verdict stands. ([PR \#24](<https://github.com/lmmx/upigz/pull/24>)) |
+| `i9-qual-overnight/20261227T013206Z` | 2026-12-27 | **`VALID_PASS`** | [`832366c2`](<https://github.com/lmmx/upigz/tree/832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba/i9-qual-overnight>) | `4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907` | Both tracks `VALID_PASS`; 80/80 A/A in `[0.987, 1.012]`; 545/545 exact; M3a variability persists in 8/48 cells; single build / shared process. ([result journal](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md>), [registration](<https://github.com/lmmx/upigz/blob/1813c282e3ef6024529561edcab508c4bd121704/docs/journal/2026-12-27-i9-qual-overnight-registration.md>)) |
+
+Key limitations of the overnight `VALID_PASS` run (`m3a_lin_composed` at `ce34024c` vs `m0_branchless_composed`, safe `#![forbid(unsafe_code)]`, 36 epochs, max 62 °C, 0 throttles, outside load 0.22 mean / 0.41 max):
+
+- **Variability persists in 8 of 48 cells** (8 early, 8 all, 4 late): fresh `wd-64` at 10 and 20 threads has a slow decode roughly 1 time in 5 (`p95` 24–27% above median; drops to 5.3% with one CPU per core and 5.8%/3.1% with quarter-size chunks). Streaming `wd-64` (4T/10T/20T) and `binary` (10T) are mostly warm-up.
+- **Single code layout, shared process:** all six arms ran from one binary build inside one process, so this run does not test code-layout sensitivity or fresh-process isolation.
+- **Clock blind spot on `source` at 4 threads:** the `powersave` governor left cores near 4.68–4.80 GHz in stretches of epochs 13–28 of the fresh track, slowing every arm alike up to 5.6×. Paired ratios hold (`0.875` streaming, `0.929`–`0.946` fresh), while absolute `source` 4T GB/s (`0.22`–`0.35`) is understated.
+- **Allocation &amp; reference caveats:** `madv_hugepage` exceeds the registered 1.5× rule in `source 4T` and `wd-256 20T`. M1 (not part of the rule) is faster than M3a on streaming `wd-64` at 10T/20T and fresh `madv_hugepage` `wd-256` at 10T/20T, and ties on streaming `wd-256` at 20T (`6.28` vs `6.29` GB/s).
+
+### Two-layout qualifications
+
+Each sample ran in a fresh process. The charts use the scorer's pooled measurements from the ordinary and 32-byte-aligned layouts. The build verifies each archive against its SHA-256 sidecar, the journal digest and the registered commit, then checks every file in the run manifest. The Git build also checks the evidence commit.
+
+- [**\#30 · M3a**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-physical-result.md>) passed all five timing tests in two layouts. It accepts some invalid codes and is slow on many small members. Both issues limit adoption.
+- [**\#33 · W6**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-w6-result.md>) returned a valid run. Streaming, single and guard lost. The stored-block decision was invalid because an A/A interval exceeded the noise limit. Nothing qualified for adoption.
+- [**\#34 · Repaired M3a**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-m3a-repaired-result.md>) passed both streaming chunk decisions and the same-size streaming guard. On `wd-256` at 10 threads, 256 KiB chunks reached **8.61 GB/s** against M3a's **6.62 GB/s** with 1 MiB chunks. The scorer flagged this cell as variable. The paired time ratio was 0.769 (95% interval 0.767–0.772). The **fresh-output guard was a LOSS**. With equal chunks, fresh calls on `heldout-docs` took 9.9% longer at 10 threads and 8.1% longer at 20, exceeding the 5% limit. The [release decision](<https://lmmx.github.io/upigz/benchmarks/history/#research-behind-010>) later adopted the streaming route. This run measured a research build.
+
+### Later invalid attempts
+
+Five later attempts were invalid, for different reasons. None is a loss or a pass, and none gives a figure to plot. Two were cut off partway, two finished but failed their own quality checks, and one never started a decode.
+
+- [**\#37 · Pay-once fresh output**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-pay-once-result.md>) was **INVALID (MACHINERY)**. The workstation hung after 61 of 167 batches. The cause is unknown and the partial timings give no verdict.
+- [**\#32 · W5's surviving routes**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-i9-w5-result.md>) was **INVALID (MACHINERY)**. The run was cut off after 146 of 176 batches, before it could record an outcome. The cause is unknown, and the archive doesn't show whether the workstation hung. There is no verdict on `direct`, `split` or `bypass`.
+- [**\#39 · Decoder-free calibration**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-i9-independent-result.md>) was **INVALID (quality)**. Nine stability and observer checks failed. The protocol withholds the contrasts and releases no calibration.
+- [**\#41 · Competitor study**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-i9-decoder-study-result.md>) was **INVALID** before its first decode, through a fault in the recipe. The workstation's default Python lacks `os.memfd_create`, which the study needs to capture output. Nothing was timed and no stability check was reached, so there is no i9 comparison with rapidgzip or any other decoder.
+- [**\#44 · Repaired M3a's fresh output with R6**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-m3a-fresh-result.md>) was **INVALID (A/A)**. All 83 batches ran and every output was exact, but the decoder didn't agree closely enough with an identical copy of itself. Five of 48 intervals went outside 0.95 to 1.05, on `binary` and `heldout-docs` at 10 threads. R6 isn't qualified for fresh output, and \#34's verdicts stand.
+
+## CI history
+
+CI measures CLI end-to-end performance of the safe default build on GitHub Actions. Chaining assumes each paired relative change carries across runners. A missing decoder link starts a new segment.
+
+- **Chained CI changes**: each merged pull request's paired benchmark (its head against its base, both safe default builds, 10 shuffled rounds on one GitHub runner, [`bench/links.py`](<https://github.com/lmmx/upigz/blob/master/bench/links.py>)). The top panel multiplies those paired changes over time (relative `%`, or anchored to one runner model's newest master record in `Absolute` mode); the bottom panel shows each merge's own paired change and 95% interval. Merges that left the decoder unchanged are hollow A/A pairs and add nothing. Merges before PR benchmarking existed are backfilled against their first parent.
+- **Absolute by runner**: master's recorded MB/s, CPU seconds, wall seconds and peak RSS. GitHub's runners vary in CPU model, so each runner model is plotted on its own axis — never joined or mixed with another runner model, another [bench meaning major](<https://github.com/lmmx/upigz/blob/master/bench/CHANGELOG.md>), or another corpus SHA-256.
+
+### CI workload, builds, and timing boundaries
+
+- **Workload.** One gzip member: the first 256 MiB of the dated Wikidata JSON dump of 16 November 2026 (`wd-256.json.gz`), whole lines, compressed with `gzip -6 -n` (40 MB, decoded SHA-256 `5de4eebf4865…`). Every arm's output is checked against that SHA-256 before timing.
+- **Build.** CI benchmarks build `cargo build --release` — the **safe default build**, without `--features unchecked`.
+- **Requested vs active workers, and streaming vs fresh output.** At 2 and 4 requested threads, `upigz zcat` runs `par::stream` with `T` worker threads plus 1 coordinator/writer thread (`cap = T + 2` chunks in flight, compressed file read upfront, CRC-32 and ISIZE checked). At 1 requested thread, merges `#10`–`#20` ran `par::stream` (\~132 MB peak RSS on EPYC 9V74); PR `#21` (`2913d1e`) switched 1-thread `zcat` to a fresh whole-output buffer (`fast::Decoder::run::<u8>` into `vec![0; want_len + 128 KiB]`, \~553 MB peak RSS on EPYC 7763, `-15.4%` wall time and `+318%` peak RSS in that paired link).
+- **Notable safe-build change.** PR `#16` (`37713bd`) moved the `unchecked` kernel to parity with libdeflate on the research host, but regressed the **safe default CI build** on `wd-256` by about `+4.5%` wall at 1 thread and `+6.2%` wall at 4 threads in the backfilled paired links.
+- **0.1.0's decoder.** From 0.1.0 the benchmark runs `upigz -p T`, the repaired M3a decoder, which streams at every thread count. Commits before it ran the first prototype's `zcat`, so the pull request that brought it in is a change of decoder, not a tuning of one.
+
+Analytical W3/W5 cost-model forecasts and cloud VM dry runs prepared on `research/*` branches are planning and harness-verification artifacts, not benchmark results.
+
+## Raw records
+
+- CI results and paired links: [`bench-results`](<https://github.com/lmmx/upigz/tree/bench-results>) (`records.jsonl`, `links.jsonl`, `runs/<commit>.json`, `raw/<commit>.jsonl`).
+- Workstation bundles: [`evidence`](<https://github.com/lmmx/upigz/tree/evidence>).
+- Overnight result journal: [`docs/journal/2026-12-27-i9-qual-overnight-result.md`](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md>).
+- Cloud research-host baselines and journals: [Prototype races](<https://lmmx.github.io/upigz/journal/prototype/index.md>).
+- Latest CI comparison against other decoders: [Alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>).
+
+# Prototype races
+
+Every figure on this page comes from the **research host**, a shared 4-vCPU cloud VM (a Sapphire Rapids-class Xeon at 2.1 GHz, 4 real cores, no hardware PMU), copied unchanged from the journals and `runs/*.txt`. **They are indicative only.** They are never mixed with GitHub Actions CI runner history ([Experiments](<https://lmmx.github.io/upigz/journal/experiments/index.md>)), the latest CI decoder snapshot ([Alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>)), or physical i9-10900K qualification runs.
 
 Loading the research-host explorer…
 
@@ -127,7 +303,7 @@ How the research-host figures are made:
 - **Ratios** are the geometric mean of per-round time ratios, with a 95% t interval on the log scale (`scripts/ratio.py`, `docs/scripts/figures.py`). Below `1.000` is faster. An A/A duplicate arm lands within about ±4%, so the harness resolves differences of about 5%.
 - **Correctness first.** Every arm is checked byte-exact against the reference before timing.
 - **The build** targets `x86-64-v3` (AVX2 and BMI2, the i9's instruction set; no AVX-512). **Safe default** (`cargo build --release`) and **unchecked research** (`--features unchecked`) builds are labelled separately throughout.
-- **The decoder** is the first prototype (`upigz zcat`), now `harness/` in the repository. The published crate's decoder is a later one, measured on the i9 ([History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>)).
+- **The decoder** is the first prototype (`upigz zcat`), now `harness/` in the repository. The published crate has a [separate benchmark](<https://lmmx.github.io/upigz/benchmarks/index.md>).
 
 The corpora are 64 MiB each of real Wikidata JSON (the head of `latest-all.json.gz`), source code and binaries — as single members at `gzip -6` and `-9`, as 1 MiB members (`m1M`), and as BGZF — plus the 1.34 GB single-member Wikidata file and 10.77 GB single-member zbMATH Open KG tarball for the parallel races.
 
@@ -213,17 +389,7 @@ What moved the kernel, step by step (unchecked-build time vs libdeflate, on Wiki
 | generic (inlined) entry constructors, 4 precode symbols per refill | 1.06 / 1.08 / 1.14 (noisy run) |
 | **one `bzhi` for the extra bits** (`#16`; post-restart baseline: 1.079 / 1.098 / 1.113) | **1.000 / 0.997 / 1.030** |
 
-## Physical i9 qualification status
-
-Everything above is from a 4-vCPU cloud VM, where rapidgzip scales poorly. The physical i9-10900K workstation (10 cores, 20 threads, dual-channel DDR4) decides rankings and defaults through registered recipes ([the research charter](<https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/README.md>)):
-
-- **`bench-i9-race` (`REFUSED` before timing).** Registered in [the i9 race's registration](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-i9-race-registration.md>). Attempt `20261122T160855Z` on [`evidence`](<https://github.com/lmmx/upigz/tree/66172b7e6474f88fcaad254f0eb663a89d81fdcb/i9-race>) (SHA-256 `12902a786ad8428f…`) was **`REFUSED`** because the build unconditionally required `isa-l/igzip_lib.h`. Zero timed rounds exist.
-- **First i9 qualification screen (`INVALID`).** Attempt `20261227T002842Z` on [`evidence`](<https://github.com/lmmx/upigz/tree/3a53669aa42ea799c36e15e253e53deb7fa20e55/i9-qual>) (SHA-256 `679d950ef4713801…`) scored **`INVALID_AA_NOISE_GATE`** on both tracks (6/16 streaming and 14/64 fresh A/A cells failed; 545/545 adversarial checks passed). That verdict stands.
-- **Overnight i9 qualification (`VALID_PASS`, single layout).** Attempt `20261227T013206Z` on [`evidence`](<https://github.com/lmmx/upigz/tree/832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba/i9-qual-overnight>) (SHA-256 `4ae1d2df8426e400…`, [result journal](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md>)) passed with 80/80 A/A in `[0.987, 1.012]` and 545/545 exact checks, with streaming (`call_ms`), fresh `call_ms`, and fresh `drop_inc_ms` reported separately. M3a's variability persists in 8/48 cells, all arms ran from one binary/process (single code layout), and `source 4T` saw a `powersave` clock dip. Explore the full figures on [History → Physical i9 qualification status](<https://lmmx.github.io/upigz/benchmarks/history/#physical-i9-qualification-status>).
-- [**\#30 · M3a**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-physical-result.md>) passed all five timing tests in two layouts. It accepts some invalid codes and is slow on many small members. Both issues limit adoption.
-- [**\#33 · W6**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-w6-result.md>) returned a valid run. Streaming, single and guard lost. The stored-block decision was invalid because an A/A interval exceeded the noise limit. Nothing qualified for adoption.
-- [**\#34 · Repaired M3a**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-m3a-repaired-result.md>) passed the streaming chunk tests and streaming guard. The fresh-output guard lost on `heldout-docs`. Nothing was adopted. [History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>) shows both outcomes and records the invalid attempts separately: \#37 pay-once, \#32 W5, the \#39 calibration and the \#41 competitor study.
-- **Forecasts and dry runs are not results.** Analytical W3/W5 cost-model forecasts and cloud VM functional dry runs on `research/*` branches are excluded from all benchmark charts and tables.
+See the [physical i9 qualification record](<https://lmmx.github.io/upigz/journal/experiments/#physical-i9-qualification-status>) for later experiments.
 
 ## Earlier: the first kernel and multi-member baselines
 
@@ -256,7 +422,7 @@ Command-line tools, end to end (page-cache read, inflate, CRC, write to `/dev/nu
 | wikidata BGZF | multi-member (64 KiB) | 0.856 | **1.060** | 0.513 | 0.883 | 0.324 | 0.198 |
 | wikidata m1M | multi-member (1 MiB) | 1.041 | **1.143** | 0.552 | 1.034 | 0.375 | 0.206 |
 
-**`libdeflate` across cores on independent 1 MiB members** (in memory, multi-member round-robin — not speculative single-member decoding):
+**Independent libdeflate instances on separate 1 MiB members.** The research harness distributed whole members across cores in memory. Each libdeflate instance ran on one thread. These figures describe the harness on a multi-member file. They cannot measure scaling within the single gzip member used for release comparisons.
 
 |  | t1 | t2 | t3 | t4 |
 | --- | ---: | ---: | ---: | ---: |
@@ -292,135 +458,19 @@ Real gzip data is match-dominated, which is why:
 | source | 0.237 | 0.623 | 85.3% | 9.6 | 3.2% |
 | binary | 0.249 | 0.642 | 84.0% | 9.4 | 3.0% |
 
-# History
-
-Loading the benchmark history…
-
-## Reading the physical results
-
-The page opens on **All results**: every verified i9-10900K measurement of one corpus under one timing boundary, on one GB/s scale. The left panel shows each decoder by thread count, the right panel the same results by experiment, oldest first.
-
-- **Select an experiment** to bring it forward while the others fade. **Pin decoders** in the legend to compare any of them. The axes don't change, so what you see before and after can be compared by eye.
-- **What shares a chart.** Only results with the same timing boundary, output pages and corpus file. **Streaming** times the call with reused scratch. **First decode** is a new process's first decode into fresh output. **Repeat decode** is fresh output in a process that has already decoded, which only \#24 measured. For fresh output the clock stops when the call returns, or after the output is released. These are never drawn together.
-- **What is joined.** A line is one decoder, at one chunk size, in one trial. Repeats are drawn over each other, never averaged. Nothing is joined across experiments, and no missing point is estimated. W5's one-thread control is drawn at one thread.
-- **What decides.** Only a paired comparison within one trial does. A difference between two experiments is a guide. **VALID** describes the run, and a measured loss can be valid.
-- **One experiment** shows a single run's arms with their paired time ratios and 95% intervals. Below 1 favours the candidate.
-- **The attempt ledger**, under both, lists every attempt with its digest. Refused and invalid attempts have no plotted measurements.
-
-## Releases
-
-Each version, the commit it was built from, and the evidence its decoder was released on.
-
-No version is released yet.
-
-## Physical i9 qualification status
-
-The i9-10900K workstation (10 physical cores / 20 threads, dual-channel DDR4) decides rankings and defaults under [the research charter](<https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/README.md>). The early attempts are recorded on [`evidence`](<https://github.com/lmmx/upigz/tree/evidence>):
-
-| attempt | date | outcome | evidence commit | bundle SHA-256 | summary |
-| --- | --- | --- | --- | --- | --- |
-| `i9-race/20261122T160855Z` | 2026-11-22 | **`REFUSED`** | [`66172b7e`](<https://github.com/lmmx/upigz/tree/66172b7e6474f88fcaad254f0eb663a89d81fdcb/i9-race>) | `12902a786ad8428f960b7a53af7f4f7c2dfe2b14e15b8fe2ecc0b2f0af1a5162` | Safe build failed before timing: `csrc/isal_shim.c` required `isa-l/igzip_lib.h`. Zero timed rounds. ([registration](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-i9-race-registration.md>)) |
-| `i9-qual/20261227T002842Z` | 2026-12-27 | **`INVALID`** | [`3a53669a`](<https://github.com/lmmx/upigz/tree/3a53669aa42ea799c36e15e253e53deb7fa20e55/i9-qual>) | `679d950ef4713801564b0e90049f2f16ad1d2fe7ff77f938e1dba657bb0660dc` | `INVALID_AA_NOISE_GATE` on both tracks (6/16 streaming and 14/64 fresh A/A cells failed; 545/545 adversarial checks passed). First screen verdict stands. ([PR \#24](<https://github.com/lmmx/upigz/pull/24>)) |
-| `i9-qual-overnight/20261227T013206Z` | 2026-12-27 | **`VALID_PASS`** | [`832366c2`](<https://github.com/lmmx/upigz/tree/832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba/i9-qual-overnight>) | `4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907` | Both tracks `VALID_PASS`; 80/80 A/A in `[0.987, 1.012]`; 545/545 exact; M3a variability persists in 8/48 cells; single build / shared process. ([result journal](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md>), [registration](<https://github.com/lmmx/upigz/blob/1813c282e3ef6024529561edcab508c4bd121704/docs/journal/2026-12-27-i9-qual-overnight-registration.md>)) |
-
-Key limitations of the overnight `VALID_PASS` run (`m3a_lin_composed` at `ce34024c` vs `m0_branchless_composed`, safe `#![forbid(unsafe_code)]`, 36 epochs, max 62 °C, 0 throttles, outside load 0.22 mean / 0.41 max):
-
-- **Variability persists in 8 of 48 cells** (8 early, 8 all, 4 late): fresh `wd-64` at 10 and 20 threads has a slow decode roughly 1 time in 5 (`p95` 24–27% above median; drops to 5.3% with one CPU per core and 5.8%/3.1% with quarter-size chunks). Streaming `wd-64` (4T/10T/20T) and `binary` (10T) are mostly warm-up.
-- **Single code layout, shared process:** all six arms ran from one binary build inside one process, so this run does not test code-layout sensitivity or fresh-process isolation.
-- **Clock blind spot on `source` at 4 threads:** the `powersave` governor left cores near 4.68–4.80 GHz in stretches of epochs 13–28 of the fresh track, slowing every arm alike up to 5.6×. Paired ratios hold (`0.875` streaming, `0.929`–`0.946` fresh), while absolute `source` 4T GB/s (`0.22`–`0.35`) is understated.
-- **Allocation &amp; reference caveats:** `madv_hugepage` exceeds the registered 1.5× rule in `source 4T` and `wd-256 20T`. M1 (not part of the rule) is faster than M3a on streaming `wd-64` at 10T/20T and fresh `madv_hugepage` `wd-256` at 10T/20T, and ties on streaming `wd-256` at 20T (`6.28` vs `6.29` GB/s).
-
-### Two-layout qualifications
-
-Each sample ran in a fresh process. The charts use the scorer's pooled measurements from the ordinary and 32-byte-aligned layouts. The build verifies each archive against its SHA-256 sidecar, the journal digest and the registered commit, then checks every file in the run manifest. The Git build also checks the evidence commit.
-
-- [**\#30 · M3a**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-physical-result.md>) passed all five timing tests in two layouts. It accepts some invalid codes and is slow on many small members. Both issues limit adoption.
-- [**\#33 · W6**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-w6-result.md>) returned a valid run. Streaming, single and guard lost. The stored-block decision was invalid because an A/A interval exceeded the noise limit. Nothing qualified for adoption.
-- [**\#34 · Repaired M3a**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-m3a-repaired-result.md>) passed both streaming chunk decisions and the same-size streaming guard. On `wd-256` at 10 threads, 256 KiB chunks reached **8.61 GB/s** against M3a's **6.62 GB/s** with 1 MiB chunks. The scorer flagged this cell as variable. The paired time ratio was 0.769 (95% interval 0.767–0.772). The **fresh-output guard was a LOSS**. With equal chunks, fresh calls on `heldout-docs` took 9.9% longer at 10 threads and 8.1% longer at 20, exceeding the 5% limit. Nothing was adopted.
-
-### Later invalid attempts
-
-Five later attempts were invalid, for different reasons. None is a loss or a pass, and none gives a figure to plot. Two were cut off partway, two finished but failed their own quality checks, and one never started a decode.
-
-- [**\#37 · Pay-once fresh output**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-pay-once-result.md>) was **INVALID (MACHINERY)**. The workstation hung after 61 of 167 batches. The cause is unknown and the partial timings give no verdict.
-- [**\#32 · W5's surviving routes**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-i9-w5-result.md>) was **INVALID (MACHINERY)**. The run was cut off after 146 of 176 batches, before it could record an outcome. The cause is unknown, and the archive doesn't show whether the workstation hung. There is no verdict on `direct`, `split` or `bypass`.
-- [**\#39 · Decoder-free calibration**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-i9-independent-result.md>) was **INVALID (quality)**. Nine stability and observer checks failed. The protocol withholds the contrasts and releases no calibration.
-- [**\#41 · Competitor study**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-i9-decoder-study-result.md>) was **INVALID** before its first decode, through a fault in the recipe. The workstation's default Python lacks `os.memfd_create`, which the study needs to capture output. Nothing was timed and no stability check was reached, so there is no i9 comparison with rapidgzip or any other decoder.
-- [**\#44 · Repaired M3a's fresh output with R6**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-m3a-fresh-result.md>) was **INVALID (A/A)**. All 83 batches ran and every output was exact, but the decoder didn't agree closely enough with an identical copy of itself. Five of 48 intervals went outside 0.95 to 1.05, on `binary` and `heldout-docs` at 10 threads. R6 isn't qualified for fresh output, and \#34's verdicts stand.
-
-## CI history
-
-CI measures the safe default build on GitHub Actions. Chaining assumes each paired relative change carries across runners. A missing decoder link starts a new segment.
-
-- **Chained CI changes**: each merged pull request's paired benchmark (its head against its base, both safe default builds, 10 shuffled rounds on one GitHub runner, [`bench/links.py`](<https://github.com/lmmx/upigz/blob/master/bench/links.py>)). The top panel multiplies those paired changes over time (relative `%`, or anchored to one runner model's newest master record in `Absolute` mode); the bottom panel shows each merge's own paired change and 95% interval. Merges that left the decoder unchanged are hollow A/A pairs and add nothing. Merges before PR benchmarking existed are backfilled against their first parent.
-- **Absolute by runner**: master's recorded MB/s, CPU seconds, wall seconds and peak RSS. GitHub's runners vary in CPU model, so each runner model is plotted on its own axis — never joined or mixed with another runner model, another [bench meaning major](<https://github.com/lmmx/upigz/blob/master/bench/CHANGELOG.md>), or another corpus SHA-256.
-
-### CI workload, builds, and timing boundaries
-
-- **Workload.** One gzip member: the first 256 MiB of the dated Wikidata JSON dump of 16 November 2026 (`wd-256.json.gz`), whole lines, compressed with `gzip -6 -n` (40 MB, decoded SHA-256 `5de4eebf4865…`). Every arm's output is checked against that SHA-256 before timing.
-- **Build.** CI benchmarks build `cargo build --release` — the **safe default build**, without `--features unchecked`.
-- **Requested vs active workers, and streaming vs fresh output.** At 2 and 4 requested threads, `upigz zcat` runs `par::stream` with `T` worker threads plus 1 coordinator/writer thread (`cap = T + 2` chunks in flight, compressed file read upfront, CRC-32 and ISIZE checked). At 1 requested thread, merges `#10`–`#20` ran `par::stream` (\~132 MB peak RSS on EPYC 9V74); PR `#21` (`2913d1e`) switched 1-thread `zcat` to a fresh whole-output buffer (`fast::Decoder::run::<u8>` into `vec![0; want_len + 128 KiB]`, \~553 MB peak RSS on EPYC 7763, `-15.4%` wall time and `+318%` peak RSS in that paired link).
-- **Notable safe-build change.** PR `#16` (`37713bd`) moved the `unchecked` kernel to parity with libdeflate on the research host, but regressed the **safe default CI build** on `wd-256` by about `+4.5%` wall at 1 thread and `+6.2%` wall at 4 threads in the backfilled paired links.
-- **0.1.0's decoder.** From 0.1.0 the benchmark runs `upigz -p T`, the repaired M3a decoder, which streams at every thread count. Commits before it ran the first prototype's `zcat`, so the pull request that brought it in is a change of decoder, not a tuning of one.
-- **No release scaling curves yet.** They compare one release with the last, so they start with the second release.
-
-Analytical W3/W5 cost-model forecasts and cloud VM dry runs prepared on `research/*` branches are planning and harness-verification artifacts, not benchmark results.
-
-## Raw records
-
-- CI results and paired links: [`bench-results`](<https://github.com/lmmx/upigz/tree/bench-results>) (`records.jsonl`, `links.jsonl`, `runs/<commit>.json`, `raw/<commit>.jsonl`).
-- Workstation bundles: [`evidence`](<https://github.com/lmmx/upigz/tree/evidence>).
-- Overnight result journal: [`docs/journal/2026-12-27-i9-qual-overnight-result.md`](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md>).
-- Cloud research-host baselines and journals: [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>).
-- Latest CI comparison against other decoders: [Alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>).
-
-# Alternatives
-
-Loading the chart…
-
-upigz's **safe default build** beside other gzip decoders on master's latest recorded commit, decoded in the same shuffled rounds on one GitHub Actions runner ([History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>) has the method). The workload is one gzip member: `wd-256.json.gz` (256 MiB decoded, `gzip -6 -n`, SHA-256 checked before timing). A ratio above `1×` means the alternative takes longer (or more peak memory) than upigz at that requested thread count.
-
-| decoder | what runs | threading and check |
-| --- | --- | --- |
-| upigz (reference) | `cargo build --release`: `upigz -p T file` from 0.1.0, `upigz zcat file T 1024` before | bounded output at every thread count from 0.1.0; before, a whole-output buffer at 1 thread (since `#21`) and `T` workers + 1 coordinator above; checks CRC-32 and ISIZE |
-| rapidgzip | 0.16.2, from PyPI: `rapidgzip -P T --verify -dc` | chunk-parallel; `--verify` checks CRC of decoded output, but exits `0` on truncated input ([truncation journal](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-truncation.md>)) |
-| igzip | ISA-L's command-line tool: `igzip -dc` | single-threaded; checks CRC-32 and exits non-zero on truncation |
-| libdeflate | `libdeflate-gunzip -c` (Ubuntu's `libdeflate-tools`) | single-threaded; checks CRC-32 |
-| pigz | `pigz -dc` | single-threaded inflate, with reading, writing and CRC check in helper threads |
-| gzip | GNU gzip: `gzip -dc` | single-threaded; checks CRC-32 and exits non-zero on truncation |
-
-- **Single-threaded decoders run at 1 thread only.** At 2 and 4 requested threads, only upigz and rapidgzip are measured.
-- **Peak RSS reflects output mode.** From 0.1.0, upigz holds at most `T + 2` chunks of output at every thread count, and the 40 MB compressed input. In records from before it, 1 thread (from PR `#21` onward) allocated a fresh whole-output buffer (\~553 MB RSS on `wd-256`), and 2 and 4 threads held `T + 2` chunks (\~189–261 MB RSS).
-- **These are one cloud runner's figures, not a ranking.** The 4-vCPU research-host races are on [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>); rankings and defaults are decided on the physical i9-10900K ([physical i9 qualification status](<https://lmmx.github.io/upigz/benchmarks/history/#physical-i9-qualification-status>)).
-
-The latest record: [`51a7492`](<https://github.com/lmmx/upigz/commit/51a749245555a530501068bec645f311b0f9a322>) (2026-12-29).
-
-**bench 1.0.0**, 10 rounds, on AMD EPYC 9V74 80-Core Processor (4 cores) · [run](<https://github.com/lmmx/upigz/actions/runs/52616320861>). Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).
-
-Versions: rustc 1.99.1, rapidgzip 0.16.2, igzip 2.31.1, libdeflate 1.23, pigz 2.8, gzip 1.14.
-
-## wikidata
-
-wd-256.json.gz: 40,095,641 bytes compressed, 268,385,295 decoded. wikidata-20261116-all.json.gz: the first 256 MiB, whole lines, gzip -6 -n (bench/ci\_corpus.py)
-
-| threads | arm | MB/s | wall s | CPU s | peak RSS MB | wall vs upigz |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | upigz | 834 | 0.322 | 0.323 | 50.9 | 1 (reference) |
-| 1 | rapidgzip | 1032 | 0.260 | 0.260 | 81.3 | 0.807 \[0.805, 0.810\] |
-| 1 | igzip | 1363 | 0.197 | 0.197 | 24.7 | 0.611 \[0.609, 0.613\] |
-| 1 | libdeflate | 994 | 0.270 | 0.270 | 295.7 | 0.837 \[0.833, 0.841\] |
-| 1 | pigz | 602 | 0.446 | 0.617 | 24.7 | 1.384 \[1.373, 1.396\] |
-| 1 | gzip | 663 | 0.405 | 0.404 | 24.7 | 1.257 \[1.250, 1.264\] |
-| 2 | upigz | 1506 | 0.178 | 0.331 | 62.0 | 1 (reference) |
-| 2 | rapidgzip | 734 | 0.366 | 0.697 | 185.9 | 2.082 \[2.020, 2.146\] |
-| 4 | upigz | 1937 | 0.139 | 0.468 | 82.9 | 1 (reference) |
-| 4 | rapidgzip | 868 | 0.309 | 1.004 | 321.3 | 2.213 \[2.181, 2.245\] |
-
 # Journals
 
-# Journals
+## Benchmark archive
 
-Each entry is a dated record of one question: what was asked, the rule fixed before the data, the setup, the results and what comes next. The sources are `docs/journal/` in the repository, and the raw rounds are in `runs/`. Every figure is from the research host, a shared 4-vCPU cloud VM, and is indicative only.
+- [Workstation experiments and CI history](<https://lmmx.github.io/upigz/journal/experiments/index.md>) brings together the physical i9 results, the attempt ledger and the paired changes on GitHub runners.
+- [Prototype races](<https://lmmx.github.io/upigz/journal/prototype/index.md>) preserves the original four-core cloud measurements and interactive charts, including safe and unchecked builds.
+- [CI alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>) compares commands on one GitHub runner.
+
+For the published crate, see [release scaling](<https://lmmx.github.io/upigz/benchmarks/history/index.md>).
+
+## Early research journals
+
+These entries record experiments on a shared 4-vCPU cloud VM. Their raw rounds are in [`runs/`](<https://github.com/lmmx/upigz/tree/master/runs>).
 
 - [Does mibz2's interleaving idea work for gzip?](<https://lmmx.github.io/upigz/journal/interleaved-inflate/index.md>): no, not within a thread; the parallelism that pays is across cores.
 - [The single-thread kernel and the first parallel win](<https://lmmx.github.io/upigz/journal/kernel-and-parallel/index.md>): the kernel within 4–12% of libdeflate, and a streaming parallel decoder ahead of rapidgzip on 4 cores.

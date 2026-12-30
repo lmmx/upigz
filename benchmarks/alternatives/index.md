@@ -1,8 +1,10 @@
-# Alternatives
+# CI alternatives
+
+This is a GitHub Actions **CLI end-to-end** comparison. Its time ratios use upigz as the reference. [Release benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) use libdeflate as the throughput reference.
 
 Loading the chart…
 
-upigz's **safe default build** beside other gzip decoders on master's latest recorded commit, decoded in the same shuffled rounds on one GitHub Actions runner ([History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>) has the method). The workload is one gzip member: `wd-256.json.gz` (256 MiB decoded, `gzip -6 -n`, SHA-256 checked before timing). A ratio above `1×` means the alternative takes longer (or more peak memory) than upigz at that requested thread count.
+upigz's **safe default build** beside other gzip decoders on master's latest recorded commit, decoded in the same shuffled rounds on one GitHub Actions runner ([CI history](<https://lmmx.github.io/upigz/journal/experiments/#ci-history>) has the method). The workload is one gzip member: `wd-256.json.gz` (256 MiB decoded, `gzip -6 -n`, SHA-256 checked before timing). A ratio above `1×` means the alternative takes longer (or more peak memory) than upigz at that requested thread count.
 
 | decoder | what runs | threading and check |
 | --- | --- | --- |
@@ -15,7 +17,7 @@ upigz's **safe default build** beside other gzip decoders on master's latest rec
 
 - **Single-threaded decoders run at 1 thread only.** At 2 and 4 requested threads, only upigz and rapidgzip are measured.
 - **Peak RSS reflects output mode.** From 0.1.0, upigz holds at most `T + 2` chunks of output at every thread count, and the 40 MB compressed input. In records from before it, 1 thread (from PR `#21` onward) allocated a fresh whole-output buffer (\~553 MB RSS on `wd-256`), and 2 and 4 threads held `T + 2` chunks (\~189–261 MB RSS).
-- **These are one cloud runner's figures, not a ranking.** The 4-vCPU research-host races are on [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>); rankings and defaults are decided on the physical i9-10900K ([physical i9 qualification status](<https://lmmx.github.io/upigz/benchmarks/history/#physical-i9-qualification-status>)).
+- **These are one cloud runner's figures, not a ranking.** The 4-vCPU research-host races are on [Prototype races](<https://lmmx.github.io/upigz/journal/prototype/index.md>); rankings and defaults are decided on the physical i9-10900K ([physical i9 qualification status](<https://lmmx.github.io/upigz/journal/experiments/#physical-i9-qualification-status>)).
 
 The latest record: [`51a7492`](<https://github.com/lmmx/upigz/commit/51a749245555a530501068bec645f311b0f9a322>) (2026-12-29).
 

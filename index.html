@@ -58,11 +58,11 @@
       
     
     
-      <link rel="stylesheet" href="./assets/stylesheets/extra.css?v=c74383576e07">
+      <link rel="stylesheet" href="./assets/stylesheets/extra.css?v=45b9f2211dba">
     
-      <link rel="stylesheet" href="./assets/stylesheets/blog.css?v=c74383576e07">
+      <link rel="stylesheet" href="./assets/stylesheets/blog.css?v=45b9f2211dba">
     
-      <link rel="stylesheet" href="./assets/stylesheets/bench.css?v=c74383576e07">
+      <link rel="stylesheet" href="./assets/stylesheets/bench.css?v=45b9f2211dba">
     
     <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -279,6 +279,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -626,7 +630,7 @@
   <span class="md-ellipsis">
     
   
-  Alternatives
+  CI alternatives
 
     
   </span>
@@ -658,6 +662,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -715,6 +723,60 @@
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
               
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./journal/experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workstation experiments and CI history
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./journal/prototype/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Prototype races
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
                 
               
                 
@@ -1038,16 +1100,15 @@ bytes later.</p>
 <p class="guarantee">A chunk start is used only if the previous chunk's decode lands on it exactly, so a wrong guess
 by the finder can cost time but never correctness.</p>
 <h2 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h2>
-<p>On a 4-core research host its first prototype decoded a 1.34 GB single-member Wikidata file at 1.21 GB/s
-(unchecked; 1.15 GB/s safe build in a separate race) end to end, against rapidgzip's 0.80 on the
-same cores: <a href="benchmarks/">the benchmarks</a> have the figures and their caveats. They are
-indicative only. A 10-core workstation decides the ranking.</p>
+<p><a href="benchmarks/">Release benchmarks</a> compare upigz with libdeflate on one gzip member.
+Choose the command line, a fresh output buffer or a bounded writer. The
+<a href="journal/">research journal</a> keeps the prototype races and qualification runs.</p>
 <h2 id="where-to-go">Where to go<a class="headerlink" href="#where-to-go" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="getting-started/">Getting started</a> Install the command or library and see what it supports.</li>
-<li><a href="benchmarks/">Benchmarks</a> Compare single-thread and parallel results on the research host.</li>
-<li><a href="benchmarks/history/">History</a> Explore safe-build CI history and physical i9 qualification results.</li>
-<li><a href="benchmarks/alternatives/">Alternatives</a> Compare gzip decoders on the latest CI run.</li>
+<li><a href="benchmarks/">Benchmarks</a> Compare published upigz with libdeflate.</li>
+<li><a href="benchmarks/history/">History</a> Explore thread scaling by release.</li>
+<li><a href="benchmarks/alternatives/">CI alternatives</a> Compare gzip decoders on the latest CI run.</li>
 <li><a href="journal/">Journals</a> Follow the research record, entry by entry.</li>
 <li><a href="blog/">Blog</a> Read about the experiments and their findings.</li>
 </ul>
@@ -1172,7 +1233,7 @@ indicative only. A 10-core workstation decides the ranking.</p>
     
       <script src="./assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="./assets/javascripts/bench.js?v=c74383576e07"></script>
+        <script src="./assets/javascripts/bench.js?v=45b9f2211dba"></script>
       
     
   </body>

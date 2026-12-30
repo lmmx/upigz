@@ -35,7 +35,7 @@
     
     
       
-        <title>Alternatives - upigz</title>
+        <title>CI alternatives - upigz</title>
       
     
     
@@ -60,11 +60,11 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=c74383576e07">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=45b9f2211dba">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=c74383576e07">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=45b9f2211dba">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=c74383576e07">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=45b9f2211dba">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -75,11 +75,11 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="upigz">
-  <meta property="og:title" content="Alternatives">
+  <meta property="og:title" content="CI alternatives">
   <meta property="og:description" content="upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals.">
   <meta property="og:url" content="https://lmmx.github.io/upigz/benchmarks/alternatives/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Alternatives">
+  <meta name="twitter:title" content="CI alternatives">
   <meta name="twitter:description" content="upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals.">
 
   </head>
@@ -133,7 +133,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Alternatives
+              CI alternatives
             
           </span>
         </div>
@@ -281,6 +281,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -562,7 +566,7 @@
   <span class="md-ellipsis">
     
   
-  Alternatives
+  CI alternatives
 
     
   </span>
@@ -579,7 +583,7 @@
   <span class="md-ellipsis">
     
   
-  Alternatives
+  CI alternatives
 
     
   </span>
@@ -651,6 +655,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -700,6 +708,60 @@
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
               
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../journal/experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workstation experiments and CI history
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../journal/prototype/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Prototype races
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
                 
               
                 
@@ -975,12 +1037,14 @@
   
 
 
-<h1 id="alternatives">Alternatives<a class="headerlink" href="#alternatives" title="Permanent link">&para;</a></h1>
+<h1 id="ci-alternatives">CI alternatives<a class="headerlink" href="#ci-alternatives" title="Permanent link">&para;</a></h1>
+<p>This is a GitHub Actions <strong>CLI end-to-end</strong> comparison. Its time ratios use upigz as
+the reference. <a href="../">Release benchmarks</a> use libdeflate as the throughput reference.</p>
 <div data-src="../../assets/alternatives.json" id="alternatives-hero">
 <p>Loading the chart…</p>
 </div>
 <p>upigz's <strong>safe default build</strong> beside other gzip decoders on master's latest recorded commit,
-decoded in the same shuffled rounds on one GitHub Actions runner (<a href="../history/">History</a> has the
+decoded in the same shuffled rounds on one GitHub Actions runner (<a href="../../journal/experiments/#ci-history">CI history</a> has the
 method). The workload is one gzip member: <code>wd-256.json.gz</code> (256 MiB decoded, <code>gzip -6 -n</code>,
 SHA-256 checked before timing). A ratio above <code>1×</code> means the alternative takes longer (or more
 peak memory) than upigz at that requested thread count.</p>
@@ -1033,8 +1097,8 @@ peak memory) than upigz at that requested thread count.</p>
   (from PR <code>#21</code> onward) allocated a fresh whole-output buffer (~553 MB RSS on <code>wd-256</code>), and 2 and
   4 threads held <code>T + 2</code> chunks (~189–261 MB RSS).</li>
 <li><strong>These are one cloud runner's figures, not a ranking.</strong> The 4-vCPU research-host races are on
-  <a href="../">Benchmarks</a>; rankings and defaults are decided on the physical i9-10900K
-  (<a href="../history/#physical-i9-qualification-status">physical i9 qualification status</a>).</li>
+  <a href="../../journal/prototype/">Prototype races</a>; rankings and defaults are decided on the physical i9-10900K
+  (<a href="../../journal/experiments/#physical-i9-qualification-status">physical i9 qualification status</a>).</li>
 </ul>
 <p>The latest record: <a href="https://github.com/lmmx/upigz/commit/51a749245555a530501068bec645f311b0f9a322"><code>51a7492</code></a> (2026-12-29).</p>
 <p><strong>bench 1.0.0</strong>, 10 rounds, on AMD EPYC 9V74 80-Core Processor (4 cores) · <a href="https://github.com/lmmx/upigz/actions/runs/52616320861">run</a>. Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).</p>
@@ -1282,7 +1346,7 @@ peak memory) than upigz at that requested thread count.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=c74383576e07"></script>
+        <script src="../../assets/javascripts/bench.js?v=45b9f2211dba"></script>
       
     
   </body>

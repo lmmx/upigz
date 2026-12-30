@@ -24,7 +24,7 @@
         <link rel="prev" href="../benchmarks/alternatives/">
       
       
-        <link rel="next" href="./interleaved-inflate/">
+        <link rel="next" href="./experiments/">
       
       
         
@@ -60,11 +60,11 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=c74383576e07">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=45b9f2211dba">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=c74383576e07">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=45b9f2211dba">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=c74383576e07">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=45b9f2211dba">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -281,6 +281,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -546,7 +550,7 @@
   <span class="md-ellipsis">
     
   
-  Alternatives
+  CI alternatives
 
     
   </span>
@@ -580,6 +584,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -640,6 +648,60 @@
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
               
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workstation experiments and CI history
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./prototype/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Prototype races
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
                 
               
                 
@@ -849,6 +911,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -860,6 +927,36 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#benchmark-archive" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Benchmark archive
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#early-research-journals" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Early research journals
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -890,10 +987,18 @@
 
 
 <h1 id="journals">Journals<a class="headerlink" href="#journals" title="Permanent link">&para;</a></h1>
-<p>Each entry is a dated record of one question: what was asked, the rule fixed before the data,
-the setup, the results and what comes next. The sources are <code>docs/journal/</code> in the repository,
-and the raw rounds are in <code>runs/</code>. Every figure is from the research host, a shared 4-vCPU
-cloud VM, and is indicative only.</p>
+<h2 id="benchmark-archive">Benchmark archive<a class="headerlink" href="#benchmark-archive" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="experiments/">Workstation experiments and CI history</a> brings together the physical i9
+  results, the attempt ledger and the paired changes on GitHub runners.</li>
+<li><a href="prototype/">Prototype races</a> preserves the original four-core cloud measurements
+  and interactive charts, including safe and unchecked builds.</li>
+<li><a href="../benchmarks/alternatives/">CI alternatives</a> compares commands on one GitHub runner.</li>
+</ul>
+<p>For the published crate, see <a href="../benchmarks/history/">release scaling</a>.</p>
+<h2 id="early-research-journals">Early research journals<a class="headerlink" href="#early-research-journals" title="Permanent link">&para;</a></h2>
+<p>These entries record experiments on a shared 4-vCPU cloud VM. Their raw rounds are in
+<a href="https://github.com/lmmx/upigz/tree/master/runs"><code>runs/</code></a>.</p>
 <ul>
 <li><a href="interleaved-inflate/">Does mibz2's interleaving idea work for gzip?</a>: no, not within a
   thread; the parallelism that pays is across cores.</li>
@@ -944,7 +1049,7 @@ cloud VM, and is indicative only.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../benchmarks/alternatives/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Alternatives">
+          <a href="../benchmarks/alternatives/" class="md-footer__link md-footer__link--prev" aria-label="Previous: CI alternatives">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -954,20 +1059,20 @@ cloud VM, and is indicative only.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Alternatives
+                CI alternatives
               </div>
             </div>
           </a>
         
         
           
-          <a href="./interleaved-inflate/" class="md-footer__link md-footer__link--next" aria-label="Next: Interleaving within a thread">
+          <a href="./experiments/" class="md-footer__link md-footer__link--next" aria-label="Next: Workstation experiments and CI history">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Interleaving within a thread
+                Workstation experiments and CI history
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -1032,7 +1137,7 @@ cloud VM, and is indicative only.</p>
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=c74383576e07"></script>
+        <script src="../assets/javascripts/bench.js?v=45b9f2211dba"></script>
       
     
   </body>
