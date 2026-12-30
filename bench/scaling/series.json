@@ -1,5 +1,5 @@
 {
-  "protocol": "wd256-i9-v1",
+  "protocol": "wd256-i9-v2",
   "host": "louis-3xs",
   "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
   "rust": "1.99.1",

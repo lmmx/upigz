@@ -552,15 +552,15 @@ def check_releases(browser, base_url, output, layout, theme):
         check_layout(page, "#release-scaling", layout, theme, "stream")
 
     # Two different baseline measurements. Each version has one point per upigz thread.
-    from release_scaling import v1
+    from release_scaling import protocol
 
     def fixture(index):
         rows = []
-        for r, track, arm, t in v1.plan():
+        for r, track, arm, t in protocol.plan():
             factor = {"fresh": 1, "cli": 2, "stream": 3}[track]
             ns = index * 200_000_000 if arm == "libdeflate" else factor * 600_000_000 // t
             rows.append([r, track, arm, t, ns])
-        return {"version": f"0.{index}.0", "tracks": v1.score(rows)}
+        return {"version": f"0.{index}.0", "tracks": protocol.score(rows)}
 
     page.route("**/assets/release-scaling.json*", lambda route: route.fulfill(json=data))
     # A later valid release must not fill a gap for an excluded predecessor.

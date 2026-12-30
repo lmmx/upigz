@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import math
 import subprocess
 import sys
 import tarfile
@@ -13,7 +14,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "docs/scripts"))
 import release_scaling as public  # noqa: E402
-from release_scaling import v1  # noqa: E402
+from release_scaling import protocol  # noqa: E402
 
 VERSION = "0.1.0"
 
@@ -21,7 +22,7 @@ VERSION = "0.1.0"
 def samples():
     return [
         [r, track, arm, t, 200_000_000 if arm == "libdeflate" else 600_000_000 // t]
-        for r, track, arm, t in v1.plan()
+        for r, track, arm, t in protocol.plan()
     ]
 
 
@@ -32,7 +33,7 @@ def lines(records):
 def receipt(changes):
     """Model the exact one-directory bundle with rehashed contents for negative tests."""
     head, stamp = "1" * 40, "20300101T000000Z"
-    p = v1.pin(VERSION)
+    p = protocol.pin(VERSION)
     machine = dict(
         host=p["host"],
         cpu=p["cpu"],
@@ -57,22 +58,27 @@ def receipt(changes):
         for f in ("gzip.c", "gzip_decompress.c", "deflate_decompress.c")
     ]
     rows = samples()
-    files = {n: b"test" for n in (*v1.MANIFEST, "toolchain.txt", "console.log")}
+    files = {n: b"test" for n in (*protocol.MANIFEST, "toolchain.txt", "console.log")}
     files.update(
         {
             "outcome.txt": b"VALID\n",
             "identity.json": json.dumps(identity).encode(),
+            "commits.txt": f"head {head}\ncrate {p['source']}\n".encode(),
+            "inputs.txt": "".join(
+                f"{p[k]}  {k}\n"
+                for k in ("crate_sha256", "lib_sha256", "gzip_sha256", "decoded_sha256")
+            ).encode(),
             "compile_commands.json": json.dumps(commands).encode(),
             "samples.jsonl": lines(rows),
-            "checks.jsonl": lines([*a, p["decoded_sha256"]] for a in v1.arms()),
+            "checks.jsonl": lines([*a, p["decoded_sha256"]] for a in protocol.arms()),
             "health.jsonl": lines([health] * (len(rows) + 1)),
-            "report.json": json.dumps(v1.score(rows)).encode(),
+            "report.json": json.dumps(protocol.score(rows)).encode(),
         }
     )
     changes(files, identity)
     files["identity.json"] = json.dumps(identity).encode()
     files["SHA256SUMS"] = "".join(
-        f"{hashlib.sha256(files[n]).hexdigest()}  {n}\n" for n in v1.MANIFEST
+        f"{hashlib.sha256(files[n]).hexdigest()}  {n}\n" for n in protocol.MANIFEST
     ).encode()
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
@@ -82,7 +88,7 @@ def receipt(changes):
             tar.addfile(info, io.BytesIO(content))
     data = buf.getvalue()
     sha = hashlib.sha256(data).hexdigest()
-    path = f"i9-release-0-1-0/{stamp}.tar.gz"
+    path = f"i9-release-0-1-0-v2/{stamp}.tar.gz"
     return dict(commit="2" * 40, head=head, sha256=sha, bundle=path), {
         path: data,
         path + ".sha256": f"{sha}  {stamp}.tar.gz\n".encode(),
@@ -90,38 +96,57 @@ def receipt(changes):
 
 
 class ReleaseScaling(unittest.TestCase):
+    def test_first_attempt_stays_frozen_at_its_own_head(self):
+        head = "37c2b57525b73422aea9e03d32c63f8026dab7ac"
+        manifest = (ROOT / "bench/i9-release-0.1.0.frozen").read_bytes()
+        self.assertEqual(
+            hashlib.sha256(manifest).hexdigest(),
+            "a98375b033642c3d7bd2dd45120b7375457ec1c7ca09e102e87f085333e0eff6",
+        )
+        for line in manifest.decode().splitlines():
+            expected, path = line.split()
+            original = subprocess.check_output(["git", "show", f"{head}:{path}"], cwd=ROOT)
+            self.assertEqual(hashlib.sha256(original).hexdigest(), expected, path)
+
     def test_registration(self):
         # The freeze applies to the ready commit. Adding a receipt or registering another
         # version later changes the series file, never the frozen historical head.
-        if len(v1.SERIES["releases"]) == 1 and v1.SERIES["releases"][0]["receipt"] is None:
+        if (
+            len(protocol.SERIES["releases"]) == 1
+            and protocol.SERIES["releases"][0]["receipt"] is None
+        ):
             subprocess.run(
-                ["sha256sum", "-c", "bench/i9-release-0.1.0.frozen"], cwd=ROOT, check=True
+                ["sha256sum", "-c", "bench/i9-release-0.1.0-v2.frozen"], cwd=ROOT, check=True
             )
-        self.assertEqual(v1.pin(VERSION)["source"], "51a749245555a530501068bec645f311b0f9a322")
-        self.assertEqual(v1.SERIES["libdeflate"], "1.25")
+        self.assertEqual(protocol.recipe(VERSION), "bench-i9-release-0-1-0-v2")
+        self.assertEqual(protocol.SERIES["protocol"], "wd256-i9-v2")
+        self.assertEqual(
+            protocol.pin(VERSION)["source"], "51a749245555a530501068bec645f311b0f9a322"
+        )
+        self.assertEqual(protocol.SERIES["libdeflate"], "1.25")
 
     def test_extend_series_without_research_fallback(self):
-        first = {**v1.SERIES["releases"][0], "receipt": None}
+        first = {**protocol.SERIES["releases"][0], "receipt": None}
         second = {**first, "version": "0.2.0", "source": "3" * 40}
-        with patch.dict(v1.SERIES, releases=[first, second]):
+        with patch.dict(protocol.SERIES, releases=[first, second]):
             data, table = public.build(lambda *_: self.fail("must not search research bundles"))
             self.assertEqual([r["tracks"] for r in data["releases"]], [None, None])
             self.assertEqual(table.count("Awaiting verified"), 2)
         for seq in ([second], [first, first], [first, second, first]):
-            with patch.dict(v1.SERIES, releases=seq), self.assertRaises(ValueError):
+            with patch.dict(protocol.SERIES, releases=seq), self.assertRaises(ValueError):
                 public.build(None)
         with (
-            patch.dict(v1.SERIES, releases=[first, {**second, "libdeflate": "1.24"}]),
+            patch.dict(protocol.SERIES, releases=[first, {**second, "libdeflate": "1.24"}]),
             self.assertRaisesRegex(ValueError, "override"),
         ):
             public.build(None)
 
     def test_exclusion_explains_only_the_matching_gap(self):
-        first = {**v1.SERIES["releases"][0], "receipt": None}
+        first = {**protocol.SERIES["releases"][0], "receipt": None}
         second = {**first, "version": "0.2.0", "source": "3" * 40}
         note = {"reason": "control", "url": "https://example.org/journal"}
         excluded = {(VERSION, first["source"]): note, ("0.2.0", "2" * 40): note}
-        with patch.dict(v1.SERIES, releases=[first, second]):
+        with patch.dict(protocol.SERIES, releases=[first, second]):
             data, table = public.build(None, exclusions=excluded)
             a, b = data["releases"]
             self.assertEqual(a["exclusion"], note)
@@ -133,7 +158,7 @@ class ReleaseScaling(unittest.TestCase):
             self.assertEqual(table.count("Awaiting verified"), 1)
 
     def test_publication_precedes_measurement(self):
-        first = {**v1.SERIES["releases"][0], "receipt": None}
+        first = {**protocol.SERIES["releases"][0], "receipt": None}
         src = "3" * 40
         date = "2030-01-01"
 
@@ -157,7 +182,7 @@ class ReleaseScaling(unittest.TestCase):
             )
 
         tags = list(public.published_tags(git))
-        with patch.dict(v1.SERIES, releases=[first]):
+        with patch.dict(protocol.SERIES, releases=[first]):
             data, table = public.build(None, [*tags, (VERSION, first["source"], date)])
             self.assertEqual([r["version"] for r in data["releases"]], [VERSION, "0.2.0", "0.10.0"])
             self.assertEqual(data["releases"][0]["date"], first["date"])
@@ -169,21 +194,32 @@ class ReleaseScaling(unittest.TestCase):
                 public.build(None, [(VERSION, src, date)])
 
     def test_design(self):
-        grid = list(v1.arms())
+        grid = list(protocol.arms())
         self.assertEqual(
             [k for k in grid if k[1] == "libdeflate"],
             [("fresh", "libdeflate", 1), ("cli", "libdeflate", 1)],
         )
         self.assertEqual(len(grid), 32)
+        schedule = json.dumps(list(protocol.plan()), separators=(",", ":")).encode()
+        self.assertEqual(
+            hashlib.sha256(schedule).hexdigest(),
+            "be49c91328fbbb9c0f8a3a7ac981d72afcbe8c3ee9e05769e08f15ae22542d6e",
+        )
         rows = samples()
-        self.assertEqual(len(rows), 1056)
-        for b in range(1, 33, 2):
-            self.assertEqual(
-                [row[1:] for row in rows if row[0] == b],
-                [row[1:] for row in reversed(rows) if row[0] == b + 1],
-            )
+        self.assertEqual(len(rows), 8208)
+        rounds = [[] for _ in range(449)]
+        for r, *rest in rows:
+            rounds[r].append(tuple(rest[:3]))
+        self.assertCountEqual(rounds[0], grid)
+        for batch in range(56):
+            for slot in range(4):
+                r = 8 * batch + 2 * slot + 1
+                self.assertEqual(rounds[r], rounds[r + 1][::-1])
+                active = ({"fresh"}, {"cli"}, set(), {"cli"})[(slot - batch) % 4]
+                expected = [a for a in grid if a[0] in active | {"stream"}]
+                self.assertCountEqual(rounds[r], expected)
         rows[0][-1] = 1  # warmup has no weight
-        tracks = v1.score(rows)
+        tracks = protocol.score(rows)
         self.assertIsNone(tracks["stream"]["baseline"])
         for track, result in tracks.items():
             for point in result["points"]:
@@ -198,17 +234,55 @@ class ReleaseScaling(unittest.TestCase):
         rows = samples()
         for bad in [rows[:-1], rows[::-1], rows + rows[:1]]:
             with self.assertRaises(ValueError):
-                v1.score(bad)
+                protocol.score(bad)
         for row in rows:
             if row[1:3] == ["stream", "duplicate"]:
                 row[-1] *= 2
         with self.assertRaisesRegex(ValueError, "stream A/A"):
-            v1.score(rows)
+            protocol.score(rows)
+
+    def test_wider_of_block_and_batch_intervals(self):
+        # Constant within each batch gives independent units of four blocks.
+        # Alternating within every batch makes the batch error vanish. The
+        # block floor prevents that from turning noise into perfect precision.
+        for run, n, critical in [(8, 56, 2.0040447833), (2, 224, 1.9706589609)]:
+            ratios = [math.exp(0.08 * (-1) ** (r // run)) for r in range(448)]
+            mean, low, high = protocol.interval("stream", ratios)
+            half = critical * 0.08 / math.sqrt(n - 1)
+            self.assertAlmostEqual(mean, 1)
+            self.assertAlmostEqual(low, math.exp(-half))
+            self.assertAlmostEqual(high, math.exp(half))
+        with self.assertRaises(ValueError):
+            protocol.interval("stream", [1] * 32)
+
+    def test_control_interval_must_fit_even_when_center_is_one(self):
+        for track in ["fresh", "cli", "stream"]:
+            rows = samples()
+            for row in rows:
+                if row[0] and row[1:3] == [track, "duplicate"]:
+                    # The mean is one. A block-only interval would pass for
+                    # streaming, but the batch half-width exceeds log(1.05).
+                    batch = (row[0] - 1) // 8
+                    row[4] = round(row[4] * math.exp(0.2 * (-1) ** batch))
+            with self.assertRaisesRegex(ValueError, track + " A/A"):
+                protocol.score(rows)
+
+    def test_fixed_five_percent_limits(self):
+        for ratio in [0.9499, 0.9501, 1.0499, 1.0501]:
+            rows = samples()
+            for row in rows:
+                if row[0] and row[1:3] == ["stream", "duplicate"]:
+                    row[4] = round(row[4] / ratio)
+            if 0.95 <= ratio <= 1.05:
+                self.assertAlmostEqual(protocol.score(rows)["stream"]["aa"][0], ratio)
+            else:
+                with self.assertRaisesRegex(ValueError, "stream A/A"):
+                    protocol.score(rows)
 
     def test_replay(self):
         rec, store = receipt(lambda *_: None)
         read = lambda commit, name: store[name]
-        self.assertEqual(public.replay(VERSION, rec, read), v1.score(samples()))
+        self.assertEqual(public.replay(VERSION, rec, read), protocol.score(samples()))
         with self.assertRaises(ValueError):
             public.replay(VERSION, {**rec, "sha256": "0" * 64}, read)
         store[rec["bundle"] + ".sha256"] += b"bad"
@@ -221,9 +295,12 @@ class ReleaseScaling(unittest.TestCase):
             lambda f, i: i["machine"].update(virtual=True),
             lambda f, i: i["machine"].update(quota=["400000 100000"]),
             lambda f, i: i["pin"].update(libdeflate="1.23"),
+            lambda f, i: i["pin"].update(protocol="wd256-i9-v1"),
             lambda f, i: i["pin"].update(source="d669270d"),
             lambda f, i: i["pin"].update(gzip_sha256="0" * 64),
             lambda f, i: f.update({"outcome.txt": b"INVALID\n"}),
+            lambda f, i: f.update({"inputs.txt": b"wrong"}),
+            lambda f, i: f.update({"commits.txt": b"wrong"}),
             lambda f, i: f.update({"checks.jsonl": b""}),
             lambda f, i: f.update({"samples.jsonl": b""}),
             lambda f, i: f.update({"compile_commands.json": b"[]"}),

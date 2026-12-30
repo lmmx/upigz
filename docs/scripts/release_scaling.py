@@ -10,7 +10,7 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bench"))
-from scaling import protocol as v1  # noqa: E402
+from scaling import protocol  # noqa: E402
 from scaling.protocol import need  # noqa: E402
 
 REPO = "https://github.com/lmmx/upigz"
@@ -55,9 +55,9 @@ def published_tags(git):
 
 def replay(version, receipt, read):
     """Recompute the plotted cells. Never trust a summary or scan for a winning run."""
-    p = v1.pin(version)
+    p = protocol.pin(version)
     path = receipt["bundle"]
-    prefix = "i9-release-" + version.replace(".", "-")
+    prefix = protocol.recipe(version).removeprefix("bench-")
     need(re.fullmatch(rf"{prefix}/[0-9]{{8}}T[0-9]{{6}}Z\.tar\.gz", path), "wrong recipe")
     for k in ("head", "commit"):
         need(re.fullmatch("[a-f0-9]{40}", receipt[k]), f"invalid {k}")
@@ -76,24 +76,35 @@ def replay(version, receipt, read):
             need(key not in files and "/" not in key, "duplicate or nested entry")
             files[key] = tar.extractfile(f).read()
     need(files["outcome.txt"] == b"VALID\n" and "DRY-RUN.txt" not in files, "not evidence")
-    for name in ("console.log", "toolchain.txt", "build.txt", "lscpu.txt", *v1.BINS):
+    for name in ("console.log", "toolchain.txt", "build.txt", "lscpu.txt", *protocol.BINS):
         need(files[name], f"missing {name}")
-    v1.check_flags(json.loads(files["compile_commands.json"]))
-    manifest = "".join(f"{hashlib.sha256(files[n]).hexdigest()}  {n}\n" for n in v1.MANIFEST)
+    protocol.check_flags(json.loads(files["compile_commands.json"]))
+    manifest = "".join(f"{hashlib.sha256(files[n]).hexdigest()}  {n}\n" for n in protocol.MANIFEST)
     need(files["SHA256SUMS"] == manifest.encode(), "bad inner manifest")
     identity = json.loads(files["identity.json"])
     need(
         identity["dry"] is False and identity["head"] == receipt["head"] and identity["pin"] == p,
         "source or protocol mismatch",
     )
-    v1.check_machine(identity["machine"], p)
+    protocol.check_machine(identity["machine"], p)
+    need(
+        files["commits.txt"] == f"head {receipt['head']}\ncrate {p['source']}\n".encode(),
+        "wrong head or crate",
+    )
+    expected_inputs = "".join(
+        f"{p[k]}  {k}\n" for k in ("crate_sha256", "lib_sha256", "gzip_sha256", "decoded_sha256")
+    )
+    need(files["inputs.txt"] == expected_inputs.encode(), "wrong input hashes")
 
     def records(name):
         return [json.loads(line) for line in files[name].splitlines()]
 
-    need(records("checks.jsonl") == [[*a, p["decoded_sha256"]] for a in v1.arms()], "bad checks")
-    v1.check_health(records("health.jsonl"))
-    tracks = v1.score(records("samples.jsonl"))
+    need(
+        records("checks.jsonl") == [[*a, p["decoded_sha256"]] for a in protocol.arms()],
+        "bad checks",
+    )
+    protocol.check_health(records("health.jsonl"))
+    tracks = protocol.score(records("samples.jsonl"))
     need(json.loads(files["report.json"]) == tracks, "summary does not replay")
     return tracks
 
@@ -106,7 +117,7 @@ def build(read, tags=(), *, exclusions=None):
     ]
     pinned = {}
     previous = None
-    for item in v1.SERIES["releases"]:
+    for item in protocol.SERIES["releases"]:
         need(
             set(item) == {"version", "source", "date", "crate_sha256", "receipt"},
             "a release cannot override the series protocol",
@@ -148,4 +159,4 @@ def build(read, tags=(), *, exclusions=None):
             f"| [{version}](https://crates.io/crates/upigz/{version}) | {item['date']} "
             f"| [`{src[:8]}`]({REPO}/commit/{src}) | {status} |"
         )
-    return {**v1.SERIES, "releases": releases}, "\n".join(table) + "\n"
+    return {**protocol.SERIES, "releases": releases}, "\n".join(table) + "\n"

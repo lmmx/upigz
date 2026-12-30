@@ -175,11 +175,22 @@ class TestBenchHistory(unittest.TestCase):
             "bundle": excluded["id"] + ".tar.gz",
             "sha256": excluded["sha256"],
         }
-        with self.assertRaisesRegex(ValueError, "not evidence"):
+        with self.assertRaisesRegex(ValueError, "wrong recipe"):
             bench_history.release_scaling.replay(
                 excluded["release"],
                 receipt,
                 lambda commit, path: bench_history._read_bytes(None, commit, path),
+            )
+        # Even relabelling the old archive under the v2 recipe cannot turn an
+        # invalid outcome into data. Read the real bytes and original sidecar.
+        renamed = receipt["bundle"].replace("0-1-0/", "0-1-0-v2/")
+        with self.assertRaisesRegex(ValueError, "not evidence"):
+            bench_history.release_scaling.replay(
+                excluded["release"],
+                {**receipt, "bundle": renamed},
+                lambda commit, path: bench_history._read_bytes(
+                    None, commit, path.replace("0-1-0-v2/", "0-1-0/")
+                ),
             )
         self.assertEqual(
             iq["attempts"][0]["evidence_commit"], "66172b7e6474f88fcaad254f0eb663a89d81fdcb"
