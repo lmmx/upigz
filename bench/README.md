@@ -22,6 +22,10 @@ is closed. Its [only attempt](../docs/journal/2026-12-30-i9-release-0.1.0-result
 **INVALID (A/A)**. Its checksums apply at [the original head](https://github.com/lmmx/upigz/tree/37c2b57525b73422aea9e03d32c63f8026dab7ac).
 The journal keeps that receipt permanently. No v1 samples enter the v2 results.
 
+[0.1.1's registration](../docs/journal/2026-12-30-i9-release-0.1.1/registration.md) uses the same method for the next
+published crate, once, as `bench-i9-release-0-1-1-v2`. At its registered head, run
+`sha256sum -c bench/i9-release-0.1.1-v2.frozen`.
+
 ## Extending the release charts
 
 The site reads [series.json](scaling/series.json). It also shows a matching published

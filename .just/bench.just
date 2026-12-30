@@ -99,11 +99,19 @@ bench-i9-race DRY="":
     fi
 
 # Release scaling v2. The v1 registration is closed and archived at its own head.
-bench-i9-release-0-1-0-v2 DRY="":
+# One recipe for each published version, each registered, frozen and run once:
+#   docs/journal/2026-12-30-i9-release-0.1.0-v2/, docs/journal/2026-12-30-i9-release-0.1.1/
+# A DRY value of 1 builds and checks every output without timing.
+bench-i9-release-0-1-0-v2 DRY="": (_i9-release "0.1.0" DRY)
+
+bench-i9-release-0-1-1-v2 DRY="": (_i9-release "0.1.1" DRY)
+
+_i9-release VERSION DRY:
     #!/usr/bin/env bash
     set -euo pipefail
     export LC_ALL=C
-    base=target/i9-release-0-1-0-v2
+    version="{{VERSION}}"
+    base=target/i9-release-${version//./-}-v2
     work=$base/$(date -u +%Y%m%dT%H%M%SZ)
     mkdir -p "$base"
     mkdir "$work"
@@ -125,4 +133,4 @@ bench-i9-release-0-1-0-v2 DRY="":
       1) flags=(--dry); echo "Not evidence" >"$work/DRY-RUN.txt" ;;
       *) exit 2 ;;
     esac
-    timeout 2400 python3 -I bench/scaling/run.py "$work" 0.1.0 "${flags[@]}"
+    timeout 2400 python3 -I bench/scaling/run.py "$work" "$version" "${flags[@]}"
