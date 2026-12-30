@@ -1,0 +1,30 @@
+# History
+
+The published series starts at **0.1.0**. Each curve follows one crate across requested thread counts on the i9-10900K. [Benchmarks](<https://lmmx.github.io/upigz/pr-preview/pr-66/benchmarks/index.md>) explains the clocks and output buffers.
+
+The release records below list published versions and the status of their measurements.
+
+## Release records
+
+| Published crate | Date | Source | Physical i9 evidence |
+| --- | --- | --- | --- |
+| [0.1.0](<https://crates.io/crates/upigz/0.1.0>) | 2026-12-29 | [`51a74924`](<https://github.com/lmmx/upigz/commit/51a749245555a530501068bec645f311b0f9a322>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/1c953decc01452b6f5dbcdcd29101c721abc7359/i9-release-0-1-0-v2/20261230T105156Z.tar.gz>) |
+| [0.1.1](<https://crates.io/crates/upigz/0.1.1>) | 2026-12-30 | [`365763eb`](<https://github.com/lmmx/upigz/commit/365763eb7b484ab7239fb00c65b6e6e394928451>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/fe434c34d898497f75793ff87055554bd74c0327/i9-release-0-1-1-v2/20261230T182824Z.tar.gz>) |
+
+The [0.1.0 run and replay](<https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md>) and the [0.1.1 run](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md>) document the three control checks and the one-thread reference for each matched measurement. The [earlier attempt](<https://lmmx.github.io/upigz/pr-preview/pr-66/journal/experiments/#physical-i9-qualification-status>) failed a control check and contributes no points.
+
+A newly tagged release appears here even before its crate archive is pinned for testing. A point appears only after the [workstation bundle](<https://github.com/lmmx/upigz/tree/evidence>) for that exact archive has been checked and its raw rounds reproduce the reported result.
+
+The [series record](<https://lmmx.github.io/upigz/pr-preview/pr-66/assets/release-scaling.json>) includes the source and input hashes. Compatible releases share the same workload, machine, build policy, libdeflate version and timing boundaries. Each uses its own paired one-thread reference. Switching the output method selects a separate comparison. A missing measurement stays blank.
+
+## From 0.1.0 to 0.1.1
+
+0.1.1 gives one thread its own decoder and speeds up streaming. On one thread its command decodes at 1.47 GB/s, up from 0.97, and passes libdeflate's.
+
+The two curves come from separate runs. The two crates were also [timed side by side](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.1/result.md>), which is the fairer comparison. There, fresh output on 20 threads took 0.6% longer in 0.1.1 (95% interval 0.07–1.15%). That failed the registered rule, and 0.1.1 was [released by exception](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-v0.1.1-release.md>).
+
+## Research behind 0.1.0
+
+[Experiment \#34](<https://lmmx.github.io/upigz/pr-preview/pr-66/journal/experiments/#physical-i9-qualification-status>) tested repaired M3a and informed the choice of streaming decoder. The published crate adds a member scan and uses that decoder to fill a vector. The experiment timed neither the published crate nor that vector path. The [release decision](<https://github.com/lmmx/upigz/blob/51a749245555a530501068bec645f311b0f9a322/docs/journal/2026-12-29-v0.1.0-release.md>) explains the distinction.
+
+Explore the [physical experiments and CI history](<https://lmmx.github.io/upigz/pr-preview/pr-66/journal/experiments/index.md>) or the [early cloud races](<https://lmmx.github.io/upigz/pr-preview/pr-66/journal/prototype/index.md>) in the research journal.
