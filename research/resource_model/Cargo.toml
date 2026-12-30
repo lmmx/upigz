@@ -7,7 +7,6 @@ publish = false
 [dependencies]
 upigz = { path = "../.." }
 crc32fast = "1.4"
-miniz_oxide = "0.8"
 
 [lints.rust]
 unsafe_code = "forbid"

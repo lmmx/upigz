@@ -127,8 +127,13 @@ def gate(head, pin):
         tags.get(tag + "^{}", tags.get(tag)) == head and not any("/hold/" in k for k in tags),
         "no ready signal at this commit, or held",
     )
-    need(not output("git", "status", "--porcelain", "--untracked-files=all", cwd=ROOT), "dirty checkout")
-    subprocess.run(["sha256sum", "-c", "--quiet", "bench/i9-qual-0.1.1.frozen"], check=True, cwd=ROOT)
+    need(
+        not output("git", "status", "--porcelain", "--untracked-files=all", cwd=ROOT),
+        "dirty checkout",
+    )
+    subprocess.run(
+        ["sha256sum", "-c", "--quiet", "bench/i9-qual-0.1.1.frozen"], check=True, cwd=ROOT
+    )
     for path, want in pin["candidate_source"].items():
         got = output("git", "rev-parse", f"{head}:{path}", cwd=ROOT)
         need(got == want, f"candidate {path} is {got}, expected {want}")
@@ -141,7 +146,11 @@ def fetch_corpus(name, cache):
     if name == "wd-256":
         candidates.append(ROOT / "target/i9-qual/corpus/wd-256.json.gz")
     for p in candidates:
-        if p.exists() and p.stat().st_size == spec["gzip_bytes"] and digest(p) == spec["gzip_sha256"]:
+        if (
+            p.exists()
+            and p.stat().st_size == spec["gzip_bytes"]
+            and digest(p) == spec["gzip_sha256"]
+        ):
             if p != dest:
                 shutil.copyfile(p, dest)
             return dest
@@ -149,14 +158,20 @@ def fetch_corpus(name, cache):
     if name == "wd-256":
         output("git", "fetch", "-q", "origin", "bench-data", cwd=ROOT)
         with dest.open("wb") as f:
-            subprocess.run(["git", "show", "FETCH_HEAD:wd-256.json.gz"], stdout=f, check=True, cwd=ROOT)
+            subprocess.run(
+                ["git", "show", "FETCH_HEAD:wd-256.json.gz"], stdout=f, check=True, cwd=ROOT
+            )
     elif name == "silesia":
         with tempfile.TemporaryDirectory(prefix="silesia-", dir=cache) as tmp:
-            subprocess.run(["bash", str(HERE / "silesia.sh"), SILESIA_URL, tmp, str(dest)], check=True)
+            subprocess.run(
+                ["bash", str(HERE / "silesia.sh"), SILESIA_URL, tmp, str(dest)], check=True
+            )
     else:
         raise ValueError(f"unknown corpus {name}")
     need(
-        dest.exists() and dest.stat().st_size == spec["gzip_bytes"] and digest(dest) == spec["gzip_sha256"],
+        dest.exists()
+        and dest.stat().st_size == spec["gzip_bytes"]
+        and digest(dest) == spec["gzip_sha256"],
         f"{name} digest or size mismatch",
     )
     return dest
@@ -183,7 +198,17 @@ def prepare_binaries(work, scratch, cache, head, pin):
     archive_tar = scratch / "cand.tar"
     with archive_tar.open("wb") as f:
         subprocess.run(
-            ["git", "archive", "--format=tar", head, "Cargo.toml", "Cargo.lock", "src", "README.md", "LICENSE"],
+            [
+                "git",
+                "archive",
+                "--format=tar",
+                head,
+                "Cargo.toml",
+                "Cargo.lock",
+                "src",
+                "README.md",
+                "LICENSE",
+            ],
             stdout=f,
             check=True,
             cwd=ROOT,
@@ -194,7 +219,9 @@ def prepare_binaries(work, scratch, cache, head, pin):
         got = output("git", "rev-parse", f"{head}:{path}", cwd=ROOT)
         need(got == want, f"candidate {path} drifted: {got} != {want}")
 
-    env = {k: os.environ[k] for k in ("PATH", "HOME", "RUSTUP_HOME", "CARGO_HOME") if k in os.environ}
+    env = {
+        k: os.environ[k] for k in ("PATH", "HOME", "RUSTUP_HOME", "CARGO_HOME") if k in os.environ
+    }
     env.update(LC_ALL="C", RUSTUP_TOOLCHAIN=MACHINE["rust"])
     need(
         output("rustc", "--version", cwd=ROOT, env=env).split()[1] == MACHINE["rust"],
@@ -253,9 +280,21 @@ def exact_checks(work, corpora, scratch):
                         got_sha = digest(dest)
                         dest.unlink()
                         err_path.unlink(missing_ok=True)
-                        ok = status == 0 and not said and got_len == spec["decoded_bytes"] and got_sha == spec["decoded_sha256"]
-                        print(json.dumps([file_name, contract, arm, t, ok, got_len, got_sha]), file=log, flush=True)
-                        need(ok, f"exact check failed for {file_name} {contract} {arm} t={t}: status={status} err={said!r}")
+                        ok = (
+                            status == 0
+                            and not said
+                            and got_len == spec["decoded_bytes"]
+                            and got_sha == spec["decoded_sha256"]
+                        )
+                        print(
+                            json.dumps([file_name, contract, arm, t, ok, got_len, got_sha]),
+                            file=log,
+                            flush=True,
+                        )
+                        need(
+                            ok,
+                            f"exact check failed for {file_name} {contract} {arm} t={t}: status={status} err={said!r}",
+                        )
 
 
 def sample(work, gz, size, contract, arm, threads, err_path):
@@ -282,7 +321,9 @@ def sample(work, gz, size, contract, arm, threads, err_path):
 def print_summary(report):
     print(f"\n=== QUALIFICATION VERDICT: {report['verdict']} ===")
     for k, v in report["aa"].items():
-        print(f"  A/A {k:18s}: {v['aa'][0]:.4f} [{v['aa'][1]:.4f}, {v['aa'][2]:.4f}] {'OK' if v['ok'] else 'FAIL'}")
+        print(
+            f"  A/A {k:18s}: {v['aa'][0]:.4f} [{v['aa'][1]:.4f}, {v['aa'][2]:.4f}] {'OK' if v['ok'] else 'FAIL'}"
+        )
     for key, rows in report["cells"].items():
         print(f"\n  {key}:")
         for c in rows:
@@ -328,7 +369,9 @@ def main():
         (work / "inputs.txt").write_text(
             f"{BASELINE['crate_sha256']}  upigz-0.1.0.crate\n"
             + "".join(f"{CORPORA[n]['gzip_sha256']}  {n}.gz\n" for n in ("wd-256", "silesia"))
-            + "".join(f"{CORPORA[n]['decoded_sha256']}  {n}.decoded\n" for n in ("wd-256", "silesia"))
+            + "".join(
+                f"{CORPORA[n]['decoded_sha256']}  {n}.decoded\n" for n in ("wd-256", "silesia")
+            )
         )
         prepare_binaries(work, scratch, cache, head, pin)
         exact_checks(work, corpora, scratch)

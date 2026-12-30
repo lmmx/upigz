@@ -35,7 +35,9 @@ def synth_rows(ratio_fn, aa_factor=1.0, rss_fn=None):
 
 class TestQualProtocol(unittest.TestCase):
     def test_passing_candidate(self):
-        rows = synth_rows(lambda f, ct, t: 0.55 if (t == 1 and ct != "fresh") else (0.80 if t == 1 else 0.99))
+        rows = synth_rows(
+            lambda f, ct, t: 0.55 if (t == 1 and ct != "fresh") else (0.80 if t == 1 else 0.99)
+        )
         rep = p.score(rows)
         self.assertTrue(rep["valid"])
         self.assertTrue(rep["adopted"])
@@ -57,9 +59,11 @@ class TestQualProtocol(unittest.TestCase):
 
     def test_primary_parallel_regression_fails(self):
         rows = synth_rows(
-            lambda f, ct, t: 1.04
-            if (f == "wd-256" and ct == "stream" and t == 10)
-            else (0.55 if t == 1 else 1.0)
+            lambda f, ct, t: (
+                1.04
+                if (f == "wd-256" and ct == "stream" and t == 10)
+                else (0.55 if t == 1 else 1.0)
+            )
         )
         rep = p.score(rows)
         self.assertTrue(rep["valid"])
@@ -68,9 +72,11 @@ class TestQualProtocol(unittest.TestCase):
 
     def test_secondary_parallel_over_5pct_fails(self):
         rows = synth_rows(
-            lambda f, ct, t: 1.06
-            if (f == "silesia" and ct == "stream" and t == 20)
-            else (0.55 if t == 1 else 1.0)
+            lambda f, ct, t: (
+                1.06
+                if (f == "silesia" and ct == "stream" and t == 20)
+                else (0.55 if t == 1 else 1.0)
+            )
         )
         rep = p.score(rows)
         self.assertTrue(rep["valid"])
@@ -79,9 +85,11 @@ class TestQualProtocol(unittest.TestCase):
 
     def test_secondary_parallel_under_5pct_passes(self):
         rows = synth_rows(
-            lambda f, ct, t: 1.03
-            if (f == "silesia" and ct == "stream" and t == 20)
-            else (0.55 if (t == 1 and ct != "fresh") else (0.85 if t == 1 else 1.0))
+            lambda f, ct, t: (
+                1.03
+                if (f == "silesia" and ct == "stream" and t == 20)
+                else (0.55 if (t == 1 and ct != "fresh") else (0.85 if t == 1 else 1.0))
+            )
         )
         rep = p.score(rows)
         self.assertTrue(rep["valid"])
@@ -90,7 +98,11 @@ class TestQualProtocol(unittest.TestCase):
     def test_memory_growth_over_10pct_fails(self):
         rows = synth_rows(
             lambda f, ct, t: 0.55 if t == 1 else 1.0,
-            rss_fn=lambda f, ct, t: 50_000 if (f == "wd-256" and ct == "stream" and t == 4) else (25_000 if t == 1 else 40_000),
+            rss_fn=lambda f, ct, t: (
+                50_000
+                if (f == "wd-256" and ct == "stream" and t == 4)
+                else (25_000 if t == 1 else 40_000)
+            ),
         )
         rep = p.score(rows)
         self.assertTrue(rep["valid"])

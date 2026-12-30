@@ -236,9 +236,7 @@ def score(rows):
 
     # Index cells by (file, contract, threads)
     by_key = {
-        (c["file"], c["contract"], c["threads"]): c
-        for group in cells.values()
-        for c in group
+        (c["file"], c["contract"], c["threads"]): c for group in cells.values() for c in group
     }
 
     # Gate 1: Primary (wd-256) 1T gain: stream and cli >= 20% faster beyond noise (hi < 0.80),
