@@ -60,11 +60,11 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=f9c45901725c">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=45f212f9e8c0">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=f9c45901725c">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=45f212f9e8c0">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=f9c45901725c">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=45f212f9e8c0">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1038,15 +1038,20 @@ but different memory requirements.</p>
 upigz GB/s by libdeflate GB/s in the same round and measurement. <strong>1× means equal speed</strong>.
 Higher is faster on both scales. The one-thread reference stays fixed across upigz thread
 counts. A request for T workers also has a calling thread that handles output.</p>
-<p>The <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.0-registration.md">registered method</a>
+<p>The <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.0-v2/registration.md">registered method</a>
 fixes the following choices before timing.</p>
 <ul>
 <li><strong>Input</strong> is one <code>gzip -6 -n</code> member, <code>wd-256.json.gz</code>, from the 16 November 2026
   Wikidata dump. It expands from 40,095,641 to 268,385,295 bytes.</li>
 <li><strong>Correctness</strong> requires both file hashes, byte-for-byte output checks before timing,
   and CRC-32 and ISIZE checks during decoding.</li>
-<li><strong>Sampling</strong> uses one warmup and 32 measured rounds in 16 shuffled, reverse-order pairs.
-  Points show geometric means with 95% intervals across the pairs.</li>
+<li><strong>Sampling</strong> pairs each shuffled round with its reverse after one warmup. Each worker
+  count gets 56 pairs for fresh output, 112 for CLI and 224 for bounded streaming.
+  <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.0-result.md">The first attempt</a>
+  showed that streaming needed more repeats.</li>
+<li><strong>Precision</strong> is checked by running the same 10-worker configuration twice in each round.
+  All three time ratios must have their entire 95% intervals within 0.95–1.05.
+  Points show geometric means with intervals that account for variation across pairs and batches.</li>
 <li><strong>Hardware</strong> is one physical i9-10900K with 10 cores and 20 logical CPUs. Both builds
   target x86-64-v3. upigz uses the published crate’s default features and automatic chunk size.</li>
 </ul>
@@ -1188,7 +1193,7 @@ and <a href="alternatives/">CI alternatives</a> have their own records and compa
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=f9c45901725c"></script>
+        <script src="../assets/javascripts/bench.js?v=45f212f9e8c0"></script>
       
     
   </body>
