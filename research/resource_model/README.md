@@ -58,3 +58,36 @@ python3 research/resource_model/scripts/vm_bench.py cachegrind
 # 3. Generate mathematical bounds and calibrated pre-implementation forecasts
 python3 research/resource_model/scripts/price_candidates.py report
 ```
+
+---
+
+## Extension: Fresh Whole-Output Resource Model (Starting from Released `v0.1.2`)
+
+To characterize and redesign parallel fresh whole-output decompression (`Decoder::decode`, where `v0.1.2` on i9-10900K measured `8.391 GB/s` streaming vs `2.980 GB/s` fresh at 10T), the model was extended from exact tag `v0.1.2` (`6a04bee`, `src` tree `a3da1538`):
+
+| File | Role |
+|---|---|
+| `src/fresh_model.rs` | Per-workload fresh-output cost decomposition separating necessary DEFLATE semantics from implementation work across strategies `F0`–`F5` (`analyze-fresh`), plus isolated OS page-fault/memcpy/zero-fill microbenchmark (`microbench`) and contract runner (`run-fresh`) |
+| `src/storage_effects.rs` | Four additional static storage-effect witnesses (8/8 PASS): `witness_direct_carve_disjoint_and_ch0_overshoot`, `witness_direct_carve_spill_stitch`, `witness_direct_carve_ch0_window_handoff`, and `witness_direct_carve_multimember_fault1` |
+| `src/schedule.rs` | Multi-strategy discrete-event simulator (`FreshStrategy`: `F0_v012_baseline`, `F1_direct_carve`, `F2_twophase_exact`, `F3_direct_carve_ch0`, `F4_direct_carve_ch0_c256k`, `F5_neg_resize_carve`) modeling critical-path overlap, writer backpressure, serial vs parallel 4 KiB page faults, and peak RSS |
+| `src/workloads.rs` | Four additional held-out fresh-stress workloads (`wd_like_128m`, `mm_lead2b_wd32m`, `mm_8x_wd32m`, `stored_32m`) alongside the 12 core workloads (6 train, 6 held-out) |
+| `scripts/bench_fresh.py` | Cold-subprocess mirrored-pair VM harness measuring `call_ms`, `drop_inc_ms`, `cpu_ms`, `ru_minflt`, `VmHWM` RSS, exact CRC-32 parity preflight, `strace` allocator census, Valgrind Cachegrind (`--fair-sched=yes`), and CLI non-regression |
+| `scripts/price_fresh.py` | Fits hardware primitives strictly on the 6 training workloads + microbench, validates on 10 held-out workloads, projects the i9-10900K `wd-256` curve (`t = 1..20`), freezes `evidence/fresh_forecasts_frozen.json`, and scores observed A/B receipts |
+
+### Fresh-Output Reproduction
+
+```bash
+# 1. Build model runner and verify all 8 static storage-effect witnesses + F0..F5 accounting
+RUSTFLAGS="-C target-cpu=x86-64-v3" cargo build --release --manifest-path research/resource_model/Cargo.toml
+./research/resource_model/target/release/upigz-resource-model analyze-fresh target/workloads research/resource_model/evidence/fresh_model_0_1_2.json
+
+# 2. Measure isolated OS page-fault / memcpy / calloc scaling microbenchmark
+./research/resource_model/target/release/upigz-resource-model microbench 64
+
+# 3. Fit hardware model and score a candidate A/B receipt against frozen forecasts
+python3 research/resource_model/scripts/price_fresh.py fit
+python3 research/resource_model/scripts/price_fresh.py score \
+  --ab-json research/resource_model/evidence/ab_fresh_cand_f3.json \
+  --strategy F1_direct_carve
+```
+
