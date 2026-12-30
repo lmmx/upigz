@@ -60,11 +60,11 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=d3c7699e84d7">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=365763eb7b48">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=d3c7699e84d7">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=365763eb7b48">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=d3c7699e84d7">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=365763eb7b48">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -752,6 +752,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#011s-candidates" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        0.1.1's candidates
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#later-invalid-attempts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1109,6 +1120,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#011s-candidates" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        0.1.1's candidates
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#later-invalid-attempts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1304,6 +1326,20 @@ in the run manifest. The Git build also checks the evidence commit.</p>
   fresh calls on <code>heldout-docs</code> took 9.9% longer at 10 threads and 8.1% longer at 20,
   exceeding the 5% limit. The <a href="../../benchmarks/history/#research-behind-010">release decision</a>
   later adopted the streaming route. This run measured a research build.</li>
+</ul>
+<h3 id="011s-candidates">0.1.1's candidates<a class="headerlink" href="#011s-candidates" title="Permanent link">&para;</a></h3>
+<p>Two candidates for 0.1.1 were each measured once against the published 0.1.0, on <code>wd-256</code> and Silesia.
+Both runs were valid, and both <strong>failed</strong> the registered rule. Those verdicts stand.</p>
+<ul>
+<li><a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.1/result.md"><strong>#56 · V1</strong></a>
+  (<a href="https://github.com/lmmx/upigz/blob/fd0cd0f2632a16aeed6a28d04948a88bcfcd5324/i9-qual-0-1-1/20261230T162918Z.tar.gz">bundle</a>)
+  was <strong>VALID: FAIL (primary_no_loss)</strong>. One thread was 1.13 to 1.63 times as fast. One cell of 24 failed: fresh
+  output on <code>wd-256</code> at 20 threads took 0.61% longer (time ratio 1.0061, 95% interval 1.0007–1.0115).
+  Louis accepted that one loss, and V1 is <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-v0.1.1-release.md">released as 0.1.1</a>.</li>
+<li><a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.1-v2/result.md"><strong>#56 · V2</strong></a>
+  (<a href="https://github.com/lmmx/upigz/blob/b94c1fb8226a76136ddd75323bf2101c38664d50/i9-qual-0-1-1-v2/20261230T170849Z.tar.gz">bundle</a>)
+  added targeted thread wakeups and was <strong>VALID: FAIL (primary_no_loss, secondary_bounded)</strong>. At 10 threads, fresh
+  output took 7.5% longer on <code>wd-256</code> and 8.5% longer on Silesia. It is rejected.</li>
 </ul>
 <h3 id="later-invalid-attempts">Later invalid attempts<a class="headerlink" href="#later-invalid-attempts" title="Permanent link">&para;</a></h3>
 <p>The following attempts produced no figures to plot. Some stopped early. Others finished
@@ -1523,7 +1559,7 @@ planning and harness-verification artifacts, not benchmark results.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=d3c7699e84d7"></script>
+        <script src="../../assets/javascripts/bench.js?v=365763eb7b48"></script>
       
     
   </body>
