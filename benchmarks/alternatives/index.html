@@ -1100,8 +1100,8 @@ peak memory) than upigz at that requested thread count.</p>
   <a href="../../journal/prototype/">Prototype races</a>; rankings and defaults are decided on the physical i9-10900K
   (<a href="../../journal/experiments/#physical-i9-qualification-status">physical i9 qualification status</a>).</li>
 </ul>
-<p>The latest record: <a href="https://github.com/lmmx/upigz/commit/51a749245555a530501068bec645f311b0f9a322"><code>51a7492</code></a> (2026-12-29).</p>
-<p><strong>bench 1.0.0</strong>, 10 rounds, on AMD EPYC 9V74 80-Core Processor (4 cores) · <a href="https://github.com/lmmx/upigz/actions/runs/52616320861">run</a>. Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).</p>
+<p>The latest record: <a href="https://github.com/lmmx/upigz/commit/365763eb7b484ab7239fb00c65b6e6e394928451"><code>365763e</code></a> (2026-12-30).</p>
+<p><strong>bench 1.0.0</strong>, 10 rounds, on INTEL(R) XEON(R) PLATINUM 8573C (4 cores) · <a href="https://github.com/lmmx/upigz/actions/runs/52807606579">run</a>. Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).</p>
 <p>Versions: rustc 1.99.1, rapidgzip 0.16.2, igzip 2.31.1, libdeflate 1.23, pigz 2.8, gzip 1.14.</p>
 <h2 id="wikidata">wikidata<a class="headerlink" href="#wikidata" title="Permanent link">&para;</a></h2>
 <p>wd-256.json.gz: 40,095,641 bytes compressed, 268,385,295 decoded. wikidata-20261116-all.json.gz: the first 256 MiB, whole lines, gzip -6 -n (bench/ci_corpus.py)</p>
@@ -1121,92 +1121,92 @@ peak memory) than upigz at that requested thread count.</p>
 <tr>
 <td>1</td>
 <td>upigz</td>
-<td>834</td>
-<td>0.322</td>
-<td>0.323</td>
-<td>50.9</td>
+<td>1018</td>
+<td>0.264</td>
+<td>0.264</td>
+<td>40.7</td>
 <td>1 (reference)</td>
 </tr>
 <tr>
 <td>1</td>
 <td>rapidgzip</td>
-<td>1032</td>
-<td>0.260</td>
-<td>0.260</td>
+<td>775</td>
+<td>0.346</td>
+<td>0.346</td>
 <td>81.3</td>
-<td>0.807 [0.805, 0.810]</td>
+<td>1.312 [1.307, 1.317]</td>
 </tr>
 <tr>
 <td>1</td>
 <td>igzip</td>
-<td>1363</td>
-<td>0.197</td>
-<td>0.197</td>
+<td>1078</td>
+<td>0.249</td>
+<td>0.249</td>
 <td>24.7</td>
-<td>0.611 [0.609, 0.613]</td>
+<td>0.944 [0.941, 0.947]</td>
 </tr>
 <tr>
 <td>1</td>
 <td>libdeflate</td>
-<td>994</td>
-<td>0.270</td>
-<td>0.270</td>
+<td>822</td>
+<td>0.327</td>
+<td>0.327</td>
 <td>295.7</td>
-<td>0.837 [0.833, 0.841]</td>
+<td>1.240 [1.235, 1.246]</td>
 </tr>
 <tr>
 <td>1</td>
 <td>pigz</td>
-<td>602</td>
-<td>0.446</td>
-<td>0.617</td>
+<td>417</td>
+<td>0.644</td>
+<td>0.834</td>
 <td>24.7</td>
-<td>1.384 [1.373, 1.396]</td>
+<td>2.438 [2.420, 2.456]</td>
 </tr>
 <tr>
 <td>1</td>
 <td>gzip</td>
-<td>663</td>
-<td>0.405</td>
-<td>0.404</td>
+<td>502</td>
+<td>0.534</td>
+<td>0.534</td>
 <td>24.7</td>
-<td>1.257 [1.250, 1.264]</td>
+<td>2.037 [2.021, 2.053]</td>
 </tr>
 <tr>
 <td>2</td>
 <td>upigz</td>
-<td>1506</td>
-<td>0.178</td>
-<td>0.331</td>
-<td>62.0</td>
+<td>1207</td>
+<td>0.222</td>
+<td>0.420</td>
+<td>62.3</td>
 <td>1 (reference)</td>
 </tr>
 <tr>
 <td>2</td>
 <td>rapidgzip</td>
-<td>734</td>
-<td>0.366</td>
-<td>0.697</td>
-<td>185.9</td>
-<td>2.082 [2.020, 2.146]</td>
+<td>575</td>
+<td>0.467</td>
+<td>0.894</td>
+<td>186.1</td>
+<td>2.090 [2.065, 2.115]</td>
 </tr>
 <tr>
 <td>4</td>
 <td>upigz</td>
-<td>1937</td>
-<td>0.139</td>
-<td>0.468</td>
-<td>82.9</td>
+<td>1587</td>
+<td>0.169</td>
+<td>0.592</td>
+<td>83.0</td>
 <td>1 (reference)</td>
 </tr>
 <tr>
 <td>4</td>
 <td>rapidgzip</td>
-<td>868</td>
-<td>0.309</td>
-<td>1.004</td>
-<td>321.3</td>
-<td>2.213 [2.181, 2.245]</td>
+<td>686</td>
+<td>0.392</td>
+<td>1.280</td>
+<td>334.6</td>
+<td>2.292 [2.262, 2.323]</td>
 </tr>
 </tbody>
 </table>
