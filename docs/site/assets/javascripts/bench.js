@@ -1,11 +1,11 @@
 // Interactive benchmark charts for upigz:
-//   - History (#bench-history -> #bench-hero): every verified i9 result together (the
+//   - Experiments (#bench-history -> #bench-hero): every verified i9 result together (the
 //     default), one i9 experiment, and CI's chained paired changes and absolute records.
 //   - Alternatives (#alternatives-hero): latest master CI snapshot vs other decoders.
-//   - Benchmarks (#research-hero): archived research-host races from assets/data/results.json.
+//   - Prototype races (#research-hero): archived research-host races from assets/data/results.json.
 //
 // History components from lmmx/mibz2@10320074 docs/site/assets/javascripts/bench.js.
-// upigz has no releases: overview() plays the part of mibz2's All releases view, with
+// In the research journal, overview() adapts mibz2’s All releases view, with
 // decoders in place of versions. physical() plots the arms within one pairing.
 (() => {
   "use strict";
@@ -738,8 +738,8 @@
   // hover/tap/focus detail + pinned focus with explicit Reset focus button.
   function releaseOverlayChart(box, {
     releases, threads, point, unit, shortUnit = null, abs = true, zoom = false,
-    discrete = false, xLabel = null, guideThread = null, refCurve = null,
-    legendExtras = [], ariaLabel = null, top = 0, colours = null,
+    discrete = false, xLabel = null, guideThread = null, refCurve = null, parity = false,
+    legendExtras = [], ariaLabel = null, top = 0, colours = null, seriesName = "arm",
   }) {
     const body = el("div", { class: "bh-hero-chart bh-whole-output-chart" }, box);
     const legendBar = el("div", { class: "bh-legend-bar" }, box);
@@ -750,12 +750,13 @@
     }, legendBar);
     const readout = el("p", {
       class: "bh-hero-commit bh-scaling-readout", "aria-live": "polite",
-      text: "Point at, tap or Tab to a point for its figures; select an arm to pin focus.",
+      text: `Tap or focus a point for its figures. Select a ${seriesName} in the legend to keep it highlighted.`,
     }, box);
 
     const series = releases.map((release) => threads.map((t) => point(release, t)));
     const allPts = series.flat().filter(Boolean);
     const values = allPts.flatMap((p) => p.y);
+    if (parity) values.push(1);
     if (refCurve) refCurve.points.forEach((p) => values.push(p.y));
     if (!values.length) {
       readout.textContent = "No comparable measurements for this selection.";
@@ -898,6 +899,9 @@
     const capX = Math.max(4 + capW / 2, Math.min(W - 4 - capW / 2, capCenter));
     svg("text", { x: capX, y: H - 5, class: "bh-tick", "text-anchor": "middle" }, s).textContent = xCaption;
 
+    if (parity) {
+      svg("line", { x1: M.l, x2: right, y1: y(1), y2: y(1), class: "rs-parity" }, s);
+    }
     // Optional reference curve (e.g. lbzip2 2.5 measured)
     if (refCurve && refCurve.points.length) {
       const rp = refCurve.points.filter((p) => xMap.has(p.t));
@@ -1589,7 +1593,7 @@
         const loss = (n) => ((guard[n].ratio[0] - 1) * 100).toFixed(1) + "%";
         verdict.append(`Streaming chunks 10T ${d["chunk10 stream"]} · 20T ${d["chunk20 stream"]} · guard ${d["guard stream"]}. `);
         el("strong", { text: "Fresh output guard " + d["guard oneshot"] + "." }, verdict);
-        verdict.append(` On heldout-docs the fresh call took ${loss(10)} longer at 10T and ${loss(20)} longer at 20T. No adoption.`);
+        verdict.append(` On heldout-docs the fresh call took ${loss(10)} longer at 10T and ${loss(20)} longer at 20T. The streaming design informed 0.1.0. This run timed the research build.`);
       } else {
         verdict.append(run.pr === 33
           ? Object.entries(run.decisions).map(([key, v]) => key.split(" ")[0] + " " + v).join(" · ") + ". No W6 adoption."
@@ -1939,7 +1943,7 @@
   }
 
   // =========================================================================
-  // 3. RESEARCH HOST EXPLORER (#research-hero on benchmarks/index.md)
+  // 3. RESEARCH HOST EXPLORER (#research-hero on journal/prototype.md)
   // =========================================================================
   const resFocus = { pinned: null, hover: null };
   function renderResearch(d, host) {
@@ -2243,7 +2247,130 @@
   }
 
   // Resize, scheme change, and Zensical instant-navigation hooks
-  const drawn = { history: null, cmp: null, research: null };
+  // Public series. The build verifies receipts and computes the paired intervals.
+  // Keep this state independent of the experimental charts and their saved settings.
+  const contracts = {
+    fresh: ["Fresh whole-output API", "First call with input in memory. Both decoders allocate a new output buffer. The clock stops on return."],
+    cli: ["CLI end-to-end", "Launch through exit with a cached file and stdout sent to /dev/null. upigz streams the output. libdeflate buffers it."],
+    stream: ["Bounded streaming API", "First decode_to call with input in memory and ordered writes to /dev/null. libdeflate has no matching streaming API."],
+  };
+
+  function renderReleases(root, data, state, focus) {
+    const history = root.dataset.view === "all";
+    const all = data.releases;
+    const latest = all.at(-1);
+    const selected = !history ? [latest] : all.filter((r) => !state.version || r.version === state.version);
+    const { track } = state;
+    const matched = track !== "stream";
+    const metric = matched ? state.metric : "gbps";
+    const measured = selected.filter((r) => r.tracks);
+    const versions = measured.map((r) => r.version);
+    const pending = selected.filter((r) => !r.tracks).map((r) => r.version);
+    const reference = "libdeflate " + data.libdeflate;
+    const unit = metric === "gbps" ? "Decoded GB/s" : "Throughput × libdeflate";
+    root.replaceChildren();
+    const box = el("section", { class: "bh-hero rs-panel", "aria-label": "Release scaling" }, root);
+    const header = el("div", { class: "bh-hero-top" }, box);
+    const title = history ? "Release scaling" : "upigz " + latest.version;
+    el("h2", { class: "bh-hero-title", text: title }, header);
+    const mb = (data.decoded_bytes / 1e6).toFixed(1);
+    el("span", { class: "rs-machine", text: `i9-10900K  ·  Wikidata  ·  ${mb} MB decoded` }, header);
+    const controls = el("div", { class: "bh-submenu" }, box);
+    const choose = (key, label, options) => makeRadiogroup(controls, label, options, state[key], (value, id) => {
+      state[key] = value;
+      renderReleases(root, data, state, id);
+    });
+    if (history && all.length === 1) {
+      el("span", { class: "rs-version", text: "upigz " + latest.version }, header.firstChild);
+    } else if (history) {
+      const list = all.map((r) => [r.version, r.version]);
+      list.unshift(["", "All releases"]);
+      if (list.length <= 6) {
+        choose("version", "Release", list);
+      } else {
+        const label = el("label", { class: "bh-control" }, controls);
+        el("span", { class: "bh-control-label", text: "Release" }, label);
+        const select = el("select", { "data-hero-id": "versions" }, label);
+        for (const [value, text] of list) el("option", { value, text }, select);
+        select.value = state.version;
+        select.addEventListener("change", () => {
+          state.version = select.value;
+          renderReleases(root, data, state, "versions");
+        });
+      }
+    }
+    choose("track", "Measurement", Object.entries(contracts).map(([k, v]) => [k, v[0]]));
+    if (matched) choose("metric", "Scale", [["gbps", "Decoded GB/s"], ["relative", "× libdeflate"]]);
+    el("p", { class: "rs-boundary", text: contracts[track][1] }, box);
+    const live = el("div", { "aria-live": "polite" }, box);
+    if (pending.length) {
+      const note = el("div", { class: "rs-pending" }, live);
+      el("strong", { text: "Awaiting verified i9 measurements" }, note);
+      el("span", { text: "upigz " + pending.join(", ") + " · " + contracts[track][0] }, note);
+      if (!measured.length) {
+        const grid = el("div", { class: "rs-plan" }, note);
+        const row = (name, value) => {
+          const item = el("div", {}, grid);
+          el("span", { text: name }, item);
+          el("b", { text: value }, item);
+        };
+        row("Requested upigz workers", data.threads.join("  ·  "));
+        if (matched) row("Reference", reference + " · 1 thread");
+        row("Report", metric === "relative" ? "upigz GB/s ÷ libdeflate GB/s" : "Decoded GB/s · 95% interval");
+      }
+    }
+    if (measured.length) {
+      const format = (a, suffix) => a[0].toFixed(3) + suffix + " [" + a[1].toFixed(3) + ", " + a[2].toFixed(3) + "]";
+      const cells = measured.map((r) => r.tracks[track]);
+      if (matched) {
+        const strip = el("div", { class: "rs-baselines" }, live);
+        el("strong", { text: reference + " · 1 thread" }, strip);
+        for (const [i, cell] of cells.entries()) {
+          const value = el("span", { class: "rs-reference" }, strip);
+          value.append("vs " + versions[i] + "  ");
+          el("b", { text: cell.baseline[0].toFixed(3) + " GB/s" }, value);
+        }
+        if (metric === "relative") el("span", { class: "rs-key", text: "1× parity" }, strip);
+      }
+      const describe = (p) => format(p.gbps, " GB/s") + (p.relative ? " · " + format(p.relative, "×") : "");
+      releaseOverlayChart(box, {
+        releases: versions, threads: data.threads, unit, seriesName: "release", shortUnit: metric === "gbps" ? "GB/s" : "× libdeflate",
+        ariaLabel: contracts[track][0] + " · " + unit + " by requested upigz workers",
+        xLabel: "Requested upigz workers",
+        point: (v, t) => {
+          const p = cells[versions.indexOf(v)].points.find((a) => a.threads === t);
+          return p && { y: p[metric], text: describe(p) };
+        },
+        // A parity guide is a scale annotation, never a series of reference samples.
+        parity: metric === "relative",
+      });
+      const detail = el("details", { class: "rs-data" }, box);
+      el("summary", { text: "Measurements and 95% intervals" }, detail);
+      if (matched) {
+        for (const [i, cell] of cells.entries()) {
+          el("p", { text: `${reference} · 1 thread · ${format(cell.baseline, " GB/s")} with upigz ${versions[i]}` }, detail);
+        }
+      }
+      const scroll = el("div", { class: "bh-scroll", tabindex: 0 }, detail);
+      const table = el("table", {}, scroll);
+      const headings = el("tr", {}, el("thead", {}, table));
+      for (const text of ["Release", "Workers", "Decoded GB/s", ...(matched ? ["× libdeflate"] : [])]) {
+        el("th", { scope: "col", text }, headings);
+      }
+      const body = el("tbody", {}, table);
+      for (const [i, cell] of cells.entries()) {
+        for (const p of cell.points) {
+          const tr = el("tr", {}, body);
+          for (const text of [versions[i], p.threads, format(p.gbps, ""), ...(matched ? [format(p.relative, "×")] : [])]) {
+            el("td", { text }, tr);
+          }
+        }
+      }
+    }
+    if (focus) box.querySelector('[data-hero-id="' + focus + '"]')?.focus({ preventScroll: true });
+  }
+
+  const drawn = { release: null, history: null, cmp: null, research: null };
   let lastWidth = window.innerWidth;
   let resizeT;
   window.addEventListener("resize", () => {
@@ -2252,6 +2379,7 @@
     lastWidth = w;
     clearTimeout(resizeT);
     resizeT = setTimeout(() => {
+      if (drawn.release?.[0].isConnected) renderReleases(...drawn.release);
       if (drawn.history && drawn.history[1].isConnected) renderHistory(drawn.history[1], drawn.history[0]);
       if (drawn.cmp && drawn.cmp[1].isConnected) renderAlternatives(drawn.cmp[0], drawn.cmp[1]);
       if (drawn.research && drawn.research[1].isConnected) renderResearch(drawn.research[0], drawn.research[1]);
@@ -2263,6 +2391,7 @@
     if (schemeWatch || typeof MutationObserver === "undefined") return;
     schemeWatch = true;
     const mo = new MutationObserver(() => {
+      if (drawn.release?.[0].isConnected) renderReleases(...drawn.release);
       if (drawn.history && drawn.history[1].isConnected) renderHistory(drawn.history[1], drawn.history[0]);
       if (drawn.cmp && drawn.cmp[1].isConnected) renderAlternatives(drawn.cmp[0], drawn.cmp[1]);
       if (drawn.research && drawn.research[1].isConnected) renderResearch(drawn.research[0], drawn.research[1]);
@@ -2274,6 +2403,18 @@
 
   function init() {
     watchScheme();
+    const release = document.getElementById("release-scaling");
+    if (release) {
+      fetch(release.dataset.src + (assetVersion ? "?v=" + assetVersion : ""))
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then((data) => {
+          if (!release.isConnected) return;
+          const state = { version: data.releases.length === 1 ? data.releases[0].version : "", track: "fresh", metric: "gbps" };
+          drawn.release = [release, data, state];
+          renderReleases(...drawn.release);
+        })
+        .catch(() => { release.textContent = "Release data could not be loaded. Please reload the page."; });
+    }
     const hist = document.getElementById("bench-history");
     if (hist) {
       fetch(hist.dataset.src + (assetVersion ? "?v=" + assetVersion : ""))

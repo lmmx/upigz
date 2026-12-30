@@ -64,8 +64,10 @@ in memory), in GB of output a second:
 | documents | 3.09 | 3.01 |
 
 They are from [a registered run](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-m3a-repaired-result.md)
-of the decoder this crate was made from. The
-[benchmarks](https://lmmx.github.io/upigz/benchmarks/) have the rest, other decoders included.
+of the research decoder this crate was made from. The
+[research journal](https://lmmx.github.io/upigz/journal/experiments/) has the full results.
+[Release benchmarks](https://lmmx.github.io/upigz/benchmarks/) track the published crate
+separately against single-threaded libdeflate.
 
 - **These are files of one member,** which take 256 KiB chunks. A file of several takes 1 MiB chunks,
   which ran at 6.62 and 6.25 GB/s on the first file. The Wikidata dump is one: a 22-byte member comes

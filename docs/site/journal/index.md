@@ -4,10 +4,20 @@ description: "upigz's research journals: where they are, and what each one recor
 
 # Journals
 
-Each entry is a dated record of one question: what was asked, the rule fixed before the data,
-the setup, the results and what comes next. The sources are `docs/journal/` in the repository,
-and the raw rounds are in `runs/`. Every figure is from the research host, a shared 4-vCPU
-cloud VM, and is indicative only.
+## Benchmark archive
+
+- [Workstation experiments and CI history](experiments.md) brings together the physical i9
+  results, the attempt ledger and the paired changes on GitHub runners.
+- [Prototype races](prototype.md) preserves the original four-core cloud measurements
+  and interactive charts, including safe and unchecked builds.
+- [CI alternatives](../benchmarks/alternatives.md) compares commands on one GitHub runner.
+
+For the published crate, see [release scaling](../benchmarks/history.md).
+
+## Early research journals
+
+These entries record experiments on a shared 4-vCPU cloud VM. Their raw rounds are in
+[`runs/`](https://github.com/lmmx/upigz/tree/master/runs).
 
 - [Does mibz2's interleaving idea work for gzip?](interleaved-inflate.md): no, not within a
   thread; the parallelism that pays is across cores.

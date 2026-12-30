@@ -658,7 +658,7 @@
 }
 
 /* History, from lmmx/mibz2@10320074 docs/site/assets/stylesheets/bench.css */
-.md-typeset:has(#bench-history) {
+.md-typeset:has(#bench-history, #release-scaling) {
 .bh-root .bh-controls {
   display: flex;
   flex-wrap: wrap;
@@ -1426,4 +1426,108 @@
     justify-self: start;
   }
 }
+}
+
+/* Release scaling, including the registered plan while the workstation run is pending. */
+.md-typeset #release-scaling .bh-hero.rs-panel { padding: 1.1rem; margin-block: 1.2rem 1.8rem; }
+.md-typeset #release-scaling .bh-hero.rs-panel .bh-hero-top { margin-bottom: .8rem; }
+.md-typeset #release-scaling .bh-hero.rs-panel .bh-hero-top .bh-hero-title { font-size: 1.2rem; font-weight: 780; color: var(--ink); }
+.rs-machine, .rs-boundary { color: var(--bh-ink-2); font-size: .76rem; }
+.md-typeset #release-scaling .bh-hero.rs-panel .bh-submenu { gap: .6rem 1.2rem; padding-top: .9rem; }
+.md-typeset #release-scaling .bh-hero.rs-panel .bh-seg button { font-size: .73rem; min-height: 34px; }
+.md-typeset #release-scaling .bh-hero.rs-panel .bh-control { align-items: flex-start; flex-direction: column; }
+.md-typeset #release-scaling .bh-hero.rs-panel .bh-seg button[aria-checked="true"] {
+  color: var(--md-default-bg-color); background: var(--md-primary-fg-color);
+}
+.rs-pending {
+  background: var(--blush);
+  padding: 1rem 1.15rem;
+  border-radius: .45rem;
+  color: var(--bh-ink-2);
+  font-size: .76rem;
+}
+.rs-pending strong { display: block; color: var(--ink); font-size: .98rem; }
+.rs-plan {
+  display: flex;
+  gap: .6rem 2rem;
+  flex-wrap: wrap;
+  margin-top: .8rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--line);
+}
+.rs-plan b { display: block; color: var(--ink); font-size: .78rem; }
+.rs-plan span { font-size: .69rem; }
+.rs-version {
+  font-size: .72rem;
+  margin-left: .6rem;
+  padding: .18rem .5rem;
+  vertical-align: middle;
+  background: var(--blush);
+  border-radius: 1rem;
+  color: var(--md-primary-fg-color);
+}
+.rs-baselines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .4rem 1.3rem;
+  margin-bottom: .85rem;
+  padding: .65rem .85rem;
+  background: var(--blush);
+  border-radius: .4rem;
+  font-size: .72rem;
+}
+.rs-baselines strong { color: var(--ink); }
+.rs-reference { white-space: nowrap; }
+.rs-reference b { margin-inline-start: .25rem; }
+.rs-key::before {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  margin-right: .3rem;
+  border-top: 1px dashed;
+  vertical-align: middle;
+}
+.rs-parity { stroke: var(--bh-ink-2); stroke-dasharray: 5 5; }
+.rs-panel .bh-scroll { max-width: 100%; overflow-x: auto; }
+.rs-data td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 34em) {
+  .md-typeset #release-scaling .bh-hero.rs-panel { padding: .75rem; }
+  .md-typeset #release-scaling .bh-hero.rs-panel .bh-seg { gap: .35rem; }
+  .rs-pending { padding: .8rem; }
+}
+
+/* Let both output contracts and every receipt fit on a phone without sideways scrolling. */
+@media (max-width: 44em) {
+  .md-typeset :is(.rs-records, .rs-contracts) table:not([class]),
+  .md-typeset :is(.rs-records, .rs-contracts) tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .md-typeset :is(.rs-records, .rs-contracts) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .md-typeset :is(.rs-records, .rs-contracts) tr { display: grid; }
+  .md-typeset :is(.rs-records, .rs-contracts) table:not([class]) td {
+    display: block;
+    padding: .45rem .65rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .md-typeset :is(.rs-records, .rs-contracts) td:first-child {
+    background: var(--blush);
+    font-weight: 700;
+  }
+  .md-typeset :is(.rs-records, .rs-contracts) td::before { font-weight: 700; margin-right: .45em; }
+  .rs-records td:first-child::before { content: "upigz"; }
+  .rs-records td:nth-child(2)::before { content: "Published"; }
+  .rs-records td:nth-child(3)::before { content: "Source"; }
+  .rs-records td:nth-child(4)::before { content: "Physical i9"; }
+  .rs-contracts td:nth-child(2)::before { content: "upigz"; }
+  .rs-contracts td:nth-child(3)::before { content: "libdeflate · 1 thread"; }
 }
