@@ -92,6 +92,13 @@ class TestBenchHistory(unittest.TestCase):
         self.assertEqual(data["i9_qualification"]["runs"], [])
         self.assertEqual(data["i9_qualification"]["attempts"][0]["outcome"], "REFUSED")
 
+    def test_cli_output_boundary(self):
+        prototype = bench_history.cli_modes("2913d1e31452ff4471a8ce8ff3c0fb7b14e4d847")
+        self.assertIn("fresh whole-output", prototype["1"])
+        self.assertIn("bounded streaming", prototype["4"])
+        released = bench_history.cli_modes("51a749245555a530501068bec645f311b0f9a322")
+        self.assertEqual(set(released.values()), {"CLI end-to-end, bounded streaming"})
+
     def test_bench_results_before_0_1_0(self):
         results = "00ceb5ed5925921f3330d391d07e225b7eb6d5fe"
         for master, gaps in (

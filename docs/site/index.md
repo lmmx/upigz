@@ -44,17 +44,16 @@ by the finder can cost time but never correctness.
 
 ## Performance
 
-On a 4-core research host its first prototype decoded a 1.34 GB single-member Wikidata file at 1.21 GB/s
-(unchecked; 1.15 GB/s safe build in a separate race) end to end, against rapidgzip's 0.80 on the
-same cores: [the benchmarks](benchmarks/index.md) have the figures and their caveats. They are
-indicative only. A 10-core workstation decides the ranking.
+[Release benchmarks](benchmarks/index.md) compare upigz with libdeflate on one gzip member.
+Choose the command line, a fresh output buffer or a bounded writer. The
+[research journal](journal/index.md) keeps the prototype races and qualification runs.
 
 ## Where to go
 
 - [Getting started](getting-started/index.md) Install the command or library and see what it supports.
-- [Benchmarks](benchmarks/index.md) Compare single-thread and parallel results on the research host.
-- [History](benchmarks/history.md) Explore safe-build CI history and physical i9 qualification results.
-- [Alternatives](benchmarks/alternatives.md) Compare gzip decoders on the latest CI run.
+- [Benchmarks](benchmarks/index.md) Compare published upigz with libdeflate.
+- [History](benchmarks/history.md) Explore thread scaling by release.
+- [CI alternatives](benchmarks/alternatives.md) Compare gzip decoders on the latest CI run.
 - [Journals](journal/index.md) Follow the research record, entry by entry.
 - [Blog](blog/index.md) Read about the experiments and their findings.
 

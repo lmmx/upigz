@@ -260,7 +260,7 @@ def check_history(browser, base_url, output, layout, theme):
     with page.expect_response(
         lambda r: r.url.split("?")[0].endswith("/assets/bench-history.json")
     ) as response:
-        page.goto(base_url + "benchmarks/history/", wait_until="networkidle")
+        page.goto(base_url + "journal/experiments/", wait_until="networkidle")
     assert response.value.ok, response.value.url
     data = response.value.json()
     # At localhost / an extra ../ resolves to the same URL. On Pages it escapes
@@ -461,7 +461,7 @@ def check_alternatives(browser, base_url, output, layout, theme):
 
 def check_benchmarks(browser, base_url, output, layout, theme):
     context, page, errors = make_context(browser, layout, theme)
-    page.goto(base_url + "benchmarks/", wait_until="networkidle")
+    page.goto(base_url + "journal/prototype/", wait_until="networkidle")
     hero = page.locator("#research-hero .bh-hero")
     expect(hero).to_be_visible()
     d = page.evaluate(
@@ -506,9 +506,96 @@ def check_benchmarks(browser, base_url, output, layout, theme):
     context.close()
 
 
+def check_releases(browser, base_url, output, layout, theme):
+    """Exercise the public pages first, then simulated receipts without writing fixture data."""
+    context, page, errors = make_context(browser, layout, theme)
+    root = page.locator("#release-scaling")
+    for route in ("benchmarks/", "benchmarks/history/"):
+        with page.expect_response(
+            lambda r: r.url.split("?")[0].endswith("/assets/release-scaling.json")
+        ) as response:
+            page.goto(base_url + route, wait_until="networkidle")
+        assert response.value.ok
+        # At the domain root an extra ../ goes unnoticed. On Pages it escapes the site.
+        prefix = "../" if route == "benchmarks/" else "../../"
+        expect(root).to_have_attribute("data-src", prefix + "assets/release-scaling.json")
+        data = response.value.json()
+        assert data["releases"][0]["version"] == "0.1.0"
+        expect(root).to_contain_text("libdeflate " + data["libdeflate"])
+        expect(page.locator("#research-hero, #bench-history")).to_have_count(0)
+        if not any(r["tracks"] for r in data["releases"]):
+            expect(root).to_contain_text("Awaiting verified")
+            expect(root.locator(".bh-scaling-point")).to_have_count(0)
+        check_layout(page, "#release-scaling", layout, theme, route)
+        save_shot(
+            page, "#release-scaling", output, route.strip("/").replace("/", "-"), layout, theme
+        )
+        root.get_by_role("radio", name="Fresh whole-output API").press("ArrowRight")
+        expect(root.get_by_role("radio", name="CLI end-to-end")).to_be_focused()
+        select_radio(root, "Scale", "× libdeflate")
+        select_radio(root, "Measurement", "Bounded streaming API")
+        expect(root.get_by_role("radiogroup", name="Scale")).to_have_count(0)
+        expect(root).to_contain_text("no matching streaming API")
+        check_layout(page, "#release-scaling", layout, theme, "stream")
+
+    # Two different baseline measurements. Each version has one point per upigz thread.
+    from release_scaling import v1
+
+    def fixture(index):
+        rows = []
+        for r, track, arm, t in v1.plan():
+            factor = {"fresh": 1, "cli": 2, "stream": 3}[track]
+            ns = index * 200_000_000 if arm == "libdeflate" else factor * 600_000_000 // t
+            rows.append([r, track, arm, t, ns])
+        return {"version": f"0.{index}.0", "tracks": v1.score(rows)}
+
+    data["releases"] = [fixture(1), fixture(2)]
+    page.route("**/assets/release-scaling.json*", lambda route: route.fulfill(json=data))
+    page.reload(wait_until="networkidle")
+    expect(root.get_by_role("radio", name="All releases")).to_have_attribute("aria-checked", "true")
+    expect(root.locator(".rs-reference")).to_have_count(2)
+    expect(root.locator(".bh-scaling-point")).to_have_count(2 * len(data["threads"]))
+    expect(root.locator(".bh-rel")).to_have_count(2)
+    point = root.locator('.bh-scaling-point[data-arm="0.2.0"][data-thread="6"]')
+    expect(point).to_have_attribute("data-value", "2.684")
+    check_layout(page, "#release-scaling", layout, theme, "overlay")
+    select_radio(root, "Scale", "× libdeflate")
+    expect(point).to_have_attribute("data-value", "4.000")
+    expect(root.locator(".rs-parity")).to_have_count(1)
+    point.focus()
+    point.press("Enter")
+    expect(root.locator(".bh-scaling-readout")).to_contain_text("4.000×")
+    raised = root.locator(".bh-raise")
+    expect(raised.locator(".bh-dot")).to_have_count(len(data["threads"]))
+    expect(raised.locator(".bh-hit, [tabindex], text")).to_have_count(0)
+    assert raised.locator(".bh-dot").first.evaluate(
+        "dot => getComputedStyle(dot).fill"
+    ) == point.locator(".bh-dot").evaluate("dot => getComputedStyle(dot).fill")
+    point.press("Escape")
+    expect(root.locator(".bh-reset-focus")).to_be_hidden()
+    expect(raised.locator(".bh-dot")).to_have_count(0)
+    select_radio(root, "Release", "0.2.0")
+    select_radio(root, "Measurement", "CLI end-to-end")
+    expect(root.locator(".bh-rel")).to_have_count(1)
+    expect(point).to_have_attribute("data-value", "2.000")
+    root.locator("summary").click()
+    expect(root.locator("tbody tr")).to_have_count(len(data["threads"]))
+    check_layout(page, "#release-scaling", layout, theme, "release detail")
+    select_radio(root, "Measurement", "Bounded streaming API")
+    expect(root.locator(".rs-reference, .rs-parity")).to_have_count(0)
+    expect(point).to_have_attribute("data-value", "0.895")
+    assert not errors, errors
+    context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", help="Check a deployed site instead of the local build")
+    parser.add_argument(
+        "--releases-only",
+        action="store_true",
+        help="Only the release pages, including synthetic overlays",
+    )
     parser.add_argument("--site", type=Path, default=ROOT / "site")
     parser.add_argument("--chromium", default=DEFAULT_CHROMIUM)
     parser.add_argument("--out", type=Path)
@@ -528,10 +615,14 @@ def main():
                         ("default", "slate") if layout in ("desktop", "mobile") else ("default",)
                     )
                     for theme in themes:
+                        check_releases(browser, base_url, args.out, layout, theme)
+                        if args.releases_only:
+                            print(f"chromium: {layout}, {theme} passed (release pages)", flush=True)
+                            continue
                         check_history(browser, base_url, args.out, layout, theme)
                         check_alternatives(browser, base_url, args.out, layout, theme)
                         check_benchmarks(browser, base_url, args.out, layout, theme)
-                        print(f"chromium: {layout}, {theme} passed (all 3 pages)", flush=True)
+                        print(f"chromium: {layout}, {theme} passed (all 5 pages)", flush=True)
             finally:
                 browser.close()
     finally:

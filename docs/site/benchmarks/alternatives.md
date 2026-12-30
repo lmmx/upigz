@@ -5,14 +5,17 @@ hide:
   - toc
 ---
 
-# Alternatives
+# CI alternatives
+
+This is a GitHub Actions **CLI end-to-end** comparison. Its time ratios use upigz as
+the reference. [Release benchmarks](index.md) use libdeflate as the throughput reference.
 
 <div id="alternatives-hero" data-src="../../assets/alternatives.json" markdown>
 Loading the chart…
 </div>
 
 upigz's **safe default build** beside other gzip decoders on master's latest recorded commit,
-decoded in the same shuffled rounds on one GitHub Actions runner ([History](history.md) has the
+decoded in the same shuffled rounds on one GitHub Actions runner ([CI history](../journal/experiments.md#ci-history) has the
 method). The workload is one gzip member: `wd-256.json.gz` (256 MiB decoded, `gzip -6 -n`,
 SHA-256 checked before timing). A ratio above `1×` means the alternative takes longer (or more
 peak memory) than upigz at that requested thread count.
@@ -33,7 +36,7 @@ peak memory) than upigz at that requested thread count.
   (from PR `#21` onward) allocated a fresh whole-output buffer (~553 MB RSS on `wd-256`), and 2 and
   4 threads held `T + 2` chunks (~189–261 MB RSS).
 - **These are one cloud runner's figures, not a ranking.** The 4-vCPU research-host races are on
-  [Benchmarks](index.md); rankings and defaults are decided on the physical i9-10900K
-  ([physical i9 qualification status](history.md#physical-i9-qualification-status)).
+  [Prototype races](../journal/prototype.md); rankings and defaults are decided on the physical i9-10900K
+  ([physical i9 qualification status](../journal/experiments.md#physical-i9-qualification-status)).
 
 --8<-- "docs/generated/alternatives.md"

@@ -14,10 +14,12 @@ nav = [
   { "Benchmarks" = [
     "benchmarks/index.md",
     { "History" = "benchmarks/history.md" },
-    { "Alternatives" = "benchmarks/alternatives.md" },
+    { "CI alternatives" = "benchmarks/alternatives.md" },
   ] },
   { "Journals" = [
     "journal/index.md",
+    { "Workstation experiments and CI history" = "journal/experiments.md" },
+    { "Prototype races" = "journal/prototype.md" },
     { "Interleaving within a thread" = "journal/interleaved-inflate.md" },
     { "The kernel and the first parallel win" = "journal/kernel-and-parallel.md" },
     { "The speculative-decode theorem" = "journal/speculative-theorem.md" },
@@ -116,7 +118,7 @@ full_output = "llms-full.txt"
 markdown_description = """
 upigz is a parallel gzip/DEFLATE decoder in Rust, built for large single-member files: it
 decodes chunks speculatively, before their 32 KiB history is known, then resolves them. It is
-a research prototype. Each link below is the Markdown version of a page of
+available on crates.io. Each link below is the Markdown version of a page of
 https://lmmx.github.io/upigz/.
 """
 
@@ -126,11 +128,13 @@ https://lmmx.github.io/upigz/.
   { "getting-started/index.md" = "Installing upigz, decoding a gzip file from the command line or from Rust, and what it doesn't do yet." },
 ]
 "Benchmarks" = [
-  { "benchmarks/index.md" = "Research-host (4-vCPU cloud VM) baselines for upigz: parallel single-member Wikidata and zbMATH races, single-thread kernel parity, and physical i9 qualification status." },
-  { "benchmarks/history.md" = "upigz's CI benchmark history (chained paired PR changes and runner-specific absolutes) plus physical i9-10900K qualification results and status." },
+  { "benchmarks/index.md" = "Compare published upigz releases with single-threaded libdeflate on the i9-10900K in decoded GB/s and relative throughput." },
+  { "benchmarks/history.md" = "Release scaling from upigz 0.1.0 onward, by requested threads, with absolute decoded GB/s and throughput relative to libdeflate." },
   { "benchmarks/alternatives.md" = "upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals." },
 ]
 "Journals" = [
+  { "journal/experiments.md" = "upigz's CI benchmark history (chained paired PR changes and runner-specific absolutes) plus physical i9-10900K qualification results and status." },
+  { "journal/prototype.md" = "Research-host (4-vCPU cloud VM) baselines for upigz: parallel single-member Wikidata and zbMATH races, single-thread kernel parity, and early kernel experiments." },
   { "journal/index.md" = "upigz's research journals: where they are, and what each one records." },
   { "journal/interleaved-inflate.md" = "Interleaving K members in one thread doesn't speed up gzip decoding on real data; the parallelism that pays is across cores." },
   { "journal/kernel-and-parallel.md" = "The single-thread kernel within 4–12% of libdeflate, and a streaming parallel single-member decoder ahead of rapidgzip -P4 on a 4-core host." },

@@ -7,7 +7,7 @@
 The store is the `bench-results` branch (bench/report.py record): master's commits only,
 one result each. Writes:
 
-- docs/site/assets/bench-history.json, read by the History page's charts
+- docs/site/assets/bench-history.json, read by the research journal's charts
   (docs/site/assets/javascripts/bench.js): for each corpus and thread count, upigz's
   throughput (MB/s of output), CPU time and peak RSS at each recorded commit, the mean of
   its rounds and the half-width of its 95% interval. A series holds only commits whose
@@ -19,7 +19,8 @@ one result each. Writes:
   `i9_qualification`, containing verified physical i9-10900K runs only (never cloud VM
   timings, dry runs, or analytical forecasts);
 - docs/generated/releases.md, included by the History page: each released version, its commit
-  and its evidence, from the version tags and bench/releases/;
+  and its evidence, from bench/scaling/series.json and publication tags. These records and their
+  verified measurements go to docs/site/assets/release-scaling.json;
 - docs/generated/alternatives.md, included by the Alternatives page: the latest
   master result, upigz against every other decoder it ran (bench/report.py's tables);
 - docs/site/assets/alternatives.json, read by that page's chart (bench.js): the same
@@ -42,7 +43,6 @@ import re
 import subprocess
 import sys
 import tarfile
-import tomllib
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -53,6 +53,8 @@ OUT = ROOT / "docs" / "site" / "assets" / "bench-history.json"
 ALTERNATIVES = ROOT / "docs" / "site" / "assets" / "alternatives.json"
 GENERATED = ROOT / "docs" / "generated"
 sys.path.insert(0, str(ROOT / "bench"))
+sys.path.insert(0, str(ROOT / "docs/scripts"))
+import release_scaling  # noqa: E402
 import report  # noqa: E402  (bench/report.py: the tables, as the pull request comment has them)
 import links  # noqa: E402  (bench/links.py: the pull requests' paired runs, as links)
 
@@ -256,7 +258,7 @@ def release_positions(
     A tag's commit on master's first-parent line takes the newest link at or before it; one
     off that line takes the first first-parent commit that contains it. `unlinked` counts
     the decoder changes with no link between that link and the tag (none: the tag decodes
-    as the link's merge does). The History page puts each release's modelled figures here.
+    as the link's merge does). These positions belong only to CI history.
     """
     fp = [sha for sha, _, _ in reversed(log)]
     link_at = [order[e["commit"]] for e in entries]
@@ -1396,13 +1398,19 @@ def build(
                     "threads": 1,
                     "from": "streaming (par::stream, 1 worker + coordinator)",
                     "to": "fresh whole-output buffer (fast::Decoder::run::<u8>, vec![0; want_len + 128 KiB])",
-                }
+                },
+                {
+                    "sha": "51a749245555a530501068bec645f311b0f9a322",
+                    "pr": 45,
+                    "threads": 1,
+                    "from": "prototype CLI, fresh whole-output buffer",
+                    "to": "upigz -p 1, bounded streaming",
+                },
             ],
             "workers_note": (
-                "At 2 and 4 requested threads, upigz zcat runs par::stream with T worker threads "
-                "plus 1 coordinator/writer thread (cap = T + 2 chunks in flight, compressed file "
-                "read upfront). At 1 thread from #21 onward, it runs 1 thread into a fresh "
-                "whole-output buffer."
+                "CLI end-to-end. At 2 and 4 requested threads the prototype used T workers "
+                "plus a writer. At 1 thread it switched from streaming to a fresh whole-output "
+                "buffer in #21. From #45, upigz -p T streams at every thread count."
             ),
         },
         "commits": commits,
@@ -1441,45 +1449,6 @@ def build(
     return data, (ordered[-1][1] if ordered else None)
 
 
-def releases_table(root: Path = ROOT) -> str:
-    """The History page's releases, newest first: the tags, with their release records.
-
-    A version is listed once its tag exists, which release.yml makes only after crates.io has it.
-    """
-
-    def git_at(*args: str) -> str:
-        cmd = ["git", "-C", str(root), *args]
-        return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
-
-    rows = []
-    for tag in git_at("for-each-ref", "refs/tags/v*", "--format=%(refname:short)").split():
-        m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag)
-        if not m:
-            continue
-        version = tag[1:]
-        sha = git_at("rev-parse", f"{tag}^{{commit}}").strip()
-        record = tomllib.loads(git_at("show", f"{sha}:bench/releases/{version}.toml"))
-        date = git_at("for-each-ref", f"refs/tags/{tag}", "--format=%(creatordate:short)").strip()
-        evidence = "<br>".join(
-            f"[`{e['bundle'].removesuffix('.tar.gz')}`]({REPO}/blob/{e['commit']}/{e['bundle']}): "
-            f"{e['verdict']}"
-            for e in record["evidence"]
-        )
-        rows.append(
-            (
-                tuple(map(int, m.groups())),
-                f"| [{version}](https://crates.io/crates/upigz/{version}) | {date} "
-                f"| [`{sha[:8]}`]({REPO}/commit/{sha}) "
-                f"| [notes]({REPO}/releases/tag/{tag}), [decision]({REPO}/blob/{sha}/{record['decision']}) "
-                f"| {evidence} |",
-            )
-        )
-    if not rows:
-        return "No version is released yet.\n"
-    head = "| version | released | commit | record | i9 evidence |\n|---|---|---|---|---|\n"
-    return head + "\n".join(row for _, row in sorted(rows, reverse=True)) + "\n"
-
-
 def alternatives(res: dict | None) -> str:
     """The Alternatives page's tables, from the latest master result."""
     if res is None:
@@ -1494,6 +1463,27 @@ def alternatives(res: dict | None) -> str:
     sha = res["head"]
     head = f"The latest record: [`{sha[:7]}`]({REPO}/commit/{sha}) ({res['date'][:10]}).\n"
     return head + body.replace(f"**`{sha[:7]}`, ", "**", 1).rstrip("\n") + "\n"
+
+
+def cli_modes(head):
+    """Label the measured CLI at this revision, including both historical switches."""
+
+    def contains(revision):
+        return (
+            subprocess.run(
+                ["git", "merge-base", "--is-ancestor", revision, head],
+                cwd=ROOT,
+                capture_output=True,
+            ).returncode
+            == 0
+        )
+
+    if contains("51a749245555a530501068bec645f311b0f9a322"):
+        return {t: "CLI end-to-end, bounded streaming" for t in ("1", "2", "4")}
+    modes = {t: "prototype CLI end-to-end, bounded streaming" for t in ("1", "2", "4")}
+    if contains("2913d1e31452ff4471a8ce8ff3c0fb7b14e4d847"):
+        modes["1"] = "prototype CLI end-to-end, fresh whole-output buffer"
+    return modes
 
 
 def alternatives_data(res: dict | None, data: dict) -> dict | None:
@@ -1511,11 +1501,7 @@ def alternatives_data(res: dict | None, data: dict) -> dict | None:
         "bench": res.get("bench"),
         "rounds": res.get("rounds"),
         "build": "safe",
-        "output_mode_by_threads": {
-            "1": "fresh whole-output buffer (since #21)",
-            "2": "bounded streaming (par::stream, 2 workers + coordinator)",
-            "4": "bounded streaming (par::stream, 4 workers + coordinator)",
-        },
+        "output_mode_by_threads": cli_modes(res["head"]),
         "cpu": cpu_name(res["machine"]["cpu"]),
         "cores": res["machine"].get("cores"),
         "toolchain": res.get("toolchain", {}),
@@ -1558,7 +1544,20 @@ def main() -> None:
     OUT.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
     GENERATED.mkdir(parents=True, exist_ok=True)
     (GENERATED / "alternatives.md").write_text(alternatives(latest))
-    (GENERATED / "releases.md").write_text(releases_table())
+
+    def read_receipt(commit, path):
+        if (
+            a.evidence_store is None
+            and subprocess.run(
+                ["git", "merge-base", "--is-ancestor", commit, a.evidence_ref], cwd=ROOT
+            ).returncode
+        ):
+            raise ValueError("unverified evidence commit")
+        return _read_bytes(a.evidence_store, commit, path)
+
+    releases, table = release_scaling.build(read_receipt, release_scaling.published_tags(git))
+    (GENERATED / "releases.md").write_text(table)
+    (OUT.parent / "release-scaling.json").write_text(json.dumps(releases, allow_nan=False))
     ALTERNATIVES.write_text(
         json.dumps(alternatives_data(latest, data), separators=(",", ":"), allow_nan=False)
     )

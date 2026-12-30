@@ -29,6 +29,8 @@ on:
       - "docs/scripts/**"
       - "docs/site/**"
       - "bench/report.py"
+      - "bench/scaling/**"
+      - "bench/i9-release-*.frozen"
       - "zensical.toml"
   workflow_run:
     workflows: [Benchmark]
@@ -99,7 +101,7 @@ jobs:
       - name: Check the result charts are up to date
         run: python3 docs/scripts/figures.py --check
       - name: Check benchmark history and figure generation tests
-        run: python3 -m unittest docs/scripts/test_bench_history.py
+        run: python3 -m unittest docs/scripts/test_bench_history.py docs/scripts/test_release_scaling.py
       # --strict fails on broken links, anchors and cross-references
       - name: Build
         run: uv run --no-project -p 3.13 ${DOCS_WITH} zensical build --clean --strict
