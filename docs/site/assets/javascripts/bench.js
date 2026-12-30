@@ -1,4 +1,5 @@
 // Interactive benchmark charts for upigz:
+//   - Benchmarks and History (#release-scaling): latest or all published versions.
 //   - Experiments (#bench-history -> #bench-hero): every verified i9 result together (the
 //     default), one i9 experiment, and CI's chained paired changes and absolute records.
 //   - Alternatives (#alternatives-hero): latest master CI snapshot vs other decoders.
@@ -931,7 +932,8 @@
 
     const groups = [], buttons = [];
     let pinned = null, hover = null;
-    const raise = svg("use", { class: "bh-raise", "aria-hidden": "true" }, s);
+    const raise = svg("g", { class: "bh-raise is-on", "aria-hidden": "true" }, s);
+    let raised = null;
 
     const applyHighlight = () => {
       const active = pinned !== null ? pinned : hover;
@@ -941,8 +943,18 @@
         buttons[i].classList.toggle("is-focus", i === active);
         buttons[i].setAttribute("aria-pressed", String(i === pinned));
       });
-      if (active !== null && groups[active]?.id) raise.setAttribute("href", `#${groups[active].id}`);
-      else raise.removeAttribute("href");
+      // Paint only the visible geometry on top. SVG <use> can lose scoped styles
+      // inside its shadow tree and paint the transparent hit circles solid black.
+      if (active !== raised) {
+        raised = active;
+        raise.replaceChildren();
+        if (active !== null) {
+          raise.setAttribute("style", hue(active));
+          for (const shape of groups[active].querySelectorAll(".bh-line, .bh-whisker, .bh-dot")) {
+            raise.appendChild(shape.cloneNode(false));
+          }
+        }
+      }
       resetBtn.hidden = pinned === null;
     };
     const clearFocus = () => {
@@ -975,12 +987,10 @@
       tip.style.top = `${above < 4 ? py * scale + 12 : above}px`;
     };
 
-    const uid = `ovl-${Math.random().toString(36).slice(2, 8)}`;
     releases.forEach((release, i) => {
       const isNewest = i === n - 1;
       const isMuted = i < old;
       const group = svg("g", {
-        id: `${uid}-${i}`,
         class: `bh-rel bh-dp-series${isNewest ? " is-newest" : ""}${isMuted ? " is-muted" : " is-recent"}`,
         "data-arm": release, style: hue(i),
       }, s);
@@ -1055,14 +1065,14 @@
       });
     });
 
-    // Move raise <use> to top layer (after groups, before end labels)
+    // Keep the highlight above the curves without moving any focused element.
     s.appendChild(raise);
 
     // Direct right-hand labels for recent releases (nudged & clamped inside [M.t+8, bottom-2])
     const ends = visibleEnds.map((e) => ({
       ...e, x0: x(e.t), y0: y(e.p.y[0]), y: y(e.p.y[0]),
     })).sort((a, b) => a.y0 - b.y0);
-    const gap = 12;
+    const gap = 16;
     for (let q = 1; q < ends.length; q++) ends[q].y = Math.max(ends[q].y, ends[q - 1].y + gap);
     const maxY = bottom - 2, minY = M.t + 8;
     const over = ends.length ? ends.at(-1).y - maxY : 0;

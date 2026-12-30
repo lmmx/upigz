@@ -1002,16 +1002,16 @@
 .bh-hero .bh-rel.is-newest .bh-line {
   stroke-width: 2.5;
 }
-.bh-hero .bh-rel.is-on .bh-line,
-.bh-hero .bh-rel.is-on .bh-whisker,
+.bh-hero :is(.bh-rel, .bh-raise).is-on .bh-line,
+.bh-hero :is(.bh-rel, .bh-raise).is-on .bh-whisker,
 .bh-hero .bh-rel.is-on .bh-leader {
   stroke: var(--rf);
   opacity: 1;
 }
-.bh-hero .bh-rel.is-on .bh-dot {
+.bh-hero :is(.bh-rel, .bh-raise).is-on .bh-dot {
   fill: var(--rf);
 }
-.bh-hero .bh-rel.is-on .bh-line {
+.bh-hero :is(.bh-rel, .bh-raise).is-on .bh-line {
   stroke-width: 3;
 }
 .bh-hero .bh-rel.is-dim {

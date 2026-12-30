@@ -562,8 +562,15 @@ def check_releases(browser, base_url, output, layout, theme):
     point.focus()
     point.press("Enter")
     expect(root.locator(".bh-scaling-readout")).to_contain_text("4.000×")
+    raised = root.locator(".bh-raise")
+    expect(raised.locator(".bh-dot")).to_have_count(len(data["threads"]))
+    expect(raised.locator(".bh-hit, [tabindex], text")).to_have_count(0)
+    assert raised.locator(".bh-dot").first.evaluate(
+        "dot => getComputedStyle(dot).fill"
+    ) == point.locator(".bh-dot").evaluate("dot => getComputedStyle(dot).fill")
     point.press("Escape")
     expect(root.locator(".bh-reset-focus")).to_be_hidden()
+    expect(raised.locator(".bh-dot")).to_have_count(0)
     select_radio(root, "Release", "0.2.0")
     select_radio(root, "Measurement", "CLI end-to-end")
     expect(root.locator(".bh-rel")).to_have_count(1)
