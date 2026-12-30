@@ -1,0 +1,214 @@
+mod model;
+mod schedule;
+mod storage_effects;
+mod workloads;
+
+use model::{analyze_published_0_1_0, ResourceReport, SLOT_FIXED_BYTES};
+use std::fs;
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+use std::time::Instant;
+use upigz::{Decoder, Input};
+
+fn print_report_summary(name: &str, pair: &str, r: &ResourceReport) {
+    let u_mb = r.decoded_bytes as f64 / 1e6;
+    let c_mb = r.compressed_bytes as f64 / 1e6;
+    let ratio = r.decoded_bytes as f64 / r.compressed_bytes.max(1) as f64;
+    let n_sym = r.literals + r.matches + r.blocks_dyn + r.blocks_fix;
+    let syms_per_kb = n_sym as f64 / (r.decoded_bytes as f64 / 1024.0);
+    let mean_mlen = if r.matches > 0 {
+        r.match_bytes as f64 / r.matches as f64
+    } else {
+        0.0
+    };
+    let lit_frac = r.literals as f64 / r.decoded_bytes.max(1) as f64;
+    let amp_log = r.stream_logical_traffic as f64 / r.useful_min_traffic.max(1) as f64;
+    let amp_phys = r.stream_physical_traffic as f64 / r.useful_min_traffic.max(1) as f64;
+    let amp_fresh = r.fresh_physical_traffic as f64 / r.useful_min_traffic.max(1) as f64;
+    let ring_total = r.ring_reset_bytes_w
+        + r.ring_lit_bytes_w
+        + r.ring_match_logical_rw
+        + r.ring_match_overshoot_rw
+        + r.ring_rewind_rw
+        + r.ring_finish_phi_rw;
+    let out_zero_total = r.out_first_touch_zero + r.out_reused_zero_fill;
+    let sch_stream = r.schedule_byte_bound(false);
+    let sch_fresh = r.schedule_byte_bound(true);
+
+    println!(
+        "{name:20} | {pair:17} | t={:<2} | C={:5.2}M U={:5.2}M ({:4.2}x) | ch={:<2} fp={:<2} | sym/KB={:5.1} mlen={:4.1} lit={:4.1}% | amp(L/P/F)={:.2}/{:.2}/{:.2}x | ring={:5.1}M zeroR={:5.1}M | phiM={:4.1}% r={:5.0} zCh={:<2} | wEff(S/F)={:.2}/{:.2} maxCh={:.1}%",
+        r.threads,
+        c_mb,
+        u_mb,
+        ratio,
+        r.chunks_kept,
+        r.fp_recoveries,
+        syms_per_kb,
+        mean_mlen,
+        lit_frac * 100.0,
+        amp_log,
+        amp_phys,
+        amp_fresh,
+        ring_total as f64 / 1e6,
+        r.out_reused_zero_fill as f64 / 1e6,
+        r.mean_phi_marker_frac * 100.0,
+        r.mean_phi_distinct_origins,
+        r.zero_marker_chunks,
+        sch_stream.effective_parallelism,
+        sch_fresh.effective_parallelism,
+        sch_stream.max_chunk_share * 100.0,
+    );
+    let _ = out_zero_total;
+}
+
+fn to_json(name: &str, pair: &str, r: &ResourceReport) -> String {
+    let sch_s = r.schedule_byte_bound(false);
+    let sch_f = r.schedule_byte_bound(true);
+    let n_sym = r.literals + r.matches + r.blocks_dyn + r.blocks_fix;
+    let ring_total = r.ring_reset_bytes_w
+        + r.ring_lit_bytes_w
+        + r.ring_match_logical_rw
+        + r.ring_match_overshoot_rw
+        + r.ring_rewind_rw
+        + r.ring_finish_phi_rw;
+    let chunks_json: Vec<String> = r
+        .chunks
+        .iter()
+        .map(|c| {
+            format!(
+                "{{\"seq\":{},\"comp_bytes\":{},\"out_len\":{},\"blocks_dyn\":{},\"blocks_sto\":{},\"literals\":{},\"matches\":{},\"match_bytes\":{},\"cmds\":{},\"ring_rewinds\":{},\"ring_overshoot_rw\":{},\"phi_markers\":{},\"phi_rank\":{},\"out_first_zero\":{},\"out_reused_zero\":{},\"p2_overshoot_rw\":{}}}",
+                c.seq, c.comp_bytes, c.out_len, c.blocks_dyn, c.blocks_sto, c.literals, c.matches,
+                c.match_bytes, c.cmds_count, c.ring_rewinds, c.ring_match_overshoot_rw,
+                c.phi_marker_count, c.phi_distinct_origins, c.out_first_touch_zero,
+                c.out_reused_zero_fill, c.p2_match_overshoot_rw
+            )
+        })
+        .collect();
+    format!(
+        "{{\"workload\":\"{name}\",\"pair\":\"{pair}\",\"threads\":{},\"chunk_size\":{},\"cap\":{},\"entered_pipeline\":{},\"compressed_bytes\":{},\"decoded_bytes\":{},\"members\":{},\"stretches\":{},\"intervals\":{},\"chunks_found\":{},\"chunks_kept\":{},\"fp_recoveries\":{},\"goon_continuations\":{},\"blocks_dyn\":{},\"blocks_fix\":{},\"blocks_sto\":{},\"stored_bytes\":{},\"literals\":{},\"matches\":{},\"match_bytes\":{},\"total_symbols\":{},\"cmds_count\":{},\"lits_bytes\":{},\"lit_sub_hits\":{},\"dist_sub_hits\":{},\"header_code_entries\":{},\"mat_d1\":{},\"mat_d2_7\":{},\"mat_d8_15\":{},\"mat_d16_31\":{},\"mat_d32p\":{},\"mat_overlap\":{},\"mat_len_3_8\":{},\"mat_len_9_16\":{},\"mat_len_17_32\":{},\"mat_len_33p\":{},\"header_close_scan_bytes\":{},\"another_member_scan_bytes\":{},\"lut_init_bytes\":{},\"finder_dyn_scan_bytes\":{},\"finder_stored_scan_bytes\":{},\"finder_lut_hits\":{},\"finder_precode_passes\":{},\"finder_header_ok_calls\":{},\"finder_wasted_table_builds\":{},\"ring_rewinds\":{},\"ring_reset_bytes_w\":{},\"ring_lit_bytes_w\":{},\"ring_match_logical_rw\":{},\"ring_match_overshoot_rw\":{},\"ring_rewind_rw\":{},\"ring_finish_phi_rw\":{},\"ring_total_rw\":{},\"token_stream_write_bytes\":{},\"token_stream_read_bytes\":{},\"mean_phi_marker_frac\":{:.6},\"mean_phi_distinct_origins\":{:.2},\"zero_marker_chunks\":{},\"chunk0_out_bytes\":{},\"carry_window_allocs\":{},\"carry_alloc_zero_bytes\":{},\"resolve_phi_reads\":{},\"resolve_phi_writes\":{},\"resolve_phi_gathers\":{},\"out_first_touch_zero\":{},\"out_reused_zero_fill\":{},\"p2_zone1_cmds\":{},\"p2_zone2_cmds\":{},\"p2_zone3_cmds\":{},\"p2_lit_wide_overshoot_w\":{},\"p2_match_logical_rw\":{},\"p2_match_overshoot_rw\":{},\"crc_read_bytes\":{},\"crc_stripes\":{},\"slots_allocated\":{},\"slot_fixed_bytes_total\":{},\"peak_token_stream_bytes\":{},\"peak_chunk_out_bytes\":{},\"stream_peak_live_bytes\":{},\"fresh_peak_live_bytes\":{},\"fresh_extra_memcpy_rw\":{},\"fresh_serial_faults_4k\":{},\"cli_input_read_bytes\":{},\"cli_input_faults_4k\":{},\"useful_min_traffic\":{},\"stream_logical_traffic\":{},\"stream_physical_traffic\":{},\"fresh_physical_traffic\":{},\"cli_physical_traffic\":{},\"sched_stream_w_eff\":{:.4},\"sched_stream_worker_busy\":{:.4},\"sched_stream_max_chunk_share\":{:.4},\"sched_fresh_w_eff\":{:.4},\"sched_fresh_worker_busy\":{:.4},\"sched_fresh_writer_busy\":{:.4},\"sched_fresh_stall_out\":{:.1},\"poisoned_replay_checked_chunks\":{},\"poisoned_replay_surplus_writes\":{},\"chunks\":[{}]}}",
+        r.threads, r.chunk_size, r.cap, r.entered_pipeline,
+        r.compressed_bytes, r.decoded_bytes, r.members, r.stretches, r.intervals,
+        r.chunks_found, r.chunks_kept, r.fp_recoveries, r.goon_continuations,
+        r.blocks_dyn, r.blocks_fix, r.blocks_sto, r.stored_bytes,
+        r.literals, r.matches, r.match_bytes, n_sym, r.cmds_count, r.lits_bytes,
+        r.lit_sub_hits, r.dist_sub_hits, r.header_code_entries,
+        r.mat_d1, r.mat_d2_7, r.mat_d8_15, r.mat_d16_31, r.mat_d32p, r.mat_overlap,
+        r.mat_len_3_8, r.mat_len_9_16, r.mat_len_17_32, r.mat_len_33p,
+        r.header_close_scan_bytes, r.another_member_scan_bytes, r.lut_init_bytes,
+        r.finder_dyn_scan_bytes, r.finder_stored_scan_bytes, r.finder_lut_hits,
+        r.finder_precode_passes, r.finder_header_ok_calls, r.finder_wasted_table_builds,
+        r.ring_rewinds, r.ring_reset_bytes_w, r.ring_lit_bytes_w, r.ring_match_logical_rw,
+        r.ring_match_overshoot_rw, r.ring_rewind_rw, r.ring_finish_phi_rw, ring_total,
+        r.token_stream_write_bytes, r.token_stream_read_bytes,
+        r.mean_phi_marker_frac, r.mean_phi_distinct_origins, r.zero_marker_chunks,
+        r.chunk0_out_bytes, r.carry_window_allocs, r.carry_alloc_zero_bytes,
+        r.resolve_phi_reads, r.resolve_phi_writes, r.resolve_phi_gathers,
+        r.out_first_touch_zero, r.out_reused_zero_fill,
+        r.p2_zone1_cmds, r.p2_zone2_cmds, r.p2_zone3_cmds,
+        r.p2_lit_wide_overshoot_w, r.p2_match_logical_rw, r.p2_match_overshoot_rw,
+        r.crc_read_bytes, r.crc_stripes, r.slots_allocated, r.slot_fixed_bytes_total,
+        r.peak_token_stream_bytes, r.peak_chunk_out_bytes,
+        r.stream_peak_live_bytes, r.fresh_peak_live_bytes,
+        r.fresh_extra_memcpy_rw, r.fresh_serial_faults_4k,
+        r.cli_input_read_bytes, r.cli_input_faults_4k,
+        r.useful_min_traffic, r.stream_logical_traffic, r.stream_physical_traffic,
+        r.fresh_physical_traffic, r.cli_physical_traffic,
+        sch_s.effective_parallelism, sch_s.worker_busy_frac, sch_s.max_chunk_share,
+        sch_f.effective_parallelism, sch_f.worker_busy_frac, sch_f.writer_busy_frac,
+        sch_f.stall_waiting_out_buf,
+        r.poisoned_replay_checked_chunks, r.poisoned_replay_surplus_writes,
+        chunks_json.join(",")
+    )
+}
+
+fn cmd_analyze(cache_dir: &Path, json_out: Option<&Path>) {
+    println!("=== Static Storage-Effect Witnesses (SLOT_FIXED_BYTES = {SLOT_FIXED_BYTES} B) ===");
+    for w in storage_effects::run_all_static_witnesses() {
+        println!("  [{}] {}: {}", if w.passed { "PASS" } else { "FAIL" }, w.name, w.detail);
+        assert!(w.passed, "static witness failed: {}", w.name);
+    }
+
+    println!("\n=== Executable 0.1.0 Resource Model on Discriminating Workload Pairs ===");
+    let specs = workloads::all_workloads();
+    let mut json_rows = Vec::new();
+    for spec in &specs {
+        let gz_path = workloads::ensure_workload(cache_dir, spec);
+        let gz = fs::read(&gz_path).expect("read gz");
+        // Reference check against exact published upigz 0.1.0
+        let inp = Input::from(gz.clone());
+        let ref_out = Decoder::new().threads(1).decode(&inp).expect("upigz 0.1.0 decode");
+        for &threads in &[1usize, 4usize] {
+            let verify_poison = threads == 1;
+            let (report, model_out) = analyze_published_0_1_0(&gz, threads, None, verify_poison)
+                .expect("resource model decode");
+            assert_eq!(
+                model_out.len(),
+                ref_out.len(),
+                "length mismatch on {} t={}",
+                spec.name,
+                threads
+            );
+            assert_eq!(
+                crc32fast::hash(&model_out),
+                crc32fast::hash(&ref_out),
+                "CRC mismatch on {} t={}",
+                spec.name,
+                threads
+            );
+            assert!(model_out == ref_out, "byte mismatch on {} t={}", spec.name, threads);
+            print_report_summary(spec.name, spec.pair, &report);
+            json_rows.push(to_json(spec.name, spec.pair, &report));
+        }
+    }
+    if let Some(p) = json_out {
+        if let Some(parent) = p.parent() {
+            fs::create_dir_all(parent).ok();
+        }
+        fs::write(p, format!("[\n{}\n]\n", json_rows.join(",\n"))).expect("write json");
+        println!("\nWrote JSON resource receipt to {}", p.display());
+    }
+}
+
+fn cmd_run_010(gz_path: &Path, threads: usize, contract: &str) {
+    let gz = fs::read(gz_path).expect("read gz");
+    let inp = Input::from(gz);
+    let mut dec = Decoder::new().threads(threads);
+    let t0 = Instant::now();
+    let n = match contract {
+        "stream" => dec.decode_to(&inp, io::sink()).expect("decode_to"),
+        "fresh" => {
+            let v = dec.decode(&inp).expect("decode");
+            std::hint::black_box(v.len() as u64)
+        }
+        _ => panic!("unknown contract {contract}"),
+    };
+    let ns = t0.elapsed().as_nanos();
+    let mut stderr = io::stderr().lock();
+    writeln!(stderr, "{n} {ns}").ok();
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    match args.get(1).map(String::as_str) {
+        Some("analyze") => {
+            let cache_dir = args
+                .get(2)
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("target/workloads"));
+            let json_out = args.get(3).map(PathBuf::from);
+            cmd_analyze(&cache_dir, json_out.as_deref());
+        }
+        Some("run-010") => {
+            let gz_path = PathBuf::from(args.get(2).expect("gz path"));
+            let threads: usize = args.get(3).expect("threads").parse().expect("usize");
+            let contract = args.get(4).map(String::as_str).unwrap_or("stream");
+            cmd_run_010(&gz_path, threads, contract);
+        }
+        _ => {
+            eprintln!("Usage:");
+            eprintln!("  upigz-resource-model analyze [CACHE_DIR] [JSON_OUT]");
+            eprintln!("  upigz-resource-model run-010 GZ_PATH THREADS stream|fresh");
+            std::process::exit(2);
+        }
+    }
+}
