@@ -663,7 +663,7 @@ mod tests {
     #[test]
     fn try_alloc_zeroed_bogus_isize_does_not_abort() {
         assert_eq!(try_alloc_zeroed(0), Some(Vec::new()));
-        assert!(try_alloc_zeroed(usize::MAX / 2).is_none());
+        assert!(try_alloc_zeroed((isize::MAX as usize) + 1).is_none());
         assert!(try_alloc_zeroed(usize::MAX).is_none());
         // Craft a valid small gzip member with forged u32::MAX ISIZE in trailer:
         // must fail cleanly with size mismatch instead of aborting on OOM.
