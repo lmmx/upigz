@@ -741,25 +741,16 @@ pub fn decode_direct_to(
     Ok(total_out)
 }
 
-/// Fallible-probed zeroed allocation (`calloc` / anonymous `mmap` demand-zero on Linux).
+/// Truly fallible zeroed allocation (`calloc` / anonymous `mmap` demand-zero on Linux).
 ///
-/// For large allocations (`n >= 128 KiB`), `vec![0u8; n]` routes through `__rust_alloc_zeroed`
-/// (`calloc`), returning OS zero-filled virtual pages without running userspace `memset(0)`
-/// (`rep stosb`), allowing first-touch page faults to run directly during decode or in parallel
-/// across worker threads. Probing with `try_reserve_exact` when `n` exceeds ordinary sizes
-/// (`> 256 MiB` or `> 32x compressed_len`) guards against aborting on bogus `ISIZE` hints or
-/// tight `RLIMIT_AS` limits without paying a redundant `mmap`/`munmap` pair on normal files.
-pub(super) fn try_alloc_zeroed(n: usize, compressed_len: usize) -> Option<Vec<u8>> {
-    const PROBE_ABS: usize = 256 << 20;
-    if n == 0 {
-        return Some(Vec::new());
-    }
-    if n > PROBE_ABS || n > compressed_len.saturating_mul(32) {
-        let mut probe = Vec::<u8>::new();
-        probe.try_reserve_exact(n).ok()?;
-        drop(probe);
-    }
-    Some(vec![0u8; n])
+/// Uses [`bytemuck::allocation::try_zeroed_vec`] (`alloc_zeroed` with null check and
+/// `Layout::array` overflow guard) so large `ISIZE`-hinted buffers obtain OS zero-filled
+/// virtual pages without running userspace `memset(0)`, allowing first-touch page faults to
+/// run directly during decode or in parallel across worker threads, while returning `None`
+/// (never aborting via `handle_alloc_error`) if the allocator refuses memory or `n` overflows
+/// `isize::MAX`.
+pub(super) fn try_alloc_zeroed(n: usize) -> Option<Vec<u8>> {
+    bytemuck::allocation::try_zeroed_vec(n).ok()
 }
 
 /// Direct single-worker fresh-output decoder (`Decoder::decode` with `threads == 1`).
@@ -780,14 +771,14 @@ pub fn decode_direct_vec(
     let st = direct.get_or_insert_with(DirectScratch::new);
 
     let oom = || super::super::Error::Io(io::Error::from(io::ErrorKind::OutOfMemory));
-    // Allocate via `calloc` demand-zero from RFC 1952 ISIZE hint (bounded by max DEFLATE
+    // Allocate via fallible `calloc` demand-zero from RFC 1952 ISIZE hint (bounded by max DEFLATE
     // expansion 1032x), plus `LIN_OUT_MARGIN + 1` so exact-ISIZE streams finish EOB with
     // `o == size < safe_limit`, zero userspace `memset(0)`, and zero end-of-file reallocation.
     let mut out = if let Some(size) = raw.last_chunk() {
         let size = u32::from_le_bytes(*size) as usize;
         let most = len.saturating_mul(1032);
         let hint = size.min(most).saturating_add(LIN_OUT_MARGIN + 1);
-        try_alloc_zeroed(hint, len).unwrap_or_default()
+        try_alloc_zeroed(hint).unwrap_or_default()
     } else {
         Vec::new()
     };

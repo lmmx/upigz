@@ -222,7 +222,8 @@ impl Decoder {
 
     /// Decode every member of `input` into one new buffer.
     ///
-    /// This is [`Decoder::decode_to`] with that buffer for its writer.
+    /// Produces the exact same bytes as [`Decoder::decode_to`] into a `Vec<u8>`, placing decoded
+    /// output directly into the returned buffer.
     ///
     /// # Errors
     ///

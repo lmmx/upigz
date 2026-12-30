@@ -2,19 +2,20 @@
 //!
 //! Eliminates `v0.1.2`'s intermediate `cap` chunk output buffers (`st.outs`) and serial
 //! `Output::write` copy/page-fault bottleneck while remaining `#![forbid(unsafe_code)]`:
-//! - Allocates one `calloc`-backed (`try_alloc_zeroed`) `Vec<u8>` sized from the RFC 1952 `ISIZE`
-//!   hint (bounded by maximum DEFLATE expansion `1032x`, with zero userspace `memset(0)`).
-//! - For single-chunk stretches starting at a member boundary (`s.len() == 2 && carry.hist == 0`),
-//!   decodes in one pass directly into `out` via [`super::direct::decode_direct_stretch`],
-//!   avoiding two-pass marker materialisation and thread spawn overhead.
+//! - Allocates one truly fallible `calloc`-backed (`try_alloc_zeroed`) `Vec<u8>` sized from the
+//!   RFC 1952 `ISIZE` hint (bounded by maximum DEFLATE expansion `1032x`, with zero userspace
+//!   `memset(0)`).
+//! - For single-chunk stretches (`s.len() == 2`), decodes in one pass directly into `out` via
+//!   [`super::direct::decode_direct_stretch`], avoiding two-pass marker materialisation and thread
+//!   spawn overhead while preserving member-local history (`member_base = o - carry.hist`).
 //! - For multi-chunk stretches (`s.len() > 2`), commits each chunk's exact `out_len` in order,
 //!   carves its disjoint `&'scope mut [u8]` slice monotonically via `split_at_mut`, and replays
 //!   and hashes directly into the final `Vec<u8>` across all `threads` workers (including the
 //!   calling thread, spawning `threads - 1` helpers) so 4 KiB first-touch page faults run in
 //!   parallel with zero intermediate copy and zero writer backpressure.
-//! - If `ISIZE` under-estimates total output (e.g. `> 4 GiB` or multi-member streams), overflows
-//!   spill safely into fallible per-chunk `Vec<u8>` buffers and stitch in order after the thread
-//!   scope exits.
+//! - If `ISIZE` under-estimates total output (e.g. `> 4 GiB` or multi-member streams) or the
+//!   initial hint allocation is declined, overflows spill safely into fallible per-chunk `Vec<u8>`
+//!   buffers and stitch in order after the thread scope exits.
 
 use std::collections::{BTreeMap, VecDeque};
 use std::io;
@@ -26,6 +27,12 @@ use super::stream::{Scratch, Slot};
 use super::{members, Carry, Err, Stats};
 
 const OOM_ERR: Err = "out of memory";
+
+#[derive(Clone, Copy)]
+enum Fatal {
+    Invalid(Err),
+    Oom,
+}
 
 enum Dest<'scope> {
     Direct(&'scope mut [u8]),
@@ -65,7 +72,7 @@ struct State<'a, 'scope> {
     spilled: bool,
     spills: BTreeMap<u64, Vec<u8>>,
     ended: bool,
-    fatal: Option<Err>,
+    fatal: Option<Fatal>,
     kept: usize,
     recoveries: usize,
 }
@@ -111,7 +118,7 @@ impl<'scope> State<'_, 'scope> {
             let slot = match front.done? {
                 Ok(slot) => slot,
                 Err(e) => {
-                    self.fatal = Some(e);
+                    self.fatal.get_or_insert(Fatal::Invalid(e));
                     return None;
                 }
             };
@@ -182,7 +189,11 @@ impl Alarm<'_, '_, '_> {
 
 impl Drop for Alarm<'_, '_, '_> {
     fn drop(&mut self) {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).fatal = Some("a thread panicked");
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .fatal
+            .get_or_insert(Fatal::Invalid("a thread panicked"));
         self.1.notify_all();
     }
 }
@@ -202,6 +213,7 @@ pub fn decode_fresh(
     let mut out_opt: Option<Vec<u8>> = None;
     let mut o = 0usize;
     let mut oom_hit = false;
+    let mut fallback_direct = false;
 
     let res = members(
         padded,
@@ -210,44 +222,52 @@ pub fn decode_fresh(
         chunk,
         one_member,
         |s, carry, stats| {
-            let out = out_opt.get_or_insert_with(|| {
+            let out = if let Some(out) = out_opt.as_mut() {
+                out
+            } else {
                 let raw = &padded[..len];
-                if let Some(size) = raw.last_chunk() {
+                let buf = if let Some(size) = raw.last_chunk() {
                     let size = u32::from_le_bytes(*size) as usize;
                     let most = len.saturating_mul(1032);
                     let hint = size.min(most).saturating_add(LIN_OUT_MARGIN + 1);
-                    try_alloc_zeroed(hint, len).unwrap_or_default()
-                } else {
-                    Vec::new()
-                }
-            });
-
-            if s.len() == 2 {
-                let member_base = o.saturating_sub(carry.hist);
-                if carry.hist == 0 || o >= carry.hist {
-                    match decode_direct_stretch(
-                        padded,
-                        len,
-                        s[0],
-                        s[1],
-                        member_base,
-                        out,
-                        &mut o,
-                        &mut scratch.direct,
-                        carry,
-                    ) {
-                        Ok(()) => {
-                            stats.chunks_kept += 1;
-                            Ok(())
+                    match try_alloc_zeroed(hint) {
+                        Some(buf) => buf,
+                        None => {
+                            fallback_direct = true;
+                            return Err(OOM_ERR);
                         }
-                        Err(super::super::Error::Io(_)) => {
-                            oom_hit = true;
-                            Err(OOM_ERR)
-                        }
-                        Err(super::super::Error::Invalid(e)) => Err(e),
                     }
                 } else {
-                    alone_fresh(padded, s, out, &mut o, scratch, carry, stats, &mut oom_hit)
+                    Vec::new()
+                };
+                out_opt.insert(buf)
+            };
+
+            if s.len() == 2 {
+                // By induction, every prior stretch of this member has already materialized its
+                // bytes into `out[..o]`, so `carry.hist <= member_bytes <= o` always holds.
+                debug_assert!(o >= carry.hist);
+                let member_base = o - carry.hist;
+                match decode_direct_stretch(
+                    padded,
+                    len,
+                    s[0],
+                    s[1],
+                    member_base,
+                    out,
+                    &mut o,
+                    &mut scratch.direct,
+                    carry,
+                ) {
+                    Ok(()) => {
+                        stats.chunks_kept += 1;
+                        Ok(())
+                    }
+                    Err(super::super::Error::Io(_)) => {
+                        oom_hit = true;
+                        Err(OOM_ERR)
+                    }
+                    Err(super::super::Error::Invalid(e)) => Err(e),
                 }
             } else {
                 pipeline_fresh(
@@ -266,6 +286,13 @@ pub fn decode_fresh(
         },
     );
 
+    if fallback_direct {
+        // The OS declined the ISIZE-hinted buffer (e.g. tight RLIMIT_AS or forged ISIZE).
+        // Fall back to single-pass `decode_direct_vec` which allocates zero worker slots/token
+        // buffers and grows `out` in fallible 64 KiB stripes.
+        return super::direct::decode_direct_vec(padded, len, scratch.direct_mut());
+    }
+
     match res {
         Ok(_stats) => {
             let mut out = out_opt.unwrap_or_default();
@@ -277,49 +304,6 @@ pub fn decode_fresh(
         ))),
         Err(e) => Err(super::super::Error::Invalid(e)),
     }
-}
-
-/// Single-chunk continuation stretch when `carry.hist > 0` and `out` does not cover the window.
-#[allow(clippy::too_many_arguments)]
-fn alone_fresh(
-    padded: &[u8],
-    s: &[u64],
-    out: &mut Vec<u8>,
-    o: &mut usize,
-    scratch: &mut Scratch,
-    carry: &mut Carry,
-    stats: &mut Stats,
-    oom_hit: &mut bool,
-) -> Result<(), Err> {
-    if scratch.slots.is_empty() {
-        scratch.slots.push(Slot::new());
-    }
-    let slot = &mut scratch.slots[0];
-    slot.start(padded, s[0], s[1])?;
-    slot.tok.finalize_cmds();
-    let len = slot.tok.out_len;
-    let end_o = o.checked_add(len).ok_or_else(|| {
-        *oom_hit = true;
-        OOM_ERR
-    })?;
-    if out.len() < end_o {
-        if out.capacity() < end_o && out.try_reserve(end_o - out.len()).is_err() {
-            *oom_hit = true;
-            return Err(OOM_ERR);
-        }
-        out.resize(end_o, 0);
-    }
-    let spare = scratch.windows.pop();
-    let (window, hist) = carry.pass(&slot.phi, &slot.tok, spare);
-    let crc = replay(&slot.tok, &window, hist, &mut out[*o..end_o]);
-    scratch.windows.push(window);
-    let crc = crc?;
-    carry.checksum(crc, len);
-    carry.at = slot.tok.end_bitpos;
-    carry.finished = slot.tok.finished;
-    *o = end_o;
-    stats.chunks_kept += 1;
-    Ok(())
 }
 
 /// Multi-chunk direct-placement pipeline: carves disjoint `&mut [u8]` slices directly from
@@ -424,7 +408,9 @@ fn pipeline_fresh(
                         st.continuing = false;
                         match r {
                             Ok(()) if !slot.tok.finished && slot.tok.end_bitpos <= before => {
-                                st.fatal = Some("chunk chaining made no progress");
+                                st.fatal.get_or_insert(Fatal::Invalid(
+                                    "chunk chaining made no progress",
+                                ));
                             }
                             Ok(()) => {
                                 st.commits
@@ -434,7 +420,7 @@ fn pipeline_fresh(
                             }
                             Err(e) => {
                                 st.slots.push(slot);
-                                st.fatal = Some(e);
+                                st.fatal.get_or_insert(Fatal::Invalid(e));
                             }
                         }
                     }
@@ -451,19 +437,19 @@ fn pipeline_fresh(
                                         st.crcs.insert(r.seq, (crc, len));
                                         st.drain_crcs();
                                     }
-                                    Err(e) => st.fatal = Some(e),
+                                    Err(e) => {
+                                        st.fatal.get_or_insert(Fatal::Invalid(e));
+                                    }
                                 }
                             }
-                            Dest::Spill => {
-                                let mut buf = Vec::new();
-                                let alloc_ok = buf.try_reserve_exact(len).is_ok();
-                                if !alloc_ok {
+                            Dest::Spill => match try_alloc_zeroed(len) {
+                                None => {
                                     let mut st = shared.lock().unwrap();
                                     st.slots.push(r.slot);
                                     st.windows.push(r.window);
-                                    st.fatal = Some(OOM_ERR);
-                                } else {
-                                    buf.resize(len, 0);
+                                    st.fatal.get_or_insert(Fatal::Oom);
+                                }
+                                Some(mut buf) => {
                                     let crc = replay(&r.slot.tok, &r.window, r.hist, &mut buf);
                                     let mut st = shared.lock().unwrap();
                                     st.slots.push(r.slot);
@@ -474,10 +460,12 @@ fn pipeline_fresh(
                                             st.crcs.insert(r.seq, (crc, len));
                                             st.drain_crcs();
                                         }
-                                        Err(e) => st.fatal = Some(e),
+                                        Err(e) => {
+                                            st.fatal.get_or_insert(Fatal::Invalid(e));
+                                        }
                                     }
                                 }
-                            }
+                            },
                         }
                     }
                     Work::Start(start, stop, mut slot) => {
@@ -532,17 +520,26 @@ fn pipeline_fresh(
 
     scratch.slots = slots;
     scratch.windows = windows;
-    if let Some(e) = fatal {
-        if e == OOM_ERR {
-            *oom_hit = true;
-        }
-        return Err(e);
+    if let Some(fatal) = fatal {
+        return match fatal {
+            Fatal::Oom => {
+                *oom_hit = true;
+                Err(OOM_ERR)
+            }
+            Fatal::Invalid(e) => Err(e),
+        };
     }
 
     *o += direct_len;
     if !spills.is_empty() {
         out.truncate(*o);
-        let spill_total: usize = spills.values().map(Vec::len).sum();
+        let Some(spill_total) = spills
+            .values()
+            .try_fold(0usize, |acc, v| acc.checked_add(v.len()))
+        else {
+            *oom_hit = true;
+            return Err(OOM_ERR);
+        };
         if out.try_reserve(spill_total).is_err() {
             *oom_hit = true;
             return Err(OOM_ERR);
@@ -665,7 +662,9 @@ mod tests {
 
     #[test]
     fn try_alloc_zeroed_bogus_isize_does_not_abort() {
-        assert!(try_alloc_zeroed(usize::MAX / 2, 64).is_none());
+        assert_eq!(try_alloc_zeroed(0), Some(Vec::new()));
+        assert!(try_alloc_zeroed(usize::MAX / 2).is_none());
+        assert!(try_alloc_zeroed(usize::MAX).is_none());
         // Craft a valid small gzip member with forged u32::MAX ISIZE in trailer:
         // must fail cleanly with size mismatch instead of aborting on OOM.
         let mut gz = member(b"hello world", 6);
@@ -687,6 +686,34 @@ mod tests {
                 matches!(res, Err(crate::Error::Invalid(_))),
                 "t={threads}: expected Invalid, got {res:?}"
             );
+        }
+    }
+
+    #[test]
+    fn parallel_fresh_multi_stretch_continuation_preserves_history() {
+        // Member 0 is short (~40 KiB compressed), priming Horizon's `last_member` so Member 1
+        // (~300 KiB compressed, > 128 KiB UNSPLIT) decodes across multiple stretches whose
+        // continuation stretches exercise `decode_direct_stretch` with `carry.hist > 0`.
+        let m0 = text(120_000);
+        let m1 = text(900_000);
+        let gz = [member(&m0, 6), member(&m1, 6)].concat();
+        let expected = [&m0[..], &m1[..]].concat();
+        let padded = super::super::pad(&gz);
+        let mut scratch = Scratch::default();
+        for threads in [1, 2, 4] {
+            for chunk in [32_768, 1 << 20] {
+                let got = decode_fresh(
+                    &padded,
+                    gz.len(),
+                    threads,
+                    chunk,
+                    threads + 2,
+                    &mut scratch,
+                    false,
+                )
+                .expect("multi-stretch fresh decode");
+                assert_eq!(got, expected, "t={threads} chunk={chunk}");
+            }
         }
     }
 
