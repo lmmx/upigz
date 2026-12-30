@@ -10,3 +10,4 @@ a27a3a6b2183383db2a11d2a57f45345d244a71aca713d01c42b3f404d5760d4  rust-toolchain
 f088f36e2e823cbf45c3a793102e5f7169d52200745c8e54c0886f1cc155f861  .cargo/config.toml
 308c4f403642f029f5bcbefd9700a8c9c44fd42bcab95dfa304b16e91bdb867f  docs/scripts/release_scaling.py
 f28fcc3f52f35b387140a25e91fa71e3b306125b5f855a7762c369a948ecad7d  docs/journal/2026-12-30-i9-release-0.1.1/registration.md
+e6a60d4b1e97b9d589f5c9125b18171ae8a9af6e6ac30a65ea47ae016232c6eb  docs/journal/2026-12-30-i9-release-0.1.1/review.md
