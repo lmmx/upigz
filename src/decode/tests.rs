@@ -396,3 +396,272 @@ fn carry_pass_recycles_poisoned_windows_soundly() {
     assert_eq!(all, raw);
     assert_eq!(carry.crc.finalize(), crc32fast::hash(&raw));
 }
+
+#[derive(Default)]
+struct TestBitWriter {
+    out: Vec<u8>,
+    buf: u64,
+    bits: u32,
+}
+
+impl TestBitWriter {
+    fn put(&mut self, val: u64, n: u32) {
+        self.buf |= (val & ((1u64 << n) - 1)) << self.bits;
+        self.bits += n;
+        while self.bits >= 8 {
+            self.out.push(self.buf as u8);
+            self.buf >>= 8;
+            self.bits -= 8;
+        }
+    }
+
+    fn align(&mut self) {
+        if self.bits > 0 {
+            self.out.push(self.buf as u8);
+            self.buf = 0;
+            self.bits = 0;
+        }
+    }
+
+    fn stored(&mut self, data: &[u8], bfinal: bool) {
+        self.put(u64::from(bfinal), 3);
+        self.align();
+        let n = data.len() as u16;
+        self.out.extend_from_slice(&n.to_le_bytes());
+        self.out.extend_from_slice(&(!n).to_le_bytes());
+        self.out.extend_from_slice(data);
+    }
+
+    fn finish(mut self) -> Vec<u8> {
+        self.align();
+        self.out
+    }
+}
+
+/// Coalesced `decode_direct_to` must bound sink writes across sync flushes (empty stored blocks),
+/// non-empty stored blocks (small and 65,535 B), and concatenated small members without growing
+/// `DirectScratch::buf` past `WINDOW + DIRECT_STRIPE + LIN_OUT_MARGIN`.
+#[test]
+fn direct_coalesces_sync_flushes_stored_blocks_and_concatenated_members() {
+    struct CountingSink {
+        out: Vec<u8>,
+        writes: Vec<usize>,
+    }
+    impl std::io::Write for CountingSink {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            self.writes.push(buf.len());
+            self.out.extend_from_slice(buf);
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    let mut direct = None;
+    let stripe = 128 << 10;
+
+    // 1. 4,000 fixed-Huffman blocks each followed by an empty stored block (Z_SYNC_FLUSH pattern)
+    let mut bw = TestBitWriter::default();
+    let mut sync_raw = Vec::new();
+    for i in 0..4_000usize {
+        // BFINAL=0, BTYPE=1 (fixed Huffman) emitting ~40 ASCII literals then EOB
+        bw.put(1 << 1, 3);
+        let line = format!("line={i:06} status=ok payload=abcd1234\n");
+        for &ch in line.as_bytes() {
+            // Fixed Huffman: 0..=143 -> 8-bit codes 00110000..10111111, MSB-first
+            let code = (ch as u64 + 0x30).reverse_bits() >> 56;
+            bw.put(code, 8);
+        }
+        bw.put(0, 7); // EOB (256)
+        bw.stored(b"", false); // Z_SYNC_FLUSH empty stored block
+        sync_raw.extend_from_slice(line.as_bytes());
+    }
+    bw.stored(b"", true);
+    let sync_gz = wrap(&bw.finish(), &sync_raw);
+
+    let mut sink = CountingSink {
+        out: Vec::new(),
+        writes: Vec::new(),
+    };
+    let n = decode_direct_to(&pad(&sync_gz), sync_gz.len(), &mut sink, &mut direct).unwrap();
+    assert_eq!(n as usize, sync_raw.len());
+    assert_eq!(sink.out, sync_raw);
+    assert!(
+        sink.writes.len() <= sync_raw.len() / stripe + 2,
+        "sync-flushed writes not coalesced: {}",
+        sink.writes.len()
+    );
+    assert!(
+        sink.writes[..sink.writes.len() - 1]
+            .iter()
+            .all(|&w| w >= stripe),
+        "non-final write smaller than stripe: {:?}",
+        sink.writes
+    );
+
+    // 2. 2,000 small non-empty stored blocks (128 B each) + 6 max-size stored blocks (65,535 B each)
+    let mut bw2 = TestBitWriter::default();
+    let mut stored_raw = Vec::new();
+    let mut rng = Rng(81);
+    for _ in 0..2_000 {
+        let blk = rng.bytes(128);
+        bw2.stored(&blk, false);
+        stored_raw.extend_from_slice(&blk);
+    }
+    for i in 0..6 {
+        let blk = rng.bytes(65_535);
+        bw2.stored(&blk, i == 5);
+        stored_raw.extend_from_slice(&blk);
+    }
+    let stored_gz = wrap(&bw2.finish(), &stored_raw);
+    let mut sink2 = CountingSink {
+        out: Vec::new(),
+        writes: Vec::new(),
+    };
+    decode_direct_to(&pad(&stored_gz), stored_gz.len(), &mut sink2, &mut direct).unwrap();
+    assert_eq!(sink2.out, stored_raw);
+    assert!(
+        sink2.writes.len() <= stored_raw.len() / stripe + 2,
+        "stored-block writes not coalesced: {}",
+        sink2.writes.len()
+    );
+    assert!(
+        sink2.writes[..sink2.writes.len() - 1]
+            .iter()
+            .all(|&w| w >= stripe),
+        "non-final stored write smaller than stripe: {:?}",
+        sink2.writes
+    );
+
+    // 3. 1,000 concatenated tiny gzip members (256 B each)
+    let mut concat_gz = Vec::new();
+    let mut concat_raw = Vec::new();
+    for i in 0..1_000usize {
+        let p = format!("member={i:04} {}", "x".repeat(244));
+        let bytes = p.as_bytes();
+        concat_raw.extend_from_slice(bytes);
+        concat_gz.extend_from_slice(&member(bytes, 6));
+    }
+    let mut sink3 = CountingSink {
+        out: Vec::new(),
+        writes: Vec::new(),
+    };
+    decode_direct_to(&pad(&concat_gz), concat_gz.len(), &mut sink3, &mut direct).unwrap();
+    assert_eq!(sink3.out, concat_raw);
+    assert!(
+        sink3.writes.len() <= concat_raw.len() / stripe + 2,
+        "concatenated member writes not coalesced: {}",
+        sink3.writes.len()
+    );
+    assert!(
+        sink3.writes[..sink3.writes.len() - 1]
+            .iter()
+            .all(|&w| w >= stripe),
+        "non-final concat write smaller than stripe: {:?}",
+        sink3.writes
+    );
+}
+
+/// Cross-member coalescing FAULT-1 boundary: Member 0 ends 50 bytes shy of `safe_limit` (no flush),
+/// Member 1 emits 60 literals crossing `safe_limit` (triggering mid-member rewind with
+/// `member_out = 60 < WINDOW`). After rewind, `dist = 60` must read Member 1's first byte, while
+/// `dist = 61` must be rejected rather than reading Member 0's bytes.
+#[test]
+fn direct_coalesced_cross_member_rewind_enforces_member_local_history() {
+    let m0_raw = vec![b'M'; (128 << 10) - 50];
+    let m0_gz = member(&m0_raw, 6);
+
+    // Helper: build a member emitting 60 distinct literals followed by a fixed-Huffman match of
+    // length 3 at `dist` (where `dist` uses fixed 5-bit distance code + extra bits).
+    let build_m1 = |dist: usize| -> (Vec<u8>, Vec<u8>) {
+        let mut bw = TestBitWriter::default();
+        bw.put(1 | (1 << 1), 3); // BFINAL=1, BTYPE=1 (fixed Huffman)
+        let mut raw = Vec::new();
+        for k in 0..60u8 {
+            let ch = b'a' + (k % 26);
+            let code = (ch as u64 + 0x30).reverse_bits() >> 56;
+            bw.put(code, 8);
+            raw.push(ch);
+        }
+        // Length 3 is fixed symbol 257 -> 7-bit code 0000001 (MSB-first -> reversed = 1<<6 = 0x40)
+        bw.put(1u64.reverse_bits() >> 57, 7);
+        // Distance symbol 11 = base 49, 4 extra bits -> dist 49..=64
+        assert!((49..=64).contains(&dist));
+        let dsym = 11u64;
+        bw.put(dsym.reverse_bits() >> 59, 5);
+        bw.put((dist - 49) as u64, 4);
+        bw.put(0, 7); // EOB
+        if dist <= raw.len() {
+            for _ in 0..3 {
+                let b = raw[raw.len() - dist];
+                raw.push(b);
+            }
+        } else {
+            // Fabricate expected bytes as if it had leaked 'M' so CRC/ISIZE would even match!
+            raw.extend_from_slice(&[b'M', raw[0], raw[1]]);
+        }
+        (wrap(&bw.finish(), &raw), raw)
+    };
+
+    let mut direct = None;
+    // Valid dist = 60 across the mid-member rewind must succeed
+    let (m1_ok_gz, m1_ok_raw) = build_m1(60);
+    let ok_combined = [&m0_gz[..], &m1_ok_gz[..]].concat();
+    let ok_expected = [&m0_raw[..], &m1_ok_raw[..]].concat();
+    let mut out = Vec::new();
+    decode_direct_to(&pad(&ok_combined), ok_combined.len(), &mut out, &mut direct).unwrap();
+    assert_eq!(out, ok_expected);
+
+    // Hostile dist = 61 (reaching 1 byte into Member 0) must be rejected!
+    let (m1_bad_gz, _) = build_m1(61);
+    let bad_combined = [&m0_gz[..], &m1_bad_gz[..]].concat();
+    let mut bad_out = Vec::new();
+    let err = decode_direct_to(
+        &pad(&bad_combined),
+        bad_combined.len(),
+        &mut bad_out,
+        &mut direct,
+    )
+    .unwrap_err();
+    assert_eq!(err, "distance too far back");
+}
+
+/// Trailer verification must run before flushing the final tail so small damaged files and small
+/// valid+damaged concatenated inputs do not leak corrupt tail bytes to `sink`.
+#[test]
+fn direct_verifies_trailer_before_flushing_small_damaged_output() {
+    let raw = vec![b'Z'; 1024];
+    let mut bad = member(&raw, 6);
+    let n = bad.len();
+    bad[n - 6] ^= 0xff; // corrupt CRC
+
+    let mut direct = None;
+    let mut leaked = Vec::new();
+    assert!(decode_direct_to(&pad(&bad), bad.len(), &mut leaked, &mut direct).is_err());
+    assert!(
+        leaked.is_empty(),
+        "small damaged member leaked {} bytes",
+        leaked.len()
+    );
+
+    // Concatenated: 256 B valid member + 256 B bad-CRC member (< 128 KiB total) -> 0 bytes leaked
+    let m0 = member(&vec![b'A'; 256], 6);
+    let mut m1 = member(&vec![b'B'; 256], 6);
+    let m1n = m1.len();
+    m1[m1n - 5] ^= 0xff;
+    let combined = [&m0[..], &m1[..]].concat();
+    let mut leaked2 = Vec::new();
+    assert!(decode_direct_to(&pad(&combined), combined.len(), &mut leaked2, &mut direct).is_err());
+    assert!(
+        leaked2.is_empty(),
+        "small concat with bad tail member leaked {} bytes",
+        leaked2.len()
+    );
+
+    // Reusing `DirectScratch` after error produces exact output with zero stale bytes
+    let good = member(b"clean recovery after error", 6);
+    let mut out = Vec::new();
+    decode_direct_to(&pad(&good), good.len(), &mut out, &mut direct).unwrap();
+    assert_eq!(out, b"clean recovery after error");
+}
