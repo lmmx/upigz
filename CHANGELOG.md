@@ -14,7 +14,7 @@ All of this applies to `Decoder::decode_to` and the command on one thread, when 
 ### Speed
 
 - **Output is written in pieces of about 128 KiB,** however often the compressor was flushed and however small the
-  file's blocks or members are. 0.1.1 wrote at least once for each. The `BufWriter` that 0.1.1's notes suggested is no longer
+  file's stored blocks or members are. 0.1.1 wrote at least once for each flush, stored block and member. The `BufWriter` that 0.1.1's notes suggested is no longer
   needed.
 - **A file flushed after every line** decodes 1.40 times as fast as in 0.1.1 to a stream that discards it, and 1.55 times
   by the command into a pipe. That is 500,000 lines of 42 bytes on an i9-10900K, built for `x86-64-v3`: 161 writes
@@ -30,7 +30,9 @@ Memory is unchanged.
 
 - **The last 128 KiB or so before an error is no longer written.** A damaged file that decodes to less than that gives no
   output at all, and that includes sound members before the damaged one, or a sound file with other data after it. The error
-  is the same. To get everything that 0.1.1 gave, use more than one thread or set a chunk size (`--chunk-kib 1024`).
+  is the same. If the fault is a bad checksum, or other data after a sound file, more than one thread or a chunk size
+  (`--chunk-kib 1024`) still writes the whole output. For a file that is cut short or damaged in the middle, those can write
+  less than one thread does: only 0.1.1 on one thread gives exactly what it gave.
 
 ## [0.1.1] - 2026-12-30
 
