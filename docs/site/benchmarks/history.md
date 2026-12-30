@@ -23,6 +23,7 @@ The release records below list published versions and the status of their measur
 </div>
 
 The [0.1.0 run and replay](https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md)
+and the [0.1.1 run](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md)
 document the three control checks and the one-thread reference for each matched measurement.
 The [earlier attempt](../journal/experiments.md#physical-i9-qualification-status) failed a
 control check and contributes no points.
@@ -36,6 +37,17 @@ The [series record](../assets/release-scaling.json) includes the source and inpu
 Compatible releases share the same workload, machine, build policy, libdeflate version and
 timing boundaries. Each uses its own paired one-thread reference. Switching the output
 method selects a separate comparison. A missing measurement stays blank.
+
+## From 0.1.0 to 0.1.1
+
+0.1.1 gives one thread its own decoder and speeds up streaming. On one thread its command decodes
+at 1.47 GB/s, up from 0.97, and passes libdeflate's.
+
+The two curves come from separate runs. The two crates were also
+[timed side by side](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.1/result.md),
+which is the fairer comparison. There, fresh output on 20 threads took 0.6% longer in 0.1.1
+(95% interval 0.07–1.15%). That failed the registered rule, and 0.1.1 was
+[released by exception](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-v0.1.1-release.md).
 
 ## Research behind 0.1.0
 
