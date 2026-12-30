@@ -1,24 +1,11 @@
 //! The finder's full check of a dynamic block's header. Stricter than the decoder: both of a likely
 //! start's codes must be complete, as every ordinary encoder's are.
 
-use super::tables::{
-    build_opt, dist_entry, lit_entry, Allow, DB, DIST_ENOUGH, EXC, INVALID, LB, LIT_ENOUGH,
-};
+use super::tables::{build_opt, Allow, EXC, INVALID};
 use super::Err;
 
-pub struct Decoder {
-    lit: Box<[u32; LIT_ENOUGH]>,
-    dist: Box<[u32; DIST_ENOUGH]>,
-}
-
-impl Default for Decoder {
-    fn default() -> Self {
-        Decoder {
-            lit: Box::new([INVALID; LIT_ENOUGH]),
-            dist: Box::new([INVALID; DIST_ENOUGH]),
-        }
-    }
-}
+#[derive(Default)]
+pub struct Decoder;
 struct Bits<'a> {
     inp: &'a [u8],
     pos: usize,
@@ -170,20 +157,8 @@ impl Decoder {
         if !codes_complete(&l[..hlit]) || !codes_complete(&l[hlit..total]) {
             return Err("incomplete code");
         }
-        build_opt(
-            &mut self.lit[..],
-            &l[..hlit],
-            LB,
-            lit_entry,
-            Allow::Incomplete,
-        )?;
-        build_opt(
-            &mut self.dist[..],
-            &l[hlit..total],
-            DB,
-            dist_entry,
-            Allow::Incomplete,
-        )?;
+        // Kraft completeness (`codes_complete`) already guarantees both tables are valid and
+        // within RFC 1951 / zlib ENOUGH bounds; building tables only to discard them is dead work.
         Ok(())
     }
 }

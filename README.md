@@ -74,9 +74,11 @@ separately against single-threaded libdeflate.
   before the long one.
 - **Build for your CPU,** as above. The default x86-64 build gives the same output, more slowly, and
   there is no choice of kernel at run time.
-- **They are for streaming.** In-memory output uses the same decoder, and hasn't been timed on that
-  machine.
-- **On one thread, use something else.** The parallel method has a cost that one thread can't win back.
+- **They are for streaming.** Returning a vector is slower on many threads, because one thread fills it: 3.00
+  GB/s on 10 threads and 2.75 on 20 for the first file, in
+  [0.1.1's own run](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.1/result.md).
+- **One thread has its own route** from 0.1.1, which decodes straight to the output. On the first file it streams
+  at 1.54 GB/s, against 1.03 for 0.1.0, and returns a vector at 1.18, against 1.04.
 
 ## Limits
 

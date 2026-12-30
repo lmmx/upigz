@@ -1,0 +1,456 @@
+diff --git a/.just/qual.just b/.just/qual.just
+index b37db1b..32b49f5 100644
+--- a/.just/qual.just
++++ b/.just/qual.just
+@@ -30,3 +30,37 @@ bench-i9-qual-0-1-1 DRY="":
+       *) exit 2 ;;
+     esac
+     timeout 2100 python3 -I bench/qual_0_1_1/run.py "$work" "${flags[@]}"
++
++# Prospective physical i9 qualification (v2 sharpening round, PROTOCOL.md §11) of the 0.1.1
++# candidate (C1+C2+C3 + targeted condvar wakeup) against exact released upigz 0.1.0
++# (docs/journal/2026-12-30-i9-qual-0.1.1-v2/registration.md).
++# `just bench-i9-qual-0-1-1-v2 1` builds both binaries and runs all 48 byte-exact checks without timing.
++bench-i9-qual-0-1-1-v2 DRY="":
++    #!/usr/bin/env bash
++    set -euo pipefail
++    export LC_ALL=C
++    base=target/i9-qual-0-1-1-v2
++    work=$base/$(date -u +%Y%m%dT%H%M%SZ)
++    mkdir -p "$base"
++    mkdir "$work"
++    exec > >(tee -a "$work/console.log") 2>&1
++    finish() {
++      rc=$?
++      outcome=REFUSED
++      if [[ -e "$work/samples.jsonl" ]]; then outcome=INVALID; fi
++      if [[ -e "$work/report.json" ]]; then
++        outcome=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["verdict"])' "$work/report.json" 2>/dev/null) || outcome=INVALID
++      fi
++      if [[ -e "$work/DRY-RUN.txt" ]]; then outcome="DRY: exit $rc (not evidence)"; fi
++      echo "$outcome" >"$work/outcome.txt"
++      echo "$outcome"
++      bash bench/bundle.sh "$work"
++      exit "$rc"
++    }
++    trap finish EXIT
++    case "{{DRY}}" in
++      "") flags=() ;;
++      1) flags=(--dry); echo "Not evidence" >"$work/DRY-RUN.txt" ;;
++      *) exit 2 ;;
++    esac
++    timeout 2100 python3 -I bench/qual_0_1_1/run.py "$work" "${flags[@]}"
+diff --git a/bench/i9-qual-0.1.1-v2.frozen b/bench/i9-qual-0.1.1-v2.frozen
+new file mode 100644
+index 0000000..87b088b
+--- /dev/null
++++ b/bench/i9-qual-0.1.1-v2.frozen
+@@ -0,0 +1,15 @@
++940e803dc8b418591537939d8b29ae74022a24d4cda0bd9640ac7ed7cdb40c96  .just/qual.just
++ff177f5a408bc94bec0b273a0a16408a3ac613563677ca015cfe575e75071c8d  Justfile
++89bacad470e1ab205fb5b818562ec3dcc46a5729a8eee061897c24ad1657c0d7  bench/qual_0_1_1/build.sh
++b910a43185bb364af4851bc0e833f74b2817647ac469e25b47afe3e42486ec63  bench/qual_0_1_1/driver.rs
++177122595180181bff60ffe33ec74f9c72b2d4f933bd92942c9cc612dd0deefb  bench/qual_0_1_1/launch.c
++3cab7764f6afa1ab4d042951928aafd7c8479a3b8218631be1598e4c0e4d8442  bench/qual_0_1_1/pin.json
++c93c33b5ad1ac688779a73684c5a655bf5554347cbf15ad70674d32425ee9ebc  bench/qual_0_1_1/protocol.py
++ab970714ad87826b86077125a51b948bfec967459ed10d6e01eaf75af8cd6de2  bench/qual_0_1_1/run.py
++70403b5e9298d81cd7e28697237a14f3e3fc06aae4d2a89e8a4fc65ed49d20ea  bench/qual_0_1_1/silesia.sh
++8325091ad51e2a44f4ab39cd51fa72cd2371916fcc7784cccabaf0be22f35710  bench/qual_0_1_1/test_qual_0_1_1.py
++ace47a6f419a302656e79c7e24b29cffa18b057f4cb46d56266fb6736bc72936  bench/bundle.sh
++d048c568c50933a448fa2ea2d1bfeb58197dc95ec7e81d67dc6e202f5a61d072  docs/journal/2026-12-30-c1-c2-c3-independent-audit.md
++68165776b02b61ab2e7304ddcb7661ab2eaadd65a481e7c8b0f73a67de8dd83b  docs/journal/2026-12-30-i9-qual-0.1.1/result.md
++9e875fb287284528c0379a169c714fd0dcd4edabb66bc5c0aa1e7d1b5aefde3e  docs/journal/2026-12-30-i9-qual-0.1.1-v2/registration.md
++59f2e02de62b8c2506fff5256c05981d4f7852077b90c77cb8200660f808fd62  docs/journal/2026-12-30-i9-qual-0.1.1-v2/review.md
+diff --git a/bench/qual_0_1_1/pin.json b/bench/qual_0_1_1/pin.json
+index 7ae4648..60af026 100644
+--- a/bench/qual_0_1_1/pin.json
++++ b/bench/qual_0_1_1/pin.json
+@@ -1,7 +1,7 @@
+ {
+-  "candidate_commit": "80776bee422799fc0653fb907a51f83344bff56c",
++  "candidate_commit": "e8d96ab4d57cd372c26aa8ead2d778843d00837d",
+   "candidate_source": {
+-    "src": "e190cd3427fcffeb0c4aadf72b1a85ca9795c559",
++    "src": "d0cf30bda67855fa0d2e28aa1fb26739bd8f39a7",
+     "Cargo.toml": "4893605e41c7b32fbb66a6a05fa33577fbd8c383",
+     "Cargo.lock": "350ab3a29bd8d9ee180e06b69114adc698cabde9"
+   }
+diff --git a/bench/qual_0_1_1/protocol.py b/bench/qual_0_1_1/protocol.py
+index 3250b8a..a132f36 100644
+--- a/bench/qual_0_1_1/protocol.py
++++ b/bench/qual_0_1_1/protocol.py
+@@ -10,7 +10,7 @@ import statistics
+ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent
+-RECIPE = "bench-i9-qual-0-1-1"
++RECIPE = "bench-i9-qual-0-1-1-v2"
+ THREADS = (1, 4, 10, 20)
+ CONTRACTS = ("stream", "fresh", "cli")
+ 
+@@ -107,7 +107,7 @@ def step_plan(file_name, contract, pairs):
+         return sorted(
+             arms,
+             key=lambda a: hashlib.sha256(
+-                f"qual-0.1.1/{file_name}/{contract}/{block}/{a[0]}/{a[1]}".encode()
++                f"qual-0.1.1-v2/{file_name}/{contract}/{block}/{a[0]}/{a[1]}".encode()
+             ).digest(),
+         )
+ 
+diff --git a/bench/qual_0_1_1/run.py b/bench/qual_0_1_1/run.py
+index 21266c8..b50a2c6 100644
+--- a/bench/qual_0_1_1/run.py
++++ b/bench/qual_0_1_1/run.py
+@@ -132,7 +132,7 @@ def gate(head, pin):
+         "dirty checkout",
+     )
+     subprocess.run(
+-        ["sha256sum", "-c", "--quiet", "bench/i9-qual-0.1.1.frozen"], check=True, cwd=ROOT
++        ["sha256sum", "-c", "--quiet", "bench/i9-qual-0.1.1-v2.frozen"], check=True, cwd=ROOT
+     )
+     for path, want in pin["candidate_source"].items():
+         got = output("git", "rev-parse", f"{head}:{path}", cwd=ROOT)
+diff --git a/src/decode/stream.rs b/src/decode/stream.rs
+index 562d32e..13d4b28 100644
+--- a/src/decode/stream.rs
++++ b/src/decode/stream.rs
+@@ -98,6 +98,10 @@ struct State<'a> {
+     fatal: Option<Err>,
+     kept: usize,
+     recoveries: usize,
++    /// Workers currently waiting on `work_cv`
++    sleeping: usize,
++    /// Writer thread currently waiting on `write_cv`
++    writer_waiting: bool,
+ }
+ 
+ enum Work {
+@@ -185,12 +189,28 @@ impl State<'_> {
+             && self.slots.len() == cap
+             && self.outs.len() == cap
+     }
++
++    /// Number of currently runnable replay and pass-1 jobs available to sleeping workers.
++    fn runnable_workers(&self, n: usize, cap: usize) -> usize {
++        let replays = self.replays.front().map_or(0, |r| {
++            let limit = self.written.saturating_add(cap as u64);
++            (limit.saturating_sub(r.seq) as usize)
++                .min(self.replays.len())
++                .min(self.outs.len())
++        });
++        let starts = if !self.dispatched && self.next < n {
++            (n - self.next).min(self.slots.len())
++        } else {
++            0
++        };
++        replays + starts
++    }
+ }
+ 
+ /// Ends the decode if its thread unwinds, so that no other thread waits for it for ever. A thread that
+ /// ends well disarms its own. (`thread::panicking` wouldn't do: it is also true of a decode called while
+ /// its thread unwinds.)
+-struct Alarm<'a, 'b>(&'a Mutex<State<'b>>, &'a Condvar);
++struct Alarm<'a, 'b>(&'a Mutex<State<'b>>, &'a Condvar, &'a Condvar);
+ 
+ impl Alarm<'_, '_> {
+     fn disarm(self) {
+@@ -202,6 +222,7 @@ impl Drop for Alarm<'_, '_> {
+     fn drop(&mut self) {
+         self.0.lock().unwrap_or_else(|e| e.into_inner()).fatal = Some("a thread panicked");
+         self.1.notify_all();
++        self.2.notify_one();
+     }
+ }
+ 
+@@ -303,8 +324,11 @@ fn pipeline(
+         fatal: None,
+         kept: 0,
+         recoveries: 0,
++        sleeping: 0,
++        writer_waiting: false,
+     });
+-    let cv = Condvar::new();
++    let work_cv = Condvar::new();
++    let write_cv = Condvar::new();
+     // What a worker does next. Replay comes before pass 1, so that the tokens' memory is reused soon
+     let take = || {
+         let mut st = shared.lock().unwrap();
+@@ -315,11 +339,20 @@ fn pipeline(
+                 None
+             };
+             if st.fatal.is_some() {
+-                cv.notify_all();
++                let wake_writer = st.writer_waiting;
++                drop(st);
++                work_cv.notify_all();
++                if wake_writer {
++                    write_cv.notify_one();
++                }
+                 return Work::Done;
+             }
+             if let Some((slot, stop)) = further {
+-                cv.notify_all();
++                let wake = st.runnable_workers(n, cap).min(st.sleeping);
++                drop(st);
++                for _ in 0..wake {
++                    work_cv.notify_one();
++                }
+                 return Work::GoOn(slot, stop);
+             }
+             if st
+@@ -328,7 +361,13 @@ fn pipeline(
+                 .is_some_and(|r| r.seq < st.written + cap as u64)
+             {
+                 if let Some(out) = st.outs.pop() {
+-                    return Work::Replay(st.replays.pop_front().unwrap(), out);
++                    let replay = st.replays.pop_front().unwrap();
++                    let wake = st.runnable_workers(n, cap).min(st.sleeping);
++                    drop(st);
++                    for _ in 0..wake {
++                        work_cv.notify_one();
++                    }
++                    return Work::Replay(replay, out);
+                 }
+             }
+             if !st.dispatched && st.next < n {
+@@ -340,17 +379,30 @@ fn pipeline(
+                         start: s[k],
+                         done: None,
+                     });
++                    let wake = st.runnable_workers(n, cap).min(st.sleeping);
++                    drop(st);
++                    for _ in 0..wake {
++                        work_cv.notify_one();
++                    }
+                     return Work::Start(s[k], s[k + 1], slot);
+                 }
+             }
+             if st.finished(cap) {
++                let wake_writer = st.writer_waiting;
++                drop(st);
++                work_cv.notify_all();
++                if wake_writer {
++                    write_cv.notify_one();
++                }
+                 return Work::Done;
+             }
+-            st = cv.wait(st).unwrap();
++            st.sleeping += 1;
++            st = work_cv.wait(st).unwrap();
++            st.sleeping -= 1;
+         }
+     };
+     let worker = || {
+-        let alarm = Alarm(&shared, &cv);
++        let alarm = Alarm(&shared, &work_cv, &write_cv);
+         loop {
+             match take() {
+                 Work::Done => {
+@@ -384,11 +436,20 @@ fn pipeline(
+                     let mut st = shared.lock().unwrap();
+                     st.slots.push(r.slot);
+                     st.windows.push(r.window);
+-                    match crc {
++                    let wake_writer = match crc {
+                         Ok(crc) => {
+-                            st.ready.insert(r.seq, Ready { out, len, crc });
++                            let seq = r.seq;
++                            st.ready.insert(seq, Ready { out, len, crc });
++                            st.writer_waiting && seq == st.written
+                         }
+-                        Err(e) => st.fatal = Some(e),
++                        Err(e) => {
++                            st.fatal = Some(e);
++                            st.writer_waiting
++                        }
++                    };
++                    drop(st);
++                    if wake_writer {
++                        write_cv.notify_one();
+                     }
+                 }
+                 Work::Start(start, stop, mut slot) => {
+@@ -412,11 +473,10 @@ fn pipeline(
+                     }
+                 }
+             }
+-            cv.notify_all();
+         }
+     };
+     std::thread::scope(|sc| {
+-        let alarm = Alarm(&shared, &cv);
++        let alarm = Alarm(&shared, &work_cv, &write_cv);
+         // The system may refuse a thread. The ones that started are enough, if there is one.
+         let started = (0..threads.min(cap))
+             .take_while(|_| std::thread::Builder::new().spawn_scoped(sc, worker).is_ok())
+@@ -430,13 +490,17 @@ fn pipeline(
+             let job = loop {
+                 if st.fatal.is_some() || st.finished(cap) {
+                     alarm.disarm();
++                    drop(st);
++                    work_cv.notify_all();
+                     return;
+                 }
+                 let seq = st.written;
+                 if let Some(job) = st.ready.remove(&seq) {
+                     break job;
+                 }
+-                st = cv.wait(st).unwrap();
++                st.writer_waiting = true;
++                st = write_cv.wait(st).unwrap();
++                st.writer_waiting = false;
+             };
+             drop(st);
+             let wrote = sink.write_all(&job.out[..job.len]);
+@@ -446,12 +510,27 @@ fn pipeline(
+             let mut st = shared.lock().unwrap();
+             if wrote.is_err() {
+                 st.fatal = Some("sink write failed");
++                drop(st);
++                work_cv.notify_all();
+             } else {
+                 st.carry.checksum(job.crc, job.len);
+                 st.written += 1;
+                 st.outs.push(job.out);
++                let done = st.finished(cap);
++                let wake = if done {
++                    0
++                } else {
++                    st.runnable_workers(n, cap).min(st.sleeping)
++                };
++                drop(st);
++                if done {
++                    work_cv.notify_all();
++                } else {
++                    for _ in 0..wake {
++                        work_cv.notify_one();
++                    }
++                }
+             }
+-            cv.notify_all();
+         }
+     });
+     let st = shared.into_inner().unwrap();
+@@ -534,4 +613,121 @@ mod tests {
+         }
+         drop(done);
+     }
++
++    #[test]
++    fn targeted_condvar_wakeups_under_backpressure_and_errors() {
++        let (done, waiting) = std::sync::mpsc::channel::<()>();
++        std::thread::spawn(move || {
++            if waiting.recv_timeout(Duration::from_secs(60)) == Err(RecvTimeoutError::Timeout) {
++                eprintln!("HANG: pipeline stalled under targeted condvar wakeups");
++                std::process::abort();
++            }
++        });
++        let mut x = 7u32;
++        let raw: Vec<u8> = (0..800_000)
++            .map(|_| {
++                x = x.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
++                b'a' + (x >> 28) as u8
++            })
++            .collect();
++        let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
++        gz.extend(miniz_oxide::deflate::compress_to_vec(&raw, 6));
++        gz.extend(crc32fast::hash(&raw).to_le_bytes());
++        gz.extend((raw.len() as u32).to_le_bytes());
++        let padded = super::super::pad(&gz);
++        let mut scratch = Scratch::default();
++
++        struct SlowWriter {
++            buf: Vec<u8>,
++            writes: usize,
++            fail_at: Option<usize>,
++        }
++        impl Write for SlowWriter {
++            fn write(&mut self, data: &[u8]) -> std::io::Result<usize> {
++                self.writes += 1;
++                if self.fail_at == Some(self.writes) {
++                    return Err(std::io::Error::other("injected sink failure"));
++                }
++                std::thread::yield_now();
++                self.buf.extend_from_slice(data);
++                Ok(data.len())
++            }
++            fn flush(&mut self) -> std::io::Result<()> {
++                Ok(())
++            }
++        }
++
++        // Backpressure across thread counts including 20T with small cap
++        for (threads, cap) in [(2, 4), (4, 6), (10, 4), (20, 6), (20, 22)] {
++            let mut sink = SlowWriter {
++                buf: Vec::new(),
++                writes: 0,
++                fail_at: None,
++            };
++            decode_stream(
++                &padded,
++                gz.len(),
++                threads,
++                16_384,
++                cap,
++                &mut sink,
++                &mut scratch,
++                false,
++            )
++            .expect("slow writer decode must succeed");
++            assert_eq!(sink.buf, raw, "threads={threads} cap={cap}");
++        }
++
++        // Writer failure mid-backpressure must wake all workers cleanly and leave Scratch reusable
++        let mut failing = SlowWriter {
++            buf: Vec::new(),
++            writes: 0,
++            fail_at: Some(3),
++        };
++        assert!(decode_stream(
++            &padded,
++            gz.len(),
++            20,
++            16_384,
++            6,
++            &mut failing,
++            &mut scratch,
++            false,
++        )
++        .is_err());
++
++        // Mid-stream corruption under 20T must wake writer and workers cleanly
++        let mut bad = gz.clone();
++        let mid = bad.len() / 2;
++        bad[mid] ^= 0xff;
++        let bad_padded = super::super::pad(&bad);
++        let mut sink = Vec::new();
++        assert!(decode_stream(
++            &bad_padded,
++            bad.len(),
++            20,
++            16_384,
++            6,
++            &mut sink,
++            &mut scratch,
++            false,
++        )
++        .is_err());
++
++        // Scratch remains healthy for subsequent valid decode
++        let mut recovered = Vec::new();
++        decode_stream(
++            &padded,
++            gz.len(),
++            20,
++            16_384,
++            22,
++            &mut recovered,
++            &mut scratch,
++            false,
++        )
++        .expect("recovered decode after errors");
++        assert_eq!(recovered, raw);
++        drop(done);
++    }
+ }

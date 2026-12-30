@@ -1,0 +1,19 @@
+[package]
+name = "upigz-resource-model"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+upigz = { path = "../.." }
+crc32fast = "1.4"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+
+[workspace]

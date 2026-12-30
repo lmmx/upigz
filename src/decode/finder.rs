@@ -244,7 +244,7 @@ impl<'a> Searches<'a> {
         let mut found: Vec<Option<u64>> = vec![None; n];
         found[0] = Some(start);
         if threads <= 1 {
-            let mut dec = Decoder::default();
+            let mut dec = Decoder;
             for (k, f) in found.iter_mut().enumerate() {
                 if one_member && self.another_member(k) {
                     return None;
@@ -260,7 +260,7 @@ impl<'a> Searches<'a> {
             let next = AtomicUsize::new(usize::from(!one_member));
             let several = AtomicBool::new(false);
             super::on_threads(threads.min(n - 1), || {
-                let mut dec = Decoder::default();
+                let mut dec = Decoder;
                 loop {
                     let k = next.fetch_add(1, Ordering::Relaxed);
                     if k >= n || several.load(Ordering::Relaxed) {
