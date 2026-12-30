@@ -27,3 +27,7 @@ bench-i9-compete-0-1-0 DRY="":
       *) exit 2 ;;
     esac
     timeout 7200 python3 -I bench/compete/i9.py "$work" "${flags[@]}"
+
+# Untimed: fetch that comparison's three input files into the cache, checked against their digests, before the run needs them.
+i9-compete-inputs:
+    python3 -I bench/compete/i9.py --inputs

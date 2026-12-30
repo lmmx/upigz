@@ -1,4 +1,5 @@
 """The registered replay on the i9-10900K: one attempt. `i9.py WORK --dry` stops after the exactness checks.
+`i9.py --inputs` only fetches the three files into the cache, and exits 1 if one can't be had exactly.
 
 The programs are the ones that ran on the research VM, built there by build.sh and packed in i9-bins.tar.xz,
 so nothing is compiled here. The machine, placement, temperature and ready-tag rules are bench/scaling's own.
@@ -26,6 +27,9 @@ from protocol import SERIES  # noqa: E402
 ROOT = HERE.parents[1]
 I9 = json.loads((HERE / "i9.json").read_text())
 RECIPE = "bench-i9-compete-0-1-0"
+MIRROR = (
+    "https://dumps.wikimedia.your.org/wikidatawiki/entities/20261116/wikidata-20261116-all.json.gz"
+)
 SILESIA = "https://sun.aei.polsl.pl/~sdeor/corpus/silesia.zip"
 
 
@@ -64,6 +68,32 @@ def first(name, *places):
     return None
 
 
+def large(dest, cache):
+    """wd-race, from the first place that has it: the race's own directory, parts on the bench-data
+    branch, or a rebuild from the dated dump. Wikimedia deletes old dumps, so a mirror is tried too."""
+    found = first("wd-race", ROOT / "target/i9-race/corpus/wd-race.json.gz")
+    if found:
+        shutil.copyfile(found, dest)
+        return
+    scaling.output("git", "fetch", "-q", "origin", "bench-data")
+    names = scaling.output("git", "ls-tree", "--name-only", "FETCH_HEAD").split()
+    parts = sorted(n for n in names if n.startswith("wd-race.json.gz."))
+    if parts:
+        with dest.open("wb") as f:
+            for n in parts:
+                subprocess.run(["git", "show", f"FETCH_HEAD:{n}"], stdout=f, check=True)
+        if first("wd-race", dest):
+            return
+    for url in (wikidata_corpus.URL, MIRROR):
+        wikidata_corpus.URL = url
+        try:
+            wikidata_corpus.build(str(cache / "wikidata"))
+            break
+        except (Exception, SystemExit) as e:
+            print(f"{url}: {e!r}", flush=True)
+    shutil.copyfile(cache / "wikidata/wd-race.json.gz", dest)
+
+
 def fetch(name, cache, bins):
     dest = cache / f"{name}.gz"
     if first(name, dest):
@@ -78,12 +108,7 @@ def fetch(name, cache, bins):
             with dest.open("wb") as f:
                 subprocess.run(["git", "show", "FETCH_HEAD:wd-256.json.gz"], stdout=f, check=True)
     elif name == "wd-race":
-        # The queued race before this one leaves its copy here. Else it is rebuilt from the dated dump.
-        found = first(name, ROOT / "target/i9-race/corpus/wd-race.json.gz")
-        if not found:
-            wikidata_corpus.build(str(cache / "wikidata"))
-            found = cache / "wikidata/wd-race.json.gz"
-        shutil.copyfile(found, dest)
+        large(dest, cache)
     else:
         with tempfile.TemporaryDirectory(dir=cache) as d:
             subprocess.run(
@@ -103,7 +128,7 @@ def corpora(cache, bins):
             if name == "wd-256":
                 raise
             missing[name] = repr(e)
-            print(f"LEFT OUT: {name}: {e!r}")
+            print(f"LEFT OUT: {name}: {e!r}", flush=True)
     return missing
 
 
@@ -114,7 +139,8 @@ def exact(work, plan, bins, cache):
             pin = FILES[step["file"]]
             for arm in planned(step):
                 status, dest, err = conform.run(bins, cache / f"{step['file']}.gz", arm, Path(d))
-                good = status == 0 and measure.digest(dest) == pin["decoded_sha256"]
+                # A timed command that says anything ends the attempt, so it is refused here first.
+                good = status == 0 and not err and measure.digest(dest) == pin["decoded_sha256"]
                 dest.unlink()
                 print(json.dumps([step["file"], *arm, good, err]), file=log, flush=True)
                 need(good, f"{arm} on {step['file']} is not exact: {status} {err}")
@@ -140,14 +166,29 @@ def steady(records):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("work", type=Path)
+    parser.add_argument("work", type=Path, nargs="?")
     parser.add_argument("--dry", action="store_true")
+    parser.add_argument("--inputs", action="store_true")
     args = parser.parse_args()
+    base = Path(os.environ.get("XDG_CACHE_HOME", ""))
+    cache = (base if base.is_absolute() else Path.home() / ".cache") / "upigz/compete"
+    cache.mkdir(parents=True, exist_ok=True)
+    if args.inputs:
+        with tempfile.TemporaryDirectory(prefix="bins-", dir=cache) as tmp:
+            programs(Path(tmp))
+            missing = corpora(cache, Path(tmp))
+        print("MISSING" if missing else "READY", *(missing or [cache]))
+        sys.exit(bool(missing))
     work = args.work.resolve()
     head = scaling.output("git", "rev-parse", "HEAD")
     machine = scaling.machine(work, args.dry)
     (work / "identity.json").write_text(
         json.dumps({"head": head, "plan": I9, "machine": machine, "dry": args.dry}, indent=1)
+    )
+    # What bench/submit.sh names in the public post.
+    (work / "commits.txt").write_text(f"head {head}\n")
+    (work / "inputs.txt").write_text(
+        "".join(f"{p['gzip_sha256']}  {n}.gz\n" for n, p in FILES.items())
     )
     subprocess.run(
         ["sha256sum", "-c", "--quiet", "bench/i9-compete-0.1.0.frozen"], check=True, cwd=ROOT
@@ -156,9 +197,6 @@ def main():
         scaling.check_machine(machine, SERIES)
         gate(head)
         steady([scaling.health()])
-    base = Path(os.environ.get("XDG_CACHE_HOME", ""))
-    cache = (base if base.is_absolute() else Path.home() / ".cache") / "upigz/compete"
-    cache.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="bins-", dir=cache) as tmp:
         bins = Path(tmp)
         programs(bins)
@@ -176,6 +214,7 @@ def main():
             def watch():
                 records.append(scaling.health())
                 print(json.dumps(records[-1]), file=stats, flush=True)
+                steady([records[0], records[-1]])
 
             watch()
             for step in plan:
