@@ -14,4 +14,3 @@
 #
 # recipe                       branch                    what it measures
 bench-i9-race                master                    upigz vs rapidgzip 0.16.2 (4/8/10/20 threads) and igzip, single-member Wikidata; docs/journal/2026-11-22-i9-race-registration.md
-bench-i9-release-0-1-0       master                    expect=30m  Published upigz 0.1.0 vs single-threaded libdeflate 1.25, wd-256, release scaling v1, one attempt (#51 at 37c2b575). See docs/journal/2026-12-30-i9-release-0.1.0-registration.md
