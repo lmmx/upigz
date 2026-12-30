@@ -3,7 +3,7 @@
 .bf-fig {
   --bf-ink: var(--md-default-fg-color);
   --bf-muted: var(--md-default-fg-color--light);
-  --bf-frame: #e1e0d9;
+  --bf-frame: var(--line);
   --bf-surface: #f4f3ef;
   --bf-track: #e9e8e3;
   --bf-green: #1f9a72;
@@ -25,7 +25,6 @@
   --bf-ultra-tint: #ece4fb;
 }
 [data-md-color-scheme="slate"] .bf-fig {
-  --bf-frame: #34342f;
   --bf-surface: #23231f;
   --bf-track: #34342f;
   --bf-green: #22a87c;
@@ -226,7 +225,6 @@
 /* A post's header: the kicker, the title, the summary and the date, beside the home page's
    illustration, on a panel with the accent bar the social cards have. */
 .md-typeset .post-hero {
-  --post-hero-bg: #f6f4ee;
   clear: both;
   display: flex;
   align-items: center;
@@ -235,11 +233,8 @@
   padding: 1.5rem 1.2rem 1.3rem 1.6rem;
   border-bottom: 5px solid var(--md-primary-fg-color);
   border-radius: 0.8rem;
-  background: var(--post-hero-bg);
+  background: var(--blush);
   overflow: hidden;
-}
-[data-md-color-scheme="slate"] .md-typeset .post-hero {
-  --post-hero-bg: #22221f;
 }
 .md-typeset .post-hero-text {
   flex: 1 1 auto;
@@ -422,6 +417,15 @@
   color: var(--md-default-fg-color);
   text-decoration: none;
   transition: border-color 0.15s, box-shadow 0.15s;
+}
+/* For a post without a social image, use the still version of the masthead. */
+.md-typeset .post-card:not(:has(img))::before {
+  content: "";
+  aspect-ratio: 5 / 3;
+  border-radius: .5rem;
+  background:
+    url("../images/upigz.svg#still") center / 48% auto no-repeat,
+    var(--blush) url("../images/streams.svg") center / contain no-repeat;
 }
 .md-typeset .post-card * {
   text-decoration: none;

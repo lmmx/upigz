@@ -2,9 +2,9 @@
    light by default and stepped for the dark scheme (slate). Interaction and two-level submenu
    structure adapted from lmmx/mibz2's History UX redesign (#4116). */
 .bh-root {
-  --bh-ink-2: #52514e;
-  --bh-grid: #e1e0d9;
-  --bh-surface: #f6f5f0;
+  --bh-ink-2: var(--md-default-fg-color--light);
+  --bh-grid: var(--line);
+  --bh-surface: var(--blush);
   --bh-s1: #2a78d6;
   --bh-s2: #eb6834;
   --bh-s3: #1baf7a;
@@ -28,9 +28,6 @@
   font-variant-numeric: tabular-nums;
 }
 [data-md-color-scheme="slate"] .bh-root {
-  --bh-ink-2: #c3c2b7;
-  --bh-grid: #2c2c2a;
-  --bh-surface: #23231f;
   --bh-s1: #3987e5;
   --bh-s2: #d95926;
   --bh-s3: #199e70;
@@ -223,9 +220,9 @@
   color: var(--md-default-fg-color);
 }
 .bh-hero .bh-seg button[aria-checked="true"] {
-  border-color: var(--md-default-fg-color);
-  background: color-mix(in srgb, var(--bh-grid) 45%, transparent);
-  color: var(--md-default-fg-color);
+  border-color: var(--md-primary-fg-color);
+  background: var(--blush);
+  color: var(--md-primary-fg-color);
   font-weight: 600;
 }
 .bh-hero button:focus-visible,
@@ -789,8 +786,9 @@
   cursor: pointer;
 }
 .bh-hero .bh-seg button[aria-checked="true"] {
-  border-color: var(--bh-ink-2);
-  color: var(--md-default-fg-color);
+  border-color: var(--md-primary-fg-color);
+  background: var(--blush);
+  color: var(--md-primary-fg-color);
   font-weight: 600;
 }
 .bh-hero button:focus-visible,
@@ -1118,8 +1116,9 @@
   font-size: 0.74rem;
 }
 .bh-hero .bh-release-picker button[aria-pressed="true"] {
-  border-color: var(--bh-ink-2);
-  color: var(--md-default-fg-color);
+  border-color: var(--md-primary-fg-color);
+  background: var(--blush);
+  color: var(--md-primary-fg-color);
   font-weight: 600;
 }
 .bh-hero .bh-release-picker select {
