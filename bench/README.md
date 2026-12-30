@@ -24,7 +24,7 @@ The journal keeps that receipt permanently. No v1 samples enter the v2 results.
 
 [0.1.1's registration](../docs/journal/2026-12-30-i9-release-0.1.1/registration.md) uses the same method for the next
 published crate, once, as `bench-i9-release-0-1-1-v2`. At its registered head, run
-`sha256sum -c bench/i9-release-0.1.1-v2.frozen`.
+`sha256sum -c bench/i9-release-0.1.1-v2.frozen`. Its [result](../docs/journal/2026-12-30-i9-release-0.1.1/result.md) is **VALID**.
 
 ## Extending the release charts
 

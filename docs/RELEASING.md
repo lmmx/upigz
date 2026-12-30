@@ -112,11 +112,12 @@ source distribution.
 
 Nothing else publishes or tags. To switch crate releasing off, remove the publisher in the crate's settings.
 
-## 5. Release scaling: the new release against the last, on the workstation
+## 5. Release scaling: the published crate on the workstation
 
-From the second release on: both releases at 1 to 20 threads on the registered corpora, paired, with
-peak RSS. mibz2's recipe (`just bench-release-scaling`) is the model. It isn't here yet, and the
-first release has nothing to be compared with.
+Once crates.io has the version, its crate is timed at 1 to 20 threads on wd-256, against one thread of libdeflate in the same
+rounds, and a valid receipt gives it its curves in History. [`bench/README.md`](../bench/README.md) ("Extending the release
+charts") has the steps: the pin, a registration under the v2 method, a review, the queue, then the receipt. It decides nothing about
+the release. The paired comparison with the last version is the one that qualified it.
 
 ## 6. After
 
