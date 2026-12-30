@@ -229,23 +229,35 @@ impl Decoder {
     /// If the input isn't valid gzip, or the system refuses the memory for the output. No partial output is
     /// returned.
     pub fn decode(&mut self, input: &Input) -> Result<Vec<u8>, Error> {
-        if self.thread_count() == 1 && self.chunk.is_none() {
+        let threads = self.thread_count();
+        if threads == 1 && self.chunk.is_none() {
             return decode::decode_direct_vec(
                 &input.padded,
                 input.len(),
                 self.scratch.direct_mut(),
             );
         }
-        let mut out = Output(Vec::new());
-        // The file ends with the last member's length, modulo 2^32. It is only a hint, so it isn't trusted
-        // past what DEFLATE can expand to, and a refusal is left to the writes.
-        if let Some(size) = input.as_bytes().last_chunk() {
-            let size = u32::from_le_bytes(*size) as usize;
-            let most = input.len().saturating_mul(1032);
-            let _ = out.0.try_reserve_exact(size.min(most));
+        let mut run = |chunk, one_member| {
+            decode::decode_fresh(
+                &input.padded,
+                input.len(),
+                threads,
+                chunk,
+                threads + 2,
+                &mut self.scratch,
+                one_member,
+            )
+        };
+        match self.chunk {
+            Some(chunk) => run(chunk.get(), false),
+            None if threads >= SMALL_CHUNKS_FROM && input.len() >= LONG => {
+                match run(256 * KIB, true) {
+                    Err(Error::Invalid(decode::SEVERAL_MEMBERS)) => run(MIB, false),
+                    result => result,
+                }
+            }
+            None => run(MIB, false),
         }
-        self.decode_to(input, &mut out)?;
-        Ok(out.0)
     }
 
     /// Decode every member of `input` to `writer`, in order, and return how many bytes that was.
@@ -319,21 +331,6 @@ const MAX_THREADS: usize = 1024;
 /// measured, so they keep 1 MiB.
 const SMALL_CHUNKS_FROM: usize = 10;
 const LONG: usize = 6 * MIB;
-
-/// A vector that gives an error, where `Vec`'s own `Write` would abort, if there is no memory for more
-struct Output(Vec<u8>);
-
-impl Write for Output {
-    fn write(&mut self, b: &[u8]) -> io::Result<usize> {
-        self.0.try_reserve(b.len())?;
-        self.0.extend_from_slice(b);
-        Ok(b.len())
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
-}
 
 /// Keeps the writer's own error, which the decoder has no use for.
 struct Sink<W> {
