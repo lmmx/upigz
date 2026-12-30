@@ -7,8 +7,8 @@ hide:
 
 # Workstation experiments and CI history
 
-These experiments test research builds and individual commits. For published crates,
-see [release scaling](../benchmarks/history.md).
+This journal records research builds, individual commits and excluded workstation attempts.
+For published crate measurements, see [release scaling](../benchmarks/history.md).
 
 <div id="bench-history" data-src="../../assets/bench-history.json" markdown>
 Loading the benchmark history…
@@ -94,9 +94,8 @@ in the run manifest. The Git build also checks the evidence commit.
 
 ### Later invalid attempts
 
-Five later attempts were invalid, for different reasons. None is a loss or a pass, and none
-gives a figure to plot. Two were cut off partway, two finished but failed their own quality
-checks, and one never started a decode.
+The following attempts produced no figures to plot. Some stopped early. Others finished
+but missed a registered quality check.
 
 - [**#37 · Pay-once fresh output**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-pay-once-result.md)
   was **INVALID (MACHINERY)**. The workstation hung after 61 of 167 batches. The cause is
@@ -118,6 +117,12 @@ checks, and one never started a decode.
   agree closely enough with an identical copy of itself. Five of 48 intervals went outside 0.95
   to 1.05, on `binary` and `heldout-docs` at 10 threads. R6 isn't qualified for fresh output,
   and #34's verdicts stand.
+- [**#51 · Published upigz 0.1.0**](https://github.com/lmmx/upigz/blob/53dbce15c37177a24c1c3ec4a28898288412a24a/docs/journal/2026-12-30-i9-release-0.1.0-result.md)
+  was **INVALID (A/A)**. All 32 output checks passed. Across 32 measured rounds, the
+  95% interval comparing two identical 10-worker streaming configurations reached
+  1.05558, above the 1.05 limit. The rule excludes every measurement in the run.
+  The [workstation receipt](https://github.com/lmmx/upigz/pull/2#issuecomment-8217324575)
+  preserves the attempt. [History](../benchmarks/history.md) leaves the release unplotted.
 
 ## CI history
 

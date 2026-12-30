@@ -1447,6 +1447,7 @@
   font-size: .76rem;
 }
 .rs-pending strong { display: block; color: var(--ink); font-size: .98rem; }
+.rs-pending a { display: inline-block; }
 .rs-plan {
   display: flex;
   gap: .6rem 2rem;

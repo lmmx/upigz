@@ -150,13 +150,37 @@ class TestBenchHistory(unittest.TestCase):
                 ("i9-w5/20261229T103444Z", "INVALID (MACHINERY)"),
                 ("i9-decoder-study/20261229T153852Z", "INVALID"),
                 ("i9-m3a-fresh/20261229T203214Z", "INVALID (A/A)"),
+                ("i9-release-0-1-0/20261230T100124Z", "INVALID (A/A)"),
             ],
         )
         # R6's report prints ratios and a verdict it would have had: neither is a result.
-        fresh = iq["attempts"][-1]
+        by_pr = {a["pr"]: a for a in iq["attempts"] if a.get("pr")}
+        fresh = by_pr[44]
         self.assertIn("5/48 intervals", fresh["reason"])
         self.assertNotIn("LOSS", json.dumps(fresh))
         self.assertNotIn(44, {s["pr"] for s in iq["overview"]["series"]})
+        excluded = by_pr[51]
+        self.assertEqual(excluded["release"], "0.1.0")
+        self.assertEqual(excluded["source"], "51a749245555a530501068bec645f311b0f9a322")
+        self.assertIn("10-worker streaming", excluded["reason"])
+        self.assertIn(excluded["head"], excluded["registration_url"])
+        self.assertIn("0.1.0-result.md", excluded["journal_url"])
+        self.assertNotIn("tracks", excluded)
+        self.assertNotIn(51, {s["pr"] for s in iq["overview"]["series"]})
+        # Even a matching head, evidence revision, archive and sidecar cannot
+        # promote an INVALID workstation attempt to a release measurement.
+        receipt = {
+            "head": excluded["head"],
+            "commit": excluded["evidence_commit"],
+            "bundle": excluded["id"] + ".tar.gz",
+            "sha256": excluded["sha256"],
+        }
+        with self.assertRaisesRegex(ValueError, "not evidence"):
+            bench_history.release_scaling.replay(
+                excluded["release"],
+                receipt,
+                lambda commit, path: bench_history._read_bytes(None, commit, path),
+            )
         self.assertEqual(
             iq["attempts"][0]["evidence_commit"], "66172b7e6474f88fcaad254f0eb663a89d81fdcb"
         )
@@ -201,7 +225,7 @@ class TestBenchHistory(unittest.TestCase):
             self.assertEqual(cells["10"]["verdict"], "LOSS")
             if track is call:
                 self.assertEqual([round(c["ratio"][0], 3) for c in cells.values()], [1.099, 1.081])
-        pay_once, calibration, w5, study = iq["attempts"][-5:-1]
+        pay_once, calibration, w5, study = (by_pr[pr] for pr in (37, 39, 32, 41))
         self.assertIn("61/167", pay_once["reason"])
         self.assertIn("9 stability", calibration["reason"])
         self.assertIn("146/176", w5["reason"])

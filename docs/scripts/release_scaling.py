@@ -98,7 +98,7 @@ def replay(version, receipt, read):
     return tracks
 
 
-def build(read, tags=()):
+def build(read, tags=(), *, exclusions=None):
     releases = []
     table = [
         "| Published crate | Date | Source | Physical i9 evidence |",
@@ -139,6 +139,10 @@ def build(read, tags=()):
         elif receipt is not None:
             tracks = replay(version, receipt, read)
             status = f"[Verified bundle]({REPO}/blob/{receipt['commit']}/{receipt['bundle']})"
+        elif exclusion := (exclusions or {}).get((version, src)):
+            # An exclusion explains the gap. It can never supply a chart point.
+            item = {**item, "exclusion": exclusion}
+            status = f"[Invalid · control check failed]({exclusion['url']})"
         releases.append({**item, "tracks": tracks})
         table.append(
             f"| [{version}](https://crates.io/crates/upigz/{version}) | {item['date']} "

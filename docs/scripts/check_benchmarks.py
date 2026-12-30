@@ -391,6 +391,9 @@ def check_history(browser, base_url, output, layout, theme):
     expect(hero).to_contain_text("146/176")
     expect(hero).to_contain_text("#41 · INVALID ·")
     expect(hero).to_contain_text("before its first decode")
+    if any(a.get("pr") == 51 for a in iq["attempts"]):
+        expect(hero).to_contain_text("#51 · INVALID (A/A)")
+        expect(hero).to_contain_text("10-worker streaming")
     for attempt in iq["attempts"]:
         expect(hero).to_contain_text(attempt["sha256"])
     check_layout(page, "#bench-history", layout, theme, "attempts")
@@ -523,9 +526,19 @@ def check_releases(browser, base_url, output, layout, theme):
         assert data["releases"][0]["version"] == "0.1.0"
         expect(root).to_contain_text("libdeflate " + data["libdeflate"])
         expect(page.locator("#research-hero, #bench-history")).to_have_count(0)
-        if not any(r["tracks"] for r in data["releases"]):
+        shown = data["releases"][-1:] if route == "benchmarks/" else data["releases"]
+        if any(not r["tracks"] and not r.get("exclusion") for r in shown):
             expect(root).to_contain_text("Awaiting verified")
+        for release in shown:
+            if reason := release.get("exclusion"):
+                expect(root).to_contain_text(
+                    "No verified i9 result for upigz " + release["version"]
+                )
+                expect(root).to_contain_text(reason["reason"])
+                expect(root.locator(f'a[href="{reason["url"]}"]')).to_have_count(1)
+        if not any(r["tracks"] for r in shown):
             expect(root.locator(".bh-scaling-point")).to_have_count(0)
+            expect(root.locator(".rs-reference")).to_have_count(0)
         check_layout(page, "#release-scaling", layout, theme, route)
         save_shot(
             page, "#release-scaling", output, route.strip("/").replace("/", "-"), layout, theme
@@ -549,8 +562,18 @@ def check_releases(browser, base_url, output, layout, theme):
             rows.append([r, track, arm, t, ns])
         return {"version": f"0.{index}.0", "tracks": v1.score(rows)}
 
-    data["releases"] = [fixture(1), fixture(2)]
     page.route("**/assets/release-scaling.json*", lambda route: route.fulfill(json=data))
+    # A later valid release must not fill a gap for an excluded predecessor.
+    if data["releases"][0].get("exclusion"):
+        data["releases"] = [data["releases"][0], fixture(2)]
+        page.reload(wait_until="networkidle")
+        expect(root).to_contain_text("No verified i9 result for upigz 0.1.0")
+        expect(root.locator(".rs-reference")).to_have_count(1)
+        expect(root.locator(".bh-scaling-point")).to_have_count(len(data["threads"]))
+        expect(root.locator('.bh-scaling-point[data-arm="0.1.0"]')).to_have_count(0)
+        select_radio(root, "Release", "0.1.0")
+        expect(root.locator(".rs-data, .rs-reference, .bh-scaling-point")).to_have_count(0)
+    data["releases"] = [fixture(1), fixture(2)]
     page.reload(wait_until="networkidle")
     expect(root.get_by_role("radio", name="All releases")).to_have_attribute("aria-checked", "true")
     expect(root.locator(".rs-reference")).to_have_count(2)
