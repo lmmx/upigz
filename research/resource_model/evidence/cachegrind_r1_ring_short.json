@@ -1,0 +1,40 @@
+[
+  {
+    "Ir": 483127033,
+    "I1mr": 4545,
+    "ILmr": 2933,
+    "Dr": 113252572,
+    "D1mr": 2407490,
+    "DLmr": 113498,
+    "Dw": 70699616,
+    "D1mw": 1497911,
+    "DLmw": 303578,
+    "Bc": 95789233,
+    "Bcm": 1593590,
+    "Bi": 71653,
+    "Bim": 506,
+    "arm": "c1_c2_c3",
+    "workload": "dynamic_only_16m",
+    "threads": 4,
+    "contract": "stream"
+  },
+  {
+    "Ir": 491193263,
+    "I1mr": 4471,
+    "ILmr": 3083,
+    "Dr": 114343858,
+    "D1mr": 2379502,
+    "DLmr": 201598,
+    "Dw": 72236572,
+    "D1mw": 1516518,
+    "DLmw": 403929,
+    "Bc": 97765581,
+    "Bcm": 2510118,
+    "Bi": 71861,
+    "Bim": 482,
+    "arm": "r1_ring_short",
+    "workload": "dynamic_only_16m",
+    "threads": 4,
+    "contract": "stream"
+  }
+]
