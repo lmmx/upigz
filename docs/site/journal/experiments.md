@@ -122,7 +122,8 @@ but missed a registered quality check.
   95% interval comparing two identical 10-worker streaming configurations reached
   1.05558, above the 1.05 limit. The rule excludes every measurement in the run.
   The [workstation receipt](https://github.com/lmmx/upigz/pull/2#issuecomment-8217324575)
-  preserves the attempt. [History](../benchmarks/history.md) leaves the release unplotted.
+  preserves the attempt. The 0.1.0 curves in [History](../benchmarks/history.md) come
+  entirely from [a separate, validated run](https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md).
 
 ## CI history
 

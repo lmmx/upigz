@@ -1,4 +1,4 @@
-"""Synthetic receipts only. Never time a decoder in these tests."""
+"""Release pin checks and synthetic receipts. Never time a decoder in these tests."""
 
 import hashlib
 import io
@@ -96,28 +96,40 @@ def receipt(changes):
 
 
 class ReleaseScaling(unittest.TestCase):
-    def test_first_attempt_stays_frozen_at_its_own_head(self):
-        head = "37c2b57525b73422aea9e03d32c63f8026dab7ac"
-        manifest = (ROOT / "bench/i9-release-0.1.0.frozen").read_bytes()
-        self.assertEqual(
-            hashlib.sha256(manifest).hexdigest(),
-            "a98375b033642c3d7bd2dd45120b7375457ec1c7ca09e102e87f085333e0eff6",
-        )
+    def check_frozen(self, head, filename, digest):
+        # New receipts and later releases change the live series. Check the
+        # original files at the reviewed head, including its unfilled series.
+        manifest = (ROOT / filename).read_bytes()
+        self.assertEqual(hashlib.sha256(manifest).hexdigest(), digest)
         for line in manifest.decode().splitlines():
             expected, path = line.split()
             original = subprocess.check_output(["git", "show", f"{head}:{path}"], cwd=ROOT)
             self.assertEqual(hashlib.sha256(original).hexdigest(), expected, path)
 
+    def test_first_attempt_stays_frozen_at_its_own_head(self):
+        self.check_frozen(
+            "37c2b57525b73422aea9e03d32c63f8026dab7ac",
+            "bench/i9-release-0.1.0.frozen",
+            "a98375b033642c3d7bd2dd45120b7375457ec1c7ca09e102e87f085333e0eff6",
+        )
+
     def test_registration(self):
-        # The freeze applies to the ready commit. Adding a receipt or registering another
-        # version later changes the series file, never the frozen historical head.
-        if (
-            len(protocol.SERIES["releases"]) == 1
-            and protocol.SERIES["releases"][0]["receipt"] is None
-        ):
-            subprocess.run(
-                ["sha256sum", "-c", "bench/i9-release-0.1.0-v2.frozen"], cwd=ROOT, check=True
-            )
+        head = "340695f2fa0e13f24197c3c345c0a48d7f68f680"
+        self.check_frozen(
+            head,
+            "bench/i9-release-0.1.0-v2.frozen",
+            "cc4272789368c0002af7765867b0ae4a83ca0686da84080b829627d758983b0f",
+        )
+        registered = json.loads(
+            subprocess.check_output(["git", "show", f"{head}:bench/scaling/series.json"], cwd=ROOT)
+        )
+        first = protocol.SERIES["releases"][0]
+        self.assertEqual({**protocol.SERIES, "releases": [{**first, "receipt": None}]}, registered)
+        self.assertEqual(first["receipt"]["head"], head)
+        self.assertEqual(
+            first["receipt"]["sha256"],
+            "f4f62c93d5eb23727827b6a3272ccab4d03909feeaaf1d241ff8db4f75ba20b6",
+        )
         self.assertEqual(protocol.recipe(VERSION), "bench-i9-release-0-1-0-v2")
         self.assertEqual(protocol.SERIES["protocol"], "wd256-i9-v2")
         self.assertEqual(
