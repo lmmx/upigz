@@ -101,13 +101,15 @@ bench-i9-race DRY="":
 # Release scaling v2. The v1 registration is closed and archived at its own head.
 # One recipe for each published version, each registered, frozen and run once:
 #   docs/journal/2026-12-30-i9-release-0.1.0-v2/, docs/journal/2026-12-30-i9-release-0.1.1/,
-#   docs/journal/2026-12-30-i9-release-0.1.2/
+#   docs/journal/2026-12-30-i9-release-0.1.2/, docs/journal/2026-12-31-i9-release-0.1.3/
 # A DRY value of 1 builds and checks every output without timing.
 bench-i9-release-0-1-0-v2 DRY="": (_i9-release "0.1.0" DRY)
 
 bench-i9-release-0-1-1-v2 DRY="": (_i9-release "0.1.1" DRY)
 
 bench-i9-release-0-1-2-v2 DRY="": (_i9-release "0.1.2" DRY)
+
+bench-i9-release-0-1-3-v2 DRY="": (_i9-release "0.1.3" DRY)
 
 _i9-release VERSION DRY:
     #!/usr/bin/env bash
