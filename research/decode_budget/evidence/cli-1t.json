@@ -1,0 +1,150 @@
+{
+  "base": {
+    "sha256": "7b444a1a2a2b51bac1ff9f8493df73e0cde6262d68741ac23a8bb041335b8acc",
+    "model": [
+      "I1 cache:         32768 B, 64 B, 8-way associative",
+      "D1 cache:         32768 B, 64 B, 8-way associative",
+      "LL cache:         268435456 B, 64 B, direct-mapped"
+    ],
+    "summary": {
+      "Ir": 1786359542,
+      "I1mr": 2206,
+      "ILmr": 2140,
+      "Dr": 341039445,
+      "D1mr": 7514264,
+      "DLmr": 628247,
+      "Dw": 214194192,
+      "D1mw": 5515638,
+      "DLmw": 3377,
+      "Bc": 300763734,
+      "Bcm": 16458362,
+      "Bi": 337277,
+      "Bim": 366
+    },
+    "changed_functions_seen": [],
+    "kernels": {
+      "body": {
+        "assembly": {
+          "start": "0x67e10",
+          "offset_mod_64": 16,
+          "size": 4542,
+          "instructions": 1054,
+          "normalized_sha256": "e2a693f668b4ec43ea624fa5cb9789b6d51ec346739b9566197f2b3cb177922b"
+        },
+        "events": {
+          "Ir": 1498749655,
+          "I1mr": 54,
+          "ILmr": 54,
+          "Dr": 236329940,
+          "D1mr": 2210787,
+          "DLmr": 618099,
+          "Dw": 133994220,
+          "D1mw": 4230479,
+          "DLmw": 2052,
+          "Bc": 203012465,
+          "Bcm": 14746933,
+          "Bi": 185639,
+          "Bim": 6
+        }
+      },
+      "tables_opt": {
+        "assembly": {
+          "start": "0x64ec0",
+          "offset_mod_64": 0,
+          "size": 12111,
+          "instructions": 2627,
+          "normalized_sha256": "bd5e57e1385820128b69a91451f427115962a92ee314efc42358ad2d6526bade"
+        },
+        "events": {
+          "Ir": 119044282,
+          "I1mr": 131,
+          "ILmr": 131,
+          "Dr": 16265133,
+          "D1mr": 61221,
+          "DLmr": 8399,
+          "Dw": 9938876,
+          "D1mw": 173441,
+          "DLmw": 0,
+          "Bc": 25245008,
+          "Bcm": 1360105,
+          "Bi": 142509,
+          "Bim": 9
+        }
+      }
+    }
+  },
+  "cand": {
+    "sha256": "32553f1efb957608c2b5d5435136e8355761c495da0dcb0511d4cc800f3e2896",
+    "model": [
+      "I1 cache:         32768 B, 64 B, 8-way associative",
+      "D1 cache:         32768 B, 64 B, 8-way associative",
+      "LL cache:         268435456 B, 64 B, direct-mapped"
+    ],
+    "summary": {
+      "Ir": 1786361117,
+      "I1mr": 2189,
+      "ILmr": 2126,
+      "Dr": 341039791,
+      "D1mr": 7513664,
+      "DLmr": 628231,
+      "Dw": 214194413,
+      "D1mw": 5515091,
+      "DLmw": 3360,
+      "Bc": 300764001,
+      "Bcm": 16455699,
+      "Bi": 337284,
+      "Bim": 367
+    },
+    "changed_functions_seen": [],
+    "kernels": {
+      "body": {
+        "assembly": {
+          "start": "0x66a50",
+          "offset_mod_64": 16,
+          "size": 4542,
+          "instructions": 1054,
+          "normalized_sha256": "e2a693f668b4ec43ea624fa5cb9789b6d51ec346739b9566197f2b3cb177922b"
+        },
+        "events": {
+          "Ir": 1498749655,
+          "I1mr": 54,
+          "ILmr": 54,
+          "Dr": 236329940,
+          "D1mr": 2209253,
+          "DLmr": 618099,
+          "Dw": 133994220,
+          "D1mw": 4230479,
+          "DLmw": 2052,
+          "Bc": 203012465,
+          "Bcm": 14748175,
+          "Bi": 185639,
+          "Bim": 6
+        }
+      },
+      "tables_opt": {
+        "assembly": {
+          "start": "0x63b00",
+          "offset_mod_64": 0,
+          "size": 12111,
+          "instructions": 2627,
+          "normalized_sha256": "bd5e57e1385820128b69a91451f427115962a92ee314efc42358ad2d6526bade"
+        },
+        "events": {
+          "Ir": 119044282,
+          "I1mr": 131,
+          "ILmr": 131,
+          "Dr": 16265133,
+          "D1mr": 48398,
+          "DLmr": 8398,
+          "Dw": 9938876,
+          "D1mw": 173441,
+          "DLmw": 0,
+          "Bc": 25245008,
+          "Bcm": 1359991,
+          "Bi": 142509,
+          "Bim": 9
+        }
+      }
+    }
+  }
+}

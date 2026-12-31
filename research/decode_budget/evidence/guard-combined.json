@@ -1,0 +1,87 @@
+{
+  "purpose": "Descriptive 1T Wikidata command summary. Both official verdicts stand.",
+  "receipts": [
+    "4511411893d3c8ed9e5bf76482ba6068354a39b8",
+    "093c6dd4060f833d9cd312fd464e4a6b7091ac9a"
+  ],
+  "verdicts": [
+    "VALID: FAIL (primary_no_loss)",
+    "VALID: PASS"
+  ],
+  "files": {
+    "upigz-base": {
+      "text_bytes": 415213,
+      "text_sha256": "5ebc2f3eb5b2ef0fd0ab120a070874e0ab3f724e0ce34882dd4e69cae3127d21",
+      "changed_bytes": {
+        ".debug_str": 8,
+        ".note.gnu.build-id": 20
+      }
+    },
+    "upigz-api-base": {
+      "text_bytes": 453854,
+      "text_sha256": "5f8db78db084bee54eae6e109e40039c2ad85e1a700ec7c79ab5dad9afe3de53",
+      "changed_bytes": {
+        ".debug_str": 128182,
+        ".debug_info": 2431,
+        ".note.gnu.build-id": 20
+      }
+    },
+    "upigz-cand": {
+      "text_bytes": 410429,
+      "text_sha256": "d6aaf4e2c0d5ae02f86e601b0102539dcfb799ef50143edd7fea629b23f9ea75",
+      "changed_bytes": {
+        ".debug_str": 8,
+        ".note.gnu.build-id": 20
+      }
+    },
+    "upigz-api-cand": {
+      "text_bytes": 449134,
+      "text_sha256": "0e756274acbbb48de861c9a1bb497dc6e61860b3585258c8a9a2309ed9b6b015",
+      "changed_bytes": {
+        ".debug_str": 571436,
+        ".debug_info": 11299,
+        ".note.gnu.build-id": 20
+      }
+    },
+    "upigz-base-jcc": {
+      "text_bytes": 431602,
+      "text_sha256": "a4ad76e06a97ea89aa9038d58b5b0d080fc3de6a4527e58621815d1691f4bdd5",
+      "changed_bytes": {
+        ".debug_str": 8,
+        ".note.gnu.build-id": 20
+      }
+    },
+    "upigz-cand-jcc": {
+      "text_bytes": 426706,
+      "text_sha256": "eadb87cf224cec123022fe1ffb4e13fe4da12b88acb9a6cdd5616901a69d3895",
+      "changed_bytes": {
+        ".debug_str": 8,
+        ".note.gnu.build-id": 20
+      }
+    },
+    "launch": {
+      "text_bytes": 729,
+      "text_sha256": "5d87e88eeb0dd0fae5f5ebed5b81bd58d83d2ba07392c60e57f78e5ad3f5f9e0",
+      "changed_bytes": {}
+    }
+  },
+  "readings": [
+    [
+      1.00616249173421,
+      1.000327741518799,
+      1.0120312751056193
+    ],
+    [
+      1.000604915346609,
+      0.9951341506385407,
+      1.0061057556645556
+    ]
+  ],
+  "pairs": 64,
+  "batches": 32,
+  "together": [
+    1.0033798557209739,
+    0.9995722830837973,
+    1.0072019321710641
+  ]
+}
