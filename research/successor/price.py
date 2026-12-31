@@ -17,6 +17,7 @@ shares = [busy[20]/20, busy[10]/10]
 work = schedule.services(data/"wd-256-ship-m1.csv")
 sums = list(map(sum,zip(*work)))
 variants = dict(p1_10=(.90,1,1),p1_18=(.82,1,1),p1_25=(.75,1,1),handoff_half=(1,.5,1),
+                broadcast=(.90,1,.85),pairs_only=(.91,1,1),packet_readback=(202.676/205.267,1,54.084/64.326),
                 packet=(.96,1,.78),overlap=(.96,1,.91),group=(1,1,.85),
                 replay_20=(1,1,.8),crc_proxy=(1,1,.92),root=(.88,1,1),root_half=(.94,1,1))
 if len(sys.argv)>2:
