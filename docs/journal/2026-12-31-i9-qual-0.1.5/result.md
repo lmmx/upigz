@@ -9,7 +9,7 @@ nothing was adopted on it. The policy's one re-run is [registered](rerun.md) apa
 |---|---|---|
 | `primary_stream_gain` | pass | 0.8772 [0.8690, 0.8856] of 0.1.4's time |
 | `primary_no_loss` | **FAIL** | the command on 1 thread, 1.0062 [1.0003, 1.0120]. The other 12 cells pass |
-| `secondary_bounded` | pass | the largest Silesia estimate is 0.9999 |
+| `secondary_bounded` | pass | the largest of the 13 gated Silesia estimates is 0.9999 |
 | `memory_bound` | pass | the largest peak-memory ratio is 1.005 |
 
 ## The cell that failed
