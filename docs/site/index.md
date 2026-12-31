@@ -44,16 +44,17 @@ by the finder can cost time but never correctness.
 
 ## Performance
 
-[Release benchmarks](benchmarks/index.md) compare upigz with libdeflate on one gzip member.
+The [Competitor comparison](benchmarks/alternatives.md) ranks upigz among gzip decoders on one machine.
+[Release benchmarks](benchmarks/index.md) compare it with libdeflate on one gzip member.
 Choose the command line, a fresh output buffer or a bounded writer. The
 [research journal](journal/index.md) keeps the prototype races and qualification runs.
 
 ## Where to go
 
 - [Getting started](getting-started/index.md) Install the command or library and see what it supports.
+- [Competitor comparison](benchmarks/alternatives.md) See where upigz ranks among gzip decoders, by workers and file.
 - [Benchmarks](benchmarks/index.md) Compare published upigz with libdeflate.
-- [History](benchmarks/history.md) Explore thread scaling by release.
-- [CI alternatives](benchmarks/alternatives.md) Compare gzip decoders on the latest CI run.
+- [Release history](benchmarks/history.md) Explore thread scaling by release.
 - [Journals](journal/index.md) Follow the research record, entry by entry.
 - [Blog](blog/index.md) Read about the experiments and their findings.
 

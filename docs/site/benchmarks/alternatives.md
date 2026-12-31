@@ -1,42 +1,77 @@
 ---
-description: "upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals."
+description: "Published upigz ranked against 13 other gzip decoders on an i9-10900K, in decoded GB/s, by worker count, file and output contract."
 hide:
   - navigation
   - toc
 ---
 
-# CI alternatives
+# Competitor comparison
 
-This is a GitHub Actions **CLI end-to-end** comparison. Its time ratios use upigz as
-the reference. [Release benchmarks](index.md) use libdeflate as the throughput reference.
+## Scaling against alternatives
 
-<div id="alternatives-hero" data-src="../../assets/alternatives.json" markdown>
-Loading the chart…
-</div>
+--8<-- "docs/generated/competition-scaling.md"
 
-upigz's **safe default build** beside other gzip decoders on master's latest recorded commit,
-decoded in the same shuffled rounds on one GitHub Actions runner ([CI history](../journal/experiments.md#ci-history) has the
-method). The workload is one gzip member: `wd-256.json.gz` (256 MiB decoded, `gzip -6 -n`,
-SHA-256 checked before timing). A ratio above `1×` means the alternative takes longer (or more
-peak memory) than upigz at that requested thread count.
+--8<-- "docs/generated/competition-note.md"
 
-| decoder | what runs | threading and check |
-|---|---|---|
-| upigz (reference) | `cargo build --release`: `upigz -p T file` from 0.1.0, `upigz zcat file T 1024` before | bounded output at every thread count from 0.1.0; before, a whole-output buffer at 1 thread (since `#21`) and `T` workers + 1 coordinator above; checks CRC-32 and ISIZE |
-| rapidgzip | 0.16.2, from PyPI: `rapidgzip -P T --verify -dc` | chunk-parallel; `--verify` checks CRC of decoded output, but exits `0` on truncated input ([truncation journal](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-truncation.md)) |
-| igzip | ISA-L's command-line tool: `igzip -dc` | single-threaded; checks CRC-32 and exits non-zero on truncation |
-| libdeflate | `libdeflate-gunzip -c` (Ubuntu's `libdeflate-tools`) | single-threaded; checks CRC-32 |
-| pigz | `pigz -dc` | single-threaded inflate, with reading, writing and CRC check in helper threads |
-| gzip | GNU gzip: `gzip -dc` | single-threaded; checks CRC-32 and exits non-zero on truncation |
+## The whole picture
 
-- **Single-threaded decoders run at 1 thread only.** At 2 and 4 requested threads, only upigz and
-  rapidgzip are measured.
-- **Peak RSS reflects output mode.** From 0.1.0, upigz holds at most `T + 2` chunks of
-  output at every thread count, and the 40 MB compressed input. In records from before it, 1 thread
-  (from PR `#21` onward) allocated a fresh whole-output buffer (~553 MB RSS on `wd-256`), and 2 and
-  4 threads held `T + 2` chunks (~189–261 MB RSS).
-- **These are one cloud runner's figures, not a ranking.** The 4-vCPU research-host races are on
-  [Prototype races](../journal/prototype.md); rankings and defaults are decided on the physical i9-10900K
-  ([physical i9 qualification status](../journal/experiments.md#physical-i9-qualification-status)).
+Each square is upigz's speed against the **fastest other decoder** in that test, given the same number of workers.
 
---8<-- "docs/generated/alternatives.md"
+--8<-- "docs/generated/competition-i9.md"
+
+**#1 / 6** is upigz's rank among the six decoders measured there. **Grey** means that the measurement can't
+separate upigz from that rival. A **clear lead** is an interval wholly above the rival, by at least 5% on
+average. A **matched win** is the same against any one decoder. Select a square for its bars.
+
+With 10 or 20 workers, upigz 0.1.0 clearly leads every Wikidata test. On Silesia, a mix of text, programs and
+images, rapidgzip and gzippy are ahead from the command line. **With 1 worker, upigz leads nothing:**
+libdeflate, ISA-L and gzippy are faster in every test they ran.
+
+## Compare the decoders
+
+Each decoder keeps its colour throughout. Select one to pick it out, and any row for its wall time, CPU time, memory and
+interval. A decoder with one decoding thread is a fixed reference: it can't use more workers, so it never counts as a
+rival above 1. None of them reaches what upigz does with 4.
+
+--8<-- "docs/generated/competition-i9-bars.md"
+
+--8<-- "docs/generated/competition-earlier.md"
+
+## What was compared
+
+| Contract | The clock covers |
+|---|---|
+| **CLI end-to-end** | The command, from launch to exit: a cached file in, `/dev/null` out. |
+| **Fresh whole output** | The library call that returns the whole output, its allocation included. The input is in memory. |
+| **Bounded streaming** | The library call that writes in order to `/dev/null`, holding only part of the output. |
+
+A decoder is missing from a contract when it has no such command or call. All three files are `gzip -6`.
+The 1.34 GB file was timed only with five of the rivals, and not with 4 workers.
+
+- **Requested workers aren't CPUs used.** gzippy decoded the 268 MB Wikidata file on one CPU when given 4 workers.
+  riptide used about two for 1 worker, and upigz 0.1.0 used 1.15 to 1.27 in the whole-output contract. The full table has each figure.
+- **Every program was built for x86-64-v3** from unmodified source. That helps upigz more than the decoders that choose their
+  fastest code at run time. upigz's PyPI wheels aren't built that way.
+- **The control:** upigz also ran twice in every round. In all nine file and contract pairs, its two copies agreed to within 5%.
+- **The method** was [registered](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-compete-0.1.0/registration.md) and
+  reviewed before the run. The [inventory](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-compete-0.1.0/inventory.md)
+  says what was left out, and what each decoder does with a damaged file.
+
+--8<-- "docs/generated/competition-decoders.md"
+
+## On a cloud VM: a separate, noisier run
+
+upigz 0.1.0 again, on a shared virtual machine with 4 virtual CPUs (30 December 2026). These numbers don't mix with the i9's.
+The control failed in eight of nine pairs, so **the order is provisional** except in the outlined row, marked ✓.
+Here "highest" means only the higher throughput.
+
+--8<-- "docs/generated/competition-vm.md"
+
+<details class="cp-old" markdown>
+<summary>The VM's ranked bars and full table</summary>
+
+lean-zip was measured only here.
+
+--8<-- "docs/generated/competition-vm-bars.md"
+
+</details>

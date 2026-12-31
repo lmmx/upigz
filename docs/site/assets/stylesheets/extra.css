@@ -337,3 +337,32 @@ body[data-md-color-scheme] {
   .start::after, .measure::before { display: none; }
   .home-copy .home-actions { flex-wrap: wrap; }
 }
+
+/* The Benchmarks section's navigation (overrides/main.html): the same five links, in the same
+   order and place, on each of its pages. The landing page also says what each one holds. */
+.bench-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; margin: 0 0 1.4rem; }
+.md-typeset .bench-nav a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .15rem;
+  min-height: 2.3rem;
+  padding: .4rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--blush);
+  color: var(--md-primary-fg-color);
+  font-size: .72rem;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+.md-typeset .bench-nav a:is(:hover, :focus-visible) { border-color: #fc6f9c; }
+.md-typeset .bench-nav a[aria-current] { border-color: #fc6f9c; box-shadow: inset 0 -3px #fc6f9c; color: var(--ink); }
+.bench-nav span { display: none; color: var(--md-default-fg-color--light); font-size: .62rem; }
+.bench-nav--landing span { display: block; }
+.md-typeset .bench-nav--landing a { justify-content: flex-start; text-align: left; }
+@media screen and (max-width: 44.9375em) {
+  .bench-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bench-nav a:first-child { grid-column: 1 / -1; }
+}

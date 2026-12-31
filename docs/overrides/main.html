@@ -32,3 +32,23 @@
   <meta name="twitter:image:alt" content="{{ og_title }}">
   {%- endif %}
 {% endblock %}
+
+{#- The Benchmarks section's own navigation, first on each of its pages (the sidebar is hidden
+    there). The labels are the nav's (zensical.toml). -#}
+{% block content %}
+  {%- if page.url and "benchmarks/" in page.url %}
+  {%- set tabs = [
+    ("benchmarks/", "Latest release", "Speed by thread count, beside libdeflate"),
+    ("benchmarks/history/", "Release history", "Every release, on one chart"),
+    ("benchmarks/alternatives/", "Competitor comparison", "Ranked against other gzip decoders"),
+    ("benchmarks/performance-model/", "Performance model", "What was forecast, and what was measured"),
+    ("benchmarks/ci/", "CI evidence", "Records from GitHub's runners"),
+  ] %}
+  <nav class="bench-nav{% if page.url == 'benchmarks/' %} bench-nav--landing{% endif %}" aria-label="Benchmarks">
+    {%- for url, label, what in tabs %}
+    <a href="{{ url | url }}"{% if page.url == url %} aria-current="page"{% endif %}><b>{{ label }}</b><span>{{ what }}</span></a>
+    {%- endfor %}
+  </nav>
+  {%- endif %}
+  {{ super() }}
+{% endblock %}

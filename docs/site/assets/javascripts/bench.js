@@ -2334,18 +2334,9 @@
     if (measured.length) {
       const format = (a, suffix) => a[0].toFixed(3) + suffix + " [" + a[1].toFixed(3) + ", " + a[2].toFixed(3) + "]";
       const cells = measured.map((r) => r.tracks[track]);
-      if (matched) {
-        const strip = el("div", { class: "rs-baselines" }, live);
-        el("strong", { text: reference + " · 1 thread" }, strip);
-        for (const [i, cell] of cells.entries()) {
-          const value = el("span", { class: "rs-reference" }, strip);
-          value.append("vs " + versions[i] + "  ");
-          el("b", { text: cell.baseline[0].toFixed(3) + " GB/s" }, value);
-        }
-      }
       const describe = (p) => format(p.gbps, " GB/s") + (p.relative ? " · " + format(p.relative, "×") : "");
       // Each run timed libdeflate afresh, within about 1% of the others. The line is the newest
-      // shown run's own figure, never an average; the strip above gives every run's.
+      // shown run's own figure, never an average; the measurements table gives every run's.
       const ref = cells.at(-1).baseline;
       const refName = reference + " · 1 thread";
       releaseOverlayChart(box, {
@@ -2368,7 +2359,7 @@
       el("summary", { text: "Measurements and 95% intervals" }, detail);
       if (matched) {
         for (const [i, cell] of cells.entries()) {
-          el("p", { text: `${reference} · 1 thread · ${format(cell.baseline, " GB/s")} with upigz ${versions[i]}` }, detail);
+          el("p", { class: "rs-reference", text: `${reference} · 1 thread · ${format(cell.baseline, " GB/s")} with upigz ${versions[i]}` }, detail);
         }
       }
       const scroll = el("div", { class: "bh-scroll", tabindex: 0 }, detail);

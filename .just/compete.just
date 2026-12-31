@@ -1,10 +1,10 @@
-# Published upigz 0.1.0 beside current gzip decoders on the i9: one registered attempt.
-# docs/journal/2026-12-30-compete-0.1.0/registration.md. `just bench-i9-compete-0-1-0 1` checks everything and times nothing.
-bench-i9-compete-0-1-0 DRY="":
+# Published upigz 0.1.3 beside the gzip decoders that 0.1.0 met on the i9, at every worker count from 1 to 20: one registered attempt.
+# docs/journal/2026-12-31-compete-0.1.3/registration.md. `just bench-i9-compete-0-1-3 1` checks everything and times nothing.
+bench-i9-compete-0-1-3 DRY="":
     #!/usr/bin/env bash
     set -euo pipefail
     export LC_ALL=C
-    base=target/i9-compete-0-1-0
+    base=target/i9-compete-0-1-3
     work=$base/$(date -u +%Y%m%dT%H%M%SZ)
     mkdir -p "$base"
     mkdir "$work"
@@ -26,7 +26,7 @@ bench-i9-compete-0-1-0 DRY="":
       1) flags=(--dry); echo "Not evidence" >"$work/DRY-RUN.txt" ;;
       *) exit 2 ;;
     esac
-    timeout 7200 python3 -I bench/compete/i9.py "$work" "${flags[@]}"
+    timeout 21600 python3 -I bench/compete/i9.py "$work" "${flags[@]}"
 
 # Untimed: fetch that comparison's three input files into the cache, checked against their digests, before the run needs them. It takes the machine lock, so it never shares the workstation with a timed run.
 i9-compete-inputs:

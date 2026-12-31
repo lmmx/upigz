@@ -1,0 +1,16 @@
+{
+ "receipts": [
+  {
+   "version": "0.1.0",
+   "date": "30 December 2026",
+   "head": "e4221aebfaeeb0a8d9a22b226acd6351104bd735",
+   "commit": "879f632d9ed7e9dfacb3c0c161d2f4c6962a6c37",
+   "bundle": "i9-compete-0-1-0/20261230T150616Z.tar.gz",
+   "sha256": "b315c2e80a449e223a476ea79aff2a2ced7625c5b4dca3d30f2fd0dad9eaf189"
+  }
+ ],
+ "awaiting": {
+  "version": "0.1.3",
+  "registration": "docs/journal/2026-12-31-compete-0.1.3/registration.md"
+ }
+}

@@ -414,7 +414,7 @@ def check_history(browser, base_url, output, layout, theme):
 
 def check_alternatives(browser, base_url, output, layout, theme):
     context, page, errors = make_context(browser, layout, theme)
-    page.goto(base_url + "benchmarks/alternatives/", wait_until="networkidle")
+    page.goto(base_url + "benchmarks/ci/", wait_until="networkidle")
     hero = page.locator("#alternatives-hero .bh-hero")
     expect(hero).to_be_visible()
     d = page.evaluate(
@@ -490,6 +490,7 @@ def check_benchmarks(browser, base_url, output, layout, theme):
         0.001,
         "zbmath safe ratio",
     )
+    page.mouse.move(0, 0)  # the chart can redraw under the pointer, and hovering outranks focus
     zb_pt.focus()
     expect(hero.locator(".bh-scaling-readout")).to_contain_text("1882.3 MiB peak RSS")
     check_layout(page, "#research-hero", layout, theme, "res-par-zbmath")
@@ -547,12 +548,16 @@ def check_release_points(page, root, shown, layout, theme):
         cells = {r["version"]: r["tracks"][track] for r in measured}
         matched = track != "stream"
         expect(root.locator(".bh-rel")).to_have_count(len(cells))
-        expect(root.locator(".rs-reference")).to_have_count(len(cells) if matched else 0)
+        # Each run's libdeflate figure is in the closed table, never above the chart.
+        refs = root.locator(".rs-reference")
+        expect(refs).to_have_count(len(cells) if matched else 0)
+        expect(root.locator(".rs-data .rs-reference")).to_have_count(refs.count())
+        expect(refs.filter(visible=True)).to_have_count(0)
         if matched:
             for i, (version, cell) in enumerate(cells.items()):
-                ref = root.locator(".rs-reference").nth(i)
+                ref = refs.nth(i)
                 expect(ref).to_contain_text(version)
-                rate = float(ref.locator("b").inner_text().split()[0])
+                rate = float(ref.text_content().split(" · ")[2].split()[0])
                 assert_close(rate, cell["baseline"][0], 0.000501, (track, version))
         else:
             expect(root.locator(".rs-data th")).to_have_count(3)

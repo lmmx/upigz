@@ -6,20 +6,23 @@ extra_css = [
   "assets/stylesheets/extra.css?v=dev",
   "assets/stylesheets/blog.css?v=dev",
   "assets/stylesheets/bench.css?v=dev",
+  "assets/stylesheets/competition.css?v=dev",
   "assets/stylesheets/perf-model.css?v=dev",
 ]
 extra_javascript = [
   "assets/javascripts/bench.js?v=dev",
   "assets/javascripts/perf-model.js?v=dev",
+  "assets/javascripts/compete.js?v=dev",
 ]
 nav = [
   { "Home" = "index.md" },
   { "Get started" = "getting-started/index.md" },
   { "Benchmarks" = [
     "benchmarks/index.md",
-    { "History" = "benchmarks/history.md" },
+    { "Release history" = "benchmarks/history.md" },
+    { "Competitor comparison" = "benchmarks/alternatives.md" },
     { "Performance model" = "benchmarks/performance-model.md" },
-    { "CI alternatives" = "benchmarks/alternatives.md" },
+    { "CI evidence" = "benchmarks/ci.md" },
   ] },
   { "Journals" = [
     "journal/index.md",
@@ -136,7 +139,8 @@ https://lmmx.github.io/upigz/.
   { "benchmarks/index.md" = "Compare published upigz releases with single-threaded libdeflate on the i9-10900K in decoded GB/s." },
   { "benchmarks/history.md" = "Release scaling from upigz 0.1.0 onward, by requested threads, in decoded GB/s, with single-threaded libdeflate as the baseline." },
   { "benchmarks/performance-model.md" = "What upigz's resource model forecast and what the i9-10900K measured, by contract, with the work it counts and the age of every price." },
-  { "benchmarks/alternatives.md" = "upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals." },
+  { "benchmarks/alternatives.md" = "Published upigz ranked against 13 other gzip decoders on an i9-10900K, in decoded GB/s, by worker count, file and output contract." },
+  { "benchmarks/ci.md" = "upigz's safe default build beside rapidgzip, igzip, libdeflate, pigz and gzip on master's latest CI run, with paired 95% intervals." },
 ]
 "Journals" = [
   { "journal/experiments.md" = "upigz's CI benchmark history (chained paired PR changes and runner-specific absolutes) plus physical i9-10900K qualification results and status." },

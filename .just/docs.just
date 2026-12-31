@@ -15,6 +15,7 @@ docs-check: docs-build
    uv run --no-project -p 3.13 python docs/scripts/check_render.py
    uv run --no-project -p 3.13 --with jsonschema==4.25.1 python -m unittest docs/scripts/test_performance_model.py
    uv run --no-project -p 3.13 --with playwright==1.56.0 python docs/scripts/check_perf_model.py
+   uv run --no-project -p 3.13 --with playwright==1.56.0 python docs/scripts/check_compete.py
 
 # Open the pages changed since BASE in Chromium: checks, and screenshots in site-shots/
 docs-look BASE="origin/master": docs-build
@@ -23,6 +24,7 @@ docs-look BASE="origin/master": docs-build
 # Generate the same release series, evidence charts and snippets as site.yml.
 docs-data:
    uv run --no-project -p 3.13 python docs/scripts/bench_history.py
+   uv run --no-project -p 3.13 python docs/scripts/competition.py
    uv run --no-project -p 3.13 python docs/scripts/performance_model.py
 
 # What the newest release still has to measure for the performance model (docs/RELEASING.md §6)

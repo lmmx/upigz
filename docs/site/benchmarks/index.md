@@ -9,7 +9,8 @@ hide:
 
 How fast does the latest published upigz decode one gzip member?
 Compare it with **libdeflate 1.25** on the same Intel Core i9-10900K, or
-[compare releases in History](history.md).
+[compare every release](history.md). For rapidgzip, gzippy, ISA-L and the rest,
+see the [Competitor comparison](alternatives.md).
 
 <div id="release-scaling" class="bh-root" data-src="../assets/release-scaling.json" data-view="latest" markdown>
 See the [release records](history.md) for measurement status.
@@ -62,4 +63,4 @@ fixes the following choices before timing.
   target x86-64-v3. upigz uses the published crate’s default features and automatic chunk size.
 
 [Research experiments](../journal/experiments.md), [prototype races](../journal/prototype.md)
-and [CI alternatives](alternatives.md) have their own records and comparison rules.
+and [CI evidence](ci.md) have their own records and comparison rules.

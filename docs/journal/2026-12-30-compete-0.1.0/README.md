@@ -1,7 +1,7 @@
 # Where published upigz 0.1.0 stands among gzip decoders
 
-**30 December 2026. The VM comparison is done. The i9 run is [registered](registration.md) and has no
-result yet.** This is a one-off. The release history and its libdeflate 1.25 baseline are unchanged.
+**30 December 2026. The VM comparison is below. The i9 run is done, and [its result](result.md) is the one
+to read first.** This is a one-off. The release history and its libdeflate 1.25 baseline are unchanged.
 
 - **The question:** one ordinary gzip member, no index, checksums verified. How does the crate people
   can install today compare with the decoders they could install instead?
