@@ -233,6 +233,7 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-81/assets/performa
 | Streaming on a VM, 0.1.1's design against 0.1.0 | Bounded streaming API | 4-vCPU VM | Forecast | 24 of 24 | 7.8% median, 38.7% mean |
 | Fresh output on a VM, 0.1.1's design against 0.1.0 | Fresh whole-output API | 4-vCPU VM | Forecast | 24 of 24 | 4.9% median, 7.0% mean |
 | Storage in the streaming decoder | Bounded streaming API | i9-10900K | Forecast | 8 of 8 | 4.2% median, 3.8% mean |
+| Storage in the streaming decoder, v2 (10T scheduling fix) | Bounded streaming API | i9-10900K | Forecast | 8 of 8 | 0.3% median, 0.4% mean |
 | Fresh output on the i9, 0.1.2 | Fresh whole-output API | i9-10900K | Fitted | 9 of 9 | 5.0% median, 5.3% mean |
 
 ### Fresh output on the i9, 0.1.3
@@ -259,46 +260,46 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-81/assets/performa
 | 10 | 0.434 | 0.425 \[0.420, 0.430\] | \+2.2% |
 | 20 | 0.501 | 0.325 \[0.322, 0.327\] | \+54.2% |
 
-### Fresh whole-output API: 0.1.4-cand against 0.1.3 on the i9
+### Fresh whole-output API: 0.1.4-v2 against 0.1.3 on the i9
 
 | File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
 | --- | --- | --- | --- | --- | --- | --- |
-| wd-256 | 1 | 1.001 \[0.993, 1.009\] | 1.001 | 1.0 to 1.0 | 296 to 296 | 65,528 to 65,527 |
-| wd-256 | 2 | 1.004 \[0.994, 1.013\] | 1.006 | 2.0 to 2.0 | 302 to 302 | 67,126 to 67,074 |
-| wd-256 | 4 | 1.003 \[0.998, 1.009\] | 0.997 | 3.8 to 3.8 | 306 to 305 | 68,193 to 68,108 |
-| wd-256 | 10 | 1.045 \[1.020, 1.071\] | 1.033 | 9.4 to 9.3 | 305 to 304 | 68,124 to 68,096 |
-| wd-256 | 20 | 1.009 \[1.001, 1.017\] | 1.008 | 17.6 to 17.5 | 313 to 310 | 70,287 to 70,258 |
-| silesia | 1 | 0.998 \[0.992, 1.004\] | 0.998 | 1.0 to 1.0 | 269 to 269 | 51,752 to 51,751 |
-| silesia | 2 | 1.001 \[0.992, 1.010\] | 1.002 | 2.0 to 2.0 | 278 to 277 | 53,911 to 53,887 |
-| silesia | 4 | 0.999 \[0.995, 1.002\] | 1.001 | 3.8 to 3.8 | 284 to 283 | 55,703 to 55,600 |
-| silesia | 10 | 1.006 \[0.991, 1.021\] | 1.005 | 9.1 to 9.1 | 281 to 280 | 55,060 to 55,007 |
-| silesia | 20 | 1.006 \[1.001, 1.012\] | 1.006 | 16.6 to 16.6 | 290 to 288 | 57,474 to 57,598 |
+| wd-256 | 1 | 1.003 \[0.995, 1.010\] | 1.002 | 1.0 to 1.0 | 296 to 296 | 65,528 to 65,527 |
+| wd-256 | 2 | 0.988 \[0.977, 0.999\] | 0.990 | 2.0 to 2.0 | 302 to 302 | 67,134 to 67,072 |
+| wd-256 | 4 | 0.992 \[0.986, 0.998\] | 0.992 | 3.8 to 3.8 | 306 to 305 | 68,200 to 68,118 |
+| wd-256 | 10 | 1.014 \[0.994, 1.035\] | 1.014 | 9.4 to 9.4 | 305 to 304 | 68,114 to 68,093 |
+| wd-256 | 20 | 1.004 \[0.995, 1.014\] | 1.006 | 17.6 to 17.6 | 313 to 310 | 70,280 to 70,270 |
+| silesia | 1 | 1.007 \[1.001, 1.013\] | 1.007 | 1.0 to 1.0 | 269 to 269 | 51,752 to 51,751 |
+| silesia | 2 | 0.994 \[0.986, 1.003\] | 0.996 | 2.0 to 2.0 | 278 to 277 | 53,911 to 53,887 |
+| silesia | 4 | 1.000 \[0.995, 1.005\] | 1.003 | 3.8 to 3.8 | 284 to 283 | 55,716 to 55,614 |
+| silesia | 10 | 1.013 \[0.993, 1.033\] | 1.009 | 9.1 to 9.0 | 281 to 280 | 55,066 to 55,018 |
+| silesia | 20 | 1.008 \[1.003, 1.014\] | 1.007 | 16.6 to 16.6 | 290 to 288 | 57,496 to 57,618 |
 
-### Bounded streaming API: 0.1.4-cand against 0.1.3 on the i9
-
-| File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
-| --- | --- | --- | --- | --- | --- | --- |
-| wd-256 | 1 | 1.003 \[0.997, 1.008\] | 1.003 | 1.0 to 1.0 | 40 to 40 | 45 to 44 |
-| wd-256 | 4 | 0.925 \[0.921, 0.930\] | 0.999 | 3.9 to 4.2 | 80 to 65 | 10,314 to 6,528 |
-| wd-256 | 10 | 1.075 \[1.044, 1.107\] | 1.030 | 9.4 to 9.0 | 69 to 56 | 7,712 to 5,126 |
-| wd-256 | 20 | 0.832 \[0.821, 0.843\] | 0.751 | 17.2 to 15.6 | 100 to 67 | 15,591 to 8,760 |
-| silesia | 1 | 0.996 \[0.992, 1.000\] | 0.996 | 1.0 to 1.0 | 67 to 67 | 45 to 44 |
-| silesia | 4 | 0.942 \[0.938, 0.946\] | 1.002 | 3.8 to 4.1 | 122 to 102 | 14,134 to 11,620 |
-| silesia | 10 | 1.089 \[1.072, 1.106\] | 1.018 | 9.1 to 8.5 | 107 to 89 | 10,582 to 9,052 |
-| silesia | 20 | 1.007 \[0.999, 1.016\] | 0.914 | 16.0 to 14.5 | 131 to 104 | 16,855 to 13,840 |
-
-### CLI end-to-end: 0.1.4-cand against 0.1.3 on the i9
+### Bounded streaming API: 0.1.4-v2 against 0.1.3 on the i9
 
 | File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
 | --- | --- | --- | --- | --- | --- | --- |
-| wd-256 | 1 | 0.992 \[0.985, 0.998\] | 0.992 | 1.0 to 1.0 | 40 to 40 | 9,913 to 9,913 |
-| wd-256 | 4 | 0.920 \[0.915, 0.926\] | 0.978 | 3.3 to 3.5 | 80 to 65 | 20,280 to 16,398 |
-| wd-256 | 10 | 1.053 \[1.030, 1.076\] | 1.024 | 6.5 to 6.3 | 69 to 56 | 17,546 to 14,950 |
-| wd-256 | 20 | 0.871 \[0.861, 0.882\] | 0.749 | 11.7 to 10.0 | 99 to 67 | 25,430 to 18,650 |
-| silesia | 1 | 1.001 \[0.996, 1.007\] | 1.001 | 1.0 to 1.0 | 67 to 67 | 16,784 to 16,784 |
-| silesia | 4 | 0.946 \[0.943, 0.949\] | 0.996 | 3.2 to 3.3 | 121 to 101 | 30,771 to 28,362 |
-| silesia | 10 | 1.060 \[1.046, 1.075\] | 1.020 | 6.3 to 6.1 | 107 to 89 | 27,284 to 25,812 |
-| silesia | 20 | 0.995 \[0.990, 1.001\] | 0.911 | 10.5 to 9.6 | 131 to 103 | 33,626 to 30,517 |
+| wd-256 | 1 | 1.001 \[0.993, 1.009\] | 1.001 | 1.0 to 1.0 | 40 to 40 | 45 to 44 |
+| wd-256 | 4 | 0.989 \[0.983, 0.994\] | 0.974 | 3.9 to 3.8 | 80 to 65 | 10,307 to 6,583 |
+| wd-256 | 10 | 0.991 \[0.971, 1.012\] | 0.994 | 9.3 to 9.4 | 70 to 59 | 7,772 to 5,496 |
+| wd-256 | 20 | 0.820 \[0.808, 0.833\] | 0.746 | 17.3 to 15.8 | 99 to 68 | 15,568 to 9,102 |
+| silesia | 1 | 0.992 \[0.986, 0.998\] | 0.992 | 1.0 to 1.0 | 67 to 67 | 45 to 44 |
+| silesia | 4 | 0.999 \[0.996, 1.002\] | 0.995 | 3.8 to 3.8 | 122 to 102 | 14,104 to 13,488 |
+| silesia | 10 | 0.990 \[0.979, 1.000\] | 0.995 | 9.1 to 9.1 | 107 to 94 | 10,395 to 10,305 |
+| silesia | 20 | 1.007 \[1.001, 1.013\] | 0.919 | 16.1 to 14.7 | 131 to 105 | 16,819 to 14,352 |
+
+### CLI end-to-end: 0.1.4-v2 against 0.1.3 on the i9
+
+| File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
+| --- | --- | --- | --- | --- | --- | --- |
+| wd-256 | 1 | 0.987 \[0.980, 0.993\] | 0.987 | 1.0 to 1.0 | 40 to 40 | 9,913 to 9,912 |
+| wd-256 | 4 | 0.982 \[0.978, 0.985\] | 0.969 | 3.3 to 3.3 | 80 to 65 | 20,175 to 16,412 |
+| wd-256 | 10 | 0.993 \[0.983, 1.003\] | 0.994 | 6.5 to 6.5 | 69 to 59 | 17,563 to 15,378 |
+| wd-256 | 20 | 0.879 \[0.870, 0.889\] | 0.755 | 11.7 to 10.1 | 100 to 68 | 25,448 to 18,630 |
+| silesia | 1 | 1.000 \[0.995, 1.006\] | 1.000 | 1.0 to 1.0 | 67 to 67 | 16,784 to 16,784 |
+| silesia | 4 | 0.988 \[0.986, 0.990\] | 0.990 | 3.2 to 3.2 | 121 to 101 | 30,802 to 30,224 |
+| silesia | 10 | 0.998 \[0.987, 1.010\] | 0.999 | 6.4 to 6.4 | 107 to 94 | 27,145 to 27,055 |
+| silesia | 20 | 0.988 \[0.982, 0.993\] | 0.918 | 10.6 to 9.8 | 131 to 105 | 33,666 to 30,982 |
 
 ### Prices
 
@@ -1557,9 +1558,10 @@ Two candidates for 0.1.1 were each measured once against the published 0.1.0, on
 
 - [**\#72 · Direct fresh output**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.3/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/3b45099f05dd8a1f5d8caf58853aa9e0b170d9df/i9-qual-0-1-3/20261230T235809Z.tar.gz>)) was **VALID: FAIL (primary\_no\_loss, secondary\_bounded)** against the published 0.1.2. Whole output on `wd-256` was 2.35 times as fast on 10 threads and 3.08 times on 20. On 2 threads it took 15% longer, and on Silesia 8% longer, because 0.1.2 ran one thread more than it was asked for. The verdict stands. The trade was judged worth making, and it is [released as 0.1.3](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.3-release.md>).
 
-### 0.1.4's candidate
+### 0.1.4's candidates
 
-- [**\#81 · Streaming live storage**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/2b0ed8e5d95cf7d9b45e5bd1a0ca64be55ff0a7a/i9-qual-0-1-4/20261231T110949Z.tar.gz>)) was **VALID: FAIL (primary\_no\_loss, secondary\_bounded)** against the published 0.1.3. Peak streaming RSS fell 18.5–33.1% on `wd-256` (69.5 to 56.3 MiB on 10 threads, 99.7 to 66.7 MiB on 20) and 16.5–21.0% on Silesia, matching the frozen forecast to 4.17% median error; 20-thread streaming on `wd-256` jumped +20.3% (7.69 to 9.25 GB/s) and 4 threads gained +8.1%. At 10 threads, serial spawn locking and 11th-thread replay contention cost 7.5% on `wd-256` streaming, 8.9% on Silesia streaming and 4.5% on `wd-256` fresh. The verdict stands and the candidate is not adopted.
+- [**\#81 · Streaming live storage (Attempt 1)**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/2b0ed8e5d95cf7d9b45e5bd1a0ca64be55ff0a7a/i9-qual-0-1-4/20261231T110949Z.tar.gz>)) was **VALID: FAIL (primary\_no\_loss, secondary\_bounded)** against the published 0.1.3. Peak streaming RSS fell 18.5–33.1% on `wd-256` (69.5 to 56.3 MiB on 10 threads, 99.7 to 66.7 MiB on 20) and 16.5–21.0% on Silesia, matching the frozen forecast to 4.17% median error; 20-thread streaming on `wd-256` jumped +20.3% (7.69 to 9.25 GB/s) and 4 threads gained +8.1%. At 10 threads, serial spawn locking and 11th-thread replay contention cost 7.5% on `wd-256` streaming, 8.9% on Silesia streaming and 4.5% on `wd-256` fresh. The verdict stands and Attempt 1 is not adopted.
+- [**\#81 · Streaming live storage v2 (10T scheduling fix)**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4-v2/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/f71ba55526835e1e98a9fe28ee115ce2287d95d4/i9-qual-0-1-4-v2/20261231T125124Z.tar.gz>)) was **VALID: PASS** against the published 0.1.3 across all four unchanged gates. Removing the spawn-loop mutex lock, switching to work-stealing `HeadReplay`, and sizing decoupled pools (`out_cap` 2/5/6, `tok_cap` 5/14/24) beat 0.1.3 at 4, 10 and 20 threads on `wd-256` streaming (8.30 to 8.37 GB/s at 10T; 7.70 to 9.38 GB/s, +21.9% at 20T) and at 10 threads on Silesia (3.92 to 3.96 GB/s) while cutting streaming peak RSS by 14.9–31.7% on `wd-256` (69.5 to 59.4 MiB at 10T, 99.5 to 68.0 MiB at 20T; 0.38% median forecast error) and preserving 0.1.3's fresh-output performance. Qualified for adoption.
 
 ### Later invalid attempts
 

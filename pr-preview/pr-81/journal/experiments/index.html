@@ -60,15 +60,15 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=04708c2beb3e">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=acf9b23b41a3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=04708c2beb3e">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=acf9b23b41a3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=04708c2beb3e">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=acf9b23b41a3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=04708c2beb3e">
+      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=acf9b23b41a3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=04708c2beb3e">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=acf9b23b41a3">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -851,10 +851,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#014s-candidate" class="md-nav__link">
+  <a href="#014s-candidates" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        0.1.4's candidate
+        0.1.4's candidates
       </span>
     </span>
   </a>
@@ -1252,10 +1252,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#014s-candidate" class="md-nav__link">
+  <a href="#014s-candidates" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        0.1.4's candidate
+        0.1.4's candidates
       </span>
     </span>
   </a>
@@ -1492,15 +1492,22 @@ Both runs were valid, and both <strong>failed</strong> the registered rule. Thos
   more than it was asked for. The verdict stands. The trade was judged worth making, and it is
   <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.3-release.md">released as 0.1.3</a>.</li>
 </ul>
-<h3 id="014s-candidate">0.1.4's candidate<a class="headerlink" href="#014s-candidate" title="Permanent link">&para;</a></h3>
+<h3 id="014s-candidates">0.1.4's candidates<a class="headerlink" href="#014s-candidates" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4/result.md"><strong>#81 · Streaming live storage</strong></a>
+<li><a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4/result.md"><strong>#81 · Streaming live storage (Attempt 1)</strong></a>
   (<a href="https://github.com/lmmx/upigz/blob/2b0ed8e5d95cf7d9b45e5bd1a0ca64be55ff0a7a/i9-qual-0-1-4/20261231T110949Z.tar.gz">bundle</a>)
   was <strong>VALID: FAIL (primary_no_loss, secondary_bounded)</strong> against the published 0.1.3. Peak streaming RSS fell 18.5–33.1%
   on <code>wd-256</code> (69.5 to 56.3 MiB on 10 threads, 99.7 to 66.7 MiB on 20) and 16.5–21.0% on Silesia, matching the frozen forecast to
   4.17% median error; 20-thread streaming on <code>wd-256</code> jumped +20.3% (7.69 to 9.25 GB/s) and 4 threads gained +8.1%. At 10 threads,
   serial spawn locking and 11th-thread replay contention cost 7.5% on <code>wd-256</code> streaming, 8.9% on Silesia streaming and 4.5% on
-  <code>wd-256</code> fresh. The verdict stands and the candidate is not adopted.</li>
+  <code>wd-256</code> fresh. The verdict stands and Attempt 1 is not adopted.</li>
+<li><a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4-v2/result.md"><strong>#81 · Streaming live storage v2 (10T scheduling fix)</strong></a>
+  (<a href="https://github.com/lmmx/upigz/blob/f71ba55526835e1e98a9fe28ee115ce2287d95d4/i9-qual-0-1-4-v2/20261231T125124Z.tar.gz">bundle</a>)
+  was <strong>VALID: PASS</strong> against the published 0.1.3 across all four unchanged gates. Removing the spawn-loop mutex lock, switching to
+  work-stealing <code>HeadReplay</code>, and sizing decoupled pools (<code>out_cap</code> 2/5/6, <code>tok_cap</code> 5/14/24) beat 0.1.3 at 4, 10 and 20 threads on
+  <code>wd-256</code> streaming (8.30 to 8.37 GB/s at 10T; 7.70 to 9.38 GB/s, +21.9% at 20T) and at 10 threads on Silesia (3.92 to 3.96 GB/s)
+  while cutting streaming peak RSS by 14.9–31.7% on <code>wd-256</code> (69.5 to 59.4 MiB at 10T, 99.5 to 68.0 MiB at 20T; 0.38% median forecast
+  error) and preserving 0.1.3's fresh-output performance. Qualified for adoption.</li>
 </ul>
 <h3 id="later-invalid-attempts">Later invalid attempts<a class="headerlink" href="#later-invalid-attempts" title="Permanent link">&para;</a></h3>
 <p>The following attempts produced no figures to plot. Some stopped early. Others finished
@@ -1721,11 +1728,11 @@ planning and harness-verification artifacts, not benchmark results.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=04708c2beb3e"></script>
+        <script src="../../assets/javascripts/bench.js?v=acf9b23b41a3"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=04708c2beb3e"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=acf9b23b41a3"></script>
       
-        <script src="../../assets/javascripts/compete.js?v=04708c2beb3e"></script>
+        <script src="../../assets/javascripts/compete.js?v=acf9b23b41a3"></script>
       
     
   </body>
