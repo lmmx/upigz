@@ -111,3 +111,33 @@ Git's dates decide whether the page calls it a forecast. One committed after its
 # The witnesses' receipt, which CI regenerates and compares
 cargo run --release --manifest-path research/resource_model/Cargo.toml -- witnesses research/resource_model/evidence/storage_effects.json
 ```
+
+---
+
+## Extension: Streaming Live-Storage & Allocation-Lifetime Model (Starting from `0.1.3`)
+
+Motivated by physical i9-10900K streaming peak RSS scaling (`upigz 0.1.3`: `wd-256` `40.3 MiB @ 1T`, `80.0 MiB @ 4T`, `69.4 MiB @ 10T`, `99.7 MiB @ 20T`; `silesia` `67.2 / 121.6 / 107.3 / 131.2 MiB`), the model was extended from exact `0.1.3` (`5da1c63`, `src` tree `169468c61779adca5362638c9765b69400287262`):
+
+| File | Role |
+|---|---|
+| `src/stream_model.rs` | Executable live-storage, allocation-lifetime, cache-residency, and discrete-event scheduler model for `S0_v013_baseline` + `S1..S6` (`analyze-stream`), plus `/proc/self/status` `VmHWM` / `VmRSS` / `VmStk` / `VmSize` / `ru_minflt` probe (`probe-stream`) |
+| `src/storage_effects.rs` | Six additional static storage-effect witnesses (14/14 PASS): `witness_ring_reload_from_phi_goon`, `witness_phi_released_at_commit`, `witness_decoupled_out_cap_deadlock_free`, `witness_out_fallible_replace_and_trim`, `witness_striped_head_replay_exact`, and `witness_chunk0_direct_stream_handoff` |
+| `src/workloads.rs` | Six additional streaming-memory stress workloads (`wd_like_256m`, `silesia_like_128m`, `high_ratio_128m`, `low_ratio_32m`, `concat_16x_wd64m`, `concat_4x_mixed64m`) across 22 total deterministic workloads |
+| `scripts/bench_stream.py` | Cold-subprocess `launch` + `probe-stream` baseline, mirrored-pair `stream`/`fresh` A/B, end-to-end CLI Layout `D` & `J` A/B, `strace` allocator/clone census, Valgrind Cachegrind, and 44-case `RLIMIT_AS` OOM matrix |
+| `scripts/price_stream.py` | Reconciles `VmHWM` RSS against fixed/per-worker/workload-dependent costs (`3.95%` median APE across 110 cells), fits 6-train NNLS primitives, projects physical i9-10900K `wd-256` & `silesia` curves, freezes `evidence/stream_forecasts_frozen.json`, and scores observed A/B receipts |
+
+### Streaming Live-Storage Reproduction
+
+```bash
+# 1. Verify all 14 static storage-effect witnesses and analyze S0..S6
+RUSTFLAGS="-C target-cpu=x86-64-v3" cargo build --release --manifest-path research/resource_model/Cargo.toml
+./research/resource_model/target/release/upigz-resource-model analyze-stream target/workloads research/resource_model/evidence/stream_model_0_1_3.json
+
+# 2. Reconcile baseline RSS and freeze pre-implementation forecasts
+python3 research/resource_model/scripts/price_stream.py fit
+
+# 3. Score winning S3_striped_head_tight A/B receipt against frozen forecasts
+python3 research/resource_model/scripts/price_stream.py score \
+  --ab-json research/resource_model/evidence/ab_stream_final.json \
+  --strategy S3_striped_head_tight
+```

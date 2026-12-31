@@ -228,35 +228,52 @@ impl<'a> Searches<'a> {
         another_member(raw, base, (base + self.chunk).min(self.body_end))
     }
 
-    /// Every start, before any of them is decoded. With `one_member`, None if this isn't all of the file
-    /// or another member seems to start in it. The search for one is shared out with the rest.
-    pub fn find_chunks(&self, threads: usize, one_member: bool) -> Option<Vec<u64>> {
+    /// Every start, before any of them is decoded. With `one_member`, `Ok(None)` if this isn't all
+    /// of the file or another member seems to start in it. The search for one is shared out with
+    /// the rest.
+    pub fn find_chunks(
+        &self,
+        threads: usize,
+        one_member: bool,
+    ) -> Result<Option<Vec<u64>>, super::Err> {
+        use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
         let (start, stop, n) = (self.start, self.stop, self.count);
         if one_member && stop != u64::MAX {
-            return None;
+            return Ok(None);
         }
         if n <= 1 {
             let several = one_member && self.another_member(0);
-            return (!several).then(|| vec![start, stop]);
+            if several {
+                return Ok(None);
+            }
+            let mut out = Vec::new();
+            out.try_reserve_exact(2).map_err(|_| super::OOM)?;
+            out.push(start);
+            out.push(stop);
+            return Ok(Some(out));
         }
         let lut = global_lut16_nib();
         let find = |dec: &mut Decoder, k: usize| self.find(lut, dec, k);
-        let mut found: Vec<Option<u64>> = vec![None; n];
-        found[0] = Some(start);
+        // `u64::MAX` is never a valid chunk start bitpos (`stop` is `u64::MAX` or `end * 8`).
+        let mut found: Vec<AtomicU64> = Vec::new();
+        found.try_reserve_exact(n).map_err(|_| super::OOM)?;
+        found.push(AtomicU64::new(start));
+        for _ in 1..n {
+            found.push(AtomicU64::new(u64::MAX));
+        }
         if threads <= 1 {
             let mut dec = Decoder;
-            for (k, f) in found.iter_mut().enumerate() {
+            for (k, slot) in found.iter().enumerate() {
                 if one_member && self.another_member(k) {
-                    return None;
+                    return Ok(None);
                 }
                 if k > 0 {
-                    *f = find(&mut dec, k);
+                    if let Some(at) = find(&mut dec, k) {
+                        slot.store(at, Ordering::Relaxed);
+                    }
                 }
             }
         } else {
-            use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-            let slots: Vec<std::sync::Mutex<&mut Option<u64>>> =
-                found.iter_mut().map(std::sync::Mutex::new).collect();
             let next = AtomicUsize::new(usize::from(!one_member));
             let several = AtomicBool::new(false);
             super::on_threads(threads.min(n - 1), || {
@@ -273,13 +290,28 @@ impl<'a> Searches<'a> {
                     if k == 0 {
                         continue;
                     }
-                    **slots[k].lock().unwrap() = find(&mut dec, k);
+                    if let Some(at) = find(&mut dec, k) {
+                        found[k].store(at, Ordering::Relaxed);
+                    }
                 }
             });
             if several.into_inner() {
-                return None;
+                return Ok(None);
             }
         }
-        Some(found.into_iter().flatten().chain([stop]).collect())
+        let count = found
+            .iter()
+            .filter(|a| a.load(Ordering::Relaxed) != u64::MAX)
+            .count();
+        let mut out = Vec::new();
+        out.try_reserve_exact(count + 1).map_err(|_| super::OOM)?;
+        for a in found {
+            let v = a.into_inner();
+            if v != u64::MAX {
+                out.push(v);
+            }
+        }
+        out.push(stop);
+        Ok(Some(out))
     }
 }

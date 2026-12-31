@@ -288,6 +288,9 @@ impl Decoder {
             return match (result, sink.failed) {
                 (Ok(out_bytes), _) => Ok(out_bytes),
                 (Err(_), Some(e)) => Err(Error::Io(e)),
+                (Err(decode::OOM), None) => {
+                    Err(Error::Io(io::Error::from(io::ErrorKind::OutOfMemory)))
+                }
                 (Err(e), None) => Err(Error::Invalid(e)),
             };
         }
@@ -317,6 +320,7 @@ impl Decoder {
         match (result, sink.failed) {
             (Ok(stats), _) => Ok(stats.out_bytes),
             (Err(_), Some(e)) => Err(Error::Io(e)),
+            (Err(decode::OOM), None) => Err(Error::Io(io::Error::from(io::ErrorKind::OutOfMemory))),
             (Err(e @ decode::NO_THREAD), None) => Err(Error::Io(io::Error::other(e))),
             (Err(e), None) => Err(Error::Invalid(e)),
         }
