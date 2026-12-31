@@ -4,6 +4,12 @@
 
 **Recommendation at the 16:45 UTC reassessment.** Advance the fixed-span decoder to independent review and one short, registered i9 qualification. Do not spend the workstation slot on a search. The VM results are consistent with saving the required 1.853 ms, including a second compiler layout and the whole-process boundary. They leave enough uncertainty that 10.00 GB/s must be decided on the physical host. Keep every prior verdict. Any combined implementation needs its own matched screen, review and frozen source identity.
 
+## 17:49 UTC checkpoint
+
+Stop decoder exploration with d529610. The [first physical result](RECEIPTS.md) saved 3.533 ms against the matched baseline and reached 10.630 GB/s, above the requested lower limit even at the bottom of the interval. Every parallel guard improved. Its **VALID: FAIL (primary_no_loss)** still stands on the ordinary 1T command. No further variant or grid is justified. The [independent scheduling screen](https://github.com/lmmx/upigz/pull/2#issuecomment-8260850579) found no supported improvement over this source. Leave both lines separate.
+
+The only qualification work left at this checkpoint is the registered full [recheck](https://github.com/lmmx/upigz/blob/93b7bd72664d5cea92e48c000855d65183cd3566/docs/journal/2026-12-31-i9-qual-0.1.5/rerun.md) and independent review. The [owner's disposition](https://github.com/lmmx/upigz/blob/c2defbc3075a3e4b96ea3018d39e0f4a9d0d99ac/docs/journal/2026-12-31-i9-qual-0.1.5/disposition.md) was documented after the first result and before the second run. It affects release authority only. The gates, verdicts, forecast score and measured binaries remain fixed. Only a separate scaling receipt for a published crate can populate History.
+
 ## Guards on d529610
 
 10 mirrored triplets and their reversals per cell with a duplicate of the baseline. Ratio of geometric means for identical API calls. The 95% intervals use the 10 paired log-ratio means. All complete outputs compared byte for byte before timing. See [D](evidence/guards.jsonl) and [J](evidence/guardJ.jsonl) for process costs, raw times, hashes and peak RSS, and [the other four cells](evidence/confirmation.jsonl) for the primary and 10T.
