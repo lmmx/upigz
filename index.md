@@ -19,14 +19,14 @@ A chunk start is used only if the previous chunk's decode lands on it exactly, s
 
 ## Performance
 
-[Release benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) compare upigz with libdeflate on one gzip member. Choose the command line, a fresh output buffer or a bounded writer. The [research journal](<https://lmmx.github.io/upigz/journal/index.md>) keeps the prototype races and qualification runs.
+The [Competitor comparison](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>) ranks upigz among gzip decoders on one machine. [Release benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) compare it with libdeflate on one gzip member. Choose the command line, a fresh output buffer or a bounded writer. The [research journal](<https://lmmx.github.io/upigz/journal/index.md>) keeps the prototype races and qualification runs.
 
 ## Where to go
 
 - [Getting started](<https://lmmx.github.io/upigz/getting-started/index.md>) Install the command or library and see what it supports.
+- [Competitor comparison](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>) See where upigz ranks among gzip decoders, by workers and file.
 - [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>) Compare published upigz with libdeflate.
-- [History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>) Explore thread scaling by release.
-- [CI alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>) Compare gzip decoders on the latest CI run.
+- [Release history](<https://lmmx.github.io/upigz/benchmarks/history/index.md>) Explore thread scaling by release.
 - [Journals](<https://lmmx.github.io/upigz/journal/index.md>) Follow the research record, entry by entry.
 - [Blog](<https://lmmx.github.io/upigz/blog/index.md>) Read about the experiments and their findings.
 

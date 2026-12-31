@@ -1,6 +1,6 @@
 # Prototype races
 
-Every figure on this page comes from the **research host**, a shared 4-vCPU cloud VM (a Sapphire Rapids-class Xeon at 2.1 GHz, 4 real cores, no hardware PMU), copied unchanged from the journals and `runs/*.txt`. **They are indicative only.** They are never mixed with GitHub Actions CI runner history ([Experiments](<https://lmmx.github.io/upigz/journal/experiments/index.md>)), the latest CI decoder snapshot ([Alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>)), or physical i9-10900K qualification runs.
+Every figure on this page comes from the **research host**, a shared 4-vCPU cloud VM (a Sapphire Rapids-class Xeon at 2.1 GHz, 4 real cores, no hardware PMU), copied unchanged from the journals and `runs/*.txt`. **They are indicative only.** They are never mixed with GitHub Actions CI runner history ([Experiments](<https://lmmx.github.io/upigz/journal/experiments/index.md>)), the latest CI decoder snapshot ([CI evidence](<https://lmmx.github.io/upigz/benchmarks/ci/index.md>)), or physical i9-10900K qualification runs.
 
 Loading the research-host explorer…
 

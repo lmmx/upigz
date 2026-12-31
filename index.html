@@ -58,13 +58,15 @@
       
     
     
-      <link rel="stylesheet" href="./assets/stylesheets/extra.css?v=63847d57ce0a">
+      <link rel="stylesheet" href="./assets/stylesheets/extra.css?v=49c0fd63859b">
     
-      <link rel="stylesheet" href="./assets/stylesheets/blog.css?v=63847d57ce0a">
+      <link rel="stylesheet" href="./assets/stylesheets/blog.css?v=49c0fd63859b">
     
-      <link rel="stylesheet" href="./assets/stylesheets/bench.css?v=63847d57ce0a">
+      <link rel="stylesheet" href="./assets/stylesheets/bench.css?v=49c0fd63859b">
     
-      <link rel="stylesheet" href="./assets/stylesheets/perf-model.css?v=63847d57ce0a">
+      <link rel="stylesheet" href="./assets/stylesheets/competition.css?v=49c0fd63859b">
+    
+      <link rel="stylesheet" href="./assets/stylesheets/perf-model.css?v=49c0fd63859b">
     
     <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -249,6 +251,8 @@
       
         
           
+        
+      
         
       
         
@@ -544,6 +548,8 @@
       
         
       
+        
+      
     
     
     
@@ -609,7 +615,34 @@
   <span class="md-ellipsis">
     
   
-  History
+  Release history
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./benchmarks/alternatives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Competitor comparison
 
     
   </span>
@@ -656,14 +689,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./benchmarks/alternatives/" class="md-nav__link">
+      <a href="./benchmarks/ci/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  CI alternatives
+  CI evidence
 
     
   </span>
@@ -1091,6 +1124,7 @@
               <article class="md-content__inner md-typeset">
                 <a id="__skip" tabindex="-1"></a>
                 
+  
                   
   <button type="button" title="Copy as Markdown" aria-label="Copy as Markdown" class="md-content__button md-icon" data-md-copy-url="./index.md">
     
@@ -1133,15 +1167,16 @@ bytes later.</p>
 <p class="guarantee">A chunk start is used only if the previous chunk's decode lands on it exactly, so a wrong guess
 by the finder can cost time but never correctness.</p>
 <h2 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h2>
-<p><a href="benchmarks/">Release benchmarks</a> compare upigz with libdeflate on one gzip member.
+<p>The <a href="benchmarks/alternatives/">Competitor comparison</a> ranks upigz among gzip decoders on one machine.
+<a href="benchmarks/">Release benchmarks</a> compare it with libdeflate on one gzip member.
 Choose the command line, a fresh output buffer or a bounded writer. The
 <a href="journal/">research journal</a> keeps the prototype races and qualification runs.</p>
 <h2 id="where-to-go">Where to go<a class="headerlink" href="#where-to-go" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="getting-started/">Getting started</a> Install the command or library and see what it supports.</li>
+<li><a href="benchmarks/alternatives/">Competitor comparison</a> See where upigz ranks among gzip decoders, by workers and file.</li>
 <li><a href="benchmarks/">Benchmarks</a> Compare published upigz with libdeflate.</li>
-<li><a href="benchmarks/history/">History</a> Explore thread scaling by release.</li>
-<li><a href="benchmarks/alternatives/">CI alternatives</a> Compare gzip decoders on the latest CI run.</li>
+<li><a href="benchmarks/history/">Release history</a> Explore thread scaling by release.</li>
 <li><a href="journal/">Journals</a> Follow the research record, entry by entry.</li>
 <li><a href="blog/">Blog</a> Read about the experiments and their findings.</li>
 </ul>
@@ -1168,6 +1203,7 @@ Choose the command line, a fresh output buffer or a bounded writer. The
 
 
                 
+
               </article>
             </div>
           
@@ -1266,9 +1302,9 @@ Choose the command line, a fresh output buffer or a bounded writer. The
     
       <script src="./assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="./assets/javascripts/bench.js?v=63847d57ce0a"></script>
+        <script src="./assets/javascripts/bench.js?v=49c0fd63859b"></script>
       
-        <script src="./assets/javascripts/perf-model.js?v=63847d57ce0a"></script>
+        <script src="./assets/javascripts/perf-model.js?v=49c0fd63859b"></script>
       
     
   </body>

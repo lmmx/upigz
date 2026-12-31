@@ -15,9 +15,10 @@ https://lmmx.github.io/upigz/.
 ## Benchmarks
 
 - [Benchmarks](<https://lmmx.github.io/upigz/benchmarks/index.md>): Compare published upigz releases with single-threaded libdeflate on the i9-10900K in decoded GB/s.
-- [History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>): Release scaling from upigz 0.1.0 onward, by requested threads, in decoded GB/s, with single-threaded libdeflate as the baseline.
+- [Release history](<https://lmmx.github.io/upigz/benchmarks/history/index.md>): Release scaling from upigz 0.1.0 onward, by requested threads, in decoded GB/s, with single-threaded libdeflate as the baseline.
 - [Performance model](<https://lmmx.github.io/upigz/benchmarks/performance-model/index.md>): What upigz's resource model forecast and what the i9-10900K measured, by contract, with the work it counts and the age of every price.
-- [CI alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>): upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals.
+- [Competitor comparison](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>): Published upigz ranked against 13 other gzip decoders on an i9-10900K, in decoded GB/s, by worker count, file and output contract.
+- [CI evidence](<https://lmmx.github.io/upigz/benchmarks/ci/index.md>): upigz's safe default build beside rapidgzip, igzip, libdeflate, pigz and gzip on master's latest CI run, with paired 95% intervals.
 
 ## Journals
 

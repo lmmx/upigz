@@ -24,7 +24,7 @@
         <link rel="prev" href="../">
       
       
-        <link rel="next" href="../performance-model/">
+        <link rel="next" href="../alternatives/">
       
       
         
@@ -35,7 +35,7 @@
     
     
       
-        <title>History - upigz</title>
+        <title>Release history - upigz</title>
       
     
     
@@ -60,13 +60,15 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=63847d57ce0a">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=49c0fd63859b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=63847d57ce0a">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=49c0fd63859b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=63847d57ce0a">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=49c0fd63859b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=63847d57ce0a">
+      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=49c0fd63859b">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=49c0fd63859b">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -77,11 +79,11 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="upigz">
-  <meta property="og:title" content="History">
+  <meta property="og:title" content="Release history">
   <meta property="og:description" content="Release scaling from upigz 0.1.0 onward, by requested threads, in decoded GB/s, with single-threaded libdeflate as the baseline.">
   <meta property="og:url" content="https://lmmx.github.io/upigz/benchmarks/history/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="History">
+  <meta name="twitter:title" content="Release history">
   <meta name="twitter:description" content="Release scaling from upigz 0.1.0 onward, by requested threads, in decoded GB/s, with single-threaded libdeflate as the baseline.">
 
   </head>
@@ -135,7 +137,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              History
+              Release history
             
           </span>
         </div>
@@ -251,6 +253,8 @@
       
         
           
+        
+      
         
       
         
@@ -468,6 +472,8 @@
       
         
       
+        
+      
     
     
     
@@ -545,7 +551,7 @@
   <span class="md-ellipsis">
     
   
-  History
+  Release history
 
     
   </span>
@@ -562,7 +568,7 @@
   <span class="md-ellipsis">
     
   
-  History
+  Release history
 
     
   </span>
@@ -658,6 +664,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../alternatives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Competitor comparison
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../performance-model/" class="md-nav__link">
         
   
@@ -685,14 +718,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../alternatives/" class="md-nav__link">
+      <a href="../ci/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  CI alternatives
+  CI evidence
 
     
   </span>
@@ -1142,6 +1175,14 @@
               <article class="md-content__inner md-typeset">
                 <a id="__skip" tabindex="-1"></a>
                 
+  <nav class="bench-nav" aria-label="Benchmarks">
+    <a href="../"><b>Latest release</b><span>Speed by thread count, beside libdeflate</span></a>
+    <a href="././" aria-current="page"><b>Release history</b><span>Every release, on one chart</span></a>
+    <a href="../alternatives/"><b>Competitor comparison</b><span>Ranked against other gzip decoders</span></a>
+    <a href="../performance-model/"><b>Performance model</b><span>What was forecast, and what was measured</span></a>
+    <a href="../ci/"><b>CI evidence</b><span>Records from GitHub's runners</span></a>
+  </nav>
+  
                   
   <button type="button" title="Copy as Markdown" aria-label="Copy as Markdown" class="md-content__button md-icon" data-md-copy-url="./index.md">
     
@@ -1158,7 +1199,7 @@
   
 
 
-<h1 id="history">History<a class="headerlink" href="#history" title="Permanent link">&para;</a></h1>
+<h1 id="release-history">Release history<a class="headerlink" href="#release-history" title="Permanent link">&para;</a></h1>
 <p>The published series starts at <strong>0.1.0</strong>. Each curve follows one crate across requested
 thread counts on the i9-10900K. <a href="../">Benchmarks</a> explains the clocks and output buffers.</p>
 <div class="bh-root" data-src="../../assets/release-scaling.json" data-view="all" id="release-scaling">
@@ -1275,6 +1316,7 @@ explains the distinction.</p>
 
 
                 
+
               </article>
             </div>
           
@@ -1318,13 +1360,13 @@ explains the distinction.</p>
         
         
           
-          <a href="../performance-model/" class="md-footer__link md-footer__link--next" aria-label="Next: Performance model">
+          <a href="../alternatives/" class="md-footer__link md-footer__link--next" aria-label="Next: Competitor comparison">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Performance model
+                Competitor comparison
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -1389,9 +1431,9 @@ explains the distinction.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=63847d57ce0a"></script>
+        <script src="../../assets/javascripts/bench.js?v=49c0fd63859b"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=63847d57ce0a"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=49c0fd63859b"></script>
       
     
   </body>

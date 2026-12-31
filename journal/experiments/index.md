@@ -89,4 +89,4 @@ Analytical W3/W5 cost-model forecasts and cloud VM dry runs prepared on `researc
 - Workstation bundles: [`evidence`](<https://github.com/lmmx/upigz/tree/evidence>).
 - Overnight result journal: [`docs/journal/2026-12-27-i9-qual-overnight-result.md`](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md>).
 - Cloud research-host baselines and journals: [Prototype races](<https://lmmx.github.io/upigz/journal/prototype/index.md>).
-- Latest CI comparison against other decoders: [Alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>).
+- Latest CI comparison against other decoders: [CI evidence](<https://lmmx.github.io/upigz/benchmarks/ci/index.md>).

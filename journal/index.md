@@ -4,7 +4,7 @@
 
 - [Workstation experiments and CI history](<https://lmmx.github.io/upigz/journal/experiments/index.md>) brings together the physical i9 results, the attempt ledger and the paired changes on GitHub runners.
 - [Prototype races](<https://lmmx.github.io/upigz/journal/prototype/index.md>) preserves the original four-core cloud measurements and interactive charts, including safe and unchecked builds.
-- [CI alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>) compares commands on one GitHub runner.
+- [CI evidence](<https://lmmx.github.io/upigz/benchmarks/ci/index.md>) compares commands on one GitHub runner.
 
 For the published crate, see [release scaling](<https://lmmx.github.io/upigz/benchmarks/history/index.md>).
 

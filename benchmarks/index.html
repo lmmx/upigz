@@ -60,13 +60,15 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=63847d57ce0a">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=49c0fd63859b">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=63847d57ce0a">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=49c0fd63859b">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=63847d57ce0a">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=49c0fd63859b">
     
-      <link rel="stylesheet" href="../assets/stylesheets/perf-model.css?v=63847d57ce0a">
+      <link rel="stylesheet" href="../assets/stylesheets/competition.css?v=49c0fd63859b">
+    
+      <link rel="stylesheet" href="../assets/stylesheets/perf-model.css?v=49c0fd63859b">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -251,6 +253,8 @@
       
         
           
+        
+      
         
       
         
@@ -468,6 +472,8 @@
       
         
       
+        
+      
     
     
     
@@ -536,7 +542,34 @@
   <span class="md-ellipsis">
     
   
-  History
+  Release history
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./alternatives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Competitor comparison
 
     
   </span>
@@ -583,14 +616,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./alternatives/" class="md-nav__link">
+      <a href="./ci/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  CI alternatives
+  CI evidence
 
     
   </span>
@@ -1007,6 +1040,14 @@
               <article class="md-content__inner md-typeset">
                 <a id="__skip" tabindex="-1"></a>
                 
+  <nav class="bench-nav bench-nav--landing" aria-label="Benchmarks">
+    <a href="././" aria-current="page"><b>Latest release</b><span>Speed by thread count, beside libdeflate</span></a>
+    <a href="./history/"><b>Release history</b><span>Every release, on one chart</span></a>
+    <a href="./alternatives/"><b>Competitor comparison</b><span>Ranked against other gzip decoders</span></a>
+    <a href="./performance-model/"><b>Performance model</b><span>What was forecast, and what was measured</span></a>
+    <a href="./ci/"><b>CI evidence</b><span>Records from GitHub's runners</span></a>
+  </nav>
+  
                   
   <button type="button" title="Copy as Markdown" aria-label="Copy as Markdown" class="md-content__button md-icon" data-md-copy-url="./index.md">
     
@@ -1026,7 +1067,8 @@
 <h1 id="benchmarks">Benchmarks<a class="headerlink" href="#benchmarks" title="Permanent link">&para;</a></h1>
 <p>How fast does the latest published upigz decode one gzip member?
 Compare it with <strong>libdeflate 1.25</strong> on the same Intel Core i9-10900K, or
-<a href="history/">compare releases in History</a>.</p>
+<a href="history/">compare every release</a>. For rapidgzip, gzippy, ISA-L and the rest,
+see the <a href="alternatives/">Competitor comparison</a>.</p>
 <div class="bh-root" data-src="../assets/release-scaling.json" data-view="latest" id="release-scaling">
 <p>See the <a href="history/">release records</a> for measurement status.</p>
 </div>
@@ -1090,7 +1132,7 @@ fixes the following choices before timing.</p>
   target x86-64-v3. upigz uses the published crate’s default features and automatic chunk size.</li>
 </ul>
 <p><a href="../journal/experiments/">Research experiments</a>, <a href="../journal/prototype/">prototype races</a>
-and <a href="alternatives/">CI alternatives</a> have their own records and comparison rules.</p>
+and <a href="ci/">CI evidence</a> have their own records and comparison rules.</p>
 
   
 
@@ -1113,6 +1155,7 @@ and <a href="alternatives/">CI alternatives</a> have their own records and compa
 
 
                 
+
               </article>
             </div>
           
@@ -1156,13 +1199,13 @@ and <a href="alternatives/">CI alternatives</a> have their own records and compa
         
         
           
-          <a href="./history/" class="md-footer__link md-footer__link--next" aria-label="Next: History">
+          <a href="./history/" class="md-footer__link md-footer__link--next" aria-label="Next: Release history">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                History
+                Release history
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -1227,9 +1270,9 @@ and <a href="alternatives/">CI alternatives</a> have their own records and compa
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=63847d57ce0a"></script>
+        <script src="../assets/javascripts/bench.js?v=49c0fd63859b"></script>
       
-        <script src="../assets/javascripts/perf-model.js?v=63847d57ce0a"></script>
+        <script src="../assets/javascripts/perf-model.js?v=49c0fd63859b"></script>
       
     
   </body>

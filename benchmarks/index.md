@@ -1,6 +1,6 @@
 # Benchmarks
 
-How fast does the latest published upigz decode one gzip member? Compare it with **libdeflate 1.25** on the same Intel Core i9-10900K, or [compare releases in History](<https://lmmx.github.io/upigz/benchmarks/history/index.md>).
+How fast does the latest published upigz decode one gzip member? Compare it with **libdeflate 1.25** on the same Intel Core i9-10900K, or [compare every release](<https://lmmx.github.io/upigz/benchmarks/history/index.md>). For rapidgzip, gzippy, ISA-L and the rest, see the [Competitor comparison](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>).
 
 See the [release records](<https://lmmx.github.io/upigz/benchmarks/history/index.md>) for measurement status.
 
@@ -28,4 +28,4 @@ The [registered method](<https://github.com/lmmx/upigz/blob/master/docs/journal/
 - **Precision** is checked by running the same 10-worker configuration twice in each round. All three time ratios must have their entire 95% intervals within 0.95–1.05. Points show geometric means with intervals that account for variation across pairs and batches.
 - **Hardware** is one physical i9-10900K with 10 cores and 20 logical CPUs. Both builds target x86-64-v3. upigz uses the published crate’s default features and automatic chunk size.
 
-[Research experiments](<https://lmmx.github.io/upigz/journal/experiments/index.md>), [prototype races](<https://lmmx.github.io/upigz/journal/prototype/index.md>) and [CI alternatives](<https://lmmx.github.io/upigz/benchmarks/alternatives/index.md>) have their own records and comparison rules.
+[Research experiments](<https://lmmx.github.io/upigz/journal/experiments/index.md>), [prototype races](<https://lmmx.github.io/upigz/journal/prototype/index.md>) and [CI evidence](<https://lmmx.github.io/upigz/benchmarks/ci/index.md>) have their own records and comparison rules.
