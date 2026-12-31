@@ -228,6 +228,31 @@ impl<'a> Searches<'a> {
         another_member(raw, base, (base + self.chunk).min(self.body_end))
     }
 
+    pub(super) fn interval_count(&self) -> usize {
+        self.count
+    }
+
+    pub(super) fn start_bit(&self) -> u64 {
+        self.start
+    }
+
+    pub(super) fn stop_bit(&self) -> u64 {
+        self.stop
+    }
+
+    pub(super) fn find_interval(
+        &self,
+        lut: &Lut16Nibble,
+        dec: &mut Decoder,
+        k: usize,
+    ) -> Option<u64> {
+        self.find(lut, dec, k)
+    }
+
+    pub(super) fn check_another_member(&self, k: usize) -> bool {
+        self.another_member(k)
+    }
+
     /// Every start, before any of them is decoded. With `one_member`, `Ok(None)` if this isn't all
     /// of the file or another member seems to start in it. The search for one is shared out with
     /// the rest.
@@ -317,27 +342,27 @@ impl<'a> Searches<'a> {
 }
 
 #[cfg(target_has_atomic = "64")]
-use std::sync::atomic::AtomicU64;
+pub(super) use std::sync::atomic::AtomicU64;
 
 /// The same, behind a lock, for the 32-bit processors that have no 64-bit atomics
 #[cfg(not(target_has_atomic = "64"))]
-struct AtomicU64(std::sync::Mutex<u64>);
+pub(super) struct AtomicU64(std::sync::Mutex<u64>);
 
 #[cfg(not(target_has_atomic = "64"))]
 impl AtomicU64 {
-    fn new(v: u64) -> Self {
+    pub(super) fn new(v: u64) -> Self {
         Self(std::sync::Mutex::new(v))
     }
 
-    fn load(&self, _: std::sync::atomic::Ordering) -> u64 {
+    pub(super) fn load(&self, _: std::sync::atomic::Ordering) -> u64 {
         *self.0.lock().unwrap()
     }
 
-    fn store(&self, v: u64, _: std::sync::atomic::Ordering) {
+    pub(super) fn store(&self, v: u64, _: std::sync::atomic::Ordering) {
         *self.0.lock().unwrap() = v;
     }
 
-    fn into_inner(self) -> u64 {
+    pub(super) fn into_inner(self) -> u64 {
         self.0.into_inner().unwrap()
     }
 }

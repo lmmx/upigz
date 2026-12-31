@@ -3,12 +3,19 @@
 //! decodes directly on this thread with zero worker pools.
 
 use super::direct::{decode_direct_stretch_to, try_alloc_zeroed, DirectScratch};
+use super::finder;
+use super::header::Decoder as HeaderDecoder;
+use super::lut::global_lut16_nib;
 use super::replay::{replay, replay_to_sink, TokenStream, REPLAY_BUF_LEN, WINDOW};
 use super::tokens::{RingLinear, TokenDecoder};
-use super::{members, try_alloc_zeroed_box_u16, Carry, Err, Stats, NO_THREAD, OOM, WORKER_STACK};
+use super::{
+    members_with_searches, try_alloc_zeroed_box_u16, Carry, Err, Stats, NO_THREAD, OOM,
+    SEVERAL_MEMBERS, WORKER_STACK,
+};
 use std::collections::VecDeque;
 use std::io::Write;
-use std::sync::{Condvar, Mutex};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Condvar, Mutex, OnceLock};
 
 /// Pass-1 working state (`TokenDecoder` 10.7 KiB + `RingLinear` 192 KiB): live ONLY while a worker
 /// executes `Start` or `GoOn`, never pinned to queued `commits` or `replays`.
@@ -118,15 +125,24 @@ struct Pending {
     done: Option<Result<CommittedChunk, Err>>,
 }
 
-struct State<'a> {
+enum FinderPhase {
+    Running,
+    Several,
+    Alone,
+    Pipe,
+}
+
+struct State {
+    finder_phase: FinderPhase,
     next: usize,
     /// No further chunk is to be started
     dispatched: bool,
     commits: VecDeque<Pending>,
     /// A worker is decoding the front chunk further
     continuing: bool,
+    /// A thread owns `carry_mtx` and is running `finalize_cmds` + `Carry::try_pass` outside the lock
+    draining: bool,
     seq: u64,
-    carry: &'a mut Carry,
     replays: VecDeque<Replay>,
     /// Fixed-size ring indexed by `(seq as usize) % ready.len()`, length `out_cap + 1`.
     /// Because workers only take `r.seq` in `[written, written + out_cap]` and `written` never
@@ -141,6 +157,8 @@ struct State<'a> {
     windows: Vec<Box<[u8; WINDOW]>>,
     toks_in_flight: usize,
     outs_in_flight: usize,
+    workers_waiting: usize,
+    caller_waiting: bool,
     /// The stretch's last chunk is known, and committed
     ended: bool,
     fatal: Option<Err>,
@@ -148,9 +166,25 @@ struct State<'a> {
     recoveries: usize,
     max_tok_used: usize,
     max_out_used: usize,
+    out_cap: usize,
+    chunks_found: usize,
+}
+
+struct CommitJob {
+    chunk: CommittedChunk,
+    spare: Option<Box<[u8; WINDOW]>>,
+    end: u64,
+    last: bool,
+}
+
+enum DrainStep {
+    None,
+    GoOn(CommittedChunk, u64),
+    Commit(CommitJob),
 }
 
 enum Work {
+    Drain(CommitJob),
     GoOn(CommittedChunk, u64),
     Replay(Replay, Vec<u8>),
     Start(u64, u64, TokenStream, Option<Box<[u16; WINDOW]>>),
@@ -221,20 +255,40 @@ fn take_out(pool: &mut Vec<Vec<u8>>, need: usize) -> Vec<u8> {
     pool.swap_remove(idx)
 }
 
-impl State<'_> {
-    fn commit(&mut self, mut chunk: CommittedChunk, tok_cap: usize, chunk_bytes: usize) {
-        if let Err(e) = chunk.tok.finalize_cmds() {
-            self.phis.push(chunk.phi);
-            return_tok(&mut self.toks, chunk.tok, tok_cap, chunk_bytes);
-            self.toks_in_flight -= 1;
-            self.fatal.get_or_insert(e);
-            return;
+impl State {
+    #[inline]
+    fn ready_at_written(&self) -> bool {
+        let slot = (self.written as usize) % self.ready.len();
+        self.ready[slot]
+            .as_ref()
+            .is_some_and(|r| r.seq == self.written)
+    }
+
+    #[inline]
+    fn wake_caller_if_needed(&self, cv_caller: &Condvar) {
+        if self.caller_waiting
+            && (self.fatal.is_some()
+                || self.finished()
+                || self.ready_at_written()
+                || self.replays.front().is_some_and(|r| r.seq == self.written))
+        {
+            cv_caller.notify_one();
         }
-        let spare = self.windows.pop();
-        match self.carry.try_pass(&chunk.phi, &chunk.tok, spare) {
-            Ok((window, hist)) => {
-                // `phi` lifetime ends strictly here (storage-effects Witness 10): recycle immediately!
-                self.phis.push(chunk.phi);
+    }
+
+    #[inline]
+    fn finish_commit(
+        &mut self,
+        chunk: CommittedChunk,
+        res: Result<(Box<[u8; WINDOW]>, usize), Err>,
+        spare_back: Option<Box<[u8; WINDOW]>>,
+        tok_cap: usize,
+        chunk_bytes: usize,
+    ) {
+        self.draining = false;
+        self.phis.push(chunk.phi);
+        match res {
+            Ok((window, hist)) if self.fatal.is_none() => {
                 let tok_used = chunk
                     .tok
                     .lits
@@ -251,8 +305,15 @@ impl State<'_> {
                 self.seq += 1;
                 self.kept += 1;
             }
+            Ok((window, _)) => {
+                self.windows.push(window);
+                return_tok(&mut self.toks, chunk.tok, tok_cap, chunk_bytes);
+                self.toks_in_flight -= 1;
+            }
             Err(e) => {
-                self.phis.push(chunk.phi);
+                if let Some(sp) = spare_back {
+                    self.windows.push(sp);
+                }
                 return_tok(&mut self.toks, chunk.tok, tok_cap, chunk_bytes);
                 self.toks_in_flight -= 1;
                 self.fatal.get_or_insert(e);
@@ -260,32 +321,32 @@ impl State<'_> {
         }
     }
 
-    /// Commit the chunks at the front that are decoded and end where the next one starts. One that
-    /// doesn't has to be decoded further, up to the bit returned with it.
-    fn drain(
-        &mut self,
-        s: &[u64],
-        tok_cap: usize,
-        chunk_bytes: usize,
-    ) -> Option<(CommittedChunk, u64)> {
+    /// Pop the next front commit step under `shared.lock()`. Returns `(step, freed_toks)`.
+    /// Actual `finalize_cmds` + `Carry::try_pass` run outside the lock while `self.draining` is set.
+    fn pop_drain(&mut self, s: &[u64], tok_cap: usize, chunk_bytes: usize) -> (DrainStep, usize) {
+        if self.draining || self.continuing || self.fatal.is_some() {
+            return (DrainStep::None, 0);
+        }
         let n = s.len() - 1;
-        while !self.continuing && self.commits.front().is_some_and(|c| c.done.is_some()) {
-            let front = self.commits.pop_front()?;
-            let chunk = match front.done? {
+        let mut freed = 0usize;
+        if self.commits.front().is_some_and(|c| c.done.is_some()) {
+            let front = self.commits.pop_front().unwrap();
+            let chunk = match front.done.unwrap() {
                 Ok(chunk) => chunk,
                 Err(e) => {
                     self.fatal.get_or_insert(e);
-                    return None;
+                    return (DrainStep::None, freed);
                 }
             };
             let end = chunk.tok.end_bitpos;
             if !chunk.tok.finished {
                 // The starts before its end were false
                 while self.commits.front().is_some_and(|c| c.start < end) {
-                    if let Some(Ok(disc)) = self.commits.pop_front()?.done {
+                    if let Some(Ok(disc)) = self.commits.pop_front().unwrap().done {
                         self.phis.push(disc.phi);
                         return_tok(&mut self.toks, disc.tok, tok_cap, chunk_bytes);
                         self.toks_in_flight -= 1;
+                        freed += 1;
                     }
                     self.recoveries += 1;
                 }
@@ -296,11 +357,17 @@ impl State<'_> {
                 let next = self.commits.front().map_or(s[self.next], |c| c.start);
                 let last = self.commits.is_empty() && self.next == n && end >= next;
                 if end == next && !last {
-                    self.commit(chunk, tok_cap, chunk_bytes);
-                    if self.fatal.is_some() {
-                        return None;
-                    }
-                    continue;
+                    let spare = self.windows.pop();
+                    self.draining = true;
+                    return (
+                        DrainStep::Commit(CommitJob {
+                            chunk,
+                            spare,
+                            end,
+                            last: false,
+                        }),
+                        freed,
+                    );
                 }
                 if !last {
                     self.commits.push_front(Pending {
@@ -308,7 +375,7 @@ impl State<'_> {
                         done: None,
                     });
                     self.continuing = true;
-                    return Some((chunk, next));
+                    return (DrainStep::GoOn(chunk, next), freed);
                 }
             }
             // The member ends here, or the stretch does
@@ -318,21 +385,28 @@ impl State<'_> {
                     self.phis.push(disc.phi);
                     return_tok(&mut self.toks, disc.tok, tok_cap, chunk_bytes);
                     self.toks_in_flight -= 1;
+                    freed += 1;
                 }
             }
-            self.carry.at = end;
-            self.carry.finished = chunk.tok.finished;
-            self.commit(chunk, tok_cap, chunk_bytes);
+            let spare = self.windows.pop();
+            self.draining = true;
             self.ended = true;
-            if self.fatal.is_some() {
-                return None;
-            }
+            return (
+                DrainStep::Commit(CommitJob {
+                    chunk,
+                    spare,
+                    end,
+                    last: true,
+                }),
+                freed,
+            );
         }
-        None
+        (DrainStep::None, freed)
     }
 
     fn finished(&self) -> bool {
         self.ended
+            && !self.draining
             && self.replays.is_empty()
             && self.written == self.seq
             && self.toks_in_flight == 0
@@ -343,15 +417,15 @@ impl State<'_> {
 /// Ends the decode if its thread unwinds, so that no other thread waits for it for ever. A thread that
 /// ends well disarms its own. (`thread::panicking` wouldn't do: it is also true of a decode called while
 /// its thread unwinds.)
-struct Alarm<'a, 'b>(&'a Mutex<State<'b>>, &'a Condvar);
+struct Alarm<'a>(&'a Mutex<State>, &'a Condvar, &'a Condvar);
 
-impl Alarm<'_, '_> {
+impl Alarm<'_> {
     fn disarm(self) {
         std::mem::forget(self);
     }
 }
 
-impl Drop for Alarm<'_, '_> {
+impl Drop for Alarm<'_> {
     fn drop(&mut self) {
         self.0
             .lock()
@@ -359,6 +433,7 @@ impl Drop for Alarm<'_, '_> {
             .fatal
             .get_or_insert("a thread panicked");
         self.1.notify_all();
+        self.2.notify_all();
     }
 }
 
@@ -378,20 +453,55 @@ pub fn decode_stream(
 ) -> Result<Stats, Err> {
     let (threads, cap) = (threads.max(1), cap.max(1));
     let mut used_pipeline = false;
-    let res = members(
+    let res = members_with_searches(
         padded,
         len,
-        threads,
         chunk,
         one_member,
-        |s, carry, stats| {
-            if s.len() == 2 {
-                alone(padded, len, s, &mut sink, scratch, carry, stats)
+        |searches, one_member, carry, stats| {
+            if threads <= 1
+                || searches.interval_count() <= 1
+                || (one_member && searches.stop_bit() != u64::MAX)
+            {
+                let starts = searches
+                    .find_chunks(threads, one_member)?
+                    .ok_or(SEVERAL_MEMBERS)?;
+                stats.chunks_found += starts.len() - 1;
+                if starts.len() == 2 {
+                    alone(padded, len, &starts, &mut sink, scratch, carry, stats)
+                } else {
+                    used_pipeline = true;
+                    pipeline_inner(
+                        padded,
+                        len,
+                        Some(&starts),
+                        None,
+                        threads,
+                        chunk,
+                        cap,
+                        &mut sink,
+                        scratch,
+                        carry,
+                        stats,
+                    )?;
+                    Ok(())
+                }
             } else {
-                used_pipeline = true;
-                pipeline(
-                    padded, s, threads, chunk, cap, &mut sink, scratch, carry, stats,
-                )
+                let piped = pipeline_inner(
+                    padded,
+                    len,
+                    None,
+                    Some((searches, one_member)),
+                    threads,
+                    chunk,
+                    cap,
+                    &mut sink,
+                    scratch,
+                    carry,
+                    stats,
+                )?;
+                used_pipeline |= piped;
+                Ok(())
             }
         },
     );
@@ -418,9 +528,11 @@ fn alone(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn pipeline(
+fn pipeline_inner(
     padded: &[u8],
-    s: &[u64],
+    len: usize,
+    initial_starts: Option<&[u64]>,
+    unified: Option<(&finder::Searches<'_>, bool)>,
     threads: usize,
     chunk: usize,
     cap: usize,
@@ -428,8 +540,12 @@ fn pipeline(
     scratch: &mut Scratch,
     carry: &mut Carry,
     stats: &mut Stats,
-) -> Result<(), Err> {
-    let n = s.len() - 1;
+) -> Result<bool, Err> {
+    let est_n = match (initial_starts, unified) {
+        (Some(s), _) => s.len() - 1,
+        (None, Some((sr, _))) => sr.interval_count(),
+        _ => 1,
+    };
     // Decoupled pool bounds (storage-effects Witnesses 11 & 13):
     // - `tok_cap`: decoupled Pass-1 token lookahead (`5` at 4T, `14` at 10T, `24` at 20T) absorbs
     //   heterogeneous chunk variance without pinning `Pass1Scratch`, `phi`, or full `out` buffers.
@@ -438,17 +554,30 @@ fn pipeline(
     let tok_cap = (threads + (threads * 2 / 5).clamp(1, 4))
         .min(cap.saturating_add(2))
         .max(1);
-    let out_cap = threads
+    let max_out_cap = threads
         .div_ceil(2)
         .clamp(1, 6)
         .min(cap)
-        .min(n.saturating_sub(1).max(1))
+        .min(est_n.saturating_sub(1).max(1))
         .max(1);
-    let ring_cap = out_cap + 1;
+    let ring_cap = max_out_cap + 1;
+    let n_workers = threads.min(tok_cap).min(est_n.max(1));
 
-    // Pre-allocate all control queues and the calling thread's 161 KiB striped replay buffer
-    // fallibly before spawning workers so no internal control structure can abort under tight
-    // `RLIMIT_AS`.
+    // Pre-allocate all control queues, optional finder slots, and the calling thread's 161 KiB
+    // striped replay buffer fallibly before spawning workers so no internal control structure can
+    // abort under tight `RLIMIT_AS`.
+    let mut found: Vec<finder::AtomicU64> = Vec::new();
+    if let Some((sr, _)) = unified {
+        let n_intervals = sr.interval_count();
+        found.try_reserve_exact(n_intervals).map_err(|_| OOM)?;
+        found.push(finder::AtomicU64::new(sr.start_bit()));
+        for _ in 1..n_intervals {
+            found.push(finder::AtomicU64::new(u64::MAX));
+        }
+    }
+    let starts_cell: OnceLock<Vec<u64>> = OnceLock::new();
+    let starts_slice = || initial_starts.unwrap_or_else(|| starts_cell.get().unwrap().as_slice());
+
     let mut head_buf = std::mem::take(&mut scratch.head_buf);
     if head_buf.len() < REPLAY_BUF_LEN {
         drop(head_buf);
@@ -470,7 +599,7 @@ fn pipeline(
     p1s.truncate(threads);
     phis.truncate(tok_cap);
     toks.truncate(tok_cap);
-    outs.truncate(out_cap);
+    outs.truncate(max_out_cap);
     windows.truncate(tok_cap + 2);
     p1s.try_reserve(threads.saturating_sub(p1s.len()))
         .map_err(|_| OOM)?;
@@ -478,19 +607,26 @@ fn pipeline(
         .map_err(|_| OOM)?;
     toks.try_reserve((tok_cap + 1).saturating_sub(toks.len()))
         .map_err(|_| OOM)?;
-    outs.try_reserve((out_cap + 1).saturating_sub(outs.len()))
+    outs.try_reserve((max_out_cap + 1).saturating_sub(outs.len()))
         .map_err(|_| OOM)?;
     windows
         .try_reserve((tok_cap + 2).saturating_sub(windows.len()))
         .map_err(|_| OOM)?;
 
+    let initial_phase = if unified.is_some() {
+        FinderPhase::Running
+    } else {
+        FinderPhase::Pipe
+    };
+    let carry_mtx = Mutex::new(&mut *carry);
     let shared = Mutex::new(State {
+        finder_phase: initial_phase,
         next: 0,
         dispatched: false,
         commits,
         continuing: false,
+        draining: false,
         seq: 0,
-        carry,
         replays,
         ready,
         written: 0,
@@ -501,45 +637,159 @@ fn pipeline(
         windows,
         toks_in_flight: 0,
         outs_in_flight: 0,
+        workers_waiting: 0,
+        caller_waiting: false,
         ended: false,
         fatal: None,
         kept: 0,
         recoveries: 0,
         max_tok_used: 0,
         max_out_used: 0,
+        out_cap: max_out_cap,
+        chunks_found: 0,
     });
-    let cv = Condvar::new();
+    let cv_worker = Condvar::new();
+    let cv_caller = Condvar::new();
 
-    // What a worker does next. Replay comes before Pass 1 so token memory is recycled promptly;
-    // workers may take any `seq` in `[written, written + out_cap]` whenever `outs_in_flight <
-    // out_cap`, while the calling thread opportunistically steals an unstarted `seq == written`
-    // into its 161 KiB L2-hot `HeadReplay` buffer (eliminating head-of-line lock-out at 10T while
-    // keeping caller assistance active at low thread counts and when `outs_in_flight == out_cap`).
-    let take = |local_p1: &mut Option<Pass1Scratch>| {
-        let mut st = shared.lock().unwrap();
+    let lut = unified.map(|_| global_lut16_nib());
+    let f_next = AtomicUsize::new(match unified {
+        Some((_, one_member)) => usize::from(!one_member),
+        None => 0,
+    });
+    let f_several = AtomicBool::new(false);
+    let f_active = AtomicUsize::new(n_workers + 1);
+
+    let scan_finder = |sr: &finder::Searches<'_>, one_member: bool| {
+        let lut = lut.unwrap();
+        let n_intervals = sr.interval_count();
+        let mut dec = HeaderDecoder;
         loop {
-            let seq_before = st.seq;
-            let further = if st.fatal.is_none() {
-                st.drain(s, tok_cap, chunk)
-            } else {
-                None
-            };
-            if st.seq > seq_before {
-                cv.notify_all();
+            let k = f_next.fetch_add(1, Ordering::Relaxed);
+            if k >= n_intervals || f_several.load(Ordering::Relaxed) {
+                break;
             }
+            if one_member && sr.check_another_member(k) {
+                f_several.store(true, Ordering::Release);
+                break;
+            }
+            if k == 0 {
+                continue;
+            }
+            if let Some(at) = sr.find_interval(lut, &mut dec, k) {
+                found[k].store(at, Ordering::Relaxed);
+            }
+        }
+    };
+
+    let finish_finder = |sr: &finder::Searches<'_>, delta: usize, caller_no_thread: bool| {
+        if f_active.fetch_sub(delta, Ordering::AcqRel) != delta {
+            return;
+        }
+        let mut st = shared.lock().unwrap();
+        if st.fatal.is_some() {
+            cv_worker.notify_all();
+            if st.caller_waiting {
+                cv_caller.notify_one();
+            }
+            return;
+        }
+        if f_several.load(Ordering::Acquire) {
+            st.finder_phase = FinderPhase::Several;
+            cv_worker.notify_all();
+            if st.caller_waiting {
+                cv_caller.notify_one();
+            }
+            return;
+        }
+        let count = found
+            .iter()
+            .filter(|a| a.load(Ordering::Relaxed) != u64::MAX)
+            .count();
+        let mut out = Vec::new();
+        if out.try_reserve_exact(count + 1).is_err() {
+            st.fatal.get_or_insert(OOM);
+            cv_worker.notify_all();
+            if st.caller_waiting {
+                cv_caller.notify_one();
+            }
+            return;
+        }
+        for a in &found {
+            let v = a.load(Ordering::Relaxed);
+            if v != u64::MAX {
+                out.push(v);
+            }
+        }
+        out.push(sr.stop_bit());
+        let actual_n = out.len() - 1;
+        st.chunks_found = actual_n;
+        st.out_cap = max_out_cap.min(actual_n.saturating_sub(1).max(1)).max(1);
+        let phase = if actual_n == 1 {
+            FinderPhase::Alone
+        } else {
+            if caller_no_thread {
+                st.fatal.get_or_insert(NO_THREAD);
+            }
+            FinderPhase::Pipe
+        };
+        let _ = starts_cell.set(out);
+        st.finder_phase = phase;
+        cv_worker.notify_all();
+        if st.caller_waiting {
+            cv_caller.notify_one();
+        }
+    };
+
+    // What a worker does next. Draining commits runs `finalize_cmds` + `Carry::try_pass` strictly
+    // outside `shared.lock()` under `st.draining`. Replay comes before Pass 1 so token memory is
+    // recycled promptly; workers may take any `seq` in `[written, written + out_cap]` whenever
+    // `outs_in_flight < out_cap`, while the calling thread opportunistically steals an unstarted
+    // `seq == written` into its 161 KiB L2-hot `HeadReplay` buffer.
+    let take = |local_p1: &mut Option<Pass1Scratch>| {
+        let s = starts_slice();
+        let n = s.len() - 1;
+        let mut st = shared.lock().unwrap();
+        let out_cap = st.out_cap;
+        loop {
             if st.fatal.is_some() {
                 if let Some(p1) = local_p1.take() {
                     st.p1s.push(p1);
                 }
-                cv.notify_all();
+                cv_worker.notify_all();
+                if st.caller_waiting {
+                    cv_caller.notify_one();
+                }
                 return Work::Done;
             }
-            if let Some((chunk_state, stop)) = further {
-                if local_p1.is_none() {
-                    *local_p1 = st.p1s.pop();
+            let (step, freed) = st.pop_drain(s, tok_cap, chunk);
+            if st.fatal.is_some() {
+                if let Some(p1) = local_p1.take() {
+                    st.p1s.push(p1);
                 }
-                cv.notify_all();
-                return Work::GoOn(chunk_state, stop);
+                cv_worker.notify_all();
+                if st.caller_waiting {
+                    cv_caller.notify_one();
+                }
+                return Work::Done;
+            }
+            if freed > 0 && st.workers_waiting > 0 {
+                if freed == 1 {
+                    cv_worker.notify_one();
+                } else {
+                    cv_worker.notify_all();
+                }
+            }
+            match step {
+                DrainStep::None => {}
+                DrainStep::GoOn(chunk_state, stop) => {
+                    if local_p1.is_none() {
+                        *local_p1 = st.p1s.pop();
+                    }
+                    return Work::GoOn(chunk_state, stop);
+                }
+                DrainStep::Commit(job) => {
+                    return Work::Drain(job);
+                }
             }
             if st.outs_in_flight < out_cap {
                 let max_seq = st.written + out_cap as u64;
@@ -574,15 +824,49 @@ fn pipeline(
                 if let Some(p1) = local_p1.take() {
                     st.p1s.push(p1);
                 }
-                cv.notify_all();
+                cv_worker.notify_all();
+                if st.caller_waiting {
+                    cv_caller.notify_one();
+                }
                 return Work::Done;
             }
-            st = cv.wait(st).unwrap();
+            st.workers_waiting += 1;
+            st = cv_worker.wait(st).unwrap();
+            st.workers_waiting -= 1;
         }
     };
 
     let worker = || {
-        let alarm = Alarm(&shared, &cv);
+        let alarm = Alarm(&shared, &cv_worker, &cv_caller);
+        if let Some((sr, one_member)) = unified {
+            scan_finder(sr, one_member);
+            finish_finder(sr, 1, false);
+            let mut st = shared.lock().unwrap();
+            loop {
+                if st.fatal.is_some() {
+                    cv_worker.notify_all();
+                    if st.caller_waiting {
+                        cv_caller.notify_one();
+                    }
+                    drop(st);
+                    alarm.disarm();
+                    return;
+                }
+                match st.finder_phase {
+                    FinderPhase::Running => {
+                        st.workers_waiting += 1;
+                        st = cv_worker.wait(st).unwrap();
+                        st.workers_waiting -= 1;
+                    }
+                    FinderPhase::Several | FinderPhase::Alone => {
+                        drop(st);
+                        alarm.disarm();
+                        return;
+                    }
+                    FinderPhase::Pipe => break,
+                }
+            }
+        }
         // Worker-local Pass-1 scratch: checked out lazily ONLY if this worker runs `Start`/`GoOn`,
         // keeping `TokenDecoder` + `RingLinear` L2-warm on this core and capping count at <= `threads`.
         let mut local_p1: Option<Pass1Scratch> = None;
@@ -591,6 +875,67 @@ fn pipeline(
                 Work::Done => {
                     alarm.disarm();
                     break;
+                }
+                Work::Drain(job) => {
+                    let s = starts_slice();
+                    let mut cur = Some(job);
+                    while let Some(mut j) = cur.take() {
+                        let res = match j.chunk.tok.finalize_cmds() {
+                            Ok(()) => {
+                                let mut c_guard = carry_mtx.lock().unwrap();
+                                if j.last {
+                                    c_guard.at = j.end;
+                                    c_guard.finished = j.chunk.tok.finished;
+                                }
+                                c_guard.try_pass(&j.chunk.phi, &j.chunk.tok, j.spare.take())
+                            }
+                            Err(e) => Err(e),
+                        };
+                        let mut st = shared.lock().unwrap();
+                        let spare_back = j.spare.take();
+                        st.finish_commit(j.chunk, res, spare_back, tok_cap, chunk);
+                        let is_fatal = st.fatal.is_some();
+                        if is_fatal {
+                            cv_worker.notify_all();
+                            if st.caller_waiting {
+                                cv_caller.notify_one();
+                            }
+                            break;
+                        }
+                        st.wake_caller_if_needed(&cv_caller);
+                        if st.workers_waiting > 0 {
+                            cv_worker.notify_one();
+                        }
+                        // Chain directly into the next ready commit without waking another thread
+                        // or re-taking `carry_mtx` while holding `shared.lock()`.
+                        let (next_step, freed) = st.pop_drain(s, tok_cap, chunk);
+                        if freed > 0 && st.workers_waiting > 0 {
+                            if freed == 1 {
+                                cv_worker.notify_one();
+                            } else {
+                                cv_worker.notify_all();
+                            }
+                        }
+                        match next_step {
+                            DrainStep::None => {
+                                if st.fatal.is_some() || st.finished() {
+                                    cv_worker.notify_all();
+                                    if st.caller_waiting {
+                                        cv_caller.notify_one();
+                                    }
+                                }
+                            }
+                            DrainStep::GoOn(chunk_state, _stop) => {
+                                // Restore front commit so this worker picks up `GoOn` immediately
+                                // on the next `take()` iteration with its warm `local_p1`.
+                                st.commits.front_mut().unwrap().done = Some(Ok(chunk_state));
+                                st.continuing = false;
+                            }
+                            DrainStep::Commit(next_job) => {
+                                cur = Some(next_job);
+                            }
+                        }
+                    }
                 }
                 Work::GoOn(mut c, stop) => {
                     let p1_res = if let Some(p1) = local_p1.as_mut() {
@@ -625,6 +970,14 @@ fn pipeline(
                             st.fatal.get_or_insert(e);
                         }
                     }
+                    if st.fatal.is_some() {
+                        cv_worker.notify_all();
+                        if st.caller_waiting {
+                            cv_caller.notify_one();
+                        }
+                    } else if st.workers_waiting > 0 {
+                        cv_worker.notify_one();
+                    }
                 }
                 Work::Replay(r, mut out) => {
                     let len = r.tok.out_len;
@@ -636,8 +989,8 @@ fn pipeline(
                     } else {
                         // Drop old undersized buffer BEFORE allocating new one so peak RSS never
                         // doubles, and avoid copying stale bytes. `+25%` demand-zero virtual
-                        // headroom adds zero RSS for untouched tail pages while cutting reallocs
-                        // on heterogeneous streams (e.g. Silesia).
+                        // headroom (matching 0.1.4) adds zero RSS for untouched tail pages while
+                        // cutting reallocs on heterogeneous streams (e.g. Silesia).
                         out = Vec::new();
                         let alloc_len = len.saturating_add(len >> 2).max(len);
                         match try_alloc_zeroed(alloc_len) {
@@ -653,6 +1006,7 @@ fn pipeline(
                         Err(e) => Err(e),
                     };
                     let mut st = shared.lock().unwrap();
+                    let out_cap = st.out_cap;
                     return_tok(&mut st.toks, r.tok, tok_cap, chunk);
                     st.toks_in_flight -= 1;
                     st.windows.push(r.window);
@@ -671,6 +1025,17 @@ fn pipeline(
                             st.outs_in_flight -= 1;
                             return_out(&mut st.outs, out, len, out_cap, chunk);
                             st.fatal.get_or_insert(e);
+                        }
+                    }
+                    if st.fatal.is_some() || st.finished() {
+                        cv_worker.notify_all();
+                        if st.caller_waiting {
+                            cv_caller.notify_one();
+                        }
+                    } else {
+                        st.wake_caller_if_needed(&cv_caller);
+                        if st.workers_waiting > 0 {
+                            cv_worker.notify_one();
                         }
                     }
                 }
@@ -702,6 +1067,8 @@ fn pipeline(
                         .commits
                         .iter_mut()
                         .find(|c| c.start == start && c.done.is_none());
+                    let mut woke_all = false;
+                    let mut freed_tok = false;
                     match (pending, res) {
                         (Some(c), Ok(done_chunk)) => c.done = Some(Ok(done_chunk)),
                         (Some(c), Err((e, tok, phi))) => {
@@ -713,14 +1080,17 @@ fn pipeline(
                             }
                             return_tok(&mut st.toks, tok, tok_cap, chunk);
                             st.toks_in_flight -= 1;
+                            freed_tok = true;
                             if e == OOM {
                                 st.fatal.get_or_insert(OOM);
+                                woke_all = true;
                             }
                         }
                         (None, Ok(done_chunk)) => {
                             st.phis.push(done_chunk.phi);
                             return_tok(&mut st.toks, done_chunk.tok, tok_cap, chunk);
                             st.toks_in_flight -= 1;
+                            freed_tok = true;
                         }
                         (None, Err((e, tok, phi))) => {
                             if let Some(phi) = phi {
@@ -728,20 +1098,31 @@ fn pipeline(
                             }
                             return_tok(&mut st.toks, tok, tok_cap, chunk);
                             st.toks_in_flight -= 1;
+                            freed_tok = true;
                             if e == OOM {
                                 st.fatal.get_or_insert(OOM);
+                                woke_all = true;
                             }
                         }
                     }
+                    if woke_all || st.fatal.is_some() || st.finished() {
+                        cv_worker.notify_all();
+                        if st.caller_waiting {
+                            cv_caller.notify_one();
+                        }
+                    } else if freed_tok && st.workers_waiting > 0 {
+                        cv_worker.notify_one();
+                    }
                 }
             }
-            cv.notify_all();
         }
     };
 
+    let mut caller_crc = crc32fast::Hasher::new();
+    let mut caller_out_bytes = 0u64;
     std::thread::scope(|sc| {
-        let alarm = Alarm(&shared, &cv);
-        let started = (0..threads.min(tok_cap).min(n))
+        let alarm = Alarm(&shared, &cv_worker, &cv_caller);
+        let started = (0..n_workers)
             .take_while(|_| {
                 std::thread::Builder::new()
                     .stack_size(WORKER_STACK)
@@ -749,7 +1130,36 @@ fn pipeline(
                     .is_ok()
             })
             .count();
-        if started == 0 {
+        if let Some((sr, one_member)) = unified {
+            if started < n_workers {
+                finish_finder(sr, n_workers - started, false);
+            }
+            scan_finder(sr, one_member);
+            finish_finder(sr, 1, started == 0);
+            let mut st = shared.lock().unwrap();
+            loop {
+                if st.fatal.is_some() {
+                    cv_worker.notify_all();
+                    drop(st);
+                    alarm.disarm();
+                    return;
+                }
+                match st.finder_phase {
+                    FinderPhase::Running => {
+                        st.caller_waiting = true;
+                        st = cv_caller.wait(st).unwrap();
+                        st.caller_waiting = false;
+                    }
+                    FinderPhase::Several | FinderPhase::Alone => {
+                        cv_worker.notify_all();
+                        drop(st);
+                        alarm.disarm();
+                        return;
+                    }
+                    FinderPhase::Pipe => break,
+                }
+            }
+        } else if started == 0 {
             shared.lock().unwrap().fatal.get_or_insert(NO_THREAD);
         }
         // Calling thread writes ready worker chunks in order AND directly replays `seq == written`
@@ -760,6 +1170,7 @@ fn pipeline(
                 let mut st = shared.lock().unwrap();
                 loop {
                     if st.fatal.is_some() || st.finished() {
+                        cv_worker.notify_all();
                         break CallerTask::Done;
                     }
                     let seq = st.written;
@@ -772,7 +1183,9 @@ fn pipeline(
                         let r = st.replays.pop_front().unwrap();
                         break CallerTask::HeadReplay(r);
                     }
-                    st = cv.wait(st).unwrap();
+                    st.caller_waiting = true;
+                    st = cv_caller.wait(st).unwrap();
+                    st.caller_waiting = false;
                 }
             };
             match task {
@@ -783,15 +1196,25 @@ fn pipeline(
                 CallerTask::Write(job) => {
                     let wrote = sink.write_all(&job.out[..job.len]);
                     let mut st = shared.lock().unwrap();
+                    let out_cap = st.out_cap;
                     st.outs_in_flight -= 1;
                     return_out(&mut st.outs, job.out, job.len, out_cap, chunk);
                     if wrote.is_err() {
                         st.fatal.get_or_insert("sink write failed");
+                        cv_worker.notify_all();
                     } else {
-                        st.carry.checksum(job.crc, job.len);
+                        caller_crc.combine(&crc32fast::Hasher::new_with_initial_len(
+                            job.crc,
+                            job.len as u64,
+                        ));
+                        caller_out_bytes += job.len as u64;
                         st.written += 1;
+                        if st.finished() {
+                            cv_worker.notify_all();
+                        } else if st.workers_waiting > 0 {
+                            cv_worker.notify_one();
+                        }
                     }
-                    cv.notify_all();
                 }
                 CallerTask::HeadReplay(r) => {
                     let len = r.tok.out_len;
@@ -802,25 +1225,77 @@ fn pipeline(
                     st.windows.push(r.window);
                     match crc {
                         Ok(crc) => {
-                            st.carry.checksum(crc, len);
+                            caller_crc
+                                .combine(&crc32fast::Hasher::new_with_initial_len(crc, len as u64));
+                            caller_out_bytes += len as u64;
                             st.written += 1;
+                            if st.finished() {
+                                cv_worker.notify_all();
+                            } else if st.workers_waiting > 0 {
+                                cv_worker.notify_one();
+                                if st.workers_waiting > 1 {
+                                    cv_worker.notify_one();
+                                }
+                            }
                         }
                         Err(e) => {
                             st.fatal.get_or_insert(e);
+                            cv_worker.notify_all();
                         }
                     }
-                    cv.notify_all();
                 }
             }
         }
     });
 
     let mut st = shared.into_inner().unwrap();
+    if let Some(e) = st.fatal {
+        scratch.p1s = st.p1s;
+        scratch.phis = st.phis;
+        scratch.toks = st.toks;
+        scratch.outs = st.outs;
+        scratch.windows = st.windows;
+        scratch.head_buf = head_buf;
+        return Err(e);
+    }
+    match st.finder_phase {
+        FinderPhase::Several => {
+            scratch.p1s = st.p1s;
+            scratch.phis = st.phis;
+            scratch.toks = st.toks;
+            scratch.outs = st.outs;
+            scratch.windows = st.windows;
+            scratch.head_buf = head_buf;
+            return Err(SEVERAL_MEMBERS);
+        }
+        FinderPhase::Alone => {
+            stats.chunks_found += st.chunks_found;
+            scratch.p1s = st.p1s;
+            scratch.phis = st.phis;
+            scratch.toks = st.toks;
+            scratch.outs = st.outs;
+            scratch.windows = st.windows;
+            scratch.head_buf = head_buf;
+            alone(
+                padded,
+                len,
+                starts_cell.get().unwrap(),
+                sink,
+                scratch,
+                carry,
+                stats,
+            )?;
+            return Ok(false);
+        }
+        FinderPhase::Pipe | FinderPhase::Running => {}
+    }
+    carry.crc.combine(&caller_crc);
+    carry.out_bytes += caller_out_bytes;
     // Preserve warm pooled buffers for repeated calls while trimming count and oversized capacities
     // to this call's actual working set so `large -> small` reuse sheds prior peak memory.
     let used_p1 = st.kept.min(threads);
     let used_tok = st.kept.min(tok_cap);
-    let used_out = st.kept.min(out_cap);
+    let used_out = st.kept.min(st.out_cap);
     let max_tok_keep = st
         .max_tok_used
         .saturating_mul(2)
@@ -844,12 +1319,10 @@ fn pipeline(
     scratch.outs = st.outs;
     scratch.windows = st.windows;
     scratch.head_buf = head_buf;
-    if let Some(e) = st.fatal {
-        return Err(e);
-    }
+    stats.chunks_found += st.chunks_found;
     stats.chunks_kept += st.kept;
     stats.fp_recoveries += st.recoveries;
-    Ok(())
+    Ok(true)
 }
 
 #[cfg(test)]

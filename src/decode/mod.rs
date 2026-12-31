@@ -162,6 +162,30 @@ fn members(
     one_member: bool,
     mut stretch: impl FnMut(&[u64], &mut Carry, &mut Stats) -> Result<(), Err>,
 ) -> Result<Stats, Err> {
+    members_with_searches(
+        padded,
+        len,
+        chunk,
+        one_member,
+        |searches, one_member, carry, stats| {
+            let starts = searches
+                .find_chunks(threads, one_member)?
+                .ok_or(SEVERAL_MEMBERS)?;
+            stats.chunks_found += starts.len() - 1;
+            stretch(&starts, carry, stats)
+        },
+    )
+}
+
+/// Like [`members`], but hands each stretch's [`finder::Searches`] directly to `on_stretch`
+/// so callers can run chunk discovery inside an existing worker scope.
+fn members_with_searches(
+    padded: &[u8],
+    len: usize,
+    chunk: usize,
+    one_member: bool,
+    mut on_stretch: impl FnMut(&finder::Searches<'_>, bool, &mut Carry, &mut Stats) -> Result<(), Err>,
+) -> Result<Stats, Err> {
     use gzip::{parse_header, verify_trailer};
     if len == 0 {
         return Err("empty gzip input");
@@ -186,11 +210,12 @@ fn members(
             let searches =
                 finder::Searches::new(padded, carry.at, end, len - 8, chunk, STORED_AFTER);
             stats.stretches += 1;
-            let starts = searches
-                .find_chunks(threads, one_member && stats.stretches == 1)?
-                .ok_or(SEVERAL_MEMBERS)?;
-            stats.chunks_found += starts.len() - 1;
-            stretch(&starts, &mut carry, &mut stats)?;
+            on_stretch(
+                &searches,
+                one_member && stats.stretches == 1,
+                &mut carry,
+                &mut stats,
+            )?;
             if carry.finished {
                 break;
             }
