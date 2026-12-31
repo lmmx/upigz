@@ -1,4 +1,5 @@
 """Aggregate Cachegrind by machine function, including inlined routines."""
+
 import json
 import sys
 from collections import Counter, defaultdict
@@ -19,5 +20,12 @@ for line in open(sys.argv[1]):
         totals["total"].update(row)
         if "TokenDecoder>::body" in fn:
             lines[f"{src}:{n}"].update(row)
-print(json.dumps(dict(functions=dict(sorted(totals.items(),key=lambda x:-x[1]["Ir"])[:14]),
-                      branches=dict(sorted(lines.items(), key=lambda x:-x[1]["Bcm"])[:12])),indent=2))
+print(
+    json.dumps(
+        dict(
+            functions=dict(sorted(totals.items(), key=lambda x: -x[1]["Ir"])[:14]),
+            branches=dict(sorted(lines.items(), key=lambda x: -x[1]["Bcm"])[:12]),
+        ),
+        indent=2,
+    )
+)

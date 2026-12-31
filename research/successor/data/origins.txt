@@ -1,0 +1,6 @@
+round,chunk,out,lits,cmds,markers,p1_ns,pass_ns,replay_ns,head_ns,crc_ns,combine_ns
+exact 268385295 bytes, 153 chunks, distance x length [372630, 367, 4, 1, 415698, 5699, 13, 1, 430810, 86267, 20039, 17, 5113052, 1261219, 1066494, 900292]
+pairs 7337880 grouped commands across two replays 17823004 surplus R+W bytes [1880580048, 921230176, 939813596]
+round,chunk,out,lits,cmds,markers,p1_ns,pass_ns,replay_ns,head_ns,crc_ns,combine_ns
+exact 211957760 bytes, 260 chunks, distance x length [480762, 10859, 1753, 15974, 843606, 35085, 311, 166, 624280, 51703, 8607, 162, 13745568, 1392278, 584334, 175775]
+pairs 457827 grouped commands across two replays 34532316 surplus R+W bytes [3929083444, 1871163382, 1962982014]
