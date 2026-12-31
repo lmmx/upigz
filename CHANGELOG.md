@@ -5,7 +5,7 @@ runs. The work behind each version is in the repository's journals (`docs/journa
 
 ## [0.1.5] - 2026-12-31
 
-Decoding on two or more threads is faster, at the same memory. The API, the command's options, the decoded bytes and the errors are unchanged.
+Decoding on several threads is faster, at the same memory. The API, the command's options, the decoded bytes and the errors are unchanged.
 
 ### Speed
 
@@ -16,8 +16,8 @@ each as one gzip member. These are the second of two runs, whose ratios agree to
   (10.6, from 9.4). On Silesia it is 1.06, 1.07 and 1.12 times as fast.
 - **The command,** writing to `/dev/null`, is 1.11, 1.10 and 1.10 times as fast on Wikidata, and 1.05 to 1.07 on Silesia.
 - **`Decoder::decode`** is 1.09 to 1.12 times as fast on Wikidata on 2 to 20 threads, and 1.05 to 1.10 on Silesia.
-- **One thread** does the same work as before. On Wikidata the command took 0.6% longer in a first run, just outside the 95% interval, and the same
-  time in the second. Both together give 0.3% [0.0, 0.7].
+- **One thread** does the same work as before. On Wikidata the command took 0.6% longer in a first run, just outside the 95% interval, which failed
+  that run's no-loss check. The one re-run that the project's rules allow found no difference and passed. Both together give 0.3% [0.0, 0.7].
 
 ## [0.1.4] - 2026-12-31
 
