@@ -262,7 +262,7 @@
     const bars = c === "fresh" ? [["0.1.2", w.variants["fresh-0.1.2"]], ["0.1.3", w.variants["fresh-0.1.3"]]] : [["0.1.3", w.variants[c]]];
     const s = section("Where the work goes", c === "fresh"
       ? "Bytes read and written in memory for each byte of output. 0.1.3 removed the copy into the returned vector and the buffers behind it. Decoding itself didn't change."
-      : c === "streaming" ? "Bytes read and written in memory for each byte of output. Streaming has no returned vector, so it pays for decoding and little else. Moving this storage is the next research line."
+      : c === "streaming" ? "Bytes read and written in memory for each byte of output. Streaming has no returned vector, so it pays for decoding and little else."
         : "Bytes read and written in memory for each byte of output. The command streams, and reads the file once more to load it.");
     const p = panel(s, h("div", { class: "pm-controls" }, picker("work", "File", names.map((n) => [n, name(n)])), choice("threads", "Threads", [[2, "2 threads"], [4, "4"], [10, "10"]])));
     const tip = tipFor(p), W = Math.max(280, p.clientWidth - 30), L = 50, row = 44, H = 32 + bars.length * row + 22;
