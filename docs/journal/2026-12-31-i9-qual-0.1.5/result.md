@@ -3,7 +3,8 @@
 **VALID: FAIL (primary_no_loss) · 31 December 2026.** The [registration](registration.md)'s rule for this verdict is not to adopt, and
 nothing was adopted on it. The policy's one re-run is [registered](rerun.md) apart.
 
-**10 GB/s target: met beyond noise.** 10.630 GB/s [10.543, 10.718] on `wd-256`, streaming, 20 threads.
+**10 GB/s target: met beyond noise.** 10.630 GB/s [10.543, 10.718] on `wd-256`, streaming, 20 threads, from memory. The command,
+which also reads the file, reached 6.375 GB/s there.
 
 | gate | status | detail |
 |---|---|---|
@@ -19,8 +20,9 @@ It took 0.6% longer, 1.1 ms in 183, and its interval leaves out 1 by 0.0003. The
 
 The two `upigz` files that were timed are in the bundle. Disassembled, 628 of their 632 functions have the same instructions. The four
 that differ are `replay`, `replay_to_sink`, `TokenDecoder::body` and `State::commit`, and decoding on one thread calls none of them.
-Its two kernels, `DirectScratch::body` and `tables_opt`, are identical and start at the same offset in a cache line. So the change adds no
-work to this cell. Code placement or chance is left. That explains the cell, and doesn't alter the verdict.
+Its two kernels, `DirectScratch::body` and `tables_opt`, are identical and start at the same offset in a cache line, but the checksum
+routine and `Hasher::update` moved within theirs. Callgrind counts 1,786,774,015 instructions for 0.1.4 and 1,786,773,404 for the candidate
+([review](proportionality-review.md)). So the change adds no work to this cell. Code placement or chance is left. That explains the cell, and doesn't alter the verdict.
 
 ## Provenance
 
