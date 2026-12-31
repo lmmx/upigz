@@ -3,6 +3,41 @@
 What changed for users of upigz: speed and memory, the API and the command, fixes, and where it
 runs. The work behind each version is in the repository's journals (`docs/journal/`).
 
+## [0.1.4] - 2026-12-31
+
+Decoding to a writer needs much less memory on many threads, and is faster on 20. The API, the command's options and the decoded bytes
+of a sound file are unchanged.
+
+### Memory
+
+Measured against 0.1.3 on an i9-10900K with 10 cores, both built for `x86-64-v3`, on 256 MiB of Wikidata JSON and on the Silesia corpus,
+each as one gzip member. Peak memory includes the compressed file, which is held whole (38 and 65 MiB):
+
+- **`Decoder::decode_to` and the command** on Wikidata peak at 65 MiB on 4 threads (from 80), 59 on 10 (from 69) and 68 on 20 (from 99).
+  On Silesia the peak is 16, 12 and 20% lower. One thread is unchanged.
+- **A file that decodes as one chunk** is written as it is decoded, not held whole first.
+- **A reused `Decoder`** keeps less memory between calls, and gives most of it back when a small file follows a large one.
+- **Memory that the system refuses** is now almost always an error, `Error::Io` with `ErrorKind::OutOfMemory`, where 0.1.3 often
+  aborted the process. The standard library can still abort when a thread can't start for want of memory.
+
+### Speed
+
+- **On 20 threads,** `decode_to` on Wikidata is 1.22 times as fast (9.4 GB/s, from 7.7) and the command 1.14 times, with 25% less CPU time.
+  On Silesia the command is 1% faster, and `decode_to` takes 0.7% longer with 8% less CPU time.
+- **On 4 threads,** Wikidata is 1 to 2% faster. **On 1 and 10** the times are the same within 1.5%.
+- **`Decoder::decode`** is as fast as before, within 1.5% at every thread count.
+
+### Damaged files, and writers
+
+- **A writer can now receive output before an error where 0.1.3 gave it none,** and on many threads it may be called more often with less each
+  time, 128 KiB for example. As before, what was written is valid only once `decode_to` returns `Ok`.
+- **The text of `Error::Invalid`** can differ for a damaged file. Whether a file is accepted hasn't changed.
+
+### Known limit
+
+- Where the system allows a process just one thread more than its first, decoding on many threads can fail with "no thread could be
+  started". 0.1.3 didn't. Set one thread there.
+
 ## [0.1.3] - 2026-12-31
 
 `Decoder::decode`, which returns the whole output as a vector, is much faster on many threads. The API, the command's options and

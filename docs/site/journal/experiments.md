@@ -137,10 +137,11 @@ Both runs were valid, and both **failed** the registered rule. Those verdicts st
 - [**#81 · Streaming live storage v2 (10T scheduling fix)**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4-v2/result.md)
   ([bundle](https://github.com/lmmx/upigz/blob/f71ba55526835e1e98a9fe28ee115ce2287d95d4/i9-qual-0-1-4-v2/20261231T125124Z.tar.gz))
   was **VALID: PASS** against the published 0.1.3 across all four unchanged gates. Removing the spawn-loop mutex lock, switching to
-  work-stealing `HeadReplay`, and sizing decoupled pools (`out_cap` 2/5/6, `tok_cap` 5/14/24) beat 0.1.3 at 4, 10 and 20 threads on
-  `wd-256` streaming (8.30 to 8.37 GB/s at 10T; 7.70 to 9.38 GB/s, +21.9% at 20T) and at 10 threads on Silesia (3.92 to 3.96 GB/s)
-  while cutting streaming peak RSS by 14.9–31.7% on `wd-256` (69.5 to 59.4 MiB at 10T, 99.5 to 68.0 MiB at 20T; 0.38% median forecast
-  error) and preserving 0.1.3's fresh-output performance. Qualified for adoption.
+  work-stealing `HeadReplay`, and sizing decoupled pools (`out_cap` 2/5/6, `tok_cap` 5/14/24) removed the 10-thread loss: streaming
+  there is level with 0.1.3 (8.30 and 8.37 GB/s on `wd-256`, 3.92 and 3.96 on Silesia). `wd-256` is faster at 4 threads (+1.1%) and at 20
+  (7.70 to 9.38 GB/s, +21.9%), while cutting streaming peak RSS by 14.9–31.7% on `wd-256` (69.5 to 59.4 MiB at 10T, 99.5 to 68.0 MiB at 20T; 0.38% median forecast
+  error) and preserving 0.1.3's fresh-output performance. It is
+  [released as 0.1.4](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.4-release.md).
 
 ### Later invalid attempts
 

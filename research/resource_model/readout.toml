@@ -148,7 +148,7 @@ adapter = "cells"
 forecast = "research/resource_model/evidence/stream_i9_forecast_cells_v2.json"
 frozen_at = "937a6dc23c1f0e81ddde131971c9c668a4b8b5fc"
 observed = "research/resource_model/evidence/stream_i9_observed_cells_v2.json"
-finding = "Peak streaming RSS fell by 14.9–31.7% on wd-256 (34.6–53.1% decoder overhead) and 12.1–19.6% on silesia, matching the frozen v2 forecast to 0.38% median APE (0.54% mean APE) while beating 0.1.3 at 4T, 10T (8.37 GB/s wd-256, 3.96 GB/s silesia) and 20T (9.38 GB/s, +21.9%)."
+finding = "Peak streaming RSS fell by 14.9–31.7% on wd-256 (34.6–53.1% decoder overhead) and 12.1–19.6% on silesia, matching the frozen v2 forecast to 0.38% median APE (0.54% mean APE) with wd-256 throughput up 1.1% at 4T and 21.9% at 20T (9.38 GB/s), and level at 10T."
 note = "Prospective i9-10900K peak RSS ratio forecast for 0.1.4-v2 (lock-free spawn_scoped, H2 work-stealing HeadReplay, out_cap 2/5/6, tok_cap 5/14/24) against published 0.1.3. Passed all four unchanged PERFORMANCE-POLICY.md gates (VALID: PASS)."
 
 # ---------------------------------------------------------------- prices
@@ -583,8 +583,8 @@ sha256 = "c13080a93ec9c81840d48f4a65a9a2f255f88ac14935130892a1749c33b90875"
 head = "f9fd862d73876ec58589d5ef95f09f0be61174e8"
 result = "docs/journal/2026-12-31-i9-qual-0.1.4-v2/result.md"
   [paired.finding]
-  streaming = "VALID: PASS on all four unchanged gates. Peak RSS fell 14.9–31.7% on Wikidata (69.5->59.4 MiB at 10T, 99.5->68.0 MiB at 20T) and 12.1–19.6% on Silesia. Throughput beat 0.1.3 at 4T (+1.1%), 10T (8.30->8.37 GB/s Wikidata, 3.92->3.96 GB/s Silesia), and 20T (7.70->9.38 GB/s, +21.9%, -25.4% CPU)."
-  cli = "Ordinary Layout D CLI beat 0.1.3 at 4T (+1.9%), 10T (5.51->5.55 GB/s Wikidata; 2.615->2.620 GB/s Silesia), and 20T (5.09->5.79 GB/s, +13.7%), with Layout D (0.9930) and Layout J (0.9927) agreeing to 0.03% at 10T."
+  streaming = "VALID: PASS on all four unchanged gates. Peak RSS fell 14.9–31.7% on Wikidata (69.5->59.4 MiB at 10T, 99.5->68.0 MiB at 20T) and 12.1–19.6% on Silesia. On Wikidata, throughput rose at 4T (+1.1%) and 20T (7.70->9.38 GB/s, +21.9%, -25.4% CPU) and was level at 10T (8.30->8.37 GB/s, inside the 95% interval)."
+  cli = "On Wikidata, the ordinary Layout D CLI was faster at 4T (+1.9%) and 20T (5.09->5.79 GB/s, +13.7%) and level at 10T (5.51->5.55 GB/s), with Layout D (0.9930) and Layout J (0.9927) agreeing to 0.03% at 10T."
   fresh = "Preserved 0.1.3's direct-placement fresh gains across 1–20T (faster at 2T/4T; 10T and 20T within 95% CI with zero confirmed loss) while cutting retained RSS by 0.3–2.7 MiB."
 
 # ---------------------------------------------------------------- never measured
