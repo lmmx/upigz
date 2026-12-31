@@ -1,0 +1,34 @@
+# upigz
+
+> A fast parallel gzip/DEFLATE decoder in Rust, built for the single-member file.
+
+upigz is a parallel gzip/DEFLATE decoder in Rust, built for large single-member files: it
+decodes chunks speculatively, before their 32 KiB history is known, then resolves them. It is
+available on crates.io. Each link below is the Markdown version of a page of
+https://lmmx.github.io/upigz/.
+
+## Start here
+
+- [Home](<https://lmmx.github.io/upigz/pr-preview/pr-78/index.md>): A fast parallel gzip/DEFLATE decoder in Rust, built for the single-member file.
+- [Get started](<https://lmmx.github.io/upigz/pr-preview/pr-78/getting-started/index.md>): Installing upigz, decoding a gzip file from the command line or from Rust, and what it doesn't do yet.
+
+## Benchmarks
+
+- [Benchmarks](<https://lmmx.github.io/upigz/pr-preview/pr-78/benchmarks/index.md>): Compare published upigz releases with single-threaded libdeflate on the i9-10900K in decoded GB/s.
+- [History](<https://lmmx.github.io/upigz/pr-preview/pr-78/benchmarks/history/index.md>): Release scaling from upigz 0.1.0 onward, by requested threads, in decoded GB/s, with single-threaded libdeflate as the baseline.
+- [Performance model](<https://lmmx.github.io/upigz/pr-preview/pr-78/benchmarks/performance-model/index.md>): What upigz's resource model forecast and what the i9-10900K measured, by contract, with the work it counts and the age of every price.
+- [CI alternatives](<https://lmmx.github.io/upigz/pr-preview/pr-78/benchmarks/alternatives/index.md>): upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals.
+
+## Journals
+
+- [Workstation experiments and CI history](<https://lmmx.github.io/upigz/pr-preview/pr-78/journal/experiments/index.md>): upigz's CI benchmark history (chained paired PR changes and runner-specific absolutes) plus physical i9-10900K qualification results and status.
+- [Prototype races](<https://lmmx.github.io/upigz/pr-preview/pr-78/journal/prototype/index.md>): Research-host (4-vCPU cloud VM) baselines for upigz: parallel single-member Wikidata and zbMATH races, single-thread kernel parity, and early kernel experiments.
+- [Journals](<https://lmmx.github.io/upigz/pr-preview/pr-78/journal/index.md>): upigz's research journals: where they are, and what each one records.
+- [Interleaving within a thread](<https://lmmx.github.io/upigz/pr-preview/pr-78/journal/interleaved-inflate/index.md>): Interleaving K members in one thread doesn't speed up gzip decoding on real data; the parallelism that pays is across cores.
+- [The kernel and the first parallel win](<https://lmmx.github.io/upigz/pr-preview/pr-78/journal/kernel-and-parallel/index.md>): The single-thread kernel within 4–12% of libdeflate, and a streaming parallel single-member decoder ahead of rapidgzip -P4 on a 4-core host.
+- [The speculative-decode theorem](<https://lmmx.github.io/upigz/pr-preview/pr-78/journal/speculative-theorem/index.md>): The speculative-decode theorem stated precisely, checked by a counterexample hunt, and a plan for proving it in Lean.
+
+## Blog
+
+- [Blog](<https://lmmx.github.io/upigz/pr-preview/pr-78/blog/index.md>): What upigz's experiments are finding, and where they go next.
+- [One gzip member, four cores](<https://lmmx.github.io/upigz/pr-preview/pr-78/blog/2026-11-22-one-member-four-cores/index.md>): On a 4-core research VM, upigz decodes a 1.34 GB single-member Wikidata gzip in 0.68× rapidgzip's time, CRC checked, and its one-thread kernel is within 4–12% of libdeflate.
