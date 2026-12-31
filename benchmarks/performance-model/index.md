@@ -64,7 +64,7 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 | 10 | 0.434 | 0.425 \[0.420, 0.430\] | \+2.2% |
 | 20 | 0.501 | 0.325 \[0.322, 0.327\] | \+54.2% |
 
-### Fresh whole-output API: 0.1.4-v2 against 0.1.3 on the i9
+### Fresh whole-output API: 0.1.4 against 0.1.3 on the i9
 
 | File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -79,7 +79,7 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 | silesia | 10 | 1.013 \[0.993, 1.033\] | 1.009 | 9.1 to 9.0 | 281 to 280 | 55,066 to 55,018 |
 | silesia | 20 | 1.008 \[1.003, 1.014\] | 1.007 | 16.6 to 16.6 | 290 to 288 | 57,496 to 57,618 |
 
-### Bounded streaming API: 0.1.4-v2 against 0.1.3 on the i9
+### Bounded streaming API: 0.1.4 against 0.1.3 on the i9
 
 | File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -92,7 +92,7 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 | silesia | 10 | 0.990 \[0.979, 1.000\] | 0.995 | 9.1 to 9.1 | 107 to 94 | 10,395 to 10,305 |
 | silesia | 20 | 1.007 \[1.001, 1.013\] | 0.919 | 16.1 to 14.7 | 131 to 105 | 16,819 to 14,352 |
 
-### CLI end-to-end: 0.1.4-v2 against 0.1.3 on the i9
+### CLI end-to-end: 0.1.4 against 0.1.3 on the i9
 
 | File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -109,15 +109,15 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 
 | Price | Set | Contract | Value | Kind | Measured on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.6484 ms/MB | fitted | 0.1.3 | invalidated |
-| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.196 ms/MB | fitted | 0.1.3 | invalidated |
-| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1866 ms/MB | fitted | 0.1.3 | invalidated |
-| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02361 ms/MB | fitted | 0.1.3 | invalidated |
-| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.03812 ms/MB | fitted | 0.1.3 | invalidated |
-| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.06327 ms/MB | fitted | 0.1.3 | invalidated |
-| One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | invalidated |
-| Pass 1, to symbols | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.74 ms/MB | assumed | 0.1.2 | invalidated |
-| Pass 2, replay and CRC | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.42 ms/MB | assumed | 0.1.2 | invalidated |
+| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.6521 ms/MB | fitted | 0.1.4 | current |
+| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.191 ms/MB | fitted | 0.1.4 | current |
+| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1862 ms/MB | fitted | 0.1.4 | current |
+| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02497 ms/MB | fitted | 0.1.4 | current |
+| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.02831 ms/MB | fitted | 0.1.4 | current |
+| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.0605 ms/MB | fitted | 0.1.4 | current |
+| One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | current |
+| Pass 1, to symbols | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.74 ms/MB | assumed | 0.1.2 | provisional |
+| Pass 2, replay and CRC | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.42 ms/MB | assumed | 0.1.2 | provisional |
 | Handing a window to the next chunk | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.015 ms/chunk | assumed | 0.1.2 | invalidated |
 | Finding a block start | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.008 ms/chunk | assumed | 0.1.2 | invalidated |
 | Page faults, one thread | i9 prices behind the 0.1.3 fresh forecast | fresh | 0.125 ms/MB | assumed | 0.1.2 | stale |
