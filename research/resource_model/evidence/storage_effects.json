@@ -1,0 +1,42 @@
+[
+  {
+    "name": "witness_unsafe_modulo_ring_splat_rejected",
+    "passed": true,
+    "detail": "slot=3 expected=Origin(3) observed=Origin(32767) clobbered=Some(3) (correctly rejected=true)"
+  },
+  {
+    "name": "witness_capacity_bound_w18_reject_w19_accept",
+    "passed": true,
+    "detail": "cap=W+18: slot=21 exp=Origin(21) obs=Origin(32767) (ok=false); cap=W+19: slot=21 exp=Origin(21) obs=Origin(21) (ok=true)"
+  },
+  {
+    "name": "witness_direct_u8_linear_rewind_and_fault1",
+    "passed": true,
+    "detail": "hist_intact=true (surplus writes strictly above o); member2 dist=6: naive_allows=true, member_out_guard_rejects=true"
+  },
+  {
+    "name": "witness_direct_coalesce_across_members_fault1",
+    "passed": true,
+    "detail": "reject_at_start=true crossed=true d60_ok=true d61_rejected=true m1_tail_present=true"
+  },
+  {
+    "name": "witness_direct_carve_disjoint_and_ch0_overshoot",
+    "passed": true,
+    "detail": "ch0_dirty_in_ch1=true ch0_intact=true ch1_poisoned_replay=Ok(9)"
+  },
+  {
+    "name": "witness_direct_carve_spill_stitch",
+    "passed": true,
+    "detail": "under_est_30k=(exact:true,pref:27000,spills:2) tiny_5k=(exact:true,pref:0,spills:4) exact_55k=(exact:true,pref:55000,spills:0)"
+  },
+  {
+    "name": "witness_direct_carve_ch0_window_handoff",
+    "passed": true,
+    "detail": "len=0:true len=1234:true len=32768:true len=51768:true"
+  },
+  {
+    "name": "witness_direct_carve_multimember_fault1",
+    "passed": true,
+    "detail": "m1_ch0_at0_rej=true m1_ch0_cross_rej=true m1_ch1_cross_rej=true m0_adjacent=true"
+  }
+]

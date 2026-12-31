@@ -91,3 +91,23 @@ python3 research/resource_model/scripts/price_fresh.py score \
   --strategy F1_direct_carve
 ```
 
+---
+
+## The Performance model page
+
+[The site's page](https://lmmx.github.io/upigz/benchmarks/performance-model/) is built from this directory's evidence by
+`docs/scripts/performance_model.py`, on every documentation build. [`readout.toml`](readout.toml) says what it reads: the
+forecasts and the commit that froze each, the prices and the source files that invalidate them, and what was never measured.
+Its header has the format.
+
+**A new study** (streaming storage is already listed, as `planned`) needs no change to the exporter:
+
+1. Commit the forecast as `upigz-forecast-cells/v1`, then set the study's `state = "frozen"`, `forecast` and `frozen_at`.
+2. After the measurement, commit it as `upigz-observed-cells/v1`, then set `state = "measured"` and `observed`.
+
+Git's dates decide whether the page calls it a forecast. One committed after its measurement is shown as retrospective.
+
+```bash
+# The witnesses' receipt, which CI regenerates and compares
+cargo run --release --manifest-path research/resource_model/Cargo.toml -- witnesses research/resource_model/evidence/storage_effects.json
+```

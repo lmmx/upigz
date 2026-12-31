@@ -31,6 +31,11 @@ on:
       - "bench/report.py"
       - "bench/scaling/**"
       - "bench/i9-release-*.frozen"
+      - "bench/qual_*/protocol.py"
+      - "research/resource_model/evidence/**"
+      - "research/resource_model/scripts/price_fresh.py"
+      - "research/resource_model/readout.toml"
+      - "src/**"
       - "zensical.toml"
   workflow_run:
     workflows: [Benchmark]
@@ -50,6 +55,7 @@ env:
   DOCS_WITH: >-
     --with zensical==0.0.71
     --with ruff==0.17.1
+  LOOK_WITH: --with playwright==1.56.0
   PAGES_URL: https://lmmx.github.io/upigz/
 
 jobs:
@@ -89,6 +95,9 @@ jobs:
           git fetch -q origin bench-results:refs/remotes/origin/bench-results || echo "no bench-results branch yet"
           git fetch -q origin evidence:refs/remotes/origin/evidence || echo "no evidence branch yet"
           python3 docs/scripts/bench_history.py
+      # The model's forecasts, prices and i9 receipts, before the pages that read them
+      - name: Performance model
+        run: python3 docs/scripts/performance_model.py
       - uses: astral-sh/setup-uv@v8.1.0
       - name: Version the site's own assets
         run: sed -i "s|?v=dev\"|?v=${GITHUB_SHA::12}\"|" zensical.toml
@@ -102,6 +111,10 @@ jobs:
         run: python3 docs/scripts/figures.py --check
       - name: Check benchmark history and figure generation tests
         run: python3 -m unittest docs/scripts/test_bench_history.py docs/scripts/test_release_scaling.py
+      - name: Check the performance model's scores, classes and invalidation
+        run: >-
+          uv run --no-project -p 3.13 --with jsonschema==4.25.1
+          python -m unittest docs/scripts/test_performance_model.py
       # --strict fails on broken links, anchors and cross-references
       - name: Build
         run: uv run --no-project -p 3.13 ${DOCS_WITH} zensical build --clean --strict
@@ -109,6 +122,11 @@ jobs:
         run: uv run --no-project -p 3.13 python docs/scripts/check_site.py
       - name: Check for Markdown that rendered as something else
         run: uv run --no-project -p 3.13 python docs/scripts/check_render.py
+      # In a browser, under the path that this build will be served at: a deployment needs it
+      - name: Load the Performance model page and its data
+        run: |
+          uv run --no-project -p 3.13 ${LOOK_WITH} playwright install --with-deps --only-shell chromium
+          uv run --no-project -p 3.13 ${LOOK_WITH} python docs/scripts/check_perf_model.py --commit "$(git rev-parse HEAD)"
       - uses: actions/upload-artifact@v4
         with:
           name: site
@@ -200,3 +218,34 @@ jobs:
           done
           echo "::error::The preview did not serve this build (${want}) within 20 minutes: ${URL}"
           exit 1
+
+  # The Performance model page as readers get it: the deployed copy, from its public address,
+  # with its data from this run's commit.
+  deployed:
+    if: >-
+      !cancelled()
+      && github.event.action != 'closed'
+      && (needs.deploy-branch.result == 'success' || needs.preview.result == 'success')
+    needs: [deploy-branch, preview]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v8.1.0
+      # A later push can replace this run's files before Pages serves them. Whatever is served
+      # then is still checked, without asking for this commit.
+      - name: Load the page and its data
+        env:
+          URL: ${{ env.PAGES_URL }}${{ github.event_name == 'pull_request' && format('pr-preview/pr-{0}/', github.event.pull_request.number) || '' }}
+        run: |
+          uv run --no-project -p 3.13 ${LOOK_WITH} playwright install --with-deps --only-shell chromium
+          want="?v=${GITHUB_SHA::12}\""
+          commit=()
+          for i in $(seq 1 40); do
+            if curl -fsS "${URL}benchmarks/performance-model/?run=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${i}" | grep -qF "${want}"; then
+              commit=(--commit "${GITHUB_SHA}")
+              break
+            fi
+            sleep 15
+          done
+          [ ${#commit[@]} -gt 0 ] || echo "::warning::${URL} serves another build than ${GITHUB_SHA}"
+          uv run --no-project -p 3.13 ${LOOK_WITH} python docs/scripts/check_perf_model.py --base-url "${URL}" "${commit[@]}"

@@ -52,6 +52,8 @@ it took 15% longer on this file and 8% longer on the Silesia corpus, and Silesia
 more than it was asked for, and 0.1.3 doesn't. Those losses failed the registered rule. 0.1.3 was
 [released because the gain outweighs them](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.3-release.md).
 
+The [performance model](performance-model.md) had forecast the gain before the code was committed, and shows where it was wrong.
+
 ## From 0.1.1 to 0.1.2
 
 0.1.2 fixes files that were flushed often, such as a log compressed line by line. On one thread, 0.1.1
