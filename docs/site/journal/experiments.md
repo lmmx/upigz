@@ -125,15 +125,22 @@ Both runs were valid, and both **failed** the registered rule. Those verdicts st
   more than it was asked for. The verdict stands. The trade was judged worth making, and it is
   [released as 0.1.3](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.3-release.md).
 
-### 0.1.4's candidate
+### 0.1.4's candidates
 
-- [**#81 · Streaming live storage**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4/result.md)
+- [**#81 · Streaming live storage (Attempt 1)**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4/result.md)
   ([bundle](https://github.com/lmmx/upigz/blob/2b0ed8e5d95cf7d9b45e5bd1a0ca64be55ff0a7a/i9-qual-0-1-4/20261231T110949Z.tar.gz))
   was **VALID: FAIL (primary_no_loss, secondary_bounded)** against the published 0.1.3. Peak streaming RSS fell 18.5–33.1%
   on `wd-256` (69.5 to 56.3 MiB on 10 threads, 99.7 to 66.7 MiB on 20) and 16.5–21.0% on Silesia, matching the frozen forecast to
   4.17% median error; 20-thread streaming on `wd-256` jumped +20.3% (7.69 to 9.25 GB/s) and 4 threads gained +8.1%. At 10 threads,
   serial spawn locking and 11th-thread replay contention cost 7.5% on `wd-256` streaming, 8.9% on Silesia streaming and 4.5% on
-  `wd-256` fresh. The verdict stands and the candidate is not adopted.
+  `wd-256` fresh. The verdict stands and Attempt 1 is not adopted.
+- [**#81 · Streaming live storage v2 (10T scheduling fix)**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4-v2/result.md)
+  ([bundle](https://github.com/lmmx/upigz/blob/f71ba55526835e1e98a9fe28ee115ce2287d95d4/i9-qual-0-1-4-v2/20261231T125124Z.tar.gz))
+  was **VALID: PASS** against the published 0.1.3 across all four unchanged gates. Removing the spawn-loop mutex lock, switching to
+  work-stealing `HeadReplay`, and sizing decoupled pools (`out_cap` 2/5/6, `tok_cap` 5/14/24) beat 0.1.3 at 4, 10 and 20 threads on
+  `wd-256` streaming (8.30 to 8.37 GB/s at 10T; 7.70 to 9.38 GB/s, +21.9% at 20T) and at 10 threads on Silesia (3.92 to 3.96 GB/s)
+  while cutting streaming peak RSS by 14.9–31.7% on `wd-256` (69.5 to 59.4 MiB at 10T, 99.5 to 68.0 MiB at 20T; 0.38% median forecast
+  error) and preserving 0.1.3's fresh-output performance. Qualified for adoption.
 
 ### Later invalid attempts
 
