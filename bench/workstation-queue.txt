@@ -14,4 +14,5 @@
 #
 # recipe                       branch                    what it measures
 bench-i9-race                master                    upigz vs rapidgzip 0.16.2 (4/8/10/20 threads) and igzip, single-member Wikidata; docs/journal/2026-11-22-i9-race-registration.md
+bench-i9-qual-0-1-5            claude/project-thread-olvdp0   the 0.1.5 streaming-speed candidate vs published 0.1.4, 1 to 20 workers, about 10 min; docs/journal/2026-12-31-i9-qual-0.1.5/registration.md
 bench-i9-compete-0-1-4         master                    published upigz 0.1.4 beside the decoders 0.1.0 met, 1 to 20 workers, about 4 h, one attempt; docs/journal/2026-12-31-compete-0.1.4/registration.md
