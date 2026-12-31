@@ -22,7 +22,7 @@
   --held: #35202f;
   --mix: 60%;
 }
-.cp-upigz { --c: #fc6f9c; }
+.cp-upigz { --c: #ee2f7c; }
 .cp-rapidgzip { --c: #0067ad; }
 .cp-rapidgzip-rust { --c: #16a5bc; }
 .cp-gzippy { --c: #e68400; }
@@ -166,7 +166,9 @@
 .md-typeset .cp-chip { display: inline-flex; align-items: center; min-height: 1.4rem; padding: .05rem .45rem; }
 .md-typeset .cp-chip[aria-pressed="true"] { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); font-weight: 700; }
 .cp-dot { width: .6rem; height: .6rem; margin-right: .3rem; border: 2px solid var(--c); border-radius: 50%; background: var(--c); }
-.cp-serial .cp-dot { background: transparent; }
+.cp-chip .cp-dot { width: 1.3rem; height: .22rem; margin-right: .35rem; border: 0; border-radius: .11rem; }
+.cp-chip.cp-serial .cp-dot { background: repeating-linear-gradient(90deg, var(--c) 0 .32rem, transparent .32rem .49rem); }
+.md-typeset .cp-chip { border-color: transparent; background: none; color: color-mix(in srgb, var(--c) var(--mix), var(--ink)); font-weight: 600; }
 .cp-chip .cp-pig { margin: 0 .3rem 0 0; }
 .md-typeset .cp-reset { margin-top: .35rem; }
 .md-typeset .cp-caption { margin: 0 0 1rem; color: var(--md-default-fg-color--light); }
@@ -217,24 +219,32 @@
 .md-typeset .cp-source b { color: var(--ink); }
 .cp-scaling { position: relative; margin: .2rem 0 .4rem; }
 .cp-scaling svg { display: block; touch-action: pan-y; cursor: crosshair; user-select: none; }
-.cp-scaling text { fill: var(--md-default-fg-color--light); font-size: 10px; }
-.cp-scaling .cp-name { fill: var(--ink); font-size: 12px; font-weight: 750; paint-order: stroke; stroke: var(--md-default-bg-color); stroke-width: 3px; stroke-linejoin: round; }
-.cp-scaling .cp-unit { fill: var(--md-default-fg-color--light); font-weight: 400; }
-.cp-scaling .cp-ran { fill: var(--ink); font-weight: 750; }
-.cp-gridline { stroke: var(--line); stroke-width: .7; }
-.cp-faint { opacity: .45; }
-.cp-zero { stroke: var(--md-default-fg-color--light); stroke-width: 1; }
-/* Each area mostly covers the faster ones behind it, so an overlap keeps the front decoder's colour. */
-.cp-area { fill: color-mix(in srgb, var(--c) 30%, var(--md-default-bg-color)); opacity: .82; }
-.cp-focus .cp-area[data-arm]:not(.cp-on) { opacity: .12; }
-.cp-band { fill: var(--c); opacity: .3; }
-.cp-line polyline { fill: none; stroke: var(--c); stroke-width: 1.7; stroke-linejoin: round; }
-.cp-line.cp-us polyline { stroke-width: 2.6; }
-.cp-line circle { fill: var(--c); stroke: var(--md-default-bg-color); stroke-width: .7; }
+.cp-scaling text { fill: var(--md-default-fg-color--light); font-size: 12px; }
+.cp-scaling .cp-ran { fill: var(--ink); font-weight: 700; }
+.cp-scaling .cp-axis-name { fill: var(--ink); font-size: 13px; font-weight: 750; }
+.cp-scaling .cp-file-name { fill: var(--ink); font-size: 25px; font-weight: 800; letter-spacing: -.02em; }
+.cp-scaling .cp-big { fill: #ee2f7c; font-size: 36px; font-weight: 800; letter-spacing: -.03em; }
+.cp-scaling .cp-big tspan { letter-spacing: 0; }
+.cp-scaling .cp-small { fill: var(--md-default-fg-color--light); font-size: 12.5px; font-weight: 400; }
+.cp-scaling .cp-lead-text { font-size: 14px; font-weight: 750; }
+.cp-scaling text.cp-pos { fill: var(--pos); font-weight: 700; }
+.cp-scaling text.cp-neg { fill: var(--neg); font-weight: 700; }
+.cp-gridline { stroke: var(--line); stroke-width: 1; }
+.cp-tick { stroke: var(--md-default-fg-color--light); stroke-width: 1; opacity: .7; }
+.cp-zero { stroke: color-mix(in srgb, var(--ink) 35%, var(--md-default-bg-color)); stroke-width: 1.2; }
+/* A solid tint: an overlap keeps the front decoder's colour. */
+.cp-area { fill: color-mix(in srgb, var(--c) 52%, var(--md-default-bg-color)); }
+[data-md-color-scheme="default"] .cp-area.cp-upigz { fill: #ff90bc; }
+.cp-focus .cp-area[data-arm]:not(.cp-on) { opacity: .15; }
+.cp-halo { fill: none; stroke: var(--md-default-bg-color); stroke-width: 6; }
+.cp-curve { fill: none; stroke: var(--c); stroke-width: 2.6; stroke-linecap: round; }
+.cp-line.cp-us .cp-curve { stroke-width: 3.4; }
+.cp-whisk { stroke: var(--c); stroke-width: 1.6; }
+.cp-line circle { fill: var(--c); stroke: var(--md-default-bg-color); stroke-width: 1.4; }
 .cp-scaling .cp-ref circle { fill: var(--md-default-bg-color); stroke: var(--c); stroke-width: 1.3; }
 .cp-dash { fill: none; stroke: var(--c); stroke-width: 1; stroke-dasharray: 4 3; }
 .cp-lead { fill: none; stroke: var(--c); stroke-width: .6; }
-.cp-scaling .cp-ref text { fill: color-mix(in srgb, var(--c) var(--mix), var(--ink)); }
+.cp-scaling .cp-ref text { fill: color-mix(in srgb, var(--c) var(--mix), var(--ink)); font-size: 10px; }
 .cp-ring { fill: none; stroke: var(--c); stroke-width: 1.6; pointer-events: none; }
 .cp-tip {
   position: absolute;
@@ -285,10 +295,33 @@
   .md-typeset .cp-control button { min-width: 1.6rem; min-height: 1.7rem; padding: .1rem .42rem; }
   .md-typeset .cp-many .cp-by-workers button { min-width: 0; padding: 0; }
   #scaling .cp-controls { grid-template-columns: minmax(0, 1fr); }
+  .cp-scaling text { font-size: 10px; }
+  .cp-scaling .cp-file-name { font-size: 19px; }
+  .cp-scaling .cp-big { font-size: 23px; }
+  .cp-scaling .cp-small { font-size: 11px; }
+  .cp-scaling .cp-axis-name { font-size: 11px; }
+  .cp-halo { stroke-width: 4; }
+  .cp-curve { stroke-width: 1.9; }
+  .cp-line.cp-us .cp-curve { stroke-width: 2.6; }
   .cp-sticky { top: 3rem; }
   .cp-legend { padding: .4rem 0; }
   .cp-legend > div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .cp-legend > div > span { position: sticky; left: 0; z-index: 1; flex: 0 0 4.2rem; background: var(--md-default-bg-color); line-height: 1.15; }
   .md-typeset .cp-chip { flex: none; min-height: 1.6rem; }
   .md-typeset .cp-app .cp-sheet { margin-top: 1rem; }
+}
+
+/* The chart's heading carries the mark */
+.md-typeset #scaling-against-alternatives { margin-top: .6em; font-size: 1.7rem; font-weight: 800; letter-spacing: -.02em; }
+.md-typeset #scaling-against-alternatives::before {
+  content: "";
+  display: inline-block;
+  width: 1.35em;
+  height: 1.35em;
+  margin-right: .3em;
+  vertical-align: -.32em;
+  background: url("../images/favicon.svg") center / contain no-repeat;
+}
+@media screen and (max-width: 44.9375em) {
+  .md-typeset #scaling-against-alternatives { font-size: 1.05rem; }
 }
