@@ -2,7 +2,9 @@
 `i9.py --inputs` only fetches the three files into the cache, and exits 1 if one can't be had exactly.
 
 The programs are the ones that ran on the research VM, built there by build.sh and packed in i9-bins.tar.xz,
-so nothing is compiled here. The machine, placement, temperature and ready-tag rules are bench/scaling's own.
+so nothing is compiled here. A later release replaces upigz's own two, which refresh.sh built, from
+upigz-VERSION.tar.xz. Every rival stays the same file. The machine, placement, temperature and ready-tag
+rules are bench/scaling's own.
 """
 
 import argparse
@@ -27,7 +29,8 @@ from protocol import SERIES  # noqa: E402
 
 ROOT = HERE.parents[1]
 I9 = json.loads((HERE / "i9.json").read_text())
-RECIPE = "bench-i9-compete-0-1-0"
+VERSION = I9["release"]["version"]
+RECIPE = "bench-i9-compete-" + VERSION.replace(".", "-")
 MIRROR = (
     "https://dumps.wikimedia.your.org/wikidatawiki/entities/20261116/wikidata-20261116-all.json.gz"
 )
@@ -52,8 +55,13 @@ def gate(head):
 def programs(dest):
     with tarfile.open(HERE / "i9-bins.tar.xz") as tar:
         tar.extractall(dest, filter="data")
+    with tarfile.open(HERE / f"upigz-{VERSION}.tar.xz") as tar:
+        for name in tar.getnames():
+            (dest / name).unlink()  # the packed 0.1.0
+        tar.extractall(dest, filter="data")
     got = {p.name: measure.digest(p) for p in dest.iterdir()}
     need(got == I9["bins"], "the packed programs are not the registered ones")
+    need(scaling.output(dest / "upigz", "-V") == f"upigz {VERSION}", "another upigz")
 
 
 def first(name, *places):
@@ -192,9 +200,8 @@ def main():
     (work / "inputs.txt").write_text(
         "".join(f"{p['gzip_sha256']}  {n}.gz\n" for n, p in FILES.items())
     )
-    subprocess.run(
-        ["sha256sum", "-c", "--quiet", "bench/i9-compete-0.1.0.frozen"], check=True, cwd=ROOT
-    )
+    frozen = f"bench/i9-compete-{VERSION}.frozen"
+    subprocess.run(["sha256sum", "-c", "--quiet", frozen], check=True, cwd=ROOT)
     if not args.dry:
         scaling.check_machine(machine, SERIES)
         gate(head)

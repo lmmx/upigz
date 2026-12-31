@@ -1,0 +1,17 @@
+# api-upigz for a later release: ../rust's driver and entry point, unchanged, over another pin.
+# ../rust itself stays as it was when it built the other decoders. Never published.
+[package]
+edition = "2021"
+name = "api-upigz"
+publish = false
+version = "0.0.0"
+
+[dependencies]
+libc = "0.2"
+upigz = "=0.1.3"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+
+[workspace]
