@@ -1,10 +1,16 @@
 # Competitor comparison
 
-How fast does each gzip decoder unpack one ordinary gzip file? Each square is upigz's speed against the **fastest other decoder** in that test, given the same number of workers.
+## Scaling against alternatives
+
+**upigz 0.1.0, not the current 0.1.3** · Intel Core i9-10900K, 10 cores, 20 threads · 30 December 2026 · [receipt](<https://github.com/lmmx/upigz/blob/879f632d9ed7e9dfacb3c0c161d2f4c6962a6c37/i9-compete-0-1-0/20261230T150616Z.tar.gz>)
+
+This chart needs JavaScript. The matrix and bars below don't.
 
 **These are upigz 0.1.0's results, not 0.1.3's.** The current release, 0.1.3, will get a [matched rerun](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-compete-0.1.3/registration.md>) against the same decoders on the same machine, at every worker count from 1 to 20. It hasn't run yet. This page will lead with it once it has. Until then, 0.1.3's own i9 figures are on [Benchmarks](<https://lmmx.github.io/upigz/pr-preview/pr-81/benchmarks/index.md>), beside libdeflate only.
 
-upigz 0.1.0 · Intel Core i9-10900K, 10 cores, 20 threads · 30 December 2026 · [receipt](<https://github.com/lmmx/upigz/blob/879f632d9ed7e9dfacb3c0c161d2f4c6962a6c37/i9-compete-0-1-0/20261230T150616Z.tar.gz>)
+## The whole picture
+
+Each square is upigz's speed against the **fastest other decoder** in that test, given the same number of workers.
 
 Test [**1 worker****0/9 clear leads**16/68 matched wins](<#i9-0-1-0-1>) [**4 workers****4/6 clear leads**18/22 matched wins](<#i9-0-1-0-4>) [**10 workers****7/9 clear leads**28/31 matched wins](<#i9-0-1-0-10>) [**20 workers****7/9 clear leads**28/31 matched wins](<#i9-0-1-0-20>)
 
@@ -36,9 +42,11 @@ Silesia 212 MB [**−46%****\#7 / 7***vs* ISA-L](<#i9-0-1-0-1-stream-silesia>) [
 
 With 10 or 20 workers, upigz 0.1.0 clearly leads every Wikidata test. On Silesia, a mix of text, programs and images, rapidgzip and gzippy are ahead from the command line. **With 1 worker, upigz leads nothing:** libdeflate, ISA-L and gzippy are faster in every test they ran.
 
-## Ranked, by requested workers
+## Compare the decoders
 
-Decoded GB/s, higher is better. Every bar for one worker count is on the same scale, so any two can be compared. Each decoder keeps its colour throughout. The percentage is against the fastest rival. A decoder with one thread appears once, under 1 worker. None of them reaches what upigz does with 4.
+Each decoder keeps its colour throughout. Select one to pick it out, and any row for its wall time, CPU time, memory and interval. A decoder with one decoding thread is a fixed reference: it can't use more workers, so it never counts as a rival above 1. None of them reaches what upigz does with 4.
+
+Decoded GB/s, higher is better. The bars for one worker count are on one scale. The percentage is upigz against the fastest rival.
 
 ### 1 requested worker upigz clearly leads 0 of 9
 
@@ -629,31 +637,31 @@ A decoder is missing from a contract when it has no such command or call. All th
 
 upigz 0.1.0 again, on a shared virtual machine with 4 virtual CPUs (30 December 2026). These numbers don't mix with the i9's. The control failed in eight of nine pairs, so **the order is provisional** except in the outlined row, marked ✓. Here "highest" means only the higher throughput.
 
-Test [**1 worker****0/9 highest**31/82 matched wins](<#vm-1>) [**2 workers****6/9 highest**28/33 matched wins](<#vm-2>) [**4 workers****7/9 highest**30/33 matched wins](<#vm-4>)
+Test [**1 worker****0/9 highest**31/82 matched wins](<#vm-1>) [**4 workers****7/9 highest**30/33 matched wins](<#vm-4>)
 
 CLI end-to-end
 
-Wikidata 268 MB [**−38%****\#6 / 14***vs* gzippy](<#vm-1-cli-wd-256>) [**−2%****\#2 / 6***vs* gzippy](<#vm-2-cli-wd-256>) [**\+57%****\#1 / 6***vs* rapidgzip-rust](<#vm-4-cli-wd-256>)
+Wikidata 268 MB [**−38%****\#6 / 14***vs* gzippy](<#vm-1-cli-wd-256>) [**\+57%****\#1 / 6***vs* rapidgzip-rust](<#vm-4-cli-wd-256>)
 
-Wikidata 1.34 GB [**−40%****\#6 / 13***vs* gzippy](<#vm-1-cli-wd-race>) [**\+4%****\#1 / 6***vs* rapidgzip](<#vm-2-cli-wd-race>) [**\+53%****\#1 / 6***vs* rapidgzip-rust](<#vm-4-cli-wd-race>)
+Wikidata 1.34 GB [**−40%****\#6 / 13***vs* gzippy](<#vm-1-cli-wd-race>) [**\+53%****\#1 / 6***vs* rapidgzip-rust](<#vm-4-cli-wd-race>)
 
-Silesia 212 MB [**−43%****\#7 / 14***vs* gzippy](<#vm-1-cli-silesia>) [**−25%****\#3 / 6***vs* rapidgzip](<#vm-2-cli-silesia>) [**−14%****\#3 / 6***vs* rapidgzip](<#vm-4-cli-silesia>)
+Silesia 212 MB [**−43%****\#7 / 14***vs* gzippy](<#vm-1-cli-silesia>) [**−14%****\#3 / 6***vs* rapidgzip](<#vm-4-cli-silesia>)
 
 Fresh whole output
 
-Wikidata 268 MB ✓ [**−31%****\#5 / 10***vs* libdeflate](<#vm-1-fresh-wd-256>) [**\+20%****\#1 / 4***vs* rapidgzip](<#vm-2-fresh-wd-256>) [**\+63%****\#1 / 4***vs* rapidgzip-rust](<#vm-4-fresh-wd-256>)
+Wikidata 268 MB ✓ [**−31%****\#5 / 10***vs* libdeflate](<#vm-1-fresh-wd-256>) [**\+63%****\#1 / 4***vs* rapidgzip-rust](<#vm-4-fresh-wd-256>)
 
-Wikidata 1.34 GB [**−26%****\#6 / 9***vs* libdeflate](<#vm-1-fresh-wd-race>) [**\+24%****\#1 / 4***vs* rapidgzip](<#vm-2-fresh-wd-race>) [**\+68%****\#1 / 4***vs* rapidgzip-rust](<#vm-4-fresh-wd-race>)
+Wikidata 1.34 GB [**−26%****\#6 / 9***vs* libdeflate](<#vm-1-fresh-wd-race>) [**\+68%****\#1 / 4***vs* rapidgzip-rust](<#vm-4-fresh-wd-race>)
 
-Silesia 212 MB [**−38%****\#9 / 10***vs* libdeflate](<#vm-1-fresh-silesia>) [**\+0.8%****\#1 / 4***vs* rapidgzip](<#vm-2-fresh-silesia>) [**\+12%****\#1 / 4***vs* rapidgzip](<#vm-4-fresh-silesia>)
+Silesia 212 MB [**−38%****\#9 / 10***vs* libdeflate](<#vm-1-fresh-silesia>) [**\+12%****\#1 / 4***vs* rapidgzip](<#vm-4-fresh-silesia>)
 
 Bounded streaming
 
-Wikidata 268 MB [**−37%****\#7 / 7***vs* gzippy](<#vm-1-stream-wd-256>) [**\+4%****\#1 / 4***vs* gzippy](<#vm-2-stream-wd-256>) [**\+68%****\#1 / 4***vs* rapidgzip-rust](<#vm-4-stream-wd-256>)
+Wikidata 268 MB [**−37%****\#7 / 7***vs* gzippy](<#vm-1-stream-wd-256>) [**\+68%****\#1 / 4***vs* rapidgzip-rust](<#vm-4-stream-wd-256>)
 
-Wikidata 1.34 GB [**−36%****\#7 / 7***vs* ISA-L](<#vm-1-stream-wd-race>) [**\+2%****\#1 / 4***vs* rapidgzip](<#vm-2-stream-wd-race>) [**\+69%****\#1 / 4***vs* rapidgzip-rust](<#vm-4-stream-wd-race>)
+Wikidata 1.34 GB [**−36%****\#7 / 7***vs* ISA-L](<#vm-1-stream-wd-race>) [**\+69%****\#1 / 4***vs* rapidgzip-rust](<#vm-4-stream-wd-race>)
 
-Silesia 212 MB [**−44%****\#7 / 7***vs* ISA-L](<#vm-1-stream-silesia>) [**−17%****\#3 / 4***vs* rapidgzip](<#vm-2-stream-silesia>) [**−1%****\#2 / 4***vs* rapidgzip](<#vm-4-stream-silesia>)
+Silesia 212 MB [**−44%****\#7 / 7***vs* ISA-L](<#vm-1-stream-silesia>) [**−1%****\#2 / 4***vs* rapidgzip](<#vm-4-stream-silesia>)
 
 **The VM's ranked bars and full table**
 
@@ -787,86 +795,6 @@ Silesia 212 MB
 5. rapidgzip-rust0.64
 6. zlib-ng0.60
 7. upigz0.50**−44%**
-
-### 2 requested workers upigz is highest in 6 of 9
-
-#### CLI end-to-end  
-Wikidata 268 MB
-
-1. gzippy1.25
-2. upigz1.23**−2%**
-3. rapidgzip1.19
-4. rapidgzip-rust0.91
-5. riptide0.59
-6. gzfast marker-path0.22
-
-#### CLI end-to-end  
-Wikidata 1.34 GB
-
-1. upigz1.51**\+4%**
-2. rapidgzip1.45
-3. gzippy1.43
-4. rapidgzip-rust1.03
-5. riptide0.64
-6. gzfast marker-path0.24
-
-#### CLI end-to-end  
-Silesia 212 MB
-
-1. rapidgzip1.03
-2. gzippy0.83
-3. upigz0.77**−25%**
-4. rapidgzip-rust0.73
-5. riptide0.58
-6. gzfast marker-path0.14
-
-#### Fresh whole output  
-Wikidata 268 MB ✓
-
-1. upigz1.31**\+20%**
-2. rapidgzip1.09
-3. gzippy0.92
-4. rapidgzip-rust0.90
-
-#### Fresh whole output  
-Wikidata 1.34 GB
-
-1. upigz1.53**\+24%**
-2. rapidgzip1.24
-3. gzippy1.06
-4. rapidgzip-rust1.04
-
-#### Fresh whole output  
-Silesia 212 MB
-
-1. upigz0.90**\+0.8%**
-2. rapidgzip0.89
-3. rapidgzip-rust0.71
-4. gzippy0.67
-
-#### Bounded streaming  
-Wikidata 268 MB
-
-1. upigz1.37**\+4%**
-2. gzippy1.33
-3. rapidgzip1.23
-4. rapidgzip-rust0.91
-
-#### Bounded streaming  
-Wikidata 1.34 GB
-
-1. upigz1.47**\+2%**
-2. rapidgzip1.44
-3. gzippy1.39
-4. rapidgzip-rust1.07
-
-#### Bounded streaming  
-Silesia 212 MB
-
-1. rapidgzip1.03
-2. gzippy0.87
-3. upigz0.85**−17%**
-4. rapidgzip-rust0.75
 
 ### 4 requested workers upigz is highest in 7 of 9
 

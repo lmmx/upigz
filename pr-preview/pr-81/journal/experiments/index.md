@@ -55,6 +55,10 @@ Two candidates for 0.1.1 were each measured once against the published 0.1.0, on
 
 - [**\#72 · Direct fresh output**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.3/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/3b45099f05dd8a1f5d8caf58853aa9e0b170d9df/i9-qual-0-1-3/20261230T235809Z.tar.gz>)) was **VALID: FAIL (primary\_no\_loss, secondary\_bounded)** against the published 0.1.2. Whole output on `wd-256` was 2.35 times as fast on 10 threads and 3.08 times on 20. On 2 threads it took 15% longer, and on Silesia 8% longer, because 0.1.2 ran one thread more than it was asked for. The verdict stands. The trade was judged worth making, and it is [released as 0.1.3](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.3-release.md>).
 
+### 0.1.4's candidate
+
+- [**\#81 · Streaming live storage**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/2b0ed8e5d95cf7d9b45e5bd1a0ca64be55ff0a7a/i9-qual-0-1-4/20261231T110949Z.tar.gz>)) was **VALID: FAIL (primary\_no\_loss, secondary\_bounded)** against the published 0.1.3. Peak streaming RSS fell 18.5–33.1% on `wd-256` (69.5 to 56.3 MiB on 10 threads, 99.7 to 66.7 MiB on 20) and 16.5–21.0% on Silesia, matching the frozen forecast to 4.17% median error; 20-thread streaming on `wd-256` jumped +20.3% (7.69 to 9.25 GB/s) and 4 threads gained +8.1%. At 10 threads, serial spawn locking and 11th-thread replay contention cost 7.5% on `wd-256` streaming, 8.9% on Silesia streaming and 4.5% on `wd-256` fresh. The verdict stands and the candidate is not adopted.
+
 ### Later invalid attempts
 
 The following attempts produced no figures to plot. Some stopped early. Others finished but missed a registered quality check.
