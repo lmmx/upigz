@@ -4,6 +4,10 @@
 
 **Recommendation at the 16:45 UTC reassessment.** Advance the fixed-span decoder to independent review and one short, registered i9 qualification. Do not spend the workstation slot on a search. The VM results are consistent with saving the required 1.853 ms, including a second compiler layout and the whole-process boundary. They leave enough uncertainty that 10.00 GB/s must be decided on the physical host. Keep every prior verdict. Any combined implementation needs its own matched screen, review and frozen source identity.
 
+## Qualification outcome
+
+The [registered recheck](RECEIPTS.md#31-december-2026-1834-utc) passed. Wikidata streaming at 20T on the physical i9-10900K reached **10.585 GB/s** (95% interval 10.506–10.665) against the published 0.1.4 crate at 9.382. The first attempt reached 10.630 but failed a separate 1T CLI guard. Both verdicts stand. [All 34 cells for each attempt, controls and replay instructions](RECEIPTS.md).
+
 ## 17:49 UTC checkpoint
 
 Stop decoder exploration with d529610. The [first physical result](RECEIPTS.md) saved 3.533 ms against the matched baseline and reached 10.630 GB/s, above the requested lower limit even at the bottom of the interval. Every parallel guard improved. Its **VALID: FAIL (primary_no_loss)** still stands on the ordinary 1T command. No further variant or grid is justified. The [independent scheduling screen](https://github.com/lmmx/upigz/pull/2#issuecomment-8260850579) found no supported improvement over this source. Leave both lines separate.
