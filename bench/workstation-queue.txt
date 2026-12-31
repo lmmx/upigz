@@ -14,3 +14,4 @@
 #
 # recipe                       branch                    what it measures
 bench-i9-race                master                    upigz vs rapidgzip 0.16.2 (4/8/10/20 threads) and igzip, single-member Wikidata; docs/journal/2026-11-22-i9-race-registration.md
+bench-i9-qual-0-1-4          research/0-1-4-stream-memory  expect=20m  0.1.4 streaming live-storage candidate (S3_striped_head_tight) vs published upigz 0.1.3 on wd-256 and silesia (stream, CLI Layout D + diagnostic Layout J, fresh 1/2/4/10/20T, call-window CPU and retained RSS); docs/journal/2026-12-31-i9-qual-0.1.4/registration.md
