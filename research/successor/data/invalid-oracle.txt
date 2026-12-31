@@ -1,0 +1,24 @@
+base-stages wd-256
+exact 268385295 bytes, 153 chunks, distance x length [372630, 367, 4, 1, 415698, 5699, 13, 1, 430810, 86267, 20039, 17, 5113052, 1261219, 1066494, 900292]
+round 1, finder1 16691218, stages [199324825, 1752781, 61345503, 61986938, 4850896, 70660]
+round 2, finder1 13626510, stages [195695273, 1697457, 60623964, 62052136, 4649780, 57569]
+round 3, finder1 13896676, stages [200332697, 1698598, 61421465, 62242850, 4753965, 57959]
+round 4, finder1 13512620, stages [198440371, 1818828, 61348657, 61155025, 4906039, 59102]
+round 5, finder1 13458327, stages [198139261, 1681401, 60909507, 60976050, 4727313, 57587]
+oracle/probe wd-256
+
+thread 'main' (3747) panicked at src/decode/stages.rs:50:66:
+called `Result::unwrap()` on an `Err` value: "token stream length mismatch"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+oracle/probe wd-256
+
+thread 'main' (3748) panicked at src/decode/stages.rs:50:66:
+called `Result::unwrap()` on an `Err` value: "token stream length mismatch"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+base-stages wd-256
+exact 268385295 bytes, 153 chunks, distance x length [372630, 367, 4, 1, 415698, 5699, 13, 1, 430810, 86267, 20039, 17, 5113052, 1261219, 1066494, 900292]
+round 1, finder1 13491628, stages [200091217, 1802881, 62947991, 60988590, 4819463, 57742]
+round 2, finder1 13420591, stages [196592519, 1710803, 61070173, 58464033, 4800214, 56364]
+round 3, finder1 13902889, stages [194776439, 1697439, 60396043, 58226240, 4724023, 56631]
+round 4, finder1 13629939, stages [197828414, 2003921, 63137038, 58894542, 4812675, 58173]
+round 5, finder1 13687045, stages [208832739, 1756569, 62777605, 59491867, 4968462, 57367]

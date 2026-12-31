@@ -12,7 +12,7 @@ path = dest/'src/decode/tokens.rs'
 s = path.read_text()
 s=s.replace("let ended = if", "let mut stats = [0u32; 24]; let ended = if")
 s = s.replace("let mut e = lit[(bb & LM) as usize];", """let mut e = lit[(bb & LM) as usize];
-            let mut skip = false;""")
+            let mut skip = false;""",1)
 s = s.replace("let mut saved = bb;", """stats[0] += 1;
                     let mut saved = bb;""")
 a=s.index("let mut saved = bb;")
