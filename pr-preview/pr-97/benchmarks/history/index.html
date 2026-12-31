@@ -60,15 +60,15 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=4eb1037c6af3">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=e8abc26869ec">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=4eb1037c6af3">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=e8abc26869ec">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=4eb1037c6af3">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=e8abc26869ec">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=4eb1037c6af3">
+      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=e8abc26869ec">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=4eb1037c6af3">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=e8abc26869ec">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1319,7 +1319,7 @@ timing boundaries. Each is timed beside its own one-thread libdeflate run. The d
 line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
 streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.</p>
 <h2 id="from-014-to-015">From 0.1.4 to 0.1.5<a class="headerlink" href="#from-014-to-015" title="Permanent link">&para;</a></h2>
-<p>0.1.5 is faster on every thread count above one. Streaming passes 10 GB/s: the curve levels off at 10.65 on 16 and 20 threads, where
+<p>0.1.5 is faster on every thread count above one. Streaming passes 10 GB/s: the curve levels off at 10.655 on 16 threads and 10.645 on 20, where
 0.1.4's reached 9.3 and 9.4. The command goes from 5.9 GB/s to 6.4 on 20 threads, and fresh output from 8.5 to 9.3. One thread is as fast as before.</p>
 <p>The gain comes from copying repeated text with fewer checks and branches. Memory use hasn't changed. On the Silesia corpus the gain is smaller, 5 to 12% in a
 <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.5/rerun-result.md">side-by-side run</a>.</p>
@@ -1507,11 +1507,11 @@ explains the distinction.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=4eb1037c6af3"></script>
+        <script src="../../assets/javascripts/bench.js?v=e8abc26869ec"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=4eb1037c6af3"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=e8abc26869ec"></script>
       
-        <script src="../../assets/javascripts/compete.js?v=4eb1037c6af3"></script>
+        <script src="../../assets/javascripts/compete.js?v=e8abc26869ec"></script>
       
     
   </body>
