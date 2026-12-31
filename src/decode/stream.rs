@@ -129,7 +129,7 @@ struct State<'a> {
     carry: &'a mut Carry,
     replays: VecDeque<Replay>,
     /// Fixed-size ring indexed by `(seq as usize) % ready.len()`, length `out_cap + 1`.
-    /// Because workers only take `r.seq` in `(written, written + out_cap]` and `written` never
+    /// Because workers only take `r.seq` in `[written, written + out_cap]` and `written` never
     /// overtakes an unwritten `r.seq`, every live worker chunk has a unique slot with zero heap
     /// allocations during decode.
     ready: Vec<Option<Ready>>,
@@ -431,15 +431,19 @@ fn pipeline(
 ) -> Result<(), Err> {
     let n = s.len() - 1;
     // Decoupled pool bounds (storage-effects Witnesses 11 & 13):
-    // - `tok_cap`: at most `threads + 1` in-flight TokenStreams (bounded by `cap`) so all
-    //   `threads` workers plus the calling thread (`HeadReplay`) stay fed.
-    // - `out_cap`: calling thread replays `seq == written` in a single 161 KiB L2-hot buffer, while
-    //   workers replay `seq > written` in parallel into at most `ceil(threads / 4) + 1` buffers
-    //   (2 at 4T, 4 at 10T, 6 at 20T — cutting peak `outs` by 67–73% vs 0.1.3).
-    let tok_cap = (threads + 1).min(cap).max(1);
-    let out_cap = (threads.div_ceil(4) + 1)
-        .clamp(1, cap)
-        .min(n.saturating_sub(1).max(1));
+    // - `tok_cap`: decoupled Pass-1 token lookahead (`5` at 4T, `14` at 10T, `24` at 20T) absorbs
+    //   heterogeneous chunk variance without pinning `Pass1Scratch`, `phi`, or full `out` buffers.
+    // - `out_cap`: at most `ceil(threads / 2)` capped at 6 (`2` at 4T, `5` at 10T, `6` at 20T),
+    //   cutting peak output buffers by 58–73% vs 0.1.3 while avoiding 10T backpressure.
+    let tok_cap = (threads + (threads * 2 / 5).clamp(1, 4))
+        .min(cap.saturating_add(2))
+        .max(1);
+    let out_cap = threads
+        .div_ceil(2)
+        .clamp(1, 6)
+        .min(cap)
+        .min(n.saturating_sub(1).max(1))
+        .max(1);
     let ring_cap = out_cap + 1;
 
     // Pre-allocate all control queues and the calling thread's 161 KiB striped replay buffer
@@ -506,10 +510,12 @@ fn pipeline(
     });
     let cv = Condvar::new();
 
-    // What a worker does next. Replay of non-head chunks comes before Pass 1 so token memory is
-    // recycled promptly while leaving `seq == written` for the calling thread's zero-out-buffer
-    // `HeadReplay`.
-    let take = || {
+    // What a worker does next. Replay comes before Pass 1 so token memory is recycled promptly;
+    // workers may take any `seq` in `[written, written + out_cap]` whenever `outs_in_flight <
+    // out_cap`, while the calling thread opportunistically steals an unstarted `seq == written`
+    // into its 161 KiB L2-hot `HeadReplay` buffer (eliminating head-of-line lock-out at 10T while
+    // keeping caller assistance active at low thread counts and when `outs_in_flight == out_cap`).
+    let take = |local_p1: &mut Option<Pass1Scratch>| {
         let mut st = shared.lock().unwrap();
         loop {
             let seq_before = st.seq;
@@ -522,34 +528,23 @@ fn pipeline(
                 cv.notify_all();
             }
             if st.fatal.is_some() {
+                if let Some(p1) = local_p1.take() {
+                    st.p1s.push(p1);
+                }
                 cv.notify_all();
                 return Work::Done;
             }
             if let Some((chunk_state, stop)) = further {
+                if local_p1.is_none() {
+                    *local_p1 = st.p1s.pop();
+                }
                 cv.notify_all();
                 return Work::GoOn(chunk_state, stop);
             }
             if st.outs_in_flight < out_cap {
                 let max_seq = st.written + out_cap as u64;
-                // Leave `seq == written` at index 0 for the calling thread's L2-hot `HeadReplay`;
-                // workers replay `seq in (written, written + out_cap]` in parallel.
-                let pick = if st.replays.front().is_some_and(|r| r.seq == st.written) {
-                    st.replays
-                        .get(1)
-                        .filter(|r| r.seq > st.written && r.seq <= max_seq)
-                        .map(|_| 1usize)
-                } else {
-                    st.replays
-                        .front()
-                        .filter(|r| r.seq > st.written && r.seq <= max_seq)
-                        .map(|_| 0usize)
-                };
-                if let Some(idx) = pick {
-                    let job = if idx == 0 {
-                        st.replays.pop_front().unwrap()
-                    } else {
-                        st.replays.remove(idx).unwrap()
-                    };
+                if st.replays.front().is_some_and(|r| r.seq <= max_seq) {
+                    let job = st.replays.pop_front().unwrap();
                     let out = take_out(&mut st.outs, job.tok.out_len);
                     st.outs_in_flight += 1;
                     return Work::Replay(job, out);
@@ -565,6 +560,9 @@ fn pipeline(
                 st.dispatched = st.next == n;
                 let tok = st.toks.pop().unwrap_or_default();
                 let phi = st.phis.pop();
+                if local_p1.is_none() {
+                    *local_p1 = st.p1s.pop();
+                }
                 st.toks_in_flight += 1;
                 st.commits.push_back(Pending {
                     start: s[k],
@@ -573,6 +571,9 @@ fn pipeline(
                 return Work::Start(s[k], s[k + 1], tok, phi);
             }
             if st.finished() {
+                if let Some(p1) = local_p1.take() {
+                    st.p1s.push(p1);
+                }
                 cv.notify_all();
                 return Work::Done;
             }
@@ -586,11 +587,8 @@ fn pipeline(
         // keeping `TokenDecoder` + `RingLinear` L2-warm on this core and capping count at <= `threads`.
         let mut local_p1: Option<Pass1Scratch> = None;
         loop {
-            match take() {
+            match take(&mut local_p1) {
                 Work::Done => {
-                    if let Some(p1) = local_p1.take() {
-                        shared.lock().unwrap().p1s.push(p1);
-                    }
                     alarm.disarm();
                     break;
                 }
@@ -598,11 +596,7 @@ fn pipeline(
                     let p1_res = if let Some(p1) = local_p1.as_mut() {
                         Ok(p1)
                     } else {
-                        let cached = shared.lock().unwrap().p1s.pop();
-                        match cached {
-                            Some(p1) => Ok(local_p1.insert(p1)),
-                            None => Pass1Scratch::try_new().map(|p1| local_p1.insert(p1)),
-                        }
+                        Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
                     };
                     let before = c.tok.end_bitpos;
                     let r = match p1_res {
@@ -690,11 +684,7 @@ fn pipeline(
                     let p1_res = if let Some(p1) = local_p1.as_mut() {
                         Ok(p1)
                     } else {
-                        let cached = shared.lock().unwrap().p1s.pop();
-                        match cached {
-                            Some(p1) => Ok(local_p1.insert(p1)),
-                            None => Pass1Scratch::try_new().map(|p1| local_p1.insert(p1)),
-                        }
+                        Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
                     };
                     let res = match (phi_res, p1_res) {
                         (Ok(mut phi), Ok(p1)) => {
@@ -751,21 +741,16 @@ fn pipeline(
 
     std::thread::scope(|sc| {
         let alarm = Alarm(&shared, &cv);
-        // Hold `shared` across the short spawn loop so workers do not race to create glibc malloc
-        // arenas while `std::thread::Builder::spawn_scoped` allocates its small per-thread metadata.
-        {
-            let mut st = shared.lock().unwrap();
-            let started = (0..threads.min(tok_cap).min(n))
-                .take_while(|_| {
-                    std::thread::Builder::new()
-                        .stack_size(WORKER_STACK)
-                        .spawn_scoped(sc, worker)
-                        .is_ok()
-                })
-                .count();
-            if started == 0 {
-                st.fatal.get_or_insert(NO_THREAD);
-            }
+        let started = (0..threads.min(tok_cap).min(n))
+            .take_while(|_| {
+                std::thread::Builder::new()
+                    .stack_size(WORKER_STACK)
+                    .spawn_scoped(sc, worker)
+                    .is_ok()
+            })
+            .count();
+        if started == 0 {
+            shared.lock().unwrap().fatal.get_or_insert(NO_THREAD);
         }
         // Calling thread writes ready worker chunks in order AND directly replays `seq == written`
         // chunks straight to `sink` through its 161 KiB L2-hot striped buffer (zero full-chunk
@@ -835,7 +820,7 @@ fn pipeline(
     // to this call's actual working set so `large -> small` reuse sheds prior peak memory.
     let used_p1 = st.kept.min(threads);
     let used_tok = st.kept.min(tok_cap);
-    let used_out = st.kept.saturating_sub(1).min(out_cap);
+    let used_out = st.kept.min(out_cap);
     let max_tok_keep = st
         .max_tok_used
         .saturating_mul(2)
@@ -1100,11 +1085,17 @@ mod tests {
             .unwrap();
             assert_eq!(out, raw, "mismatch at threads={threads}");
             assert_eq!(stats.out_bytes, raw.len() as u64);
-            let expected_out_cap = (threads.div_ceil(4) + 1).clamp(1, threads + 2);
+            let expected_out_cap = threads.div_ceil(2).clamp(1, 6).min(threads + 2);
+            let expected_tok_cap = (threads + (threads * 2 / 5).clamp(1, 4)).min(threads + 4);
             assert!(
                 scratch.outs.len() <= expected_out_cap,
                 "outs pool exceeded bound at threads={threads}: {} > {expected_out_cap}",
                 scratch.outs.len()
+            );
+            assert!(
+                scratch.toks.len() <= expected_tok_cap,
+                "toks pool exceeded bound at threads={threads}: {} > {expected_tok_cap}",
+                scratch.toks.len()
             );
             assert!(
                 scratch.p1s.len() <= threads,

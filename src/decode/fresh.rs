@@ -424,7 +424,7 @@ fn pipeline_fresh(
         });
         let cv = Condvar::new();
 
-        let take = || -> Work<'_> {
+        let take = |local_p1: &mut Option<Pass1Scratch>| -> Work<'_> {
             let mut st = shared.lock().unwrap();
             loop {
                 let further = if st.fatal.is_none() {
@@ -433,10 +433,16 @@ fn pipeline_fresh(
                     None
                 };
                 if st.fatal.is_some() {
+                    if let Some(p1) = local_p1.take() {
+                        st.p1s.push(p1);
+                    }
                     cv.notify_all();
                     return Work::Done;
                 }
                 if let Some((chunk, stop)) = further {
+                    if local_p1.is_none() {
+                        *local_p1 = st.p1s.pop();
+                    }
                     cv.notify_all();
                     return Work::GoOn(chunk, stop);
                 }
@@ -453,6 +459,9 @@ fn pipeline_fresh(
                     st.dispatched = st.next == n;
                     let tok = st.toks.pop().unwrap_or_default();
                     let phi = st.phis.pop();
+                    if local_p1.is_none() {
+                        *local_p1 = st.p1s.pop();
+                    }
                     st.toks_in_flight += 1;
                     st.commits.push_back(Pending {
                         start: s[k],
@@ -461,6 +470,9 @@ fn pipeline_fresh(
                     return Work::Start(s[k], s[k + 1], tok, phi);
                 }
                 if st.finished() {
+                    if let Some(p1) = local_p1.take() {
+                        st.p1s.push(p1);
+                    }
                     cv.notify_all();
                     return Work::Done;
                 }
@@ -472,11 +484,8 @@ fn pipeline_fresh(
             let alarm = Alarm(&shared, &cv);
             let mut local_p1: Option<Pass1Scratch> = None;
             loop {
-                match take() {
+                match take(&mut local_p1) {
                     Work::Done => {
-                        if let Some(p1) = local_p1.take() {
-                            shared.lock().unwrap().p1s.push(p1);
-                        }
                         alarm.disarm();
                         break;
                     }
@@ -484,11 +493,7 @@ fn pipeline_fresh(
                         let p1_res = if let Some(p1) = local_p1.as_mut() {
                             Ok(p1)
                         } else {
-                            let cached = shared.lock().unwrap().p1s.pop();
-                            match cached {
-                                Some(p1) => Ok(local_p1.insert(p1)),
-                                None => Pass1Scratch::try_new().map(|p1| local_p1.insert(p1)),
-                            }
+                            Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
                         };
                         let before = c.tok.end_bitpos;
                         let r = match p1_res {
@@ -575,11 +580,7 @@ fn pipeline_fresh(
                         let p1_res = if let Some(p1) = local_p1.as_mut() {
                             Ok(p1)
                         } else {
-                            let cached = shared.lock().unwrap().p1s.pop();
-                            match cached {
-                                Some(p1) => Ok(local_p1.insert(p1)),
-                                None => Pass1Scratch::try_new().map(|p1| local_p1.insert(p1)),
-                            }
+                            Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
                         };
                         let res = match (phi_res, p1_res) {
                             (Ok(mut phi), Ok(p1)) => {
@@ -638,16 +639,13 @@ fn pipeline_fresh(
         // the calling thread completes the stretch cleanly on its own.
         std::thread::scope(|sc| {
             let helpers = threads.min(tok_cap).min(n).saturating_sub(1);
-            {
-                let _st = shared.lock().unwrap();
-                for _ in 0..helpers {
-                    if std::thread::Builder::new()
-                        .stack_size(WORKER_STACK)
-                        .spawn_scoped(sc, worker)
-                        .is_err()
-                    {
-                        break;
-                    }
+            for _ in 0..helpers {
+                if std::thread::Builder::new()
+                    .stack_size(WORKER_STACK)
+                    .spawn_scoped(sc, worker)
+                    .is_err()
+                {
+                    break;
                 }
             }
             worker();
