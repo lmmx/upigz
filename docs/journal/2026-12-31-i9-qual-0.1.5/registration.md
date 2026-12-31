@@ -27,7 +27,8 @@ the target stays open.
 [That registration](../2026-12-31-i9-qual-0.1.4-v2/registration.md) is the method: both corpora and their digests, four
 contracts, 34 cells, the schedule (32 mirrored pairs for `stream` and `cli`, 24 for `cli-jcc` and `fresh`), intervals, A/A control
 at 10 threads in every step, both build layouts, driver, launcher, machine and health checks, and 68 byte-exact outputs
-before any timing. The driver, launcher and CPU clock are that recipe's own files (`bench/qual_0_1_4_v2/`), and the interval code is the same. Only these differ:
+before any timing. The driver, launcher and CPU clock are that recipe's own files (`bench/qual_0_1_4_v2/`), and the interval code is the same. Only these differ, and where the runner looks for
+already downloaded inputs, whose digests it checks either way:
 
 | | 0.1.4-v2 | 0.1.5 |
 |---|---|---|
@@ -44,8 +45,8 @@ check for the whole span, where 0.1.4 chose between several cases. It also resol
 Scheduling, buffers, chunk sizes and the single-thread streaming path are untouched. No `unsafe`, no dependency.
 
 What is known before the run is from shared 4-CPU cloud machines, and only chose the candidate. On `wd-256`, `stream`, 20 threads,
-it took 0.845 [0.827, 0.863] of 0.1.4's time in the coordinator's check (28 pairs, with 0.1.4 against itself at 0.988) and 0.903
-[0.872, 0.936] in its author's. The author's evidence, negative results and forecast are on `research/0-1-4-decode-budget`. Its
+it took 0.845 [0.827, 0.863] of 0.1.4's time in the coordinator's check ([28 pairs](https://github.com/lmmx/upigz/pull/2#issuecomment-8260244247), with 0.1.4 against itself at 0.988) and 0.903
+[0.872, 0.936] in [its author's](https://github.com/lmmx/upigz/pull/2#issuecomment-8260016365). The author's evidence, negative results and forecast are on `research/0-1-4-decode-budget`. Its
 projection for the i9 at half those savings is just enough for 10 GB/s, and at a third it falls short.
 
 ## Gates
