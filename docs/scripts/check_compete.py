@@ -41,6 +41,20 @@ POINTS = """() => [...document.querySelectorAll('.cp-file')].map((g) => {
 })"""
 FADED = """() => [...document.querySelectorAll('.cp-line')]
   .filter((e) => getComputedStyle(e).opacity < 0.5).map((e) => e.dataset.arm)"""
+# Curves that leave the range of the two measurements they join, sampled between them
+BULGES = """() => [...document.querySelectorAll('.cp-curve')].filter((path) => {
+  const g = path.parentNode, points = [...g.querySelectorAll('[data-t]')].map((e) => e.tagName === 'image'
+    ? [+e.getAttribute('x') + e.getAttribute('width') / 2, +e.getAttribute('y') + e.getAttribute('height') / 2]
+    : [+e.getAttribute('cx'), +e.getAttribute('cy')]);
+  const all = path.getTotalLength();
+  for (let i = 0; i <= 200; i++) {
+    const { x, y } = path.getPointAtLength((all * i) / 200);
+    const k = Math.max(1, points.findIndex((p) => p[0] >= x - 0.01));
+    const [a, b] = [points[k - 1][1], points[k][1]];
+    if (y < Math.min(a, b) - 0.1 || y > Math.max(a, b) + 0.1) return true;
+  }
+  return false;
+}).map((e) => e.parentNode.dataset.arm)"""
 FIGURE = {
     "gbps": lambda r, n: r["g"][0],
     "wall": lambda r, n: n / r["g"][0] / 1e6,
@@ -109,6 +123,8 @@ def check_scaling(page, d, fail, touch):
         for measure in FIGURE:
             choose(page, "metric", measure)
             check_coordinates(page, d, c, measure, fail)
+            for arm in page.evaluate(BULGES):
+                fail(f"scaling {c} {measure}: {arm}'s curve leaves the range of its measurements")
             if page.evaluate(TOO_WIDE):
                 fail(f"scaling {c} {measure}: too wide")
     choose(page, "output", "cli")
