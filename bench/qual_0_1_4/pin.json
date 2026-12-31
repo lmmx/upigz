@@ -1,0 +1,14 @@
+{
+  "baseline_commit": "5da1c63d41af36b8a8ddac9334f08cb102606c7e",
+  "baseline_source": {
+    "src": "169468c61779adca5362638c9765b69400287262",
+    "Cargo.toml": "644fb3f04f599c08c60154bfcd40db5c0c607414",
+    "Cargo.lock": "26e5ecdca2ca2263a951251365c71fde29bd5175"
+  },
+  "candidate_commit": "af1447fb8052a9224d08301e65ca40ab007e7ae7",
+  "candidate_source": {
+    "src": "26456ba6fe08eb96128966945f3753ec943d0d05",
+    "Cargo.toml": "644fb3f04f599c08c60154bfcd40db5c0c607414",
+    "Cargo.lock": "26e5ecdca2ca2263a951251365c71fde29bd5175"
+  }
+}

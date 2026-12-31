@@ -187,6 +187,9 @@ jobs:
       # bench/qual_0_1_3's schedule, intervals, A/A gate and adoption rules
       - name: The 0.1.3 qualification protocol
         run: python3 bench/qual_0_1_3/test_qual_0_1_3.py
+      # bench/qual_0_1_4's schedule, intervals, A/A gate, RSS CI and adoption rules
+      - name: The 0.1.4 qualification protocol
+        run: python3 bench/qual_0_1_4/test_qual_0_1_4.py
       # the release gate and the package comparison (bench/release.py), on scratch repositories
       - name: The release tools
         run: python3 bench/test_release.py
