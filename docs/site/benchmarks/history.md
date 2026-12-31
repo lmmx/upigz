@@ -45,7 +45,7 @@ streaming has no line, because libdeflate has no matching API. A missing measure
 
 ## From 0.1.4 to 0.1.5
 
-0.1.5 is faster on every thread count above one. Streaming passes 10 GB/s: the curve levels off at 10.65 on 16 and 20 threads, where
+0.1.5 is faster on every thread count above one. Streaming passes 10 GB/s: the curve levels off at 10.655 on 16 threads and 10.645 on 20, where
 0.1.4's reached 9.3 and 9.4. The command goes from 5.9 GB/s to 6.4 on 20 threads, and fresh output from 8.5 to 9.3. One thread is as fast as before.
 
 The gain comes from copying repeated text with fewer checks and branches. Memory use hasn't changed. On the Silesia corpus the gain is smaller, 5 to 12% in a
