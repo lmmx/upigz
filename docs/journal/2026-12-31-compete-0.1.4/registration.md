@@ -78,8 +78,8 @@ peak was 80 °C, against a limit of 90.
    are common, and none was measured. On Wikidata gzippy changes from one thread to many somewhere between 4 and 10
    workers, and upigz's command was slower at 20 than at 10, so neither curve can be read off four points. On Silesia gzippy was already parallel
    at 4, and upigz was slightly faster at 20. Since 0.1.0, 0.1.1
-   changed the one-thread route, 0.1.2 one-thread streaming, 0.1.3 the whole-output route on many threads and 0.1.4 streaming's
-   storage on many.
+   changed the one-thread route, 0.1.2 one-thread streaming, 0.1.3 the whole-output route on many threads and 0.1.4 mainly
+   streaming's storage and scheduling on many.
 3. **Why nothing cheaper will do.** No other receipt has these rivals beside 0.1.4. The research VM has 4 virtual CPUs,
    and failed its control in 8 of 9 cells.
 
