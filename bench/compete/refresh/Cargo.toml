@@ -8,7 +8,7 @@ version = "0.0.0"
 
 [dependencies]
 libc = "0.2"
-upigz = "=0.1.4"
+upigz = "=0.1.5"
 
 # src/main.rs only includes ../rust's files, where cargo-machete does not look.
 [package.metadata.cargo-machete]

@@ -1,13 +1,13 @@
-# Registration: published upigz 0.1.4 beside the same gzip decoders, at every worker count from 1 to 20
+# Registration: published upigz 0.1.5 beside the same gzip decoders, at every worker count from 1 to 20
 
 **31 December 2026. One descriptive attempt on the i9-10900K, frozen before its data.** The
 [0.1.0 comparison](../2026-12-30-compete-0.1.0/registration.md) ran on 30 December at 1, 4, 10 and 20 workers, and
-every one of its controls held. Four releases have followed it. How does 0.1.4, the current one, compare with
+every one of its controls held. Five releases have followed it. How does 0.1.5, the current one, compare with
 the same decoders on the same machine, and how does each of them scale?
 
 Louis asked on 31 December for a matched run of the current release, then for every worker count from 1 to 20. This is
-one run for both. It was registered for 0.1.3 first and never released to the i9. Louis chose that day to wait for 0.1.4
-instead, so nothing was timed. Only the release changed.
+one run for both. It was registered for 0.1.3 first, then for 0.1.4. Louis chose each time to wait for the next release,
+so neither was started and nothing was timed. Only the release changed.
 
 ## The method is 0.1.0's
 
@@ -15,11 +15,11 @@ instead, so nothing was timed. Only the release changed.
 contracts, the rivals, the intervals, the verdicts, the control and what stops a run. `contracts.py`, `measure.py`,
 `conform.py` and `pins.json` are byte for byte what its freeze lists. Only these differ:
 
-| | 0.1.0 | 0.1.4 |
+| | 0.1.0 | 0.1.5 |
 |---|---|---|
-| Recipe | `bench-i9-compete-0-1-0` | `bench-i9-compete-0-1-4` |
-| upigz | `upigz-0.1.0.crate` | [`upigz-0.1.4.crate`](https://static.crates.io/crates/upigz/upigz-0.1.4.crate), SHA-256 `3cd7e839685e195d6ec2f31073d9511a1b0611f4f63b76ebf412e81fa5279107`, from commit `60b9bd0daeb3bf150b7c112d695e2f9827177b10` |
-| upigz's two programs | in `i9-bins.tar.xz` | in `upigz-0.1.4.tar.xz`, unpacked over them |
+| Recipe | `bench-i9-compete-0-1-0` | `bench-i9-compete-0-1-5` |
+| upigz | `upigz-0.1.0.crate` | [`upigz-0.1.5.crate`](https://static.crates.io/crates/upigz/upigz-0.1.5.crate), SHA-256 `31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197`, from commit `82faf6d60cc887c1d3dec695ffca30dd523f5ca1` |
+| upigz's two programs | in `i9-bins.tar.xz` | in `upigz-0.1.5.tar.xz`, unpacked over them |
 | Requested workers | 1, 4, 10, 20 (no 4 on wd-race) | 1 to 20, every one, on all three files |
 | Pairs in the fresh contract | 8 | 12 |
 | Order of the arms in each round | shuffled from the recipe's name | the same rule, so another shuffle |
@@ -54,7 +54,7 @@ else. At more than one worker it is a fixed reference, not a matched rival. It g
 ## What is reused, and what is not
 
 - **Nothing is taken from another run into a verdict, a ratio or a curve.** All of it needs upigz and the rival in the same rounds.
-- **0.1.3's [release receipt](../2026-12-31-i9-release-0.1.3/result.md)** has upigz at nine worker counts on wd-256, beside libdeflate alone.
+- **Each release's own receipt,** such as [0.1.3's](../2026-12-31-i9-release-0.1.3/result.md), has upigz at nine worker counts on wd-256, beside libdeflate alone.
   No other rival was in its rounds, so it can't supply any of these comparisons. It stays the release history's.
 - **0.1.0's comparison** keeps its own place on the page. A change between the two is between separate
   runs, and is not a measurement of what changed in upigz. Those comparisons were paired, in each
@@ -70,7 +70,7 @@ counts. 0.1.0's attempt took one hour. The checks write each arm's output to the
 peak was 80 °C, against a limit of 90.
 
 1. **The decision.** What [the public comparison](https://lmmx.github.io/upigz/benchmarks/alternatives/) shows first.
-   - *Complete:* 0.1.4's results lead the page, with every verdict, those against upigz included, and a scaling curve
+   - *Complete:* 0.1.5's results lead the page, with every verdict, those against upigz included, and a scaling curve
      for each decoder. 0.1.0's stay below.
    - *A control fails:* that file and contract shows throughputs marked as having no verdict.
    - *Invalid or refused:* the page goes on leading with 0.1.0, labelled so, and says that this run failed.
@@ -78,17 +78,17 @@ peak was 80 °C, against a limit of 90.
    are common, and none was measured. On Wikidata gzippy changes from one thread to many somewhere between 4 and 10
    workers, and upigz's command was slower at 20 than at 10, so neither curve can be read off four points. On Silesia gzippy was already parallel
    at 4, and upigz was slightly faster at 20. Since 0.1.0, 0.1.1
-   changed the one-thread route, 0.1.2 one-thread streaming, 0.1.3 the whole-output route on many threads and 0.1.4 mainly
-   streaming's storage and scheduling on many.
-3. **Why nothing cheaper will do.** No other receipt has these rivals beside 0.1.4. The research VM has 4 virtual CPUs,
+   changed the one-thread route, 0.1.2 one-thread streaming, 0.1.3 the whole-output route on many threads, 0.1.4 mainly
+   streaming's storage and scheduling on many, and 0.1.5 how repeated text is copied on two threads or more.
+3. **Why nothing cheaper will do.** No other receipt has these rivals beside 0.1.5. The research VM has 4 virtual CPUs,
    and failed its control in 8 of 9 cells.
 
 It is no release gate, changes no default, and there is no second run to improve a result.
 
 ## Order
 
-**It goes last.** Louis asked for it after the release and StreamPool work, which 0.1.4 is. It joins the shared queue behind what is
-there, under the machine lock that mibz2's runs take, and behind any i9 run that 0.1.4's own release needs.
+**It goes last.** Louis asked for it after the release and StreamPool work, which 0.1.4 and 0.1.5 are. It joins the shared queue behind what is
+there, under the machine lock that mibz2's runs take, and behind any i9 run that 0.1.5's own release needs.
 
-The reviewed files are listed in `bench/i9-compete-0.1.4.frozen`:
-`sha256sum -c bench/i9-compete-0.1.4.frozen`. The untimed check is `just bench-i9-compete-0-1-4 1`.
+The reviewed files are listed in `bench/i9-compete-0.1.5.frozen`:
+`sha256sum -c bench/i9-compete-0.1.5.frozen`. The untimed check is `just bench-i9-compete-0-1-5 1`.

@@ -1,6 +1,6 @@
 # Independent reviews of the comparison run
 
-The first two reviewed it for upigz 0.1.3, which was never timed. The third reviewed the change to 0.1.4.
+The first two reviewed it for upigz 0.1.3 and the third for 0.1.4. Neither was started. The fourth reviewed the change to 0.1.5.
 
 ## The first version, at 1, 4, 10 and 20 workers
 
@@ -46,5 +46,19 @@ reviewed what changed since the version above.
 - **After the review:** one sentence of the registration now says that 0.1.4 changed streaming's scheduling as well as its storage, as the reviewer advised.
 - **`bench/scaling/series.json` has gained 0.1.4** since, for the release history. The freeze was regenerated for that file and the sentence above, and nothing else. The reviewer found
   that safe, as long as its `host` and `cpu` stay the same: this harness reads nothing else from it.
+- **Dry run,** untimed, on a 4-CPU VM: 906 of 906 outputs exact, all three files present. The author ran it, on the reviewed commit.
+- **Not checked:** the i9 itself, with its free disk space, and how the rivals behave there at the new counts.
+
+It had a ready tag for about 20 minutes. Louis then put the 10 GB/s streaming work first, and asked for this run to measure the release that came of it.
+
+## The same run, for 0.1.5
+
+**31 December 2026. PROCEED,** at `26ebd206474a8334189de1d291d6a499fe0a3de0`, with nothing blocking. The third review's reviewer, who wrote none of it, checked
+what changed since.
+
+- **Only the release changed:** the release and the digests of upigz's two programs in `i9.json`, and the names.
+- **The crate and the programs:** as for 0.1.4. The digest and commit agree everywhere, and the reviewer's own build matched.
+- **After the review:** one sentence of the registration now speaks of each release's own receipt, not 0.1.3's alone, as the reviewer advised. The freeze was
+  regenerated for that and for `bench/scaling/series.json`, which gains 0.1.5 for the release history. The reviewer found that safe.
 - **Dry run,** untimed, on a 4-CPU VM: 906 of 906 outputs exact, all three files present. The author ran it, on the reviewed commit.
 - **Not checked:** the i9 itself, with its free disk space, and how the rivals behave there at the new counts.
