@@ -1,17 +1,24 @@
 # What qualifies this version for release, checked by `bench/release.py verify`. [source] is
 # `git rev-parse <commit>:<path>`: a later change to any of them needs this record looked at again.
 decision = "docs/journal/2026-12-31-v0.1.5-release.md"
-qualified = false
+qualified = true
 version = "0.1.5"
-waiting_for = "the registered re-run of the i9 qualification (docs/journal/2026-12-31-i9-qual-0.1.5/rerun.md)"
 
 [source]
 "Cargo.lock" = "64728021f4123b0b0f37920d44c53de356477eec"
 "Cargo.toml" = "dbc01602d098dcf8d4bc24ee12807760b75cf6d3"
 src = "e41cd979e57fbaff517f6beaa05e81945743b290"
 
+# The first attempt. Its verdict stands
 [[evidence]]
 bundle = "i9-qual-0-1-5/20261231T171113Z.tar.gz"
 commit = "4511411893d3c8ed9e5bf76482ba6068354a39b8"
 sha256 = "e5a9833639a5276ec800d5075c95d4dcc11d784fe94c4b60be71e144b0b6b228"
 verdict = "VALID: FAIL (primary_no_loss): the command on 1 thread, 1.0062 [1.0003, 1.0120]"
+
+# The policy's one re-run of the same recipe and candidate, registered before its data
+[[evidence]]
+bundle = "i9-qual-0-1-5/20261231T183427Z.tar.gz"
+commit = "093c6dd4060f833d9cd312fd464e4a6b7091ac9a"
+sha256 = "e532f7f206844b16ca2b8538697f934717db0c7b183a06c00347a48c76a285db"
+verdict = "VALID: PASS"

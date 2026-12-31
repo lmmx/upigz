@@ -1,7 +1,8 @@
 # Result: the 0.1.5 candidate against published 0.1.4 on the i9, first attempt
 
 **VALID: FAIL (primary_no_loss) · 31 December 2026.** The [registration](registration.md)'s rule for this verdict is not to adopt, and
-nothing was adopted on it. The policy's one re-run is [registered](rerun.md) apart.
+nothing was adopted on it. The policy's one re-run was [registered](rerun.md) apart, and is
+[**VALID: PASS**](rerun-result.md).
 
 **10 GB/s target: met beyond noise.** 10.630 GB/s [10.543, 10.718] on `wd-256`, streaming, 20 threads, from memory. The command,
 which also reads the file, reached 6.375 GB/s there.

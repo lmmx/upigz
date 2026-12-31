@@ -10,13 +10,14 @@ Decoding on two or more threads is faster, at the same memory. The API, the comm
 ### Speed
 
 Measured against 0.1.4 on an i9-10900K with 10 cores, both built for `x86-64-v3`, on 256 MiB of Wikidata JSON and on the Silesia corpus,
-each as one gzip member. Copying repeated text now takes fewer checks and branches:
+each as one gzip member. These are the second of two runs, whose ratios agree to about 1%. Copying repeated text now takes fewer checks and branches:
 
-- **`Decoder::decode_to`** on Wikidata is 1.14 times as fast on 4 threads (4.3 GB/s, from 3.7), 1.15 on 10 (9.5, from 8.3) and 1.14 on 20
-  (10.6, from 9.3). On Silesia it is 1.06, 1.07 and 1.12 times as fast.
-- **The command,** writing to `/dev/null`, is 1.12, 1.10 and 1.10 times as fast on Wikidata, and 1.05 to 1.07 on Silesia.
+- **`Decoder::decode_to`** on Wikidata is 1.14 times as fast on 4 threads (4.3 GB/s, from 3.8), 1.15 on 10 (9.6, from 8.3) and 1.13 on 20
+  (10.6, from 9.4). On Silesia it is 1.06, 1.07 and 1.12 times as fast.
+- **The command,** writing to `/dev/null`, is 1.11, 1.10 and 1.10 times as fast on Wikidata, and 1.05 to 1.07 on Silesia.
 - **`Decoder::decode`** is 1.09 to 1.12 times as fast on Wikidata on 2 to 20 threads, and 1.05 to 1.10 on Silesia.
-- **One thread** runs the same code as before.
+- **One thread** does the same work as before. On Wikidata the command took 0.6% longer in a first run, just outside the 95% interval, and the same
+  time in the second. Both together give 0.3% [0.0, 0.7].
 
 ## [0.1.4] - 2026-12-31
 
