@@ -2,7 +2,7 @@
 
 How fast does each gzip decoder unpack one ordinary gzip file? Each square is upigz's speed against the **fastest other decoder** in that test, given the same number of workers.
 
-**These are upigz 0.1.0's results, not 0.1.3's.** The current release, 0.1.3, has a [matched rerun registered](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-compete-0.1.3/registration.md>) against the same decoders on the same machine. It has no result yet. This page will lead with it once it does. Until then, 0.1.3's own i9 figures are on [Benchmarks](<https://lmmx.github.io/upigz/pr-preview/pr-80/benchmarks/index.md>), beside libdeflate only.
+**These are upigz 0.1.0's results, not 0.1.3's.** The current release, 0.1.3, will get a [matched rerun](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-compete-0.1.3/registration.md>) against the same decoders on the same machine, at every worker count from 1 to 20. It hasn't run yet. This page will lead with it once it has. Until then, 0.1.3's own i9 figures are on [Benchmarks](<https://lmmx.github.io/upigz/pr-preview/pr-80/benchmarks/index.md>), beside libdeflate only.
 
 upigz 0.1.0 · Intel Core i9-10900K, 10 cores, 20 threads · 30 December 2026 · [receipt](<https://github.com/lmmx/upigz/blob/879f632d9ed7e9dfacb3c0c161d2f4c6962a6c37/i9-compete-0-1-0/20261230T150616Z.tar.gz>)
 
