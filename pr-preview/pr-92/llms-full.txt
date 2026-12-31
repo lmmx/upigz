@@ -1,0 +1,2182 @@
+# upigz
+
+> A fast parallel gzip/DEFLATE decoder in Rust, built for the single-member file.
+
+upigz is a parallel gzip/DEFLATE decoder in Rust, built for large single-member files: it
+decodes chunks speculatively, before their 32 KiB history is known, then resolves them. It is
+available on crates.io. Each link below is the Markdown version of a page of
+https://lmmx.github.io/upigz/.
+
+# Start here
+
+# upigz
+
+Fast parallel gzip decoding in Rust.
+
+Use all your cores to decode a single gzip member, even the 157 GB Wikidata JSON dump.
+
+[Get started](<https://lmmx.github.io/upigz/pr-preview/pr-92/getting-started/index.md>) [Benchmarks](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/index.md>)
+
+## How it works
+
+μpigz splits a gzip member into chunks and decodes them in parallel. Matches can refer back as far as 32 KiB. A chunk can start before it has that history. The decoder fills in missing bytes later.
+
+1. **Find blocks** A finder scans each chunk for a plausible dynamic-block header.
+2. **Decode chunks** Pass 1 emits 16-bit symbols, using markers for unknown history bytes.
+3. **Pass windows** Windows pass in order. Each chunk’s last 32 KiB is resolved through the previous window.
+4. **Resolve and verify** Resolution and the CRC run in parallel. The decoder checks CRC-32 and ISIZE against the trailer.
+
+A chunk start is used only if the previous chunk's decode lands on it exactly, so a wrong guess by the finder can cost time but never correctness.
+
+## Performance
+
+The [Competitor comparison](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/alternatives/index.md>) ranks upigz among gzip decoders on one machine. [Release benchmarks](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/index.md>) compare it with libdeflate on one gzip member. Choose the command line, a fresh output buffer or a bounded writer. The [research journal](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/index.md>) keeps the prototype races and qualification runs.
+
+## Where to go
+
+- [Getting started](<https://lmmx.github.io/upigz/pr-preview/pr-92/getting-started/index.md>) Install the command or library and see what it supports.
+- [Competitor comparison](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/alternatives/index.md>) See where upigz ranks among gzip decoders, by workers and file.
+- [Benchmarks](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/index.md>) Compare published upigz with libdeflate.
+- [Release history](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/history/index.md>) Explore thread scaling by release.
+- [Journals](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/index.md>) Follow the research record, entry by entry.
+- [Blog](<https://lmmx.github.io/upigz/pr-preview/pr-92/blog/index.md>) Read about the experiments and their findings.
+
+[View the source on GitHub](<https://github.com/lmmx/upigz>)
+
+# Getting started
+
+## Install the command
+
+The command, already built for Linux, macOS and Windows, from PyPI:
+
+```sh
+pip install upigz
+```
+
+It has no Python bindings. For the library, or a faster command, you need Rust 1.80 or later:
+
+```sh
+RUSTFLAGS="-C target-cpu=native" cargo install upigz
+```
+
+The flag builds for your own CPU. Without it the output is the same, but on x86-64 the decode is slower.
+
+## Decode a file
+
+```sh
+upigz file.json.gz > file.json
+upigz -p 8 -o file.json file.json.gz
+upigz -t file.json.gz
+```
+
+The first uses every CPU, the second 8 threads. The third checks the file and writes nothing. upigz never changes or removes its input. It checks each member's CRC-32 and length, and exits with status 1 if the file is damaged, cut short or followed by something else. What it had already written by then stays written, except to a file named with `-o`: that is only there once it is complete.
+
+## Use it from Rust
+
+```sh
+cargo add upigz
+```
+
+```rust
+use upigz::{Decoder, Input};
+
+let bytes = upigz::decompress(&gz)?;
+
+let input = Input::open("big.json.gz")?;
+Decoder::new().threads(8).decode_to(&input, std::io::stdout())?;
+```
+
+`decompress` returns the whole output. `decode_to` writes it as it goes, holding a few chunks of an ordinary file at a time. Neither limits the memory that a hostile file can take. The API is documented on [docs.rs](<https://docs.rs/upigz>).
+
+## Not yet
+
+- A `Read` adapter: the compressed file is held in memory, whole.
+- Many members at once. A file of small members (BGZF, for one) is decoded correctly, one member after another.
+- Zero padding after the last member, which gzip ignores with a warning: here it is an error.
+- A choice of kernel at run time.
+
+## Build it from source
+
+```sh
+git clone https://github.com/lmmx/upigz
+cd upigz
+cargo build --release
+```
+
+Inside the repository the build targets `x86-64-v3`, that is AVX2 and BMI2 (`.cargo/config.toml`).
+
+`harness/` is the research prototype that the early journals and the research-host benchmarks used, with its comparison arms. It isn't published. It needs ISA-L's development files (`libisal-dev` on Debian and Ubuntu):
+
+```sh
+just spectest 50
+```
+
+This builds 50 random DEFLATE streams and checks, at every block start, that decoding without the history and then filling it in gives exactly the sequential decoder's output. CI runs it on every push.
+
+# Benchmarks
+
+# Benchmarks
+
+How fast does the latest published upigz decode one gzip member? Compare it with **libdeflate 1.25** on the same Intel Core i9-10900K, or [compare every release](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/history/index.md>). For rapidgzip, gzippy, ISA-L and the rest, see the [Competitor comparison](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/alternatives/index.md>).
+
+See the [release records](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/history/index.md>) for measurement status.
+
+## What the clock includes
+
+All three tests use the same Wikidata file. The clock stops at a different point in each test. Choose the one that matches how you use the decoder.
+
+| Measurement | upigz | libdeflate 1.25 · one thread |
+| --- | --- | --- |
+| **Fresh whole-output API** | `Decoder::decode` returns a new vector. | Allocate a new buffer of the known size and call `libdeflate_gzip_decompress_ex`. |
+| **CLI end-to-end** | `upigz -p T FILE` streams to `/dev/null`. | `libdeflate-gzip -dc FILE` buffers the output before writing to `/dev/null`. |
+| **Bounded streaming API** | `Decoder::decode_to` writes to `/dev/null` with at most T + 2 chunks in flight. | No matching writer API. This view reports only upigz GB/s. |
+
+Each sample starts a new process. **API** timing starts with the compressed input in memory and the decoder ready. It includes allocation and the first decode through return, excluding output release and process teardown. **CLI** timing runs from launch through exit, including reading a cached file, decoding, writing and cleanup. Both commands have the same destination but different memory requirements.
+
+## Reading the numbers
+
+Decoded GB/s counts a billion **output** bytes per second. Higher is faster. The dotted line is libdeflate on one thread, timed in the same run and the same measurement, so it stays level across upigz thread counts. Each point's details also give its speed as a multiple of libdeflate's, where **1× means equal speed**. A request for T workers also has a calling thread that handles output.
+
+The [registered method](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.0-v2/registration.md>) fixes the following choices before timing.
+
+- **Input** is one `gzip -6 -n` member, `wd-256.json.gz`, from the 16 November 2026 Wikidata dump. It expands from 40,095,641 to 268,385,295 bytes.
+- **Correctness** requires both file hashes, byte-for-byte output checks before timing, and CRC-32 and ISIZE checks during decoding.
+- **Sampling** pairs each shuffled round with its reverse after one warmup. Each worker count gets 56 pairs for fresh output, 112 for CLI and 224 for bounded streaming. [The first attempt](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.0-result.md>) showed that streaming needed more repeats.
+- **Precision** is checked by running the same 10-worker configuration twice in each round. All three time ratios must have their entire 95% intervals within 0.95–1.05. Points show geometric means with intervals that account for variation across pairs and batches.
+- **Hardware** is one physical i9-10900K with 10 cores and 20 logical CPUs. Both builds target x86-64-v3. upigz uses the published crate’s default features and automatic chunk size.
+
+[Research experiments](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/experiments/index.md>), [prototype races](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/prototype/index.md>) and [CI evidence](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/ci/index.md>) have their own records and comparison rules.
+
+# Release history
+
+The published series starts at **0.1.0**. Each curve follows one crate across requested thread counts on the i9-10900K. [Benchmarks](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/index.md>) explains the clocks and output buffers.
+
+The release records below list published versions and the status of their measurements.
+
+## Release records
+
+| Published crate | Date | Source | Physical i9 evidence |
+| --- | --- | --- | --- |
+| [0.1.0](<https://crates.io/crates/upigz/0.1.0>) | 2026-12-29 | [`51a74924`](<https://github.com/lmmx/upigz/commit/51a749245555a530501068bec645f311b0f9a322>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/1c953decc01452b6f5dbcdcd29101c721abc7359/i9-release-0-1-0-v2/20261230T105156Z.tar.gz>) |
+| [0.1.1](<https://crates.io/crates/upigz/0.1.1>) | 2026-12-30 | [`365763eb`](<https://github.com/lmmx/upigz/commit/365763eb7b484ab7239fb00c65b6e6e394928451>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/fe434c34d898497f75793ff87055554bd74c0327/i9-release-0-1-1-v2/20261230T182824Z.tar.gz>) |
+| [0.1.2](<https://crates.io/crates/upigz/0.1.2>) | 2026-12-30 | [`6a04beea`](<https://github.com/lmmx/upigz/commit/6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/3060519545182980115b4d1309b8a4ff48ba8243/i9-release-0-1-2-v2/20261230T210637Z.tar.gz>) |
+| [0.1.3](<https://crates.io/crates/upigz/0.1.3>) | 2026-12-31 | [`5da1c63d`](<https://github.com/lmmx/upigz/commit/5da1c63d41af36b8a8ddac9334f08cb102606c7e>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/7caf8fdae972ddad2309e6661a2bf494870c964a/i9-release-0-1-3-v2/20261231T004050Z.tar.gz>) |
+| [0.1.4](<https://crates.io/crates/upigz/0.1.4>) | 2026-12-31 | [`60b9bd0d`](<https://github.com/lmmx/upigz/commit/60b9bd0daeb3bf150b7c112d695e2f9827177b10>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/b38620ebf2d6312435fe17b1f7ac02f3ea9e723d/i9-release-0-1-4-v2/20261231T155008Z.tar.gz>) |
+
+The [0.1.0 run and replay](<https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md>) and the runs of [0.1.1](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md>), [0.1.2](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md>), [0.1.3](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md>) and [0.1.4](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md>) document the three control checks and the one-thread reference for each matched measurement. The [earlier attempt](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/experiments/#physical-i9-qualification-status>) failed a control check and contributes no points.
+
+A newly tagged release appears here even before its crate archive is pinned for testing. A point appears only after the [workstation bundle](<https://github.com/lmmx/upigz/tree/evidence>) for that exact archive has been checked and its raw rounds reproduce the reported result.
+
+The [series record](<https://lmmx.github.io/upigz/pr-preview/pr-92/assets/release-scaling.json>) includes the source and input hashes. Compatible releases share the same workload, machine, build policy, libdeflate version and timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.
+
+## From 0.1.3 to 0.1.4
+
+0.1.4 streams in less memory, and keeps its speed on 20 threads. 0.1.3's streaming curve peaked at 8.4 GB/s on 10 threads and fell to 7.8 on 20. 0.1.4's reaches 9.4 on 20, and the command goes from 5.1 GB/s to 5.9. Fresh output is as fast as before.
+
+The curves don't show memory. In a [side-by-side run](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4-v2/result.md>) on this file, the peak while streaming fell from 80 to 65 MiB on 4 threads, from 69 to 59 on 10 and from 99 to 68 on 20. That includes the compressed file, which takes 38 MiB. On the Silesia corpus the peak fell by 12 to 20%.
+
+That run passed every registered rule. A [first attempt](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4/result.md>) had failed two of them, because it was up to 9% slower on 10 threads, and was never released.
+
+## From 0.1.2 to 0.1.3
+
+0.1.3 makes fresh output scale. Until 0.1.2 one thread copied everything into the returned vector, so the curve went flat at 4 threads, just under 3 GB/s. Now every thread writes its own part, and the curve reaches 7.0 GB/s on 10 threads and 8.5 on 20. The command and streaming didn't change.
+
+On 2 threads fresh output is slower. In a [side-by-side run](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.3/result.md>) it took 15% longer on this file and 8% longer on the Silesia corpus, and Silesia also took 5.5% longer on 4 threads. 0.1.2 ran one thread more than it was asked for, and 0.1.3 doesn't. Those losses failed the registered rule. 0.1.3 was [released because the gain outweighs them](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.3-release.md>).
+
+The [performance model](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/performance-model/index.md>) had forecast the gain before the code was committed, and shows where it was wrong.
+
+## From 0.1.1 to 0.1.2
+
+0.1.2 fixes files that were flushed often, such as a log compressed line by line. On one thread, 0.1.1 wrote at every flush. 0.1.2 joins those writes.
+
+The curves above don't show it, because their file has no flushes: 0.1.2's lie within 0.6% of 0.1.1's. In a [side-by-side run](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.2/result.md>) on 500,000 lines flushed one by one, one thread was 1.40 times as fast streaming and 1.55 times into a pipe. The registered rule asked for 2 times into the pipe, so the verdict is a fail, and 0.1.2 was [released by exception](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-v0.1.2-release.md>).
+
+## From 0.1.0 to 0.1.1
+
+0.1.1 gives one thread its own decoder and speeds up streaming. On one thread its command decodes at 1.47 GB/s, up from 0.97, and passes libdeflate's.
+
+The two curves come from separate runs. The two crates were also [timed side by side](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.1/result.md>), which is the fairer comparison. There, fresh output on 20 threads took 0.6% longer in 0.1.1 (95% interval 0.07–1.15%). That failed the registered rule, and 0.1.1 was [released by exception](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-v0.1.1-release.md>).
+
+## Research behind 0.1.0
+
+[Experiment \#34](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/experiments/#physical-i9-qualification-status>) tested repaired M3a and informed the choice of streaming decoder. The published crate adds a member scan and uses that decoder to fill a vector. The experiment timed neither the published crate nor that vector path. The [release decision](<https://github.com/lmmx/upigz/blob/51a749245555a530501068bec645f311b0f9a322/docs/journal/2026-12-29-v0.1.0-release.md>) explains the distinction.
+
+Explore the [physical experiments and CI history](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/experiments/index.md>) or the [early cloud races](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/prototype/index.md>) in the research journal.
+
+# Performance model
+
+Before upigz changes how it decodes, a model counts the work that the new design would do on a set of files. It counts bytes moved, pages of memory first touched and threads kept waiting. It multiplies each count by a price, which is the time that work takes on one machine. The sum is a forecast of how long the design will take.
+
+This page checks those forecasts against what the machines then measured.
+
+The charts need JavaScript. The [tables](<#every-figure>) hold their main figures.
+
+## How to read it
+
+- **Forecast** means that the numbers were committed before the measurement, and haven't changed since. The build checks that in the repository's history.
+- **Fitted** means that the model was adjusted to that measurement. Agreement there proves nothing.
+- **Retrospective** means that the comparison was made, or can only be shown to have been made, after the fact.
+
+The three contracts are timed differently, and [Benchmarks](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/#what-the-clock-includes>) says how. A forecast for one is never scored against another.
+
+A price is only as good as the code it was measured on. When that code changes, the price is marked **invalidated** until something measures it again. **Provisional** prices were assumed, never measured by themselves. A **stale** one has been contradicted by a later measurement, or prices work that upigz no longer does.
+
+The VM is a shared 4-core cloud machine. Its results choose what to try next. The i9 decides.
+
+## Every figure
+
+The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-92/assets/performance-model.json>) holds these figures and the rest, with their sources. Its format is [shared with mibz2](<https://lmmx.github.io/upigz/pr-preview/pr-92/assets/data/performance-model-schema.json>).
+
+**Show the tables**
+
+### Forecasts
+
+| Study | Contract | Machine | Kind | Cells | Error |
+| --- | --- | --- | --- | --- | --- |
+| Fresh output on the i9, 0.1.3 | Fresh whole-output API | i9-10900K | Forecast | 9 of 9 | 9.2% median, 12.0% mean |
+| Fresh output on the i9, 0.1.3 against 0.1.2 in one run | Fresh whole-output API | i9-10900K | Forecast | 5 of 5 | 6.2% median, 14.0% mean |
+| Fresh output on a VM, 0.1.3's design against 0.1.2 | Fresh whole-output API | 4-vCPU VM | Forecast | 48 of 48 | 13.1% median, 17.2% mean |
+| Number of writes, 0.1.2 on one thread | Bounded streaming API | machine-independent | Forecast | 13 of 13 | 13 of 13 exact |
+| Command to /dev/null on a VM, 0.1.2 less 0.1.1 | CLI end-to-end | 4-vCPU VM | Forecast | 13 of 13 | 29 ms mean |
+| Command into a pipe on a VM, 0.1.2 less 0.1.1 | CLI end-to-end | 4-vCPU VM | Forecast | 13 of 13 | 151 ms mean |
+| Streaming on a VM, 0.1.1's design against 0.1.0 | Bounded streaming API | 4-vCPU VM | Forecast | 24 of 24 | 7.8% median, 38.7% mean |
+| Fresh output on a VM, 0.1.1's design against 0.1.0 | Fresh whole-output API | 4-vCPU VM | Forecast | 24 of 24 | 4.9% median, 7.0% mean |
+| Storage in the streaming decoder | Bounded streaming API | i9-10900K | Forecast | 8 of 8 | 4.2% median, 3.8% mean |
+| Storage in the streaming decoder, v2 (10T scheduling fix) | Bounded streaming API | i9-10900K | Forecast | 8 of 8 | 0.3% median, 0.4% mean |
+| Fresh output on the i9, 0.1.2 | Fresh whole-output API | i9-10900K | Fitted | 9 of 9 | 5.0% median, 5.3% mean |
+
+### Fresh output on the i9, 0.1.3
+
+| Threads | Forecast, GB/s | Measured \[95% interval\] | Error |
+| --- | --- | --- | --- |
+| 1 | 1.290 | 1.198 \[1.194, 1.201\] | \+7.7% |
+| 2 | 1.530 | 1.686 \[1.679, 1.693\] | \-9.2% |
+| 4 | 2.920 | 3.119 \[3.113, 3.124\] | \-6.4% |
+| 6 | 4.200 | 4.531 \[4.522, 4.540\] | \-7.3% |
+| 8 | 5.230 | 5.803 \[5.777, 5.830\] | \-9.9% |
+| 10 | 6.620 | 6.984 \[6.934, 7.034\] | \-5.2% |
+| 12 | 6.010 | 6.955 \[6.930, 6.980\] | \-13.6% |
+| 16 | 6.390 | 7.684 \[7.655, 7.713\] | \-16.8% |
+| 20 | 5.740 | 8.475 \[8.453, 8.498\] | \-32.3% |
+
+### Fresh output on the i9, 0.1.3 against 0.1.2 in one run
+
+| Threads | Forecast, time ratio | Measured \[95% interval\] | Error |
+| --- | --- | --- | --- |
+| 1 | 0.900 | 0.964 \[0.957, 0.972\] | \-6.7% |
+| 2 | 1.082 | 1.154 \[1.145, 1.163\] | \-6.2% |
+| 4 | 0.907 | 0.914 \[0.910, 0.919\] | \-0.8% |
+| 10 | 0.434 | 0.425 \[0.420, 0.430\] | \+2.2% |
+| 20 | 0.501 | 0.325 \[0.322, 0.327\] | \+54.2% |
+
+### Fresh whole-output API: 0.1.4 against 0.1.3 on the i9
+
+| File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
+| --- | --- | --- | --- | --- | --- | --- |
+| wd-256 | 1 | 1.003 \[0.995, 1.010\] | 1.002 | 1.0 to 1.0 | 296 to 296 | 65,528 to 65,527 |
+| wd-256 | 2 | 0.988 \[0.977, 0.999\] | 0.990 | 2.0 to 2.0 | 302 to 302 | 67,134 to 67,072 |
+| wd-256 | 4 | 0.992 \[0.986, 0.998\] | 0.992 | 3.8 to 3.8 | 306 to 305 | 68,200 to 68,118 |
+| wd-256 | 10 | 1.014 \[0.994, 1.035\] | 1.014 | 9.4 to 9.4 | 305 to 304 | 68,114 to 68,093 |
+| wd-256 | 20 | 1.004 \[0.995, 1.014\] | 1.006 | 17.6 to 17.6 | 313 to 310 | 70,280 to 70,270 |
+| silesia | 1 | 1.007 \[1.001, 1.013\] | 1.007 | 1.0 to 1.0 | 269 to 269 | 51,752 to 51,751 |
+| silesia | 2 | 0.994 \[0.986, 1.003\] | 0.996 | 2.0 to 2.0 | 278 to 277 | 53,911 to 53,887 |
+| silesia | 4 | 1.000 \[0.995, 1.005\] | 1.003 | 3.8 to 3.8 | 284 to 283 | 55,716 to 55,614 |
+| silesia | 10 | 1.013 \[0.993, 1.033\] | 1.009 | 9.1 to 9.0 | 281 to 280 | 55,066 to 55,018 |
+| silesia | 20 | 1.008 \[1.003, 1.014\] | 1.007 | 16.6 to 16.6 | 290 to 288 | 57,496 to 57,618 |
+
+### Bounded streaming API: 0.1.4 against 0.1.3 on the i9
+
+| File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
+| --- | --- | --- | --- | --- | --- | --- |
+| wd-256 | 1 | 1.001 \[0.993, 1.009\] | 1.001 | 1.0 to 1.0 | 40 to 40 | 45 to 44 |
+| wd-256 | 4 | 0.989 \[0.983, 0.994\] | 0.974 | 3.9 to 3.8 | 80 to 65 | 10,307 to 6,583 |
+| wd-256 | 10 | 0.991 \[0.971, 1.012\] | 0.994 | 9.3 to 9.4 | 70 to 59 | 7,772 to 5,496 |
+| wd-256 | 20 | 0.820 \[0.808, 0.833\] | 0.746 | 17.3 to 15.8 | 99 to 68 | 15,568 to 9,102 |
+| silesia | 1 | 0.992 \[0.986, 0.998\] | 0.992 | 1.0 to 1.0 | 67 to 67 | 45 to 44 |
+| silesia | 4 | 0.999 \[0.996, 1.002\] | 0.995 | 3.8 to 3.8 | 122 to 102 | 14,104 to 13,488 |
+| silesia | 10 | 0.990 \[0.979, 1.000\] | 0.995 | 9.1 to 9.1 | 107 to 94 | 10,395 to 10,305 |
+| silesia | 20 | 1.007 \[1.001, 1.013\] | 0.919 | 16.1 to 14.7 | 131 to 105 | 16,819 to 14,352 |
+
+### CLI end-to-end: 0.1.4 against 0.1.3 on the i9
+
+| File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
+| --- | --- | --- | --- | --- | --- | --- |
+| wd-256 | 1 | 0.987 \[0.980, 0.993\] | 0.987 | 1.0 to 1.0 | 40 to 40 | 9,913 to 9,912 |
+| wd-256 | 4 | 0.982 \[0.978, 0.985\] | 0.969 | 3.3 to 3.3 | 80 to 65 | 20,175 to 16,412 |
+| wd-256 | 10 | 0.993 \[0.983, 1.003\] | 0.994 | 6.5 to 6.5 | 69 to 59 | 17,563 to 15,378 |
+| wd-256 | 20 | 0.879 \[0.870, 0.889\] | 0.755 | 11.7 to 10.1 | 100 to 68 | 25,448 to 18,630 |
+| silesia | 1 | 1.000 \[0.995, 1.006\] | 1.000 | 1.0 to 1.0 | 67 to 67 | 16,784 to 16,784 |
+| silesia | 4 | 0.988 \[0.986, 0.990\] | 0.990 | 3.2 to 3.2 | 121 to 101 | 30,802 to 30,224 |
+| silesia | 10 | 0.998 \[0.987, 1.010\] | 0.999 | 6.4 to 6.4 | 107 to 94 | 27,145 to 27,055 |
+| silesia | 20 | 0.988 \[0.982, 0.993\] | 0.918 | 10.6 to 9.8 | 131 to 105 | 33,666 to 30,982 |
+
+### Prices
+
+| Price | Set | Contract | Value | Kind | Measured on | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.6521 ms/MB | fitted | 0.1.4 | current |
+| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.191 ms/MB | fitted | 0.1.4 | current |
+| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1862 ms/MB | fitted | 0.1.4 | current |
+| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02497 ms/MB | fitted | 0.1.4 | current |
+| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.02831 ms/MB | fitted | 0.1.4 | current |
+| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.0605 ms/MB | fitted | 0.1.4 | current |
+| One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | current |
+| Pass 1, to symbols | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.74 ms/MB | assumed | 0.1.2 | provisional |
+| Pass 2, replay and CRC | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.42 ms/MB | assumed | 0.1.2 | provisional |
+| Handing a window to the next chunk | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.015 ms/chunk | assumed | 0.1.2 | invalidated |
+| Finding a block start | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.008 ms/chunk | assumed | 0.1.2 | invalidated |
+| Page faults, one thread | i9 prices behind the 0.1.3 fresh forecast | fresh | 0.125 ms/MB | assumed | 0.1.2 | stale |
+| Zero-filling the vector | i9 prices behind the 0.1.3 fresh forecast | fresh | 0.086 ms/MB | assumed | 0.1.2 | stale |
+| One thread copying into the vector | i9 prices behind the 0.1.3 fresh forecast | fresh | 0.21 ms/MB | fitted | 0.1.2 | stale |
+| First use of a chunk's own buffer | i9 prices behind the 0.1.3 fresh forecast | fresh | 0.14 ms/MB | assumed | 0.1.2 | invalidated |
+| Symbols evicted from the shared cache | i9 prices behind the 0.1.3 fresh forecast | fresh | 0.06 ms/MB | assumed | 0.1.2 | provisional |
+| Starting a thread | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.05 ms | assumed | 0.1.2 | provisional |
+| Usable cores at each thread count | i9 prices behind the 0.1.3 fresh forecast | fresh | 1: 1, 2: 1.95, 4: 3.85, 6: 5.7, 8: 7.5, 10: 9.6, 12: 9.3, 16: 9.5, 20: 9.2 cores | assumed | 0.1.2 | stale |
+| Page faults, slowdown with threads | i9 prices behind the 0.1.3 fresh forecast | fresh | 1: 1, 2: 1.15, 4: 1.35, 6: 1.55, 8: 1.75, 10: 2.05, 12: 2.25, 16: 2.5, 20: 2.8 times | assumed | 0.1.2 | provisional |
+| One-pass decode, per symbol | VM prices behind the 0.1.3 fresh forecast | streaming, fresh | 5.223 ms/M symbols | fitted | 0.1.2 | invalidated |
+| One-pass decode, per byte | VM prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.5424 ms/MB | fitted | 0.1.2 | invalidated |
+| Pass 1, per symbol | VM prices behind the 0.1.3 fresh forecast | streaming, fresh | 3.558 ms/M symbols | fitted | 0.1.2 | invalidated |
+| Pass 2, per byte moved | VM prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.524 ms/MB | fitted | 0.1.2 | invalidated |
+| Finding block starts, per byte scanned | VM prices behind the 0.1.3 fresh forecast | streaming, fresh | 50.87 ms/MB | fitted | 0.1.2 | invalidated |
+| Handing a window to the next chunk | VM prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.35 ms/MB | assumed | 0.1.2 | invalidated |
+| Page faults, one thread | VM prices behind the 0.1.3 fresh forecast | fresh | 0.5433 ms/MB | assumed | 0.1.2 | invalidated |
+| Zero-filling the vector | VM prices behind the 0.1.3 fresh forecast | fresh | 0.3622 ms/MB | assumed | 0.1.2 | stale |
+| One thread copying into the vector | VM prices behind the 0.1.3 fresh forecast | fresh | 0.6999 ms/MB | fitted | 0.1.2 | stale |
+| First use of a chunk's own buffer | VM prices behind the 0.1.3 fresh forecast | fresh | 0.6633 ms/MB | assumed | 0.1.2 | invalidated |
+| Page faults, slowdown with threads | VM prices behind the 0.1.3 fresh forecast | fresh | 1: 1, 2: 1.2, 4: 1.27, 10: 1.45 times | measured | 0.1.2 | current |
+| Symbols evicted from the shared cache | VM prices behind the 0.1.3 fresh forecast | fresh | 0.18 ms/MB | assumed | 0.1.2 | provisional |
+| Freeing the vector | VM prices behind the 0.1.3 fresh forecast | fresh | 0.075 ms/MB | measured | 0.1.2 | current |
+| Starting a thread | VM prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.12 ms | assumed | 0.1.2 | provisional |
+| Moving 32 KiB of history a short way | VM prices behind the 0.1.2 write forecast | streaming, cli | 379.1 ns | measured | 0.1.1 | current |
+| Moving 32 KiB of history 128 KiB | VM prices behind the 0.1.2 write forecast | streaming, cli | 1,210 ns | measured | 0.1.1 | current |
+| One write to /dev/null | VM prices behind the 0.1.2 write forecast | cli | 960 ns | measured | 0.1.1 | current |
+| One small write to a pipe | VM prices behind the 0.1.2 write forecast | cli | 5,170 ns | measured | 0.1.1 | current |
+| One 4 KiB write to a pipe | VM prices behind the 0.1.2 write forecast | cli | 2,381 ns | measured | 0.1.1 | current |
+| Copying through a pipe | VM prices behind the 0.1.2 write forecast | cli | 1.15 ns/byte | measured | 0.1.1 | current |
+| A CRC call on under 64 bytes | VM prices behind the 0.1.2 write forecast | streaming, cli | 55 ns | measured | 0.1.1 | current |
+| Outgrowing the private cache | VM prices behind the 0.1.2 write forecast | streaming, cli | 0.04 fraction | assumed | 0.1.1 | provisional |
+| Decoding, per symbol | VM prices behind the 0.1.1 forecast | streaming | 4.211 ms/M symbols | fitted | 0.1.0 | invalidated |
+| Pass 1's history ring, per byte moved | VM prices behind the 0.1.1 forecast | streaming | 0 ms/MB | fitted | 0.1.0 | invalidated |
+| Pass 2, per byte moved | VM prices behind the 0.1.1 forecast | streaming | 0.4257 ms/MB | fitted | 0.1.0 | invalidated |
+| Zero-filling chunk buffers | VM prices behind the 0.1.1 forecast | streaming | 0 ms/MB | fitted | 0.1.0 | invalidated |
+| Finding block starts, per byte scanned | VM prices behind the 0.1.1 forecast | streaming | 54.04 ms/MB | fitted | 0.1.0 | invalidated |
+
+### Not measured
+
+| What | Contract | Why |
+| --- | --- | --- |
+| An i9 forecast for the CLI end-to-end | CLI end-to-end | Measured on the i9, but no forecast was frozen first. |
+| Processor counters on the i9 | All contracts | The i9 runs record time, processor time, memory and page faults. None records instructions, cache misses or stalls for a released upigz. The instruction counts here come from Cachegrind's simulation. |
+| A fresh forecast for Silesia on the i9 | Fresh whole-output API | Silesia was measured on the i9, but the forecast covers only the Wikidata file. |
+| Large files joined into one, on the i9 | Fresh whole-output API | 0.1.3 was slower on them on a VM. No i9 run has timed them. |
+| The build without x86-64-v3 | All contracts | Every i9 figure is for a build that targets x86-64-v3. The wheels and a plain cargo install don't. |
+| 15 forecasts for the W5 experiment | Fresh whole-output API | They were written before the run, which was invalid. They have never been scored. |
+
+# Competitor comparison
+
+## Scaling against alternatives
+
+**upigz 0.1.0, not the current 0.1.4** · Intel Core i9-10900K, 10 cores, 20 threads · 30 December 2026 · [receipt](<https://github.com/lmmx/upigz/blob/879f632d9ed7e9dfacb3c0c161d2f4c6962a6c37/i9-compete-0-1-0/20261230T150616Z.tar.gz>)
+
+This chart needs JavaScript. The matrix and bars below don't.
+
+**These are upigz 0.1.0's results, not 0.1.4's.** The current release, 0.1.4, will get a [matched rerun](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-compete-0.1.4/registration.md>) against the same decoders on the same machine, at every worker count from 1 to 20. It hasn't run yet. This page will lead with it once it has. Until then, 0.1.4's own i9 figures are on [Benchmarks](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/index.md>), beside libdeflate only.
+
+## The whole picture
+
+Each square is upigz's speed against the **fastest other decoder** in that test, given the same number of workers.
+
+Test [**1 worker****0/9 clear leads**16/68 matched wins](<#i9-0-1-0-1>) [**4 workers****4/6 clear leads**18/22 matched wins](<#i9-0-1-0-4>) [**10 workers****7/9 clear leads**28/31 matched wins](<#i9-0-1-0-10>) [**20 workers****7/9 clear leads**28/31 matched wins](<#i9-0-1-0-20>)
+
+CLI end-to-end
+
+Wikidata 268 MB [**−41%****\#6 / 13***vs* gzippy](<#i9-0-1-0-1-cli-wd-256>) [**\+24%****\#1 / 6***vs* rapidgzip-rust](<#i9-0-1-0-4-cli-wd-256>) [**\+72%****\#1 / 6***vs* gzippy](<#i9-0-1-0-10-cli-wd-256>) [**\+39%****\#1 / 6***vs* gzippy](<#i9-0-1-0-20-cli-wd-256>)
+
+Wikidata 1.34 GB [**−42%****\#6 / 6***vs* gzippy](<#i9-0-1-0-1-cli-wd-race>) not run [**\+55%****\#1 / 4***vs* gzippy](<#i9-0-1-0-10-cli-wd-race>) [**\+47%****\#1 / 4***vs* gzippy](<#i9-0-1-0-20-cli-wd-race>)
+
+Silesia 212 MB [**−48%****\#8 / 13***vs* ISA-L](<#i9-0-1-0-1-cli-silesia>) [**−20%****\#4 / 6***vs* rapidgzip](<#i9-0-1-0-4-cli-silesia>) [**−13%****\#3 / 6***vs* rapidgzip](<#i9-0-1-0-10-cli-silesia>) [**−13%****\#3 / 6***vs* gzippy](<#i9-0-1-0-20-cli-silesia>)
+
+Fresh whole output
+
+Wikidata 268 MB [**−29%****\#7 / 10***vs* libdeflate](<#i9-0-1-0-1-fresh-wd-256>) [**\+52%****\#1 / 4***vs* rapidgzip-rust](<#i9-0-1-0-4-fresh-wd-256>) [**\+50%****\#1 / 4***vs* gzippy](<#i9-0-1-0-10-fresh-wd-256>) [**\+40%****\#1 / 4***vs* gzippy](<#i9-0-1-0-20-fresh-wd-256>)
+
+Wikidata 1.34 GB [**−27%****\#5 / 6***vs* libdeflate](<#i9-0-1-0-1-fresh-wd-race>) not run [**\+37%****\#1 / 4***vs* gzippy](<#i9-0-1-0-10-fresh-wd-race>) [**\+38%****\#1 / 4***vs* rapidgzip](<#i9-0-1-0-20-fresh-wd-race>)
+
+Silesia 212 MB [**−40%****\#9 / 10***vs* libdeflate](<#i9-0-1-0-1-fresh-silesia>) [**\+8%****\#1 / 4***vs* rapidgzip](<#i9-0-1-0-4-fresh-silesia>) [**\+0.4%****\#1 / 4***vs* rapidgzip](<#i9-0-1-0-10-fresh-silesia>) [**−2%****\#2 / 4***vs* rapidgzip](<#i9-0-1-0-20-fresh-silesia>)
+
+Bounded streaming
+
+Wikidata 268 MB [**−40%****\#7 / 7***vs* gzippy](<#i9-0-1-0-1-stream-wd-256>) [**\+47%****\#1 / 4***vs* rapidgzip-rust](<#i9-0-1-0-4-stream-wd-256>) [**\+123%****\#1 / 4***vs* gzippy](<#i9-0-1-0-10-stream-wd-256>) [**\+79%****\#1 / 4***vs* gzippy](<#i9-0-1-0-20-stream-wd-256>)
+
+Wikidata 1.34 GB [**−40%****\#5 / 5***vs* gzippy](<#i9-0-1-0-1-stream-wd-race>) not run [**\+119%****\#1 / 4***vs* gzippy](<#i9-0-1-0-10-stream-wd-race>) [**\+107%****\#1 / 4***vs* gzippy](<#i9-0-1-0-20-stream-wd-race>)
+
+Silesia 212 MB [**−46%****\#7 / 7***vs* ISA-L](<#i9-0-1-0-1-stream-silesia>) [**−6%****\#2 / 4***vs* rapidgzip](<#i9-0-1-0-4-stream-silesia>) [**\+11%****\#1 / 4***vs* rapidgzip](<#i9-0-1-0-10-stream-silesia>) [**\+10%****\#1 / 4***vs* rapidgzip](<#i9-0-1-0-20-stream-silesia>)
+
+**\#1 / 6** is upigz's rank among the six decoders measured there. **Grey** means that the measurement can't separate upigz from that rival. A **clear lead** is an interval wholly above the rival, by at least 5% on average. A **matched win** is the same against any one decoder. Select a square for its bars.
+
+With 10 or 20 workers, upigz 0.1.0 clearly leads every Wikidata test. On Silesia, a mix of text, programs and images, rapidgzip and gzippy are ahead from the command line. **With 1 worker, upigz leads nothing:** libdeflate, ISA-L and gzippy are faster in every test they ran.
+
+## Compare the decoders
+
+Each decoder keeps its colour throughout. Select one to pick it out, and any row for its wall time, CPU time, memory and interval. A decoder with one decoding thread is a fixed reference: it can't use more workers, so it never counts as a rival above 1. None of them reaches what upigz does with 4.
+
+Decoded GB/s, higher is better. The bars for one worker count are on one scale. The percentage is upigz against the fastest rival.
+
+### 1 requested worker upigz clearly leads 0 of 9
+
+#### CLI end-to-end  
+Wikidata 268 MB
+
+1. gzippy1.67
+2. ISA-L1.65
+3. rapidgzip-rust1.47
+4. rapidgzip1.34
+5. libdeflate1.27
+6. upigz0.98**−41%**
+7. GNU gzip0.83
+8. pigz helpers0.81
+9. rust-djinn0.81
+10. gzfast0.80
+11. gzfast marker-path0.80
+12. pigz0.77
+13. riptide0.65
+
+#### CLI end-to-end  
+Wikidata 1.34 GB
+
+1. gzippy1.77
+2. ISA-L1.73
+3. rapidgzip-rust1.55
+4. rapidgzip1.48
+5. libdeflate1.33
+6. upigz1.03**−42%**
+
+#### CLI end-to-end  
+Silesia 212 MB
+
+1. ISA-L1.12
+2. gzippy1.10
+3. rapidgzip0.98
+4. rapidgzip-rust0.96
+5. libdeflate0.90
+6. rust-djinn0.64
+7. riptide0.59
+8. upigz0.58**−48%**
+9. gzfast marker-path0.49
+10. gzfast0.49
+11. pigz helpers0.47
+12. GNU gzip0.46
+13. pigz0.46
+
+#### Fresh whole output  
+Wikidata 268 MB
+
+1. libdeflate1.45
+2. gzippy1.23
+3. ISA-L1.21
+4. zlib-rs1.11
+5. rapidgzip-rust1.10
+6. zlib-ng1.09
+7. upigz1.03**−29%**
+8. rapidgzip0.98
+9. rust-djinn0.86
+10. zune-inflate0.74
+
+#### Fresh whole output  
+Wikidata 1.34 GB
+
+1. libdeflate1.49
+2. gzippy1.28
+3. ISA-L1.24
+4. rapidgzip-rust1.14
+5. upigz1.09**−27%**
+6. rapidgzip1.05
+
+#### Fresh whole output  
+Silesia 212 MB
+
+1. libdeflate1.04
+2. ISA-L0.91
+3. gzippy0.90
+4. rapidgzip0.79
+5. zlib-rs0.79
+6. rapidgzip-rust0.78
+7. zlib-ng0.77
+8. rust-djinn0.69
+9. upigz0.62**−40%**
+10. zune-inflate0.56
+
+#### Bounded streaming  
+Wikidata 268 MB
+
+1. gzippy1.73
+2. ISA-L1.64
+3. rapidgzip-rust1.48
+4. zlib-rs1.46
+5. zlib-ng1.45
+6. rapidgzip1.33
+7. upigz1.04**−40%**
+
+#### Bounded streaming  
+Wikidata 1.34 GB
+
+1. gzippy1.83
+2. ISA-L1.71
+3. rapidgzip-rust1.56
+4. rapidgzip1.46
+5. upigz1.09**−40%**
+
+#### Bounded streaming  
+Silesia 212 MB
+
+1. ISA-L1.14
+2. gzippy1.14
+3. rapidgzip1.00
+4. rapidgzip-rust0.96
+5. zlib-rs0.95
+6. zlib-ng0.92
+7. upigz0.62**−46%**
+
+### 4 requested workers upigz clearly leads 4 of 6
+
+#### CLI end-to-end  
+Wikidata 268 MB
+
+1. upigz2.92**\+24%**
+2. rapidgzip-rust2.35
+3. rapidgzip1.90
+4. gzippy1.66
+5. riptide1.32
+6. gzfast marker-path0.51
+
+#### CLI end-to-end  
+Silesia 212 MB
+
+1. rapidgzip2.11
+2. rapidgzip-rust1.81
+3. gzippy1.77
+4. upigz1.69**−20%**
+5. riptide1.09
+6. gzfast marker-path0.25
+
+#### Fresh whole output  
+Wikidata 268 MB
+
+1. upigz2.79**\+52%**
+2. rapidgzip-rust1.83
+3. rapidgzip1.70
+4. gzippy1.23
+
+#### Fresh whole output  
+Silesia 212 MB
+
+1. upigz2.01**\+8%**
+2. rapidgzip1.86
+3. rapidgzip-rust1.57
+4. gzippy1.51
+
+#### Bounded streaming  
+Wikidata 268 MB
+
+1. upigz3.55**\+47%**
+2. rapidgzip-rust2.42
+3. rapidgzip1.93
+4. gzippy1.74
+
+#### Bounded streaming  
+Silesia 212 MB
+
+1. rapidgzip2.22
+2. upigz2.09**−6%**
+3. gzippy1.87
+4. rapidgzip-rust1.87
+
+### 10 requested workers upigz clearly leads 7 of 9
+
+#### CLI end-to-end  
+Wikidata 268 MB
+
+1. upigz5.37**\+72%**
+2. gzippy3.12
+3. rapidgzip2.71
+4. rapidgzip-rust2.60
+5. riptide2.08
+6. gzfast marker-path0.60
+
+#### CLI end-to-end  
+Wikidata 1.34 GB
+
+1. upigz5.99**\+55%**
+2. gzippy3.87
+3. rapidgzip3.71
+4. rapidgzip-rust3.17
+
+#### CLI end-to-end  
+Silesia 212 MB
+
+1. rapidgzip3.00
+2. gzippy2.90
+3. upigz2.60**−13%**
+4. rapidgzip-rust2.32
+5. riptide1.86
+6. gzfast marker-path0.30
+
+#### Fresh whole output  
+Wikidata 268 MB
+
+1. upigz2.92**\+50%**
+2. gzippy1.95
+3. rapidgzip-rust1.80
+4. rapidgzip1.79
+
+#### Fresh whole output  
+Wikidata 1.34 GB
+
+1. upigz3.11**\+37%**
+2. gzippy2.28
+3. rapidgzip2.28
+4. rapidgzip-rust2.05
+
+#### Fresh whole output  
+Silesia 212 MB
+
+1. upigz2.37**\+0.4%**
+2. rapidgzip2.36
+3. gzippy2.06
+4. rapidgzip-rust1.67
+
+#### Bounded streaming  
+Wikidata 268 MB
+
+1. upigz7.59**\+123%**
+2. gzippy3.40
+3. rapidgzip2.83
+4. rapidgzip-rust2.72
+
+#### Bounded streaming  
+Wikidata 1.34 GB
+
+1. upigz8.70**\+119%**
+2. gzippy3.97
+3. rapidgzip3.80
+4. rapidgzip-rust3.25
+
+#### Bounded streaming  
+Silesia 212 MB
+
+1. upigz3.67**\+11%**
+2. rapidgzip3.30
+3. gzippy3.17
+4. rapidgzip-rust2.53
+
+### 20 requested workers upigz clearly leads 7 of 9
+
+#### CLI end-to-end  
+Wikidata 268 MB
+
+1. upigz4.87**\+39%**
+2. gzippy3.49
+3. rapidgzip3.15
+4. rapidgzip-rust2.50
+5. riptide2.08
+6. gzfast marker-path0.57
+
+#### CLI end-to-end  
+Wikidata 1.34 GB
+
+1. upigz5.85**\+47%**
+2. gzippy3.98
+3. rapidgzip3.79
+4. rapidgzip-rust3.11
+
+#### CLI end-to-end  
+Silesia 212 MB
+
+1. gzippy3.09
+2. rapidgzip3.03
+3. upigz2.69**−13%**
+4. rapidgzip-rust2.41
+5. riptide2.07
+6. gzfast marker-path0.29
+
+#### Fresh whole output  
+Wikidata 268 MB
+
+1. upigz2.70**\+40%**
+2. gzippy1.93
+3. rapidgzip1.87
+4. rapidgzip-rust1.74
+
+#### Fresh whole output  
+Wikidata 1.34 GB
+
+1. upigz2.90**\+38%**
+2. rapidgzip2.10
+3. gzippy2.10
+4. rapidgzip-rust2.00
+
+#### Fresh whole output  
+Silesia 212 MB
+
+1. rapidgzip2.26
+2. upigz2.20**−2%**
+3. gzippy1.92
+4. rapidgzip-rust1.78
+
+#### Bounded streaming  
+Wikidata 268 MB
+
+1. upigz6.83**\+79%**
+2. gzippy3.80
+3. rapidgzip3.41
+4. rapidgzip-rust2.64
+
+#### Bounded streaming  
+Wikidata 1.34 GB
+
+1. upigz8.44**\+107%**
+2. gzippy4.08
+3. rapidgzip3.93
+4. rapidgzip-rust3.22
+
+#### Bounded streaming  
+Silesia 212 MB
+
+1. upigz3.86**\+10%**
+2. rapidgzip3.51
+3. gzippy3.39
+4. rapidgzip-rust2.60
+
+**Every figure, interval and verdict**
+
+#### CLI end-to-end
+
+| File | Workers | Decoder | GB/s \[95%\] | CPUs | Peak MiB | upigz over it | Verdict on upigz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Wikidata 268 MB | 1 | gzippy | 1.667 \[1.655, 1.680\] | 1.00 | 24 | 0.591 \[0.582, 0.600\] | behind |
+| Wikidata 268 MB | 1 | ISA-L | 1.651 \[1.637, 1.664\] | 1.00 | 4 | 0.596 \[0.588, 0.605\] | behind |
+| Wikidata 268 MB | 1 | rapidgzip-rust | 1.471 \[1.458, 1.483\] | 1.00 | 9 | 0.669 \[0.660, 0.679\] | behind |
+| Wikidata 268 MB | 1 | rapidgzip | 1.336 \[1.326, 1.347\] | 1.00 | 71 | 0.737 \[0.728, 0.745\] | behind |
+| Wikidata 268 MB | 1 | libdeflate | 1.269 \[1.263, 1.276\] | 1.00 | 295 | 0.776 \[0.766, 0.786\] | behind |
+| Wikidata 268 MB | 1 | upigz | 0.984 \[0.979, 0.990\] | 1.00 | 50 |  |  |
+| Wikidata 268 MB | 1 | GNU gzip | 0.826 \[0.823, 0.829\] | 1.00 | 2 | 1.192 \[1.179, 1.205\] | ahead |
+| Wikidata 268 MB | 1 | pigz helpers | 0.813 \[0.812, 0.814\] | 1.28 | 2 | 1.210 \[1.197, 1.223\] | ahead |
+| Wikidata 268 MB | 1 | rust-djinn | 0.808 \[0.805, 0.811\] | 1.00 | 297 | 1.218 \[1.204, 1.232\] | ahead |
+| Wikidata 268 MB | 1 | gzfast | 0.800 \[0.796, 0.803\] | 1.00 | 12 | 1.231 \[1.214, 1.248\] | ahead |
+| Wikidata 268 MB | 1 | gzfast marker-path | 0.796 \[0.792, 0.800\] | 1.00 | 12 | 1.236 \[1.219, 1.253\] | ahead |
+| Wikidata 268 MB | 1 | pigz | 0.767 \[0.762, 0.771\] | 1.00 | 2 | 1.284 \[1.269, 1.299\] | ahead |
+| Wikidata 268 MB | 1 | riptide | 0.647 \[0.644, 0.650\] | 1.95 | 593 | 1.521 \[1.502, 1.540\] | ahead |
+| Wikidata 268 MB | 4 | upigz | 2.921 \[2.909, 2.933\] | 3.31 | 82 |  |  |
+| Wikidata 268 MB | 4 | rapidgzip-rust | 2.347 \[2.336, 2.359\] | 3.82 | 163 | 1.244 \[1.232, 1.256\] | ahead |
+| Wikidata 268 MB | 4 | rapidgzip | 1.899 \[1.888, 1.910\] | 3.42 | 270 | 1.539 \[1.517, 1.561\] | ahead |
+| Wikidata 268 MB | 4 | gzippy | 1.656 \[1.640, 1.672\] | 1.00 | 24 | 1.764 \[1.728, 1.801\] | ahead |
+| Wikidata 268 MB | 4 | riptide | 1.317 \[1.313, 1.321\] | 4.25 | 594 | 2.218 \[2.203, 2.233\] | ahead |
+| Wikidata 268 MB | 4 | gzfast marker-path | 0.506 \[0.505, 0.507\] | 2.73 | 206 | 5.772 \[5.721, 5.823\] | ahead |
+| Wikidata 268 MB | 10 | upigz | 5.371 \[5.316, 5.428\] | 6.53 | 74 |  |  |
+| Wikidata 268 MB | 10 | gzippy | 3.122 \[3.073, 3.172\] | 7.64 | 425 | 1.720 \[1.660, 1.783\] | ahead |
+| Wikidata 268 MB | 10 | rapidgzip | 2.712 \[2.626, 2.802\] | 6.72 | 489 | 1.980 \[1.858, 2.111\] | ahead |
+| Wikidata 268 MB | 10 | rapidgzip-rust | 2.599 \[2.592, 2.607\] | 5.96 | 269 | 2.067 \[2.021, 2.113\] | ahead |
+| Wikidata 268 MB | 10 | riptide | 2.079 \[2.044, 2.115\] | 7.47 | 657 | 2.583 \[2.502, 2.667\] | ahead |
+| Wikidata 268 MB | 10 | gzfast marker-path | 0.598 \[0.588, 0.607\] | 3.85 | 327 | 8.988 \[8.682, 9.304\] | ahead |
+| Wikidata 268 MB | 20 | upigz | 4.865 \[4.806, 4.925\] | 11.91 | 100 |  |  |
+| Wikidata 268 MB | 20 | gzippy | 3.489 \[3.452, 3.525\] | 14.47 | 573 | 1.395 \[1.349, 1.442\] | ahead |
+| Wikidata 268 MB | 20 | rapidgzip | 3.151 \[3.136, 3.167\] | 13.07 | 508 | 1.544 \[1.502, 1.587\] | ahead |
+| Wikidata 268 MB | 20 | rapidgzip-rust | 2.500 \[2.490, 2.510\] | 6.68 | 348 | 1.946 \[1.897, 1.997\] | ahead |
+| Wikidata 268 MB | 20 | riptide | 2.076 \[2.019, 2.135\] | 9.71 | 693 | 2.344 \[2.222, 2.472\] | ahead |
+| Wikidata 268 MB | 20 | gzfast marker-path | 0.570 \[0.562, 0.578\] | 3.82 | 357 | 8.535 \[8.189, 8.896\] | ahead |
+| Wikidata 1.34 GB | 1 | gzippy | 1.771 \[1.766, 1.775\] | 1.00 | 24 | 0.584 \[0.581, 0.586\] | behind |
+| Wikidata 1.34 GB | 1 | ISA-L | 1.726 \[1.723, 1.730\] | 1.00 | 4 | 0.599 \[0.597, 0.601\] | behind |
+| Wikidata 1.34 GB | 1 | rapidgzip-rust | 1.554 \[1.551, 1.557\] | 1.00 | 9 | 0.665 \[0.663, 0.667\] | behind |
+| Wikidata 1.34 GB | 1 | rapidgzip | 1.484 \[1.482, 1.487\] | 1.00 | 79 | 0.697 \[0.695, 0.699\] | behind |
+| Wikidata 1.34 GB | 1 | libdeflate | 1.327 \[1.324, 1.330\] | 1.00 | 1,467 | 0.779 \[0.776, 0.782\] | behind |
+| Wikidata 1.34 GB | 1 | upigz | 1.034 \[1.033, 1.035\] | 1.00 | 198 |  |  |
+| Wikidata 1.34 GB | 10 | upigz | 5.993 \[5.916, 6.070\] | 6.96 | 225 |  |  |
+| Wikidata 1.34 GB | 10 | gzippy | 3.865 \[3.821, 3.911\] | 8.83 | 1,153 | 1.550 \[1.507, 1.594\] | ahead |
+| Wikidata 1.34 GB | 10 | rapidgzip | 3.710 \[3.685, 3.735\] | 8.89 | 1,076 | 1.615 \[1.582, 1.649\] | ahead |
+| Wikidata 1.34 GB | 10 | rapidgzip-rust | 3.174 \[3.170, 3.178\] | 7.98 | 433 | 1.888 \[1.852, 1.926\] | ahead |
+| Wikidata 1.34 GB | 20 | upigz | 5.849 \[5.803, 5.894\] | 13.15 | 254 |  |  |
+| Wikidata 1.34 GB | 20 | gzippy | 3.984 \[3.944, 4.024\] | 16.70 | 2,094 | 1.468 \[1.438, 1.499\] | ahead |
+| Wikidata 1.34 GB | 20 | rapidgzip | 3.793 \[3.780, 3.807\] | 17.42 | 2,150 | 1.542 \[1.521, 1.563\] | ahead |
+| Wikidata 1.34 GB | 20 | rapidgzip-rust | 3.113 \[3.108, 3.119\] | 8.45 | 673 | 1.879 \[1.854, 1.903\] | ahead |
+| Silesia 212 MB | 1 | ISA-L | 1.121 \[1.113, 1.129\] | 1.00 | 4 | 0.517 \[0.510, 0.524\] | behind |
+| Silesia 212 MB | 1 | gzippy | 1.101 \[1.093, 1.109\] | 1.00 | 23 | 0.526 \[0.520, 0.533\] | behind |
+| Silesia 212 MB | 1 | rapidgzip | 0.979 \[0.974, 0.984\] | 1.00 | 54 | 0.592 \[0.584, 0.600\] | behind |
+| Silesia 212 MB | 1 | rapidgzip-rust | 0.955 \[0.951, 0.959\] | 1.00 | 9 | 0.607 \[0.598, 0.615\] | behind |
+| Silesia 212 MB | 1 | libdeflate | 0.897 \[0.890, 0.903\] | 1.00 | 268 | 0.646 \[0.635, 0.657\] | behind |
+| Silesia 212 MB | 1 | rust-djinn | 0.635 \[0.633, 0.638\] | 1.00 | 270 | 0.912 \[0.901, 0.923\] | behind |
+| Silesia 212 MB | 1 | riptide | 0.589 \[0.586, 0.591\] | 1.90 | 378 | 0.985 \[0.974, 0.995\] | level |
+| Silesia 212 MB | 1 | upigz | 0.579 \[0.577, 0.582\] | 1.00 | 81 |  |  |
+| Silesia 212 MB | 1 | gzfast marker-path | 0.492 \[0.491, 0.494\] | 1.00 | 12 | 1.177 \[1.167, 1.187\] | ahead |
+| Silesia 212 MB | 1 | gzfast | 0.491 \[0.490, 0.493\] | 1.00 | 12 | 1.179 \[1.169, 1.189\] | ahead |
+| Silesia 212 MB | 1 | pigz helpers | 0.469 \[0.467, 0.470\] | 1.17 | 2 | 1.237 \[1.225, 1.248\] | ahead |
+| Silesia 212 MB | 1 | GNU gzip | 0.463 \[0.462, 0.465\] | 1.00 | 2 | 1.251 \[1.244, 1.258\] | ahead |
+| Silesia 212 MB | 1 | pigz | 0.460 \[0.459, 0.462\] | 1.00 | 2 | 1.259 \[1.247, 1.270\] | ahead |
+| Silesia 212 MB | 4 | rapidgzip | 2.109 \[2.104, 2.114\] | 3.62 | 133 | 0.803 \[0.798, 0.807\] | behind |
+| Silesia 212 MB | 4 | rapidgzip-rust | 1.808 \[1.799, 1.816\] | 3.62 | 132 | 0.937 \[0.929, 0.944\] | behind |
+| Silesia 212 MB | 4 | gzippy | 1.771 \[1.767, 1.776\] | 3.73 | 134 | 0.956 \[0.950, 0.962\] | unresolved |
+| Silesia 212 MB | 4 | upigz | 1.693 \[1.690, 1.696\] | 3.22 | 125 |  |  |
+| Silesia 212 MB | 4 | riptide | 1.087 \[1.083, 1.091\] | 3.76 | 415 | 1.557 \[1.547, 1.568\] | ahead |
+| Silesia 212 MB | 4 | gzfast marker-path | 0.254 \[0.253, 0.254\] | 2.28 | 223 | 6.677 \[6.642, 6.713\] | ahead |
+| Silesia 212 MB | 10 | rapidgzip | 2.995 \[2.968, 3.023\] | 6.21 | 252 | 0.868 \[0.845, 0.893\] | behind |
+| Silesia 212 MB | 10 | gzippy | 2.898 \[2.870, 2.926\] | 7.70 | 263 | 0.898 \[0.879, 0.917\] | behind |
+| Silesia 212 MB | 10 | upigz | 2.601 \[2.577, 2.626\] | 6.49 | 111 |  |  |
+| Silesia 212 MB | 10 | rapidgzip-rust | 2.315 \[2.299, 2.331\] | 6.25 | 236 | 1.124 \[1.103, 1.144\] | ahead |
+| Silesia 212 MB | 10 | riptide | 1.859 \[1.846, 1.873\] | 7.23 | 431 | 1.399 \[1.369, 1.430\] | ahead |
+| Silesia 212 MB | 10 | gzfast marker-path | 0.298 \[0.294, 0.302\] | 3.02 | 347 | 8.728 \[8.464, 9.000\] | ahead |
+| Silesia 212 MB | 20 | gzippy | 3.086 \[3.056, 3.115\] | 13.23 | 372 | 0.872 \[0.855, 0.888\] | behind |
+| Silesia 212 MB | 20 | rapidgzip | 3.026 \[2.986, 3.066\] | 9.15 | 295 | 0.889 \[0.864, 0.914\] | behind |
+| Silesia 212 MB | 20 | upigz | 2.689 \[2.676, 2.703\] | 10.77 | 134 |  |  |
+| Silesia 212 MB | 20 | rapidgzip-rust | 2.414 \[2.400, 2.428\] | 6.35 | 223 | 1.114 \[1.100, 1.129\] | ahead |
+| Silesia 212 MB | 20 | riptide | 2.066 \[2.049, 2.083\] | 10.98 | 470 | 1.302 \[1.282, 1.322\] | ahead |
+| Silesia 212 MB | 20 | gzfast marker-path | 0.292 \[0.288, 0.295\] | 3.04 | 363 | 9.223 \[9.051, 9.398\] | ahead |
+
+upigz against its own duplicate: Wikidata 268 MB 0.993 \[0.977, 1.010\]; Wikidata 1.34 GB 1.001 \[0.986, 1.016\]; Silesia 212 MB 0.999 \[0.989, 1.009\].
+
+#### Fresh whole output
+
+| File | Workers | Decoder | GB/s \[95%\] | CPUs | Peak MiB | upigz over it | Verdict on upigz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Wikidata 268 MB | 1 | libdeflate | 1.451 \[1.432, 1.470\] | 1.00 | 296 | 0.713 \[0.691, 0.735\] | behind |
+| Wikidata 268 MB | 1 | gzippy | 1.235 \[1.221, 1.248\] | 1.00 | 302 | 0.838 \[0.812, 0.864\] | behind |
+| Wikidata 268 MB | 1 | ISA-L | 1.210 \[1.197, 1.222\] | 1.00 | 296 | 0.855 \[0.827, 0.884\] | behind |
+| Wikidata 268 MB | 1 | zlib-rs | 1.112 \[1.101, 1.124\] | 1.00 | 296 | 0.930 \[0.897, 0.964\] | behind |
+| Wikidata 268 MB | 1 | rapidgzip-rust | 1.097 \[1.091, 1.104\] | 1.00 | 302 | 0.942 \[0.922, 0.963\] | behind |
+| Wikidata 268 MB | 1 | zlib-ng | 1.095 \[1.086, 1.104\] | 1.00 | 296 | 0.945 \[0.933, 0.956\] | behind |
+| Wikidata 268 MB | 1 | upigz | 1.034 \[1.025, 1.044\] | 1.26 | 308 |  |  |
+| Wikidata 268 MB | 1 | rapidgzip | 0.985 \[0.977, 0.993\] | 1.00 | 364 | 1.050 \[1.019, 1.082\] | ahead |
+| Wikidata 268 MB | 1 | rust-djinn | 0.858 \[0.854, 0.862\] | 1.00 | 296 | 1.205 \[1.180, 1.231\] | ahead |
+| Wikidata 268 MB | 1 | zune-inflate | 0.736 \[0.730, 0.742\] | 1.00 | 296 | 1.405 \[1.373, 1.438\] | ahead |
+| Wikidata 268 MB | 4 | upigz | 2.791 \[2.772, 2.810\] | 3.96 | 352 |  |  |
+| Wikidata 268 MB | 4 | rapidgzip-rust | 1.834 \[1.823, 1.846\] | 3.56 | 433 | 1.522 \[1.506, 1.537\] | ahead |
+| Wikidata 268 MB | 4 | rapidgzip | 1.695 \[1.646, 1.745\] | 3.46 | 538 | 1.647 \[1.544, 1.756\] | ahead |
+| Wikidata 268 MB | 4 | gzippy | 1.226 \[1.215, 1.239\] | 1.00 | 302 | 2.276 \[2.233, 2.319\] | ahead |
+| Wikidata 268 MB | 10 | upigz | 2.921 \[2.880, 2.963\] | 4.46 | 330 |  |  |
+| Wikidata 268 MB | 10 | gzippy | 1.946 \[1.894, 1.999\] | 5.81 | 778 | 1.501 \[1.443, 1.561\] | ahead |
+| Wikidata 268 MB | 10 | rapidgzip-rust | 1.797 \[1.786, 1.809\] | 3.84 | 532 | 1.625 \[1.575, 1.676\] | ahead |
+| Wikidata 268 MB | 10 | rapidgzip | 1.786 \[1.763, 1.808\] | 5.03 | 773 | 1.636 \[1.578, 1.696\] | ahead |
+| Wikidata 268 MB | 20 | upigz | 2.696 \[2.670, 2.722\] | 5.57 | 356 |  |  |
+| Wikidata 268 MB | 20 | gzippy | 1.926 \[1.906, 1.946\] | 9.30 | 822 | 1.400 \[1.360, 1.440\] | ahead |
+| Wikidata 268 MB | 20 | rapidgzip | 1.871 \[1.855, 1.888\] | 8.40 | 800 | 1.441 \[1.407, 1.474\] | ahead |
+| Wikidata 268 MB | 20 | rapidgzip-rust | 1.738 \[1.726, 1.750\] | 4.17 | 610 | 1.551 \[1.519, 1.583\] | ahead |
+| Wikidata 1.34 GB | 1 | libdeflate | 1.488 \[1.484, 1.493\] | 1.00 | 1,467 | 0.733 \[0.730, 0.737\] | behind |
+| Wikidata 1.34 GB | 1 | gzippy | 1.276 \[1.272, 1.280\] | 1.00 | 1,473 | 0.855 \[0.849, 0.861\] | behind |
+| Wikidata 1.34 GB | 1 | ISA-L | 1.236 \[1.233, 1.240\] | 1.00 | 1,468 | 0.883 \[0.876, 0.889\] | behind |
+| Wikidata 1.34 GB | 1 | rapidgzip-rust | 1.135 \[1.133, 1.138\] | 1.00 | 1,473 | 0.961 \[0.955, 0.967\] | level |
+| Wikidata 1.34 GB | 1 | upigz | 1.091 \[1.088, 1.094\] | 1.27 | 1,478 |  |  |
+| Wikidata 1.34 GB | 1 | rapidgzip | 1.048 \[1.044, 1.051\] | 1.00 | 1,544 | 1.042 \[1.033, 1.050\] | unresolved |
+| Wikidata 1.34 GB | 10 | upigz | 3.111 \[3.080, 3.142\] | 4.50 | 1,505 |  |  |
+| Wikidata 1.34 GB | 10 | gzippy | 2.277 \[2.231, 2.324\] | 6.40 | 3,042 | 1.366 \[1.312, 1.422\] | ahead |
+| Wikidata 1.34 GB | 10 | rapidgzip | 2.275 \[2.249, 2.302\] | 7.03 | 2,944 | 1.367 \[1.336, 1.399\] | ahead |
+| Wikidata 1.34 GB | 10 | rapidgzip-rust | 2.051 \[2.035, 2.067\] | 4.03 | 1,846 | 1.517 \[1.483, 1.551\] | ahead |
+| Wikidata 1.34 GB | 20 | upigz | 2.902 \[2.882, 2.921\] | 5.16 | 1,534 |  |  |
+| Wikidata 1.34 GB | 20 | rapidgzip | 2.100 \[2.088, 2.112\] | 10.69 | 3,821 | 1.382 \[1.361, 1.403\] | ahead |
+| Wikidata 1.34 GB | 20 | gzippy | 2.096 \[2.087, 2.105\] | 10.05 | 3,881 | 1.384 \[1.370, 1.398\] | ahead |
+| Wikidata 1.34 GB | 20 | rapidgzip-rust | 1.998 \[1.983, 2.013\] | 4.48 | 2,012 | 1.452 \[1.421, 1.484\] | ahead |
+| Silesia 212 MB | 1 | libdeflate | 1.035 \[1.028, 1.043\] | 1.00 | 269 | 0.597 \[0.588, 0.607\] | behind |
+| Silesia 212 MB | 1 | ISA-L | 0.914 \[0.907, 0.921\] | 1.00 | 269 | 0.677 \[0.669, 0.685\] | behind |
+| Silesia 212 MB | 1 | gzippy | 0.902 \[0.895, 0.909\] | 1.00 | 281 | 0.686 \[0.676, 0.696\] | behind |
+| Silesia 212 MB | 1 | rapidgzip | 0.794 \[0.789, 0.800\] | 1.00 | 317 | 0.779 \[0.768, 0.789\] | behind |
+| Silesia 212 MB | 1 | zlib-rs | 0.793 \[0.787, 0.799\] | 1.00 | 269 | 0.780 \[0.767, 0.793\] | behind |
+| Silesia 212 MB | 1 | rapidgzip-rust | 0.781 \[0.775, 0.786\] | 1.00 | 275 | 0.792 \[0.779, 0.806\] | behind |
+| Silesia 212 MB | 1 | zlib-ng | 0.771 \[0.768, 0.774\] | 1.00 | 269 | 0.802 \[0.791, 0.813\] | behind |
+| Silesia 212 MB | 1 | rust-djinn | 0.691 \[0.686, 0.696\] | 1.00 | 269 | 0.895 \[0.885, 0.905\] | behind |
+| Silesia 212 MB | 1 | upigz | 0.618 \[0.616, 0.621\] | 1.15 | 283 |  |  |
+| Silesia 212 MB | 1 | zune-inflate | 0.557 \[0.553, 0.560\] | 1.00 | 269 | 1.111 \[1.098, 1.125\] | ahead |
+| Silesia 212 MB | 4 | upigz | 2.015 \[2.004, 2.026\] | 4.26 | 330 |  |  |
+| Silesia 212 MB | 4 | rapidgzip | 1.857 \[1.852, 1.863\] | 3.67 | 402 | 1.085 \[1.074, 1.096\] | ahead |
+| Silesia 212 MB | 4 | rapidgzip-rust | 1.573 \[1.555, 1.591\] | 3.65 | 380 | 1.281 \[1.260, 1.302\] | ahead |
+| Silesia 212 MB | 4 | gzippy | 1.512 \[1.491, 1.534\] | 3.76 | 388 | 1.332 \[1.308, 1.357\] | ahead |
+| Silesia 212 MB | 10 | upigz | 2.372 \[2.353, 2.392\] | 6.58 | 313 |  |  |
+| Silesia 212 MB | 10 | rapidgzip | 2.364 \[2.293, 2.436\] | 5.69 | 531 | 1.004 \[0.949, 1.062\] | unresolved |
+| Silesia 212 MB | 10 | gzippy | 2.063 \[2.010, 2.117\] | 6.39 | 516 | 1.150 \[1.080, 1.224\] | ahead |
+| Silesia 212 MB | 10 | rapidgzip-rust | 1.674 \[1.637, 1.713\] | 4.53 | 479 | 1.417 \[1.349, 1.489\] | ahead |
+| Silesia 212 MB | 20 | rapidgzip | 2.260 \[2.205, 2.317\] | 7.65 | 563 | 0.975 \[0.935, 1.017\] | unresolved |
+| Silesia 212 MB | 20 | upigz | 2.205 \[2.194, 2.215\] | 8.22 | 336 |  |  |
+| Silesia 212 MB | 20 | gzippy | 1.917 \[1.897, 1.937\] | 8.98 | 625 | 1.150 \[1.128, 1.173\] | ahead |
+| Silesia 212 MB | 20 | rapidgzip-rust | 1.779 \[1.763, 1.795\] | 4.70 | 466 | 1.239 \[1.213, 1.266\] | ahead |
+
+upigz against its own duplicate: Wikidata 268 MB 1.004 \[0.993, 1.015\]; Wikidata 1.34 GB 0.999 \[0.985, 1.014\]; Silesia 212 MB 1.002 \[0.987, 1.018\].
+
+#### Bounded streaming
+
+| File | Workers | Decoder | GB/s \[95%\] | CPUs | Peak MiB | upigz over it | Verdict on upigz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Wikidata 268 MB | 1 | gzippy | 1.726 \[1.717, 1.736\] | 1.00 | 46 | 0.602 \[0.596, 0.609\] | behind |
+| Wikidata 268 MB | 1 | ISA-L | 1.641 \[1.633, 1.648\] | 1.00 | 40 | 0.634 \[0.628, 0.639\] | behind |
+| Wikidata 268 MB | 1 | rapidgzip-rust | 1.485 \[1.477, 1.493\] | 1.00 | 46 | 0.700 \[0.693, 0.708\] | behind |
+| Wikidata 268 MB | 1 | zlib-rs | 1.465 \[1.459, 1.471\] | 1.00 | 40 | 0.710 \[0.703, 0.717\] | behind |
+| Wikidata 268 MB | 1 | zlib-ng | 1.446 \[1.441, 1.451\] | 1.00 | 40 | 0.719 \[0.714, 0.724\] | behind |
+| Wikidata 268 MB | 1 | rapidgzip | 1.331 \[1.325, 1.337\] | 1.00 | 108 | 0.781 \[0.776, 0.787\] | behind |
+| Wikidata 268 MB | 1 | upigz | 1.040 \[1.037, 1.043\] | 1.00 | 50 |  |  |
+| Wikidata 268 MB | 4 | upigz | 3.547 \[3.531, 3.562\] | 3.79 | 89 |  |  |
+| Wikidata 268 MB | 4 | rapidgzip-rust | 2.421 \[2.410, 2.431\] | 3.89 | 198 | 1.465 \[1.450, 1.480\] | ahead |
+| Wikidata 268 MB | 4 | rapidgzip | 1.932 \[1.924, 1.940\] | 3.49 | 307 | 1.835 \[1.817, 1.854\] | ahead |
+| Wikidata 268 MB | 4 | gzippy | 1.739 \[1.730, 1.748\] | 1.00 | 46 | 2.039 \[2.023, 2.055\] | ahead |
+| Wikidata 268 MB | 10 | upigz | 7.593 \[7.473, 7.716\] | 8.92 | 74 |  |  |
+| Wikidata 268 MB | 10 | gzippy | 3.401 \[3.355, 3.448\] | 8.21 | 438 | 2.233 \[2.139, 2.330\] | ahead |
+| Wikidata 268 MB | 10 | rapidgzip | 2.827 \[2.768, 2.888\] | 6.91 | 526 | 2.686 \[2.581, 2.794\] | ahead |
+| Wikidata 268 MB | 10 | rapidgzip-rust | 2.716 \[2.706, 2.725\] | 6.20 | 313 | 2.796 \[2.724, 2.871\] | ahead |
+| Wikidata 268 MB | 20 | upigz | 6.827 \[6.754, 6.901\] | 16.12 | 101 |  |  |
+| Wikidata 268 MB | 20 | gzippy | 3.805 \[3.780, 3.830\] | 15.62 | 574 | 1.794 \[1.750, 1.840\] | ahead |
+| Wikidata 268 MB | 20 | rapidgzip | 3.414 \[3.403, 3.425\] | 14.32 | 546 | 2.000 \[1.962, 2.039\] | ahead |
+| Wikidata 268 MB | 20 | rapidgzip-rust | 2.637 \[2.627, 2.648\] | 6.92 | 395 | 2.589 \[2.536, 2.642\] | ahead |
+| Wikidata 1.34 GB | 1 | gzippy | 1.831 \[1.829, 1.833\] | 1.00 | 194 | 0.598 \[0.597, 0.599\] | behind |
+| Wikidata 1.34 GB | 1 | ISA-L | 1.706 \[1.704, 1.707\] | 1.00 | 188 | 0.642 \[0.640, 0.643\] | behind |
+| Wikidata 1.34 GB | 1 | rapidgzip-rust | 1.561 \[1.557, 1.565\] | 1.00 | 193 | 0.701 \[0.699, 0.704\] | behind |
+| Wikidata 1.34 GB | 1 | rapidgzip | 1.464 \[1.462, 1.466\] | 1.00 | 264 | 0.748 \[0.746, 0.749\] | behind |
+| Wikidata 1.34 GB | 1 | upigz | 1.095 \[1.093, 1.096\] | 1.00 | 198 |  |  |
+| Wikidata 1.34 GB | 10 | upigz | 8.705 \[8.563, 8.849\] | 9.62 | 225 |  |  |
+| Wikidata 1.34 GB | 10 | gzippy | 3.971 \[3.940, 4.002\] | 8.96 | 1,294 | 2.192 \[2.137, 2.248\] | ahead |
+| Wikidata 1.34 GB | 10 | rapidgzip | 3.805 \[3.789, 3.820\] | 9.02 | 1,229 | 2.288 \[2.238, 2.339\] | ahead |
+| Wikidata 1.34 GB | 10 | rapidgzip-rust | 3.255 \[3.251, 3.259\] | 8.05 | 614 | 2.674 \[2.608, 2.742\] | ahead |
+| Wikidata 1.34 GB | 20 | upigz | 8.442 \[8.386, 8.499\] | 18.18 | 254 |  |  |
+| Wikidata 1.34 GB | 20 | gzippy | 4.084 \[4.046, 4.122\] | 17.12 | 2,199 | 2.067 \[2.036, 2.099\] | ahead |
+| Wikidata 1.34 GB | 20 | rapidgzip | 3.931 \[3.921, 3.941\] | 17.88 | 2,364 | 2.148 \[2.123, 2.173\] | ahead |
+| Wikidata 1.34 GB | 20 | rapidgzip-rust | 3.221 \[3.215, 3.227\] | 8.73 | 900 | 2.621 \[2.594, 2.648\] | ahead |
+| Silesia 212 MB | 1 | ISA-L | 1.144 \[1.139, 1.149\] | 1.00 | 67 | 0.539 \[0.534, 0.543\] | behind |
+| Silesia 212 MB | 1 | gzippy | 1.138 \[1.134, 1.142\] | 1.00 | 79 | 0.542 \[0.538, 0.546\] | behind |
+| Silesia 212 MB | 1 | rapidgzip | 0.995 \[0.991, 1.000\] | 1.00 | 119 | 0.620 \[0.614, 0.625\] | behind |
+| Silesia 212 MB | 1 | rapidgzip-rust | 0.957 \[0.952, 0.961\] | 1.00 | 72 | 0.645 \[0.639, 0.650\] | behind |
+| Silesia 212 MB | 1 | zlib-rs | 0.949 \[0.946, 0.952\] | 1.00 | 67 | 0.650 \[0.644, 0.655\] | behind |
+| Silesia 212 MB | 1 | zlib-ng | 0.919 \[0.915, 0.922\] | 1.00 | 67 | 0.671 \[0.667, 0.676\] | behind |
+| Silesia 212 MB | 1 | upigz | 0.617 \[0.615, 0.618\] | 1.00 | 81 |  |  |
+| Silesia 212 MB | 4 | rapidgzip | 2.220 \[2.217, 2.223\] | 3.73 | 201 | 0.942 \[0.939, 0.945\] | behind |
+| Silesia 212 MB | 4 | upigz | 2.091 \[2.088, 2.095\] | 3.76 | 124 |  |  |
+| Silesia 212 MB | 4 | gzippy | 1.870 \[1.866, 1.874\] | 3.87 | 182 | 1.118 \[1.114, 1.123\] | ahead |
+| Silesia 212 MB | 4 | rapidgzip-rust | 1.868 \[1.860, 1.876\] | 3.69 | 194 | 1.120 \[1.112, 1.127\] | ahead |
+| Silesia 212 MB | 10 | upigz | 3.673 \[3.636, 3.710\] | 8.78 | 111 |  |  |
+| Silesia 212 MB | 10 | rapidgzip | 3.298 \[3.280, 3.316\] | 6.57 | 313 | 1.114 \[1.093, 1.135\] | ahead |
+| Silesia 212 MB | 10 | gzippy | 3.168 \[3.139, 3.197\] | 8.20 | 292 | 1.159 \[1.131, 1.189\] | ahead |
+| Silesia 212 MB | 10 | rapidgzip-rust | 2.526 \[2.504, 2.548\] | 6.73 | 302 | 1.454 \[1.422, 1.487\] | ahead |
+| Silesia 212 MB | 20 | upigz | 3.858 \[3.832, 3.884\] | 14.93 | 135 |  |  |
+| Silesia 212 MB | 20 | rapidgzip | 3.513 \[3.467, 3.559\] | 10.37 | 361 | 1.098 \[1.080, 1.117\] | ahead |
+| Silesia 212 MB | 20 | gzippy | 3.391 \[3.368, 3.414\] | 14.46 | 402 | 1.138 \[1.124, 1.152\] | ahead |
+| Silesia 212 MB | 20 | rapidgzip-rust | 2.603 \[2.588, 2.617\] | 6.76 | 296 | 1.482 \[1.468, 1.497\] | ahead |
+
+upigz against its own duplicate: Wikidata 268 MB 1.012 \[0.989, 1.035\]; Wikidata 1.34 GB 1.007 \[0.986, 1.029\]; Silesia 212 MB 1.002 \[0.989, 1.015\].
+
+#### rapidgzip without --verify: not ranked
+
+Its default skips the CRC-32, and it returned success with wrong bytes on damaged files, so it isn't a compatible competitor. It was timed in the same rounds as the CLI rows.
+
+| File | Workers | Decoder | GB/s \[95%\] | CPUs | Peak MiB | upigz over it | Verdict on upigz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Wikidata 268 MB | 1 | rapidgzip | 1.385 \[1.378, 1.393\] | 1.00 | 70 | 0.711 \[0.705, 0.716\] | behind |
+| Wikidata 268 MB | 4 | rapidgzip | 1.913 \[1.905, 1.922\] | 3.45 | 270 | 1.527 \[1.515, 1.538\] | ahead |
+| Wikidata 268 MB | 10 | rapidgzip | 2.820 \[2.754, 2.887\] | 6.63 | 487 | 1.905 \[1.849, 1.963\] | ahead |
+| Wikidata 268 MB | 20 | rapidgzip | 3.406 \[3.383, 3.430\] | 13.44 | 507 | 1.428 \[1.410, 1.447\] | ahead |
+| Silesia 212 MB | 1 | rapidgzip | 1.000 \[0.994, 1.007\] | 1.00 | 54 | 0.579 \[0.572, 0.586\] | behind |
+| Silesia 212 MB | 4 | rapidgzip | 2.150 \[2.145, 2.155\] | 3.60 | 140 | 0.788 \[0.784, 0.791\] | behind |
+| Silesia 212 MB | 10 | rapidgzip | 3.081 \[3.052, 3.109\] | 6.22 | 249 | 0.844 \[0.830, 0.859\] | behind |
+| Silesia 212 MB | 20 | rapidgzip | 3.121 \[3.089, 3.153\] | 9.20 | 295 | 0.862 \[0.849, 0.875\] | behind |
+| Wikidata 1.34 GB | 1 | rapidgzip | 1.549 \[1.546, 1.552\] | 1.00 | 79 | 0.668 \[0.666, 0.669\] | behind |
+| Wikidata 1.34 GB | 10 | rapidgzip | 4.039 \[3.986, 4.093\] | 8.92 | 1,011 | 1.484 \[1.445, 1.523\] | ahead |
+| Wikidata 1.34 GB | 20 | rapidgzip | 4.192 \[4.174, 4.210\] | 17.30 | 2,115 | 1.395 \[1.381, 1.410\] | ahead |
+
+## What was compared
+
+| Contract | The clock covers |
+| --- | --- |
+| **CLI end-to-end** | The command, from launch to exit: a cached file in, `/dev/null` out. |
+| **Fresh whole output** | The library call that returns the whole output, its allocation included. The input is in memory. |
+| **Bounded streaming** | The library call that writes in order to `/dev/null`, holding only part of the output. |
+
+A decoder is missing from a contract when it has no such command or call. All three files are `gzip -6`. The 1.34 GB file was timed only with five of the rivals, and not with 4 workers.
+
+- **Requested workers aren't CPUs used.** gzippy decoded the 268 MB Wikidata file on one CPU when given 4 workers. riptide used about two for 1 worker, and upigz 0.1.0 used 1.15 to 1.27 in the whole-output contract. The full table has each figure.
+- **Every program was built for x86-64-v3** from unmodified source. That helps upigz more than the decoders that choose their fastest code at run time. upigz's PyPI wheels aren't built that way.
+- **The control:** upigz also ran twice in every round. In all nine file and contract pairs, its two copies agreed to within 5%.
+- **The method** was [registered](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-compete-0.1.0/registration.md>) and reviewed before the run. The [inventory](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-compete-0.1.0/inventory.md>) says what was left out, and what each decoder does with a damaged file.
+
+| Decoder | Version | On one ordinary member |
+| --- | --- | --- |
+| upigz | 0.1.0 | parallel |
+| GNU gzip | 1.15 | serial |
+| gzfast | 0.4.0 | serial |
+| gzfast marker-path | 0.4.0 | parallel, with its experimental `--marker-path` |
+| gzippy | 1.1.2 | parallel |
+| ISA-L | 2.32.1 | serial |
+| libdeflate | 1.27 | serial |
+| pigz | 2.8 | serial, no helper threads |
+| pigz helpers | 2.8 | serial inflate; its default helper threads read, write and check |
+| rapidgzip | 0.17.0 | parallel |
+| rapidgzip-rust | 0.3.2 | parallel |
+| riptide | `e2e38d5` | parallel |
+| rust-djinn | `5cf5830` | serial |
+| zlib-ng | 2.3.3 | serial |
+| zlib-rs | 0.6.10 | serial |
+| zune-inflate | 0.2.56 | serial |
+
+## On a cloud VM: a separate, noisier run
+
+upigz 0.1.0 again, on a shared virtual machine with 4 virtual CPUs (30 December 2026). These numbers don't mix with the i9's. The control failed in eight of nine pairs, so **the order is provisional** except in the outlined row, marked ✓. Here "highest" means only the higher throughput.
+
+Test [**1 worker****0/9 highest**31/82 matched wins](<#vm-1>) [**4 workers****7/9 highest**30/33 matched wins](<#vm-4>)
+
+CLI end-to-end
+
+Wikidata 268 MB [**−38%****\#6 / 14***vs* gzippy](<#vm-1-cli-wd-256>) [**\+57%****\#1 / 6***vs* rapidgzip-rust](<#vm-4-cli-wd-256>)
+
+Wikidata 1.34 GB [**−40%****\#6 / 13***vs* gzippy](<#vm-1-cli-wd-race>) [**\+53%****\#1 / 6***vs* rapidgzip-rust](<#vm-4-cli-wd-race>)
+
+Silesia 212 MB [**−43%****\#7 / 14***vs* gzippy](<#vm-1-cli-silesia>) [**−14%****\#3 / 6***vs* rapidgzip](<#vm-4-cli-silesia>)
+
+Fresh whole output
+
+Wikidata 268 MB ✓ [**−31%****\#5 / 10***vs* libdeflate](<#vm-1-fresh-wd-256>) [**\+63%****\#1 / 4***vs* rapidgzip-rust](<#vm-4-fresh-wd-256>)
+
+Wikidata 1.34 GB [**−26%****\#6 / 9***vs* libdeflate](<#vm-1-fresh-wd-race>) [**\+68%****\#1 / 4***vs* rapidgzip-rust](<#vm-4-fresh-wd-race>)
+
+Silesia 212 MB [**−38%****\#9 / 10***vs* libdeflate](<#vm-1-fresh-silesia>) [**\+12%****\#1 / 4***vs* rapidgzip](<#vm-4-fresh-silesia>)
+
+Bounded streaming
+
+Wikidata 268 MB [**−37%****\#7 / 7***vs* gzippy](<#vm-1-stream-wd-256>) [**\+68%****\#1 / 4***vs* rapidgzip-rust](<#vm-4-stream-wd-256>)
+
+Wikidata 1.34 GB [**−36%****\#7 / 7***vs* ISA-L](<#vm-1-stream-wd-race>) [**\+69%****\#1 / 4***vs* rapidgzip-rust](<#vm-4-stream-wd-race>)
+
+Silesia 212 MB [**−44%****\#7 / 7***vs* ISA-L](<#vm-1-stream-silesia>) [**−1%****\#2 / 4***vs* rapidgzip](<#vm-4-stream-silesia>)
+
+**The VM's ranked bars and full table**
+
+lean-zip was measured only here.
+
+### 1 requested worker upigz is highest in 0 of 9
+
+#### CLI end-to-end  
+Wikidata 268 MB
+
+1. gzippy1.26
+2. ISA-L1.19
+3. libdeflate1.04
+4. rapidgzip1.01
+5. rapidgzip-rust0.99
+6. upigz0.78**−38%**
+7. rust-djinn0.59
+8. GNU gzip0.57
+9. gzfast0.56
+10. pigz0.53
+11. gzfast marker-path0.52
+12. riptide0.44
+13. pigz helpers0.42
+14. lean-zip0.09
+
+#### CLI end-to-end  
+Wikidata 1.34 GB
+
+1. gzippy1.35
+2. ISA-L1.22
+3. libdeflate1.10
+4. rapidgzip1.06
+5. rapidgzip-rust1.05
+6. upigz0.82**−40%**
+7. GNU gzip0.66
+8. gzfast marker-path0.60
+9. gzfast0.59
+10. pigz0.57
+11. riptide0.46
+12. pigz helpers0.43
+13. lean-zip0.09
+
+#### CLI end-to-end  
+Silesia 212 MB
+
+1. gzippy0.85
+2. ISA-L0.76
+3. rapidgzip0.72
+4. libdeflate0.70
+5. rapidgzip-rust0.64
+6. rust-djinn0.49
+7. upigz0.48**−43%**
+8. riptide0.43
+9. gzfast marker-path0.34
+10. gzfast0.34
+11. GNU gzip0.33
+12. pigz0.30
+13. pigz helpers0.26
+14. lean-zip0.08
+
+#### Fresh whole output  
+Wikidata 268 MB ✓
+
+1. libdeflate1.16
+2. gzippy0.96
+3. ISA-L0.91
+4. rapidgzip-rust0.81
+5. upigz0.80**−31%**
+6. zlib-rs0.80
+7. rapidgzip0.79
+8. zlib-ng0.78
+9. rust-djinn0.61
+10. zune-inflate0.52
+
+#### Fresh whole output  
+Wikidata 1.34 GB
+
+1. libdeflate1.11
+2. gzippy1.04
+3. ISA-L1.00
+4. zlib-rs0.86
+5. rapidgzip-rust0.85
+6. upigz0.82**−26%**
+7. zlib-ng0.81
+8. rapidgzip0.77
+9. zune-inflate0.55
+
+#### Fresh whole output  
+Silesia 212 MB
+
+1. libdeflate0.81
+2. ISA-L0.70
+3. gzippy0.67
+4. rapidgzip0.59
+5. zlib-rs0.56
+6. rapidgzip-rust0.56
+7. zlib-ng0.52
+8. rust-djinn0.52
+9. upigz0.50**−38%**
+10. zune-inflate0.40
+
+#### Bounded streaming  
+Wikidata 268 MB
+
+1. gzippy1.29
+2. ISA-L1.28
+3. rapidgzip-rust1.00
+4. rapidgzip0.99
+5. zlib-rs0.98
+6. zlib-ng0.95
+7. upigz0.81**−37%**
+
+#### Bounded streaming  
+Wikidata 1.34 GB
+
+1. ISA-L1.36
+2. gzippy1.33
+3. zlib-rs1.09
+4. rapidgzip1.08
+5. zlib-ng1.05
+6. rapidgzip-rust1.04
+7. upigz0.87**−36%**
+
+#### Bounded streaming  
+Silesia 212 MB
+
+1. ISA-L0.88
+2. gzippy0.85
+3. rapidgzip0.71
+4. zlib-rs0.65
+5. rapidgzip-rust0.64
+6. zlib-ng0.60
+7. upigz0.50**−44%**
+
+### 4 requested workers upigz is highest in 7 of 9
+
+#### CLI end-to-end  
+Wikidata 268 MB
+
+1. upigz2.13**\+57%**
+2. rapidgzip-rust1.35
+3. rapidgzip1.31
+4. gzippy1.31
+5. riptide0.77
+6. gzfast marker-path0.32
+
+#### CLI end-to-end  
+Wikidata 1.34 GB
+
+1. upigz2.60**\+53%**
+2. rapidgzip-rust1.70
+3. rapidgzip1.55
+4. gzippy1.38
+5. riptide0.86
+6. gzfast marker-path0.37
+
+#### CLI end-to-end  
+Silesia 212 MB
+
+1. rapidgzip1.48
+2. gzippy1.29
+3. upigz1.27**−14%**
+4. rapidgzip-rust1.13
+5. riptide0.74
+6. gzfast marker-path0.19
+
+#### Fresh whole output  
+Wikidata 268 MB ✓
+
+1. upigz1.88**\+63%**
+2. rapidgzip-rust1.15
+3. rapidgzip1.13
+4. gzippy0.96
+
+#### Fresh whole output  
+Wikidata 1.34 GB
+
+1. upigz2.33**\+68%**
+2. rapidgzip-rust1.39
+3. rapidgzip1.37
+4. gzippy1.03
+
+#### Fresh whole output  
+Silesia 212 MB
+
+1. upigz1.38**\+12%**
+2. rapidgzip1.23
+3. gzippy1.02
+4. rapidgzip-rust0.98
+
+#### Bounded streaming  
+Wikidata 268 MB
+
+1. upigz2.39**\+68%**
+2. rapidgzip-rust1.42
+3. rapidgzip1.33
+4. gzippy1.33
+
+#### Bounded streaming  
+Wikidata 1.34 GB
+
+1. upigz2.96**\+69%**
+2. rapidgzip-rust1.75
+3. rapidgzip1.61
+4. gzippy1.37
+
+#### Bounded streaming  
+Silesia 212 MB
+
+1. rapidgzip1.57
+2. upigz1.55**−1%**
+3. gzippy1.33
+4. rapidgzip-rust1.12
+
+**Every figure, interval and verdict**
+
+#### CLI end-to-end
+
+| File | Workers | Decoder | GB/s \[95%\] | CPUs | Peak MiB | upigz over it | Verdict on upigz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Wikidata 268 MB | 1 | gzippy | 1.264 \[1.175, 1.359\] | 1.00 | 24 | 0.616 \[0.517, 0.732\] | withheld |
+| Wikidata 268 MB | 1 | ISA-L | 1.186 \[1.097, 1.282\] | 1.00 | 4 | 0.656 \[0.547, 0.786\] | withheld |
+| Wikidata 268 MB | 1 | libdeflate | 1.043 \[1.002, 1.084\] | 0.99 | 296 | 0.746 \[0.646, 0.862\] | withheld |
+| Wikidata 268 MB | 1 | rapidgzip | 1.010 \[0.961, 1.062\] | 1.00 | 71 | 0.770 \[0.710, 0.836\] | withheld |
+| Wikidata 268 MB | 1 | rapidgzip-rust | 0.986 \[0.940, 1.033\] | 0.99 | 9 | 0.789 \[0.673, 0.926\] | withheld |
+| Wikidata 268 MB | 1 | upigz | 0.778 \[0.742, 0.816\] | 1.00 | 51 |  |  |
+| Wikidata 268 MB | 1 | rust-djinn | 0.594 \[0.558, 0.632\] | 0.99 | 297 | 1.310 \[1.130, 1.518\] | withheld |
+| Wikidata 268 MB | 1 | GNU gzip | 0.572 \[0.537, 0.609\] | 0.99 | 2 | 1.360 \[1.154, 1.603\] | withheld |
+| Wikidata 268 MB | 1 | gzfast | 0.559 \[0.526, 0.594\] | 1.00 | 12 | 1.392 \[1.281, 1.513\] | withheld |
+| Wikidata 268 MB | 1 | pigz | 0.526 \[0.491, 0.564\] | 0.99 | 2 | 1.478 \[1.254, 1.743\] | withheld |
+| Wikidata 268 MB | 1 | gzfast marker-path | 0.521 \[0.482, 0.563\] | 1.00 | 12 | 1.494 \[1.266, 1.763\] | withheld |
+| Wikidata 268 MB | 1 | riptide | 0.440 \[0.427, 0.453\] | 1.94 | 589 | 1.768 \[1.572, 1.989\] | withheld |
+| Wikidata 268 MB | 1 | pigz helpers | 0.418 \[0.407, 0.430\] | 1.25 | 2 | 1.861 \[1.684, 2.057\] | withheld |
+| Wikidata 268 MB | 1 | lean-zip | 0.086 \[0.083, 0.091\] | 1.00 | 2,378 | 9.001 \[8.032, 10.088\] | withheld |
+| Wikidata 268 MB | 2 | gzippy | 1.254 \[1.139, 1.381\] | 1.00 | 24 | 0.980 \[0.870, 1.103\] | withheld |
+| Wikidata 268 MB | 2 | upigz | 1.228 \[1.148, 1.315\] | 1.91 | 71 |  |  |
+| Wikidata 268 MB | 2 | rapidgzip | 1.194 \[1.108, 1.287\] | 1.93 | 148 | 1.029 \[0.916, 1.155\] | withheld |
+| Wikidata 268 MB | 2 | rapidgzip-rust | 0.906 \[0.862, 0.953\] | 2.07 | 92 | 1.355 \[1.196, 1.536\] | withheld |
+| Wikidata 268 MB | 2 | riptide | 0.586 \[0.559, 0.615\] | 2.62 | 607 | 2.095 \[1.910, 2.297\] | withheld |
+| Wikidata 268 MB | 2 | gzfast marker-path | 0.221 \[0.213, 0.229\] | 1.72 | 108 | 5.558 \[4.894, 6.311\] | withheld |
+| Wikidata 268 MB | 4 | upigz | 2.131 \[2.017, 2.253\] | 3.47 | 96 |  |  |
+| Wikidata 268 MB | 4 | rapidgzip-rust | 1.354 \[1.301, 1.410\] | 3.51 | 165 | 1.574 \[1.389, 1.783\] | withheld |
+| Wikidata 268 MB | 4 | rapidgzip | 1.312 \[1.228, 1.401\] | 3.42 | 301 | 1.625 \[1.337, 1.975\] | withheld |
+| Wikidata 268 MB | 4 | gzippy | 1.307 \[1.230, 1.389\] | 1.00 | 24 | 1.631 \[1.324, 2.010\] | withheld |
+| Wikidata 268 MB | 4 | riptide | 0.775 \[0.733, 0.819\] | 3.46 | 651 | 2.751 \[2.305, 3.283\] | withheld |
+| Wikidata 268 MB | 4 | gzfast marker-path | 0.322 \[0.306, 0.339\] | 2.68 | 214 | 6.612 \[5.741, 7.615\] | withheld |
+| Wikidata 1.34 GB | 1 | gzippy | 1.352 \[1.211, 1.508\] | 1.00 | 24 | 0.604 \[0.512, 0.713\] | withheld |
+| Wikidata 1.34 GB | 1 | ISA-L | 1.220 \[1.116, 1.333\] | 1.00 | 4 | 0.670 \[0.586, 0.765\] | withheld |
+| Wikidata 1.34 GB | 1 | libdeflate | 1.096 \[1.032, 1.163\] | 1.00 | 1,467 | 0.746 \[0.664, 0.838\] | withheld |
+| Wikidata 1.34 GB | 1 | rapidgzip | 1.064 \[0.974, 1.162\] | 1.00 | 79 | 0.768 \[0.538, 1.096\] | withheld |
+| Wikidata 1.34 GB | 1 | rapidgzip-rust | 1.053 \[0.954, 1.162\] | 1.00 | 9 | 0.776 \[0.615, 0.980\] | withheld |
+| Wikidata 1.34 GB | 1 | upigz | 0.817 \[0.771, 0.866\] | 1.00 | 199 |  |  |
+| Wikidata 1.34 GB | 1 | GNU gzip | 0.659 \[0.646, 0.672\] | 1.00 | 2 | 1.240 \[1.061, 1.449\] | withheld |
+| Wikidata 1.34 GB | 1 | gzfast marker-path | 0.602 \[0.584, 0.620\] | 1.00 | 12 | 1.358 \[1.230, 1.500\] | withheld |
+| Wikidata 1.34 GB | 1 | gzfast | 0.589 \[0.541, 0.641\] | 1.00 | 12 | 1.387 \[1.259, 1.529\] | withheld |
+| Wikidata 1.34 GB | 1 | pigz | 0.573 \[0.527, 0.623\] | 1.00 | 2 | 1.426 \[1.061, 1.917\] | withheld |
+| Wikidata 1.34 GB | 1 | riptide | 0.463 \[0.414, 0.518\] | 1.95 | 2,784 | 1.764 \[1.330, 2.339\] | withheld |
+| Wikidata 1.34 GB | 1 | pigz helpers | 0.434 \[0.409, 0.461\] | 1.26 | 2 | 1.882 \[1.735, 2.042\] | withheld |
+| Wikidata 1.34 GB | 1 | lean-zip | 0.091 \[0.086, 0.096\] | 1.00 | 11,728 | 9.023 \[8.374, 9.722\] | withheld |
+| Wikidata 1.34 GB | 2 | upigz | 1.511 \[1.321, 1.728\] | 1.93 | 226 |  |  |
+| Wikidata 1.34 GB | 2 | rapidgzip | 1.449 \[1.366, 1.536\] | 1.98 | 180 | 1.043 \[0.808, 1.347\] | withheld |
+| Wikidata 1.34 GB | 2 | gzippy | 1.430 \[1.403, 1.457\] | 1.00 | 24 | 1.057 \[0.696, 1.603\] | withheld |
+| Wikidata 1.34 GB | 2 | rapidgzip-rust | 1.029 \[0.914, 1.158\] | 2.12 | 96 | 1.468 \[1.002, 2.151\] | withheld |
+| Wikidata 1.34 GB | 2 | riptide | 0.640 \[0.575, 0.712\] | 2.76 | 2,820 | 2.362 \[1.911, 2.919\] | withheld |
+| Wikidata 1.34 GB | 2 | gzfast marker-path | 0.241 \[0.226, 0.257\] | 1.67 | 150 | 6.270 \[5.071, 7.754\] | withheld |
+| Wikidata 1.34 GB | 4 | upigz | 2.602 \[2.137, 3.168\] | 3.58 | 247 |  |  |
+| Wikidata 1.34 GB | 4 | rapidgzip-rust | 1.700 \[1.629, 1.775\] | 3.82 | 177 | 1.530 \[0.938, 2.497\] | withheld |
+| Wikidata 1.34 GB | 4 | rapidgzip | 1.554 \[1.343, 1.797\] | 3.81 | 367 | 1.675 \[1.289, 2.175\] | withheld |
+| Wikidata 1.34 GB | 4 | gzippy | 1.379 \[1.281, 1.484\] | 1.00 | 24 | 1.887 \[1.088, 3.274\] | withheld |
+| Wikidata 1.34 GB | 4 | riptide | 0.858 \[0.766, 0.960\] | 3.77 | 2,858 | 3.034 \[2.143, 4.296\] | withheld |
+| Wikidata 1.34 GB | 4 | gzfast marker-path | 0.374 \[0.335, 0.419\] | 2.75 | 259 | 6.952 \[5.175, 9.339\] | withheld |
+| Silesia 212 MB | 1 | gzippy | 0.854 \[0.816, 0.893\] | 1.00 | 23 | 0.567 \[0.504, 0.639\] | withheld |
+| Silesia 212 MB | 1 | ISA-L | 0.758 \[0.693, 0.830\] | 1.00 | 4 | 0.639 \[0.561, 0.727\] | withheld |
+| Silesia 212 MB | 1 | rapidgzip | 0.721 \[0.696, 0.747\] | 1.00 | 55 | 0.672 \[0.622, 0.725\] | withheld |
+| Silesia 212 MB | 1 | libdeflate | 0.698 \[0.608, 0.802\] | 1.00 | 268 | 0.694 \[0.531, 0.906\] | withheld |
+| Silesia 212 MB | 1 | rapidgzip-rust | 0.641 \[0.624, 0.659\] | 1.00 | 9 | 0.756 \[0.719, 0.794\] | withheld |
+| Silesia 212 MB | 1 | rust-djinn | 0.487 \[0.472, 0.503\] | 1.00 | 270 | 0.994 \[0.938, 1.053\] | withheld |
+| Silesia 212 MB | 1 | upigz | 0.484 \[0.468, 0.501\] | 1.00 | 82 |  |  |
+| Silesia 212 MB | 1 | riptide | 0.431 \[0.404, 0.460\] | 1.92 | 395 | 1.125 \[1.002, 1.262\] | withheld |
+| Silesia 212 MB | 1 | gzfast marker-path | 0.338 \[0.323, 0.354\] | 1.00 | 12 | 1.434 \[1.368, 1.504\] | withheld |
+| Silesia 212 MB | 1 | gzfast | 0.336 \[0.325, 0.347\] | 1.00 | 12 | 1.441 \[1.398, 1.486\] | withheld |
+| Silesia 212 MB | 1 | GNU gzip | 0.330 \[0.305, 0.356\] | 1.00 | 2 | 1.469 \[1.279, 1.688\] | withheld |
+| Silesia 212 MB | 1 | pigz | 0.305 \[0.284, 0.327\] | 1.00 | 2 | 1.589 \[1.443, 1.751\] | withheld |
+| Silesia 212 MB | 1 | pigz helpers | 0.262 \[0.253, 0.270\] | 1.17 | 2 | 1.852 \[1.719, 1.996\] | withheld |
+| Silesia 212 MB | 1 | lean-zip | 0.080 \[0.075, 0.086\] | 1.00 | 1,943 | 6.019 \[5.451, 6.646\] | withheld |
+| Silesia 212 MB | 2 | rapidgzip | 1.027 \[0.957, 1.101\] | 1.95 | 89 | 0.755 \[0.592, 0.963\] | withheld |
+| Silesia 212 MB | 2 | gzippy | 0.832 \[0.783, 0.883\] | 1.00 | 23 | 0.932 \[0.743, 1.168\] | withheld |
+| Silesia 212 MB | 2 | upigz | 0.775 \[0.690, 0.869\] | 1.89 | 100 |  |  |
+| Silesia 212 MB | 2 | rapidgzip-rust | 0.734 \[0.689, 0.782\] | 2.00 | 89 | 1.055 \[0.868, 1.283\] | withheld |
+| Silesia 212 MB | 2 | riptide | 0.583 \[0.564, 0.602\] | 2.68 | 398 | 1.329 \[1.038, 1.703\] | withheld |
+| Silesia 212 MB | 2 | gzfast marker-path | 0.141 \[0.134, 0.148\] | 1.64 | 179 | 5.500 \[4.535, 6.670\] | withheld |
+| Silesia 212 MB | 4 | rapidgzip | 1.480 \[1.405, 1.560\] | 3.61 | 145 | 0.858 \[0.767, 0.961\] | withheld |
+| Silesia 212 MB | 4 | gzippy | 1.288 \[1.174, 1.413\] | 3.68 | 154 | 0.986 \[0.900, 1.081\] | withheld |
+| Silesia 212 MB | 4 | upigz | 1.270 \[1.151, 1.402\] | 3.35 | 124 |  |  |
+| Silesia 212 MB | 4 | rapidgzip-rust | 1.133 \[1.066, 1.203\] | 3.37 | 129 | 1.122 \[0.981, 1.282\] | withheld |
+| Silesia 212 MB | 4 | riptide | 0.736 \[0.711, 0.761\] | 3.53 | 422 | 1.727 \[1.462, 2.040\] | withheld |
+| Silesia 212 MB | 4 | gzfast marker-path | 0.191 \[0.180, 0.202\] | 2.41 | 239 | 6.649 \[5.718, 7.732\] | withheld |
+
+upigz against its own duplicate: Wikidata 268 MB 0.962 \[0.890, 1.040\]; Wikidata 1.34 GB 0.990 \[0.849, 1.153\]; Silesia 212 MB 1.036 \[0.968, 1.108\].
+
+#### Fresh whole output
+
+| File | Workers | Decoder | GB/s \[95%\] | CPUs | Peak MiB | upigz over it | Verdict on upigz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Wikidata 268 MB | 1 | libdeflate | 1.160 \[1.101, 1.222\] | 1.00 | 296 | 0.694 \[0.636, 0.757\] | behind |
+| Wikidata 268 MB | 1 | gzippy | 0.956 \[0.875, 1.044\] | 1.00 | 302 | 0.842 \[0.711, 0.996\] | behind |
+| Wikidata 268 MB | 1 | ISA-L | 0.913 \[0.851, 0.979\] | 1.00 | 296 | 0.881 \[0.760, 1.022\] | unresolved |
+| Wikidata 268 MB | 1 | rapidgzip-rust | 0.806 \[0.756, 0.860\] | 1.00 | 302 | 0.998 \[0.885, 1.126\] | unresolved |
+| Wikidata 268 MB | 1 | upigz | 0.805 \[0.783, 0.827\] | 1.21 | 321 |  |  |
+| Wikidata 268 MB | 1 | zlib-rs | 0.795 \[0.751, 0.842\] | 1.00 | 296 | 1.012 \[0.899, 1.140\] | unresolved |
+| Wikidata 268 MB | 1 | rapidgzip | 0.786 \[0.746, 0.828\] | 1.00 | 364 | 1.024 \[0.933, 1.123\] | unresolved |
+| Wikidata 268 MB | 1 | zlib-ng | 0.784 \[0.748, 0.821\] | 0.99 | 296 | 1.027 \[0.948, 1.112\] | unresolved |
+| Wikidata 268 MB | 1 | rust-djinn | 0.605 \[0.573, 0.639\] | 1.00 | 297 | 1.330 \[1.202, 1.471\] | ahead |
+| Wikidata 268 MB | 1 | zune-inflate | 0.518 \[0.491, 0.547\] | 1.00 | 296 | 1.553 \[1.406, 1.714\] | ahead |
+| Wikidata 268 MB | 2 | upigz | 1.309 \[1.233, 1.390\] | 2.31 | 335 |  |  |
+| Wikidata 268 MB | 2 | rapidgzip | 1.087 \[1.034, 1.143\] | 1.96 | 425 | 1.204 \[1.124, 1.290\] | ahead |
+| Wikidata 268 MB | 2 | gzippy | 0.918 \[0.837, 1.007\] | 0.99 | 302 | 1.426 \[1.225, 1.660\] | ahead |
+| Wikidata 268 MB | 2 | rapidgzip-rust | 0.896 \[0.853, 0.941\] | 2.31 | 382 | 1.461 \[1.266, 1.686\] | ahead |
+| Wikidata 268 MB | 4 | upigz | 1.878 \[1.719, 2.051\] | 3.59 | 353 |  |  |
+| Wikidata 268 MB | 4 | rapidgzip-rust | 1.152 \[1.110, 1.195\] | 3.37 | 448 | 1.630 \[1.454, 1.828\] | ahead |
+| Wikidata 268 MB | 4 | rapidgzip | 1.132 \[1.046, 1.226\] | 3.28 | 571 | 1.658 \[1.447, 1.901\] | ahead |
+| Wikidata 268 MB | 4 | gzippy | 0.960 \[0.914, 1.007\] | 0.99 | 302 | 1.957 \[1.646, 2.326\] | ahead |
+| Wikidata 1.34 GB | 1 | libdeflate | 1.108 \[0.901, 1.364\] | 1.00 | 1,467 | 0.742 \[0.498, 1.105\] | withheld |
+| Wikidata 1.34 GB | 1 | gzippy | 1.041 \[0.976, 1.111\] | 1.00 | 1,474 | 0.789 \[0.631, 0.987\] | withheld |
+| Wikidata 1.34 GB | 1 | ISA-L | 0.997 \[0.857, 1.161\] | 1.00 | 1,468 | 0.824 \[0.715, 0.950\] | withheld |
+| Wikidata 1.34 GB | 1 | zlib-rs | 0.863 \[0.837, 0.889\] | 1.00 | 1,468 | 0.953 \[0.710, 1.279\] | withheld |
+| Wikidata 1.34 GB | 1 | rapidgzip-rust | 0.848 \[0.807, 0.891\] | 1.00 | 1,474 | 0.969 \[0.682, 1.378\] | withheld |
+| Wikidata 1.34 GB | 1 | upigz | 0.822 \[0.716, 0.944\] | 1.20 | 1,479 |  |  |
+| Wikidata 1.34 GB | 1 | zlib-ng | 0.806 \[0.740, 0.878\] | 1.00 | 1,467 | 1.020 \[0.664, 1.567\] | withheld |
+| Wikidata 1.34 GB | 1 | rapidgzip | 0.774 \[0.585, 1.024\] | 1.00 | 1,544 | 1.062 \[0.729, 1.547\] | withheld |
+| Wikidata 1.34 GB | 1 | zune-inflate | 0.553 \[0.539, 0.567\] | 1.00 | 1,468 | 1.487 \[1.089, 2.030\] | withheld |
+| Wikidata 1.34 GB | 2 | upigz | 1.530 \[1.275, 1.838\] | 2.37 | 1,498 |  |  |
+| Wikidata 1.34 GB | 2 | rapidgzip | 1.238 \[1.101, 1.391\] | 1.99 | 1,637 | 1.237 \[0.942, 1.623\] | withheld |
+| Wikidata 1.34 GB | 2 | gzippy | 1.062 \[1.028, 1.098\] | 1.00 | 1,474 | 1.441 \[0.957, 2.168\] | withheld |
+| Wikidata 1.34 GB | 2 | rapidgzip-rust | 1.041 \[0.870, 1.247\] | 2.38 | 1,552 | 1.470 \[1.085, 1.991\] | withheld |
+| Wikidata 1.34 GB | 4 | upigz | 2.334 \[2.070, 2.632\] | 3.74 | 1,528 |  |  |
+| Wikidata 1.34 GB | 4 | rapidgzip-rust | 1.386 \[1.283, 1.497\] | 3.57 | 1,625 | 1.685 \[1.458, 1.947\] | withheld |
+| Wikidata 1.34 GB | 4 | rapidgzip | 1.375 \[1.218, 1.552\] | 3.41 | 1,799 | 1.698 \[1.550, 1.859\] | withheld |
+| Wikidata 1.34 GB | 4 | gzippy | 1.026 \[0.895, 1.176\] | 1.00 | 1,474 | 2.275 \[1.847, 2.803\] | withheld |
+| Silesia 212 MB | 1 | libdeflate | 0.806 \[0.762, 0.852\] | 1.00 | 269 | 0.617 \[0.557, 0.684\] | withheld |
+| Silesia 212 MB | 1 | ISA-L | 0.699 \[0.660, 0.740\] | 1.00 | 269 | 0.711 \[0.654, 0.773\] | withheld |
+| Silesia 212 MB | 1 | gzippy | 0.667 \[0.624, 0.714\] | 1.00 | 281 | 0.744 \[0.664, 0.834\] | withheld |
+| Silesia 212 MB | 1 | rapidgzip | 0.589 \[0.551, 0.630\] | 1.00 | 317 | 0.843 \[0.783, 0.907\] | withheld |
+| Silesia 212 MB | 1 | zlib-rs | 0.562 \[0.544, 0.581\] | 1.00 | 269 | 0.884 \[0.832, 0.939\] | withheld |
+| Silesia 212 MB | 1 | rapidgzip-rust | 0.557 \[0.544, 0.570\] | 1.00 | 275 | 0.893 \[0.838, 0.951\] | withheld |
+| Silesia 212 MB | 1 | zlib-ng | 0.518 \[0.491, 0.547\] | 1.00 | 269 | 0.959 \[0.923, 0.997\] | withheld |
+| Silesia 212 MB | 1 | rust-djinn | 0.517 \[0.503, 0.532\] | 1.00 | 270 | 0.960 \[0.887, 1.040\] | withheld |
+| Silesia 212 MB | 1 | upigz | 0.497 \[0.477, 0.517\] | 1.13 | 284 |  |  |
+| Silesia 212 MB | 1 | zune-inflate | 0.404 \[0.383, 0.426\] | 1.00 | 269 | 1.230 \[1.165, 1.300\] | withheld |
+| Silesia 212 MB | 2 | upigz | 0.895 \[0.819, 0.978\] | 2.19 | 302 |  |  |
+| Silesia 212 MB | 2 | rapidgzip | 0.888 \[0.829, 0.952\] | 1.95 | 355 | 1.008 \[0.914, 1.112\] | withheld |
+| Silesia 212 MB | 2 | rapidgzip-rust | 0.707 \[0.667, 0.749\] | 2.11 | 323 | 1.267 \[1.142, 1.405\] | withheld |
+| Silesia 212 MB | 2 | gzippy | 0.667 \[0.632, 0.705\] | 1.00 | 281 | 1.342 \[1.136, 1.584\] | withheld |
+| Silesia 212 MB | 4 | upigz | 1.378 \[1.267, 1.499\] | 3.72 | 330 |  |  |
+| Silesia 212 MB | 4 | rapidgzip | 1.230 \[1.143, 1.325\] | 3.30 | 407 | 1.120 \[0.998, 1.257\] | withheld |
+| Silesia 212 MB | 4 | gzippy | 1.020 \[0.935, 1.114\] | 3.42 | 417 | 1.351 \[1.237, 1.474\] | withheld |
+| Silesia 212 MB | 4 | rapidgzip-rust | 0.978 \[0.912, 1.048\] | 3.19 | 370 | 1.409 \[1.278, 1.555\] | withheld |
+
+upigz against its own duplicate: Wikidata 268 MB 0.998 \[0.951, 1.047\]; Wikidata 1.34 GB 0.993 \[0.873, 1.130\]; Silesia 212 MB 0.957 \[0.908, 1.009\].
+
+#### Bounded streaming
+
+| File | Workers | Decoder | GB/s \[95%\] | CPUs | Peak MiB | upigz over it | Verdict on upigz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Wikidata 268 MB | 1 | gzippy | 1.289 \[1.213, 1.370\] | 1.00 | 46 | 0.626 \[0.572, 0.684\] | withheld |
+| Wikidata 268 MB | 1 | ISA-L | 1.281 \[1.198, 1.370\] | 1.00 | 40 | 0.630 \[0.570, 0.696\] | withheld |
+| Wikidata 268 MB | 1 | rapidgzip-rust | 1.004 \[0.961, 1.049\] | 1.00 | 46 | 0.804 \[0.739, 0.875\] | withheld |
+| Wikidata 268 MB | 1 | rapidgzip | 0.989 \[0.929, 1.053\] | 1.00 | 108 | 0.816 \[0.713, 0.933\] | withheld |
+| Wikidata 268 MB | 1 | zlib-rs | 0.981 \[0.915, 1.052\] | 1.00 | 41 | 0.822 \[0.756, 0.895\] | withheld |
+| Wikidata 268 MB | 1 | zlib-ng | 0.951 \[0.894, 1.012\] | 1.00 | 40 | 0.848 \[0.770, 0.934\] | withheld |
+| Wikidata 268 MB | 1 | upigz | 0.807 \[0.759, 0.857\] | 1.00 | 51 |  |  |
+| Wikidata 268 MB | 2 | upigz | 1.375 \[1.288, 1.467\] | 1.98 | 62 |  |  |
+| Wikidata 268 MB | 2 | gzippy | 1.328 \[1.280, 1.377\] | 1.00 | 46 | 1.036 \[0.929, 1.154\] | withheld |
+| Wikidata 268 MB | 2 | rapidgzip | 1.226 \[1.142, 1.316\] | 1.95 | 189 | 1.122 \[0.997, 1.261\] | withheld |
+| Wikidata 268 MB | 2 | rapidgzip-rust | 0.907 \[0.860, 0.956\] | 2.08 | 129 | 1.516 \[1.343, 1.711\] | withheld |
+| Wikidata 268 MB | 4 | upigz | 2.392 \[2.294, 2.495\] | 3.81 | 97 |  |  |
+| Wikidata 268 MB | 4 | rapidgzip-rust | 1.421 \[1.367, 1.478\] | 3.55 | 202 | 1.683 \[1.580, 1.793\] | withheld |
+| Wikidata 268 MB | 4 | rapidgzip | 1.331 \[1.247, 1.421\] | 3.50 | 319 | 1.797 \[1.647, 1.961\] | withheld |
+| Wikidata 268 MB | 4 | gzippy | 1.327 \[1.257, 1.401\] | 1.00 | 46 | 1.803 \[1.597, 2.036\] | withheld |
+| Wikidata 1.34 GB | 1 | ISA-L | 1.356 \[1.230, 1.494\] | 1.00 | 188 | 0.645 \[0.520, 0.800\] | withheld |
+| Wikidata 1.34 GB | 1 | gzippy | 1.326 \[1.133, 1.551\] | 1.00 | 194 | 0.659 \[0.463, 0.939\] | withheld |
+| Wikidata 1.34 GB | 1 | zlib-rs | 1.085 \[0.999, 1.180\] | 1.00 | 188 | 0.805 \[0.668, 0.972\] | withheld |
+| Wikidata 1.34 GB | 1 | rapidgzip | 1.082 \[1.002, 1.169\] | 1.00 | 264 | 0.808 \[0.691, 0.945\] | withheld |
+| Wikidata 1.34 GB | 1 | zlib-ng | 1.047 \[0.964, 1.136\] | 1.00 | 188 | 0.835 \[0.707, 0.987\] | withheld |
+| Wikidata 1.34 GB | 1 | rapidgzip-rust | 1.036 \[0.895, 1.200\] | 1.00 | 194 | 0.844 \[0.597, 1.192\] | withheld |
+| Wikidata 1.34 GB | 1 | upigz | 0.874 \[0.861, 0.888\] | 1.00 | 199 |  |  |
+| Wikidata 1.34 GB | 2 | upigz | 1.472 \[1.196, 1.812\] | 2.00 | 218 |  |  |
+| Wikidata 1.34 GB | 2 | rapidgzip | 1.441 \[1.383, 1.502\] | 1.99 | 377 | 1.021 \[0.645, 1.616\] | withheld |
+| Wikidata 1.34 GB | 2 | gzippy | 1.386 \[1.291, 1.488\] | 1.00 | 194 | 1.062 \[0.632, 1.786\] | withheld |
+| Wikidata 1.34 GB | 2 | rapidgzip-rust | 1.071 \[0.933, 1.230\] | 2.11 | 280 | 1.374 \[0.893, 2.116\] | withheld |
+| Wikidata 1.34 GB | 4 | upigz | 2.957 \[2.485, 3.519\] | 3.94 | 239 |  |  |
+| Wikidata 1.34 GB | 4 | rapidgzip-rust | 1.749 \[1.623, 1.885\] | 3.82 | 363 | 1.690 \[1.197, 2.387\] | withheld |
+| Wikidata 1.34 GB | 4 | rapidgzip | 1.613 \[1.440, 1.806\] | 3.85 | 556 | 1.834 \[1.268, 2.652\] | withheld |
+| Wikidata 1.34 GB | 4 | gzippy | 1.370 \[1.227, 1.529\] | 1.00 | 194 | 2.158 \[1.761, 2.645\] | withheld |
+| Silesia 212 MB | 1 | ISA-L | 0.881 \[0.851, 0.912\] | 1.00 | 67 | 0.563 \[0.498, 0.637\] | withheld |
+| Silesia 212 MB | 1 | gzippy | 0.854 \[0.807, 0.904\] | 1.00 | 79 | 0.581 \[0.508, 0.665\] | withheld |
+| Silesia 212 MB | 1 | rapidgzip | 0.713 \[0.676, 0.753\] | 1.00 | 119 | 0.695 \[0.578, 0.837\] | withheld |
+| Silesia 212 MB | 1 | zlib-rs | 0.652 \[0.623, 0.683\] | 1.00 | 67 | 0.760 \[0.673, 0.859\] | withheld |
+| Silesia 212 MB | 1 | rapidgzip-rust | 0.640 \[0.614, 0.668\] | 1.00 | 73 | 0.775 \[0.695, 0.864\] | withheld |
+| Silesia 212 MB | 1 | zlib-ng | 0.604 \[0.581, 0.628\] | 1.00 | 67 | 0.821 \[0.719, 0.938\] | withheld |
+| Silesia 212 MB | 1 | upigz | 0.496 \[0.457, 0.538\] | 1.00 | 82 |  |  |
+| Silesia 212 MB | 2 | rapidgzip | 1.025 \[0.922, 1.139\] | 1.96 | 166 | 0.828 \[0.680, 1.008\] | withheld |
+| Silesia 212 MB | 2 | gzippy | 0.870 \[0.849, 0.893\] | 1.00 | 79 | 0.975 \[0.829, 1.146\] | withheld |
+| Silesia 212 MB | 2 | upigz | 0.848 \[0.773, 0.932\] | 1.97 | 108 |  |  |
+| Silesia 212 MB | 2 | rapidgzip-rust | 0.750 \[0.714, 0.788\] | 2.01 | 156 | 1.131 \[0.971, 1.318\] | withheld |
+| Silesia 212 MB | 4 | rapidgzip | 1.568 \[1.436, 1.713\] | 3.68 | 208 | 0.990 \[0.836, 1.171\] | withheld |
+| Silesia 212 MB | 4 | upigz | 1.552 \[1.380, 1.745\] | 3.77 | 126 |  |  |
+| Silesia 212 MB | 4 | gzippy | 1.333 \[1.220, 1.457\] | 3.77 | 250 | 1.164 \[1.039, 1.305\] | withheld |
+| Silesia 212 MB | 4 | rapidgzip-rust | 1.120 \[1.071, 1.172\] | 3.40 | 192 | 1.385 \[1.203, 1.595\] | withheld |
+
+upigz against its own duplicate: Wikidata 268 MB 1.021 \[0.931, 1.120\]; Wikidata 1.34 GB 0.958 \[0.854, 1.074\]; Silesia 212 MB 1.020 \[0.948, 1.099\].
+
+#### rapidgzip without --verify: not ranked
+
+Its default skips the CRC-32, and it returned success with wrong bytes on damaged files, so it isn't a compatible competitor. It was timed in the same rounds as the CLI rows.
+
+| File | Workers | Decoder | GB/s \[95%\] | CPUs | Peak MiB | upigz over it | Verdict on upigz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Wikidata 268 MB | 1 | rapidgzip | 0.980 \[0.916, 1.049\] | 1.00 | 71 | 0.794 \[0.741, 0.850\] | withheld |
+| Wikidata 268 MB | 2 | rapidgzip | 1.233 \[1.167, 1.302\] | 1.92 | 145 | 0.996 \[0.912, 1.089\] | withheld |
+| Wikidata 268 MB | 4 | rapidgzip | 1.340 \[1.273, 1.411\] | 3.47 | 298 | 1.590 \[1.453, 1.740\] | withheld |
+| Wikidata 1.34 GB | 1 | rapidgzip | 1.102 \[1.049, 1.159\] | 1.00 | 79 | 0.741 \[0.715, 0.768\] | withheld |
+| Wikidata 1.34 GB | 2 | rapidgzip | 1.460 \[1.364, 1.562\] | 1.98 | 185 | 1.035 \[0.890, 1.203\] | withheld |
+| Wikidata 1.34 GB | 4 | rapidgzip | 1.722 \[1.611, 1.841\] | 3.83 | 375 | 1.511 \[1.239, 1.842\] | withheld |
+| Silesia 212 MB | 1 | rapidgzip | 0.722 \[0.685, 0.761\] | 1.00 | 55 | 0.670 \[0.642, 0.701\] | withheld |
+| Silesia 212 MB | 2 | rapidgzip | 1.052 \[0.989, 1.119\] | 1.94 | 93 | 0.736 \[0.626, 0.867\] | withheld |
+| Silesia 212 MB | 4 | rapidgzip | 1.513 \[1.370, 1.671\] | 3.59 | 148 | 0.839 \[0.778, 0.905\] | withheld |
+
+# CI evidence
+
+GitHub's shared runners time each merged change's command against a few decoders, at up to 4 threads. This is a check on upigz's own changes. For a ranking, see the [Competitor comparison](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/alternatives/index.md>). Its ratios are time over upigz's: above `1×`, the other decoder is slower.
+
+Loading the chart…
+
+upigz's **safe default build** on master's latest recorded commit beside other gzip decoders, decoded in the same shuffled rounds ([CI history](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/experiments/#ci-history>) has the method). The workload is one gzip member: `wd-256.json.gz` (256 MiB decoded, `gzip -6 -n`, SHA-256 checked before timing). A ratio above `1×` means the alternative takes longer (or more peak memory) than upigz at that requested thread count.
+
+| decoder | what runs | threading and check |
+| --- | --- | --- |
+| upigz (reference) | `cargo build --release`: `upigz -p T file` from 0.1.0, `upigz zcat file T 1024` before | bounded output at every thread count from 0.1.0; before, a whole-output buffer at 1 thread (since `#21`) and `T` workers + 1 coordinator above; checks CRC-32 and ISIZE |
+| rapidgzip | 0.16.2, from PyPI: `rapidgzip -P T --verify -dc` | chunk-parallel; `--verify` checks CRC of decoded output, but exits `0` on truncated input ([truncation journal](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-truncation.md>)) |
+| igzip | ISA-L's command-line tool: `igzip -dc` | single-threaded; checks CRC-32 and exits non-zero on truncation |
+| libdeflate | `libdeflate-gunzip -c` (Ubuntu's `libdeflate-tools`) | single-threaded; checks CRC-32 |
+| pigz | `pigz -dc` | single-threaded inflate, with reading, writing and CRC check in helper threads |
+| gzip | GNU gzip: `gzip -dc` | single-threaded; checks CRC-32 and exits non-zero on truncation |
+
+- **Single-threaded decoders run at 1 thread only.** At 2 and 4 requested threads, only upigz and rapidgzip are measured.
+- **Peak RSS reflects output mode.** From 0.1.0, upigz holds at most `T + 2` chunks of output at every thread count, and the 40 MB compressed input. In records from before it, 1 thread (from PR `#21` onward) allocated a fresh whole-output buffer (\~553 MB RSS on `wd-256`), and 2 and 4 threads held `T + 2` chunks (\~189–261 MB RSS).
+- **These are one cloud runner's figures, not a ranking.** The 4-vCPU research-host races are on [Prototype races](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/prototype/index.md>); the ranking is the physical i9-10900K's, on [Competitor comparison](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/alternatives/index.md>).
+
+The latest record: [`60b9bd0`](<https://github.com/lmmx/upigz/commit/60b9bd0daeb3bf150b7c112d695e2f9827177b10>) (2026-12-31).
+
+**bench 1.0.0**, 10 rounds, on Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores) · [run](<https://github.com/lmmx/upigz/actions/runs/52988117313>). Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).
+
+Versions: rustc 1.99.1, rapidgzip 0.16.2, igzip 2.31.1, libdeflate 1.23, pigz 2.8, gzip 1.14.
+
+## wikidata
+
+wd-256.json.gz: 40,095,641 bytes compressed, 268,385,295 decoded. wikidata-20261116-all.json.gz: the first 256 MiB, whole lines, gzip -6 -n (bench/ci\_corpus.py)
+
+| threads | arm | MB/s | wall s | CPU s | peak RSS MB | wall vs upigz |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | upigz | 1026 | 0.262 | 0.261 | 40.7 | 1 (reference) |
+| 1 | rapidgzip | 818 | 0.328 | 0.328 | 81.3 | 1.259 \[1.253, 1.264\] |
+| 1 | igzip | 1032 | 0.260 | 0.260 | 24.6 | 0.994 \[0.991, 0.996\] |
+| 1 | libdeflate | 874 | 0.307 | 0.307 | 295.7 | 1.174 \[1.170, 1.178\] |
+| 1 | pigz | 509 | 0.527 | 0.707 | 24.6 | 2.029 \[1.998, 2.061\] |
+| 1 | gzip | 563 | 0.477 | 0.476 | 24.6 | 1.832 \[1.817, 1.848\] |
+| 2 | upigz | 1268 | 0.212 | 0.409 | 54.2 | 1 (reference) |
+| 2 | rapidgzip | 614 | 0.438 | 0.838 | 182.4 | 2.067 \[2.053, 2.081\] |
+| 4 | upigz | 1589 | 0.169 | 0.581 | 65.8 | 1 (reference) |
+| 4 | rapidgzip | 672 | 0.400 | 1.298 | 387.5 | 2.341 \[2.279, 2.405\] |
+
+# Journals
+
+# Workstation experiments and CI history
+
+This journal records research builds, individual commits and excluded workstation attempts. For published crate measurements, see [release scaling](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/history/index.md>).
+
+Loading the benchmark history…
+
+## Reading the physical results
+
+The page opens on **All results**: every verified i9-10900K measurement of one corpus under one timing boundary, on one GB/s scale. The left panel shows each decoder by thread count, the right panel the same results by experiment, oldest first.
+
+- **Select an experiment** to bring it forward while the others fade. **Pin decoders** in the legend to compare any of them. The axes don't change, so what you see before and after can be compared by eye.
+- **What shares a chart.** Only results with the same timing boundary, output pages and corpus file. **Streaming** times the call with reused scratch. **First decode** is a new process's first decode into fresh output. **Repeat decode** is fresh output in a process that has already decoded, which only \#24 measured. For fresh output the clock stops when the call returns, or after the output is released. These are never drawn together.
+- **What is joined.** A line is one decoder, at one chunk size, in one trial. Repeats are drawn over each other, never averaged. Nothing is joined across experiments, and no missing point is estimated. W5's one-thread control is drawn at one thread.
+- **What decides.** Only a paired comparison within one trial does. A difference between two experiments is a guide. **VALID** describes the run, and a measured loss can be valid.
+- **One experiment** shows a single run's arms with their paired time ratios and 95% intervals. Below 1 favours the candidate.
+- **The attempt ledger**, under both, lists every attempt with its digest. Refused and invalid attempts have no plotted measurements.
+
+## Physical i9 qualification status
+
+The i9-10900K workstation (10 physical cores / 20 threads, dual-channel DDR4) decides rankings and defaults under [the research charter](<https://github.com/lmmx/upigz/blob/master/docs/team/research-charter/README.md>). The early attempts are recorded on [`evidence`](<https://github.com/lmmx/upigz/tree/evidence>):
+
+| attempt | date | outcome | evidence commit | bundle SHA-256 | summary |
+| --- | --- | --- | --- | --- | --- |
+| `i9-race/20261122T160855Z` | 2026-11-22 | **`REFUSED`** | [`66172b7e`](<https://github.com/lmmx/upigz/tree/66172b7e6474f88fcaad254f0eb663a89d81fdcb/i9-race>) | `12902a786ad8428f960b7a53af7f4f7c2dfe2b14e15b8fe2ecc0b2f0af1a5162` | Safe build failed before timing: `csrc/isal_shim.c` required `isa-l/igzip_lib.h`. Zero timed rounds. ([registration](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-i9-race-registration.md>)) |
+| `i9-qual/20261227T002842Z` | 2026-12-27 | **`INVALID`** | [`3a53669a`](<https://github.com/lmmx/upigz/tree/3a53669aa42ea799c36e15e253e53deb7fa20e55/i9-qual>) | `679d950ef4713801564b0e90049f2f16ad1d2fe7ff77f938e1dba657bb0660dc` | `INVALID_AA_NOISE_GATE` on both tracks (6/16 streaming and 14/64 fresh A/A cells failed; 545/545 adversarial checks passed). First screen verdict stands. ([PR \#24](<https://github.com/lmmx/upigz/pull/24>)) |
+| `i9-qual-overnight/20261227T013206Z` | 2026-12-27 | **`VALID_PASS`** | [`832366c2`](<https://github.com/lmmx/upigz/tree/832366c2b57ebe953a8b0fdd9d0577ffa3fd7dba/i9-qual-overnight>) | `4ae1d2df8426e400504bf38d60be90d236cbcee154254f296ae8bca9baebf907` | Both tracks `VALID_PASS`; 80/80 A/A in `[0.987, 1.012]`; 545/545 exact; M3a variability persists in 8/48 cells; single build / shared process. ([result journal](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md>), [registration](<https://github.com/lmmx/upigz/blob/1813c282e3ef6024529561edcab508c4bd121704/docs/journal/2026-12-27-i9-qual-overnight-registration.md>)) |
+
+Key limitations of the overnight `VALID_PASS` run (`m3a_lin_composed` at `ce34024c` vs `m0_branchless_composed`, safe `#![forbid(unsafe_code)]`, 36 epochs, max 62 °C, 0 throttles, outside load 0.22 mean / 0.41 max):
+
+- **Variability persists in 8 of 48 cells** (8 early, 8 all, 4 late): fresh `wd-64` at 10 and 20 threads has a slow decode roughly 1 time in 5 (`p95` 24–27% above median; drops to 5.3% with one CPU per core and 5.8%/3.1% with quarter-size chunks). Streaming `wd-64` (4T/10T/20T) and `binary` (10T) are mostly warm-up.
+- **Single code layout, shared process:** all six arms ran from one binary build inside one process, so this run does not test code-layout sensitivity or fresh-process isolation.
+- **Clock blind spot on `source` at 4 threads:** the `powersave` governor left cores near 4.68–4.80 GHz in stretches of epochs 13–28 of the fresh track, slowing every arm alike up to 5.6×. Paired ratios hold (`0.875` streaming, `0.929`–`0.946` fresh), while absolute `source` 4T GB/s (`0.22`–`0.35`) is understated.
+- **Allocation &amp; reference caveats:** `madv_hugepage` exceeds the registered 1.5× rule in `source 4T` and `wd-256 20T`. M1 (not part of the rule) is faster than M3a on streaming `wd-64` at 10T/20T and fresh `madv_hugepage` `wd-256` at 10T/20T, and ties on streaming `wd-256` at 20T (`6.28` vs `6.29` GB/s).
+
+### Two-layout qualifications
+
+Each sample ran in a fresh process. The charts use the scorer's pooled measurements from the ordinary and 32-byte-aligned layouts. The build verifies each archive against its SHA-256 sidecar, the journal digest and the registered commit, then checks every file in the run manifest. The Git build also checks the evidence commit.
+
+- [**\#30 · M3a**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-physical-result.md>) passed all five timing tests in two layouts. It accepts some invalid codes and is slow on many small members. Both issues limit adoption.
+- [**\#33 · W6**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-w6-result.md>) returned a valid run. Streaming, single and guard lost. The stored-block decision was invalid because an A/A interval exceeded the noise limit. Nothing qualified for adoption.
+- [**\#34 · Repaired M3a**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-m3a-repaired-result.md>) passed both streaming chunk decisions and the same-size streaming guard. On `wd-256` at 10 threads, 256 KiB chunks reached **8.61 GB/s** against M3a's **6.62 GB/s** with 1 MiB chunks. The scorer flagged this cell as variable. The paired time ratio was 0.769 (95% interval 0.767–0.772). The **fresh-output guard was a LOSS**. With equal chunks, fresh calls on `heldout-docs` took 9.9% longer at 10 threads and 8.1% longer at 20, exceeding the 5% limit. The [release decision](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/history/#research-behind-010>) later adopted the streaming route. This run measured a research build.
+
+### 0.1.1's candidates
+
+Two candidates for 0.1.1 were each measured once against the published 0.1.0, on `wd-256` and Silesia. Both runs were valid, and both **failed** the registered rule. Those verdicts stand.
+
+- [**\#56 · V1**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.1/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/fd0cd0f2632a16aeed6a28d04948a88bcfcd5324/i9-qual-0-1-1/20261230T162918Z.tar.gz>)) was **VALID: FAIL (primary\_no\_loss)**. One thread was 1.13 to 1.63 times as fast. One cell of 24 failed: fresh output on `wd-256` at 20 threads took 0.61% longer (time ratio 1.0061, 95% interval 1.0007–1.0115). Louis accepted that one loss, and V1 is [released as 0.1.1](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-v0.1.1-release.md>).
+- [**\#56 · V2**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.1-v2/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/b94c1fb8226a76136ddd75323bf2101c38664d50/i9-qual-0-1-1-v2/20261230T170849Z.tar.gz>)) added targeted thread wakeups and was **VALID: FAIL (primary\_no\_loss, secondary\_bounded)**. At 10 threads, fresh output took 7.5% longer on `wd-256` and 8.5% longer on Silesia. It is rejected.
+
+### 0.1.2's candidate
+
+- [**\#66 · Joined writes**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.2/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/c587e97dec7fb4949d712da236363337513edc4d/i9-qual-0-1-2/20261230T195801Z.tar.gz>)) was **VALID: FAIL (sync\_1t\_gain)** against the published 0.1.1. On a file flushed after every line, one thread was 1.40 times as fast streaming and 1.55 times into a pipe, where the rule asked for 2. Every other condition passed, and `wd-256` and Silesia moved by 1% at most. The verdict stands. Louis accepted the smaller gain, and it is [released as 0.1.2](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-v0.1.2-release.md>).
+
+### 0.1.3's candidate
+
+- [**\#72 · Direct fresh output**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.3/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/3b45099f05dd8a1f5d8caf58853aa9e0b170d9df/i9-qual-0-1-3/20261230T235809Z.tar.gz>)) was **VALID: FAIL (primary\_no\_loss, secondary\_bounded)** against the published 0.1.2. Whole output on `wd-256` was 2.35 times as fast on 10 threads and 3.08 times on 20. On 2 threads it took 15% longer, and on Silesia 8% longer, because 0.1.2 ran one thread more than it was asked for. The verdict stands. The trade was judged worth making, and it is [released as 0.1.3](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.3-release.md>).
+
+### 0.1.4's candidates
+
+- [**\#81 · Streaming live storage (Attempt 1)**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/2b0ed8e5d95cf7d9b45e5bd1a0ca64be55ff0a7a/i9-qual-0-1-4/20261231T110949Z.tar.gz>)) was **VALID: FAIL (primary\_no\_loss, secondary\_bounded)** against the published 0.1.3. Peak streaming RSS fell 18.5–33.1% on `wd-256` (69.5 to 56.3 MiB on 10 threads, 99.7 to 66.7 MiB on 20) and 16.5–21.0% on Silesia, matching the frozen forecast to 4.17% median error; 20-thread streaming on `wd-256` jumped +20.3% (7.69 to 9.25 GB/s) and 4 threads gained +8.1%. At 10 threads, serial spawn locking and 11th-thread replay contention cost 7.5% on `wd-256` streaming, 8.9% on Silesia streaming and 4.5% on `wd-256` fresh. The verdict stands and Attempt 1 is not adopted.
+- [**\#81 · Streaming live storage v2 (10T scheduling fix)**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4-v2/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/f71ba55526835e1e98a9fe28ee115ce2287d95d4/i9-qual-0-1-4-v2/20261231T125124Z.tar.gz>)) was **VALID: PASS** against the published 0.1.3 across all four unchanged gates. Removing the spawn-loop mutex lock, switching to work-stealing `HeadReplay`, and sizing decoupled pools (`out_cap` 2/5/6, `tok_cap` 5/14/24) removed the 10-thread loss: streaming there is level with 0.1.3 (8.30 and 8.37 GB/s on `wd-256`, 3.92 and 3.96 on Silesia). `wd-256` is faster at 4 threads (+1.1%) and at 20 (7.70 to 9.38 GB/s, +21.9%), while cutting streaming peak RSS by 14.9–31.7% on `wd-256` (69.5 to 59.4 MiB at 10T, 99.5 to 68.0 MiB at 20T; 0.38% median forecast error) and preserving 0.1.3's fresh-output performance. It is [released as 0.1.4](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.4-release.md>).
+
+### Later invalid attempts
+
+The following attempts produced no figures to plot. Some stopped early. Others finished but missed a registered quality check.
+
+- [**\#37 · Pay-once fresh output**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-28-i9-pay-once-result.md>) was **INVALID (MACHINERY)**. The workstation hung after 61 of 167 batches. The cause is unknown and the partial timings give no verdict.
+- [**\#32 · W5's surviving routes**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-i9-w5-result.md>) was **INVALID (MACHINERY)**. The run was cut off after 146 of 176 batches, before it could record an outcome. The cause is unknown, and the archive doesn't show whether the workstation hung. There is no verdict on `direct`, `split` or `bypass`.
+- [**\#39 · Decoder-free calibration**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-i9-independent-result.md>) was **INVALID (quality)**. Nine stability and observer checks failed. The protocol withholds the contrasts and releases no calibration.
+- [**\#41 · Competitor study**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-i9-decoder-study-result.md>) was **INVALID** before its first decode, through a fault in the recipe. The workstation's default Python lacks `os.memfd_create`, which the study needs to capture output. Nothing was timed and no stability check was reached, so there is no i9 comparison with rapidgzip or any other decoder.
+- [**\#44 · Repaired M3a's fresh output with R6**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-29-m3a-fresh-result.md>) was **INVALID (A/A)**. All 83 batches ran and every output was exact, but the decoder didn't agree closely enough with an identical copy of itself. Five of 48 intervals went outside 0.95 to 1.05, on `binary` and `heldout-docs` at 10 threads. R6 isn't qualified for fresh output, and \#34's verdicts stand.
+- [**\#51 · Published upigz 0.1.0**](<https://github.com/lmmx/upigz/blob/53dbce15c37177a24c1c3ec4a28898288412a24a/docs/journal/2026-12-30-i9-release-0.1.0-result.md>) was **INVALID (A/A)**. All 32 output checks passed. Across 32 measured rounds, the 95% interval comparing two identical 10-worker streaming configurations reached 1.05558, above the 1.05 limit. The rule excludes every measurement in the run. The [workstation receipt](<https://github.com/lmmx/upigz/pull/2#issuecomment-8217324575>) preserves the attempt. The 0.1.0 curves in [History](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/history/index.md>) come entirely from [a separate, validated run](<https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md>).
+
+## CI history
+
+CI measures CLI end-to-end performance of the safe default build on GitHub Actions. Chaining assumes each paired relative change carries across runners. A missing decoder link starts a new segment.
+
+- **Chained CI changes**: each merged pull request's paired benchmark (its head against its base, both safe default builds, 10 shuffled rounds on one GitHub runner, [`bench/links.py`](<https://github.com/lmmx/upigz/blob/master/bench/links.py>)). The top panel multiplies those paired changes over time (relative `%`, or anchored to one runner model's newest master record in `Absolute` mode); the bottom panel shows each merge's own paired change and 95% interval. Merges that left the decoder unchanged are hollow A/A pairs and add nothing. Merges before PR benchmarking existed are backfilled against their first parent.
+- **Absolute by runner**: master's recorded MB/s, CPU seconds, wall seconds and peak RSS. GitHub's runners vary in CPU model, so each runner model is plotted on its own axis — never joined or mixed with another runner model, another [bench meaning major](<https://github.com/lmmx/upigz/blob/master/bench/CHANGELOG.md>), or another corpus SHA-256.
+
+### CI workload, builds, and timing boundaries
+
+- **Workload.** One gzip member: the first 256 MiB of the dated Wikidata JSON dump of 16 November 2026 (`wd-256.json.gz`), whole lines, compressed with `gzip -6 -n` (40 MB, decoded SHA-256 `5de4eebf4865…`). Every arm's output is checked against that SHA-256 before timing.
+- **Build.** CI benchmarks build `cargo build --release` — the **safe default build**, without `--features unchecked`.
+- **Requested vs active workers, and streaming vs fresh output.** At 2 and 4 requested threads, `upigz zcat` runs `par::stream` with `T` worker threads plus 1 coordinator/writer thread (`cap = T + 2` chunks in flight, compressed file read upfront, CRC-32 and ISIZE checked). At 1 requested thread, merges `#10`–`#20` ran `par::stream` (\~132 MB peak RSS on EPYC 9V74); PR `#21` (`2913d1e`) switched 1-thread `zcat` to a fresh whole-output buffer (`fast::Decoder::run::<u8>` into `vec![0; want_len + 128 KiB]`, \~553 MB peak RSS on EPYC 7763, `-15.4%` wall time and `+318%` peak RSS in that paired link).
+- **Notable safe-build change.** PR `#16` (`37713bd`) moved the `unchecked` kernel to parity with libdeflate on the research host, but regressed the **safe default CI build** on `wd-256` by about `+4.5%` wall at 1 thread and `+6.2%` wall at 4 threads in the backfilled paired links.
+- **0.1.0's decoder.** From 0.1.0 the benchmark runs `upigz -p T`, the repaired M3a decoder, which streams at every thread count. Commits before it ran the first prototype's `zcat`, so the pull request that brought it in is a change of decoder, not a tuning of one.
+
+Analytical W3/W5 cost-model forecasts and cloud VM dry runs prepared on `research/*` branches are planning and harness-verification artifacts, not benchmark results.
+
+## Raw records
+
+- CI results and paired links: [`bench-results`](<https://github.com/lmmx/upigz/tree/bench-results>) (`records.jsonl`, `links.jsonl`, `runs/<commit>.json`, `raw/<commit>.jsonl`).
+- Workstation bundles: [`evidence`](<https://github.com/lmmx/upigz/tree/evidence>).
+- Overnight result journal: [`docs/journal/2026-12-27-i9-qual-overnight-result.md`](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md>).
+- Cloud research-host baselines and journals: [Prototype races](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/prototype/index.md>).
+- Latest CI comparison against other decoders: [CI evidence](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/ci/index.md>).
+
+# Prototype races
+
+Every figure on this page comes from the **research host**, a shared 4-vCPU cloud VM (a Sapphire Rapids-class Xeon at 2.1 GHz, 4 real cores, no hardware PMU), copied unchanged from the journals and `runs/*.txt`. **They are indicative only.** They are never mixed with GitHub Actions CI runner history ([Experiments](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/experiments/index.md>)), the latest CI decoder snapshot ([CI evidence](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/ci/index.md>)), or physical i9-10900K qualification runs.
+
+Loading the research-host explorer…
+
+How the research-host figures are made:
+
+- **Paired rounds.** Every arm runs from one harness binary (or shuffled CLI invocation), once a round in shuffled order; round 0 is a warm-up and is dropped.
+- **Ratios** are the geometric mean of per-round time ratios, with a 95% t interval on the log scale (`scripts/ratio.py`, `docs/scripts/figures.py`). Below `1.000` is faster. An A/A duplicate arm lands within about ±4%, so the harness resolves differences of about 5%.
+- **Correctness first.** Every arm is checked byte-exact against the reference before timing.
+- **The build** targets `x86-64-v3` (AVX2 and BMI2, the i9's instruction set; no AVX-512). **Safe default** (`cargo build --release`) and **unchecked research** (`--features unchecked`) builds are labelled separately throughout.
+- **The decoder** is the first prototype (`upigz zcat`), now `harness/` in the repository. The published crate has a [separate benchmark](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/index.md>).
+
+The corpora are 64 MiB each of real Wikidata JSON (the head of `latest-all.json.gz`), source code and binaries — as single members at `gzip -6` and `-9`, as 1 MiB members (`m1M`), and as BGZF — plus the 1.34 GB single-member Wikidata file and 10.77 GB single-member zbMATH Open KG tarball for the parallel races.
+
+## Parallel, end to end (single member)
+
+Streaming `upigz zcat` to `/dev/null`: compressed file read upfront into memory, bounded in-flight chunks (`cap = T + 2`), `T` worker threads plus 1 coordinator/writer thread, CRC-32 and ISIZE checked against the trailer. By contrast, `rapidgzip 0.16.2 --verify` checks CRC on decoded output but exits `0` on truncated streams ([truncation journal](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-truncation.md>)).
+
+### Wikidata JSON (1.34 GB single member, `gzip -6`)
+
+From [the second entry](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/kernel-and-parallel/index.md>): 6 timed rounds (7 including warm-up). **Two separate races are shown below; do not compare absolute GB/s across them.**
+
+Thread sweep, **unchecked research build** (`runs/race-big4.txt`):
+
+| arm | build | GB/s | time vs rapidgzip -P4 \[95% CI\] |
+| --- | --- | ---: | ---: |
+| **upigz -P4, 1 MiB chunks** | unchecked | **1.21** | **0.677 \[0.616, 0.744\]** |
+| upigz -P4, 2 MiB chunks | unchecked | 1.12 | 0.711 \[0.638, 0.792\] |
+| upigz -P3, 2 MiB chunks | unchecked | 0.94 | 0.864 \[0.810, 0.921\] |
+| rapidgzip 0.16.2 -P4 (default / `--verify`) | — | 0.80 / 0.82 | 1.000 / 0.980 \[0.884, 1.085\] |
+| igzip (ISA-L 2.31), 1 thread | — | 0.81 | 1.003 \[0.918, 1.096\] |
+| upigz -P2, 2 MiB chunks | unchecked | 0.69 | 1.220 \[1.132, 1.314\] |
+
+Same-race **safe default vs unchecked** comparison (`runs/race-safe.txt`):
+
+| arm | build | GB/s | time vs rapidgzip -P4 \[95% CI\] |
+| --- | --- | ---: | ---: |
+| **upigz -P4, 1 MiB chunks** | **safe (default)** | **1.15** | **0.750 \[0.698, 0.807\]** |
+| upigz -P4, 1 MiB chunks | unchecked | 1.19 | 0.722 \[0.658, 0.793\] |
+| rapidgzip 0.16.2 -P4 | — | 0.86 | 1.000 |
+
+The unchecked thread sweep from `runs/race-big4.txt`, generated by `docs/scripts/figures.py` ([`results.json`](<https://lmmx.github.io/upigz/pr-preview/pr-92/assets/data/results.json>)). Six timed paired rounds; whiskers/intervals are geometric-mean ratios with 95% t intervals. The safe default build was raced separately in `runs/race-safe.txt` (0.750× rapidgzip -P4).
+
+rapidgzip scales poorly on this host (its P2 is slower than its sequential P1 path), so the physical i9's 10 cores decide the real ranking.
+
+How the parallel decoder got there (unchecked `upigz -P4` vs `rapidgzip -P4`):
+
+| time vs rapidgzip -P4 | version |
+| --- | --- |
+| 1.591 \[1.194, 2.119\] | 1\. all chunks alive at once |
+| 0.849 \[0.793, 0.909\] | 2\. **bounded** |
+| 1.130 \[1.029, 1.241\] | 3\. resolution as a queued task |
+| **0.677** \[0.616, 0.744\] | 4\. **window hand-off off the chain** |
+
+1. Every chunk's buffers were alive at once, and decode, then CRC, then write ran one after another. In memory, with warm buffers, it reached 1.69 GB/s.
+2. At most `threads + 2` chunks in flight, recycled buffers, streamed output.
+3. A regression: it exposed a serial chain.
+4. The next window is derived before a chunk is queued, with separate cursors for windows and writes.
+
+### zbMATH Open KG dump (10.77 GB single member, post-restart host)
+
+From [the zbMATH corpus journal](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-zbmath-corpus.md>) (`runs/zbmath-race.txt`, 6 timed rounds after warm-up, shuffled, CRC checked, ISIZE checked modulo 2³²). Note that `upigz zcat` reads the entire 1.62 GB compressed tarball upfront, driving its 1,882.3 MiB peak RSS.
+
+| arm | build | GB/s | vs rapidgzip -P4 \[95% CI\] | vs igzip-1t \[95% CI\] | CPU s | peak RSS MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **upigz -P4** | **safe (default)** | **1.49** | **0.766 \[0.743, 0.788\]** | 0.972 \[0.951, 0.993\] | 26.1 | 1882.3 |
+| upigz -P4 | unchecked | 1.65 | 0.695 \[0.678, 0.713\] | 0.883 \[0.859, 0.907\] | 23.4 | 1882.3 |
+| igzip 2.31, 1 thread | — | 1.45 | 0.788 \[0.753, 0.824\] | 1.000 | 7.4 | 13.4 |
+| rapidgzip 0.16.2 -P1 | — | 1.22 | 0.929 \[0.910, 0.949\] | 1.180 \[1.139, 1.222\] | 8.7 | 146.5 |
+| rapidgzip 0.16.2 -P4 | — | 1.12 | 1.000 | 1.269 \[1.214, 1.327\] | 33.7 | 596.2 |
+
+## Single thread, in memory (reused buffer, no CRC)
+
+Time vs libdeflate 1.26.1 in the same binary, decoding 64 MiB raw DEFLATE into a **reused preallocated buffer with no CRC** (distinct from streaming or fresh-output whole-file timing). The upigz rows are from [the kernel's parity entry](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-11-22-kernel-parity.md>) (`runs/k1-*.txt`, 10 timed rounds; 11 including warm-up), after `#16`. The ISA-L and zlib-rs rows are from the first race ([the second entry](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/kernel-and-parallel/index.md>), `runs/sota-*.txt`, 11 timed rounds; 12 including warm-up). Each is a ratio against libdeflate measured in its own binary.
+
+|  | build | Wikidata -6 | source -6 | binary -6 |
+| --- | --- | --- | --- | --- |
+| **upigz kernel** | unchecked | **1.000** \[0.986, 1.014\] | **0.997** \[0.961, 1.034\] | **1.030** \[0.984, 1.078\] |
+| upigz kernel | safe (default) | 1.102 \[1.086, 1.119\] | 1.162 \[1.112, 1.214\] | 1.179 \[1.096, 1.267\] |
+| ISA-L 2.31 (first race) | — | 1.172 | 1.138 | 1.149 |
+| zlib-rs 0.6.8 (first race) | — | 1.366 | 1.410 | 1.391 |
+
+The single-thread table as a chart, generated from `runs/k1-*.txt` and `runs/sota-*.txt` by `docs/scripts/figures.py`. The dashed line is libdeflate; whiskers are 95% intervals. The unchecked kernel is level with libdeflate, not ahead of it.
+
+What moved the kernel, step by step (unchecked-build time vs libdeflate, on Wikidata / source / binary):
+
+| step | ratios |
+| --- | --- |
+| v1: entry-driven consume, preload, 3 literals per refill, margins, word copies | 1.28 / 1.17 / 1.23 |
+| unconditional first copy chunk (two 16-byte chunks, then libdeflate's 5×8) | no change |
+| `bzhi`/`shrx` field extraction without masks, subtract the whole entry | no change |
+| **libdeflate's literal→match fallthrough** (no refill on the transition) | **1.21 / 1.13 / 1.15** |
+| **table build: libdeflate's doubling method for complete codes** | **1.07 / 1.09 / 1.09** |
+| generic (inlined) entry constructors, 4 precode symbols per refill | 1.06 / 1.08 / 1.14 (noisy run) |
+| **one `bzhi` for the extra bits** (`#16`; post-restart baseline: 1.079 / 1.098 / 1.113) | **1.000 / 0.997 / 1.030** |
+
+See the [physical i9 qualification record](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/experiments/#physical-i9-qualification-status>) for later experiments.
+
+## Earlier: the first kernel and multi-member baselines
+
+These are from [the first entry](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/interleaved-inflate/index.md>), before the kernel above: `ours-k1` is the first probe decoder. **Single-member (`-6`, `-9`) and multi-member (`m1M`, `BGZF`) workloads are kept separate in every table.**
+
+In memory (raw DEFLATE, time vs libdeflate; GB/s for libdeflate):
+
+| file | layout | libdeflate GB/s | zlib-rs | zlib-ng | ours-k1 | miniz\_oxide |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| wikidata -6 | single member | 1.131 | 1.35 | 1.43 | 1.81 | 1.86 |
+| wikidata -9 | single member | 1.174 | 1.40 | 1.47 | 1.86 | 1.89 |
+| wikidata m1M | multi-member (1 MiB) | 1.210 | 1.33 | 1.46 | 1.75 | 1.88 |
+| wikidata BGZF | multi-member (64 KiB) | 1.053 | 1.38 | 1.43 | 1.79 | 1.98 |
+| source -6 | single member | 0.686 | 1.36 | 1.52 | 1.74 | 2.02 |
+| source -9 | single member | 0.683 | 1.36 | 1.57 | 1.76 | 2.09 |
+| source m1M | multi-member (1 MiB) | 0.692 | 1.32 | 1.47 | 1.72 | 2.00 |
+| source BGZF | multi-member (64 KiB) | 0.632 | 1.34 | 1.45 | 1.64 | 1.89 |
+| binary -6 | single member | 0.574 | 1.37 | 1.49 | 1.67 | 2.02 |
+| binary -9 | single member | 0.574 | 1.39 | 1.48 | 1.72 | 1.93 |
+| binary m1M | multi-member (1 MiB) | 0.583 | 1.33 | 1.40 | 1.62 | 1.96 |
+| binary BGZF | multi-member (64 KiB) | 0.553 | 1.37 | 1.45 | 1.61 | 1.97 |
+
+Command-line tools, end to end (page-cache read, inflate, CRC, write to `/dev/null`), GB/s, 8 paired rounds (`scripts/cli_ab.py`):
+
+| file | layout | igzip (ISA-L 2.31) | libdeflate-gunzip | rapidgzip -P1 | rapidgzip -P4 | pigz | gzip |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| wikidata -6 | single member | **0.821** | 0.671 | 0.497 | 0.540 | 0.346 | 0.198 |
+| source -6 | single member | 0.539 | 0.469 | 0.387 | **0.590** | 0.209 | 0.137 |
+| binary -6 | single member | 0.469 | 0.416 | 0.353 | **0.488** | 0.186 | 0.128 |
+| wikidata BGZF | multi-member (64 KiB) | 0.856 | **1.060** | 0.513 | 0.883 | 0.324 | 0.198 |
+| wikidata m1M | multi-member (1 MiB) | 1.041 | **1.143** | 0.552 | 1.034 | 0.375 | 0.206 |
+
+**Independent libdeflate instances on separate 1 MiB members.** The research harness distributed whole members across cores in memory. Each libdeflate instance ran on one thread. These figures describe the harness on a multi-member file. They cannot measure scaling within the single gzip member used for release comparisons.
+
+|  | t1 | t2 | t3 | t4 |
+| --- | ---: | ---: | ---: | ---: |
+| wikidata m1M (GB/s) | 1.158 | 2.103 | **3.231** | 2.746 |
+| binary m1M (GB/s) | 0.593 | 1.123 | 1.502 | 1.633 |
+
+## Interleaving within a thread (closed)
+
+Decoding `K` independent multi-member streams round-robin in one thread, as time vs `ours-k1` (below `1.000` is faster). It doesn't pay on real data. From [the first entry](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/interleaved-inflate/index.md>).
+
+| file | k2 | k4 | A/A |
+| --- | --- | --- | --- |
+| wikidata m1M (first run, rolled loop) | 1.245 \[1.188, 1.305\] | 1.177 \[1.128, 1.228\] | 1.018 \[0.949, 1.092\] |
+| wikidata m1M (unrolled) | 1.038 \[0.996, 1.081\] | 1.108 \[1.043, 1.178\] | 1.027 \[0.980, 1.077\] |
+| wikidata BGZF | 1.023 \[0.924, 1.133\] | 1.084 \[1.021, 1.151\] | 0.966 \[0.900, 1.036\] |
+| source m1M | 0.982 \[0.914, 1.054\] | 1.100 \[1.006, 1.204\] | 0.967 \[0.933, 1.002\] |
+| source BGZF | 0.998 \[0.955, 1.042\] | 1.102 \[1.046, 1.162\] | 1.018 \[0.956, 1.083\] |
+| binary m1M | 1.035 \[0.980, 1.093\] | 1.042 \[0.989, 1.098\] | 0.973 \[0.900, 1.052\] |
+| binary BGZF | 1.073 \[1.010, 1.140\] | 1.129 \[1.066, 1.194\] | 1.023 \[0.963, 1.088\] |
+
+On symbol-dense controls the mechanism exists:
+
+| Wikidata m1M re-encoded | k2 | k3 | k4 | k8 | libdeflate |
+| --- | --- | --- | --- | --- | --- |
+| `Z_HUFFMAN_ONLY` | 0.781 \[0.734, 0.831\] | 0.798 | **0.775** \[0.716, 0.839\] | 0.886 | 0.599 |
+| `Z_RLE` (also \~all literals) | **0.737** \[0.691, 0.785\] | 0.778 | 0.784 | — | 0.624 |
+
+Real gzip data is match-dominated, which is why:
+
+|  | symbols/byte | literal share of symbols | bytes from matches | mean match len | dist \<8 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Wikidata | **0.121** | 0.695 | 91.6% | 24.7 | 1.4% |
+| source | 0.237 | 0.623 | 85.3% | 9.6 | 3.2% |
+| binary | 0.249 | 0.642 | 84.0% | 9.4 | 3.0% |
+
+# Journals
+
+## Benchmark archive
+
+- [Workstation experiments and CI history](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/experiments/index.md>) brings together the physical i9 results, the attempt ledger and the paired changes on GitHub runners.
+- [Prototype races](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/prototype/index.md>) preserves the original four-core cloud measurements and interactive charts, including safe and unchecked builds.
+- [CI evidence](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/ci/index.md>) compares commands on one GitHub runner.
+
+For the published crate, see [release scaling](<https://lmmx.github.io/upigz/pr-preview/pr-92/benchmarks/history/index.md>).
+
+## Early research journals
+
+These entries record experiments on a shared 4-vCPU cloud VM. Their raw rounds are in [`runs/`](<https://github.com/lmmx/upigz/tree/master/runs>).
+
+- [Does mibz2's interleaving idea work for gzip?](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/interleaved-inflate/index.md>): no, not within a thread; the parallelism that pays is across cores.
+- [The single-thread kernel and the first parallel win](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/kernel-and-parallel/index.md>): the kernel within 4–12% of libdeflate, and a streaming parallel decoder ahead of rapidgzip on 4 cores.
+- [Speculative decode: the theorem, checked before any proof](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/speculative-theorem/index.md>): the statement, a counterexample hunt that found none, and a plan for a Lean proof.
+
+# Does mibz2's interleaving idea work for gzip? (2026-11-22)
+
+**Verdict: no, not within a thread.** On real data, decoding K independent DEFLATE members round-robin in one thread is never faster than decoding them one after another. It is often slower: K=2 takes 0.98–1.09× and K=4 1.04–1.16× the sequential time, across three corpora and two member layouts. The mechanism exists: on symbol-dense streams (one literal per byte), interleaving makes decoding about 1.28× faster. But real gzip data is match-dominated (0.12–0.25 symbols per output byte), so the serial bit-position chain that interleaving hides is only about a third of the decode time.
+
+The parallelism that pays is across cores. On independent members, libdeflate gets 2.1 GB/s from 2 threads and 3.2 GB/s from 3, against 1.16 GB/s on one. Per the brief's rule ("only if step 2 wins"), the speculative single-member step was not started.
+
+Host: a shared 4-vCPU cloud VM (Intel Xeon @ 2.1 GHz, model not exposed). It has no hardware PMU: `perf_event_open` returns ENOENT for every hardware event, so the mechanism below is inferred from controlled variants and generated code, not from counters. Timings are indicative. The ratios are paired, but the absolute GB/s will move on the i9.
+
+## Question and the rule fixed before the data
+
+Louis asked whether mibz2's first idea, interleaved chains for memory-level parallelism, works for gzip. In mibz2, the interleaved inverse-BWT walks hide DRAM latency. In inflate, the serial chain is the bit position (each code's start depends on the previous code's length), and window copies mostly hit L1/L2. So interleaving could only hide *decode* latency, via instruction-level parallelism across streams.
+
+The rule, from the brief: run the speculative single-member work only if K-way interleaving in one thread beats sequential decoding of the same K members. Ratios are reported with 95% intervals over paired, shuffled-order rounds. It was stated in the brief rather than frozen in a registration file, which this scratch setup doesn't have yet.
+
+## Setup
+
+- **Probe decoder** (`src/inflate.rs`): a minimal safe-Rust inflate.
+- 11-bit litlen and 8-bit distance tables with subtables.
+- Lengths and distances precombined with their extra bits.
+- libdeflate's branch-free 8-byte refill (≥56 bits per symbol, one refill per symbol).
+- 8-byte word copies when distance ≥8; fill when distance =1; byte loop otherwise.
+- The hot loop is `hotN::<B>`: N streams advanced round-robin, B symbols at a time. It is unrolled by macro with literal indices, so each stream's state is a scalar. **K=1 is the same code**, so `ours-k1` vs `ours-kN` isolates interleaving.
+- **Baselines, in memory, raw DEFLATE body into a preallocated buffer, no CRC:** libdeflate 1.26.1 (`libdeflater`), zlib-ng (`libz-ng-sys` 1.1.33), zlib-rs 0.6.8 (`libz-rs-sys`) and miniz\_oxide 0.9.1.
+- **Correctness:** every arm on every file is checked byte-exact against the original before timing, with output buffers poisoned between arms. Each of our members must end exactly at its trailer.
+- **Corpus**, 64 MiB of each:
+- real Wikidata JSON, the head of `latest-all.json.gz`;
+- source code (Python stdlib plus `/usr/include` as a tar);
+- binaries (`/usr/bin` plus shared libraries as a tar).
+
+Each comes as a single member at gzip -6 and -9, as 1 MiB members (level 6, 64 per file), and as BGZF (65 280 raw bytes per member, about 1 029 members). Literal-only controls use zlib's `Z_HUFFMAN_ONLY` and `Z_RLE` strategies.
+
+- **Harness** (`src/main.rs`): one binary, pinned to one core (`taskset -c 2`). Each round runs every arm once in shuffled order; round 0 is dropped. The ratio is the geometric mean of per-round time ratios, with a t interval on the log scale (`scripts/ratio.py`). `ours-k1-aa` is an A/A duplicate: it lands within ±4% of 1.0 everywhere, so the harness resolves differences of about 5%.
+
+Found on the way: **the real `latest-all.json.gz` is a 22-byte member holding `[\n`, followed by one 157 GB member.** The target case is single-member, so independent members can't come for free.
+
+## Results
+
+### 1\. Interleaving on real data (time vs `ours-k1`; below 1 = faster)
+
+| file | k2 | k4 | A/A |
+| --- | --- | --- | --- |
+| wikidata m1M (first run, rolled loop) | 1.245 \[1.188, 1.305\] | 1.177 \[1.128, 1.228\] | 1.018 \[0.949, 1.092\] |
+| wikidata m1M (unrolled) | 1.038 \[0.996, 1.081\] | 1.108 \[1.043, 1.178\] | 1.027 \[0.980, 1.077\] |
+| wikidata BGZF | 1.023 \[0.924, 1.133\] | 1.084 \[1.021, 1.151\] | 0.966 \[0.900, 1.036\] |
+| source m1M | 0.982 \[0.914, 1.054\] | 1.100 \[1.006, 1.204\] | 0.967 \[0.933, 1.002\] |
+| source BGZF | 0.998 \[0.955, 1.042\] | 1.102 \[1.046, 1.162\] | 1.018 \[0.956, 1.083\] |
+| binary m1M | 1.035 \[0.980, 1.093\] | 1.042 \[0.989, 1.098\] | 0.973 \[0.900, 1.052\] |
+| binary BGZF | 1.073 \[1.010, 1.140\] | 1.129 \[1.066, 1.194\] | 1.023 \[0.963, 1.088\] |
+
+The rows from wikidata BGZF down come from the grid rounds (`runs/grid-*`), with 9 paired rounds each.
+
+K=6 and K=8 get steadily worse: 1.19 and 1.29 on Wikidata m1M. Batching (B=4 symbols per stream per turn) is no better than B=1.
+
+**The first run was invalid as a test, and why matters.** LLVM did not unroll the runtime `for i in 0..N` loop, so each stream's bit buffer lived in a stack array indexed at run time. That put a store-and-reload on every symbol, directly on the serial chain. `hot::<8,1>` was 624 instructions, about one copy of the step. Unrolling by macro (a 295-instruction body per stream) took K=2 from 1.245 to 1.038. The rolled form is kept as the `-r` arm: K=4 rolled costs 1.180. Lesson: **interleaving in Rust has to be unrolled by hand.** Check the disassembly, not the source.
+
+### 2\. Symbol-dense controls: the mechanism exists
+
+| Wikidata m1M re-encoded | k2 | k3 | k4 | k8 | libdeflate |
+| --- | --- | --- | --- | --- | --- |
+| `Z_HUFFMAN_ONLY` | 0.781 \[0.734, 0.831\] | 0.798 | **0.775** \[0.716, 0.839\] | 0.886 | 0.599 |
+| `Z_RLE` (also \~all literals) | **0.737** \[0.691, 0.785\] | 0.778 | 0.784 | — | 0.624 |
+
+With one predictable literal per byte, `ours-k1` runs at about 9 cycles per symbol at the 2.1 GHz nominal clock, the latency of refill → lookup → shift. Interleaving 2–4 streams brings that to about 7, which is likely the instruction-throughput bound of this kernel, since each literal carries bounds checks. Past K=4, register pressure wins and the gain fades.
+
+**libdeflate on one stream (0.60×) still beats our best interleave.** Its literal path (several literals per refill, entries pre-shifted for the `bitsleft -= entry` trick) shortens the chain more than interleaving hides it.
+
+### 3\. Why real data doesn't benefit: the symbol census (`--features census`)
+
+|  | symbols/byte | literal share of symbols | bytes from matches | mean match len | dist \<8 |
+| --- | --- | --- | --- | --- | --- |
+| Wikidata | **0.121** | 0.695 | 91.6% | 24.7 | 1.4% |
+| source | 0.237 | 0.623 | 85.3% | 9.6 | 3.2% |
+| binary | 0.249 | 0.642 | 84.0% | 9.4 | 3.0% |
+
+At about 9 cycles per symbol, the chain costs Wikidata roughly 1.1 of its 3.0 cycles per byte (36%), and source or binary roughly 2.1 of 5.3 (40%). The rest is match copying and its data-dependent branches: the literal-vs-match branch, copy loops with variable trip counts, and the short-distance paths. Within one stream, the out-of-order core already overlaps those copies with the next symbol's decode, because a copy feeds nothing on the bit chain.
+
+So the most interleaving could hide is the 36–40% that is chain latency. In practice it hides none of it, because the extra streams compete for the same load/store and branch resources and every mispredict flushes all of them. This is inference: no PMU here, so the branch-mispredict and port-pressure split should be confirmed on the i9 with `perf stat -e branch-misses,cycles,uops_dispatched.port_*`.
+
+### 4\. State of the art, single thread
+
+In memory (raw DEFLATE, time vs libdeflate; GB/s for libdeflate):
+
+| file | libdeflate GB/s | zlib-rs | zlib-ng | ours-k1 | miniz\_oxide |
+| --- | --- | --- | --- | --- | --- |
+| wikidata -6 | 1.131 | 1.35 | 1.43 | 1.81 | 1.86 |
+| wikidata -9 | 1.174 | 1.40 | 1.47 | 1.86 | 1.89 |
+| wikidata m1M | 1.210 | 1.33 | 1.46 | 1.75 | 1.88 |
+| wikidata BGZF | 1.053 | 1.38 | 1.43 | 1.79 | 1.98 |
+| source -6 | 0.686 | 1.36 | 1.52 | 1.74 | 2.02 |
+| source -9 | 0.683 | 1.36 | 1.57 | 1.76 | 2.09 |
+| source m1M | 0.692 | 1.32 | 1.47 | 1.72 | 2.00 |
+| source BGZF | 0.632 | 1.34 | 1.45 | 1.64 | 1.89 |
+| binary -6 | 0.574 | 1.37 | 1.49 | 1.67 | 2.02 |
+| binary -9 | 0.574 | 1.39 | 1.48 | 1.72 | 1.93 |
+| binary m1M | 0.583 | 1.33 | 1.40 | 1.62 | 1.96 |
+| binary BGZF | 0.553 | 1.37 | 1.45 | 1.61 | 1.97 |
+
+CLI, end to end (page-cache read, inflate, CRC, write to /dev/null), GB/s, 8 paired rounds (`scripts/cli_ab.py`):
+
+| file | igzip (ISA-L 2.31) | libdeflate-gunzip | rapidgzip -P1 | rapidgzip -P4 | pigz | gzip |
+| --- | --- | --- | --- | --- | --- | --- |
+| wikidata -6 | **0.821** | 0.671 | 0.497 | 0.540 | 0.346 | 0.198 |
+| source -6 | 0.539 | 0.469 | 0.387 | **0.590** | 0.209 | 0.137 |
+| binary -6 | 0.469 | 0.416 | 0.353 | **0.488** | 0.186 | 0.128 |
+| wikidata BGZF | 0.856 | **1.060** | 0.513 | 0.883 | 0.324 | 0.198 |
+| wikidata m1M | 1.041 | **1.143** | 0.552 | 1.034 | 0.375 | 0.206 |
+
+Two things in this table are effects of how the tools handle memory, not of their decoders:
+
+- **libdeflate-gunzip runs at 0.67 GB/s on the single-member file but 1.14 on the same bytes in 1 MiB members.** In memory, with a reused buffer, it is 1.13 on the single member. The difference is consistent with page faults on first touch of its fresh whole-file output allocation (64 MiB is about 16k faults on a VM). This is mibz2's minflt lever again: owned, reused output buffers matter.
+- **rapidgzip -P4 barely scales** here. 10 MB of compressed Wikidata is only a few of its chunks, the VM is shared, and P1 is about 1.4× slower than igzip. Its parallel numbers need a corpus of gigabytes, not 64 MiB.
+
+### 5\. Across cores (in memory, 1 MiB members dealt round-robin to threads)
+
+|  | t1 | t2 | t3 | t4 |
+| --- | --- | --- | --- | --- |
+| wikidata GB/s | 1.158 | 2.103 | **3.231** | 2.746 |
+| binary GB/s | 0.593 | 1.123 | 1.502 | 1.633 |
+
+Three threads scale nearly linearly. t4 on a shared 4-vCPU VM contends with everything else, so it says nothing about the i9.
+
+## What has legs, and what to do next
+
+1. **Drop single-thread interleaving as a lever.** Not worth carrying on real data. Revisit only for a kernel or data that is symbol-dense, such as huffman-only or literal-heavy blocks, and even then libdeflate's literal tricks get more.
+2. **The single-thread kernel should match libdeflate.** Its techniques: decoding several literals per refill, `bitsleft -= entry` with pre-shifted entries, preloading the next entry before the current copy finishes, and 16- or 32-byte copies with an overrun budget. Its time is the per-worker cost of everything parallel, so it is the denominator of the whole speedrun. The open single-thread question is igzip against libdeflate in memory on the i9: igzip wins the single-member CLI runs here.
+3. **The parallelism that pays is across cores, and the target is single-member** (the Wikidata dump is one 157 GB member). So the next experiment is the speculative chunk decode the brief made conditional, now conditioned on cores rather than ILP:
+4. the cost of finding block starts on real data;
+5. how fast unresolved-window markers thin out along a chunk (if they vanish within hundreds of KiB, the 16-bit marker pass is short and the rest runs at full speed);
+6. the cost of the marker-resolution pass.
+
+Measure it against rapidgzip on a multi-GB slice of the dump, not 64 MiB.
+
+1. **Memory traffic is visible already:** first-touch faults on large output buffers cost libdeflate-gunzip about 40% of its CLI throughput here. Reuse owned buffers, size the ring of ready bytes, and fuse CRC into the copy or resolve pass.
+2. **On the i9, with counters:** re-run `ours-k1` / `ours-k2` / `ours-k4` with `branch-misses`, `cycles` and port-utilisation counters. That would confirm or overturn the mispredict and port-pressure explanation, which is inferred here.
+
+## Reproduce
+
+```text
+cargo build --release
+python3 -I scripts/members.py corpus/{wikidata.json,source.tar,binary.tar}   # m1M + BGZF + .idx
+python3 -I scripts/members_strategy.py corpus/wikidata.json huff corpus/wikidata.json.huff.gz
+taskset -c 2 target/release/inflate-ilp corpus/wikidata.json.m1M.gz corpus/wikidata.json 12 \
+    ours-k1,ours-k1-aa,ours-k2,ours-k4,ours-k4-r,libdeflate,zlib-ng > runs/x.txt
+python3 scripts/ratio.py runs/x.txt ours-k1
+cargo build --release --features census --target-dir target/census   # the symbol census
+```
+
+Raw rounds are in `runs/`. Corpus provenance: Wikidata is the first 64 MiB (whole lines) of `latest-all.json.gz` as served on 2026-11-22. Source and binary are tars of this container's Python stdlib, `/usr/include`, `/usr/bin` and `/usr/lib/x86_64-linux-gnu`, each cut at 64 MiB.
+
+# The single-thread kernel and the first parallel win (2026-11-22, session 2)
+
+Same host as the first entry: a shared 4-vCPU VM (Sapphire Rapids-class Xeon at 2.1 GHz, 4 real cores, no hardware PMU). The build targets `x86-64-v3` (AVX2 + BMI2, the i9's ISA, no AVX-512). All ratios are paired, shuffled-order rounds with 95% t intervals on the log scale. Every arm is checked byte-exact against the reference before timing.
+
+## Headline
+
+On the 1.34 GB single-member Wikidata file (the real dump's head, recompressed with `gzip -6`), measured end to end (page-cache read, decode, CRC-32 and ISIZE checked, bytes to /dev/null):
+
+|  | GB/s | time vs rapidgzip -P4 |
+| --- | --- | --- |
+| **upigz -P4, 1 MiB chunks (unchecked build)** | **1.21** | **0.677 \[0.616, 0.744\]** |
+| **upigz -P4, 1 MiB chunks (safe build)** | **1.15** | **0.750 \[0.698, 0.807\]** (separate race) |
+| upigz -P3 | 0.94 | 0.864 \[0.810, 0.921\] |
+| rapidgzip 0.16.2 -P4 (default / `--verify`) | 0.80 / 0.82 | 1.000 / 0.980 |
+| igzip (ISA-L 2.31), 1 thread | 0.81 | 1.003 |
+
+So upigz runs at **1.33–1.48× rapidgzip's throughput on the same 4 cores**, and at P3 it already beats rapidgzip at P4. This is one host with 4 cores. rapidgzip scales poorly here (P2 is slower than its sequential P1 path), so the i9's 10 cores and 20 threads decide the real ranking.
+
+Single thread, in memory (time vs libdeflate 1.26.1; GB/s for libdeflate):
+
+|  | Wikidata -6 | source -6 | binary -6 |
+| --- | --- | --- | --- |
+| libdeflate | 1.106 GB/s | 0.657 | 0.546 |
+| upigz kernel (unchecked) | 1.123 \[1.066, 1.183\] | 1.093 \[1.065, 1.122\] | 1.043 \[0.979, 1.112\] |
+| upigz kernel (safe) | about 1.19–1.23 |  |  |
+| ISA-L 2.31 | 1.172 | 1.138 | 1.149 |
+| zlib-rs 0.6.8 | 1.366 | 1.410 | 1.391 |
+
+Single-thread, upigz is second: ahead of ISA-L, zlib-rs and zlib-ng, behind libdeflate by 4–12% (unchecked) or about 20% (safe).
+
+## The kernel (`src/fast.rs`): what moved it, step by step
+
+Ratios are unchecked-build time vs libdeflate, on Wikidata / source / binary.
+
+| step | ratios |
+| --- | --- |
+| v1: entry-driven consume, preload, 3 literals per refill, margins, word copies | 1.28 / 1.17 / 1.23 |
+| unconditional first copy chunk (two 16-byte chunks, then libdeflate's 5×8) | no change |
+| `bzhi`/`shrx` field extraction without masks, subtract the whole entry | no change |
+| **libdeflate's literal→match fallthrough** (no refill on the transition) | **1.21 / 1.13 / 1.15** |
+| **table build: libdeflate's doubling method for complete codes** | **1.07 / 1.09 / 1.09** |
+| generic (inlined) entry constructors, 4 precode symbols per refill | 1.06 / 1.08 / 1.14 (noisy run) |
+
+The safety tax (bounds checks the fast loop's margins make redundant) was 4–8% at v1, and is about 10–15% now that the rest is faster.
+
+Profiling without a PMU: timing the block headers showed **dynamic headers plus table builds were 9–15% of decode time** at v1. Blocks average only 30–60 KB of output, so per-block fixed costs matter. That is now down to 3.5–6.5%.
+
+## Parallel (`src/par.rs`)
+
+### What the marker data showed first (`markers` mode)
+
+These are speculative runs from real block starts with an unknown window. Each was checked symbol by symbol: literals equal the reference, and every marker resolves to the right byte.
+
+- **Wikidata: markers never die.** The last marker lands at the end of the 16 MiB span in every sample, and 7–48% of output symbols are markers. Source and binary die out: median 1.6 and 4.4 MiB, p90 8.5 and 10.2 MiB.
+- **Markers are fragmented**: runs average about 2 symbols, and 24–60% of Wikidata matches copy at least one marker. Only 1–6K distinct window bytes are ever referenced.
+- So "switch to bytes once markers die" fails on the target, and so does an out-of-band marker-run table. On Wikidata a 16-bit pass over the whole chunk is unavoidable.
+
+### The pipeline
+
+1. **Finder.** A parallel bit-by-bit scan per chunk. The prefilter checks BFINAL=0, BTYPE=2, HLIT and HDIST in range, and a complete precode. Then a strict header parse requires complete litlen and distance codes and an end-of-block code. It costs 9–23 ms for 186 chunks on 195 MB of input.
+2. **Pass 1.** Chunk 0 decodes straight to bytes. Chunk k≥1 decodes to `u16` from 32 768 window markers, with the same generic kernel as the byte path (`Sym` trait), until a block starts at or past the next chunk's start. It must land on that start exactly, which checks the finder.
+3. **Windows.** Each chunk's last 32 KiB is resolved through the previous chunk's window, in order.
+4. **Resolve and CRC** in parallel. Per-chunk CRC-32s are combined in order (`crc32fast::Hasher::combine`); the CRC and ISIZE are checked against the trailer.
+
+### Getting from 0.55 to 1.21 GB/s end to end: the same lessons as mibz2
+
+| version | upigz -P4 time vs rapidgzip -P4 |
+| --- | --- |
+| all chunks alive at once, decode then CRC then write run in sequence (1.69 GB/s in memory, warm buffers) | 1.591 \[1.194, 2.119\] |
+| **bounded**: at most threads+2 chunks in flight, recycled buffers, streamed output | 0.849 \[0.793, 0.909\] |
+| resolution as a queued task (a regression: it exposed a serial chain) | 1.130 \[1.029, 1.241\] |
+| **window hand-off taken off the resolution chain** (next window derived before a chunk is queued; separate cursors for windows and writes) | **0.677 \[0.616, 0.744\]** |
+
+The first version lost because of about a million first-touch page faults (around 2.7 GB of 16-bit buffers plus 1.34 GB of bytes) and phases that ran one after another. The in-memory harness hid this because it reuses warm buffers.
+
+The third row is a who-waits-on-whom bug. The window for chunk k+1 came from chunk k's symbols, but a worker could already have taken those symbols to resolve chunk k. That made every resolution wait for the previous one.
+
+## Open, in order
+
+1. **The re-decode bet** (the candidate key idea; see the session chat). Pass 1 into a cache-resident 16-bit ring that keeps only the final window, then a real byte decode per chunk from its known window. That costs two decodes of compute but about 1.6 B/B of DRAM traffic, against roughly 5 B/B for the current marker-resolve design.
+2. Measure first: pass 1 alone, against a byte decode.
+3. The decisive test is a thread sweep on the i9, where the marker-resolve design should go memory-bound.
+4. **The 16-bit pass-1 kernel is slow.** One-thread `par` is 0.47 GB/s, against 1.03 for the byte kernel.
+5. **Robustness the prototype doesn't have:**
+6. finder false positives (they error out; they don't recover);
+7. chunks shorter than a window;
+8. multi-member files and the dump's 2-byte leading member;
+9. corrupt-input error parity with zlib;
+10. fuzzing.
+11. **Closing libdeflate single-thread:**
+12. the remaining table-build cost;
+13. multi-literal entries (ISA-L-style packed literals);
+14. removing the safe-build tax without `unsafe` (restructuring so that LLVM can prove the bounds).
+15. **On the i9:** the full thread sweep (1–20), DRAM bytes per output byte, peak RSS and minflt for upigz and rapidgzip. Then register the re-decode verdict rule before running.
+
+# Speculative decode: the theorem, checked before any proof (2026-11-22)
+
+Sources:
+
+- the lean-zip inventory (`kim-em/lean-zip` @ 2f7a63f3, read only);
+- `spectest` in `src/main.rs`, a programmatic counterexample hunt.
+
+## Setting
+
+Let `S` be a valid raw DEFLATE stream (as bits). Sequential inflate produces `out`, and visits blocks `B_0 … B_m`; block `B_j` starts at bit `p_j` with output offset `o_j`. The decoder reads blocks one after another, so `p_j` are exactly the bit positions at which the sequential decoder reads a block header. A position that merely parses as a header is not one of them.
+
+The symbolic window is `M = (μ_0 … μ_32767)`, where `μ_w` stands for the byte `32768 − w` before the chunk start. `D(p, M)` is speculative decode from bit `p` over the alphabet `bytes ∪ M`: copies move symbols, so markers propagate through overlapping copies too. `resolve(Y, W)` replaces each `μ_w` in `Y` with `W[w]`.
+
+## (a) Composition and resolution, given a valid boundary
+
+For every block start `p_j`, and every later block start `p_q` (or the end of the stream):
+
+1. **Same path.** `D(p_j, M)` decodes successfully, and reads exactly the same block headers and the same bits as the sequential decoder, stopping at `p_q`. This holds because symbol decoding (headers, Huffman tables, codes) never reads the history. In lean-zip only `resolveLZ77` touches `acc`; `decodeSymbols` and `decodeDynamicTables` never do.
+2. **Length.** `|D(p_j, M)| = o_q − o_j`.
+3. **Resolution.** `resolve(D(p_j, M), W_j) = out[o_j .. o_q)`, where `W_j = out[o_j − 32768 .. o_j)`.
+4. **Absent history is never referenced.** If `o_j < 32768`, no `μ_w` with `w < 32768 − o_j` occurs in `D(p_j, M)`. That follows from `S` being valid: the sequential decoder would have rejected such a distance. For an *invalid* `S` this is exactly where speculative and sequential decoding can disagree, so the statement needs `S` valid, or a side condition.
+5. **Window chaining.** `W_q = resolve(last 32 KiB of D(p_j, M), W_j)`, when `o_q − o_j ≥ 32768`. This is the serial hand-off: 32 KiB of work per chunk.
+
+## (b) Finding boundaries
+
+Here a chunk-start candidate `s` comes from a heuristic finder.
+
+**Chaining lemma.** Let `p` be a true block start. Suppose `D(p, ·)` reaches a block start at exactly bit `s` (the first block start `≥ s` *equals* `s`). Then `s` is a true block start. The reason is that decoding is deterministic and (a)1 says `D` follows the sequential path.
+
+**Corollary (pipeline soundness).** Chunk 0 starts at the stream start, which is a true boundary. By induction over chunks, every candidate accepted by the equality check is true. A false positive is never used; it can only cost time, by falling back to merging chunks. **The finder therefore needs no proof for correctness, only for performance.** Its heuristics (precode completeness, code completeness) bound wasted work, not the result.
+
+## Evidence before proof
+
+`spectest 6000` builds random streams with miniz\_oxide at levels 0–10, so stored, fixed and dynamic blocks all occur. The data is random, text-like, run-heavy and overlap-heavy (periodic patterns with period 1–12, repeats up to 40 KiB back).
+
+At **every** block start (16,046 of them, 7,556 with history shorter than 32 KiB) it checks (a)1–4 on both the reference-style `spec.rs` decoder and the production `u16` kernel in `fast.rs`. It found **no counterexample**. Earlier, the `markers` mode had checked (a)3 symbol by symbol on 48 real-corpus chunks of 16 MiB.
+
+## The proof opportunity in lean-zip (estimate from the inventory: medium, about 500–1,500 lines)
+
+What it reuses:
+
+- **The spec, and two-way equivalence to the native decoder.** `inflateLoop_correct` / `inflateLoop_complete` hold from any bit position with any prior output, and `inflate_ok_iff_decodesTo` covers arbitrary streams.
+- **Lemmas about history and suffixes:** `resolveLZ77_shift`, `resolveLZ77_append_eobFree`, `decode_go_suffix` and `decode_go_acc_prefix`.
+
+What has to be new:
+
+- a version of `resolveLZ77` and `decode.go` that works over any symbol alphabet;
+- a lemma that resolution commutes with substituting the true window;
+- a decoder-side `dist ≤ 32768` bound;
+- a both-directions lemma that the full history is equivalent to its last 32 KiB;
+- a decoder that stops at a given block;
+- (a)5 and the chaining lemma.
+
+Obstacles:
+
+- everything is hard-wired to `UInt8`, so the generic alphabet should be a copy, not a refactor;
+- `alignToByte` works from the number of bits remaining, so a chunk must be a suffix of the stream's bits plus a stop point;
+- the `maxOutputSize` bookkeeping counts the earlier history.
+
+## Engineering value
+
+1. **Safety checks can be narrower.** With the chaining lemma, correctness never depends on the finder. rapidgzip-style validation (decoding far to confirm a candidate) is purely a performance choice.
+2. **The re-decode design needs less new proof than marker resolution.** Its pass 2 is ordinary inflate from a block boundary with a known history. lean-zip already has that (`inflateLoop_correct`), given the 32 KiB-suffix lemma. Pass 1 needs (a) only for the final window.
+3. **What it can't do:** prove that the Rust code is correct. That link stays differential testing (`spectest`, the byte-exact harness) and fuzzing. And it says nothing about speed.
+
+## Decision
+
+The statement holds under testing and is precise enough to formalise. It isn't on the performance critical path, so I'd **start it as a separate, bounded line** of about 500–1,500 lines of Lean, scoped to (a) plus the chaining lemma. It should run on its own `research/` branch once the repo exists, and shouldn't hold up benchmark work.
+
+# Blog
+
+# Blog
+
+What upigz's experiments are finding, and where they go next. The evidence behind each post will be in the [journals](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/index.md>) and the pull requests they link.
+
+[22 November 2026 · Research in progressOne gzip member, four cores: decoding Wikidata 1.48× faster than rapidgzipOn a 4-core research VM, upigz decodes a 1.34 GB single-member Wikidata gzip in 0.68× rapidgzip's time, CRC checked, and its one-thread kernel is within 4–12% of libdeflate.](<https://lmmx.github.io/upigz/pr-preview/pr-92/blog/2026-11-22-one-member-four-cores/index.md>)
+
+[upigz · Research blog](<https://lmmx.github.io/upigz/pr-preview/pr-92/blog/index.md>)
+
+# One gzip member, four cores: decoding Wikidata 1.48× faster than rapidgzip
+
+On a 4-core research VM, upigz decodes a 1.34 GB single-member Wikidata gzip in 0.68× rapidgzip's time, CRC checked, and its one-thread kernel is within 4–12% of libdeflate.
+
+22 November 2026 · 6 min read · [Research in progress](<#what-isnt-known-yet>)
+
+upigz is a gzip decoder in Rust, built for one hard case: a single huge gzip member, like the 157 GB Wikidata JSON dump. These are its first measurements, all taken on a shared 4-vCPU cloud VM rather than the 10-core workstation that will decide the real ranking.
+
+- **Parallel:** decoding a 1.34 GB single-member Wikidata file end to end, CRC-32 and size checked, upigz on 4 threads takes **0.677× the time of rapidgzip on 4 threads** (95% CI \[0.616, 0.744\]): **1.21 GB/s against 0.80**. The build with no `unsafe` code takes 0.750× \[0.698, 0.807\].
+- **One thread:** upigz's kernel takes **1.04–1.12× libdeflate's time** on Wikidata, source code and binaries. That's second place: ahead of ISA-L and zlib-rs, not yet level with libdeflate.
+- **Not yet known:** how either result holds on the 10-core, 20-thread i9 workstation. No run there has been registered yet.
+
+Below: [why one member is the hard case](<#why-one-member-is-the-hard-case>), [the parallel result](<#the-parallel-result>), [the one-thread kernel](<#the-one-thread-kernel>), [what didn't work](<#what-didnt-work>) and [what isn't known yet](<#what-isnt-known-yet>).
+
+## Why one member is the hard case
+
+A gzip file made of many small members, as BGZF files in bioinformatics are, is easy to decode in parallel: each member is independent. The Wikidata dump isn't like that. Its head is a 22-byte member holding `[` and a newline, followed by one member of 157 GB.
+
+Inside one member, DEFLATE gives nothing for free. Blocks start at arbitrary bit positions with no marker, and a match may copy from anywhere in the previous 32 KiB of output, including output of earlier blocks. A worker that starts decoding in the middle doesn't know that history.
+
+upigz does what rapidgzip does:
+
+1. It finds a block start near each chunk boundary.
+2. It decodes from there with 32,768 placeholders, *markers*, standing for the unknown history.
+3. It hands each chunk's final 32 KiB to the next chunk in order, and replaces the markers with real bytes.
+
+Each chunk must stop exactly where the next one starts. That check makes a false block match harmless: a candidate is used only if the previous chunk's real decode lands on it.
+
+## The parallel result
+
+End to end on the 1.34 GB single-member Wikidata file (`gzip -6`): read from the page cache, decode, check CRC-32 and size, write to /dev/null. Six paired rounds in shuffled order (`runs/race-big4.txt`). The time ratio is the geometric mean of per-round ratios, with a 95% interval. rapidgzip 0.16.2's default and `--verify` forms ran at the same speed (0.980 \[0.884, 1.085\]).
+
+On four threads upigz runs at 1.48× rapidgzip's throughput. On three threads it already beats rapidgzip on four: 0.864× the time \[0.810, 0.921\]. Removing all `unsafe` code from the decoder costs a little: in a separate race the safe build took 0.750× rapidgzip's time \[0.698, 0.807\], against 0.722 for the unchecked build in the same race.
+
+The decoding itself wasn't what made the difference. Two memory and scheduling fixes were:
+
+- **Bounded memory.** The first version kept every chunk alive at once: about 2.7 GB of 16-bit symbols plus 1.34 GB of bytes, first touched in a fresh process. It took 1.59× rapidgzip's time. Capping the chunks in flight at the thread count plus two, recycling their buffers and streaming the output brought that to 0.849×.
+- **A serial chain removed.** Each chunk's window came from the previous chunk's symbols, but a worker could take those symbols to resolve that chunk first, so every resolution waited for the one before. Deriving the next window before queuing a chunk brought the time to 0.677×.
+
+## The one-thread kernel
+
+One thread, in memory, decoding 64 MiB inputs at `gzip -6` into a reused buffer, no CRC. Eleven paired rounds per corpus (`runs/sota-*.txt`). The dashed line is libdeflate; whiskers are 95% intervals. libdeflate's own A/A control landed at 0.987–1.006.
+
+upigz's kernel follows libdeflate's design: each table entry says how many bits to consume, the next entry is looked up before the current match is copied, and up to three literals decode on one refill of the bit buffer. Two steps closed most of the gap:
+
+- **Falling from literals straight into a match**, without refilling the bit buffer, as libdeflate does.
+- **Building each block's decode tables libdeflate's way**, filling the shortest codes first and doubling. Block headers and table builds had cost 9–15% of the whole decode, because the blocks are small (30–60 KB of output each).
+
+It is now second: it takes 1.123× libdeflate's time on Wikidata, 1.093× on source code and 1.043× on binaries \[0.979, 1.112\]. ISA-L takes 1.14–1.17× and zlib-rs 1.37–1.41×. These figures are from the research build with unchecked memory access; with bounds checks the kernel is about 1.2× libdeflate's time.
+
+## What didn't work
+
+- **Interleaving within one thread.** mibz2, upigz's bzip2 sibling, gained a lot by walking several independent chains in one thread. For gzip, decoding 2–8 independent members round-robin was never faster than one after another on real data: 0.98–1.13× the time. The idea does work on streams of literals only (about 1.28× faster), but real gzip data is mostly matches: 0.12–0.25 symbols per output byte, with 84–92% of bytes coming from matches.
+- **Waiting for the markers to die.** If the unknown history stopped being referenced after a few hundred KiB, a worker could switch to plain bytes and skip most of the 16-bit pass. On source code and binaries markers do die out (median 1.6 and 4.4 MiB). On Wikidata JSON they never do: 7–48% of all output symbols were still markers across 16 MiB spans, because the same keys and structure keep being copied forward.
+
+## What isn't known yet
+
+- **Every number here is from a shared 4-vCPU cloud VM** with no hardware counters. On that host rapidgzip scales oddly: in one run it decoded at 0.74 GB/s on one thread but 0.48 on two. The i9-10900K workstation decides, through recipes whose decision rules are written down before the data. None has been registered or run yet.
+- **The parallel decoder is a prototype.** If the block finder matches a false block, it stops with an error instead of recovering. It doesn't handle chunks shorter than 32 KiB, multi-member files or corrupt input yet, and hasn't been fuzzed.
+- **Correctness so far** is byte-exact output and the CRC check on every timed run. It is also a counterexample hunt: 16,046 restarts from block boundaries in 6,000 random streams, with no mismatch ([the theorem](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/speculative-theorem/index.md>)).
+
+Next, the bet that upigz is built around: instead of storing 16-bit symbols for the whole chunk and resolving them later, decode each chunk twice. The first pass keeps only its final window, in cache; the second is an ordinary byte decode from the known history, straight into the output. That spends twice the decoding work to move, by our estimate, about a third as much data through memory: roughly 1.6 bytes per output byte instead of 5. The thread sweep on the i9 will show whether that trade pays.
+
+The evidence is in the journals: [interleaving](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/interleaved-inflate/index.md>), [the kernel and the first parallel win](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/kernel-and-parallel/index.md>) and [the speculative-decode theorem](<https://lmmx.github.io/upigz/pr-preview/pr-92/journal/speculative-theorem/index.md>).
