@@ -54,7 +54,7 @@ else. At more than one worker it is a fixed reference, not a matched rival. It g
 ## What is reused, and what is not
 
 - **Nothing is taken from another run into a verdict, a ratio or a curve.** All of it needs upigz and the rival in the same rounds.
-- **0.1.3's [release receipt](../2026-12-31-i9-release-0.1.3/result.md)** has upigz at nine worker counts on wd-256, beside libdeflate alone.
+- **Each release's own receipt,** such as [0.1.3's](../2026-12-31-i9-release-0.1.3/result.md), has upigz at nine worker counts on wd-256, beside libdeflate alone.
   No other rival was in its rounds, so it can't supply any of these comparisons. It stays the release history's.
 - **0.1.0's comparison** keeps its own place on the page. A change between the two is between separate
   runs, and is not a measurement of what changed in upigz. Those comparisons were paired, in each
