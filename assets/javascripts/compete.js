@@ -95,8 +95,48 @@
     history.replaceState(history.state, "", `${location.pathname}?${q}${location.hash}`);
   }
 
+  /* upigz against the best rival by one measure, given the same workers: {row, rival, difference, tone} */
+  function against(d, c, f, t, key) {
+    const m = MEASURES[key];
+    const n = d.bytes[f];
+    const rows = d.cells[`${c}|${f}|${t}`];
+    const us = rows.find((r) => r.a === "upigz");
+    const best = rows.filter((r) => r !== us).sort((a, b) => (m.up ? -1 : 1) * (m.of(a, n) - m.of(b, n)))[0];
+    const x = m.of(us, n) / m.of(best, n) - 1;
+    const unclear = key === "cpu" ? best.rc[1] <= 1 && best.rc[2] >= 1
+      : key === "rss" ? false : best.v === "level" || best.v === "unresolved";
+    return { row: us, rival: best.a, x, tone: unclear ? "close" : x > 0 === !!m.up ? "pos" : "neg" };
+  }
+
+  /* A curve through every point that never passes the higher or the lower of its two neighbours (Steffen's
+     monotone cubic). `points` are pixels, left to right. */
+  function smooth(points) {
+    const n = points.length;
+    if (n < 2) return "";
+    const h = [], g = [];
+    for (let i = 0; i < n - 1; i++) {
+      h.push(points[i + 1][0] - points[i][0]);
+      g.push((points[i + 1][1] - points[i][1]) / h[i]);
+    }
+    const slope = points.map((_, i) => {
+      if (!i || i === n - 1) return null;
+      const p = (g[i - 1] * h[i] + g[i] * h[i - 1]) / (h[i - 1] + h[i]);
+      return (Math.sign(g[i - 1]) + Math.sign(g[i])) * Math.min(Math.abs(g[i - 1]), Math.abs(g[i]), Math.abs(p) / 2);
+    });
+    const end = (chord, inner) => (inner === null ? chord : (3 * chord - inner) / 2);
+    slope[0] = end(g[0], n > 2 ? slope[1] : null);
+    slope[n - 1] = end(g[n - 2], n > 2 ? slope[n - 2] : null);
+    let out = "";
+    for (let i = 0; i < n - 1; i++) {
+      const [x0, y0] = points[i], [x1, y1] = points[i + 1], d = h[i] / 3;
+      out += `C${[x0 + d, y0 + d * slope[i], x1 - d, y1 - d * slope[i + 1], x1, y1].map((v) => v.toFixed(2)).join(" ")}`;
+    }
+    return out;
+  }
+
   /* Throughput against requested workers: one panel for each file, all at the same pixels per GB/s, each as tall as
-     its own highest measurement needs. Areas are laid over one another from zero, never added. */
+     its own highest measurement needs. Areas are laid over one another from zero, never added. Beside each panel are
+     upigz's figure and lead at ten workers, the i9's cores. */
   const PANEL = { gbps: { unit: "GB/s", at: (v) => v }, wall: { unit: "ms", at: (v) => 1000 * v }, cpu: { unit: "CPU ms", at: (v) => 1000 * v }, rss: { unit: "MiB", at: (v) => v } };
   function scaling(root, d) {
     const query = new URLSearchParams(location.search);
@@ -132,10 +172,12 @@
       for (const b of own) b.hidden = !Object.keys(d.files).some((f) => (d.cells[`${c}|${f}|1`] || []).some((r) => r.a === b.dataset.chip));
       const W = Math.max(280, holder.clientWidth);
       const phone = W < 600;
-      const L = 34, R = phone ? 62 : 84, T = 18, GAP = 24, FOOT = 34;
+      const L = phone ? 26 : 250, R = phone ? 68 : 84, T = phone ? 48 : 10, FOOT = phone ? 38 : 48;
       const last = Math.max(20, d.workers.at(-1));
       const px = (t) => L + 8 + ((W - L - R - 16) * (t - 1)) / (last - 1);
+      const heading = d.workers.includes(10) ? 10 : d.workers.at(-1);
 
+      const speed = (x) => (x.points.find((q) => q.t === heading) || x.points.at(-1)).v;
       const panels = Object.keys(d.files).map((f) => {
         const n = d.bytes[f];
         const lines = d.decoders.map((w) => ({
@@ -148,9 +190,11 @@
         return { f, lines, limit: Math.max(...inside.flatMap((x) => x.points.flatMap((p) => p.band))) * 1.04 };
       }).filter((p) => p.lines.length);
       const total = panels.reduce((a, p) => a + p.limit, 0);
-      const k = Math.min(phone ? 60 : 72, (phone ? 500 : 640) / total);
+      const k = Math.min(phone ? 60 : 72, (phone ? 500 : 690) / total);
       for (const p of panels) p.k = m.up ? k : (phone ? 150 : 190) / p.limit;
-      const H = T + panels.reduce((a, p) => a + p.limit * p.k + GAP, 0) - GAP + FOOT;
+      // A phone has each panel's heading above it. Beside a short panel, the heading sets the row's height.
+      for (const p of panels) p.gap = phone ? 58 : Math.max(18, 122 - p.limit * p.k);
+      const H = T + panels.reduce((a, p) => a + p.limit * p.k + p.gap, 0) - panels.at(-1).gap + FOOT;
 
       const s = svg("svg", {
         width: W, height: Math.ceil(H), viewBox: `0 0 ${W} ${Math.ceil(H)}`, tabindex: "0", role: "group",
@@ -164,20 +208,22 @@
         const base = top + h;
         const py = (v) => base - v * p.k;
         const g = svg("g", { class: "cp-file", "data-file": p.f, "data-limit": p.limit, "data-base": base, "data-k": p.k }, s);
-        for (let t = 1; t <= last; t++) svg("line", { x1: px(t), x2: px(t), y1: top, y2: base, class: "cp-gridline cp-faint" }, g);
-        const least = 24 / p.k;
+        const least = (phone ? 26 : 40) / p.k;
         const mag = 10 ** Math.floor(Math.log10(least));
         const step = [1, 2, 5, 10].map((x) => x * mag).find((x) => x >= least);
-        for (let v = 0; v <= p.limit; v += step) {
-          svg("line", { x1: L, x2: W - R, y1: py(v), y2: py(v), class: v ? "cp-gridline" : "cp-zero" }, g);
-          svg("text", { x: L - 5, y: py(v) + 3, "text-anchor": "end", text: (+v.toFixed(6)).toLocaleString("en") }, g);
+        for (const t of d.workers.length > 8 ? [1, 5, 10, 15, 20] : d.workers) svg("line", { x1: px(t), x2: px(t), y1: top - 6, y2: base + 5, class: "cp-gridline" }, g);
+        for (let v = step; v <= p.limit; v += step) {
+          svg("line", { x1: L - 4, x2: L + 4, y1: py(v), y2: py(v), class: "cp-tick" }, g);
+          svg("text", { x: L - 8, y: py(v) + 3, "text-anchor": "end", text: (+v.toFixed(6)).toLocaleString("en") }, g);
         }
-        const path = (ps, i) => ps.map((q) => `${px(q.t).toFixed(2)},${py(i === undefined ? q.v : q.band[i]).toFixed(2)}`);
-        const many = p.lines.filter((x) => !x.w.serial).sort((a, b) => mean(b) - mean(a));
-        // Fills first, the fastest at the back, so that every slower curve lies in front of it.
+        const curve = (ps) => smooth(ps.map((q) => [px(q.t), py(q.v)]));
+        const from = (ps) => `${px(ps[0].t).toFixed(2)} ${py(ps[0].v).toFixed(2)}`;
+        const many = p.lines.filter((x) => !x.w.serial).sort((a, b) => speed(b) - speed(a));
+        // Solid fills, the fastest at the heading's worker count at the back, so that every slower one keeps its own colour.
         if (m.up) for (const { w, points } of many) {
-          svg("polygon", { class: `cp-area ${w.cls}`, "data-arm": w.id, points: [`${px(points[0].t)},${base}`, ...path(points), `${px(points.at(-1).t)},${base}`].join(" ") }, g);
+          svg("path", { class: `cp-area ${w.cls}`, "data-arm": w.id, d: `M${px(points[0].t).toFixed(2)} ${base}L${from(points)}${curve(points)}L${px(points.at(-1).t).toFixed(2)} ${base}Z` }, g);
         }
+        svg("line", { x1: L - 4, x2: W - R, y1: base, y2: base, class: "cp-zero" }, g);
         // The one-thread references, named at the right without overlapping
         const refs = p.lines.filter((x) => x.w.serial && x.points[0].v <= p.limit).sort((a, b) => a.points[0].v - b.points[0].v);
         let floor = base + 3;
@@ -194,26 +240,49 @@
         });
         for (const { w, points } of [...many].sort((a, b) => (a.w.id === "upigz") - (b.w.id === "upigz"))) {
           const e = svg("g", { class: `cp-line ${w.cls}${w.id === "upigz" ? " cp-us" : ""}`, "data-arm": w.id }, g);
-          if (m.range) svg("polygon", { class: "cp-band", points: [...path(points, 1), ...path(points, 2).reverse()].join(" ") }, e);
-          svg("polyline", { points: path(points).join(" ") }, e);
+          for (const kind of ["cp-halo", "cp-curve"]) svg("path", { d: `M${from(points)}${curve(points)}`, class: kind }, e);
           for (const q of points) {
-            const x = px(q.t), y = py(q.v), size = phone ? 12 : 16;
+            const x = px(q.t), y = py(q.v), size = phone ? 13 : d.workers.length > 8 ? 19 : 23;
+            if (m.range) svg("line", { x1: x, x2: x, y1: py(q.band[1]), y2: py(q.band[2]), class: "cp-whisk" }, e);
             if (w.id === "upigz") svg("image", { href: logo, x: x - size / 2, y: y - size / 2, width: size, height: size, "data-t": q.t }, e);
-            else svg("circle", { cx: x, cy: y, r: phone ? 2 : 2.6, "data-t": q.t }, e);
+            else svg("circle", { cx: x, cy: y, r: phone ? 2.6 : 3.8, "data-t": q.t }, e);
             hits.push({ p, w, q, x, y });
           }
         }
-        const label = svg("text", { x: L, y: top - 6, class: "cp-name" }, g);
-        svg("tspan", { text: d.files[p.f] }, label);
-        svg("tspan", { text: ` decoded, ${unit}${d.valid[`${c}|${p.f}`] ? "" : ". Its control failed: no verdicts"}`, class: "cp-unit" }, label);
-        top = base + GAP;
+        titleOf(g, p, phone ? top - 14 : top + Math.max(0, (h - 104) / 2), phone);
+        top = base + p.gap;
       }
-      const foot = top - GAP;
-      for (let t = 1; t <= last; t++) if (!phone || t === 1 || t % 5 === 0 || (d.workers.includes(t) && d.workers.length < 8)) {
-        svg("text", { x: px(t), y: foot + 13, "text-anchor": "middle", class: d.workers.includes(t) ? "cp-ran" : "", text: String(t) }, s);
+
+      /* The file's name and size, then upigz's figure and its lead at ten workers */
+      function titleOf(g, p, y, small) {
+        const [file, ...size] = d.files[p.f].split(" ");
+        const { row, rival, x, tone } = against(d, c, p.f, heading, state.metric);
+        const [figure, ...rest] = m.up ? [row.g[0].toFixed(2), "GB/s"] : m.text(m.of(row, d.bytes[p.f])).split(" ");
+        const box = svg("g", { class: "cp-title" }, g);
+        const lead = `${percent(x)} ${m.up && x > 0 ? "over" : "against"} ${who[rival].name}`;
+        const at = (cls, dx, dy, text, end) => svg("text", { x: dx, y: y + dy, class: cls, text, "text-anchor": end ? "end" : "start" }, box);
+        const held = d.valid[`${c}|${p.f}`] ? "" : ", control failed: no verdicts";
+        if (small) {
+          at("cp-file-name", 0, -13, file);
+          at("cp-small", 0, 2, size.join(" ") + held);
+          at("cp-small", W, 2, `${lead}, ${workersText(heading)}`, true).classList.add(`cp-${tone}`);
+          const big = at("cp-big", W, -13, figure, true);
+          svg("tspan", { class: "cp-small", text: ` ${rest.join(" ")}` }, big);
+        } else {
+          at("cp-file-name", 0, 24, file);
+          at("cp-small", 0, 41, size.join(" ") + held);
+          const big = at("cp-big", 0, 76, figure);
+          svg("tspan", { class: "cp-small", dx: 7, text: rest.join(" ") }, big);
+          at("cp-lead-text", 0, 95, lead).classList.add(`cp-${tone}`);
+          at("cp-small", 0, 110, `with ${workersText(heading)}`);
+        }
       }
-      svg("text", { x: (px(1) + px(last)) / 2, y: foot + 28, "text-anchor": "middle", text: "Requested workers" }, s);
-      const ring = svg("circle", { r: phone ? 8 : 10, class: "cp-ring", visibility: "hidden" }, s);
+      const foot = top - panels.at(-1).gap;
+      for (let t = 1; t <= last; t++) if (d.workers.length < 8 ? d.workers.includes(t) || (!phone && t % 2 === 0) : !phone || t === 1 || t % 5 === 0) {
+        svg("text", { x: px(t), y: foot + (phone ? 17 : 22), "text-anchor": "middle", class: d.workers.includes(t) ? "cp-ran" : "", text: String(t) }, s);
+      }
+      svg("text", { x: (px(1) + px(last)) / 2, y: foot + (phone ? 33 : 43), "text-anchor": "middle", class: "cp-axis-name", text: "Requested workers" }, s);
+      const ring = svg("circle", { r: phone ? 9 : 15, class: "cp-ring", visibility: "hidden" }, s);
 
       let now = null;
       function show(h) {
@@ -261,16 +330,14 @@
         if (next) show(next);
       });
 
-      const say = [m.up ? "Every panel has the same height per GB/s." : `${m.long} Each panel has its own scale.`];
-      if (d.workers.length < last) say.push(`Only ${d.workers.slice(0, -1).join(", ")} and ${d.workers.at(-1)} workers were measured. The lines between only join them.`);
+      const say = [m.up ? "GB/s on one vertical scale." : `${m.long} Each panel has its own scale.`];
+      say.push(`The pig and the dots are measurements${d.workers.length < last ? `, at ${d.workers.slice(0, -1).join(", ")} and ${d.workers.at(-1)} workers only` : ""}. The smooth curve between them is a visual guide, not a measurement.`);
       const dashed = panels.some((p) => p.lines.some((x) => x.w.serial && x.points[0].v > p.limit));
       say.push("A dashed line is a decoder with one decoding thread, from the same rounds.", dashed ? "Those above a panel's top are left out." : "");
-      if (m.range) say.push("The bands are 95% intervals.");
+      if (m.range) say.push("Select a point for its 95% interval. Most are smaller than the marker.");
       caption.textContent = say.join(" ").trim();
       focus();
     }
-    const mean = (x) => x.points.reduce((a, p) => a + p.v, 0) / x.points.length;
-
     /* The tooltip: what was measured, and how it compares with the quickest other decoder given the same workers */
     function describe({ p, w, q }, c, m) {
       const rows = d.cells[`${c}|${p.f}|${q.t}`];
@@ -371,18 +438,6 @@
       li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
     }
 
-    /* upigz against the best rival by this measure: [signed difference, tone] */
-    function against(c, f, t, m) {
-      const n = d.bytes[f];
-      const us = rowsAt(c, f, t).find((r) => r.a === "upigz");
-      const best = rowsAt(c, f, t).filter((r) => r.a !== "upigz").sort((a, b) => (m.up ? -1 : 1) * (m.of(a, n) - m.of(b, n)))[0];
-      const x = m.of(us, n) / m.of(best, n) - 1;
-      const ratio = state.measure === "cpu" ? best.rc : state.measure === "rss" ? null : best.r;
-      const unclear = state.measure === "cpu" ? ratio[1] <= 1 && ratio[2] >= 1
-        : state.measure === "rss" ? false : best.v === "level" || best.v === "unresolved";
-      return [x, unclear ? "close" : x > 0 === !!m.up ? "pos" : "neg"];
-    }
-
     function bars(list, m) {
       const n = (f) => d.bytes[f];
       const t = state.workers;
@@ -405,7 +460,7 @@
           el("span", { text: who[r.a].name }, li);
           const value = el("span", { text: m.text(v) }, li);
           if (us) {
-            const [x, tone] = against(c, f, t, m);
+            const { x, tone } = against(d, c, f, t, state.measure);
             el("i", { class: "cp-pig" }, value);
             el("b", { class: `cp-pc cp-${tone}`, text: percent(x) }, value);
           }
