@@ -1,0 +1,318 @@
+{
+ "bench": "1.0.0",
+ "mode": "master",
+ "head": "60b9bd0daeb3bf150b7c112d695e2f9827177b10",
+ "base": null,
+ "date": "2026-12-31T15:12:39Z",
+ "run": "https://github.com/lmmx/upigz/actions/runs/52988117313",
+ "rounds": 10,
+ "threads": [
+  1,
+  2,
+  4
+ ],
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "cores": 4,
+  "kernel": "7.0.0-1024-azure"
+ },
+ "toolchain": {
+  "rustc": "1.99.1",
+  "rapidgzip": "0.16.2",
+  "igzip": "2.31.1",
+  "libdeflate": "1.23",
+  "pigz": "2.8",
+  "gzip": "1.14"
+ },
+ "arms": [
+  "gzip",
+  "igzip",
+  "libdeflate",
+  "pigz",
+  "rapidgzip"
+ ],
+ "parallel": {
+  "upigz": true,
+  "gzip": false,
+  "igzip": false,
+  "libdeflate": false,
+  "pigz": false,
+  "rapidgzip": true
+ },
+ "reference": "upigz",
+ "corpora": {
+  "wikidata": {
+   "file": "wd-256.json.gz",
+   "bytes": 40095641,
+   "out": 268385295,
+   "sha256": "5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868",
+   "gz_sha256": "630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13",
+   "source": "wikidata-20261116-all.json.gz: the first 256 MiB, whole lines, gzip -6 -n (bench/ci_corpus.py)"
+  }
+ },
+ "parity": true,
+ "figures": {
+  "wikidata": {
+   "1": {
+    "arms": {
+     "upigz": {
+      "arm": "upigz",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2615,
+      "wall_best": 0.2603,
+      "cpu": 0.2612,
+      "rss_mb": 40.7,
+      "out": 268385295,
+      "mb_s": 1026.4,
+      "errors": []
+     },
+     "rapidgzip": {
+      "arm": "rapidgzip",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3281,
+      "wall_best": 0.3266,
+      "cpu": 0.328,
+      "rss_mb": 81.3,
+      "out": 268385295,
+      "mb_s": 817.9,
+      "errors": [],
+      "wall_ratio": [
+       1.2587,
+       1.2528,
+       1.2645
+      ],
+      "cpu_ratio": [
+       1.2592,
+       1.2532,
+       1.2652
+      ],
+      "rss_ratio": [
+       1.9987,
+       1.9976,
+       1.9997
+      ]
+     },
+     "igzip": {
+      "arm": "igzip",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.26,
+      "wall_best": 0.2576,
+      "cpu": 0.2596,
+      "rss_mb": 24.6,
+      "out": 268385295,
+      "mb_s": 1032.4,
+      "errors": [],
+      "wall_ratio": [
+       0.9939,
+       0.9914,
+       0.9963
+      ],
+      "cpu_ratio": [
+       0.9938,
+       0.9913,
+       0.9963
+      ],
+      "rss_ratio": [
+       0.6059,
+       0.6055,
+       0.6063
+      ]
+     },
+     "libdeflate": {
+      "arm": "libdeflate",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3069,
+      "wall_best": 0.3049,
+      "cpu": 0.3066,
+      "rss_mb": 295.7,
+      "out": 268385295,
+      "mb_s": 874.5,
+      "errors": [],
+      "wall_ratio": [
+       1.174,
+       1.1704,
+       1.1777
+      ],
+      "cpu_ratio": [
+       1.1743,
+       1.1706,
+       1.178
+      ],
+      "rss_ratio": [
+       7.271,
+       7.2656,
+       7.2764
+      ]
+     },
+     "pigz": {
+      "arm": "pigz",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.5271,
+      "wall_best": 0.5161,
+      "cpu": 0.7069,
+      "rss_mb": 24.6,
+      "out": 268385295,
+      "mb_s": 509.1,
+      "errors": [],
+      "wall_ratio": [
+       2.0292,
+       1.9983,
+       2.0605
+      ],
+      "cpu_ratio": [
+       2.7126,
+       2.676,
+       2.7497
+      ],
+      "rss_ratio": [
+       0.6059,
+       0.6055,
+       0.6063
+      ]
+     },
+     "gzip": {
+      "arm": "gzip",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.477,
+      "wall_best": 0.4762,
+      "cpu": 0.4765,
+      "rss_mb": 24.6,
+      "out": 268385295,
+      "mb_s": 562.7,
+      "errors": [],
+      "wall_ratio": [
+       1.8324,
+       1.8167,
+       1.8483
+      ],
+      "cpu_ratio": [
+       1.8329,
+       1.8172,
+       1.8488
+      ],
+      "rss_ratio": [
+       0.6059,
+       0.6055,
+       0.6063
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "2": {
+    "arms": {
+     "upigz": {
+      "arm": "upigz",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2116,
+      "wall_best": 0.2091,
+      "cpu": 0.4089,
+      "rss_mb": 54.2,
+      "out": 268385295,
+      "mb_s": 1268.2,
+      "errors": []
+     },
+     "rapidgzip": {
+      "arm": "rapidgzip",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.4375,
+      "wall_best": 0.4331,
+      "cpu": 0.8383,
+      "rss_mb": 182.4,
+      "out": 268385295,
+      "mb_s": 613.5,
+      "errors": [],
+      "wall_ratio": [
+       2.0669,
+       2.0528,
+       2.0812
+      ],
+      "cpu_ratio": [
+       2.0568,
+       2.0385,
+       2.0752
+      ],
+      "rss_ratio": [
+       3.3546,
+       3.332,
+       3.3774
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "4": {
+    "arms": {
+     "upigz": {
+      "arm": "upigz",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1689,
+      "wall_best": 0.1643,
+      "cpu": 0.5807,
+      "rss_mb": 65.8,
+      "out": 268385295,
+      "mb_s": 1589.1,
+      "errors": []
+     },
+     "rapidgzip": {
+      "arm": "rapidgzip",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3996,
+      "wall_best": 0.3901,
+      "cpu": 1.2982,
+      "rss_mb": 387.5,
+      "out": 268385295,
+      "mb_s": 671.6,
+      "errors": [],
+      "wall_ratio": [
+       2.3415,
+       2.2792,
+       2.4055
+      ],
+      "cpu_ratio": [
+       2.2493,
+       2.2212,
+       2.2778
+      ],
+      "rss_ratio": [
+       4.9547,
+       4.7056,
+       5.217
+      ]
+     }
+    },
+    "same_bytes": true
+   }
+  }
+ }
+}
