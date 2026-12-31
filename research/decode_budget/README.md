@@ -1,6 +1,6 @@
 # 0.1.4 parallel decoder investigation
 
-31 December 2026. [Physical receipts](RECEIPTS.md) · [prospective budget](PLAN.md) · [rejected variants](COPIES.md) · [stage costs, ablations and confirmation](ABLATION.md) · [source d529610](https://github.com/lmmx/upigz/commit/d529610426e4a6118775b05aa6e3724a9680f25a) · [frozen rule](https://github.com/lmmx/upigz/pull/2#issuecomment-8259588819)
+31 December 2026. [Published 0.1.5](PUBLISHED.md) · [physical receipts](RECEIPTS.md) · [prospective budget](PLAN.md) · [rejected variants](COPIES.md) · [stage costs, ablations and confirmation](ABLATION.md) · [source d529610](https://github.com/lmmx/upigz/commit/d529610426e4a6118775b05aa6e3724a9680f25a) · [frozen rule](https://github.com/lmmx/upigz/pull/2#issuecomment-8259588819)
 
 **Recommendation at the 16:45 UTC reassessment.** Advance the fixed-span decoder to independent review and one short, registered i9 qualification. Do not spend the workstation slot on a search. The VM results are consistent with saving the required 1.853 ms, including a second compiler layout and the whole-process boundary. They leave enough uncertainty that 10.00 GB/s must be decided on the physical host. Keep every prior verdict. Any combined implementation needs its own matched screen, review and frozen source identity.
 

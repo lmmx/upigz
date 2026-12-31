@@ -1,0 +1,21 @@
+{
+  "source": "82faf6d60cc887c1d3dec695ffca30dd523f5ca1",
+  "sha256": {
+    "upigz-0.1.5-py3-none-macosx_10_12_x86_64.whl": "8d8cfe3793d247acecfc6976d42acd26252371c191f945f3ce8b7d1aaea8e39c",
+    "upigz-0.1.5-py3-none-macosx_11_0_arm64.whl": "90eb8867eb5f3c85845b8b526eb044c9175a974c65195579c1513fccfd40e886",
+    "upigz-0.1.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "b49063c360e7e81f5005683cb8fd7a2568e942a1bdcc4944ef755bf8d243e135",
+    "upigz-0.1.5-py3-none-manylinux_2_28_aarch64.whl": "0126d6a3d44ecd1b135561eae3e9b6b832da5c15179ebc06b4c75d8fa8f80db1",
+    "upigz-0.1.5-py3-none-win_amd64.whl": "c00851c75d713ed0416fb2c8b714aef710b21eb6795580c0ba9494f4b69f347d",
+    "upigz-0.1.5.crate": "31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197",
+    "upigz-0.1.5.tar.gz": "b904428f2c9a2ccfb91fd87d5e35caae786039278e6b689f2cddac35579a9132"
+  },
+  "crate_files": 23,
+  "sdist_tracked_files": 22,
+  "wheel_targets": [
+    "linux-aarch64",
+    "linux-x86_64",
+    "macos-arm64",
+    "macos-x86_64",
+    "windows-amd64"
+  ]
+}
