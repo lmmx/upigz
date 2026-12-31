@@ -7,7 +7,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1" "$2"
 bin=$(cd "$1" && pwd) work=$(cd "$2" && pwd)
 export LC_ALL=C RUSTUP_TOOLCHAIN=1.99.1 RUSTFLAGS="-C target-cpu=x86-64-v3"
-version=0.1.4 sha=3cd7e839685e195d6ec2f31073d9511a1b0611f4f63b76ebf412e81fa5279107
+version=0.1.5 sha=31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197
 crate=$work/upigz-$version.crate
 curl -sSfL --retry 3 "https://static.crates.io/crates/upigz/upigz-$version.crate" -o "$crate"
 echo "$sha  $crate" | sha256sum -c --quiet
