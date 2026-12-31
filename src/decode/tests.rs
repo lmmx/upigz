@@ -665,3 +665,57 @@ fn direct_verifies_trailer_before_flushing_small_damaged_output() {
     decode_direct_to(&pad(&good), good.len(), &mut out, &mut direct).unwrap();
     assert_eq!(out, b"clean recovery after error");
 }
+
+/// Check both fast copies against the LZ recurrence for every legal match,
+/// including reads into earlier groups of the same match and the final 258.
+#[test]
+fn every_match_geometry_in_the_fixed_span() {
+    fn check<T: Copy + Eq, const W: usize>(history: Vec<T>, poison: T) {
+        let mut buf = history.clone();
+        let o = buf.len();
+        buf.resize(o + 288, poison);
+        let mut expected = [poison; 258];
+        for dist in 1..=WINDOW {
+            for (i, v) in expected.iter_mut().enumerate() {
+                *v = history[o - dist + i % dist];
+            }
+            for len in 3..=258 {
+                buf[o..].fill(poison);
+                replay::copy_groups::<T, W>(&mut buf, o, len, dist);
+                assert!(buf[o..o + len] == expected[..len], "W={W} d={dist} n={len}");
+            }
+            assert!(buf[..o] == history);
+        }
+    }
+    check::<u8, 32>(Rng(451).bytes(WINDOW + 7), 0xa5);
+    let symbols = (0..WINDOW).map(|i| 256 + i as u16).collect();
+    check::<u16, 16>(symbols, u16::MAX);
+}
+
+/// Cover every concrete symbol, both ends of the marker range and a short
+/// history in which the dead prefix must remain untouched.
+#[test]
+fn window_select_is_exact_at_both_boundaries() {
+    let prev = std::array::from_fn(|i| ((i ^ (i >> 8)) as u8).wrapping_mul(71));
+    let mut phi = std::array::from_fn(|i| 256 + i as u16);
+    let mut next = [0; WINDOW];
+    assert_eq!(
+        replay::resolve_phi_valid(&phi, &prev, WINDOW, 0, &mut next),
+        WINDOW
+    );
+    assert_eq!(prev, next);
+    for (i, v) in phi[..256].iter_mut().enumerate() {
+        *v = i as u16;
+    }
+    replay::resolve_phi_valid(&phi, &prev, WINDOW, WINDOW, &mut next);
+    for i in 0..WINDOW {
+        assert_eq!(next[i], if i < 256 { i as u8 } else { prev[i] });
+    }
+    next.fill(0xa5);
+    phi[..WINDOW - 2].fill(u16::MAX);
+    phi[WINDOW - 2] = 256 + (WINDOW - 1) as u16;
+    phi[WINDOW - 1] = 0;
+    assert_eq!(replay::resolve_phi_valid(&phi, &prev, 1, 1, &mut next), 2);
+    assert!(next[..WINDOW - 2].iter().all(|&v| v == 0xa5));
+    assert_eq!(next[WINDOW - 2..], [prev[WINDOW - 1], 0]);
+}
