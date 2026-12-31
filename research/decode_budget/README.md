@@ -4,6 +4,10 @@
 
 **Recommendation at the 16:45 UTC reassessment.** Advance the fixed-span decoder to independent review and one short, registered i9 qualification. Do not spend the workstation slot on a search. The VM results are consistent with saving the required 1.853 ms, including a second compiler layout and the whole-process boundary. They leave enough uncertainty that 10.00 GB/s must be decided on the physical host. Keep every prior verdict. Any combined implementation needs its own matched screen, review and frozen source identity.
 
+## Published result
+
+On 31 December 2026 at 20:49 UTC the [published 0.1.5 crate](PUBLISHED.md#official-release-measurement) reached **10.64482 GB/s** (95% interval 10.61761–10.67210) on the requested 20T i9 History cell. The published 0.1.4 point was 9.35422. Wall time fell from 28.69136 to 25.21276 ms. These release curves and the paired adoption measurements answer different questions.
+
 ## Qualification outcome
 
 The [registered recheck](RECEIPTS.md#31-december-2026-1834-utc) passed. Wikidata streaming at 20T on the physical i9-10900K reached **10.585 GB/s** (95% interval 10.506–10.665) against the published 0.1.4 crate at 9.382. The first attempt reached 10.630 but failed a separate 1T CLI guard. Both verdicts stand. [All 34 cells for each attempt, controls and replay instructions](RECEIPTS.md).
