@@ -64,7 +64,12 @@
       "date": "2026-12-31",
       "source": "60b9bd0daeb3bf150b7c112d695e2f9827177b10",
       "crate_sha256": "3cd7e839685e195d6ec2f31073d9511a1b0611f4f63b76ebf412e81fa5279107",
-      "receipt": null
+      "receipt": {
+        "head": "6c75134e61914845b2ec67beafe997afaa8ad880",
+        "commit": "b38620ebf2d6312435fe17b1f7ac02f3ea9e723d",
+        "bundle": "i9-release-0-1-4-v2/20261231T155008Z.tar.gz",
+        "sha256": "17b553ab5d25d7ac6bd84a34cc0e0be8dd5267318d41688b2f8740b0a5c25772"
+      }
     }
   ]
 }

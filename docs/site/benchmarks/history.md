@@ -24,8 +24,9 @@ The release records below list published versions and the status of their measur
 
 The [0.1.0 run and replay](https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md)
 and the runs of [0.1.1](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md),
-[0.1.2](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md)
-and [0.1.3](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md)
+[0.1.2](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md),
+[0.1.3](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md)
+and [0.1.4](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md)
 document the three control checks and the one-thread reference for each matched measurement.
 The [earlier attempt](../journal/experiments.md#physical-i9-qualification-status) failed a
 control check and contributes no points.
@@ -40,6 +41,19 @@ Compatible releases share the same workload, machine, build policy, libdeflate v
 timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted
 line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
 streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.
+
+## From 0.1.3 to 0.1.4
+
+0.1.4 streams in less memory, and keeps its speed on 20 threads. 0.1.3's streaming curve peaked at 8.4 GB/s on 10 threads and fell to
+7.8 on 20. 0.1.4's reaches 9.4 on 20, and the command goes from 5.1 GB/s to 5.9. Fresh output is as fast as before.
+
+The curves don't show memory. In a
+[side-by-side run](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4-v2/result.md)
+on this file, the peak while streaming fell from 80 to 65 MiB on 4 threads, from 69 to 59 on 10 and from 99 to 68 on 20. That
+includes the compressed file, which takes 38 MiB. On the Silesia corpus the peak fell by 12 to 20%.
+
+That run passed every registered rule. A [first attempt](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4/result.md)
+had failed them, because it was up to 9% slower on 10 threads, and was never released.
 
 ## From 0.1.2 to 0.1.3
 

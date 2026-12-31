@@ -147,7 +147,8 @@ class Currency(unittest.TestCase):
 
     def test_followup_is_due_until_recorded(self):
         reg, curves = registry(), pm.release_curves()
-        prices = pm.price_entries(reg, curves, V013)
+        newest = list(curves.values())[-1]["source"]  # (the anchors are fitted on its run)
+        prices = pm.price_entries(reg, curves, newest)
         self.assertEqual(pm.due(reg, curves, prices)["anchors_moved"], [])
         reg["followup"] = []
         self.assertEqual(pm.due(reg, curves, prices)["status"], "due")
