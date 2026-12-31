@@ -23,8 +23,9 @@ The release records below list published versions and the status of their measur
 </div>
 
 The [0.1.0 run and replay](https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md)
-and the runs of [0.1.1](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md)
-and [0.1.2](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md)
+and the runs of [0.1.1](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md),
+[0.1.2](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md)
+and [0.1.3](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md)
 document the three control checks and the one-thread reference for each matched measurement.
 The [earlier attempt](../journal/experiments.md#physical-i9-qualification-status) failed a
 control check and contributes no points.
@@ -38,6 +39,18 @@ The [series record](../assets/release-scaling.json) includes the source and inpu
 Compatible releases share the same workload, machine, build policy, libdeflate version and
 timing boundaries. Each uses its own paired one-thread reference. Switching the output
 method selects a separate comparison. A missing measurement stays blank.
+
+## From 0.1.2 to 0.1.3
+
+0.1.3 makes fresh output scale. Until 0.1.2 one thread copied everything into the returned vector, so the curve went
+flat at 4 threads, just under 3 GB/s. Now every thread writes its own part, and the curve reaches 7.0 GB/s on 10 threads and
+8.5 on 20. The command and streaming didn't change.
+
+On 2 threads fresh output is slower. In a
+[side-by-side run](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.3/result.md)
+it took 15% longer on this file and 8% longer on the Silesia corpus, and Silesia also took 5.5% longer on 4 threads. 0.1.2 ran one thread
+more than it was asked for, and 0.1.3 doesn't. Those losses failed the registered rule. 0.1.3 was
+[released because the gain outweighs them](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.3-release.md).
 
 ## From 0.1.1 to 0.1.2
 
