@@ -17,7 +17,7 @@ The [0.1.0 run and replay](<https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3
 
 A newly tagged release appears here even before its crate archive is pinned for testing. A point appears only after the [workstation bundle](<https://github.com/lmmx/upigz/tree/evidence>) for that exact archive has been checked and its raw rounds reproduce the reported result.
 
-The [series record](<https://lmmx.github.io/upigz/assets/release-scaling.json>) includes the source and input hashes. Compatible releases share the same workload, machine, build policy, libdeflate version and timing boundaries. Each uses its own paired one-thread reference. Switching the output method selects a separate comparison. A missing measurement stays blank.
+The [series record](<https://lmmx.github.io/upigz/assets/release-scaling.json>) includes the source and input hashes. Compatible releases share the same workload, machine, build policy, libdeflate version and timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.
 
 ## From 0.1.2 to 0.1.3
 

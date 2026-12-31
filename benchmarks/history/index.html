@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Release scaling from upigz 0.1.0 onward, by requested threads, with absolute decoded GB/s and throughput relative to libdeflate.">
+        <meta name="description" content="Release scaling from upigz 0.1.0 onward, by requested threads, in decoded GB/s, with single-threaded libdeflate as the baseline.">
       
       
         <meta name="author" content="Louis Maddox">
@@ -60,13 +60,13 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=4504c8a39223">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=afa9191ce8d6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=4504c8a39223">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=afa9191ce8d6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=4504c8a39223">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=afa9191ce8d6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=4504c8a39223">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=afa9191ce8d6">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -78,11 +78,11 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="upigz">
   <meta property="og:title" content="History">
-  <meta property="og:description" content="Release scaling from upigz 0.1.0 onward, by requested threads, with absolute decoded GB/s and throughput relative to libdeflate.">
+  <meta property="og:description" content="Release scaling from upigz 0.1.0 onward, by requested threads, in decoded GB/s, with single-threaded libdeflate as the baseline.">
   <meta property="og:url" content="https://lmmx.github.io/upigz/benchmarks/history/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="History">
-  <meta name="twitter:description" content="Release scaling from upigz 0.1.0 onward, by requested threads, with absolute decoded GB/s and throughput relative to libdeflate.">
+  <meta name="twitter:description" content="Release scaling from upigz 0.1.0 onward, by requested threads, in decoded GB/s, with single-threaded libdeflate as the baseline.">
 
   </head>
   
@@ -1216,8 +1216,9 @@ A point appears only after the
 has been checked and its raw rounds reproduce the reported result.</p>
 <p>The <a href="../../assets/release-scaling.json">series record</a> includes the source and input hashes.
 Compatible releases share the same workload, machine, build policy, libdeflate version and
-timing boundaries. Each uses its own paired one-thread reference. Switching the output
-method selects a separate comparison. A missing measurement stays blank.</p>
+timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted
+line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
+streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.</p>
 <h2 id="from-012-to-013">From 0.1.2 to 0.1.3<a class="headerlink" href="#from-012-to-013" title="Permanent link">&para;</a></h2>
 <p>0.1.3 makes fresh output scale. Until 0.1.2 one thread copied everything into the returned vector, so the curve went
 flat at 4 threads, just under 3 GB/s. Now every thread writes its own part, and the curve reaches 7.0 GB/s on 10 threads and
@@ -1388,9 +1389,9 @@ explains the distinction.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=4504c8a39223"></script>
+        <script src="../../assets/javascripts/bench.js?v=afa9191ce8d6"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=4504c8a39223"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=afa9191ce8d6"></script>
       
     
   </body>

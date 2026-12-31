@@ -1481,15 +1481,14 @@
 .rs-baselines strong { color: var(--ink); }
 .rs-reference { white-space: nowrap; }
 .rs-reference b { margin-inline-start: .25rem; }
-.rs-key::before {
-  content: "";
-  display: inline-block;
-  width: 1rem;
-  margin-right: .3rem;
-  border-top: 1px dashed;
-  vertical-align: middle;
+.rs-baseline line { stroke: var(--bh-ink-2); stroke-width: 2; stroke-linecap: round; stroke-dasharray: .5 5; }
+.rs-baseline text {
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--md-default-bg-color);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
-.rs-parity { stroke: var(--bh-ink-2); stroke-dasharray: 5 5; }
 .rs-panel .bh-scroll { max-width: 100%; overflow-x: auto; }
 .rs-data td { white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (max-width: 34em) {

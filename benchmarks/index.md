@@ -18,7 +18,7 @@ Each sample starts a new process. **API** timing starts with the compressed inpu
 
 ## Reading the numbers
 
-Decoded GB/s counts a billion **output** bytes per second. Relative throughput divides upigz GB/s by libdeflate GB/s in the same round and measurement. **1× means equal speed**. Higher is faster on both scales. The one-thread reference stays fixed across upigz thread counts. A request for T workers also has a calling thread that handles output.
+Decoded GB/s counts a billion **output** bytes per second. Higher is faster. The dotted line is libdeflate on one thread, timed in the same run and the same measurement, so it stays level across upigz thread counts. Each point's details also give its speed as a multiple of libdeflate's, where **1× means equal speed**. A request for T workers also has a calling thread that handles output.
 
 The [registered method](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.0-v2/registration.md>) fixes the following choices before timing.
 

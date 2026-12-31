@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Compare published upigz releases with single-threaded libdeflate on the i9-10900K in decoded GB/s and relative throughput.">
+        <meta name="description" content="Compare published upigz releases with single-threaded libdeflate on the i9-10900K in decoded GB/s.">
       
       
         <meta name="author" content="Louis Maddox">
@@ -60,13 +60,13 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=4504c8a39223">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=afa9191ce8d6">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=4504c8a39223">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=afa9191ce8d6">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=4504c8a39223">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=afa9191ce8d6">
     
-      <link rel="stylesheet" href="../assets/stylesheets/perf-model.css?v=4504c8a39223">
+      <link rel="stylesheet" href="../assets/stylesheets/perf-model.css?v=afa9191ce8d6">
     
     <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -78,11 +78,11 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="upigz">
   <meta property="og:title" content="Benchmarks">
-  <meta property="og:description" content="Compare published upigz releases with single-threaded libdeflate on the i9-10900K in decoded GB/s and relative throughput.">
+  <meta property="og:description" content="Compare published upigz releases with single-threaded libdeflate on the i9-10900K in decoded GB/s.">
   <meta property="og:url" content="https://lmmx.github.io/upigz/benchmarks/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Benchmarks">
-  <meta name="twitter:description" content="Compare published upigz releases with single-threaded libdeflate on the i9-10900K in decoded GB/s and relative throughput.">
+  <meta name="twitter:description" content="Compare published upigz releases with single-threaded libdeflate on the i9-10900K in decoded GB/s.">
 
   </head>
   
@@ -1067,10 +1067,11 @@ output release and process teardown. <strong>CLI</strong> timing runs from launc
 reading a cached file, decoding, writing and cleanup. Both commands have the same destination
 but different memory requirements.</p>
 <h2 id="reading-the-numbers">Reading the numbers<a class="headerlink" href="#reading-the-numbers" title="Permanent link">&para;</a></h2>
-<p>Decoded GB/s counts a billion <strong>output</strong> bytes per second. Relative throughput divides
-upigz GB/s by libdeflate GB/s in the same round and measurement. <strong>1× means equal speed</strong>.
-Higher is faster on both scales. The one-thread reference stays fixed across upigz thread
-counts. A request for T workers also has a calling thread that handles output.</p>
+<p>Decoded GB/s counts a billion <strong>output</strong> bytes per second. Higher is faster. The dotted line
+is libdeflate on one thread, timed in the same run and the same measurement, so it stays level
+across upigz thread counts. Each point's details also give its speed as a multiple of
+libdeflate's, where <strong>1× means equal speed</strong>. A request for T workers also has a calling thread
+that handles output.</p>
 <p>The <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.0-v2/registration.md">registered method</a>
 fixes the following choices before timing.</p>
 <ul>
@@ -1226,9 +1227,9 @@ and <a href="alternatives/">CI alternatives</a> have their own records and compa
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=4504c8a39223"></script>
+        <script src="../assets/javascripts/bench.js?v=afa9191ce8d6"></script>
       
-        <script src="../assets/javascripts/perf-model.js?v=4504c8a39223"></script>
+        <script src="../assets/javascripts/perf-model.js?v=afa9191ce8d6"></script>
       
     
   </body>
