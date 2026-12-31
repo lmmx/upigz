@@ -203,8 +203,9 @@ def fresh_paired(study, ctx):
     """The same curve as a time ratio to the model's own 0.1.2, against the paired run."""
     curve = load(study["forecast"])["i9_10900k_wd256_forecast"]["curve"]
     rows = {r["threads"]: r for r in curve}
+    paired = ctx["paired_by_cand"]["0.1.3"]
     cells = []
-    for c in ctx["paired"]["contracts"]["fresh"]:
+    for c in paired["contracts"]["fresh"]:
         if c["corpus"] == "wd-256":
             r = rows[c["threads"]]
             cells.append(
@@ -217,7 +218,7 @@ def fresh_paired(study, ctx):
                     "ci95": c["time_ratio"][1:],
                 }
             )
-    return "ratio", cells, ctx["paired"]["measured"], ctx["paired"]["bundle"]
+    return "ratio", cells, paired["measured"], paired["bundle"]
 
 
 def vm_fresh(study, _ctx):
@@ -297,12 +298,17 @@ def generic(study, _ctx):
     forecast = load(study["forecast"])
     need(forecast["schema"] == "upigz-forecast-cells/v1", f"{study['id']}: wrong forecast schema")
     seen = {}
+    measured_at = None
+    receipt_url = None
     if study["state"] == "measured":
         observed = load(study["observed"])
         need(observed["schema"] == "upigz-observed-cells/v1", f"{study['id']}: wrong schema")
         seen = {(c["workload"], c["threads"]): c for c in observed["cells"]}
         extra = seen.keys() - {(c["workload"], c["threads"]) for c in forecast["cells"]}
         need(not extra, f"{study['id']}: measured but never forecast: {sorted(extra)}")
+        if observed.get("bundle"):
+            measured_at = bundle_time(observed["bundle"])
+            receipt_url = observed["bundle"]
     cells = []
     for c in forecast["cells"]:
         o = seen.get((c["workload"], c["threads"]), {})
@@ -316,7 +322,7 @@ def generic(study, _ctx):
                 "ci95": o.get("ci95"),
             }
         )
-    return forecast["quantity"], cells, None, None
+    return forecast["quantity"], cells, measured_at, receipt_url
 
 
 ADAPTERS = {
@@ -331,6 +337,7 @@ ADAPTERS = {
 }
 KINDS = {
     "ratio": ("ratio_change", "time ratio"),
+    "rss_ratio": ("ratio_change", "peak RSS ratio"),
     "gbps": ("absolute_time", "GB/s"),
     "ms": ("absolute_time", "ms"),
     "count": ("count_check", "calls"),
@@ -358,7 +365,7 @@ def score(quantity, cells):
         out["heldout_median_ape_pct"] = statistics.median(held)
     if quantity == "count":
         out["exact"] = sum(c["error"] == 0 for c in done)
-    if quantity == "ratio":
+    if quantity in ("ratio", "rss_ratio"):
         # The right side of 1. A measured interval that includes 1 has no side to get wrong.
         decided = [c for c in done if c["ci95"] and not c["ci95"][0] <= 1 <= c["ci95"][1]]
         out["direction_decided"] = len(decided)
@@ -732,9 +739,11 @@ def build(ref="HEAD", registry=None):
     registry = registry or tomllib.loads((ROOT / REGISTRY).read_text())
     commit = text("rev-parse", f"{ref}^{{commit}}")
     curves = release_curves()
-    paired = paired_cells(registry["paired"][-1])
+    paired_list = [paired_cells(e) for e in registry["paired"]]
+    paired = paired_list[-1]
+    paired_by_cand = {p["candidate"]: p for p in paired_list}
     frozen = load(MODEL + "fresh_forecasts_frozen.json")
-    ctx = {"curves": curves, "paired": paired}
+    ctx = {"curves": curves, "paired": paired, "paired_by_cand": paired_by_cand}
     studies = [evaluate(s, ctx, commit) for s in registry["study"]]
     planned = [s for s in studies if s["state"] == "planned"]
     evaluations = [s for s in studies if s["state"] != "planned"] + [fitted_curve(frozen, curves)]

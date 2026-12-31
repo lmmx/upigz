@@ -22,16 +22,26 @@ use std::io;
 use std::sync::{Condvar, Mutex};
 
 use super::direct::{decode_direct_stretch, try_alloc_zeroed};
-use super::replay::{replay, LIN_OUT_MARGIN, WINDOW};
-use super::stream::{Scratch, Slot};
-use super::{members, Carry, Err, Stats};
+use super::replay::{replay, TokenStream, LIN_OUT_MARGIN, WINDOW};
+use super::stream::{CommittedChunk, Pass1Scratch, Scratch};
+use super::{members, try_alloc_zeroed_box_u16, Carry, Err, Stats, OOM, WORKER_STACK};
 
-const OOM_ERR: Err = "out of memory";
+const OOM_ERR: Err = OOM;
 
 #[derive(Clone, Copy)]
 enum Fatal {
     Invalid(Err),
     Oom,
+}
+
+impl Fatal {
+    fn from_err(e: Err) -> Self {
+        if e == OOM {
+            Self::Oom
+        } else {
+            Self::Invalid(e)
+        }
+    }
 }
 
 enum Dest<'scope> {
@@ -41,7 +51,7 @@ enum Dest<'scope> {
 
 struct ReplayJob<'scope> {
     seq: u64,
-    slot: Slot,
+    tok: TokenStream,
     window: Box<[u8; WINDOW]>,
     hist: usize,
     dest: Dest<'scope>,
@@ -49,7 +59,7 @@ struct ReplayJob<'scope> {
 
 struct Pending {
     start: u64,
-    done: Option<Result<Slot, Err>>,
+    done: Option<Result<CommittedChunk, Err>>,
 }
 
 struct State<'a, 'scope> {
@@ -62,8 +72,11 @@ struct State<'a, 'scope> {
     replays: VecDeque<ReplayJob<'scope>>,
     crcs: BTreeMap<u64, (u32, usize)>,
     crc_done: u64,
-    slots: Vec<Slot>,
+    p1s: Vec<Pass1Scratch>,
+    phis: Vec<Box<[u16; WINDOW]>>,
+    toks: Vec<TokenStream>,
     windows: Vec<Box<[u8; WINDOW]>>,
+    toks_in_flight: usize,
     /// Uncarved tail of the pre-allocated output `Vec<u8>`, split monotonically in commit order.
     rem: &'scope mut [u8],
     /// Total bytes placed directly into `out[o..o + direct_len]`.
@@ -78,16 +91,35 @@ struct State<'a, 'scope> {
 }
 
 enum Work<'scope> {
-    GoOn(Slot, u64),
+    GoOn(CommittedChunk, u64),
     Replay(ReplayJob<'scope>),
-    Start(u64, u64, Slot),
+    Start(u64, u64, TokenStream, Option<Box<[u16; WINDOW]>>),
     Done,
 }
 
 impl<'scope> State<'_, 'scope> {
-    fn commit(&mut self, mut slot: Slot) {
-        slot.tok.finalize_cmds();
-        let len = slot.tok.out_len;
+    fn commit(&mut self, mut chunk: CommittedChunk) {
+        if let Err(e) = chunk.tok.finalize_cmds() {
+            self.phis.push(chunk.phi);
+            self.toks.push(chunk.tok);
+            self.toks_in_flight -= 1;
+            self.fatal.get_or_insert(Fatal::from_err(e));
+            return;
+        }
+        let len = chunk.tok.out_len;
+        let spare = self.windows.pop();
+        let (window, hist) = match self.carry.try_pass(&chunk.phi, &chunk.tok, spare) {
+            Ok(v) => v,
+            Err(e) => {
+                self.phis.push(chunk.phi);
+                self.toks.push(chunk.tok);
+                self.toks_in_flight -= 1;
+                self.fatal.get_or_insert(Fatal::from_err(e));
+                return;
+            }
+        };
+        // `phi` lifetime ends strictly at commit: return immediately to pool.
+        self.phis.push(chunk.phi);
         let dest = if !self.spilled && self.rem.len() >= len {
             let rem = std::mem::take(&mut self.rem);
             let (dst, rest) = rem.split_at_mut(len);
@@ -98,11 +130,9 @@ impl<'scope> State<'_, 'scope> {
             self.spilled = true;
             Dest::Spill
         };
-        let spare = self.windows.pop();
-        let (window, hist) = self.carry.pass(&slot.phi, &slot.tok, spare);
         self.replays.push_back(ReplayJob {
             seq: self.seq,
-            slot,
+            tok: chunk.tok,
             window,
             hist,
             dest,
@@ -111,22 +141,24 @@ impl<'scope> State<'_, 'scope> {
         self.kept += 1;
     }
 
-    fn drain(&mut self, s: &[u64]) -> Option<(Slot, u64)> {
+    fn drain(&mut self, s: &[u64]) -> Option<(CommittedChunk, u64)> {
         let n = s.len() - 1;
         while !self.continuing && self.commits.front().is_some_and(|c| c.done.is_some()) {
             let front = self.commits.pop_front()?;
-            let slot = match front.done? {
-                Ok(slot) => slot,
+            let chunk = match front.done? {
+                Ok(chunk) => chunk,
                 Err(e) => {
-                    self.fatal.get_or_insert(Fatal::Invalid(e));
+                    self.fatal.get_or_insert(Fatal::from_err(e));
                     return None;
                 }
             };
-            let end = slot.tok.end_bitpos;
-            if !slot.tok.finished {
+            let end = chunk.tok.end_bitpos;
+            if !chunk.tok.finished {
                 while self.commits.front().is_some_and(|c| c.start < end) {
-                    if let Some(Ok(slot)) = self.commits.pop_front()?.done {
-                        self.slots.push(slot);
+                    if let Some(Ok(disc)) = self.commits.pop_front()?.done {
+                        self.phis.push(disc.phi);
+                        self.toks.push(disc.tok);
+                        self.toks_in_flight -= 1;
                     }
                     self.recoveries += 1;
                 }
@@ -137,7 +169,10 @@ impl<'scope> State<'_, 'scope> {
                 let next = self.commits.front().map_or(s[self.next], |c| c.start);
                 let last = self.commits.is_empty() && self.next == n && end >= next;
                 if end == next && !last {
-                    self.commit(slot);
+                    self.commit(chunk);
+                    if self.fatal.is_some() {
+                        return None;
+                    }
                     continue;
                 }
                 if !last {
@@ -146,19 +181,24 @@ impl<'scope> State<'_, 'scope> {
                         done: None,
                     });
                     self.continuing = true;
-                    return Some((slot, next));
+                    return Some((chunk, next));
                 }
             }
             self.dispatched = true;
             while let Some(later) = self.commits.pop_front() {
-                if let Some(Ok(slot)) = later.done {
-                    self.slots.push(slot);
+                if let Some(Ok(disc)) = later.done {
+                    self.phis.push(disc.phi);
+                    self.toks.push(disc.tok);
+                    self.toks_in_flight -= 1;
                 }
             }
             self.carry.at = end;
-            self.carry.finished = slot.tok.finished;
-            self.commit(slot);
+            self.carry.finished = chunk.tok.finished;
+            self.commit(chunk);
             self.ended = true;
+            if self.fatal.is_some() {
+                return None;
+            }
         }
         None
     }
@@ -170,11 +210,11 @@ impl<'scope> State<'_, 'scope> {
         }
     }
 
-    fn finished(&self, cap: usize) -> bool {
+    fn finished(&self) -> bool {
         self.ended
             && self.replays.is_empty()
             && self.crc_done == self.seq
-            && self.slots.len() == cap
+            && self.toks_in_flight == 0
     }
 }
 
@@ -214,6 +254,7 @@ pub fn decode_fresh(
     let mut o = 0usize;
     let mut oom_hit = false;
     let mut fallback_direct = false;
+    let mut used_pipeline = false;
 
     let res = members(
         padded,
@@ -270,6 +311,7 @@ pub fn decode_fresh(
                     Err(super::super::Error::Invalid(e)) => Err(e),
                 }
             } else {
+                used_pipeline = true;
                 pipeline_fresh(
                     padded,
                     s,
@@ -290,7 +332,11 @@ pub fn decode_fresh(
         // The OS declined the ISIZE-hinted buffer (e.g. tight RLIMIT_AS or forged ISIZE).
         // Fall back to single-pass `decode_direct_vec` which allocates zero worker slots/token
         // buffers and grows `out` in fallible 64 KiB stripes.
+        scratch.clear_mt();
         return super::direct::decode_direct_vec(padded, len, scratch.direct_mut());
+    }
+    if !used_pipeline && res.is_ok() {
+        scratch.clear_mt();
     }
 
     match res {
@@ -299,7 +345,7 @@ pub fn decode_fresh(
             out.truncate(o);
             Ok(out)
         }
-        Err(_) if oom_hit => Err(super::super::Error::Io(io::Error::from(
+        Err(e) if oom_hit || e == OOM => Err(super::super::Error::Io(io::Error::from(
             io::ErrorKind::OutOfMemory,
         ))),
         Err(e) => Err(super::super::Error::Invalid(e)),
@@ -322,27 +368,51 @@ fn pipeline_fresh(
     stats: &mut Stats,
     oom_hit: &mut bool,
 ) -> Result<(), Err> {
-    scratch.slots.resize_with(cap, Slot::new);
     let n = s.len() - 1;
+    let tok_cap = cap.max(1);
     let rem_slice = if *o <= out.len() {
         &mut out[*o..]
     } else {
         &mut [][..]
     };
 
-    let (fatal, kept, recoveries, direct_len, spills, slots, windows) = {
+    let (fatal, kept, recoveries, direct_len, spills, p1s, phis, toks, windows) = {
+        let mut commits = VecDeque::new();
+        commits.try_reserve_exact(tok_cap + 1).map_err(|_| OOM)?;
+        let mut replays = VecDeque::new();
+        replays.try_reserve_exact(tok_cap + 1).map_err(|_| OOM)?;
+        let mut p1s = std::mem::take(&mut scratch.p1s);
+        let mut phis = std::mem::take(&mut scratch.phis);
+        let mut toks = std::mem::take(&mut scratch.toks);
+        let mut windows = std::mem::take(&mut scratch.windows);
+        p1s.truncate(threads);
+        phis.truncate(tok_cap);
+        toks.truncate(tok_cap);
+        windows.truncate(tok_cap + 2);
+        p1s.try_reserve(threads.saturating_sub(p1s.len()))
+            .map_err(|_| OOM)?;
+        phis.try_reserve((tok_cap + 1).saturating_sub(phis.len()))
+            .map_err(|_| OOM)?;
+        toks.try_reserve((tok_cap + 1).saturating_sub(toks.len()))
+            .map_err(|_| OOM)?;
+        windows
+            .try_reserve((tok_cap + 2).saturating_sub(windows.len()))
+            .map_err(|_| OOM)?;
         let shared = Mutex::new(State {
             next: 0,
             dispatched: false,
-            commits: VecDeque::with_capacity(cap),
+            commits,
             continuing: false,
             seq: 0,
             carry,
-            replays: VecDeque::with_capacity(cap),
+            replays,
             crcs: BTreeMap::new(),
             crc_done: 0,
-            slots: std::mem::take(&mut scratch.slots),
-            windows: std::mem::take(&mut scratch.windows),
+            p1s,
+            phis,
+            toks,
+            windows,
+            toks_in_flight: 0,
             rem: rem_slice,
             direct_len: 0,
             spilled: false,
@@ -354,7 +424,7 @@ fn pipeline_fresh(
         });
         let cv = Condvar::new();
 
-        let take = || -> Work<'_> {
+        let take = |local_p1: &mut Option<Pass1Scratch>| -> Work<'_> {
             let mut st = shared.lock().unwrap();
             loop {
                 let further = if st.fatal.is_none() {
@@ -363,29 +433,46 @@ fn pipeline_fresh(
                     None
                 };
                 if st.fatal.is_some() {
+                    if let Some(p1) = local_p1.take() {
+                        st.p1s.push(p1);
+                    }
                     cv.notify_all();
                     return Work::Done;
                 }
-                if let Some((slot, stop)) = further {
+                if let Some((chunk, stop)) = further {
+                    if local_p1.is_none() {
+                        *local_p1 = st.p1s.pop();
+                    }
                     cv.notify_all();
-                    return Work::GoOn(slot, stop);
+                    return Work::GoOn(chunk, stop);
                 }
                 if let Some(job) = st.replays.pop_front() {
                     return Work::Replay(job);
                 }
-                if !st.dispatched && st.next < n {
-                    if let Some(slot) = st.slots.pop() {
-                        let k = st.next;
-                        st.next += 1;
-                        st.dispatched = st.next == n;
-                        st.commits.push_back(Pending {
-                            start: s[k],
-                            done: None,
-                        });
-                        return Work::Start(s[k], s[k + 1], slot);
+                if !st.dispatched
+                    && st.next < n
+                    && st.toks_in_flight < tok_cap
+                    && st.commits.len() < tok_cap
+                {
+                    let k = st.next;
+                    st.next += 1;
+                    st.dispatched = st.next == n;
+                    let tok = st.toks.pop().unwrap_or_default();
+                    let phi = st.phis.pop();
+                    if local_p1.is_none() {
+                        *local_p1 = st.p1s.pop();
                     }
+                    st.toks_in_flight += 1;
+                    st.commits.push_back(Pending {
+                        start: s[k],
+                        done: None,
+                    });
+                    return Work::Start(s[k], s[k + 1], tok, phi);
                 }
-                if st.finished(cap) {
+                if st.finished() {
+                    if let Some(p1) = local_p1.take() {
+                        st.p1s.push(p1);
+                    }
                     cv.notify_all();
                     return Work::Done;
                 }
@@ -395,19 +482,31 @@ fn pipeline_fresh(
 
         let worker = || {
             let alarm = Alarm(&shared, &cv);
+            let mut local_p1: Option<Pass1Scratch> = None;
             loop {
-                match take() {
+                match take(&mut local_p1) {
                     Work::Done => {
                         alarm.disarm();
                         break;
                     }
-                    Work::GoOn(mut slot, stop) => {
-                        let before = slot.tok.end_bitpos;
-                        let r = slot.go_on(padded, stop);
+                    Work::GoOn(mut c, stop) => {
+                        let p1_res = if let Some(p1) = local_p1.as_mut() {
+                            Ok(p1)
+                        } else {
+                            Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
+                        };
+                        let before = c.tok.end_bitpos;
+                        let r = match p1_res {
+                            Ok(p1) => p1.go_on(padded, stop, &mut c.tok, &mut c.phi),
+                            Err(e) => Err(e),
+                        };
                         let mut st = shared.lock().unwrap();
                         st.continuing = false;
                         match r {
-                            Ok(()) if !slot.tok.finished && slot.tok.end_bitpos <= before => {
+                            Ok(()) if !c.tok.finished && c.tok.end_bitpos <= before => {
+                                st.phis.push(c.phi);
+                                st.toks.push(c.tok);
+                                st.toks_in_flight -= 1;
                                 st.fatal.get_or_insert(Fatal::Invalid(
                                     "chunk chaining made no progress",
                                 ));
@@ -416,21 +515,24 @@ fn pipeline_fresh(
                                 st.commits
                                     .front_mut()
                                     .expect("the chunk being continued")
-                                    .done = Some(Ok(slot));
+                                    .done = Some(Ok(c));
                             }
                             Err(e) => {
-                                st.slots.push(slot);
-                                st.fatal.get_or_insert(Fatal::Invalid(e));
+                                st.phis.push(c.phi);
+                                st.toks.push(c.tok);
+                                st.toks_in_flight -= 1;
+                                st.fatal.get_or_insert(Fatal::from_err(e));
                             }
                         }
                     }
                     Work::Replay(r) => {
-                        let len = r.slot.tok.out_len;
+                        let len = r.tok.out_len;
                         match r.dest {
                             Dest::Direct(dst) => {
-                                let crc = replay(&r.slot.tok, &r.window, r.hist, dst);
+                                let crc = replay(&r.tok, &r.window, r.hist, dst);
                                 let mut st = shared.lock().unwrap();
-                                st.slots.push(r.slot);
+                                st.toks.push(r.tok);
+                                st.toks_in_flight -= 1;
                                 st.windows.push(r.window);
                                 match crc {
                                     Ok(crc) => {
@@ -438,21 +540,23 @@ fn pipeline_fresh(
                                         st.drain_crcs();
                                     }
                                     Err(e) => {
-                                        st.fatal.get_or_insert(Fatal::Invalid(e));
+                                        st.fatal.get_or_insert(Fatal::from_err(e));
                                     }
                                 }
                             }
                             Dest::Spill => match try_alloc_zeroed(len) {
                                 None => {
                                     let mut st = shared.lock().unwrap();
-                                    st.slots.push(r.slot);
+                                    st.toks.push(r.tok);
+                                    st.toks_in_flight -= 1;
                                     st.windows.push(r.window);
                                     st.fatal.get_or_insert(Fatal::Oom);
                                 }
                                 Some(mut buf) => {
-                                    let crc = replay(&r.slot.tok, &r.window, r.hist, &mut buf);
+                                    let crc = replay(&r.tok, &r.window, r.hist, &mut buf);
                                     let mut st = shared.lock().unwrap();
-                                    st.slots.push(r.slot);
+                                    st.toks.push(r.tok);
+                                    st.toks_in_flight -= 1;
                                     st.windows.push(r.window);
                                     match crc {
                                         Ok(crc) => {
@@ -461,28 +565,68 @@ fn pipeline_fresh(
                                             st.drain_crcs();
                                         }
                                         Err(e) => {
-                                            st.fatal.get_or_insert(Fatal::Invalid(e));
+                                            st.fatal.get_or_insert(Fatal::from_err(e));
                                         }
                                     }
                                 }
                             },
                         }
                     }
-                    Work::Start(start, stop, mut slot) => {
-                        let r = slot.start(padded, start, stop);
-                        let mut st = shared.lock().unwrap();
-                        match (
-                            st.commits
-                                .iter_mut()
-                                .find(|c| c.start == start && c.done.is_none()),
-                            r,
-                        ) {
-                            (Some(c), Ok(())) => c.done = Some(Ok(slot)),
-                            (Some(c), Err(e)) => {
-                                c.done = Some(Err(e));
-                                st.slots.push(slot);
+                    Work::Start(start, stop, mut tok, phi_opt) => {
+                        let phi_res = match phi_opt {
+                            Some(p) => Ok(p),
+                            None => try_alloc_zeroed_box_u16::<WINDOW>(),
+                        };
+                        let p1_res = if let Some(p1) = local_p1.as_mut() {
+                            Ok(p1)
+                        } else {
+                            Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
+                        };
+                        let res = match (phi_res, p1_res) {
+                            (Ok(mut phi), Ok(p1)) => {
+                                match p1.start(padded, start, stop, &mut tok, &mut phi) {
+                                    Ok(()) => Ok(CommittedChunk { tok, phi }),
+                                    Err(e) => Err((e, tok, Some(phi))),
+                                }
                             }
-                            (None, _) => st.slots.push(slot),
+                            (Err(e), _) => Err((e, tok, None)),
+                            (Ok(phi), Err(e)) => Err((e, tok, Some(phi))),
+                        };
+                        let mut st = shared.lock().unwrap();
+                        let pending = st
+                            .commits
+                            .iter_mut()
+                            .find(|c| c.start == start && c.done.is_none());
+                        match (pending, res) {
+                            (Some(c), Ok(done_chunk)) => c.done = Some(Ok(done_chunk)),
+                            (Some(c), Err((e, tok, phi))) => {
+                                if e != OOM {
+                                    c.done = Some(Err(e));
+                                }
+                                if let Some(phi) = phi {
+                                    st.phis.push(phi);
+                                }
+                                st.toks.push(tok);
+                                st.toks_in_flight -= 1;
+                                if e == OOM {
+                                    st.fatal.get_or_insert(Fatal::Oom);
+                                }
+                            }
+                            (None, Ok(done_chunk)) => {
+                                st.phis.push(done_chunk.phi);
+                                st.toks.push(done_chunk.tok);
+                                st.toks_in_flight -= 1;
+                            }
+                            (None, Err((e, tok, phi))) => {
+                                if let Some(phi) = phi {
+                                    st.phis.push(phi);
+                                }
+                                st.toks.push(tok);
+                                st.toks_in_flight -= 1;
+                                if e == OOM {
+                                    st.fatal.get_or_insert(Fatal::Oom);
+                                }
+                            }
                         }
                     }
                 }
@@ -494,9 +638,10 @@ fn pipeline_fresh(
         // both oversubscription and an idle writer thread. If the OS refuses helper threads,
         // the calling thread completes the stretch cleanly on its own.
         std::thread::scope(|sc| {
-            let helpers = threads.min(cap).saturating_sub(1);
+            let helpers = threads.min(tok_cap).min(n).saturating_sub(1);
             for _ in 0..helpers {
                 if std::thread::Builder::new()
+                    .stack_size(WORKER_STACK)
                     .spawn_scoped(sc, worker)
                     .is_err()
                 {
@@ -513,12 +658,26 @@ fn pipeline_fresh(
             st.recoveries,
             st.direct_len,
             st.spills,
-            st.slots,
+            st.p1s,
+            st.phis,
+            st.toks,
             st.windows,
         )
     };
 
-    scratch.slots = slots;
+    let used_p1 = kept.min(threads);
+    let used_tok = kept.min(tok_cap);
+    let mut p1s = p1s;
+    let mut phis = phis;
+    let mut toks = toks;
+    let mut windows = windows;
+    p1s.truncate(used_p1);
+    phis.truncate(used_p1);
+    toks.truncate(used_tok);
+    windows.truncate(used_tok + 1);
+    scratch.p1s = p1s;
+    scratch.phis = phis;
+    scratch.toks = toks;
     scratch.windows = windows;
     if let Some(fatal) = fatal {
         return match fatal {

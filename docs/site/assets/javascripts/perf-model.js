@@ -234,7 +234,7 @@
   };
   const accuracy = () => {
     const all = [...data.evaluations, ...data.extensions.planned_studies].filter((e) => e.contract === state.contract);
-    const s = section("How accurate the forecasts were", all.some((e) => e.unit === "time ratio" || e.unit === "GB/s")
+    const s = section("How accurate the forecasts were", all.some((e) => e.unit.includes("ratio") || e.unit === "GB/s")
       ? "Each dot is one file at one thread count. A dot right of 0 means that the forecast was too high."
       : "Each row is one file, on one thread.");
     const p = panel(s);
@@ -247,7 +247,8 @@
       } else if (e.unit !== "calls" && e.summary.n_measured) strip(box, tipFor(p), e);
       const m = e.summary, facts = [];
       if (m.heldout_median_ape_pct !== undefined) facts.push(`${m.heldout_median_ape_pct.toFixed(1)}% median on the ${m.n_heldout} results whose files didn't fit the prices.`);
-      if (m.direction_decided) facts.push(`Right about faster or slower in ${m.direction_right} of the ${m.direction_decided} results that were clearly one or the other.`);
+      const dirLabel = e.unit.includes("RSS") ? "lower or higher RSS" : "faster or slower";
+      if (m.direction_decided) facts.push(`Right about ${dirLabel} in ${m.direction_right} of the ${m.direction_decided} results that were clearly one or the other.`);
       if (m.inside_ci95 !== undefined && e.validation_class === "frozen_prediction") facts.push(`${m.inside_ci95} of ${m.n_measured} forecasts fell inside the measurement's own 95% interval.`);
       box.append(h("p", { class: "pm-note" }, [e.note, ...facts].join(" "), e.source ? [" ", link(e.source, "Source"), "."] : ""));
     });

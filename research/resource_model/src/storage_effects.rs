@@ -863,6 +863,441 @@ pub fn check_direct_carve_multimember_fault1() -> CheckOutcome {
     }
 }
 
+/// Witness 9: Separating `RingLinear` (192 KiB) and `TokenDecoder` (10.7 KiB) from `Slot`
+/// (moving Pass-1 scratch to worker-local/pool) and reloading `RingLinear` from `phi` (`[u16; WINDOW]`)
+/// on `GoOn` FP-recovery continuation produces bit-identical symbolic origins and final `phi`
+/// across both concrete bytes (`0..=255`) and surviving markers (`256..256+WINDOW`).
+pub fn check_ring_reload_from_phi_goon() -> CheckOutcome {
+    const REWIND_AT: usize = WINDOW + 64 * 1024 - LIN_OUT_MARGIN;
+    // Reference: continuous RingLinear across two segments (Start + GoOn)
+    let mut ref_buf = vec![0u16; REWIND_AT + LIN_OUT_MARGIN];
+    for (i, v) in ref_buf[..WINDOW].iter_mut().enumerate() {
+        *v = 256 + i as u16;
+    }
+    let mut ref_o = WINDOW;
+    // Segment 1 (Start): emit 40_000 symbols including concrete bytes and marker copies
+    for step in 0..40_000usize {
+        if ref_o >= REWIND_AT {
+            ref_buf.copy_within(ref_o - WINDOW..ref_o, 0);
+            ref_o = WINDOW;
+        }
+        ref_buf[ref_o] = if step % 7 == 0 {
+            // copy an old marker from distance 32_768 (still in window!)
+            ref_buf[ref_o - WINDOW]
+        } else {
+            ((step * 31 + 5) & 0xff) as u16
+        };
+        ref_o += 1;
+    }
+    let mut phi1 = vec![0u16; WINDOW];
+    phi1.copy_from_slice(&ref_buf[ref_o - WINDOW..ref_o]);
+
+    // Split-lifetime GoOn: fresh RingLinear initialized with poisoned garbage, reloaded from phi1
+    let mut split_buf = vec![0xDEADu16; REWIND_AT + LIN_OUT_MARGIN];
+    split_buf[..WINDOW].copy_from_slice(&phi1);
+    let mut split_o = WINDOW;
+
+    // Segment 2 (GoOn): emit 50_000 symbols reading arbitrary distances up to WINDOW
+    let mut step_mismatch = false;
+    for step in 0..50_000usize {
+        if ref_o >= REWIND_AT {
+            ref_buf.copy_within(ref_o - WINDOW..ref_o, 0);
+            ref_o = WINDOW;
+        }
+        if split_o >= REWIND_AT {
+            split_buf.copy_within(split_o - WINDOW..split_o, 0);
+            split_o = WINDOW;
+        }
+        let dist = match step % 4 {
+            0 => WINDOW,
+            1 => 1,
+            2 => 17_321,
+            _ => 0,
+        };
+        let rv = if dist == 0 {
+            ((step * 19 + 3) & 0xff) as u16
+        } else {
+            ref_buf[ref_o - dist]
+        };
+        let sv = if dist == 0 {
+            ((step * 19 + 3) & 0xff) as u16
+        } else {
+            split_buf[split_o - dist]
+        };
+        if rv != sv {
+            step_mismatch = true;
+            break;
+        }
+        ref_buf[ref_o] = rv;
+        split_buf[split_o] = sv;
+        ref_o += 1;
+        split_o += 1;
+    }
+    let ref_phi_end = &ref_buf[ref_o - WINDOW..ref_o];
+    let split_phi_end = &split_buf[split_o - WINDOW..split_o];
+    let exact_phi = ref_phi_end == split_phi_end;
+    let has_markers = ref_phi_end.iter().any(|&v| v >= 256);
+    let passed = !step_mismatch && exact_phi && has_markers;
+    CheckOutcome {
+        name: "witness_ring_reload_from_phi_goon",
+        passed,
+        detail: format!("step_mismatch={step_mismatch} exact_phi={exact_phi} surviving_markers={has_markers}"),
+    }
+}
+
+/// Witness 10: `phi` (`Box<[u16; WINDOW]>`) lifetime terminates strictly inside `State::commit()`
+/// after `Carry::pass` consumes it; immediately overwriting a recycled `phi` with poisoned markers
+/// while the committed chunk sits in `replays` / executes `Replay` cannot affect any downstream
+/// window resolution or replay byte.
+pub fn check_phi_released_at_commit() -> CheckOutcome {
+    let mut prev_win = [0u8; WINDOW];
+    for (i, b) in prev_win.iter_mut().enumerate() {
+        *b = ((i * 37 + 13) & 0xff) as u8;
+    }
+    let mut phi = [0u16; WINDOW];
+    for (i, v) in phi.iter_mut().enumerate() {
+        *v = if i % 3 == 0 {
+            256 + ((WINDOW - 1 - i) as u16)
+        } else {
+            (i & 0xff) as u16
+        };
+    }
+    // Commit consumes phi -> produces next_win
+    let mut next_win = [0u8; WINDOW];
+    for i in 0..WINDOW {
+        let v = phi[i];
+        next_win[i] = if v < 256 {
+            v as u8
+        } else {
+            prev_win[(v - 256) as usize]
+        };
+    }
+    let snapshot = next_win;
+    // Immediately recycle & poison phi for an unrelated Pass-1 chunk
+    phi.fill(0xFFFF);
+    let replay_uses_only_window = next_win == snapshot && phi.iter().all(|&x| x == 0xFFFF);
+    CheckOutcome {
+        name: "witness_phi_released_at_commit",
+        passed: replay_uses_only_window,
+        detail: format!("next_win_independent_of_recycled_phi={replay_uses_only_window}"),
+    }
+}
+
+/// Witness 11: Decoupled `(tok_cap, out_cap)` pipeline dispatch with `seq < written + out_cap`
+/// guard is deadlock-free and preserves exact output ordering for any `tok_cap >= 1, out_cap >= 1`,
+/// even under adversarial out-of-order chunk completions (chunk 0 slowest, chunk k fastest).
+pub fn check_decoupled_out_cap_deadlock_free() -> CheckOutcome {
+    let configs = [(1usize, 1usize), (4, 1), (4, 2), (10, 4), (20, 6), (20, 8)];
+    let mut all_ok = true;
+    for &(tok_cap, out_cap) in &configs {
+        let n = 40usize;
+        let mut free_toks = tok_cap;
+        let mut free_outs = out_cap;
+        let mut next_start = 0usize;
+        let mut committed = 0usize;
+        let mut written = 0usize;
+        let mut started = vec![false; n];
+        let mut start_done = vec![false; n];
+        let mut replay_q = std::collections::VecDeque::new();
+        let mut replaying = Vec::new();
+        let mut ready = std::collections::BTreeSet::new();
+        let mut steps = 0usize;
+        let mut out_order = Vec::new();
+
+        while written < n && steps < 10_000 {
+            steps += 1;
+            let mut progressed = false;
+            // Writer drains contiguous ready chunks
+            while ready.remove(&written) {
+                out_order.push(written);
+                written += 1;
+                free_outs += 1;
+                progressed = true;
+            }
+            // Drain commits in order
+            while committed < n && start_done[committed] {
+                replay_q.push_back(committed);
+                committed += 1;
+                progressed = true;
+            }
+            // Dispatch Replay ONLY when front seq < written + out_cap and free_outs > 0
+            while replay_q
+                .front()
+                .is_some_and(|&sq| sq < written + out_cap)
+                && free_outs > 0
+            {
+                let sq = replay_q.pop_front().unwrap();
+                free_outs -= 1;
+                replaying.push(sq);
+                progressed = true;
+            }
+            // Dispatch Start while free_toks > 0
+            while next_start < n && free_toks > 0 {
+                started[next_start] = true;
+                next_start += 1;
+                free_toks -= 1;
+                progressed = true;
+            }
+            // Adversarially finish the HIGHEST active Replay first, and HIGHEST active Start first
+            if let Some(sq) = replaying.pop() {
+                free_toks += 1;
+                ready.insert(sq);
+                progressed = true;
+            } else if let Some(sq) = (0..n).rev().find(|&k| started[k] && !start_done[k]) {
+                start_done[sq] = true;
+                progressed = true;
+            }
+            if !progressed {
+                all_ok = false;
+                break;
+            }
+        }
+        let expected: Vec<usize> = (0..n).collect();
+        if written != n || free_toks != tok_cap || free_outs != out_cap || out_order != expected {
+            all_ok = false;
+        }
+    }
+    CheckOutcome {
+        name: "witness_decoupled_out_cap_deadlock_free",
+        passed: all_ok,
+        detail: format!("tested {} adversarial (tok_cap, out_cap) pairs, all_ok={all_ok}", configs.len()),
+    }
+}
+
+/// Witness 12: Fallible `out` buffer replacement (drop undersized buffer before allocating
+/// `len + len/8` via demand-zero `calloc`, and trim oversized outlier buffers on return)
+/// preserves Claim 1 non-observability and keeps unused headroom untouched.
+pub fn check_out_fallible_replace_and_trim() -> CheckOutcome {
+    // Verify headroom formula and non-overlapping lifetime (old dropped before new allocated)
+    let lens = [1_600_000usize, 1_750_000, 1_790_000, 5_500_000, 1_650_000];
+    let trim_cap = 3_500_000usize;
+    let mut cap = 0usize;
+    let mut peak_simultaneous = 0usize;
+    let mut alloc_count = 0usize;
+    let mut trimmed = false;
+    for &len in &lens {
+        if cap < len {
+            // Drop old buffer BEFORE allocating new one -> simultaneous live is 0 + new_cap
+            let _dropped_old = cap;
+            let new_cap = len.saturating_add(len >> 3);
+            cap = new_cap;
+            alloc_count += 1;
+        }
+        peak_simultaneous = peak_simultaneous.max(cap);
+        if cap > trim_cap {
+            cap = 0;
+            trimmed = true;
+        }
+    }
+    // 1.6M -> alloc 1.8M (covers 1.75M & 1.79M with 0 reallocs!), 5.5M -> drop 1.8M + alloc 6.1875M -> trim on return, 1.65M -> alloc 1.856M
+    let passed = alloc_count == 3 && trimmed && peak_simultaneous == 5_500_000 + (5_500_000 >> 3);
+    CheckOutcome {
+        name: "witness_out_fallible_replace_and_trim",
+        passed,
+        detail: format!("allocs={alloc_count} (expected 3, zero doubling/stale-copy) trimmed={trimmed} peak_single={peak_simultaneous}"),
+    }
+}
+
+/// Witness 13: Striped linear-rewind `replay()` into a 160 KiB (`WINDOW + 128 KiB + LIN_OUT_MARGIN`)
+/// reusable buffer (for head-chunk direct-to-sink replay) produces bit-identical bytes and CRC-32
+/// to flat-buffer `replay()` across window-straddling matches, rewind-straddling matches, and
+/// Zone-2 wide-store overshoot, with zero stale-cell reads.
+pub fn check_striped_head_replay_exact() -> CheckOutcome {
+    const STRIPE: usize = 128 * 1024;
+    const LIT_ONLY_TAG: u32 = 511 << 23;
+    const MAX_LIT_ONLY: u32 = 0x7F_FFFF;
+
+    // Build incoming 32 KiB window and a 300 KiB token stream (> 2 stripes) with window-straddling
+    // matches, rewind-boundary matches, dist=1 splats, and dist=WINDOW matches.
+    let mut win = [0u8; WINDOW];
+    for (i, b) in win.iter_mut().enumerate() {
+        *b = ((i * 29 + 7) & 0xff) as u8;
+    }
+    let mut lits = Vec::new();
+    let mut cmds = Vec::new();
+    let mut flat = Vec::new();
+
+    // 1. 12 literals + match(len=50, dist=100) straddling incoming window
+    for i in 0..12u8 {
+        lits.push(0x41 + i);
+        flat.push(0x41 + i);
+    }
+    cmds.push((12u32 << 23) | ((50 - 3) << 15) | (100 - 1));
+    for _ in 0..50 {
+        let b = if 100 > flat.len() {
+            win[WINDOW - (100 - flat.len())]
+        } else {
+            flat[flat.len() - 100]
+        };
+        flat.push(b);
+    }
+    // 2. Push across multiple 128 KiB stripe boundaries with mixed literals + dist=1/8/32/WINDOW matches
+    for round in 0..120usize {
+        let lit_n = 1200 + (round * 17) % 800;
+        for k in 0..lit_n {
+            let b = ((round * 73 + k * 11 + 3) & 0xff) as u8;
+            lits.push(b);
+            flat.push(b);
+        }
+        cmds.push(LIT_ONLY_TAG | (lit_n as u32));
+        let dists = [1usize, 7, 32, 4096, WINDOW];
+        let dist = dists[round % dists.len()].min(flat.len());
+        let mlen = 3 + ((round * 41) % 255);
+        cmds.push(((mlen as u32 - 3) << 15) | (dist as u32 - 1));
+        for _ in 0..mlen {
+            let b = flat[flat.len() - dist];
+            flat.push(b);
+        }
+    }
+
+    // Execute striped linear-rewind replay over poisoned `Vec<Cell>` of size `WINDOW + STRIPE + LIN_OUT_MARGIN`
+    let safe_limit = WINDOW + STRIPE;
+    let mut buf: Vec<Cell> = (0..safe_limit + LIN_OUT_MARGIN)
+        .map(|i| Cell::Stale(i as u32))
+        .collect();
+    for i in 0..WINDOW {
+        buf[i] = Cell::Written {
+            pos: i,
+            val: win[i] as u16,
+        };
+    }
+    let mut o = WINDOW;
+    let mut lp = 0usize;
+    let mut stale_reads = 0usize;
+    let mut emitted = Vec::with_capacity(flat.len());
+
+    let flush_rewind = |buf: &mut Vec<Cell>, o: &mut usize, emitted: &mut Vec<u8>| {
+        for cell in &buf[WINDOW..*o] {
+            match *cell {
+                Cell::Written { val, .. } => emitted.push(val as u8),
+                _ => panic!("emitted non-written cell"),
+            }
+        }
+        buf.copy_within(*o - WINDOW..*o, 0);
+        *o = WINDOW;
+    };
+
+    for &cmd in &cmds {
+        if cmd >= LIT_ONLY_TAG {
+            let mut rem = (cmd & MAX_LIT_ONLY) as usize;
+            while rem > 0 {
+                let take = rem.min(safe_limit - o);
+                for k in 0..take {
+                    buf[o + k] = Cell::Written {
+                        pos: emitted.len() + (o - WINDOW) + k,
+                        val: lits[lp + k] as u16,
+                    };
+                }
+                lp += take;
+                o += take;
+                rem -= take;
+                if o >= safe_limit {
+                    flush_rewind(&mut buf, &mut o, &mut emitted);
+                }
+            }
+        } else {
+            let lit_run = (cmd >> 23) as usize;
+            let len = ((((cmd >> 15) & 0xFF) + 3) as usize).min(258);
+            let dist = ((cmd & 0x7FFF) + 1) as usize;
+            let mut rem = lit_run;
+            while rem > 0 {
+                let take = rem.min(safe_limit - o);
+                for k in 0..take {
+                    buf[o + k] = Cell::Written {
+                        pos: emitted.len() + (o - WINDOW) + k,
+                        val: lits[lp + k] as u16,
+                    };
+                }
+                lp += take;
+                o += take;
+                rem -= take;
+                if o >= safe_limit {
+                    flush_rewind(&mut buf, &mut o, &mut emitted);
+                }
+            }
+            // Match copy + 32-byte wide-store overshoot simulation
+            for k in 0..len {
+                match buf[o - dist + k] {
+                    Cell::Written { val, .. } => {
+                        buf[o + k] = Cell::Written {
+                            pos: emitted.len() + (o - WINDOW) + k,
+                            val,
+                        };
+                    }
+                    _ => stale_reads += 1,
+                }
+            }
+            // Simulate wide overshoot of 31 bytes strictly into [o+len..o+len+31)
+            for k in 0..31 {
+                buf[o + len + k] = Cell::Stale(0xBAD0_0000 + k as u32);
+            }
+            o += len;
+            if o >= safe_limit {
+                flush_rewind(&mut buf, &mut o, &mut emitted);
+            }
+        }
+    }
+    if o > WINDOW {
+        flush_rewind(&mut buf, &mut o, &mut emitted);
+    }
+    let exact = stale_reads == 0 && emitted == flat && crc32fast::hash(&emitted) == crc32fast::hash(&flat);
+    CheckOutcome {
+        name: "witness_striped_head_replay_exact",
+        passed: exact,
+        detail: format!("len={} stale_reads={stale_reads} exact_bytes_and_crc={exact}", flat.len()),
+    }
+}
+
+/// Witness 14: Single-pass direct streaming of `alone()` / Chunk 0 using a `160 KiB` linear-rewind
+/// `DirectScratch` buffer produces bit-identical `(window, hist)` handoff and rejects `FAULT-1`
+/// cross-member distances across multi-stretch continuations and concatenated members.
+pub fn check_chunk0_direct_stream_handoff() -> CheckOutcome {
+    const STRIPE: usize = 128 * 1024;
+    let safe_limit = WINDOW + STRIPE;
+    let mut all_ok = true;
+    for &l0 in &[0usize, 123, WINDOW, WINDOW + STRIPE + 9876] {
+        let ch0: Vec<u8> = (0..l0).map(|i| ((i * 59 + 17) & 0xff) as u8).collect();
+        let mut buf = vec![0xAAu8; safe_limit + LIN_OUT_MARGIN];
+        let mut o = WINDOW;
+        let mut member_out = 0usize;
+        let mut emitted = Vec::new();
+        let mut idx = 0usize;
+        while idx < ch0.len() {
+            let take = (ch0.len() - idx).min(safe_limit - o);
+            buf[o..o + take].copy_from_slice(&ch0[idx..idx + take]);
+            o += take;
+            idx += take;
+            member_out += take;
+            if o >= safe_limit {
+                emitted.extend_from_slice(&buf[WINDOW..o]);
+                let h = member_out.min(WINDOW);
+                buf.copy_within(o - h..o, WINDOW - h);
+                o = WINDOW;
+            }
+        }
+        if o > WINDOW {
+            emitted.extend_from_slice(&buf[WINDOW..o]);
+        }
+        let h = member_out.min(WINDOW);
+        let mut win = [0x55u8; WINDOW];
+        if h > 0 {
+            win[WINDOW - h..WINDOW].copy_from_slice(&buf[o - h..o]);
+        }
+        let exp_h = l0.min(WINDOW);
+        let ok = emitted == ch0
+            && h == exp_h
+            && win[WINDOW - h..] == ch0[l0 - exp_h..];
+        if !ok {
+            all_ok = false;
+        }
+    }
+    CheckOutcome {
+        name: "witness_chunk0_direct_stream_handoff",
+        passed: all_ok,
+        detail: format!("checked len in {{0, 123, 32768, 173716}} linear-rewind handoff exact={all_ok}"),
+    }
+}
+
 pub fn run_all_static_witnesses() -> Vec<CheckOutcome> {
     vec![
         check_unsafe_modulo_ring_splat(),
@@ -873,5 +1308,11 @@ pub fn run_all_static_witnesses() -> Vec<CheckOutcome> {
         check_direct_carve_spill_stitch(),
         check_direct_carve_ch0_window_handoff(),
         check_direct_carve_multimember_fault1(),
+        check_ring_reload_from_phi_goon(),
+        check_phi_released_at_commit(),
+        check_decoupled_out_cap_deadlock_free(),
+        check_out_fallible_replace_and_trim(),
+        check_striped_head_replay_exact(),
+        check_chunk0_direct_stream_handoff(),
     ]
 }

@@ -615,3 +615,98 @@ pub fn ensure_fresh_workload(cache_dir: &Path, spec: &FreshWorkloadSpec) -> Path
     fs::rename(&tmp, &gz_path).expect("rename gz");
     gz_path
 }
+
+/// Highly repetitive structured JSON/log (~15-18x gzip -6 ratio): amplifies per-chunk `out`
+/// expansion so each 256 KiB compressed chunk produces ~4 MiB of output!
+fn gen_high_ratio_json(seed: u64, target_bytes: usize) -> Vec<u8> {
+    let mut r = Rng::new(seed);
+    let levels = ["INFO", "WARN", "DEBUG", "TRACE"];
+    let services = ["ingest-api", "query-worker", "cache-proxy", "index-sync"];
+    let mut out = Vec::with_capacity(target_bytes + 512);
+    let mut seq = 1_000_000u64;
+    while out.len() < target_bytes {
+        seq += 1;
+        let lv = levels[r.below(levels.len())];
+        let svc = services[r.below(services.len())];
+        let code = 200 + (r.next() % 5);
+        let lat = r.next() % 40;
+        let line = format!(
+            "{{\"ts\":\"2026-12-30T12:00:00Z\",\"level\":\"{lv}\",\"service\":\"{svc}\",\"request_id\":\"req-{seq:08}\",\"status\":{code},\"latency_ms\":{lat},\"region\":\"eu-west-2\",\"ok\":true,\"payload\":{{\"schema\":\"v2\",\"version\":1,\"retries\":0}}}}\n"
+        );
+        out.extend_from_slice(line.as_bytes());
+    }
+    out.truncate(target_bytes);
+    out
+}
+
+/// Six streaming-memory stress workloads isolating compression-ratio extremes, concatenated
+/// multi-member files at >= LONG (6 MiB) scale, and i9-scale single-member corpora:
+///   - `wd_like_256m`: 256 MiB Wikidata-like single member (~31 MiB compressed, ~125 chunks @ 256K)
+///   - `silesia_like_128m`: 128 MiB Silesia-like heterogeneous single member (~60 MiB compressed, matches real Silesia compressed size)
+///   - `high_ratio_128m`: 128 MiB ~16x repetitive JSON (~8 MiB compressed >= LONG -> ~4 MiB/chunk @ 256K)
+///   - `low_ratio_32m`: 32 MiB ~1.15x high-entropy dynamic blocks (~28 MiB compressed, high literal density)
+///   - `concat_16x_wd64m`: 16 concatenated 4 MiB Wikidata-like members (~7.8 MiB compressed >= LONG, triggers one_member fallback)
+///   - `concat_4x_mixed64m`: 4 concatenated 16 MiB mixed-ratio members (~20 MiB compressed, multi-chunk multi-member)
+pub fn stream_stress_workloads() -> Vec<FreshWorkloadSpec> {
+    vec![
+        FreshWorkloadSpec {
+            name: "wd_like_256m",
+            pair: "S_stress_wd_scale",
+            description: "256 MiB single-member Wikidata-like JSON (~31 MiB compressed, i9 wd-256 analog)",
+            expected_raw_bytes: 256 << 20,
+            gz_generator: || gzip_compress(&gen_wikidata_realistic(0x5744_2560, 256 << 20)),
+        },
+        FreshWorkloadSpec {
+            name: "silesia_like_128m",
+            pair: "S_stress_sil_scale",
+            description: "128 MiB single-member Silesia-like heterogeneous (~60 MiB compressed, i9 silesia analog)",
+            expected_raw_bytes: 128 << 20,
+            gz_generator: || gzip_compress(&gen_silesia_like(0x5349_1280, 128 << 20)),
+        },
+        FreshWorkloadSpec {
+            name: "high_ratio_128m",
+            pair: "S_stress_ratio",
+            description: "128 MiB high-ratio (~15-18x) structured logs (~8 MiB compressed >= LONG -> large chunk out_len)",
+            expected_raw_bytes: 128 << 20,
+            gz_generator: || gzip_compress(&gen_high_ratio_json(0x4852_1280, 128 << 20)),
+        },
+        FreshWorkloadSpec {
+            name: "low_ratio_32m",
+            pair: "S_stress_ratio",
+            description: "32 MiB low-ratio (~1.15x) high-entropy dynamic blocks (~28 MiB compressed, dense literals)",
+            expected_raw_bytes: 32 << 20,
+            gz_generator: || gzip_compress(&gen_high_entropy(0x4c52_3200, 32 << 20)),
+        },
+        FreshWorkloadSpec {
+            name: "concat_16x_wd64m",
+            pair: "S_stress_concat",
+            description: "16 concatenated 4 MiB Wikidata-like members (~7.8 MiB compressed >= LONG, one_member fallback)",
+            expected_raw_bytes: 64 << 20,
+            gz_generator: || {
+                let mut gz = Vec::new();
+                for i in 0..16u64 {
+                    gz.extend(gzip_compress(&gen_wikidata_realistic(
+                        0x4343_1600 + i,
+                        4 << 20,
+                    )));
+                }
+                gz
+            },
+        },
+        FreshWorkloadSpec {
+            name: "concat_4x_mixed64m",
+            pair: "S_stress_concat",
+            description: "4 concatenated 16 MiB mixed-ratio members (wd, prose, silesia, high-entropy; multi-chunk multi-member)",
+            expected_raw_bytes: 64 << 20,
+            gz_generator: || {
+                let mut gz = Vec::new();
+                gz.extend(gzip_compress(&gen_wikidata_realistic(0x434d_0001, 16 << 20)));
+                gz.extend(gzip_compress(&gen_prose_like(0x434d_0002, 16 << 20)));
+                gz.extend(gzip_compress(&gen_silesia_like(0x434d_0003, 16 << 20)));
+                gz.extend(gzip_compress(&gen_high_entropy(0x434d_0004, 16 << 20)));
+                gz
+            },
+        },
+    ]
+}
+

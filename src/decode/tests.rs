@@ -322,7 +322,7 @@ fn replay_is_independent_of_stale_output_bytes() {
         &mut phi,
     )
     .unwrap();
-    tok.finalize_cmds();
+    tok.finalize_cmds().unwrap();
     let win = [0u8; WINDOW];
     let mut clean = vec![0u8; tok.out_len];
     let crc_clean = replay::replay(&tok, &win, 0, &mut clean).unwrap();
@@ -365,7 +365,7 @@ fn carry_pass_recycles_poisoned_windows_soundly() {
         &mut phi,
     )
     .unwrap();
-    tok.finalize_cmds();
+    tok.finalize_cmds().unwrap();
     let poisoned_spare: Box<[u8; WINDOW]> = vec![0xA5u8; WINDOW].try_into().unwrap();
     let (w0, h0) = carry.pass(&phi, &tok, Some(poisoned_spare));
     assert_eq!(h0, 0);
@@ -385,7 +385,7 @@ fn carry_pass_recycles_poisoned_windows_soundly() {
             &mut phi,
         )
         .unwrap();
-        tok.finalize_cmds();
+        tok.finalize_cmds().unwrap();
         let poisoned_spare2: Box<[u8; WINDOW]> = vec![0x3Cu8; WINDOW].try_into().unwrap();
         let (w1, h1) = carry.pass(&phi, &tok, Some(poisoned_spare2));
         let mut out1 = vec![0xC3u8; tok.out_len];

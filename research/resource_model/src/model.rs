@@ -206,6 +206,8 @@ fn build_opt<F: Fn(usize, u32) -> u32 + Copy>(
 #[derive(Clone, Debug, Default)]
 pub struct ChunkTrace {
     pub seq: usize,
+    pub stretch_id: u64,
+    pub stretch_found_chunks: usize,
     pub start_bitpos: u64,
     pub end_bitpos: u64,
     pub comp_bytes: u64,
@@ -1547,6 +1549,8 @@ pub fn analyze_published_0_1_0(
                 let mut tok = TickedTokenStream::new();
                 let mut ct = ChunkTrace {
                     seq: report.chunks.len(),
+                    stretch_id: report.stretches,
+                    stretch_found_chunks: n_found,
                     start_bitpos: c_start,
                     ..Default::default()
                 };

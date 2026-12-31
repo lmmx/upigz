@@ -1,0 +1,81 @@
+{
+  "schema": "upigz-observed-cells/v1",
+  "machine": "i9-10900K",
+  "bundle": "https://github.com/lmmx/upigz/blob/2b0ed8e5d95cf7d9b45e5bd1a0ca64be55ff0a7a/i9-qual-0-1-4/20261231T110949Z.tar.gz",
+  "sha256": "355245975a2a847d05900e4fec5ac455ffd79c25c3a525eb22ee48cb876fbc0a",
+  "note": "Observed paired i9-10900K streaming peak RSS ratios (0.1.4 candidate / published 0.1.3) from i9-qual-0-1-4/20261231T110949Z.",
+  "cells": [
+    {
+      "workload": "wd-256",
+      "threads": 1,
+      "measured": 1.0007,
+      "ci95": [
+        1.0001,
+        1.0014
+      ]
+    },
+    {
+      "workload": "wd-256",
+      "threads": 4,
+      "measured": 0.81,
+      "ci95": [
+        0.8054,
+        0.8147
+      ]
+    },
+    {
+      "workload": "wd-256",
+      "threads": 10,
+      "measured": 0.8097,
+      "ci95": [
+        0.8044,
+        0.815
+      ]
+    },
+    {
+      "workload": "wd-256",
+      "threads": 20,
+      "measured": 0.6698,
+      "ci95": [
+        0.6689,
+        0.6707
+      ]
+    },
+    {
+      "workload": "silesia",
+      "threads": 1,
+      "measured": 1.0002,
+      "ci95": [
+        0.9997,
+        1.0007
+      ]
+    },
+    {
+      "workload": "silesia",
+      "threads": 4,
+      "measured": 0.8384,
+      "ci95": [
+        0.8343,
+        0.8425
+      ]
+    },
+    {
+      "workload": "silesia",
+      "threads": 10,
+      "measured": 0.8326,
+      "ci95": [
+        0.828,
+        0.8372
+      ]
+    },
+    {
+      "workload": "silesia",
+      "threads": 20,
+      "measured": 0.7916,
+      "ci95": [
+        0.7888,
+        0.7945
+      ]
+    }
+  ]
+}
