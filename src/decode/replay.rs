@@ -95,9 +95,18 @@ pub fn resolve_phi_valid(
     chunk_out_len: usize,
     next: &mut [u8; WINDOW],
 ) -> usize {
+    if hist_len == WINDOW {
+        for (dst, &v) in next.iter_mut().zip(phi) {
+            // A marker is 256 + its position. The mask makes the lookup
+            // valid for a literal too, so selection need not branch.
+            let byte = prev[v.wrapping_sub(256) as usize & (WINDOW - 1)];
+            *dst = if v < 256 { v as u8 } else { byte };
+        }
+        return WINDOW;
+    }
+    // Before the first complete window, keep the exact suffix path.
     let new_hist = (hist_len + chunk_out_len).min(WINDOW);
-    let start = WINDOW - new_hist;
-    for i in start..WINDOW {
+    for i in WINDOW - new_hist..WINDOW {
         let v = phi[i];
         next[i] = if v < 256 {
             v as u8
@@ -106,6 +115,67 @@ pub fn resolve_phi_valid(
         };
     }
     new_hist
+}
+
+/// Copy a match with a full window of history. The fast loops leave a
+/// 322-element margin. At most eight literals can eat into it before a
+/// match (longer runs recheck the margin). One span check therefore
+/// covers even a 258-element match rounded to 288.
+///
+/// A group of W elements at distance >= W reads only earlier positions.
+/// The next group may read what this one wrote. That handles overlap,
+/// including the surplus stores, without splitting the match at the point
+/// where its source catches up with the original cursor. Only the first
+/// `len` elements become history or enter the CRC.
+#[inline(always)]
+pub(super) fn copy_groups<T: Copy, const W: usize>(
+    buf: &mut [T],
+    o: usize,
+    len: usize,
+    dist: usize,
+) {
+    const {
+        assert!(W == 16 || W == 32);
+        assert!(LIN_OUT_MARGIN >= 8 + 288);
+    }
+    debug_assert!((3..=258).contains(&len) && (1..=WINDOW).contains(&dist));
+    const SPAN: usize = WINDOW + 288;
+    let block: &mut [T; SPAN] = (&mut buf[o - WINDOW..o + 288]).try_into().unwrap();
+    let source = WINDOW.checked_sub(dist).unwrap();
+    if dist >= W {
+        // Test the length every 64 elements. At 256 only two more
+        // elements can be live, so stop after the first 32.
+        for j in (0..=256).step_by(64) {
+            block.copy_within(source + j..source + j + W, WINDOW + j);
+            if W == 16 {
+                block.copy_within(source + j + 16..source + j + 32, WINDOW + j + 16);
+            }
+            if j == 256 {
+                break;
+            }
+            block.copy_within(source + j + 32..source + j + 32 + W, WINDOW + j + 32);
+            if W == 16 {
+                block.copy_within(source + j + 48..source + j + 64, WINDOW + j + 48);
+            }
+            if len <= j + 64 {
+                break;
+            }
+        }
+    } else if dist >= 8 {
+        for j in (0..=256).step_by(8) {
+            block.copy_within(source + j..source + j + 8, WINDOW + j);
+            if len <= j + 8 {
+                break;
+            }
+        }
+    } else if dist == 1 {
+        let v = block[source];
+        block[WINDOW..WINDOW + len].fill(v);
+    } else {
+        for j in 0..len {
+            block[WINDOW + j] = block[source + j];
+        }
+    }
 }
 
 #[inline(always)]
@@ -167,7 +237,6 @@ pub fn replay(
     let out = &mut out[..tok.out_len];
     let out_len = tok.out_len;
     const STRIPE: usize = 65536;
-    const COPY_WIN: usize = 288;
     let mut o = 0usize;
     let mut hashed = 0usize;
     let mut lp = 0usize;
@@ -213,8 +282,7 @@ pub fn replay(
         }
     }
 
-    // Phase 2: BCE fast loop (`o >= WINDOW`, `out_len > LIN_OUT_MARGIN`, zero window access,
-    // zero BOT possibility, safe 32-byte AVX2 `vmovdqu` copies).
+    // Phase 2: a full window precedes the cursor. Leave room for wide stores.
     if out_len > LIN_OUT_MARGIN && lits_len >= 8 {
         let out_safe = out_len - LIN_OUT_MARGIN;
         let lits_safe = lits_len - 8;
@@ -238,113 +306,7 @@ pub fn replay(
                 }
                 lp += lit_run;
                 o += lit_run;
-                let s = o - dist;
-                let (hist, tail) = out.split_at_mut(o);
-                let Some(dest) = tail
-                    .get_mut(..COPY_WIN)
-                    .and_then(|sl| <&mut [u8; COPY_WIN]>::try_from(sl).ok())
-                else {
-                    copy_match_u8(out, o, len, dist);
-                    o += len;
-                    continue;
-                };
-                if dist >= 32 {
-                    let s0: &[u8; 32] = hist[s..s + 32].try_into().unwrap();
-                    let d0: &mut [u8; 32] = (&mut dest[..32]).try_into().unwrap();
-                    *d0 = *s0;
-                    if len > 32 {
-                        let rounded = (len + 31) & !31;
-                        if dist >= rounded {
-                            for (sc, dc) in hist[s + 32..s + rounded]
-                                .chunks_exact(32)
-                                .zip(dest[32..rounded].chunks_exact_mut(32))
-                            {
-                                let sa: &[u8; 32] = sc.try_into().unwrap();
-                                let da: &mut [u8; 32] = dc.try_into().unwrap();
-                                *da = *sa;
-                            }
-                        } else {
-                            let mut filled = 32usize;
-                            while filled < len {
-                                let step = 32.min(len - filled);
-                                if filled + 32 <= dist {
-                                    let sa: &[u8; 32] =
-                                        hist[s + filled..s + filled + 32].try_into().unwrap();
-                                    let da: &mut [u8; 32] =
-                                        (&mut dest[filled..filled + 32]).try_into().unwrap();
-                                    *da = *sa;
-                                } else if filled >= dist {
-                                    let (l, r) = dest.split_at_mut(filled);
-                                    let sa: &[u8; 32] =
-                                        l[filled - dist..filled - dist + 32].try_into().unwrap();
-                                    let da: &mut [u8; 32] = (&mut r[..32]).try_into().unwrap();
-                                    *da = *sa;
-                                } else {
-                                    let h_n = (dist - filled).min(step);
-                                    dest[filled..filled + h_n]
-                                        .copy_from_slice(&hist[s + filled..s + filled + h_n]);
-                                    if step > h_n {
-                                        let rem = step - h_n;
-                                        let (l, r) = dest.split_at_mut(filled + h_n);
-                                        r[..rem].copy_from_slice(&l[..rem]);
-                                    }
-                                }
-                                filled += 32;
-                            }
-                        }
-                    }
-                } else if dist >= 8 {
-                    let s0: &[u8; 8] = hist[s..s + 8].try_into().unwrap();
-                    let d0: &mut [u8; 8] = (&mut dest[..8]).try_into().unwrap();
-                    *d0 = *s0;
-                    let mut filled = 8usize;
-                    while filled < len {
-                        let step = 8.min(len - filled);
-                        if filled + 8 <= dist {
-                            let sa: &[u8; 8] = hist[s + filled..s + filled + 8].try_into().unwrap();
-                            let da: &mut [u8; 8] =
-                                (&mut dest[filled..filled + 8]).try_into().unwrap();
-                            *da = *sa;
-                        } else if filled >= dist {
-                            let (l, r) = dest.split_at_mut(filled);
-                            let sa: &[u8; 8] =
-                                l[filled - dist..filled - dist + 8].try_into().unwrap();
-                            let da: &mut [u8; 8] = (&mut r[..8]).try_into().unwrap();
-                            *da = *sa;
-                        } else {
-                            let h_n = (dist - filled).min(step);
-                            dest[filled..filled + h_n]
-                                .copy_from_slice(&hist[s + filled..s + filled + h_n]);
-                            if step > h_n {
-                                let rem = step - h_n;
-                                let (l, r) = dest.split_at_mut(filled + h_n);
-                                r[..rem].copy_from_slice(&l[..rem]);
-                            }
-                        }
-                        filled += 8;
-                    }
-                } else if dist == 1 {
-                    let pat = [hist[s]; 32];
-                    let d0: &mut [u8; 32] = (&mut dest[..32]).try_into().unwrap();
-                    *d0 = pat;
-                    if len > 32 {
-                        let rounded = (len + 31) & !31;
-                        for dc in dest[32..rounded].chunks_exact_mut(32) {
-                            let da: &mut [u8; 32] = dc.try_into().unwrap();
-                            *da = pat;
-                        }
-                    }
-                } else {
-                    let d_init = dist.min(len);
-                    dest[..d_init].copy_from_slice(&hist[s..s + d_init]);
-                    let mut filled = d_init;
-                    while filled < len {
-                        let step = filled.min(len - filled);
-                        let (l, r) = dest.split_at_mut(filled);
-                        r[..step].copy_from_slice(&l[..step]);
-                        filled += step;
-                    }
-                }
+                copy_groups::<u8, 32>(out, o, len, dist);
                 o += len;
             } else {
                 let n = (cmd & MAX_LIT_ONLY) as usize;
@@ -482,7 +444,6 @@ pub fn replay_to_sink(
     }
     let out_len = tok.out_len;
     const FLUSH_AT: usize = WINDOW + REPLAY_STRIPE;
-    const COPY_WIN: usize = 288;
 
     let mut base = WINDOW - hist_len;
     if hist_len > 0 {
@@ -586,108 +547,7 @@ pub fn replay_to_sink(
                     }
                     lp += lit_run;
                     o += lit_run;
-                    let s = o - dist;
-                    let (hist, tail) = buf.split_at_mut(o);
-                    let dest: &mut [u8; COPY_WIN] = (&mut tail[..COPY_WIN]).try_into().unwrap();
-                    if dist >= 32 {
-                        let s0: &[u8; 32] = hist[s..s + 32].try_into().unwrap();
-                        let d0: &mut [u8; 32] = (&mut dest[..32]).try_into().unwrap();
-                        *d0 = *s0;
-                        if len > 32 {
-                            let rounded = (len + 31) & !31;
-                            if dist >= rounded {
-                                for (sc, dc) in hist[s + 32..s + rounded]
-                                    .chunks_exact(32)
-                                    .zip(dest[32..rounded].chunks_exact_mut(32))
-                                {
-                                    let sa: &[u8; 32] = sc.try_into().unwrap();
-                                    let da: &mut [u8; 32] = dc.try_into().unwrap();
-                                    *da = *sa;
-                                }
-                            } else {
-                                let mut filled = 32usize;
-                                while filled < len {
-                                    let step = 32.min(len - filled);
-                                    if filled + 32 <= dist {
-                                        let sa: &[u8; 32] =
-                                            hist[s + filled..s + filled + 32].try_into().unwrap();
-                                        let da: &mut [u8; 32] =
-                                            (&mut dest[filled..filled + 32]).try_into().unwrap();
-                                        *da = *sa;
-                                    } else if filled >= dist {
-                                        let (l, r) = dest.split_at_mut(filled);
-                                        let sa: &[u8; 32] = l[filled - dist..filled - dist + 32]
-                                            .try_into()
-                                            .unwrap();
-                                        let da: &mut [u8; 32] = (&mut r[..32]).try_into().unwrap();
-                                        *da = *sa;
-                                    } else {
-                                        let h_n = (dist - filled).min(step);
-                                        dest[filled..filled + h_n]
-                                            .copy_from_slice(&hist[s + filled..s + filled + h_n]);
-                                        if step > h_n {
-                                            let rem = step - h_n;
-                                            let (l, r) = dest.split_at_mut(filled + h_n);
-                                            r[..rem].copy_from_slice(&l[..rem]);
-                                        }
-                                    }
-                                    filled += 32;
-                                }
-                            }
-                        }
-                    } else if dist >= 8 {
-                        let s0: &[u8; 8] = hist[s..s + 8].try_into().unwrap();
-                        let d0: &mut [u8; 8] = (&mut dest[..8]).try_into().unwrap();
-                        *d0 = *s0;
-                        let mut filled = 8usize;
-                        while filled < len {
-                            let step = 8.min(len - filled);
-                            if filled + 8 <= dist {
-                                let sa: &[u8; 8] =
-                                    hist[s + filled..s + filled + 8].try_into().unwrap();
-                                let da: &mut [u8; 8] =
-                                    (&mut dest[filled..filled + 8]).try_into().unwrap();
-                                *da = *sa;
-                            } else if filled >= dist {
-                                let (l, r) = dest.split_at_mut(filled);
-                                let sa: &[u8; 8] =
-                                    l[filled - dist..filled - dist + 8].try_into().unwrap();
-                                let da: &mut [u8; 8] = (&mut r[..8]).try_into().unwrap();
-                                *da = *sa;
-                            } else {
-                                let h_n = (dist - filled).min(step);
-                                dest[filled..filled + h_n]
-                                    .copy_from_slice(&hist[s + filled..s + filled + h_n]);
-                                if step > h_n {
-                                    let rem = step - h_n;
-                                    let (l, r) = dest.split_at_mut(filled + h_n);
-                                    r[..rem].copy_from_slice(&l[..rem]);
-                                }
-                            }
-                            filled += 8;
-                        }
-                    } else if dist == 1 {
-                        let pat = [hist[s]; 32];
-                        let d0: &mut [u8; 32] = (&mut dest[..32]).try_into().unwrap();
-                        *d0 = pat;
-                        if len > 32 {
-                            let rounded = (len + 31) & !31;
-                            for dc in dest[32..rounded].chunks_exact_mut(32) {
-                                let da: &mut [u8; 32] = dc.try_into().unwrap();
-                                *da = pat;
-                            }
-                        }
-                    } else {
-                        let d_init = dist.min(len);
-                        dest[..d_init].copy_from_slice(&hist[s..s + d_init]);
-                        let mut filled = d_init;
-                        while filled < len {
-                            let step = filled.min(len - filled);
-                            let (l, r) = dest.split_at_mut(filled);
-                            r[..step].copy_from_slice(&l[..step]);
-                            filled += step;
-                        }
-                    }
+                    copy_groups::<u8, 32>(buf, o, len, dist);
                     o += len;
                 } else {
                     ci -= 1;

@@ -92,52 +92,6 @@ impl RingLinear {
     }
 }
 
-#[inline(always)]
-fn copy_match_u16_w5(buf: &mut [u16], o: usize, len: usize, dist: usize) {
-    let mut s = o - dist;
-    let mut t = o;
-    let end = o + len;
-    if dist >= 4 {
-        macro_rules! w5 {
-            () => {
-                let w: [u16; 4] = buf[s..s + 4].try_into().unwrap();
-                buf[t..t + 4].copy_from_slice(&w);
-                let w: [u16; 4] = buf[s + 4..s + 8].try_into().unwrap();
-                buf[t + 4..t + 8].copy_from_slice(&w);
-                let w: [u16; 4] = buf[s + 8..s + 12].try_into().unwrap();
-                buf[t + 8..t + 12].copy_from_slice(&w);
-                let w: [u16; 4] = buf[s + 12..s + 16].try_into().unwrap();
-                buf[t + 12..t + 16].copy_from_slice(&w);
-                let w: [u16; 4] = buf[s + 16..s + 20].try_into().unwrap();
-                buf[t + 16..t + 20].copy_from_slice(&w);
-                s += 20;
-                t += 20;
-            };
-        }
-        w5!();
-        while t < end {
-            w5!();
-        }
-    } else if dist == 1 {
-        let v = [buf[s]; 4];
-        buf[t..t + 4].copy_from_slice(&v);
-        buf[t + 4..t + 8].copy_from_slice(&v);
-        buf[t + 8..t + 12].copy_from_slice(&v);
-        buf[t + 12..t + 16].copy_from_slice(&v);
-        t += 16;
-        while t < end {
-            buf[t..t + 4].copy_from_slice(&v);
-            t += 4;
-        }
-    } else {
-        while t < end {
-            buf[t] = buf[s];
-            s += 1;
-            t += 1;
-        }
-    }
-}
-
 struct Bits<'a> {
     inp: &'a [u8],
     pos: usize,
@@ -462,7 +416,6 @@ impl TokenDecoder {
         ring: &mut RingLinear,
         mut lit_run: u32,
     ) -> Result<u32, Err> {
-        const COPY_WIN: usize = 288;
         let lit: &[u32; LIT_ENOUGH] = &self.lit;
         let dist: &[u32; DIST_ENOUGH] = &self.dist;
         let inp = b.inp;
@@ -475,8 +428,10 @@ impl TokenDecoder {
         const DM: u64 = (1 << DB) - 1;
         let rewind_at = ring.rewind_at;
         let mut o = ring.o;
-        let base_total = ring.total_out;
-        let mut written = 0usize;
+        // At a reset or reload, o == WINDOW. Between rewinds o - WINDOW
+        // counts exactly the symbols added since that point. The rest of
+        // total_out is fixed until the next rewind, even across blocks.
+        let mut retired = ring.total_out - (o - WINDOW);
         let buf = &mut ring.buf;
         let lits = &mut tok.lits;
         let cmds = &mut tok.cmds;
@@ -529,7 +484,6 @@ impl TokenDecoder {
                         lits.push(l);
                         buf[o] = l as u16;
                         o += 1;
-                        written += 1;
                         lit_run += 1;
                         if e & LIT != 0 {
                             let l = (e >> 16) as u8;
@@ -539,7 +493,6 @@ impl TokenDecoder {
                             lits.push(l);
                             buf[o] = l as u16;
                             o += 1;
-                            written += 1;
                             lit_run += 1;
                             if e & LIT != 0 {
                                 let l = (e >> 16) as u8;
@@ -548,7 +501,6 @@ impl TokenDecoder {
                                 lits.push(l);
                                 buf[o] = l as u16;
                                 o += 1;
-                                written += 1;
                                 lit_run += 1;
                                 continue;
                             }
@@ -573,7 +525,6 @@ impl TokenDecoder {
                             lits.push(l);
                             buf[o] = l as u16;
                             o += 1;
-                            written += 1;
                             lit_run += 1;
                             continue;
                         }
@@ -584,7 +535,9 @@ impl TokenDecoder {
                             return Err("invalid literal/length code");
                         }
                     }
-                    let len = ((e >> 16) as usize + extra_fast(saved, e)).min(258);
+                    // lit_entry admits only codes 257..=285 here. The largest
+                    // length including extra bits is 227 + 31 or 258 + 0.
+                    let len = (e >> 16) as usize + extra_fast(saved, e);
                     let mut d = dist[(bb & DM) as usize];
                     if d & EXC != 0 {
                         if d & SUB == 0 {
@@ -606,99 +559,13 @@ impl TokenDecoder {
                     let saved = bb;
                     consume!(d);
                     let dst = (d >> 16) as usize + extra_fast(saved, d);
-                    if dst == 0 || dst > o {
+                    if dst == 0 || dst > WINDOW {
                         return Err("distance too far back");
                     }
                     e = lit[(bb & LM) as usize];
                     refill!();
-                    let s = o - dst;
-                    let (hist, tail) = buf.split_at_mut(o);
-                    if let Some(dest) = tail
-                        .get_mut(..COPY_WIN)
-                        .and_then(|sl| <&mut [u16; COPY_WIN]>::try_from(sl).ok())
-                    {
-                        if dst >= 16 {
-                            if len <= 16 {
-                                let sa: &[u16; 16] = hist[s..s + 16].try_into().unwrap();
-                                let da: &mut [u16; 16] = (&mut dest[..16]).try_into().unwrap();
-                                *da = *sa;
-                            } else {
-                                let rounded = (len + 15) & !15;
-                                if dst >= rounded {
-                                    for (sc, dc) in hist[s..s + rounded]
-                                        .chunks_exact(16)
-                                        .zip(dest[..rounded].chunks_exact_mut(16))
-                                    {
-                                        let sa: &[u16; 16] = sc.try_into().unwrap();
-                                        let da: &mut [u16; 16] = dc.try_into().unwrap();
-                                        *da = *sa;
-                                    }
-                                } else {
-                                    let sa0: &[u16; 16] = hist[s..s + 16].try_into().unwrap();
-                                    let da0: &mut [u16; 16] = (&mut dest[..16]).try_into().unwrap();
-                                    *da0 = *sa0;
-                                    let mut filled = 16usize;
-                                    while filled < len {
-                                        let step = 16.min(len - filled);
-                                        if filled + 16 <= dst {
-                                            let sa: &[u16; 16] = hist[s + filled..s + filled + 16]
-                                                .try_into()
-                                                .unwrap();
-                                            let da: &mut [u16; 16] = (&mut dest
-                                                [filled..filled + 16])
-                                                .try_into()
-                                                .unwrap();
-                                            *da = *sa;
-                                        } else if filled >= dst {
-                                            let (l, r) = dest.split_at_mut(filled);
-                                            let sa: &[u16; 16] = l[filled - dst..filled - dst + 16]
-                                                .try_into()
-                                                .unwrap();
-                                            let da: &mut [u16; 16] =
-                                                (&mut r[..16]).try_into().unwrap();
-                                            *da = *sa;
-                                        } else {
-                                            let h_n = (dst - filled).min(step);
-                                            dest[filled..filled + h_n].copy_from_slice(
-                                                &hist[s + filled..s + filled + h_n],
-                                            );
-                                            if step > h_n {
-                                                let rem = step - h_n;
-                                                let (l, r) = dest.split_at_mut(filled + h_n);
-                                                r[..rem].copy_from_slice(&l[..rem]);
-                                            }
-                                        }
-                                        filled += 16;
-                                    }
-                                }
-                            }
-                        } else if dst == 1 {
-                            let pat = [hist[s]; 16];
-                            let d0: &mut [u16; 16] = (&mut dest[..16]).try_into().unwrap();
-                            *d0 = pat;
-                            if len > 16 {
-                                let rounded = (len + 15) & !15;
-                                for dc in dest[16..rounded].chunks_exact_mut(16) {
-                                    let da: &mut [u16; 16] = dc.try_into().unwrap();
-                                    *da = pat;
-                                }
-                            }
-                        } else {
-                            let d_init = dst.min(len);
-                            dest[..d_init].copy_from_slice(&hist[s..s + d_init]);
-                            let mut filled = d_init;
-                            while filled < len {
-                                let step = filled.min(len - filled);
-                                let (l, r) = dest.split_at_mut(filled);
-                                r[..step].copy_from_slice(&l[..step]);
-                                filled += step;
-                            }
-                        }
-                    } else {
-                        copy_match_u16_w5(buf, o, len, dst);
-                    }
+                    super::replay::copy_groups::<u16, 16>(buf, o, len, dst);
                     o += len;
-                    written += len;
                     if lit_run > MAX_LIT_RUN {
                         lit_run = flush_lits(cmds, lit_run);
                     }
@@ -706,6 +573,7 @@ impl TokenDecoder {
                     lit_run = 0;
                     continue 'fast;
                 }
+                retired += o - WINDOW;
                 buf.copy_within(o - WINDOW..o, 0);
                 o = WINDOW;
                 if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE
@@ -718,7 +586,7 @@ impl TokenDecoder {
         bc &= 0xff;
         if ended {
             ring.o = o;
-            ring.total_out = base_total + written;
+            ring.total_out = retired + (o - WINDOW);
             b.pos = pos;
             b.bb = bb;
             b.bc = bc;
@@ -726,6 +594,7 @@ impl TokenDecoder {
         }
         loop {
             if o >= rewind_at {
+                retired += o - WINDOW;
                 buf.copy_within(o - WINDOW..o, 0);
                 o = WINDOW;
                 if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE
@@ -755,7 +624,6 @@ impl TokenDecoder {
                 lits.push(l);
                 buf[o] = l as u16;
                 o += 1;
-                written += 1;
                 lit_run += 1;
                 continue;
             }
@@ -786,14 +654,13 @@ impl TokenDecoder {
             bb >>= d & 0x3f;
             bc -= d & 0xff;
             let dst = (d >> 16) as usize + extra(saved, d);
-            if dst == 0 || dst > o {
+            if dst == 0 || dst > WINDOW {
                 return Err("distance too far back");
             }
             for t in o..o + len {
                 buf[t] = buf[t - dst];
             }
             o += len;
-            written += len;
             if lit_run > MAX_LIT_RUN {
                 lit_run = flush_lits(cmds, lit_run);
             }
@@ -801,7 +668,7 @@ impl TokenDecoder {
             lit_run = 0;
         }
         ring.o = o;
-        ring.total_out = base_total + written;
+        ring.total_out = retired + (o - WINDOW);
         b.pos = pos;
         b.bb = bb;
         b.bc = bc;
