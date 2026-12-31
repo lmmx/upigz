@@ -1467,20 +1467,6 @@
   border-radius: 1rem;
   color: var(--md-primary-fg-color);
 }
-.rs-baselines {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .4rem 1.3rem;
-  margin-bottom: .85rem;
-  padding: .65rem .85rem;
-  background: var(--blush);
-  border-radius: .4rem;
-  font-size: .72rem;
-}
-.rs-baselines strong { color: var(--ink); }
-.rs-reference { white-space: nowrap; }
-.rs-reference b { margin-inline-start: .25rem; }
 .rs-baseline line { stroke: var(--bh-ink-2); stroke-width: 2; stroke-linecap: round; stroke-dasharray: .5 5; }
 .rs-baseline text {
   font-weight: 600;
