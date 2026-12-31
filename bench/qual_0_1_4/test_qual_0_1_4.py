@@ -46,7 +46,32 @@ def synth_rows(ratio_fn, aa_factor=1.0, rss_ratio_fn=None, drop_extra=1.02):
                 rf = 1.0
             rss = int(base_rss * rf * rss_jitter)
             minflt = int((80_000 if ct == "fresh" else 20_000) * rf)
-        rows.append([f, ct, rnd, arm, t, call_ns, drop_ns, call_ns * min(t, 4), rss, minflt])
+        load_kib = 40_000 if ct in ("stream", "fresh") else 0
+        ret_kib = rss if ct == "stream" else (48_000 if ct == "fresh" else 0)
+        after_drop = load_kib if ct in ("stream", "fresh") else 0
+        load_ns = 12_000_000 if ct in ("stream", "fresh") else 0
+        td_ns = 500_000 if ct in ("stream", "fresh") else 0
+        rows.append(
+            [
+                f,
+                ct,
+                rnd,
+                arm,
+                t,
+                call_ns,
+                drop_ns,
+                call_ns * min(t, 4),
+                rss,
+                minflt,
+                load_kib,
+                ret_kib,
+                after_drop,
+                load_ns,
+                load_ns,
+                td_ns,
+                td_ns,
+            ]
+        )
     return rows
 
 
@@ -65,6 +90,9 @@ class TestQual014Protocol(unittest.TestCase):
         self.assertEqual(rep["verdict"], "VALID: PASS")
         self.assertIn("cli_layout_d_vs_j", rep["diagnostics"])
         self.assertIn("stream_scaling", rep["diagnostics"])
+        c10 = next(c for c in rep["cells"]["wd-256:stream"] if c["threads"] == 10)
+        self.assertGreater(c10["base_load_rss_med_mib"], 35.0)
+        self.assertLess(c10["retained_ratio"], 0.85)
 
     def test_aa_failure_invalidates_whole_run(self):
         rows = synth_rows(good_ratio, aa_factor=1.08)

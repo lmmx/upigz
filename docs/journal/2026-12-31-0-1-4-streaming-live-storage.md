@@ -17,15 +17,20 @@ By contrast, `mibz2` uses `36.1 MiB` at `10T` and `40.5 MiB` at `20T` on its Wik
 1. **Non-monotonic `4T > 10T` RSS (`80.0 > 69.4 MiB` on `wd-256`, `121.6 > 107.3 MiB` on `silesia`):** `SMALL_CHUNKS_FROM = 10` (`src/lib.rs`) uses `1 MiB` compressed chunks at `t < 10` (`6` full-chunk `out` buffers at `4T` ≈ `40 MiB` on `wd-256`) versus `256 KiB` chunks at `t >= 10` (`12` buffers ≈ `20 MiB` at `10T`, `22` buffers ≈ `37 MiB` at `20T`).
 2. **Throughput rollover at `20T` (`8.40 -> 7.77 GB/s` on `wd-256`):** At `20T`, `22` concurrent `Slot + out` working sets total `~56 MiB` (`2.82x` of the i9-10900K's `20 MiB` shared L3), causing L3 thrashing during Pass-2 replay and serial writing.
 
+### Measurement Corrections Before Comparing Memory or CPU Occupancy
+
+1. **Loaded compressed input floor (`38.24 MiB`):** `upigz`'s `Input::open` loads the entire compressed file (`40,095,641 B = 38.24 MiB` on `wd-256`, `65.08 MiB` on `silesia`) into `Input::padded` before decoding begins. Thus the `69.4 MiB` total peak RSS at `10T` consists of **`40.3 MiB` fixed input + runtime floor** plus **`29.1 MiB` decoder overhead** (`59.4 MiB` overhead at `20T`), so `mibz2`'s `~36.1 MiB` total is not a comparable raw target — `mibz2` serves as a source of lifetime-splitting techniques, not an equivalent baseline.
+2. **Call-window CPU occupancy (`CLOCK_PROCESS_CPUTIME_ID` vs lifetime `wait4`):** Prior qualification runs paired decode-only `call_ns` (`driver.rs`) with whole-process child `wait4` `cpu_us` (`launch.c`, which includes `Input::open`, `Decoder::new`, and teardown), inflating reported `10T` occupancy to an invalid `~99.4%`. `bench/qual_0_1_4/` (`driver.rs` + `proc_metrics.c`) fixes this by measuring `CLOCK_PROCESS_CPUTIME_ID` and `ru_minflt` strictly over `[decode_start, decode_end]` while separately recording input loading, decoder construction, post-call retained `VmRSS` before `drop(decoder)`, and teardown.
+
 ### Provenance
 
-- **Baseline (`0.1.3`):** commit `5da1c63d41af36b8a8ddac9334f08cb102606c7e`, `src` tree `169468c61779adca5362638c9765b69400287262`, `Cargo.toml` `644fb3f04f599c08c60154bfcd40db5c0c607414`, `Cargo.lock` `26e5ecdca2ca2263a951251365c71fde29bd5175`.
-- **Frozen model and pre-implementation forecasts:** commit `887dff3` (`research/resource_model/evidence/stream_forecasts_frozen.json`, zero `src/` edits).
-- **Candidate (`S3_striped_head_tight`):** commit `af1447fb8052a9224d08301e65ca40ab007e7ae7`, `src` tree `26456ba6fe08eb96128966945f3753ec943d0d05`, `Cargo.toml` and `Cargo.lock` byte-for-byte identical to `0.1.3` (zero new dependencies, `#![forbid(unsafe_code)]`, default system allocator, MSRV `1.80`, version unchanged at `0.1.3`).
+- **Baseline (`0.1.3`):** published `upigz-0.1.3.crate` (SHA-256 `171ca4d45759ee7961380f47d09abeb2cf8b45f5d0062ac7476d2d6fa25041b6`, VCS commit `5da1c63d41af36b8a8ddac9334f08cb102606c7e`, `src` tree `169468c61779adca5362638c9765b69400287262`, `Cargo.toml` `644fb3f04f599c08c60154bfcd40db5c0c607414`, `Cargo.lock` `26e5ecdca2ca2263a951251365c71fde29bd5175`).
+- **Frozen model and pre-implementation forecasts:** commit `8ef4e88` (`research/resource_model/evidence/stream_forecasts_frozen.json`, zero `src/` edits) and `3dc18b3` (`stream_i9_forecast_cells.json`, `stream_allocation_ledger.json`, `stream_reuse_ab.json`).
+- **Candidate (`S3_striped_head_tight`):** commit `d5e9c8049f107b3b2ccf9a67a9050b237533fb86`, `src` tree `99cc5e65b838c353e735c50e491710aa8a1cd7d6`, `Cargo.toml` and `Cargo.lock` byte-for-byte identical to `0.1.3` (zero new dependencies, `#![forbid(unsafe_code)]`, default system allocator, MSRV `1.80`, version unchanged at `0.1.3`).
 
-## 2. Reconciled Peak RSS Anatomy (`0.1.3`)
+## 2. Reconciled Peak RSS Anatomy and Allocation/Lifetime Ledger (`0.1.3`)
 
-Extending the executable model (`research/resource_model/src/stream_model.rs`, `scripts/bench_stream.py`, `scripts/price_stream.py`) across 22 deterministic workloads × `{1, 2, 4, 10, 20}` threads (110 cold-subprocess `target/launch` + `probe-stream` cells) reconciled `VmHWM` to **3.95% median APE** (`5.69%` on `t >= 2`).
+Extending the executable model (`research/resource_model/src/stream_model.rs`, `scripts/bench_stream.py`, `scripts/price_stream.py ledger` -> `evidence/stream_allocation_ledger.json`) across 22 deterministic workloads × `{1, 2, 4, 10, 20}` threads (110 cold-subprocess `target/launch` + `probe-stream` cells) reconciled `VmHWM` to **3.95% median APE** (`5.69%` on `t >= 2`), separating **live bytes**, **reserved capacity**, **resident `VmHWM` RSS**, and **first-touch `ru_minflt × 4 KiB` fault volume** across both thread count (`1..20`) and input size (`4..256 MiB`).
 
 Separating fixed, per-worker, and workload-dependent storage on `wd_like_128m` at `t = 20` (`80.9 MiB` observed `VmHWM`):
 
@@ -40,10 +45,10 @@ Separating fixed, per-worker, and workload-dependent storage on `wd_like_128m` a
 | Per-slot (`Slot`) | `TokenDecoder` Huffman tables (`10.7 KiB`) | `cap = 22` | `0.23 MiB` | 0.4% |
 | Runtime / OS | Thread stacks (`20 × 2052 KiB` virtual) + glibc arenas | `20` | `~1–2 MiB` resident | ~1.5% |
 
-Key empirical findings from `0.1.3` receipts (`vm_baseline_stream_0_1_3.json`, `strace_stream_v013.json`):
+Key empirical findings from `0.1.3` receipts (`vm_baseline_stream_0_1_3.json`, `strace_stream_v013.json`, `stream_allocation_ledger.json`):
 
-- **`MALLOC_ARENA_MAX=1` control:** Restricting glibc arenas moved `VmHWM` by only `0.5–2.4 MiB`, proving >95% of peak RSS is actual touched pages of `upigz` live buffers, not allocator fragmentation.
-- **Post-decode retention:** `post_dec_rss == VmHWM` across all 110 cells because `Decoder::scratch` retains every pooled `Slot` and `out` buffer for reuse across subsequent `decode_to` calls.
+- **Allocator residency control (`MALLOC_ARENA_MAX=1` + `MALLOC_MMAP_THRESHOLD_=128K`):** On `0.1.3` this moved `VmHWM` by `0.5–2.4 MiB`, and on the final candidate by only `0.2–1.1 MiB` (`wd_like_256m 10T`: `49.5 -> 49.3 MiB`; `20T`: `60.9 -> 60.5 MiB`; `silesia_like_128m 20T`: `68.4 -> 67.3 MiB`), proving >98% of remaining RSS is genuine touched pages of live `upigz` buffers.
+- **Post-decode retention and `large -> small` leaks:** In `0.1.3`, `post_dec_rss == VmHWM` across all 110 cells and a reused `Decoder` switching from a large multi-chunk call (`wd_like_256m @ 20T`, `64–66 MiB` overhead) to a small 1-chunk or `1T` call retained all `64–66 MiB` indefinitely.
 - **Virtual address space & OOM fragility:** At `20T`, `0.1.3` performed `40` thread clones (`20` finder + `20` pipeline) with `2 MiB` default Linux stacks (`~40 MiB` virtual) and infallible `vec!`/`Box`/`resize` calls. On the 44-case `RLIMIT_AS` OOM matrix, `0.1.3` suffered **27/44 `SIGABRT`s** (aborting inside `RingLinear`, `phi`, `window`, `TokenStream`, and `out.resize`).
 - **Multi-member single-chunk waste:** In `concat_16x_wd64m` and `mm_8x_wd32m`, `alone()` ran two-pass `Slot` + `TokenStream` + `out` decoding instead of one-pass direct streaming.
 
@@ -58,7 +63,7 @@ Six new static witnesses were added to `research/resource_model/src/storage_effe
 - **Witness 13 (`witness_striped_head_replay_exact`):** Replaying `seq == written` directly on the calling thread through a single reusable `161 KiB` L2-resident linear-rewind buffer (`replay_to_sink`) produces bit-identical output and CRC-32 to `replay()`, enters the AVX2 fast loop from byte 0 whenever `hist_len == WINDOW`, and rejects any `BOT` (`dist > emitted + hist_len`) within the first `< 32 KiB` before the first `128 KiB` stripe flush touches `sink`.
 - **Witness 14 (`witness_chunk0_direct_stream_handoff`):** Verified semantically legal, but **not implemented** — calling-thread `HeadReplay` already captures Chunk 0's `out`-buffer savings with far simpler FP-recovery state.
 
-### Frozen Pre-Implementation i9-10900K Projections (`887dff3`)
+### Frozen Pre-Implementation i9-10900K Projections (`8ef4e88`, `3dc18b3`)
 
 | Strategy | `wd-256` `4T` RSS / GB/s | `wd-256` `10T` RSS / GB/s | `wd-256` `20T` RSS / GB/s | `silesia` `10T / 20T` RSS | Decision |
 |---|---|---|---|---|---|
@@ -78,14 +83,16 @@ All VM A/B benchmarks ran on the 4-vCPU KVM Xeon host (`target/launch` cold subp
 - **Forecast match:** **3.18% RSS median APE (55/56 direction)** vs frozen `S2`.
 - **Outcome:** Cut `wd_like_256m @ 20T` RSS by `-30.9%` (`96.8 -> 66.9 MiB`) and improved the OOM matrix from `17/44 -> 40/44`, but exposed two defects fixed in Iteration 2: (a) inline `try_reserve` inside `TokenDecoder::body` increased stack spills (`238 -> 277`), causing `+6.8%` slowdown on `fresh` `high_ratio_128m @ 4T`; (b) LIFO `outs.pop()` + `+12.5%` growth + rigid `out_trim_limit` caused extra page-fault churn on heterogeneous `silesia_like_128m @ 4T` (`1.07x` faults, `+7.7%` wall time) and `high_ratio_128m`.
 
-### Iteration 2: `cand_s2` -> `cand_s2b` -> Final (`S3_striped_head_tight` + zero-abort OOM hardening)
-- **Receipts:** `ab_stream_cand_s2.json`, `ab_stream_cand_s2b.json`, `ab_stream_final.json`, `ab_fresh_final.json`, `ab_cli_layout_d.json`, `ab_cli_layout_j.json`, `cachegrind_stream_{cand_s2,cand_s2b,final}.json`, `strace_stream_final.json`.
+### Iteration 2: `cand_s2` -> `cand_s2b` -> Final (`S3_striped_head_tight` + `large -> small` trimming + zero-abort OOM hardening)
+- **Receipts:** `ab_stream_cand_s2.json`, `ab_stream_cand_s2b.json`, `ab_stream_final.json`, `ab_fresh_final.json`, `ab_cli_layout_d.json`, `ab_cli_layout_j.json`, `stream_reuse_ab.json`, `cachegrind_stream_{cand_s2,cand_s2b,final}.json`, `strace_stream_final.json`.
 - **Key refinements discovered during iteration:**
-  1. **Calling-thread `HeadReplay` (`replay_to_sink`):** Replays `seq == written` in a single `161 KiB` L2-hot linear-rewind buffer (`0` full-chunk `out` buffer); workers replay `seq in (written, written + out_cap]` into a fixed fallible ring `Vec<Option<Ready>>` of length `out_cap + 1` (`out_cap = ceil(threads/4) + 1`: `2` at 4T, `4` at 10T, `6` at 20T).
-  2. **Best-fit `take_out` + relative outlier trimming + `+25%` demand-zero growth:** Eliminated the `silesia_like_128m` page-fault regression (`1.07x -> 0.87x` faults) and turned `high_ratio_128m` into a `+23–38%` speedup with `-21% to -51%` RSS.
+  1. **Calling-thread `HeadReplay` (`replay_to_sink`):** Replays `seq == written` in a single `161 KiB` L2-hot linear-rewind buffer (`0` full-chunk `out` buffer); workers replay `seq in (written, written + out_cap]` into a fixed fallible ring `Vec<Option<Ready>>` of length `out_cap + 1` (`out_cap = ceil(threads/4) + 1`: `2` at 4T, `4` at 10T, `6` at 20T) with `tok_cap = (threads + 1).min(cap).max(1)` and explicit `st.commits.len() < tok_cap` guard.
+  2. **Best-fit `take_out` + relative outlier trimming + `+25%` demand-zero growth:** Eliminated the `silesia_like_128m` page-fault regression (`1.07x -> 0.87x` faults) and turned `high_ratio_128m` into a `+10–20%` speedup with `-21% to -52%` RSS.
   3. **Outer `'stripe` loop in `TokenDecoder::body` (`cand_s2 -> cand_s2b`):** Moving `buf.copy_within` and `reserve_stripe` outside the inner `'fast` loop cut stack spills from `286 -> 253` and restored deterministic Cachegrind wins on BOTH streaming and `fresh` (`multi_chunk_16m fresh`: `Ir = 0.996x`, `Dw = 0.974x`, `Bcm = 0.988x`).
-  4. **Lock-free fallible `find_chunks` (`AtomicU64`), `256 KiB` `WORKER_STACK`, calling-thread participation in `on_threads`, pre-reserved state queues, and spawn-locked worker startup:** Cut 20T virtual stacks from `40 MiB -> 5 MiB`, cut `wd_like_128m @ 20T` `strace` heap `mmap` volume by `-43.6%` (`74.0 -> 41.7 MiB`), and eliminated all `upigz`-buffer OOM aborts.
-- **Forecast match (`ab_stream_final.json`):** **3.51% RSS median APE, 56/56 direction match** against frozen `S3_striped_head_tight` (`2.89%` on `cand_s2b`).
+  4. **Rejected sub-variant (`1.25x` `try_reserve_exact` in `reserve_stripe`):** Tested tightening `TokenStream` growth from native `2x` `try_reserve` to `1.25x` `try_reserve_exact`; **REJECTED** because repeated `realloc` copies across glibc's `128 KiB` `M_MMAP_THRESHOLD` regressed BOTH wall time (`+10–24%` on `wd_like_256m`, `short_match_32m`, `high_ratio_128m`) and `VmHWM` (`+1.0–3.7 MiB` from transient old+new residency). Reverted to native `2x` fallible `try_reserve` (untouched tail pages cost zero RSS under Linux demand-zero).
+  5. **Reused `Decoder` `large -> small` trimming (`Scratch::clear_mt` + `pipeline()` max-used truncation):** `1T` direct and single-chunk `alone()` calls release stale multi-thread pools immediately; `pipeline()` trims pool counts to `used_*` and drops buffers exceeding `2x` the current call's max chunk usage while keeping 100% warm reuse on repeated `large -> large` calls.
+  6. **Lock-free fallible `find_chunks` (`AtomicU64`), `256 KiB` `WORKER_STACK`, calling-thread participation in `on_threads`, pre-reserved state queues, fallible `Input::open`/`Input::read` padding, and spawn-locked worker startup:** Cut 20T virtual stacks from `40 MiB -> 5 MiB`, cut `wd_like_128m @ 20T` `strace` heap `mmap` volume by `-43.6%` (`74.0 -> 41.7 MiB`), and eliminated all `upigz`-buffer OOM aborts.
+- **Forecast match (`ab_stream_final.json`):** **3.99% RSS median APE, 56/56 direction match** against frozen `S3_striped_head_tight` (`15.88%` wall median APE).
 
 ### Iteration 3 (Rejected): `cand_s3` (`S4_adaptive_chunk_256k_4t`) and `cand_s4` (`S5_chunk_128k_hi_t`)
 - **`S4` (`256 KiB` chunks at `t >= 4` for `decode_to`, receipt `ab_stream_cand_s3.json`):** **REJECTED.** Although it lowered `wd_like_128m @ 4T` RSS by `-64.3%`, quadrupling chunk count at `4T` caused severe wall-time regressions accurately predicted by the frozen model: `silesia_like_128m @ 4T` `1.448x` (pred `1.495x`), `low_ratio_32m @ 4T` `1.513x` (pred `1.664x`), `short_match_32m @ 4T` `1.341x`, `stored_mixed_16m @ 4T` `2.048x` (pred `1.985x`), and `stored_32m @ 4T` `3.122x` (pred `2.537x`).
@@ -94,38 +101,46 @@ All VM A/B benchmarks ran on the 4-vCPU KVM Xeon host (`target/launch` cold subp
 ## 5. Final Winning Candidate (`S3_striped_head_tight`) VM Receipts
 
 ### End-to-End CLI A/B: Ordinary Layout `D` (`x86-64-v3`) & Diagnostic Layout `J` (JCC-aligned)
-Zero `SLOWER` cells across all **40** cells (`20` Layout `D` + `20` Layout `J`; receipts `ab_cli_layout_d.json`, `ab_cli_layout_j.json`):
+Zero `SLOWER` cells on Layout `J` (`0/20`) and `1/20` marginal VM cell on Layout `D` (`silesia_like_128m 10T` `1.038x`, vs `1.022x` neutral on Layout `J`; receipts `ab_cli_layout_d.json`, `ab_cli_layout_j.json`):
 
 | Workload | `t` | Layout `D` `time_ratio` `[95% CI]` | Layout `J` `time_ratio` `[95% CI]` | Peak RSS (`0.1.3 -> cand`) | `dRSS` |
 |---|---:|---|---|---:|---:|
-| `wd_like_256m` | `1` | `0.950x [0.910, 0.992]` | `0.975x [0.913, 1.042]` | `32.4 -> 32.4 MiB` | `0.0%` |
-| `wd_like_256m` | `4` | `0.986x [0.960, 1.013]` | `0.939x [0.875, 1.008]` | `85.4 -> 60.1 MiB` | **-29.6%** |
-| `wd_like_256m` | `10` | `1.013x [0.983, 1.044]` | `0.984x [0.893, 1.085]` | `67.0 -> 49.0 MiB` | **-26.8%** |
-| `wd_like_256m` | `20` | `0.958x [0.886, 1.036]` | `0.977x [0.919, 1.040]` | `95.9 -> 60.5 MiB` | **-37.0%** |
-| `silesia_like_128m` | `4` | `1.005x [0.861, 1.172]` | `1.019x [0.972, 1.067]` | `112.3 -> 92.4 MiB` | **-17.7%** |
-| `silesia_like_128m` | `10` | `1.068x [0.985, 1.159]` | `0.998x [0.912, 1.092]` | `97.7 -> 83.1 MiB` | **-15.0%** |
-| `silesia_like_128m` | `20` | `1.010x [0.919, 1.110]` | `1.025x [0.985, 1.067]` | `117.6 -> 98.0 MiB` | **-16.6%** |
-| `high_ratio_128m` | `4` | **`0.763x [0.721, 0.807]`** | **`0.808x [0.714, 0.913]`** | `142.7 -> 68.9 MiB` | **-51.7%** |
-| `high_ratio_128m` | `20` | **`0.798x [0.744, 0.856]`** | `0.861x [0.728, 1.018]` | `144.2 -> 113.5 MiB` | **-21.3%** |
-| `concat_16x_wd64m` | `4/10/20` | **`0.705x–0.723x`** | **`0.680x–0.702x`** | `23.4–27.7 -> 14.6–16.9 MiB` | **-37–39%** |
-| `stored_32m` | `1` | **`0.982x [0.975, 0.988]`** | `1.009x [0.892, 1.141]` | `33.3 -> 33.3 MiB` | `-0.1%` |
-| `stored_32m` | `4/10/20` | `0.991x–1.036x` | `0.956x–1.022x` | `43.2–50.8 -> 40.6–45.9 MiB` | **-6–10%** |
+| `wd_like_256m` | `1` | `0.963x [0.875, 1.060]` | `1.017x [0.989, 1.045]` | `32.5 -> 32.4 MiB` | `-0.1%` |
+| `wd_like_256m` | `4` | `1.014x [0.923, 1.113]` | `0.973x [0.902, 1.050]` | `89.6 -> 58.4 MiB` | **-34.8%** |
+| `wd_like_256m` | `10` | `1.060x [0.916, 1.227]` | `1.018x [0.928, 1.116]` | `67.0 -> 48.5 MiB` | **-27.6%** |
+| `wd_like_256m` | `20` | `0.986x [0.867, 1.121]` | **`0.929x [0.893, 0.966]`** | `96.1 -> 60.0 MiB` | **-37.6%** |
+| `silesia_like_128m` | `4` | `1.087x [0.960, 1.231]` | `1.017x [0.886, 1.167]` | `113.5 -> 89.8 MiB` | **-20.9%** |
+| `silesia_like_128m` | `10` | `1.038x [1.010, 1.067]` | `1.022x [0.959, 1.089]` | `99.8 -> 82.4 MiB` | **-17.4%** |
+| `silesia_like_128m` | `20` | `1.028x [0.943, 1.121]` | `1.025x [0.998, 1.052]` | `118.5 -> 97.4 MiB` | **-17.8%** |
+| `high_ratio_128m` | `4` | **`0.906x [0.822, 0.999]`** | **`0.851x [0.776, 0.934]`** | `142.7 -> 69.0 MiB` | **-51.6%** |
+| `high_ratio_128m` | `20` | **`0.797x [0.685, 0.927]`** | `0.853x [0.726, 1.001]` | `144.2 -> 113.5 MiB` | **-21.3%** |
+| `concat_16x_wd64m` | `4/10/20` | **`0.669x–0.754x`** | **`0.699x–0.760x`** | `23.3–27.6 -> 13.8–16.7 MiB` | **-38–41%** |
+| `stored_32m` | `4/10/20` | `0.927x–1.025x` | `0.947x–1.022x` | `43.1–50.7 -> 40.2–45.7 MiB` | **-7–11%** |
 
-On the separate `probe-stream` harness in ordinary Layout `D` (`ab_stream_final.json` 56 cells, `ab_fresh_final.json` 42 cells), 5/56 streaming cells (`wd_like_256m 10T` `1.036x`, `silesia_like_128m 4T/20T` `1.070x`/`1.045x`, `silesia_like_64m 1T` `1.034x`, `stored_32m 10T` `1.048x`) and 5/42 fresh cells (`silesia_like_128m 2T` `1.056x`, `silesia_like_64m 2T/4T` `1.071x`/`1.098x`, `short_match_32m 2T/4T` `1.132x`/`1.112x`) crossed `1.00` on the 4-vCPU VM; deterministic Cachegrind and diagnostic Layout `J` CLI (`0/20 SLOWER`, `silesia_like_128m 10T` `0.998x`) isolate this to Layout `D` branch-alignment and 4-vCPU scheduling noise, which physical i9 qualification (`cli` + `cli-jcc` + `fresh`) will decide authoritatively. On `strace`, cumulative `heap_mmap_mib` dropped `-43.6%` on `wd_like_128m @ 20T` (`74.0 -> 41.7 MiB`) and `-45.5%` on `concat_16x_wd64m @ 10T` (`22.0 -> 12.0 MiB`), while heterogeneous `silesia_like_64m` showed `+23.7%` (`10T`) / `+12.7%` (`20T`) higher cumulative drop-before-replace `mmap` churn even as peak resident RSS fell `-17.0%` / `-19.4%`.
+### Reused `Decoder` (`large -> large` and `large -> small`, `stream_reuse_ab.json`)
+Measured post-call retained decoder overhead above the loaded compressed-input floor (`post_b_rss - post_in_rss`) on a single reused `Decoder`:
+
+| Scenario (`Call A -> Call B`) | `0.1.3` Retained Overhead (`postB`) | `0.1.4` Retained Overhead (`postB`) | Reduction |
+|---|---:|---:|---:|
+| `wd_like_256m (10T) -> wd_like_256m (10T)` | `35.0 MiB` | **`16.6 MiB`** | **-52.4%** |
+| `wd_like_256m (20T) -> wd_like_256m (20T)` | `64.0 MiB` | **`28.1 MiB`** | **-56.1%** |
+| `wd_like_256m (20T) -> single_chunk_4m (20T)` | `66.4 MiB` | **`3.1 MiB`** | **-95.3%** |
+| `wd_like_256m (20T) -> single_chunk_4m (1T)` | `64.2 MiB` | **`3.1 MiB`** | **-95.2%** |
+| `high_ratio_128m (4T) -> wd_like_64m (4T)` | `142.4 MiB` | **`28.4 MiB`** | **-80.1%** |
+| `wd_like_256m (20T) -> multi_chunk_16m (4T)` | `34.5 MiB` | **`9.3 MiB`** | **-72.9%** |
 
 ### Deterministic Cachegrind (`cachegrind_stream_v013.json` -> `cachegrind_stream_final.json`)
 - `multi_chunk_16m stream 10T`: `Ir = 0.915x` (**-8.5%**), `Dw = 0.703x` (**-29.7%**), **`LLd = 0.473x` (-52.7% LL misses)**, `Bcm = 0.987x`.
 - `dynamic_only_16m stream 4T`: `Ir = 0.978x`, `Dw = 0.858x`, `LLd = 0.896x`.
 - `single_chunk_4m stream 4T`: `Ir = 0.495x`, `Dw = 0.241x`, `LLd = 0.136x` (**-86.5% LL misses**).
 - `multi_chunk_16m fresh 4T`: `Ir = 0.996x`, `Dr = 0.996x`, `Dw = 0.974x`, `Bcm = 0.988x`.
-- `short_match_32m fresh 2T` control: `Ir = 1.0028x`, `Dw = 0.9679x`, `D1mr = 0.9982x`, `DLmr = 1.0044x` (confirming that Layout `D` `short_match_32m` variance is JCC branch-alignment sensitivity, covered by Layout `J` on i9).
 
 ### Correctness, OOM Hardening, and Static Checks
 - `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps`: **PASS**.
-- `cargo test --locked`: **25/25** unit tests (including 5 new streaming live-storage / `replay_to_sink` / `reload_from_phi` / ring wrap-around / `alone()` `FAULT-1` / `take_out` tests), **7/7** CLI tests, **22/22** parity tests, **2/2** doc tests: **PASS**.
+- `cargo test --locked`: **26/26** unit tests (including 6 new streaming live-storage / `replay_to_sink` / `reload_from_phi` / ring wrap-around / `alone()` `FAULT-1` / `take_out` / `large -> small` pool-trimming tests), **7/7** CLI tests, **22/22** parity tests, **2/2** doc tests: **PASS**.
 - Checked parity fuzzing (`UPIGZ_CASES=2000 UPIGZ_SEED=42 cargo test --locked --profile checked --test parity random_input`): **2000/2000 PASS**.
-- 44-case `RLIMIT_AS` OOM matrix: improved from **17/44 clean (27 `SIGABRT`s in `0.1.3`)** to **43/44 clean (0 `upigz`-buffer aborts)**, completing `wd_like_128m` at `10T` inside a `50 MiB` virtual limit. The single remaining abort (`wd_like_128m lim=150MiB t=20`, `41 bytes`) was traced via `strace` to Rust `libstd` thread-startup metadata after glibc's per-thread `64 MiB` `PROT_NONE` arena reservation (`mmap(67108864)`) exhausted the artificial `150 MiB` virtual cap.
+- 44-case `RLIMIT_AS` OOM matrix: improved from **17/44 clean (27 `SIGABRT`s in `0.1.3`)** to **43/44 clean (0 `upigz`-buffer aborts)**, completing both `wd_like_128m` (`lim=50MiB`) and `silesia_like_64m` (`lim=60MiB`) at `10T`. The single remaining abort (`wd_like_128m lim=150MiB t=10`) is traced definitively to Rust `libstd`'s `library/std/src/sys/pal/unix/stack_overflow.rs:230` (`failed to allocate an alternative stack: Cannot allocate memory (os error 12)`) after glibc's per-thread `64 MiB` `PROT_NONE` arenas exhaust `RLIMIT_AS`.
 
 ## 6. Next Step: Physical i9-10900K Qualification
 
-VM results are indicative only (4 vCPUs, 38.5 MiB L3) and cannot validate the 10-core / 20-thread i9-10900K `20 MiB` L3 scaling curve or `0.1.3 -> 0.1.4` throughput/RSS adoption gates. A prospective physical i9 qualification harness (`bench/qual_0_1_4/`, `.just/qual_0_1_4.just`, `docs/journal/2026-12-31-i9-qual-0.1.4/{registration.md,review.md}`, `bench/i9-qual-0.1.4.frozen`) has been prepared against exact `0.1.3` (`5da1c63`) under `PERFORMANCE-POLICY.md` §2.
+VM results are indicative only (4 vCPUs, 38.5 MiB L3) and cannot validate the 10-core / 20-thread i9-10900K `20 MiB` L3 scaling curve or `0.1.3 -> 0.1.4` throughput/RSS adoption gates. A prospective physical i9 qualification harness (`bench/qual_0_1_4/`, `.just/qual_0_1_4.just`, `docs/journal/2026-12-31-i9-qual-0.1.4/{registration.md,review.md}`, `bench/i9-qual-0.1.4.frozen`) has been prepared against exact published `upigz-0.1.3.crate` under `PERFORMANCE-POLICY.md` §2, including call-window CPU and phase-separated load/retained/teardown instrumentation.

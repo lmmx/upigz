@@ -130,9 +130,11 @@ id = "streaming-storage"
 title = "Storage in the streaming decoder"
 contract = "streaming"
 machine = "i9-10900K"
-state = "planned"
+state = "frozen"
 adapter = "cells"
-note = "The next research line. No forecast is frozen yet, so there is nothing to show or score."
+forecast = "research/resource_model/evidence/stream_i9_forecast_cells.json"
+frozen_at = "3dc18b30f9765b81c21bc5e35a2eedbc85f291af"
+note = "Frozen pre-measurement peak RSS ratios (0.1.4 candidate against 0.1.3) on wd-256 and silesia at 1, 4, 10 and 20 threads. Physical i9 qualification pending."
 
 # ---------------------------------------------------------------- prices
 
@@ -597,6 +599,12 @@ witness_direct_carve_disjoint_and_ch0_overshoot = "Threads writing their own par
 witness_direct_carve_spill_stitch = "When the size in the file is too small, the parts that don't fit are joined on afterwards, exactly."
 witness_direct_carve_ch0_window_handoff = "The first part hands its last 32 KiB to the second, even when it is shorter than that."
 witness_direct_carve_multimember_fault1 = "With several gzip members in one vector, no part can read a byte from another member."
+witness_ring_reload_from_phi_goon = "Reloading the Pass-1 history ring from the 32 KiB summary on a false-positive continuation produces identical symbols, letting each worker keep one scratch."
+witness_phi_released_at_commit = "The 32 KiB symbolic summary is dead after window handoff, so it can be recycled before Pass 2 begins."
+witness_decoupled_out_cap_deadlock_free = "Holding fewer output buffers than in-flight token streams is deadlock-free whenever replay stays within the bounded write window."
+witness_out_fallible_replace_and_trim = "Dropping an undersized output buffer before allocating a larger one avoids doubling peak memory and never exposes stale bytes."
+witness_striped_head_replay_exact = "Replaying the next chunk in order on the calling thread through a 161 KiB striped buffer gives exact bytes and CRC without a full-chunk output buffer."
+witness_chunk0_direct_stream_handoff = "Streaming the first chunk directly in one pass preserves its trailing 32 KiB window for the next chunk."
 
 # ---------------------------------------------------------------- the files' names on the page
 

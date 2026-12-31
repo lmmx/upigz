@@ -331,6 +331,7 @@ ADAPTERS = {
 }
 KINDS = {
     "ratio": ("ratio_change", "time ratio"),
+    "rss_ratio": ("ratio_change", "peak RSS ratio"),
     "gbps": ("absolute_time", "GB/s"),
     "ms": ("absolute_time", "ms"),
     "count": ("count_check", "calls"),
@@ -358,7 +359,7 @@ def score(quantity, cells):
         out["heldout_median_ape_pct"] = statistics.median(held)
     if quantity == "count":
         out["exact"] = sum(c["error"] == 0 for c in done)
-    if quantity == "ratio":
+    if quantity in ("ratio", "rss_ratio"):
         # The right side of 1. A measured interval that includes 1 has no side to get wrong.
         decided = [c for c in done if c["ci95"] and not c["ci95"][0] <= 1 <= c["ci95"][1]]
         out["direction_decided"] = len(decided)

@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -134,11 +135,6 @@ def gate(head, pin):
     for path, want in pin["candidate_source"].items():
         got = output("git", "rev-parse", f"{head}:{path}", cwd=ROOT)
         need(got == want, f"candidate {path} is {got}, expected {want}")
-    base_commit = pin["baseline_commit"]
-    need(base_commit == BASELINE["commit"], f"baseline commit mismatch: {base_commit}")
-    for path, want in pin["baseline_source"].items():
-        got = output("git", "rev-parse", f"{base_commit}:{path}", cwd=ROOT)
-        need(got == want, f"baseline {path} is {got}, expected {want}")
 
 
 def fetch_corpus(name, cache):
@@ -186,19 +182,32 @@ def fetch_corpus(name, cache):
     return dest
 
 
-def export_git_tree(rev, expected_source, dest_dir, tar_path):
-    """Export a clean crate tree outside the repository checkout and verify its git object pins."""
-    for path, want in expected_source.items():
-        got = output("git", "rev-parse", f"{rev}:{path}", cwd=ROOT)
-        need(got == want, f"{rev}:{path} drifted: {got} != {want}")
-    dest_dir.mkdir()
-    with tar_path.open("wb") as f:
+def prepare_binaries(work, scratch, cache, head, pin):
+    # 1. Exact published 0.1.3 from crates.io (cached by SHA-256 under cache)
+    archive = cache / f"upigz-{BASELINE['version']}.crate"
+    if not (archive.exists() and digest(archive) == BASELINE["crate_sha256"]):
+        tmp_dl = scratch / f"upigz-{BASELINE['version']}.crate"
+        with urllib.request.urlopen(BASELINE["url"], timeout=120) as r, tmp_dl.open("wb") as f:
+            shutil.copyfileobj(r, f)
+        need(digest(tmp_dl) == BASELINE["crate_sha256"], "0.1.3 crate digest mismatch")
+        shutil.copyfile(tmp_dl, archive)
+    with tarfile.open(archive) as tar:
+        tar.extractall(scratch, filter="data")
+    base_dir = scratch / f"upigz-{BASELINE['version']}"
+    vcs = json.loads((base_dir / ".cargo_vcs_info.json").read_text())
+    need(vcs == {"git": {"sha1": BASELINE["source"]}, "path_in_vcs": ""}, "wrong 0.1.3 VCS pin")
+
+    # 2. Candidate exported cleanly outside the checkout tree (no workspace inheritance)
+    cand_dir = scratch / "upigz-cand"
+    cand_dir.mkdir()
+    archive_tar = scratch / "cand.tar"
+    with archive_tar.open("wb") as f:
         subprocess.run(
             [
                 "git",
                 "archive",
                 "--format=tar",
-                rev,
+                head,
                 "Cargo.toml",
                 "Cargo.lock",
                 "src",
@@ -209,20 +218,11 @@ def export_git_tree(rev, expected_source, dest_dir, tar_path):
             check=True,
             cwd=ROOT,
         )
-    with tarfile.open(tar_path) as tar:
-        tar.extractall(dest_dir, filter="data")
-
-
-def prepare_binaries(work, scratch, head, pin):
-    # 1. Exact 0.1.3 baseline exported cleanly outside the checkout tree
-    base_dir = scratch / "upigz-base"
-    export_git_tree(
-        pin["baseline_commit"], pin["baseline_source"], base_dir, scratch / "base.tar"
-    )
-
-    # 2. Candidate exported cleanly outside the checkout tree
-    cand_dir = scratch / "upigz-cand"
-    export_git_tree(head, pin["candidate_source"], cand_dir, scratch / "cand.tar")
+    with tarfile.open(archive_tar) as tar:
+        tar.extractall(cand_dir, filter="data")
+    for path, want in pin["candidate_source"].items():
+        got = output("git", "rev-parse", f"{head}:{path}", cwd=ROOT)
+        need(got == want, f"candidate {path} drifted: {got} != {want}")
 
     env = {
         k: os.environ[k] for k in ("PATH", "HOME", "RUSTUP_HOME", "CARGO_HOME") if k in os.environ
@@ -322,13 +322,43 @@ def sample(work, gz, size, contract, arm, threads, err_path):
     need(status == 0, f"{cmd} exited {status}: {said[-300:]!r}")
     if contract in ("cli", "cli-jcc"):
         need(not said, f"{contract} stderr: {said[-300:]!r}")
-        return wall_ns, wall_ns, cpu_us * 1000, rss_kib, minflt
-    n, call_ns, drop_ns = map(int, said.split())
+        return (wall_ns, wall_ns, cpu_us * 1000, rss_kib, minflt, 0, 0, 0, 0, 0, 0, 0)
+    (
+        n,
+        call_ns,
+        drop_ns,
+        call_cpu_ns,
+        call_minflt,
+        load_ns,
+        load_cpu_ns,
+        rss_load_kib,
+        rss_retained_kib,
+        rss_after_drop_kib,
+        teardown_ns,
+        teardown_cpu_ns,
+    ) = map(int, said.split())
     need(
-        n == size and 0 < call_ns <= drop_ns <= wall_ns,
+        n == size
+        and 0 < call_ns <= drop_ns <= wall_ns
+        and call_cpu_ns >= 0
+        and rss_load_kib > 0
+        and rss_retained_kib > 0,
         f"bad driver result: {said!r} (wall={wall_ns})",
     )
-    return call_ns, drop_ns, cpu_us * 1000, rss_kib, minflt
+    return (
+        call_ns,
+        drop_ns,
+        call_cpu_ns,
+        rss_kib,
+        call_minflt,
+        rss_load_kib,
+        rss_retained_kib,
+        rss_after_drop_kib,
+        load_ns,
+        load_cpu_ns,
+        teardown_ns,
+        teardown_cpu_ns,
+    )
 
 
 def print_summary(report):
@@ -341,11 +371,15 @@ def print_summary(report):
         print(f"\n  {key}:")
         for c in rows:
             rci = c["rss_ratio_ci"]
+            ret = ""
+            if c.get("cand_retained_med_mib", 0) > 0:
+                ret = f"  ret={c['base_retained_med_mib']:5.1f}->{c['cand_retained_med_mib']:5.1f}M"
             print(
                 f"    t={c['threads']:2d}  base={c['base_gbps'][0]:6.3f} GB/s  cand={c['cand_gbps'][0]:6.3f} GB/s  "
                 f"ratio={c['ratio'][0]:.4f} [{c['ratio'][1]:.4f}, {c['ratio'][2]:.4f}] ({c['speedup'][0]:.2f}x)  "
-                f"rss={c['base_rss_med_mib']:5.1f}->{c['cand_rss_med_mib']:5.1f} MiB "
-                f"({rci[0]:.3f}x [{rci[1]:.3f}, {rci[2]:.3f}])  minflt={c['minflt_ratio']:.3f}x"
+                f"cpus={c['base_cpus']:4.1f}->{c['cand_cpus']:4.1f}  "
+                f"rss={c['base_rss_med_mib']:5.1f}->{c['cand_rss_med_mib']:5.1f}M "
+                f"({rci[0]:.3f}x [{rci[1]:.3f}, {rci[2]:.3f}]){ret}  minflt={c['minflt_ratio']:.3f}x"
             )
 
 
@@ -358,7 +392,7 @@ def main():
     work = args.work.resolve()
     pin = load_pin()
     head = output("git", "rev-parse", "HEAD", cwd=ROOT)
-    (work / "commits.txt").write_text(f"head {head}\nbase {BASELINE['commit']}\n")
+    (work / "commits.txt").write_text(f"head {head}\nbase {BASELINE['source']}\n")
     m = machine(work, args.dry)
     (work / "identity.json").write_text(
         json.dumps(
@@ -382,13 +416,13 @@ def main():
         scratch = Path(tmp)
         corpora = {name: fetch_corpus(name, cache) for name in ("wd-256", "silesia")}
         (work / "inputs.txt").write_text(
-            f"{BASELINE['commit']}  upigz-{BASELINE['version']}-base\n"
+            f"{BASELINE['crate_sha256']}  upigz-{BASELINE['version']}.crate\n"
             + "".join(f"{CORPORA[n]['gzip_sha256']}  {n}.gz\n" for n in ("wd-256", "silesia"))
             + "".join(
                 f"{CORPORA[n]['decoded_sha256']}  {n}.decoded\n" for n in ("wd-256", "silesia")
             )
         )
-        prepare_binaries(work, scratch, head, pin)
+        prepare_binaries(work, scratch, cache, head, pin)
         checked = exact_checks(work, corpora, scratch)
         if args.dry:
             print(f"DRY: all {checked} byte-exact checks passed; no timed rounds")
@@ -406,21 +440,8 @@ def main():
                 gz = corpora[file_name]
                 size = CORPORA[file_name]["decoded_bytes"]
                 for rnd, arm, t in step_plan(file_name, contract, threads, aa_thread, pairs):
-                    call_ns, drop_ns, cpu_ns, rss_kib, minflt = sample(
-                        work, gz, size, contract, arm, t, err_path
-                    )
-                    row = [
-                        file_name,
-                        contract,
-                        rnd,
-                        arm,
-                        t,
-                        call_ns,
-                        drop_ns,
-                        cpu_ns,
-                        rss_kib,
-                        minflt,
-                    ]
+                    metrics = sample(work, gz, size, contract, arm, t, err_path)
+                    row = [file_name, contract, rnd, arm, t, *metrics]
                     print(json.dumps(row), file=slog, flush=True)
                     rows.append(row)
                     hr = health()

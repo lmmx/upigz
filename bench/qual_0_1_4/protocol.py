@@ -54,12 +54,9 @@ CORPORA = {
 
 BASELINE = {
     "version": "0.1.3",
-    "commit": "5da1c63d41af36b8a8ddac9334f08cb102606c7e",
-    "source": {
-        "src": "169468c61779adca5362638c9765b69400287262",
-        "Cargo.toml": "644fb3f04f599c08c60154bfcd40db5c0c607414",
-        "Cargo.lock": "26e5ecdca2ca2263a951251365c71fde29bd5175",
-    },
+    "source": "5da1c63d41af36b8a8ddac9334f08cb102606c7e",
+    "crate_sha256": "171ca4d45759ee7961380f47d09abeb2cf8b45f5d0062ac7476d2d6fa25041b6",
+    "url": "https://static.crates.io/crates/upigz/upigz-0.1.3.crate",
 }
 
 MACHINE = {
@@ -170,7 +167,11 @@ def interval(values, batch):
 def score(rows):
     """Score complete sample rows and evaluate pre-registered validity and adoption gates.
 
-    Each row is [file, contract, round, arm, threads, call_ns, drop_ns, cpu_ns, rss_kib, minflt].
+    Each row is [file, contract, round, arm, threads, call_ns, drop_ns, cpu_ns, rss_kib, minflt,
+    rss_load_kib, rss_retained_kib, rss_after_drop_kib, load_ns, load_cpu_ns, teardown_ns,
+    teardown_cpu_ns]. For `stream` and `fresh`, `cpu_ns` and `minflt` span the exact `[decode_start,
+    decode_end]` call window; for `cli` and `cli-jcc`, `call_ns`, `cpu_ns`, and `minflt` span the
+    exact whole-process interval and phase-detail fields are 0.
     """
     expected = list(full_plan())
     need(len(rows) == len(expected), f"incomplete run: {len(rows)} vs {len(expected)}")
@@ -180,13 +181,13 @@ def score(rows):
 
     for row, key in zip(rows, expected):
         need(
-            len(row) == 10
+            len(row) == 17
             and row[:5] == list(key)
             and all(type(x) is int for x in row[5:])
             and 0 < row[5] <= row[6] < 120_000_000_000
             and row[7] >= 0
             and row[8] > 0
-            and row[9] >= 0,
+            and all(x >= 0 for x in row[9:]),
             f"bad row {row!r} (expected {key!r})",
         )
         file_name, contract, rnd, arm, threads = key
@@ -244,6 +245,16 @@ def score(rows):
             c_rss_max = max(c_rss)
             b_flt_med = statistics.median(x[4] for x in b_rows)
             c_flt_med = statistics.median(x[4] for x in c_rows)
+            b_load_rss = statistics.median(x[5] for x in b_rows)
+            c_load_rss = statistics.median(x[5] for x in c_rows)
+            b_ret_rss = statistics.median(x[6] for x in b_rows)
+            c_ret_rss = statistics.median(x[6] for x in c_rows)
+            b_after_drop = statistics.median(x[7] for x in b_rows)
+            c_after_drop = statistics.median(x[7] for x in c_rows)
+            b_load_ms = statistics.median(x[8] for x in b_rows) / 1e6
+            c_load_ms = statistics.median(x[8] for x in c_rows) / 1e6
+            b_td_ms = statistics.median(x[10] for x in b_rows) / 1e6
+            c_td_ms = statistics.median(x[10] for x in c_rows) / 1e6
             step_cells.append(
                 {
                     "file": file_name,
@@ -268,6 +279,23 @@ def score(rows):
                     "base_minflt_med": b_flt_med,
                     "cand_minflt_med": c_flt_med,
                     "minflt_ratio": (c_flt_med / b_flt_med) if b_flt_med > 0 else 1.0,
+                    "base_load_rss_med_mib": b_load_rss / 1024.0,
+                    "cand_load_rss_med_mib": c_load_rss / 1024.0,
+                    "base_decoder_ovh_med_mib": (
+                        max(0.0, (b_rss_med - b_load_rss) / 1024.0) if b_load_rss > 0 else 0.0
+                    ),
+                    "cand_decoder_ovh_med_mib": (
+                        max(0.0, (c_rss_med - c_load_rss) / 1024.0) if c_load_rss > 0 else 0.0
+                    ),
+                    "base_retained_med_mib": b_ret_rss / 1024.0,
+                    "cand_retained_med_mib": c_ret_rss / 1024.0,
+                    "retained_ratio": (c_ret_rss / b_ret_rss) if b_ret_rss > 0 else 1.0,
+                    "base_after_drop_med_mib": b_after_drop / 1024.0,
+                    "cand_after_drop_med_mib": c_after_drop / 1024.0,
+                    "base_load_ms": b_load_ms,
+                    "cand_load_ms": c_load_ms,
+                    "base_teardown_ms": b_td_ms,
+                    "cand_teardown_ms": c_td_ms,
                 }
             )
         cells[f"{file_name}:{contract}"] = step_cells

@@ -14,6 +14,8 @@ cand_dir=$4
 D_FLAGS="-C target-cpu=x86-64-v3"
 J_FLAGS="-C target-cpu=x86-64-v3 -C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=jcc+fused+jmp"
 
+gcc -O2 -DNDEBUG -Wall -Wextra -Wpedantic -march=x86-64-v3 -c "$drivers/proc_metrics.c" -o "$PWD/proc_metrics.o"
+
 build_layout_d() {
   local tag=$1
   local src=$2
@@ -22,6 +24,7 @@ build_layout_d() {
   rustc --edition=2021 -O -C target-cpu=x86-64-v3 -C lto=fat -C codegen-units=1 \
     -L "dependency=cargo-$tag-d/release/deps" \
     --extern "upigz=cargo-$tag-d/release/libupigz.rlib" \
+    -C link-arg="$PWD/proc_metrics.o" \
     "$drivers/driver.rs" -o "$dest/upigz-api-$tag"
 }
 
