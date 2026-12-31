@@ -3,6 +3,21 @@
 What changed for users of upigz: speed and memory, the API and the command, fixes, and where it
 runs. The work behind each version is in the repository's journals (`docs/journal/`).
 
+## [0.1.5] - 2026-12-31
+
+Decoding on two or more threads is faster, at the same memory. The API, the command's options, the decoded bytes and the errors are unchanged.
+
+### Speed
+
+Measured against 0.1.4 on an i9-10900K with 10 cores, both built for `x86-64-v3`, on 256 MiB of Wikidata JSON and on the Silesia corpus,
+each as one gzip member. Copying repeated text now takes fewer checks and branches:
+
+- **`Decoder::decode_to`** on Wikidata is 1.14 times as fast on 4 threads (4.3 GB/s, from 3.7), 1.15 on 10 (9.5, from 8.3) and 1.14 on 20
+  (10.6, from 9.3). On Silesia it is 1.06, 1.07 and 1.12 times as fast.
+- **The command,** writing to `/dev/null`, is 1.12, 1.10 and 1.10 times as fast on Wikidata, and 1.05 to 1.07 on Silesia.
+- **`Decoder::decode`** is 1.09 to 1.12 times as fast on Wikidata on 2 to 20 threads, and 1.05 to 1.10 on Silesia.
+- **One thread** runs the same code as before.
+
 ## [0.1.4] - 2026-12-31
 
 Decoding to a writer needs much less memory on many threads, and is faster on 20. The API, the command's options and the decoded bytes
