@@ -25,6 +25,8 @@ The [series record](<https://lmmx.github.io/upigz/assets/release-scaling.json>) 
 
 On 2 threads fresh output is slower. In a [side-by-side run](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.3/result.md>) it took 15% longer on this file and 8% longer on the Silesia corpus, and Silesia also took 5.5% longer on 4 threads. 0.1.2 ran one thread more than it was asked for, and 0.1.3 doesn't. Those losses failed the registered rule. 0.1.3 was [released because the gain outweighs them](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.3-release.md>).
 
+The [performance model](<https://lmmx.github.io/upigz/benchmarks/performance-model/index.md>) had forecast the gain before the code was committed, and shows where it was wrong.
+
 ## From 0.1.1 to 0.1.2
 
 0.1.2 fixes files that were flushed often, such as a log compressed line by line. On one thread, 0.1.1 wrote at every flush. 0.1.2 joins those writes.

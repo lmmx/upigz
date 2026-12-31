@@ -24,7 +24,7 @@
         <link rel="prev" href="../">
       
       
-        <link rel="next" href="../alternatives/">
+        <link rel="next" href="../performance-model/">
       
       
         
@@ -60,11 +60,13 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=cb1149e3f8c5">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=4504c8a39223">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=cb1149e3f8c5">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=4504c8a39223">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=cb1149e3f8c5">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=4504c8a39223">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=4504c8a39223">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -249,6 +251,8 @@
       
         
           
+        
+      
         
       
         
@@ -462,6 +466,8 @@
       
         
       
+        
+      
     
     
     
@@ -640,6 +646,33 @@
   
 </nav>
       
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../performance-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Performance model
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1194,6 +1227,7 @@ flat at 4 threads, just under 3 GB/s. Now every thread writes its own part, and 
 it took 15% longer on this file and 8% longer on the Silesia corpus, and Silesia also took 5.5% longer on 4 threads. 0.1.2 ran one thread
 more than it was asked for, and 0.1.3 doesn't. Those losses failed the registered rule. 0.1.3 was
 <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.3-release.md">released because the gain outweighs them</a>.</p>
+<p>The <a href="../performance-model/">performance model</a> had forecast the gain before the code was committed, and shows where it was wrong.</p>
 <h2 id="from-011-to-012">From 0.1.1 to 0.1.2<a class="headerlink" href="#from-011-to-012" title="Permanent link">&para;</a></h2>
 <p>0.1.2 fixes files that were flushed often, such as a log compressed line by line. On one thread, 0.1.1
 wrote at every flush. 0.1.2 joins those writes.</p>
@@ -1283,13 +1317,13 @@ explains the distinction.</p>
         
         
           
-          <a href="../alternatives/" class="md-footer__link md-footer__link--next" aria-label="Next: CI alternatives">
+          <a href="../performance-model/" class="md-footer__link md-footer__link--next" aria-label="Next: Performance model">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                CI alternatives
+                Performance model
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -1354,7 +1388,9 @@ explains the distinction.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=cb1149e3f8c5"></script>
+        <script src="../../assets/javascripts/bench.js?v=4504c8a39223"></script>
+      
+        <script src="../../assets/javascripts/perf-model.js?v=4504c8a39223"></script>
       
     
   </body>
