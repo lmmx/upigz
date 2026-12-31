@@ -130,11 +130,13 @@ id = "streaming-storage"
 title = "Storage in the streaming decoder"
 contract = "streaming"
 machine = "i9-10900K"
-state = "frozen"
+state = "measured"
 adapter = "cells"
 forecast = "research/resource_model/evidence/stream_i9_forecast_cells.json"
 frozen_at = "3dc18b30f9765b81c21bc5e35a2eedbc85f291af"
-note = "Frozen pre-measurement peak RSS ratios (0.1.4 candidate against 0.1.3) on wd-256 and silesia at 1, 4, 10 and 20 threads. Physical i9 qualification pending."
+observed = "research/resource_model/evidence/stream_i9_observed_cells.json"
+finding = "Peak streaming RSS fell by 18.5–33.1% on wd-256 (37.3–55.5% decoder overhead) and 16.5–21.0% on silesia, matching the frozen forecast to 4.17% median APE (3.79% mean APE) and lifting 20-thread wd-256 throughput from 7.69 to 9.25 GB/s (+20.3%)."
+note = "Prospective i9-10900K peak RSS ratio forecast (0.1.4 candidate against published 0.1.3), frozen before the paired qualification run. The run's adoption verdict, VALID: FAIL (primary_no_loss, secondary_bounded), reflects a 10-thread regression and leaves 0.1.3 shipped."
 
 # ---------------------------------------------------------------- prices
 
@@ -543,6 +545,20 @@ result = "docs/journal/2026-12-30-i9-qual-0.1.3/result.md"
   fresh = "The model said that one busy thread held 0.1.2 back. The i9 agrees: on 10 threads 0.1.2 kept fewer than 5 CPUs busy, and 0.1.3 keeps 10."
   streaming = "0.1.3 didn't change streaming. Every time is within 2% of 0.1.2's."
   cli = "0.1.3 didn't change the command. Most times match 0.1.2's. On 10 threads it took 1.5% longer on Wikidata and 1.3% on Silesia, just outside the 95% intervals."
+
+[[paired]]
+candidate = "0.1.4-cand"
+baseline = "0.1.3"
+protocol = "bench/qual_0_1_4/protocol.py"
+bundle = "i9-qual-0-1-4/20261231T110949Z.tar.gz"
+commit = "2b0ed8e5d95cf7d9b45e5bd1a0ca64be55ff0a7a"
+sha256 = "355245975a2a847d05900e4fec5ac455ffd79c25c3a525eb22ee48cb876fbc0a"
+head = "03ed5e1ba84a95d9b9b7a69d2328ce7887c7ac91"
+result = "docs/journal/2026-12-31-i9-qual-0.1.4/result.md"
+  [paired.finding]
+  streaming = "Peak RSS fell 18.5–33.1% on Wikidata (69.5->56.3 MiB at 10T, 99.7->66.7 MiB at 20T) and 20T throughput jumped +20.3% (7.69->9.25 GB/s), while 4T gained +8.1%. At 10T, serial spawn locking and 11th-thread HeadReplay contention cost 7.5% on Wikidata and 8.9% on Silesia (VALID: FAIL; not adopted)."
+  cli = "Ordinary Layout D CLI mirrored streaming: +8.6% faster at 4T and +14.8% faster at 20T (5.02->5.76 GB/s) with -19% to -33% RSS, but 5.3% slower at 10T on Wikidata (2.7% on Layout J) and 6.0% slower on Silesia."
+  fresh = "1, 2 and 4 threads matched 0.1.3 within 0.4% and trimmed 0.3–2.9 MiB RSS; 10 threads took 4.5% longer on Wikidata from serial spawn locking, and 20 threads nudged +0.9%."
 
 # ---------------------------------------------------------------- never measured
 # (the exporter adds an entry for each contract with no i9 forecast)

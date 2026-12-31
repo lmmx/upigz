@@ -125,6 +125,16 @@ Both runs were valid, and both **failed** the registered rule. Those verdicts st
   more than it was asked for. The verdict stands. The trade was judged worth making, and it is
   [released as 0.1.3](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.3-release.md).
 
+### 0.1.4's candidate
+
+- [**#81 · Streaming live storage**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4/result.md)
+  ([bundle](https://github.com/lmmx/upigz/blob/2b0ed8e5d95cf7d9b45e5bd1a0ca64be55ff0a7a/i9-qual-0-1-4/20261231T110949Z.tar.gz))
+  was **VALID: FAIL (primary_no_loss, secondary_bounded)** against the published 0.1.3. Peak streaming RSS fell 18.5–33.1%
+  on `wd-256` (69.5 to 56.3 MiB on 10 threads, 99.7 to 66.7 MiB on 20) and 16.5–21.0% on Silesia, matching the frozen forecast to
+  4.17% median error; 20-thread streaming on `wd-256` jumped +20.3% (7.69 to 9.25 GB/s) and 4 threads gained +8.1%. At 10 threads,
+  serial spawn locking and 11th-thread replay contention cost 7.5% on `wd-256` streaming, 8.9% on Silesia streaming and 4.5% on
+  `wd-256` fresh. The verdict stands and the candidate is not adopted.
+
 ### Later invalid attempts
 
 The following attempts produced no figures to plot. Some stopped early. Others finished
