@@ -7,10 +7,15 @@ hide:
 
 # Competitor comparison
 
-How fast does each gzip decoder unpack one ordinary gzip file? Each square is upigz's speed against the
-**fastest other decoder** in that test, given the same number of workers.
+## Scaling against alternatives
+
+--8<-- "docs/generated/competition-scaling.md"
 
 --8<-- "docs/generated/competition-note.md"
+
+## The whole picture
+
+Each square is upigz's speed against the **fastest other decoder** in that test, given the same number of workers.
 
 --8<-- "docs/generated/competition-i9.md"
 
@@ -22,11 +27,11 @@ With 10 or 20 workers, upigz 0.1.0 clearly leads every Wikidata test. On Silesia
 images, rapidgzip and gzippy are ahead from the command line. **With 1 worker, upigz leads nothing:**
 libdeflate, ISA-L and gzippy are faster in every test they ran.
 
-## Ranked, by requested workers
+## Compare the decoders
 
-Decoded GB/s, higher is better. Every bar for one worker count is on the same scale, so any two can be compared.
-Each decoder keeps its colour throughout. The percentage is against the fastest rival.
-A decoder with one thread appears once, under 1 worker. None of them reaches what upigz does with 4.
+Each decoder keeps its colour throughout. Select one to pick it out, and any row for its wall time, CPU time, memory and
+interval. A decoder with one decoding thread is a fixed reference: it can't use more workers, so it never counts as a
+rival above 1. None of them reaches what upigz does with 4.
 
 --8<-- "docs/generated/competition-i9-bars.md"
 

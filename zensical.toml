@@ -12,6 +12,7 @@ extra_css = [
 extra_javascript = [
   "assets/javascripts/bench.js?v=dev",
   "assets/javascripts/perf-model.js?v=dev",
+  "assets/javascripts/compete.js?v=dev",
 ]
 nav = [
   { "Home" = "index.md" },
