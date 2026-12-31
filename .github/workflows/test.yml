@@ -132,6 +132,25 @@ jobs:
       - name: spectest
         run: target/release/upigz_harness spectest 50
 
+  # The executable resource model's storage-effect witnesses, run again. The site's Performance
+  # model page shows evidence/storage_effects.json, so it has to be what they say today
+  # (without --locked: the model's lock file names the crate's version, which each release moves)
+  witnesses:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: research/resource_model
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: research/resource_model
+      - name: Storage-effect witnesses
+        run: |
+          cargo run --release -- witnesses target/storage_effects.json
+          diff -u evidence/storage_effects.json target/storage_effects.json
+
   python:
     runs-on: ubuntu-latest
     steps:

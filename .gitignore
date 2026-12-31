@@ -24,3 +24,6 @@ dist/
 /docs/site/assets/bench-history.json
 /docs/site/assets/alternatives.json
 /docs/site/assets/release-scaling.json
+
+# The Performance model page's generated data (docs/scripts/performance_model.py)
+/docs/site/assets/performance-model.json

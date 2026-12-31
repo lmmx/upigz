@@ -121,5 +121,25 @@ the release. The paired comparison with the last version is the one that qualifi
 
 ## 6. After
 
+**Recalibrate the performance model,** once §5's receipt is in `series.json`. It is part of every release, and most releases
+need no new measurement:
+
+```sh
+just model-due
+```
+
+1. **The i9 anchors** reprice themselves from the release run, on the next documentation build. Nothing is run for them.
+2. **Prices whose code didn't change** since they were last supported are kept. The command lists them as reused.
+3. **Prices whose code did change** are marked invalidated on the site at once. If the paired qualification already shows that
+   the work costs the same, set the price's `valid_at` to the release's source, and say so in `revalidated_by`.
+   Otherwise leave it invalidated. It needs fitting again only before a forecast that uses it, never for the page's sake.
+4. **A price that the release contradicted,** or whose work is gone, gets `status = "stale"` and a note.
+5. **Forecasts of this release** get their `[[study]]` moved to `measured`, and its paired run a `[[paired]]` entry.
+   Forecast files are never edited: the build refuses one that differs from its frozen commit.
+6. **Add the release's `[[followup]]`** with one sentence on what was kept and what wasn't. Until then the
+   [Performance model](https://lmmx.github.io/upigz/benchmarks/performance-model/) page says that it is due.
+
+All of it is in [`research/resource_model/readout.toml`](../research/resource_model/readout.toml), whose header has the format.
+
 **Report the release:** to the maintainer, in one short message; in the channel log, as a LOG on #2;
 and to the Observer, as a CHECKPOINT. Add its line to `docs/team/DELIVERED.md`.

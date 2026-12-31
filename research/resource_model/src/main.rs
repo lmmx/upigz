@@ -186,6 +186,28 @@ fn cmd_analyze(cache_dir: &Path, json_out: Option<&Path>) {
     }
 }
 
+/// The static witnesses as a receipt: `evidence/storage_effects.json`, which CI regenerates and
+/// compares (.github/workflows/test.yml) and the site's Performance model page reads.
+fn cmd_witnesses(json_out: Option<&Path>) {
+    let quote = |s: &str| format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""));
+    let rows: Vec<String> = storage_effects::run_all_static_witnesses()
+        .iter()
+        .map(|w| {
+            format!(
+                "  {{\n    \"name\": {},\n    \"passed\": {},\n    \"detail\": {}\n  }}",
+                quote(w.name),
+                w.passed,
+                quote(&w.detail)
+            )
+        })
+        .collect();
+    let json = format!("[\n{}\n]\n", rows.join(",\n"));
+    match json_out {
+        Some(p) => fs::write(p, json).expect("write witnesses"),
+        None => print!("{json}"),
+    }
+}
+
 fn cmd_run_010(gz_path: &Path, threads: usize, contract: &str) {
     let gz = fs::read(gz_path).expect("read gz");
     let inp = Input::from(gz);
@@ -348,6 +370,7 @@ fn main() {
             let json_out = args.get(3).map(PathBuf::from);
             fresh_model::cmd_analyze_fresh(&cache_dir, json_out.as_deref());
         }
+        Some("witnesses") => cmd_witnesses(args.get(2).map(PathBuf::from).as_deref()),
         Some("microbench") => {
             let size_mib: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(64);
             let rounds: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(7);
@@ -371,6 +394,7 @@ fn main() {
             eprintln!("  upigz-resource-model analyze [CACHE_DIR] [JSON_OUT]");
             eprintln!("  upigz-resource-model analyze-direct [CACHE_DIR] [JSON_OUT]");
             eprintln!("  upigz-resource-model analyze-fresh [CACHE_DIR] [JSON_OUT]");
+            eprintln!("  upigz-resource-model witnesses [JSON_OUT]");
             eprintln!("  upigz-resource-model microbench [SIZE_MIB] [ROUNDS]");
             eprintln!("  upigz-resource-model run-010 GZ_PATH THREADS stream|fresh");
             eprintln!("  upigz-resource-model run-fresh GZ_PATH THREADS stream|fresh [CHUNK_KIB]");

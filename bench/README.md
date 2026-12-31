@@ -47,6 +47,8 @@ The site reads [series.json](scaling/series.json). It also shows a matching publ
 3. Once the submission has been verified against #2, set `receipt` to the run's `head`,
    evidence `commit`, relative `bundle` path and `sha256`. Run `just docs-check` with the
    evidence branch fetched. The site replays the rounds before publishing the figures.
+4. Run `just model-due` and follow [the release runbook's §6](../docs/RELEASING.md#6-after). The same receipt
+   reprices the performance model, so it needs no run of its own.
 
 ## Shared runner
 

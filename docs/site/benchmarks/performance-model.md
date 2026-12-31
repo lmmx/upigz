@@ -1,0 +1,46 @@
+---
+description: "What upigz's resource model forecast and what the i9-10900K measured, by contract, with the work it counts and the age of every price."
+hide:
+  - navigation
+  - toc
+---
+
+# Performance model
+
+Before upigz changes how it decodes, a model counts the work that the new design would do on a set of files. It counts
+bytes moved, pages of memory first touched and threads kept waiting. It multiplies each count by a price, which is the time that
+work takes on one machine. The sum is a forecast of how long the design will take.
+
+This page checks those forecasts against what the machines then measured.
+
+<div id="perf-model" class="pm-root" data-src="../../assets/performance-model.json" markdown>
+The charts need JavaScript. The [tables](#every-figure) hold their main figures.
+</div>
+
+## How to read it
+
+- **Forecast** means that the numbers were committed before the measurement, and haven't changed since. The build
+  checks that in the repository's history.
+- **Fitted** means that the model was adjusted to that measurement. Agreement there proves nothing.
+- **Retrospective** means that the comparison was made, or can only be shown to have been made, after the fact.
+
+The three contracts are timed differently, and [Benchmarks](index.md#what-the-clock-includes) says how. A
+forecast for one is never scored against another.
+
+A price is only as good as the code it was measured on. When that code changes, the price is marked
+**invalidated** until something measures it again. **Provisional** prices were assumed, never measured by
+themselves. A **stale** one has been contradicted by a later measurement, or prices work that upigz no longer does.
+
+The VM is a shared 4-core cloud machine. Its results choose what to try next. The i9 decides.
+
+## Every figure
+
+The [full record](../assets/performance-model.json) holds these figures and the rest, with their sources. Its format is
+[shared with mibz2](../assets/data/performance-model-schema.json).
+
+<details class="pm-tables" markdown>
+<summary>Show the tables</summary>
+
+--8<-- "docs/generated/performance-model.md"
+
+</details>
