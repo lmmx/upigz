@@ -26,7 +26,7 @@ The pins are in [series.json](../../../bench/scaling/series.json).
   intervals lie within **[0.95, 1.05]** before rounding. Then the receipt is attached to 0.1.5 in `series.json`, and all three
   measurements are published, slower cells included.
 - **Otherwise** the attempt is kept, no figure from it is published, and 0.1.5 has no curve. There is no second run to pass.
-- **What to expect:** streaming near the paired receipts' 4.3 GB/s at 4 threads, 9.5 at 10 and 10.6 at 20. The command at 20 threads near 6.4, and the
+- **What to expect:** streaming near the paired receipts' 4.3 GB/s at 4 threads, 9.6 at 10 and 10.6 at 20. The command at 20 threads near 6.3, and the
   fresh curve above 0.1.4's on 2 or more threads. A gap between two curves is between separate runs.
 - **What it doesn't do:** it isn't a rerun of 0.1.5's qualification, and can't change its verdict. The paired comparison of
   0.1.5 with 0.1.4 is [that receipt](../2026-12-31-i9-qual-0.1.5/rerun-result.md), not the gap between two curves.
