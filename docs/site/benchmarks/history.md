@@ -5,7 +5,7 @@ hide:
   - toc
 ---
 
-# History
+# Release history
 
 The published series starts at **0.1.0**. Each curve follows one crate across requested
 thread counts on the i9-10900K. [Benchmarks](index.md) explains the clocks and output buffers.

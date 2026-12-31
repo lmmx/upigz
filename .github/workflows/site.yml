@@ -30,6 +30,7 @@ on:
       - "docs/site/**"
       - "bench/report.py"
       - "bench/scaling/**"
+      - "bench/compete/**"
       - "bench/i9-release-*.frozen"
       - "bench/qual_*/protocol.py"
       - "research/resource_model/evidence/**"
@@ -96,6 +97,7 @@ jobs:
           git fetch -q origin bench-results:refs/remotes/origin/bench-results || echo "no bench-results branch yet"
           git fetch -q origin evidence:refs/remotes/origin/evidence || echo "no evidence branch yet"
           python3 docs/scripts/bench_history.py
+          python3 docs/scripts/competition.py
       # The model's forecasts, prices and i9 receipts, before the pages that read them
       - name: Performance model
         run: python3 docs/scripts/performance_model.py
@@ -111,7 +113,7 @@ jobs:
       - name: Check the result charts are up to date
         run: python3 docs/scripts/figures.py --check
       - name: Check benchmark history and figure generation tests
-        run: python3 -m unittest docs/scripts/test_bench_history.py docs/scripts/test_release_scaling.py
+        run: python3 -m unittest docs/scripts/test_bench_history.py docs/scripts/test_release_scaling.py docs/scripts/test_competition.py
       - name: Check the performance model's scores, classes and invalidation
         run: >-
           uv run --no-project -p 3.13 --with jsonschema==4.25.1

@@ -10,7 +10,7 @@ description: "upigz's research journals: where they are, and what each one recor
   results, the attempt ledger and the paired changes on GitHub runners.
 - [Prototype races](prototype.md) preserves the original four-core cloud measurements
   and interactive charts, including safe and unchecked builds.
-- [CI alternatives](../benchmarks/alternatives.md) compares commands on one GitHub runner.
+- [CI evidence](../benchmarks/ci.md) compares commands on one GitHub runner.
 
 For the published crate, see [release scaling](../benchmarks/history.md).
 

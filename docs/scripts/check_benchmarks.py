@@ -414,7 +414,7 @@ def check_history(browser, base_url, output, layout, theme):
 
 def check_alternatives(browser, base_url, output, layout, theme):
     context, page, errors = make_context(browser, layout, theme)
-    page.goto(base_url + "benchmarks/alternatives/", wait_until="networkidle")
+    page.goto(base_url + "benchmarks/ci/", wait_until="networkidle")
     hero = page.locator("#alternatives-hero .bh-hero")
     expect(hero).to_be_visible()
     d = page.evaluate(
