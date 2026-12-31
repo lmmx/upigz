@@ -44,7 +44,7 @@ reviewed what changed since the version above.
 - **The crate and the programs:** crates.io, the crate's own record and the release tags name the same digest and commit. The reviewer's own build gave
   the same `api-upigz`. The command's digest differs with its build path, but its code and data sections are identical.
 - **After the review:** one sentence of the registration now says that 0.1.4 changed streaming's scheduling as well as its storage, as the reviewer advised.
-- **`bench/scaling/series.json` will gain 0.1.4** when the release history records it. The freeze is then regenerated for that file. The reviewer found
+- **`bench/scaling/series.json` has gained 0.1.4** since, for the release history. The freeze was regenerated for that file and the sentence above, and nothing else. The reviewer found
   that safe, as long as its `host` and `cpu` stay the same: this harness reads nothing else from it.
-- **Dry run,** untimed, on a 4-CPU VM: still going when this was written. Its result is recorded here before the ready tag is set.
+- **Dry run,** untimed, on a 4-CPU VM: 906 of 906 outputs exact, all three files present. The author ran it, on the reviewed commit.
 - **Not checked:** the i9 itself, with its free disk space, and how the rivals behave there at the new counts.
