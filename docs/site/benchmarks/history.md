@@ -53,7 +53,7 @@ on this file, the peak while streaming fell from 80 to 65 MiB on 4 threads, from
 includes the compressed file, which takes 38 MiB. On the Silesia corpus the peak fell by 12 to 20%.
 
 That run passed every registered rule. A [first attempt](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.4/result.md)
-had failed them, because it was up to 9% slower on 10 threads, and was never released.
+had failed two of them, because it was up to 9% slower on 10 threads, and was never released.
 
 ## From 0.1.2 to 0.1.3
 

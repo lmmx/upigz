@@ -588,9 +588,9 @@ sha256 = "c13080a93ec9c81840d48f4a65a9a2f255f88ac14935130892a1749c33b90875"
 head = "f9fd862d73876ec58589d5ef95f09f0be61174e8"
 result = "docs/journal/2026-12-31-i9-qual-0.1.4-v2/result.md"
   [paired.finding]
-  streaming = "VALID: PASS on all four unchanged gates. Peak RSS fell 14.9–31.7% on Wikidata (69.5->59.4 MiB at 10T, 99.5->68.0 MiB at 20T) and 12.1–19.6% on Silesia. On Wikidata, throughput rose at 4T (+1.1%) and 20T (7.70->9.38 GB/s, +21.9%, -25.4% CPU) and was level at 10T (8.30->8.37 GB/s, inside the 95% interval)."
-  cli = "On Wikidata, the ordinary Layout D CLI was faster at 4T (+1.9%) and 20T (5.09->5.79 GB/s, +13.7%) and level at 10T (5.51->5.55 GB/s), with Layout D (0.9930) and Layout J (0.9927) agreeing to 0.03% at 10T."
-  fresh = "Preserved 0.1.3's direct-placement fresh gains across 1–20T (faster at 2T/4T; 10T and 20T within 95% CI with zero confirmed loss) while cutting retained RSS by 0.3–2.7 MiB."
+  streaming = "0.1.4 streams with less memory. On 4 threads or more, its peak was 15–32% below 0.1.3's on Wikidata and 12–20% below on Silesia. On 20 threads Wikidata also went from 7.70 to 9.38 GB/s. On 10 threads the two versions were level, and on Silesia 20 threads took 0.7% longer."
+  cli = "The command gained what streaming did. On 20 threads Wikidata went from 5.09 to 5.79 GB/s, and on 4 threads it took 2% less time. On 10 threads the two versions were level. Peak memory fell by 14–32% on Wikidata and 12–20% on Silesia, on 4 threads or more."
+  fresh = "0.1.4 wasn't meant to change fresh output. Every time is within 1.5% of 0.1.3's. Silesia took 0.7% longer on 1 thread and 0.8% on 20, just outside the 95% intervals."
 
 # ---------------------------------------------------------------- never measured
 # (the exporter adds an entry for each contract with no i9 forecast)
