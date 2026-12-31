@@ -1,0 +1,20 @@
+{
+  "schema": "upigz-forecast-cells/v1",
+  "quantity": "ratio",
+  "note": "Physical i9-10900K bounded streaming time divided by the time of published 0.1.4. For the decoder-only source e41cd979e57fbaff517f6beaa05e81945743b290. Assume half the VM service reductions transfer and use the median exposed saving over the 18 bounded schedules. A combined scheduler would be a different intervention.",
+  "source": "https://github.com/lmmx/upigz/blob/376ca61fd1cb64e4ae6b47ca9df5aeede482758f/research/decode_budget/ABLATION.md",
+  "cells": [
+    {
+      "workload": "wd-256",
+      "threads": 10,
+      "split": "primary",
+      "predicted": 0.935539
+    },
+    {
+      "workload": "wd-256",
+      "threads": 20,
+      "split": "primary",
+      "predicted": 0.932921
+    }
+  ]
+}
