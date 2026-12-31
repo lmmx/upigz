@@ -1,4 +1,5 @@
 """Sensitivity model of the existing bounded stream, for ranking kernels only."""
+
 import csv
 import json
 import statistics as st
@@ -8,17 +9,22 @@ from pathlib import Path
 
 
 def services(path):
+    """Read median service time in milliseconds for each chunk."""
     by_chunk = {}
     for row in csv.DictReader(path.open()):
         by_chunk.setdefault(int(row["chunk"]), []).append(row)
     return [
-        [st.median(int(x[key + "_ns"]) for x in rows) / 1e6 for key in ("p1", "pass", "replay", "head", "combine")]
+        [
+            st.median(int(x[key + "_ns"]) for x in rows) / 1e6
+            for key in ("p1", "pass", "replay", "head", "combine")
+        ]
         for rows in by_chunk.values()
     ]
 
 
 def run(work, threads, speeds, caller=True):
     """Greedy list schedule on unchanged queues. Vary who wins a tie for head replay.
+
     Mutex covers the entire ordered commit. Only a worker can begin a drain.
     Sequence numbers are zero-based. No speculative recovery in these inputs.
     """
@@ -83,34 +89,59 @@ def run(work, threads, speeds, caller=True):
 
 
 def estimate(work, phys, variants):
+    """Compare interventions across the predeclared occupancy and contention scenarios."""
     out = {}
     sums = [sum(x) for x in zip(*work)]
-    for th in (10,20):
+    for th in (10, 20):
         qual = phys[1][str(th)]
         release = phys[2][str(th)]
         # Weight useful work by the service mix; leave residual time unaccelerated.
         # Vary the CPUs charged to useful pipeline work, P2 contention, and head assistance.
         cases = []
         for fraction in (0.83, 0.91, 0.96):
-            for pressure in (0.9,1.0,1.2):
-                for assist in (False,True):
-                    scale = qual["cpu_ms"] * fraction / (sums[0]+sums[1]+pressure*sums[2]+sums[4])
-                    adjusted = [[x*scale*(pressure if k in (2,3) else 1) for k,x in enumerate(line)] for line in work]
-                    base, head = run(adjusted,th,[1,1,1],assist)
-                    residual = release["ms"]-base
+            for pressure in (0.9, 1.0, 1.2):
+                for assist in (False, True):
+                    scale = (
+                        qual["cpu_ms"]
+                        * fraction
+                        / (sums[0] + sums[1] + pressure * sums[2] + sums[4])
+                    )
+                    adjusted = [
+                        [x * scale * (pressure if k in (2, 3) else 1) for k, x in enumerate(line)]
+                        for line in work
+                    ]
+                    base, head = run(adjusted, th, [1, 1, 1], assist)
+                    residual = release["ms"] - base
                     if residual < 0:
                         continue
-                    cases.append(dict(residual=residual, heads=head, **{name:base-run(adjusted,th,s,assist)[0] for name,s in variants.items()}))
-        out[th] = {k:[round(f(x[k] for x in cases),4) for f in (min,st.median,max)] for k in cases[0]}
+                    cases.append(
+                        dict(
+                            residual=residual,
+                            heads=head,
+                            **{
+                                name: base - run(adjusted, th, s, assist)[0]
+                                for name, s in variants.items()
+                            },
+                        )
+                    )
+        out[th] = {
+            k: [round(f(x[k] for x in cases), 4) for f in (min, st.median, max)] for k in cases[0]
+        }
         out[th]["cases"] = len(cases)
     return out
 
 
 if __name__ == "__main__":
     where = Path(sys.argv[1])
-    service = services(where/"wd-256-base.csv")
-    phys = json.loads((where/"physical.json").read_text())
-    variants = dict(pass1_10=[.90,1,1], handoff_50=[1,.5,1], replay_20=[1,1,.80],
-                    copy_pair=[.92,1,.85], combined=[.92,.5,.85],
-                    pass1_15=[.85,1,1], crc_100=[1,1,.935])
-    print(json.dumps(estimate(service,phys,variants),indent=2))
+    service = services(where / "wd-256-base.csv")
+    phys = json.loads((where / "physical.json").read_text())
+    variants = dict(
+        pass1_10=[0.90, 1, 1],
+        handoff_50=[1, 0.5, 1],
+        replay_20=[1, 1, 0.80],
+        copy_pair=[0.92, 1, 0.85],
+        combined=[0.92, 0.5, 0.85],
+        pass1_15=[0.85, 1, 1],
+        crc_100=[1, 1, 0.935],
+    )
+    print(json.dumps(estimate(service, phys, variants), indent=2))
