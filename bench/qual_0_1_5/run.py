@@ -19,6 +19,8 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# The API caller, launcher, CPU clock and Silesia builder are 0.1.4-v2's own files, not copies
+SHARED = HERE.parent / "qual_0_1_4_v2"
 sys.path.insert(0, str(HERE))
 from protocol import (  # noqa: E402
     BASELINE,
@@ -171,7 +173,7 @@ def fetch_corpus(name, cache):
     elif name == "silesia":
         with tempfile.TemporaryDirectory(prefix="silesia-", dir=cache) as tmp:
             subprocess.run(
-                ["bash", str(HERE / "silesia.sh"), SILESIA_URL, tmp, str(dest)], check=True
+                ["bash", str(SHARED / "silesia.sh"), SILESIA_URL, tmp, str(dest)], check=True
             )
     else:
         raise ValueError(f"unknown corpus {name}")
@@ -247,7 +249,7 @@ def prepare_binaries(work, scratch, cache, head, pin):
         + "\n"
     )
     subprocess.run(
-        ["bash", str(HERE / "build.sh"), str(work), str(HERE), str(base_dir), str(cand_dir)],
+        ["bash", str(HERE / "build.sh"), str(work), str(SHARED), str(base_dir), str(cand_dir)],
         cwd=scratch,
         env=env,
         check=True,

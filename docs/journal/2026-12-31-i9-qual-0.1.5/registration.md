@@ -27,7 +27,7 @@ the target stays open.
 [That registration](../2026-12-31-i9-qual-0.1.4-v2/registration.md) is the method: both corpora and their digests, four
 contracts, 34 cells, the schedule (32 mirrored pairs for `stream` and `cli`, 24 for `cli-jcc` and `fresh`), intervals, A/A control
 at 10 threads in every step, both build layouts, driver, launcher, machine and health checks, and 68 byte-exact outputs
-before any timing. The driver's code, the launcher and the interval code are the same. Only these differ:
+before any timing. The driver, launcher and CPU clock are that recipe's own files (`bench/qual_0_1_4_v2/`), and the interval code is the same. Only these differ:
 
 | | 0.1.4-v2 | 0.1.5 |
 |---|---|---|
@@ -35,6 +35,18 @@ before any timing. The driver's code, the launcher and the interval code are the
 | Gain gate | peak memory on `wd-256`, that candidate's claim | 20-thread streaming time on `wd-256`, this one's |
 | Memory gate | at most 1.05 of the baseline, and lower on `silesia` | at most 1.10, the policy's limit, as for 0.1.2 and 0.1.3 |
 | Order's seed | `qual-0.1.4-v2` | `qual-0.1.5` |
+
+## Candidate
+
+`d529610426e4a6118775b05aa6e3724a9680f25a`, `src` tree `e41cd979e57fbaff517f6beaa05e81945743b290`, with 0.1.4's `Cargo.toml` and
+`Cargo.lock`. It changes how both decoding passes copy a match: forward in fixed groups of 16 symbols or 32 bytes, with one bounds
+check for the whole span, where 0.1.4 chose between several cases. It also resolves a full window without a branch per symbol.
+Scheduling, buffers, chunk sizes and the single-thread streaming path are untouched. No `unsafe`, no dependency.
+
+What is known before the run is from shared 4-CPU cloud machines, and only chose the candidate. On `wd-256`, `stream`, 20 threads,
+it took 0.845 [0.827, 0.863] of 0.1.4's time in the coordinator's check (28 pairs, with 0.1.4 against itself at 0.988) and 0.903
+[0.872, 0.936] in its author's. The author's evidence, negative results and forecast are on `research/0-1-4-decode-budget`. Its
+projection for the i9 at half those savings is just enough for 10 GB/s, and at a third it falls short.
 
 ## Gates
 
