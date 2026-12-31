@@ -13,3 +13,10 @@ read-only agent that wrote none of it. The freeze is what was reviewed.
 - **Two notes on the registration, neither touching a rule.** It takes over the statement that one upigz worker uses 1.13 to 1.21 CPUs in
   the fresh contract, which was 0.1.0's: 0.1.3 no longer starts that second thread. And 0.1.2 changed one-thread streaming too.
 - **Not checked:** the i9 itself.
+
+## After the review: not queued as it stands
+
+- **Louis widened the question before any data:** every worker count from 1 to 20. This version was never queued. The wider run
+  replaces it, with its own registration, freeze and review.
+- **One frozen file changed,** `bench/compete/refresh/Cargo.toml`: a note telling cargo-machete that the two dependencies are used. It
+  changes no build, and the freeze lists the new digest.

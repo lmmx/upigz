@@ -433,9 +433,9 @@ def main():
     if wait:
         note = (
             f"**These are upigz {r['version']}'s results, not {wait['version']}'s.** The current release, {wait['version']}, "
-            f"has a [matched rerun registered]({REPO}/blob/master/{wait['registration']}) against the same decoders on "
-            "the same machine. It has no result yet. This page will lead with it once it does. "
-            "Until then, 0.1.3's own i9 figures are on [Benchmarks](index.md), beside libdeflate only.\n"
+            f"will get a [matched rerun]({REPO}/blob/master/{wait['registration']}) against the same decoders on "
+            "the same machine, at every worker count from 1 to 20. It hasn't run yet. This page will lead with it once it has. "
+            f"Until then, {wait['version']}'s own i9 figures are on [Benchmarks](index.md), beside libdeflate only.\n"
             "{ .cp-note }\n"
         )
     write("competition-note.md", note)
