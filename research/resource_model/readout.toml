@@ -136,7 +136,7 @@ forecast = "research/resource_model/evidence/stream_i9_forecast_cells.json"
 frozen_at = "3dc18b30f9765b81c21bc5e35a2eedbc85f291af"
 observed = "research/resource_model/evidence/stream_i9_observed_cells.json"
 finding = "Peak streaming RSS fell by 18.5–33.1% on wd-256 (37.3–55.5% decoder overhead) and 16.5–21.0% on silesia, matching the frozen forecast to 4.17% median APE (3.79% mean APE) and lifting 20-thread wd-256 throughput from 7.69 to 9.25 GB/s (+20.3%)."
-note = "Prospective i9-10900K peak RSS ratio forecast (0.1.4 candidate against published 0.1.3), frozen before the paired qualification run. The run's adoption verdict, VALID: FAIL (primary_no_loss, secondary_bounded), reflects a 10-thread regression and leaves 0.1.3 shipped."
+note = "Prospective i9-10900K peak RSS ratio forecast (0.1.4 candidate against published 0.1.3), frozen before the paired qualification run. The run's adoption verdict, VALID: FAIL (primary_no_loss, secondary_bounded), reflects a 10-thread regression, so this candidate was never released."
 
 [[study]]
 id = "streaming-storage-v2"
@@ -149,7 +149,7 @@ forecast = "research/resource_model/evidence/stream_i9_forecast_cells_v2.json"
 frozen_at = "937a6dc23c1f0e81ddde131971c9c668a4b8b5fc"
 observed = "research/resource_model/evidence/stream_i9_observed_cells_v2.json"
 finding = "Peak streaming RSS fell by 14.9–31.7% on wd-256 (34.6–53.1% decoder overhead) and 12.1–19.6% on silesia, matching the frozen v2 forecast to 0.38% median APE (0.54% mean APE) with wd-256 throughput up 1.1% at 4T and 21.9% at 20T (9.38 GB/s), and level at 10T."
-note = "Prospective i9-10900K peak RSS ratio forecast for 0.1.4-v2 (lock-free spawn_scoped, H2 work-stealing HeadReplay, out_cap 2/5/6, tok_cap 5/14/24) against published 0.1.3. Passed all four unchanged PERFORMANCE-POLICY.md gates (VALID: PASS)."
+note = "Prospective i9-10900K peak RSS ratio forecast for 0.1.4-v2 (lock-free spawn_scoped, H2 work-stealing HeadReplay, out_cap 2/5/6, tok_cap 5/14/24) against published 0.1.3. Passed all four unchanged PERFORMANCE-POLICY.md gates (VALID: PASS), and released as 0.1.4."
 
 # ---------------------------------------------------------------- prices
 
@@ -217,8 +217,8 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   contracts = ["streaming", "fresh"]
   label = "One-pass decode"
   unit = "ms/MB"
-  valid_at = "5da1c63d41af36b8a8ddac9334f08cb102606c7e"
-  revalidated_by = "0.1.3's streaming on one thread took 0.9993 [0.9928, 1.0060] of 0.1.2's time in the paired run"
+  valid_at = "60b9bd0daeb3bf150b7c112d695e2f9827177b10"
+  revalidated_by = "0.1.4's streaming on one thread took 1.0008 [0.9927, 1.0090] of 0.1.3's time in the paired run"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "p1_ms_per_mb"
@@ -227,8 +227,8 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   label = "Pass 1, to symbols"
   unit = "ms/MB"
   note = "Only the sum of the two passes was measured. The split is a judgement."
-  valid_at = "5da1c63d41af36b8a8ddac9334f08cb102606c7e"
-  revalidated_by = "the sum only: 0.1.3's streaming on 10 threads took 0.9837 [0.9656, 1.0022] of 0.1.2's time"
+  valid_at = "60b9bd0daeb3bf150b7c112d695e2f9827177b10"
+  revalidated_by = "the sum only: 0.1.4's streaming on 10 threads took 0.9911 [0.9709, 1.0117] of 0.1.3's time"
   paths = ["src/decode/stream.rs", "src/decode/tokens.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "p2_ms_per_mb"
@@ -237,8 +237,8 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   label = "Pass 2, replay and CRC"
   unit = "ms/MB"
   note = "Only the sum of the two passes was measured. The split is a judgement."
-  valid_at = "5da1c63d41af36b8a8ddac9334f08cb102606c7e"
-  revalidated_by = "the sum only: 0.1.3's streaming on 10 threads took 0.9837 [0.9656, 1.0022] of 0.1.2's time"
+  valid_at = "60b9bd0daeb3bf150b7c112d695e2f9827177b10"
+  revalidated_by = "the sum only: 0.1.4's streaming on 10 threads took 0.9911 [0.9709, 1.0117] of 0.1.3's time"
   paths = ["src/decode/replay.rs"]
   [[price_set.price]]
   id = "handoff_ms_per_chunk"
@@ -539,6 +539,11 @@ measured_at = "51a749245555a530501068bec645f311b0f9a322"
 # ---------------------------------------------------------------- releases followed up
 
 [[followup]]
+release = "0.1.4"
+date = "2026-12-31"
+summary = "The i9 anchors were recomputed from the release run. The one-pass and two-pass prices were kept, because the paired run found streaming level on 1 and 10 threads. The prices of the chunk handoff, the finder and a chunk's own buffer need fitting again before a forecast uses them, and so do the VM prices, because their code changed."
+
+[[followup]]
 release = "0.1.3"
 date = "2026-12-31"
 summary = "The i9 anchors were recomputed from the release run. The one-pass and two-pass prices were kept, because the paired run found streaming unchanged. The fault, zero-fill, copy and usable-core prices are stale. The VM prices were not measured again."
@@ -560,7 +565,7 @@ result = "docs/journal/2026-12-30-i9-qual-0.1.3/result.md"
   cli = "0.1.3 didn't change the command. Most times match 0.1.2's. On 10 threads it took 1.5% longer on Wikidata and 1.3% on Silesia, just outside the 95% intervals."
 
 [[paired]]
-candidate = "0.1.4-cand"
+candidate = "0.1.4, first attempt"
 baseline = "0.1.3"
 protocol = "bench/qual_0_1_4/protocol.py"
 bundle = "i9-qual-0-1-4/20261231T110949Z.tar.gz"
@@ -574,7 +579,7 @@ result = "docs/journal/2026-12-31-i9-qual-0.1.4/result.md"
   fresh = "1, 2 and 4 threads matched 0.1.3 within 0.4% and trimmed 0.3–2.9 MiB RSS; 10 threads took 4.5% longer on Wikidata from serial spawn locking, and 20 threads nudged +0.9%."
 
 [[paired]]
-candidate = "0.1.4-v2"
+candidate = "0.1.4"
 baseline = "0.1.3"
 protocol = "bench/qual_0_1_4_v2/protocol.py"
 bundle = "i9-qual-0-1-4-v2/20261231T125124Z.tar.gz"
@@ -583,9 +588,9 @@ sha256 = "c13080a93ec9c81840d48f4a65a9a2f255f88ac14935130892a1749c33b90875"
 head = "f9fd862d73876ec58589d5ef95f09f0be61174e8"
 result = "docs/journal/2026-12-31-i9-qual-0.1.4-v2/result.md"
   [paired.finding]
-  streaming = "VALID: PASS on all four unchanged gates. Peak RSS fell 14.9–31.7% on Wikidata (69.5->59.4 MiB at 10T, 99.5->68.0 MiB at 20T) and 12.1–19.6% on Silesia. On Wikidata, throughput rose at 4T (+1.1%) and 20T (7.70->9.38 GB/s, +21.9%, -25.4% CPU) and was level at 10T (8.30->8.37 GB/s, inside the 95% interval)."
-  cli = "On Wikidata, the ordinary Layout D CLI was faster at 4T (+1.9%) and 20T (5.09->5.79 GB/s, +13.7%) and level at 10T (5.51->5.55 GB/s), with Layout D (0.9930) and Layout J (0.9927) agreeing to 0.03% at 10T."
-  fresh = "Preserved 0.1.3's direct-placement fresh gains across 1–20T (faster at 2T/4T; 10T and 20T within 95% CI with zero confirmed loss) while cutting retained RSS by 0.3–2.7 MiB."
+  streaming = "0.1.4 streams with less memory. On 4 threads or more, its peak was 15–32% below 0.1.3's on Wikidata and 12–20% below on Silesia. On 20 threads Wikidata also went from 7.70 to 9.38 GB/s. On 10 threads the two versions were level, and on Silesia 20 threads took 0.7% longer."
+  cli = "The command gained what streaming did. On 20 threads Wikidata went from 5.09 to 5.79 GB/s, and on 4 threads it took 2% less time. On 10 threads the two versions were level. Peak memory fell by 14–32% on Wikidata and 12–20% on Silesia, on 4 threads or more."
+  fresh = "0.1.4 wasn't meant to change fresh output. Every time is within 1.5% of 0.1.3's. Silesia took 0.7% longer on 1 thread and 0.8% on 20, just outside the 95% intervals."
 
 # ---------------------------------------------------------------- never measured
 # (the exporter adds an entry for each contract with no i9 forecast)
