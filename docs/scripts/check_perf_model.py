@@ -94,7 +94,9 @@ def check(browser, base, viewport, direct, commit):
     if direct:
         page.goto(base + PAGE)
     else:
-        page.goto(base + "benchmarks/")
+        # Instant navigation takes a link only once the page has its sitemap, which it fetches
+        # after load. A click before that opens a new document, as a reader's would.
+        page.goto(base + "benchmarks/", wait_until="networkidle")
         page.evaluate("window.sameDocument = true")
         page.locator(f'a[href*="performance-model"]').first.evaluate("a => a.click()")
     root = page.locator("#perf-model")
