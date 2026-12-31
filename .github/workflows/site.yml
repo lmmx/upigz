@@ -129,6 +129,9 @@ jobs:
       - name: Load the Performance model page and its data
         run: |
           uv run --no-project -p 3.13 ${LOOK_WITH} python docs/scripts/check_perf_model.py --chromium "$(command -v google-chrome)" --commit "$(git rev-parse HEAD)"
+      - name: Use the Competitor comparison's controls
+        run: |
+          uv run --no-project -p 3.13 ${LOOK_WITH} python docs/scripts/check_compete.py --chromium "$(command -v google-chrome)"
       - uses: actions/upload-artifact@v4
         with:
           name: site

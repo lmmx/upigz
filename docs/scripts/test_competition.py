@@ -67,6 +67,26 @@ class Competition(unittest.TestCase):
         self.assertEqual((x["rank"], x["verdict"], page.tone(x)), (1, "unresolved", "close"))
         self.assertEqual([self.board.tally(t)[0] for t in self.board.workers], [0, 4, 7, 7])
 
+    def test_the_controls_get_the_reports_figures(self):
+        """compete.js's rows are the ranked ones, and a one-thread decoder is a reference at every other count."""
+        d = page.data(self.board, RECEIPT, self.files)
+        self.assertEqual(sum(map(len, d["cells"].values())), 185)
+        serial = {x["id"] for x in d["decoders"] if x["serial"]}
+        for key, rows in d["cells"].items():
+            c, f, t = key.split("|")
+            for row, p in zip(rows, self.board.cells[c, f, int(t)], strict=True):
+                self.assertEqual((row["a"], row.get("v")), (p["arm"], p.get("verdict")))
+                self.assertAlmostEqual(row["cpu"][0] / (p["seconds"] * p["cpus"]), 1, delta=0.02)
+            refs = d["refs"].get(key, {})
+            self.assertEqual(
+                set(refs),
+                set() if t == "1" else serial & {r["a"] for r in d["cells"][f"{c}|{f}|1"]},
+            )
+        # 0.1.0's console table: libdeflate at 1.269 GB/s, upigz at 5.371 with 10 workers
+        self.assertAlmostEqual(
+            d["refs"]["cli|wd-256|10"]["libdeflate"]["r"][0], 5.371 / 1.269, delta=0.01
+        )
+
     def test_percent(self):
         for x, want in ((0.004, "+0.4%"), (-0.025, "−2%"), (1.233, "+123%"), (-0.41, "−41%")):
             self.assertEqual(page.percent(x), want)

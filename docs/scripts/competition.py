@@ -6,9 +6,11 @@
 Reads the receipts that bench/compete/receipts.json lists, oldest first, and the research VM's committed
 rows. Writes, as static HTML that needs no script:
 
+- docs/generated/competition-scaling.md: the place of compete.js's scaling chart, and what run it shows;
 - docs/generated/competition-i9.md: the newest i9 receipt's summary matrix, ranked bars and full table;
 - docs/generated/competition-earlier.md: the same for each older receipt, folded (empty when there is none);
-- docs/generated/competition-vm.md: the VM's.
+- docs/generated/competition-vm.md: the VM's;
+- docs/site/assets/competition.json: the newest i9 receipt's figures, for compete.js's controls and curves.
 
 Nothing is typed in. Each i9 bundle must have its registered digest, and its report must be what
 bench/compete/measure.py computes from its raw rows. One receipt is one run: figures from two are
@@ -38,6 +40,7 @@ from contracts import CONTRACTS, FILES, PINS, aa_holds, need  # noqa: E402
 contracts.t_quantile = functools.cache(contracts.t_quantile)
 
 REPO = "https://github.com/lmmx/upigz"
+DATA = ROOT / "docs/site/assets/competition.json"
 GENERATED = ROOT / "docs/generated"
 RECEIPTS = ROOT / "bench/compete/receipts.json"
 VM = ROOT / "docs/journal/2026-12-30-compete-0.1.0/vm"
@@ -47,6 +50,8 @@ CONTRACT = {
     "fresh": "Fresh whole output",
     "stream": "Bounded streaming",
 }
+# The matrix's columns, and the bars a reader without scripts gets. compete.js offers every measured count.
+SUMMARY = (1, 4, 10, 20)
 CORPUS = {"wd-256": "Wikidata 268 MB", "wd-race": "Wikidata 1.34 GB", "silesia": "Silesia 212 MB"}
 # (contracts.py's names, as a reader knows them; the ones not here are already so)
 NAME = {
@@ -125,6 +130,38 @@ def replay(files, receipt, plan):
     return report
 
 
+def paired(text):
+    """What the report leaves out, from one step's raw rows, by its own rules: {(contract, arm, workers):
+    CPU seconds} and {(contract, arm, requested workers): (wall ratio, CPU ratio)}, each [mean, low, high].
+
+    A ratio is the decoder's time over upigz's in the same round, so above 1 upigz takes less. A decoder with one
+    thread is also set against upigz at every other worker count: a fixed reference, with no registered verdict.
+    CPU time never had one."""
+    head, *rows = map(json.loads, text.splitlines())
+    batch, got = head["batch"], {}
+    for r in rows:
+        if r[0]:
+            got.setdefault(tuple(r[1:4]), []).append(r[4:6])
+    cpu = {
+        arm: contracts.interval([x[1] / 1e9 for x in v], 1, batch)
+        for arm, v in got.items()
+        if arm[0] in CONTRACTS and arm[1] != "duplicate"
+    }
+    counts = {(c, a): sum(k[:2] == (c, a) for k in cpu) for c, a, _ in cpu}
+    ratios = {}
+    for c, a, w in cpu:
+        if a == "upigz":
+            continue
+        family = sum(k[0] == c and k[1] != "upigz" for k in cpu)
+        for t in head["threads"] if counts[c, a] == 1 else [w]:
+            base = got[c, "upigz", t]
+            ratios[c, a, t] = tuple(
+                contracts.interval([x[i] / y[i] for x, y in zip(got[c, a, w], base)], family, batch)
+                for i in (0, 1)
+            )
+    return cpu, ratios
+
+
 class Board:
     """One run's verified points: {(contract, file, workers): [point, fastest first]}."""
 
@@ -145,6 +182,7 @@ class Board:
             v.sort(key=lambda p: -p["gbps"][0])
         self.files = [f for f in CORPUS if any(k[1] == f for k in self.cells)]
         self.workers = sorted({k[2] for k in self.cells})
+        self.columns = [t for t in self.workers if t in SUMMARY]
         self.settled = all(self.valid.values())
 
     def cell(self, c, f, t):
@@ -198,12 +236,12 @@ def workers(t):
 def matrix(b):
     label = "clear leads" if b.settled else "highest"
     out = [
-        f'<div class="cp-matrix" style="--cols:{len(b.workers)}" role="table" '
+        f'<div class="cp-matrix" style="--cols:{len(b.columns)}" role="table" '
         f'aria-label="upigz {b.version} against the fastest other decoder in each test">',
         '<div class="cp-mrow cp-mhead" role="row"><span role="columnheader">'
         '<span class="cp-sr">Test</span></span>',
     ]
-    for t in b.workers:
+    for t in b.columns:
         leads, n, wins, rows = b.tally(t)
         kind = "pos" if 2 * leads > n else "neg"
         out.append(
@@ -222,7 +260,7 @@ def matrix(b):
             out.append(
                 f'<div class="cp-mrow" role="row"><span class="cp-mlabel" role="rowheader">{CORPUS[f]}{mark}</span>'
             )
-            for t in b.workers:
+            for t in b.columns:
                 x = b.cell(c, f, t)
                 if not x:
                     out.append('<span class="cp-cell cp-none" role="cell">not run</span>')
@@ -266,7 +304,7 @@ def panel(b, c, f, t, top):
 def panels(b, level=3):
     out = []
     label = "upigz clearly leads" if b.settled else "upigz is highest in"
-    for t in b.workers:
+    for t in b.columns:
         leads, n, _, _ = b.tally(t)
         shown = [(c, f) for c in CONTRACTS for f in b.files if (c, f, t) in b.cells]
         top = max(b.cells[c, f, t][0]["gbps"][0] for c, f in shown)
@@ -350,27 +388,94 @@ def snippet(*parts):
     return "\n".join(['<div class="cp">', *lines, "</div>"]) + "\n"
 
 
+def pin(a):
+    return PINS["candidates"][{"gzfast-marker": "gzfast", "pigz-helpers": "pigz"}.get(a, a)]
+
+
+def version(b, a):
+    """A decoder's release, or its commit where it has none."""
+    if a == "upigz":
+        return b.version
+    v = pin(a)["version"]
+    return pin(a)["commit"][:7] if v.startswith(("master", "no release")) else v
+
+
 def decoders(b):
     """What each ranked program is, from its pin."""
-    known = {"gzfast-marker": "gzfast", "pigz-helpers": "pigz"}
     arms = sorted(
         {p["arm"] for v in b.cells.values() for p in v},
         key=lambda a: (a != "upigz", name(a).lower()),
     )
     out = ["| Decoder | Version | On one ordinary member |", "|---|---|---|"]
     for a in arms:
-        pin = PINS["candidates"][known.get(a, a)]
-        version = b.version if a == "upigz" else pin["version"]
-        if version.startswith(("master", "no release")):
-            version = f"`{pin['commit'][:7]}`"
+        v = version(b, a)
+        v = f"`{v}`" if a != "upigz" and v == pin(a).get("commit", "")[:7] else v
         does = {
             "gzfast": "serial",
             "gzfast-marker": "parallel, with its experimental `--marker-path`",
             "pigz": "serial, no helper threads",
             "pigz-helpers": "serial inflate; its default helper threads read, write and check",
-        }.get(a, pin["one_member"])
-        out.append(f"| {name(a)} | {version} | {does} |")
+        }.get(a, pin(a)["one_member"])
+        out.append(f"| {name(a)} | {v} | {does} |")
     return "\n".join(out) + "\n"
+
+
+def short(xs):
+    return [float(f"{x:.6g}") for x in xs]
+
+
+def data(b, r, files):
+    """The newest run's figures for compete.js. Every matched wall ratio must be the report's own."""
+    cells, serial = {}, {}
+    for f in b.files:
+        for c in CONTRACTS:
+            cpu, ratios = paired(files[f"{f}-{c}.jsonl"])
+            for t in b.workers:
+                rows = []
+                for p in b.cells.get((c, f, t), []):
+                    a = p["arm"]
+                    row = {"a": a, "g": short(p["gbps"]), "cpu": short(cpu[c, a, t])}
+                    row["rss"] = round(p["rss_mib"], 1)
+                    if a != "upigz":
+                        need(list(ratios[c, a, t][0]) == p["upigz_over"], "another ratio")
+                        row |= {"r": short(ratios[c, a, t][0]), "rc": short(ratios[c, a, t][1])}
+                        row["v"] = p["verdict"]
+                    rows.append(row)
+                if not rows:
+                    continue
+                cells[f"{c}|{f}|{t}"] = rows
+                refs = {
+                    a: {"r": short(x[0]), "rc": short(x[1])}
+                    for (k, a, n), x in ratios.items()
+                    if k == c and n == t and (c, a, t) not in cpu
+                }
+                if refs:
+                    serial[f"{c}|{f}|{t}"] = refs
+    many = {p["arm"] for k, v in b.cells.items() if k[2] > 1 for p in v}
+    arms = sorted({p["arm"] for v in b.cells.values() for p in v}, key=lambda a: name(a).lower())
+    arms.sort(key=lambda a: (a != "upigz", a not in many))
+    return {
+        "version": b.version,
+        "date": r["date"],
+        "key": b.key,
+        "workers": b.workers,
+        "contracts": CONTRACT,
+        "files": {f: CORPUS[f] for f in b.files},
+        "bytes": {f: FILES[f]["decoded_bytes"] for f in b.files},
+        "valid": {f"{c}|{f}": ok for (c, f), ok in b.valid.items()},
+        "decoders": [
+            {
+                "id": a,
+                "name": name(a),
+                "version": version(b, a),
+                "cls": colour(a),
+                "serial": a not in many,
+            }
+            for a in arms
+        ],
+        "cells": cells,
+        "refs": serial,
+    }
 
 
 def i9(ref):
@@ -382,9 +487,10 @@ def i9(ref):
         git("merge-base", "--is-ancestor", r["commit"], ref)
         blob = git("show", f"{r['commit']}:{r['bundle']}")
         plan = json.loads(git("show", f"{r['head']}:bench/compete/i9.json"))
-        report = replay(unpack(blob, r), r, plan)
+        files = unpack(blob, r)
+        report = replay(files, r, plan)
         key = "i9-" + r["version"].replace(".", "-")
-        boards.append((r, Board(key, r["version"], report)))
+        boards.append((r, Board(key, r["version"], report), files))
     need(boards, "no receipt")
     return registry, boards
 
@@ -401,7 +507,7 @@ def main():
     parser.add_argument("--evidence-ref", default="origin/evidence")
     args = parser.parse_args()
     registry, boards = i9(args.evidence_ref)
-    *earlier, (r, b) = boards
+    *earlier, (r, b, files) = boards
     GENERATED.mkdir(parents=True, exist_ok=True)
 
     def write(name, text):
@@ -410,11 +516,26 @@ def main():
     def stamp(r):
         return [f'<p class="cp-source">{source(r)}</p>']
 
-    write("competition-i9.md", snippet(stamp(r), matrix(b)))
-    write("competition-i9-bars.md", snippet(panels(b), table(b)))
+    wait = registry.get("awaiting")
+    behind = f", not the current {wait['version']}" if wait else ""
+    chart = [
+        '<div id="scaling" class="cp-app" data-src="../assets/competition.json">',
+        '<p class="cp-caption">This chart needs JavaScript. The matrix and bars below don\'t.</p>',
+        "</div>",
+    ]
+    first = f"<b>upigz {r['version']}{behind}</b>" + source(r).removeprefix(f"upigz {r['version']}")
+    write("competition-scaling.md", snippet([f'<p class="cp-source">{first}</p>'], chart))
+    write("competition-i9.md", snippet(matrix(b)))
+    app = [
+        '<div id="compete" class="cp-app" data-src="../assets/competition.json">',
+        '<p class="cp-caption">Decoded GB/s, higher is better. The bars for one worker count are on one scale. '
+        "The percentage is upigz against the fastest rival.</p>",
+    ]
+    write("competition-i9-bars.md", snippet(app, panels(b), ["</div>"], table(b)))
+    DATA.write_text(json.dumps(data(b, r, files), separators=(",", ":")) + "\n")
     write("competition-decoders.md", decoders(b))
     old = []
-    for r0, b0 in reversed(earlier):
+    for r0, b0, _ in reversed(earlier):
         old += [
             '<details class="cp-old">',
             f"<summary>upigz {r0['version']}, {r0['date']}: a separate run</summary>",
@@ -428,7 +549,6 @@ def main():
     vm = Board("vm", "0.1.0", [measure.read(VM / f"{f}.jsonl") for f in CORPUS])
     write("competition-vm.md", snippet(matrix(vm)))
     write("competition-vm-bars.md", snippet(panels(vm), table(vm)))
-    wait = registry.get("awaiting")
     note = ""
     if wait:
         note = (
@@ -441,7 +561,7 @@ def main():
     write("competition-note.md", note)
     print(
         "docs/generated/competition-*.md: i9",
-        ", ".join(x.version for _, x in boards),
+        ", ".join(x.version for _, x, _ in boards),
         "and the VM",
         file=sys.stderr,
     )

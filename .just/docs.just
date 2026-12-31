@@ -15,6 +15,7 @@ docs-check: docs-build
    uv run --no-project -p 3.13 python docs/scripts/check_render.py
    uv run --no-project -p 3.13 --with jsonschema==4.25.1 python -m unittest docs/scripts/test_performance_model.py
    uv run --no-project -p 3.13 --with playwright==1.56.0 python docs/scripts/check_perf_model.py
+   uv run --no-project -p 3.13 --with playwright==1.56.0 python docs/scripts/check_compete.py
 
 # Open the pages changed since BASE in Chromium: checks, and screenshots in site-shots/
 docs-look BASE="origin/master": docs-build
