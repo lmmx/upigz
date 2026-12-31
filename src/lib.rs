@@ -31,8 +31,8 @@
 //!
 //! - **The compressed file is held in memory,** whole, in both modes. There is no `Read` adapter yet.
 //! - **Nothing limits the memory that a hostile file can take.** gzip can expand a thousandfold.
-//!   [`Decoder::decode`] allocates the whole output. [`Decoder::decode_to`] holds up to `threads + 2` chunks
-//!   of it, but a file can be made so that all of it is one chunk, decoded before the writer is first
+//!   [`Decoder::decode`] allocates the whole output. [`Decoder::decode_to`] holds up to `threads + 4` chunks
+//!   of it, but a file can be made so that nearly all of it is one chunk, held before the writer is
 //!   called. So a writer that stops at a limit is no protection. Limit the process instead.
 //! - **Members are decoded one after another.** A file of many small members (BGZF, for one) is decoded
 //!   correctly, but gains nothing from more threads.
@@ -60,7 +60,7 @@ pub enum Error {
     /// The input isn't valid gzip: damaged, cut short, or followed by something else. The text says
     /// what was found, and may change between versions.
     Invalid(&'static str),
-    /// Reading the input or writing the output failed, or the system refused to start any thread.
+    /// Reading or writing failed, or the system refused memory or to start any thread.
     Io(io::Error),
 }
 

@@ -236,7 +236,7 @@ impl<'a> Searches<'a> {
         threads: usize,
         one_member: bool,
     ) -> Result<Option<Vec<u64>>, super::Err> {
-        use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
         let (start, stop, n) = (self.start, self.stop, self.count);
         if one_member && stop != u64::MAX {
             return Ok(None);
@@ -313,5 +313,31 @@ impl<'a> Searches<'a> {
         }
         out.push(stop);
         Ok(Some(out))
+    }
+}
+
+#[cfg(target_has_atomic = "64")]
+use std::sync::atomic::AtomicU64;
+
+/// The same, behind a lock, for the 32-bit processors that have no 64-bit atomics
+#[cfg(not(target_has_atomic = "64"))]
+struct AtomicU64(std::sync::Mutex<u64>);
+
+#[cfg(not(target_has_atomic = "64"))]
+impl AtomicU64 {
+    fn new(v: u64) -> Self {
+        Self(std::sync::Mutex::new(v))
+    }
+
+    fn load(&self, _: std::sync::atomic::Ordering) -> u64 {
+        *self.0.lock().unwrap()
+    }
+
+    fn store(&self, v: u64, _: std::sync::atomic::Ordering) {
+        *self.0.lock().unwrap() = v;
+    }
+
+    fn into_inner(self) -> u64 {
+        self.0.into_inner().unwrap()
     }
 }
