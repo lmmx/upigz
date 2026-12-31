@@ -5,6 +5,7 @@ mod fresh_model;
 mod model;
 mod schedule;
 mod storage_effects;
+mod stream_model;
 mod workloads;
 
 use model::{analyze_published_0_1_0, ResourceReport, SLOT_FIXED_BYTES};
@@ -343,6 +344,78 @@ fn cmd_run_fresh(gz_path: &Path, threads: usize, contract: &str, chunk_kib: usiz
     writeln!(stderr, "{n} {call_ns} {drop_inc_ns} {crc:08x}").ok();
 }
 
+fn cmd_probe_stream(gz_path: &Path, threads: usize, contract: &str, chunk_kib: usize) {
+    let pre = stream_model::read_proc_status_kib();
+    let gz = fs::read(gz_path).expect("read gz");
+    let inp = Input::from(gz);
+    let post_in = stream_model::read_proc_status_kib();
+    let mut dec = Decoder::new().threads(threads);
+    if chunk_kib > 0 {
+        dec = dec.chunk_size(chunk_kib << 10);
+    }
+    let check_crc = std::env::var_os("UPIGZ_CHECK_CRC").is_some();
+    let t0 = Instant::now();
+    let (n, call_ns, drop_inc_ns, crc) = match contract {
+        "stream" => {
+            if check_crc {
+                struct CrcSink(crc32fast::Hasher);
+                impl Write for CrcSink {
+                    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+                        self.0.update(buf);
+                        Ok(buf.len())
+                    }
+                    fn flush(&mut self) -> io::Result<()> {
+                        Ok(())
+                    }
+                }
+                let mut sink = CrcSink(crc32fast::Hasher::new());
+                let n = dec.decode_to(&inp, &mut sink).expect("decode_to");
+                let dt = t0.elapsed().as_nanos();
+                (n, dt, dt, sink.0.finalize())
+            } else {
+                let n = dec.decode_to(&inp, io::sink()).expect("decode_to");
+                let dt = t0.elapsed().as_nanos();
+                (n, dt, dt, 0u32)
+            }
+        }
+        "fresh" => {
+            let v = dec.decode(&inp).expect("decode");
+            let call_ns = t0.elapsed().as_nanos();
+            let n = v.len() as u64;
+            let crc = if check_crc {
+                crc32fast::hash(&v)
+            } else {
+                std::hint::black_box(v.first().copied().unwrap_or(0) as u32)
+            };
+            let t_drop0 = Instant::now();
+            drop(v);
+            let drop_ns = t_drop0.elapsed().as_nanos();
+            (n, call_ns, call_ns + drop_ns, crc)
+        }
+        _ => panic!("unknown contract {contract}"),
+    };
+    let post_dec = stream_model::read_proc_status_kib();
+    drop(dec);
+    let post_drop = stream_model::read_proc_status_kib();
+    std::hint::black_box(inp.len());
+    let g = |m: &std::collections::BTreeMap<String, u64>, k: &str| m.get(k).copied().unwrap_or(0);
+    let mut stderr = io::stderr().lock();
+    writeln!(
+        stderr,
+        "{{\"decoded_bytes\":{n},\"call_ns\":{call_ns},\"drop_inc_ns\":{drop_inc_ns},\"crc\":\"{crc:08x}\",\"pre_rss_kib\":{},\"post_in_rss_kib\":{},\"post_dec_hwm_kib\":{},\"post_dec_rss_kib\":{},\"post_dec_anon_kib\":{},\"post_dec_file_kib\":{},\"post_dec_vmsize_kib\":{},\"post_dec_vmstk_kib\":{},\"post_drop_rss_kib\":{}}}",
+        g(&pre, "VmRSS"),
+        g(&post_in, "VmRSS"),
+        g(&post_dec, "VmHWM"),
+        g(&post_dec, "VmRSS"),
+        g(&post_dec, "RssAnon"),
+        g(&post_dec, "RssFile"),
+        g(&post_dec, "VmSize"),
+        g(&post_dec, "VmStk"),
+        g(&post_drop, "VmRSS"),
+    )
+    .ok();
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
@@ -371,6 +444,14 @@ fn main() {
             fresh_model::cmd_analyze_fresh(&cache_dir, json_out.as_deref());
         }
         Some("witnesses") => cmd_witnesses(args.get(2).map(PathBuf::from).as_deref()),
+        Some("analyze-stream") => {
+            let cache_dir = args
+                .get(2)
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("target/workloads"));
+            let json_out = args.get(3).map(PathBuf::from);
+            stream_model::cmd_analyze_stream(&cache_dir, json_out.as_deref());
+        }
         Some("microbench") => {
             let size_mib: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(64);
             let rounds: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(7);
@@ -389,15 +470,24 @@ fn main() {
             let chunk_kib: usize = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(0);
             cmd_run_fresh(&gz_path, threads, contract, chunk_kib);
         }
+        Some("probe-stream") => {
+            let gz_path = PathBuf::from(args.get(2).expect("gz path"));
+            let threads: usize = args.get(3).expect("threads").parse().expect("usize");
+            let contract = args.get(4).map(String::as_str).unwrap_or("stream");
+            let chunk_kib: usize = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(0);
+            cmd_probe_stream(&gz_path, threads, contract, chunk_kib);
+        }
         _ => {
             eprintln!("Usage:");
             eprintln!("  upigz-resource-model analyze [CACHE_DIR] [JSON_OUT]");
             eprintln!("  upigz-resource-model analyze-direct [CACHE_DIR] [JSON_OUT]");
             eprintln!("  upigz-resource-model analyze-fresh [CACHE_DIR] [JSON_OUT]");
             eprintln!("  upigz-resource-model witnesses [JSON_OUT]");
+            eprintln!("  upigz-resource-model analyze-stream [CACHE_DIR] [JSON_OUT]");
             eprintln!("  upigz-resource-model microbench [SIZE_MIB] [ROUNDS]");
             eprintln!("  upigz-resource-model run-010 GZ_PATH THREADS stream|fresh");
             eprintln!("  upigz-resource-model run-fresh GZ_PATH THREADS stream|fresh [CHUNK_KIB]");
+            eprintln!("  upigz-resource-model probe-stream GZ_PATH THREADS stream|fresh [CHUNK_KIB]");
             std::process::exit(2);
         }
     }
