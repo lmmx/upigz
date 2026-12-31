@@ -18,7 +18,7 @@ contracts, the rivals, the intervals, the verdicts, the control and what stops a
 | | 0.1.0 | 0.1.4 |
 |---|---|---|
 | Recipe | `bench-i9-compete-0-1-0` | `bench-i9-compete-0-1-4` |
-| upigz | `upigz-0.1.0.crate` | [`upigz-0.1.4.crate`](https://static.crates.io/crates/upigz/upigz-0.1.4.crate), SHA-256 `@SHA@`, from commit `@COMMIT@` |
+| upigz | `upigz-0.1.0.crate` | [`upigz-0.1.4.crate`](https://static.crates.io/crates/upigz/upigz-0.1.4.crate), SHA-256 `3cd7e839685e195d6ec2f31073d9511a1b0611f4f63b76ebf412e81fa5279107`, from commit `60b9bd0daeb3bf150b7c112d695e2f9827177b10` |
 | upigz's two programs | in `i9-bins.tar.xz` | in `upigz-0.1.4.tar.xz`, unpacked over them |
 | Requested workers | 1, 4, 10, 20 (no 4 on wd-race) | 1 to 20, every one, on all three files |
 | Pairs in the fresh contract | 8 | 12 |
