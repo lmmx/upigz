@@ -1,0 +1,24 @@
+# What qualifies this version for release, checked by `bench/release.py verify`. [source] is
+# `git rev-parse <commit>:<path>`: a later change to any of them needs this record looked at again.
+decision = "docs/journal/2026-12-31-v0.1.4-release.md"
+qualified = true
+version = "0.1.4"
+
+[source]
+"Cargo.lock" = "c2ecd1ae67435da797698ed65f01b76b64890333"
+"Cargo.toml" = "47d11802cb198473989955dee97ac2304338aefd"
+src = "42c039410346dfc212b951bae6ebfaad0919d281"
+
+# The first candidate, not released
+[[evidence]]
+bundle = "i9-qual-0-1-4/20261231T110949Z.tar.gz"
+commit = "2b0ed8e5d95cf7d9b45e5bd1a0ca64be55ff0a7a"
+sha256 = "355245975a2a847d05900e4fec5ac455ffd79c25c3a525eb22ee48cb876fbc0a"
+verdict = "VALID: FAIL (primary_no_loss, secondary_bounded): the first candidate, d5e9c804, slower on 10 threads; not released"
+
+# The released candidate. Its src differs from [source] only where x86-64 builds don't (the decision says how that was checked)
+[[evidence]]
+bundle = "i9-qual-0-1-4-v2/20261231T125124Z.tar.gz"
+commit = "f71ba55526835e1e98a9fe28ee115ce2287d95d4"
+sha256 = "c13080a93ec9c81840d48f4a65a9a2f255f88ac14935130892a1749c33b90875"
+verdict = "VALID: PASS"

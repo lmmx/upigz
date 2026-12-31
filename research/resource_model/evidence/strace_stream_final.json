@@ -1,0 +1,90 @@
+[
+  {
+    "label": "final_s3",
+    "workload": "wd_like_128m",
+    "threads": 4,
+    "contract": "stream",
+    "heap_mmaps": 23,
+    "heap_mmap_mib": 38.97,
+    "mremaps": 36,
+    "munmaps": 32,
+    "clones": 7
+  },
+  {
+    "label": "final_s3",
+    "workload": "wd_like_128m",
+    "threads": 10,
+    "contract": "stream",
+    "heap_mmaps": 43,
+    "heap_mmap_mib": 31.64,
+    "mremaps": 24,
+    "munmaps": 67,
+    "clones": 19
+  },
+  {
+    "label": "final_s3",
+    "workload": "wd_like_128m",
+    "threads": 20,
+    "contract": "stream",
+    "heap_mmaps": 75,
+    "heap_mmap_mib": 41.73,
+    "mremaps": 44,
+    "munmaps": 125,
+    "clones": 39
+  },
+  {
+    "label": "final_s3",
+    "workload": "silesia_like_64m",
+    "threads": 10,
+    "contract": "stream",
+    "heap_mmaps": 47,
+    "heap_mmap_mib": 55.39,
+    "mremaps": 48,
+    "munmaps": 71,
+    "clones": 19
+  },
+  {
+    "label": "final_s3",
+    "workload": "silesia_like_64m",
+    "threads": 20,
+    "contract": "stream",
+    "heap_mmaps": 78,
+    "heap_mmap_mib": 63.13,
+    "mremaps": 87,
+    "munmaps": 129,
+    "clones": 39
+  },
+  {
+    "label": "final_s3",
+    "workload": "high_ratio_128m",
+    "threads": 20,
+    "contract": "stream",
+    "heap_mmaps": 24,
+    "heap_mmap_mib": 130.84,
+    "mremaps": 23,
+    "munmaps": 35,
+    "clones": 8
+  },
+  {
+    "label": "final_s3",
+    "workload": "concat_16x_wd64m",
+    "threads": 10,
+    "contract": "stream",
+    "heap_mmaps": 29,
+    "heap_mmap_mib": 12.0,
+    "mremaps": 32,
+    "munmaps": 56,
+    "clones": 23
+  },
+  {
+    "label": "final_s3",
+    "workload": "wd_like_128m",
+    "threads": 4,
+    "contract": "fresh",
+    "heap_mmaps": 21,
+    "heap_mmap_mib": 146.52,
+    "mremaps": 34,
+    "munmaps": 28,
+    "clones": 6
+  }
+]

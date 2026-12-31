@@ -1,0 +1,200 @@
+[
+  {
+    "scenario": "large_to_large_wd256_10t",
+    "call_a": {
+      "workload": "wd_like_256m",
+      "threads": 10
+    },
+    "call_b": {
+      "workload": "wd_like_256m",
+      "threads": 10
+    },
+    "base_0_1_3": {
+      "post_in_mib": 63.47,
+      "post_a_rss_mib": 98.4,
+      "post_a_ovh_mib": 34.93,
+      "post_b_rss_mib": 98.43,
+      "post_b_ovh_mib": 34.96,
+      "post_drop_mib": 66.26,
+      "call_a_ms": 166.96,
+      "call_b_ms": 143.13
+    },
+    "cand_0_1_4": {
+      "post_in_mib": 63.99,
+      "post_a_rss_mib": 80.61,
+      "post_a_ovh_mib": 16.62,
+      "post_b_rss_mib": 80.64,
+      "post_b_ovh_mib": 16.65,
+      "post_drop_mib": 65.73,
+      "call_a_ms": 200.29,
+      "call_b_ms": 176.14
+    },
+    "warm_b_time_ratio": 1.2306,
+    "post_b_ovh_ratio": 0.4762
+  },
+  {
+    "scenario": "large_to_large_wd256_20t",
+    "call_a": {
+      "workload": "wd_like_256m",
+      "threads": 20
+    },
+    "call_b": {
+      "workload": "wd_like_256m",
+      "threads": 20
+    },
+    "base_0_1_3": {
+      "post_in_mib": 63.47,
+      "post_a_rss_mib": 127.38,
+      "post_a_ovh_mib": 63.91,
+      "post_b_rss_mib": 127.46,
+      "post_b_ovh_mib": 63.99,
+      "post_drop_mib": 68.79,
+      "call_a_ms": 201.42,
+      "call_b_ms": 154.44
+    },
+    "cand_0_1_4": {
+      "post_in_mib": 64.11,
+      "post_a_rss_mib": 92.06,
+      "post_a_ovh_mib": 27.95,
+      "post_b_rss_mib": 92.19,
+      "post_b_ovh_mib": 28.08,
+      "post_drop_mib": 67.11,
+      "call_a_ms": 207.28,
+      "call_b_ms": 179.36
+    },
+    "warm_b_time_ratio": 1.1613,
+    "post_b_ovh_ratio": 0.4388
+  },
+  {
+    "scenario": "large_to_small_1chunk_20t",
+    "call_a": {
+      "workload": "wd_like_256m",
+      "threads": 20
+    },
+    "call_b": {
+      "workload": "single_chunk_4m",
+      "threads": 20
+    },
+    "base_0_1_3": {
+      "post_in_mib": 32.66,
+      "post_a_rss_mib": 96.91,
+      "post_a_ovh_mib": 64.25,
+      "post_b_rss_mib": 99.05,
+      "post_b_ovh_mib": 66.39,
+      "post_drop_mib": 38.46,
+      "call_a_ms": 212.1,
+      "call_b_ms": 8.86
+    },
+    "cand_0_1_4": {
+      "post_in_mib": 33.24,
+      "post_a_rss_mib": 61.25,
+      "post_a_ovh_mib": 28.0,
+      "post_b_rss_mib": 36.37,
+      "post_b_ovh_mib": 3.12,
+      "post_drop_mib": 36.21,
+      "call_a_ms": 176.85,
+      "call_b_ms": 6.27
+    },
+    "warm_b_time_ratio": 0.7076,
+    "post_b_ovh_ratio": 0.0471
+  },
+  {
+    "scenario": "large_to_small_1t",
+    "call_a": {
+      "workload": "wd_like_256m",
+      "threads": 20
+    },
+    "call_b": {
+      "workload": "single_chunk_4m",
+      "threads": 1
+    },
+    "base_0_1_3": {
+      "post_in_mib": 32.66,
+      "post_a_rss_mib": 96.88,
+      "post_a_ovh_mib": 64.22,
+      "post_b_rss_mib": 96.87,
+      "post_b_ovh_mib": 64.21,
+      "post_drop_mib": 38.35,
+      "call_a_ms": 177.3,
+      "call_b_ms": 3.53
+    },
+    "cand_0_1_4": {
+      "post_in_mib": 33.25,
+      "post_a_rss_mib": 61.29,
+      "post_a_ovh_mib": 28.04,
+      "post_b_rss_mib": 36.37,
+      "post_b_ovh_mib": 3.12,
+      "post_drop_mib": 36.37,
+      "call_a_ms": 211.81,
+      "call_b_ms": 8.23
+    },
+    "warm_b_time_ratio": 2.3309,
+    "post_b_ovh_ratio": 0.0486
+  },
+  {
+    "scenario": "high_ratio_to_med_4t",
+    "call_a": {
+      "workload": "high_ratio_128m",
+      "threads": 4
+    },
+    "call_b": {
+      "workload": "wd_like_64m",
+      "threads": 4
+    },
+    "base_0_1_3": {
+      "post_in_mib": 13.56,
+      "post_a_rss_mib": 150.88,
+      "post_a_ovh_mib": 137.32,
+      "post_b_rss_mib": 155.97,
+      "post_b_ovh_mib": 142.41,
+      "post_drop_mib": 15.12,
+      "call_a_ms": 72.64,
+      "call_b_ms": 36.83
+    },
+    "cand_0_1_4": {
+      "post_in_mib": 13.88,
+      "post_a_rss_mib": 77.56,
+      "post_a_ovh_mib": 63.68,
+      "post_b_rss_mib": 42.24,
+      "post_b_ovh_mib": 28.36,
+      "post_drop_mib": 14.82,
+      "call_a_ms": 58.84,
+      "call_b_ms": 44.71
+    },
+    "warm_b_time_ratio": 1.2139,
+    "post_b_ovh_ratio": 0.1991
+  },
+  {
+    "scenario": "shrink_20t_to_4t",
+    "call_a": {
+      "workload": "wd_like_256m",
+      "threads": 20
+    },
+    "call_b": {
+      "workload": "multi_chunk_16m",
+      "threads": 4
+    },
+    "base_0_1_3": {
+      "post_in_mib": 33.75,
+      "post_a_rss_mib": 97.69,
+      "post_a_ovh_mib": 63.93,
+      "post_b_rss_mib": 68.27,
+      "post_b_ovh_mib": 34.52,
+      "post_drop_mib": 39.12,
+      "call_a_ms": 162.67,
+      "call_b_ms": 31.52
+    },
+    "cand_0_1_4": {
+      "post_in_mib": 34.23,
+      "post_a_rss_mib": 62.36,
+      "post_a_ovh_mib": 28.13,
+      "post_b_rss_mib": 43.58,
+      "post_b_ovh_mib": 9.35,
+      "post_drop_mib": 37.3,
+      "call_a_ms": 176.88,
+      "call_b_ms": 23.57
+    },
+    "warm_b_time_ratio": 0.7478,
+    "post_b_ovh_ratio": 0.2708
+  }
+]

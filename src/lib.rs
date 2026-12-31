@@ -31,8 +31,8 @@
 //!
 //! - **The compressed file is held in memory,** whole, in both modes. There is no `Read` adapter yet.
 //! - **Nothing limits the memory that a hostile file can take.** gzip can expand a thousandfold.
-//!   [`Decoder::decode`] allocates the whole output. [`Decoder::decode_to`] holds up to `threads + 2` chunks
-//!   of it, but a file can be made so that all of it is one chunk, decoded before the writer is first
+//!   [`Decoder::decode`] allocates the whole output. [`Decoder::decode_to`] holds up to `threads + 4` chunks
+//!   of it, but a file can be made so that nearly all of it is one chunk, held before the writer is
 //!   called. So a writer that stops at a limit is no protection. Limit the process instead.
 //! - **Members are decoded one after another.** A file of many small members (BGZF, for one) is decoded
 //!   correctly, but gains nothing from more threads.
@@ -60,7 +60,7 @@ pub enum Error {
     /// The input isn't valid gzip: damaged, cut short, or followed by something else. The text says
     /// what was found, and may change between versions.
     Invalid(&'static str),
-    /// Reading the input or writing the output failed, or the system refused to start any thread.
+    /// Reading or writing failed, or the system refused memory or to start any thread.
     Io(io::Error),
 }
 
@@ -117,14 +117,18 @@ impl Input {
         let room = usize::try_from(size).unwrap_or(0).saturating_add(PAD);
         bytes.try_reserve_exact(room)?;
         file.read_to_end(&mut bytes)?;
-        Ok(bytes.into())
+        bytes.try_reserve_exact(PAD)?;
+        bytes.extend_from_slice(&[0; PAD]);
+        Ok(Self { padded: bytes })
     }
 
     /// Read everything that `reader` gives.
     pub fn read(mut reader: impl Read) -> io::Result<Self> {
         let mut bytes = Vec::new();
         reader.read_to_end(&mut bytes)?;
-        Ok(bytes.into())
+        bytes.try_reserve_exact(PAD)?;
+        bytes.extend_from_slice(&[0; PAD]);
+        Ok(Self { padded: bytes })
     }
 
     /// The compressed bytes, without the padding.
@@ -232,6 +236,7 @@ impl Decoder {
     pub fn decode(&mut self, input: &Input) -> Result<Vec<u8>, Error> {
         let threads = self.thread_count();
         if threads == 1 && self.chunk.is_none() {
+            self.scratch.clear_mt();
             return decode::decode_direct_vec(
                 &input.padded,
                 input.len(),
@@ -279,6 +284,7 @@ impl Decoder {
             failed: None,
         };
         if threads == 1 && self.chunk.is_none() {
+            self.scratch.clear_mt();
             let result = decode::decode_direct_to(
                 &input.padded,
                 input.len(),
@@ -288,6 +294,9 @@ impl Decoder {
             return match (result, sink.failed) {
                 (Ok(out_bytes), _) => Ok(out_bytes),
                 (Err(_), Some(e)) => Err(Error::Io(e)),
+                (Err(decode::OOM), None) => {
+                    Err(Error::Io(io::Error::from(io::ErrorKind::OutOfMemory)))
+                }
                 (Err(e), None) => Err(Error::Invalid(e)),
             };
         }
@@ -317,6 +326,7 @@ impl Decoder {
         match (result, sink.failed) {
             (Ok(stats), _) => Ok(stats.out_bytes),
             (Err(_), Some(e)) => Err(Error::Io(e)),
+            (Err(decode::OOM), None) => Err(Error::Io(io::Error::from(io::ErrorKind::OutOfMemory))),
             (Err(e @ decode::NO_THREAD), None) => Err(Error::Io(io::Error::other(e))),
             (Err(e), None) => Err(Error::Invalid(e)),
         }

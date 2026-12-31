@@ -8,10 +8,16 @@ use super::tables::{
     build_opt, dist_entry, lit_entry, Allow, DB, DIST_ENOUGH, EOB, EXC, INVALID, LB, LIT,
     LIT_ENOUGH, SUB,
 };
-use super::Err;
+use super::{try_alloc_box_u32, Err, OOM};
 
 /// The ring goes back to its start here, which makes it 192 KiB: it stays in a 256 KiB L2.
 const REWIND_AT: usize = WINDOW + 64 * 1024 - LIN_OUT_MARGIN;
+
+/// Worst-case literals and commands emitted between two `o >= REWIND_AT` checks (`64 KiB` output):
+/// - At most `64 KiB + 512` literals;
+/// - At most `64 KiB / 3` matches + `64 KiB / 510` `LIT_ONLY_TAG` flushes < `22,528` commands.
+const STRIPE_LITS_RESERVE: usize = 65_536 + 512;
+const STRIPE_CMDS_RESERVE: usize = 22_528;
 
 /// L2-resident linear-rewind `u16` ring (<= 192 KiB total including `LIN_OUT_MARGIN`).
 /// Values `0..=255` are concrete bytes; `256 + i` is marker `i` of the prior 32 KiB window.
@@ -23,14 +29,21 @@ pub struct RingLinear {
 }
 
 impl RingLinear {
-    pub fn new() -> Self {
+    pub fn try_new() -> Result<Self, Err> {
         let rewind_at = REWIND_AT;
-        Self {
-            buf: vec![0u16; rewind_at + LIN_OUT_MARGIN],
+        let buf = bytemuck::allocation::try_zeroed_vec::<u16>(rewind_at + LIN_OUT_MARGIN)
+            .map_err(|_| OOM)?;
+        Ok(Self {
+            buf,
             rewind_at,
             o: WINDOW,
             total_out: 0,
-        }
+        })
+    }
+
+    #[cfg(test)]
+    pub fn new() -> Self {
+        Self::try_new().expect("test RingLinear allocation")
     }
 
     pub fn reset(&mut self) {
@@ -39,6 +52,14 @@ impl RingLinear {
         }
         self.o = WINDOW;
         self.total_out = 0;
+    }
+
+    /// Reload live 32 KiB symbolic history from a saved `phi` window for `GoOn` FP continuation
+    /// when `RingLinear` is owned by the worker rather than pinned to an idle chunk slot.
+    pub fn reload_from_phi(&mut self, phi: &[u16; WINDOW], out_len: usize) {
+        self.buf[..WINDOW].copy_from_slice(phi);
+        self.o = WINDOW;
+        self.total_out = out_len;
     }
 
     pub fn push_stored(&mut self, src: &[u8]) {
@@ -206,11 +227,16 @@ pub struct TokenDecoder {
 }
 
 impl TokenDecoder {
+    pub fn try_new() -> Result<Self, Err> {
+        Ok(Self {
+            lit: try_alloc_box_u32::<LIT_ENOUGH>(INVALID)?,
+            dist: try_alloc_box_u32::<DIST_ENOUGH>(INVALID)?,
+        })
+    }
+
+    #[cfg(test)]
     pub fn new() -> Self {
-        Self {
-            lit: vec![INVALID; LIT_ENOUGH].try_into().unwrap(),
-            dist: vec![INVALID; DIST_ENOUGH].try_into().unwrap(),
-        }
+        Self::try_new().expect("test TokenDecoder allocation")
     }
 
     fn read_stored<'a>(&self, b: &mut Bits<'a>) -> Result<&'a [u8], Err> {
@@ -389,10 +415,12 @@ impl TokenDecoder {
             let t = b.take(2)?;
             if t == 0 {
                 let src = self.read_stored(&mut b)?;
+                tok.lits.try_reserve(src.len()).map_err(|_| OOM)?;
                 tok.lits.extend_from_slice(src);
                 ring.push_stored(src);
                 lit_run = lit_run.saturating_add(src.len() as u32);
                 while lit_run > MAX_LIT_ONLY {
+                    tok.cmds.try_reserve(1).map_err(|_| OOM)?;
                     tok.cmds.push(LIT_ONLY_TAG | MAX_LIT_ONLY);
                     lit_run -= MAX_LIT_ONLY;
                 }
@@ -411,7 +439,21 @@ impl TokenDecoder {
             }
         }
     }
+}
 
+#[cold]
+#[inline(never)]
+fn reserve_stripe(lits: &mut Vec<u8>, cmds: &mut Vec<u32>) -> Result<(), Err> {
+    if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE {
+        lits.try_reserve(STRIPE_LITS_RESERVE).map_err(|_| OOM)?;
+    }
+    if cmds.capacity() - cmds.len() < STRIPE_CMDS_RESERVE {
+        cmds.try_reserve(STRIPE_CMDS_RESERVE).map_err(|_| OOM)?;
+    }
+    Ok(())
+}
+
+impl TokenDecoder {
     #[inline(never)]
     fn body(
         &self,
@@ -439,6 +481,14 @@ impl TokenDecoder {
         let lits = &mut tok.lits;
         let cmds = &mut tok.cmds;
 
+        // Pre-reserve headroom for one 64 KiB output stripe before entering the symbol loop so
+        // `lits.push` / `cmds.push` can never trigger an infallible OOM abort mid-stripe.
+        if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE
+            || cmds.capacity() - cmds.len() < STRIPE_CMDS_RESERVE
+        {
+            reserve_stripe(lits, cmds)?;
+        }
+
         macro_rules! refill {
             () => {{
                 let w: [u8; 8] = inp[pos..pos + 8].try_into().unwrap();
@@ -461,26 +511,16 @@ impl TokenDecoder {
                 refill!();
             }
             let mut e = lit[(bb & LM) as usize];
-            'fast: loop {
-                if pos > in_end {
-                    break false;
-                }
-                if o >= rewind_at {
-                    buf.copy_within(o - WINDOW..o, 0);
-                    o = WINDOW;
-                }
-                let mut saved = bb;
-                consume!(e);
-                if e & LIT != 0 {
-                    let l = (e >> 16) as u8;
-                    e = lit[(bb & LM) as usize];
-                    saved = bb;
+            'stripe: loop {
+                'fast: loop {
+                    if pos > in_end {
+                        break 'stripe false;
+                    }
+                    if o >= rewind_at {
+                        break 'fast;
+                    }
+                    let mut saved = bb;
                     consume!(e);
-                    lits.push(l);
-                    buf[o] = l as u16;
-                    o += 1;
-                    written += 1;
-                    lit_run += 1;
                     if e & LIT != 0 {
                         let l = (e >> 16) as u8;
                         e = lit[(bb & LM) as usize];
@@ -494,6 +534,41 @@ impl TokenDecoder {
                         if e & LIT != 0 {
                             let l = (e >> 16) as u8;
                             e = lit[(bb & LM) as usize];
+                            saved = bb;
+                            consume!(e);
+                            lits.push(l);
+                            buf[o] = l as u16;
+                            o += 1;
+                            written += 1;
+                            lit_run += 1;
+                            if e & LIT != 0 {
+                                let l = (e >> 16) as u8;
+                                e = lit[(bb & LM) as usize];
+                                refill!();
+                                lits.push(l);
+                                buf[o] = l as u16;
+                                o += 1;
+                                written += 1;
+                                lit_run += 1;
+                                continue;
+                            }
+                        }
+                    }
+                    if e & EXC != 0 {
+                        if e & SUB == 0 {
+                            if e & EOB != 0 {
+                                break 'stripe true;
+                            }
+                            return Err("invalid literal/length code");
+                        }
+                        let sub_idx = ((e >> 16) & 0x7fff) as usize
+                            + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                        e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
+                        saved = bb;
+                        consume!(e);
+                        if e & LIT != 0 {
+                            let l = (e >> 16) as u8;
+                            e = lit[(bb & LM) as usize];
                             refill!();
                             lits.push(l);
                             buf[o] = l as u16;
@@ -502,153 +577,142 @@ impl TokenDecoder {
                             lit_run += 1;
                             continue;
                         }
-                    }
-                }
-                if e & EXC != 0 {
-                    if e & SUB == 0 {
-                        if e & EOB != 0 {
-                            break true;
+                        if e & EXC != 0 {
+                            if e & EOB != 0 {
+                                break 'stripe true;
+                            }
+                            return Err("invalid literal/length code");
                         }
-                        return Err("invalid literal/length code");
                     }
-                    let sub_idx = ((e >> 16) & 0x7fff) as usize
-                        + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
-                    e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
-                    saved = bb;
-                    consume!(e);
-                    if e & LIT != 0 {
-                        let l = (e >> 16) as u8;
-                        e = lit[(bb & LM) as usize];
-                        refill!();
-                        lits.push(l);
-                        buf[o] = l as u16;
-                        o += 1;
-                        written += 1;
-                        lit_run += 1;
-                        continue;
-                    }
-                    if e & EXC != 0 {
-                        if e & EOB != 0 {
-                            break true;
-                        }
-                        return Err("invalid literal/length code");
-                    }
-                }
-                let len = ((e >> 16) as usize + extra_fast(saved, e)).min(258);
-                let mut d = dist[(bb & DM) as usize];
-                if d & EXC != 0 {
-                    if d & SUB == 0 {
-                        return Err("invalid distance code");
-                    }
-                    if (bc & 0xff) < 28 + 11 {
-                        refill!();
-                    }
-                    consume!(DB);
-                    let sub_idx = ((d >> 16) & 0x7fff) as usize
-                        + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
-                    d = *dist.get(sub_idx).ok_or("invalid distance code")?;
+                    let len = ((e >> 16) as usize + extra_fast(saved, e)).min(258);
+                    let mut d = dist[(bb & DM) as usize];
                     if d & EXC != 0 {
-                        return Err("invalid distance code");
+                        if d & SUB == 0 {
+                            return Err("invalid distance code");
+                        }
+                        if (bc & 0xff) < 28 + 11 {
+                            refill!();
+                        }
+                        consume!(DB);
+                        let sub_idx = ((d >> 16) & 0x7fff) as usize
+                            + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
+                        d = *dist.get(sub_idx).ok_or("invalid distance code")?;
+                        if d & EXC != 0 {
+                            return Err("invalid distance code");
+                        }
+                    } else if (bc & 0xff) < 28 + 11 {
+                        refill!();
                     }
-                } else if (bc & 0xff) < 28 + 11 {
+                    let saved = bb;
+                    consume!(d);
+                    let dst = (d >> 16) as usize + extra_fast(saved, d);
+                    if dst == 0 || dst > o {
+                        return Err("distance too far back");
+                    }
+                    e = lit[(bb & LM) as usize];
                     refill!();
-                }
-                let saved = bb;
-                consume!(d);
-                let dst = (d >> 16) as usize + extra_fast(saved, d);
-                if dst == 0 || dst > o {
-                    return Err("distance too far back");
-                }
-                e = lit[(bb & LM) as usize];
-                refill!();
-                let s = o - dst;
-                let (hist, tail) = buf.split_at_mut(o);
-                if let Some(dest) = tail
-                    .get_mut(..COPY_WIN)
-                    .and_then(|sl| <&mut [u16; COPY_WIN]>::try_from(sl).ok())
-                {
-                    if dst >= 16 {
-                        if len <= 16 {
-                            let sa: &[u16; 16] = hist[s..s + 16].try_into().unwrap();
-                            let da: &mut [u16; 16] = (&mut dest[..16]).try_into().unwrap();
-                            *da = *sa;
-                        } else {
-                            let rounded = (len + 15) & !15;
-                            if dst >= rounded {
-                                for (sc, dc) in hist[s..s + rounded]
-                                    .chunks_exact(16)
-                                    .zip(dest[..rounded].chunks_exact_mut(16))
-                                {
-                                    let sa: &[u16; 16] = sc.try_into().unwrap();
-                                    let da: &mut [u16; 16] = dc.try_into().unwrap();
-                                    *da = *sa;
-                                }
+                    let s = o - dst;
+                    let (hist, tail) = buf.split_at_mut(o);
+                    if let Some(dest) = tail
+                        .get_mut(..COPY_WIN)
+                        .and_then(|sl| <&mut [u16; COPY_WIN]>::try_from(sl).ok())
+                    {
+                        if dst >= 16 {
+                            if len <= 16 {
+                                let sa: &[u16; 16] = hist[s..s + 16].try_into().unwrap();
+                                let da: &mut [u16; 16] = (&mut dest[..16]).try_into().unwrap();
+                                *da = *sa;
                             } else {
-                                let sa0: &[u16; 16] = hist[s..s + 16].try_into().unwrap();
-                                let da0: &mut [u16; 16] = (&mut dest[..16]).try_into().unwrap();
-                                *da0 = *sa0;
-                                let mut filled = 16usize;
-                                while filled < len {
-                                    let step = 16.min(len - filled);
-                                    if filled + 16 <= dst {
-                                        let sa: &[u16; 16] =
-                                            hist[s + filled..s + filled + 16].try_into().unwrap();
-                                        let da: &mut [u16; 16] =
-                                            (&mut dest[filled..filled + 16]).try_into().unwrap();
+                                let rounded = (len + 15) & !15;
+                                if dst >= rounded {
+                                    for (sc, dc) in hist[s..s + rounded]
+                                        .chunks_exact(16)
+                                        .zip(dest[..rounded].chunks_exact_mut(16))
+                                    {
+                                        let sa: &[u16; 16] = sc.try_into().unwrap();
+                                        let da: &mut [u16; 16] = dc.try_into().unwrap();
                                         *da = *sa;
-                                    } else if filled >= dst {
-                                        let (l, r) = dest.split_at_mut(filled);
-                                        let sa: &[u16; 16] =
-                                            l[filled - dst..filled - dst + 16].try_into().unwrap();
-                                        let da: &mut [u16; 16] = (&mut r[..16]).try_into().unwrap();
-                                        *da = *sa;
-                                    } else {
-                                        let h_n = (dst - filled).min(step);
-                                        dest[filled..filled + h_n]
-                                            .copy_from_slice(&hist[s + filled..s + filled + h_n]);
-                                        if step > h_n {
-                                            let rem = step - h_n;
-                                            let (l, r) = dest.split_at_mut(filled + h_n);
-                                            r[..rem].copy_from_slice(&l[..rem]);
-                                        }
                                     }
-                                    filled += 16;
+                                } else {
+                                    let sa0: &[u16; 16] = hist[s..s + 16].try_into().unwrap();
+                                    let da0: &mut [u16; 16] = (&mut dest[..16]).try_into().unwrap();
+                                    *da0 = *sa0;
+                                    let mut filled = 16usize;
+                                    while filled < len {
+                                        let step = 16.min(len - filled);
+                                        if filled + 16 <= dst {
+                                            let sa: &[u16; 16] = hist[s + filled..s + filled + 16]
+                                                .try_into()
+                                                .unwrap();
+                                            let da: &mut [u16; 16] = (&mut dest
+                                                [filled..filled + 16])
+                                                .try_into()
+                                                .unwrap();
+                                            *da = *sa;
+                                        } else if filled >= dst {
+                                            let (l, r) = dest.split_at_mut(filled);
+                                            let sa: &[u16; 16] = l[filled - dst..filled - dst + 16]
+                                                .try_into()
+                                                .unwrap();
+                                            let da: &mut [u16; 16] =
+                                                (&mut r[..16]).try_into().unwrap();
+                                            *da = *sa;
+                                        } else {
+                                            let h_n = (dst - filled).min(step);
+                                            dest[filled..filled + h_n].copy_from_slice(
+                                                &hist[s + filled..s + filled + h_n],
+                                            );
+                                            if step > h_n {
+                                                let rem = step - h_n;
+                                                let (l, r) = dest.split_at_mut(filled + h_n);
+                                                r[..rem].copy_from_slice(&l[..rem]);
+                                            }
+                                        }
+                                        filled += 16;
+                                    }
                                 }
                             }
-                        }
-                    } else if dst == 1 {
-                        let pat = [hist[s]; 16];
-                        let d0: &mut [u16; 16] = (&mut dest[..16]).try_into().unwrap();
-                        *d0 = pat;
-                        if len > 16 {
-                            let rounded = (len + 15) & !15;
-                            for dc in dest[16..rounded].chunks_exact_mut(16) {
-                                let da: &mut [u16; 16] = dc.try_into().unwrap();
-                                *da = pat;
+                        } else if dst == 1 {
+                            let pat = [hist[s]; 16];
+                            let d0: &mut [u16; 16] = (&mut dest[..16]).try_into().unwrap();
+                            *d0 = pat;
+                            if len > 16 {
+                                let rounded = (len + 15) & !15;
+                                for dc in dest[16..rounded].chunks_exact_mut(16) {
+                                    let da: &mut [u16; 16] = dc.try_into().unwrap();
+                                    *da = pat;
+                                }
+                            }
+                        } else {
+                            let d_init = dst.min(len);
+                            dest[..d_init].copy_from_slice(&hist[s..s + d_init]);
+                            let mut filled = d_init;
+                            while filled < len {
+                                let step = filled.min(len - filled);
+                                let (l, r) = dest.split_at_mut(filled);
+                                r[..step].copy_from_slice(&l[..step]);
+                                filled += step;
                             }
                         }
                     } else {
-                        let d_init = dst.min(len);
-                        dest[..d_init].copy_from_slice(&hist[s..s + d_init]);
-                        let mut filled = d_init;
-                        while filled < len {
-                            let step = filled.min(len - filled);
-                            let (l, r) = dest.split_at_mut(filled);
-                            r[..step].copy_from_slice(&l[..step]);
-                            filled += step;
-                        }
+                        copy_match_u16_w5(buf, o, len, dst);
                     }
-                } else {
-                    copy_match_u16_w5(buf, o, len, dst);
+                    o += len;
+                    written += len;
+                    if lit_run > MAX_LIT_RUN {
+                        lit_run = flush_lits(cmds, lit_run);
+                    }
+                    cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
+                    lit_run = 0;
+                    continue 'fast;
                 }
-                o += len;
-                written += len;
-                if lit_run > MAX_LIT_RUN {
-                    lit_run = flush_lits(cmds, lit_run);
+                buf.copy_within(o - WINDOW..o, 0);
+                o = WINDOW;
+                if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE
+                    || cmds.capacity() - cmds.len() < STRIPE_CMDS_RESERVE
+                {
+                    reserve_stripe(lits, cmds)?;
                 }
-                cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
-                lit_run = 0;
-                continue 'fast;
             }
         };
         bc &= 0xff;
@@ -664,6 +728,11 @@ impl TokenDecoder {
             if o >= rewind_at {
                 buf.copy_within(o - WINDOW..o, 0);
                 o = WINDOW;
+                if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE
+                    || cmds.capacity() - cmds.len() < STRIPE_CMDS_RESERVE
+                {
+                    reserve_stripe(lits, cmds)?;
+                }
             }
             if bc < 56 {
                 let w = inp.get(pos..pos + 8).ok_or("input overrun")?;

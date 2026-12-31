@@ -1,0 +1,15 @@
+{
+  "schema": "upigz-forecast-cells/v1",
+  "quantity": "rss_ratio",
+  "note": "Frozen pre-measurement i9-10900K streaming peak RSS ratio (cand / 0.1.3) for S3_striped_head_tight, derived from research/resource_model/evidence/stream_forecasts_frozen.json.",
+  "cells": [
+    {"workload": "wd-256", "threads": 1, "split": "primary", "predicted": 1.0},
+    {"workload": "wd-256", "threads": 4, "split": "primary", "predicted": 0.779},
+    {"workload": "wd-256", "threads": 10, "split": "primary", "predicted": 0.814},
+    {"workload": "wd-256", "threads": 20, "split": "primary", "predicted": 0.7},
+    {"workload": "silesia", "threads": 1, "split": "secondary", "predicted": 1.0},
+    {"workload": "silesia", "threads": 4, "split": "secondary", "predicted": 0.743},
+    {"workload": "silesia", "threads": 10, "split": "secondary", "predicted": 0.873},
+    {"workload": "silesia", "threads": 20, "split": "secondary", "predicted": 0.832}
+  ]
+}

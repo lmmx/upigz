@@ -23,7 +23,7 @@ use super::tables::{
     build_opt, dist_entry, lit_entry, Allow, DB, DIST_ENOUGH, EOB, EXC, INVALID, LB, LIT,
     LIT_ENOUGH, SUB,
 };
-use super::{Err, PAD};
+use super::{try_alloc_box_u32, Err, OOM, PAD};
 
 /// Streaming stripe size before flushing to `crc32fast` + `sink` and rewinding 32 KiB history.
 /// `WINDOW (32 KiB) + DIRECT_STRIPE (128 KiB) + LIN_OUT_MARGIN (322 B) = 160.3 KiB`,
@@ -42,19 +42,20 @@ pub struct DirectScratch {
 }
 
 impl DirectScratch {
-    pub fn new() -> Self {
-        Self {
-            lit: vec![INVALID; LIT_ENOUGH].try_into().unwrap(),
-            dist: vec![INVALID; DIST_ENOUGH].try_into().unwrap(),
+    pub fn try_new() -> Result<Self, Err> {
+        Ok(Self {
+            lit: try_alloc_box_u32::<LIT_ENOUGH>(INVALID)?,
+            dist: try_alloc_box_u32::<DIST_ENOUGH>(INVALID)?,
             buf: Vec::new(),
-        }
+        })
     }
 
-    fn ensure_stream_buf(&mut self) {
+    pub(super) fn try_ensure_stream_buf(&mut self) -> Result<(), Err> {
         let need = WINDOW + DIRECT_STRIPE + LIN_OUT_MARGIN;
         if self.buf.len() < need {
-            self.buf.resize(need, 0);
+            self.buf = try_alloc_zeroed(need).ok_or(OOM)?;
         }
+        Ok(())
     }
 }
 
@@ -623,8 +624,11 @@ pub fn decode_direct_to(
         return Err("input missing padding");
     }
     let raw = &padded[..len];
-    let st = direct.get_or_insert_with(DirectScratch::new);
-    st.ensure_stream_buf();
+    let st = match direct {
+        Some(st) => st,
+        None => direct.insert(DirectScratch::try_new()?),
+    };
+    st.try_ensure_stream_buf()?;
 
     let mut pos = 0usize;
     let mut total_out = 0u64;
@@ -768,9 +772,11 @@ pub fn decode_direct_vec(
         return Err(super::super::Error::Invalid("input missing padding"));
     }
     let raw = &padded[..len];
-    let st = direct.get_or_insert_with(DirectScratch::new);
-
     let oom = || super::super::Error::Io(io::Error::from(io::ErrorKind::OutOfMemory));
+    let st = match direct {
+        Some(st) => st,
+        None => direct.insert(DirectScratch::try_new().map_err(|_| oom())?),
+    };
     // Allocate via fallible `calloc` demand-zero from RFC 1952 ISIZE hint (bounded by max DEFLATE
     // expansion 1032x), plus `LIN_OUT_MARGIN + 1` so exact-ISIZE streams finish EOB with
     // `o == size < safe_limit`, zero userspace `memset(0)`, and zero end-of-file reallocation.
@@ -897,8 +903,11 @@ pub(super) fn decode_direct_stretch(
     direct: &mut Option<DirectScratch>,
     carry: &mut super::Carry,
 ) -> Result<(), super::super::Error> {
-    let st = direct.get_or_insert_with(DirectScratch::new);
     let oom = || super::super::Error::Io(io::Error::from(io::ErrorKind::OutOfMemory));
+    let st = match direct {
+        Some(st) => st,
+        None => direct.insert(DirectScratch::try_new().map_err(|_| oom())?),
+    };
 
     let mut b =
         Bits::at(padded, len, (start_bitpos / 8) as usize).map_err(super::super::Error::Invalid)?;
@@ -999,6 +1008,146 @@ pub(super) fn decode_direct_stretch(
             carry.at = b.bitpos();
             carry.finished = true;
             *o_ref = o;
+            return Ok(());
+        }
+    }
+}
+
+/// Decode a contiguous DEFLATE range `[start_bitpos..stop_bitpos)` directly to `sink` in one pass
+/// using `DirectScratch`'s 160 KiB L2-resident linear-rewind buffer (zero `RingLinear`, zero
+/// `TokenStream`, zero chunk `out` buffer).
+///
+/// Seeds `st.buf[WINDOW - carry.hist..WINDOW]` from `carry.window`, enforces `FAULT-1` cross-member
+/// isolation via `member_base = WINDOW - h`, writes 128 KiB stripes to `sink`, and updates `carry`
+/// (`window`, `hist`, `crc`, `out_bytes`, `at`, `finished`) on return.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn decode_direct_stretch_to(
+    padded: &[u8],
+    len: usize,
+    start_bitpos: u64,
+    stop_bitpos: u64,
+    sink: &mut impl Write,
+    direct: &mut Option<DirectScratch>,
+    carry: &mut super::Carry,
+) -> Result<(), Err> {
+    let st = match direct {
+        Some(st) => st,
+        None => direct.insert(DirectScratch::try_new()?),
+    };
+    st.try_ensure_stream_buf()?;
+
+    let mut b = Bits::at(padded, len, (start_bitpos / 8) as usize)?;
+    let skip = (start_bitpos % 8) as u32;
+    if skip > 0 {
+        b.bb >>= skip;
+        b.bc -= skip;
+    }
+
+    let safe_limit = WINDOW + DIRECT_STRIPE;
+    let init_h = carry.hist.min(WINDOW);
+    if init_h > 0 {
+        st.buf[WINDOW - init_h..WINDOW].copy_from_slice(&carry.window[WINDOW - init_h..WINDOW]);
+    }
+    let mut o = WINDOW;
+    let mut member_base = WINDOW - init_h;
+    let mut hist_total: u64 = init_h as u64;
+    let mut chunk_written: usize = 0;
+    let mut crc = crc32fast::Hasher::new();
+
+    loop {
+        let bp = b.bitpos();
+        if bp >= stop_bitpos {
+            if o > WINDOW {
+                let n = o - WINDOW;
+                crc.update(&st.buf[WINDOW..o]);
+                sink.write_all(&st.buf[WINDOW..o])
+                    .map_err(|_| "sink write failed")?;
+                chunk_written += n;
+            }
+            let h = hist_total.min(WINDOW as u64) as usize;
+            if h > 0 {
+                carry.window[WINDOW - h..WINDOW].copy_from_slice(&st.buf[o - h..o]);
+            }
+            carry.hist = h;
+            carry.checksum(crc.finalize(), chunk_written);
+            carry.at = bp;
+            carry.finished = false;
+            return Ok(());
+        }
+        let last = b.take(1)? == 1;
+        let t = b.take(2)?;
+        if t == 0 {
+            let src = st.read_stored(&mut b)?;
+            let mut rem = src;
+            while !rem.is_empty() {
+                if o >= safe_limit {
+                    let n = o - WINDOW;
+                    crc.update(&st.buf[WINDOW..o]);
+                    sink.write_all(&st.buf[WINDOW..o])
+                        .map_err(|_| "sink write failed")?;
+                    chunk_written += n;
+                    let h = hist_total.min(WINDOW as u64) as usize;
+                    if h > 0 {
+                        st.buf.copy_within(o - h..o, WINDOW - h);
+                    }
+                    o = WINDOW;
+                    member_base = WINDOW - h;
+                }
+                let take = rem.len().min(safe_limit - o);
+                st.buf[o..o + take].copy_from_slice(&rem[..take]);
+                o += take;
+                hist_total += take as u64;
+                rem = &rem[take..];
+            }
+        } else {
+            st.tables_opt(&mut b, t)?;
+            loop {
+                let prev_o = o;
+                let stop = DirectScratch::body(
+                    &st.lit,
+                    &st.dist,
+                    &mut b,
+                    &mut st.buf,
+                    &mut o,
+                    member_base,
+                    safe_limit,
+                )?;
+                hist_total += (o - prev_o) as u64;
+                match stop {
+                    BodyStop::EndOfBlock => break,
+                    BodyStop::NeedRoom => {
+                        let n = o - WINDOW;
+                        crc.update(&st.buf[WINDOW..o]);
+                        sink.write_all(&st.buf[WINDOW..o])
+                            .map_err(|_| "sink write failed")?;
+                        chunk_written += n;
+                        let h = hist_total.min(WINDOW as u64) as usize;
+                        if h > 0 {
+                            st.buf.copy_within(o - h..o, WINDOW - h);
+                        }
+                        o = WINDOW;
+                        member_base = WINDOW - h;
+                    }
+                }
+            }
+        }
+        if last {
+            b.align();
+            if o > WINDOW {
+                let n = o - WINDOW;
+                crc.update(&st.buf[WINDOW..o]);
+                sink.write_all(&st.buf[WINDOW..o])
+                    .map_err(|_| "sink write failed")?;
+                chunk_written += n;
+            }
+            let h = hist_total.min(WINDOW as u64) as usize;
+            if h > 0 {
+                carry.window[WINDOW - h..WINDOW].copy_from_slice(&st.buf[o - h..o]);
+            }
+            carry.hist = h;
+            carry.checksum(crc.finalize(), chunk_written);
+            carry.at = b.bitpos();
+            carry.finished = true;
             return Ok(());
         }
     }

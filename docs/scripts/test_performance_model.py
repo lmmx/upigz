@@ -77,7 +77,9 @@ class Readout(unittest.TestCase):
         for e in self.studies.values():
             with self.subTest(e["id"]):
                 if e["validation_class"] == "frozen_prediction":
-                    self.assertLess(e["frozen"], e["measured"])
+                    self.assertIsNotNone(e["frozen"])
+                    if e["measured"] is not None:
+                        self.assertLess(e["frozen"], e["measured"])
                 else:
                     self.assertEqual(e["id"], "i9-fresh-0.1.2-fit")
                     self.assertEqual(e["validation_class"], "calibration_fit")
@@ -87,8 +89,9 @@ class Readout(unittest.TestCase):
             self.assertIn(e["contract"], pm.CONTRACTS)
             self.assertIn(self.data["scopes"][e["scope_id"]]["route"], pm.CONTRACTS[e["contract"]])
         gaps = {m["id"] for m in self.data["provenance"]["missing_coverage"]}
-        self.assertLessEqual({"i9-streaming-forecast", "i9-cli-forecast"}, gaps)
+        self.assertIn("i9-cli-forecast", gaps)
         self.assertNotIn("i9-fresh-forecast", gaps)
+        self.assertNotIn("i9-streaming-forecast", gaps)
 
     def test_work_adds_up(self):
         rows = {
