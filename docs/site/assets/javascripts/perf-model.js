@@ -172,7 +172,8 @@
     const study = data.evaluations.find((e) => e.contract === c && e.machine.startsWith("i9") && e.unit === "GB/s" && e.validation_class === "frozen_prediction");
     const gb = (v) => v.toFixed(2);
     if (!study) {
-      const s = section("Forecast and i9 result", `Nobody forecast this contract on the i9 before measuring it, so there is no forecast to check. This is what ${newest} measured.`);
+      const ratios = data.evaluations.some((e) => e.contract === c && e.machine.startsWith("i9") && e.validation_class === "frozen_prediction");
+      const s = section("Forecast and i9 result", `${ratios ? "Nobody forecast this whole curve before it was measured. The forecasts for single changes to this contract are in the next section." : "Nobody forecast this contract on the i9 before measuring it, so there is no forecast to check."} This is what ${newest} measured.`);
       const p = panel(s);
       lines(p, [{ text: `${newest}, measured`, colour: "var(--pm-c1)", points: measured }], "GB/s", gb);
       p.append(h("p", { class: "pm-note" }, `${name("wd-256")}. Whiskers are 95% intervals. `, h("a", { href: curves[newest].bundle }, "Receipt")));
@@ -201,7 +202,7 @@
     p.append(legend([["Forecast", "var(--pm-c4)", "is-dash"], ["Measured", "var(--pm-c1)", "is-line"]]),
       h("p", { class: "pm-note" }, `${name("wd-256")}. Whiskers are 95% intervals, most too small to see. Forecast committed ${shown.frozen.slice(0, 10)} at ${shown.frozen.slice(11, 16)} UTC, measured ${shown.measured.slice(0, 10)} at ${shown.measured.slice(11, 16)} UTC. `,
         link(shown.source, "Forecast"), ", ", h("a", { href: shown.receipt }, "receipt"), "."),
-      state.view === "ratio" ? h("p", { class: "pm-note" }, `The paired run's own verdict was ${data.machine_observations.paired.verdict}. That was about whether to adopt the change. `, h("a", { href: data.machine_observations.paired.result }, "Why it shipped"), ".") : "");
+      state.view === "ratio" ? h("p", { class: "pm-note" }, `The paired run's own verdict was ${data.extensions.fresh_forecast_run.verdict}. That was about whether to adopt the change. `, h("a", { href: data.extensions.fresh_forecast_run.result }, "Why it shipped"), ".") : "");
   };
 
   const errorText = (e) => {
@@ -313,7 +314,6 @@
     })), title === "Speed" ? "GB/s" : unit === "CPUs" ? "CPUs busy" : unit === "MiB" ? "Peak memory, MiB" : "Page faults, thousands", f);
     p.append(legend([[paired.baseline, "var(--pm-old)", "is-dash"], [paired.candidate, "var(--pm-c1)", "is-line"]]),
       h("p", { class: "pm-note" }, `Both versions in the same run, alternating. ${key === "cpus" ? "CPUs busy is processor time over wall time. " : ""}`, h("a", { href: paired.bundle }, "Receipt"), "."));
-    const design = `${paired.candidate}'s design`;
     const packs = [["Simulated by Cachegrind", data.extensions.cachegrind_counters], ["System calls, from strace", data.extensions.system_calls]];
     for (const [text, d] of packs) {
       const own = d.cells.filter((z) => z.contract === c);
@@ -322,11 +322,11 @@
       const file = files.includes(state.counter) ? state.counter : files[0];
       const q = panel(s, h("div", { class: "pm-controls" }, h("b", {}, text), files.length > 1 ? picker("counter", "File", files.map((o) => [o, name(o)])) : h("span", { class: "pm-note" }, name(file))));
       for (const z of own.filter((k) => k.workload === file)) {
-        q.append(rows([`${z.threads} thread${z.threads === 1 ? "" : "s"}`, `#${paired.baseline}`, `#${design}`, "#Change"],
+        q.append(rows([`${z.threads} thread${z.threads === 1 ? "" : "s"}`, `#${d.baseline}`, `#${d.candidate}'s design`, "#Change"],
           Object.entries(z.counters).filter(([n, v]) => COUNTERS[n] && (v[0] || v[1])).map(([n, [a, b]]) =>
             [COUNTERS[n], count(a), count(b), a ? `${signed(100 * (b / a - 1), 0)}%` : "new"])));
       }
-      q.append(h("p", { class: "pm-note" }, "Counted on the VM, from the research build that became the release. The speed of the machine doesn't affect them. ", link(d.sources[1], "Source"), "."));
+      q.append(h("p", { class: "pm-note" }, `Counted on the VM, from the research build that became ${d.candidate}. Later versions haven't been counted this way. The speed of the machine doesn't affect them. `, link(d.sources[1], "Source"), "."));
     }
   };
 

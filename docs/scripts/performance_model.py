@@ -562,7 +562,8 @@ def receipts(kind, contracts):
                 "counters": {k: [old[key][k], new[key][k]] for k in keep},
             }
         )
-    return {"sources": files, "cells": out}
+    # (the versions these files counted, which the newest paired run's are not)
+    return {"baseline": "0.1.2", "candidate": "0.1.3", "sources": files, "cells": out}
 
 
 # ------------------------------------------------------------------ prices
@@ -889,6 +890,10 @@ def build(ref="HEAD", registry=None):
                 ),
                 "system_calls": receipts("strace", {"fresh": "fresh"}),
                 "release_followup": due(registry, curves, prices),
+                # (the paired run that the fresh forecast is scored on, not the newest)
+                "fresh_forecast_run": {
+                    k: paired_by_cand["0.1.3"][k] for k in ("candidate", "verdict", "result")
+                },
             },
         }
     )
