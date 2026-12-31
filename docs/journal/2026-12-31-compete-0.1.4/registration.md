@@ -1,12 +1,13 @@
-# Registration: published upigz 0.1.3 beside the same gzip decoders, at every worker count from 1 to 20
+# Registration: published upigz 0.1.4 beside the same gzip decoders, at every worker count from 1 to 20
 
 **31 December 2026. One descriptive attempt on the i9-10900K, frozen before its data.** The
 [0.1.0 comparison](../2026-12-30-compete-0.1.0/registration.md) ran on 30 December at 1, 4, 10 and 20 workers, and
-every one of its controls held. Three releases have followed it. How does 0.1.3, the current one, compare with
+every one of its controls held. Four releases have followed it. How does 0.1.4, the current one, compare with
 the same decoders on the same machine, and how does each of them scale?
 
 Louis asked on 31 December for a matched run of the current release, then for every worker count from 1 to 20. This is
-one run for both. A first version, with 0.1.0's four counts, was reviewed and never queued.
+one run for both. It was registered for 0.1.3 first and never released to the i9. Louis chose that day to wait for 0.1.4
+instead, so nothing was timed. Only the release changed.
 
 ## The method is 0.1.0's
 
@@ -14,11 +15,11 @@ one run for both. A first version, with 0.1.0's four counts, was reviewed and ne
 contracts, the rivals, the intervals, the verdicts, the control and what stops a run. `contracts.py`, `measure.py`,
 `conform.py` and `pins.json` are byte for byte what its freeze lists. Only these differ:
 
-| | 0.1.0 | 0.1.3 |
+| | 0.1.0 | 0.1.4 |
 |---|---|---|
-| Recipe | `bench-i9-compete-0-1-0` | `bench-i9-compete-0-1-3` |
-| upigz | `upigz-0.1.0.crate` | [`upigz-0.1.3.crate`](https://static.crates.io/crates/upigz/upigz-0.1.3.crate), SHA-256 `171ca4d45759ee7961380f47d09abeb2cf8b45f5d0062ac7476d2d6fa25041b6`, from commit `5da1c63d41af36b8a8ddac9334f08cb102606c7e` |
-| upigz's two programs | in `i9-bins.tar.xz` | in `upigz-0.1.3.tar.xz`, unpacked over them |
+| Recipe | `bench-i9-compete-0-1-0` | `bench-i9-compete-0-1-4` |
+| upigz | `upigz-0.1.0.crate` | [`upigz-0.1.4.crate`](https://static.crates.io/crates/upigz/upigz-0.1.4.crate), SHA-256 `3cd7e839685e195d6ec2f31073d9511a1b0611f4f63b76ebf412e81fa5279107`, from commit `60b9bd0daeb3bf150b7c112d695e2f9827177b10` |
+| upigz's two programs | in `i9-bins.tar.xz` | in `upigz-0.1.4.tar.xz`, unpacked over them |
 | Requested workers | 1, 4, 10, 20 (no 4 on wd-race) | 1 to 20, every one, on all three files |
 | Pairs in the fresh contract | 8 | 12 |
 | Order of the arms in each round | shuffled from the recipe's name | the same rule, so another shuffle |
@@ -32,7 +33,7 @@ contracts, the rivals, the intervals, the verdicts, the control and what stops a
 - **`i9.py` changed only to take the version** from `i9.json` and to unpack those two programs.
 - **`bench/scaling/series.json` has gained releases since.** This harness reads only its machine identity from it.
 
-- **One statement of 0.1.0's no longer holds:** that one upigz worker uses 1.13 to 1.21 CPUs in the fresh contract. 0.1.3 doesn't start that second
+- **One statement of 0.1.0's no longer holds:** that one upigz worker uses 1.13 to 1.21 CPUs in the fresh contract. Since 0.1.3 there is no second
   thread. CPU time is reported beside every row, as before.
 
 **A decoder that has only one decoding thread is still timed once a round,** as before, in the same rounds as everything
@@ -69,7 +70,7 @@ counts. 0.1.0's attempt took one hour. The checks write each arm's output to the
 peak was 80 °C, against a limit of 90.
 
 1. **The decision.** What [the public comparison](https://lmmx.github.io/upigz/benchmarks/alternatives/) shows first.
-   - *Complete:* 0.1.3's results lead the page, with every verdict, those against upigz included, and a scaling curve
+   - *Complete:* 0.1.4's results lead the page, with every verdict, those against upigz included, and a scaling curve
      for each decoder. 0.1.0's stay below.
    - *A control fails:* that file and contract shows throughputs marked as having no verdict.
    - *Invalid or refused:* the page goes on leading with 0.1.0, labelled so, and says that this run failed.
@@ -77,17 +78,17 @@ peak was 80 °C, against a limit of 90.
    are common, and none was measured. On Wikidata gzippy changes from one thread to many somewhere between 4 and 10
    workers, and upigz's command was slower at 20 than at 10, so neither curve can be read off four points. On Silesia gzippy was already parallel
    at 4, and upigz was slightly faster at 20. Since 0.1.0, 0.1.1
-   changed the one-thread route, 0.1.2 one-thread streaming and 0.1.3 the whole-output route on many threads.
-3. **Why nothing cheaper will do.** No other receipt has these rivals beside 0.1.3. The research VM has 4 virtual CPUs,
+   changed the one-thread route, 0.1.2 one-thread streaming, 0.1.3 the whole-output route on many threads and 0.1.4 mainly
+   streaming's storage and scheduling on many.
+3. **Why nothing cheaper will do.** No other receipt has these rivals beside 0.1.4. The research VM has 4 virtual CPUs,
    and failed its control in 8 of 9 cells.
 
 It is no release gate, changes no default, and there is no second run to improve a result.
 
 ## Order
 
-**It goes last.** Louis asked for it after the release and StreamPool work. It joins the shared queue behind what is
-there, under the machine lock that mibz2's runs take, and its ready tag waits until those runs are done. If a newer release is
-published first, this is registered again for that one instead of being run.
+**It goes last.** Louis asked for it after the release and StreamPool work, which 0.1.4 is. It joins the shared queue behind what is
+there, under the machine lock that mibz2's runs take, and behind any i9 run that 0.1.4's own release needs.
 
-The reviewed files are listed in `bench/i9-compete-0.1.3.frozen`:
-`sha256sum -c bench/i9-compete-0.1.3.frozen`. The untimed check is `just bench-i9-compete-0-1-3 1`.
+The reviewed files are listed in `bench/i9-compete-0.1.4.frozen`:
+`sha256sum -c bench/i9-compete-0.1.4.frozen`. The untimed check is `just bench-i9-compete-0-1-4 1`.

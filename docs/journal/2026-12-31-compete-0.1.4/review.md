@@ -1,4 +1,6 @@
-# Independent reviews of the 0.1.3 run
+# Independent reviews of the comparison run
+
+The first two reviewed it for upigz 0.1.3, which was never timed. The third reviewed the change to 0.1.4.
 
 ## The first version, at 1, 4, 10 and 20 workers
 
@@ -29,5 +31,20 @@ or the path to the archive.
   largest file in the bundle would be about 17 MB, under the 50 MB limit.
 - **The pairs:** 12 fresh pairs give intervals 0.83 to 0.91 as wide as 0.1.0's. The wider CLI and streaming intervals, and the rest of its
   advisories, are now stated in the registration. No rule, plan or program changed after the review.
+- **Dry run,** untimed, on a 4-CPU VM: 906 of 906 outputs exact, all three files present. The author ran it, on the reviewed commit.
+- **Not checked:** the i9 itself, with its free disk space, and how the rivals behave there at the new counts.
+
+## The same run, for 0.1.4
+
+**31 December 2026. PROCEED,** at `28740dbf46a81acd1149a216f522dec7c84b6656`, with nothing blocking. A separate, read-only agent that wrote none of it
+reviewed what changed since the version above.
+
+- **Only the release changed:** in `i9.json`, the release and the digests of upigz's two programs. The plan, rivals, pairs, worker counts and time limit
+  are identical.
+- **The crate and the programs:** crates.io, the crate's own record and the release tags name the same digest and commit. The reviewer's own build gave
+  the same `api-upigz`. The command's digest differs with its build path, but its code and data sections are identical.
+- **After the review:** one sentence of the registration now says that 0.1.4 changed streaming's scheduling as well as its storage, as the reviewer advised.
+- **`bench/scaling/series.json` has gained 0.1.4** since, for the release history. The freeze was regenerated for that file and the sentence above, and nothing else. The reviewer found
+  that safe, as long as its `host` and `cpu` stay the same: this harness reads nothing else from it.
 - **Dry run,** untimed, on a 4-CPU VM: 906 of 906 outputs exact, all three files present. The author ran it, on the reviewed commit.
 - **Not checked:** the i9 itself, with its free disk space, and how the rivals behave there at the new counts.

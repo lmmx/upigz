@@ -30,4 +30,4 @@ upigz's throughput over the fastest rival's, at the same requested workers. **Bo
 - **On Silesia it was not:** rapidgzip was ahead from the command line at 4, 10 and 20 workers, and gzippy at 10 and 20.
 - **At 1 worker it was behind** the best rival everywhere, by 27 to 48%.
 
-It says nothing of later releases. 0.1.3 has [its own registration](../2026-12-31-compete-0.1.3/registration.md).
+It says nothing of later releases. 0.1.4 has [its own registration](../2026-12-31-compete-0.1.4/registration.md).
