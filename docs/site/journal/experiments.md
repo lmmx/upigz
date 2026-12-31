@@ -152,7 +152,7 @@ Both runs were valid, and both **failed** the registered rule. Those verdicts st
 - [**#93 · The one re-run**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.5/rerun-result.md)
   ([bundle](https://github.com/lmmx/upigz/blob/093c6dd4060f833d9cd312fd464e4a6b7091ac9a/i9-qual-0-1-5/20261231T183427Z.tar.gz))
   of the same recipe and candidate was **VALID: PASS** on all four gates. Its rule was written before its data. The command on 1 thread was level, 1.0006 [0.9951, 1.0061], and
-  streaming on 20 threads went from 9.38 to 10.59 GB/s. It is
+  streaming on 20 threads went from 9.38 to 10.585 GB/s. It is
   [released as 0.1.5](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.5-release.md).
 
 ### Later invalid attempts

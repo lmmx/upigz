@@ -17,7 +17,7 @@ each as one gzip member. These are the second of two runs, whose ratios agree to
 - **The command,** writing to `/dev/null`, is 1.11, 1.10 and 1.10 times as fast on Wikidata, and 1.05 to 1.07 on Silesia.
 - **`Decoder::decode`** is 1.09 to 1.12 times as fast on Wikidata on 2 to 20 threads, and 1.05 to 1.10 on Silesia.
 - **One thread** does the same work as before. On Wikidata the command took 0.6% longer in a first run, just outside the 95% interval, which failed
-  that run's no-loss check. The one re-run that the project's rules allow found no difference and passed. Both together give 0.3% [0.0, 0.7].
+  that run's no-loss check. The one re-run that the project's rules allow found no difference and passed. Both together give +0.34% [-0.04%, +0.72%].
 
 ## [0.1.4] - 2026-12-31
 
