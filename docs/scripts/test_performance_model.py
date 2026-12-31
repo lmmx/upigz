@@ -84,6 +84,16 @@ class Readout(unittest.TestCase):
                     self.assertEqual(e["id"], "i9-fresh-0.1.2-fit")
                     self.assertEqual(e["validation_class"], "calibration_fit")
 
+    def test_old_receipts_keep_their_own_versions(self):
+        """The counts and the fresh forecast's run are 0.1.3's, whatever was paired since."""
+        ext = self.data["extensions"]
+        for kind in ("cachegrind_counters", "system_calls"):
+            self.assertEqual((ext[kind]["baseline"], ext[kind]["candidate"]), ("0.1.2", "0.1.3"))
+        run = ext["fresh_forecast_run"]
+        self.assertEqual(run["candidate"], "0.1.3")
+        self.assertTrue(run["verdict"].startswith("VALID: FAIL"))
+        self.assertIn("0.1.3", run["result"])
+
     def test_no_study_mixes_contracts(self):
         for e in self.studies.values():
             self.assertIn(e["contract"], pm.CONTRACTS)

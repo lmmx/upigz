@@ -1,0 +1,27 @@
+{
+  "schema": "upigz-observed-cells/v1",
+  "machine": "i9-10900K",
+  "bundle": "https://github.com/lmmx/upigz/blob/4511411893d3c8ed9e5bf76482ba6068354a39b8/i9-qual-0-1-5/20261231T171113Z.tar.gz",
+  "sha256": "e5a9833639a5276ec800d5075c95d4dcc11d784fe94c4b60be71e144b0b6b228",
+  "note": "Bounded streaming time of the fixed-span decoder divided by the time of published 0.1.4. The intervals are computed from the paired calls. First registered observation, VALID: FAIL (primary_no_loss) because the 1T CLI was slower. Both forecast cells specifically measure bounded streaming.",
+  "cells": [
+    {
+      "workload": "wd-256",
+      "threads": 10,
+      "measured": 0.87311609,
+      "ci95": [
+        0.85553682,
+        0.89105657
+      ]
+    },
+    {
+      "workload": "wd-256",
+      "threads": 20,
+      "measured": 0.87724319,
+      "ci95": [
+        0.86897495,
+        0.88559009
+      ]
+    }
+  ]
+}

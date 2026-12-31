@@ -25,8 +25,9 @@ The release records below list published versions and the status of their measur
 The [0.1.0 run and replay](https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md)
 and the runs of [0.1.1](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md),
 [0.1.2](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md),
-[0.1.3](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md)
-and [0.1.4](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md)
+[0.1.3](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md),
+[0.1.4](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md)
+and [0.1.5](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md)
 document the three control checks and the one-thread reference for each matched measurement.
 The [earlier attempt](../journal/experiments.md#physical-i9-qualification-status) failed a
 control check and contributes no points.
@@ -41,6 +42,20 @@ Compatible releases share the same workload, machine, build policy, libdeflate v
 timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted
 line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
 streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.
+
+## From 0.1.4 to 0.1.5
+
+0.1.5 is faster on every thread count above one. Streaming passes 10 GB/s: the curve levels off at 10.655 on 16 threads and 10.645 on 20, where
+0.1.4's reached 9.3 and 9.4. The command goes from 5.9 GB/s to 6.4 on 20 threads, and fresh output from 8.5 to 9.3. One thread is as fast as before.
+
+The gain comes from copying repeated text with fewer checks and branches. Memory use hasn't changed. On the Silesia corpus the gain is smaller, 5 to 12% in a
+[side-by-side run](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.5/rerun-result.md).
+
+That run passed every registered rule. It was the one repeat that the rules allow. The
+[first](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.5/result.md) had failed one of them, because the command on 1 thread took
+0.6% longer, just outside the 95% interval. The repeat found no difference there.
+
+The [performance model](performance-model.md) had forecast about half of the gain.
 
 ## From 0.1.3 to 0.1.4
 
