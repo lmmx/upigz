@@ -55,6 +55,7 @@ env:
   DOCS_WITH: >-
     --with zensical==0.0.71
     --with ruff==0.17.1
+  # The browser is the runner's own Chrome: Playwright 1.56 has no build for its Ubuntu 26.04
   LOOK_WITH: --with playwright==1.56.0
   PAGES_URL: https://lmmx.github.io/upigz/
 
@@ -125,8 +126,7 @@ jobs:
       # In a browser, under the path that this build will be served at: a deployment needs it
       - name: Load the Performance model page and its data
         run: |
-          uv run --no-project -p 3.13 ${LOOK_WITH} playwright install --with-deps --only-shell chromium
-          uv run --no-project -p 3.13 ${LOOK_WITH} python docs/scripts/check_perf_model.py --commit "$(git rev-parse HEAD)"
+          uv run --no-project -p 3.13 ${LOOK_WITH} python docs/scripts/check_perf_model.py --chromium "$(command -v google-chrome)" --commit "$(git rev-parse HEAD)"
       - uses: actions/upload-artifact@v4
         with:
           name: site
@@ -237,7 +237,6 @@ jobs:
         env:
           URL: ${{ env.PAGES_URL }}${{ github.event_name == 'pull_request' && format('pr-preview/pr-{0}/', github.event.pull_request.number) || '' }}
         run: |
-          uv run --no-project -p 3.13 ${LOOK_WITH} playwright install --with-deps --only-shell chromium
           want="?v=${GITHUB_SHA::12}\""
           commit=()
           for i in $(seq 1 40); do
@@ -248,4 +247,4 @@ jobs:
             sleep 15
           done
           [ ${#commit[@]} -gt 0 ] || echo "::warning::${URL} serves another build than ${GITHUB_SHA}"
-          uv run --no-project -p 3.13 ${LOOK_WITH} python docs/scripts/check_perf_model.py --base-url "${URL}" "${commit[@]}"
+          uv run --no-project -p 3.13 ${LOOK_WITH} python docs/scripts/check_perf_model.py --chromium "$(command -v google-chrome)" --base-url "${URL}" "${commit[@]}"
