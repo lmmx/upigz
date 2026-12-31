@@ -60,15 +60,15 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=358d72d71258">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=36319fbcd16c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=358d72d71258">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=36319fbcd16c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=358d72d71258">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=36319fbcd16c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=358d72d71258">
+      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=36319fbcd16c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=358d72d71258">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=36319fbcd16c">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -605,6 +605,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#from-014-to-015" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        From 0.1.4 to 0.1.5
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#from-013-to-014" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1129,6 +1140,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#from-014-to-015" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        From 0.1.4 to 0.1.5
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#from-013-to-014" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1273,7 +1295,7 @@ thread counts on the i9-10900K. <a href="../">Benchmarks</a> explains the clocks
 <td><a href="https://crates.io/crates/upigz/0.1.5">0.1.5</a></td>
 <td>2026-12-31</td>
 <td><a href="https://github.com/lmmx/upigz/commit/82faf6d60cc887c1d3dec695ffca30dd523f5ca1"><code>82faf6d6</code></a></td>
-<td>Awaiting verified measurements</td>
+<td><a href="https://github.com/lmmx/upigz/blob/509f83c0db0d60f2dc3ce58edef5df95eaf90d29/i9-release-0-1-5-v2/20261231T203633Z.tar.gz">Verified bundle</a></td>
 </tr>
 </tbody>
 </table>
@@ -1281,8 +1303,9 @@ thread counts on the i9-10900K. <a href="../">Benchmarks</a> explains the clocks
 <p>The <a href="https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md">0.1.0 run and replay</a>
 and the runs of <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md">0.1.1</a>,
 <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md">0.1.2</a>,
-<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md">0.1.3</a>
-and <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md">0.1.4</a>
+<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md">0.1.3</a>,
+<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md">0.1.4</a>
+and <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md">0.1.5</a>
 document the three control checks and the one-thread reference for each matched measurement.
 The <a href="../../journal/experiments/#physical-i9-qualification-status">earlier attempt</a> failed a
 control check and contributes no points.</p>
@@ -1295,6 +1318,15 @@ Compatible releases share the same workload, machine, build policy, libdeflate v
 timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted
 line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
 streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.</p>
+<h2 id="from-014-to-015">From 0.1.4 to 0.1.5<a class="headerlink" href="#from-014-to-015" title="Permanent link">&para;</a></h2>
+<p>0.1.5 is faster on every thread count above one. Streaming passes 10 GB/s: the curve levels off at 10.655 on 16 threads and 10.645 on 20, where
+0.1.4's reached 9.3 and 9.4. The command goes from 5.9 GB/s to 6.4 on 20 threads, and fresh output from 8.5 to 9.3. One thread is as fast as before.</p>
+<p>The gain comes from copying repeated text with fewer checks and branches. Memory use hasn't changed. On the Silesia corpus the gain is smaller, 5 to 12% in a
+<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.5/rerun-result.md">side-by-side run</a>.</p>
+<p>That run passed every registered rule. It was the one repeat that the rules allow. The
+<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.5/result.md">first</a> had failed one of them, because the command on 1 thread took
+0.6% longer, just outside the 95% interval. The repeat found no difference there.</p>
+<p>The <a href="../performance-model/">performance model</a> had forecast about half of the gain.</p>
 <h2 id="from-013-to-014">From 0.1.3 to 0.1.4<a class="headerlink" href="#from-013-to-014" title="Permanent link">&para;</a></h2>
 <p>0.1.4 streams in less memory, and keeps its speed on 20 threads. 0.1.3's streaming curve peaked at 8.4 GB/s on 10 threads and fell to
 7.8 on 20. 0.1.4's reaches 9.4 on 20, and the command goes from 5.1 GB/s to 5.9. Fresh output is as fast as before.</p>
@@ -1475,11 +1507,11 @@ explains the distinction.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=358d72d71258"></script>
+        <script src="../../assets/javascripts/bench.js?v=36319fbcd16c"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=358d72d71258"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=36319fbcd16c"></script>
       
-        <script src="../../assets/javascripts/compete.js?v=358d72d71258"></script>
+        <script src="../../assets/javascripts/compete.js?v=36319fbcd16c"></script>
       
     
   </body>

@@ -60,15 +60,15 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=358d72d71258">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=36319fbcd16c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=358d72d71258">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=36319fbcd16c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=358d72d71258">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=36319fbcd16c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=358d72d71258">
+      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=36319fbcd16c">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=358d72d71258">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=36319fbcd16c">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1441,6 +1441,14 @@ themselves. A <strong>stale</strong> one has been contradicted by a later measur
 <td>0.3% median, 0.4% mean</td>
 </tr>
 <tr>
+<td>Cheaper copying in the streaming decoder, 0.1.5</td>
+<td>Bounded streaming API</td>
+<td>i9-10900K</td>
+<td>Forecast</td>
+<td>2 of 2</td>
+<td>6.7% median, 6.7% mean</td>
+</tr>
+<tr>
 <td>Fresh output on the i9, 0.1.2</td>
 <td>Fresh whole-output API</td>
 <td>i9-10900K</td>
@@ -1860,54 +1868,54 @@ themselves. A <strong>stale</strong> one has been contradicted by a later measur
 <td>One-pass decode, one thread</td>
 <td>i9 anchors, from the newest release run</td>
 <td>streaming</td>
-<td>0.6521 ms/MB</td>
+<td>0.649 ms/MB</td>
 <td>fitted</td>
-<td>0.1.4</td>
+<td>0.1.5</td>
 <td>current</td>
 </tr>
 <tr>
 <td>Two-pass decode, thread time on 10 threads</td>
 <td>i9 anchors, from the newest release run</td>
 <td>streaming</td>
-<td>1.191 ms/MB</td>
+<td>1.048 ms/MB</td>
 <td>fitted</td>
-<td>0.1.4</td>
-<td>invalidated</td>
+<td>0.1.5</td>
+<td>current</td>
 </tr>
 <tr>
 <td>Returning a new vector, one thread</td>
 <td>i9 anchors, from the newest release run</td>
 <td>fresh</td>
-<td>0.1862 ms/MB</td>
+<td>0.1851 ms/MB</td>
 <td>fitted</td>
-<td>0.1.4</td>
+<td>0.1.5</td>
 <td>current</td>
 </tr>
 <tr>
 <td>Returning a new vector, wall time on 10 threads</td>
 <td>i9 anchors, from the newest release run</td>
 <td>fresh</td>
-<td>0.02497 ms/MB</td>
+<td>0.02544 ms/MB</td>
 <td>fitted</td>
-<td>0.1.4</td>
+<td>0.1.5</td>
 <td>current</td>
 </tr>
 <tr>
 <td>Being a command, one thread</td>
 <td>i9 anchors, from the newest release run</td>
 <td>cli</td>
-<td>0.02831 ms/MB</td>
+<td>0.02916 ms/MB</td>
 <td>fitted</td>
-<td>0.1.4</td>
+<td>0.1.5</td>
 <td>current</td>
 </tr>
 <tr>
 <td>Being a command, wall time on 10 threads</td>
 <td>i9 anchors, from the newest release run</td>
 <td>cli</td>
-<td>0.0605 ms/MB</td>
+<td>0.06069 ms/MB</td>
 <td>fitted</td>
-<td>0.1.4</td>
+<td>0.1.5</td>
 <td>current</td>
 </tr>
 <tr>
@@ -1926,7 +1934,7 @@ themselves. A <strong>stale</strong> one has been contradicted by a later measur
 <td>0.74 ms/MB</td>
 <td>assumed</td>
 <td>0.1.2</td>
-<td>invalidated</td>
+<td>stale</td>
 </tr>
 <tr>
 <td>Pass 2, replay and CRC</td>
@@ -1935,7 +1943,7 @@ themselves. A <strong>stale</strong> one has been contradicted by a later measur
 <td>0.42 ms/MB</td>
 <td>assumed</td>
 <td>0.1.2</td>
-<td>invalidated</td>
+<td>stale</td>
 </tr>
 <tr>
 <td>Handing a window to the next chunk</td>
@@ -2452,11 +2460,11 @@ themselves. A <strong>stale</strong> one has been contradicted by a later measur
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=358d72d71258"></script>
+        <script src="../../assets/javascripts/bench.js?v=36319fbcd16c"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=358d72d71258"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=36319fbcd16c"></script>
       
-        <script src="../../assets/javascripts/compete.js?v=358d72d71258"></script>
+        <script src="../../assets/javascripts/compete.js?v=36319fbcd16c"></script>
       
     
   </body>

@@ -13,13 +13,23 @@ The release records below list published versions and the status of their measur
 | [0.1.2](<https://crates.io/crates/upigz/0.1.2>) | 2026-12-30 | [`6a04beea`](<https://github.com/lmmx/upigz/commit/6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/3060519545182980115b4d1309b8a4ff48ba8243/i9-release-0-1-2-v2/20261230T210637Z.tar.gz>) |
 | [0.1.3](<https://crates.io/crates/upigz/0.1.3>) | 2026-12-31 | [`5da1c63d`](<https://github.com/lmmx/upigz/commit/5da1c63d41af36b8a8ddac9334f08cb102606c7e>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/7caf8fdae972ddad2309e6661a2bf494870c964a/i9-release-0-1-3-v2/20261231T004050Z.tar.gz>) |
 | [0.1.4](<https://crates.io/crates/upigz/0.1.4>) | 2026-12-31 | [`60b9bd0d`](<https://github.com/lmmx/upigz/commit/60b9bd0daeb3bf150b7c112d695e2f9827177b10>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/b38620ebf2d6312435fe17b1f7ac02f3ea9e723d/i9-release-0-1-4-v2/20261231T155008Z.tar.gz>) |
-| [0.1.5](<https://crates.io/crates/upigz/0.1.5>) | 2026-12-31 | [`82faf6d6`](<https://github.com/lmmx/upigz/commit/82faf6d60cc887c1d3dec695ffca30dd523f5ca1>) | Awaiting verified measurements |
+| [0.1.5](<https://crates.io/crates/upigz/0.1.5>) | 2026-12-31 | [`82faf6d6`](<https://github.com/lmmx/upigz/commit/82faf6d60cc887c1d3dec695ffca30dd523f5ca1>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/509f83c0db0d60f2dc3ce58edef5df95eaf90d29/i9-release-0-1-5-v2/20261231T203633Z.tar.gz>) |
 
-The [0.1.0 run and replay](<https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md>) and the runs of [0.1.1](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md>), [0.1.2](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md>), [0.1.3](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md>) and [0.1.4](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md>) document the three control checks and the one-thread reference for each matched measurement. The [earlier attempt](<https://lmmx.github.io/upigz/journal/experiments/#physical-i9-qualification-status>) failed a control check and contributes no points.
+The [0.1.0 run and replay](<https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md>) and the runs of [0.1.1](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md>), [0.1.2](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md>), [0.1.3](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md>), [0.1.4](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md>) and [0.1.5](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md>) document the three control checks and the one-thread reference for each matched measurement. The [earlier attempt](<https://lmmx.github.io/upigz/journal/experiments/#physical-i9-qualification-status>) failed a control check and contributes no points.
 
 A newly tagged release appears here even before its crate archive is pinned for testing. A point appears only after the [workstation bundle](<https://github.com/lmmx/upigz/tree/evidence>) for that exact archive has been checked and its raw rounds reproduce the reported result.
 
 The [series record](<https://lmmx.github.io/upigz/assets/release-scaling.json>) includes the source and input hashes. Compatible releases share the same workload, machine, build policy, libdeflate version and timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.
+
+## From 0.1.4 to 0.1.5
+
+0.1.5 is faster on every thread count above one. Streaming passes 10 GB/s: the curve levels off at 10.655 on 16 threads and 10.645 on 20, where 0.1.4's reached 9.3 and 9.4. The command goes from 5.9 GB/s to 6.4 on 20 threads, and fresh output from 8.5 to 9.3. One thread is as fast as before.
+
+The gain comes from copying repeated text with fewer checks and branches. Memory use hasn't changed. On the Silesia corpus the gain is smaller, 5 to 12% in a [side-by-side run](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.5/rerun-result.md>).
+
+That run passed every registered rule. It was the one repeat that the rules allow. The [first](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.5/result.md>) had failed one of them, because the command on 1 thread took 0.6% longer, just outside the 95% interval. The repeat found no difference there.
+
+The [performance model](<https://lmmx.github.io/upigz/benchmarks/performance-model/index.md>) had forecast about half of the gain.
 
 ## From 0.1.3 to 0.1.4
 

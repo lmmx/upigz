@@ -38,6 +38,7 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 | Fresh output on a VM, 0.1.1's design against 0.1.0 | Fresh whole-output API | 4-vCPU VM | Forecast | 24 of 24 | 4.9% median, 7.0% mean |
 | Storage in the streaming decoder | Bounded streaming API | i9-10900K | Forecast | 8 of 8 | 4.2% median, 3.8% mean |
 | Storage in the streaming decoder, v2 (10T scheduling fix) | Bounded streaming API | i9-10900K | Forecast | 8 of 8 | 0.3% median, 0.4% mean |
+| Cheaper copying in the streaming decoder, 0.1.5 | Bounded streaming API | i9-10900K | Forecast | 2 of 2 | 6.7% median, 6.7% mean |
 | Fresh output on the i9, 0.1.2 | Fresh whole-output API | i9-10900K | Fitted | 9 of 9 | 5.0% median, 5.3% mean |
 
 ### Fresh output on the i9, 0.1.3
@@ -109,15 +110,15 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 
 | Price | Set | Contract | Value | Kind | Measured on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.6521 ms/MB | fitted | 0.1.4 | current |
-| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.191 ms/MB | fitted | 0.1.4 | invalidated |
-| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1862 ms/MB | fitted | 0.1.4 | current |
-| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02497 ms/MB | fitted | 0.1.4 | current |
-| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.02831 ms/MB | fitted | 0.1.4 | current |
-| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.0605 ms/MB | fitted | 0.1.4 | current |
+| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.649 ms/MB | fitted | 0.1.5 | current |
+| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.048 ms/MB | fitted | 0.1.5 | current |
+| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1851 ms/MB | fitted | 0.1.5 | current |
+| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02544 ms/MB | fitted | 0.1.5 | current |
+| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.02916 ms/MB | fitted | 0.1.5 | current |
+| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.06069 ms/MB | fitted | 0.1.5 | current |
 | One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | current |
-| Pass 1, to symbols | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.74 ms/MB | assumed | 0.1.2 | invalidated |
-| Pass 2, replay and CRC | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.42 ms/MB | assumed | 0.1.2 | invalidated |
+| Pass 1, to symbols | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.74 ms/MB | assumed | 0.1.2 | stale |
+| Pass 2, replay and CRC | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.42 ms/MB | assumed | 0.1.2 | stale |
 | Handing a window to the next chunk | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.015 ms/chunk | assumed | 0.1.2 | invalidated |
 | Finding a block start | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.008 ms/chunk | assumed | 0.1.2 | invalidated |
 | Page faults, one thread | i9 prices behind the 0.1.3 fresh forecast | fresh | 0.125 ms/MB | assumed | 0.1.2 | stale |
