@@ -208,4 +208,4 @@ planning and harness-verification artifacts, not benchmark results.
 - Workstation bundles: [`evidence`](https://github.com/lmmx/upigz/tree/evidence).
 - Overnight result journal: [`docs/journal/2026-12-27-i9-qual-overnight-result.md`](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-27-i9-qual-overnight-result.md).
 - Cloud research-host baselines and journals: [Prototype races](prototype.md).
-- Latest CI comparison against other decoders: [Alternatives](../benchmarks/alternatives.md).
+- Latest CI comparison against other decoders: [CI evidence](../benchmarks/ci.md).

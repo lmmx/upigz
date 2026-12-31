@@ -23,6 +23,7 @@ docs-look BASE="origin/master": docs-build
 # Generate the same release series, evidence charts and snippets as site.yml.
 docs-data:
    uv run --no-project -p 3.13 python docs/scripts/bench_history.py
+   uv run --no-project -p 3.13 python docs/scripts/competition.py
    uv run --no-project -p 3.13 python docs/scripts/performance_model.py
 
 # What the newest release still has to measure for the performance model (docs/RELEASING.md §6)

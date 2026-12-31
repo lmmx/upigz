@@ -414,7 +414,7 @@ def check_history(browser, base_url, output, layout, theme):
 
 def check_alternatives(browser, base_url, output, layout, theme):
     context, page, errors = make_context(browser, layout, theme)
-    page.goto(base_url + "benchmarks/alternatives/", wait_until="networkidle")
+    page.goto(base_url + "benchmarks/ci/", wait_until="networkidle")
     hero = page.locator("#alternatives-hero .bh-hero")
     expect(hero).to_be_visible()
     d = page.evaluate(
@@ -490,6 +490,7 @@ def check_benchmarks(browser, base_url, output, layout, theme):
         0.001,
         "zbmath safe ratio",
     )
+    page.mouse.move(0, 0)  # the chart can redraw under the pointer, and hovering outranks focus
     zb_pt.focus()
     expect(hero.locator(".bh-scaling-readout")).to_contain_text("1882.3 MiB peak RSS")
     check_layout(page, "#research-hero", layout, theme, "res-par-zbmath")

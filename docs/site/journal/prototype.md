@@ -8,7 +8,7 @@ Every figure on this page comes from the **research host**, a shared 4-vCPU clou
 Rapids-class Xeon at 2.1 GHz, 4 real cores, no hardware PMU), copied unchanged from the journals
 and `runs/*.txt`. **They are indicative only.** They are never mixed with GitHub Actions CI
 runner history ([Experiments](experiments.md)), the latest CI decoder snapshot
-([Alternatives](../benchmarks/alternatives.md)), or physical i9-10900K qualification runs.
+([CI evidence](../benchmarks/ci.md)), or physical i9-10900K qualification runs.
 
 <div id="research-hero" data-src="../../assets/data/results.json" markdown>
 Loading the research-host explorer…
