@@ -34,6 +34,7 @@ The source tree is `e41cd979e57fbaff517f6beaa05e81945743b290` on master `67e7437
 * Full history admits a masked lookup even for literals. The selected byte for a marker at position i comes from the exact prior slot i. The incomplete history path keeps the original suffix range. Neither CRC nor a rewind sees speculative stores beyond the cursor.
 * The test suite checks all 32,768 distances × 256 lengths for both representations against the recurrence, plus full and short histories. Formatting, clippy with warnings denied, documentation with warnings denied, and all 59 tests passed. An additional checked run with 3,000 randomized inputs and seed 3817 passed on the pre-assertion iteration.
 * [Exact error comparison](evidence/errors.json) used seed 8129 on both the released crate and d529610. Of 3,000 generated inputs the independent oracle handles 1,043 valid and 1,908 invalid streams. Its plain-header filter skips 49. For both public APIs and all six thread counts, every valid output matched the oracle and all 22,896 invalid calls returned the same error text across versions.
+* The [untimed writer check](writers.rs) forced short writes and interruptions on both full corpora at 4, 10 and 20 threads. Both builds passed [36 failure and immediate recovery pairs](evidence/writers.csv) each. Every slice offered to the writer, including the unaccepted suffix, matched the reference. The caller thread received every write, the decoder never flushed the sink, and a zero write or broken pipe stopped delivery at the requested byte. Each decoder then delivered its complete corpus on the next call. The CSV results from the two builds were identical.
 * [Wikidata](evidence/wd-256-surplus.csv) and [Silesia](evidence/silesia-surplus.csv) post-copy checks used the actual candidate. For every fast copy in both corpora the diagnostic compared the entire written range with the recurrence, then inverted every surplus symbol before continuing. The outgoing windows, both replay outputs, CRC and size still matched across all 413 chunks. The maximum surplus was 63 elements.
 * The speedup spends cache traffic. Count surplus reads plus writes in the source algorithm, including one-sided extra writes for old splats and exact copies crossing the old split. The old column is reconstructed at identical call sites. On Wikidata, ring plus worker replay costs 711 MB of surplus in 0.1.4 vs 2,637 MB here. Silesia costs 1,437 vs 5,569 MB. Striped replay is an alternative, never additive. These are algorithmic volumes inside existing buffers. DRAM traffic, cache misses and compiler store elimination are unmeasured. No extra allocation, retained history, bounds change, preparation step or deferred output.
 
@@ -53,6 +54,12 @@ mkdir "$S/new"
 for l in D J; do
   bash "$P/build.sh" base "$l" "$S/upigz-0.1.4"
   bash "$P/build.sh" ship "$l" "$S/ship"
+done
+for variant in base ship; do
+  tg="$S/build-$variant-D/release"
+  rustc --edition=2021 -D warnings -O -C target-cpu=x86-64-v3 -L dependency="$tg/deps" --extern upigz="$tg/libupigz.rlib" "$P/writers.rs" -o "$S/bin/writers-$variant"
+  "$S/bin/writers-$variant" "$S/corpus" > "$S/new/writers-$variant.csv"
+  cmp "$S/new/writers-$variant.csv" "$P/evidence/writers.csv"
 done
 taskset -c 0-3 python3 "$P/screen.py" "$S" "$S/new/confirmation.jsonl" ship --aa --layouts D J --cells wd-256:stream:20 wd-256:stream:10 --pairs 24 --seed 761
 taskset -c 0-3 python3 "$P/screen.py" "$S" "$S/new/guards.jsonl" ship --aa --layouts D --cells silesia:stream:10 silesia:stream:20 wd-256:fresh:10 wd-256:fresh:20 silesia:fresh:10 silesia:fresh:20 wd-256:stream:4 silesia:stream:4 --pairs 10 --seed 762
