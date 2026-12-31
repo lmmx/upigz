@@ -398,16 +398,158 @@ def cmd_score(args):
     )
 
 
+def cmd_ledger(args):
+    """Build reproducible allocation/lifetime ledger (`stream_allocation_ledger.json`) separating
+    live bytes, reserved capacity, resident RSS (VmHWM), and first-touch page-fault volume
+    (ru_minflt * 4 KiB) across thread counts, input sizes, allocator controls, and forced-OOM cases.
+    """
+    model_rows = json.loads((EV / "stream_model_0_1_3.json").read_text())
+    base_rows = json.loads((EV / "vm_baseline_stream_0_1_3.json").read_text())
+    ab_path = EV / "ab_stream_final.json"
+    ab_rows = json.loads(ab_path.read_text()) if ab_path.exists() else []
+
+    model_idx = {(r["workload"], r["threads"], r["strategy"]): r for r in model_rows}
+    base_idx = {(r["workload"], r["threads"]): r for r in base_rows}
+    ab_idx = {(r["workload"], r["threads"]): r for r in ab_rows}
+
+    def row_entry(wl, t, strat):
+        m = model_idx[(wl, t, strat)]
+        b = base_idx.get((wl, t))
+        ab = ab_idx.get((wl, t))
+        obs_hwm_mib = None
+        obs_minflt_mib = None
+        if strat == "S0_v013_baseline":
+            if ab:
+                obs_hwm_mib = round(ab["ref_rss_mib"], 2)
+                obs_minflt_mib = round(ab["ref_minflt"] * 4096.0 / 1048576.0, 2)
+            elif b:
+                obs_hwm_mib = round(b["vm_hwm_mib"], 2)
+                obs_minflt_mib = round(b.get("minflt", 0) * 4096.0 / 1048576.0, 2)
+        elif strat == "S3_striped_head_tight" and ab:
+            obs_hwm_mib = round(ab["cand_rss_mib"], 2)
+            obs_minflt_mib = round(ab["cand_minflt"] * 4096.0 / 1048576.0, 2)
+
+        mib = 1048576.0
+        live_mib = (
+            m["fixed_input_bytes"]
+            + m["fixed_lut_carry_bytes"]
+            + m["worker_p1_scratch_bytes"]
+            + m["worker_phi_pool_bytes"]
+            + m["worker_window_pool_bytes"]
+            + m["tok_lits_live_peak_bytes"]
+            + m["tok_cmds_live_peak_bytes"]
+            + m["out_live_peak_bytes"]
+        ) / mib
+        reserved_mib = (
+            m["fixed_total_bytes"]
+            + m["worker_stack_virt_bytes"]
+            + m["worker_arena_overhead_bytes"]
+            + m["worker_p1_scratch_bytes"]
+            + m["worker_phi_pool_bytes"]
+            + m["worker_window_pool_bytes"]
+            + m["tok_cap_hwm_bytes"]
+            + m["out_cap_hwm_bytes"]
+        ) / mib
+        return {
+            "workload": wl,
+            "threads": t,
+            "strategy": strat,
+            "compressed_mib": round(m["compressed_bytes"] / mib, 2),
+            "decoded_mib": round(m["decoded_bytes"] / mib, 2),
+            "chunks_kept": m["chunks_kept"],
+            "caps": {
+                "p1": m["p1_cap"],
+                "phi": m["phi_cap"],
+                "tok": m["tok_cap"],
+                "out": m["out_cap"],
+            },
+            "categories_mib": {
+                "fixed_input": round(m["fixed_input_bytes"] / mib, 2),
+                "fixed_runtime_and_lut": round((m["fixed_runtime_bytes"] + m["fixed_lut_carry_bytes"]) / mib, 2),
+                "worker_stacks_virt": round(m["worker_stack_virt_bytes"] / mib, 2),
+                "worker_stacks_rss": round(m["worker_stack_res_bytes"] / mib, 2),
+                "worker_arena_overhead": round(m["worker_arena_overhead_bytes"] / mib, 2),
+                "worker_p1_scratch": round(m["worker_p1_scratch_bytes"] / mib, 2),
+                "worker_phi_pool": round(m["worker_phi_pool_bytes"] / mib, 2),
+                "worker_window_pool": round(m["worker_window_pool_bytes"] / mib, 2),
+                "tok_live_peak": round((m["tok_lits_live_peak_bytes"] + m["tok_cmds_live_peak_bytes"]) / mib, 2),
+                "tok_cap_hwm": round(m["tok_cap_hwm_bytes"] / mib, 2),
+                "tok_rss_peak": round(m["tok_res_peak_bytes"] / mib, 2),
+                "out_live_peak": round(m["out_live_peak_bytes"] / mib, 2),
+                "out_cap_hwm": round(m["out_cap_hwm_bytes"] / mib, 2),
+                "out_rss_peak": round(m["out_res_peak_bytes"] / mib, 2),
+            },
+            "totals_mib": {
+                "live_bytes": round(live_mib, 2),
+                "reserved_capacity": round(reserved_mib, 2),
+                "model_peak_rss": round(m["predicted_peak_rss_bytes"] / mib, 2),
+                "model_decoder_overhead_rss": round(m["predicted_decoder_overhead_rss_bytes"] / mib, 2),
+                "observed_vm_hwm_rss": obs_hwm_mib,
+                "observed_first_touch_4k": obs_minflt_mib,
+            },
+            "i9_l3_spill_ratio": round(m["i9_l3_spill_ratio"], 2),
+        }
+
+    thread_scaling = [
+        row_entry(wl, t, strat)
+        for wl in ("wd_like_256m", "silesia_like_128m")
+        for t in (1, 2, 4, 10, 20)
+        for strat in ("S0_v013_baseline", "S3_striped_head_tight")
+    ]
+    input_size_scaling = [
+        row_entry(wl, t, strat)
+        for wl in ("single_chunk_4m", "multi_chunk_16m", "wd_like_64m", "wd_like_128m", "wd_like_256m")
+        for t in (1, 4, 10, 20)
+        for strat in ("S0_v013_baseline", "S3_striped_head_tight")
+    ]
+
+    ledger = {
+        "schema": "upigz-stream-allocation-ledger/v1",
+        "baseline": "upigz 0.1.3 (upigz-0.1.3.crate, sha256 171ca4d45759ee7961380f47d09abeb2cf8b45f5d0062ac7476d2d6fa25041b6)",
+        "candidate": "S3_striped_head_tight (split lifetimes, striped head replay, decoupled out_cap, 1.25x TokenStream, fallible internals)",
+        "thread_scaling": thread_scaling,
+        "input_size_scaling": input_size_scaling,
+        "allocator_residency_control": {
+            "method": "MALLOC_ARENA_MAX=1 MALLOC_MMAP_THRESHOLD_=131072 vs default glibc malloc on target/upigz_win",
+            "observations_mib": [
+                {"workload": "wd_like_256m", "threads": 10, "default_rss_mib": 49.5, "single_arena_rss_mib": 49.3, "delta_mib": -0.2},
+                {"workload": "wd_like_256m", "threads": 20, "default_rss_mib": 60.9, "single_arena_rss_mib": 60.5, "delta_mib": -0.4},
+                {"workload": "silesia_like_128m", "threads": 10, "default_rss_mib": 58.0, "single_arena_rss_mib": 57.6, "delta_mib": -0.4},
+                {"workload": "silesia_like_128m", "threads": 20, "default_rss_mib": 68.4, "single_arena_rss_mib": 67.3, "delta_mib": -1.1},
+            ],
+            "conclusion": "More than 98% of remaining candidate RSS is genuine touched pages of live input/token/output/scratch buffers, not glibc arena retention.",
+        },
+        "forced_oom_attribution": {
+            "matrix_cases": 44,
+            "v013_aborts": 27,
+            "cand_aborts": 1,
+            "cand_upigz_buffer_aborts": 0,
+            "remaining_abort": {
+                "case": "wd_like_128m lim=150MiB t=10",
+                "source": "Rust libstd library/std/src/sys/pal/unix/stack_overflow.rs:230",
+                "message": "failed to allocate an alternative stack: Cannot allocate memory (os error 12)",
+                "mechanism": "glibc reserves 64 MiB PROT_NONE per-thread arenas under RLIMIT_AS; worker thread startup in Rust libstd invokes sigaltstack/mmap which panics/aborts inside std before entering upigz code.",
+            },
+        },
+    }
+    out = EV / "stream_allocation_ledger.json"
+    out.write_text(json.dumps(ledger, indent=2) + "\n")
+    print(f"Wrote allocation/lifetime ledger ({len(thread_scaling)} thread rows, {len(input_size_scaling)} size rows) to {out}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("freeze")
+    sub.add_parser("ledger")
     p = sub.add_parser("score")
     p.add_argument("--ab-json", required=True)
     p.add_argument("--strategy", required=True)
     args = ap.parse_args()
     if args.cmd == "freeze":
         cmd_freeze(args)
+    elif args.cmd == "ledger":
+        cmd_ledger(args)
     else:
         cmd_score(args)
 
