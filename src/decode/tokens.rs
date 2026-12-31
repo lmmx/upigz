@@ -174,6 +174,44 @@ fn extra(saved: u64, e: u32) -> usize {
     }
 }
 
+// Literal entries carry a count at bit 24 and two bytes at 16 and 8.
+// Their low byte remains the full shift. Only non-literals use the
+// exception and extra-bit fields, which overlap the second byte.
+fn token_entry(sym: usize, bits: u32) -> u32 {
+    if sym < 256 {
+        LIT | (1 << 24) | ((sym as u32) << 16) | bits
+    } else {
+        lit_entry(sym, bits)
+    }
+}
+
+// Within a row the low log2(N) bits select the first code. The row
+// number selects the second, so every eligible column receives the
+// same increment. Read both codes from the original root prefix.
+#[inline(always)]
+fn join_rows<const N: usize>(root: &mut [u32], prefix: &[u32; 128]) {
+    let d = N.trailing_zeros();
+    let mask: [u32; N] =
+        std::array::from_fn(|j| 0u32.wrapping_sub(((prefix[j] & (LIT | 255)) == (LIT | d)) as u32));
+    for (row, &second) in root.chunks_exact_mut(N).zip(prefix) {
+        if second & LIT != 0 && second & 255 <= LB - d {
+            let inc = (1 << 24) | ((second >> 8) & 0xff00) | (second & 255);
+            for (x, m) in row.iter_mut().zip(mask.iter()) {
+                *x = x.wrapping_add(inc & m);
+            }
+        }
+    }
+}
+
+#[inline(never)]
+fn join_literals(lit: &mut [u32; LIT_ENOUGH]) {
+    let root = &mut lit[..1 << LB];
+    let prefix: [u32; 128] = root[..128].try_into().unwrap();
+    join_rows::<16>(root, &prefix);
+    join_rows::<32>(root, &prefix);
+    join_rows::<64>(root, &prefix);
+}
+
 /// Fused Huffman-once decoder emitting split-lane `(lits, cmds)` and `Φ_k` via `RingLinear`.
 pub struct TokenDecoder {
     lit: Box<[u32; LIT_ENOUGH]>,
@@ -222,7 +260,7 @@ impl TokenDecoder {
                 l[256..280].fill(7);
                 l[280..].fill(8);
                 let d = [5u8; 32];
-                build_opt(&mut self.lit[..], &l, LB, lit_entry, Allow::Incomplete)?;
+                build_opt(&mut self.lit[..], &l, LB, token_entry, Allow::Incomplete)?;
                 build_opt(&mut self.dist[..], &d, DB, dist_entry, Allow::Incomplete)?;
                 Ok(())
             }
@@ -306,7 +344,13 @@ impl TokenDecoder {
         if l[256] == 0 {
             return Err("no end-of-block code");
         }
-        build_opt(&mut self.lit[..], &l[..hlit], LB, lit_entry, Allow::OneBit)?;
+        build_opt(
+            &mut self.lit[..],
+            &l[..hlit],
+            LB,
+            token_entry,
+            Allow::OneBit,
+        )?;
         build_opt(
             &mut self.dist[..],
             &l[hlit..total],
@@ -380,6 +424,7 @@ impl TokenDecoder {
                 }
             } else {
                 self.tables_opt(&mut b, t)?;
+                join_literals(&mut self.lit);
                 lit_run = self.body(&mut b, tok, ring, lit_run)?;
             }
             if last {
@@ -444,6 +489,22 @@ impl TokenDecoder {
             reserve_stripe(lits, cmds)?;
         }
 
+        // Only the committed bytes advance either cursor. A second
+        // byte at the cursor is dead until overwritten. Three emissions
+        // plus a match fit in the same margin (6 + 288 <= 322).
+        macro_rules! emit {
+            ($word:expr) => {{
+                let n = (($word >> 24) & 3) as usize;
+                let pair = (($word >> 8) as u16).to_be_bytes();
+                let end = lits.len() + n;
+                lits.extend_from_slice(&pair);
+                lits.truncate(end);
+                buf[o..o + 2].copy_from_slice(&[pair[0] as u16, pair[1] as u16]);
+                o += n;
+                lit_run += n as u32;
+            }};
+        }
+
         macro_rules! refill {
             () => {{
                 let w: [u8; 8] = inp[pos..pos + 8].try_into().unwrap();
@@ -477,31 +538,22 @@ impl TokenDecoder {
                     let mut saved = bb;
                     consume!(e);
                     if e & LIT != 0 {
-                        let l = (e >> 16) as u8;
+                        let l = e;
                         e = lit[(bb & LM) as usize];
                         saved = bb;
                         consume!(e);
-                        lits.push(l);
-                        buf[o] = l as u16;
-                        o += 1;
-                        lit_run += 1;
+                        emit!(l);
                         if e & LIT != 0 {
-                            let l = (e >> 16) as u8;
+                            let l = e;
                             e = lit[(bb & LM) as usize];
                             saved = bb;
                             consume!(e);
-                            lits.push(l);
-                            buf[o] = l as u16;
-                            o += 1;
-                            lit_run += 1;
+                            emit!(l);
                             if e & LIT != 0 {
-                                let l = (e >> 16) as u8;
+                                let l = e;
                                 e = lit[(bb & LM) as usize];
                                 refill!();
-                                lits.push(l);
-                                buf[o] = l as u16;
-                                o += 1;
-                                lit_run += 1;
+                                emit!(l);
                                 continue;
                             }
                         }
@@ -519,13 +571,10 @@ impl TokenDecoder {
                         saved = bb;
                         consume!(e);
                         if e & LIT != 0 {
-                            let l = (e >> 16) as u8;
+                            let l = e;
                             e = lit[(bb & LM) as usize];
                             refill!();
-                            lits.push(l);
-                            buf[o] = l as u16;
-                            o += 1;
-                            lit_run += 1;
+                            emit!(l);
                             continue;
                         }
                         if e & EXC != 0 {
@@ -610,7 +659,7 @@ impl TokenDecoder {
                 bc |= 56;
             }
             let mut e = lit[(bb & LM) as usize];
-            if e & SUB != 0 {
+            if e & LIT == 0 && e & SUB != 0 {
                 bb >>= e & 0x3f;
                 bc -= e & 0xff;
                 let sub_idx =
@@ -620,11 +669,7 @@ impl TokenDecoder {
             if e & LIT != 0 {
                 bb >>= e & 0x3f;
                 bc -= e & 0xff;
-                let l = (e >> 16) as u8;
-                lits.push(l);
-                buf[o] = l as u16;
-                o += 1;
-                lit_run += 1;
+                emit!(e);
                 continue;
             }
             if e & EXC != 0 {
