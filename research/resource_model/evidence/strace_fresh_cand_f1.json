@@ -1,0 +1,134 @@
+[
+  {
+    "label": "cand_f1",
+    "workload": "wd_like_64m",
+    "threads": 1,
+    "mmap_anon_calls": 7,
+    "mmap_anon_mb": 142.5,
+    "mremap_calls": 0,
+    "munmap_calls": 4,
+    "munmap_mb": 142.46,
+    "thread_clones": 0
+  },
+  {
+    "label": "cand_f1",
+    "workload": "wd_like_64m",
+    "threads": 4,
+    "mmap_anon_calls": 38,
+    "mmap_anon_mb": 624.09,
+    "mremap_calls": 29,
+    "munmap_calls": 24,
+    "munmap_mb": 159.46,
+    "thread_clones": 7
+  },
+  {
+    "label": "cand_f1",
+    "workload": "silesia_like_64m",
+    "threads": 1,
+    "mmap_anon_calls": 7,
+    "mmap_anon_mb": 165.54,
+    "mremap_calls": 0,
+    "munmap_calls": 4,
+    "munmap_mb": 165.5,
+    "thread_clones": 0
+  },
+  {
+    "label": "cand_f1",
+    "workload": "silesia_like_64m",
+    "threads": 4,
+    "mmap_anon_calls": 38,
+    "mmap_anon_mb": 647.13,
+    "mremap_calls": 34,
+    "munmap_calls": 24,
+    "munmap_mb": 119.61,
+    "thread_clones": 7
+  },
+  {
+    "label": "cand_f1",
+    "workload": "wd_like_128m",
+    "threads": 1,
+    "mmap_anon_calls": 7,
+    "mmap_anon_mb": 284.89,
+    "mremap_calls": 0,
+    "munmap_calls": 4,
+    "munmap_mb": 284.85,
+    "thread_clones": 0
+  },
+  {
+    "label": "cand_f1",
+    "workload": "wd_like_128m",
+    "threads": 4,
+    "mmap_anon_calls": 40,
+    "mmap_anon_mb": 767.02,
+    "mremap_calls": 34,
+    "munmap_calls": 25,
+    "munmap_mb": 294.51,
+    "thread_clones": 7
+  },
+  {
+    "label": "cand_f1",
+    "workload": "mm_lead2b_wd32m",
+    "threads": 1,
+    "mmap_anon_calls": 7,
+    "mmap_anon_mb": 71.3,
+    "mremap_calls": 1,
+    "munmap_calls": 4,
+    "munmap_mb": 104.82,
+    "thread_clones": 0
+  },
+  {
+    "label": "cand_f1",
+    "workload": "mm_lead2b_wd32m",
+    "threads": 4,
+    "mmap_anon_calls": 30,
+    "mmap_anon_mb": 416.14,
+    "mremap_calls": 14,
+    "munmap_calls": 20,
+    "munmap_mb": 200.44,
+    "thread_clones": 5
+  },
+  {
+    "label": "cand_f1",
+    "workload": "mm_8x_wd32m",
+    "threads": 1,
+    "mmap_anon_calls": 6,
+    "mmap_anon_mb": 8.39,
+    "mremap_calls": 3,
+    "munmap_calls": 3,
+    "munmap_mb": 37.71,
+    "thread_clones": 0
+  },
+  {
+    "label": "cand_f1",
+    "workload": "mm_8x_wd32m",
+    "threads": 4,
+    "mmap_anon_calls": 32,
+    "mmap_anon_mb": 353.12,
+    "mremap_calls": 15,
+    "munmap_calls": 22,
+    "munmap_mb": 80.94,
+    "thread_clones": 6
+  },
+  {
+    "label": "cand_f1",
+    "workload": "stored_32m",
+    "threads": 1,
+    "mmap_anon_calls": 7,
+    "mmap_anon_mb": 100.77,
+    "mremap_calls": 0,
+    "munmap_calls": 4,
+    "munmap_mb": 100.73,
+    "thread_clones": 0
+  },
+  {
+    "label": "cand_f1",
+    "workload": "stored_32m",
+    "threads": 4,
+    "mmap_anon_calls": 34,
+    "mmap_anon_mb": 514.45,
+    "mremap_calls": 16,
+    "munmap_calls": 18,
+    "munmap_mb": 106.18,
+    "thread_clones": 7
+  }
+]

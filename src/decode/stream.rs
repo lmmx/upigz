@@ -10,15 +10,15 @@ use std::io::Write;
 use std::sync::{Condvar, Mutex};
 
 /// A chunk's pass-1 state
-struct Slot {
+pub(super) struct Slot {
     dec: TokenDecoder,
     ring: RingLinear,
-    tok: TokenStream,
-    phi: Box<[u16; WINDOW]>,
+    pub(super) tok: TokenStream,
+    pub(super) phi: Box<[u16; WINDOW]>,
 }
 
 impl Slot {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         Self {
             dec: TokenDecoder::new(),
             ring: RingLinear::new(),
@@ -27,7 +27,7 @@ impl Slot {
         }
     }
 
-    fn start(&mut self, padded: &[u8], from: u64, stop: u64) -> Result<(), Err> {
+    pub(super) fn start(&mut self, padded: &[u8], from: u64, stop: u64) -> Result<(), Err> {
         self.dec.start(
             padded,
             from,
@@ -38,7 +38,7 @@ impl Slot {
         )
     }
 
-    fn go_on(&mut self, padded: &[u8], stop: u64) -> Result<(), Err> {
+    pub(super) fn go_on(&mut self, padded: &[u8], stop: u64) -> Result<(), Err> {
         self.dec
             .go_on(padded, stop, &mut self.tok, &mut self.ring, &mut self.phi)
     }
@@ -47,10 +47,10 @@ impl Slot {
 /// Buffers that one call leaves for the next
 #[derive(Default)]
 pub struct Scratch {
-    slots: Vec<Slot>,
+    pub(super) slots: Vec<Slot>,
     outs: Vec<Vec<u8>>,
-    windows: Vec<Box<[u8; WINDOW]>>,
-    direct: Option<DirectScratch>,
+    pub(super) windows: Vec<Box<[u8; WINDOW]>>,
+    pub(super) direct: Option<DirectScratch>,
 }
 
 impl Scratch {

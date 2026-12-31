@@ -7,6 +7,7 @@
 
 mod direct;
 mod finder;
+mod fresh;
 mod gzip;
 mod header;
 mod lut;
@@ -18,6 +19,7 @@ mod tests;
 mod tokens;
 
 pub use direct::{decode_direct_to, decode_direct_vec};
+pub use fresh::decode_fresh;
 pub use stream::{decode_stream, Scratch};
 
 use replay::{resolve_phi_valid, TokenStream, WINDOW};

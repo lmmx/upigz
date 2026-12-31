@@ -1,0 +1,82 @@
+[
+  {
+    "workload": "wd_like_64m",
+    "threads": 1,
+    "ref_ms": 76.96365119007538,
+    "cand_ms": 73.89122749811344,
+    "wall_ratio": 0.9600795486641602,
+    "wall_lo": 0.9202512212615847,
+    "wall_hi": 1.0016316397815093,
+    "verdict": "INCONCLUSIVE"
+  },
+  {
+    "workload": "wd_like_64m",
+    "threads": 4,
+    "ref_ms": 63.56024683060978,
+    "cand_ms": 65.164922256811,
+    "wall_ratio": 1.0252465260318724,
+    "wall_lo": 0.9481625972183861,
+    "wall_hi": 1.1085972408362366,
+    "verdict": "INCONCLUSIVE"
+  },
+  {
+    "workload": "silesia_like_64m",
+    "threads": 1,
+    "ref_ms": 172.93655203057003,
+    "cand_ms": 173.98423939234024,
+    "wall_ratio": 1.0060582181700084,
+    "wall_lo": 0.989516321224996,
+    "wall_hi": 1.0228766485573402,
+    "verdict": "INCONCLUSIVE"
+  },
+  {
+    "workload": "silesia_like_64m",
+    "threads": 4,
+    "ref_ms": 108.10258992759353,
+    "cand_ms": 108.47533676431608,
+    "wall_ratio": 1.0034480842408326,
+    "wall_lo": 0.9934471049410617,
+    "wall_hi": 1.0135497428686293,
+    "verdict": "INCONCLUSIVE"
+  },
+  {
+    "workload": "short_match_32m",
+    "threads": 1,
+    "ref_ms": 101.04755906007581,
+    "cand_ms": 100.95176320347218,
+    "wall_ratio": 0.9990519725810824,
+    "wall_lo": 0.9932814143744246,
+    "wall_hi": 1.0048560553675163,
+    "verdict": "INCONCLUSIVE"
+  },
+  {
+    "workload": "short_match_32m",
+    "threads": 4,
+    "ref_ms": 67.15192874380857,
+    "cand_ms": 64.55499591749332,
+    "wall_ratio": 0.9613275020554833,
+    "wall_lo": 0.904171622677872,
+    "wall_hi": 1.0220964062897617,
+    "verdict": "INCONCLUSIVE"
+  },
+  {
+    "workload": "stored_mixed_16m",
+    "threads": 1,
+    "ref_ms": 17.260461094876494,
+    "cand_ms": 18.046809816837595,
+    "wall_ratio": 1.0455578050689796,
+    "wall_lo": 0.9771141196423092,
+    "wall_hi": 1.1187957494062672,
+    "verdict": "INCONCLUSIVE"
+  },
+  {
+    "workload": "stored_mixed_16m",
+    "threads": 4,
+    "ref_ms": 38.20568148259385,
+    "cand_ms": 38.724368383157845,
+    "wall_ratio": 1.0135761719313998,
+    "wall_lo": 0.9602403634274802,
+    "wall_hi": 1.0698744766780446,
+    "verdict": "INCONCLUSIVE"
+  }
+]

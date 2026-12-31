@@ -3,6 +3,40 @@
 What changed for users of upigz: speed and memory, the API and the command, fixes, and where it
 runs. The work behind each version is in the repository's journals (`docs/journal/`).
 
+## [0.1.3] - 2026-12-31
+
+`Decoder::decode`, which returns the whole output as a vector, is much faster on many threads. The API, the command's options and
+the decoded bytes are unchanged. `Decoder::decode_to` and the command work as before.
+
+### Speed
+
+Measured against 0.1.2 on an i9-10900K with 10 cores, both built for `x86-64-v3`, on 256 MiB of Wikidata JSON and on the Silesia corpus,
+each as one gzip member:
+
+- **`Decoder::decode` on 10 threads** is 2.35 times as fast on Wikidata (7.0 GB/s, from 3.0) and 1.51 times on Silesia. **On 20 threads** it
+  is 3.08 times (8.5 GB/s) and 1.87 times. The threads now write straight into the vector, where one thread used to copy everything into it.
+- **On one thread** it is 2 to 4% faster.
+- **On 2 threads it is slower:** Wikidata takes 15% longer and Silesia 8%. **On 4,** Wikidata is 9% faster and Silesia takes 5% longer.
+  0.1.2 ran one thread more than you asked for, and 0.1.3 doesn't: it uses 7 to 11% less CPU time at these counts. If you set 2 threads and
+  have a CPU to spare, set 3.
+- **The command on 10 threads** took 1.5% longer on Wikidata and 1.3% on Silesia. Its code is the same, and the difference went away in a
+  build with aligned branches, so it probably comes from where the compiler placed the code.
+
+Two more, timed only on a 4-CPU cloud machine:
+
+- **Files of many small members,** such as BGZF's, are 1.35 to 1.8 times as fast with `Decoder::decode` on 2 threads or more.
+- **Large gzip files joined into one** can be slower with it on 2 to 4 threads: three 64 MiB members took about 20% longer.
+
+### Memory
+
+- `Decoder::decode` on 2 threads or more needs 5 to 13% less peak memory for a file with one member. Large files joined into one can need more:
+  10 to 19% in the same cloud test.
+
+### Dependencies
+
+- upigz now uses [`bytemuck`](https://crates.io/crates/bytemuck), which has no dependencies of its own. The minimum Rust version
+  is unchanged.
+
 ## [0.1.2] - 2026-12-30
 
 Fixes 0.1.1's slow one-thread writing of files that were flushed often. The API, the command's options and the

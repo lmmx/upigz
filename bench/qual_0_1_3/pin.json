@@ -1,0 +1,8 @@
+{
+  "candidate_commit": "4179dda5452c6bc5d61488114ae72bac9827289d",
+  "candidate_source": {
+    "src": "169468c61779adca5362638c9765b69400287262",
+    "Cargo.toml": "b4e84caf8fff5f287bfd451b1254adafe5950604",
+    "Cargo.lock": "89be36498d4129f0033a4bbc281de3e3f2dd95fa"
+  }
+}

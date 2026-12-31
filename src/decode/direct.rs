@@ -741,9 +741,21 @@ pub fn decode_direct_to(
     Ok(total_out)
 }
 
+/// Truly fallible zeroed allocation (`calloc` / anonymous `mmap` demand-zero on Linux).
+///
+/// Uses [`bytemuck::allocation::try_zeroed_vec`] (`alloc_zeroed` with null check and
+/// `Layout::array` overflow guard) so large `ISIZE`-hinted buffers obtain OS zero-filled
+/// virtual pages without running userspace `memset(0)`, allowing first-touch page faults to
+/// run directly during decode or in parallel across worker threads, while returning `None`
+/// (never aborting via `handle_alloc_error`) if the allocator refuses memory or `n` overflows
+/// `isize::MAX`.
+pub(super) fn try_alloc_zeroed(n: usize) -> Option<Vec<u8>> {
+    bytemuck::allocation::try_zeroed_vec(n).ok()
+}
+
 /// Direct single-worker fresh-output decoder (`Decoder::decode` with `threads == 1`).
-/// Decodes every member directly into the returned `Vec<u8>`, avoiding intermediate chunk
-/// buffers and the extra `Output::write` `memcpy`.
+/// Decodes every member directly into the returned `Vec<u8>`, using `calloc` demand-zeroing
+/// for the `ISIZE`-hinted buffer so no userspace `memset(0)` or intermediate chunk copy occurs.
 pub fn decode_direct_vec(
     padded: &[u8],
     len: usize,
@@ -759,16 +771,17 @@ pub fn decode_direct_vec(
     let st = direct.get_or_insert_with(DirectScratch::new);
 
     let oom = || super::super::Error::Io(io::Error::from(io::ErrorKind::OutOfMemory));
-    let mut out = Vec::new();
-    // Reserve from RFC 1952 ISIZE hint (bounded by max DEFLATE expansion 1032x), plus
-    // LIN_OUT_MARGIN + 1 so exact-ISIZE streams finish EOB with `o == size < safe_limit`
-    // and zero end-of-file reallocation.
-    if let Some(size) = raw.last_chunk() {
+    // Allocate via fallible `calloc` demand-zero from RFC 1952 ISIZE hint (bounded by max DEFLATE
+    // expansion 1032x), plus `LIN_OUT_MARGIN + 1` so exact-ISIZE streams finish EOB with
+    // `o == size < safe_limit`, zero userspace `memset(0)`, and zero end-of-file reallocation.
+    let mut out = if let Some(size) = raw.last_chunk() {
         let size = u32::from_le_bytes(*size) as usize;
         let most = len.saturating_mul(1032);
         let hint = size.min(most).saturating_add(LIN_OUT_MARGIN + 1);
-        let _ = out.try_reserve_exact(hint);
-    }
+        try_alloc_zeroed(hint).unwrap_or_default()
+    } else {
+        Vec::new()
+    };
 
     let mut pos = 0usize;
     let mut o = 0usize;
@@ -807,12 +820,9 @@ pub fn decode_direct_vec(
                 st.tables_opt(&mut b, t)
                     .map_err(super::super::Error::Invalid)?;
                 loop {
-                    // Require at least 1 byte of headroom past `o` plus `LIN_OUT_MARGIN` for
-                    // wide stores. Grow `out.len()` in `FRESH_STRIPE` steps within existing
-                    // capacity without triggering an end-of-file doubling reallocation.
                     let min_len = o.checked_add(LIN_OUT_MARGIN + 1).ok_or_else(oom)?;
-                    let target_len = o.saturating_add(FRESH_STRIPE + LIN_OUT_MARGIN);
-                    if out.len() < target_len {
+                    if out.len() < min_len {
+                        let target_len = o.saturating_add(FRESH_STRIPE + LIN_OUT_MARGIN);
                         if out.capacity() >= min_len {
                             let next_len = target_len.min(out.capacity());
                             if next_len > out.len() {
@@ -823,7 +833,10 @@ pub fn decode_direct_vec(
                             out.resize(target_len, 0);
                         }
                     }
-                    let safe_limit = out.len() - LIN_OUT_MARGIN;
+                    // Decode in L2-hot stripes so CRC-32 hashes each 64 KiB before L2 eviction
+                    // without calling `out.resize` on already `calloc`-allocated pages.
+                    let max_safe = out.len() - LIN_OUT_MARGIN;
+                    let safe_limit = max_safe.min(o.saturating_add(FRESH_STRIPE));
                     let stop = DirectScratch::body(
                         &st.lit,
                         &st.dist,
@@ -864,4 +877,129 @@ pub fn decode_direct_vec(
 
     out.truncate(o);
     Ok(out)
+}
+
+/// Decode a contiguous DEFLATE range `[start_bitpos..stop_bitpos)` directly into `out[*o_ref..]`
+/// in one pass, avoiding `RingLinear`, `TokenStream`, and `replay`.
+///
+/// `member_base` must satisfy `member_base <= *o_ref` and point to the earliest valid byte of
+/// the current member already materialized inside `out[member_base..*o_ref]`, enforcing `FAULT-1`
+/// cross-member distance isolation across single-chunk stretches and concatenated members.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn decode_direct_stretch(
+    padded: &[u8],
+    len: usize,
+    start_bitpos: u64,
+    stop_bitpos: u64,
+    member_base: usize,
+    out: &mut Vec<u8>,
+    o_ref: &mut usize,
+    direct: &mut Option<DirectScratch>,
+    carry: &mut super::Carry,
+) -> Result<(), super::super::Error> {
+    let st = direct.get_or_insert_with(DirectScratch::new);
+    let oom = || super::super::Error::Io(io::Error::from(io::ErrorKind::OutOfMemory));
+
+    let mut b =
+        Bits::at(padded, len, (start_bitpos / 8) as usize).map_err(super::super::Error::Invalid)?;
+    let skip = (start_bitpos % 8) as u32;
+    if skip > 0 {
+        b.bb >>= skip;
+        b.bc -= skip;
+    }
+    let mut crc = crc32fast::Hasher::new();
+    let start_o = *o_ref;
+    let mut o = start_o;
+    let mut hashed = o;
+    debug_assert!(member_base <= start_o);
+
+    loop {
+        let bp = b.bitpos();
+        if bp >= stop_bitpos {
+            if hashed < o {
+                crc.update(&out[hashed..o]);
+            }
+            let written = o - start_o;
+            let h = (o - member_base).min(WINDOW);
+            if h > 0 {
+                carry.window[WINDOW - h..WINDOW].copy_from_slice(&out[o - h..o]);
+            }
+            carry.hist = h;
+            carry.checksum(crc.finalize(), written);
+            carry.at = bp;
+            carry.finished = false;
+            *o_ref = o;
+            return Ok(());
+        }
+        let last = b.take(1).map_err(super::super::Error::Invalid)? == 1;
+        let t = b.take(2).map_err(super::super::Error::Invalid)?;
+        if t == 0 {
+            let src = st
+                .read_stored(&mut b)
+                .map_err(super::super::Error::Invalid)?;
+            let need = o.checked_add(src.len()).ok_or_else(oom)?;
+            if need <= out.len() {
+                out[o..need].copy_from_slice(src);
+            } else {
+                out.truncate(o);
+                out.try_reserve(src.len()).map_err(|_| oom())?;
+                out.extend_from_slice(src);
+            }
+            o = need;
+            if o - hashed >= FRESH_STRIPE {
+                crc.update(&out[hashed..o]);
+                hashed = o;
+            }
+        } else {
+            st.tables_opt(&mut b, t)
+                .map_err(super::super::Error::Invalid)?;
+            loop {
+                let min_len = o.checked_add(LIN_OUT_MARGIN + 1).ok_or_else(oom)?;
+                if out.len() < min_len {
+                    let target_len = o.saturating_add(FRESH_STRIPE + LIN_OUT_MARGIN);
+                    if out.capacity() >= min_len {
+                        let next_len = target_len.min(out.capacity());
+                        if next_len > out.len() {
+                            out.resize(next_len, 0);
+                        }
+                    } else {
+                        out.try_reserve(target_len - out.len()).map_err(|_| oom())?;
+                        out.resize(target_len, 0);
+                    }
+                }
+                let max_safe = out.len() - LIN_OUT_MARGIN;
+                let safe_limit = max_safe.min(o.saturating_add(FRESH_STRIPE));
+                let stop = DirectScratch::body(
+                    &st.lit,
+                    &st.dist,
+                    &mut b,
+                    out,
+                    &mut o,
+                    member_base,
+                    safe_limit,
+                )
+                .map_err(super::super::Error::Invalid)?;
+                if o - hashed >= FRESH_STRIPE {
+                    crc.update(&out[hashed..o]);
+                    hashed = o;
+                }
+                match stop {
+                    BodyStop::EndOfBlock => break,
+                    BodyStop::NeedRoom => {}
+                }
+            }
+        }
+        if last {
+            b.align();
+            if hashed < o {
+                crc.update(&out[hashed..o]);
+            }
+            let written = o - start_o;
+            carry.checksum(crc.finalize(), written);
+            carry.at = b.bitpos();
+            carry.finished = true;
+            *o_ref = o;
+            return Ok(());
+        }
+    }
 }
