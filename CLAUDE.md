@@ -11,7 +11,7 @@ repositories share the workstation runner, and nothing else.
 
 From the journals (`docs/journal/`, 2026-11-22; the frontier is
 [`docs/team/research-charter/FRONTIER.md`](docs/team/research-charter/FRONTIER.md)):
-- **The crate** (`src/`, 0.1.4) is the repaired M3a decoder, with a direct route for one thread
+- **The crate** (`src/`, 0.1.5) is the repaired M3a decoder, with a direct route for one thread
   (`src/decode/direct.rs`) and one for whole output on many (`src/decode/fresh.rs`): `src/decode/`, with the API in
   `src/lib.rs` and the command in `src/main.rs`. The two entries below are the first prototype, now
   `harness/` (not published).

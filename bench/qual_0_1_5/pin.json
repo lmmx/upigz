@@ -1,0 +1,11 @@
+{
+  "baseline_crate": "upigz-0.1.4.crate",
+  "baseline_crate_sha256": "3cd7e839685e195d6ec2f31073d9511a1b0611f4f63b76ebf412e81fa5279107",
+  "baseline_vcs": "60b9bd0daeb3bf150b7c112d695e2f9827177b10",
+  "candidate_commit": "d529610426e4a6118775b05aa6e3724a9680f25a",
+  "candidate_source": {
+    "src": "e41cd979e57fbaff517f6beaa05e81945743b290",
+    "Cargo.toml": "47d11802cb198473989955dee97ac2304338aefd",
+    "Cargo.lock": "c2ecd1ae67435da797698ed65f01b76b64890333"
+  }
+}

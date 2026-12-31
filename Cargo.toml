@@ -20,7 +20,7 @@ name = "upigz"
 readme = "README.md"
 repository = "https://github.com/lmmx/upigz"
 rust-version = "1.80"
-version = "0.1.4"
+version = "0.1.5"
 
 [dependencies]
 crc32fast = "1.4"

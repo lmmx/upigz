@@ -143,6 +143,18 @@ Both runs were valid, and both **failed** the registered rule. Those verdicts st
   error) and preserving 0.1.3's fresh-output performance. It is
   [released as 0.1.4](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.4-release.md).
 
+### 0.1.5's candidate
+
+- [**#93 · Cheaper copying of repeated text (first attempt)**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.5/result.md)
+  ([bundle](https://github.com/lmmx/upigz/blob/4511411893d3c8ed9e5bf76482ba6068354a39b8/i9-qual-0-1-5/20261231T171113Z.tar.gz))
+  was **VALID: FAIL (primary_no_loss)** against the published 0.1.4. Streaming `wd-256` on 20 threads went from 9.33 to 10.63 GB/s, but the command on
+  1 thread took 0.6% longer, 1.0062 [1.0003, 1.0120]. The verdict stands.
+- [**#93 · The one re-run**](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.5/rerun-result.md)
+  ([bundle](https://github.com/lmmx/upigz/blob/093c6dd4060f833d9cd312fd464e4a6b7091ac9a/i9-qual-0-1-5/20261231T183427Z.tar.gz))
+  of the same recipe and candidate was **VALID: PASS** on all four gates. Its rule was written before its data. The command on 1 thread was level, 1.0006 [0.9951, 1.0061], and
+  streaming on 20 threads went from 9.38 to 10.585 GB/s. It is
+  [released as 0.1.5](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.5-release.md).
+
 ### Later invalid attempts
 
 The following attempts produced no figures to plot. Some stopped early. Others finished
