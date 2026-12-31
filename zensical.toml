@@ -133,8 +133,8 @@ https://lmmx.github.io/upigz/.
   { "getting-started/index.md" = "Installing upigz, decoding a gzip file from the command line or from Rust, and what it doesn't do yet." },
 ]
 "Benchmarks" = [
-  { "benchmarks/index.md" = "Compare published upigz releases with single-threaded libdeflate on the i9-10900K in decoded GB/s and relative throughput." },
-  { "benchmarks/history.md" = "Release scaling from upigz 0.1.0 onward, by requested threads, with absolute decoded GB/s and throughput relative to libdeflate." },
+  { "benchmarks/index.md" = "Compare published upigz releases with single-threaded libdeflate on the i9-10900K in decoded GB/s." },
+  { "benchmarks/history.md" = "Release scaling from upigz 0.1.0 onward, by requested threads, in decoded GB/s, with single-threaded libdeflate as the baseline." },
   { "benchmarks/performance-model.md" = "What upigz's resource model forecast and what the i9-10900K measured, by contract, with the work it counts and the age of every price." },
   { "benchmarks/alternatives.md" = "upigz's safe default build beside other gzip decoders on master's latest CI run: rapidgzip, igzip, libdeflate, pigz and gzip, with paired 95% intervals." },
 ]

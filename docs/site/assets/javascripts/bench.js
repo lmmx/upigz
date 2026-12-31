@@ -739,7 +739,7 @@
   // hover/tap/focus detail + pinned focus with explicit Reset focus button.
   function releaseOverlayChart(box, {
     releases, threads, point, unit, shortUnit = null, abs = true, zoom = false,
-    discrete = false, xLabel = null, guideThread = null, refCurve = null, parity = false,
+    discrete = false, xLabel = null, guideThread = null, baseline = null,
     legendExtras = [], ariaLabel = null, top = 0, colours = null, seriesName = "arm",
   }) {
     const body = el("div", { class: "bh-hero-chart bh-whole-output-chart" }, box);
@@ -757,13 +757,12 @@
     const series = releases.map((release) => threads.map((t) => point(release, t)));
     const allPts = series.flat().filter(Boolean);
     const values = allPts.flatMap((p) => p.y);
-    if (parity) values.push(1);
-    if (refCurve) refCurve.points.forEach((p) => values.push(p.y));
     if (!values.length) {
       readout.textContent = "No comparable measurements for this selection.";
       resetBtn.remove();
       return;
     }
+    if (baseline) values.push(baseline.y);
 
     const W = Math.max(260, Math.round(body.clientWidth) || 700);
     const narrow = W < 560;
@@ -900,18 +899,15 @@
     const capX = Math.max(4 + capW / 2, Math.min(W - 4 - capW / 2, capCenter));
     svg("text", { x: capX, y: H - 5, class: "bh-tick", "text-anchor": "middle" }, s).textContent = xCaption;
 
-    if (parity) {
-      svg("line", { x1: M.l, x2: right, y1: y(1), y2: y(1), class: "rs-parity" }, s);
-    }
-    // Optional reference curve (e.g. lbzip2 2.5 measured)
-    if (refCurve && refCurve.points.length) {
-      const rp = refCurve.points.filter((p) => xMap.has(p.t));
-      if (rp.length > 1) {
-        svg("polyline", {
-          points: rp.map((p) => `${x(p.t)},${y(p.y)}`).join(" "),
-          class: "bh-line bh-anchor", stroke: "var(--bh-old)", fill: "none",
-        }, s);
-      }
+    // One measured figure for another decoder, held across the thread axis. Its label sits
+    // under the line at the right, clear of curves that have risen past it.
+    if (baseline) {
+      const g = svg("g", {
+        class: "rs-baseline", role: "img", "data-value": baseline.y.toFixed(3), "aria-label": baseline.text,
+      }, s);
+      svg("title", {}, g).textContent = baseline.text;
+      svg("line", { x1: M.l, x2: right, y1: y(baseline.y), y2: y(baseline.y) }, g);
+      svg("text", { x: right - 2, y: y(baseline.y) + 15, class: "bh-tick", "text-anchor": "end" }, g).textContent = baseline.label;
     }
 
     // Release colour ramp (OKLab arc length, matching light/dark scheme stops)
@@ -2272,13 +2268,12 @@
     const selected = !history ? [latest] : all.filter((r) => !state.version || r.version === state.version);
     const { track } = state;
     const matched = track !== "stream";
-    const metric = matched ? state.metric : "gbps";
     const measured = selected.filter((r) => r.tracks);
     const versions = measured.map((r) => r.version);
     const pending = selected.filter((r) => !r.tracks && !r.exclusion).map((r) => r.version);
     const excluded = selected.filter((r) => !r.tracks && r.exclusion);
     const reference = "libdeflate " + data.libdeflate;
-    const unit = metric === "gbps" ? "Decoded GB/s" : "Throughput × libdeflate";
+    const unit = "Decoded GB/s";
     root.replaceChildren();
     const box = el("section", { class: "bh-hero rs-panel", "aria-label": "Release scaling" }, root);
     const header = el("div", { class: "bh-hero-top" }, box);
@@ -2311,7 +2306,6 @@
       }
     }
     choose("track", "Measurement", Object.entries(contracts).map(([k, v]) => [k, v[0]]));
-    if (matched) choose("metric", "Scale", [["gbps", "Decoded GB/s"], ["relative", "× libdeflate"]]);
     el("p", { class: "rs-boundary", text: contracts[track][1] }, box);
     const live = el("div", { "aria-live": "polite" }, box);
     if (pending.length || excluded.length) {
@@ -2334,7 +2328,7 @@
         };
         row("Requested upigz workers", data.threads.join("  ·  "));
         if (matched) row("Reference", reference + " · 1 thread");
-        row("Report", metric === "relative" ? "upigz GB/s ÷ libdeflate GB/s" : "Decoded GB/s · 95% interval");
+        row("Report", "Decoded GB/s · 95% interval");
       }
     }
     if (measured.length) {
@@ -2348,19 +2342,27 @@
           value.append("vs " + versions[i] + "  ");
           el("b", { text: cell.baseline[0].toFixed(3) + " GB/s" }, value);
         }
-        if (metric === "relative") el("span", { class: "rs-key", text: "1× parity" }, strip);
       }
       const describe = (p) => format(p.gbps, " GB/s") + (p.relative ? " · " + format(p.relative, "×") : "");
+      // Each run timed libdeflate afresh, within about 1% of the others. The line is the newest
+      // shown run's own figure, never an average; the strip above gives every run's.
+      const ref = cells.at(-1).baseline;
+      const refName = reference + " · 1 thread";
       releaseOverlayChart(box, {
-        releases: versions, threads: data.threads, unit, seriesName: "release", shortUnit: metric === "gbps" ? "GB/s" : "× libdeflate",
+        releases: versions, threads: data.threads, unit, seriesName: "release", shortUnit: "GB/s",
         ariaLabel: contracts[track][0] + " · " + unit + " by requested upigz workers",
         xLabel: "Requested upigz workers",
         point: (v, t) => {
           const p = cells[versions.indexOf(v)].points.find((a) => a.threads === t);
-          return p && { y: p[metric], text: describe(p) };
+          return p && { y: p.gbps, text: describe(p) };
         },
-        // A parity guide is a scale annotation, never a series of reference samples.
-        parity: metric === "relative",
+        baseline: ref && {
+          y: ref[0], label: refName,
+          text: `${refName} · ${format(ref, " GB/s")} · timed with upigz ${versions.at(-1)}`,
+        },
+        legendExtras: ref ? [{
+          label: `${refName} (timed with ${versions.at(-1)})`, swatchClass: "is-dotted", swatchStyle: "border-top:3px dotted var(--bh-ink-2)",
+        }] : [],
       });
       const detail = el("details", { class: "rs-data" }, box);
       el("summary", { text: "Measurements and 95% intervals" }, detail);
@@ -2427,7 +2429,7 @@
         .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then((data) => {
           if (!release.isConnected) return;
-          const state = { version: data.releases.length === 1 ? data.releases[0].version : "", track: "fresh", metric: "gbps" };
+          const state = { version: data.releases.length === 1 ? data.releases[0].version : "", track: "fresh" };
           drawn.release = [release, data, state];
           renderReleases(...drawn.release);
         })

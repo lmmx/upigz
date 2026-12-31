@@ -509,6 +509,30 @@ def check_benchmarks(browser, base_url, output, layout, theme):
     context.close()
 
 
+def check_baseline(root, cells):
+    """libdeflate's line is the newest shown run's own figure, at its height on the GB/s axis."""
+    expect(root.get_by_role("radiogroup", name="Scale")).to_have_count(0)
+    line = root.locator(".rs-baseline")
+    key = root.locator(".bh-scaling-legend .is-dotted")
+    measured = cells[-1]["baseline"]
+    expect(line).to_have_count(int(measured is not None))
+    expect(key).to_have_count(int(measured is not None))
+    if measured is None:
+        return
+    expect(line.locator("text")).to_contain_text("libdeflate")
+    assert_close(float(line.get_attribute("data-value")), measured[0], 0.000501, "baseline")
+    drawn = root.locator(".bh-whole-output-chart svg").evaluate("""s => {
+      const ticks = [...s.querySelectorAll('text.bh-tick[text-anchor="end"]')]
+        .filter(t => !t.dataset.thread && !t.closest('.rs-baseline') && /^[0-9.]+$/.test(t.textContent))
+        .map(t => [+t.textContent, +t.getAttribute('y') - 4]);
+      const [a, b] = [ticks[0], ticks.at(-1)], l = s.querySelector('.rs-baseline line');
+      const at = k => a[0] + (l.getAttribute(k) - a[1]) * (b[0] - a[0]) / (b[1] - a[1]);
+      return [at('y1'), at('y2')];
+    }""")
+    for rate in drawn:
+        assert_close(rate, measured[0], 0.001, "baseline height")
+
+
 def check_release_points(page, root, shown, layout, theme):
     """Match every plotted worker count to the replayed release series."""
     measured = [r for r in shown if r["tracks"]]
@@ -531,26 +555,19 @@ def check_release_points(page, root, shown, layout, theme):
                 rate = float(ref.locator("b").inner_text().split()[0])
                 assert_close(rate, cell["baseline"][0], 0.000501, (track, version))
         else:
-            expect(root.get_by_role("radiogroup", name="Scale")).to_have_count(0)
             expect(root.locator(".rs-data th")).to_have_count(3)
+        check_baseline(root, list(cells.values()))
 
         points = {(v, p["threads"]): p for v, c in cells.items() for p in c["points"]}
         expect(root.locator(".rs-data tbody tr")).to_have_count(len(points))
-        for metric, title in (("gbps", "Decoded GB/s"), ("relative", "× libdeflate")):
-            if matched:
-                select_radio(root, "Scale", title)
-            elif metric == "relative":
-                continue
-            expect(root.locator(".rs-parity")).to_have_count(int(metric == "relative"))
-            marks = root.locator(".bh-scaling-point").evaluate_all(
-                "marks => marks.map(m => [m.dataset.arm, +m.dataset.thread, +m.dataset.value])"
-            )
-            assert len(marks) == len(points)
-            assert {(version, t) for version, t, _ in marks} == points.keys()
-            for version, t, rate in marks:
-                expected = points[version, t][metric][0]
-                assert_close(rate, expected, 0.000501, (version, track, t, metric))
-            check_layout(page, "#release-scaling", layout, theme, (track, metric))
+        marks = root.locator(".bh-scaling-point").evaluate_all(
+            "marks => marks.map(m => [m.dataset.arm, +m.dataset.thread, +m.dataset.value])"
+        )
+        assert len(marks) == len(points)
+        assert {(version, t) for version, t, _ in marks} == points.keys()
+        for version, t, rate in marks:
+            assert_close(rate, points[version, t]["gbps"][0], 0.000501, (version, track, t))
+        check_layout(page, "#release-scaling", layout, theme, track)
         root.locator(".rs-data summary").click()
         expect(root.locator(".rs-data tbody tr").first).to_be_visible()
         table = root.locator(".rs-data .bh-scroll")
@@ -594,7 +611,6 @@ def check_releases(browser, base_url, output, layout, theme):
         )
         root.get_by_role("radio", name="Fresh whole-output API").press("ArrowRight")
         expect(root.get_by_role("radio", name="CLI end-to-end")).to_be_focused()
-        select_radio(root, "Scale", "× libdeflate")
         select_radio(root, "Measurement", "Bounded streaming API")
         expect(root.get_by_role("radiogroup", name="Scale")).to_have_count(0)
         expect(root).to_contain_text("no matching streaming API")
@@ -632,9 +648,7 @@ def check_releases(browser, base_url, output, layout, theme):
     point = root.locator('.bh-scaling-point[data-arm="0.2.0"][data-thread="6"]')
     expect(point).to_have_attribute("data-value", "2.684")
     check_layout(page, "#release-scaling", layout, theme, "overlay")
-    select_radio(root, "Scale", "× libdeflate")
-    expect(point).to_have_attribute("data-value", "4.000")
-    expect(root.locator(".rs-parity")).to_have_count(1)
+    check_baseline(root, [r["tracks"]["fresh"] for r in data["releases"]])
     point.focus()
     point.press("Enter")
     expect(root.locator(".bh-scaling-readout")).to_contain_text("4.000×")
@@ -650,12 +664,12 @@ def check_releases(browser, base_url, output, layout, theme):
     select_radio(root, "Release", "0.2.0")
     select_radio(root, "Measurement", "CLI end-to-end")
     expect(root.locator(".bh-rel")).to_have_count(1)
-    expect(point).to_have_attribute("data-value", "2.000")
+    expect(point).to_have_attribute("data-value", "1.342")
     root.locator("summary").click()
     expect(root.locator("tbody tr")).to_have_count(len(data["threads"]))
     check_layout(page, "#release-scaling", layout, theme, "release detail")
     select_radio(root, "Measurement", "Bounded streaming API")
-    expect(root.locator(".rs-reference, .rs-parity")).to_have_count(0)
+    expect(root.locator(".rs-reference, .rs-baseline")).to_have_count(0)
     expect(point).to_have_attribute("data-value", "0.895")
     check_release_points(page, root, data["releases"][-1:], layout, theme)
     assert not errors, errors
