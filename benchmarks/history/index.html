@@ -60,11 +60,11 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=425dd250aaf2">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=cb1149e3f8c5">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=425dd250aaf2">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=cb1149e3f8c5">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=425dd250aaf2">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=cb1149e3f8c5">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -593,6 +593,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#from-012-to-013" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        From 0.1.2 to 0.1.3
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#from-011-to-012" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1041,6 +1052,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#from-012-to-013" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        From 0.1.2 to 0.1.3
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#from-011-to-012" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1143,14 +1165,15 @@ thread counts on the i9-10900K. <a href="../">Benchmarks</a> explains the clocks
 <td><a href="https://crates.io/crates/upigz/0.1.3">0.1.3</a></td>
 <td>2026-12-31</td>
 <td><a href="https://github.com/lmmx/upigz/commit/5da1c63d41af36b8a8ddac9334f08cb102606c7e"><code>5da1c63d</code></a></td>
-<td>Awaiting verified measurements</td>
+<td><a href="https://github.com/lmmx/upigz/blob/7caf8fdae972ddad2309e6661a2bf494870c964a/i9-release-0-1-3-v2/20261231T004050Z.tar.gz">Verified bundle</a></td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>The <a href="https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md">0.1.0 run and replay</a>
-and the runs of <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md">0.1.1</a>
-and <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md">0.1.2</a>
+and the runs of <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md">0.1.1</a>,
+<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md">0.1.2</a>
+and <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md">0.1.3</a>
 document the three control checks and the one-thread reference for each matched measurement.
 The <a href="../../journal/experiments/#physical-i9-qualification-status">earlier attempt</a> failed a
 control check and contributes no points.</p>
@@ -1162,6 +1185,15 @@ has been checked and its raw rounds reproduce the reported result.</p>
 Compatible releases share the same workload, machine, build policy, libdeflate version and
 timing boundaries. Each uses its own paired one-thread reference. Switching the output
 method selects a separate comparison. A missing measurement stays blank.</p>
+<h2 id="from-012-to-013">From 0.1.2 to 0.1.3<a class="headerlink" href="#from-012-to-013" title="Permanent link">&para;</a></h2>
+<p>0.1.3 makes fresh output scale. Until 0.1.2 one thread copied everything into the returned vector, so the curve went
+flat at 4 threads, just under 3 GB/s. Now every thread writes its own part, and the curve reaches 7.0 GB/s on 10 threads and
+8.5 on 20. The command and streaming didn't change.</p>
+<p>On 2 threads fresh output is slower. In a
+<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-qual-0.1.3/result.md">side-by-side run</a>
+it took 15% longer on this file and 8% longer on the Silesia corpus, and Silesia also took 5.5% longer on 4 threads. 0.1.2 ran one thread
+more than it was asked for, and 0.1.3 doesn't. Those losses failed the registered rule. 0.1.3 was
+<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-v0.1.3-release.md">released because the gain outweighs them</a>.</p>
 <h2 id="from-011-to-012">From 0.1.1 to 0.1.2<a class="headerlink" href="#from-011-to-012" title="Permanent link">&para;</a></h2>
 <p>0.1.2 fixes files that were flushed often, such as a log compressed line by line. On one thread, 0.1.1
 wrote at every flush. 0.1.2 joins those writes.</p>
@@ -1322,7 +1354,7 @@ explains the distinction.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=425dd250aaf2"></script>
+        <script src="../../assets/javascripts/bench.js?v=cb1149e3f8c5"></script>
       
     
   </body>
