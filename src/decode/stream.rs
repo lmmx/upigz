@@ -73,6 +73,29 @@ impl Scratch {
     pub(crate) fn direct_mut(&mut self) -> &mut Option<DirectScratch> {
         &mut self.direct
     }
+
+    /// Release multi-thread pools when a reused `Decoder` switches to a 1-thread or single-chunk
+    /// direct decode so `large -> small` calls do not pin prior peak capacities indefinitely.
+    pub(crate) fn clear_mt(&mut self) {
+        if !self.p1s.is_empty() {
+            self.p1s = Vec::new();
+        }
+        if !self.phis.is_empty() {
+            self.phis = Vec::new();
+        }
+        if !self.toks.is_empty() {
+            self.toks = Vec::new();
+        }
+        if !self.outs.is_empty() {
+            self.outs = Vec::new();
+        }
+        if !self.windows.is_empty() {
+            self.windows = Vec::new();
+        }
+        if !self.head_buf.is_empty() {
+            self.head_buf = Vec::new();
+        }
+    }
 }
 
 struct Replay {
@@ -123,6 +146,8 @@ struct State<'a> {
     fatal: Option<Err>,
     kept: usize,
     recoveries: usize,
+    max_tok_used: usize,
+    max_out_used: usize,
 }
 
 enum Work {
@@ -210,6 +235,13 @@ impl State<'_> {
             Ok((window, hist)) => {
                 // `phi` lifetime ends strictly here (storage-effects Witness 10): recycle immediately!
                 self.phis.push(chunk.phi);
+                let tok_used = chunk
+                    .tok
+                    .lits
+                    .len()
+                    .saturating_add(chunk.tok.cmds.len().saturating_mul(4));
+                self.max_tok_used = self.max_tok_used.max(tok_used);
+                self.max_out_used = self.max_out_used.max(chunk.tok.out_len);
                 self.replays.push_back(Replay {
                     seq: self.seq,
                     tok: chunk.tok,
@@ -345,7 +377,8 @@ pub fn decode_stream(
     one_member: bool,
 ) -> Result<Stats, Err> {
     let (threads, cap) = (threads.max(1), cap.max(1));
-    members(
+    let mut used_pipeline = false;
+    let res = members(
         padded,
         len,
         threads,
@@ -355,12 +388,17 @@ pub fn decode_stream(
             if s.len() == 2 {
                 alone(padded, len, s, &mut sink, scratch, carry, stats)
             } else {
+                used_pipeline = true;
                 pipeline(
                     padded, s, threads, chunk, cap, &mut sink, scratch, carry, stats,
                 )
             }
         },
-    )
+    );
+    if !used_pipeline && res.is_ok() {
+        scratch.clear_mt();
+    }
+    res
 }
 
 /// A stretch of one chunk: decoded directly on this thread in one pass using `DirectScratch`'s
@@ -393,12 +431,12 @@ fn pipeline(
 ) -> Result<(), Err> {
     let n = s.len() - 1;
     // Decoupled pool bounds (storage-effects Witnesses 11 & 13):
-    // - `tok_cap`: bounded by `cap` (`threads + 2` by default) so all `threads` workers and the
-    //   calling thread (`HeadReplay`) stay fed even across heterogeneous Silesia chunks.
+    // - `tok_cap`: at most `threads + 1` in-flight TokenStreams (bounded by `cap`) so all
+    //   `threads` workers plus the calling thread (`HeadReplay`) stay fed.
     // - `out_cap`: calling thread replays `seq == written` in a single 161 KiB L2-hot buffer, while
     //   workers replay `seq > written` in parallel into at most `ceil(threads / 4) + 1` buffers
     //   (2 at 4T, 4 at 10T, 6 at 20T — cutting peak `outs` by 67–73% vs 0.1.3).
-    let tok_cap = cap.max(1);
+    let tok_cap = (threads + 1).min(cap).max(1);
     let out_cap = (threads.div_ceil(4) + 1)
         .clamp(1, cap)
         .min(n.saturating_sub(1).max(1));
@@ -463,6 +501,8 @@ fn pipeline(
         fatal: None,
         kept: 0,
         recoveries: 0,
+        max_tok_used: 0,
+        max_out_used: 0,
     });
     let cv = Condvar::new();
 
@@ -515,7 +555,11 @@ fn pipeline(
                     return Work::Replay(job, out);
                 }
             }
-            if !st.dispatched && st.next < n && st.toks_in_flight < tok_cap {
+            if !st.dispatched
+                && st.next < n
+                && st.toks_in_flight < tok_cap
+                && st.commits.len() < tok_cap
+            {
                 let k = st.next;
                 st.next += 1;
                 st.dispatched = st.next == n;
@@ -787,11 +831,28 @@ fn pipeline(
     });
 
     let mut st = shared.into_inner().unwrap();
-    // Preserve pooled buffers cleanly for reuse (also trim to current thread budget if reduced).
-    st.p1s.truncate(threads);
-    st.phis.truncate(threads);
-    st.toks.truncate(tok_cap);
-    st.outs.truncate(out_cap);
+    // Preserve warm pooled buffers for repeated calls while trimming count and oversized capacities
+    // to this call's actual working set so `large -> small` reuse sheds prior peak memory.
+    let used_p1 = st.kept.min(threads);
+    let used_tok = st.kept.min(tok_cap);
+    let used_out = st.kept.saturating_sub(1).min(out_cap);
+    let max_tok_keep = st
+        .max_tok_used
+        .saturating_mul(2)
+        .max(chunk.saturating_mul(6))
+        .max(2 << 20);
+    let max_out_keep = st
+        .max_out_used
+        .saturating_mul(2)
+        .max(chunk.saturating_mul(8))
+        .max(4 << 20);
+    st.p1s.truncate(used_p1);
+    st.phis.truncate(used_p1);
+    st.windows.truncate(used_tok + 1);
+    st.toks.retain(|t| t.capacity_bytes() <= max_tok_keep);
+    st.toks.truncate(used_tok);
+    st.outs.retain(|o| o.capacity() <= max_out_keep);
+    st.outs.truncate(used_out);
     scratch.p1s = st.p1s;
     scratch.phis = st.phis;
     scratch.toks = st.toks;
@@ -1133,5 +1194,68 @@ mod tests {
         assert_eq!(picked2.capacity(), 4096);
         assert_eq!(pool.len(), 1);
         assert_eq!(pool[0].capacity(), 32_768);
+    }
+
+    #[test]
+    fn reused_decoder_large_to_small_trims_retained_pools() {
+        let mut x = 19u32;
+        let big: Vec<u8> = (0..1_200_000)
+            .map(|i| {
+                x = x.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                ((x >> 24) as u8).wrapping_add((i & 7) as u8)
+            })
+            .collect();
+        let small: Vec<u8> = b"hello small gzip member".repeat(200);
+        let make_gz = |raw: &[u8]| {
+            let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+            gz.extend(miniz_oxide::deflate::compress_to_vec(raw, 6));
+            gz.extend(crc32fast::hash(raw).to_le_bytes());
+            gz.extend((raw.len() as u32).to_le_bytes());
+            gz
+        };
+        let big_gz = make_gz(&big);
+        let small_gz = make_gz(&small);
+        let big_pad = super::super::pad(&big_gz);
+        let small_pad = super::super::pad(&small_gz);
+
+        let mut scratch = Scratch::default();
+        let mut out = Vec::new();
+        decode_stream(
+            &big_pad,
+            big_gz.len(),
+            8,
+            32 * 1024,
+            10,
+            &mut out,
+            &mut scratch,
+            false,
+        )
+        .unwrap();
+        assert_eq!(out, big);
+        assert!(
+            !scratch.p1s.is_empty() && !scratch.toks.is_empty(),
+            "multi-chunk decode populates reusable pools"
+        );
+
+        // Large -> small single-chunk on the same Scratch must release MT pools cleanly.
+        out.clear();
+        decode_stream(
+            &small_pad,
+            small_gz.len(),
+            8,
+            1 << 20,
+            10,
+            &mut out,
+            &mut scratch,
+            false,
+        )
+        .unwrap();
+        assert_eq!(out, small);
+        assert!(scratch.p1s.is_empty());
+        assert!(scratch.phis.is_empty());
+        assert!(scratch.toks.is_empty());
+        assert!(scratch.outs.is_empty());
+        assert!(scratch.windows.is_empty());
+        assert!(scratch.head_buf.is_empty());
     }
 }

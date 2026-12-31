@@ -117,14 +117,18 @@ impl Input {
         let room = usize::try_from(size).unwrap_or(0).saturating_add(PAD);
         bytes.try_reserve_exact(room)?;
         file.read_to_end(&mut bytes)?;
-        Ok(bytes.into())
+        bytes.try_reserve_exact(PAD)?;
+        bytes.extend_from_slice(&[0; PAD]);
+        Ok(Self { padded: bytes })
     }
 
     /// Read everything that `reader` gives.
     pub fn read(mut reader: impl Read) -> io::Result<Self> {
         let mut bytes = Vec::new();
         reader.read_to_end(&mut bytes)?;
-        Ok(bytes.into())
+        bytes.try_reserve_exact(PAD)?;
+        bytes.extend_from_slice(&[0; PAD]);
+        Ok(Self { padded: bytes })
     }
 
     /// The compressed bytes, without the padding.
@@ -232,6 +236,7 @@ impl Decoder {
     pub fn decode(&mut self, input: &Input) -> Result<Vec<u8>, Error> {
         let threads = self.thread_count();
         if threads == 1 && self.chunk.is_none() {
+            self.scratch.clear_mt();
             return decode::decode_direct_vec(
                 &input.padded,
                 input.len(),
@@ -279,6 +284,7 @@ impl Decoder {
             failed: None,
         };
         if threads == 1 && self.chunk.is_none() {
+            self.scratch.clear_mt();
             let result = decode::decode_direct_to(
                 &input.padded,
                 input.len(),

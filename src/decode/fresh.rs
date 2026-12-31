@@ -254,6 +254,7 @@ pub fn decode_fresh(
     let mut o = 0usize;
     let mut oom_hit = false;
     let mut fallback_direct = false;
+    let mut used_pipeline = false;
 
     let res = members(
         padded,
@@ -310,6 +311,7 @@ pub fn decode_fresh(
                     Err(super::super::Error::Invalid(e)) => Err(e),
                 }
             } else {
+                used_pipeline = true;
                 pipeline_fresh(
                     padded,
                     s,
@@ -330,7 +332,11 @@ pub fn decode_fresh(
         // The OS declined the ISIZE-hinted buffer (e.g. tight RLIMIT_AS or forged ISIZE).
         // Fall back to single-pass `decode_direct_vec` which allocates zero worker slots/token
         // buffers and grows `out` in fallible 64 KiB stripes.
+        scratch.clear_mt();
         return super::direct::decode_direct_vec(padded, len, scratch.direct_mut());
+    }
+    if !used_pipeline && res.is_ok() {
+        scratch.clear_mt();
     }
 
     match res {
@@ -375,6 +381,23 @@ fn pipeline_fresh(
         commits.try_reserve_exact(tok_cap + 1).map_err(|_| OOM)?;
         let mut replays = VecDeque::new();
         replays.try_reserve_exact(tok_cap + 1).map_err(|_| OOM)?;
+        let mut p1s = std::mem::take(&mut scratch.p1s);
+        let mut phis = std::mem::take(&mut scratch.phis);
+        let mut toks = std::mem::take(&mut scratch.toks);
+        let mut windows = std::mem::take(&mut scratch.windows);
+        p1s.truncate(threads);
+        phis.truncate(tok_cap);
+        toks.truncate(tok_cap);
+        windows.truncate(tok_cap + 2);
+        p1s.try_reserve(threads.saturating_sub(p1s.len()))
+            .map_err(|_| OOM)?;
+        phis.try_reserve((tok_cap + 1).saturating_sub(phis.len()))
+            .map_err(|_| OOM)?;
+        toks.try_reserve((tok_cap + 1).saturating_sub(toks.len()))
+            .map_err(|_| OOM)?;
+        windows
+            .try_reserve((tok_cap + 2).saturating_sub(windows.len()))
+            .map_err(|_| OOM)?;
         let shared = Mutex::new(State {
             next: 0,
             dispatched: false,
@@ -385,10 +408,10 @@ fn pipeline_fresh(
             replays,
             crcs: BTreeMap::new(),
             crc_done: 0,
-            p1s: std::mem::take(&mut scratch.p1s),
-            phis: std::mem::take(&mut scratch.phis),
-            toks: std::mem::take(&mut scratch.toks),
-            windows: std::mem::take(&mut scratch.windows),
+            p1s,
+            phis,
+            toks,
+            windows,
             toks_in_flight: 0,
             rem: rem_slice,
             direct_len: 0,
@@ -420,7 +443,11 @@ fn pipeline_fresh(
                 if let Some(job) = st.replays.pop_front() {
                     return Work::Replay(job);
                 }
-                if !st.dispatched && st.next < n && st.toks_in_flight < tok_cap {
+                if !st.dispatched
+                    && st.next < n
+                    && st.toks_in_flight < tok_cap
+                    && st.commits.len() < tok_cap
+                {
                     let k = st.next;
                     st.next += 1;
                     st.dispatched = st.next == n;
@@ -640,6 +667,16 @@ fn pipeline_fresh(
         )
     };
 
+    let used_p1 = kept.min(threads);
+    let used_tok = kept.min(tok_cap);
+    let mut p1s = p1s;
+    let mut phis = phis;
+    let mut toks = toks;
+    let mut windows = windows;
+    p1s.truncate(used_p1);
+    phis.truncate(used_p1);
+    toks.truncate(used_tok);
+    windows.truncate(used_tok + 1);
     scratch.p1s = p1s;
     scratch.phis = phis;
     scratch.toks = toks;
