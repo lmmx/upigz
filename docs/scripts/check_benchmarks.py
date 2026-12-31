@@ -548,12 +548,16 @@ def check_release_points(page, root, shown, layout, theme):
         cells = {r["version"]: r["tracks"][track] for r in measured}
         matched = track != "stream"
         expect(root.locator(".bh-rel")).to_have_count(len(cells))
-        expect(root.locator(".rs-reference")).to_have_count(len(cells) if matched else 0)
+        # Each run's libdeflate figure is in the closed table, never above the chart.
+        refs = root.locator(".rs-reference")
+        expect(refs).to_have_count(len(cells) if matched else 0)
+        expect(root.locator(".rs-data .rs-reference")).to_have_count(refs.count())
+        expect(refs.filter(visible=True)).to_have_count(0)
         if matched:
             for i, (version, cell) in enumerate(cells.items()):
-                ref = root.locator(".rs-reference").nth(i)
+                ref = refs.nth(i)
                 expect(ref).to_contain_text(version)
-                rate = float(ref.locator("b").inner_text().split()[0])
+                rate = float(ref.text_content().split(" · ")[2].split()[0])
                 assert_close(rate, cell["baseline"][0], 0.000501, (track, version))
         else:
             expect(root.locator(".rs-data th")).to_have_count(3)
