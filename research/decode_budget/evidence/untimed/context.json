@@ -1,0 +1,10 @@
+{
+  "note": "VM correctness only. No timing or physical qualification.",
+  "head": "d529610426e4a6118775b05aa6e3724a9680f25a",
+  "candidate_source": {
+    "Cargo.toml": "47d11802cb198473989955dee97ac2304338aefd",
+    "Cargo.lock": "c2ecd1ae67435da797698ed65f01b76b64890333",
+    "src": "e41cd979e57fbaff517f6beaa05e81945743b290"
+  },
+  "driver_ref": "3842fa044c91373c4bd9204faf1e141df87b77dc"
+}

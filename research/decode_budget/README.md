@@ -21,6 +21,10 @@
 
 All 15 A/A call intervals cover 1. The range of median peak ratios is 0.99762–1.00106. Silesia D fresh 10T is unresolved (process wall 1.016, CPU 1.030) and several other guard intervals include parity. Leave the full 34-cell decision to C5, including CLI and 1T. No direct decoder interventions.
 
+## Qualification compatibility
+
+In a separate [untimed VM check](evidence/untimed/context.json), the registration's exact build and byte-check helpers at [3842fa0](https://github.com/lmmx/upigz/commit/3842fa044c91373c4bd9204faf1e141df87b77dc) built d529610 and the unpacked crate outside the repository. [All 68 checks](evidence/untimed/checks.jsonl) matched their registered sizes and SHA-256 digests, including both CLI layouts and all worker counts. No timed rows, no dispatch and no change to the shared pin. With that registration checked out at `$S/reg`, reproduce with `python3 research/decode_budget/untimed.py "$S" d529610426e4a6118775b05aa6e3724a9680f25a exact68`.
+
 ## Code and storage
 
 The source tree is `e41cd979e57fbaff517f6beaa05e81945743b290` on master `67e7437a3aae209cb8bb30b9c128d1547b1d7d5b`. The pinned ordinary History binary's symbol sizes from `nm -CS` decrease from 7,097 to 5,746 bytes for the first-pass body, 5,676 to 3,570 for replay and 6,844 to 5,225 for striped replay. These static sizes describe generated code, not runtime instruction counts.
