@@ -1,5 +1,5 @@
 ---
-description: "Release scaling from upigz 0.1.0 onward, by requested threads, with absolute decoded GB/s and throughput relative to libdeflate."
+description: "Release scaling from upigz 0.1.0 onward, by requested threads, in decoded GB/s, with single-threaded libdeflate as the baseline."
 hide:
   - navigation
   - toc
@@ -37,8 +37,9 @@ has been checked and its raw rounds reproduce the reported result.
 
 The [series record](../assets/release-scaling.json) includes the source and input hashes.
 Compatible releases share the same workload, machine, build policy, libdeflate version and
-timing boundaries. Each uses its own paired one-thread reference. Switching the output
-method selects a separate comparison. A missing measurement stays blank.
+timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted
+line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
+streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.
 
 ## From 0.1.2 to 0.1.3
 
