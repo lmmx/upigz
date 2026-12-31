@@ -1,0 +1,17 @@
+# What qualifies this version for release, checked by `bench/release.py verify`. [source] is
+# `git rev-parse <commit>:<path>`: a later change to any of them needs this record looked at again.
+decision = "docs/journal/2026-12-31-v0.1.3-release.md"
+qualified = true
+version = "0.1.3"
+
+[source]
+"Cargo.lock" = "26e5ecdca2ca2263a951251365c71fde29bd5175"
+"Cargo.toml" = "644fb3f04f599c08c60154bfcd40db5c0c607414"
+src = "169468c61779adca5362638c9765b69400287262"
+
+# Released on the proportionate weighing Louis asked for: the verdict stands (the decision says so)
+[[evidence]]
+bundle = "i9-qual-0-1-3/20261230T235809Z.tar.gz"
+commit = "3b45099f05dd8a1f5d8caf58853aa9e0b170d9df"
+sha256 = "142e00d662ecff17aac00ae35662476e8f518501f99c66412e3442c8eeaeaa0b"
+verdict = "VALID: FAIL (primary_no_loss, secondary_bounded): fresh output at 2 threads, wd-256 1.1542 and silesia 1.0783, and at 4 threads silesia 1.0550; wd-256 command at 10 threads 1.0146; weighed as proportionate for 0.1.3 only"
