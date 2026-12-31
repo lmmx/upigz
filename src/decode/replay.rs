@@ -142,38 +142,47 @@ pub(super) fn copy_groups<T: Copy, const W: usize>(
     const SPAN: usize = WINDOW + 288;
     let block: &mut [T; SPAN] = (&mut buf[o - WINDOW..o + 288]).try_into().unwrap();
     let source = WINDOW.checked_sub(dist).unwrap();
-    if dist >= W {
-        // Test the length every 64 elements. At 256 only two more
-        // elements can be live, so stop after the first 32.
+    snapshot(block, WINDOW, len, WINDOW - source);
+}
+
+// The live prefix is independent when len <= dist. copy_within snapshots
+// the source, so only surplus can see stale bytes, even at distance 1.
+// For a longer self-reference, 64 earlier elements suffice per step.
+#[inline(always)]
+fn snapshot<T: Copy>(block: &mut [T], at: usize, len: usize, dist: usize) {
+    let source = at - dist;
+    if len <= dist || dist >= 64 {
         for j in (0..=256).step_by(64) {
-            block.copy_within(source + j..source + j + W, WINDOW + j);
-            if W == 16 {
-                block.copy_within(source + j + 16..source + j + 32, WINDOW + j + 16);
-            }
             if j == 256 {
+                block.copy_within(source + j..source + j + 32, at + j);
                 break;
             }
-            block.copy_within(source + j + 32..source + j + 32 + W, WINDOW + j + 32);
-            if W == 16 {
-                block.copy_within(source + j + 48..source + j + 64, WINDOW + j + 48);
-            }
+            block.copy_within(source + j..source + j + 64, at + j);
             if len <= j + 64 {
                 break;
             }
         }
-    } else if dist >= 8 {
+    } else {
+        overlap(block, at, len, dist);
+    }
+}
+
+#[inline(never)]
+fn overlap<T: Copy>(block: &mut [T], at: usize, len: usize, dist: usize) {
+    let source = at - dist;
+    if dist >= 8 {
         for j in (0..=256).step_by(8) {
-            block.copy_within(source + j..source + j + 8, WINDOW + j);
+            block.copy_within(source + j..source + j + 8, at + j);
             if len <= j + 8 {
                 break;
             }
         }
     } else if dist == 1 {
         let v = block[source];
-        block[WINDOW..WINDOW + len].fill(v);
+        block[at..at + len].fill(v);
     } else {
         for j in 0..len {
-            block[WINDOW + j] = block[source + j];
+            block[at + j] = block[source + j];
         }
     }
 }
@@ -219,6 +228,56 @@ fn copy_match_with_window(
         }
     }
     Ok(())
+}
+
+const PACKET: usize = 4 * (16 + 288);
+
+// One guard for four ordinary commands. The mask bounds every literal
+// run by 15, ruling out the literal-only escape. After k commands the
+// cursors have advanced by at most k*15 and k*(15+258). Stores from
+// one command complete before the next command reads history.
+#[inline(always)]
+fn replay_four(
+    out: &mut [u8],
+    o: &mut usize,
+    lits: &[u8],
+    lp: &mut usize,
+    cmds: &[u32],
+    ci: &mut usize,
+    end: usize,
+) -> bool {
+    if *ci + 4 > cmds.len() || *o + PACKET > end || *lp + 64 > lits.len() {
+        return false;
+    }
+    let words: &[u32; 4] = cmds[*ci..*ci + 4].try_into().unwrap();
+    if (words[0] | words[1] | words[2] | words[3]) >> 27 != 0 {
+        return false;
+    }
+    let block: &mut [u8; WINDOW + PACKET] =
+        (&mut out[*o - WINDOW..*o + PACKET]).try_into().unwrap();
+    let bytes: &[u8; 64] = lits[*lp..*lp + 64].try_into().unwrap();
+    let mut cursor = WINDOW;
+    let mut pos = 0;
+    macro_rules! emit {
+        ($cmd:expr) => {{
+            let run = (($cmd >> 23) & 15) as usize;
+            let len = (($cmd >> 15) & 255) as usize + 3;
+            let dist = ($cmd & 32767) as usize + 1;
+            block[cursor..cursor + 16].copy_from_slice(&bytes[pos..pos + 16]);
+            cursor += run;
+            pos += run;
+            snapshot(block, cursor, len, dist);
+            cursor += len;
+        }};
+    }
+    emit!(words[0]);
+    emit!(words[1]);
+    emit!(words[2]);
+    emit!(words[3]);
+    *lp += pos;
+    *o += cursor - WINDOW;
+    *ci += 4;
+    true
 }
 
 /// Write `tok`'s bytes to `out[..tok.out_len]` and return their CRC-32, taken 64 KiB at a time while
@@ -287,6 +346,13 @@ pub fn replay(
         let out_safe = out_len - LIN_OUT_MARGIN;
         let lits_safe = lits_len - 8;
         while ci < cmds.len() && o <= out_safe && lp <= lits_safe {
+            if replay_four(out, &mut o, lits, &mut lp, cmds, &mut ci, out_len) {
+                if o - hashed >= STRIPE {
+                    h.update(&out[hashed..o]);
+                    hashed = o;
+                }
+                continue;
+            }
             let cmd = cmds[ci];
             ci += 1;
             if cmd < LIT_ONLY_TAG {
@@ -528,6 +594,17 @@ pub fn replay_to_sink(
         if lits_len >= 8 && out_cap_o > WINDOW + LIN_OUT_MARGIN {
             let fast_end = FLUSH_AT.min(out_cap_o - LIN_OUT_MARGIN);
             while ci < cmds.len() && o <= fast_end && lp <= lits_safe {
+                if replay_four(
+                    buf,
+                    &mut o,
+                    lits,
+                    &mut lp,
+                    cmds,
+                    &mut ci,
+                    out_cap_o.min(FLUSH_AT),
+                ) {
+                    continue;
+                }
                 let cmd = cmds[ci];
                 ci += 1;
                 if cmd < LIT_ONLY_TAG {
