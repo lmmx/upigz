@@ -60,15 +60,15 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=20084a4cf77d">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=5a7f2ae69340">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=20084a4cf77d">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=5a7f2ae69340">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=20084a4cf77d">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=5a7f2ae69340">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=20084a4cf77d">
+      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=5a7f2ae69340">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=20084a4cf77d">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=5a7f2ae69340">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -598,6 +598,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Release records
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-016-to-017" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        From 0.1.6 to 0.1.7
       </span>
     </span>
   </a>
@@ -1151,6 +1162,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#from-016-to-017" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        From 0.1.6 to 0.1.7
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#from-015-to-016" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1329,7 +1351,7 @@ thread counts on the i9-10900K. <a href="../">Benchmarks</a> explains the clocks
 <td><a href="https://crates.io/crates/upigz/0.1.7">0.1.7</a></td>
 <td>2027-01-01</td>
 <td><a href="https://github.com/lmmx/upigz/commit/90a6b95eb83d0e5fb7a8ff5d7433deb61f80329e"><code>90a6b95e</code></a></td>
-<td>Awaiting verified measurements</td>
+<td><a href="https://github.com/lmmx/upigz/blob/9b6bc58d3822bf2e5a3b6606379046da53d22956/i9-release-0-1-7-v2/20270101T181353Z.tar.gz">Verified bundle</a></td>
 </tr>
 </tbody>
 </table>
@@ -1339,8 +1361,9 @@ and the runs of <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/
 <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md">0.1.2</a>,
 <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md">0.1.3</a>,
 <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md">0.1.4</a>,
-<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md">0.1.5</a>
-and <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.6/result.md">0.1.6</a>
+<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md">0.1.5</a>,
+<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.6/result.md">0.1.6</a>
+and <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.7/result.md">0.1.7</a>
 document the three control checks and the one-thread reference for each matched measurement.
 The <a href="../../journal/experiments/#physical-i9-qualification-status">earlier attempt</a> failed a
 control check and contributes no points.</p>
@@ -1353,6 +1376,12 @@ Compatible releases share the same workload, machine, build policy, libdeflate v
 timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted
 line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
 streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.</p>
+<h2 id="from-016-to-017">From 0.1.6 to 0.1.7<a class="headerlink" href="#from-016-to-017" title="Permanent link">&para;</a></h2>
+<p>0.1.7's gains hardly show in these curves, which time Wikidata in upigz's own build settings. Every point is within 2% of 0.1.6's.</p>
+<p><strong>A Rust program that depends on upigz gains most.</strong> Built with Cargo's ordinary release settings, it decodes Wikidata in 15 to 21% less time on 4 to 20 threads and Silesia in 23 to 30% less, in a
+<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.7/result.md">side-by-side run</a> that passed every registered rule. Streaming Wikidata on 20 threads goes from 7.31 GB/s to 9.28. Cargo doesn't
+pass a library's own settings on to the program that uses it, and without them every short copy of repeated text had become a function call.</p>
+<p><strong>Silesia also gains in upigz's own build,</strong> 4 to 13% less time on 4 to 20 threads, because the search for places to split a file is faster. One thread and memory use haven't changed.</p>
 <h2 id="from-015-to-016">From 0.1.5 to 0.1.6<a class="headerlink" href="#from-015-to-016" title="Permanent link">&para;</a></h2>
 <p>0.1.6 is faster on one thread. Streaming goes from 1.54 GB/s to 1.91, the command from 1.47 to 1.79, and fresh output from 1.20 to 1.41, which is level with
 libdeflate 1.25. From 2 threads up the curves lie on 0.1.5's.</p>
@@ -1549,11 +1578,11 @@ explains the distinction.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=20084a4cf77d"></script>
+        <script src="../../assets/javascripts/bench.js?v=5a7f2ae69340"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=20084a4cf77d"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=5a7f2ae69340"></script>
       
-        <script src="../../assets/javascripts/compete.js?v=20084a4cf77d"></script>
+        <script src="../../assets/javascripts/compete.js?v=5a7f2ae69340"></script>
       
     
   </body>
