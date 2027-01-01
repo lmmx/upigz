@@ -613,7 +613,7 @@ impl TokenDecoder {
                     }
                     e = lit[(bb & LM) as usize];
                     refill!();
-                    super::replay::copy_groups::<u16, 16>(buf, o, len, dst);
+                    super::replay::copy_groups(buf, o, len, dst);
                     o += len;
                     if lit_run > MAX_LIT_RUN {
                         lit_run = flush_lits(cmds, lit_run);
@@ -720,3 +720,6 @@ impl TokenDecoder {
         Ok(lit_run)
     }
 }
+
+#[cfg(test)]
+mod tests;

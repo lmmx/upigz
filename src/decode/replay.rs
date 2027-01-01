@@ -122,20 +122,20 @@ pub fn resolve_phi_valid(
 /// match (longer runs recheck the margin). One span check therefore
 /// covers even a 258-element match rounded to 288.
 ///
-/// A group of W elements at distance >= W reads only earlier positions.
-/// The next group may read what this one wrote. That handles overlap,
-/// including the surplus stores, without splitting the match at the point
-/// where its source catches up with the original cursor. Only the first
-/// `len` elements become history or enter the CRC.
+/// A match with `len <= dist` reads its live prefix entirely from
+/// earlier output. Its rounded copy may read initialized but stale
+/// values in the surplus. With a longer self-reference, copy groups
+/// no wider than the distance, so each live source was written by
+/// an earlier group or belongs to the prior history.
+///
+/// The symbolic ring and byte replay use the same element counts.
+/// Their storage is linear until the next rewind. Surplus stores
+/// cannot alias earlier history. Only the first `len` elements advance
+/// the cursor or enter a checksum. Four-command packets check their
+/// own larger span before calling the same snapshot routine.
 #[inline(always)]
-pub(super) fn copy_groups<T: Copy, const W: usize>(
-    buf: &mut [T],
-    o: usize,
-    len: usize,
-    dist: usize,
-) {
+pub(super) fn copy_groups<T: Copy>(buf: &mut [T], o: usize, len: usize, dist: usize) {
     const {
-        assert!(W == 16 || W == 32);
         assert!(LIN_OUT_MARGIN >= 8 + 288);
     }
     debug_assert!((3..=258).contains(&len) && (1..=WINDOW).contains(&dist));
@@ -372,7 +372,7 @@ pub fn replay(
                 }
                 lp += lit_run;
                 o += lit_run;
-                copy_groups::<u8, 32>(out, o, len, dist);
+                copy_groups(out, o, len, dist);
                 o += len;
             } else {
                 let n = (cmd & MAX_LIT_ONLY) as usize;
@@ -624,7 +624,7 @@ pub fn replay_to_sink(
                     }
                     lp += lit_run;
                     o += lit_run;
-                    copy_groups::<u8, 32>(buf, o, len, dist);
+                    copy_groups(buf, o, len, dist);
                     o += len;
                 } else {
                     ci -= 1;
@@ -701,3 +701,6 @@ pub fn replay_to_sink(
     }
     Ok(h.finalize())
 }
+
+#[cfg(test)]
+mod tests;

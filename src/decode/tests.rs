@@ -670,7 +670,7 @@ fn direct_verifies_trailer_before_flushing_small_damaged_output() {
 /// including reads into earlier groups of the same match and the final 258.
 #[test]
 fn every_match_geometry_in_the_fixed_span() {
-    fn check<T: Copy + Eq, const W: usize>(history: Vec<T>, poison: T) {
+    fn check<T: Copy + Eq>(history: Vec<T>, poison: T) {
         let mut buf = history.clone();
         let o = buf.len();
         buf.resize(o + 288, poison);
@@ -681,15 +681,15 @@ fn every_match_geometry_in_the_fixed_span() {
             }
             for len in 3..=258 {
                 buf[o..].fill(poison);
-                replay::copy_groups::<T, W>(&mut buf, o, len, dist);
-                assert!(buf[o..o + len] == expected[..len], "W={W} d={dist} n={len}");
+                replay::copy_groups(&mut buf, o, len, dist);
+                assert!(buf[o..o + len] == expected[..len], "d={dist} n={len}");
             }
             assert!(buf[..o] == history);
         }
     }
-    check::<u8, 32>(Rng(451).bytes(WINDOW + 7), 0xa5);
+    check::<u8>(Rng(451).bytes(WINDOW + 7), 0xa5);
     let symbols = (0..WINDOW).map(|i| 256 + i as u16).collect();
-    check::<u16, 16>(symbols, u16::MAX);
+    check::<u16>(symbols, u16::MAX);
 }
 
 /// Cover every concrete symbol, both ends of the marker range and a short
