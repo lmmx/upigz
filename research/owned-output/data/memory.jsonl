@@ -1,0 +1,380 @@
+{"exe":"stockD","case":"growth","w":1,"mode":"cold","i":0,"limit":360,"exact":true}
+{"exe":"overlapD","case":"growth","w":1,"mode":"cold","i":0,"limit":360,"exact":true}
+{"exe":"stockD","case":"growth","w":1,"mode":"cold","i":0,"limit":448,"exact":true}
+{"exe":"overlapD","case":"growth","w":1,"mode":"cold","i":0,"limit":448,"exact":true}
+{"exe":"stockD","case":"growth","w":1,"mode":"cold","i":0,"limit":544,"exact":true}
+{"exe":"overlapD","case":"growth","w":1,"mode":"cold","i":0,"limit":544,"exact":true}
+{"exe":"stockD","case":"growth","w":1,"mode":"cold","i":0,"limit":640,"exact":true}
+{"exe":"overlapD","case":"growth","w":1,"mode":"cold","i":0,"limit":640,"exact":true}
+{"exe":"stockJ","case":"growth","w":1,"mode":"cold","i":0,"limit":360,"exact":true}
+{"exe":"overlapJ","case":"growth","w":1,"mode":"cold","i":0,"limit":360,"exact":true}
+{"exe":"stockJ","case":"growth","w":1,"mode":"cold","i":0,"limit":448,"exact":true}
+{"exe":"overlapJ","case":"growth","w":1,"mode":"cold","i":0,"limit":448,"exact":true}
+{"exe":"stockJ","case":"growth","w":1,"mode":"cold","i":0,"limit":544,"exact":true}
+{"exe":"overlapJ","case":"growth","w":1,"mode":"cold","i":0,"limit":544,"exact":true}
+{"exe":"stockJ","case":"growth","w":1,"mode":"cold","i":0,"limit":640,"exact":true}
+{"exe":"overlapJ","case":"growth","w":1,"mode":"cold","i":0,"limit":640,"exact":true}
+{"exe":"stockD","case":"growth","w":4,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":4,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":4,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":4,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":4,"mode":"cold","i":0,"limit":544,"exact":true}
+{"exe":"overlapD","case":"growth","w":4,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":4,"mode":"cold","i":0,"limit":640,"exact":true}
+{"exe":"overlapD","case":"growth","w":4,"mode":"cold","i":0,"limit":640,"exact":true}
+{"exe":"stockJ","case":"growth","w":4,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":4,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":4,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":4,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":4,"mode":"cold","i":0,"limit":544,"exact":true}
+{"exe":"overlapJ","case":"growth","w":4,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":4,"mode":"cold","i":0,"limit":640,"exact":true}
+{"exe":"overlapJ","case":"growth","w":4,"mode":"cold","i":0,"limit":640,"exact":true}
+{"exe":"stockD","case":"growth","w":10,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":10,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":10,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":10,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":10,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":10,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":10,"mode":"cold","i":0,"limit":640,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":10,"mode":"cold","i":0,"limit":640,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":10,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":10,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":10,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":10,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":10,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":10,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":10,"mode":"cold","i":0,"limit":640,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":10,"mode":"cold","i":0,"limit":640,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":16,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":16,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":16,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":16,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":16,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":16,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":16,"mode":"cold","i":0,"limit":640,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":16,"mode":"cold","i":0,"limit":640,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":16,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":16,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":16,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":16,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":16,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":16,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":16,"mode":"cold","i":0,"limit":640,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":16,"mode":"cold","i":0,"limit":640,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":20,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":20,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":20,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":20,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":20,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":20,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"growth","w":20,"mode":"cold","i":0,"limit":640,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"growth","w":20,"mode":"cold","i":0,"limit":640,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":20,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":20,"mode":"cold","i":0,"limit":360,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":20,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":20,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":20,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":20,"mode":"cold","i":0,"limit":544,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"growth","w":20,"mode":"cold","i":0,"limit":640,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"growth","w":20,"mode":"cold","i":0,"limit":640,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"tiny","w":1,"mode":"cold","i":0,"limit":160,"exact":true}
+{"exe":"overlapD","case":"tiny","w":1,"mode":"cold","i":0,"limit":160,"exact":true}
+{"exe":"stockD","case":"tiny","w":1,"mode":"cold","i":0,"limit":224,"exact":true}
+{"exe":"overlapD","case":"tiny","w":1,"mode":"cold","i":0,"limit":224,"exact":true}
+{"exe":"stockD","case":"tiny","w":1,"mode":"cold","i":0,"limit":288,"exact":true}
+{"exe":"overlapD","case":"tiny","w":1,"mode":"cold","i":0,"limit":288,"exact":true}
+{"exe":"stockJ","case":"tiny","w":1,"mode":"cold","i":0,"limit":160,"exact":true}
+{"exe":"overlapJ","case":"tiny","w":1,"mode":"cold","i":0,"limit":160,"exact":true}
+{"exe":"stockJ","case":"tiny","w":1,"mode":"cold","i":0,"limit":224,"exact":true}
+{"exe":"overlapJ","case":"tiny","w":1,"mode":"cold","i":0,"limit":224,"exact":true}
+{"exe":"stockJ","case":"tiny","w":1,"mode":"cold","i":0,"limit":288,"exact":true}
+{"exe":"overlapJ","case":"tiny","w":1,"mode":"cold","i":0,"limit":288,"exact":true}
+{"exe":"stockD","case":"tiny","w":4,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"tiny","w":4,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"tiny","w":4,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"tiny","w":4,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"tiny","w":4,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"tiny","w":4,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"tiny","w":4,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"tiny","w":4,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"tiny","w":4,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"tiny","w":4,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"tiny","w":4,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"tiny","w":4,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"tiny","w":10,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"tiny","w":10,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"tiny","w":10,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"tiny","w":10,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"tiny","w":10,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"tiny","w":10,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"tiny","w":10,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"tiny","w":10,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"tiny","w":10,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"tiny","w":10,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"tiny","w":10,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"tiny","w":10,"mode":"cold","i":0,"limit":288,"rc":-6,"error":"thread '<unnamed>' (28895) panicked at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/stack_overflow.rs:230:13:\nfailed to allocate an alternative stack: Cannot allocate memory (os error 12)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nfatal runtime error: failed to initiate panic, error 5, aborting"}
+{"exe":"stockD","case":"tiny","w":16,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"tiny","w":16,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"tiny","w":16,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"tiny","w":16,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"tiny","w":16,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"tiny","w":16,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"tiny","w":16,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"tiny","w":16,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"tiny","w":16,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"tiny","w":16,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"tiny","w":16,"mode":"cold","i":0,"limit":288,"rc":-6,"error":"thread '<unnamed>' (29370) panicked at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/stack_overflow.rs:230:13:\nfailed to allocate an alternative stack: Cannot allocate memory (os error 12)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nfatal runtime error: failed to initiate panic, error 5, aborting"}
+{"exe":"overlapJ","case":"tiny","w":16,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"tiny","w":20,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"tiny","w":20,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"tiny","w":20,"mode":"cold","i":0,"limit":224,"rc":-6,"error":"memory allocation of 41 bytes failed\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"}
+{"exe":"overlapD","case":"tiny","w":20,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"tiny","w":20,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"tiny","w":20,"mode":"cold","i":0,"limit":288,"rc":-6,"error":"thread '<unnamed>' (29696) panicked at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/stack_overflow.rs:230:13:\nfailed to allocate an alternative stack: Cannot allocate memory (os error 12)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nfatal runtime error: failed to initiate panic, error 5, aborting"}
+{"exe":"stockJ","case":"tiny","w":20,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"tiny","w":20,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"tiny","w":20,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"tiny","w":20,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"tiny","w":20,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"tiny","w":20,"mode":"cold","i":0,"limit":288,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"empty","w":1,"mode":"cold","i":0,"limit":352,"exact":true}
+{"exe":"overlapD","case":"empty","w":1,"mode":"cold","i":0,"limit":352,"exact":true}
+{"exe":"stockD","case":"empty","w":1,"mode":"cold","i":0,"limit":576,"exact":true}
+{"exe":"overlapD","case":"empty","w":1,"mode":"cold","i":0,"limit":576,"exact":true}
+{"exe":"stockD","case":"empty","w":1,"mode":"cold","i":0,"limit":672,"exact":true}
+{"exe":"overlapD","case":"empty","w":1,"mode":"cold","i":0,"limit":672,"exact":true}
+{"exe":"stockJ","case":"empty","w":1,"mode":"cold","i":0,"limit":352,"exact":true}
+{"exe":"overlapJ","case":"empty","w":1,"mode":"cold","i":0,"limit":352,"exact":true}
+{"exe":"stockJ","case":"empty","w":1,"mode":"cold","i":0,"limit":576,"exact":true}
+{"exe":"overlapJ","case":"empty","w":1,"mode":"cold","i":0,"limit":576,"exact":true}
+{"exe":"stockJ","case":"empty","w":1,"mode":"cold","i":0,"limit":672,"exact":true}
+{"exe":"overlapJ","case":"empty","w":1,"mode":"cold","i":0,"limit":672,"exact":true}
+{"exe":"stockD","case":"empty","w":4,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"empty","w":4,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"empty","w":4,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"empty","w":4,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"empty","w":4,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"empty","w":4,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"empty","w":4,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"empty","w":4,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"empty","w":4,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"empty","w":4,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"empty","w":4,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"empty","w":4,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"empty","w":10,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"empty","w":10,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"empty","w":10,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"empty","w":10,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"empty","w":10,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"empty","w":10,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"empty","w":10,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"empty","w":10,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"empty","w":10,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"empty","w":10,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"empty","w":10,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"empty","w":10,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"empty","w":16,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"empty","w":16,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"empty","w":16,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"empty","w":16,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"empty","w":16,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"empty","w":16,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"empty","w":16,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"empty","w":16,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"empty","w":16,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"empty","w":16,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"empty","w":16,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"empty","w":16,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"empty","w":20,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"empty","w":20,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"empty","w":20,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"empty","w":20,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"empty","w":20,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"empty","w":20,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"empty","w":20,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"empty","w":20,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"empty","w":20,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"empty","w":20,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"empty","w":20,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"empty","w":20,"mode":"cold","i":0,"limit":672,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"equal","w":1,"mode":"cold","i":0,"limit":128,"exact":true}
+{"exe":"overlapD","case":"equal","w":1,"mode":"cold","i":0,"limit":128,"exact":true}
+{"exe":"stockD","case":"equal","w":1,"mode":"cold","i":0,"limit":160,"exact":true}
+{"exe":"overlapD","case":"equal","w":1,"mode":"cold","i":0,"limit":160,"exact":true}
+{"exe":"stockD","case":"equal","w":1,"mode":"cold","i":0,"limit":224,"exact":true}
+{"exe":"overlapD","case":"equal","w":1,"mode":"cold","i":0,"limit":224,"exact":true}
+{"exe":"stockJ","case":"equal","w":1,"mode":"cold","i":0,"limit":128,"exact":true}
+{"exe":"overlapJ","case":"equal","w":1,"mode":"cold","i":0,"limit":128,"exact":true}
+{"exe":"stockJ","case":"equal","w":1,"mode":"cold","i":0,"limit":160,"exact":true}
+{"exe":"overlapJ","case":"equal","w":1,"mode":"cold","i":0,"limit":160,"exact":true}
+{"exe":"stockJ","case":"equal","w":1,"mode":"cold","i":0,"limit":224,"exact":true}
+{"exe":"overlapJ","case":"equal","w":1,"mode":"cold","i":0,"limit":224,"exact":true}
+{"exe":"stockD","case":"equal","w":4,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"equal","w":4,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"equal","w":4,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"equal","w":4,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"equal","w":4,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"equal","w":4,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"equal","w":4,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"equal","w":4,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"equal","w":4,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"equal","w":4,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"equal","w":4,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"equal","w":4,"mode":"cold","i":0,"limit":224,"rc":-6,"error":"memory allocation of 41 bytes failed\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"}
+{"exe":"stockD","case":"equal","w":10,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"equal","w":10,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"equal","w":10,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"equal","w":10,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"equal","w":10,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"equal","w":10,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"equal","w":10,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"equal","w":10,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"equal","w":10,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"equal","w":10,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"equal","w":10,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"equal","w":10,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"equal","w":16,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"equal","w":16,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"equal","w":16,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"equal","w":16,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"equal","w":16,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"equal","w":16,"mode":"cold","i":0,"limit":224,"rc":-6,"error":"Fatal glibc error: failed to register TLS destructor: out of memory"}
+{"exe":"stockJ","case":"equal","w":16,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"equal","w":16,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"equal","w":16,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"equal","w":16,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"equal","w":16,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"equal","w":16,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"equal","w":20,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"equal","w":20,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"equal","w":20,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"equal","w":20,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"equal","w":20,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"equal","w":20,"mode":"cold","i":0,"limit":224,"rc":-6,"error":"thread '<unnamed>' (33133) panicked at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/stack_overflow.rs:230:13:\nfailed to allocate an alternative stack: Cannot allocate memory (os error 12)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nmemory allocation of 56 bytes failed\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"}
+{"exe":"stockJ","case":"equal","w":20,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"equal","w":20,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"equal","w":20,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"equal","w":20,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"equal","w":20,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"equal","w":20,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":1,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":1,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":1,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":1,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":1,"mode":"cold","i":0,"limit":576,"exact":true}
+{"exe":"overlapD","case":"halves","w":1,"mode":"cold","i":0,"limit":576,"exact":true}
+{"exe":"stockJ","case":"halves","w":1,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":1,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":1,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":1,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":1,"mode":"cold","i":0,"limit":576,"exact":true}
+{"exe":"overlapJ","case":"halves","w":1,"mode":"cold","i":0,"limit":576,"exact":true}
+{"exe":"stockD","case":"halves","w":4,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":4,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":4,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":4,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":4,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":4,"mode":"cold","i":0,"limit":576,"exact":true}
+{"exe":"stockJ","case":"halves","w":4,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":4,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":4,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":4,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":4,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":4,"mode":"cold","i":0,"limit":576,"exact":true}
+{"exe":"stockD","case":"halves","w":10,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":10,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":10,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":10,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":10,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":10,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":10,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":10,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":10,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":10,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":10,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":10,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":16,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":16,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":16,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":16,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":16,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":16,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":16,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":16,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":16,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":16,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":16,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":16,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":20,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":20,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":20,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":20,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"halves","w":20,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"halves","w":20,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":20,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":20,"mode":"cold","i":0,"limit":352,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":20,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":20,"mode":"cold","i":0,"limit":448,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"halves","w":20,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"halves","w":20,"mode":"cold","i":0,"limit":576,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"eight","w":1,"mode":"cold","i":0,"limit":128,"exact":true}
+{"exe":"overlapD","case":"eight","w":1,"mode":"cold","i":0,"limit":128,"exact":true}
+{"exe":"stockD","case":"eight","w":1,"mode":"cold","i":0,"limit":160,"exact":true}
+{"exe":"overlapD","case":"eight","w":1,"mode":"cold","i":0,"limit":160,"exact":true}
+{"exe":"stockD","case":"eight","w":1,"mode":"cold","i":0,"limit":224,"exact":true}
+{"exe":"overlapD","case":"eight","w":1,"mode":"cold","i":0,"limit":224,"exact":true}
+{"exe":"stockJ","case":"eight","w":1,"mode":"cold","i":0,"limit":128,"exact":true}
+{"exe":"overlapJ","case":"eight","w":1,"mode":"cold","i":0,"limit":128,"exact":true}
+{"exe":"stockJ","case":"eight","w":1,"mode":"cold","i":0,"limit":160,"exact":true}
+{"exe":"overlapJ","case":"eight","w":1,"mode":"cold","i":0,"limit":160,"exact":true}
+{"exe":"stockJ","case":"eight","w":1,"mode":"cold","i":0,"limit":224,"exact":true}
+{"exe":"overlapJ","case":"eight","w":1,"mode":"cold","i":0,"limit":224,"exact":true}
+{"exe":"stockD","case":"eight","w":4,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"eight","w":4,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"eight","w":4,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"eight","w":4,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"eight","w":4,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"eight","w":4,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"eight","w":4,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"eight","w":4,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"eight","w":4,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"eight","w":4,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"eight","w":4,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"eight","w":4,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"eight","w":10,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"eight","w":10,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"eight","w":10,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"eight","w":10,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"eight","w":10,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"eight","w":10,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"eight","w":10,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"eight","w":10,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"eight","w":10,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"eight","w":10,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"eight","w":10,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"eight","w":10,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"eight","w":16,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"eight","w":16,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"eight","w":16,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"eight","w":16,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"eight","w":16,"mode":"cold","i":0,"limit":224,"rc":-6,"error":"memory allocation of 41 bytes failed\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"}
+{"exe":"overlapD","case":"eight","w":16,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"eight","w":16,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"eight","w":16,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"eight","w":16,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"eight","w":16,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"eight","w":16,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"eight","w":16,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"eight","w":20,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"eight","w":20,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"eight","w":20,"mode":"cold","i":0,"limit":160,"rc":-6,"error":"memory allocation of 41 bytes failed\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"}
+{"exe":"overlapD","case":"eight","w":20,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockD","case":"eight","w":20,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapD","case":"eight","w":20,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"eight","w":20,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"eight","w":20,"mode":"cold","i":0,"limit":128,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"eight","w":20,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"eight","w":20,"mode":"cold","i":0,"limit":160,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"stockJ","case":"eight","w":20,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}
+{"exe":"overlapJ","case":"eight","w":20,"mode":"cold","i":0,"limit":224,"rc":2,"error":"ERROR Io(Kind(OutOfMemory))"}

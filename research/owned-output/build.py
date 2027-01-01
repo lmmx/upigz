@@ -57,7 +57,13 @@ def build(tag, layout):
     src = tree / "src/decode/fresh.rs"
     lib = tree / "src/lib.rs"
     main = (driver / "driver.rs").read_text()
-    if tag == "diag":
+    if tag in ("overlap", "toggle"):
+        sp.run(["patch", "-s", "-p1", "-i", here / "overlap.patch"], cwd=tree, check=True)
+        assert sp.check_output(["git", "hash-object", src], text=True).strip() == "36b62df3bc72b00300f8f3668c8762c061fddf5e"
+        if tag == "toggle":
+            src.write_text(replace(src.read_text(), "self.assembly = Some(a);",
+                'if std::env::var_os("OVERLAP").is_some() { self.assembly = Some(a); }'))
+    if tag in ("diag", "account"):
         src.write_text(diagnostic(src.read_text()))
         mod = tree / "src/decode/mod.rs"
         mod.write_text(replace(mod.read_text(), "mod fresh;", "pub(crate) mod fresh;"))
@@ -108,9 +114,14 @@ pub fn provide(v: Vec<u8>) { decode::fresh::READY.with(|s| s.set(Some(v))) }
     sp.run(["cargo", "build", "--locked", "--lib", "--release", "--manifest-path", tree / "Cargo.toml",
             "--target-dir", deps.parents[1]], check=True, env=dict(os.environ, RUSTFLAGS=" ".join(flags)))
     exe = out / name
+    obj = out / "metrics.o"
+    if tag == "account":
+        obj = out / "account.o"
+        sp.run(["gcc", "-O2", "-march=x86-64-v3", "-I", driver, "-c", here / "account.c",
+                "-o", obj], check=True)
     sp.run(["rustc", "--edition=2021", "-O", *flags, "-C", "lto=fat", "-C", "codegen-units=1",
             "-L", f"dependency={deps}", "--extern", f"upigz={deps.parent}/libupigz.rlib",
-            "-C", f"link-arg={out}/metrics.o", caller, "-o", exe], check=True)
+            "-C", f"link-arg={obj}", caller, "-o", exe], check=True)
     print(name, hashlib.sha256(exe.read_bytes()).hexdigest(), flush=True)
 
 
@@ -118,5 +129,5 @@ out.mkdir(parents=True, exist_ok=True)
 sp.run(["gcc", "-O2", "-march=x86-64-v3", "-c", driver / "proc_metrics.c",
         "-o", out / "metrics.o"], check=True)
 for name in sys.argv[1:]:
-    assert name[-1] in "DJ" and name[:-1] in ("stock", "diag")
+    assert name[-1] in "DJ" and name[:-1] in ("stock", "diag", "overlap", "toggle", "account")
     build(name[:-1], name[-1])

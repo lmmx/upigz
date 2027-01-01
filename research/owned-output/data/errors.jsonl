@@ -1,0 +1,120 @@
+{"case": "first_crc", "layout": "D", "w": 1, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "first_crc", "layout": "D", "w": 4, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "first_crc", "layout": "D", "w": 10, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "first_crc", "layout": "D", "w": 16, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "first_crc", "layout": "D", "w": 20, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "first_crc", "layout": "J", "w": 1, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "first_crc", "layout": "J", "w": 4, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "first_crc", "layout": "J", "w": 10, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "first_crc", "layout": "J", "w": 16, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "first_crc", "layout": "J", "w": 20, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "first_size", "layout": "D", "w": 1, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "first_size", "layout": "D", "w": 4, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "first_size", "layout": "D", "w": 10, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "first_size", "layout": "D", "w": 16, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "first_size", "layout": "D", "w": 20, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "first_size", "layout": "J", "w": 1, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "first_size", "layout": "J", "w": 4, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "first_size", "layout": "J", "w": 10, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "first_size", "layout": "J", "w": 16, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "first_size", "layout": "J", "w": 20, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "last_crc", "layout": "D", "w": 1, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "last_crc", "layout": "D", "w": 4, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "last_crc", "layout": "D", "w": 10, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "last_crc", "layout": "D", "w": 16, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "last_crc", "layout": "D", "w": 20, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "last_crc", "layout": "J", "w": 1, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "last_crc", "layout": "J", "w": 4, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "last_crc", "layout": "J", "w": 10, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "last_crc", "layout": "J", "w": 16, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "last_crc", "layout": "J", "w": 20, "stock": "ERROR Invalid(\"CRC-32 mismatch\")", "overlap": "ERROR Invalid(\"CRC-32 mismatch\")"}
+{"case": "last_size", "layout": "D", "w": 1, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "last_size", "layout": "D", "w": 4, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "last_size", "layout": "D", "w": 10, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "last_size", "layout": "D", "w": 16, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "last_size", "layout": "D", "w": 20, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "last_size", "layout": "J", "w": 1, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "last_size", "layout": "J", "w": 4, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "last_size", "layout": "J", "w": 10, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "last_size", "layout": "J", "w": 16, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "last_size", "layout": "J", "w": 20, "stock": "ERROR Invalid(\"ISIZE mismatch\")", "overlap": "ERROR Invalid(\"ISIZE mismatch\")"}
+{"case": "second_header", "layout": "D", "w": 1, "stock": "ERROR Invalid(\"bad gzip magic\")", "overlap": "ERROR Invalid(\"bad gzip magic\")"}
+{"case": "second_header", "layout": "D", "w": 4, "stock": "ERROR Invalid(\"bad gzip magic\")", "overlap": "ERROR Invalid(\"bad gzip magic\")"}
+{"case": "second_header", "layout": "D", "w": 10, "stock": "ERROR Invalid(\"bad gzip magic\")", "overlap": "ERROR Invalid(\"bad gzip magic\")"}
+{"case": "second_header", "layout": "D", "w": 16, "stock": "ERROR Invalid(\"bad gzip magic\")", "overlap": "ERROR Invalid(\"bad gzip magic\")"}
+{"case": "second_header", "layout": "D", "w": 20, "stock": "ERROR Invalid(\"bad gzip magic\")", "overlap": "ERROR Invalid(\"bad gzip magic\")"}
+{"case": "second_header", "layout": "J", "w": 1, "stock": "ERROR Invalid(\"bad gzip magic\")", "overlap": "ERROR Invalid(\"bad gzip magic\")"}
+{"case": "second_header", "layout": "J", "w": 4, "stock": "ERROR Invalid(\"bad gzip magic\")", "overlap": "ERROR Invalid(\"bad gzip magic\")"}
+{"case": "second_header", "layout": "J", "w": 10, "stock": "ERROR Invalid(\"bad gzip magic\")", "overlap": "ERROR Invalid(\"bad gzip magic\")"}
+{"case": "second_header", "layout": "J", "w": 16, "stock": "ERROR Invalid(\"bad gzip magic\")", "overlap": "ERROR Invalid(\"bad gzip magic\")"}
+{"case": "second_header", "layout": "J", "w": 20, "stock": "ERROR Invalid(\"bad gzip magic\")", "overlap": "ERROR Invalid(\"bad gzip magic\")"}
+{"case": "distance", "layout": "D", "w": 1, "stock": "ERROR Invalid(\"distance too far back\")", "overlap": "ERROR Invalid(\"distance too far back\")"}
+{"case": "distance", "layout": "D", "w": 4, "stock": "ERROR Invalid(\"distance too far back\")", "overlap": "ERROR Invalid(\"distance too far back\")"}
+{"case": "distance", "layout": "D", "w": 10, "stock": "ERROR Invalid(\"distance too far back\")", "overlap": "ERROR Invalid(\"distance too far back\")"}
+{"case": "distance", "layout": "D", "w": 16, "stock": "ERROR Invalid(\"distance too far back\")", "overlap": "ERROR Invalid(\"distance too far back\")"}
+{"case": "distance", "layout": "D", "w": 20, "stock": "ERROR Invalid(\"distance too far back\")", "overlap": "ERROR Invalid(\"distance too far back\")"}
+{"case": "distance", "layout": "J", "w": 1, "stock": "ERROR Invalid(\"distance too far back\")", "overlap": "ERROR Invalid(\"distance too far back\")"}
+{"case": "distance", "layout": "J", "w": 4, "stock": "ERROR Invalid(\"distance too far back\")", "overlap": "ERROR Invalid(\"distance too far back\")"}
+{"case": "distance", "layout": "J", "w": 10, "stock": "ERROR Invalid(\"distance too far back\")", "overlap": "ERROR Invalid(\"distance too far back\")"}
+{"case": "distance", "layout": "J", "w": 16, "stock": "ERROR Invalid(\"distance too far back\")", "overlap": "ERROR Invalid(\"distance too far back\")"}
+{"case": "distance", "layout": "J", "w": 20, "stock": "ERROR Invalid(\"distance too far back\")", "overlap": "ERROR Invalid(\"distance too far back\")"}
+{"case": "trailer", "layout": "D", "w": 1, "stock": "ERROR Invalid(\"truncated gzip trailer\")", "overlap": "ERROR Invalid(\"truncated gzip trailer\")"}
+{"case": "trailer", "layout": "D", "w": 4, "stock": "ERROR Invalid(\"truncated gzip trailer\")", "overlap": "ERROR Invalid(\"truncated gzip trailer\")"}
+{"case": "trailer", "layout": "D", "w": 10, "stock": "ERROR Invalid(\"truncated gzip trailer\")", "overlap": "ERROR Invalid(\"truncated gzip trailer\")"}
+{"case": "trailer", "layout": "D", "w": 16, "stock": "ERROR Invalid(\"truncated gzip trailer\")", "overlap": "ERROR Invalid(\"truncated gzip trailer\")"}
+{"case": "trailer", "layout": "D", "w": 20, "stock": "ERROR Invalid(\"truncated gzip trailer\")", "overlap": "ERROR Invalid(\"truncated gzip trailer\")"}
+{"case": "trailer", "layout": "J", "w": 1, "stock": "ERROR Invalid(\"truncated gzip trailer\")", "overlap": "ERROR Invalid(\"truncated gzip trailer\")"}
+{"case": "trailer", "layout": "J", "w": 4, "stock": "ERROR Invalid(\"truncated gzip trailer\")", "overlap": "ERROR Invalid(\"truncated gzip trailer\")"}
+{"case": "trailer", "layout": "J", "w": 10, "stock": "ERROR Invalid(\"truncated gzip trailer\")", "overlap": "ERROR Invalid(\"truncated gzip trailer\")"}
+{"case": "trailer", "layout": "J", "w": 16, "stock": "ERROR Invalid(\"truncated gzip trailer\")", "overlap": "ERROR Invalid(\"truncated gzip trailer\")"}
+{"case": "trailer", "layout": "J", "w": 20, "stock": "ERROR Invalid(\"truncated gzip trailer\")", "overlap": "ERROR Invalid(\"truncated gzip trailer\")"}
+{"case": "trailing", "layout": "D", "w": 1, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "trailing", "layout": "D", "w": 4, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "trailing", "layout": "D", "w": 10, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "trailing", "layout": "D", "w": 16, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "trailing", "layout": "D", "w": 20, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "trailing", "layout": "J", "w": 1, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "trailing", "layout": "J", "w": 4, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "trailing", "layout": "J", "w": 10, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "trailing", "layout": "J", "w": 16, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "trailing", "layout": "J", "w": 20, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "header", "layout": "D", "w": 1, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "header", "layout": "D", "w": 4, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "header", "layout": "D", "w": 10, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "header", "layout": "D", "w": 16, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "header", "layout": "D", "w": 20, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "header", "layout": "J", "w": 1, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "header", "layout": "J", "w": 4, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "header", "layout": "J", "w": 10, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "header", "layout": "J", "w": 16, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "header", "layout": "J", "w": 20, "stock": "ERROR Invalid(\"truncated gzip header\")", "overlap": "ERROR Invalid(\"truncated gzip header\")"}
+{"case": "body", "layout": "D", "w": 1, "stock": "ERROR Invalid(\"input overrun\")", "overlap": "ERROR Invalid(\"input overrun\")"}
+{"case": "body", "layout": "D", "w": 4, "stock": "ERROR Invalid(\"input overrun\")", "overlap": "ERROR Invalid(\"input overrun\")"}
+{"case": "body", "layout": "D", "w": 10, "stock": "ERROR Invalid(\"input overrun\")", "overlap": "ERROR Invalid(\"input overrun\")"}
+{"case": "body", "layout": "D", "w": 16, "stock": "ERROR Invalid(\"input overrun\")", "overlap": "ERROR Invalid(\"input overrun\")"}
+{"case": "body", "layout": "D", "w": 20, "stock": "ERROR Invalid(\"input overrun\")", "overlap": "ERROR Invalid(\"input overrun\")"}
+{"case": "body", "layout": "J", "w": 1, "stock": "ERROR Invalid(\"input overrun\")", "overlap": "ERROR Invalid(\"input overrun\")"}
+{"case": "body", "layout": "J", "w": 4, "stock": "ERROR Invalid(\"input overrun\")", "overlap": "ERROR Invalid(\"input overrun\")"}
+{"case": "body", "layout": "J", "w": 10, "stock": "ERROR Invalid(\"input overrun\")", "overlap": "ERROR Invalid(\"input overrun\")"}
+{"case": "body", "layout": "J", "w": 16, "stock": "ERROR Invalid(\"input overrun\")", "overlap": "ERROR Invalid(\"input overrun\")"}
+{"case": "body", "layout": "J", "w": 20, "stock": "ERROR Invalid(\"input overrun\")", "overlap": "ERROR Invalid(\"input overrun\")"}
+{"case": "empty_input", "layout": "D", "w": 1, "stock": "ERROR Invalid(\"empty gzip input\")", "overlap": "ERROR Invalid(\"empty gzip input\")"}
+{"case": "empty_input", "layout": "D", "w": 4, "stock": "ERROR Invalid(\"empty gzip input\")", "overlap": "ERROR Invalid(\"empty gzip input\")"}
+{"case": "empty_input", "layout": "D", "w": 10, "stock": "ERROR Invalid(\"empty gzip input\")", "overlap": "ERROR Invalid(\"empty gzip input\")"}
+{"case": "empty_input", "layout": "D", "w": 16, "stock": "ERROR Invalid(\"empty gzip input\")", "overlap": "ERROR Invalid(\"empty gzip input\")"}
+{"case": "empty_input", "layout": "D", "w": 20, "stock": "ERROR Invalid(\"empty gzip input\")", "overlap": "ERROR Invalid(\"empty gzip input\")"}
+{"case": "empty_input", "layout": "J", "w": 1, "stock": "ERROR Invalid(\"empty gzip input\")", "overlap": "ERROR Invalid(\"empty gzip input\")"}
+{"case": "empty_input", "layout": "J", "w": 4, "stock": "ERROR Invalid(\"empty gzip input\")", "overlap": "ERROR Invalid(\"empty gzip input\")"}
+{"case": "empty_input", "layout": "J", "w": 10, "stock": "ERROR Invalid(\"empty gzip input\")", "overlap": "ERROR Invalid(\"empty gzip input\")"}
+{"case": "empty_input", "layout": "J", "w": 16, "stock": "ERROR Invalid(\"empty gzip input\")", "overlap": "ERROR Invalid(\"empty gzip input\")"}
+{"case": "empty_input", "layout": "J", "w": 20, "stock": "ERROR Invalid(\"empty gzip input\")", "overlap": "ERROR Invalid(\"empty gzip input\")"}
+{"case": "reserved", "layout": "D", "w": 1, "stock": "ERROR Invalid(\"reserved gzip header flags set\")", "overlap": "ERROR Invalid(\"reserved gzip header flags set\")"}
+{"case": "reserved", "layout": "D", "w": 4, "stock": "ERROR Invalid(\"reserved gzip header flags set\")", "overlap": "ERROR Invalid(\"reserved gzip header flags set\")"}
+{"case": "reserved", "layout": "D", "w": 10, "stock": "ERROR Invalid(\"reserved gzip header flags set\")", "overlap": "ERROR Invalid(\"reserved gzip header flags set\")"}
+{"case": "reserved", "layout": "D", "w": 16, "stock": "ERROR Invalid(\"reserved gzip header flags set\")", "overlap": "ERROR Invalid(\"reserved gzip header flags set\")"}
+{"case": "reserved", "layout": "D", "w": 20, "stock": "ERROR Invalid(\"reserved gzip header flags set\")", "overlap": "ERROR Invalid(\"reserved gzip header flags set\")"}
+{"case": "reserved", "layout": "J", "w": 1, "stock": "ERROR Invalid(\"reserved gzip header flags set\")", "overlap": "ERROR Invalid(\"reserved gzip header flags set\")"}
+{"case": "reserved", "layout": "J", "w": 4, "stock": "ERROR Invalid(\"reserved gzip header flags set\")", "overlap": "ERROR Invalid(\"reserved gzip header flags set\")"}
+{"case": "reserved", "layout": "J", "w": 10, "stock": "ERROR Invalid(\"reserved gzip header flags set\")", "overlap": "ERROR Invalid(\"reserved gzip header flags set\")"}
+{"case": "reserved", "layout": "J", "w": 16, "stock": "ERROR Invalid(\"reserved gzip header flags set\")", "overlap": "ERROR Invalid(\"reserved gzip header flags set\")"}
+{"case": "reserved", "layout": "J", "w": 20, "stock": "ERROR Invalid(\"reserved gzip header flags set\")", "overlap": "ERROR Invalid(\"reserved gzip header flags set\")"}

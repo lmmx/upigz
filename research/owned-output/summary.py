@@ -1,11 +1,12 @@
 """Summarize recorded observations. Run from repository root."""
 from collections import defaultdict
 import json
+import os
 from pathlib import Path
 from statistics import median
 import sys
 
-data = Path(__file__).parent / "data"
+data = Path(os.environ.get("OWNED_RESULTS", Path(__file__).parent / "data"))
 
 
 def rows(name):
