@@ -164,6 +164,7 @@ The release records below list published versions and the status of their measur
 | [0.1.4](<https://crates.io/crates/upigz/0.1.4>) | 2026-12-31 | [`60b9bd0d`](<https://github.com/lmmx/upigz/commit/60b9bd0daeb3bf150b7c112d695e2f9827177b10>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/b38620ebf2d6312435fe17b1f7ac02f3ea9e723d/i9-release-0-1-4-v2/20261231T155008Z.tar.gz>) |
 | [0.1.5](<https://crates.io/crates/upigz/0.1.5>) | 2026-12-31 | [`82faf6d6`](<https://github.com/lmmx/upigz/commit/82faf6d60cc887c1d3dec695ffca30dd523f5ca1>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/509f83c0db0d60f2dc3ce58edef5df95eaf90d29/i9-release-0-1-5-v2/20261231T203633Z.tar.gz>) |
 | [0.1.6](<https://crates.io/crates/upigz/0.1.6>) | 2027-01-01 | [`8e0b991e`](<https://github.com/lmmx/upigz/commit/8e0b991e24758fcd5c908270e6d4a004c84fb09d>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/5d2ff9404fe250526d937b41abd95f74c2096ab7/i9-release-0-1-6-v2/20270101T134925Z.tar.gz>) |
+| [0.1.7](<https://crates.io/crates/upigz/0.1.7>) | 2027-01-01 | [`90a6b95e`](<https://github.com/lmmx/upigz/commit/90a6b95eb83d0e5fb7a8ff5d7433deb61f80329e>) | Published · awaiting archive pin |
 
 The [0.1.0 run and replay](<https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md>) and the runs of [0.1.1](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md>), [0.1.2](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md>), [0.1.3](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md>), [0.1.4](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md>), [0.1.5](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md>) and [0.1.6](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.6/result.md>) document the three control checks and the one-thread reference for each matched measurement. The [earlier attempt](<https://lmmx.github.io/upigz/pr-preview/pr-107/journal/experiments/#physical-i9-qualification-status>) failed a control check and contributes no points.
 
@@ -423,7 +424,7 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-107/assets/perform
 | Replay, more for a match over 8 KiB back | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 2.96 ns | fitted | 0.1.6 | invalidated |
 | Replay, per byte stored uncompressed | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 0.07319 ns | fitted | 0.1.6 | invalidated |
 | Replay, per unpredictable turn between literals and matches | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 0.7818 ns | fitted | 0.1.6 | invalidated |
-| Checksum | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 18.04 ns/kB | fitted | 0.1.6 | current |
+| Checksum | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 18.04 ns/kB | fitted | 0.1.6 | invalidated |
 | One pass, handing output on | VM prices by stage, refitted on published 0.1.6 | streaming, cli | 0 ns/kB | fitted | 0.1.6 | invalidated |
 | First use of output memory, in replay | VM prices by stage, refitted on published 0.1.6 | streaming, fresh | 239.6 ns/kB | fitted | 0.1.6 | invalidated |
 | Searching one interval for a block start | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 5.517 µs | fitted | 0.1.6 | current |
@@ -2914,9 +2915,9 @@ upigz's **safe default build** on master's latest recorded commit beside other g
 - **Peak RSS reflects output mode.** From 0.1.0, upigz holds at most `T + 2` chunks of output at every thread count, and the 40 MB compressed input. In records from before it, 1 thread (from PR `#21` onward) allocated a fresh whole-output buffer (\~553 MB RSS on `wd-256`), and 2 and 4 threads held `T + 2` chunks (\~189–261 MB RSS).
 - **These are one cloud runner's figures, not a ranking.** The 4-vCPU research-host races are on [Prototype races](<https://lmmx.github.io/upigz/pr-preview/pr-107/journal/prototype/index.md>); the ranking is the physical i9-10900K's, on [Competitor comparison](<https://lmmx.github.io/upigz/pr-preview/pr-107/benchmarks/alternatives/index.md>).
 
-The latest record: [`8e0b991`](<https://github.com/lmmx/upigz/commit/8e0b991e24758fcd5c908270e6d4a004c84fb09d>) (2027-01-01).
+The latest record: [`90a6b95`](<https://github.com/lmmx/upigz/commit/90a6b95eb83d0e5fb7a8ff5d7433deb61f80329e>) (2027-01-01).
 
-**bench 1.0.0**, 10 rounds, on AMD EPYC 7763 64-Core Processor (4 cores) · [run](<https://github.com/lmmx/upigz/actions/runs/53142858951>). Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).
+**bench 1.0.0**, 10 rounds, on AMD EPYC 9V45 96-Core Processor (4 cores) · [run](<https://github.com/lmmx/upigz/actions/runs/53169778150>). Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).
 
 Versions: rustc 1.99.1, rapidgzip 0.16.2, igzip 2.31.1, libdeflate 1.23, pigz 2.8, gzip 1.14.
 
@@ -2926,16 +2927,16 @@ wd-256.json.gz: 40,095,641 bytes compressed, 268,385,295 decoded. wikidata-20261
 
 | threads | arm | MB/s | wall s | CPU s | peak RSS MB | wall vs upigz |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | upigz | 1206 | 0.223 | 0.222 | 40.7 | 1 (reference) |
-| 1 | rapidgzip | 831 | 0.323 | 0.323 | 81.3 | 1.449 \[1.441, 1.458\] |
-| 1 | igzip | 1055 | 0.254 | 0.254 | 24.6 | 1.138 \[1.131, 1.146\] |
-| 1 | libdeflate | 823 | 0.326 | 0.326 | 295.7 | 1.461 \[1.454, 1.468\] |
-| 1 | pigz | 518 | 0.518 | 0.710 | 24.6 | 2.298 \[2.248, 2.350\] |
-| 1 | gzip | 575 | 0.467 | 0.467 | 24.6 | 2.090 \[2.075, 2.105\] |
-| 2 | upigz | 1359 | 0.198 | 0.361 | 54.1 | 1 (reference) |
-| 2 | rapidgzip | 614 | 0.437 | 0.830 | 178.3 | 2.210 \[2.193, 2.226\] |
-| 4 | upigz | 1669 | 0.161 | 0.505 | 65.8 | 1 (reference) |
-| 4 | rapidgzip | 700 | 0.383 | 1.253 | 342.7 | 2.377 \[2.339, 2.416\] |
+| 1 | upigz | 1696 | 0.158 | 0.158 | 40.7 | 1 (reference) |
+| 1 | rapidgzip | 1159 | 0.232 | 0.231 | 81.3 | 1.504 \[1.448, 1.562\] |
+| 1 | igzip | 1563 | 0.172 | 0.172 | 24.7 | 1.089 \[1.078, 1.101\] |
+| 1 | libdeflate | 1091 | 0.246 | 0.246 | 295.7 | 1.556 \[1.539, 1.574\] |
+| 1 | pigz | 670 | 0.401 | 0.516 | 24.7 | 2.536 \[2.508, 2.563\] |
+| 1 | gzip | 737 | 0.364 | 0.364 | 24.7 | 2.304 \[2.267, 2.341\] |
+| 2 | upigz | 2083 | 0.129 | 0.238 | 54.2 | 1 (reference) |
+| 2 | rapidgzip | 889 | 0.302 | 0.572 | 186.4 | 2.356 \[2.322, 2.390\] |
+| 4 | upigz | 2737 | 0.098 | 0.312 | 66.0 | 1 (reference) |
+| 4 | rapidgzip | 1119 | 0.240 | 0.804 | 312.3 | 2.459 \[2.356, 2.567\] |
 
 # Journals
 
@@ -3009,6 +3010,10 @@ Two candidates for 0.1.1 were each measured once against the published 0.1.0, on
 ### 0.1.6's candidate
 
 - [**\#100 · A faster decoder for one thread, with the thread-start repair (\#98)**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.6/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/e3093975932c5e73562e1edb594fb43751b6974a/i9-qual-0-1-6/20270101T122727Z.tar.gz>)) was **VALID: PASS** on all four gates against the published 0.1.5. On one thread, streaming `wd-256` went from 1.55 to 1.92 GB/s and the command from 1.48 to 1.79. On 4 to 20 threads every estimate was within 1%. The decoder without the repair was judged too, and **failed** the no-loss gate on 4 threads, 1.0089 \[1.0045, 1.0133\]. It is [released as 0.1.6](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.6-release.md>).
+
+### 0.1.7's candidate
+
+- [**\#108 · Match copies that stay fast in any build, and a faster block finder**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.7/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/8be17fa5d8172684064a37e7107bfe2b49f4d4e6/i9-qual-0-1-7/20270101T153641Z.tar.gz>)) was **VALID: PASS** on all four gates against the published 0.1.6. This was the first valid run to time an ordinary Cargo program that depends on upigz. On 20 threads that program streams `wd-256` at 9.28 GB/s, from 7.31, and Silesia at 4.66, from 3.27. In upigz's own build, Silesia takes 4 to 13% less time on 4 threads or more. One thread is level. [A first run](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.7/attempt-2.md>) was **INVALID** on one A/A control, had too few pairs for that build's variation, and decides nothing. It is [released as 0.1.7](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.7-release.md>).
 
 ### Later invalid attempts
 

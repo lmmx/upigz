@@ -19,9 +19,9 @@ upigz's **safe default build** on master's latest recorded commit beside other g
 - **Peak RSS reflects output mode.** From 0.1.0, upigz holds at most `T + 2` chunks of output at every thread count, and the 40 MB compressed input. In records from before it, 1 thread (from PR `#21` onward) allocated a fresh whole-output buffer (\~553 MB RSS on `wd-256`), and 2 and 4 threads held `T + 2` chunks (\~189–261 MB RSS).
 - **These are one cloud runner's figures, not a ranking.** The 4-vCPU research-host races are on [Prototype races](<https://lmmx.github.io/upigz/pr-preview/pr-107/journal/prototype/index.md>); the ranking is the physical i9-10900K's, on [Competitor comparison](<https://lmmx.github.io/upigz/pr-preview/pr-107/benchmarks/alternatives/index.md>).
 
-The latest record: [`8e0b991`](<https://github.com/lmmx/upigz/commit/8e0b991e24758fcd5c908270e6d4a004c84fb09d>) (2027-01-01).
+The latest record: [`90a6b95`](<https://github.com/lmmx/upigz/commit/90a6b95eb83d0e5fb7a8ff5d7433deb61f80329e>) (2027-01-01).
 
-**bench 1.0.0**, 10 rounds, on AMD EPYC 7763 64-Core Processor (4 cores) · [run](<https://github.com/lmmx/upigz/actions/runs/53142858951>). Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).
+**bench 1.0.0**, 10 rounds, on AMD EPYC 9V45 96-Core Processor (4 cores) · [run](<https://github.com/lmmx/upigz/actions/runs/53169778150>). Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).
 
 Versions: rustc 1.99.1, rapidgzip 0.16.2, igzip 2.31.1, libdeflate 1.23, pigz 2.8, gzip 1.14.
 
@@ -31,13 +31,13 @@ wd-256.json.gz: 40,095,641 bytes compressed, 268,385,295 decoded. wikidata-20261
 
 | threads | arm | MB/s | wall s | CPU s | peak RSS MB | wall vs upigz |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | upigz | 1206 | 0.223 | 0.222 | 40.7 | 1 (reference) |
-| 1 | rapidgzip | 831 | 0.323 | 0.323 | 81.3 | 1.449 \[1.441, 1.458\] |
-| 1 | igzip | 1055 | 0.254 | 0.254 | 24.6 | 1.138 \[1.131, 1.146\] |
-| 1 | libdeflate | 823 | 0.326 | 0.326 | 295.7 | 1.461 \[1.454, 1.468\] |
-| 1 | pigz | 518 | 0.518 | 0.710 | 24.6 | 2.298 \[2.248, 2.350\] |
-| 1 | gzip | 575 | 0.467 | 0.467 | 24.6 | 2.090 \[2.075, 2.105\] |
-| 2 | upigz | 1359 | 0.198 | 0.361 | 54.1 | 1 (reference) |
-| 2 | rapidgzip | 614 | 0.437 | 0.830 | 178.3 | 2.210 \[2.193, 2.226\] |
-| 4 | upigz | 1669 | 0.161 | 0.505 | 65.8 | 1 (reference) |
-| 4 | rapidgzip | 700 | 0.383 | 1.253 | 342.7 | 2.377 \[2.339, 2.416\] |
+| 1 | upigz | 1696 | 0.158 | 0.158 | 40.7 | 1 (reference) |
+| 1 | rapidgzip | 1159 | 0.232 | 0.231 | 81.3 | 1.504 \[1.448, 1.562\] |
+| 1 | igzip | 1563 | 0.172 | 0.172 | 24.7 | 1.089 \[1.078, 1.101\] |
+| 1 | libdeflate | 1091 | 0.246 | 0.246 | 295.7 | 1.556 \[1.539, 1.574\] |
+| 1 | pigz | 670 | 0.401 | 0.516 | 24.7 | 2.536 \[2.508, 2.563\] |
+| 1 | gzip | 737 | 0.364 | 0.364 | 24.7 | 2.304 \[2.267, 2.341\] |
+| 2 | upigz | 2083 | 0.129 | 0.238 | 54.2 | 1 (reference) |
+| 2 | rapidgzip | 889 | 0.302 | 0.572 | 186.4 | 2.356 \[2.322, 2.390\] |
+| 4 | upigz | 2737 | 0.098 | 0.312 | 66.0 | 1 (reference) |
+| 4 | rapidgzip | 1119 | 0.240 | 0.804 | 312.3 | 2.459 \[2.356, 2.567\] |
