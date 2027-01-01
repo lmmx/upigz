@@ -84,11 +84,12 @@ Times are over `base`'s, so below 1 is faster.
 | 106 | the same, `wd-race` | 0.943 | the same |
 | 106 | the same, `silesia` | 0.984 | the same |
 | 107 | `cli`, 10 workers, `wd-256` | 0.77 (0.73 to 0.82) | the read's share in 0.1.5's receipts |
-| 107 | the same, `silesia` | 0.78 (0.74 to 0.82) | the same |
+| 107 | `cli`, 4 workers, `wd-256` | 0.88 (0.84 to 0.92) | the same, 9 of 79.5 ms saved |
+| 107 | `cli`, 10 workers, `silesia` | 0.78 (0.74 to 0.82) | the same |
 | 110 | `stream`, 2 workers, `wd-256` | 0.87 | the cloud machine |
 | 110 | `fresh`, 2 workers, `wd-256` | 0.84 | the cloud machine |
 
-107's forecast was made on 0.1.6. A faster decoder makes the read a larger share, so it is restated against 0.1.7's own figures before the freeze, and not after.
+107's 10-worker forecast was made on 0.1.6. A faster decoder makes the read a larger share, so it is restated against 0.1.7's own figures before the freeze, and not after.
 
 ## What is known before the run
 
@@ -100,7 +101,7 @@ Times are over `base`'s, so below 1 is faster.
 
 ## Cost (policy §4a)
 
-**About 35 minutes expected, with a limit of 60:** 9,230 samples. It is over 30 minutes, so:
+**About 30 minutes expected, with a limit of 60:** 9,230 samples, about 20 minutes at 0.1.6's recorded speeds, and builds, checks and the gaps between samples add about 10. It can pass 30 minutes, so:
 
 1. **The decision it changes:** which of four sources is released, or none, as set out above for each outcome.
 2. **Why each condition is there:** the last column of the table. The arms without a change run only where its code does. 1, 4, 10 and 16 workers in `stream` and `fresh` reach none of the three changes, and are kept as bounds because the program around them moves.
