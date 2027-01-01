@@ -207,6 +207,45 @@ observed = "research/timing_model/published/score-0.1.5-vm.json"
 note = "Absolute times for eight files that set no price, at 1, 2, 4, 10 and 20 workers. Every miss above 20% is one archive of jars that hardly compress."
 
 [[study]]
+id = "vm-stages-fresh-0.1.8"
+title = "Fresh output on a VM, 0.1.8, by the stage model"
+contract = "fresh"
+machine = "4-vCPU VM"
+state = "measured"
+adapter = "stage_times"
+track = "fresh"
+forecast = "research/timing_model/forecasts/0.1.8-vm.json"
+frozen_at = "296cecc2c36cbc815b59556014b1a057784a9578"
+observed = "research/timing_model/published/score-0.1.8-vm.json"
+note = "Absolute times for eight files that set no price, at 1, 2, 4, 10 and 20 workers. None of the eight had been timed before. The model was closer than one rate per byte on 4 of them, where its rule needed 7. The VM itself ran 8–15% slower when it timed the priced files again within half an hour."
+
+[[study]]
+id = "vm-stages-stream-0.1.8"
+title = "Streaming on a VM, 0.1.8, by the stage model"
+contract = "streaming"
+machine = "4-vCPU VM"
+state = "measured"
+adapter = "stage_times"
+track = "stream"
+forecast = "research/timing_model/forecasts/0.1.8-vm.json"
+frozen_at = "296cecc2c36cbc815b59556014b1a057784a9578"
+observed = "research/timing_model/published/score-0.1.8-vm.json"
+note = "Absolute times for eight files that set no price, at 1, 2, 4, 10 and 20 workers. None of the eight had been timed before. The model was closer than one rate per byte on 4 of them, where its rule needed 7. The VM itself ran 8–15% slower when it timed the priced files again within half an hour."
+
+[[study]]
+id = "vm-stages-cli-0.1.8"
+title = "The command on a VM, 0.1.8, by the stage model"
+contract = "cli"
+machine = "4-vCPU VM"
+state = "measured"
+adapter = "stage_times"
+track = "cli"
+forecast = "research/timing_model/forecasts/0.1.8-vm.json"
+frozen_at = "296cecc2c36cbc815b59556014b1a057784a9578"
+observed = "research/timing_model/published/score-0.1.8-vm.json"
+note = "Absolute times for eight files that set no price, at 1, 2, 4, 10 and 20 workers. None of the eight had been timed before. The model was closer than one rate per byte on 4 of them, where its rule needed 7. The VM itself ran 8–15% slower when it timed the priced files again within half an hour."
+
+[[study]]
 id = "vm-stages-fresh-0.1.6"
 title = "Fresh output on a VM, 0.1.6, by the stage model"
 contract = "fresh"
@@ -777,13 +816,13 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
 
 [[price_set]]
 id = "vm-stages"
-title = "VM prices by stage, refitted on published 0.1.6"
+title = "VM prices by stage, refitted on published 0.1.8"
 machine = "4-vCPU VM"
 corpus = "10 published files"
-source = "research/timing_model/published/prices-0.1.6-vm.json"
+source = "research/timing_model/published/prices-0.1.8-vm.json"
 pointer = ["prices"]
-measured_on = "0.1.6"
-measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
+measured_on = "0.1.8"
+measured_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
   [[price_set.price]]
   id = "one_pass_literal_ns"
   kind = "fitted"
@@ -902,10 +941,10 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   note = "Counted from how hard it is to guess what comes next, literal or match. It stands for mispredicted branches, which the VM can't count."
   paths = ["src/decode/tokens.rs", "src/decode/tables.rs"]
   [[price_set.price]]
-  id = "pass1_long_match_ns"
+  id = "pass1_match_byte_ns"
   kind = "fitted"
   contracts = ["streaming", "fresh", "cli"]
-  label = "Pass 1, more for a match over 32 bytes long"
+  label = "Pass 1, per byte matched"
   unit = "ns"
   paths = ["src/decode/tokens.rs", "src/decode/tables.rs"]
   [[price_set.price]]
@@ -948,13 +987,6 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   kind = "fitted"
   contracts = ["streaming", "fresh", "cli"]
   label = "Replay, more when literals precede the match"
-  unit = "ns"
-  paths = ["src/decode/replay.rs"]
-  [[price_set.price]]
-  id = "replay_long_match_ns"
-  kind = "fitted"
-  contracts = ["streaming", "fresh", "cli"]
-  label = "Replay, more for a match over 32 bytes long"
   unit = "ns"
   paths = ["src/decode/replay.rs"]
   [[price_set.price]]
@@ -1032,21 +1064,21 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   contracts = ["streaming", "fresh", "cli"]
   label = "Handing one window on"
   unit = "µs"
-  paths = ["src/decode/stream.rs", "src/decode/fresh.rs", "src/decode/mod.rs"]
+  paths = ["src/decode/stream.rs", "src/decode/fresh.rs", "src/decode/lead.rs", "src/decode/mod.rs"]
   [[price_set.price]]
   id = "spawn_us"
   kind = "measured"
   contracts = ["streaming", "fresh", "cli"]
   label = "Starting a thread"
   unit = "µs"
-  paths = ["src/decode/stream.rs", "src/decode/fresh.rs", "src/decode/mod.rs"]
+  paths = ["src/decode/stream.rs", "src/decode/fresh.rs", "src/decode/lead.rs", "src/decode/mod.rs"]
   [[price_set.price]]
   id = "wake_us"
   kind = "measured"
   contracts = ["streaming", "fresh", "cli"]
   label = "Waking a waiting thread"
   unit = "µs"
-  paths = ["src/decode/stream.rs", "src/decode/fresh.rs", "src/decode/mod.rs"]
+  paths = ["src/decode/stream.rs", "src/decode/fresh.rs", "src/decode/lead.rs", "src/decode/mod.rs"]
   [[price_set.price]]
   id = "process_ms"
   kind = "measured"
@@ -1060,14 +1092,14 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   contracts = ["cli"]
   label = "Reading the compressed file"
   unit = "ms/MB"
-  paths = ["src/input.rs", "src/lib.rs"]
+  paths = ["src/load.rs", "src/lib.rs"]
   [[price_set.price]]
   id = "free_ms_per_mb"
   kind = "fitted"
   contracts = ["cli"]
   label = "Freeing the compressed file"
   unit = "ms/MB"
-  paths = ["src/input.rs", "src/lib.rs"]
+  paths = ["src/load.rs", "src/lib.rs"]
   [[price_set.price]]
   id = "left_over_fresh"
   kind = "fitted"
@@ -1458,11 +1490,11 @@ reason = "The i9's counters say how often each stage guesses wrongly, not where 
 source = "docs/journal/2027-01-01-timing-model/README.md"
 
 [[missing]]
-id = "counters-0.1.7"
+id = "counters-0.1.8"
 contract = "all"
-item = "Stages and counters for 0.1.7"
+item = "Stages and counters for 0.1.8"
 status = "unmeasured"
-reason = "The run is of 0.1.6. 0.1.7 changed the search for block starts and the replay of matches, so those prices are marked and need fitting again."
+reason = "The i9's run is of 0.1.6. 0.1.7 changed the search for block starts and the replay of matches, and 0.1.8 how two workers share a file and how the command reads one. The VM's prices have been fitted again on 0.1.8. The i9's haven't."
 source = "docs/journal/2027-01-01-timing-model/README.md"
 
 [[missing]]

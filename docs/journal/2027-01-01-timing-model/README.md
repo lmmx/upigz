@@ -1,4 +1,4 @@
-# A timing model by stage, for 0.1.5 and 0.1.6
+# A timing model by stage, for 0.1.5, 0.1.6 and 0.1.8
 
 **1 January 2027. Research host only (4 shared vCPUs, no hardware counters). Nothing ran on the i9.**
 [Rule](https://github.com/lmmx/upigz/pull/2#issuecomment-8279312392) posted at 10:51 UTC. Forecast frozen and pushed in
@@ -202,9 +202,39 @@ here, frozen at 17:24 UTC before its timings were posted, was no gain, with pass
 processor time were worse and none was better. Pass 1 took 1.09 times as long on Wikidata and 1.15 on Silesia, but both intervals include 1. So the forecast of no gain held. Its
 size isn't tested: it was for the i9, and the trial ran on a cloud machine.
 
+## 0.1.8, on the VM: not better, by the rule
+
+[Rule](https://github.com/lmmx/upigz/pull/2#issuecomment-8288792225), the same as before. Forecast frozen and pushed in
+`296cecc2c36cbc815b59556014b1a057784a9578` before any of its 8 held-out files was timed. All 8 were new to the study. The
+model gained 0.1.8's route for two workers, its threaded reading of files, and its 19 streaming workers on 20 processors.
+
+| 120 held-out results | Stage model | One rate per byte | Fixed cost and a rate |
+|---|---|---|---|
+| Median error | **6.7%** | 12.4% | 15.3% |
+| Mean error | **8.4%** | 23.1% | 19.6% |
+| Bias | −4.8% | +16.8% | +9.8% |
+| Inside the 90% range | 82% | 92% | 98% |
+| Which of two files is faster per byte | 219 of 226 | says nothing | 175 of 226 |
+| Files with the lower mean error (7 of 8 needed) | **4** | | |
+
+Median error by workers was 6.5% on 1, 6.6% on 2, 6.7% on 4, 7.8% on 10 and 6.1% on 20.
+
+- **Where it lost:** Zookeeper's jars (13.4% against 9.6%), a small Babel package (15.6% against 12.2%), NumPy's source (10.2% against
+  8.5%) and the Skitter graph (7.4% against 6.3%). For the first three the forecast was too short, by up to 26%, and mostly from 4 workers
+  up. They are also the three smallest files. Why isn't known.
+- **The ranges were too narrow:** 82% of results fell inside ranges meant to hold 90%.
+- **The VM drifted.** Looked at after the score, so no part of it: the 10 priced files were timed again within half an
+  hour, and took 8 to 15% longer, by the median at each worker count. That is as large as the model's errors. Had the VM been 8%
+  slower while it timed the held-out files, the count would be 7 (`evidence/0.1.8-vm/time-price-again.json`). Nothing shows that it was. Another VM forecast should time a
+  priced file between held-out ones, and say beforehand how it will correct for drift.
+
+The VM's prices on the page are now 0.1.8's. They were fitted before the drift was seen, and carry it as an uncertainty.
+The i9's stage shares, counters and prices are still 0.1.6's.
+
 ## Next
 
-Fit the search and replay prices again once 0.1.8 is out. 0.1.7's changes to `lut.rs` and `replay.rs` invalidate them, and a fit to 0.1.7 would be stale within a release.
+The i9's search and replay prices date from 0.1.6, and 0.1.7 changed that code. Fitting them again needs an i9 run of its
+own, registered, and behind every release run.
 
 ## Review, same day
 

@@ -29,7 +29,7 @@ It forecasts how long a call takes, and says where the time went. It is kept apa
    the forecast is the end of the last piece, never a sum of processor time.
 4. Workers beyond the processors share them evenly, which stretches time without changing the order.
 5. One factor for each contract and worker count holds what the stages leave out. For 0.1.6 it is 0.99 to 1.09 up to 4
-   workers, and 1.22 to 1.35 on 10 and 20, where the VM has 4 processors.
+   workers, and 1.22 to 1.35 on 10 and 20, where the VM has 4 processors. For 0.1.8 it is 0.94 to 1.04, and 1.15 to 1.30.
 
 ## What the account can and can't separate
 
@@ -41,7 +41,7 @@ It forecasts how long a call takes, and says where the time went. It is kept apa
 - `overlaps` times kernels with a part taken out. Their savings don't add up when the processor overlaps them.
 - Why a stage is slow (stalls, cache misses, mispredicted branches, a busy sibling) needs the i9's counters.
 
-## Results for 0.1.5 and 0.1.6
+## Results for 0.1.5, 0.1.6 and 0.1.8
 
 [The journal entry](../../docs/journal/2027-01-01-timing-model/README.md) has it.
 
