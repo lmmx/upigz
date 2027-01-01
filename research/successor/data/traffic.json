@@ -1,0 +1,110 @@
+{
+  "wd-256": {
+    "base": {
+      "p1": {
+        "match_surplus_rw": 1800085560,
+        "literal_surplus_rw": 0,
+        "rewind_rw": 528744448,
+        "grouped_commands": 0,
+        "fast_matches": 9672603,
+        "fill_saved_reads": 76996
+      },
+      "worker": {
+        "match_surplus_rw": 836922264,
+        "literal_surplus_rw": 118213094,
+        "rewind_rw": 0,
+        "grouped_commands": 0,
+        "fast_matches": 9477823,
+        "fill_saved_reads": 37914
+      },
+      "striped": {
+        "match_surplus_rw": 853777244,
+        "literal_surplus_rw": 120601824,
+        "rewind_rw": 129171456,
+        "grouped_commands": 0,
+        "fast_matches": 9667952,
+        "fill_saved_reads": 38498
+      }
+    },
+    "combo": {
+      "p1": {
+        "match_surplus_rw": 1880580048,
+        "literal_surplus_rw": 22948566,
+        "rewind_rw": 528744448,
+        "grouped_commands": 0,
+        "fast_matches": 9672603,
+        "fill_saved_reads": 76996
+      },
+      "worker": {
+        "match_surplus_rw": 921230176,
+        "literal_surplus_rw": 257019288,
+        "rewind_rw": 0,
+        "grouped_commands": 8861120,
+        "fast_matches": 9477823,
+        "fill_saved_reads": 37914
+      },
+      "striped": {
+        "match_surplus_rw": 939813596,
+        "literal_surplus_rw": 260989122,
+        "rewind_rw": 129171456,
+        "grouped_commands": 8961884,
+        "fast_matches": 9667952,
+        "fill_saved_reads": 38498
+      }
+    }
+  },
+  "silesia": {
+    "base": {
+      "p1": {
+        "match_surplus_rw": 3832291980,
+        "literal_surplus_rw": 0,
+        "rewind_rw": 409862144,
+        "grouped_commands": 0,
+        "fast_matches": 17971223,
+        "fill_saved_reads": 7258718
+      },
+      "worker": {
+        "match_surplus_rw": 1736616332,
+        "literal_surplus_rw": 234945150,
+        "rewind_rw": 0,
+        "grouped_commands": 0,
+        "fast_matches": 17140164,
+        "fill_saved_reads": 3459546
+      },
+      "striped": {
+        "match_surplus_rw": 1821788146,
+        "literal_surplus_rw": 245658104,
+        "rewind_rw": 97452032,
+        "grouped_commands": 0,
+        "fast_matches": 17957373,
+        "fill_saved_reads": 3612213
+      }
+    },
+    "combo": {
+      "p1": {
+        "match_surplus_rw": 3929083444,
+        "literal_surplus_rw": 81381564,
+        "rewind_rw": 409862144,
+        "grouped_commands": 0,
+        "fast_matches": 17971223,
+        "fill_saved_reads": 7258718
+      },
+      "worker": {
+        "match_surplus_rw": 1871163382,
+        "literal_surplus_rw": 503558274,
+        "rewind_rw": 0,
+        "grouped_commands": 16938248,
+        "fast_matches": 17140164,
+        "fill_saved_reads": 3459546
+      },
+      "striped": {
+        "match_surplus_rw": 1962982014,
+        "literal_surplus_rw": 524611356,
+        "rewind_rw": 97452032,
+        "grouped_commands": 17594068,
+        "fast_matches": 17957373,
+        "fill_saved_reads": 3612213
+      }
+    }
+  }
+}

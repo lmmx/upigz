@@ -37,6 +37,14 @@ variants = dict(
 )
 if len(sys.argv) > 2:
     variants["measured"] = (float(sys.argv[2]), 1, float(sys.argv[3]) if len(sys.argv) > 3 else 1)
+if len(sys.argv) == 4:
+    p1, _, replay = variants["measured"]
+    variants.update(
+        measured_p1_only=(p1, 1, 1),
+        measured_replay_only=(1, 1, replay),
+        half_transfer=((1 + p1) / 2, 1, (1 + replay) / 2),
+        **{f"p1_{i}_with_replay": (1 - i / 100, 1, replay) for i in [10, 12, 13, 14, 15, 16, 18]},
+    )
 output = dict(service_ms=sums)
 for threads, rate in [(10, 9.541), (16, 10.655), (20, 10.645)]:
     wall = 268.385295 / rate

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Offline recomputation of individual VM screens and exploratory diagnostics.
-# Usage after prepare.sh: bash research/successor/replay.sh [screens|probes|cache]
+# Usage after prepare.sh: bash research/successor/replay.sh [screens|checks|probes|cache]
 set -euo pipefail
 : "${S:?absolute scratch path as for prepare.sh}"
 T=$S/tools
@@ -15,7 +15,7 @@ screens)
  taskset -c 0-3 python3 "$P/screen.py" "$S" "$S/combo.jsonl" combo pairs pack "${cells[@]}" --pairs 8 --seed 903
  bash "$R/confirm.sh" "$T"
  ;;
-probes)
+checks)
  python3 "$R/census.py" "$base" "$P" "$S/census"
  for c in wd-256 silesia; do
     "$S/census/probe" "$S/corpus/$c.gz" "$S/corpus/$c.raw" 0 >/dev/null 2>"$S/$c.trace"
@@ -26,6 +26,10 @@ probes)
  python3 "$P/errors.py" "$base" "$S/combo" "$S/errors" | cmp - "$R/data/errors.json"
  bash "$R/contracts.sh" "$T"
  cmp "$S/writers-combo.csv" "$R/data/writers.csv"
+ bash "$R/edges.sh" "$S/combo" "$S/edges"
+ python3 "$R/traffic.py" "$S" "$P" | cmp - "$R/data/traffic.json"
+ ;;
+probes)
  python3 "$R/setup.py" "$S/root" "$P" "$S/setup"
  bash "$R/stages.sh" >"$S/stages.txt"
  python3 "$R/ablate.py" "$base" "$P" "$S/oracle2"

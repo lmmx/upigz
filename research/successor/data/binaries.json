@@ -1,0 +1,77 @@
+{
+  "bin/base-D": {
+    "sha256": "41068731ab6fa49e1bd9e152c0e388ca2132f2f90a90864bae74cfa073be9b92",
+    "text_sha256": "02057c928c73f3cbf97586cdf9bdb57e811530f5e36d4a859ccac3b43d96c89d",
+    "text_bytes": 445757
+  },
+  "bin/base-J": {
+    "sha256": "e8c720931b62d74bc9cc75490d8bf72a4e7151f91b95fbfc5218bfba378bbe72",
+    "text_sha256": "02e8cdfdb9d9e9987213565aab96069abd8e69b1cf81ae40b934908054dbb93a",
+    "text_bytes": 462770
+  },
+  "bin/combo-D": {
+    "sha256": "356fd549ad8b34326c64e44970600e44bf61f4ffc9dac45828e9b4b30aa430b3",
+    "text_sha256": "dfac620c6e0eb639aa35a60495d02f0e6468956ef23ead3f44b412ae5587448d",
+    "text_bytes": 452701
+  },
+  "bin/combo-J": {
+    "sha256": "be1f94dc07bf8d526ff63a14acb3e3fde80ad17b121383b29caf82a382d6eae5",
+    "text_sha256": "dd19efae05ab72c56e928210bcece6975e0089e9d6d323c614f4f9a6a49b81dd",
+    "text_bytes": 470002
+  },
+  "bin/emit-D": {
+    "sha256": "5cc86f4d15b0d87df6a95ad1c674dff8c9565c02068b340fabcc1e90cc4219a6",
+    "text_sha256": "5580caa8c2d1bdf9982e643b20594f6aed10a1ba3b201b185cdd88a43ebd1960",
+    "text_bytes": 453181
+  },
+  "bin/over-D": {
+    "sha256": "4b0b92d8f9ee1abf6c623c8c2cba33f49042ad5d597ebe1d8b584eea00dffa90",
+    "text_sha256": "7dea0f39ced5340e25ece61b2910e260f8e97067c5287d81c35d12a9854b6c02",
+    "text_bytes": 446637
+  },
+  "bin/pack-D": {
+    "sha256": "fab522ae966f0fe1f0c4e53b429f7087b5678584dbcbbc93a7607e743a2c9e35",
+    "text_sha256": "d5becb804e13e12341502d7b84e4e11c463b67f9c9ba3984e501f8790a7f180a",
+    "text_bytes": 449837
+  },
+  "bin/pairs-D": {
+    "sha256": "38c588c1cb71e619ae66e2e29ec0732ded09bf7fa0ac1e35902fd508d8dd5f14",
+    "text_sha256": "41178a44c74bb1356ab05d5d08dccf9dccda648cbcea4cfd0d5cb5022f1ff5e7",
+    "text_bytes": 448557
+  },
+  "bin/root-D": {
+    "sha256": "c33cc10011112d15e0efae9d403d3c683b4ed9287ff8dd72e88c0589668e4051",
+    "text_sha256": "ccf11a2467d9afb8fb43e1f49b3fc90c6c90a74d638e8948a1f5f01b394f9527",
+    "text_bytes": 446157
+  },
+  "guard/upigz-api-base": {
+    "sha256": "5c537f576f00d701987860ceeeec38ab16469d4c4ece9a457b622e6a81c9cb15",
+    "text_sha256": "0f3565756511682648c8ff0c7625dad657efe3d146f2cf7aea5444adf70e5177",
+    "text_bytes": 449007
+  },
+  "guard/upigz-api-cand": {
+    "sha256": "2112431b5393d163d114cd5db64be292463ef27ca7925a215c7cc90b5e8790e4",
+    "text_sha256": "e6ccd17048195594d0b6044fcc5f00bff9cf9259637fc6d277fb7f559be87841",
+    "text_bytes": 455951
+  },
+  "guard/upigz-base": {
+    "sha256": "e8c885abc499d71feaed6ebbf29a665b55c0f4749460cdf6aa9d7ac47d05facf",
+    "text_sha256": "ced3280af64086070dc2a15c5ad5ac1d685c39e77f1606a8fa879d04a952a60c",
+    "text_bytes": 410461
+  },
+  "guard/upigz-base-jcc": {
+    "sha256": "b6bda8d312fef9fe30b57aa0884ed417afdfc9ece2dc4c56acd1f57795032e21",
+    "text_sha256": "9e2385f6b664b4f1f73443acf60c9afe427a2614b6be852d76c4d3b0a9ef04c8",
+    "text_bytes": 426642
+  },
+  "guard/upigz-cand": {
+    "sha256": "bf2f6135c235ffdd23b253f6636eaaf61a67cfaf432656dcb03ed3dc97c6dad2",
+    "text_sha256": "23aae9bf473d1e5df0e9bb3387176743975b3f1d64936f0e9478c64d8c07a397",
+    "text_bytes": 417517
+  },
+  "guard/upigz-cand-jcc": {
+    "sha256": "cbb49b77b30a940d031f0c6cd2b354773970740d656287865af6bb7d97b95952",
+    "text_sha256": "105b4f19e2e9d520f9c79e06f58befad22df25708346e448b6ec0c73e6343092",
+    "text_bytes": 433970
+  }
+}

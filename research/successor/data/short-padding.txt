@@ -1,0 +1,19 @@
+
+running 4 tests
+test decode::replay::successor_packet::all_run_tuples_and_live_dependencies ... four-command packets 65536, prior emissions, overlap, full distances and span canaries
+ok
+test decode::replay::successor_packet::refusal_is_atomic ... atomic fallbacks 1987, including the literal-only tag in every lane
+ok
+test decode::tokens::successor_roots::every_index_against_two_independent_codes ... root indices 8388608, joined by width [895562, 843239, 492785], subtable indices 39029
+ok
+test decode::tokens::successor_roots::every_second_byte_near_slow_tail_and_rewind ... FAILED
+
+failures:
+
+failures:
+    decode::tokens::successor_roots::every_second_byte_near_slow_tail_and_rewind
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.18s
+
+thread 'decode::tokens::successor_roots::every_second_byte_near_slow_tail_and_rewind' (247720) panicked at src/decode/tokens.rs:861:76:
+called `Result::unwrap()` on an `Err` value: "input overrun"

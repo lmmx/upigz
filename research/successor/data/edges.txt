@@ -1,0 +1,12 @@
+
+running 4 tests
+test decode::replay::successor_packet::all_run_tuples_and_live_dependencies ... four-command packets 65536, prior emissions, overlap, full distances and span canaries
+ok
+test decode::replay::successor_packet::refusal_is_atomic ... atomic fallbacks 1987, including the literal-only tag in every lane
+ok
+test decode::tokens::successor_roots::every_index_against_two_independent_codes ... root indices 8388608, joined by width [895562, 843239, 492785], subtable indices 39029
+ok
+test decode::tokens::successor_roots::every_second_byte_near_slow_tail_and_rewind ... literal tails 4096, all byte values, alignments, slow and fast entries
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.17s

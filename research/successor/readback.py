@@ -50,7 +50,9 @@ if __name__ == "__main__":
     check(json.loads((data / "emit-model.json").read_text()), estimate(0.88, 0.866))
     p, r = ratios()
     print("P1", p, "replay", r)
-    for key, record in estimate(p, r).items():
+    score = estimate(p, r)
+    check(json.loads((data / "updated.json").read_text()), score)
+    for key, record in score.items():
         if key == "service_ms":
             continue
         wall = record["wall_ms"]
