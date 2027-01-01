@@ -1,0 +1,89 @@
+{
+  "frozen_utc": "2027-01-01T03:28:00Z",
+  "baseline": {
+    "version": "upigz 0.1.5",
+    "commit": "528ef8ef094c87793c380d4bd2d4516be39bcb0f",
+    "wd_256": {
+      "decoded_bytes": 268385295,
+      "blocks_dyn": 7632,
+      "lits": 22325282,
+      "matches": 9672603,
+      "cg_fresh_ir_m": 1741.62,
+      "cg_fresh_dr_m": 293.09,
+      "cg_fresh_dw_m": 147.17,
+      "cg_fresh_bc_m": 234.13,
+      "cg_fresh_bcm_m": 16.92,
+      "cg_body_ir_m": 1520.78,
+      "cg_tables_ir_m": 127.24,
+      "cg_crc_ir_m": 79.85,
+      "vm_stream_ms": 373.92,
+      "vm_crc128_ms": 15.64,
+      "vm_rewind_ms": 2.90,
+      "i9_stream_gbs": 1.541,
+      "i9_fresh_gbs": 1.199,
+      "i9_cli_gbs": 1.475
+    },
+    "silesia": {
+      "decoded_bytes": 211957760,
+      "blocks_dyn": 3296,
+      "lits": 28042842,
+      "matches": 17971223,
+      "cg_fresh_ir_m": 2612.33,
+      "cg_fresh_dr_m": 459.40,
+      "cg_fresh_dw_m": 237.86,
+      "cg_fresh_bc_m": 337.77,
+      "cg_fresh_bcm_m": 17.50,
+      "cg_body_ir_m": 2453.14,
+      "cg_tables_ir_m": 87.19,
+      "cg_crc_ir_m": 63.06,
+      "vm_stream_ms": 470.45,
+      "vm_crc128_ms": 12.32,
+      "vm_rewind_ms": 2.33
+    }
+  },
+  "rivals": {
+    "libdeflate_1_25": {
+      "wd_256_cg_fresh_ir_m": 1172.11,
+      "wd_256_cg_body_ir_m": 889.92,
+      "wd_256_cg_fresh_bcm_m": 13.06,
+      "wd_256_i9_fresh_gbs": 1.395,
+      "silesia_cg_fresh_ir_m": 1758.21,
+      "silesia_cg_body_ir_m": 1607.32,
+      "silesia_cg_fresh_bcm_m": 12.57,
+      "silesia_i9_fresh_gbs": 1.035
+    },
+    "isa_l": {
+      "wd_256_cg_stream_ir_m": 2012.94,
+      "wd_256_vm_stream_ms": 376.23,
+      "wd_256_i9_stream_gbs": 1.641,
+      "silesia_cg_stream_ir_m": 2509.73,
+      "silesia_vm_stream_ms": 440.67,
+      "silesia_i9_stream_gbs": 1.144
+    }
+  },
+  "candidates_frozen_forecast": {
+    "A_clean_core": {
+      "summary": "Zero-spill hot loop, tight slice framing (BCE), steady-state history split, fixed-width 16B/48B match copy with cold dst<16 and len>48 helpers, single-symbol LB=11/DB=8",
+      "wd_256_pred_ir_ratio": [0.78, 0.84],
+      "wd_256_pred_stream_time_ratio": [0.86, 0.91],
+      "silesia_pred_ir_ratio": [0.75, 0.81],
+      "silesia_pred_stream_time_ratio": [0.83, 0.88]
+    },
+    "B_compound11": {
+      "summary": "Candidate A + LB=11 Direct-Length expansion (code+extra<=11) + Compound lit+lit (2B store) & lit+direct_len (branchless) + refill-free match fast path",
+      "wd_256_pred_ir_ratio": [0.64, 0.70],
+      "wd_256_pred_stream_time_ratio": [0.75, 0.81],
+      "wd_256_pred_bcm_m": [12.5, 13.8],
+      "silesia_pred_ir_ratio": [0.65, 0.71],
+      "silesia_pred_stream_time_ratio": [0.74, 0.80],
+      "silesia_pred_bcm_m": [12.5, 13.8]
+    },
+    "C_compound12": {
+      "summary": "Candidate B widened to LB=12 (16 KiB table) packing up to 3 literals (4B store) or 1-2 literals + direct_len, plus DB=9 (2 KiB) distance table",
+      "wd_256_pred_ir_ratio": [0.63, 0.71],
+      "wd_256_pred_stream_time_ratio": [0.75, 0.83],
+      "silesia_pred_ir_ratio": [0.61, 0.67],
+      "silesia_pred_stream_time_ratio": [0.71, 0.77]
+    }
+  }
+}

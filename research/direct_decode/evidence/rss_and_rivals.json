@@ -1,0 +1,321 @@
+{
+  "rss_guard": {
+    "wd-256:stream:t1": {
+      "base_rss_kib": 40424,
+      "cand_rss_kib": 40504,
+      "delta_kib": 80,
+      "ratio": 1.002
+    },
+    "wd-256:stream:t4": {
+      "base_rss_kib": 66160,
+      "cand_rss_kib": 66036,
+      "delta_kib": -124,
+      "ratio": 0.9981
+    },
+    "wd-256:stream:t10": {
+      "base_rss_kib": 60764,
+      "cand_rss_kib": 60768,
+      "delta_kib": 4,
+      "ratio": 1.0001
+    },
+    "wd-256:stream:t16": {
+      "base_rss_kib": 67120,
+      "cand_rss_kib": 67164,
+      "delta_kib": 44,
+      "ratio": 1.0007
+    },
+    "wd-256:stream:t20": {
+      "base_rss_kib": 70216,
+      "cand_rss_kib": 70120,
+      "delta_kib": -96,
+      "ratio": 0.9986
+    },
+    "wd-256:fresh:t1": {
+      "base_rss_kib": 302388,
+      "cand_rss_kib": 302392,
+      "delta_kib": 4,
+      "ratio": 1.0
+    },
+    "wd-256:fresh:t4": {
+      "base_rss_kib": 311924,
+      "cand_rss_kib": 313464,
+      "delta_kib": 1540,
+      "ratio": 1.0049
+    },
+    "wd-256:fresh:t10": {
+      "base_rss_kib": 310760,
+      "cand_rss_kib": 310892,
+      "delta_kib": 132,
+      "ratio": 1.0004
+    },
+    "wd-256:fresh:t16": {
+      "base_rss_kib": 315368,
+      "cand_rss_kib": 315500,
+      "delta_kib": 132,
+      "ratio": 1.0004
+    },
+    "wd-256:fresh:t20": {
+      "base_rss_kib": 318312,
+      "cand_rss_kib": 318060,
+      "delta_kib": -252,
+      "ratio": 0.9992
+    },
+    "silesia:stream:t1": {
+      "base_rss_kib": 67816,
+      "cand_rss_kib": 67948,
+      "delta_kib": 132,
+      "ratio": 1.0019
+    },
+    "silesia:stream:t4": {
+      "base_rss_kib": 103088,
+      "cand_rss_kib": 103152,
+      "delta_kib": 64,
+      "ratio": 1.0006
+    },
+    "silesia:stream:t10": {
+      "base_rss_kib": 96300,
+      "cand_rss_kib": 96212,
+      "delta_kib": -88,
+      "ratio": 0.9991
+    },
+    "silesia:stream:t16": {
+      "base_rss_kib": 104336,
+      "cand_rss_kib": 104644,
+      "delta_kib": 308,
+      "ratio": 1.003
+    },
+    "silesia:stream:t20": {
+      "base_rss_kib": 107328,
+      "cand_rss_kib": 107248,
+      "delta_kib": -80,
+      "ratio": 0.9993
+    },
+    "silesia:fresh:t1": {
+      "base_rss_kib": 274672,
+      "cand_rss_kib": 274744,
+      "delta_kib": 72,
+      "ratio": 1.0003
+    },
+    "silesia:fresh:t4": {
+      "base_rss_kib": 289772,
+      "cand_rss_kib": 289912,
+      "delta_kib": 140,
+      "ratio": 1.0005
+    },
+    "silesia:fresh:t10": {
+      "base_rss_kib": 286440,
+      "cand_rss_kib": 286316,
+      "delta_kib": -124,
+      "ratio": 0.9996
+    },
+    "silesia:fresh:t16": {
+      "base_rss_kib": 291824,
+      "cand_rss_kib": 291832,
+      "delta_kib": 8,
+      "ratio": 1.0
+    },
+    "silesia:fresh:t20": {
+      "base_rss_kib": 295528,
+      "cand_rss_kib": 295608,
+      "delta_kib": 80,
+      "ratio": 1.0003
+    }
+  },
+  "oom_guard": {
+    "wd-256:fresh:128MiB": {
+      "signaled": false,
+      "exit_code": 101,
+      "stderr": "thread 'main' (271361) panicked at /home/antigravity/lmmx/upigz/bench/scaling/driver.rs:16:49:\ncalled `Result::unwrap()` on an `Err` value: Io(Kind(OutOfMemory))\nnote: run with `RUST_BACKTRACE=1` envi"
+    },
+    "wd-256:stream:128MiB": {
+      "status": 0,
+      "rss_kib": 40428
+    }
+  },
+  "rivals_1t": {
+    "wd-256": {
+      "upigz-0.1.5-D:stream": {
+        "med_ms": 389.31,
+        "gbs": 0.689,
+        "rss_kib": 40432
+      },
+      "upigz-0.1.5-D:fresh": {
+        "med_ms": 573.25,
+        "gbs": 0.468,
+        "rss_kib": 302312
+      },
+      "upigz-0.1.5-J:stream": {
+        "med_ms": 347.17,
+        "gbs": 0.773,
+        "rss_kib": 40560
+      },
+      "upigz-0.1.5-J:fresh": {
+        "med_ms": 535.99,
+        "gbs": 0.501,
+        "rss_kib": 302404
+      },
+      "upigz-cand-D:stream": {
+        "med_ms": 312.0,
+        "gbs": 0.86,
+        "rss_kib": 40504
+      },
+      "upigz-cand-D:fresh": {
+        "med_ms": 497.31,
+        "gbs": 0.54,
+        "rss_kib": 302392
+      },
+      "upigz-cand-J:stream": {
+        "med_ms": 281.86,
+        "gbs": 0.952,
+        "rss_kib": 40520
+      },
+      "upigz-cand-J:fresh": {
+        "med_ms": 469.45,
+        "gbs": 0.572,
+        "rss_kib": 302408
+      },
+      "libdeflate:fresh": {
+        "med_ms": 483.28,
+        "gbs": 0.555,
+        "rss_kib": 301824
+      },
+      "isa-l:stream": {
+        "med_ms": 383.9,
+        "gbs": 0.699,
+        "rss_kib": 40224
+      },
+      "isa-l:fresh": {
+        "med_ms": 624.39,
+        "gbs": 0.43,
+        "rss_kib": 302116
+      },
+      "gzippy:stream": {
+        "med_ms": 402.42,
+        "gbs": 0.667,
+        "rss_kib": 45872
+      },
+      "gzippy:fresh": {
+        "med_ms": 656.8,
+        "gbs": 0.409,
+        "rss_kib": 308024
+      },
+      "zlib-ng:stream": {
+        "med_ms": 428.95,
+        "gbs": 0.626,
+        "rss_kib": 40064
+      },
+      "zlib-ng:fresh": {
+        "med_ms": 675.88,
+        "gbs": 0.397,
+        "rss_kib": 301952
+      },
+      "zlib-rs:stream": {
+        "med_ms": 442.23,
+        "gbs": 0.607,
+        "rss_kib": 40612
+      },
+      "zlib-rs:fresh": {
+        "med_ms": 689.39,
+        "gbs": 0.389,
+        "rss_kib": 302500
+      },
+      "zune-inflate:fresh": {
+        "med_ms": 948.98,
+        "gbs": 0.283,
+        "rss_kib": 302132
+      }
+    },
+    "silesia": {
+      "upigz-0.1.5-D:stream": {
+        "med_ms": 537.79,
+        "gbs": 0.394,
+        "rss_kib": 67824
+      },
+      "upigz-0.1.5-D:fresh": {
+        "med_ms": 717.04,
+        "gbs": 0.296,
+        "rss_kib": 274672
+      },
+      "upigz-0.1.5-J:stream": {
+        "med_ms": 479.39,
+        "gbs": 0.442,
+        "rss_kib": 68036
+      },
+      "upigz-0.1.5-J:fresh": {
+        "med_ms": 659.94,
+        "gbs": 0.321,
+        "rss_kib": 274756
+      },
+      "upigz-cand-D:stream": {
+        "med_ms": 418.3,
+        "gbs": 0.507,
+        "rss_kib": 68024
+      },
+      "upigz-cand-D:fresh": {
+        "med_ms": 528.33,
+        "gbs": 0.401,
+        "rss_kib": 274668
+      },
+      "upigz-cand-J:stream": {
+        "med_ms": 332.63,
+        "gbs": 0.637,
+        "rss_kib": 68036
+      },
+      "upigz-cand-J:fresh": {
+        "med_ms": 492.77,
+        "gbs": 0.43,
+        "rss_kib": 274760
+      },
+      "libdeflate:fresh": {
+        "med_ms": 507.66,
+        "gbs": 0.418,
+        "rss_kib": 274176
+      },
+      "isa-l:stream": {
+        "med_ms": 426.9,
+        "gbs": 0.497,
+        "rss_kib": 67780
+      },
+      "isa-l:fresh": {
+        "med_ms": 598.72,
+        "gbs": 0.354,
+        "rss_kib": 274492
+      },
+      "gzippy:stream": {
+        "med_ms": 440.87,
+        "gbs": 0.481,
+        "rss_kib": 79588
+      },
+      "gzippy:fresh": {
+        "med_ms": 626.31,
+        "gbs": 0.338,
+        "rss_kib": 286516
+      },
+      "zlib-ng:stream": {
+        "med_ms": 480.64,
+        "gbs": 0.441,
+        "rss_kib": 67456
+      },
+      "zlib-ng:fresh": {
+        "med_ms": 672.08,
+        "gbs": 0.315,
+        "rss_kib": 274304
+      },
+      "zlib-rs:stream": {
+        "med_ms": 500.37,
+        "gbs": 0.424,
+        "rss_kib": 68080
+      },
+      "zlib-rs:fresh": {
+        "med_ms": 669.82,
+        "gbs": 0.316,
+        "rss_kib": 274808
+      },
+      "zune-inflate:fresh": {
+        "med_ms": 879.53,
+        "gbs": 0.241,
+        "rss_kib": 274540
+      }
+    }
+  }
+}

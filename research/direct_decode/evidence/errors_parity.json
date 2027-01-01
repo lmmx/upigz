@@ -1,0 +1,21 @@
+{
+  "seed": 8129,
+  "generated": 3000,
+  "oracle": "1043 valid, 1908 refused",
+  "invalid_calls": 22896,
+  "histogram": {
+    "CRC-32 mismatch": 13824,
+    "input overrun": 5616,
+    "invalid block type": 564,
+    "stored length mismatch": 540,
+    "invalid literal/length code": 264,
+    "distance too far back": 1248,
+    "over-subscribed code": 288,
+    "invalid distance code": 252,
+    "incomplete code": 192,
+    "truncated gzip trailer": 36,
+    "too many codes": 72
+  },
+  "transcript_sha256": "0b5b6f279ac0d78da2bc14f2afe43959ee4b1ca3490886439da74a2af59c38a2",
+  "differences": []
+}
