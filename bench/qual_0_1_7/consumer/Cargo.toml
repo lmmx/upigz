@@ -1,0 +1,14 @@
+# An ordinary program that depends on upigz, in Cargo's default release profile: no LTO, 16 codegen units,
+# the generic x86-64 target. A crate's own profile doesn't reach a program that depends on it. build.sh
+# copies this beside an `upigz` directory. Never published.
+[package]
+edition = "2021"
+name = "consumer"
+publish = false
+version = "0.0.0"
+
+[dependencies]
+upigz = { path = "upigz" }
+
+[workspace]
+exclude = ["upigz"]
