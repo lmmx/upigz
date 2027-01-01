@@ -321,8 +321,8 @@
       ["Mean, all 120", ...MODELS.map(([id]) => f(m[id].all.mean_ape))],
       ["Too high (+) or too low (−) on average", ...MODELS.map(([id]) => `${signed(m[id].all.bias)}%`)],
       ["Results inside the 90% range", ...MODELS.map(([id]) => pct(m[id].all.held))],
-      ["Right about which file is faster per byte", ...MODELS.map(([id]) => { const w = m[id].direction.files; return w.no_call === w.decided ? "says nothing" : `${w.right} of ${w.decided}`; })],
-      ["Right about whether more workers help", ...MODELS.map(([id]) => { const w = m[id].direction.workers; return `${w.right} of ${w.decided}`; })],
+      ["Right about which file is faster per byte", ...MODELS.map(([id]) => { const w = m[id].direction.files; return w.no_call === w.decided ? "no call" : `${w.right}/${w.decided}`; })],
+      ["Right about whether more workers help", ...MODELS.map(([id]) => { const w = m[id].direction.workers; return `${w.right}/${w.decided}`; })],
     ]), h("p", { class: "pm-note" }, `All three were fitted on the same 10 files and frozen before these 8 were timed. The rule set in advance asked the stage model to have the lower median, and the lower mean error on 7 of the 8 files. It has the lower median and won ${won} files, so `, h("b", {}, d.score.verdict.better ? "it passed" : "it didn't pass"), ". For 0.1.5 the model before this one won 6, and didn't pass. ", link(d.score.source, "Score"), "."));
     z.append(h("details", { class: "pm-set" }, h("summary", {}, h("b", {}, "By file"), h("small", {}, " mean error")), rows(["File", ...MODELS.map(([, t]) => `#${t}`)],
       Object.keys(m.stages.by_file).map((n) => [name(n), ...MODELS.map(([id]) => f(m[id].by_file[n].mean_ape))]))));
