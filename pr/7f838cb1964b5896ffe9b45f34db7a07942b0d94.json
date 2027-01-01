@@ -1,0 +1,189 @@
+{
+ "bench": "1.0.0",
+ "mode": "pr",
+ "head": "8c267978d2514914fe404964bfbd96de9047086f",
+ "base": "ee213a2d53ad48574c244a8fdf73a7f264b7b622",
+ "date": "2027-01-01T18:48:33Z",
+ "run": "https://github.com/lmmx/upigz/actions/runs/53182806812",
+ "rounds": 10,
+ "threads": [
+  1,
+  2,
+  4
+ ],
+ "machine": {
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cores": 4,
+  "kernel": "7.0.0-1024-azure"
+ },
+ "toolchain": {
+  "rustc": "1.99.1"
+ },
+ "arms": [
+  "upigz@base"
+ ],
+ "parallel": {
+  "upigz": true,
+  "upigz@base": true
+ },
+ "reference": "upigz",
+ "corpora": {
+  "wikidata": {
+   "file": "wd-256.json.gz",
+   "bytes": 40095641,
+   "out": 268385295,
+   "sha256": "5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868",
+   "gz_sha256": "630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13",
+   "source": "wikidata-20261116-all.json.gz: the first 256 MiB, whole lines, gzip -6 -n (bench/ci_corpus.py)"
+  }
+ },
+ "parity": true,
+ "figures": {
+  "wikidata": {
+   "1": {
+    "arms": {
+     "upigz": {
+      "arm": "upigz",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2207,
+      "wall_best": 0.2189,
+      "cpu": 0.2205,
+      "rss_mb": 40.7,
+      "out": 268385295,
+      "mb_s": 1216.3,
+      "errors": []
+     },
+     "upigz@base": {
+      "arm": "upigz@base",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2209,
+      "wall_best": 0.2202,
+      "cpu": 0.2206,
+      "rss_mb": 40.7,
+      "out": 268385295,
+      "mb_s": 1214.9,
+      "errors": [],
+      "wall_ratio": [
+       1.0005,
+       0.9972,
+       1.0038
+      ],
+      "cpu_ratio": [
+       1.0004,
+       0.9971,
+       1.0037
+      ],
+      "rss_ratio": [
+       0.9998,
+       0.9989,
+       1.0008
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "2": {
+    "arms": {
+     "upigz": {
+      "arm": "upigz",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1487,
+      "wall_best": 0.1459,
+      "cpu": 0.2859,
+      "rss_mb": 46.4,
+      "out": 268385295,
+      "mb_s": 1804.8,
+      "errors": []
+     },
+     "upigz@base": {
+      "arm": "upigz@base",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1861,
+      "wall_best": 0.1837,
+      "cpu": 0.354,
+      "rss_mb": 54.2,
+      "out": 268385295,
+      "mb_s": 1441.9,
+      "errors": [],
+      "wall_ratio": [
+       1.2306,
+       1.1828,
+       1.2802
+      ],
+      "cpu_ratio": [
+       1.2283,
+       1.204,
+       1.2531
+      ],
+      "rss_ratio": [
+       1.1677,
+       1.1664,
+       1.169
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "4": {
+    "arms": {
+     "upigz": {
+      "arm": "upigz",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1335,
+      "wall_best": 0.1323,
+      "cpu": 0.495,
+      "rss_mb": 66.0,
+      "out": 268385295,
+      "mb_s": 2010.7,
+      "errors": []
+     },
+     "upigz@base": {
+      "arm": "upigz@base",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1447,
+      "wall_best": 0.1433,
+      "cpu": 0.4883,
+      "rss_mb": 65.8,
+      "out": 268385295,
+      "mb_s": 1854.5,
+      "errors": [],
+      "wall_ratio": [
+       1.0749,
+       1.0542,
+       1.096
+      ],
+      "cpu_ratio": [
+       0.9866,
+       0.9841,
+       0.989
+      ],
+      "rss_ratio": [
+       0.9981,
+       0.9958,
+       1.0003
+      ]
+     }
+    },
+    "same_bytes": true
+   }
+  }
+ }
+}
