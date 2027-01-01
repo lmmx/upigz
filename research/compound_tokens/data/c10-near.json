@@ -1,0 +1,220 @@
+{
+  "ids": [
+    "36e7e204a19835ee06dbaab2c47b933636582dea",
+    "4e7351fb0a39530302536702166b12eb936b87b9"
+  ],
+  "columns": [
+    "calls",
+    "true",
+    "transitions",
+    "two_bit_misses"
+  ],
+  "wd-256": {
+    "last_four": [
+      15255833,
+      970,
+      1738,
+      1070
+    ],
+    "last_eight": [
+      15255833,
+      1930,
+      2546,
+      2426
+    ],
+    "short_input": [
+      15255833,
+      13,
+      1,
+      2
+    ],
+    "near_either": [
+      15255833,
+      983,
+      1739,
+      1072
+    ],
+    "near_with_partial_run": [
+      15255833,
+      0,
+      0,
+      0
+    ],
+    "partial_run_start": [
+      15255833,
+      0,
+      0,
+      0
+    ],
+    "third_or_fourth_slot": [
+      5497107,
+      5497107,
+      0,
+      2
+    ],
+    "skip_into_margin": [
+      5497107,
+      0,
+      0,
+      0
+    ],
+    "length_3_leading": [
+      9672603,
+      0,
+      0,
+      0
+    ],
+    "sub_lit": [
+      78491,
+      78491,
+      0,
+      2
+    ],
+    "match_past_limit": [
+      9672603,
+      91,
+      182,
+      91
+    ],
+    "turn_at_batch_end": [
+      27919,
+      4034,
+      8068,
+      4034
+    ],
+    "batch_with_partial_run": [
+      27919,
+      0,
+      0,
+      0
+    ],
+    "over_after_pure": [
+      5497107,
+      255,
+      510,
+      255
+    ],
+    "over_after_sub": [
+      78491,
+      3,
+      6,
+      3
+    ],
+    "over_after_match": [
+      9672603,
+      3775,
+      7550,
+      3775
+    ],
+    "over_after_eob": [
+      7632,
+      1,
+      2,
+      1
+    ]
+  },
+  "silesia": {
+    "last_four": [
+      24024741,
+      1409,
+      2586,
+      1525
+    ],
+    "last_eight": [
+      24024741,
+      2849,
+      3844,
+      3624
+    ],
+    "short_input": [
+      24024741,
+      15,
+      1,
+      2
+    ],
+    "near_either": [
+      24024741,
+      1424,
+      2587,
+      1527
+    ],
+    "near_with_partial_run": [
+      24024741,
+      0,
+      0,
+      0
+    ],
+    "partial_run_start": [
+      24024741,
+      0,
+      0,
+      0
+    ],
+    "third_or_fourth_slot": [
+      5957123,
+      5957123,
+      0,
+      2
+    ],
+    "skip_into_margin": [
+      5957123,
+      0,
+      0,
+      0
+    ],
+    "length_3_leading": [
+      17971223,
+      0,
+      0,
+      0
+    ],
+    "sub_lit": [
+      93099,
+      93099,
+      0,
+      2
+    ],
+    "match_past_limit": [
+      17971223,
+      137,
+      274,
+      137
+    ],
+    "turn_at_batch_end": [
+      34862,
+      3127,
+      6190,
+      3149
+    ],
+    "batch_with_partial_run": [
+      34862,
+      0,
+      0,
+      0
+    ],
+    "over_after_pure": [
+      5957123,
+      280,
+      560,
+      280
+    ],
+    "over_after_sub": [
+      93099,
+      1,
+      2,
+      1
+    ],
+    "over_after_match": [
+      17971223,
+      2846,
+      5692,
+      2846
+    ],
+    "over_after_eob": [
+      3296,
+      0,
+      0,
+      0
+    ]
+  }
+}

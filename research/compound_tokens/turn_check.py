@@ -56,7 +56,22 @@ COMPARE = r"""
 """
 
 
-def check(work, name, root):
+REFILL = r"""
+            assert_eq!(a.len(),b.len(),"slide count {i}");
+            for (j, (&reference,&observed)) in a.iter().zip(&b).enumerate() {
+                if reference!=observed {
+                    let (pos,bb,bc,o,pending)=observed;
+                    assert!(bc<56 && input.len()-pos>=15);
+                    let word=u64::from_le_bytes(input[pos..pos+8].try_into().unwrap());
+                    let after=(pos+7-((bc>>3)&7)as usize,bb|(word<<bc),bc|56,o,pending);
+                    assert_eq!(after,reference,"any difference besides one refill, {i} {j}");
+                    counts[6]+=1;
+                }
+            }
+"""
+
+
+def check(work, name, root, rewinds=False, refills=False):
     """Collect positional transcripts one chunk at a time and compare them in process."""
     shutil.copytree(work / "artifacts" / name, root, dirs_exist_ok=True)
     dec = root / "src/decode"
@@ -80,13 +95,33 @@ def check(work, name, root):
             mark
             + " REQUESTS.with_borrow_mut(|v| v.push([lits.len(),lits.capacity(),cmds.len(),cmds.capacity()]));",
         )
-    mark = "                    let mut saved = bb;\n                    consume!(e);"
-    change(original, mark, "turn(pos,bb,bc,o,lit_run);" + mark)
-    mark = "            let buf = &mut history[x..x + WINDOW + LIN_OUT_MARGIN];"
-    change(variant, mark, "turn(b.inp.len()-inp.len(),bb,bc,x+WINDOW,lit_run);" + mark)
+    if rewinds:
+        # Compare every actual history slide including the physical tail, even
+        # if a pool is already large enough to avoid a new allocation.
+        for path, expected in [(original, 2), (variant, 1)]:
+            code = path.read_text()
+            mark = "retired += o - WINDOW;"
+            need(code.count(mark) == expected, "rewind marker")
+            path.write_text(code.replace(mark, "turn(pos,bb,bc,o,lit_run);" + mark))
+        mark = "retired += ring.o - WINDOW;"
+        change(variant, mark, "turn(b.pos,b.bb,b.bc,ring.o,lit_run);" + mark)
+    else:
+        mark = "                    let mut saved = bb;\n                    consume!(e);"
+        change(original, mark, "turn(pos,bb,bc,o,lit_run);" + mark)
+        mark = "            let buf = &mut history[x..x + WINDOW + LIN_OUT_MARGIN];"
+        change(variant, mark, "turn(b.inp.len()-inp.len(),bb,bc,x+WINDOW,lit_run);" + mark)
+    init, compare = INIT, COMPARE
+    if refills:
+        need(rewinds, "refill comparison requires --rewinds")
+        init = INIT.replace("0usize;6", "0usize;7")
+        compare = (
+            COMPARE[: COMPARE.index("            if a!=b")]
+            + REFILL
+            + COMPARE[COMPARE.index("            let requests=") :]
+        )
     for mark, extra in [
-        ("    let mut tok = TokenStream::default();", INIT),
-        ("            tok.finalize_cmds().unwrap();", COMPARE),
+        ("    let mut tok = TokenStream::default();", init),
+        ("            tok.finalize_cmds().unwrap();", compare),
         ("        assert_eq!(pos, raw.len());", 'eprintln!("matched {counts:?}");'),
     ]:
         change(stage, mark, extra + mark)
@@ -100,7 +135,10 @@ def check(work, name, root):
     for arm in ("base", name):
         print(arm, (work / "bin" / (arm + ".id")).read_text().strip())
     print(
-        "file chunks blocks fast_turns stripe_reserves live_literals live_commands_before_finalization"
+        "file chunks blocks",
+        "rewinds" if rewinds else "fast_turns",
+        "stripe_reserves live_literals live_commands_before_finalization"
+        + (" single_refill_changes" if refills else ""),
     )
     for file, spec in CORPORA.items():
         inp = work / "corpus" / (file + ".gz")
@@ -123,7 +161,17 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("work", type=Path)
     p.add_argument("arms", nargs="+")
+    p.add_argument(
+        "--rewinds",
+        action="store_true",
+        help="compare every history rewind instead of every fast turn",
+    )
+    p.add_argument(
+        "--refills",
+        action="store_true",
+        help="verify and count a single release refill at a rewind",
+    )
     args = p.parse_args()
     for arm in args.arms:
         with tempfile.TemporaryDirectory(dir=args.work) as tmp:
-            check(args.work.resolve(), arm, Path(tmp))
+            check(args.work.resolve(), arm, Path(tmp), args.rewinds, args.refills)

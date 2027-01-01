@@ -1,0 +1,12 @@
+wd-256 c3 turns 14928069 near 959 partial near 262 batches 27926 secondary 78489
+wd-256 c10 turns 15255833 near 983 partial near 0 batches 27919 secondary 78491
+wd-256 miss proxy c3 c10 9358896 11095998 third width ms 4.422 debit ms 0.607
+  ns/proxy 1 service ms at 0.8/1.2/2.0 ns per extra turn 5.814 5.945 6.208
+  ns/proxy 2 service ms at 0.8/1.2/2.0 ns per extra turn 7.551 7.682 7.945
+  ns/proxy 4 service ms at 0.8/1.2/2.0 ns per extra turn 11.026 11.157 11.419
+silesia c3 turns 27715588 near 1652 partial near 477 batches 34873 secondary 93099
+silesia c10 turns 24024741 near 1424 partial near 0 batches 34862 secondary 93099
+silesia miss proxy c3 c10 12185932 13522718 third width ms 4.991 debit ms 0.803
+  ns/proxy 1 service ms at 0.8/1.2/2.0 ns per extra turn 2.572 1.096 -1.857
+  ns/proxy 2 service ms at 0.8/1.2/2.0 ns per extra turn 3.909 2.433 -0.52
+  ns/proxy 4 service ms at 0.8/1.2/2.0 ns per extra turn 6.582 5.106 2.153
