@@ -91,3 +91,14 @@ cell and the same syscall failure counts. The [second resize traces](data/rechec
 also reproduce the caller-side reservation failure, the inability to
 extend the advised mapping and the extra resident copy during decoding.
 The independent [startup screen](CHECKS.md) is much less stable.
+
+The [short reproduction](METHOD.md#short-reproduction-of-the-blocking-failure)
+made a [third pass](data/replay/spill.txt) with the same six spill
+executable hashes as the second. All 840 MiB outcomes and the counts
+of mapping errors repeated. At **920 MiB** on Silesia D, the release
+again succeeded three times, plain advice returned one memory error
+and shared touch returned two. All nine had succeeded on both earlier
+passes. The other 195 outcomes agreed. The [raw records](data/replay/spill.jsonl)
+retain these three extra failures. Only 840 MiB was traced. The higher
+limit is sensitive to the run and the reason for its variation is
+unresolved.

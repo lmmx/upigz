@@ -240,8 +240,15 @@ def growth(folder):
         if mode == "grow":
             assert int(after[1]) == n
             assert int(after[2]) == (int(before[2]) if after[0] == "refused" else n + 65536)
-    regenerate("spill", "spill.txt", "score", folder / "spill.jsonl")
     assert (folder / "spill.txt").read_bytes() == (data / "spill.txt").read_bytes()
+    print(folder, "18 resize trials checked")
+
+
+def spill(folder):
+    """Check the 840 MiB result separately from variable adjacent limits."""
+    regenerate(
+        "spill", str(folder.relative_to(data) / "spill.txt"), "score", folder / "spill.jsonl"
+    )
     rows = list(map(json.loads, (folder / "spill.jsonl").read_text().splitlines()))
     assert len(rows) == 198
     for (name, layout, mode, mib, i, arm), result, code, size, err, trace, sha in rows:
@@ -252,7 +259,8 @@ def growth(folder):
             if i == 0:
                 assert any("mremap(" in line and "EFAULT" in line for line in trace) == failure
                 assert any("mmap(" in line and "ENOMEM" in line for line in trace) == failure
-    print(folder, "18 resize trials and 198 constrained decodes checked")
+    print(folder, "198 constrained decodes checked")
+    return rows
 
 
 def suites():
@@ -299,6 +307,16 @@ if __name__ == "__main__":
     for folder in (data, data / "recheck"):
         resources(folder)
         growth(folder)
+    first, second, third = [spill(f) for f in (data, data / "recheck", data / "replay")]
+    changes = []
+    for a, b, c in zip(first, second, third, strict=True):
+        assert a[:5] == b[:5] and b[-1] == c[-1]
+        if b[:5] != c[:5]:
+            assert c[1] == "oom" and b[1] == "exact"
+            assert c[0][:4] == ["silesia", "D", "concat", 920]
+            changes.append(tuple(c[0][4:]))
+    assert changes == [(1, "share"), (1, "hint"), (2, "share")]
+    print("three additional 920 MiB Silesia OOMs in standalone replay verified")
     regenerate("prefix", "prefix.txt", "score")
     mechanisms()
     schedules()
