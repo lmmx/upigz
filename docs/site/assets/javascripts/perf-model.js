@@ -33,8 +33,20 @@
     ["minflt", "Page faults", "thousands", (v) => (v / 1000).toFixed(1)],
   ];
 
+  // [label, the account's stages in it]. Colours follow this order, whatever is shown
+  const STAGES = [
+    ["Finding block starts", ["search"]],
+    ["Huffman decoding, pass 1", ["huffman", "tables"]],
+    ["Decoding in one pass", ["one_pass"]],
+    ["Replaying matches", ["replay"]],
+    ["Checksum", ["checksum"]],
+    ["Buffers and writing", ["placement", "write"]],
+    ["Start, end and hand-over", ["startup", "teardown", "handover"]],
+  ];
+  const MODELS = [["stages", "Stage model"], ["rate", "One rate per byte"], ["fixed+rate", "A fixed cost and a rate"]];
+
   let data, root;
-  const state = { contract: "fresh", view: "gbps", work: "wd_like_64m", threads: 10, hw: "cpus", corpus: "wd-256", counter: "multi_chunk_16m", status: "all" };
+  const state = { contract: "fresh", view: "gbps", work: "wd_like_64m", threads: 10, hw: "cpus", corpus: "wd-256", counter: "multi_chunk_16m", status: "all", stageFile: "wd-256" };
 
   const h = (tag, attrs = {}, ...kids) => {
     const svg = ["svg", "g", "line", "path", "circle", "rect", "text"].includes(tag);
@@ -255,6 +267,71 @@
     });
   };
 
+  const stages = () => {
+    const d = data.extensions.stages, c = state.contract, pct = (v, n = 0) => `${(100 * v).toFixed(n)}%`;
+    const files = [...new Set(d.cells.map((k) => k.file))];
+    const own = d.cells.filter((k) => k.contract === c && k.file === state.stageFile);
+    // (what the page calls one pass is Huffman decoding, tables and matches together)
+    const split = (k) => STAGES.map(([, ids], i) => ids.reduce((a, id) => a + (id === "tables" && k.workers === 1 ? 0 : k.wall[id] || 0), 0)
+      + (i === 2 && k.workers === 1 ? k.wall.tables || 0 : 0));
+    const s = section("Where the time goes", `Each bar is the whole wait for ${d.crate}, from start to finish. When several threads work at once, that moment is shared among them, so the parts add up to the clock and nothing is counted twice.`);
+    const p = panel(s, h("div", { class: "pm-controls" }, picker("stageFile", "File", files.map((n) => [n, name(n)])), h("span", { class: "pm-note" }, "4-vCPU VM")));
+    const tip = tipFor(p), W = Math.max(280, p.clientWidth - 30), L = 76, R = 58, row = 38, H = 26 + own.length * row + 22, x = (v) => L + v * (W - L - R);
+    const svg = h("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": `Share of wall time by stage, ${name(state.stageFile)}` });
+    for (const v of [0, .25, .5, .75, 1]) svg.append(h("line", { class: "pm-grid", x1: x(v), x2: x(v), y1: 18, y2: H - 20 }), h("text", { x: x(v), y: H - 4, "text-anchor": "middle" }, pct(v)));
+    svg.append(h("text", { x: W, y: 12, "text-anchor": "end" }, "Time"));
+    own.forEach((k, i) => {
+      const y = 24 + i * row, worth = k.halved;
+      let at = 0;
+      svg.append(h("text", { class: "pm-strong", x: 0, y: y + 17 }, `${k.workers} worker${k.workers === 1 ? "" : "s"}`));
+      const draw = (v, title, fill, said) => {
+        if (v * (W - L - R) >= 1) {
+          const r = h("rect", { x: x(at) + .75, y, width: Math.max(1, x(at + v) - x(at) - 1.5), height: 25, rx: 2, ...fill, tabindex: 0, role: "img", "aria-label": `${k.workers} workers, ${title}: ${said.join(". ")}` });
+          hover(r, tip, title, said);
+          svg.append(r);
+        }
+        at += v;
+      };
+      split(k).forEach((v, n) => {
+        const gain = STAGES[n][1].reduce((a, id) => a + (worth[id] || 0), 0);
+        draw(v, STAGES[n][0], { fill: `var(--pm-c${n + 1})` }, [`${pct(v, 1)} of the wait, ${(v * k.wall_ns / 1e6).toFixed(1)} ms`,
+          ...(gain >= .0005 && n !== 4 ? [`Twice as fast, it would save ${pct(gain, 1)} (model)`] : [])]);
+      });
+      draw(k.idle, "No thread at work", { class: "pm-idle" }, [`${pct(k.idle, 1)} of the wait`]);
+      svg.append(h("text", { class: "pm-strong", x: W, y: y + 17, "text-anchor": "end" }, `${(k.wall_ns / 1e6).toFixed(0)} ms`));
+    });
+    p.append(svg, legend([...STAGES.map(([t], n) => [t, `var(--pm-c${n + 1})`]).filter((_, n) => own.some((k) => split(k)[n] >= .002)), ["No thread at work", "var(--pm-old)"]]));
+    const longest = (k) => Object.entries(k.waits_ns).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])[0];
+    p.append(rows(["Workers", "#Threads at work, average", "#Of all its threads", "Threads that waited mostly needed"], own.map((k) => {
+      const w = longest(k), idle = k.threads * k.wall_ns * (1 - k.occupancy);
+      return [String(k.workers), (k.occupancy * k.threads).toFixed(1), pct(k.occupancy), w && idle ? `${w[0]} (${pct(w[1] / Object.values(k.waits_ns).reduce((a, b) => a + b, 0))} of waiting)` : "nothing"];
+    })));
+    const cost = Object.entries(d.tracing_cost).filter(([q, v]) => q.split("/")[0] === { streaming: "stream" }[c] || q.split("/")[0] === c).filter(([, v]) => Math.abs(v) > .03);
+    p.append(h("p", { class: "pm-note" }, `Measured with a traced copy of the published crate. ${c === "fresh" ? "" : `${c === "cli" ? "The command" : "Streaming"} has one more thread than workers: the calling thread, which writes. `}The VM has 4 processors, so on 10 and 20 workers a thread counted as at work may be queueing for one. `,
+      cost.length ? `Tracing slowed ${cost.map(([q, v]) => `${q.split("/")[1]} workers by ${pct(v, 1)}`).join(" and ")}, over the 3% limit set in advance, so read those bars with care. ` : "", link(d.source, "Source"), "."));
+
+    const o = d.overlaps[state.stageFile], ns = (v) => v.toFixed(2);
+    const q = panel(s, h("b", {}, "Costs that overlap"));
+    q.append(rows(["Taken out of pass 1", "#ns saved per byte"], [
+      ["Recent history", ns(o.pass1 - o.without_ring)], ["Writing tokens", ns(o.pass1 - o.without_tokens)],
+      ["Both at once", ns(o.pass1 - o.huffman_alone)], ["Everything, to compare", ns(o.pass1)],
+    ]), h("p", { class: "pm-note" }, `One thread, one chunk at a time, ${name(state.stageFile)}. If the two savings don't add up to the third, the processor was doing some of both at the same time. One pass takes ${ns(o.one_pass)} ns per byte. Pass 1 and replay together take ${ns(o.pass1 + o.replay)}.`));
+
+    const m = d.score.models, f = (v) => `${v.toFixed(1)}%`, won = d.score.verdict.files_won.length;
+    const z = panel(s, h("b", {}, "Does counting stages forecast better than counting bytes?"));
+    z.append(rows(["Median error, all contracts", ...MODELS.map(([, t]) => `#${t}`)], [
+      ...Object.keys(m.stages.by_workers).map((t) => [`${t} worker${t === "1" ? "" : "s"}`, ...MODELS.map(([id]) => f(m[id].by_workers[t].median_ape))]),
+      ["All 120 results", ...MODELS.map(([id]) => h("b", {}, f(m[id].all.median_ape)))],
+      ["Mean, all 120", ...MODELS.map(([id]) => f(m[id].all.mean_ape))],
+      ["Too high (+) or too low (−) on average", ...MODELS.map(([id]) => `${signed(m[id].all.bias)}%`)],
+      ["Results inside the 90% range", ...MODELS.map(([id]) => pct(m[id].all.held))],
+      ["Right about which file is faster per byte", ...MODELS.map(([id]) => { const w = m[id].direction.files; return w.no_call === w.decided ? "says nothing" : `${w.right} of ${w.decided}`; })],
+      ["Right about whether more workers help", ...MODELS.map(([id]) => { const w = m[id].direction.workers; return `${w.right} of ${w.decided}`; })],
+    ]), h("p", { class: "pm-note" }, `All three were fitted on the same 7 files and frozen before these 8 were timed. The rule set in advance asked the stage model to have the lower median, and the lower mean error on 7 of the 8 files. It has the lower median and won ${won} files, so `, h("b", {}, d.score.verdict.better ? "it passed" : "it didn't pass"), ". ", link(d.score.source, "Score"), "."));
+    z.append(h("details", { class: "pm-set" }, h("summary", {}, h("b", {}, "By file"), h("small", {}, " mean error")), rows(["File", ...MODELS.map(([, t]) => `#${t}`)],
+      Object.keys(m.stages.by_file).map((n) => [name(n), ...MODELS.map(([id]) => f(m[id].by_file[n].mean_ape))]))));
+  };
+
   const work = () => {
     const rc = data.resource_counts, c = state.contract;
     const names = [...new Set(rc.workloads.map((w) => w.workload))];
@@ -358,7 +435,7 @@
       p.append(h("details", { class: "pm-set", open: state.status !== "all" || set.machine.startsWith("i9") },
         h("summary", {}, h("b", {}, set.title), ` (${own.length}) `, h("small", {}, `${set.machine}, ${name(set.corpus)}`)), rows(["Price", "Value", "Basis", "Status"], own.map((q) => {
         const why = q.effective_status === "invalidated" ? [`Changed since ${q.measured_on}: `, q.changed.map((f) => f.replace("src/", "")).join(", "), ". "] : [];
-        const again = q.revalidated_by ? `Checked again: ${q.revalidated_by}. ` : "";
+        const again = [q.revalidated_by ? `Checked again: ${q.revalidated_by}. ` : "", q.replaced_by ? `Refitted as “${q.replaced_by_label}”. ` : ""].join("");
         return [
           [q.label, h("small", {}, why, again, q.note || "")],
           value(q),
@@ -387,7 +464,7 @@
     root.replaceChildren(h("div", { class: "pm-bar" },
       choice("contract", "Contract", [["fresh", "Fresh output"], ["streaming", "Streaming"], ["cli", "Command"]]),
       h("p", {}, data.extensions.contracts[state.contract].boundary)));
-    for (const draw of [headline, accuracy, work, hardware, witnesses, prices, gaps]) draw();
+    for (const draw of [headline, accuracy, stages, work, hardware, witnesses, prices, gaps]) draw();
     root.style.minHeight = "";
     root.dataset.ready = state.contract;
     if (Math.abs(window.scrollY - at) > 1) window.scrollTo({ top: at, behavior: "instant" });

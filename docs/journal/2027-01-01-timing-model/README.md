@@ -1,0 +1,55 @@
+# A timing model by stage for 0.1.5
+
+**1 January 2027. Research host only (4 shared vCPUs, no hardware counters). Nothing ran on the i9.**
+[Rule](https://github.com/lmmx/upigz/pull/2#issuecomment-8279312392) posted at 10:51 UTC. Forecast frozen and pushed in
+`9a1cee12921d9d52ee1cf7d6ab5fbd0c8d3cfbd3` before any held-out file was timed.
+
+## Verdict: not better, by the rule
+
+The rule asked for two things, against the stronger bytes-only baseline. The stage model met the first only.
+
+| 120 held-out results | Stage model | One rate per byte | Fixed cost and a rate |
+|---|---|---|---|
+| Median error | **5.4%** | 26.5% | 30.5% |
+| Mean error | 9.7% | 31.0% | 32.2% |
+| Bias | −6.7% | +1.3% | −11.6% |
+| Inside the 90% range | 87% | 91% | 100% |
+| Which of two files is faster per byte | 323 of 377 | says nothing | 227 of 377 |
+| Whether more workers help | 69 of 71 | 71 of 71 | 71 of 71 |
+| Files with the lower mean error (7 of 8 needed) | **6** | | |
+
+It lost on the Go distribution (8.9% against 5.9%) and on Kafka's jars (40.1% against 35.4%). Up to 4 workers its
+median error is 5.9%, and on 10 and 20, which share 4 processors, 4.8%. By contract: fresh 4.9%, streaming 7.0%,
+command 5.0%.
+
+So the page shows the account and the score, and doesn't lead with them.
+
+## The worst miss
+
+All 15 misses above 20% are `kafka-jars`, which hardly compresses: 95% of its bytes are literals. In it a literal
+costs 0.9 to 2.9 ns in pass 1, the same on every repeat of a chunk. The model has one price, 0.56 ns, from files where
+literals are few. Three more kinds of counted work were tried afterwards (bits read, literals late in a run, literals
+by their share of the output), with `kafka-jars` among the priced files. None brought its pass-1 error under 38%. The count
+that explains it isn't known. Mispredicted branches are the first guess, and only the i9 can count them.
+
+## Where the time goes
+
+Averages over the 7 priced files. Shares are of wall time.
+
+- **Huffman decoding is the largest stage** whenever there is more than one worker: 50 to 67% of a library call's wait, with its
+  tables. Replay takes 18 to 30%, and the search for block starts 7 to 8% on 2 and 4 workers and about 20% on 10 and 20, where chunks
+  are a quarter as long, so four times as many starts are looked for.
+- **Waits are mostly hidden behind work.** No thread is at work for only 1 to 2% of the time. But fresh output keeps 91%
+  of its 4 threads at work, and streaming 71% of its 5.
+- **What a change is worth isn't its share.** By the schedule, a search twice as fast would save about 3% on 4
+  workers and 10% on 10.
+- **The command** spends 8 to 15% starting and loading its file.
+
+Tracing changed every library call's median time by under 1.5%. For the command on 2 and 20 workers it was 4.2% and 3.5%, over the
+rule's 3%, part of which is writing the trace out. Those two are marked on the page.
+
+## Next
+
+1. 0.1.6: the traced copy needs its patch counts, then the same steps
+   ([README](../../../research/timing_model/README.md#a-new-release)).
+2. The i9 run ([draft registration](registration.md)) waits for the runs of 0.1.6 and the thread-start fix.

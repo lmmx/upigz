@@ -131,6 +131,31 @@ class Readout(unittest.TestCase):
                 self.assertEqual(numbers - named, set(group.get("not_prices", [])))
 
 
+class Stages(unittest.TestCase):
+    def test_shares_add_up_to_the_clock(self):
+        account = pm.stages()
+        self.assertEqual(len(account["cells"]), 7 * 3 * 5)
+        for c in account["cells"]:
+            with self.subTest(c["file"], contract=c["contract"], workers=c["workers"]):
+                self.assertAlmostEqual(sum(c["wall"].values()) + c["idle"], 1, delta=2e-3)
+                self.assertLessEqual(c["occupancy"], 1)
+
+    def test_the_rule_is_applied_as_posted(self):
+        """Lower median than both baselines, and lower mean error on 7 of 8 files (#2, 8279312392)."""
+        done = pm.stages()["score"]
+        m = done["models"]
+        rest = {k: v["all"]["median_ape"] for k, v in m.items() if k != "stages"}
+        strong = min(rest, key=rest.get)
+        won = [
+            f
+            for f, v in m["stages"]["by_file"].items()
+            if v["mean_ape"] < m[strong]["by_file"][f]["mean_ape"]
+        ]
+        self.assertEqual(won, done["verdict"]["files_won"])
+        better = m["stages"]["all"]["median_ape"] < rest[strong] and len(won) >= 7
+        self.assertEqual(done["verdict"]["better"], better)
+
+
 class Currency(unittest.TestCase):
     def test_changed_code_invalidates(self):
         self.assertEqual(pm.live(V012, V013, ["src/decode/finder.rs"]), ("applies", []))

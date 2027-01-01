@@ -331,7 +331,10 @@ def stage_times(study, _ctx):
     done = load(study["observed"])
     digest = hashlib.sha256((ROOT / study["forecast"]).read_bytes()).hexdigest()
     need(done["forecast_sha256"] == digest, f"{study['id']}: the score is of another forecast")
-    need(done["forecast_commit"] == study["frozen_at"], f"{study['id']}: timed against another commit")
+    need(
+        done["forecast_commit"] == study["frozen_at"],
+        f"{study['id']}: timed against another commit",
+    )
     cells = [
         {
             "workload": c["file"],
@@ -696,14 +699,26 @@ def price_entries(registry, curves, ref):
 def stages():
     """The stage account and the forecast's score, without the columns the page doesn't draw."""
     account, done = load(STAGES + "account-0.1.5-vm.json"), load(STAGES + "score-0.1.5-vm.json")
-    keep = ("file", "contract", "workers", "threads", "wall_ns", "wall", "idle", "occupancy", "waits_ns", "halved")
+    keep = (
+        "file",
+        "contract",
+        "workers",
+        "threads",
+        "wall_ns",
+        "wall",
+        "idle",
+        "occupancy",
+        "waits_ns",
+        "halved",
+    )
     return {
         "crate": account["crate"],
         "machine": account["machine"],
         "tracing_cost": account["tracing_cost"],
         "source": STAGES + "account-0.1.5-vm.json",
         "cells": [
-            {k: c[k] for k in keep} | {"contract": {"stream": "streaming"}.get(c["contract"], c["contract"])}
+            {k: c[k] for k in keep}
+            | {"contract": {"stream": "streaming"}.get(c["contract"], c["contract"])}
             for c in account["cells"]
         ],
         "overlaps": account["overlaps"],
@@ -711,7 +726,17 @@ def stages():
             "source": STAGES + "score-0.1.5-vm.json",
             "verdict": done["verdict"],
             "models": {
-                m: {k: v[k] for k in ("all", "within_cpus", "over_cpus", "by_workers", "by_file", "direction")}
+                m: {
+                    k: v[k]
+                    for k in (
+                        "all",
+                        "within_cpus",
+                        "over_cpus",
+                        "by_workers",
+                        "by_file",
+                        "direction",
+                    )
+                }
                 for m, v in done["models"].items()
             },
         },
@@ -1066,6 +1091,46 @@ def tables(data):
                 ],
             )
         )
+    st = data["extensions"]["stages"]
+    out.append(f"\n### Where {st['crate']}'s time goes on the VM, mean of 7 files\n")
+    shown = {
+        "Search": ("search",),
+        "Huffman and tables": ("huffman", "tables"),
+        "One pass": ("one_pass",),
+        "Replay": ("replay",),
+        "Checksum": ("checksum",),
+        "Buffers and writing": ("placement", "write"),
+        "Start, end, hand-over": ("startup", "teardown", "handover"),
+    }
+    rows = []
+    for c in labels:
+        for t in sorted({k["workers"] for k in st["cells"]}):
+            own = [k for k in st["cells"] if (k["contract"], k["workers"]) == (c, t)]
+            part = [
+                statistics.mean(sum(k["wall"].get(i, 0) for i in ids) for k in own)
+                for ids in shown.values()
+            ]
+            part.append(statistics.mean(k["idle"] for k in own))
+            busy = statistics.mean(k["occupancy"] for k in own)
+            rows.append([labels[c], t, *(f"{v:.1%}" for v in part), f"{busy:.0%}"])
+    out.append(table(["Contract", "Workers", *shown, "No thread at work", "Threads at work"], rows))
+    out.append("\n### Stage model against bytes alone, 120 held-out results\n")
+    out.append(
+        table(
+            ["Model", "Median error", "Mean error", "Bias", "Inside the 90% range"],
+            [
+                [
+                    {"stages": "Stages", "rate": "One rate", "fixed+rate": "Fixed cost and a rate"}[
+                        m
+                    ],
+                    *(f"{v['all'][k]:.1f}%" for k in ("median_ape", "mean_ape")),
+                    f"{v['all']['bias']:+.1f}%",
+                    f"{v['all']['held']:.0%}",
+                ]
+                for m, v in st["score"]["models"].items()
+            ],
+        )
+    )
     out.append("\n### Prices\n")
     sets = {g["id"]: g for g in data["extensions"]["price_sets"]}
     out.append(
