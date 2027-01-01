@@ -57,3 +57,16 @@ on the i9 become the decoder that 19 already is, buffers included.
 
 - At 20 processors the limit is now mostly the processors themselves: 18.2 of them are busy on wd-race at 19 workers, and each further worker adds 1 to 2%. More than that has to come from doing less work in each chunk.
 - A calling thread that helps must be able to stop part of the way through a chunk, or write from inside one. Nothing here prices that.
+
+## Readback: the i9's verdict, 1 January 2027
+
+The successor passed in [0.1.8's qualification](../2027-01-01-i9-qual-0.1.8/result.md) and is merged (#106, in #107). Streaming at 20 workers, over the same source without it:
+
+| | Forecast | Measured |
+|---|---|---|
+| wd-256 | 0.959 | 0.9521 [0.9426, 0.9618] |
+| wd-race | 0.943 | 0.9389 [0.9354, 0.9423] |
+| Silesia | 0.984 | 0.9790 [0.9709, 0.9872] |
+
+Each came out slightly better than forecast. Twenty workers is now faster than 16 on wd-256, 11.18 GB/s against 10.71, where before it was level or behind. Nineteen wasn't timed in that run. Still
+unmeasured: machines with more than 20 processors, and whether the cutoff should be lower.
