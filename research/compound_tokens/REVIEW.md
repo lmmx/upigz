@@ -1,0 +1,39 @@
+# What to review on the original release
+
+This is an experiment on the combined published 0.1.6. Start from #100 at `8e0b991e24758fcd5c908270e6d4a004c84fb09d`. No review approval, release qualification or lab request is implied. The history intentionally contains failed experiments and commits with disjoint sources. Compare the specific trees. Do not merge that history to obtain one change.
+
+## Two independent source changes
+
+| Comparison with #100 | Commit | Review surface |
+|---|---|---|
+| R1 | `75d97a66e29b4632374cdddff48757bc9ce7d06f` | `src/decode/replay.rs` |
+| S1 | `8bfbe671b5101ebe9e6b27f0498216656c6392b4` | `src/decode/tokens.rs` |
+| C8 | `1f1d9166609471bdb29802d959895e801dbdd553` | Exactly the two files above, same blobs |
+
+```sh
+git diff 8e0b991 75d97a6 -- src
+git diff 8e0b991 8bfbe67 -- src
+git diff --stat 8e0b991 1f1d916 -- src Cargo.toml Cargo.lock
+git diff --exit-code 75d97a6 1f1d916 -- src/decode/replay.rs
+git diff --exit-code 8bfbe67 1f1d916 -- src/decode/tokens.rs
+```
+
+The exact C8 source tree is `c1cd2d3a859677f8ea982ce49a71d5ed61e2e63b`. It leaves #98, the direct decoder including its small-member repair, public signatures, CLI, finder, command layout, allocation policy and dependency versions unchanged. Both files are safe Rust. The [source audit](audit.py) also checks every measured negative variant. An audit of scope and tests cannot substitute for an independent review of the invariants below.
+
+### Replay
+
+1. `replay_runs` only takes ordinary commands with 0–32 live literals while there is full history, 32 readable literal bytes and a 322-byte output margin. Review the shift from `o` to `x = o - WINDOW`. The source starts in valid history even if the length exceeds the distance. The 32 literal stores include at most 32 speculative bytes. Only actual literals can precede the start of the match. Each ordered copy must see just the history and the previously committed prefix. Nothing advances by the speculative count.
+2. The helper leaves the nearest boundary to the original code. On worker replay the command triggering CRC is still hashed at the original boundary. On streaming, stopping at `fast_end - 31` limits the last accepted start to `fast_end - 32`. Every command which might require an intermediate flush remains on the old path. Check 0, 32, and 33 literal counts, and distances 1, 7, 8, 31, 32 and 32,768. Long literal-only commands use the original path. The worker prefix validating distance against the available dictionary stays in place.
+3. The inherited comment above `copy_groups` describes the former eight-literal callers. For this additional caller use the stronger assertion `32 + 288 <= LIN_OUT_MARGIN` inside `replay_runs`. The [edge tests](edges.rs) verify exact output, CRC, full sequence of sink calls, failure cutoffs and untouched bytes beyond the advertised extent.
+
+### First pass
+
+1. A 1,024-entry batch has separate literal and command positions. Check the allowance for three literals and a pending run up to u32::MAX. The command lane must fit the previous pending run even when current output contains almost no literals. No new heap storage or unchecked vector length. Check the stack cost of 7,178 bytes of array payload against the 256 KiB worker stack, especially on other targets.
+2. Verify that a full batch yields **between** the original decoder's turns. A pause saves the cursor before the next unconsumed root. It neither retires history nor resets a pending literal run. The next lookup and refill must leave the same state. The ordinary table and the original checked tail avoid changing the moment the 64 KiB stripe reserve runs. Live bytes and commands are appended before returning a parse error. A later `start` resets scratch, and a continuation reloads from the saved history.
+3. [C8](C8.md) has both the exact stripe ledger and an observable public counterexample to the earlier grouping. Rerun the latter against any proposed improvement before treating a speed gain as eligible. Test the 840 MiB prefix case repeatedly, including the release. The first adverse call and each repeat are preserved. The release itself also refused a call. Status equality is unproven at the allocator boundary. The same caution applies to concurrent fresh calls at 1,152 MiB.
+
+### Evidence before any physical study
+
+Read [the programme](PLAN.md) and [C8's same-run comparisons](C8.md#six-arm-repeat), then rerun the specific public calls on independently built sources. In addition to the two specialized layouts, examine one-worker timing on the regular and concatenated small-member inputs and the ordinary dependency build. Resolve any adverse signal against matched controls before proceeding. The 4-CPU guest is oversubscribed above four workers. No paired guest effect establishes a physical GB/s rate.
+
+Any workstation proposal belongs in the independent review and registration process with the shared queue owner. Retain the correct control, the isolated and joint sources, and the same contracts in any follow-up. A later release or rebase would require fresh qualification.

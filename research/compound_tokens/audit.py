@@ -25,6 +25,7 @@ RUNS = {
     "c7-confirm": ("wake", 21607, 12, "base c3 f1 c7 dup"),
     "c8-grid": ("all", 1608, 4, "base r1 s1 c8 c3"),
     "c8-confirm": ("candidate", 21608, 12, "base r1 s1 c8 c3 dup"),
+    "c7-one": ("one", 31601, 12, "base c3 c7 dup"),
 }
 INTERACTIONS = {
     "c3-grid": ("c2", "r1", "c3"),
@@ -63,7 +64,7 @@ def scope(identities):
         need(set(changes) <= allowed, (name, changes))
         actual = git("show", commit + ":" + direct)
         need(actual in (original, visible), (name, direct))
-        if name in ("r1", "s1", "c8", "f1"):
+        if name in ("r1", "s1", "c8", "f1", "c9", "r9", "f2"):
             need(actual == original, name + " direct changes")
         added = git("diff", "--unified=0", base, commit, "--", "src")
         need(not re.search(r"^\+.*\bunsafe\b", added, re.M), name + " unsafe")

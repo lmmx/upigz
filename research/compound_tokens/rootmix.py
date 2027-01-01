@@ -62,7 +62,60 @@ MATCH = r"""
 """
 
 
-def observe(work, root, arm):
+JOIN_NAMES = """
+pair_12 pair_23_after_single leading_1 leading_2_after_single
+third_needed third_standalone third_pair_boundary third_length_boundary
+first_pure_second_seen second_pure_seen second_would_reach_three first_was_two
+""".split()
+
+# Inspect the original singleton table. No token, bit cursor or history mutation.
+# Each of the first three ordinary literals needs at most 11 bits, so the last
+# peek is available in the initial 56 or more valid bits.
+JOINS = r"""
+    {
+        let width = |a:u32| a & 255;
+        let is_lit = |a:u32| a & LIT != 0;
+        let length = |a:u32| a & (LIT | EXC) == 0 && (a>>16)<=115;
+        let mut root = [0u32;4];
+        let mut v = bb;
+        let mut phases = 0;
+        for a in &mut root {
+            *a = lit[(v & LM) as usize];
+            if !is_lit(*a){break;}
+            v >>= width(*a);
+            phases += 1;
+        }
+        let [a,b,c,d] = root;
+        let pair12=phases>=2 && width(a)+width(b)<=11;
+        let pair23=phases>=3 && !pair12 && width(b)+width(c)<=11;
+        let lead1=phases==1 && length(b) && width(a)+width(b)<=11;
+        let lead2=phases==2 && !pair12 && length(c) && width(b)+width(c)<=11;
+        let need3=phases>=3 && !pair23;
+        record(24,pair12);
+        record(25,pair23);
+        record(26,lead1);
+        record(27,lead2);
+        record(28,need3);
+        if need3 {
+            let paired=width(c)+width(d)<=11 && is_lit(d);
+            let joined=width(c)+width(d)<=11 && length(d);
+            record(29,!paired && !joined);
+            record(30,paired);
+            record(31,joined);
+        }
+        let pure1=phases>0 && !lead1;
+        record(32,pure1);
+        if pure1 {
+            let pure2=phases>=2 && !pair12 && !lead2;
+            record(33,pure2);
+            if pure2 {record(34,pair23);}
+            record(35,pair12);
+        }
+    }
+"""
+
+
+def observe(work, root, arm, joins=False):
     """Add counters using unique markers in a private binary and check complete output and CRC."""
     shutil.copytree(work / "artifacts" / arm, root, dirs_exist_ok=True)
     src = root / "src"
@@ -70,10 +123,12 @@ def observe(work, root, arm):
     stages = dec / "stages.rs"
     tok = dec / "tokens.rs"
     shutil.copy(ROOT / "research/decode_budget/stages.rs", stages)
+    names = NAMES + JOIN_NAMES if joins else NAMES
+    log = LOG.replace(";24]", f";{len(names)}]")
     for path, extra in [
         (src / "lib.rs", "pub use decode::stages::stages;"),
         (dec / "mod.rs", "pub mod stages;"),
-        (tok, LOG),
+        (tok, log),
     ]:
         with path.open("a") as out:
             print("\n" + extra, file=out)
@@ -81,7 +136,7 @@ def observe(work, root, arm):
     for old, add in [
         (
             "            let mut saved = bb;\n            consume!(e);",
-            "let first_width=e&255;record(0,e&LIT!=0);",
+            "let first_width=e&255;record(0,e&LIT!=0);" + (JOINS if joins else ""),
         ),
         (
             "                if e & LIT != 0 {\n                    let l = (e >> 16) as u8;\n                    e = lit[(bb & LM) as usize];\n                    saved = bb;",
@@ -122,12 +177,12 @@ def observe(work, root, arm):
             check=True,
         )
         data = {
-            NAMES[int(k)]: json.loads(v)
+            names[int(k)]: json.loads(v)
             for line in proc.stderr.splitlines()
             if not line.startswith("exact ")
             for k, v in [line.split(" ", 1)]
         }
-        need("exact " in proc.stderr and len(data) == 24, f)
+        need("exact " in proc.stderr and len(data) == len(names), f)
         need(data["lit1"][1] == data["lit2"][0] and data["lit2"][1] == data["lit3"][0], "chain")
         need(
             data["refill_39"][0]
@@ -140,6 +195,17 @@ def observe(work, root, arm):
             <= data["unconditional_except_bare_root"][1],
             "refill",
         )
+        if joins:
+            need(data["pair_12"][1] == data["first_pair_fits"][1], "pair census")
+            need(
+                data["third_needed"][1] + data["pair_23_after_single"][1] == data["lit3"][1],
+                "third",
+            )
+            need(sum(data[s][1] for s in JOIN_NAMES[5:8]) == data["third_needed"][1], "third split")
+            need(
+                data["second_would_reach_three"][1] == data["pair_23_after_single"][1],
+                "second pair",
+            )
         result[f] = data
     print(json.dumps(result, indent=2))
 
@@ -148,6 +214,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("work", type=Path)
     p.add_argument("arm")
+    p.add_argument("--joins", action="store_true")
     a = p.parse_args()
     with tempfile.TemporaryDirectory(dir=a.work) as tmp:
-        observe(a.work.resolve(), Path(tmp), a.arm)
+        observe(a.work.resolve(), Path(tmp), a.arm, a.joins)

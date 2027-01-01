@@ -1,0 +1,12 @@
+1f1d9166609471bdb29802d959895e801dbdd553 c1cd2d3a859677f8ea982ce49a71d5ed61e2e63b
+file pure leading split third length_in_root lookup_ms fold_ms builder_ms always_ms selective_ms conditional_misses baseline_misses
+wd-256 5500829 1246496 3805016 5202516 9181141 18.893 6.427 9.289 4.422 8.409 1098540 9590775
+  extra proxy misses in millions 0 net service ms 11.608
+  extra proxy misses in millions 1 net service ms 7.608
+  extra proxy misses in millions 2 net service ms 3.608
+  extra proxy misses in millions 3 net service ms -0.392
+silesia 388759 3067275 514170 5871683 17798003 8.64 12.459 1.753 4.991 3.57 563071 13397482
+  extra proxy misses in millions 0 net service ms 14.355
+  extra proxy misses in millions 1 net service ms 10.355
+  extra proxy misses in millions 2 net service ms 6.355
+  extra proxy misses in millions 3 net service ms 2.355
