@@ -36,9 +36,11 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 
 [The review of the candidates for after 0.1.6](library-candidates-review.md) sets their order, and holds the readbacks of the complementary studies. In short: [A1](a1-fresh-first-touch.md#readback-1-january-2027-stop) is stopped. [A2](a2-portable-build.md#readback-1-january-2027-take-for-017) and the block finder's branchless check go first, for 0.1.7. The low-worker and scaling branches need moving onto 0.1.6's source. The command's bounded file input writes wrong output on some valid files, and stops at its present head.
 
-### 1 January 2027: high-worker scaling
+### 1 January 2027: two workers
 
 [Two workers, after 0.1.6](low-worker.md): the low-worker hybrid, rewritten on 0.1.6, takes 13 to 17% less time on 2 workers on a cloud machine, and its loss on 64 KiB members is gone. It waits for review, and for the i9 after 0.1.7.
+
+### 1 January 2027: high-worker scaling
 
 [The rest of AB2 on 0.1.6](high-worker-scaling.md): neither half is taken forward. Its largest gain, at as many workers as processors, comes from running one streaming worker fewer, which the i9 had already timed at 4 to 6% on Wikidata. That is a few lines, and is offered to 0.1.7.
 
