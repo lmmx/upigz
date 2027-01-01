@@ -106,6 +106,13 @@
         "bundle": "i9-release-0-1-7-v2/20270101T181353Z.tar.gz",
         "sha256": "a9777524c535aa5c08a959826f19fbfcdd9ec25665bd7835dc2340dc278c1e2f"
       }
+    },
+    {
+      "version": "0.1.8",
+      "date": "2027-01-01",
+      "source": "771b949255c78062b9922a73ab70ab5a2f4e5115",
+      "crate_sha256": "9c9cbf9a81ad4578015e7ad456f9527aa665a775c60b1cf68b3e3ac2d156bf27",
+      "receipt": null
     }
   ]
 }
