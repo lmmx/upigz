@@ -5,7 +5,9 @@ own. Until pin.json names the published base, `--dry --base COMMIT` stands in fo
 """
 
 import argparse
+import ctypes
 import json
+import mmap
 import os
 import shutil
 import socket
@@ -154,24 +156,30 @@ def corpora(scratch, cache):
     return files
 
 
+def cached_pages(path):
+    """How many of a file's pages the system holds in memory (Python has no mincore of its own)."""
+    size = path.stat().st_size
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.mmap.restype = ctypes.c_void_p
+    libc.mmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t, *[ctypes.c_int] * 3, ctypes.c_long]
+    libc.mincore.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_char_p]
+    libc.munmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+    with path.open("rb") as f:
+        at = libc.mmap(None, size, mmap.PROT_READ, mmap.MAP_SHARED, f.fileno(), 0)
+    need(at != ctypes.c_void_p(-1).value, f"{path} can't be mapped")
+    held = ctypes.create_string_buffer(-(-size // mmap.PAGESIZE))
+    failed = libc.mincore(at, size, held)
+    libc.munmap(at, size)
+    need(not failed, f"{path}: mincore failed, error {ctypes.get_errno()}")
+    return sum(b & 1 for b in held.raw)
+
+
 def drop(path):
-    """Drop a file from the system's cache. Whether that worked: no page of it, of 64 looked at, is there."""
-    fd = os.open(path, os.O_RDONLY)
-    try:
-        os.fsync(fd)
-        os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-        size = os.fstat(fd).st_size
-        for i in range(64):
-            try:
-                if os.preadv(fd, [bytearray(1)], size * i // 64, os.RWF_NOWAIT):
-                    return False
-            except BlockingIOError:
-                pass
-        return True
-    except OSError:
-        return False
-    finally:
-        os.close(fd)
+    """Drop a file from the system's cache. Whether that worked: no page of it is still there."""
+    with path.open("rb") as f:
+        os.fsync(f.fileno())
+        os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+    return not cached_pages(path)
 
 
 def command(bins, files, key, mode):
