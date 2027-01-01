@@ -297,9 +297,8 @@ class Lead:
                 self.more[s[1], s[2]] = s
             self.begun[id(s)] = end.get(s[1], s[1])
             end[s[1]] = s[3]
-        self.s = [s[1] for s in work["segments"] if s[0] == 0]
-        self.n = len(self.s)
-        self.s.append(1 << 64)
+        begins = [s for s in work["segments"] if s[0] == 0]
+        self.n, self.s = len(begins), [s[1] for s in begins] + [begins[-1][2]]
 
     def run(self, at):
         self.front, self.replaying, self.ended, self.changed = 0, False, False, False
@@ -338,7 +337,7 @@ class Lead:
 
     def lead(self):
         k, at, orig, over = 0, self.s[0], self.s[0], False
-        while k < self.n and not over or at < self.s[self.n] and not over:
+        while at < self.s[self.n] and not over:
             starts, ready = self.s[k] == at, None
             if starts:
                 orig, self.front = at, k
