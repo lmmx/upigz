@@ -43,7 +43,7 @@ def report(arm, parent):
         if (
             arm not in names
             or parent not in names
-            or grid not in ("all", "candidate", "ordinary", "wake", "probe", "threshold")
+            or grid not in ("all", "candidate", "ordinary", "wake", "probe", "threshold", "targets")
         ):
             continue
         path = DATA / (name + ".jsonl.gz")
