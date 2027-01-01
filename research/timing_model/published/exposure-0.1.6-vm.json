@@ -1,0 +1,684 @@
+{
+ "cells": [
+  {
+   "file": "silesia",
+   "contract": "stream",
+   "workers": 4,
+   "stage": "replay",
+   "200000": {
+    "added_work_ns": 12000000,
+    "said_ns": 2858070,
+    "seen_ns": 3049702,
+    "sure": [
+     1192166,
+     4317514
+    ],
+    "said_share": 0.2381725,
+    "seen_share": 0.25414183333333334
+   },
+   "600000": {
+    "added_work_ns": 35400000,
+    "said_ns": 11631223,
+    "seen_ns": 9767196,
+    "sure": [
+     8605846,
+     12048259
+    ],
+    "said_share": 0.32856562146892654,
+    "seen_share": 0.2759094915254237
+   }
+  },
+  {
+   "file": "wd-256",
+   "contract": "stream",
+   "workers": 4,
+   "stage": "replay",
+   "200000": {
+    "added_work_ns": 7400000,
+    "said_ns": 2000000,
+    "seen_ns": 1333231,
+    "sure": [
+     -28873,
+     2933954
+    ],
+    "said_share": 0.2702702702702703,
+    "seen_share": 0.18016635135135134
+   },
+   "600000": {
+    "added_work_ns": 22200000,
+    "said_ns": 6000000,
+    "seen_ns": 5868407,
+    "sure": [
+     4009148,
+     9925120
+    ],
+    "said_share": 0.2702702702702703,
+    "seen_share": 0.26434265765765763
+   }
+  },
+  {
+   "file": "wd-256",
+   "contract": "stream",
+   "workers": 4,
+   "stage": "pass1",
+   "200000": {
+    "added_work_ns": 7800000,
+    "said_ns": 2000000,
+    "seen_ns": 1517892,
+    "sure": [
+     241329,
+     3125287
+    ],
+    "said_share": 0.2564102564102564,
+    "seen_share": 0.19460153846153846
+   },
+   "600000": {
+    "added_work_ns": 23400000,
+    "said_ns": 6000000,
+    "seen_ns": 6086859,
+    "sure": [
+     2426625,
+     7951913
+    ],
+    "said_share": 0.2564102564102564,
+    "seen_share": 0.2601221794871795
+   }
+  },
+  {
+   "file": "r-src",
+   "contract": "fresh",
+   "workers": 2,
+   "stage": "replay",
+   "200000": {
+    "added_work_ns": 5400000,
+    "said_ns": 2436287,
+    "seen_ns": 1923711,
+    "sure": [
+     -2058825,
+     4881871
+    ],
+    "said_share": 0.45116425925925924,
+    "seen_share": 0.3562427777777778
+   },
+   "600000": {
+    "added_work_ns": 16200000,
+    "said_ns": 8020372,
+    "seen_ns": 7745138,
+    "sure": [
+     4617920,
+     9337250
+    ],
+    "said_share": 0.4950846913580247,
+    "seen_share": 0.47809493827160493
+   }
+  },
+  {
+   "file": "r-src",
+   "contract": "stream",
+   "workers": 4,
+   "stage": "pass1",
+   "200000": {
+    "added_work_ns": 9000000,
+    "said_ns": 983373,
+    "seen_ns": 3308742,
+    "sure": [
+     1517784,
+     4786950
+    ],
+    "said_share": 0.10926366666666666,
+    "seen_share": 0.367638
+   },
+   "600000": {
+    "added_work_ns": 27000000,
+    "said_ns": 6291671,
+    "seen_ns": 8398512,
+    "sure": [
+     5946208,
+     9700619
+    ],
+    "said_share": 0.23302485185185184,
+    "seen_share": 0.311056
+   }
+  },
+  {
+   "file": "silesia",
+   "contract": "stream",
+   "workers": 2,
+   "stage": "replay",
+   "200000": {
+    "added_work_ns": 10400000,
+    "said_ns": 2270428,
+    "seen_ns": 3766383,
+    "sure": [
+     489036,
+     11379977
+    ],
+    "said_share": 0.21831038461538463,
+    "seen_share": 0.36215221153846155
+   },
+   "600000": {
+    "added_work_ns": 32400000,
+    "said_ns": -3559954,
+    "seen_ns": 15486918,
+    "sure": [
+     3909702,
+     20241043
+    ],
+    "said_share": -0.10987512345679012,
+    "seen_share": 0.4779912962962963
+   }
+  },
+  {
+   "file": "wd-256",
+   "contract": "fresh",
+   "workers": 2,
+   "stage": "pass1",
+   "200000": {
+    "added_work_ns": 7800000,
+    "said_ns": 3800000,
+    "seen_ns": 1209001,
+    "sure": [
+     -1967088,
+     7341264
+    ],
+    "said_share": 0.48717948717948717,
+    "seen_share": 0.1550001282051282
+   },
+   "600000": {
+    "added_work_ns": 23400000,
+    "said_ns": 11400000,
+    "seen_ns": 11504609,
+    "sure": [
+     8350717,
+     14243861
+    ],
+    "said_share": 0.48717948717948717,
+    "seen_share": 0.49164995726495725
+   }
+  },
+  {
+   "file": "silesia",
+   "contract": "stream",
+   "workers": 2,
+   "stage": "pass1",
+   "200000": {
+    "added_work_ns": 13000000,
+    "said_ns": 6600000,
+    "seen_ns": 9423213,
+    "sure": [
+     4348339,
+     17613606
+    ],
+    "said_share": 0.5076923076923077,
+    "seen_share": 0.7248625384615385
+   },
+   "600000": {
+    "added_work_ns": 39000000,
+    "said_ns": 19800000,
+    "seen_ns": 19503967,
+    "sure": [
+     14211739,
+     26468130
+    ],
+    "said_share": 0.5076923076923077,
+    "seen_share": 0.5001017179487179
+   }
+  },
+  {
+   "file": "silesia",
+   "contract": "fresh",
+   "workers": 4,
+   "stage": "pass1",
+   "200000": {
+    "added_work_ns": 13000000,
+    "said_ns": 3696091,
+    "seen_ns": 2352087,
+    "sure": [
+     -1758626,
+     4719940
+    ],
+    "said_share": 0.2843146923076923,
+    "seen_share": 0.18092976923076923
+   },
+   "600000": {
+    "added_work_ns": 39000000,
+    "said_ns": 10294071,
+    "seen_ns": 8488964,
+    "sure": [
+     6416507,
+     10477987
+    ],
+    "said_share": 0.2639505384615385,
+    "seen_share": 0.21766574358974358
+   }
+  },
+  {
+   "file": "r-src",
+   "contract": "stream",
+   "workers": 4,
+   "stage": "replay",
+   "200000": {
+    "added_work_ns": 4800000,
+    "said_ns": 1242140,
+    "seen_ns": -222919,
+    "sure": [
+     -1042302,
+     1783508
+    ],
+    "said_share": 0.25877916666666667,
+    "seen_share": -0.04644145833333333
+   },
+   "600000": {
+    "added_work_ns": 13800000,
+    "said_ns": 3642140,
+    "seen_ns": 1868384,
+    "sure": [
+     1321906,
+     4570644
+    ],
+    "said_share": 0.2639231884057971,
+    "seen_share": 0.13539014492753623
+   }
+  },
+  {
+   "file": "wd-256",
+   "contract": "fresh",
+   "workers": 4,
+   "stage": "pass1",
+   "200000": {
+    "added_work_ns": 7800000,
+    "said_ns": 1688845,
+    "seen_ns": 1704056,
+    "sure": [
+     -324485,
+     3388069
+    ],
+    "said_share": 0.21651858974358976,
+    "seen_share": 0.21846871794871794
+   },
+   "600000": {
+    "added_work_ns": 23400000,
+    "said_ns": 5688845,
+    "seen_ns": 5674954,
+    "sure": [
+     3274352,
+     8347613
+    ],
+    "said_share": 0.24311303418803418,
+    "seen_share": 0.2425194017094017
+   }
+  },
+  {
+   "file": "silesia",
+   "contract": "fresh",
+   "workers": 2,
+   "stage": "pass1",
+   "200000": {
+    "added_work_ns": 13000000,
+    "said_ns": 6394865,
+    "seen_ns": 5778782,
+    "sure": [
+     3898838,
+     11431400
+    ],
+    "said_share": 0.4919126923076923,
+    "seen_share": 0.4445216923076923
+   },
+   "600000": {
+    "added_work_ns": 39000000,
+    "said_ns": 19194865,
+    "seen_ns": 18868121,
+    "sure": [
+     15156617,
+     26041192
+    ],
+    "said_share": 0.49217602564102564,
+    "seen_share": 0.48379797435897437
+   }
+  },
+  {
+   "file": "r-src",
+   "contract": "fresh",
+   "workers": 2,
+   "stage": "pass1",
+   "200000": {
+    "added_work_ns": 8200000,
+    "said_ns": 4648594,
+    "seen_ns": 6616082,
+    "sure": [
+     3828672,
+     10107348
+    ],
+    "said_share": 0.5669017073170731,
+    "seen_share": 0.8068392682926829
+   },
+   "600000": {
+    "added_work_ns": 25200000,
+    "said_ns": 13109207,
+    "seen_ns": 14462502,
+    "sure": [
+     10955735,
+     15625897
+    ],
+    "said_share": 0.520206626984127,
+    "seen_share": 0.5739088095238095
+   }
+  },
+  {
+   "file": "wd-256",
+   "contract": "fresh",
+   "workers": 2,
+   "stage": "replay",
+   "200000": {
+    "added_work_ns": 7800000,
+    "said_ns": 4006516,
+    "seen_ns": 3065056,
+    "sure": [
+     -70236,
+     6655259
+    ],
+    "said_share": 0.5136558974358975,
+    "seen_share": 0.3929558974358974
+   },
+   "600000": {
+    "added_work_ns": 23400000,
+    "said_ns": 12000000,
+    "seen_ns": 10690706,
+    "sure": [
+     5911237,
+     14161992
+    ],
+    "said_share": 0.5128205128205128,
+    "seen_share": 0.45686777777777776
+   }
+  },
+  {
+   "file": "silesia",
+   "contract": "fresh",
+   "workers": 2,
+   "stage": "replay",
+   "200000": {
+    "added_work_ns": 13000000,
+    "said_ns": 6594865,
+    "seen_ns": 8519670,
+    "sure": [
+     2217209,
+     13206060
+    ],
+    "said_share": 0.5072973076923077,
+    "seen_share": 0.6553592307692307
+   },
+   "600000": {
+    "added_work_ns": 39000000,
+    "said_ns": 19794865,
+    "seen_ns": 20131158,
+    "sure": [
+     14343055,
+     26036895
+    ],
+    "said_share": 0.507560641025641,
+    "seen_share": 0.5161835384615384
+   }
+  },
+  {
+   "file": "r-src",
+   "contract": "stream",
+   "workers": 2,
+   "stage": "pass1",
+   "200000": {
+    "added_work_ns": 8400000,
+    "said_ns": 7156881,
+    "seen_ns": 6534558,
+    "sure": [
+     2446259,
+     9811417
+    ],
+    "said_share": 0.8520096428571429,
+    "seen_share": 0.7779235714285714
+   },
+   "600000": {
+    "added_work_ns": 26400000,
+    "said_ns": 13875626,
+    "seen_ns": 12956726,
+    "sure": [
+     11216128,
+     18439832
+    ],
+    "said_share": 0.525591893939394,
+    "seen_share": 0.49078507575757574
+   }
+  },
+  {
+   "file": "r-src",
+   "contract": "fresh",
+   "workers": 4,
+   "stage": "pass1",
+   "200000": {
+    "added_work_ns": 8800000,
+    "said_ns": 2225493,
+    "seen_ns": 2893112,
+    "sure": [
+     1009352,
+     4323088
+    ],
+    "said_share": 0.2528969318181818,
+    "seen_share": 0.32876272727272726
+   },
+   "600000": {
+    "added_work_ns": 27000000,
+    "said_ns": 7004178,
+    "seen_ns": 8026463,
+    "sure": [
+     7011462,
+     8758815
+    ],
+    "said_share": 0.259414,
+    "seen_share": 0.2972764074074074
+   }
+  },
+  {
+   "file": "r-src",
+   "contract": "fresh",
+   "workers": 4,
+   "stage": "replay",
+   "200000": {
+    "added_work_ns": 5400000,
+    "said_ns": 1361747,
+    "seen_ns": 2032272,
+    "sure": [
+     551540,
+     3767946
+    ],
+    "said_share": 0.25217537037037036,
+    "seen_share": 0.37634666666666666
+   },
+   "600000": {
+    "added_work_ns": 16200000,
+    "said_ns": 4386387,
+    "seen_ns": 4307884,
+    "sure": [
+     3242073,
+     5383255
+    ],
+    "said_share": 0.2707646296296296,
+    "seen_share": 0.26591876543209875
+   }
+  },
+  {
+   "file": "wd-256",
+   "contract": "fresh",
+   "workers": 4,
+   "stage": "replay",
+   "200000": {
+    "added_work_ns": 7800000,
+    "said_ns": 2430531,
+    "seen_ns": 2345546,
+    "sure": [
+     -809399,
+     3354826
+    ],
+    "said_share": 0.31160653846153846,
+    "seen_share": 0.30071102564102564
+   },
+   "600000": {
+    "added_work_ns": 23400000,
+    "said_ns": 2580500,
+    "seen_ns": 5242029,
+    "sure": [
+     3474011,
+     7119331
+    ],
+    "said_share": 0.11027777777777778,
+    "seen_share": 0.22401833333333335
+   }
+  },
+  {
+   "file": "silesia",
+   "contract": "stream",
+   "workers": 4,
+   "stage": "pass1",
+   "200000": {
+    "added_work_ns": 13000000,
+    "said_ns": 4116646,
+    "seen_ns": 3397443,
+    "sure": [
+     1363276,
+     6572204
+    ],
+    "said_share": 0.31666507692307694,
+    "seen_share": 0.26134176923076924
+   },
+   "600000": {
+    "added_work_ns": 39000000,
+    "said_ns": 9969631,
+    "seen_ns": 10316137,
+    "sure": [
+     8955671,
+     13207136
+    ],
+    "said_share": 0.2556315641025641,
+    "seen_share": 0.26451633333333335
+   }
+  },
+  {
+   "file": "wd-256",
+   "contract": "stream",
+   "workers": 2,
+   "stage": "pass1",
+   "200000": {
+    "added_work_ns": 7800000,
+    "said_ns": 3800000,
+    "seen_ns": 5271127,
+    "sure": [
+     -4567797,
+     6572181
+    ],
+    "said_share": 0.48717948717948717,
+    "seen_share": 0.6757855128205128
+   },
+   "600000": {
+    "added_work_ns": 23400000,
+    "said_ns": 11400000,
+    "seen_ns": 11135728,
+    "sure": [
+     2227601,
+     14949292
+    ],
+    "said_share": 0.48717948717948717,
+    "seen_share": 0.475885811965812
+   }
+  },
+  {
+   "file": "silesia",
+   "contract": "fresh",
+   "workers": 4,
+   "stage": "replay",
+   "200000": {
+    "added_work_ns": 13000000,
+    "said_ns": 3230799,
+    "seen_ns": 3826952,
+    "sure": [
+     1881366,
+     4971093
+    ],
+    "said_share": 0.248523,
+    "seen_share": 0.2943809230769231
+   },
+   "600000": {
+    "added_work_ns": 39000000,
+    "said_ns": 8822621,
+    "seen_ns": 11216729,
+    "sure": [
+     8385344,
+     12704647
+    ],
+    "said_share": 0.22622105128205128,
+    "seen_share": 0.2876084358974359
+   }
+  },
+  {
+   "file": "r-src",
+   "contract": "stream",
+   "workers": 2,
+   "stage": "replay",
+   "200000": {
+    "added_work_ns": 3800000,
+    "said_ns": 1875316,
+    "seen_ns": 3259139,
+    "sure": [
+     -625233,
+     6217548
+    ],
+    "said_share": 0.49350421052631577,
+    "seen_share": 0.8576681578947368
+   },
+   "600000": {
+    "added_work_ns": 10800000,
+    "said_ns": 4870696,
+    "seen_ns": 5265216,
+    "sure": [
+     -82034,
+     8018596
+    ],
+    "said_share": 0.4509903703703704,
+    "seen_share": 0.48752
+   }
+  },
+  {
+   "file": "wd-256",
+   "contract": "stream",
+   "workers": 2,
+   "stage": "replay",
+   "200000": {
+    "added_work_ns": 6000000,
+    "said_ns": 3800000,
+    "seen_ns": 4897274,
+    "sure": [
+     106032,
+     7090272
+    ],
+    "said_share": 0.6333333333333333,
+    "seen_share": 0.8162123333333333
+   },
+   "600000": {
+    "added_work_ns": 20400000,
+    "said_ns": 11400000,
+    "seen_ns": 12747540,
+    "sure": [
+     4394693,
+     21614303
+    ],
+    "said_share": 0.5588235294117647,
+    "seen_share": 0.6248794117647058
+   }
+  }
+ ],
+ "median_error": {
+  "200000": 28.823558825577795,
+  "600000": 7.292509678857245
+ },
+ "even_split_error": 5.456830187311845,
+ "said_share": 0.29966512554927804,
+ "seen_share": 0.3839618888888889,
+ "holds": true
+}

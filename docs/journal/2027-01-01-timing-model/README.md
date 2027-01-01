@@ -1,10 +1,10 @@
-# A timing model by stage for 0.1.5
+# A timing model by stage, for 0.1.5 and 0.1.6
 
 **1 January 2027. Research host only (4 shared vCPUs, no hardware counters). Nothing ran on the i9.**
 [Rule](https://github.com/lmmx/upigz/pull/2#issuecomment-8279312392) posted at 10:51 UTC. Forecast frozen and pushed in
 `9a1cee12921d9d52ee1cf7d6ab5fbd0c8d3cfbd3` before any held-out file was timed.
 
-## Verdict: not better, by the rule
+## Verdict for 0.1.5: not better, by the rule
 
 The rule asked for two things, against the stronger bytes-only baseline. The stage model met the first only.
 
@@ -22,7 +22,7 @@ It lost on the Go distribution (8.9% against 5.9%) and on Kafka's jars (40.1% ag
 median error is 5.9%, and on 10 and 20, which share 4 processors, 4.8%. By contract: fresh 4.9%, streaming 7.0%,
 command 5.0%.
 
-So the page shows the account and the score, and doesn't lead with them.
+So the page showed the account and the score, and didn't lead with them.
 
 ## The worst miss
 
@@ -32,7 +32,7 @@ literal, 0.56 ns. This isn't peculiar to jars: the few chunks of the priced file
 medians of 2.6 ns in Silesia, 2.2 in Python's source and 0.5 in R's. Three more kinds of counted work were tried
 afterwards (bits read, literals late in a run, literals by their share of the output), with `kafka-jars` among the priced
 files. Its pass-1 error stayed at 38% with each ([`after.py`](../../../research/timing_model/after.py), on measurements
-made after the score). The count that explains it isn't known. Mispredicted branches are the first guess, and only the i9 can count them.
+made after the score). The count that explains it wasn't known then. (It was found later the same day: [below](#016-later-the-same-day-the-rule-is-met).)
 
 ## Where the time goes
 
@@ -89,11 +89,43 @@ priced files and scored on the same 120 results. That is retrospective: the time
 The inputs aren't equal: this model also uses traces and single-chunk timings of the 7 files, and the other fits 11
 numbers to whole times. So this form is carried forward, at the price of more measuring. ([Result](../../../research/timing_model/published/compare-0.1.5-vm.json).)
 
+## 0.1.6, later the same day: the rule is met
+
+Fitted on the published crate (`df442cc0…febacb`) and 10 files, and frozen in
+[`749eb07a`](https://github.com/lmmx/upigz/commit/749eb07af0436bf0d1dd774959d8ba5b9823b836). The
+[rule](https://github.com/lmmx/upigz/pull/2#issuecomment-8282227974), the same as before, was posted before any of 8 new files was timed.
+
+**What changed in the model.** The worst miss above has a cause: blocks stored uncompressed. Kafka's jars hold files that
+were already compressed, and the model had counted their stored bytes as Huffman literals, in the prices as well as in the forecasts. Counted
+apart, a real literal costs 2.6 ns in pass 1 and a stored byte 0.2. On 0.1.5's own data, the error in pass 1 for the jars,
+unseen by the fit, goes from 62% too low to about 5% too high (the review's own refit got 2 to 9%). That is hindsight, and 0.1.5's score stays as recorded.
+
+| 120 held-out results | Stage model | One rate per byte | Fixed cost and a rate |
+|---|---|---|---|
+| Median error | **6.3%** | 15.4% | 19.5% |
+| Mean error | **7.3%** | 35.2% | 30.4% |
+| Bias | +3.1% | +10.5% | +6.4% |
+| Inside the 90% range | 95% | 85% | 96% |
+| Which of two files is faster per byte | 353 of 365 | says nothing | 335 of 365 |
+| Whether more workers help | **74 of 75** | 65 of 75 | 63 of 75 |
+| Files with the lower mean error (7 of 8 needed) | **7** | | |
+
+The forecast records the digest of `files.json` as it was at `749eb07a`. Only its description has been corrected since.
+It lost on Rust's standard library (10.2% against 4.4%). The median error grows with workers, from 3.7% on one to 9.9%
+on 20, where 20 threads share 4 processors. ([Score](../../../research/timing_model/published/score-0.1.6-vm.json).)
+
+**The schedule's test** was run again by the same rule, and 0.1.6 passes it: 7.3% off at the median on the larger dose, limit 20%. It is no
+proof that the schedule adds anything, because splitting the added work evenly over the workers was closer, at 5.5%. At the
+smaller dose it was 28.8% off. Savings stay off the page until it also holds on the i9.
+([Result](../../../research/timing_model/published/exposure-0.1.6-vm.json).)
+
+**Shares** have barely moved. With more than one worker, Huffman decoding and its tables take 51 to 68% of a library call's wait, replay 16 to 27%, and the
+search for block starts 8 to 9% on 2 and 4 workers and 21 to 22% on 10 and 20.
+
 ## Next
 
-1. 0.1.6: the traced copy needs its patch counts, then the same steps
-   ([README](../../../research/timing_model/README.md#a-new-release)).
-2. The i9 run ([draft registration](registration.md)) waits for the runs of 0.1.6 and the thread-start fix.
+The i9 run ([registration](registration.md)) waits for 0.1.6's release scaling run and 0.1.7's qualification. It decides
+whether any of this carries over to 10 real cores, and whether part of the closed first-pass cursor earns a new test.
 
 ## Review, same day
 
@@ -102,3 +134,7 @@ numbers, and matched the stage account on four cells. It asked for corrections t
 shown beside stages that couldn't hold them, threads that never start counted as idle on small files, match prices left off
 the list, a claim about Kafka with no data behind it, and a file called unseen that the rehearsal had timed. The
 forecast and its score didn't change.
+
+**0.1.6** had its own review. It rebuilt the scores and shares from the raw timings and got the same, and refitted the model with stored bytes
+priced as literals again: the error on Tomcat's jars went from 8.5% to 34.5%. It found three faults, fixed here: slots miscounted when two threads share a
+core, counter rules that left choices until after the data (now computed by `causes.py`), and a wrong file count on the page.

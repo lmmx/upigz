@@ -198,7 +198,7 @@ def account(where):
         paired.setdefault((c, t), []).append(statistics.median(r["wall"] if c == "cli" else r["head"][1] for r in rs) / plain[0] - 1)
     for (c, t), v in paired.items():
         perturbed[f"{c}/{t}"] = round(statistics.median(v), 4)
-    return {"schema": "upigz-stage-account/v1", "crate": "0.1.5", "machine": ev["machine"], "stages": SHOWN,
+    return {"schema": "upigz-stage-account/v1", "crate": model.CRATE, "machine": ev["machine"], "stages": SHOWN,
             "tracing_cost": perturbed, "cells": cells, "overlaps": overlaps(ev, files)}
 
 
