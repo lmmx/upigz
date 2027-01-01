@@ -480,6 +480,8 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   contracts = ["streaming", "fresh", "cli"]
   label = "One pass, per literal"
   unit = "ns"
+  valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_near_match_ns"
@@ -487,6 +489,8 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   contracts = ["streaming", "fresh", "cli"]
   label = "One pass, more for a match under 32 bytes back"
   unit = "ns"
+  valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_run_ns"
@@ -494,6 +498,8 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   contracts = ["streaming", "fresh", "cli"]
   label = "One pass, more when literals precede the match"
   unit = "ns"
+  valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_long_match_ns"
@@ -501,6 +507,8 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   contracts = ["streaming", "fresh", "cli"]
   label = "One pass, more for a match over 32 bytes long"
   unit = "ns"
+  valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_table_us"
@@ -508,6 +516,8 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   contracts = ["streaming", "fresh", "cli"]
   label = "One pass, building one block's tables"
   unit = "µs"
+  valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_fresh_ns_per_kb"
@@ -516,6 +526,8 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   label = "One pass, placing output in the vector"
   unit = "ns/kB"
   note = "What fresh output costs by the byte beyond its symbols. First use of its memory is in it."
+  valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_stored_byte_ns"
@@ -524,6 +536,8 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   label = "One pass, per byte stored uncompressed"
   unit = "ns"
   note = "A stored block is copied, not decoded. 0.1.5's prices counted its bytes as literals."
+  valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_turn_ns"
@@ -532,6 +546,8 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   label = "One pass, per unpredictable turn between literals and matches"
   unit = "ns"
   note = "Counted from how hard it is to guess what comes next, literal or match. It stands for mispredicted branches, which the counters show apart."
+  valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_bit_ns"
@@ -539,6 +555,8 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   contracts = ["streaming", "fresh", "cli"]
   label = "One pass, per compressed bit"
   unit = "ns"
+  valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "pass1_literal_ns"
@@ -671,6 +689,8 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   contracts = ["streaming", "cli"]
   label = "One pass, handing output on"
   unit = "ns/kB"
+  valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "first_touch_ns_per_kb"
@@ -1322,6 +1342,11 @@ measured_at = "51a749245555a530501068bec645f311b0f9a322"
 # ---------------------------------------------------------------- releases followed up
 
 [[followup]]
+release = "0.1.8"
+date = "2027-01-01"
+summary = "The i9 anchors were recomputed from the release run. The command is 1.12 to 1.33 times as fast from 2 threads up, 2 threads gain in every method, and streaming gains 5% on 20. The i9's one-pass prices were kept, because the paired run found one thread level. Its prices for starting, waking and handing over between threads, for reading the file and for what no stage accounts for are marked, because 0.1.8 changed that code. They need fitting again before a forecast uses them, and so do those that 0.1.7 marked."
+
+[[followup]]
 release = "0.1.7"
 date = "2027-01-01"
 summary = "The i9 anchors were recomputed from the release run, and lie within 2% of 0.1.6's. The prices for replay, for the search for places to split and for what no stage accounts for are marked, because 0.1.7 changed the code that copies matches and checks code lengths. They need fitting again before a forecast uses them. One thread was level in the paired run, and the prices whose code didn't change are kept."
@@ -1445,6 +1470,20 @@ result = "docs/journal/2027-01-01-i9-qual-0.1.7/result.md"
   streaming = "On 10 threads or more Silesia took 12–13% less time than with 0.1.6, and on 4 threads 5% less. Wikidata took about 1% less. One thread was level. These are upigz's own build settings: an ordinary Cargo program gains more, 18–30% on 4 threads or more."
   cli = "On 10 threads or more Silesia took 7–9% less time than with 0.1.6, and on 4 threads 4% less. Wikidata took up to 2% less. One thread was level."
   fresh = "On 10 threads or more Silesia took 12% less time than with 0.1.6, and on 4 threads 4% less. Wikidata took up to 1% less. One thread was level. These are upigz's own build settings: an ordinary Cargo program gains more, 15–28% on 4 threads or more."
+
+[[paired]]
+candidate = "0.1.8"
+baseline = "0.1.7"
+protocol = "bench/qual_0_1_8/replay.py"
+bundle = "i9-qual-0-1-8/20270101T174931Z.tar.gz"
+commit = "08cf941acb23feeae2287541bb5f7b238dfeb369"
+sha256 = "4e1470df17a9aa20f6227dc6ed57a26dd3ad30b9f24db476f73bb9020155f8cd"
+head = "742b0b1e49be6925e6a0c8474bbad605e4af5adc"
+result = "docs/journal/2027-01-01-i9-qual-0.1.8/result.md"
+  [paired.finding]
+  streaming = "On 2 threads Wikidata took 13% less time than with 0.1.7 and Silesia 18% less, in 13–15% less memory. On 20 threads Wikidata took 5% less and Silesia 2% less. Every other time was within 1%."
+  cli = "On 10 threads or more Wikidata took 21–24% less time than with 0.1.7, and Silesia 20–24% less. On 4 threads they took 10% and 12% less, and on 2 threads 18% and 20% less. One thread was within 1%."
+  fresh = "On 2 threads Wikidata took 17% less time than with 0.1.7, and Silesia 20% less. Every other time was within 1%."
 
 # ---------------------------------------------------------------- never measured
 # (the exporter adds an entry for each contract with no i9 forecast)

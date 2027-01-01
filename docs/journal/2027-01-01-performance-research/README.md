@@ -70,6 +70,15 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 - **A2's HOLD,** one command cell on Silesia 7.3% slower with the same machine code, didn't appear: no interval in the 50 cells lies wholly above 1.
 - **Left open:** the ordinary build is still slower than the crate's own, 9.28 GB/s against 10.70 streaming `wd-256` on 20 workers. They differ in target and in optimisation across crates, and nothing has separated the two.
 
+### 1 January 2027: the threaded read, two workers and one streaming worker fewer, released in 0.1.8
+
+- **From** PRs 107, 110 and 106, on released 0.1.7. Released from `771b9492`.
+- **i9, against 0.1.7** ([VALID: PASS](../2027-01-01-i9-qual-0.1.8/result.md), the first run): the command takes 0.76 to 0.79 of the time on 10 to 20 workers and 0.88 to 0.90 on 4. Two workers take 0.80 to 0.87. Streaming on
+  20 takes 0.95 on `wd-256`. One worker is level.
+- **Against the forecasts:** every one held. Each change was timed by itself in the same run, so a failure of one wouldn't have held up the others.
+- **The rejected bounded read** and this one start from the same diagnosis, that the command waited for its whole file. This one still holds the whole file before it decodes, so the output and the errors are the same by construction.
+- **Left open:** on 20 workers the command still takes 8 ms longer than streaming from memory on `wd-256`, 32.3 ms against 24.0. Fresh output of `wd-256` on more than two workers hasn't moved since 0.1.5.
+
 ### 1 January 2027: afternoon handoff
 
 [Afternoon readback and successor decisions](./afternoon-readback-and-successors.md): results, review corrections, release priorities, and the next independent experiments. This dated snapshot supplements rather than replaces the earlier entries.
