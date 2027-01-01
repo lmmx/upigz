@@ -2,7 +2,7 @@
 set -euo pipefail
 : "${LAB:?absolute scratch directory}"
 R=research/fresh
-# Deterministic stored and dynamic blocks with a large decoded size, including
+# Mixed random and repeated strings with a large decoded size, including
 # boundaries inside huge pages. Write the gzip in Python for a second encoder.
 python3 - "$LAB" <<'PY'
 import gzip, random, sys
