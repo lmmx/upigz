@@ -69,3 +69,16 @@ gains add up. The command on 2 workers takes 0.862 [0.843, 0.881] on wd-256 and 
 
 One shared 4-CPU virtual machine. Nothing was run on ARM, Windows or macOS. Whole output was checked for exactness and memory, and not timed again.
 This covers the exact head above. The repair needs only its own delta reviewed.
+
+## The repair, at `71293b49`: PROCEED
+
+The only change to the source since `469b1d43` is `State::pass` and its test, in `lead.rs`.
+
+| | Before | Repaired |
+|---|---|---|
+| The helper stopped for good, on the file with false starts | 34 of 120 launches | 0 of 120 |
+| That file's time on 2 workers, over 0.1.6's | 1.085 | 0.800 [0.758, 0.845] |
+| wd-256's time on 2 workers, over 0.1.6's | 0.884 and 0.916 | 0.849 [0.808, 0.892] |
+
+12 pairs for the new times. 3,005 more damaged or random files gave 0.1.6's errors, and all 271 failing or panicking writers ended as they should. The crate's tests and clippy
+were run on this head only as part of the combined source for the release after 0.1.7, where they pass.
