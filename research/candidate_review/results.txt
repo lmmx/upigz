@@ -1,4 +1,5 @@
-ab.py output, 1 January 2027, 4 vCPU Xeon 2.30 GHz VM, rustc 1.99.1. A->B, median wall, ratio of B to A
+ab.py output, 1 January 2027, 4 vCPU Xeon 2.30 GHz VM. Commands built with rustc 1.99.1, the
+repository's pin; the r and s callers, outside it, with the machine's 1.100.1 (corrected the same day). A->B, median wall, ratio of B to A
 with its 95% interval on the paired log ratio, median CPU ratio, median peak MiB. 12 pairs a cell, 40 in
 the one marked. r: a consumer's default release profile, generic target. s: the crate's own profile
 (fat LTO, one codegen unit), x86-64-v3. c: the command, x86-64-v3, to /dev/null.
