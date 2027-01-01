@@ -367,11 +367,14 @@ impl Drop for Alarm<'_, '_> {
 /// one thread too many.
 const SPARES_ONE_FROM: usize = 20;
 
-/// How many workers to run when `asked` are asked for. The calling thread writes beside them, so as many
-/// workers as processors are one thread too many: a worker that the rest wait for loses its turn. On an
-/// i9-10900K, 20 workers on its 20 processors took 4 to 6% longer than 19 on Wikidata.
-fn workers(asked: usize, processors: impl FnOnce() -> usize) -> usize {
-    if asked >= SPARES_ONE_FROM && asked == processors() {
+/// How many workers to run when `asked` are asked for, on a file of `len` bytes. The calling thread
+/// writes beside them, so as many workers as processors are one thread too many: a worker that the rest
+/// wait for loses its turn. On an i9-10900K, 20 workers on its 20 processors took 4 to 6% longer than 19
+/// on Wikidata.
+fn workers(asked: usize, len: usize, chunk: usize, processors: impl FnOnce() -> usize) -> usize {
+    // (fewer chunks than that can't keep every worker busy, and asking the system takes longer than
+    // decoding a small file does)
+    if asked >= SPARES_ONE_FROM && len.div_ceil(chunk) >= asked && asked == processors() {
         asked - 1
     } else {
         asked
@@ -392,7 +395,7 @@ pub fn decode_stream(
     scratch: &mut Scratch,
     one_member: bool,
 ) -> Result<Stats, Err> {
-    let threads = workers(threads.max(1), || {
+    let threads = workers(threads.max(1), len, chunk.max(1), || {
         std::thread::available_parallelism().map_or(0, |n| n.get())
     });
     let cap = cap.max(1);
@@ -923,13 +926,18 @@ mod tests {
             (20, 0, 20),
         ] {
             assert_eq!(
-                workers(asked, || processors),
+                workers(asked, 64 << 20, 1 << 20, || processors),
                 run,
                 "{asked} of {processors}"
             );
         }
-        // Asking the system takes longer than a small file does, so it is asked only if it matters
-        workers(19, || unreachable!());
+        // The system is asked only where the answer matters: not for fewer workers, nor for a file
+        // without a chunk for each of them
+        workers(19, 64 << 20, 1 << 20, || unreachable!());
+        for len in [0, 550, 1 << 20, 19 << 20] {
+            workers(20, len, 1 << 20, || unreachable!());
+        }
+        assert_eq!(workers(20, (19 << 20) + 1, 1 << 20, || 20), 19);
     }
 
     #[test]
