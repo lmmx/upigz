@@ -23,15 +23,16 @@ Each square is upigz's speed against the **fastest other decoder** in that test,
 separate upigz from that rival. A **clear lead** is an interval wholly above the rival, by at least 5% on
 average. A **matched win** is the same against any one decoder. Select a square for its bars.
 
-With 10 or 20 workers, upigz 0.1.0 clearly leads every Wikidata test. On Silesia, a mix of text, programs and
-images, rapidgzip and gzippy are ahead from the command line. **With 1 worker, upigz leads nothing:**
-libdeflate, ISA-L and gzippy are faster in every test they ran.
+The matrix shows four of the twenty worker counts. **From 2 workers up, upigz 0.1.5 clearly leads every Wikidata test,** and from
+5 up every test but one. The exception is the command on Silesia, a mix of text, programs and images: rapidgzip is ahead up to 12 workers,
+bar a tie at 9, and above 12 nothing separates upigz from the fastest. **With 1 worker, upigz leads nothing.** gzippy, ISA-L or libdeflate is the
+fastest there, and upigz is 7 to 19% slower.
 
 ## Compare the decoders
 
 Each decoder keeps its colour throughout. Select one to pick it out, and any row for its wall time, CPU time, memory and
 interval. A decoder with one decoding thread is a fixed reference: it can't use more workers, so it never counts as a
-rival above 1. None of them reaches what upigz does with 4.
+rival above 1. None of them is as fast as upigz with 2.
 
 --8<-- "docs/generated/competition-i9-bars.md"
 
@@ -46,14 +47,14 @@ rival above 1. None of them reaches what upigz does with 4.
 | **Bounded streaming** | The library call that writes in order to `/dev/null`, holding only part of the output. |
 
 A decoder is missing from a contract when it has no such command or call. All three files are `gzip -6`.
-The 1.34 GB file was timed only with five of the rivals, and not with 4 workers.
+The 1.34 GB file was timed only with five of the rivals.
 
-- **Requested workers aren't CPUs used.** gzippy decoded the 268 MB Wikidata file on one CPU when given 4 workers.
-  riptide used about two for 1 worker, and upigz 0.1.0 used 1.15 to 1.27 in the whole-output contract. The full table has each figure.
+- **Requested workers aren't CPUs used.** gzippy decoded both Wikidata files on one CPU when given up to 5 workers.
+  riptide used about two for 1 worker. The full table has each figure.
 - **Every program was built for x86-64-v3** from unmodified source. That helps upigz more than the decoders that choose their
   fastest code at run time. upigz's PyPI wheels aren't built that way.
 - **The control:** upigz also ran twice in every round. In all nine file and contract pairs, its two copies agreed to within 5%.
-- **The method** was [registered](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-compete-0.1.0/registration.md) and
+- **The method** was [registered](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-compete-0.1.5/registration.md) and
   reviewed before the run. The [inventory](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-compete-0.1.0/inventory.md)
   says what was left out, and what each decoder does with a damaged file.
 
