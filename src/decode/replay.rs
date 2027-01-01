@@ -117,6 +117,15 @@ pub fn resolve_phi_valid(
     new_hist
 }
 
+// Keep the transfer width explicit even when the caller builds the
+// library with multiple codegen units. With copy_within, LLVM can lose
+// the constant length and call memmove for each group in a match.
+#[inline(always)]
+fn copy_group<T: Copy, const N: usize>(buf: &mut [T], src: usize, dst: usize) {
+    let group = *buf[src..].first_chunk::<N>().unwrap();
+    *buf[dst..].first_chunk_mut::<N>().unwrap() = group;
+}
+
 /// Copy a match with a full window of history. The fast loops leave a
 /// 322-element margin. At most eight literals can eat into it before a
 /// match (longer runs recheck the margin). One span check therefore
@@ -146,16 +155,16 @@ pub(super) fn copy_groups<T: Copy, const W: usize>(
         // Test the length every 64 elements. At 256 only two more
         // elements can be live, so stop after the first 32.
         for j in (0..=256).step_by(64) {
-            block.copy_within(source + j..source + j + W, WINDOW + j);
+            copy_group::<_, W>(block, source + j, WINDOW + j);
             if W == 16 {
-                block.copy_within(source + j + 16..source + j + 32, WINDOW + j + 16);
+                copy_group::<_, 16>(block, source + j + 16, WINDOW + j + 16);
             }
             if j == 256 {
                 break;
             }
-            block.copy_within(source + j + 32..source + j + 32 + W, WINDOW + j + 32);
+            copy_group::<_, W>(block, source + j + 32, WINDOW + j + 32);
             if W == 16 {
-                block.copy_within(source + j + 48..source + j + 64, WINDOW + j + 48);
+                copy_group::<_, 16>(block, source + j + 48, WINDOW + j + 48);
             }
             if len <= j + 64 {
                 break;
@@ -163,7 +172,7 @@ pub(super) fn copy_groups<T: Copy, const W: usize>(
         }
     } else if dist >= 8 {
         for j in (0..=256).step_by(8) {
-            block.copy_within(source + j..source + j + 8, WINDOW + j);
+            copy_group::<_, 8>(block, source + j, WINDOW + j);
             if len <= j + 8 {
                 break;
             }
