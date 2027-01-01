@@ -110,6 +110,7 @@ unseen by the fit, goes from 62% too low to about 5% too high (the review's own 
 | Whether more workers help | **74 of 75** | 65 of 75 | 63 of 75 |
 | Files with the lower mean error (7 of 8 needed) | **7** | | |
 
+The forecast records the digest of `files.json` as it was at `749eb07a`. Only its description has been corrected since.
 It lost on Rust's standard library (10.2% against 4.4%). The median error grows with workers, from 3.7% on one to 9.9%
 on 20, where 20 threads share 4 processors. ([Score](../../../research/timing_model/published/score-0.1.6-vm.json).)
 

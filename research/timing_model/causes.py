@@ -19,7 +19,7 @@ from model import ID  # noqa: E402
 BOUND = 0.20  # of cycles for memory, of slots for branches
 SHARED = 0.65  # ten workers on 5 cores, over ten on 10
 # The closed first-pass cursor against 0.1.5, in pass 1: research/015-parallel-front, research/front/TRAFFIC.md
-# (Cachegrind, Wikidata streaming, 16 workers, layout D). A subset of it can't remove more
+# (Cachegrind, Wikidata streaming, 16 workers, layout D). Taken as the most a subset could remove
 REMOVED = {"instructions": 1 - 1809.19 / 1875.36, "stores": 1 - 153.08 / 198.27}
 NEEDED = 0.03  # of the wait
 STAGES = ("pass1", "replay", "direct")

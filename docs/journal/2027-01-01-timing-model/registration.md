@@ -1,6 +1,6 @@
 # Registration: times and hardware counters by stage on the i9, for 0.1.6
 
-**1 January 2027. Frozen once `bench/i9-timing-0.1.6.frozen` exists: the recipe refuses to run without it, or if a file it lists
+**1 January 2027. Frozen in `bench/i9-timing-0.1.6.frozen`: the recipe refuses to run if a file it lists
 has changed.** It measures the published crate (SHA-256 `df442cc0…febacb`, commit `8e0b991e`). It goes after 0.1.6's release
 scaling run and 0.1.7's qualification, and no release waits for it. It is the only recipe for stages and counters on the i9:
 it takes the place of `research/stage_probe` (branch `research/release-stage-measurement`) and of the
@@ -64,7 +64,7 @@ is ready and has no core, and a thread with nothing to do.
 1. The score is judged by [0.1.6's rule](https://github.com/lmmx/upigz/pull/2#issuecomment-8282227974), on
    its 120 cells. All 20 processors are real here, so no cell is reported apart.
 2. For each file, contract, worker count and placement, a stage is *memory-bound* if at least 20% of its cycles are stalls with a load
-   waiting past L2, and *branch-bound* if at least 20% of its slots are lost to bad speculation. Both can hold, or neither.
+   waiting past L2, and *branch-bound* if at least 20% of its slots are lost to bad speculation: slots issued and not retired, over all slots, plus recovery cycles over cycles. Both can hold, or neither.
    A core has 4 slots a cycle, and a thread has half of them while its sibling is also at work. Each rate is the median of the 3
    rounds, over the cycles of its own run.
 3. Sharing a core *interferes* if ten workers on 5 cores have under 0.65 of the speed of ten on 10, in at least 4
@@ -79,8 +79,8 @@ is ready and has no core, and a thread with nothing to do.
    forecast's digest changes.
 
 7. **The first-pass cursor** (`research/015-parallel-front`, closed) stays closed unless one of two routes passes for Wikidata's
-   streaming output at both 10 and 20 workers. Pass 1 mustn't be branch-bound in either. A part of the cursor can't remove more than all of it did in
-   pass 1: 3.5% of instructions and 22.8% of writes (its `TRAFFIC.md`, Cachegrind on 0.1.5, 16 workers, layout D).
+   streaming output at both 10 and 20 workers. Pass 1 mustn't be branch-bound in either. The rule takes what the whole cursor removed in
+   pass 1 as the most that a part of it could: 3.5% of instructions and 22.8% of writes (its `TRAFFIC.md`, Cachegrind on 0.1.5, 16 workers, layout D).
    - *Instructions:* at least half of pass 1's slots retire work, and 3.5% of pass 1's share of the wait is at least 3% of it.
      That needs a share of 85%. The research host has about 70%, so this route is all but closed before the run.
    - *Stores:* at least 20% of pass 1's cycles are stalls with the store buffer full and no load outstanding, and those stalls × 22.8% × the
