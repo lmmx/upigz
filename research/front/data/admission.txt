@@ -1,0 +1,12 @@
+base -4097 min_max_length 2131967 2131967 admitted 0
+base -1 min_max_length 2136063 2136063 admitted 0
+base 0 min_max_length 2136064 2136064 admitted 8
+base 1 min_max_length 2136065 2136065 admitted 8
+cursor -4097 min_max_length 2135956 2135956 admitted 0
+cursor -1 min_max_length 2140048 2140048 admitted 8
+cursor 0 min_max_length 2140048 2140048 admitted 8
+cursor 1 min_max_length 2140048 2140048 admitted 8
+cand -4097 min_max_length 2135956 2135956 admitted 0
+cand -1 min_max_length 2140048 2140048 admitted 8
+cand 0 min_max_length 2140048 2140048 admitted 8
+cand 1 min_max_length 2140048 2140048 admitted 8

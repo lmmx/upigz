@@ -37,6 +37,8 @@ Counts in millions. P1 includes all columns in the first-pass breakdown. “Adde
 | fields | 1787.12 | 1632.87 | 32.02 | 302.22 | 183.06 | 13.40 | 15.91 | 2.01 | 432.10 | 2717.42 |
 | count | 1833.91 | 1675.51 | 35.61 | 336.36 | 166.91 | 12.73 | 15.94 | 1.99 | 430.89 | 2772.98 |
 | runway | 1916.45 | 1757.74 | 35.95 | 318.04 | 182.54 | 12.36 | 15.95 | 2.02 | 431.26 | 2859.89 |
+| joinoff | 2018.84 | 1896.44 | 0.00 | 335.22 | 164.21 | 12.75 | 15.67 | 2.08 | 432.32 | 2945.96 |
+| sparse | 1821.49 | 1699.32 | 0.00 | 326.87 | 176.62 | 12.74 | 15.59 | 2.52 | 433.14 | 2699.38 |
 
 ### silesia
 
@@ -52,3 +54,24 @@ Counts in millions. P1 includes all columns in the first-pass breakdown. “Adde
 | fields | 2877.85 | 2793.42 | 0.26 | 563.40 | 318.80 | 17.95 | 25.79 | 3.82 | 740.69 | 4136.41 |
 | count | 2866.93 | 2779.97 | 0.38 | 500.37 | 277.40 | 14.06 | 25.81 | 3.83 | 742.17 | 4123.34 |
 | runway | 2976.49 | 2889.54 | 0.38 | 555.29 | 320.04 | 13.99 | 25.81 | 3.82 | 741.89 | 4235.10 |
+| joinoff | 2872.30 | 2785.95 | 0.00 | 508.65 | 270.51 | 14.14 | 25.83 | 4.13 | 745.23 | 4125.05 |
+| sparse | 2863.10 | 2776.78 | 0.00 | 507.58 | 270.39 | 14.11 | 25.82 | 4.11 | 744.49 | 4114.96 |
+
+## Mechanism controls
+
+The early “single” row above disables joins on packed. The later “joinoff” retains cursor’s threshold and its two emission paths while disabling joins. “sparse” uses its plain singleton loop on all trees. These extra probes did not participate in candidate selection. Times in ms of isolated discovery.
+
+| Input | Layout | Cursor | Joins disabled | Singleton loop only |
+|---|---|---:|---:|---:|
+| wd-256 | D | 190.56 | 199.86 | 194.95 |
+| wd-256 | J | 193.35 | 201.77 | 202.51 |
+| silesia | D | 264.81 | 255.26 | 261.94 |
+| silesia | J | 265.18 | 267.59 | 270.40 |
+
+### What removed the penalty
+
+Wikidata cursor removes 108.553M named discovery instructions relative to the previous combination. The body accounts for 106.079M of the saving, the join itself for 2.730M. Other P1 work increases slightly. P1 is now 66.167M below the release. **The join still costs 32.024M.** The representation pays for it in the loop. Only these named categories are comparable across the two sets of profiles. See the [separate clocks](CURSOR.md) for the original setup cost.
+
+Removing the join while keeping the dense emitter adds 209.660M discovery instructions. This comparison alone overstates the benefit of pairs. Against the simpler singleton loop the gain is only 12.306M, and the entire cursor process executes 49.973M more. The anonymous function bucket alone increases by 53.000M. There are also 43.86 MB of dense literal initialization at the four-worker cut. The counters cannot assign specific anonymous instructions to that initialization. See [traffic](TRAFFIC.md).
+
+Cursor gives shorter isolated Wikidata discovery than either control in both layouts. Silesia changes direction with layout. This is evidence of a limited benefit from pairing and a substantial benefit from making singleton discovery cheaper too. On Silesia, the straight singleton loop even has slightly lower P1 work than cursor. The post-selection comparisons cannot establish a gain in the public contracts.

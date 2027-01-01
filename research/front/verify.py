@@ -94,6 +94,9 @@ def grid():
 def supporting():
     subprocess.run([sys.executable,HERE/'confirm.py'],check=True)
     recompute('profiles.py','profiles.json')
+    recompute('admission.py','admission.txt')
+    import traffic
+    assert (HERE/'TRAFFIC.md').read_text()==traffic.render()
     import singles
     actual=singles.diagnose()
     exact(DATA/'singles.json',actual)

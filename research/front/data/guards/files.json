@@ -1,0 +1,74 @@
+{
+  "matrix": {
+    "gz": [
+      1434394,
+      "5d057117eb6b6f7270c89f5a4fe9083dae10f40fedd3644b28c051272c6ef1ab"
+    ],
+    "raw": [
+      7634946,
+      "bf493700adc1dd7938bcf668f4af300697882283c3fd2bdd0568f6eb0c89a6c7"
+    ]
+  },
+  "long": {
+    "gz": [
+      4194604,
+      "f0d7b45dfc78fa2f44581795fed988c06f4c43acae81183c4bb552cd0a619baa"
+    ],
+    "raw": [
+      8389092,
+      "afdecd235f547435d8a66db97106c6a445ef0f7f9cfb05dbfbb812ad25d63bf1"
+    ]
+  },
+  "both": {
+    "gz": [
+      5628998,
+      "41ec33e20520ef6448388436fc778e265dcfc0c2377e89c1be7a8e99f975a230"
+    ],
+    "raw": [
+      16024038,
+      "4eedb87f9f54872cc54885cf5b724911a321f2c8f0ee96eed47be6f58e72aa8f"
+    ]
+  },
+  "crc": {
+    "gz": [
+      1434394,
+      "1edcc71c753a1347905848c4b48ae7f63541a67e960c3ea644cc2aebe45e1ea4"
+    ]
+  },
+  "size": {
+    "gz": [
+      1434394,
+      "a69f0f9ddd0a6d55692d64ad208567594f4f562685d1968be5eb4f263564131c"
+    ]
+  },
+  "trailer": {
+    "gz": [
+      1434393,
+      "db4f01e0d224e4e981a10fa285d3a449712e5f3964dd0f1c40342aacfc2fb14b"
+    ]
+  },
+  "block": {
+    "gz": [
+      192,
+      "b896a79e0b194ed8248bf1dd8218f29b33d77203a9bc9916d725817d49567f80"
+    ]
+  },
+  "history": {
+    "gz": [
+      193,
+      "0370d10445a4adbcb5f3e324e29b02824a3c027332dced93be965ddfd42680fe"
+    ]
+  },
+  "reset": {
+    "gz": [
+      1434587,
+      "015b730d13312ae2585f2cd8b17e93bad2626f6cc376f6144e0ef7da1d51f519"
+    ]
+  },
+  "header": {
+    "gz": [
+      4227442,
+      "5527eac67d30e911a06c6e976c9862e3a5d7e4475582b31edb971b537677bf25"
+    ]
+  }
+}

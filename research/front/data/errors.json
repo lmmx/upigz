@@ -1,0 +1,79 @@
+{
+  "seed": 8129,
+  "generated": 3000,
+  "threads": [
+    1,
+    2,
+    3,
+    4,
+    10,
+    16,
+    20
+  ],
+  "base": {
+    "oracle": "1043 valid, 1908 refused",
+    "exact_valid_calls": 14602,
+    "refusals": 26712,
+    "header_calls": 686,
+    "unscored_accepted": 294,
+    "invalid_histogram": {
+      "CRC-32 mismatch": 16128,
+      "input overrun": 6552,
+      "invalid block type": 658,
+      "stored length mismatch": 630,
+      "invalid literal/length code": 308,
+      "distance too far back": 1456,
+      "over-subscribed code": 336,
+      "invalid distance code": 294,
+      "incomplete code": 224,
+      "truncated gzip trailer": 42,
+      "too many codes": 84
+    },
+    "prior_seed_matches": true,
+    "changes": []
+  },
+  "cursor": {
+    "oracle": "1043 valid, 1908 refused",
+    "exact_valid_calls": 14602,
+    "refusals": 26712,
+    "header_calls": 686,
+    "unscored_accepted": 294,
+    "invalid_histogram": {
+      "CRC-32 mismatch": 16128,
+      "input overrun": 6552,
+      "invalid block type": 658,
+      "stored length mismatch": 630,
+      "invalid literal/length code": 308,
+      "distance too far back": 1456,
+      "over-subscribed code": 336,
+      "invalid distance code": 294,
+      "incomplete code": 224,
+      "truncated gzip trailer": 42,
+      "too many codes": 84
+    },
+    "prior_seed_matches": true,
+    "changes": []
+  },
+  "cand": {
+    "oracle": "1043 valid, 1908 refused",
+    "exact_valid_calls": 14602,
+    "refusals": 26712,
+    "header_calls": 686,
+    "unscored_accepted": 294,
+    "invalid_histogram": {
+      "CRC-32 mismatch": 16128,
+      "input overrun": 6552,
+      "invalid block type": 658,
+      "stored length mismatch": 630,
+      "invalid literal/length code": 308,
+      "distance too far back": 1456,
+      "over-subscribed code": 336,
+      "invalid distance code": 294,
+      "incomplete code": 224,
+      "truncated gzip trailer": 42,
+      "too many codes": 84
+    },
+    "prior_seed_matches": true,
+    "changes": []
+  }
+}

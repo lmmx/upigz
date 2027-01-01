@@ -1,0 +1,3 @@
+base symbols cases=512 starts=1060 short=624 resumed=548 matches=4112585 marker_matches=985976
+cursor symbols cases=512 starts=1060 short=624 resumed=548 matches=4112585 marker_matches=985976
+cand symbols cases=512 starts=1060 short=624 resumed=548 matches=4112585 marker_matches=985976

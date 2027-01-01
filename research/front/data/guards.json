@@ -1,0 +1,111 @@
+{
+  "members": {
+    "base": {
+      "exact": 220,
+      "invalid": 140
+    },
+    "cand": {
+      "exact": 220,
+      "invalid": 140
+    },
+    "cursor": {
+      "exact": 220,
+      "invalid": 140
+    }
+  },
+  "writes": {
+    "D/base": {
+      "injected": 60,
+      "recovered": 60
+    },
+    "J/base": {
+      "injected": 60,
+      "recovered": 60
+    },
+    "D/cand": {
+      "injected": 60,
+      "recovered": 60
+    },
+    "J/cand": {
+      "injected": 60,
+      "recovered": 60
+    },
+    "D/cursor": {
+      "injected": 60,
+      "recovered": 60
+    },
+    "J/cursor": {
+      "injected": 60,
+      "recovered": 60
+    }
+  },
+  "cli": {
+    "base": {
+      "calls": 100,
+      "invalid": 70,
+      "error_changes": [],
+      "prefix_changes": []
+    },
+    "cand": {
+      "calls": 100,
+      "invalid": 70,
+      "error_changes": [],
+      "prefix_changes": []
+    },
+    "cursor": {
+      "calls": 100,
+      "invalid": 70,
+      "error_changes": [],
+      "prefix_changes": []
+    }
+  },
+  "pressure": {
+    "base": {
+      "ok": 16,
+      "oom": 22,
+      "signal": 2,
+      "other": 0,
+      "violations": [
+        [
+          "wd-256",
+          20,
+          51,
+          -6
+        ],
+        [
+          "silesia",
+          20,
+          78,
+          -6
+        ]
+      ]
+    },
+    "cand": {
+      "ok": 16,
+      "oom": 22,
+      "signal": 2,
+      "other": 0,
+      "violations": [
+        [
+          "silesia",
+          10,
+          78,
+          -6
+        ],
+        [
+          "silesia",
+          16,
+          78,
+          -6
+        ]
+      ]
+    },
+    "cursor": {
+      "ok": 16,
+      "oom": 24,
+      "signal": 0,
+      "other": 0,
+      "violations": []
+    }
+  }
+}

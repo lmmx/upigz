@@ -1,0 +1,220 @@
+matrix 1 0 fresh ok 7634946
+matrix 1 0 stream ok 7634946
+matrix 1 32768 fresh ok 7634946
+matrix 1 32768 stream ok 7634946
+matrix 4 0 fresh ok 7634946
+matrix 4 0 stream ok 7634946
+matrix 4 32768 fresh ok 7634946
+matrix 4 32768 stream ok 7634946
+matrix 10 0 fresh ok 7634946
+matrix 10 0 stream ok 7634946
+matrix 10 32768 fresh ok 7634946
+matrix 10 32768 stream ok 7634946
+matrix 16 0 fresh ok 7634946
+matrix 16 0 stream ok 7634946
+matrix 16 32768 fresh ok 7634946
+matrix 16 32768 stream ok 7634946
+matrix 20 0 fresh ok 7634946
+matrix 20 0 stream ok 7634946
+matrix 20 32768 fresh ok 7634946
+matrix 20 32768 stream ok 7634946
+crc 1 0 fresh invalid CRC-32 mismatch
+crc 1 0 stream invalid CRC-32 mismatch
+crc 1 32768 fresh invalid CRC-32 mismatch
+crc 1 32768 stream invalid CRC-32 mismatch
+crc 4 0 fresh invalid CRC-32 mismatch
+crc 4 0 stream invalid CRC-32 mismatch
+crc 4 32768 fresh invalid CRC-32 mismatch
+crc 4 32768 stream invalid CRC-32 mismatch
+crc 10 0 fresh invalid CRC-32 mismatch
+crc 10 0 stream invalid CRC-32 mismatch
+crc 10 32768 fresh invalid CRC-32 mismatch
+crc 10 32768 stream invalid CRC-32 mismatch
+crc 16 0 fresh invalid CRC-32 mismatch
+crc 16 0 stream invalid CRC-32 mismatch
+crc 16 32768 fresh invalid CRC-32 mismatch
+crc 16 32768 stream invalid CRC-32 mismatch
+crc 20 0 fresh invalid CRC-32 mismatch
+crc 20 0 stream invalid CRC-32 mismatch
+crc 20 32768 fresh invalid CRC-32 mismatch
+crc 20 32768 stream invalid CRC-32 mismatch
+history 1 0 fresh invalid distance too far back
+history 1 0 stream invalid distance too far back
+history 1 32768 fresh invalid distance too far back
+history 1 32768 stream invalid distance too far back
+history 4 0 fresh invalid distance too far back
+history 4 0 stream invalid distance too far back
+history 4 32768 fresh invalid distance too far back
+history 4 32768 stream invalid distance too far back
+history 10 0 fresh invalid distance too far back
+history 10 0 stream invalid distance too far back
+history 10 32768 fresh invalid distance too far back
+history 10 32768 stream invalid distance too far back
+history 16 0 fresh invalid distance too far back
+history 16 0 stream invalid distance too far back
+history 16 32768 fresh invalid distance too far back
+history 16 32768 stream invalid distance too far back
+history 20 0 fresh invalid distance too far back
+history 20 0 stream invalid distance too far back
+history 20 32768 fresh invalid distance too far back
+history 20 32768 stream invalid distance too far back
+long 1 0 fresh ok 8389092
+long 1 0 stream ok 8389092
+long 1 32768 fresh ok 8389092
+long 1 32768 stream ok 8389092
+long 4 0 fresh ok 8389092
+long 4 0 stream ok 8389092
+long 4 32768 fresh ok 8389092
+long 4 32768 stream ok 8389092
+long 10 0 fresh ok 8389092
+long 10 0 stream ok 8389092
+long 10 32768 fresh ok 8389092
+long 10 32768 stream ok 8389092
+long 16 0 fresh ok 8389092
+long 16 0 stream ok 8389092
+long 16 32768 fresh ok 8389092
+long 16 32768 stream ok 8389092
+long 20 0 fresh ok 8389092
+long 20 0 stream ok 8389092
+long 20 32768 fresh ok 8389092
+long 20 32768 stream ok 8389092
+size 1 0 fresh invalid ISIZE mismatch
+size 1 0 stream invalid ISIZE mismatch
+size 1 32768 fresh invalid ISIZE mismatch
+size 1 32768 stream invalid ISIZE mismatch
+size 4 0 fresh invalid ISIZE mismatch
+size 4 0 stream invalid ISIZE mismatch
+size 4 32768 fresh invalid ISIZE mismatch
+size 4 32768 stream invalid ISIZE mismatch
+size 10 0 fresh invalid ISIZE mismatch
+size 10 0 stream invalid ISIZE mismatch
+size 10 32768 fresh invalid ISIZE mismatch
+size 10 32768 stream invalid ISIZE mismatch
+size 16 0 fresh invalid ISIZE mismatch
+size 16 0 stream invalid ISIZE mismatch
+size 16 32768 fresh invalid ISIZE mismatch
+size 16 32768 stream invalid ISIZE mismatch
+size 20 0 fresh invalid ISIZE mismatch
+size 20 0 stream invalid ISIZE mismatch
+size 20 32768 fresh invalid ISIZE mismatch
+size 20 32768 stream invalid ISIZE mismatch
+trailer 1 0 fresh invalid truncated gzip trailer
+trailer 1 0 stream invalid truncated gzip trailer
+trailer 1 32768 fresh invalid truncated gzip trailer
+trailer 1 32768 stream invalid truncated gzip trailer
+trailer 4 0 fresh invalid truncated gzip trailer
+trailer 4 0 stream invalid truncated gzip trailer
+trailer 4 32768 fresh invalid truncated gzip trailer
+trailer 4 32768 stream invalid truncated gzip trailer
+trailer 10 0 fresh invalid truncated gzip trailer
+trailer 10 0 stream invalid truncated gzip trailer
+trailer 10 32768 fresh invalid truncated gzip trailer
+trailer 10 32768 stream invalid truncated gzip trailer
+trailer 16 0 fresh invalid truncated gzip trailer
+trailer 16 0 stream invalid truncated gzip trailer
+trailer 16 32768 fresh invalid truncated gzip trailer
+trailer 16 32768 stream invalid truncated gzip trailer
+trailer 20 0 fresh invalid truncated gzip trailer
+trailer 20 0 stream invalid truncated gzip trailer
+trailer 20 32768 fresh invalid truncated gzip trailer
+trailer 20 32768 stream invalid truncated gzip trailer
+block 1 0 fresh invalid invalid block type
+block 1 0 stream invalid invalid block type
+block 1 32768 fresh invalid invalid block type
+block 1 32768 stream invalid invalid block type
+block 4 0 fresh invalid invalid block type
+block 4 0 stream invalid invalid block type
+block 4 32768 fresh invalid invalid block type
+block 4 32768 stream invalid invalid block type
+block 10 0 fresh invalid invalid block type
+block 10 0 stream invalid invalid block type
+block 10 32768 fresh invalid invalid block type
+block 10 32768 stream invalid invalid block type
+block 16 0 fresh invalid invalid block type
+block 16 0 stream invalid invalid block type
+block 16 32768 fresh invalid invalid block type
+block 16 32768 stream invalid invalid block type
+block 20 0 fresh invalid invalid block type
+block 20 0 stream invalid invalid block type
+block 20 32768 fresh invalid invalid block type
+block 20 32768 stream invalid invalid block type
+both 1 0 fresh ok 16024038
+both 1 0 stream ok 16024038
+both 1 32768 fresh ok 16024038
+both 1 32768 stream ok 16024038
+both 4 0 fresh ok 16024038
+both 4 0 stream ok 16024038
+both 4 32768 fresh ok 16024038
+both 4 32768 stream ok 16024038
+both 10 0 fresh ok 16024038
+both 10 0 stream ok 16024038
+both 10 32768 fresh ok 16024038
+both 10 32768 stream ok 16024038
+both 16 0 fresh ok 16024038
+both 16 0 stream ok 16024038
+both 16 32768 fresh ok 16024038
+both 16 32768 stream ok 16024038
+both 20 0 fresh ok 16024038
+both 20 0 stream ok 16024038
+both 20 32768 fresh ok 16024038
+both 20 32768 stream ok 16024038
+reset 1 0 fresh invalid distance too far back
+reset 1 0 stream invalid distance too far back
+reset 1 32768 fresh invalid distance too far back
+reset 1 32768 stream invalid distance too far back
+reset 4 0 fresh invalid distance too far back
+reset 4 0 stream invalid distance too far back
+reset 4 32768 fresh invalid distance too far back
+reset 4 32768 stream invalid distance too far back
+reset 10 0 fresh invalid distance too far back
+reset 10 0 stream invalid distance too far back
+reset 10 32768 fresh invalid distance too far back
+reset 10 32768 stream invalid distance too far back
+reset 16 0 fresh invalid distance too far back
+reset 16 0 stream invalid distance too far back
+reset 16 32768 fresh invalid distance too far back
+reset 16 32768 stream invalid distance too far back
+reset 20 0 fresh invalid distance too far back
+reset 20 0 stream invalid distance too far back
+reset 20 32768 fresh invalid distance too far back
+reset 20 32768 stream invalid distance too far back
+header 1 0 fresh invalid input overrun
+header 1 0 stream invalid input overrun
+header 1 32768 fresh invalid input overrun
+header 1 32768 stream invalid input overrun
+header 4 0 fresh invalid input overrun
+header 4 0 stream invalid input overrun
+header 4 32768 fresh invalid input overrun
+header 4 32768 stream invalid input overrun
+header 10 0 fresh invalid input overrun
+header 10 0 stream invalid input overrun
+header 10 32768 fresh invalid input overrun
+header 10 32768 stream invalid input overrun
+header 16 0 fresh invalid input overrun
+header 16 0 stream invalid input overrun
+header 16 32768 fresh invalid input overrun
+header 16 32768 stream invalid input overrun
+header 20 0 fresh invalid input overrun
+header 20 0 stream invalid input overrun
+header 20 32768 fresh invalid input overrun
+header 20 32768 stream invalid input overrun
+matrix 1 0 fresh ok 7634946
+matrix 1 0 stream ok 7634946
+matrix 1 32768 fresh ok 7634946
+matrix 1 32768 stream ok 7634946
+matrix 4 0 fresh ok 7634946
+matrix 4 0 stream ok 7634946
+matrix 4 32768 fresh ok 7634946
+matrix 4 32768 stream ok 7634946
+matrix 10 0 fresh ok 7634946
+matrix 10 0 stream ok 7634946
+matrix 10 32768 fresh ok 7634946
+matrix 10 32768 stream ok 7634946
+matrix 16 0 fresh ok 7634946
+matrix 16 0 stream ok 7634946
+matrix 16 32768 fresh ok 7634946
+matrix 16 32768 stream ok 7634946
+matrix 20 0 fresh ok 7634946
+matrix 20 0 stream ok 7634946
+matrix 20 32768 fresh ok 7634946
+matrix 20 32768 stream ok 7634946

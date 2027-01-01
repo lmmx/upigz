@@ -126,6 +126,34 @@ def render(data):
         for c in INPUTS:
             for l,rows in data['ablation'].items():
                 lines.append('| '+c+' | '+l+' | '+' | '.join(f'{rows[c+"/"+a][1]:.2f}' for a in ('cursor','joinoff','sparse'))+' |')
+        new=data['here']['cursor-wd-256']
+        old=data['previous']['combo']
+        base=data['here']['base-wd-256']
+        no=data['here']['joinoff-wd-256']
+        plain=data['here']['sparse-wd-256']
+        def delta(a,b,k='first'):
+            return (a[k][0]-b[k][0])/1e6
+        lines.extend(['','### What removed the penalty','',
+            f'Wikidata cursor removes {delta(old,new):.3f}M named discovery instructions relative to the '
+            f'previous combination. The body accounts for {delta(old,new,"body"):.3f}M of the saving, '
+            f'the join itself for {delta(old,new,"join"):.3f}M. Other P1 work increases slightly. '
+            f'P1 is now {delta(base,new):.3f}M below the release. **The join still costs '
+            f'{new["join"][0]/1e6:.3f}M.** The representation pays for it in the loop. '
+            'Only these named categories are comparable across the two sets of profiles. '
+            'See the [separate clocks](CURSOR.md) for the original setup cost.','',
+            f'Removing the join while keeping the dense emitter adds {delta(no,new):.3f}M '
+            'discovery instructions. This comparison alone overstates the benefit of pairs. '
+            f'Against the simpler singleton loop the gain is only {delta(plain,new):.3f}M, '
+            f'and the entire cursor process executes {delta(new,plain,"total"):.3f}M more. '
+            f'The anonymous function bucket alone increases by {delta(new,plain,"unknown"):.3f}M. '
+            'There are also 43.86 MB of dense literal initialization at the four-worker cut. '
+            'The counters cannot assign specific anonymous instructions to that initialization. '
+            'See [traffic](TRAFFIC.md).','',
+            'Cursor gives shorter isolated Wikidata discovery than either control in both layouts. '
+            'Silesia changes direction with layout. This is evidence of a limited benefit from pairing '
+            'and a substantial benefit from making singleton discovery cheaper too. On Silesia, '
+            'the straight singleton loop even has slightly lower P1 work than cursor. '
+            'The post-selection comparisons cannot establish a gain in the public contracts.'])
     return '\n'.join(lines).rstrip()+'\n'
 
 

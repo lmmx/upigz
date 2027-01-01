@@ -7,9 +7,9 @@ The [host](data/host.txt), [decoder trees](data/scope.json), [build commands](bu
 Use the research branch with the full Git objects for the release, earlier experiments, #98 and the upstream snapshot. In a new clone, fetch the extra objects once. The master, annotated release and grouped work can already be present. Use the original head of #98 if its pull ref advances.
 
 ```sh
-git fetch origin master research/group-successor refs/pull/98/head
+git fetch origin master research/group-successor research/direct-decode refs/pull/98/head
 git fetch origin tag v0.1.5
-git fetch origin ae566e455cc33c95a3b7826bc91875f8394ddbc8
+git fetch origin 10d80c736490589e12625d4c8a3f99ad8dca9638 8010a06f316e0f77e3f6c04eae04d3ae2899ada1
 export S="$(mktemp -d)" T="" G=""
 export T="$S/receipts" G="$S/group"
 git worktree add --detach "$T" 36319fbcd16c8531236ad18d2784dff86f743d81
@@ -70,17 +70,19 @@ python3 "$R/clock_report.py" "$R/data/clocks.log"
 bash "$R/test.sh"
 python3 "$R/check_symbols.py" > "$R/data/symbols.txt"
 python3 "$R/retention.py" > "$R/data/retention.txt"
+python3 "$R/admission.py" collect > "$R/data/admission.txt"
 python3 "$R/witness.py" "$R/data/witness" collect > "$R/data/witness.json"
 python3 "$R/errors.py" collect > "$R/data/errors.json"
 python3 "$R/guards.py" collect > "$R/data/guards.json"
 python3 "$R/profiles.py" collect
 python3 "$R/profiles.py" > "$R/data/profiles.json"
 python3 "$R/singles.py"
+python3 "$R/traffic.py"
 ```
 
 * The old 4-worker History driver builds are used for the development decomposition. [replay_probes.sh](replay_probes.sh) restores each source, including the controls discovered along the way. The original length diagnostic may have overlapped the error test, so it was repeated in full. Both observations are kept. Reproduction need not recreate the interference.
 * The post-selection ablation uses fresh scratch copies of cursor and the confirm probes, with only one branch or join removed. For the exact executable counter checks, each [Cachegrind run](profiles.py) uses branch simulation, 32 KiB 8-way D1 and 256 KiB 4-way last cache, both 64-byte lines. Each output is checked with cmp. The uploaded Cachegrind text is compressed with local Cargo registry prefixes normalized. One process per cell. The model serializes threads into shared caches. Data misses × 64 are line-fill proxies, excluding writebacks. Neither physical cycle nor DRAM counters are available. Report references and logical overcopy separately.
-* [witness.py](witness.py) emits a framed file of per-chunk literal and command lengths, literal bytes, command bytes and full u16 window. Compare to release via cmp before retaining SHA-256 and per-chunk summaries. Independent scalar expansion preserves marker origins. The scratch reference uses far more memory than the decoder and never supplies RSS results. [retention.py](retention.py) runs a synthetic two-body test with the unchanged pool admission function extracted verbatim.
+* [witness.py](witness.py) emits a framed file of per-chunk literal and command lengths, literal bytes, command bytes and full u16 window. Compare to release via cmp before retaining SHA-256 and per-chunk summaries. Independent scalar expansion preserves marker origins. The scratch reference uses far more memory than the decoder and never supplies RSS results. [retention.py](retention.py) runs a synthetic two-body test with the unchanged pool admission function extracted verbatim. The follow-up [admission.py](admission.py) checks complete dynamic blocks, a new start and four positions around the reuse boundary. Its plain blocks are independently checked with zlib at offset zero.
 * [check_symbols.py](check_symbols.py) uses the checked harness reference and table helper subset on 512 streams with all DEFLATE levels. Each speculative start stops at a block boundary, resumes if needed, then finalizes the commands. Compare every output symbol and history entry. The separate 50-stream smoke test of the existing harness alone is ancillary.
 * For seeded [parity](errors.py), the original miniz_oxide and trailer oracle is retained, with an added 16-worker route. The skipped headers have separate release comparisons. [guards.py](guards.py) uses the earlier whole-member generator and checked public driver, a writer that forces short writes, interruption and terminal errors, the exact CLI, and Linux RLIMIT_AS. No address-space limit is ever applied to a timing run. The low-limit probe can elicit a child failure in the unmodified release runtime. Core dumps are disabled. Keep the first outcome at every setting.
 

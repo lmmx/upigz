@@ -20,6 +20,26 @@
     "src/decode/tokens.rs",
     "src/decode/tokens/tests.rs"
   ],
+  "direct_candidate": {
+    "head": "8010a06f316e0f77e3f6c04eae04d3ae2899ada1",
+    "source": "01fb5f33a063701bc0c8ffeb287cccf50623519e",
+    "delta": [
+      "src/decode/direct.rs"
+    ]
+  },
+  "worker_start_recheck": {
+    "head": "10d80c736490589e12625d4c8a3f99ad8dca9638",
+    "source": "6dece599a1ed4b8b3012100a87ebf1ec07cbc274",
+    "delta": [
+      "src/decode/fresh.rs",
+      "src/decode/mod.rs",
+      "src/decode/room.rs",
+      "src/decode/stream.rs",
+      "src/lib.rs",
+      "tests/room.rs"
+    ]
+  },
+  "upstream_recheck": "dc81e616086d3bffbe26ee3fe453d9fcd21707c9",
   "6c0ac33f586925d9012a4802794a25721fc17b98": {
     "source": "7fab834f0bc3727cea050fdb0577cda872b58567",
     "prototype": "cb5bb6fbfa496d9948d0116008ca28b30083f52f",
