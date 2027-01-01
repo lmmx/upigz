@@ -55,3 +55,11 @@ rule's 3%, part of which is writing the trace out. Those two are marked on the p
 1. 0.1.6: the traced copy needs its patch counts, then the same steps
    ([README](../../../research/timing_model/README.md#a-new-release)).
 2. The i9 run ([draft registration](registration.md)) waits for the runs of 0.1.6 and the thread-start fix.
+
+## Review, same day
+
+One independent review before merging. It rebuilt the score from the raw timings with its own script and got the same
+numbers, and matched the stage account on four cells. It asked for corrections to the text and the page, made here: savings
+shown beside stages that couldn't hold them, threads that never start counted as idle on small files, match prices left off
+the list, a claim about Kafka with no data behind it, and a file called unseen that the rehearsal had timed. The
+forecast and its score didn't change.
