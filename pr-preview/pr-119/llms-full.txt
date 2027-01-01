@@ -451,7 +451,7 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-119/assets/perform
 | Replay, more for a match over 8 KiB back | i9 prices by stage, fitted on published 0.1.6 | streaming, fresh, cli | 0.4278 ns | fitted | 0.1.6 | invalidated |
 | Replay, per byte stored uncompressed | i9 prices by stage, fitted on published 0.1.6 | streaming, fresh, cli | 0.05911 ns | fitted | 0.1.6 | invalidated |
 | Replay, per unpredictable turn between literals and matches | i9 prices by stage, fitted on published 0.1.6 | streaming, fresh, cli | 0.6103 ns | fitted | 0.1.6 | invalidated |
-| Checksum | i9 prices by stage, fitted on published 0.1.6 | streaming, fresh, cli | 28.92 ns/kB | fitted | 0.1.6 | current |
+| Checksum | i9 prices by stage, fitted on published 0.1.6 | streaming, fresh, cli | 28.92 ns/kB | fitted | 0.1.6 | invalidated |
 | One pass, handing output on | i9 prices by stage, fitted on published 0.1.6 | streaming, cli | 7.446 ns/kB | fitted | 0.1.6 | current |
 | First use of output memory, in replay | i9 prices by stage, fitted on published 0.1.6 | streaming, fresh | 338.8 ns/kB | fitted | 0.1.6 | invalidated |
 | Searching one interval for a block start | i9 prices by stage, fitted on published 0.1.6 | streaming, fresh, cli | 3.738 µs | fitted | 0.1.6 | invalidated |
@@ -493,7 +493,7 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-119/assets/perform
 | Replay, more for a match over 8 KiB back | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 1.989 ns | fitted | 0.1.8 | invalidated |
 | Replay, per byte stored uncompressed | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 0.08255 ns | fitted | 0.1.8 | invalidated |
 | Replay, per unpredictable turn between literals and matches | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 0.8325 ns | fitted | 0.1.8 | invalidated |
-| Checksum | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 17.96 ns/kB | fitted | 0.1.8 | current |
+| Checksum | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 17.96 ns/kB | fitted | 0.1.8 | invalidated |
 | One pass, handing output on | VM prices by stage, refitted on published 0.1.8 | streaming, cli | 0 ns/kB | fitted | 0.1.8 | current |
 | First use of output memory, in replay | VM prices by stage, refitted on published 0.1.8 | streaming, fresh | 291.4 ns/kB | fitted | 0.1.8 | invalidated |
 | Searching one interval for a block start | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 4.555 µs | fitted | 0.1.8 | current |
@@ -3084,6 +3084,10 @@ Two candidates for 0.1.1 were each measured once against the published 0.1.0, on
 ### 0.1.8's candidate
 
 - [**\#107, with \#106 and \#110 · A faster command, two threads and default**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.8/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/08cf941acb23feeae2287541bb5f7b238dfeb369/i9-qual-0-1-8/20270101T174931Z.tar.gz>)) was **VALID: PASS** on every gate against the published 0.1.7, and each of the three changes showed its own gain. On 20 threads the command decodes `wd-256` at 8.32 GB/s, from 6.36, and Silesia at 4.21, from 3.19, because its file is read on the decoding threads. Exactly 2 threads take 13 to 20% less time. Streaming on 20 threads takes 2 to 6% less, with one decoding thread fewer. One thread is level. It is [released as 0.1.8](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.8-release.md>).
+
+### 0.1.9's candidate
+
+- [**\#119 · Faster match replay**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.9/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/e99c67a3afa4ef2b7bf06dd5e866ad0043bd3268/i9-qual-0-1-9/20270101T210137Z.tar.gz>)) was **VALID: PASS** on all five gates against the published 0.1.8. The bytes before a repeat are copied 32 at a time, where the number of them was checked before. On 2 threads or more, `wd-256` and Silesia take 1 to 6% less time. On 20 threads `wd-256` streams at 11.81 GB/s, from 11.19, and 1.34 GB of Wikidata at 13.84, from 13.07. An ordinary Cargo program gains 2 to 4%. One thread is level. It is [released as 0.1.9](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.9-release.md>).
 
 ### Later invalid attempts
 
