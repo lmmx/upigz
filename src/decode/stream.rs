@@ -3,6 +3,7 @@
 //! decodes directly on this thread with zero worker pools.
 
 use super::direct::{decode_direct_stretch_to, try_alloc_zeroed, DirectScratch};
+use super::lead::{self, ToSink};
 use super::replay::{replay, replay_to_sink, TokenStream, REPLAY_BUF_LEN, WINDOW};
 use super::room::{room_for, Room};
 use super::tokens::{RingLinear, TokenDecoder};
@@ -63,7 +64,7 @@ pub struct Scratch {
     pub(super) p1s: Vec<Pass1Scratch>,
     pub(super) phis: Vec<Box<[u16; WINDOW]>>,
     pub(super) toks: Vec<TokenStream>,
-    outs: Vec<Vec<u8>>,
+    pub(super) outs: Vec<Vec<u8>>,
     pub(super) windows: Vec<Box<[u8; WINDOW]>>,
     /// Single 161 KiB L2-resident linear-rewind buffer for calling-thread `HeadReplay`.
     head_buf: Vec<u8>,
@@ -410,13 +411,28 @@ pub fn decode_stream(
             if s.len() == 2 {
                 return alone(padded, len, s, &mut sink, scratch, carry, stats);
             }
-            let want = threads.min(s.len() - 1);
+            // (of two workers, this thread is one)
+            let want = if threads == 2 {
+                1
+            } else {
+                threads.min(s.len() - 1)
+            };
             let room = room_for(want);
-            if room.threads < want.min(2) {
-                // One worker does in two passes what this thread can do in one, so if there isn't room
-                // for two, this thread decodes the whole stretch
+            if room.threads == 0 {
                 let whole = [s[0], s[s.len() - 1]];
                 return alone(padded, len, &whole, &mut sink, scratch, carry, stats);
+            }
+            if threads > 1 && room.threads == 1 {
+                let mut front = ToSink {
+                    padded,
+                    len,
+                    sink: &mut sink,
+                    buf: std::mem::take(&mut scratch.head_buf),
+                };
+                used_pipeline = true;
+                let res = lead::decode(padded, s, chunk, room, &mut front, scratch, carry, stats);
+                scratch.head_buf = front.buf;
+                return res;
             }
             // (the buffers are in proportion to the threads asked for, unless not all of them have room)
             let threads = if room.threads == want {
@@ -892,7 +908,7 @@ fn pipeline(
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::mpsc::RecvTimeoutError;
@@ -901,7 +917,7 @@ mod tests {
     static FAULT_PTR: AtomicUsize = AtomicUsize::new(0);
 
     /// Panics in the first worker to take a chunk for the armed input buffer
-    pub(super) fn fault(ptr: usize) {
+    pub(in super::super) fn fault(ptr: usize) {
         assert!(
             ptr == 0
                 || FAULT_PTR
@@ -909,6 +925,23 @@ mod tests {
                     .is_err(),
             "a worker's fault, on purpose"
         );
+    }
+
+    /// Takes no output until a worker has met the fault, which might otherwise start too late to
+    struct AfterFault(Vec<u8>);
+
+    impl Write for AfterFault {
+        fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+            while FAULT_PTR.load(Ordering::Relaxed) != 0 {
+                std::thread::yield_now();
+            }
+            self.0.extend_from_slice(b);
+            Ok(b.len())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
     }
 
     #[test]
@@ -964,7 +997,7 @@ mod tests {
         let mut scratch = Scratch::default();
         for threads in [1, 2, 4, 10] {
             let mut run = || {
-                let mut out = Vec::new();
+                let mut out = AfterFault(Vec::new());
                 decode_stream(
                     &padded,
                     gz.len(),
@@ -975,7 +1008,7 @@ mod tests {
                     &mut scratch,
                     false,
                 )
-                .map(|_| out)
+                .map(|_| out.0)
             };
             FAULT_PTR.store(padded.as_ptr() as usize, Ordering::Relaxed);
             let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(&mut run));

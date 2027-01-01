@@ -1,0 +1,109 @@
+ab.py output, 1 January 2027, 4 vCPU Xeon 2.10 GHz VM, rustc 1.99.1. A->B, median wall, ratio of B to A with its
+95% interval on the paired log ratio, median CPU ratio, median peak MiB.
+base 8e0b991e (0.1.6) | port 3a70a24c's hybrid moved onto it | lead this branch | r017 5aa765fd (#108) | r017lead both
+s: the crate's own profile, x86-64-v3.  r: a consumer's default release profile, generic target.
+
+1. 14 pairs. lead is its first form, which replays every chunk on the calling thread
+base->lead s:wd-256:stream:2          148.5->  128.5ms ratio 0.877 [0.842,0.914] cpu 0.814 rss 54->46
+base->lead s:silesia:stream:2         208.2->  177.6ms ratio 0.857 [0.840,0.874] cpu 0.812 rss 86->75
+base->lead s:wd-256:fresh:2           182.0->  175.9ms ratio 0.998 [0.937,1.064] cpu 0.891 rss 302->302
+base->lead s:silesia:fresh:2          236.5->  217.2ms ratio 0.916 [0.875,0.959] cpu 0.878 rss 278->277
+base->lead s:m64K:stream:2            164.4->  163.0ms ratio 1.017 [0.940,1.100] cpu 1.012 rss 34->34
+base->lead s:m64K:stream:1            162.5->  161.7ms ratio 0.977 [0.910,1.049] cpu 0.998 rss 34->34
+base->lead s:m1M:stream:2             138.0->  138.3ms ratio 1.031 [0.977,1.088] cpu 1.018 rss 35->33
+base->lead s:m8M:stream:2             140.2->  133.9ms ratio 0.946 [0.889,1.007] cpu 0.980 rss 43->34
+
+2. 14 pairs
+base->port s:wd-256:stream:2          155.8->  142.8ms ratio 0.869 [0.813,0.930] cpu 0.755 rss 54->52
+base->port s:silesia:stream:2         215.2->  189.5ms ratio 0.877 [0.837,0.918] cpu 0.760 rss 86->79
+base->port s:wd-256:fresh:2           185.9->  168.5ms ratio 0.886 [0.804,0.977] cpu 0.877 rss 302->304
+base->port s:silesia:fresh:2          238.8->  216.8ms ratio 0.920 [0.854,0.991] cpu 0.844 rss 278->279
+base->port s:m64K:stream:2            167.3->  166.4ms ratio 0.953 [0.835,1.087] cpu 1.002 rss 34->34
+base->port s:m64K:stream:1            164.1->  165.6ms ratio 1.042 [0.945,1.148] cpu 1.003 rss 34->34
+
+3. 16 pairs, the two directly, lead in its first form
+port->lead s:wd-256:stream:2          146.7->  130.8ms ratio 0.894 [0.859,0.930] cpu 1.021 rss 52->46
+port->lead s:silesia:stream:2         192.9->  183.0ms ratio 0.958 [0.926,0.990] cpu 1.033 rss 79->75
+port->lead s:wd-256:fresh:2           160.5->  179.3ms ratio 1.098 [1.042,1.156] cpu 1.076 rss 304->302
+port->lead s:silesia:fresh:2          217.6->  223.8ms ratio 0.988 [0.924,1.057] cpu 1.033 rss 279->277
+
+4. 14 pairs. From here lead hands replays of a whole output to the helper
+base->lead s:wd-256:fresh:2           183.5->  151.8ms ratio 0.842 [0.793,0.895] cpu 0.842 rss 302->302
+base->lead s:silesia:fresh:2          236.3->  192.2ms ratio 0.820 [0.790,0.851] cpu 0.827 rss 278->277
+base->lead s:wd-256:stream:2          155.3->  130.0ms ratio 0.830 [0.781,0.882] cpu 0.801 rss 54->46
+base->lead s:silesia:stream:2         207.8->  179.9ms ratio 0.858 [0.825,0.893] cpu 0.828 rss 86->75
+
+5. 24 pairs. From here lead is the source of this branch
+base->lead s:wd-256:stream:2          157.7->  134.5ms ratio 0.879 [0.833,0.928] cpu 0.801 rss 54->46
+base->lead s:silesia:stream:2         211.0->  185.6ms ratio 0.876 [0.833,0.920] cpu 0.818 rss 86->75
+base->lead s:wd-256:fresh:2           198.6->  158.9ms ratio 0.845 [0.803,0.888] cpu 0.871 rss 302->302
+base->lead s:silesia:fresh:2          247.7->  200.3ms ratio 0.817 [0.772,0.864] cpu 0.830 rss 278->277
+base->lead s:m8M:stream:2             141.2->  136.1ms ratio 0.929 [0.885,0.976] cpu 0.963 rss 43->34
+base->lead s:m8M:fresh:2              189.5->  185.0ms ratio 0.956 [0.905,1.010] cpu 0.973 rss 234->233
+
+6. 40 pairs
+base->lead s:m64K:stream:2            164.2->  155.9ms ratio 0.953 [0.897,1.013] cpu 0.978 rss 34->34
+base->lead s:m64K:stream:1            155.4->  163.1ms ratio 1.038 [0.982,1.097] cpu 1.016 rss 34->34
+base->lead s:m1M:stream:2             137.3->  137.8ms ratio 1.021 [0.967,1.077] cpu 1.005 rss 35->33
+base->lead s:m1M:fresh:2              188.6->  189.7ms ratio 1.079 [1.037,1.122] cpu 1.073 rss 233->233
+
+6b. 40 pairs, run to look into the m1M whole-output cell of 6
+base->lead s:m1M:fresh:2              189.7->  191.3ms ratio 1.023 [0.991,1.056] cpu 1.019 rss 233->233
+base->lead s:m64K:fresh:2             216.1->  217.0ms ratio 1.023 [0.973,1.077] cpu 1.022 rss 234->234
+base->lead s:m1M:fresh:1              183.4->  183.7ms ratio 1.014 [0.974,1.055] cpu 1.004 rss 232->232
+
+7. 12 pairs. 1, 3 and 4 workers, which take 0.1.6's route
+base->lead s:wd-256:stream:1          186.3->  185.5ms ratio 0.975 [0.911,1.042] cpu 0.975 rss 41->41
+base->lead s:wd-256:stream:3          109.3->  110.0ms ratio 0.957 [0.891,1.026] cpu 1.012 rss 64->64
+base->lead s:wd-256:stream:4           80.1->   82.0ms ratio 1.024 [0.989,1.059] cpu 1.027 rss 66->66
+base->lead s:silesia:stream:4         117.2->  117.9ms ratio 0.980 [0.923,1.040] cpu 0.997 rss 102->102
+base->lead s:wd-256:fresh:3           122.3->  124.1ms ratio 1.000 [0.941,1.063] cpu 1.018 rss 304->306
+
+8. 100 pairs, the count fixed before the run
+base->lead s:m64K:stream:1            162.3->  161.4ms ratio 0.999 [0.976,1.024] cpu 0.996 rss 34->34
+base->lead s:m64K:stream:2            163.8->  163.3ms ratio 1.003 [0.975,1.032] cpu 1.000 rss 34->34
+
+9. 100 pairs, the same
+base->lead s:m1M:stream:2             137.9->  138.0ms ratio 1.004 [0.982,1.027] cpu 0.989 rss 35->33
+base->lead s:m1M:fresh:2              189.6->  189.6ms ratio 1.012 [0.992,1.032] cpu 1.000 rss 233->233
+
+10. 20 pairs, as a dependency
+base->lead r:wd-256:stream:2          189.6->  154.4ms ratio 0.810 [0.781,0.840] cpu 0.772 rss 54->45
+base->lead r:silesia:stream:2         286.4->  225.1ms ratio 0.784 [0.755,0.815] cpu 0.738 rss 87->75
+base->lead r:wd-256:fresh:2           234.5->  178.0ms ratio 0.752 [0.730,0.775] cpu 0.767 rss 302->302
+base->lead r:silesia:fresh:2          320.0->  235.2ms ratio 0.731 [0.713,0.750] cpu 0.746 rss 278->277
+
+11. 20 pairs, on top of 0.1.7
+r017->r017lead r:wd-256:stream:2          177.9->  142.7ms ratio 0.820 [0.766,0.878] cpu 0.796 rss 54->46
+r017->r017lead r:silesia:stream:2         244.0->  189.3ms ratio 0.781 [0.742,0.823] cpu 0.752 rss 86->75
+r017->r017lead r:wd-256:fresh:2           212.0->  178.2ms ratio 0.832 [0.785,0.880] cpu 0.835 rss 302->302
+r017->r017lead r:silesia:fresh:2          267.3->  205.2ms ratio 0.753 [0.706,0.804] cpu 0.789 rss 278->277
+r017->r017lead s:wd-256:stream:2          170.6->  137.1ms ratio 0.814 [0.753,0.878] cpu 0.806 rss 54->46
+r017->r017lead s:silesia:stream:2         218.7->  183.0ms ratio 0.829 [0.776,0.887] cpu 0.787 rss 86->75
+r017->r017lead s:wd-256:fresh:2           192.0->  169.7ms ratio 0.864 [0.827,0.903] cpu 0.882 rss 302->302
+r017->r017lead s:silesia:fresh:2          245.1->  198.6ms ratio 0.805 [0.749,0.864] cpu 0.803 rss 278->277
+
+12. 100 pairs streaming, 80 whole output, the counts fixed before the run
+base->lead s:wd-256:stream:2          149.2->  130.6ms ratio 0.867 [0.843,0.892] cpu 0.805 rss 54->46
+base->lead s:silesia:stream:2         216.1->  181.9ms ratio 0.840 [0.821,0.860] cpu 0.797 rss 86->75
+base->lead s:wd-256:fresh:2           180.1->  151.8ms ratio 0.841 [0.825,0.856] cpu 0.848 rss 302->302
+base->lead s:silesia:fresh:2          235.9->  193.4ms ratio 0.830 [0.811,0.849] cpu 0.837 rss 278->277
+
+Instructions (cachegrind), 24 MiB of wd-256 as members, base and lead
+  64 KiB, streaming, 1 worker      152,810,766   152,810,889
+  64 KiB, streaming, 2 workers     172,789,909   172,801,554
+  1 MiB,  streaming, 2 workers     136,433,325   130,901,772
+  64 KiB, whole output, 2 workers  185,534,157   185,551,939
+  1 MiB,  whole output, 2 workers  154,719,404   148,810,312
+  1 MiB,  whole output, 1 worker   135,604,225   135,604,348
+
+fuzz.rs, debug assertions and overflow checks on, half the files damaged, mostly 2 workers, chunks of 3,000 bytes to 1 MiB
+  seeds 1, 2, 3, 11, 12: 12,155 files, 6,117 whole. No wrong output, no different error.
+  In 159 damaged files the bytes written before the error differ in number, each a prefix of the other.
+  Before first_error was added, 4,179 files gave 6 different errors, for example "distance too far back" where 0.1.6
+  says "invalid distance code".
+
+research/decode_budget/errors.py, 0.1.6 against this branch, seed 8129: 22,896 refused calls, no difference,
+  transcript 0b5b6f279ac0d78da2bc14f2afe43959ee4b1ca3490886439da74a2af59c38a2
+
+limits.sh, 2 workers, 144 launches each, 8 limits of 120 to 2500 MiB: 0.1.6 decoded 126 and refused 18 cleanly, this branch the same.

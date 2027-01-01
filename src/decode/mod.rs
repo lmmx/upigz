@@ -11,6 +11,7 @@ mod fresh;
 mod gzip;
 mod header;
 mod load;
+mod lead;
 mod lut;
 mod replay;
 mod room;
