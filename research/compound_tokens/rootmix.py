@@ -115,7 +115,7 @@ JOINS = r"""
 """
 
 
-def observe(work, root, arm, joins=False):
+def stages_with_counters(work, root, arm, names, instrument, verify):
     """Add counters using unique markers in a private binary and check complete output and CRC."""
     shutil.copytree(work / "artifacts" / arm, root, dirs_exist_ok=True)
     src = root / "src"
@@ -123,7 +123,6 @@ def observe(work, root, arm, joins=False):
     stages = dec / "stages.rs"
     tok = dec / "tokens.rs"
     shutil.copy(ROOT / "research/decode_budget/stages.rs", stages)
-    names = NAMES + JOIN_NAMES if joins else NAMES
     log = LOG.replace(";24]", f";{len(names)}]")
     for path, extra in [
         (src / "lib.rs", "pub use decode::stages::stages;"),
@@ -133,29 +132,7 @@ def observe(work, root, arm, joins=False):
         with path.open("a") as out:
             print("\n" + extra, file=out)
     (src / "main.rs").write_text("//! Private diagnostic.\nfn main(){upigz::stages()}\n")
-    for old, add in [
-        (
-            "            let mut saved = bb;\n            consume!(e);",
-            "let first_width=e&255;record(0,e&LIT!=0);" + (JOINS if joins else ""),
-        ),
-        (
-            "                if e & LIT != 0 {\n                    let l = (e >> 16) as u8;\n                    e = lit[(bb & LM) as usize];\n                    saved = bb;",
-            "let second_width=e&255;record(1,e&LIT!=0);if e&LIT!=0 {record(21,first_width+second_width<=11);}",
-        ),
-        (
-            "                    if e & LIT != 0 {\n                        let l = (e >> 16) as u8;",
-            "record(2,e&LIT!=0);if e&LIT!=0 {record(22,second_width+(e&255)<=11);}",
-        ),
-        (
-            "            if e & EXC != 0 {\n                if e & SUB == 0 {",
-            "let root=e&EXC==0; record(3,!root);",
-        ),
-        ("            let mut d = dist[(bb & DM) as usize];\n            if d & EXC != 0 {", None),
-    ]:
-        if add is None:
-            change(tok, old, old.replace("];\n", "];\n" + MATCH))
-        else:
-            change(tok, old, add + old)
+    instrument(tok)
     old = "        assert_eq!(pos, raw.len());"
     change(stages, old, "        super::tokens::print_mix();\n" + old)
     env = {**os.environ, "RUSTFLAGS": "-C target-cpu=x86-64-v3"}
@@ -183,6 +160,44 @@ def observe(work, root, arm, joins=False):
             for k, v in [line.split(" ", 1)]
         }
         need("exact " in proc.stderr and len(data) == len(names), f)
+        verify(f, data)
+        result[f] = data
+    print(json.dumps(result, indent=2))
+
+
+def observe(work, root, arm, joins=False):
+    """Count windows in the unmodified C8 turns."""
+    names = NAMES + JOIN_NAMES if joins else NAMES
+
+    def instrument(tok):
+        for old, add in [
+            (
+                "            let mut saved = bb;\n            consume!(e);",
+                "let first_width=e&255;record(0,e&LIT!=0);" + (JOINS if joins else ""),
+            ),
+            (
+                "                if e & LIT != 0 {\n                    let l = (e >> 16) as u8;\n                    e = lit[(bb & LM) as usize];\n                    saved = bb;",
+                "let second_width=e&255;record(1,e&LIT!=0);if e&LIT!=0 {record(21,first_width+second_width<=11);}",
+            ),
+            (
+                "                    if e & LIT != 0 {\n                        let l = (e >> 16) as u8;",
+                "record(2,e&LIT!=0);if e&LIT!=0 {record(22,second_width+(e&255)<=11);}",
+            ),
+            (
+                "            if e & EXC != 0 {\n                if e & SUB == 0 {",
+                "let root=e&EXC==0; record(3,!root);",
+            ),
+            (
+                "            let mut d = dist[(bb & DM) as usize];\n            if d & EXC != 0 {",
+                None,
+            ),
+        ]:
+            if add is None:
+                change(tok, old, old.replace("];\n", "];\n" + MATCH))
+            else:
+                change(tok, old, add + old)
+
+    def verify(f, data):
         need(data["lit1"][1] == data["lit2"][0] and data["lit2"][1] == data["lit3"][0], "chain")
         need(
             data["refill_39"][0]
@@ -206,8 +221,8 @@ def observe(work, root, arm, joins=False):
                 data["second_would_reach_three"][1] == data["pair_23_after_single"][1],
                 "second pair",
             )
-        result[f] = data
-    print(json.dumps(result, indent=2))
+
+    stages_with_counters(work, root, arm, names, instrument, verify)
 
 
 if __name__ == "__main__":
