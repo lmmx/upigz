@@ -24,6 +24,7 @@ RUNS = {
     "c7-grid": ("all", 1607, 4, "base c3 f1 c7"),
     "c7-confirm": ("wake", 21607, 12, "base c3 f1 c7 dup"),
     "c8-grid": ("all", 1608, 4, "base r1 s1 c8 c3"),
+    "c8-confirm": ("candidate", 21608, 12, "base r1 s1 c8 c3 dup"),
 }
 INTERACTIONS = {
     "c3-grid": ("c2", "r1", "c3"),
@@ -31,6 +32,7 @@ INTERACTIONS = {
     "c7-grid": ("c3", "f1", "c7"),
     "c7-confirm": ("c3", "f1", "c7"),
     "c8-grid": ("r1", "s1", "c8"),
+    "c8-confirm": ("r1", "s1", "c8"),
 }
 MORE = {}
 LEGACY = {
