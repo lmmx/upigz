@@ -1,0 +1,255 @@
+{
+  "rev": "820709aa9c52718638c5521ebaeb06d81240afa0",
+  "sha256": {
+    "research/timing_model/published/prices-0.1.6-vm.json": "7b49d17d16d2472b41138c2c51929e84813f62cb5d39d31eb13a5e8ac82798d7",
+    "research/timing_model/published/exposure-0.1.6-vm.json": "db3849a5c6f387e855a15ab367b115526a391ea6dafc0cc70431cbb4943cdd4e",
+    "research/timing_model/published/account-0.1.6-vm.json": "359863b10afa1d4f974fe6fa8399c6903d995a42b5f4fa369e57c8f68215f0d7",
+    "research/timing_model/published/score-0.1.6-vm.json": "0017228417e83420c83ff9e6ca7a13435f9589bc239f12a589a2c153e5482bd4"
+  },
+  "machine": {
+    "host": "research host: shared cloud VM, 4 vCPUs (Sapphire Rapids), no hardware counters",
+    "cpus": 4,
+    "model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "threads_per_core": 1,
+    "kernel": "6.18.44-fc-v5796"
+  },
+  "prices": {
+    "pass1_table_us": 3.281154260394474,
+    "pass1_literal_ns": 2.594715605986975,
+    "pass1_command_ns": 5.556544244609591,
+    "pass1_long_match_ns": 9.006730254228259,
+    "pass1_near_match_ns": 7.019295288068153,
+    "pass1_far_match_ns": 5.960255061881479,
+    "pass1_run_ns": 4.555410897111101,
+    "pass1_stored_byte_ns": 0.19867353213288524,
+    "pass1_turn_ns": 2.4704599919092893,
+    "replay_literal_ns": 0.005110431708473786,
+    "replay_command_ns": 1.4251918331843625,
+    "replay_match_byte_ns": 0.03451152644210246,
+    "replay_long_match_ns": 2.0240090994267934,
+    "replay_near_match_ns": 12.26903566151367,
+    "replay_far_match_ns": 2.9604023214030364,
+    "replay_run_ns": 0.9510577591386858,
+    "replay_stored_byte_ns": 0.07319191840147539,
+    "replay_turn_ns": 0.7818260000796136
+  },
+  "heldout": {
+    "cells": 120,
+    "median_ape": 6.2869495580840535,
+    "mean_ape": 7.3350234127336185,
+    "bias": 3.1145408181180834,
+    "held": 0.95
+  },
+  "added_work": {
+    "holds": true,
+    "median_error": {
+      "200000": 28.823558825577795,
+      "600000": 7.292509678857245
+    },
+    "even_split_error": 5.456830187311845
+  },
+  "share_600": [
+    [
+      "silesia",
+      "stream",
+      "replay",
+      0.2759094915254237
+    ],
+    [
+      "wd-256",
+      "stream",
+      "replay",
+      0.26434265765765763
+    ],
+    [
+      "wd-256",
+      "stream",
+      "pass1",
+      0.2601221794871795
+    ],
+    [
+      "silesia",
+      "fresh",
+      "pass1",
+      0.21766574358974358
+    ],
+    [
+      "wd-256",
+      "fresh",
+      "pass1",
+      0.2425194017094017
+    ],
+    [
+      "wd-256",
+      "fresh",
+      "replay",
+      0.22401833333333335
+    ],
+    [
+      "silesia",
+      "stream",
+      "pass1",
+      0.26451633333333335
+    ],
+    [
+      "silesia",
+      "fresh",
+      "replay",
+      0.2876084358974359
+    ]
+  ],
+  "columns": [
+    "file",
+    "call",
+    "requested",
+    "pass1_and_tables",
+    "replay",
+    "occupancy"
+  ],
+  "shares": [
+    [
+      "wd-256",
+      "fresh",
+      4,
+      0.62676,
+      0.3331,
+      0.946
+    ],
+    [
+      "wd-256",
+      "fresh",
+      10,
+      0.56535,
+      0.34597,
+      0.548
+    ],
+    [
+      "wd-256",
+      "fresh",
+      20,
+      0.57513,
+      0.32772,
+      0.3541
+    ],
+    [
+      "wd-256",
+      "stream",
+      4,
+      0.72133,
+      0.22854,
+      0.7518
+    ],
+    [
+      "wd-256",
+      "stream",
+      10,
+      0.69469,
+      0.1998,
+      0.4504
+    ],
+    [
+      "wd-256",
+      "stream",
+      20,
+      0.71034,
+      0.16973,
+      0.301
+    ],
+    [
+      "wd-256",
+      "cli",
+      4,
+      0.60737,
+      0.20102,
+      0.6729
+    ],
+    [
+      "wd-256",
+      "cli",
+      10,
+      0.60321,
+      0.17623,
+      0.4136
+    ],
+    [
+      "wd-256",
+      "cli",
+      20,
+      0.62079,
+      0.14879,
+      0.2642
+    ],
+    [
+      "silesia",
+      "fresh",
+      4,
+      0.61325,
+      0.26233,
+      0.9452
+    ],
+    [
+      "silesia",
+      "fresh",
+      10,
+      0.47377,
+      0.23798,
+      0.5863
+    ],
+    [
+      "silesia",
+      "fresh",
+      20,
+      0.47054,
+      0.23507,
+      0.3922
+    ],
+    [
+      "silesia",
+      "stream",
+      4,
+      0.65859,
+      0.21099,
+      0.75
+    ],
+    [
+      "silesia",
+      "stream",
+      10,
+      0.51788,
+      0.16289,
+      0.5321
+    ],
+    [
+      "silesia",
+      "stream",
+      20,
+      0.54558,
+      0.14907,
+      0.3538
+    ],
+    [
+      "silesia",
+      "cli",
+      4,
+      0.55153,
+      0.17423,
+      0.6563
+    ],
+    [
+      "silesia",
+      "cli",
+      10,
+      0.46263,
+      0.14906,
+      0.4661
+    ],
+    [
+      "silesia",
+      "cli",
+      20,
+      0.48534,
+      0.13357,
+      0.3144
+    ]
+  ]
+}

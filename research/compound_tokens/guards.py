@@ -21,7 +21,7 @@ def compile_probe(work, arm, layout, probe):
     """Link a safe public caller against the measured library."""
     target = work / f"cargo-{arm}-{layout}/release"
     out = work / f"bin/{probe}-{arm}-{layout}"
-    if probe == "memory":
+    if probe in ("memory", "capacity"):
         src = HERE / "memory.rs"
     else:
         src = work / "writers.rs"

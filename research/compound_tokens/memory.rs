@@ -13,9 +13,12 @@ fn run() -> Result<(), Error> {
     let mut decoder = Decoder::new().threads(threads);
     match args[2].as_str() {
         "stream" => assert_eq!(decoder.decode_to(&inp, io::stdout().lock())?, bytes),
-        "fresh" => {
+        "fresh" | "capacity" => {
             let output = decoder.decode(&inp)?;
             assert_eq!(output.len() as u64, bytes);
+            if args[2] == "capacity" {
+                eprintln!("capacity {}", output.capacity());
+            }
             io::stdout().lock().write_all(&output).map_err(Error::Io)?;
         }
         "shared" => {

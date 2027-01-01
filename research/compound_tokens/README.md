@@ -59,3 +59,4 @@ C1 passed 38 library tests. [Checked transcript](data/c1-check.jsonl) matched th
 
 * [Cycle 2](C2.md) measured a bounded batch on C1 in the same calls as the release and C1, then repeated with a duplicate release. Provisional parent for further tests, no i9 admission.
 * [Cycle 3](C3.md) tests one independent replay change alone and in composition with C2.
+* C3 retained after the five-arm confirmation, with the fresh result still uncertain. [Cycle 4](C4.md) tests the residual short-distance cost without changing match primitives.

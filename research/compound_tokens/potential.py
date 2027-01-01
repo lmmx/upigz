@@ -25,6 +25,7 @@ SCAN = r"""
     }
     #[derive(Default)]
     struct Counters {
+        distances: [u64;16],
         all: u64,
         blocks: u64,
         rows: [Tally; 12],
@@ -58,6 +59,13 @@ SCAN = r"""
             }
         });
     }
+    fn classify(len:usize, dist:usize) {
+        STATS.with_borrow_mut(|stats|{
+            let i = usize::from(dist>=8)+usize::from(dist>=16)+usize::from(dist>=32);
+            let j=usize::from(len>dist)+2*usize::from(len>64);
+            stats.distances[4*i+j]+=1;
+        });
+    }
     fn observe(start:u32,d:u32,len:usize) {
         STATS.with_borrow_mut(|stats| {
             stats.all+=1;
@@ -80,6 +88,7 @@ SCAN = r"""
     }
     pub(super) fn readback() {
         STATS.with_borrow(|stats|{
+            eprintln!("dist {:?}",stats.distances);
             for (i,r) in stats.rows.iter().enumerate() {
                 eprintln!("scan {} {} {} {} {} {} {} {} {} {}",i,stats.blocks,stats.all,r.accessible,r.slots,r.fits,r.hits,r.overlap_free,r.changed,r.errors);
             }
@@ -112,6 +121,8 @@ def collect(work):
     old = "let mut d = dist[(bb & DM) as usize];\n            if d & EXC != 0 {"
     change(tok, old, old.splitlines()[0] + "observe(start_entry,d,len);if d & EXC != 0 {")
     old = "        assert_eq!(pos, raw.len());"
+    text = "let dst = (d >> 16) as usize + extra_fast(saved, d);"
+    change(tok, text, text + "classify(len,dst);")
     change(stages, old, "        super::tokens::readback();\n" + old)
     env = {**os.environ, "RUSTFLAGS": "-C target-cpu=x86-64-v3"}
     subprocess.run(
@@ -135,11 +146,14 @@ def collect(work):
         )
         rows = []
         for line in call.stderr.splitlines():
+            if line.startswith("dist "):
+                result[name + "-distance"] = json.loads(line[5:])
             if line.startswith("scan "):
                 i, *vals = map(int, line.split()[1:])
                 rows.append([4 + i // 3, i % 3, *vals])
         assert len(rows) == 12 and "exact " in call.stderr
         result[name] = rows
+        assert sum(result[name + "-distance"]) == rows[0][3]
     print(json.dumps(result, indent=2))
 
 
