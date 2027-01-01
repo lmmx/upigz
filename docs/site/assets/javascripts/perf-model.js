@@ -378,10 +378,11 @@
   const hardware = () => {
     const paired = data.machine_observations.paired, c = state.contract;
     const cells = paired.contracts[c].filter((k) => k.corpus === state.corpus);
-    const [key, title, unit, fmt] = HARDWARE.find((m) => m[0] === state.hw);
+    const recorded = HARDWARE.filter((m) => cells.every((q) => q[m[0]].every((v) => v !== null)));
+    const [key, title, unit, fmt] = recorded.find((m) => m[0] === state.hw) || recorded[0];
     const k = key === "minflt" ? 1000 : 1, f = (v) => fmt(v * k);
     const s = section("What the i9 recorded", paired.finding[c]);
-    const p = panel(s, h("div", { class: "pm-controls" }, choice("hw", "Measurement", HARDWARE.map((m) => [m[0], m[1]])), choice("corpus", "File", [["wd-256", "Wikidata"], ["silesia", "Silesia"]])));
+    const p = panel(s, h("div", { class: "pm-controls" }, choice("hw", "Measurement", recorded.map((m) => [m[0], m[1]])), choice("corpus", "File", [["wd-256", "Wikidata"], ["silesia", "Silesia"]])));
     lines(p, [paired.baseline, paired.candidate].map((v, i) => ({
       text: v, colour: i ? "var(--pm-c1)" : "var(--pm-old)", dash: !i, points: cells.map((q) => ({ t: q.threads, v: q[key][i] / k })),
     })), title === "Speed" ? "GB/s" : unit === "CPUs" ? "CPUs busy" : unit === "MiB" ? "Peak memory, MiB" : "Page faults, thousands", f);
