@@ -1,0 +1,452 @@
+{
+  "cli": {
+    "base": {
+      "sha256": "e8c885abc499d71feaed6ebbf29a665b55c0f4749460cdf6aa9d7ac47d05facf",
+      "model": [
+        "I1 cache:         32768 B, 64 B, 8-way associative",
+        "D1 cache:         32768 B, 64 B, 8-way associative",
+        "LL cache:         262144 B, 64 B, 4-way associative"
+      ],
+      "summary": {
+        "Ir": 1786357942,
+        "I1mr": 2185,
+        "ILmr": 2155,
+        "Dr": 341039092,
+        "D1mr": 7504874,
+        "DLmr": 709602,
+        "Dw": 214194123,
+        "D1mw": 5514649,
+        "DLmw": 201852,
+        "Bc": 300763477,
+        "Bcm": 16440705,
+        "Bi": 337283,
+        "Bim": 374
+      },
+      "changed_functions_seen": [],
+      "kernels": {
+        "body": {
+          "assembly": {
+            "start": "0x7bf30",
+            "offset_mod_64": 48,
+            "size": 4542,
+            "instructions": 1054,
+            "normalized_sha256": "83b86301a57a4cfb265bd1384ecfad3db59ad391c9b089395cfb65e16ac16c85"
+          },
+          "events": {
+            "Ir": 1498749655,
+            "I1mr": 54,
+            "ILmr": 54,
+            "Dr": 236329940,
+            "D1mr": 2201896,
+            "DLmr": 690543,
+            "Dw": 133994220,
+            "D1mw": 4233000,
+            "DLmw": 129489,
+            "Bc": 203012465,
+            "Bcm": 14736878,
+            "Bi": 185639,
+            "Bim": 6
+          }
+        },
+        "tables_opt": {
+          "assembly": {
+            "start": "0x78fe0",
+            "offset_mod_64": 32,
+            "size": 12111,
+            "instructions": 2627,
+            "normalized_sha256": "5fed6b088ee54c708b122d47282f519e4840ecc82b08a7accce5b49f93ef7c19"
+          },
+          "events": {
+            "Ir": 119044282,
+            "I1mr": 127,
+            "ILmr": 127,
+            "Dr": 16265133,
+            "D1mr": 48563,
+            "DLmr": 9628,
+            "Dw": 9938876,
+            "D1mw": 169168,
+            "DLmw": 404,
+            "Bc": 25245008,
+            "Bcm": 1361738,
+            "Bi": 142509,
+            "Bim": 9
+          }
+        }
+      }
+    },
+    "cand": {
+      "sha256": "bf2f6135c235ffdd23b253f6636eaaf61a67cfaf432656dcb03ed3dc97c6dad2",
+      "model": [
+        "I1 cache:         32768 B, 64 B, 8-way associative",
+        "D1 cache:         32768 B, 64 B, 8-way associative",
+        "LL cache:         262144 B, 64 B, 4-way associative"
+      ],
+      "summary": {
+        "Ir": 1786358098,
+        "I1mr": 2189,
+        "ILmr": 2167,
+        "Dr": 341039128,
+        "D1mr": 7507703,
+        "DLmr": 706141,
+        "Dw": 214194135,
+        "D1mw": 5514979,
+        "DLmw": 195582,
+        "Bc": 300763501,
+        "Bcm": 16456398,
+        "Bi": 337283,
+        "Bim": 373
+      },
+      "changed_functions_seen": [],
+      "kernels": {
+        "body": {
+          "assembly": {
+            "start": "0x7d560",
+            "offset_mod_64": 32,
+            "size": 4542,
+            "instructions": 1054,
+            "normalized_sha256": "83b86301a57a4cfb265bd1384ecfad3db59ad391c9b089395cfb65e16ac16c85"
+          },
+          "events": {
+            "Ir": 1498749655,
+            "I1mr": 56,
+            "ILmr": 56,
+            "Dr": 236329940,
+            "D1mr": 2206015,
+            "DLmr": 687568,
+            "Dw": 133994220,
+            "D1mw": 4233000,
+            "DLmw": 125622,
+            "Bc": 203012465,
+            "Bcm": 14741175,
+            "Bi": 185639,
+            "Bim": 6
+          }
+        },
+        "tables_opt": {
+          "assembly": {
+            "start": "0x7a610",
+            "offset_mod_64": 16,
+            "size": 12111,
+            "instructions": 2627,
+            "normalized_sha256": "5fed6b088ee54c708b122d47282f519e4840ecc82b08a7accce5b49f93ef7c19"
+          },
+          "events": {
+            "Ir": 119044282,
+            "I1mr": 131,
+            "ILmr": 131,
+            "Dr": 16265133,
+            "D1mr": 40394,
+            "DLmr": 8945,
+            "Dw": 9938876,
+            "D1mw": 169168,
+            "DLmw": 573,
+            "Bc": 25245008,
+            "Bcm": 1366375,
+            "Bi": 142509,
+            "Bim": 9
+          }
+        }
+      }
+    }
+  },
+  "fresh": {
+    "base": {
+      "sha256": "5c537f576f00d701987860ceeeec38ab16469d4c4ece9a457b622e6a81c9cb15",
+      "model": [
+        "I1 cache:         32768 B, 64 B, 8-way associative",
+        "D1 cache:         32768 B, 64 B, 8-way associative",
+        "LL cache:         262144 B, 64 B, 4-way associative"
+      ],
+      "summary": {
+        "Ir": 2612037688,
+        "I1mr": 2154,
+        "ILmr": 2133,
+        "Dr": 459394872,
+        "D1mr": 7989787,
+        "DLmr": 1079832,
+        "Dw": 237856663,
+        "D1mw": 3548967,
+        "DLmw": 3332910,
+        "Bc": 337470013,
+        "Bcm": 17513106,
+        "Bi": 299211,
+        "Bim": 365
+      },
+      "changed_functions_seen": [],
+      "kernels": {
+        "body": {
+          "assembly": {
+            "start": "0x854f0",
+            "offset_mod_64": 48,
+            "size": 4585,
+            "instructions": 1077,
+            "normalized_sha256": "512b7830f5542125472f7378cf371c860590788eb842026dd2577c9a1fb8b73f"
+          },
+          "events": {
+            "Ir": 2453137594,
+            "I1mr": 64,
+            "ILmr": 64,
+            "Dr": 433362229,
+            "D1mr": 4597934,
+            "DLmr": 1062804,
+            "Dw": 228368501,
+            "D1mw": 3327012,
+            "DLmw": 3308218,
+            "Bc": 317648665,
+            "Bcm": 16734044,
+            "Bi": 231335,
+            "Bim": 6
+          }
+        },
+        "tables_opt": {
+          "assembly": {
+            "start": "0x825a0",
+            "offset_mod_64": 32,
+            "size": 12111,
+            "instructions": 2627,
+            "normalized_sha256": "5fed6b088ee54c708b122d47282f519e4840ecc82b08a7accce5b49f93ef7c19"
+          },
+          "events": {
+            "Ir": 79355920,
+            "I1mr": 128,
+            "ILmr": 128,
+            "Dr": 9803848,
+            "D1mr": 27515,
+            "DLmr": 8418,
+            "Dw": 7726476,
+            "D1mw": 75076,
+            "DLmw": 11340,
+            "Bc": 15237610,
+            "Bcm": 586763,
+            "Bi": 66915,
+            "Bim": 9
+          }
+        }
+      }
+    },
+    "cand": {
+      "sha256": "2112431b5393d163d114cd5db64be292463ef27ca7925a215c7cc90b5e8790e4",
+      "model": [
+        "I1 cache:         32768 B, 64 B, 8-way associative",
+        "D1 cache:         32768 B, 64 B, 8-way associative",
+        "LL cache:         262144 B, 64 B, 4-way associative"
+      ],
+      "summary": {
+        "Ir": 2612040018,
+        "I1mr": 2154,
+        "ILmr": 2133,
+        "Dr": 459395392,
+        "D1mr": 7982764,
+        "DLmr": 1079391,
+        "Dw": 237856943,
+        "D1mw": 3548965,
+        "DLmw": 3333046,
+        "Bc": 337470393,
+        "Bcm": 17504910,
+        "Bi": 299218,
+        "Bim": 365
+      },
+      "changed_functions_seen": [],
+      "kernels": {
+        "body": {
+          "assembly": {
+            "start": "0x86aa0",
+            "offset_mod_64": 32,
+            "size": 4585,
+            "instructions": 1077,
+            "normalized_sha256": "512b7830f5542125472f7378cf371c860590788eb842026dd2577c9a1fb8b73f"
+          },
+          "events": {
+            "Ir": 2453137594,
+            "I1mr": 63,
+            "ILmr": 63,
+            "Dr": 433362229,
+            "D1mr": 4596247,
+            "DLmr": 1062747,
+            "Dw": 228368501,
+            "D1mw": 3327012,
+            "DLmw": 3308218,
+            "Bc": 317648665,
+            "Bcm": 16732915,
+            "Bi": 231335,
+            "Bim": 6
+          }
+        },
+        "tables_opt": {
+          "assembly": {
+            "start": "0x83b50",
+            "offset_mod_64": 16,
+            "size": 12111,
+            "instructions": 2627,
+            "normalized_sha256": "5fed6b088ee54c708b122d47282f519e4840ecc82b08a7accce5b49f93ef7c19"
+          },
+          "events": {
+            "Ir": 79355920,
+            "I1mr": 132,
+            "ILmr": 132,
+            "Dr": 9803848,
+            "D1mr": 24010,
+            "DLmr": 7947,
+            "Dw": 7726476,
+            "D1mw": 75158,
+            "DLmw": 11505,
+            "Bc": 15237610,
+            "Bcm": 576859,
+            "Bi": 66915,
+            "Bim": 9
+          }
+        }
+      }
+    }
+  },
+  "aligned": {
+    "base": {
+      "sha256": "b6bda8d312fef9fe30b57aa0884ed417afdfc9ece2dc4c56acd1f57795032e21",
+      "model": [
+        "I1 cache:         32768 B, 64 B, 8-way associative",
+        "D1 cache:         32768 B, 64 B, 8-way associative",
+        "LL cache:         262144 B, 64 B, 4-way associative"
+      ],
+      "summary": {
+        "Ir": 2757715894,
+        "I1mr": 2227,
+        "ILmr": 2198,
+        "Dr": 476696093,
+        "D1mr": 8826289,
+        "DLmr": 1144264,
+        "Dw": 290744548,
+        "D1mw": 4274729,
+        "DLmw": 328416,
+        "Bc": 390353060,
+        "Bcm": 17901297,
+        "Bi": 305664,
+        "Bim": 373
+      },
+      "changed_functions_seen": [],
+      "kernels": {
+        "body": {
+          "assembly": {
+            "start": "0x7fc00",
+            "offset_mod_64": 0,
+            "size": 4698,
+            "instructions": 1083,
+            "normalized_sha256": "083be9b96f9688243b93573e510ad7846e1dd748fbc923e2c0650be77e97a526"
+          },
+          "events": {
+            "Ir": 2540616856,
+            "I1mr": 63,
+            "ILmr": 63,
+            "Dr": 397730506,
+            "D1mr": 4668704,
+            "DLmr": 1121357,
+            "Dw": 228360173,
+            "D1mw": 3332605,
+            "DLmw": 166465,
+            "Bc": 317647633,
+            "Bcm": 17329630,
+            "Bi": 231335,
+            "Bim": 6
+          }
+        },
+        "tables_opt": {
+          "assembly": {
+            "start": "0x7cac0",
+            "offset_mod_64": 0,
+            "size": 12585,
+            "instructions": 2715,
+            "normalized_sha256": "bb6bd275ead7835975f66e696bcd3366b692eb4c46e1394891a01d04f936e723"
+          },
+          "events": {
+            "Ir": 82960018,
+            "I1mr": 138,
+            "ILmr": 138,
+            "Dr": 9803848,
+            "D1mr": 27581,
+            "DLmr": 6247,
+            "Dw": 7726476,
+            "D1mw": 74530,
+            "DLmw": 15626,
+            "Bc": 15240906,
+            "Bcm": 381651,
+            "Bi": 66915,
+            "Bim": 9
+          }
+        }
+      }
+    },
+    "cand": {
+      "sha256": "cbb49b77b30a940d031f0c6cd2b354773970740d656287865af6bb7d97b95952",
+      "model": [
+        "I1 cache:         32768 B, 64 B, 8-way associative",
+        "D1 cache:         32768 B, 64 B, 8-way associative",
+        "LL cache:         262144 B, 64 B, 4-way associative"
+      ],
+      "summary": {
+        "Ir": 2757716038,
+        "I1mr": 2221,
+        "ILmr": 2194,
+        "Dr": 476696125,
+        "D1mr": 8825144,
+        "DLmr": 1144325,
+        "Dw": 290744560,
+        "D1mw": 4274735,
+        "DLmw": 327666,
+        "Bc": 390353080,
+        "Bcm": 17915001,
+        "Bi": 305664,
+        "Bim": 372
+      },
+      "changed_functions_seen": [],
+      "kernels": {
+        "body": {
+          "assembly": {
+            "start": "0x812c0",
+            "offset_mod_64": 0,
+            "size": 4698,
+            "instructions": 1083,
+            "normalized_sha256": "083be9b96f9688243b93573e510ad7846e1dd748fbc923e2c0650be77e97a526"
+          },
+          "events": {
+            "Ir": 2540616856,
+            "I1mr": 63,
+            "ILmr": 63,
+            "Dr": 397730506,
+            "D1mr": 4668308,
+            "DLmr": 1121358,
+            "Dw": 228360173,
+            "D1mw": 3332605,
+            "DLmw": 165510,
+            "Bc": 317647633,
+            "Bcm": 17328193,
+            "Bi": 231335,
+            "Bim": 6
+          }
+        },
+        "tables_opt": {
+          "assembly": {
+            "start": "0x7e180",
+            "offset_mod_64": 0,
+            "size": 12585,
+            "instructions": 2715,
+            "normalized_sha256": "bb6bd275ead7835975f66e696bcd3366b692eb4c46e1394891a01d04f936e723"
+          },
+          "events": {
+            "Ir": 82960018,
+            "I1mr": 138,
+            "ILmr": 138,
+            "Dr": 9803848,
+            "D1mr": 20761,
+            "DLmr": 6153,
+            "Dw": 7726476,
+            "D1mw": 74564,
+            "DLmw": 16097,
+            "Bc": 15240906,
+            "Bcm": 381508,
+            "Bi": 66915,
+            "Bim": 9
+          }
+        }
+      }
+    }
+  }
+}

@@ -36,7 +36,7 @@ variants = dict(
     root_half=(0.94, 1, 1),
 )
 if len(sys.argv) > 2:
-    variants["measured"] = (float(sys.argv[2]), 1, 1)
+    variants["measured"] = (float(sys.argv[2]), 1, float(sys.argv[3]) if len(sys.argv) > 3 else 1)
 output = dict(service_ms=sums)
 for threads, rate in [(10, 9.541), (16, 10.655), (20, 10.645)]:
     wall = 268.385295 / rate

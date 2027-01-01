@@ -15,9 +15,16 @@ def collect(work, dest):
     ]
     with gzip.open(dest, "xt") as f:
         for c, t in cells:
+            expected = None
             for a in ("base", "combo"):
                 with (work / "check").open("wb") as out:
-                    subprocess.run(args(c, t, a), stdout=out, stderr=subprocess.PIPE, check=True)
+                    test = subprocess.run(
+                        args(c, t, a), stdout=out, stderr=subprocess.PIPE, check=True
+                    )
+                    chunks = len(test.stderr.splitlines())
+                    if expected is None:
+                        expected = chunks
+                    assert expected == chunks > t
                 subprocess.run(["cmp", work / "check", work / "corpus" / (c + ".raw")], check=True)
             for a in ["base", "combo", "combo", "base"] * 2:
                 run = subprocess.run(
@@ -28,7 +35,7 @@ def collect(work, dest):
                     check=True,
                 )
                 rows = list(map(json.loads, run.stderr.splitlines()))
-                assert len(rows) == {"wd-256": 153, "silesia": 260}[c]
+                assert len(rows) == expected
                 print(json.dumps([c, t, a, rows], separators=(",", ":")), file=f)
 
 
