@@ -68,3 +68,23 @@ for a in c8 c13; do python3 "$P/joint_cost.py" "$S" --build "$a"; done
 taskset -c 2 python3 "$P/joint_cost.py" "$S" > "$S/results/c13-cost.json"
 python3 "$P/joint_cost.py" "$S/results/c13-cost.json"
 ```
+
+### Block readback
+
+[Frozen at bdb3e52](https://github.com/lmmx/upigz/commit/bdb3e52) • [observations](data/c13-cost.json) • [readback](data/c13-cost.txt) • [reprice](data/c13-followon.txt). All 40 complete checked decodes used the same block positions within each file. The decision hashes include every start and flag. For each arm, pair the first observation with the other arm's first and the second with the second within each mirrored round. Report medians of the ten signed differences in **summed ms**, C13 minus C8. Columns need not add exactly. Build is part of selected, and selected without build is a diagnostic subtraction.
+
+| Input | Headers | Skipped body | Selected incl. build | Of which build | Selected without build | All measured regions |
+|---|---:|---:|---:|---:|---:|---:|
+| WD | +1.788 | +9.188 | +.352 | +.317 | +.024 | +13.371 |
+| Silesia | +.428 | +1.074 | −10.469 | +8.609 | −19.275 | −8.983 |
+
+The C13 match words are useful on Silesia. In the selected bodies before charging construction C13 took less time in 10 of 10 comparisons, by 5.82–96.50 ms. The variability is large and there are only five mirrored rounds. Including construction the count drops to 8 of 10, then to 7 of 10 across the whole measured region. WD's skipped blocks alone were slower in 8 of 10 measurements. Neither a precise time per instruction nor a public-call improvement follows. The compiled overhead on skipped blocks and the setup cost are both consequential.
+
+* The measured 8.61 ms building the Silesia tables is more than twice the original 3.64 ms budget **including** the screening. Removing two full copies of each table would remove 42.21 MB of stores, worth .84 ms at the original 50 GB/s price, assuming the binary performs both. An in-place builder still has to fill 1.50 million new words and keep the checked tail exact.
+* Even assuming the entire screening, skipped-block penalty and table work could be free, the selected-body median saves about 1.54 ns per Silesia hit. The 4T streaming CPU hurdle is 1.78 ns per hit on the latest measured C8, or 22.29 ms. At 16T streaming and 20T fresh the hurdles rise to 30.08 and 33.90 ms. WD only gets 77,467 hits. To save 5% of WD 4T streaming CPU they would need to save 192 ns apiece, over twenty times the whole published fitted command term. No in-place successor or cutoff change on this evidence.
+* The 5% comparison is a scale for useful work. It does not assume CPU time maps one-to-one to elapsed time. The [paired public-call rule](C13.md#six-source-result) is decisive.
+
+```sh
+python3 "$P/joint_cost.py" "$P/data/c13-cost.json" | diff -u "$P/data/c13-cost.txt" -
+python3 "$P/followon.py" | diff -u "$P/data/c13-followon.txt" -
+```

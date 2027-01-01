@@ -115,7 +115,7 @@ JOINS = r"""
 """
 
 
-def stages_with_counters(work, root, arm, names, instrument, verify):
+def stages_with_counters(work, root, arm, names, instrument, verify, kib=256):
     """Add counters using unique markers in a private binary and check complete output and CRC."""
     shutil.copytree(work / "artifacts" / arm, root, dirs_exist_ok=True)
     src = root / "src"
@@ -123,6 +123,8 @@ def stages_with_counters(work, root, arm, names, instrument, verify):
     stages = dec / "stages.rs"
     tok = dec / "tokens.rs"
     shutil.copy(ROOT / "research/decode_budget/stages.rs", stages)
+    if kib != 256:
+        change(stages, "256 << 10", f"{kib} << 10")
     log = LOG.replace(";24]", f";{len(names)}]")
     for path, extra in [
         (src / "lib.rs", "pub use decode::stages::stages;"),

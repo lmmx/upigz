@@ -165,9 +165,22 @@ def collect(work, pairs=5, seed=51613):
 def readback(path):
     """Show medians and differences, leaving all measured rows intact."""
     d = json.loads(path.read_text())
-    need(d["cols"] == COLUMNS, "column names")
+    need(d["cols"] == COLUMNS and d["seed"] == 51613 and d["pairs"] == 5, "matched cost design")
+    check = json.loads((DATA / "c13-joint-check.json").read_text())
+    pins = json.loads((DATA / "c13-routes.json").read_text())
+    need(d["ids"] == {"c8": pins["ids"], "c13": check["ids"]}, "cost source pins")
+    need(
+        set(d["sha256"]) == set(ARMS)
+        and all(len(bytes.fromhex(x)) == 32 for x in d["sha256"].values()),
+        "build identities",
+    )
     print("median summed times (ms)", *COLUMNS)
     for f in CORPORA:
+        need(
+            [d[f]["blocks"], d[f]["selected"]] == check[f]["selection"][:2]
+            and len(bytes.fromhex(d[f]["decisions"])) == 32,
+            "block counts",
+        )
         arm_data = {a: [] for a in ARMS}
         rows = d[f]["samples"]
         need(len(rows) == d["pairs"] * 4, f)
@@ -178,6 +191,8 @@ def readback(path):
                 i += 1
                 need(
                     [r, name] == [pair, a]
+                    and len(v) == len(COLUMNS)
+                    and all(type(x) == int and x >= 0 for x in v)
                     and sum(v[:3]) == v[-1]
                     and v[2] == sum(v[3:5])
                     and (v[3] > 0) == (a == "c13"),

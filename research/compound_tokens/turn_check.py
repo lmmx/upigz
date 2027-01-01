@@ -71,7 +71,7 @@ REFILL = r"""
 """
 
 
-def check(work, name, root, rewinds=False, refills=False):
+def check(work, name, root, rewinds=False, refills=False, kib=256):
     """Collect positional transcripts one chunk at a time and compare them in process."""
     shutil.copytree(work / "artifacts" / name, root, dirs_exist_ok=True)
     dec = root / "src/decode"
@@ -79,6 +79,8 @@ def check(work, name, root, rewinds=False, refills=False):
     original = dec / "baseline.rs"
     variant = dec / "tokens.rs"
     shutil.copy(ROOT / "research/decode_budget/stages.rs", stage)
+    if kib != 256:
+        change(stage, "256 << 10", f"{kib} << 10")
     shutil.copy(work / "artifacts/base/src/decode/tokens.rs", original)
     with (root / "src/lib.rs").open("a") as out:
         print("\npub use decode::stages::stages;", file=out)
@@ -171,7 +173,8 @@ if __name__ == "__main__":
         action="store_true",
         help="verify and count a single release refill at a rewind",
     )
+    p.add_argument("--kib", type=int, choices=[256, 1024], default=256)
     args = p.parse_args()
     for arm in args.arms:
         with tempfile.TemporaryDirectory(dir=args.work) as tmp:
-            check(args.work.resolve(), arm, Path(tmp), args.rewinds, args.refills)
+            check(args.work.resolve(), arm, Path(tmp), args.rewinds, args.refills, args.kib)

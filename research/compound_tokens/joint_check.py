@@ -2,7 +2,7 @@
 
 import json
 from pathlib import Path
-import sys
+import argparse
 import tempfile
 
 from exposure import change
@@ -76,7 +76,7 @@ HIT = r"""
 """
 
 
-def check(work, arm, root):
+def check(work, arm, root, kib=256):
     """Validate all primary and secondary words before each checked block is decoded."""
     prior = json.loads((Path(__file__).parent / "data/c8-joint-mix.json").read_text())
 
@@ -97,10 +97,15 @@ def check(work, arm, root):
             else:
                 need(actual[label][:2] == ref[:2], f)
 
-    stages_with_counters(work, root, arm, NAMES, instrument, verify)
+    stages_with_counters(work, root, arm, NAMES, instrument, verify, kib)
 
 
 if __name__ == "__main__":
-    work = Path(sys.argv[1]).resolve()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("work", type=Path)
+    parser.add_argument("arm")
+    parser.add_argument("--kib", type=int, choices=[256, 1024], default=256)
+    args = parser.parse_args()
+    work = args.work.resolve()
     with tempfile.TemporaryDirectory(dir=work) as tmp:
-        check(work, sys.argv[2], Path(tmp))
+        check(work, args.arm, Path(tmp), args.kib)

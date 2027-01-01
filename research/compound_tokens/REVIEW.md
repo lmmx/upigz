@@ -65,3 +65,22 @@ bash "$P/portable.sh" "$S" base r1 s1 c8 c11 | diff -u "$P/data/portable.txt" -
 ```
 
 Requires both toolchains, the three target libraries for Rust 1.99.1 and the cached packages in the release lock file. Cargo runs offline with an isolated vendored source directory.
+
+### Four-worker cut size
+
+On the two large single-member inputs, the API uses 1 MiB compressed pieces below ten workers, then 256 KiB. One worker without an explicit chunk size uses the repaired direct decoder. The [1 MiB turn comparison](data/c8-1024-turn-check.txt) and [slides](data/c8-1024-refills.txt) extend the [256 KiB check](data/c8-turn-check.txt) and [slides](data/c8-refills.txt). C8 reproduced every #100 fast turn, reserve call, live tape, capacity decision and final window on the same cuts. This includes 15,255,833 WD and 24,024,741 Silesia turns at each size.
+
+| Input | Piece KiB | Pieces | Slides | Reserve calls | Commands before finalization |
+|---|---:|---:|---:|---:|---:|
+| WD | 1,024 | 39 | 4,097 | 8 | 9,672,603 |
+| WD | 256 | 153 | 4,034 | 5 | 9,672,603 |
+| Silesia | 1,024 | 65 | 3,214 | 10 | 17,973,709 |
+| Silesia | 256 | 260 | 3,127 | 6 | 17,973,706 |
+
+At one WD slide per cut size the staged path rewinds *before* an available initial refill while the release refills first. Applying that one legal refill gives exactly the original state. The script checks the physical input requirement and full state, and the next symbol comparison is strict. Pending literals at a piece boundary can affect counts before finalization. The two sources agree within each size. The separate C13 count of selected blocks, slots and actual hits is byte-for-byte the same JSON at both sizes. Only the 256 KiB diagnostic included phase timers.
+
+```sh
+python3 "$P/turn_check.py" "$S" c8 --kib 1024 | diff -u "$P/data/c8-1024-turn-check.txt" -
+python3 "$P/turn_check.py" "$S" c8 --kib 1024 --rewinds --refills | diff -u "$P/data/c8-1024-refills.txt" -
+python3 "$P/joint_check.py" "$S" c13 --kib 1024 | diff -u "$P/data/c13-joint-check.json" -
+```

@@ -143,6 +143,31 @@ def transcripts(ids):
             and row.endswith("[12375, 5157, 4842, 2376, 0, 6555, 18930]"),
             a + " deep",
         )
+    for tag in ("turn-check", "refills"):
+        rows = (DATA / ("c8-1024-" + tag + ".txt")).read_text().splitlines()
+        need(
+            [r.split() for r in rows[:2]] == [[k, *ids[k]] for k in ("base", "c8")],
+            "1 MiB transcript pins",
+        )
+        for line, (f, n, chunks, slides, reserves, commands) in zip(
+            rows[3:],
+            [
+                ("wd-256", 15255833, 39, 4097, 8, 9672603),
+                ("silesia", 24024741, 65, 3214, 10, 17973709),
+            ],
+            strict=True,
+        ):
+            values = [
+                chunks,
+                expected[f][1],
+                n if tag == "turn-check" else slides,
+                reserves,
+                expected[f][4],
+                commands,
+            ]
+            if tag == "refills":
+                values.append(int(f == "wd-256"))
+            need(line == f + " " + str(values), (tag, f, "1 MiB transcript"))
     resume = json.loads((DATA / "c11-resume.json").read_text())
     need(resume["ids"] == ids["c11"], "carry pins")
     for f, totals in expected.items():
@@ -253,7 +278,7 @@ def run():
         "variants, 38 normalized listings each",
     )
     print(
-        "Verified 6 cold reserve matrices, 6 public witnesses, 6 secondary-code summaries and 10 turn or slide transcripts"
+        "Verified 6 cold reserve matrices, 6 public witnesses, 6 secondary-code summaries and 12 turn or slide transcripts"
     )
     print("C3 failed both reserve matrices and the mixed public refusal control as expected")
 
