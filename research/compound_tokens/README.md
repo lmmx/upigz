@@ -1,5 +1,7 @@
 # Parallel decoder experiments, January 2027
 
+**[Current handoff](HANDOFF.md)** • [Source and results index](RESULTS.md) • [Review notes](REVIEW.md) • [Actual guest rates](C8-rates.md)
+
 See [programme and C1 freeze](PLAN.md) for the release qualification, evidence, resource prices, constraints and decision rules. This branch records experiments. No admission, performance-policy pass or change to the i9 queue is implied.
 
 ## Cycle 1 result
@@ -112,6 +114,8 @@ For an independent check of the pressure series run `python3 "$P/pressure_audit.
 The [eight-source comparison](C11.md#eight-source-result) rejects the interior grouping despite strict agreement at the reserve boundaries. [The source and results index](RESULTS.md) pins each freeze to its measured revision and both primary calls. Regenerate it with `python3 "$P/scorecard.py"`.
 
 [The new #100 hardware measurements](C12.md#new-physical-evidence-on-the-exact-release) rule out the cursor and price a separate decision inside symbolic decoding. [Cycle 12](C12.md) uses the original turn boundaries, replacing two literal decisions with table lookups.
+
+[C12 lost](C12.md#six-source-result). The [24-pair C8 repeat](C8.md#independent-target-repeat) supports a real replay increment on staging at WD 16T stream. [C13](C13.md) uses a [measured subset](PREFIX.md#selection-result) of length and distance decisions.
 
 ## Rebuilding a complete comparison
 
