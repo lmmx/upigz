@@ -95,3 +95,10 @@ Rules 2, 3 and 7 are computed by [`causes.py`](../../../research/timing_model/ca
 About 25 minutes with the builds, by estimate, and a 50-minute limit. The whole recipe ran on the research host in
 12 minutes, with one round each and no hardware events (`i9.py WORK --rehearse`), so the counters themselves are untried.
 The untimed check is `just bench-i9-timing 1`, once `.just/timing.just` is imported. It downloads about 780 MB the first time.
+
+## First attempt, and what changed
+
+The first run (`i9-timing/20270101T162720Z`, 1 January, 16:27 UTC) was REFUSED after two minutes, before it built or timed anything. Wikimedia answers 403 to
+Python's default client name, and the rehearsals had that file cached. Since then, `i9.py` gives another
+name when it downloads, prints each file as it fetches it, and stops before any download if the kernel doesn't let this user count hardware events.
+No rule, file, run count or program that is timed has changed, and no time had been taken.
