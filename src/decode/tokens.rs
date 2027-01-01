@@ -174,6 +174,45 @@ fn extra(saved: u64, e: u32) -> usize {
     }
 }
 
+// A primary length with the following distance code in the same 11 bits.
+// Only valid on the batch path. The normal table still handles the tail.
+const JOIN: u32 = 1 << 30;
+
+/// Decide from header widths before doing any work proportional to table size.
+/// Count the 11-bit length slots that can also supply a short, far distance code.
+/// For each remaining bit budget, distance mass is in 256ths of the root.
+fn dense_prefixes(lens: &[u8], distances: &[u8]) -> bool {
+    let mut mass = [0u32; LB as usize + 1];
+    // Codes 8..29 have base >= 17. Only 28 and 29 take 13 extra bits.
+    // Those need one more bit of slack to stay within 23 in total.
+    for (sym, &width) in distances.iter().enumerate().skip(8) {
+        if width != 0 && width as u32 <= DB {
+            mass[width as usize + usize::from(sym >= 28)] += (1 << DB) >> width;
+        }
+    }
+    for i in 1..mass.len() {
+        mass[i] += mass[i - 1];
+    }
+    let mut length_slots = 0;
+    let mut hits = 0;
+    for (sym, &width) in lens.iter().enumerate().skip(257) {
+        let width = width as u32;
+        if width == 0 || width > LB {
+            continue;
+        }
+        length_slots += 1u32 << (LB - width);
+        let e = lit_entry(sym, width);
+        let bits = e & 255;
+        let base = e >> 16;
+        if bits < LB && base <= 64 {
+            // Only some of the extra-bit values of code 276 fit through 64.
+            let variants = (1u32 << (bits - width)).min(65 - base);
+            hits += (variants << (LB - bits)) * mass[(LB - bits) as usize];
+        }
+    }
+    length_slots != 0 && 5 * hits >= 4 * length_slots * (1 << DB)
+}
+
 /// Fused Huffman-once decoder emitting split-lane `(lits, cmds)` and `Φ_k` via `RingLinear`.
 pub struct TokenDecoder {
     lit: Box<[u32; LIT_ENOUGH]>,
@@ -213,7 +252,7 @@ impl TokenDecoder {
         Ok(src)
     }
 
-    fn tables_opt(&mut self, b: &mut Bits<'_>, t: u64) -> Result<(), Err> {
+    fn tables_opt(&mut self, b: &mut Bits<'_>, t: u64) -> Result<bool, Err> {
         match t {
             1 => {
                 let mut l = [0u8; 288];
@@ -224,14 +263,14 @@ impl TokenDecoder {
                 let d = [5u8; 32];
                 build_opt(&mut self.lit[..], &l, LB, lit_entry, Allow::Incomplete)?;
                 build_opt(&mut self.dist[..], &d, DB, dist_entry, Allow::Incomplete)?;
-                Ok(())
+                Ok(false) // At least seven length bits plus five distance bits.
             }
             2 => self.dynamic_header_opt(b),
             _ => Err("invalid block type"),
         }
     }
 
-    fn dynamic_header_opt(&mut self, b: &mut Bits<'_>) -> Result<(), Err> {
+    fn dynamic_header_opt(&mut self, b: &mut Bits<'_>) -> Result<bool, Err> {
         let hlit = b.take(5)? as usize + 257;
         let hdist = b.take(5)? as usize + 1;
         let hclen = b.take(4)? as usize + 4;
@@ -314,7 +353,37 @@ impl TokenDecoder {
             dist_entry,
             Allow::OneBitOrNone,
         )?;
-        Ok(())
+        Ok(dense_prefixes(&l[..hlit], &l[hlit..total]))
+    }
+
+    // The root still represents one length, including any extra bits, followed
+    // by one distance. The tag cannot occur in an ordinary literal, length,
+    // secondary pointer or exception. No secondary entry is changed.
+    #[inline(always)]
+    fn joined_roots(&self) -> [u32; LIT_ENOUGH] {
+        let mut table = *self.lit;
+        for (key, entry) in table[..1 << LB].iter_mut().enumerate() {
+            let e = *entry;
+            if e & (LIT | EXC) != 0 || e & 255 >= LB {
+                continue;
+            }
+            let bits = e & 255;
+            let d = self.dist[(key >> bits) & ((1 << DB) - 1)];
+            let base = d >> 16;
+            let prefix = bits + ((d >> 8) & 15);
+            let total = bits + (d & 255);
+            if d & EXC != 0 || base < 17 || prefix > LB || total > 23 {
+                continue;
+            }
+            let len = (e >> 16) + extra_fast(key as u64, e) as u32;
+            if len <= 64 {
+                // All such bases are 1 mod 8. The bottom three zero bits
+                // leave bits 8..11 free for the start of distance extras.
+                debug_assert_eq!((base - 17) & 7, 0);
+                *entry = JOIN | ((len - 1) << 24) | ((base - 17) << 9) | (prefix << 8) | total;
+            }
+        }
+        table
     }
 
     pub fn start(
@@ -379,8 +448,8 @@ impl TokenDecoder {
                     lit_run -= MAX_LIT_ONLY;
                 }
             } else {
-                self.tables_opt(&mut b, t)?;
-                lit_run = self.body(&mut b, tok, ring, lit_run)?;
+                let joined = self.tables_opt(&mut b, t)?;
+                lit_run = self.body(&mut b, tok, ring, lit_run, joined)?;
             }
             if last {
                 b.align();
@@ -424,15 +493,14 @@ impl TokenDecoder {
     // Same turns as the original decoder. Pausing between turns does
     // not change when the history rewinds or the tape grows.
     #[inline(never)]
-    fn batch(
-        &self,
+    fn batch<const JOINED: bool>(
+        lit: &[u32; LIT_ENOUGH],
+        dist: &[u32; DIST_ENOUGH],
         b: &mut Bits<'_>,
         ring: &mut RingLinear,
         out: &mut Batch,
         mut lit_run: u32,
     ) -> (Result<Stop, Err>, usize, usize, u32) {
-        let lit = &self.lit;
-        let dist = &self.dist;
         let mut inp = &b.inp[b.pos..];
         let (mut bb, mut bc) = (b.bb, b.bc);
         const LM: u64 = (1 << LB) - 1;
@@ -457,6 +525,20 @@ impl TokenDecoder {
             }};
         }
 
+        macro_rules! emit {
+            ($len:expr, $dst:expr) => {{
+                let (len, dst) = ($len, $dst);
+                while lit_run > MAX_LIT_RUN {
+                    let n = lit_run.min(MAX_LIT_ONLY);
+                    cmds[cp] = LIT_ONLY_TAG | n;
+                    cp += 1;
+                    lit_run -= n;
+                }
+                cmds[cp] = (lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32);
+                cp += 1;
+                lit_run = 0;
+            }};
+        }
         debug_assert!(inp.len() >= 15);
         if bc < 56 {
             refill!();
@@ -507,6 +589,19 @@ impl TokenDecoder {
                         continue;
                     }
                 }
+            }
+            if JOINED && e & JOIN != 0 {
+                // At least 56 - 2*11 - 23 bits for the next root. A single
+                // refill here reaches the same byte as the original two.
+                let len = 1 + ((e >> 24) & 63) as usize;
+                let dst = 17 + ((e >> 9) & 0x7ff8) as usize + extra_fast(saved, e & 0xfff);
+                debug_assert!((3..=64).contains(&len) && (17..=WINDOW).contains(&dst));
+                e = lit[(bb & LM) as usize];
+                refill!();
+                emit!(len, dst);
+                super::replay::copy_groups::<u16, 16>(buf, o, len, dst);
+                x += o - WINDOW + len;
+                continue;
             }
             if e & EXC != 0 {
                 if e & SUB == 0 {
@@ -576,15 +671,7 @@ impl TokenDecoder {
             }
             e = lit[(bb & LM) as usize];
             refill!();
-            while lit_run > MAX_LIT_RUN {
-                let n = lit_run.min(MAX_LIT_ONLY);
-                cmds[cp] = LIT_ONLY_TAG | n;
-                cp += 1;
-                lit_run -= n;
-            }
-            cmds[cp] = (lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32);
-            cp += 1;
-            lit_run = 0;
+            emit!(len, dst);
             super::replay::copy_groups::<u16, 16>(buf, o, len, dst);
             x += o - WINDOW + len;
         };
@@ -602,6 +689,7 @@ impl TokenDecoder {
         tok: &mut TokenStream,
         ring: &mut RingLinear,
         mut lit_run: u32,
+        joined: bool,
     ) -> Result<u32, Err> {
         let lits = &mut tok.lits;
         let cmds = &mut tok.cmds;
@@ -616,6 +704,13 @@ impl TokenDecoder {
         {
             reserve_stripe(lits, cmds)?;
         }
+        let packed;
+        let roots = if joined {
+            packed = self.joined_roots();
+            &packed
+        } else {
+            &*self.lit
+        };
         while b.inp.len() - b.pos >= 15 {
             if ring.o >= rewind_at {
                 retired += ring.o - WINDOW;
@@ -627,7 +722,11 @@ impl TokenDecoder {
                     reserve_stripe(lits, cmds)?;
                 }
             }
-            let (stop, lp, cp, run) = self.batch(b, ring, &mut out, lit_run);
+            let (stop, lp, cp, run) = if joined {
+                Self::batch::<true>(roots, &self.dist, b, ring, &mut out, lit_run)
+            } else {
+                Self::batch::<false>(roots, &self.dist, b, ring, &mut out, lit_run)
+            };
             // Pool admission on a failed parse also depends on live lengths.
             debug_assert!(lp <= lits.capacity() - lits.len() && cp <= cmds.capacity() - cmds.len());
             lits.extend_from_slice(&out.lits[..lp]);
