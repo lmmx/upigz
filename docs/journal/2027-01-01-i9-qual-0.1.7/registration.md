@@ -36,7 +36,7 @@ refuse a harmless change in about 1 re-run in 4. Over both runs that is about 7%
   (`bench/qual_0_1_7/consumer/`). `d` is the crate's own profile for `x86-64-v3`, as in every earlier run.
 - **Contracts:** `stream` and `fresh` in both builds, and `cli` in `d`. (`cargo install` builds the command with the crate's own profile.)
 - **Workers:** 1, 4, 10, 16 and 20.
-- **Order:** fixed shuffles, each run forwards and then backwards. 32 such pairs in every cell.
+- **Order:** fixed shuffles, each run forwards and then backwards. 32 such pairs in every cell. (Since [the first run](attempt-2.md), which was invalid: 64 for `g` on `wd-256`.)
 - **Reading:** geometric means and 95% intervals, by 0.1.5's own code.
 - **First:** all 100 distinct outputs are checked by SHA-256.
 

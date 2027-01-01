@@ -14,12 +14,16 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "qual_0_1_5"))
-from protocol import CORPORA, interval, need  # noqa: E402
+from protocol import CORPORA, T975, interval, need  # noqa: E402
 
 RECIPE = "bench-i9-qual-0-1-7"
 PIN = json.loads((HERE / "pin.json").read_text())
 THREADS = (1, 4, 10, 16, 20)
 PAIRS = 32
+# At 10 workers, two of them sometimes share a core. The ordinary build on wd-256 varies most with that, and
+# with 32 pairs its A/A controls would end about 1 run in 6 on noise alone (attempt-2.md)
+MORE_PAIRS = {("wd-256", "g"): 64}
+T975.setdefault(64, 1.9983405425)  # Student's t for 63 degrees of freedom
 BATCH = 2
 # (contract, build, workers of its two A/A controls)
 STEPS = (
@@ -41,6 +45,10 @@ def steps():
             yield file, contract, build, tuple(arms)
 
 
+def pairs(file, build):
+    return MORE_PAIRS.get((file, build), PAIRS)
+
+
 def schedule():
     """(file, contract, build, round, name, workers) in running order. Round 0 warms up, unscored.
     Each block is a shuffle fixed by its name, run forwards and then backwards: one mirrored pair."""
@@ -54,7 +62,7 @@ def schedule():
 
         for a in shuffled(0):
             yield (file, contract, build, 0, *a)
-        for p in range(1, PAIRS + 1):
+        for p in range(1, pairs(file, build) + 1):
             order = shuffled(p)
             for a in order:
                 yield (file, contract, build, 2 * p - 1, *a)

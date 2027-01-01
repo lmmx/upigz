@@ -11,10 +11,10 @@ import rule  # noqa: E402
 def rows(change=lambda *_: 1.0, grow=lambda *_: 1.0):
     """A whole run: the dependency build 20% faster above one worker, times `change`, memory times `grow`."""
     out = []
-    for i, key in enumerate(rule.schedule()):
-        file, contract, build, _round, arm, t = key
+    for key in rule.schedule():
+        file, contract, build, n, arm, t = key
         gain = 0.8 if (arm, build) == ("cand", "g") and t > 1 else 1
-        ns = 2e8 / t * gain * (1 + 0.001 * (i * 7 % 5 - 2))
+        ns = 2e8 / t * gain * (1 + 0.001 * (n * 7 % 5 - 2))  # (the same in every arm)
         where = (file, contract, build, arm, t)
         out.append([*key, int(ns * change(*where)), int(ns), int(1e5 * grow(*where))])
     return out
@@ -29,6 +29,22 @@ class Rule(unittest.TestCase):
         r = rule.score(rows(at("silesia", "cli", "d", "cand", 10, by=0.99)))
         self.assertEqual(len(r["cells"]), 50)
         self.assertEqual((r["release"], r["verdict"]), ("cand", "VALID: PASS"))
+
+    def test_pairs(self):
+        rounds = {}
+        for file, _contract, build, n, *_ in rule.schedule():
+            rounds[file, build] = max(n, rounds.get((file, build), 0))
+        few = 2 * rule.PAIRS
+        self.assertEqual(
+            rounds,
+            {
+                ("wd-256", "g"): 128,
+                ("silesia", "g"): few,
+                ("wd-256", "d"): few,
+                ("silesia", "d"): few,
+            },
+        )
+        self.assertEqual(len(list(rule.schedule())), 9336)
 
     def test_every_cell_can_fail_its_time_gate(self):
         for file, contract, build, arms in rule.steps():
