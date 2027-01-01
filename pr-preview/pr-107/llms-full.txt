@@ -391,20 +391,20 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-107/assets/perform
 | Pass 1, per byte matched | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.2808 ns | fitted | 0.1.5 | current |
 | Pass 1, more for a match under 32 bytes back | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 3.374 ns | fitted | 0.1.5 | current |
 | Pass 1, more when literals precede the match | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 13.99 ns | fitted | 0.1.5 | current |
-| Replay, per literal | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.03027 ns | fitted | 0.1.5 | current |
-| Replay, per match or run | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 3.267 ns | fitted | 0.1.5 | current |
-| Replay, per byte matched | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.05865 ns | fitted | 0.1.5 | current |
-| Replay, more for a match under 32 bytes back | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 8.043 ns | fitted | 0.1.5 | current |
-| Replay, more when literals precede the match | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 2.284 ns | fitted | 0.1.5 | current |
+| Replay, per literal | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.03027 ns | fitted | 0.1.5 | invalidated |
+| Replay, per match or run | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 3.267 ns | fitted | 0.1.5 | invalidated |
+| Replay, per byte matched | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.05865 ns | fitted | 0.1.5 | invalidated |
+| Replay, more for a match under 32 bytes back | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 8.043 ns | fitted | 0.1.5 | invalidated |
+| Replay, more when literals precede the match | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 2.284 ns | fitted | 0.1.5 | invalidated |
 | One pass, more for a match over 32 bytes long | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 8.181 ns | fitted | 0.1.5 | invalidated |
-| Replay, more for a match over 32 bytes long | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 1.3 ns | fitted | 0.1.5 | current |
-| Replay, more for a match over 8 KiB back | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.1519 ns | fitted | 0.1.5 | current |
+| Replay, more for a match over 32 bytes long | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 1.3 ns | fitted | 0.1.5 | invalidated |
+| Replay, more for a match over 8 KiB back | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.1519 ns | fitted | 0.1.5 | invalidated |
 | One pass, building one block's tables | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.7903 µs | fitted | 0.1.5 | invalidated |
 | Pass 1, building one block's tables | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.9405 µs | fitted | 0.1.5 | current |
 | Checksum | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 17.43 ns/kB | fitted | 0.1.5 | invalidated |
 | One pass, placing output in the vector | VM prices by stage, refitted on published 0.1.5 | fresh | 377.2 ns/kB | fitted | 0.1.5 | invalidated |
 | One pass, handing output on | VM prices by stage, refitted on published 0.1.5 | streaming, cli | 183 ns/kB | fitted | 0.1.5 | invalidated |
-| First use of output memory, in replay | VM prices by stage, refitted on published 0.1.5 | streaming, fresh | 215.6 ns/kB | fitted | 0.1.5 | current |
+| First use of output memory, in replay | VM prices by stage, refitted on published 0.1.5 | streaming, fresh | 215.6 ns/kB | fitted | 0.1.5 | invalidated |
 | Searching one interval for a block start | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 7.127 µs | fitted | 0.1.5 | current |
 | Searching, per kB scanned | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 29.66 µs/kB | fitted | 0.1.5 | current |
 | Looking for a second member | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.122 µs/kB | measured | 0.1.5 | current |
