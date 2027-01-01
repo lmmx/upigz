@@ -115,7 +115,7 @@ pub(super) fn slides()->Vec<(usize,usize,u32,usize,usize)> {
 """
 
 
-def run(work, arm):
+def run(work, arm, make=fixture, extra=None):
     """Build a private test on the two source trees. Compare every exit and reserve request."""
     with tempfile.TemporaryDirectory(dir=work) as temp:
         root = Path(temp)
@@ -145,11 +145,13 @@ def run(work, arm):
         with (dec / "mod.rs").open("a") as f:
             print("\n#[cfg(test)] mod baseline_tokens;\n#[cfg(test)] mod deep;", file=f)
         shutil.copy(Path(__file__).with_suffix(".rs"), dec / "deep.rs")
+        if extra is not None:
+            extra(new, dec / "deep.rs")
         for offset in range(-5, 6):
             for phase in range(3):
                 for kind in range(4):
                     (root / f"{offset}-{phase}-{kind}").write_bytes(
-                        fixture(65214 + offset, phase, kind)
+                        make(65214 + offset, phase, kind)
                     )
         log = subprocess.check_output(
             [

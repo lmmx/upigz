@@ -1,0 +1,172 @@
+{
+  "ids": [
+    "1f1d9166609471bdb29802d959895e801dbdd553",
+    "c1cd2d3a859677f8ea982ce49a71d5ed61e2e63b"
+  ],
+  "columns": [
+    "calls",
+    "true",
+    "transitions",
+    "two_bit_misses"
+  ],
+  "wd-256": {
+    "skipped_no_lead": [
+      4581100,
+      4581100,
+      0,
+      2
+    ],
+    "skipped_one_lead": [
+      2321622,
+      2321622,
+      0,
+      2
+    ],
+    "skipped_two_lead": [
+      1138098,
+      1138098,
+      0,
+      2
+    ],
+    "skipped_pure": [
+      5467754,
+      5467754,
+      0,
+      2
+    ],
+    "selected_miss_no_lead": [
+      8836,
+      8836,
+      0,
+      2
+    ],
+    "selected_miss_one_lead": [
+      3560,
+      3560,
+      0,
+      2
+    ],
+    "selected_miss_two_lead": [
+      903,
+      903,
+      0,
+      2
+    ],
+    "selected_miss_pure": [
+      17392,
+      17392,
+      0,
+      2
+    ],
+    "selected_hit_no_lead": [
+      39317,
+      39317,
+      0,
+      2
+    ],
+    "selected_hit_one_lead": [
+      27018,
+      27018,
+      0,
+      2
+    ],
+    "selected_hit_two_lead": [
+      10053,
+      10053,
+      0,
+      2
+    ],
+    "selected_hit_pure": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "all_hits": [
+      9672603,
+      77467,
+      29234,
+      21677
+    ]
+  },
+  "silesia": {
+    "skipped_no_lead": [
+      1699292,
+      1699292,
+      0,
+      2
+    ],
+    "skipped_one_lead": [
+      1080604,
+      1080604,
+      0,
+      2
+    ],
+    "skipped_two_lead": [
+      261076,
+      261076,
+      0,
+      2
+    ],
+    "skipped_pure": [
+      2252475,
+      2252475,
+      0,
+      2
+    ],
+    "selected_miss_no_lead": [
+      953755,
+      953755,
+      0,
+      2
+    ],
+    "selected_miss_one_lead": [
+      320141,
+      320141,
+      0,
+      2
+    ],
+    "selected_miss_two_lead": [
+      42812,
+      42812,
+      0,
+      2
+    ],
+    "selected_miss_pure": [
+      3689941,
+      3689941,
+      0,
+      2
+    ],
+    "selected_hit_no_lead": [
+      7084467,
+      7084467,
+      0,
+      2
+    ],
+    "selected_hit_one_lead": [
+      4015469,
+      4015469,
+      0,
+      2
+    ],
+    "selected_hit_two_lead": [
+      919616,
+      919616,
+      0,
+      2
+    ],
+    "selected_hit_pure": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "all_hits": [
+      17971223,
+      12511274,
+      2699382,
+      1981488
+    ]
+  }
+}

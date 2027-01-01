@@ -1,0 +1,19 @@
+reference 1f1d9166609471bdb29802d959895e801dbdd553 c1cd2d3a859677f8ea982ce49a71d5ed61e2e63b api-c8-d d691a76c515178afcb50fdee5b202a59b9e41d7b7c00315f08a12c8502a9264f
+lead 0 api-c8-d batch bytes 3716 instructions 103 jumps 13 stack 12
+lead 1 api-c8-d batch bytes 3716 instructions 118 jumps 14 stack 13
+lead 2 api-c8-d batch bytes 3716 instructions 131 jumps 15 stack 13
+lead 3 api-c8-d batch bytes 3716 instructions 61 jumps 8 stack 2
+skipped d377d81be5cf76da9ca9cb3a50522ec640597148 fcc729d3eb9de6e5edfd12d060ae63661d4ccff0 api-c13-d e36f988cce10aabaa29a351e41b00fc53d650efbcef170cdb780b8396cea0cfe
+lead 0 api-c13-d batch::<false> bytes 3722 instructions 106 jumps 14 stack 14
+lead 1 api-c13-d batch::<false> bytes 3722 instructions 121 jumps 15 stack 15
+lead 2 api-c13-d batch::<false> bytes 3722 instructions 133 jumps 16 stack 15
+lead 3 api-c13-d batch::<false> bytes 3722 instructions 63 jumps 8 stack 4
+selected_miss d377d81be5cf76da9ca9cb3a50522ec640597148 fcc729d3eb9de6e5edfd12d060ae63661d4ccff0 api-c13-d e36f988cce10aabaa29a351e41b00fc53d650efbcef170cdb780b8396cea0cfe
+lead 0 api-c13-d batch::<true> bytes 4130 instructions 107 jumps 15 stack 14
+lead 1 api-c13-d batch::<true> bytes 4130 instructions 120 jumps 16 stack 14
+lead 2 api-c13-d batch::<true> bytes 4130 instructions 132 jumps 17 stack 14
+lead 3 api-c13-d batch::<true> bytes 4130 instructions 61 jumps 8 stack 4
+selected_hit d377d81be5cf76da9ca9cb3a50522ec640597148 fcc729d3eb9de6e5edfd12d060ae63661d4ccff0 api-c13-d e36f988cce10aabaa29a351e41b00fc53d650efbcef170cdb780b8396cea0cfe
+lead 0 api-c13-d batch::<true> bytes 4130 instructions 87 jumps 9 stack 8
+lead 1 api-c13-d batch::<true> bytes 4130 instructions 99 jumps 9 stack 8
+lead 2 api-c13-d batch::<true> bytes 4130 instructions 112 jumps 10 stack 8

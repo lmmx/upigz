@@ -1,0 +1,10 @@
+wd-256 counts by 0/1/2 leads and pure where applicable, instructions jumps rsp references vs C8
+skipped [4581100, 2321622, 1138098, 5467754] [33919870, 8040820, 27017148]
+selected_miss [8836, 3560, 903, 17392] [43367, 26598, 56919]
+selected_hit [39317, 27018, 10053] [-1333421, -342623, -342623]
+changed [32629816, 7724795, 26731444]
+silesia counts by 0/1/2 leads and pure where applicable, instructions jumps rsp references vs C8
+skipped [1699292, 1080604, 261076, 2252475] [13366790, 3040972, 10586894]
+selected_miss [953755, 320141, 42812, 3689941] [4498114, 2633416, 9650345]
+selected_hit [7084467, 4015469, 919616] [-207118087, -53013293, -53013293]
+changed [-189253183, -47338905, -32776054]
