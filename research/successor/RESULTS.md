@@ -81,10 +81,10 @@ For APIs the wall and CPU clocks cover the same decode call. For the CLI they co
 
 | Contract | First wall | Recheck wall | Recheck CPU | Duplicate wall |
 |---|---:|---:|---:|---:|
-| CLI 1T | 1.0484 (0.9796–1.1221) | 1.0083 (0.9740–1.0438) | 1.0097 | 0.9910 (0.9624–1.0204) |
+| CLI 1T | 1.0484 (0.9796–1.1220) | 1.0083 (0.9740–1.0437) | 1.0097 | 0.9910 (0.9624–1.0204) |
 | Fresh 16T | 1.0490 (0.9756–1.1279) | 0.9598 (0.9237–0.9973) | 0.9749 | 0.9781 (0.9370–1.0210) |
 
-The **Silesia fresh 1T** point exceeded 1.10. The three largest candidate calls were 828.3, 760.6, 752.0 ms. Their process CPU times were 827.4, 760.5, 751.2 ms. They were in the first and last pairs. The largest baseline call was 475.5 ms. Medians were 324.2 and 328.9 ms. All observations enter the geometric means and intervals. A median comparison cannot clear the guard. The 1T J CLI point also exceeded 1.05, and 20T ordinary fresh had a lower wall limit above parity. The 4T Silesia CLI CPU increase also warrants attention.
+The **Silesia fresh 1T** point exceeded 1.10. The three largest candidate calls were 828.3, 760.6, 752.0 ms. Their call CPU times were 827.4, 760.5, 751.2 ms. They were in the first and last pairs. Each incurred 51,752 minor faults, with a range of 51,751–51,753 across all 32 calls. Their separately measured input loads took 34.9, 94.4, 28.5 ms. The extra CPU was charged inside the call and the page counts barely moved. These records cannot distinguish placement, slower memory service and VM effects. The largest baseline call was 475.5 ms. Medians were 324.2 and 328.9 ms. All observations enter the geometric means and intervals. A median comparison cannot clear the guard. The 1T J CLI point also exceeded 1.05, and 20T ordinary fresh had a lower wall limit above parity. The 4T Silesia CLI CPU increase also warrants attention.
 
 With default chunk size, [fresh](../../src/lib.rs#L238) and [streaming](../../src/lib.rs#L286) use the direct decoder for one worker, bypassing both changed modules. [Direct diagnostic](data/direct.json) on the exact guard files. No TokenDecoder, replay or commit symbols executed. In each pair the normalized assembly hashes of both the direct body and table builder agree. Their instruction, load, store and branch counts also agree. Differences in simulated cache and branch misses remain. Addresses are offsets modulo 64 for the hot body. Dynamic counts below cover the process, in millions.
 

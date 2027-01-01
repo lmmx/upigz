@@ -1,0 +1,6 @@
+running 1 test
+test random_input has been running for over 60 seconds
+971 valid, 1993 refused
+test random_input ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 88.03s

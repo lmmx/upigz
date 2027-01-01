@@ -1,0 +1,115 @@
+{
+  "dry_checks_sha256": "8c614511ad5e342f94f0cccdff7f2441399cdd998c25f159f68157f4a4f9f133",
+  "workload": {
+    "wd-256": {
+      "chunks": 153,
+      "decoded": 268385295,
+      "tape_literals": 22325282,
+      "commands": 9672716,
+      "matches": 9672603,
+      "self_references": 19363,
+      "symbols_including_distances": 41678120,
+      "paired_literals": 7337880,
+      "root_decisions_after": 34340240,
+      "secondary_lookups": 125596,
+      "tape_one_way": 61016146,
+      "u16_match_live_rw": 984240052,
+      "byte_match_live_rw": 492120026,
+      "u16_rewinds_rw": 528744448,
+      "resolved_entries": 4980736,
+      "resolved_markers": 2192352,
+      "distinct_origins_summed": 24863,
+      "surplus_bytes": {
+        "base": {
+          "worker": 2755220918,
+          "striped": 2774464628
+        },
+        "combo": {
+          "worker": 3081778078,
+          "striped": 3104331332
+        }
+      }
+    },
+    "silesia": {
+      "chunks": 260,
+      "decoded": 211957760,
+      "tape_literals": 28075622,
+      "commands": 17973844,
+      "matches": 17971223,
+      "self_references": 86179,
+      "symbols_including_distances": 63988584,
+      "paired_literals": 457827,
+      "root_decisions_after": 63530757,
+      "secondary_lookups": 186997,
+      "tape_one_way": 99970998,
+      "u16_match_live_rw": 735528552,
+      "byte_match_live_rw": 367764276,
+      "u16_rewinds_rw": 409862144,
+      "resolved_entries": 8486912,
+      "resolved_markers": 1879946,
+      "distinct_origins_summed": 49840,
+      "surplus_bytes": {
+        "base": {
+          "worker": 5803853462,
+          "striped": 5899738230
+        },
+        "combo": {
+          "worker": 6385186664,
+          "striped": 6498058378
+        }
+      }
+    }
+  },
+  "cachegrind": {
+    "base": {
+      "instructions": 2927564202,
+      "p1_body": 1754107536,
+      "p1_run": 120403878,
+      "join": 0,
+      "replay_bodies": 560919187,
+      "conditional_misses": 17969436,
+      "D1_fill_proxy_bytes": 2375882560,
+      "second_fill_proxy_bytes": 390848960
+    },
+    "root": {
+      "instructions": 4550987473,
+      "p1_body": 2189902930,
+      "p1_run": 120403878,
+      "join": 391093522,
+      "replay_bodies": 563417589,
+      "conditional_misses": 24855087,
+      "D1_fill_proxy_bytes": 3311547840,
+      "second_fill_proxy_bytes": 816865984
+    },
+    "pack": {
+      "instructions": 2722145577,
+      "p1_body": 1718297293,
+      "p1_run": 120403878,
+      "join": 0,
+      "replay_bodies": 429539679,
+      "conditional_misses": 15924579,
+      "D1_fill_proxy_bytes": 2262685504,
+      "second_fill_proxy_bytes": 440332416
+    },
+    "combo": {
+      "instructions": 2806208157,
+      "p1_body": 1760468871,
+      "p1_run": 120305474,
+      "join": 34754249,
+      "replay_bodies": 429463809,
+      "conditional_misses": 16524522,
+      "D1_fill_proxy_bytes": 2283332544,
+      "second_fill_proxy_bytes": 479778560
+    },
+    "emit": {
+      "instructions": 2860143203,
+      "p1_body": 1784928954,
+      "p1_run": 120154797,
+      "join": 34754249,
+      "replay_bodies": 428263820,
+      "conditional_misses": 16642898,
+      "D1_fill_proxy_bytes": 2330281792,
+      "second_fill_proxy_bytes": 476447488
+    }
+  }
+}

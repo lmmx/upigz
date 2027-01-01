@@ -1,0 +1,39 @@
+{
+  "head": "2b74f629e82f413aacdd0b00e70a99274edb0c9d",
+  "baseline": {
+    "version": "0.1.5",
+    "source": "82faf6d60cc887c1d3dec695ffca30dd523f5ca1",
+    "crate_sha256": "31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197",
+    "url": "https://static.crates.io/crates/upigz/upigz-0.1.5.crate"
+  },
+  "pin": {
+    "baseline_crate": "upigz-0.1.5.crate",
+    "baseline_crate_sha256": "31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197",
+    "baseline_vcs": "82faf6d60cc887c1d3dec695ffca30dd523f5ca1",
+    "candidate_commit": "7e6f5214d44bc61c26e9f1a74f3c7d019be71d46",
+    "candidate_source": {
+      "src": "0166e3a7bdfb5cfa9dcb6cf75829755a03f38d6a",
+      "Cargo.toml": "dbc01602d098dcf8d4bc24ee12807760b75cf6d3",
+      "Cargo.lock": "64728021f4123b0b0f37920d44c53de356477eec"
+    }
+  },
+  "machine": {
+    "host": "389dc335d9d2",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cores": 5,
+    "sockets": 1,
+    "logical": 5,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "virtual": true,
+    "kernel": "6.18.64",
+    "quota": null,
+    "thp": "always [madvise] never"
+  },
+  "dry": true
+}

@@ -1,8 +1,9 @@
 """Render the archived VM cells, including every original flag, without running workloads."""
 
 import json
+import math
 from pathlib import Path
-from statistics import median
+from statistics import mean, median, stdev
 
 data = Path(__file__).resolve().parent / "data"
 
@@ -80,16 +81,35 @@ For APIs the wall and CPU clocks cover the same decode call. For the CLI they co
 [One primary recheck](data/flags.log), 24 mirrored triples. These observations supplement the original rows. The rule on [#2](https://github.com/lmmx/upigz/pull/2#issuecomment-8268496115) identified Wikidata 1T CLI and 16T fresh. No secondary cell was re-timed to settle a flag.
 
 | Contract | First wall | Recheck wall | Recheck CPU | Duplicate wall |
-|---|---:|---:|---:|---:|
-| CLI 1T | 1.0484 (0.9796–1.1221) | 1.0083 (0.9740–1.0438) | 1.0097 | 0.9910 (0.9624–1.0204) |
-| Fresh 16T | 1.0490 (0.9756–1.1279) | 0.9598 (0.9237–0.9973) | 0.9749 | 0.9781 (0.9370–1.0210) |""")
+|---|---:|---:|---:|---:|""")
+    for entry in read("flags.log"):
+        key = tuple(entry["cell"])
+        assert entry["hashes"] == raw[0]["hashes"] and len(entry["rows"]) == 24
+        label = {"cli": "CLI", "fresh": "Fresh"}[key[1]]
+
+        def repeat(arm, column):
+            logs = []
+            for pair in entry["rows"]:
+
+                def center(a):
+                    return mean(math.log(v[column]) for whom, v in pair if whom == a)
+
+                logs.append(center(arm) - center("base"))
+            m = mean(logs)
+            h = 2.069 * stdev(logs) / math.sqrt(24)  # same table as screen.py
+            return [round(math.exp(v), 5) for v in (m, m - h, m + h)]
+
+        print(
+            f"| {label} {key[2]}T | {interval(cells[key]['wall'])} | {interval(repeat('cand', 0))} | {repeat('cand', 2)[0]:.4f} | {interval(repeat('dup', 0))} |"
+        )
     fresh = [x for x in raw if isinstance(x, list) and x[0] == ["silesia", "fresh", 1]]
     per_arm = [[v for _, rows in fresh for a, v in rows if a == arm] for arm in ("base", "cand")]
     base, cand = per_arm
     assert len(base) == len(cand) == 16
     slow = sorted(cand, key=lambda x: -x[0])[:3]
+    assert len({x[4] for x in slow}) == 1
     print(f"""
-The **Silesia fresh 1T** point exceeded 1.10. The three largest candidate calls were {", ".join(f"{x[0] / 1e6:.1f}" for x in slow)} ms. Their process CPU times were {", ".join(f"{x[2] / 1e6:.1f}" for x in slow)} ms. They were in the first and last pairs. The largest baseline call was {max(x[0] for x in base) / 1e6:.1f} ms. Medians were {median(x[0] for x in base) / 1e6:.1f} and {median(x[0] for x in cand) / 1e6:.1f} ms. All observations enter the geometric means and intervals. A median comparison cannot clear the guard. The 1T J CLI point also exceeded 1.05, and 20T ordinary fresh had a lower wall limit above parity. The 4T Silesia CLI CPU increase also warrants attention.
+The **Silesia fresh 1T** point exceeded 1.10. The three largest candidate calls were {", ".join(f"{x[0] / 1e6:.1f}" for x in slow)} ms. Their call CPU times were {", ".join(f"{x[2] / 1e6:.1f}" for x in slow)} ms. They were in the first and last pairs. Each incurred {slow[0][4]:,} minor faults, with a range of {min(x[4] for x in base + cand):,}–{max(x[4] for x in base + cand):,} across all 32 calls. Their separately measured input loads took {", ".join(f"{x[8] / 1e6:.1f}" for x in slow)} ms. The extra CPU was charged inside the call and the page counts barely moved. These records cannot distinguish placement, slower memory service and VM effects. The largest baseline call was {max(x[0] for x in base) / 1e6:.1f} ms. Medians were {median(x[0] for x in base) / 1e6:.1f} and {median(x[0] for x in cand) / 1e6:.1f} ms. All observations enter the geometric means and intervals. A median comparison cannot clear the guard. The 1T J CLI point also exceeded 1.05, and 20T ordinary fresh had a lower wall limit above parity. The 4T Silesia CLI CPU increase also warrants attention.
 
 With default chunk size, [fresh](../../src/lib.rs#L238) and [streaming](../../src/lib.rs#L286) use the direct decoder for one worker, bypassing both changed modules. [Direct diagnostic](data/direct.json) on the exact guard files. No TokenDecoder, replay or commit symbols executed. In each pair the normalized assembly hashes of both the direct body and table builder agree. Their instruction, load, store and branch counts also agree. Differences in simulated cache and branch misses remain. Addresses are offsets modulo 64 for the hot body. Dynamic counts below cover the process, in millions.
 

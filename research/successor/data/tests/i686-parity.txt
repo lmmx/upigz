@@ -1,0 +1,29 @@
+running 22 tests
+test a_decode_while_unwinding_is_sound ... ok
+test a_writer_that_panics_ends_the_decode ... ok
+test a_writer_that_panics_while_unwinding_ends_the_decode ... ok
+test all_gzip_header_flags_and_fhcrc_match_across_paths ... ok
+test an_input_is_the_same_from_anywhere ... ok
+test any_thread_count_is_taken ... ok
+test deep_15bit_subtable_codes_and_edge_block_types ... ok
+test direct_coalescing_short_writes_and_writer_errors ... ok
+test direct_overlap_distances_and_rewind_boundaries ... ok
+test errors_convert_and_say_what_they_are ... ok
+test a_writer_that_fails_gives_its_own_error_and_the_buffers_are_good_again ... ok
+test explicit_chunk_size_and_decoder_reuse_parity ... ok
+test headers_that_never_end_take_no_time ... ok
+test incomplete_codes_are_an_error_even_if_the_crc_fits ... ok
+test one_decoder_serves_any_thread_count ... ok
+test a_file_cut_anywhere_is_an_error ... ok
+test a_distance_before_the_start_is_an_error_even_if_the_crc_fits has been running for over 60 seconds
+test every_kind_of_damage_is_an_error has been running for over 60 seconds
+test random_input has been running for over 60 seconds
+test the_default_settings_are_exact has been running for over 60 seconds
+test the_default_settings_are_exact ... ok
+test the_types_can_be_shared_and_sent ... ok
+test random_input ... ok
+test a_distance_before_the_start_is_an_error_even_if_the_crc_fits ... ok
+test valid_input_is_exact ... ok
+test every_kind_of_damage_is_an_error ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 196.71s
