@@ -1,6 +1,7 @@
 """Offline integrity and schedule audit. Requires commit 36319fb for physical model inputs."""
 
 import gzip
+import hashlib
 import itertools
 import json
 import random
@@ -116,8 +117,32 @@ def schedules():
         assert next(records, None) is None
         regenerate("score", tag + ".txt", path)
         print(tag, len(cells), "cells", checks, "full checks", timings, "timed samples")
-    print(len(programs), "stable binary identities")
     regenerate("guards", "guards.md")
+    for tag, checks, samples in [
+        ("history", 56, 1792),
+        ("cause", 32, 768),
+        ("split", 24, 384),
+    ]:
+        rows = list(map(json.loads, (data / (tag + ".jsonl")).read_text().splitlines()))
+        assert len(rows) == checks + samples and sum(r[1] == -1 for r in rows) == checks
+        for cell, i, label, fields in rows[:checks]:
+            assert i == -1 and fields[1] == CORPORA[cell[0]]["decoded_sha256"]
+            if tag == "history":
+                identity = (label, cell[-1], "cli" if cell[2] == "cli" else "history")
+            elif tag == "cause":
+                identity = ("hint", cell[-1], cell[2])
+                assert programs[identity] == fields[0]
+            else:
+                identity = ("hint" if label == "hint" else "base", cell[-1], "split")
+            assert programs.setdefault(identity, fields[0]) == fields[0]
+        regenerate(tag, tag + ".txt", "score")
+        print(tag, checks, "full checks", samples, "timed samples")
+    print(len(programs), "stable binary identities across seven screens")
+    subprocess.run([sys.executable, root / "images.py", "recheck"], check=True)
+    regenerate("transfer", "transfer.txt")
+    regenerate("boundaries", "boundaries.txt")
+    regenerate("flow", "flow.txt", "score")
+    print("flow traces, time and byte partitions and live slot counts verified")
 
 
 def mechanisms():
@@ -165,7 +190,61 @@ def mechanisms():
     print("traces, memory, sensitivity and kernel screens reproduced")
 
 
+def growth():
+    """Check archived observations of multiple outputs and allocator behavior."""
+    held = iter((data / "live.txt").read_text().splitlines())
+    for arm, layout in itertools.product(["base", "hint", "share"], "DJ"):
+        assert next(held) == f"{arm} {layout}"
+        for j, expected in enumerate([1, 2, 3, 4, 1, 0, 1, 0]):
+            label, n, rss, thp, high = next(held).split()
+            assert label == ("held" if j < 4 else "freed") and int(n) == expected
+            assert int(rss) > 0 and int(high) > 0
+            assert (int(thp) == 0) == (arm == "base" or j == 7)
+    assert next(held, None) is None
+    resize = list(map(json.loads, (data / "resize.jsonl").read_text().splitlines()))
+    assert len(resize) == 18 and len({tuple(r[:4]) for r in resize}) == 18
+    for name, mode, limited, arm, before, after, trace in resize:
+        n = CORPORA[name]["decoded_bytes"]
+        assert int(before[1]) == n + (65536 if mode == "concat" else 0)
+        assert int(before[2]) == (n + 323) * (2 if mode == "concat" else 1)
+        if limited:
+            assert not trace and mode == "grow"
+            assert (after[0] == "refused") == (arm != "base")
+        else:
+            assert "mremap(" in trace[-1]
+            assert ("EFAULT" in trace[-1]) == (arm != "base")
+        if mode == "grow":
+            assert int(after[1]) == n
+            assert int(after[2]) == (int(before[2]) if after[0] == "refused" else n + 65536)
+    regenerate("spill", "spill.txt", "score")
+    rows = list(map(json.loads, (data / "spill.jsonl").read_text().splitlines()))
+    assert len(rows) == 198
+    for (name, layout, mode, mib, i, arm), result, code, size, err, trace, sha in rows:
+        assert result in ("exact", "oom")
+        if mib == 840:
+            failure = mode != "single" and arm != "base"
+            assert failure == (result == "oom")
+            if i == 0:
+                assert any("mremap(" in line and "EFAULT" in line for line in trace) == failure
+                assert any("mmap(" in line and "ENOMEM" in line for line in trace) == failure
+    print("six held-vector sessions, 18 resize trials and 198 constrained decodes checked")
+
+
+def manifest():
+    """Account for every archived evidence file exactly once."""
+    expected = (root / "SHA256SUMS").read_text().splitlines()
+    actual = [
+        hashlib.sha256(file.read_bytes()).hexdigest() + "  " + str(file.relative_to(root))
+        for file in sorted(data.rglob("*"))
+        if file.is_file()
+    ]
+    assert expected == actual
+    print(len(actual), "evidence files match the SHA-256 manifest")
+
+
 if __name__ == "__main__":
+    manifest()
     verify_sources()
+    growth()
     mechanisms()
     schedules()

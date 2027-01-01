@@ -90,3 +90,124 @@ service and charging 0.35 ms gives 3.54 ms median (1.70–4.68), consistent with
 the initial 3.45 ms estimate. The high end could reach the target. At the
 center about another 1 ms is needed, roughly 7% of first-pass service at the
 local slope. Neither CRC nor dropping the Vec can credibly provide that.
+
+## Physical denominator, checked at full precision
+
+The [published scaling receipt](data/published.txt) replays all 8,208 rows
+and three duplicate controls using the site's original reader. It measures
+the published crate in a separate process per sample. The unrounded fresh
+geometric mean at 20 is 28.909448 ms, and the target is 24.398663 ms.
+Streaming at 20 is 25.212763 ms, leaving a gap of 3.696684 ms to fresh and
+0.814100 ms to the target. The fastest stream was at 16, 25.189375 ms.
+The [sensitivity sheet](data/transfer.txt) uses the quoted 9.284 GB/s
+instead, changing the needed saving by 0.00108 ms. The CPU and release
+evidence in [i9.txt](data/i9.txt) is from another qualified run of the
+same decoder source. The closeness of the differences does not make those
+measurements interchangeable.
+
+For a common budget of B CPUs, write wall as (user CPU + system CPU) / B
+plus the remaining wall. At 20 on the i9, 20 is also the number of logical
+CPUs. The extra CPU term is 5.852 ms and the remainder changes from 5.480
+to 3.327 ms, recovering 2.153 ms in fresh. With the same CPU use even
+perfectly busy fresh workers need 25.738 ms. On streaming there can be
+**B helpers and a separate caller**, while fresh uses **B − 1 helpers
+and the caller**. Below hardware capacity, the arithmetic with B equal to
+the requested count is a normalization and can even go negative. It does
+not count waiting threads. Occupancy on SMT siblings is also different
+from having that many independent cores.
+
+## Separate system time from useful work
+
+[In-call component measurements](data/split.txt) on the VM use B = 4,
+the CPUs available to each child even at 20 requested workers. Retain the
+same two getrusage calls that were already counting minor faults. Record
+user and system time, then print them at process exit. User time includes
+runtime, cache and bandwidth stalls, and system time includes scheduler
+and synchronization work as well as fault handling. Neither equals a
+single algorithmic phase. The maximum disagreement with the separate
+process clock was 1.526 CPU-ms. These calls are adjacent, not simultaneous.
+
+For Wikidata, differences in arithmetic means in ms. Positive means
+ordinary fresh cost more. The last three columns sum to the wall
+difference before rounding. [Paired limits](data/split.txt) are wide.
+
+| Workers | Layout | Subtract from fresh | Wall difference | User / 4 | System / 4 | Remainder |
+|---:|:---:|---|---:|---:|---:|---:|
+| 4 | D | Stream | 52.50 | −5.49 | 63.36 | −5.37 |
+| 4 | J | Stream | 17.55 | −6.15 | 34.38 | −10.68 |
+| 20 | D | Stream | 140.57 | 41.44 | 80.89 | 18.24 |
+| 20 | J | Stream | 68.08 | 15.83 | 58.44 | −6.19 |
+| 4 | D | Advised fresh | 60.05 | −4.53 | 56.69 | 7.89 |
+| 4 | J | Advised fresh | 31.30 | −0.42 | 29.10 | 2.62 |
+| 20 | D | Advised fresh | 60.20 | 0.44 | 52.31 | 7.45 |
+| 20 | J | Advised fresh | 81.75 | 21.35 | 57.17 | 3.23 |
+
+At four workers both layouts put the bulk of the incremental CPU cost
+in the kernel. At 20, less kernel work is still visible, but user time
+and unused capacity move too. On Silesia D at 20, 22.33 ms extra system
+work per four CPUs is offset by 5.65 ms less user work and 17.53 ms less
+unused capacity. The ordinary fresh and stream means differ by −0.86 ms.
+A smaller fault count by itself does not determine the finish.
+
+A [same-executable control](data/cause.txt) alternated only the child's
+THP policy. In four Wikidata 20-worker comparisons, process system CPU
+ratios were 0.564, 0.645, 0.563 and 0.517. Ratios for API wall were
+0.911 and 1.008 with the qualification caller, 0.907 and 0.802 with
+the History caller. Three of these four wall intervals include parity.
+Here system CPU includes input, output release and process teardown.
+This supports a mechanism and exhibits variability. It cannot repair
+the failed comparison with the unmodified release.
+
+## Live state and dependencies, traced together
+
+[Paired diagnostic traces](data/flow.txt) use the original code with extra
+timers and state counters. At 20 workers, Wikidata, median over four
+runs per contract, the 153 first passes, commits and replays each cover
+the same file. Exact byte counts, caller order, slot updates and per-trace
+capacity inequalities are checked before aggregation.
+
+| Quantity | Fresh | Streaming |
+|---|---:|---:|
+| Time-weighted live tokens / limit | 17.70 / 22 | 21.62 / 24 |
+| Fraction of pool time at token limit | 39.8% | 57.2% |
+| Live full intermediate outputs / limit | 0 / 0 | 3.75 / 6 |
+| Pool time at output limit | — | 50.7% |
+| Token, ring, summary and window capacities at join, MiB | 20.26 | 21.67 |
+| Intermediate output and striped capacities at join, MiB | 0 | 13.52 |
+| Data delivered by direct striped head, MiB | — | 12.72 |
+| Condition-variable time per pool worker, ms | 110.60 | 115.28 |
+| Last measured job through join, ms | 0.68 | 0.94 |
+
+These counts are from the canonical inputs with an exact final size.
+Being at a cap does not imply that a worker is idle. In the fresh traces,
+the median maximum number of queued checksums **after** draining was 27,
+more than the 22-token limit. A completed replay can return its storage
+while its hash waits for a predecessor. This is why a token cap by itself
+does not bound that map. On these inputs a bound is the number of
+committed chunks. There is no added storage limit from the experiment.
+
+The VM's 20 workers share four CPUs. Summed event durations include
+preemption. At four workers Wikidata fresh spent 565 worker-ms in first
+pass and 328 in replay byte work versus 2.27 in ordered commit, 11.02 in
+CRC updates and 0.056 in hash combination. The streaming caller can
+either write an already processed output or replay and write the missing
+head itself. At four workers it delivered about 40 MiB by that second
+route. In this probe the four-worker fresh total median was actually
+lower than streaming, whereas the uninstrumented comparison and other
+probes can give the opposite direction. Preserve both observations.
+Logging, concurrent clock reads, preemption and a tiny sample limit these
+traces to identifying where work and dependencies are. The timing gate
+uses the original uninstrumented libraries.
+
+## Output traffic
+
+The [allocation microtest](data/memory-summary.txt) uses separate vectors
+and never hands one to a decoder. At the Wikidata size and 20 VM workers,
+the median allocation was 4.83 µs on the ordinary arm and 4.22 µs on the
+hinted one. The latter paid another 17.77 µs for advice. Cold full writes
+took 43.64 versus 27.63 ms. Writing one byte per 4 KiB first took 47.74
+versus 20.58 ms in a separate cell. The repeat full writes delivered 19.18
+and 19.28 GB/s in the fill cell. Cold provisioning changed substantially.
+Sustained stores to this already populated allocation barely changed.
+The microtest includes its own thread lifetimes. Do not subtract a stride
+median from a fill median or apply its VM bandwidth to the i9.
