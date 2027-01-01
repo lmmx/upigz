@@ -1,6 +1,7 @@
 //! Pass 1: a chunk's DEFLATE blocks to tokens, before the 32 KiB in front of it are known. A ring of
 //! 16-bit symbols follows the output, so that the chunk's last window can be resolved later.
 
+use super::direct::{build_direct_lit, DEXTRA};
 use super::replay::{
     flush_lits, TokenStream, LIN_OUT_MARGIN, LIT_ONLY_TAG, MAX_LIT_ONLY, MAX_LIT_RUN, WINDOW,
 };
@@ -213,25 +214,24 @@ impl TokenDecoder {
         Ok(src)
     }
 
-    fn tables_opt(&mut self, b: &mut Bits<'_>, t: u64) -> Result<(), Err> {
+    fn tables_opt(&mut self, b: &mut Bits<'_>, t: u64, l: &mut [u8; 480]) -> Result<usize, Err> {
         match t {
             1 => {
-                let mut l = [0u8; 288];
                 l[..144].fill(8);
                 l[144..256].fill(9);
                 l[256..280].fill(7);
-                l[280..].fill(8);
+                l[280..288].fill(8);
                 let d = [5u8; 32];
-                build_opt(&mut self.lit[..], &l, LB, lit_entry, Allow::Incomplete)?;
+                build_direct_lit(&mut self.lit[..], &l[..288], Allow::Incomplete)?;
                 build_opt(&mut self.dist[..], &d, DB, dist_entry, Allow::Incomplete)?;
-                Ok(())
+                Ok(288)
             }
-            2 => self.dynamic_header_opt(b),
+            2 => self.dynamic_header_opt(b, l),
             _ => Err("invalid block type"),
         }
     }
 
-    fn dynamic_header_opt(&mut self, b: &mut Bits<'_>) -> Result<(), Err> {
+    fn dynamic_header_opt(&mut self, b: &mut Bits<'_>, l: &mut [u8; 480]) -> Result<usize, Err> {
         let hlit = b.take(5)? as usize + 257;
         let hdist = b.take(5)? as usize + 1;
         let hclen = b.take(4)? as usize + 4;
@@ -254,7 +254,6 @@ impl TokenDecoder {
             Allow::Complete,
         )?;
         let total = hlit + hdist;
-        let mut l = [0u8; 320 + 160];
         let mut i = 0usize;
         'lens: while i < total {
             if b.bc < 56 {
@@ -306,7 +305,7 @@ impl TokenDecoder {
         if l[256] == 0 {
             return Err("no end-of-block code");
         }
-        build_opt(&mut self.lit[..], &l[..hlit], LB, lit_entry, Allow::OneBit)?;
+        build_direct_lit(&mut self.lit[..], &l[..hlit], Allow::OneBit)?;
         build_opt(
             &mut self.dist[..],
             &l[hlit..total],
@@ -314,7 +313,7 @@ impl TokenDecoder {
             dist_entry,
             Allow::OneBitOrNone,
         )?;
-        Ok(())
+        Ok(hlit)
     }
 
     pub fn start(
@@ -354,6 +353,7 @@ impl TokenDecoder {
     ) -> Result<(), Err> {
         let mut b = Bits::at(inp, bitpos)?;
         let mut lit_run: u32 = tok.pending_lit_run;
+        let mut widths = [0; 480];
         loop {
             let bp = b.bitpos();
             if bp >= stop_bitpos {
@@ -379,8 +379,8 @@ impl TokenDecoder {
                     lit_run -= MAX_LIT_ONLY;
                 }
             } else {
-                self.tables_opt(&mut b, t)?;
-                lit_run = self.body(&mut b, tok, ring, lit_run)?;
+                let n = self.tables_opt(&mut b, t, &mut widths)?;
+                lit_run = self.body(&mut b, tok, ring, lit_run, &widths[..n])?;
             }
             if last {
                 b.align();
@@ -407,8 +407,8 @@ fn reserve_stripe(lits: &mut Vec<u8>, cmds: &mut Vec<u32>) -> Result<(), Err> {
     Ok(())
 }
 
-// A turn can finish up to three literals. A pending run may require
-// ceil(u32::MAX / MAX_LIT_ONLY) commands and one more for a match.
+// Each turn can finish three literals, or a long pending run
+// (at most ceil(u32::MAX / MAX_LIT_ONLY) commands) and one match.
 const BATCH: usize = 1024;
 struct Batch {
     lits: [u8; BATCH + 2],
@@ -421,14 +421,15 @@ enum Stop {
 }
 
 impl TokenDecoder {
-    // Same turns as the original decoder. Pausing between turns does
-    // not change when the history rewinds or the tape grows.
+    // No allocator or vector cursors in the hot loop. Both destinations
+    // have fixed headroom, even for a speculative second byte.
     #[inline(never)]
     fn batch(
         &self,
         b: &mut Bits<'_>,
         ring: &mut RingLinear,
         out: &mut Batch,
+        widths: &[u8; 256],
         mut lit_run: u32,
     ) -> (Result<Stop, Err>, usize, usize, u32) {
         let lit = &self.lit;
@@ -472,81 +473,103 @@ impl TokenDecoder {
             }
             let buf = &mut history[x..x + WINDOW + LIN_OUT_MARGIN];
             let mut o = WINDOW;
+            macro_rules! pair {
+                ($word:expr) => {{
+                    let w = $word;
+                    let bytes = ((w >> 15) as u16).to_le_bytes();
+                    lits[lp..lp + 2].copy_from_slice(&bytes);
+                    buf[o] = bytes[0] as u16;
+                    buf[o + 1] = bytes[1] as u16;
+                    let n = ((w >> 8) & 3) as usize;
+                    lp += n;
+                    o += n;
+                    lit_run += n as u32;
+                }};
+            }
+
+            // Preserve the original three-literal turn, including the point
+            // at which the outer loop can request more token storage.
+            if e & LIT != 0 {
+                let first = e;
+                consume!(first);
+                e = lit[(bb & LM) as usize];
+                pair!(first);
+                if o == WINDOW + 1 && e & LIT != 0 {
+                    let second = e;
+                    consume!(second);
+                    e = lit[(bb & LM) as usize];
+                    pair!(second);
+                    if o == WINDOW + 3 {
+                        refill!();
+                        x += 3;
+                        continue;
+                    }
+                }
+
+                // Slot three may itself be a pair or a literal joined to
+                // a length. Consume only the saved width of its first byte.
+                if e & LIT != 0 || (o == WINDOW + 2 && e & (EXC | (1 << 8)) == 1 << 8) {
+                    debug_assert_eq!(o, WINDOW + 2);
+                    let byte = if e & LIT != 0 {
+                        (e >> 15) as u8
+                    } else {
+                        (e >> 23) as u8
+                    };
+                    consume!(u32::from(widths[byte as usize]));
+                    e = lit[(bb & LM) as usize];
+                    refill!();
+                    lits[lp] = byte;
+                    lp += 1;
+                    buf[o] = byte as u16;
+                    lit_run += 1;
+                    x += 3;
+                    continue;
+                }
+            }
             let mut saved = bb;
             consume!(e);
-            if e & LIT != 0 {
-                let l = (e >> 16) as u8;
-                e = lit[(bb & LM) as usize];
-                saved = bb;
-                consume!(e);
-                lits[lp] = l;
-                lp += 1;
-                buf[o] = l as u16;
-                o += 1;
-                lit_run += 1;
-                if e & LIT != 0 {
-                    let l = (e >> 16) as u8;
-                    e = lit[(bb & LM) as usize];
+            let len = if e & EXC == 0 {
+                let n = ((e >> 8) & 1) as usize;
+                let byte = (e >> 23) as u8;
+                lits[lp] = byte;
+                buf[o] = byte as u16;
+                lp += n;
+                o += n;
+                lit_run += n as u32;
+                ((e >> 16) & (0xff >> n)) as usize + 3
+            } else {
+                if e & SUB != 0 {
+                    let idx = ((e >> 16) & 0x7fff) as usize
+                        + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                    let Some(&sub) = lit.get(idx) else {
+                        break 'batch Err("invalid literal/length code");
+                    };
+                    e = sub;
                     saved = bb;
                     consume!(e);
-                    lits[lp] = l;
-                    lp += 1;
-                    buf[o] = l as u16;
-                    o += 1;
-                    lit_run += 1;
                     if e & LIT != 0 {
-                        let l = (e >> 16) as u8;
+                        let byte = (e >> 15) as u8;
                         e = lit[(bb & LM) as usize];
                         refill!();
-                        lits[lp] = l;
+                        lits[lp] = byte;
+                        buf[o] = byte as u16;
                         lp += 1;
-                        buf[o] = l as u16;
                         o += 1;
                         lit_run += 1;
                         x += o - WINDOW;
                         continue;
                     }
                 }
-            }
-            if e & EXC != 0 {
-                if e & SUB == 0 {
-                    if e & EOB != 0 {
-                        x += o - WINDOW;
-                        break 'batch Ok(Stop::End);
-                    }
-                    break 'batch Err("invalid literal/length code");
-                }
-                let sub_idx =
-                    ((e >> 16) & 0x7fff) as usize + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
-                let Some(&sub) = lit.get(sub_idx) else {
-                    break 'batch Err("invalid literal/length code");
-                };
-                e = sub;
-                saved = bb;
-                consume!(e);
-                if e & LIT != 0 {
-                    let l = (e >> 16) as u8;
-                    e = lit[(bb & LM) as usize];
-                    refill!();
-                    lits[lp] = l;
-                    lp += 1;
-                    buf[o] = l as u16;
-                    o += 1;
-                    lit_run += 1;
+                if e & EOB != 0 {
                     x += o - WINDOW;
-                    continue;
+                    break 'batch Ok(Stop::End);
                 }
-                if e & EXC != 0 {
-                    if e & EOB != 0 {
-                        x += o - WINDOW;
-                        break 'batch Ok(Stop::End);
-                    }
+                if e & DEXTRA == 0 {
                     break 'batch Err("invalid literal/length code");
                 }
-            }
-            // lit_entry admits only codes 257..=285 here. The largest
-            // length including extra bits is 227 + 31 or 258 + 0.
-            let len = (e >> 16) as usize + extra_fast(saved, e);
+                (e >> 16) as usize + extra(saved, e)
+            };
+            // At least 56 - 2*11 - 20 = 14 bits for the distance index.
             let mut d = dist[(bb & DM) as usize];
             if d & EXC != 0 {
                 if d & SUB == 0 {
@@ -597,11 +620,12 @@ impl TokenDecoder {
 
     #[inline(never)]
     fn body(
-        &self,
+        &mut self,
         b: &mut Bits<'_>,
         tok: &mut TokenStream,
         ring: &mut RingLinear,
         mut lit_run: u32,
+        widths: &[u8],
     ) -> Result<u32, Err> {
         let lits = &mut tok.lits;
         let cmds = &mut tok.cmds;
@@ -627,7 +651,13 @@ impl TokenDecoder {
                     reserve_stripe(lits, cmds)?;
                 }
             }
-            let (stop, lp, cp, run) = self.batch(b, ring, &mut out, lit_run);
+            let (stop, lp, cp, run) = self.batch(
+                b,
+                ring,
+                &mut out,
+                widths[..256].try_into().unwrap(),
+                lit_run,
+            );
             // Pool admission on a failed parse also depends on live lengths.
             debug_assert!(lp <= lits.capacity() - lits.len() && cp <= cmds.capacity() - cmds.len());
             lits.extend_from_slice(&out.lits[..lp]);
@@ -649,6 +679,9 @@ impl TokenDecoder {
         let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
         const LM: u64 = (1 << LB) - 1;
         const DM: u64 = (1 << DB) - 1;
+        // Near physical EOF check each symbol separately, including the
+        // refill between a literal and a length on a truncated input.
+        build_opt(&mut self.lit[..], widths, LB, lit_entry, Allow::OneBit)?;
         let lit = &self.lit;
         loop {
             if o >= rewind_at {
