@@ -47,3 +47,7 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 ### 1 January 2027: the command's input
 
 [The command's input, read on several threads](cli-input.md) replaces the bounded file input, which stays stopped. The decoder is unchanged and is given the same bytes. On 4 workers the command takes 0.883 of 0.1.6's time on Wikidata and 0.906 on Silesia, on a cloud machine. [The review](cli-input-review.md) reproduced that and asked for one repair, which is made. It waits for the i9, after 0.1.7.
+
+### 1 January 2027: one i9 run for the three
+
+[The draft registration](../2027-01-01-i9-qual-0.1.8/registration.md) puts pull requests 106, 107 and 110 on 0.1.7's source and times them together, with each one's own effect and what ships if one fails. It is frozen only once 0.1.7 is decided.
