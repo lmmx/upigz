@@ -1,0 +1,29 @@
+{
+  "base": {
+    "commit": "771b949255c78062b9922a73ab70ab5a2f4e5115",
+    "url": "https://static.crates.io/crates/upigz/upigz-0.1.8.crate",
+    "sha256": "9c9cbf9a81ad4578015e7ad456f9527aa665a775c60b1cf68b3e3ac2d156bf27"
+  },
+  "cand": {
+    "commit": "08262367e7babe3db92b2a9b5c4756eae32c1b0d",
+    "source": {
+      "src": "39a10ac0dd950a0e3c6443b5cf920266cad17d97",
+      "Cargo.toml": "03c86f9e91368cbdc1221a576134d055af2d9761",
+      "Cargo.lock": "b4721719a6be8d2f60fefc72d0ba75daa9ab27ec"
+    }
+  },
+  "wd-race": {
+    "class": "primary",
+    "gzip_bytes": 194936431,
+    "gzip_sha256": "0c398665cadb8f50b1118d813eecf73fd41c243559ee74a3e01f9c7334e996b4",
+    "decoded_bytes": 1342125409,
+    "decoded_sha256": "9b4322c6ae2a3614edb66fb94a1a99dcaa4344ac2cf5723199fb650fba8abb8a"
+  },
+  "long-runs": {
+    "class": "secondary",
+    "gzip_bytes": 78917002,
+    "gzip_sha256": "8f35c7483d37bcb0c9d425c3be8275d6587c4f5105899482855b47aa48a54a1f",
+    "decoded_bytes": 91001710,
+    "decoded_sha256": "10ce4d944c9ab9ff977fd2a4188819062a75d93bbe3b792008ca86731e5b9735"
+  }
+}
