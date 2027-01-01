@@ -106,3 +106,5 @@ For an independent check of the pressure series run `python3 "$P/pressure_audit.
 [Cycle 9](C9.md#six-source-screen) declines priority changes on all three parents. [C10](C10.md#exact-heads-and-checks) tests a width lookup for only the third position. The counterexamples now cover both the public refusal and invalid distances after joined lengths near the rewind. The release, C8 and C10 have identical hot-turn transcripts on both files. This branch is still pinned to the published 0.1.6, even after the separate 0.1.7 qualification readback.
 
 [C10 / C8](C10.md#full-call-evidence-on-the-parallel-routes) loses on both WD 16T layouts. [C8 replication table](C8-repeats.md) preserves each matched comparison separately. [Cycle 11](C11.md) prices the small fraction of turns near a limit.
+
+[Hourly reassessment after C8](REASSESS.md) records what the boundary correction bought and why the measured worker prefix or shorter distance checks alone cannot support another large increment.

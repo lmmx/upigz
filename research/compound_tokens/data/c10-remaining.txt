@@ -1,0 +1,17 @@
+c10 1f1d9166609471bdb29802d959895e801dbdd553 c1cd2d3a859677f8ea982ce49a71d5ed61e2e63b
+wd-256 prefix ms, contiguous ms, restarted ms, copies MB, charge ms 3.5326 1.5732 3.4774 9.967 0.1812
+   half recovery after 55 GB/s debit (ms) 0.6054 1.5575
+   million matches, avoided refills, proxy misses 9.672603 0.316391 0.330984
+   threshold ms, with zero/two/four eliminated instructions at 0.35 ns per four 1.577 3.2698 4.9625
+   stream 4 CPU ms, 5% target ms, net ns per match after threshold, optimistic CPU fraction 301.278 15.064 1.394 0.0165
+   stream 16 CPU ms, 5% target ms, net ns per match after threshold, optimistic CPU fraction 329.275 16.464 1.539 0.0151
+   fresh 4 CPU ms, 5% target ms, net ns per match after threshold, optimistic CPU fraction 387.786 19.389 1.842 0.0128
+   fresh 20 CPU ms, 5% target ms, net ns per match after threshold, optimistic CPU fraction 419.811 20.991 2.007 0.0118
+silesia prefix ms, contiguous ms, restarted ms, copies MB, charge ms 13.2817 9.677 13.1846 16.9914 0.3089
+   half recovery after 55 GB/s debit (ms) 4.5296 6.2834
+   million matches, avoided refills, proxy misses 17.971223 0.845081 0.924768
+   threshold ms, with zero/two/four eliminated instructions at 0.35 ns per four 4.3751 7.5201 10.6651
+   stream 4 CPU ms, 5% target ms, net ns per match after threshold, optimistic CPU fraction 423.425 21.171 0.935 0.0252
+   stream 16 CPU ms, 5% target ms, net ns per match after threshold, optimistic CPU fraction 611.585 30.579 1.458 0.0174
+   fresh 4 CPU ms, 5% target ms, net ns per match after threshold, optimistic CPU fraction 512.971 25.649 1.184 0.0208
+   fresh 20 CPU ms, 5% target ms, net ns per match after threshold, optimistic CPU fraction 627.362 31.368 1.502 0.017
