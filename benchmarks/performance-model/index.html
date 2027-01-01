@@ -60,15 +60,15 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=8e0b991e2475">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=90114aa22c3e">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=8e0b991e2475">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=90114aa22c3e">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=8e0b991e2475">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=90114aa22c3e">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=8e0b991e2475">
+      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=90114aa22c3e">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=8e0b991e2475">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=90114aa22c3e">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -2948,6 +2948,11 @@ peak RSS studies above.</p>
 <td>The i9 runs record time, processor time, memory and page faults. None records instructions, cache misses or stalls for a released upigz. The instruction counts here come from Cachegrind's simulation.</td>
 </tr>
 <tr>
+<td>What a faster stage would save</td>
+<td>All contracts</td>
+<td>A stage's share isn't what speeding it up would save, because threads overlap. The model's schedule was tested by adding work to one stage and timing the wait. Its forecast was 20.5% off at the median, and the limit set in advance was 20%. So no savings are shown.</td>
+</tr>
+<tr>
 <td>Times by stage on the i9</td>
 <td>All contracts</td>
 <td>The stages were timed on a cloud machine. The i9 run that prices them there, and scores forecasts on files it hasn't seen, is written and waits for 0.1.6's own runs.</td>
@@ -3127,11 +3132,11 @@ peak RSS studies above.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=8e0b991e2475"></script>
+        <script src="../../assets/javascripts/bench.js?v=90114aa22c3e"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=8e0b991e2475"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=90114aa22c3e"></script>
       
-        <script src="../../assets/javascripts/compete.js?v=8e0b991e2475"></script>
+        <script src="../../assets/javascripts/compete.js?v=90114aa22c3e"></script>
       
     
   </body>

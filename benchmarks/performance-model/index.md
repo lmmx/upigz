@@ -234,6 +234,7 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 | --- | --- | --- |
 | An i9 forecast for the CLI end-to-end | CLI end-to-end | Measured on the i9, but no forecast was frozen first. |
 | Processor counters on the i9 | All contracts | The i9 runs record time, processor time, memory and page faults. None records instructions, cache misses or stalls for a released upigz. The instruction counts here come from Cachegrind's simulation. |
+| What a faster stage would save | All contracts | A stage's share isn't what speeding it up would save, because threads overlap. The model's schedule was tested by adding work to one stage and timing the wait. Its forecast was 20.5% off at the median, and the limit set in advance was 20%. So no savings are shown. |
 | Times by stage on the i9 | All contracts | The stages were timed on a cloud machine. The i9 run that prices them there, and scores forecasts on files it hasn't seen, is written and waits for 0.1.6's own runs. |
 | Why literals cost so much more in some data | All contracts | Pass 1 takes 0.9 to 2.7 ns for each literal in most chunks of an archive that hardly compresses, and the model has one price, 0.56 ns. That is the forecast's worst miss. The i9's counters by stage are meant to show whether mispredicted branches explain it. |
 | First use of the returned vector, timed by itself | Fresh whole-output API | It happens inside replay, one page at a time. The model has a price for it. The stage shares can't show it apart. |

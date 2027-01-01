@@ -60,15 +60,15 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=8e0b991e2475">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=90114aa22c3e">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=8e0b991e2475">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=90114aa22c3e">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=8e0b991e2475">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=90114aa22c3e">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=8e0b991e2475">
+      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=90114aa22c3e">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=8e0b991e2475">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=90114aa22c3e">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -1174,8 +1174,8 @@ peak memory) than upigz at that requested thread count.</p>
   <a href="../../journal/prototype/">Prototype races</a>; the ranking is the physical i9-10900K's, on
   <a href="../alternatives/">Competitor comparison</a>.</li>
 </ul>
-<p>The latest record: <a href="https://github.com/lmmx/upigz/commit/82faf6d60cc887c1d3dec695ffca30dd523f5ca1"><code>82faf6d</code></a> (2026-12-31).</p>
-<p><strong>bench 1.0.0</strong>, 10 rounds, on AMD EPYC 9V74 80-Core Processor (4 cores) · <a href="https://github.com/lmmx/upigz/actions/runs/53021379708">run</a>. Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).</p>
+<p>The latest record: <a href="https://github.com/lmmx/upigz/commit/8e0b991e24758fcd5c908270e6d4a004c84fb09d"><code>8e0b991</code></a> (2027-01-01).</p>
+<p><strong>bench 1.0.0</strong>, 10 rounds, on AMD EPYC 7763 64-Core Processor (4 cores) · <a href="https://github.com/lmmx/upigz/actions/runs/53142858951">run</a>. Each arm decodes the whole file end to end (CRC checked), output to /dev/null; ratios are each arm's time over upigz's at the same thread count, paired by round, with a 95% interval (below 1 is faster than upigz).</p>
 <p>Versions: rustc 1.99.1, rapidgzip 0.16.2, igzip 2.31.1, libdeflate 1.23, pigz 2.8, gzip 1.14.</p>
 <h2 id="wikidata">wikidata<a class="headerlink" href="#wikidata" title="Permanent link">&para;</a></h2>
 <p>wd-256.json.gz: 40,095,641 bytes compressed, 268,385,295 decoded. wikidata-20261116-all.json.gz: the first 256 MiB, whole lines, gzip -6 -n (bench/ci_corpus.py)</p>
@@ -1195,92 +1195,92 @@ peak memory) than upigz at that requested thread count.</p>
 <tr>
 <td>1</td>
 <td>upigz</td>
-<td>1266</td>
-<td>0.212</td>
-<td>0.212</td>
+<td>1206</td>
+<td>0.223</td>
+<td>0.222</td>
 <td>40.7</td>
 <td>1 (reference)</td>
 </tr>
 <tr>
 <td>1</td>
 <td>rapidgzip</td>
-<td>1036</td>
-<td>0.259</td>
-<td>0.259</td>
+<td>831</td>
+<td>0.323</td>
+<td>0.323</td>
 <td>81.3</td>
-<td>1.221 [1.214, 1.228]</td>
+<td>1.449 [1.441, 1.458]</td>
 </tr>
 <tr>
 <td>1</td>
 <td>igzip</td>
-<td>1369</td>
-<td>0.196</td>
-<td>0.196</td>
+<td>1055</td>
+<td>0.254</td>
+<td>0.254</td>
 <td>24.6</td>
-<td>0.924 [0.919, 0.928]</td>
+<td>1.138 [1.131, 1.146]</td>
 </tr>
 <tr>
 <td>1</td>
 <td>libdeflate</td>
-<td>996</td>
-<td>0.270</td>
-<td>0.269</td>
+<td>823</td>
+<td>0.326</td>
+<td>0.326</td>
 <td>295.7</td>
-<td>1.278 [1.264, 1.291]</td>
+<td>1.461 [1.454, 1.468]</td>
 </tr>
 <tr>
 <td>1</td>
 <td>pigz</td>
-<td>596</td>
-<td>0.450</td>
-<td>0.613</td>
+<td>518</td>
+<td>0.518</td>
+<td>0.710</td>
 <td>24.6</td>
-<td>2.119 [2.090, 2.149]</td>
+<td>2.298 [2.248, 2.350]</td>
 </tr>
 <tr>
 <td>1</td>
 <td>gzip</td>
-<td>665</td>
-<td>0.404</td>
-<td>0.403</td>
+<td>575</td>
+<td>0.467</td>
+<td>0.467</td>
 <td>24.6</td>
-<td>1.902 [1.890, 1.914]</td>
+<td>2.090 [2.075, 2.105]</td>
 </tr>
 <tr>
 <td>2</td>
 <td>upigz</td>
-<td>1753</td>
-<td>0.153</td>
-<td>0.285</td>
-<td>54.3</td>
+<td>1359</td>
+<td>0.198</td>
+<td>0.361</td>
+<td>54.1</td>
 <td>1 (reference)</td>
 </tr>
 <tr>
 <td>2</td>
 <td>rapidgzip</td>
-<td>741</td>
-<td>0.362</td>
-<td>0.692</td>
-<td>186.2</td>
-<td>2.372 [2.351, 2.393]</td>
+<td>614</td>
+<td>0.437</td>
+<td>0.830</td>
+<td>178.3</td>
+<td>2.210 [2.193, 2.226]</td>
 </tr>
 <tr>
 <td>4</td>
 <td>upigz</td>
-<td>2202</td>
-<td>0.122</td>
-<td>0.400</td>
+<td>1669</td>
+<td>0.161</td>
+<td>0.505</td>
 <td>65.8</td>
 <td>1 (reference)</td>
 </tr>
 <tr>
 <td>4</td>
 <td>rapidgzip</td>
-<td>871</td>
-<td>0.308</td>
-<td>0.993</td>
-<td>330.6</td>
-<td>2.533 [2.498, 2.568]</td>
+<td>700</td>
+<td>0.383</td>
+<td>1.253</td>
+<td>342.7</td>
+<td>2.377 [2.339, 2.416]</td>
 </tr>
 </tbody>
 </table>
@@ -1421,11 +1421,11 @@ peak memory) than upigz at that requested thread count.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=8e0b991e2475"></script>
+        <script src="../../assets/javascripts/bench.js?v=90114aa22c3e"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=8e0b991e2475"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=90114aa22c3e"></script>
       
-        <script src="../../assets/javascripts/compete.js?v=8e0b991e2475"></script>
+        <script src="../../assets/javascripts/compete.js?v=90114aa22c3e"></script>
       
     
   </body>
