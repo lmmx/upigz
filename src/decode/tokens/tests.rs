@@ -136,7 +136,9 @@ fn every_second_byte_near_slow_tail_and_rewind() {
                 tok.clear();
                 ring.o = REWIND_AT - 1;
                 ring.total_out = ring.o - WINDOW;
-                let run = decoder.body(&mut b, &mut tok, &mut ring, 0).unwrap();
+                let run = decoder
+                    .body::<true>(&mut b, &mut tok, &mut ring, 0)
+                    .unwrap();
                 assert_eq!(run, 7);
                 assert_eq!(tok.lits, expected.map(|v| v as u8));
                 assert_eq!(b.bitpos(), u64::from(pos));
