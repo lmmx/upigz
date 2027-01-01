@@ -27,7 +27,7 @@ def source(work, arm):
     want = cmd("git", "show", f"{BASE}:{file}")
     actual = (root / file).read_text()
     need(actual == cmd("git", "show", f"{rev}:{file}"), "wrong exported direct.rs")
-    if arm != "base":
+    if arm != "base" and actual != want:
         for s in ("const DEXTRA: ", "fn build_direct_lit("):
             want = want.replace("\n" + s, "\npub(super) " + s)
     need(want == actual, "direct repair has drifted")

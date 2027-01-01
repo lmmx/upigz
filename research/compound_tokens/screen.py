@@ -31,6 +31,7 @@ GRIDS = {
         (f, c, t) for f in CORPORA for c, t in (("stream", 4), ("stream", 16), ("fresh", 20))
     ],
 }
+GRIDS["candidate"] = GRIDS["probe"] + [(f, "fresh", 4) for f in CORPORA]
 GRIDS["threshold"] = GRIDS["probe"] + [("wd-256", "fresh", 10)]
 GRIDS["wake"] = [
     (f, c, t)

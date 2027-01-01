@@ -1,12 +1,22 @@
 """Near end-of-stripe differential tests for the token allocation and reuse thresholds."""
 
+import argparse
 from pathlib import Path
 import os
 import shutil
 import subprocess
-import sys
 import tempfile
 from admission import make_block
+from exposure import change
+
+LEDGER = """
+std::thread_local! {
+    static REQUESTS:std::cell::RefCell<Vec<[usize;4]>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+pub(super) fn take_requests()->Vec<[usize;4]>{
+    REQUESTS.with_borrow_mut(std::mem::take)
+}
+"""
 
 TEST = r"""
 use super::{baseline_tokens as old,tokens as new,replay::{TokenStream,WINDOW}};
@@ -61,14 +71,32 @@ fn stripe_tails(){
 """
 
 
-def test(work, name):
+def test(work, name, strict):
     """Check stored prefixes of zero to five bytes followed by pure 5-bit dynamic literals."""
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         root = Path(tmp)
         shutil.copytree(work / "artifacts" / name, root, dirs_exist_ok=True)
         dest = root / "src/decode"
         shutil.copy(work / "artifacts/base/src/decode/tokens.rs", dest / "baseline_tokens.rs")
-        (dest / "stripe.rs").write_text(TEST)
+        code = TEST
+        if strict:
+            for file in ("baseline_tokens.rs", "tokens.rs"):
+                source = dest / file
+                marker = "fn reserve_stripe(lits: &mut Vec<u8>, cmds: &mut Vec<u32>) -> Result<(), Err> {"
+                change(
+                    source,
+                    marker,
+                    marker
+                    + " REQUESTS.with_borrow_mut(|v| v.push([lits.len(),lits.capacity(),cmds.len(),cmds.capacity()]));",
+                )
+                with source.open("a") as out:
+                    print(LEDGER, file=out)
+            code = code.replace(
+                "assert_eq!(r,q);",
+                "assert_eq!(r,q);assert_eq!(old::take_requests(),new::take_requests());",
+            )
+            code = code.replace("if old!=new{", "assert_eq!(old,new);if old!=new{")
+        (dest / "stripe.rs").write_text(code)
         with (dest / "mod.rs").open("a") as out:
             print("\n#[cfg(test)] mod baseline_tokens;\n#[cfg(test)] mod stripe;", file=out)
         (root / "cases").mkdir()
@@ -102,4 +130,9 @@ def test(work, name):
 
 
 if __name__ == "__main__":
-    test(Path(sys.argv[1]).resolve(), sys.argv[2])
+    p = argparse.ArgumentParser()
+    p.add_argument("work", type=Path)
+    p.add_argument("arm")
+    p.add_argument("--strict", action="store_true", help="compare every reserve call and capacity")
+    a = p.parse_args()
+    test(a.work.resolve(), a.arm, a.strict)

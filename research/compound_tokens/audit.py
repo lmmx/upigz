@@ -3,9 +3,11 @@
 from collections import Counter
 import gzip
 import json
+import re
+import subprocess
 from pathlib import Path
 from score import replay, show
-from screen import GRIDS, LAYOUTS, need
+from screen import GRIDS, LAYOUTS, ROOT, need
 from tables import make, write
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -20,17 +22,47 @@ RUNS = {
     "c6-grid": ("all", 1606, 4, "base c3 c6 c6r"),
     "c6-confirm": ("threshold", 21606, 12, "base c3 c6r dup"),
     "c7-grid": ("all", 1607, 4, "base c3 f1 c7"),
+    "c7-confirm": ("wake", 21607, 12, "base c3 f1 c7 dup"),
 }
 INTERACTIONS = {
     "c3-grid": ("c2", "r1", "c3"),
     "c3-confirm": ("c2", "r1", "c3"),
     "c7-grid": ("c3", "f1", "c7"),
+    "c7-confirm": ("c3", "f1", "c7"),
 }
 LEGACY = {
     "c1-grid": [("c1", "c1", "base")],
     "c2-grid": [("c2-base", "c2", "base"), ("c2-c1", "c2", "c1")],
     "c2-confirm": [("c2-confirm-" + ref, "all", ref) for ref in ("base", "dup", "center")],
 }
+
+
+def scope(identities):
+    """Check #98, manifest, CLI and direct-decoder boundaries in all measured revisions."""
+    base, tree = identities["base"]
+    need(tree == "297929210319aeb2d6a4fe4e47e8048b3249a6d7", "wrong source")
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], text=True, cwd=ROOT)
+
+    direct = "src/decode/direct.rs"
+    original = git("show", base + ":" + direct)
+    visible = original
+    for prefix in ("const DEXTRA: ", "fn build_direct_lit("):
+        visible = visible.replace("\n" + prefix, "\npub(super) " + prefix)
+    for name, (commit, src) in identities.items():
+        changes = git(
+            "diff", "--name-only", base, commit, "--", "src", "Cargo.lock", "Cargo.toml"
+        ).splitlines()
+        allowed = {direct, "src/decode/tokens.rs", "src/decode/replay.rs", "src/decode/fresh.rs"}
+        need(set(changes) <= allowed, (name, changes))
+        actual = git("show", commit + ":" + direct)
+        need(actual in (original, visible), (name, direct))
+        if name in ("r1", "s1", "c8", "f1"):
+            need(actual == original, name + " direct changes")
+        added = git("diff", "--unified=0", base, commit, "--", "src")
+        need(not re.search(r"^\+.*\bunsafe\b", added, re.M), name + " unsafe")
+        need(git("rev-parse", commit + ":src").strip() == src, name + " tree")
 
 
 def check(name, specs, ids, bins):
@@ -79,6 +111,7 @@ def run():
         stats = check(name, spec, ids, bins)
         print(name, dict(stats))
         counts.update(stats)
+    scope(ids)
     print(len(ids), "exact source arms", dict(counts))
 
 
