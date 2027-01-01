@@ -3,6 +3,22 @@
 What changed for users of upigz: speed and memory, the API and the command, fixes, and where it
 runs. The work behind each version is in the repository's journals (`docs/journal/`).
 
+## [0.1.7] - 2027-01-01
+
+A program that depends on upigz decodes 1.18 to 1.43 times as fast on 4 threads or more, in Cargo's ordinary release build. The command is up to 1.10 times as fast.
+The API, the command's options, the decoded bytes, the errors and the memory used are unchanged.
+
+### Speed
+
+Measured against 0.1.6 on an i9-10900K with 10 cores, with 4 to 20 threads, on 256 MiB of Wikidata JSON and on the Silesia corpus, each as one gzip member:
+
+- **In a program that depends on upigz,** built with Cargo's default release profile, `Decoder::decode_to` is 1.22 to 1.27 times as fast on Wikidata (9.28 GB/s on
+  20 threads, from 7.31) and 1.34 to 1.43 on Silesia (4.66, from 3.27). `Decoder::decode` is 1.18 to 1.20 times as fast on Wikidata and 1.31 to 1.38 on Silesia.
+  A crate's own build settings don't reach a program that depends on it, and without them the compiler called a function for every short copy. It no longer does.
+- **Built with upigz's own settings,** for `x86-64-v3`, Silesia gains too: `decode_to` and `decode` are 1.04 to 1.15 times as fast, and the command, writing to `/dev/null`, 1.04 to 1.10.
+  The search for places to split a file is faster. Wikidata is up to 2% faster.
+- **On one thread** the times are the same.
+
 ## [0.1.6] - 2027-01-01
 
 Decoding on one thread is 1.17 to 1.27 times as fast, at the same memory, and upigz no longer aborts where there is too little room to start

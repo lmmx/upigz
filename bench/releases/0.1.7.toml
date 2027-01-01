@@ -1,0 +1,22 @@
+# What qualifies this version for release, checked by `bench/release.py verify`. [source] is
+# `git rev-parse <commit>:<path>`: a later change to any of them needs this record looked at again.
+decision = "docs/journal/2027-01-01-v0.1.7-release.md"
+qualified = true
+version = "0.1.7"
+
+[source]
+"Cargo.lock" = "240df90e201f22efc399595cae08a0cafe61f2f9"
+"Cargo.toml" = "a26598bf41f2e953f72cd86bc378f82e33d4ca9e"
+src = "b0244783b0c65a23d79311043be6d7137fe50ad4"
+
+[[evidence]]
+bundle = "i9-qual-0-1-7/20270101T143024Z.tar.gz"
+commit = "306140b43914b53bfec83dc86f3de1d318bf86d6"
+sha256 = "54f0372cafd5f72838c56c0f6b37658267262e32cf14f38e4f609c5ff5984e29"
+verdict = "INVALID (A/A): wd-256 fresh g 10T"
+
+[[evidence]]
+bundle = "i9-qual-0-1-7/20270101T153641Z.tar.gz"
+commit = "8be17fa5d8172684064a37e7107bfe2b49f4d4e6"
+sha256 = "47843a7fdcf5fafbdb0b982897a33833234c0c3fd2376fb95b180f408a2adbad"
+verdict = "VALID: PASS"
