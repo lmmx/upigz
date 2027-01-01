@@ -339,6 +339,7 @@ class Prices:
     def __init__(self, fit, t, change):
         self.fit, self.at = fit, fit.at[t]
         self.by = lambda s: change.get(s, 1)
+        self.more = lambda s: change.get(s + "+", 0)  # (nanoseconds on every piece)
         self.commit = self.at["commit"] * self.by("commit")
         self.spawn = self.at["spawn"] * self.by("spawn")
         self.wake = self.at["wake"] * self.by("wake")
@@ -355,13 +356,13 @@ class Prices:
         a, b = self.at["pass1"]
         return (self.fit.pass1_base(w) * a + b * cold * (w["lits"] + 4 * w["cmds"])) * self.by(
             "pass1"
-        )
+        ) + self.more("pass1")
 
     def replay(self, chunk, cold, _fresh):
         a, b = self.at["replay"]
         return self.fit.replay_base(named(chunk[1:10])) * a * self.by(
             "replay"
-        ) + b * cold * self.by("place")
+        ) + b * cold * self.by("place") + self.more("replay")
 
     def head(self, chunk):
         return self.fit.replay_base(named(chunk[1:10])) * self.at["head"][0] * self.by("replay")
