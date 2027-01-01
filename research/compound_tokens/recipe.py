@@ -52,7 +52,8 @@ cpus=${CPUS:-0-3}""")
         refs = ["base"]
         if "dup" in arms.split():
             refs += ["dup", "center"]
-        refs.extend(k for k in ("r1", "s1", "c8", "c3") if k in arms.split())
+        # Include every measured parent including prior negative variants.
+        refs.extend(k for k in arms.split() if k not in refs)
         print("for ref in", " ".join(refs), "; do")
         print(
             f'  python3 "$P/score.py" "$out.jsonl" --grid {grid} --ref "$ref" > "$out-vs-$ref.md"'

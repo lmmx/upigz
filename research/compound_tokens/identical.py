@@ -24,9 +24,10 @@ def across(rows, field):
     return pretty([math.exp(m), math.exp(m - d), math.exp(m + d)])
 
 
-def describe(arm, paths):
+def describe(arm, paths, parent="base"):
     """Require identical candidate/release source and executable hashes in each cell."""
     need(len(paths) == len(set(paths)) and len(paths) > 1, "inputs")
+    need(parent != arm and parent not in ("center", "dup"), "distinct comparison sources")
     groups = defaultdict(list)
     previous = {}
     spans = []
@@ -37,19 +38,19 @@ def describe(arm, paths):
             last = json.loads(list(stream)[-1])
         spans.append((h["start"], last["end"]))
         names.append(path.name.removesuffix(".jsonl.gz"))
-        need(arm in h["ids"] and "base" in h["ids"], "missing identity")
-        ref = "center" if "dup" in h["arms"] else "base"
+        need(arm in h["ids"] and parent in h["ids"], "missing identity")
+        ref = "center" if "dup" in h["arms"] and parent == "base" else parent
         rows = [r for r in replay(path, ref) if r["arm"] == arm]
         for row in rows:
             key = row["key"]
             f, c, t, l = key
             hashes = [
-                h["hashes"][("" if c == "cli" else "api-") + a + "-" + l] for a in ("base", arm)
+                h["hashes"][("" if c == "cli" else "api-") + a + "-" + l] for a in (parent, arm)
             ]
             identity = (
                 [h[k] for k in ("cpu", "quota", "kernel", "model")],
                 h["ids"][arm],
-                h["ids"]["base"],
+                h["ids"][parent],
                 h["hashes"]["launch"],
                 hashes,
             )
@@ -59,9 +60,15 @@ def describe(arm, paths):
     need(all(a[1] <= b[0] for a, b in zip(spans, spans[1:])), "overlapping recordings")
     need(set(groups) == {(*k, l) for k in GRIDS["all"] for l in "dj"}, "incomplete")
     print("# Same binaries across runs\n")
-    print("Comparing", arm, "to the release in", ", ".join(names) + ".")
+    label = "the release" if parent == "base" else parent.upper()
+    print("Comparing", arm, "to", label, "in", ", ".join(names) + ".")
+    if parent == "base":
+        print(
+            "A duplicate, when present, enters as the geometric center of its two identical controls.",
+            end=" ",
+        )
     print(
-        "A duplicate, when present, enters as the geometric center of its two identical controls. Equal weight per experiment on the log scale. The intervals use between-experiment variation. The lower count is the number of experiments with point estimate below parity. Explore consistency only.\n"
+        "Equal weight per experiment on the log scale. The intervals use between-experiment variation. The lower count is the number of experiments with point estimate below parity. Explore consistency only.\n"
     )
     print(
         "| File | Call | T | Layout | Runs | Pairs | Wall [95%] | CPU [95%] | Peak | Lower wall / CPU |"
@@ -91,7 +98,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("arm")
     p.add_argument("names", nargs="+")
+    p.add_argument("--parent", default="base")
     a = p.parse_args()
     describe(
-        a.arm, [Path(__file__).resolve().parent / "data" / (name + ".jsonl.gz") for name in a.names]
+        a.arm,
+        [Path(__file__).resolve().parent / "data" / (name + ".jsonl.gz") for name in a.names],
+        a.parent,
     )
