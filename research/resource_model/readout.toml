@@ -874,6 +874,11 @@ measured_at = "51a749245555a530501068bec645f311b0f9a322"
 # ---------------------------------------------------------------- releases followed up
 
 [[followup]]
+release = "0.1.6"
+date = "2027-01-01"
+summary = "The i9 anchors were recomputed from the release run. The i9 one-pass price is stale: 0.1.6 does that work about 19% faster when streaming on 1 thread. From 2 threads up the release run matches 0.1.5's within 0.5%, so nothing says that the other prices moved. Those whose code changed are still marked, and need fitting again before a forecast uses them."
+
+[[followup]]
 release = "0.1.5"
 date = "2026-12-31"
 summary = "The i9 anchors were recomputed from the release run. The one-pass price was kept, because the paired run found streaming level on 1 thread. The two-pass prices are stale: 0.1.5 does that work about 13% faster on 10 threads. The prices of the chunk handoff, the finder and a chunk's own buffer on the i9 still need fitting again before a forecast uses them. The VM prices have since been refitted by stage."

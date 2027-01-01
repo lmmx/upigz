@@ -155,6 +155,11 @@ class ReleaseScaling(unittest.TestCase):
             "bench/i9-release-0.1.5-v2.frozen",
             "17ce1f7bc31257e28d66e0ddce6f382b108d7a39907f651f4914020920d22c94",
         )
+        self.check_frozen(
+            "328ab1574930053aa63c4f2eb4ec47792f9f47b3",
+            "bench/i9-release-0.1.6-v2.frozen",
+            "524bc3b6a2cbcc0f950e53745230397d50a2aec519691bfbce29bc46b3e9518d",
+        )
         self.assertEqual(protocol.recipe(VERSION), "bench-i9-release-0-1-0-v2")
         self.assertEqual(protocol.SERIES["protocol"], "wd256-i9-v2")
         self.assertEqual(
