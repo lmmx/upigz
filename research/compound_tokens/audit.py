@@ -35,6 +35,9 @@ RUNS = {
     "c8-targets": ("targets", 22608, 24, "base r1 s1 c8 dup"),
     "c12-grid": ("all", 1612, 4, "base r1 s1 c8 s12 c12"),
     "c13-grid": ("all", 1613, 4, "base r1 s1 c8 s13 c13"),
+    "c8-one": ("one", 31601, 12, "base r1 c8 dup"),
+    "c8-members": ("members", 31602, 12, "base r1 c8 dup"),
+    "c8-ordinary": ("ordinary", 31603, 8, "base r1 c8 dup"),
 }
 INTERACTIONS = {
     "c3-grid": ("c2", "r1", "c3"),

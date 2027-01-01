@@ -1,0 +1,415 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 865" width="1180" height="865" role="img" font-family="DejaVu Sans, sans-serif">
+  <title>Paired elapsed ratios for staging and replay on the four-CPU guest</title>
+  <desc>Both changes improve Wikidata streaming in both builds. Fresh output depends on layout. Adding replay to staging improves Wikidata streaming. The staging increment over replay remains uncertain.</desc>
+  <rect width="1180" height="865" fill="white" />
+  <text x="28" y="38" fill="#1c2c40" font-size="27" font-weight="700" text-anchor="start">upigz 0.1.6  ·  Staging and replay on four guest CPUs</text>
+  <text x="28" y="68" fill="#4b6278" font-size="16" font-weight="400" text-anchor="start">Elapsed time ratio     /     24 mirrored pairs per cell     /     Individual 95% intervals</text>
+  <circle cx="944" cy="27" r="5" fill="#006d63" />
+  <text x="960" y="32" fill="#006d63" font-size="15" font-weight="700" text-anchor="start">D    Standard v3</text>
+  <path d="M944 48 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+  <text x="960" y="59" fill="#6636ae" font-size="15" font-weight="700" text-anchor="start">J     Aligned jumps</text>
+  <path d="M28 86 L1152 86" stroke="#d8e0e7" stroke-width="1" />
+  <text x="28" y="118" fill="#1c2c40" font-size="21" font-weight="700" text-anchor="start">Wikidata</text>
+  <rect x="18" y="155" width="1144" height="51" rx="4" fill="#eef6f6" />
+  <text x="28" y="177" fill="#1c2c40" font-size="16" font-weight="700" text-anchor="start">Both changes</text>
+  <text x="28" y="197" fill="#4b6278" font-size="14" font-weight="400" text-anchor="start">C8 / #100</text>
+  <text x="28" y="229" fill="#1c2c40" font-size="16" font-weight="400" text-anchor="start">Replay alone</text>
+  <text x="28" y="249" fill="#4b6278" font-size="14" font-weight="400" text-anchor="start">R1 / #100</text>
+  <text x="28" y="281" fill="#1c2c40" font-size="16" font-weight="400" text-anchor="start">Staging alone</text>
+  <text x="28" y="301" fill="#4b6278" font-size="14" font-weight="400" text-anchor="start">S1 / #100</text>
+  <path d="M25 311 L1152 311" stroke="#d8e0e7" stroke-width="1" />
+  <text x="28" y="333" fill="#1c2c40" font-size="16" font-weight="400" text-anchor="start">Add replay</text>
+  <text x="28" y="353" fill="#4b6278" font-size="14" font-weight="400" text-anchor="start">C8 / S1</text>
+  <text x="28" y="385" fill="#1c2c40" font-size="16" font-weight="400" text-anchor="start">Add staging</text>
+  <text x="28" y="405" fill="#4b6278" font-size="14" font-weight="400" text-anchor="start">C8 / R1</text>
+  <text x="221" y="118" fill="#1c2c40" font-size="18" font-weight="700" text-anchor="start">Streaming  ·  16 workers</text>
+  <path d="M221.0 156 L221.0 410" stroke="#d8e0e7" stroke-width="1" />
+  <text x="221.0" y="148" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">0.85</text>
+  <path d="M292.0 156 L292.0 410" stroke="#d8e0e7" stroke-width="1" />
+  <text x="292.0" y="148" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">0.90</text>
+  <path d="M363.0 156 L363.0 410" stroke="#4b6278" stroke-width="1" stroke-dasharray="4,5" />
+  <text x="363.0" y="148" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">0.95</text>
+  <path d="M434.0 156 L434.0 410" stroke="#1c2c40" stroke-width="1.5" />
+  <text x="434.0" y="148" fill="#1c2c40" font-size="13" font-weight="700" text-anchor="middle">1.00</text>
+  <path d="M505.0 156 L505.0 410" stroke="#d8e0e7" stroke-width="1" />
+  <text x="505.0" y="148" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">1.05</text>
+  <path d="M576.0 156 L576.0 410" stroke="#d8e0e7" stroke-width="1" />
+  <text x="576.0" y="148" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">1.10</text>
+  <g>
+    <title>wd-256 stream 16T D C8 / #100 · 0.9322 [0.8912, 0.9751]</title>
+    <path d="M279.44 171 L398.58 171" stroke="#006d63" stroke-width="2.3" />
+    <path d="M279.44 167 L279.44 175" stroke="#006d63" stroke-width="1.8" />
+    <path d="M398.58 167 L398.58 175" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="337.67" cy="171" r="5" fill="#006d63" />
+    <text x="647" y="176" fill="#006d63" font-size="15" font-weight="700" text-anchor="end">0.932</text>
+  </g>
+  <g>
+    <title>wd-256 stream 16T J C8 / #100 · 0.9048 [0.8659, 0.9454]</title>
+    <path d="M243.59 191 L356.51 191" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M243.59 187 L243.59 195" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M356.51 187 L356.51 195" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M298.81 185 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="647" y="196" fill="#6636ae" font-size="15" font-weight="700" text-anchor="end">0.905</text>
+  </g>
+  <g>
+    <title>wd-256 stream 16T D R1 / #100 · 0.9910 [0.9450, 1.0393]</title>
+    <path d="M355.87 223 L489.77 223" stroke="#006d63" stroke-width="2.3" />
+    <path d="M355.87 219 L355.87 227" stroke="#006d63" stroke-width="1.8" />
+    <path d="M489.77 219 L489.77 227" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="421.23" cy="223" r="5" fill="#006d63" />
+    <text x="647" y="228" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">0.991</text>
+  </g>
+  <g>
+    <title>wd-256 stream 16T J R1 / #100 · 0.9273 [0.8943, 0.9616]</title>
+    <path d="M283.93 243 L379.45 243" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M283.93 239 L283.93 247" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M379.45 239 L379.45 247" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M330.82 237 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="647" y="248" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.927</text>
+  </g>
+  <g>
+    <title>wd-256 stream 16T D S1 / #100 · 0.9941 [0.9441, 1.0467]</title>
+    <path d="M354.59 275 L500.38 275" stroke="#006d63" stroke-width="2.3" />
+    <path d="M354.59 271 L354.59 279" stroke="#006d63" stroke-width="1.8" />
+    <path d="M500.38 271 L500.38 279" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="425.6" cy="275" r="5" fill="#006d63" />
+    <text x="647" y="280" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">0.994</text>
+  </g>
+  <g>
+    <title>wd-256 stream 16T J S1 / #100 · 0.9554 [0.9165, 0.9960]</title>
+    <path d="M315.45 295 L428.25 295" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M315.45 291 L315.45 299" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M428.25 291 L428.25 299" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M370.68 289 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="647" y="300" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.955</text>
+  </g>
+  <g>
+    <title>wd-256 stream 16T D C8 / S1 · 0.9377 [0.8918, 0.9859]</title>
+    <path d="M280.39 327 L414.04 327" stroke="#006d63" stroke-width="2.3" />
+    <path d="M280.39 323 L280.39 331" stroke="#006d63" stroke-width="1.8" />
+    <path d="M414.04 323 L414.04 331" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="345.54" cy="327" r="5" fill="#006d63" />
+    <text x="647" y="332" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">0.938</text>
+  </g>
+  <g>
+    <title>wd-256 stream 16T J C8 / S1 · 0.9470 [0.9082, 0.9875]</title>
+    <path d="M303.63 347 L416.28 347" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M303.63 343 L303.63 351" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M416.28 343 L416.28 351" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M358.78 341 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="647" y="352" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.947</text>
+  </g>
+  <g>
+    <title>wd-256 stream 16T D C8 / R1 · 0.9406 [0.8769, 1.0090]</title>
+    <path d="M259.22 379 L446.72 379" stroke="#006d63" stroke-width="2.3" />
+    <path d="M259.22 375 L259.22 383" stroke="#006d63" stroke-width="1.8" />
+    <path d="M446.72 375 L446.72 383" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="349.68" cy="379" r="5" fill="#006d63" />
+    <text x="647" y="384" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">0.941</text>
+  </g>
+  <g>
+    <title>wd-256 stream 16T J C8 / R1 · 0.9757 [0.9335, 1.0198]</title>
+    <path d="M339.58 399 L462.08 399" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M339.58 395 L339.58 403" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M462.08 395 L462.08 403" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M399.48 393 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="647" y="404" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.976</text>
+  </g>
+  <text x="718" y="118" fill="#1c2c40" font-size="18" font-weight="700" text-anchor="start">Fresh output  ·  20 workers</text>
+  <path d="M718.0 156 L718.0 410" stroke="#d8e0e7" stroke-width="1" />
+  <text x="718.0" y="148" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">0.85</text>
+  <path d="M789.0 156 L789.0 410" stroke="#d8e0e7" stroke-width="1" />
+  <text x="789.0" y="148" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">0.90</text>
+  <path d="M860.0 156 L860.0 410" stroke="#4b6278" stroke-width="1" stroke-dasharray="4,5" />
+  <text x="860.0" y="148" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">0.95</text>
+  <path d="M931.0 156 L931.0 410" stroke="#1c2c40" stroke-width="1.5" />
+  <text x="931.0" y="148" fill="#1c2c40" font-size="13" font-weight="700" text-anchor="middle">1.00</text>
+  <path d="M1002.0 156 L1002.0 410" stroke="#d8e0e7" stroke-width="1" />
+  <text x="1002.0" y="148" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">1.05</text>
+  <path d="M1073.0 156 L1073.0 410" stroke="#d8e0e7" stroke-width="1" />
+  <text x="1073.0" y="148" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">1.10</text>
+  <g>
+    <title>wd-256 fresh 20T D C8 / #100 · 1.0111 [0.9565, 1.0688]</title>
+    <path d="M869.29 171 L1028.63 171" stroke="#006d63" stroke-width="2.3" />
+    <path d="M869.29 167 L869.29 175" stroke="#006d63" stroke-width="1.8" />
+    <path d="M1028.63 167 L1028.63 175" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="946.75" cy="171" r="5" fill="#006d63" />
+    <text x="1144" y="176" fill="#006d63" font-size="15" font-weight="700" text-anchor="end">1.011</text>
+  </g>
+  <g>
+    <title>wd-256 fresh 20T J C8 / #100 · 0.9065 [0.8678, 0.9470]</title>
+    <path d="M743.31 191 L855.72 191" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M743.31 187 L743.31 195" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M855.72 187 L855.72 195" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M798.29 185 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="1144" y="196" fill="#6636ae" font-size="15" font-weight="700" text-anchor="end">0.907</text>
+  </g>
+  <g>
+    <title>wd-256 fresh 20T D R1 / #100 · 0.9728 [0.9500, 0.9961]</title>
+    <path d="M860.05 223 L925.41 223" stroke="#006d63" stroke-width="2.3" />
+    <path d="M860.05 219 L860.05 227" stroke="#006d63" stroke-width="1.8" />
+    <path d="M925.41 219 L925.41 227" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="892.34" cy="223" r="5" fill="#006d63" />
+    <text x="1144" y="228" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">0.973</text>
+  </g>
+  <g>
+    <title>wd-256 fresh 20T J R1 / #100 · 0.9604 [0.8966, 1.0288]</title>
+    <path d="M784.15 243 L971.84 243" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M784.15 239 L784.15 247" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M971.84 239 L971.84 247" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M874.77 237 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="1144" y="248" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.960</text>
+  </g>
+  <g>
+    <title>wd-256 fresh 20T D S1 / #100 · 1.0012 [0.9673, 1.0362]</title>
+    <path d="M884.63 275 L982.41 275" stroke="#006d63" stroke-width="2.3" />
+    <path d="M884.63 271 L884.63 279" stroke="#006d63" stroke-width="1.8" />
+    <path d="M982.41 271 L982.41 279" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="932.68" cy="275" r="5" fill="#006d63" />
+    <text x="1144" y="280" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">1.001</text>
+  </g>
+  <g>
+    <title>wd-256 fresh 20T J S1 / #100 · 0.9822 [0.9238, 1.0443]</title>
+    <path d="M822.82 295 L993.88 295" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M822.82 291 L822.82 299" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M993.88 291 L993.88 299" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M905.73 289 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="1144" y="300" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.982</text>
+  </g>
+  <g>
+    <title>wd-256 fresh 20T D C8 / S1 · 1.0099 [0.9528, 1.0704]</title>
+    <path d="M863.95 327 L1031.02 327" stroke="#006d63" stroke-width="2.3" />
+    <path d="M863.95 323 L863.95 331" stroke="#006d63" stroke-width="1.8" />
+    <path d="M1031.02 323 L1031.02 331" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="945.06" cy="327" r="5" fill="#006d63" />
+    <text x="1144" y="332" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">1.010</text>
+  </g>
+  <g>
+    <title>wd-256 fresh 20T J C8 / S1 · 0.9230 [0.8763, 0.9721]</title>
+    <path d="M755.34 347 L891.43 347" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M755.34 343 L755.34 351" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M891.43 343 L891.43 351" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M821.62 341 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="1144" y="352" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.923</text>
+  </g>
+  <g>
+    <title>wd-256 fresh 20T D C8 / R1 · 1.0394 [0.9848, 1.0970]</title>
+    <path d="M909.44 379 L1068.72 379" stroke="#006d63" stroke-width="2.3" />
+    <path d="M909.44 375 L909.44 383" stroke="#006d63" stroke-width="1.8" />
+    <path d="M1068.72 375 L1068.72 383" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="986.93" cy="379" r="5" fill="#006d63" />
+    <text x="1144" y="384" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">1.039</text>
+  </g>
+  <g>
+    <title>wd-256 fresh 20T J C8 / R1 · 0.9439 [0.8849, 1.0068]</title>
+    <path d="M767.62 399 L940.7 399" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M767.62 395 L767.62 403" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M940.7 395 L940.7 403" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M851.37 393 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="1144" y="404" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.944</text>
+  </g>
+  <path d="M28 427 L1152 427" stroke="#d8e0e7" stroke-width="1" />
+  <text x="28" y="459" fill="#1c2c40" font-size="21" font-weight="700" text-anchor="start">Silesia</text>
+  <rect x="18" y="496" width="1144" height="51" rx="4" fill="#eef6f6" />
+  <text x="28" y="518" fill="#1c2c40" font-size="16" font-weight="700" text-anchor="start">Both changes</text>
+  <text x="28" y="538" fill="#4b6278" font-size="14" font-weight="400" text-anchor="start">C8 / #100</text>
+  <text x="28" y="570" fill="#1c2c40" font-size="16" font-weight="400" text-anchor="start">Replay alone</text>
+  <text x="28" y="590" fill="#4b6278" font-size="14" font-weight="400" text-anchor="start">R1 / #100</text>
+  <text x="28" y="622" fill="#1c2c40" font-size="16" font-weight="400" text-anchor="start">Staging alone</text>
+  <text x="28" y="642" fill="#4b6278" font-size="14" font-weight="400" text-anchor="start">S1 / #100</text>
+  <path d="M25 652 L1152 652" stroke="#d8e0e7" stroke-width="1" />
+  <text x="28" y="674" fill="#1c2c40" font-size="16" font-weight="400" text-anchor="start">Add replay</text>
+  <text x="28" y="694" fill="#4b6278" font-size="14" font-weight="400" text-anchor="start">C8 / S1</text>
+  <text x="28" y="726" fill="#1c2c40" font-size="16" font-weight="400" text-anchor="start">Add staging</text>
+  <text x="28" y="746" fill="#4b6278" font-size="14" font-weight="400" text-anchor="start">C8 / R1</text>
+  <text x="221" y="459" fill="#1c2c40" font-size="18" font-weight="700" text-anchor="start">Streaming  ·  16 workers</text>
+  <path d="M221.0 497 L221.0 751" stroke="#d8e0e7" stroke-width="1" />
+  <text x="221.0" y="489" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">0.85</text>
+  <path d="M292.0 497 L292.0 751" stroke="#d8e0e7" stroke-width="1" />
+  <text x="292.0" y="489" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">0.90</text>
+  <path d="M363.0 497 L363.0 751" stroke="#4b6278" stroke-width="1" stroke-dasharray="4,5" />
+  <text x="363.0" y="489" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">0.95</text>
+  <path d="M434.0 497 L434.0 751" stroke="#1c2c40" stroke-width="1.5" />
+  <text x="434.0" y="489" fill="#1c2c40" font-size="13" font-weight="700" text-anchor="middle">1.00</text>
+  <path d="M505.0 497 L505.0 751" stroke="#d8e0e7" stroke-width="1" />
+  <text x="505.0" y="489" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">1.05</text>
+  <path d="M576.0 497 L576.0 751" stroke="#d8e0e7" stroke-width="1" />
+  <text x="576.0" y="489" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">1.10</text>
+  <g>
+    <title>silesia stream 16T D C8 / #100 · 0.9875 [0.9438, 1.0332]</title>
+    <path d="M354.18 512 L481.08 512" stroke="#006d63" stroke-width="2.3" />
+    <path d="M354.18 508 L354.18 516" stroke="#006d63" stroke-width="1.8" />
+    <path d="M481.08 508 L481.08 516" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="416.2" cy="512" r="5" fill="#006d63" />
+    <text x="647" y="517" fill="#006d63" font-size="15" font-weight="700" text-anchor="end">0.987</text>
+  </g>
+  <g>
+    <title>silesia stream 16T J C8 / #100 · 0.9186 [0.8806, 0.9582]</title>
+    <path d="M264.44 532 L374.58 532" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M264.44 528 L264.44 536" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M374.58 528 L374.58 536" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M318.35 526 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="647" y="537" fill="#6636ae" font-size="15" font-weight="700" text-anchor="end">0.919</text>
+  </g>
+  <g>
+    <title>silesia stream 16T D R1 / #100 · 1.0015 [0.9618, 1.0428]</title>
+    <path d="M379.75 564 L494.75 564" stroke="#006d63" stroke-width="2.3" />
+    <path d="M379.75 560 L379.75 568" stroke="#006d63" stroke-width="1.8" />
+    <path d="M494.75 560 L494.75 568" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="436.09" cy="564" r="5" fill="#006d63" />
+    <text x="647" y="569" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">1.001</text>
+  </g>
+  <g>
+    <title>silesia stream 16T J R1 / #100 · 0.9615 [0.9166, 1.0086]</title>
+    <path d="M315.56 584 L446.24 584" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M315.56 580 L315.56 588" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M446.24 580 L446.24 588" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M379.34 578 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="647" y="589" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.962</text>
+  </g>
+  <g>
+    <title>silesia stream 16T D S1 / #100 · 1.0102 [0.9567, 1.0666]</title>
+    <path d="M372.55 616 L528.58 616" stroke="#006d63" stroke-width="2.3" />
+    <path d="M372.55 612 L372.55 620" stroke="#006d63" stroke-width="1.8" />
+    <path d="M528.58 612 L528.58 620" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="448.44" cy="616" r="5" fill="#006d63" />
+    <text x="647" y="621" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">1.010</text>
+  </g>
+  <g>
+    <title>silesia stream 16T J S1 / #100 · 0.9709 [0.9202, 1.0244]</title>
+    <path d="M320.63 636 L468.67 636" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M320.63 632 L320.63 640" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M468.67 632 L468.67 640" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M392.66 630 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="647" y="641" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.971</text>
+  </g>
+  <g>
+    <title>silesia stream 16T D C8 / S1 · 0.9775 [0.9202, 1.0384]</title>
+    <path d="M320.68 668 L488.55 668" stroke="#006d63" stroke-width="2.3" />
+    <path d="M320.68 664 L320.68 672" stroke="#006d63" stroke-width="1.8" />
+    <path d="M488.55 664 L488.55 672" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="402.08" cy="668" r="5" fill="#006d63" />
+    <text x="647" y="673" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">0.978</text>
+  </g>
+  <g>
+    <title>silesia stream 16T J C8 / S1 · 0.9461 [0.8991, 0.9955]</title>
+    <path d="M290.78 688 L427.63 688" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M290.78 684 L290.78 692" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M427.63 684 L427.63 692" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M357.46 682 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="647" y="693" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.946</text>
+  </g>
+  <g>
+    <title>silesia stream 16T D C8 / R1 · 0.9860 [0.9339, 1.0410]</title>
+    <path d="M340.13 720 L492.27 720" stroke="#006d63" stroke-width="2.3" />
+    <path d="M340.13 716 L340.13 724" stroke="#006d63" stroke-width="1.8" />
+    <path d="M492.27 716 L492.27 724" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="414.13" cy="720" r="5" fill="#006d63" />
+    <text x="647" y="725" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">0.986</text>
+  </g>
+  <g>
+    <title>silesia stream 16T J C8 / R1 · 0.9553 [0.9076, 1.0056]</title>
+    <path d="M302.79 740 L441.92 740" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M302.79 736 L302.79 744" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M441.92 736 L441.92 744" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M370.57 734 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="647" y="745" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.955</text>
+  </g>
+  <text x="718" y="459" fill="#1c2c40" font-size="18" font-weight="700" text-anchor="start">Fresh output  ·  20 workers</text>
+  <path d="M718.0 497 L718.0 751" stroke="#d8e0e7" stroke-width="1" />
+  <text x="718.0" y="489" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">0.85</text>
+  <path d="M789.0 497 L789.0 751" stroke="#d8e0e7" stroke-width="1" />
+  <text x="789.0" y="489" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">0.90</text>
+  <path d="M860.0 497 L860.0 751" stroke="#4b6278" stroke-width="1" stroke-dasharray="4,5" />
+  <text x="860.0" y="489" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">0.95</text>
+  <path d="M931.0 497 L931.0 751" stroke="#1c2c40" stroke-width="1.5" />
+  <text x="931.0" y="489" fill="#1c2c40" font-size="13" font-weight="700" text-anchor="middle">1.00</text>
+  <path d="M1002.0 497 L1002.0 751" stroke="#d8e0e7" stroke-width="1" />
+  <text x="1002.0" y="489" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">1.05</text>
+  <path d="M1073.0 497 L1073.0 751" stroke="#d8e0e7" stroke-width="1" />
+  <text x="1073.0" y="489" fill="#4b6278" font-size="13" font-weight="400" text-anchor="middle">1.10</text>
+  <g>
+    <title>silesia fresh 20T D C8 / #100 · 0.9317 [0.8904, 0.9750]</title>
+    <path d="M775.39 512 L895.43 512" stroke="#006d63" stroke-width="2.3" />
+    <path d="M775.39 508 L775.39 516" stroke="#006d63" stroke-width="1.8" />
+    <path d="M895.43 508 L895.43 516" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="834.05" cy="512" r="5" fill="#006d63" />
+    <text x="1144" y="517" fill="#006d63" font-size="15" font-weight="700" text-anchor="end">0.932</text>
+  </g>
+  <g>
+    <title>silesia fresh 20T J C8 / #100 · 0.9742 [0.9159, 1.0362]</title>
+    <path d="M811.61 532 L982.43 532" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M811.61 528 L811.61 536" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M982.43 528 L982.43 536" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M894.39 526 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="1144" y="537" fill="#6636ae" font-size="15" font-weight="700" text-anchor="end">0.974</text>
+  </g>
+  <g>
+    <title>silesia fresh 20T D R1 / #100 · 0.9403 [0.9058, 0.9760]</title>
+    <path d="M797.28 564 L896.99 564" stroke="#006d63" stroke-width="2.3" />
+    <path d="M797.28 560 L797.28 568" stroke="#006d63" stroke-width="1.8" />
+    <path d="M896.99 560 L896.99 568" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="846.2" cy="564" r="5" fill="#006d63" />
+    <text x="1144" y="569" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">0.940</text>
+  </g>
+  <g>
+    <title>silesia fresh 20T J R1 / #100 · 0.9862 [0.9448, 1.0294]</title>
+    <path d="M852.59 584 L972.73 584" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M852.59 580 L852.59 588" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M972.73 580 L972.73 588" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M911.37 578 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="1144" y="589" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.986</text>
+  </g>
+  <g>
+    <title>silesia fresh 20T D S1 / #100 · 0.9828 [0.9442, 1.0230]</title>
+    <path d="M851.83 616 L963.65 616" stroke="#006d63" stroke-width="2.3" />
+    <path d="M851.83 612 L851.83 620" stroke="#006d63" stroke-width="1.8" />
+    <path d="M963.65 612 L963.65 620" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="906.62" cy="616" r="5" fill="#006d63" />
+    <text x="1144" y="621" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">0.983</text>
+  </g>
+  <g>
+    <title>silesia fresh 20T J S1 / #100 · 0.9619 [0.9242, 1.0012]</title>
+    <path d="M823.35 636 L932.67 636" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M823.35 632 L823.35 640" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M932.67 632 L932.67 640" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M876.92 630 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="1144" y="641" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.962</text>
+  </g>
+  <g>
+    <title>silesia fresh 20T D C8 / S1 · 0.9480 [0.9032, 0.9950]</title>
+    <path d="M793.53 668 L923.96 668" stroke="#006d63" stroke-width="2.3" />
+    <path d="M793.53 664 L793.53 672" stroke="#006d63" stroke-width="1.8" />
+    <path d="M923.96 664 L923.96 672" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="857.16" cy="668" r="5" fill="#006d63" />
+    <text x="1144" y="673" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">0.948</text>
+  </g>
+  <g>
+    <title>silesia fresh 20T J C8 / S1 · 1.0128 [0.9511, 1.0785]</title>
+    <path d="M861.53 688 L1042.47 688" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M861.53 684 L861.53 692" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M1042.47 684 L1042.47 692" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M949.16 682 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="1144" y="693" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">1.013</text>
+  </g>
+  <g>
+    <title>silesia fresh 20T D C8 / R1 · 0.9909 [0.9541, 1.0291]</title>
+    <path d="M865.81 720 L972.36 720" stroke="#006d63" stroke-width="2.3" />
+    <path d="M865.81 716 L865.81 724" stroke="#006d63" stroke-width="1.8" />
+    <path d="M972.36 716 L972.36 724" stroke="#006d63" stroke-width="1.8" />
+    <circle cx="918.08" cy="720" r="5" fill="#006d63" />
+    <text x="1144" y="725" fill="#006d63" font-size="15" font-weight="400" text-anchor="end">0.991</text>
+  </g>
+  <g>
+    <title>silesia fresh 20T J C8 / R1 · 0.9879 [0.9164, 1.0649]</title>
+    <path d="M812.34 740 L1023.12 740" stroke="#6636ae" stroke-width="2.3" />
+    <path d="M812.34 736 L812.34 744" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M1023.12 736 L1023.12 744" stroke="#6636ae" stroke-width="1.8" />
+    <path d="M913.78 734 l6 6 -6 6 -6 -6 Z" fill="#6636ae" />
+    <text x="1144" y="745" fill="#6636ae" font-size="15" font-weight="400" text-anchor="end">0.988</text>
+  </g>
+  <path d="M28 775 L1152 775" stroke="#d8e0e7" stroke-width="1" />
+  <text x="28" y="801" fill="#4b6278" font-size="15" font-weight="400" text-anchor="start">Left of 1.00 is faster. The dashed line marks 5% less elapsed time. Bars that cross 1.00 include parity.</text>
+  <text x="28" y="824" fill="#4b6278" font-size="15" font-weight="400" text-anchor="start">#100 centers two identical release controls. R1 changes replay, S1 changes token staging and C8 combines them.</text>
+  <text x="28" y="847" fill="#4b6278" font-size="15" font-weight="400" text-anchor="start">All five contrasts use the same rounds. The measurements include the full API call on loaded input.</text>
+</svg>

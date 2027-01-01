@@ -100,3 +100,70 @@ python3 "$P/verify_guards.py" c2
 gzip -cd "$P/data/base-errors.tsv.gz" | cmp - "$S/results/base-errors.tsv"
 python3 "$P/pressure_audit.py"
 ```
+
+## One worker on the original files
+
+[Measured checks and clocks](data/c8-one.jsonl.gz) • [first control](data/c8-one-all-base.md) • [other control](data/c8-one-all-dup.md) • [center](data/c8-one-all-center.md) • [C8 / R1](data/c8-one-c8-r1.md) • [same binaries through the day](CONSISTENCY.md).
+
+All 36 byte checks passed. On 1,152 timed calls the 12 C8 and 12 R1 elapsed, CPU and process intervals against center all include one. Peak ratios .9993–1.0005. Eight of the 12 duplicate point estimates move more than 3%. None of their intervals excludes one. These observations cannot establish a narrow no-loss bound.
+
+* The slower Silesia C8 points on D are fresh 1.0855 [.9637, 1.2227] and CLI 1.0527 [.9367, 1.1832]. The paired medians are 1.0338 / .9876. The first fresh pair is 1.8054. No sample is removed. The J estimates are 1.0008 and .9744. For D over the seven recordings of the same binaries the elapsed means are 1.0125 [.9656, 1.0617] and .9516 [.8771, 1.0323].
+* R1 on Silesia stream J has an adverse interval versus the first control 1.0627 [1.0083, 1.1202], CPU 1.0518 [1.0011, 1.1050]. Against the duplicate it is 1.0114 [.9158, 1.1171], against center 1.0368 [.9680, 1.1105]. The duplicate is 1.0507 versus the first. The eight-run R1 comparison on those binaries is 1.0054 [.9794, 1.0320].
+* **Two adverse contrasts remain in the five recordings shared by C8 and S1** at one worker. All five have C8 slower than S1 on Silesia stream D and WD CLI J, with means 1.0481 [1.0093, 1.0885] and 1.0951 [1.0056, 1.1926]. CPU agrees. In just those five runs C8 versus release is 1.0039 and 1.0365, S1 versus release .9578 and .9464. These five full grids had four mirrored pairs per cell. The direct-only record contains C8 and R1, with no S1. Treat the two C8 / S1 results as a review concern even though neither changed file executes in this default route.
+
+```sh
+python3 "$P/sensitivity.py" c8-one c8 center
+python3 "$P/consistency.py" | diff -u "$P/CONSISTENCY.md" -
+```
+
+## Repaired small members at one worker
+
+[36 byte checks and 1,152 full processes](data/c8-members.jsonl.gz) • [first label](data/c8-members-all-base.md) • [second label](data/c8-members-all-dup.md) • [center](data/c8-members-all-center.md) • [C8 / R1](data/c8-members-c8-r1.md).
+
+Each original decoded file was repartitioned into 65,280-byte gzip members using the pinned release recipe. All byte checks passed. Neither C8 nor R1 has an adverse wall, CPU or process interval against either release label or their center. All 24 elapsed and CPU intervals against center include one. Six duplicate estimates move more than 3%. Peak ratios .9992–1.0017.
+
+**Keep WD stream D under review.** C8 / center 1.0543 [.9734, 1.1420], median 1.0531, slower in eight of twelve pairs. Against the first control 1.0751 [.9947, 1.1620], against the second 1.0339 [.9309, 1.1483]. The duplicate itself is 1.0399. The J ratio against center is 1.0172 [.9421, 1.0984]. R1 / center 1.0008 / .9778 on D / J. These controls did not reproduce the original 28–40% short-member penalty. They leave room for smaller losses.
+
+```sh
+python3 "$P/sensitivity.py" c8-members c8 center base dup
+```
+
+## What changed inside the one-worker executables
+
+[Recorded code bytes and positions](data/direct-offsets.txt) include the SHA-256 of every executable, the complete linked `.text` section, and the actual bytes of `body_fast` and `body_warm`. Read the addresses relative to the linked image. The low six bits are shown separately. This comparison retains relative addresses inside the machine instructions. It complements the earlier listings that normalize references.
+
+* On the two adverse C8 / S1 one-worker comparisons the fast routine has identical bytes, and both the warm and fast routines have the same 64-byte alignment. For API D, `body_fast` starts at 0x87380 on S1 and 0x87a00 on C8. For CLI J the starts are 0x80a40 and 0x81140. Absolute offsets change, as do the bytes in the warm function, despite unchanged normalized instruction listings. A change of fast loop or its low-six-bit alignment cannot account for these two adverse contrasts. These observations alone cannot identify the cause.
+* C8 and R1 have the same fast routine bytes as #100 in all five builds. In the generic consumer all three give different low six bits, 16, 0 and 48 for #100, R1 and C8. C3 and C7 have identical G fast bytes to each other, differing from the release despite agreement after normalization. All comparisons of bytes here are within one layout.
+* The whole **CLI .text** section, including its placement, is identical on C7 and C3 in each layout. These pairs change only fresh scheduling. On D the section has 420,813 bytes, on J 437,426. The full executable hashes differ. [C7 / C3 on WD CLI D](data/c7-one-c7-c3.md) still measured .8814 [.8141, .9543] elapsed and .8852 CPU, versus 1.0276 [.9608, 1.0991] on J. The same code-section equality holds for F1 / #100, F2 / #100, R9 / R1 and C9 / C8. These observations underscore the limitations of a small guest timing comparison, even with CPU agreement. They provide no reason to dismiss an adverse result automatically.
+
+To regenerate the record, use the six direct and consumer controls, C7, C8 and C9 grids together when preparing the sources. This includes the extra fresh-only variants and S1. The comparison expects the original binary hashes.
+
+```sh
+python3 "$P/direct_offsets.py" "$S" | diff -u "$P/data/direct-offsets.txt" -
+```
+
+## Ordinary consumer on C8 and R1
+
+[Raw 8-pair study](data/c8-ordinary.jsonl.gz) • [against #100](data/c8-ordinary-all-base.md) • [duplicate](data/c8-ordinary-all-dup.md) • [center](data/c8-ordinary-all-center.md) • [staging increment](data/c8-ordinary-c8-r1.md) • [rates and process time](C8-control-rates.md).
+
+**Review R1 first.** All 60 byte comparisons passed. In 1,280 timed calls R1 had five elapsed and five CPU intervals below parity against center, none above. C8 had two below for elapsed, two below and one above for CPU. Neither C8 process-time interval at the WD targets excludes parity. Peak ratios are .9951–1.0026 on R1 and .9992–1.0096 on C8. Ten duplicate estimates moved by more than 3% in this recording. Keep G separate from the D and J comparisons.
+
+* **WD stream 16T.** C8 / center .9042 [.8495, .9624], CPU .9170, 1.809 GB/s. Versus the first control .9323 [.8384, 1.0366], versus the second .8770 [.7962, .9660]. The duplicate ratio is 1.0630. Only one of the single-control intervals excludes parity. R1 / center .9222 [.8073, 1.0536].
+* **WD fresh 20T.** C8 / center .9925 [.9201, 1.0706], CPU .9842, 1.490 GB/s. R1 / center .9675 [.8753, 1.0694]. The identical duplicate measured 1.0706 [1.0074, 1.1378] against the first release measurement. No fresh claim here.
+* **Silesia fresh 16T.** C8 / center CPU 1.0566 [1.0005, 1.1158], elapsed 1.0416 [.9867, 1.0996]. Elapsed versus the first control 1.0628 [1.0099, 1.1185], versus the second 1.0209 [.9401, 1.1086]. The duplicate was 1.0411. Preserve this loss and the other adverse single-control measurements.
+
+Adding staging to R1 gives no elapsed or CPU interval below parity on G. The four intervals above parity agree in both metrics. Each stays on the slower side in all eight leave-one-pair-out estimates. The last case runs the default direct path without either change executing. This warrants caution in assigning the other losses to a single cause.
+
+| C8 / R1 in G | Elapsed [95%] | CPU [95%] | Elapsed excluding one pair at a time |
+|---|---:|---:|---:|
+| WD stream 20T | 1.1337 [1.0189, 1.2615] | 1.1134 [1.0029, 1.2362] | 1.0978–1.1609 |
+| Silesia stream 20T | 1.0774 [1.0012, 1.1594] | 1.0807 [1.0128, 1.1530] | 1.0536–1.0972 |
+| Silesia fresh 16T | 1.0719 [1.0036, 1.1447] | 1.0915 [1.0128, 1.1762] | 1.0579–1.0903 |
+| Silesia fresh 1T | 1.0555 [1.0071, 1.1063] | 1.0555 [1.0090, 1.1041] | 1.0413–1.0648 |
+
+Giving 4, 10, 16 and 20 workers equal log weight, R1 / center stream and fresh are .9474 and .9483 on WD, .9637 and .9755 on Silesia. C8 / center gives .9892 and .9789 on WD, 1.0137 and 1.0302 on Silesia. The directly paired C8 / R1 ratios are 1.0440 and 1.0322 on WD, 1.0519 and 1.0561 on Silesia. This descriptive comparison supports reviewing replay separately. It gives no reason to split the API implementations. The D and J confirmations leave the contribution of staging above replay uncertain as well.
+
+```sh
+python3 "$P/sensitivity.py" c8-ordinary c8 r1 center base dup
+python3 "$P/rates.py" c8 c8-one c8-members c8-ordinary | diff -u "$P/C8-control-rates.md" -
+```

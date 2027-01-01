@@ -1,6 +1,8 @@
 # Parallel decoder experiments, January 2027
 
-**[Current handoff](HANDOFF.md)** • [Source and results index](RESULTS.md) • [Review notes](REVIEW.md) • [Actual guest rates](C8-rates.md)
+**[Current handoff](HANDOFF.md)** • [Source and results index](RESULTS.md) • [Review notes](REVIEW.md) • [Actual guest rates](C8-rates.md) • [Same rounds, all five comparisons](C8-intervals.svg)
+
+**Start with [C8](C8.md#independent-target-repeat) for the measured streaming result and [the safety record](CONTROLS.md#completed-safety-matrices) for its limits.** The dated handoff and raw outputs stay on this research branch. The cycle entries below preserve the successive forecasts, even where later evidence changed the decision. The [same-binary readback](CONSISTENCY.md) separates replicated changes from individual screens.
 
 See [programme and C1 freeze](PLAN.md) for the release qualification, evidence, resource prices, constraints and decision rules. This branch records experiments. No admission, performance-policy pass or change to the i9 queue is implied.
 
@@ -121,7 +123,7 @@ The [eight-source comparison](C11.md#eight-source-result) rejects the interior g
 
 ## Rebuilding a complete comparison
 
-For a source audit use a full checkout with the `v0.1.6` tag, the published crate archive and Python 3.11 or newer. [The receipt](data/published.json) covers the original Cargo manifest and lock, source, tests and packaged documents. Cargo also supplies its own rewritten publish manifest. The audit checks its package name and version. The qualified combined source, published package and tag all resolve to the same source. The timing scripts use the release checkout manifest.
+For a source audit use a full checkout of this branch with the `v0.1.6` tag, the published crate archive and Python 3.11 or newer. Fetch the full `master` and `evidence` histories for the external release and price checks. The Wikidata input commit is on `bench-data`. [The receipt](data/published.json) covers the original Cargo manifest and lock, source, tests and packaged documents. Cargo also supplies its own rewritten publish manifest. The audit checks its package name and version. The qualified combined source, published package and tag all resolve to the same source. The timing scripts use the release checkout manifest.
 
 ```sh
 P=research/compound_tokens
@@ -131,11 +133,11 @@ python3 "$P/pressure_audit.py"
 python3 "$P/boundary_audit.py"
 ```
 
-To regenerate build commands for any named comparison, prepare a **new** scratch directory with the two original inputs and raw outputs as shown above. Run from the root using the pinned toolchain with dependencies cached. The [recipe helper](recipe.py) validates the original data and emits a shell script without running it. Include only the experiments of interest. Each source builds once, by immutable commit. Select four available CPUs on an isolated research machine. These commands exercise the local VM protocol only.
+To regenerate build commands for any named comparison, prepare a **new** scratch directory with the two original inputs and raw outputs as shown above. Stop the setup before the first build command. The generated recipe creates the source exports and expects no preexisting artifacts directory. Run from the root using the pinned toolchain with dependencies cached. The [recipe helper](recipe.py) validates the original data and emits a shell script without running it. Include only the experiments of interest. Each source builds once, by immutable commit. Select four available CPUs on an isolated research machine. These commands exercise the local VM protocol only.
 
 ```sh
 export S P
-python3 "$P/recipe.py" c8-grid c8-confirm > "$S/commands.sh"
+python3 "$P/recipe.py" c8-grid c8-confirm c8-targets > "$S/commands.sh"
 bash -n "$S/commands.sh"
 # Read the script, then run the selected comparisons.
 CPUS=0-3 bash "$S/commands.sh"

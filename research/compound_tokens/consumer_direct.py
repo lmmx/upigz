@@ -41,7 +41,14 @@ def compare(rows, ids, binaries):
         diff = [
             k for k in sorted(set(symbols) | set(reference)) if symbols.get(k) != reference.get(k)
         ]
+        changed = [
+            "<upigz::decode::direct::DirectScratch>::tables_opt",
+            "upigz::decode::direct::build_direct_lit",
+            "upigz::decode::direct::build_direct_lit_slow",
+        ]
+        need(len(symbols) == 18 and diff == (changed if a in ("c3", "c7") else []), key)
         print(key, len(symbols), "direct listings, changed or missing", diff)
+    need(rows["c3"]["symbols"] == rows["c7"]["symbols"], "negative G controls differ")
 
 
 if __name__ == "__main__":

@@ -18,6 +18,7 @@ Retrospective sensitivity only. Give a four-pair screen the same weight as a 24-
 
 Include every recording of this comparison on these full files, contracts and matching D or J executable hashes. The generic consumer and concatenated members have different binaries or inputs and are reported separately. Identity checks also include the CPU affinity, quota, kernel, processor, source trees, launcher and nonoverlapping time ranges. No different candidate, parent, layout or contract enters one ratio.
 """)
+    sections = []
     for arm, prior, title in [
         ("c8", "base", "C8 versus the release"),
         ("c8", "r1", "Adding staging to replay"),
@@ -35,8 +36,8 @@ Include every recording of this comparison on these full files, contracts and ma
             describe(arm, paths, prior)
         text = s.getvalue()
         need(text.startswith("# Same binaries across runs\n\n"), "unexpected sensitivity header")
-        print("## " + title + "\n")
-        print(text.split("\n\n", 1)[1])
+        sections.append("## " + title + "\n\n" + text.split("\n\n", 1)[1].rstrip())
+    print("\n\n".join(sections))
 
 
 if __name__ == "__main__":

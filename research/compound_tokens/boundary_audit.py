@@ -254,6 +254,58 @@ def prefixes(ids, binaries):
     print("Verified pending cases, dense prefixes, hit census and weighted D paths")
 
 
+def linked_code(binaries):
+    """Tie raw bytes of the hot functions and CLI text sections to actual timed code."""
+    rows = (DATA / "direct-offsets.txt").read_text().splitlines()
+    need(rows[0] == "binary executable_sha256", "position header")
+    need(rows[1] == "function virtual_address address_mod_64 bytes raw_sha256", "symbol header")
+    data = {}
+    for i in range(2, len(rows), 4):
+        binary, digest = rows[i].split()
+        need(binary not in data and binaries[binary] == digest, binary)
+        section = {}
+        for label, line in zip(
+            (".text", "body_fast", "body_warm"), rows[i + 1 : i + 4], strict=True
+        ):
+            name, addr, low, size, code = line.split()
+            need(
+                name == label
+                and int(addr, 16) % 64 == int(low)
+                and int(size) > 0
+                and len(bytes.fromhex(code)) == 32,
+                binary,
+            )
+            section[name] = (int(addr, 16), int(size), code)
+        start, size, _ = section[".text"]
+        for name in ("body_fast", "body_warm"):
+            address, length, _ = section[name]
+            need(start <= address and address + length <= start + size, name)
+        data[binary] = section
+    need(len(data) == 37, "linked comparison coverage")
+    for suffix in "dj":
+        for a, b in [("c7", "c3"), ("f1", "base"), ("f2", "base"), ("r9", "r1"), ("c9", "c8")]:
+            first, second = [a + "-" + suffix, b + "-" + suffix]
+            need(
+                binaries[first] != binaries[second]
+                and data[first][".text"] == data[second][".text"],
+                first,
+            )
+        for prefix in ("api-", ""):
+            base = data[prefix + "base-" + suffix]["body_fast"]
+            for a in ("r1", "s1", "c8", "c3", "c7"):
+                name = prefix + a + "-" + suffix
+                need(data[name]["body_fast"][1:] == base[1:], name)
+    for k in ("api-{}-d", "{}-j"):
+        for name in ("body_warm", "body_fast"):
+            need(
+                data[k.format("s1")][name][0] % 64 == data[k.format("c8")][name][0] % 64,
+                "alignment",
+            )
+    fast = {a: data["api-" + a + "-g"]["body_fast"][1:] for a in ("base", "r1", "c8", "c3", "c7")}
+    need(fast["base"] == fast["r1"] == fast["c8"] != fast["c3"] == fast["c7"], "G fast body")
+    return data
+
+
 def run():
     """Check stored evidence. Rebuild the actual probes separately when doing an independent review."""
     ids, binaries = archive()
