@@ -60,15 +60,15 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=f5cf40598e05">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=6d3ce49f5044">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=f5cf40598e05">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=6d3ce49f5044">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=f5cf40598e05">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=6d3ce49f5044">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=f5cf40598e05">
+      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=6d3ce49f5044">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=f5cf40598e05">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=6d3ce49f5044">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -737,6 +737,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#where-015s-time-goes-on-the-vm-mean-of-7-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where 0.1.5's time goes on the VM, mean of 7 files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stage-model-against-bytes-alone-120-held-out-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Stage model against bytes alone, 120 held-out results
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#prices" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1257,6 +1279,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#where-015s-time-goes-on-the-vm-mean-of-7-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where 0.1.5's time goes on the VM, mean of 7 files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stage-model-against-bytes-alone-120-held-out-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Stage model against bytes alone, 120 held-out results
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#prices" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1325,7 +1369,8 @@
 <p>Before upigz changes how it decodes, a model counts the work that the new design would do on a set of files. It counts
 bytes moved, pages of memory first touched and threads kept waiting. It multiplies each count by a price, which is the time that
 work takes on one machine. The sum is a forecast of how long the design will take.</p>
-<p>This page checks those forecasts against what the machines then measured.</p>
+<p>This page checks those forecasts against what the machines then measured. It also shows
+where the time goes inside each call, and how busy the threads are.</p>
 <div class="pm-root" data-src="../../assets/performance-model.json" id="perf-model">
 <p>The charts need JavaScript. The <a href="#every-figure">tables</a> hold their main figures.</p>
 </div>
@@ -1341,6 +1386,10 @@ forecast for one is never scored against another.</p>
 <p>A price is only as good as the code it was measured on. When that code changes, the price is marked
 <strong>invalidated</strong> until something measures it again. <strong>Provisional</strong> prices were assumed, never measured by
 themselves. A <strong>stale</strong> one has been contradicted by a later measurement, or prices work that upigz no longer does.</p>
+<p>When newer code is priced again, the old price stays listed and names the one that replaced it.</p>
+<p><strong>Stage shares</strong> are of the time that you wait, not of processor time. Processor time added up over threads
+is longer than the wait, and says little about what to speed up. Memory is forecast apart from time, in the
+peak RSS studies above.</p>
 <p>The VM is a shared 4-core cloud machine. Its results choose what to try next. The i9 decides.</p>
 <h2 id="every-figure">Every figure<a class="headerlink" href="#every-figure" title="Permanent link">&para;</a></h2>
 <p>The <a href="../../assets/performance-model.json">full record</a> holds these figures and the rest, with their sources. Its format is
@@ -1447,6 +1496,30 @@ themselves. A <strong>stale</strong> one has been contradicted by a later measur
 <td>Forecast</td>
 <td>2 of 2</td>
 <td>6.7% median, 6.7% mean</td>
+</tr>
+<tr>
+<td>Fresh output on a VM, 0.1.5, by the stage model</td>
+<td>Fresh whole-output API</td>
+<td>4-vCPU VM</td>
+<td>Forecast</td>
+<td>40 of 40</td>
+<td>4.9% median, 9.3% mean</td>
+</tr>
+<tr>
+<td>Streaming on a VM, 0.1.5, by the stage model</td>
+<td>Bounded streaming API</td>
+<td>4-vCPU VM</td>
+<td>Forecast</td>
+<td>40 of 40</td>
+<td>7.0% median, 10.8% mean</td>
+</tr>
+<tr>
+<td>The command on a VM, 0.1.5, by the stage model</td>
+<td>CLI end-to-end</td>
+<td>4-vCPU VM</td>
+<td>Forecast</td>
+<td>40 of 40</td>
+<td>5.0% median, 8.8% mean</td>
 </tr>
 <tr>
 <td>Fresh output on the i9, 0.1.2</td>
@@ -1850,6 +1923,256 @@ themselves. A <strong>stale</strong> one has been contradicted by a later measur
 </tr>
 </tbody>
 </table>
+<h3 id="where-015s-time-goes-on-the-vm-mean-of-7-files">Where 0.1.5's time goes on the VM, mean of 7 files<a class="headerlink" href="#where-015s-time-goes-on-the-vm-mean-of-7-files" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Workers</th>
+<th>Search</th>
+<th>Huffman and tables</th>
+<th>One pass</th>
+<th>Replay</th>
+<th>Checksum</th>
+<th>Buffers and writing</th>
+<th>Start, end, hand-over</th>
+<th>No thread at work</th>
+<th>Threads at work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fresh whole-output API</td>
+<td>1</td>
+<td>0.0%</td>
+<td>0.0%</td>
+<td>98.6%</td>
+<td>0.0%</td>
+<td>1.4%</td>
+<td>0.0%</td>
+<td>0.0%</td>
+<td>0.0%</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>Fresh whole-output API</td>
+<td>2</td>
+<td>7.1%</td>
+<td>61.2%</td>
+<td>0.0%</td>
+<td>29.7%</td>
+<td>0.9%</td>
+<td>0.0%</td>
+<td>0.3%</td>
+<td>0.7%</td>
+<td>96%</td>
+</tr>
+<tr>
+<td>Fresh whole-output API</td>
+<td>4</td>
+<td>7.7%</td>
+<td>59.0%</td>
+<td>0.0%</td>
+<td>30.2%</td>
+<td>0.9%</td>
+<td>0.0%</td>
+<td>0.6%</td>
+<td>1.5%</td>
+<td>91%</td>
+</tr>
+<tr>
+<td>Fresh whole-output API</td>
+<td>10</td>
+<td>19.9%</td>
+<td>50.0%</td>
+<td>0.0%</td>
+<td>26.5%</td>
+<td>0.7%</td>
+<td>0.0%</td>
+<td>1.1%</td>
+<td>1.7%</td>
+<td>57%</td>
+</tr>
+<tr>
+<td>Fresh whole-output API</td>
+<td>20</td>
+<td>19.3%</td>
+<td>51.3%</td>
+<td>0.0%</td>
+<td>25.4%</td>
+<td>0.7%</td>
+<td>0.0%</td>
+<td>1.3%</td>
+<td>2.0%</td>
+<td>38%</td>
+</tr>
+<tr>
+<td>Bounded streaming API</td>
+<td>1</td>
+<td>0.0%</td>
+<td>0.0%</td>
+<td>97.4%</td>
+<td>0.0%</td>
+<td>1.4%</td>
+<td>1.1%</td>
+<td>0.0%</td>
+<td>0.0%</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>Bounded streaming API</td>
+<td>2</td>
+<td>8.1%</td>
+<td>66.6%</td>
+<td>0.0%</td>
+<td>22.7%</td>
+<td>1.0%</td>
+<td>0.3%</td>
+<td>0.4%</td>
+<td>1.0%</td>
+<td>66%</td>
+</tr>
+<tr>
+<td>Bounded streaming API</td>
+<td>4</td>
+<td>8.1%</td>
+<td>63.0%</td>
+<td>0.0%</td>
+<td>25.1%</td>
+<td>1.0%</td>
+<td>0.3%</td>
+<td>0.7%</td>
+<td>1.8%</td>
+<td>71%</td>
+</tr>
+<tr>
+<td>Bounded streaming API</td>
+<td>10</td>
+<td>20.3%</td>
+<td>56.2%</td>
+<td>0.0%</td>
+<td>19.1%</td>
+<td>0.8%</td>
+<td>0.6%</td>
+<td>1.2%</td>
+<td>1.8%</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>Bounded streaming API</td>
+<td>20</td>
+<td>19.3%</td>
+<td>57.0%</td>
+<td>0.0%</td>
+<td>18.3%</td>
+<td>0.7%</td>
+<td>0.7%</td>
+<td>1.7%</td>
+<td>2.3%</td>
+<td>33%</td>
+</tr>
+<tr>
+<td>CLI end-to-end</td>
+<td>1</td>
+<td>0.0%</td>
+<td>0.0%</td>
+<td>90.1%</td>
+<td>0.0%</td>
+<td>1.3%</td>
+<td>0.5%</td>
+<td>8.1%</td>
+<td>0.0%</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>CLI end-to-end</td>
+<td>2</td>
+<td>7.2%</td>
+<td>59.6%</td>
+<td>0.0%</td>
+<td>20.4%</td>
+<td>0.9%</td>
+<td>0.1%</td>
+<td>11.0%</td>
+<td>0.9%</td>
+<td>63%</td>
+</tr>
+<tr>
+<td>CLI end-to-end</td>
+<td>4</td>
+<td>6.5%</td>
+<td>52.7%</td>
+<td>0.0%</td>
+<td>21.1%</td>
+<td>0.9%</td>
+<td>0.2%</td>
+<td>17.2%</td>
+<td>1.5%</td>
+<td>63%</td>
+</tr>
+<tr>
+<td>CLI end-to-end</td>
+<td>10</td>
+<td>17.8%</td>
+<td>48.6%</td>
+<td>0.0%</td>
+<td>16.4%</td>
+<td>0.6%</td>
+<td>0.4%</td>
+<td>14.5%</td>
+<td>1.7%</td>
+<td>44%</td>
+</tr>
+<tr>
+<td>CLI end-to-end</td>
+<td>20</td>
+<td>16.9%</td>
+<td>49.2%</td>
+<td>0.0%</td>
+<td>16.2%</td>
+<td>0.6%</td>
+<td>0.8%</td>
+<td>14.2%</td>
+<td>2.0%</td>
+<td>30%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="stage-model-against-bytes-alone-120-held-out-results">Stage model against bytes alone, 120 held-out results<a class="headerlink" href="#stage-model-against-bytes-alone-120-held-out-results" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Median error</th>
+<th>Mean error</th>
+<th>Bias</th>
+<th>Inside the 90% range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stages</td>
+<td>5.4%</td>
+<td>9.7%</td>
+<td>-6.7%</td>
+<td>87%</td>
+</tr>
+<tr>
+<td>One rate</td>
+<td>26.5%</td>
+<td>31.0%</td>
+<td>+1.3%</td>
+<td>91%</td>
+</tr>
+<tr>
+<td>Fixed cost and a rate</td>
+<td>30.5%</td>
+<td>32.2%</td>
+<td>-11.6%</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table>
 <h3 id="prices">Prices<a class="headerlink" href="#prices" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -2034,6 +2357,330 @@ themselves. A <strong>stale</strong> one has been contradicted by a later measur
 <td>assumed</td>
 <td>0.1.2</td>
 <td>provisional</td>
+</tr>
+<tr>
+<td>One pass, per literal</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>0.2556 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>One pass, per match or run</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>5.686 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>One pass, per byte matched</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>0.2186 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>One pass, more for a match under 32 bytes back</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>3.853 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>One pass, more when literals precede the match</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>12.18 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>Pass 1, per literal</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>0.5603 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Pass 1, per match or run</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>7.374 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Pass 1, per byte matched</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>0.2808 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Pass 1, more for a match under 32 bytes back</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>3.374 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Pass 1, more when literals precede the match</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>13.99 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Replay, per literal</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>0.03027 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Replay, per match or run</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>3.267 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Replay, per byte matched</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>0.05865 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Replay, more for a match under 32 bytes back</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>8.043 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Replay, more when literals precede the match</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>2.284 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>One pass, more for a match over 32 bytes long</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>8.181 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>Replay, more for a match over 32 bytes long</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>1.3 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Replay, more for a match over 8 KiB back</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>0.1519 ns</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>One pass, building one block's tables</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>0.7903 µs</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>Pass 1, building one block's tables</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>0.9405 µs</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Checksum</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>17.43 ns/kB</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>One pass, placing output in the vector</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>fresh</td>
+<td>377.2 ns/kB</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>One pass, handing output on</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, cli</td>
+<td>183 ns/kB</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>First use of output memory, in replay</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh</td>
+<td>215.6 ns/kB</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Searching one interval for a block start</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>7.127 µs</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Searching, per kB scanned</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>29.66 µs/kB</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Looking for a second member</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>0.122 µs/kB</td>
+<td>measured</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Handing one window on</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>15.54 µs</td>
+<td>measured</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>Starting a thread</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>24.85 µs</td>
+<td>measured</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>Waking a waiting thread</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming, fresh, cli</td>
+<td>21.04 µs</td>
+<td>measured</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>Starting and ending the process</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>cli</td>
+<td>1.669 ms</td>
+<td>measured</td>
+<td>0.1.5</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Reading the compressed file</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>cli</td>
+<td>0.3187 ms/MB</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>Freeing the compressed file</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>cli</td>
+<td>0.0302 ms/MB</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>What the stages leave out, by workers</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>fresh</td>
+<td>1: 1.0084, 2: 1.02033, 4: 1.05178, 10: 1.24292, 20: 1.2986 times</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>What the stages leave out, by workers</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>streaming</td>
+<td>1: 1.00004, 2: 1.06028, 4: 1.06702, 10: 1.27913, 20: 1.34222 times</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
+</tr>
+<tr>
+<td>What the stages leave out, by workers</td>
+<td>VM prices by stage, refitted on published 0.1.5</td>
+<td>cli</td>
+<td>1: 0.989293, 2: 1.03348, 4: 1.02723, 10: 1.22129, 20: 1.28884 times</td>
+<td>fitted</td>
+<td>0.1.5</td>
+<td>invalidated</td>
 </tr>
 <tr>
 <td>One-pass decode, per symbol</td>
@@ -2301,6 +2948,26 @@ themselves. A <strong>stale</strong> one has been contradicted by a later measur
 <td>The i9 runs record time, processor time, memory and page faults. None records instructions, cache misses or stalls for a released upigz. The instruction counts here come from Cachegrind's simulation.</td>
 </tr>
 <tr>
+<td>Times by stage on the i9</td>
+<td>All contracts</td>
+<td>The stages were timed on a cloud machine. The i9 run that prices them there, and scores forecasts on files it hasn't seen, is written and waits for 0.1.6's own runs.</td>
+</tr>
+<tr>
+<td>Why literals cost so much more in some data</td>
+<td>All contracts</td>
+<td>Pass 1 takes 0.9 to 2.7 ns for each literal in most chunks of an archive that hardly compresses, and the model has one price, 0.56 ns. That is the forecast's worst miss. The i9's counters by stage are meant to show whether mispredicted branches explain it.</td>
+</tr>
+<tr>
+<td>First use of the returned vector, timed by itself</td>
+<td>Fresh whole-output API</td>
+<td>It happens inside replay, one page at a time. The model has a price for it. The stage shares can't show it apart.</td>
+</tr>
+<tr>
+<td>Traffic between the i9 and its memory</td>
+<td>All contracts</td>
+<td>Reading the memory controller's counters needs administrator rights. The planned run counts lines that reach each core instead.</td>
+</tr>
+<tr>
 <td>A fresh forecast for Silesia on the i9</td>
 <td>Fresh whole-output API</td>
 <td>Silesia was measured on the i9, but the forecast covers only the Wikidata file.</td>
@@ -2460,11 +3127,11 @@ themselves. A <strong>stale</strong> one has been contradicted by a later measur
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=f5cf40598e05"></script>
+        <script src="../../assets/javascripts/bench.js?v=6d3ce49f5044"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=f5cf40598e05"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=6d3ce49f5044"></script>
       
-        <script src="../../assets/javascripts/compete.js?v=f5cf40598e05"></script>
+        <script src="../../assets/javascripts/compete.js?v=6d3ce49f5044"></script>
       
     
   </body>
