@@ -37,7 +37,6 @@ def diagnose():
 
 
 def render(summary,profiles):
-    data=json.loads((DATA/'profiles/direct.json').read_text())
     lines=['# Unchanged single-worker path','',
            'Default one-worker calls bypass parallel tokens and replay. The [source check](data/scope.json) '
            'pins the direct file and verifies that no other production path changed. Below are independent '
@@ -49,11 +48,16 @@ def render(summary,profiles):
            'references and conditional branches. It leaves cache and predictor results free to vary. '
            'The assembly comparison strips absolute instruction addresses and RIP displacements. '
            'Offsets are bytes modulo 64 in release, cursor, runway order. '
-           '[Normalized disassemblies and sizes](data/profiles/direct.json) · [dynamic events](data/profiles.json).','',
+           'The first summary check expected the four-worker discovery partition to be zero at one '
+           'worker. It stopped on the unchanged shared lit_entry callback. All 36 profiles include '
+           'that callback and no other discovery function. The corrected check admits just this exact '
+           'symbol and verifies its counts alongside the direct body and tables. No profile was replaced. '
+           '[Normalized disassembly hashes and sizes](data/profiles/direct.json) · [dynamic events](data/profiles.json).','',
            '| Layout | Executable | Method | All normalized hashes agree | Offsets |',
            '|---|---|---|---|---|']
     for l,b,m,equal,offset in profiles['assembly']:
         lines.append(f"| {l} | {'API' if b=='upigz-api-' else 'CLI'} | {m} | {'yes' if equal else 'no'} | {', '.join(map(str,offset))} |")
+    assert profiles['assembly_order']==['base','cursor','cand']
     mismatches=[x[:4] for x in profiles['work'] if not x[-1]]
     lines.extend(['',f'{len(mismatches)} of 24 candidate comparisons differ in direct dynamic work.'])
     for row in mismatches:
@@ -76,6 +80,12 @@ def render(summary,profiles):
             name=dict(cand='runway',base='0.1.5',dup='duplicate',cursor='cursor')[a]
             walls=' / '.join(f'{v:.1f}' for v in s['wall_ms'])
             lines.append(f"| {k} | {name} | {walls} | {s['longest_call_cpu_ms']:.1f} | {faults[0]:.0f} / {faults[2]:.0f} |")
+    lines.extend(['','## Interpretation','',
+        'The long Silesia fresh calls also cost process CPU time. Their minor fault counts differ by '
+        'only a few pages. The identical release duplicate reaches 839 ms in D. Both J executables '
+        'move the body and table builder by 32 bytes modulo 64, so a placement effect is plausible. '
+        'These observations do not identify a cause. In particular they neither isolate alignment '
+        'from VM frequency changes nor justify dropping a slow call. All guard flags stand.'])
     return '\n'.join(lines)+'\n'
 
 

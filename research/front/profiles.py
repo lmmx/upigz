@@ -12,12 +12,13 @@ import tempfile
 
 from grid import ARMS, binaries, route, run
 from scope import DATA
-from inspect_work import count
+from inspect_work import count, cost
 
 PROBES = [(f,l,c,n,a) for f in ('wd-256','silesia') for l in ('D','J')
           for c,n in (('stream',1),('fresh',1),('cli',1),('stream',4),('stream',16))
           for a in ARMS]
 DIRECT = '<upigz::decode::direct::DirectScratch>::'
+SHARED = '<upigz::decode::tables::lit_entry as core::ops::function::Fn<(usize, u32)>>::call'
 EVENTS = 'Ir Dr Dw Bc Bcm D1mr D1mw DLmr DLmw'.split()
 
 
@@ -85,7 +86,12 @@ def kernels(path):
     cold = [k for k in funcs if any(q in k for q in ('TokenDecoder','::replay::','State>::commit'))
             and funcs[k]['Ir']]
     assert not cold, (path,cold)
-    rows = {}
+    # The old 4T partition includes this shared builder callback in discovery.
+    # Direct uses exactly the same callback. Reject every other attributed function.
+    charged={name for name,v in funcs.items() if v['Ir'] and
+             cost(name) in ('body','join','reserve','other_first','overlap16','replay')}
+    assert charged=={SHARED}, (path,charged)
+    rows = {'shared_lit_entry':[funcs[SHARED][x] for x in EVENTS]}
     for method in ('body','tables_opt'):
         hot = funcs[DIRECT+method]
         assert hot['Ir'] > 0
@@ -94,13 +100,13 @@ def kernels(path):
 
 
 def summary(dest):
-    records = dict(direct_columns=EVENTS, profiles={}, assembly=[], work=[])
+    records = dict(direct_columns=EVENTS, profiles={}, assembly_order=['base','cursor','cand'], assembly=[], work=[])
     shapes = json.loads((dest/'direct.json').read_text())
     refs = header()
     for layout in ('D','J'):
         for label in ('upigz-','upigz-api-'):
             for method in ('body','tables_opt'):
-                keys = [layout+'/'+label+a for a in ARMS]
+                keys = [layout+'/'+label+a for a in ('base','cursor','cand')]
                 digests = [shapes[k][method]['normalized_sha256'] for k in keys]
                 offsets = [shapes[k][method]['offset_mod_64'] for k in keys]
                 records['assembly'].append([layout,label,method,len(set(digests))==1,offsets])
@@ -120,8 +126,11 @@ def summary(dest):
         d = count(path)
         r = dict(binary=wanted, sha256=refs[wanted], counts=d)
         if n == 1:
-            assert d['first'][0] == 0 and d.get('replay',[0])[0] == 0
             direct = kernels(path)
+            assert d.get('replay',[0])[0]==0
+            assert d['first'][0]==direct['shared_lit_entry'][0]
+            # Preserve the raw historical partition, and label its direct-only attribution.
+            r['shared_only_in_first']=True
             r['direct'] = direct
             # Read/write/branch and instruction counts only. Cache misses can differ by address.
             work = [row[:4] for row in direct.values()]

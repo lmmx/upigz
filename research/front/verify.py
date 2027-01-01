@@ -103,11 +103,14 @@ def supporting():
     assert (HERE/'SINGLES.md').read_text()==singles.render(actual,json.loads((DATA/'profiles.json').read_text()))
     recompute('guards.py','guards.json')
     recompute('errors.py','errors.json')
+    recompute('headers.py','header-results.txt')
+    recompute('prefix.py','prefix.txt')
     recompute('witness.py','witness.json',DATA/'witness')
     for name in ('cursor','cand'):
         log=(DATA/f'test-{name}.log').read_text()
-        assert log.count('test result: ok.')>=9 and 'test result: FAILED' not in log
-        assert log.count('34 passed; 0 failed')>=3
+        assert log.count('test result: ok.')==11 and 'test result: FAILED' not in log
+        for cases,times in ((34,3),(22,2),(7,2),(2,2)):
+            assert log.count('test result: ok. '+str(cases)+' passed; 0 failed')==times
     for f in ('symbols.txt','retention.txt'):
         lines=(DATA/f).read_text().splitlines()
         assert {r.split()[0] for r in lines}=={'base','cursor','cand'}

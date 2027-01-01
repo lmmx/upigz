@@ -17,5 +17,7 @@ check_arm() {
 }
 for arm in cursor cand; do
   (check_arm "$arm") > "$R/data/test-$arm.log" 2>&1
+  # Drop only Cargo's final empty line to keep the text log diff clean.
+  sed -i '$ { /^$/d; }' "$R/data/test-$arm.log"
   grep 'test result:' "$R/data/test-$arm.log"
 done

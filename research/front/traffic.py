@@ -1,5 +1,4 @@
 """Distinguish requested copy widths, executed references and simulated line fills."""
-from pathlib import Path
 import json
 from scope import DATA
 
