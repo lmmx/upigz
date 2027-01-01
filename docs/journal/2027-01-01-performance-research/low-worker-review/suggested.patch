@@ -1,0 +1,11 @@
+--- a/src/decode/lead.rs
++++ b/src/decode/lead.rs
+@@ -595,6 +595,8 @@
+         if k > passed {
+             stats.fp_recoveries += k - passed;
+             let mut st = shared.lock();
++            // (or the helper could take a start that the front has passed, and nothing would take it back)
++            (st.front, st.replaying) = (k - 1, false);
+             while st.jobs.front().is_some_and(|j| j.k < k) {
+                 if let Some(Some(chunk)) = st.jobs.pop_front().and_then(|j| j.done) {
+                     st.recycle(chunk);

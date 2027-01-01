@@ -89,6 +89,14 @@ base->lead s:silesia:stream:2         216.1->  181.9ms ratio 0.840 [0.821,0.860]
 base->lead s:wd-256:fresh:2           180.1->  151.8ms ratio 0.841 [0.825,0.856] cpu 0.848 rss 302->302
 base->lead s:silesia:fresh:2          235.9->  193.4ms ratio 0.830 [0.811,0.849] cpu 0.837 rss 278->277
 
+13. 20 pairs, after the review. nest: 20 MiB of wd-256, 8 MiB of silesia.gz, 160 MiB of wd-256. old is 469b1d43
+base->old s:nest:stream:2            118.7->   99.1ms ratio 0.874 [0.815,0.937] cpu 0.803 rss 64->45
+base->old s:nest:fresh:2             138.3->  114.9ms ratio 0.824 [0.797,0.852] cpu 0.835 rss 238->232
+base->lead s:nest:stream:2            121.6->   96.1ms ratio 0.789 [0.745,0.836] cpu 0.753 rss 64->44
+base->lead s:nest:fresh:2             136.1->  115.0ms ratio 0.837 [0.802,0.874] cpu 0.837 rss 238->232
+base->lead s:wd-256:stream:2          157.5->  129.5ms ratio 0.854 [0.805,0.906] cpu 0.797 rss 54->46
+base->lead s:silesia:stream:2         215.0->  183.5ms ratio 0.859 [0.839,0.879] cpu 0.807 rss 86->75
+
 Instructions (cachegrind), 24 MiB of wd-256 as members, base and lead
   64 KiB, streaming, 1 worker      152,810,766   152,810,889
   64 KiB, streaming, 2 workers     172,789,909   172,801,554
@@ -102,6 +110,8 @@ fuzz.rs, debug assertions and overflow checks on, half the files damaged, mostly
   In 159 damaged files the bytes written before the error differ in number, each a prefix of the other.
   Before first_error was added, 4,179 files gave 6 different errors, for example "distance too far back" where 0.1.6
   says "invalid distance code".
+
+  After the review, seeds 21 and 22 with nest as a third source: 2,339 files, 1,201 whole, the same.
 
 research/decode_budget/errors.py, 0.1.6 against this branch, seed 8129: 22,896 refused calls, no difference,
   transcript 0b5b6f279ac0d78da2bc14f2afe43959ee4b1ca3490886439da74a2af59c38a2

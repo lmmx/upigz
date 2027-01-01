@@ -338,6 +338,16 @@ impl State<'_> {
         None
     }
 
+    /// The front went past the starts before `k`, which were false ones, and is now decoding up to it.
+    fn pass(&mut self, k: usize) {
+        (self.front, self.replaying) = (k - 1, false);
+        while self.jobs.front().is_some_and(|j| j.k < k) {
+            if let Some(Some(chunk)) = self.jobs.pop_front().and_then(|j| j.done) {
+                self.recycle(chunk);
+            }
+        }
+    }
+
     fn replayed(&mut self, r: Replay, crc: Result<crc32fast::Hasher, Err>) {
         self.crcs[r.i] = Some(crc);
         self.toks.push(r.tok);
@@ -594,12 +604,7 @@ fn lead<'o>(
         }
         if k > passed {
             stats.fp_recoveries += k - passed;
-            let mut st = shared.lock();
-            while st.jobs.front().is_some_and(|j| j.k < k) {
-                if let Some(Some(chunk)) = st.jobs.pop_front().and_then(|j| j.done) {
-                    st.recycle(chunk);
-                }
-            }
+            shared.lock().pass(k);
             shared.changed.notify_all();
         }
     }
@@ -689,6 +694,36 @@ fn finish(shared: &Shared, before: Vec<crc32fast::Hasher>, carry: &mut Carry) ->
 mod tests {
     use super::super::replay::MAX_LIT_RUN;
     use super::*;
+
+    /// A claim on a start that the front has passed would never be taken up, and would stop the helper
+    #[test]
+    fn the_helper_claims_nothing_before_the_front() {
+        for passed in 2..12 {
+            for waiting in [&[][..], &[2], &[2, 3], &[3, 20]] {
+                let mut st = State {
+                    front: 0,
+                    replaying: true,
+                    jobs: waiting.iter().map(|&k| Job { k, done: None }).collect(),
+                    toks: Vec::new(),
+                    phis: Vec::new(),
+                    windows: Vec::new(),
+                    replays: VecDeque::new(),
+                    crcs: Vec::new(),
+                    ended: false,
+                    alone: false,
+                };
+                st.pass(passed);
+                while let Some(k) = st.claim(40) {
+                    st.jobs.push_back(Job { k, done: None });
+                }
+                assert_eq!(st.jobs.len(), AHEAD, "{passed} {waiting:?}");
+                assert!(
+                    st.jobs.iter().all(|j| j.k >= passed),
+                    "{passed} {waiting:?}"
+                );
+            }
+        }
+    }
 
     /// A chunk left to the helper and its last window are together what a whole replay gives
     #[test]

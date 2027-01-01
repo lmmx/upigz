@@ -49,3 +49,14 @@ The gain at 4 workers reproduces, at the same peak memory. The one for 64 KiB me
 - GitHub reports a conflict with master, in the journal's index, and no checks have run on this head.
 
 This covers the exact head above. The repair needs only its own delta reviewed.
+
+## The repair: PROCEED at `77a5b6903f5bee9c8271d5ac79c4f721b071b50a`
+
+Only the change to `src` since `87182263` was reviewed. Pieces are now read only from a file at its start, and the file is then moved to its end, as one
+read would leave it. If that move fails, the one read is used.
+
+With `/dev/stdin` made to share its position, this head now does as 0.1.6 does in four cases: a member already read by something else, the rest left to
+`cat`, the file named twice, and one worker. The 84 runs and the 768 launches above were repeated with no difference and no failure, and the crate's tests
+and clippy pass. Still not run on a Mac.
+
+What remains is the i9's.
