@@ -74,6 +74,50 @@ def cache(name):
     return counts, total
 
 
+def classify(name):
+    """Charge every machine function once, including out-of-line overlap."""
+    if name == "???":
+        return "unresolved"
+    if (
+        name.startswith(
+            (
+                "upigz::decode::tokens::",
+                "<upigz::decode::tokens::",
+                "<upigz::decode::tables::lit_entry ",
+            )
+        )
+        or name == "upigz::decode::replay::overlap::<u16>"
+    ):
+        return "first_pass"
+    if name.startswith("upigz::decode::replay::"):
+        return "byte_replay"
+    if name.startswith("crc32fast::"):
+        return "crc"
+    if name.endswith("::memrchr_aligned"):
+        return "reverse_scan"
+    return "other"
+
+
+def reconcile(counts, total):
+    """Balance instruction, memory-reference and branch costs against process totals."""
+    by_group = defaultdict(Counter)
+    for k, v in counts.items():
+        by_group[classify(k)].update(v)
+    assert sum(by_group.values(), Counter()) == Counter(total)
+    rows = {}
+    for k, x in sorted(by_group.items()):
+        rows[k] = {
+            "instructions": x["Ir"],
+            "reads": x["Dr"],
+            "writes": x["Dw"],
+            "conditional": x["Bc"],
+            "conditional_misses": x["Bcm"],
+            "D1_misses": x["D1mr"] + x["D1mw"],
+            "second_misses": x["DLmr"] + x["DLmw"],
+        }
+    return rows
+
+
 def work():
     """Keep body, root preparation, replay and both modeled cache levels distinct."""
     rows = {}
@@ -83,6 +127,7 @@ def work():
         assert saved["total"] == total
         assert all(counts[k] == v for k, v in saved.items() if k != "total")
         rows[name] = {
+            "partition": reconcile(counts, total),
             "instructions": total["Ir"],
             "p1_body": counts["<upigz::decode::tokens::TokenDecoder>::body"]["Ir"],
             "p1_run": counts["<upigz::decode::tokens::TokenDecoder>::run"]["Ir"],

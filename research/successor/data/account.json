@@ -62,6 +62,62 @@
   },
   "cachegrind": {
     "base": {
+      "partition": {
+        "byte_replay": {
+          "instructions": 561987018,
+          "reads": 102224000,
+          "writes": 41715114,
+          "conditional": 96160904,
+          "conditional_misses": 3513869,
+          "D1_misses": 5759138,
+          "second_misses": 2954768
+        },
+        "crc": {
+          "instructions": 79831687,
+          "reads": 16803562,
+          "writes": 0,
+          "conditional": 2114730,
+          "conditional_misses": 6974,
+          "D1_misses": 4214180,
+          "second_misses": 2881
+        },
+        "first_pass": {
+          "instructions": 1875350933,
+          "reads": 415017337,
+          "writes": 198264936,
+          "conditional": 250127890,
+          "conditional_misses": 13571576,
+          "D1_misses": 16776144,
+          "second_misses": 2310117
+        },
+        "other": {
+          "instructions": 25437603,
+          "reads": 4811636,
+          "writes": 713668,
+          "conditional": 2383079,
+          "conditional_misses": 331349,
+          "D1_misses": 134824,
+          "second_misses": 64479
+        },
+        "reverse_scan": {
+          "instructions": 59341206,
+          "reads": 6598082,
+          "writes": 5295,
+          "conditional": 3324158,
+          "conditional_misses": 3343,
+          "D1_misses": 446955,
+          "second_misses": 45842
+        },
+        "unresolved": {
+          "instructions": 325615755,
+          "reads": 310824348,
+          "writes": 310735216,
+          "conditional": 309769033,
+          "conditional_misses": 542325,
+          "D1_misses": 9791924,
+          "second_misses": 728928
+        }
+      },
       "instructions": 2927564202,
       "p1_body": 1754107536,
       "p1_run": 120403878,
@@ -72,6 +128,62 @@
       "second_fill_proxy_bytes": 390848960
     },
     "root": {
+      "partition": {
+        "byte_replay": {
+          "instructions": 564905520,
+          "reads": 102640310,
+          "writes": 41773724,
+          "conditional": 98362546,
+          "conditional_misses": 3524167,
+          "D1_misses": 5707893,
+          "second_misses": 3990921
+        },
+        "crc": {
+          "instructions": 79856835,
+          "reads": 16808425,
+          "writes": 0,
+          "conditional": 2117579,
+          "conditional_misses": 7798,
+          "D1_misses": 4216944,
+          "second_misses": 2907
+        },
+        "first_pass": {
+          "instructions": 2702239849,
+          "reads": 462191511,
+          "writes": 231285523,
+          "conditional": 386264123,
+          "conditional_misses": 20422191,
+          "D1_misses": 18843103,
+          "second_misses": 4654621
+        },
+        "other": {
+          "instructions": 25335829,
+          "reads": 4789679,
+          "writes": 691515,
+          "conditional": 2372678,
+          "conditional_misses": 331851,
+          "D1_misses": 131593,
+          "second_misses": 81631
+        },
+        "reverse_scan": {
+          "instructions": 31947474,
+          "reads": 3552119,
+          "writes": 2800,
+          "conditional": 1789140,
+          "conditional_misses": 1850,
+          "D1_misses": 246352,
+          "second_misses": 55340
+        },
+        "unresolved": {
+          "instructions": 1146701966,
+          "reads": 294291361,
+          "writes": 1131327456,
+          "conditional": 1130490753,
+          "conditional_misses": 567230,
+          "D1_misses": 22597050,
+          "second_misses": 3978111
+        }
+      },
       "instructions": 4550987473,
       "p1_body": 2189902930,
       "p1_run": 120403878,
@@ -82,6 +194,62 @@
       "second_fill_proxy_bytes": 816865984
     },
     "pack": {
+      "partition": {
+        "byte_replay": {
+          "instructions": 432223796,
+          "reads": 87098333,
+          "writes": 47157341,
+          "conditional": 50154597,
+          "conditional_misses": 2454312,
+          "D1_misses": 5748136,
+          "second_misses": 3791509
+        },
+        "crc": {
+          "instructions": 79856231,
+          "reads": 16807425,
+          "writes": 0,
+          "conditional": 2118048,
+          "conditional_misses": 8192,
+          "D1_misses": 4216468,
+          "second_misses": 3173
+        },
+        "first_pass": {
+          "instructions": 1841062946,
+          "reads": 408553412,
+          "writes": 216819678,
+          "conditional": 248026459,
+          "conditional_misses": 12812726,
+          "D1_misses": 15607510,
+          "second_misses": 2247615
+        },
+        "other": {
+          "instructions": 26922246,
+          "reads": 4990001,
+          "writes": 793929,
+          "conditional": 2668327,
+          "conditional_misses": 331249,
+          "D1_misses": 136552,
+          "second_misses": 70508
+        },
+        "reverse_scan": {
+          "instructions": 33820272,
+          "reads": 3760840,
+          "writes": 3310,
+          "conditional": 1896748,
+          "conditional_misses": 2358,
+          "D1_misses": 250085,
+          "second_misses": 50145
+        },
+        "unresolved": {
+          "instructions": 308260086,
+          "reads": 296588753,
+          "writes": 296836834,
+          "conditional": 295448545,
+          "conditional_misses": 315742,
+          "D1_misses": 9395710,
+          "second_misses": 717244
+        }
+      },
       "instructions": 2722145577,
       "p1_body": 1718297293,
       "p1_run": 120403878,
@@ -92,6 +260,62 @@
       "second_fill_proxy_bytes": 440332416
     },
     "combo": {
+      "partition": {
+        "byte_replay": {
+          "instructions": 432238434,
+          "reads": 87121017,
+          "writes": 47210028,
+          "conditional": 50138936,
+          "conditional_misses": 2458831,
+          "D1_misses": 5745000,
+          "second_misses": 3849848
+        },
+        "crc": {
+          "instructions": 79855874,
+          "reads": 16807331,
+          "writes": 0,
+          "conditional": 2118009,
+          "conditional_misses": 10681,
+          "D1_misses": 4215051,
+          "second_misses": 7099
+        },
+        "first_pass": {
+          "instructions": 1917736779,
+          "reads": 365492529,
+          "writes": 198904144,
+          "conditional": 237366868,
+          "conditional_misses": 13384915,
+          "D1_misses": 15785577,
+          "second_misses": 2516284
+        },
+        "other": {
+          "instructions": 26861522,
+          "reads": 4983472,
+          "writes": 790577,
+          "conditional": 2656420,
+          "conditional_misses": 332222,
+          "D1_misses": 138387,
+          "second_misses": 90531
+        },
+        "reverse_scan": {
+          "instructions": 40278582,
+          "reads": 4478335,
+          "writes": 3380,
+          "conditional": 2255162,
+          "conditional_misses": 2250,
+          "D1_misses": 320249,
+          "second_misses": 58447
+        },
+        "unresolved": {
+          "instructions": 309236966,
+          "reads": 297196117,
+          "writes": 297362582,
+          "conditional": 295928465,
+          "conditional_misses": 335623,
+          "D1_misses": 9472807,
+          "second_misses": 974331
+        }
+      },
       "instructions": 2806208157,
       "p1_body": 1760468871,
       "p1_run": 120305474,
@@ -102,6 +326,62 @@
       "second_fill_proxy_bytes": 479778560
     },
     "emit": {
+      "partition": {
+        "byte_replay": {
+          "instructions": 430987271,
+          "reads": 86770727,
+          "writes": 46991205,
+          "conditional": 50029168,
+          "conditional_misses": 2459112,
+          "D1_misses": 5767927,
+          "second_misses": 3394859
+        },
+        "crc": {
+          "instructions": 79845804,
+          "reads": 16805566,
+          "writes": 0,
+          "conditional": 2116773,
+          "conditional_misses": 9995,
+          "D1_misses": 4214645,
+          "second_misses": 1338
+        },
+        "first_pass": {
+          "instructions": 1942760463,
+          "reads": 352270067,
+          "writes": 198598975,
+          "conditional": 218116851,
+          "conditional_misses": 13483491,
+          "D1_misses": 15930618,
+          "second_misses": 2576141
+        },
+        "other": {
+          "instructions": 26630110,
+          "reads": 4956855,
+          "writes": 781985,
+          "conditional": 2610272,
+          "conditional_misses": 331556,
+          "D1_misses": 137035,
+          "second_misses": 79812
+        },
+        "reverse_scan": {
+          "instructions": 45250626,
+          "reads": 5031710,
+          "writes": 4285,
+          "conditional": 2536737,
+          "conditional_misses": 2859,
+          "D1_misses": 332315,
+          "second_misses": 53805
+        },
+        "unresolved": {
+          "instructions": 334668929,
+          "reads": 303196464,
+          "writes": 322616711,
+          "conditional": 321081346,
+          "conditional_misses": 355885,
+          "D1_misses": 10028113,
+          "second_misses": 1338537
+        }
+      },
       "instructions": 2860143203,
       "p1_body": 1784928954,
       "p1_run": 120154797,

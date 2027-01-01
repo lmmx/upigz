@@ -46,6 +46,7 @@ python3 "$R/readback.py" "$T/research/decode_budget"
 python3 "$R/verify.py" "$T"
 python3 "$R/account.py" "$T/research/decode_budget/evidence" | cmp - "$R/data/account.json"
 python3 "$R/critical.py" "$T/research/decode_budget" | cmp - "$R/data/critical.json"
+python3 "$R/sensitivity.py" "$T/research/decode_budget" | cmp - "$R/data/sensitivity.json"
 python3 "$R/pressure.py" "$R/data/pressure"
 python3 "$R/totals.py"
 python3 "$R/compare.py" "$R/data/packet-stages.txt"
@@ -53,7 +54,7 @@ python3 "$R/compare.py" "$R/data/confirm-stages.txt"
 python3 "$R/compare.py" "$R/data/emit-stages.txt"
 python3 "$R/breadth.py" "$T" /tmp "$R/data" 8 905 verify
 python3 "$R/flag.py" "$T" /tmp "$R/data" "$R/data/flags.log"
-python3 "$R/exposure.py" "$R/data/trace.jsonl.gz"
+python3 "$R/exposure.py" "$R/data/trace.jsonl.gz" | cmp - "$R/data/exposure.txt"
 ```
 
 The checks step covers private edge checks and surplus traffic. Render the tables and run the inherited CI checks below. The two scratch crates include appended test modules or counters only for their own invocation. The checks require the same candidate source as the measurements. The root/payload and packet assertions run under the checked profile. The tail line in the test harness carries an elapsed time, so compare the assertions and counts.
@@ -123,4 +124,4 @@ git archive 7e6f5214d44bc61c26e9f1a74f3c7d019be71d46 src tests Cargo.toml Cargo.
 )
 ```
 
-The complete-member diagnostic §bash research/successor/members.sh§ uses §S§ from §prepare.sh§ and an unused §$S/paired-members§. It never samples time. See [CHECKS.md](CHECKS.md#complete-members-at-the-join-and-replay-boundaries) for the coverage and file hashes.
+The complete-member diagnostic `bash research/successor/members.sh` uses `S` from `prepare.sh` and an unused `$S/paired-members`. It never samples time. See [CHECKS.md](CHECKS.md#complete-members-at-the-join-and-replay-boundaries) for the coverage and file hashes.
