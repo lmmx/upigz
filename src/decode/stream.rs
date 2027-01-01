@@ -389,9 +389,11 @@ pub fn decode_stream(
             if s.len() == 2 {
                 return alone(padded, len, s, &mut sink, scratch, carry, stats);
             }
-            let room = room_for(threads.min(s.len() - 1));
-            if room.threads == 0 {
-                // No room for a worker, so this thread decodes the whole stretch, and needs no tokens
+            let want = threads.min(s.len() - 1);
+            let room = room_for(want);
+            if room.threads < want.min(2) {
+                // One worker does in two passes what this thread can do in one, so if there isn't room
+                // for two, this thread decodes the whole stretch
                 let whole = [s[0], s[s.len() - 1]];
                 return alone(padded, len, &whole, &mut sink, scratch, carry, stats);
             }
