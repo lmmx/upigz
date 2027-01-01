@@ -11,7 +11,7 @@ import overlap
 import prefix
 import spill
 from screen import need
-from verify_guards import DATA, checked, audit, growth
+from verify_guards import DATA, checked, audit, growth, transcript
 
 
 def render(expected, function, *args):
@@ -109,22 +109,38 @@ def initial_failure(ids):
 
 def run():
     """Link all archived outcomes to the same measured source IDs as the timing comparison."""
+    transcript()
     ids = {}
     for trial in DATA.glob("*-grid.jsonl.gz"):
         with gzip.open(trial, "rt") as f:
             for name, pin in json.loads(next(f))["ids"].items():
                 need(ids.setdefault(name, pin) == pin, name)
+    covered = Counter()
+    totals = Counter()
+    concurrent = {f"c{i}" for i in range(7, 14)}
+    need(
+        {p.name.split("-")[0] for p in DATA.glob("*-overlap.jsonl")} == concurrent,
+        "overlap series",
+    )
     for path in sorted(DATA.glob("*-guards.jsonl.gz")):
         name = path.name.split("-")[0]
         with gzip.open(path, "rt") as f:
             arms = json.loads(next(f))["arms"]
         need(all(ids[a] == v for a, v in arms.items()), "different guard source")
         outcome = checked(name, [a for a in arms if a not in ("base", name)])
-        audit(name, outcome)
-        if (DATA / (name + "-growth.jsonl")).exists():
-            growth(name, outcome)
-        if (DATA / (name + "-overlap.jsonl")).exists():
+        totals.update(audit(name, outcome))
+        totals["growth"] += growth(name, outcome)
+        covered.update(arms.keys())
+        if name in concurrent:
             simultaneous(name, ids)
+    need(len(ids) == 24 and set(covered) == set(ids), "missing guard source")
+    need(all(n == 1 for a, n in covered.items() if a != "base"), "repeated source")
+    need(covered["base"] == 10, "missing release control")
+    need(
+        totals == Counter(failures_recovered=3960, success=4752, clean_oom=594, growth=1188),
+        "matrix counts",
+    )
+    print("Completed matrices on 23 variants and 10 release controls", dict(totals))
     initial_failure(ids)
 
 

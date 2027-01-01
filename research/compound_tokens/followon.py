@@ -1,5 +1,6 @@
 """Compare attainable savings to the measured C8 work, without refitting or extrapolating rates."""
 
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -11,12 +12,12 @@ from screen import CORPORA, need
 DATA = Path(__file__).parent / "data"
 
 
-def packed():
+def packed(limit=12):
     """Price narrower literal fields with free removal of width, mask and spill instructions."""
     rows = (DATA / "c12-paths.txt").read_text().splitlines()
     print("C12 repricing on covered routes only. No allowance for costs of new fields")
     print(
-        "file turns added/turn extra_stack/turn after_all_extra_stack after_six_more fraction_stack_needed_for_12"
+        f"file turns added/turn extra_stack/turn after_all_extra_stack after_six_more fraction_stack_needed_for_{limit}"
     )
     for f in CORPORA:
         before, after = [
@@ -31,14 +32,20 @@ def packed():
             n,
             *[
                 round(x, 3)
-                for x in (added, stack, added - stack, added - stack - 6, (added - 6 - 12) / stack)
+                for x in (
+                    added,
+                    stack,
+                    added - stack,
+                    added - stack - 6,
+                    (added - 6 - limit) / stack,
+                )
             ],
         )
     need(
         show("90a6b95", "src/decode/tokens.rs") == show("8e0b991", "src/decode/tokens.rs"),
         "different literal test source",
     )
-    # The sensitivity of 12 comes from a08b515, linked in REASSESS.md.
+    # The original sensitivity of 12 comes from a08b515. The reviewed value is 8 at 6815a8e.
 
 
 def price():
@@ -153,4 +160,9 @@ def price():
 
 
 if __name__ == "__main__":
-    price()
+    p = argparse.ArgumentParser()
+    p.add_argument("--review", action="store_true", help="show the corrected budget separately")
+    if p.parse_args().review:
+        packed(8)
+    else:
+        price()

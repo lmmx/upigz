@@ -76,7 +76,7 @@ def compare_fixture(ids, tag, arms, mixed=True):
     info = f"input {len(raw)} {hashlib.sha256(raw).hexdigest()}"
     expected = []
     for a in arms:
-        fail = mixed and a == "c3"
+        fail = mixed and a in ("c1", "c2", "c3", "c4", "c5", "c6", "c6r", "c7")
         req = "10 ['reserve 65214 66050 0 22528']" if fail else "0 []"
         expected.append(" ".join([a, *ids[a], info]))
         for decline in (False, True):
@@ -269,8 +269,18 @@ def run():
         for tag, n in [("stripes", 432), ("joined", 1296)]:
             cold(ids, arm, tag, n)
     compare_fixture(ids, "c8", ["base", "c3", "c8"], False)
+    checked = set()
     for tag in ("c8", "c10", "c11", "c12", "c13"):
-        compare_fixture(ids, tag, ["base", "c3", "c8"] + ([tag] if tag != "c8" else []))
+        tested = ["base", "c3", "c8"] + ([tag] if tag != "c8" else [])
+        compare_fixture(ids, tag, tested)
+        checked.update(tested)
+    for tag, names in [
+        ("early", "c1 c2 c4 c5 c6 c6r c7 f1"),
+        ("later", "r1 s1 f2 r9 c9 s10 s11 s12 s13"),
+    ]:
+        compare_fixture(ids, tag, names.split())
+        checked.update(names.split())
+    need(checked == set(ids), "public refusal coverage")
     transcripts(ids)
     print(
         "Direct binary and source IDs checked on",
@@ -278,9 +288,11 @@ def run():
         "variants, 38 normalized listings each",
     )
     print(
-        "Verified 6 cold reserve matrices, 6 public witnesses, 6 secondary-code summaries and 12 turn or slide transcripts"
+        "Verified 6 cold reserve matrices, 8 public witness recordings, 6 secondary-code summaries and 12 turn or slide transcripts"
     )
-    print("C3 failed both reserve matrices and the mixed public refusal control as expected")
+    print(
+        "C3 failed both reserve matrices. C1 through C7, including C6R, failed the mixed public refusal test."
+    )
 
 
 if __name__ == "__main__":

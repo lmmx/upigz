@@ -8,7 +8,7 @@ import argparse
 
 from audit import DATA
 from score import replay, pretty
-from screen import COLS, CORPORA, need
+from screen import COLS, SOURCES, need
 
 
 def report(trials, arm):
@@ -43,7 +43,7 @@ def report(trials, arm):
                 release = release + values[key, "dup"]
             times = [st.geometric_mean(a) for a in (release, values[key, arm])]
             need([round(v * 1e-6, 3) for v in times] == row["ms"], key)
-            rates = [CORPORA[key[0]]["decoded_bytes"] / v for v in times]
+            rates = [SOURCES[key[0]]["decoded_bytes"] / v for v in times]
             ratios = [pretty(row["ratios"][k]) for k in ["wall_ns", "cpu_ns", "process_ns"]]
             cols = [
                 *map(str, key),

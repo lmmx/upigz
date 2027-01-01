@@ -87,6 +87,10 @@ def report():
             if a not in seen:
                 need(grid == "all", a)
                 if a != "base":
+                    need(
+                        int(git("show", "-s", "--format=%ct", ids[0])) <= h["start"],
+                        a + " measured before source",
+                    )
                     new.append(a)
                     rows.append((trial, a, ids))
             need(seen.setdefault(a, ids) == ids, a)
@@ -119,6 +123,11 @@ def report():
         number = trial.split("-")[0].upper()
         page = "README" if number == "C1" else number
         need(git("rev-parse", rev + ":src") == tree, a)
+        for point in (freeze, rev):
+            need(
+                git("merge-base", point, "HEAD") == git("rev-parse", point + "^{commit}"),
+                a + " missing from review history",
+            )
         need(
             int(git("show", "-s", "--format=%ct", freeze))
             <= int(git("show", "-s", "--format=%ct", rev)),

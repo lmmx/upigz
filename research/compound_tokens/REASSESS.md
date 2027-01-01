@@ -63,3 +63,15 @@ The [cost arithmetic](followon.py) uses the published #100 scheduler account and
 ```sh
 python3 "$P/followon.py" | diff -u "$P/data/c13-followon.txt" -
 ```
+
+### Reviewed costs, read at 18:31 UTC
+
+The [independent review of the branch study at 6815a8e](https://github.com/lmmx/upigz/blob/6815a8ef40fffd556748c125a06833e05e79f36e/docs/journal/2027-01-01-timing-model/README.md#which-branch-pass-1-guesses-wrong-and-why-a-loop-without-it-didnt-pay) corrects the earlier a08b515 estimates above. The fixed predictor omitted table construction. Literal decisions account for 80% / 87% of the **simulated** misses, about 70% / 84% of the full i9 count. The corrected upper bounds for streaming are 16.7% / 13.7% at 4 workers and 14.1% / 11.1% at 10. At four workers, removing misses on copy length, distance and the middle refill is worth at most 2.0% / .4%, .3% / .7%, and .3% / .9% respectively. This is a bound for the measured sites. A different algorithm could have a different cost.
+
+The owner now estimates approximately **eight** additional instructions per turn for a 5% reduction across all four cases. [Apply that budget](data/c13-budget-review.txt) to the same static path counts, keeping the 12-instruction calculation above as the original readback. Even after the six free removals it requires 111.4% / 128.4% of the extra stack operations to disappear. Removing all of those would still leave 9.84 / 12.53 extra instructions, ignoring latency. No new candidate follows from this tighter bound. The measured calls and the earlier forecasts remain unchanged.
+
+```sh
+python3 "$P/followon.py" --review | diff -u "$P/data/c13-budget-review.txt" -
+```
+
+The [separate 0.1.8 qualification readback](https://github.com/lmmx/upigz/blob/a0a0f05233a8eafa0ff10eb77b96a404bb576730/docs/journal/2027-01-01-i9-qual-0.1.8/result.md) measures that combination on published 0.1.7. In particular 0.1.7 changed the group copy primitive that R1 calls. C8 uses the original #100 primitive throughout. None of the newer release results can be applied to this source. Timing note for the stopping rule — WD stream was observed during the 17:19–17:26 UTC target recording. The last full target comparison ended at 17:26:02. The conservative clock above uses the earlier observation and remains unchanged.

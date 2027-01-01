@@ -1,0 +1,120 @@
+c1 9490d5dc2a899642f71b67ceea654e5a84e60893 58b5eeee7977aeaf8879153d8fe43a1d32b18665 input 189936 b6930ff12c33663b1a5987142cedcd431b5f0e995f8c88edaa3215b6f4921180
+inject_refusal False requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+inject_refusal True requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 oom oom
+4 oom oom
+10 oom oom
+16 oom oom
+20 oom oom
+c2 49337b314206d7742793777f6017d510afd41d8d 4513753479f1be52e1821e55f693228328b30d2a input 189936 b6930ff12c33663b1a5987142cedcd431b5f0e995f8c88edaa3215b6f4921180
+inject_refusal False requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+inject_refusal True requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 oom oom
+4 oom oom
+10 oom oom
+16 oom oom
+20 oom oom
+c4 4690d44f0b30de311bc9db26f710f78912042d50 6ee6b1ff3c5d90713bd41cfca9dcec69d9d7e7c0 input 189936 b6930ff12c33663b1a5987142cedcd431b5f0e995f8c88edaa3215b6f4921180
+inject_refusal False requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+inject_refusal True requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 oom oom
+4 oom oom
+10 oom oom
+16 oom oom
+20 oom oom
+c5 31ac3e96c8578eefe01637b0840b4a830b765129 18fb8354f7b07ea912bfd398b8af471019020f56 input 189936 b6930ff12c33663b1a5987142cedcd431b5f0e995f8c88edaa3215b6f4921180
+inject_refusal False requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+inject_refusal True requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 oom oom
+4 oom oom
+10 oom oom
+16 oom oom
+20 oom oom
+c6 55c5a6ce0868abca2f30072627ac72282282f264 311957818a9b7cbcf045efafeb5443a33aca6d13 input 189936 b6930ff12c33663b1a5987142cedcd431b5f0e995f8c88edaa3215b6f4921180
+inject_refusal False requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+inject_refusal True requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 oom oom
+4 oom oom
+10 oom oom
+16 oom oom
+20 oom oom
+c6r 170106f7514b9c5b35db58d6e033f4ab1c9aa115 46c8e975b60ddcfa74b55d2618bf1ca47979114f input 189936 b6930ff12c33663b1a5987142cedcd431b5f0e995f8c88edaa3215b6f4921180
+inject_refusal False requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+inject_refusal True requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 oom oom
+4 oom oom
+10 oom oom
+16 oom oom
+20 oom oom
+c7 2b866c2218a323d98a98191bad941abd50651671 0efaa44a414546c32980a6287dd542c781659517 input 189936 b6930ff12c33663b1a5987142cedcd431b5f0e995f8c88edaa3215b6f4921180
+inject_refusal False requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+inject_refusal True requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 oom oom
+4 oom oom
+10 oom oom
+16 oom oom
+20 oom oom
+f1 667d18058cde9f91f6a16d79b06dbde756172d00 6d9692f4d313141aad48eec215ba280bb10b8f91 input 189936 b6930ff12c33663b1a5987142cedcd431b5f0e995f8c88edaa3215b6f4921180
+inject_refusal False requests 0 []
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+inject_refusal True requests 0 []
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)

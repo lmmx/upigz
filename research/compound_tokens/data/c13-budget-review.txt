@@ -1,0 +1,4 @@
+C12 repricing on covered routes only. No allowance for costs of new fields
+file turns added/turn extra_stack/turn after_all_extra_stack after_six_more fraction_stack_needed_for_8
+wd-256 13615653 31.989 16.146 15.843 9.843 1.114
+silesia 22319648 34.5 15.969 18.532 12.532 1.284

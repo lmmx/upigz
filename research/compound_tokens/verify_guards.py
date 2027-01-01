@@ -3,8 +3,10 @@
 import argparse
 from collections import Counter
 import gzip
+from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import subprocess
 
 from guards import cells
@@ -20,11 +22,48 @@ def identity(rev, tree):
     need(want == tree, rev)
 
 
+def transcript():
+    """Check the shared rejection transcript, including order, worker count and API."""
+    raw = gzip.decompress((DATA / "base-errors.tsv.gz").read_bytes())
+    source = json.loads((DATA / "c1-check.jsonl").read_text().splitlines()[0])
+    need(sha256(raw).hexdigest() == source["sha256"], "raw transcript hash")
+    counts = Counter()
+    calls = [(t, b) for t in (1, 2, 3, 4, 10, 16, 20) for b in ("true", "false")]
+    prev = -1
+    for i, line in enumerate(raw.decode().splitlines()):
+        m = re.fullmatch(
+            r"INVALID\tcase (\d+), (\d+) threads, chunk (\d+), fresh (true|false)\t(.+)", line
+        )
+        need(m, "transcript record")
+        case, threads, size, fresh, error = m.groups()
+        pos = i % len(calls)
+        if pos == 0:
+            need(prev < int(case) < source["cases"], "case order")
+            prev = int(case)
+            chunk = size
+        need(
+            prev == int(case) and chunk == size and calls[pos] == (int(threads), fresh), "case grid"
+        )
+        counts[error] += 1
+    need(counts == source["histogram"] and counts.total() == 1908 * len(calls), "rejections")
+    print("Release transcript verified across both APIs and seven worker counts", counts.total())
+
+
 def checked(name, others):
     """Check the independent oracle, every error category and all pool decisions."""
     base = json.loads((DATA / "c1-check.jsonl").read_text().splitlines()[0])
     need(
-        base["rev"] == BASE and base["invalid_calls"] == 26712 and len(base["admission"]) == 32,
+        base["rev"] == BASE
+        and (base["seed"], base["cases"]) == (8129, 3000)
+        and base["summary"] == "1043 valid, 1908 refused"
+        and base["invalid_calls"] == sum(base["histogram"].values()) == 26712
+        and base["sha256"] == "422667c1d5482a15d71e817441931275545d32fa455cc37f47e3dca93a79c1c0"
+        and base["admission"]
+        == [
+            [d, off, 2136064 + d, 2136064 + d, 8544256, int(d >= 0)]
+            for d in (-4097, -1, 0, 1)
+            for off in range(8)
+        ],
         "reference",
     )
     identity(base["rev"], base["tree"])
@@ -106,6 +145,7 @@ def audit(name, expected):
                     counts["clean_oom"] += 1
     need(i == len(rows), "unexpected records")
     print(name, "•", dict(counts), "across", arms, "• all statuses and sizes agree")
+    return counts
 
 
 def growth(name, expected):
@@ -140,6 +180,7 @@ def growth(name, expected):
                 need(len(caps) == 1, (f, workers, caps))
     need(i == len(lines), "unexpected growth row")
     print(name, "•", i - 1, "growth calls • matching capacities and lengths")
+    return i - 1
 
 
 if __name__ == "__main__":
@@ -147,6 +188,7 @@ if __name__ == "__main__":
     p.add_argument("arm")
     p.add_argument("others", nargs="*")
     args = p.parse_args()
+    transcript()
     expected = checked(args.arm, args.others)
     audit(args.arm, expected)
     if (DATA / (args.arm + "-growth.jsonl")).exists():
