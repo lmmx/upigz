@@ -79,6 +79,13 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 - **The rejected bounded read** and this one start from the same diagnosis, that the command waited for its whole file. This one still holds the whole file before it decodes, so the output and the errors are the same by construction.
 - **Left open:** on 20 workers the command still takes 8 ms longer than streaming from memory on `wd-256`, 32.3 ms against 24.0. Fresh output of `wd-256` on more than two workers hasn't moved since 0.1.5.
 
+### 1 January 2027: faster match replay, on 0.1.8
+
+- **From** R1 (`75d97a66`, `research/016-compound-tokens`), 0.1.6's replay with a bounded loop, moved onto released 0.1.8 (`771b9492`).
+- **[Result](match-replay.md), on a cloud machine with 4 workers:** streaming `wd-256` takes 0.876 [0.845, 0.907] of the time in the crate's own build and 0.962 [0.925, 1.000] in an ordinary
+  Cargo program. The forecast was 0.95 for both. It meets its rule, narrowly in the second. No cell on 1 to 20 workers shows a loss.
+- **Next:** an independent review of the exact head, then an i9 registration. C8, which adds staging in the first pass, isn't ported.
+
 ### 1 January 2027: afternoon handoff
 
 [Afternoon readback and successor decisions](./afternoon-readback-and-successors.md): results, review corrections, release priorities, and the next independent experiments. This dated snapshot supplements rather than replaces the earlier entries.

@@ -128,8 +128,8 @@ fn copy_group<T: Copy, const N: usize>(buf: &mut [T], src: usize, dst: usize) {
 
 /// Copy a match with a full window of history. The fast loops leave a
 /// 322-element margin. At most eight literals can eat into it before a
-/// match (longer runs recheck the margin). One span check therefore
-/// covers even a 258-element match rounded to 288.
+/// match, or 32 in `replay_runs` (longer runs recheck the margin). One
+/// span check therefore covers even a 258-element match rounded to 288.
 ///
 /// A group of W elements at distance >= W reads only earlier positions.
 /// The next group may read what this one wrote. That handles overlap,
@@ -230,6 +230,55 @@ fn copy_match_with_window(
     Ok(())
 }
 
+/// Replay matches with at most 32 literals before them, for as long as one bound covers each whole
+/// command. Every such command copies 32 literals, so their number needs no branch and no `memcpy`.
+///
+/// It needs a full window before `o`, and stops before a command that starts at or past `stop`, has
+/// more literals, is literals only, or is near the end of `lits` or `out`. The caller handles that one,
+/// so its checksum and flush boundaries stay where they were.
+/// Returns the commands and literals consumed, and the new `o`.
+#[inline(never)]
+fn replay_runs(
+    cmds: &[u32],
+    lits: &[u8],
+    out: &mut [u8],
+    o: usize,
+    stop: usize,
+) -> (usize, usize, usize) {
+    const WIDTH: usize = 32;
+    const SPAN: usize = WINDOW + LIN_OUT_MARGIN;
+    const {
+        assert!(WIDTH + 288 <= LIN_OUT_MARGIN);
+    }
+    debug_assert!(o >= WINDOW);
+    if o >= stop || out.len() < SPAN || lits.len() < WIDTH {
+        return (0, 0, o);
+    }
+    let mut x = o - WINDOW;
+    let last = (stop - 1 - WINDOW).min(out.len() - SPAN);
+    let lits_last = lits.len() - WIDTH;
+    let mut lp = 0;
+    let mut used = 0;
+    for &cmd in cmds {
+        let n = (cmd >> 23) as usize;
+        // A literal-only command has n == 511.
+        if x > last || lp > lits_last || n > WIDTH {
+            break;
+        }
+        let block = &mut out[x..x + SPAN];
+        // The extra stores are not part of the history. The match
+        // starts at the live cursor, so its source precedes them.
+        block[WINDOW..WINDOW + WIDTH].copy_from_slice(&lits[lp..lp + WIDTH]);
+        let len = (((cmd >> 15) & 255) + 3) as usize;
+        let dist = ((cmd & 32767) + 1) as usize;
+        copy_groups::<u8, 32>(block, WINDOW + n, len, dist);
+        lp += n;
+        x += n + len;
+        used += 1;
+    }
+    (used, lp, WINDOW + x)
+}
+
 /// Write `tok`'s bytes to `out[..tok.out_len]` and return their CRC-32, taken 64 KiB at a time while
 /// they are in cache. `window` is the output before the chunk, of which the last `hist_len` bytes
 /// exist: a match reaching further back is an error.
@@ -296,6 +345,18 @@ pub fn replay(
         let out_safe = out_len - LIN_OUT_MARGIN;
         let lits_safe = lits_len - 8;
         while ci < cmds.len() && o <= out_safe && lp <= lits_safe {
+            let (count, live, next) =
+                replay_runs(&cmds[ci..], &lits[lp..], out, o, hashed + STRIPE);
+            if count != 0 {
+                ci += count;
+                lp += live;
+                o = next;
+                if o - hashed >= STRIPE {
+                    h.update(&out[hashed..o]);
+                    hashed = o;
+                }
+                continue;
+            }
             let cmd = cmds[ci];
             ci += 1;
             if cmd < LIT_ONLY_TAG {
@@ -537,6 +598,16 @@ pub fn replay_to_sink(
         if lits_len >= 8 && out_cap_o > WINDOW + LIN_OUT_MARGIN {
             let fast_end = FLUSH_AT.min(out_cap_o - LIN_OUT_MARGIN);
             while ci < cmds.len() && o <= fast_end && lp <= lits_safe {
+                // A run of 9..=32 at the edge may have to flush between
+                // literals and match. Leave it to the original split path.
+                let (count, live, next) =
+                    replay_runs(&cmds[ci..], &lits[lp..], buf, o, fast_end - 31);
+                if count != 0 {
+                    ci += count;
+                    lp += live;
+                    o = next;
+                    continue;
+                }
                 let cmd = cmds[ci];
                 ci += 1;
                 if cmd < LIT_ONLY_TAG {
