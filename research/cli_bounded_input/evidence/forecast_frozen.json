@@ -1,0 +1,127 @@
+{
+  "frozen_utc": "2027-01-01T14:14:30Z",
+  "baseline": "v0.1.6 (master 66a7d610c648dfad156a519dc9650c3f99166b7b, src identical to tag v0.1.6 8e0b991)",
+  "preserved_stop": "research/0-1-5-cli-delivery@05b811bd (STOP preserved; zero code reused from file_stream.rs)",
+  "host": "4-vCPU Intel Xeon @ 2.00GHz KVM VM (taskset -c 0-3), rustc 1.99.1, target-cpu=x86-64-v3",
+  "scope": "Unified Source<'a> abstraction in src/decode/source.rs feeding the single existing streaming pipeline (src/decode/stream.rs) and member loop (src/decode/mod.rs), using room.rs (#98) for 100% of thread launches, zero kernel changes, threads >= 2 && regular seekable Unix file at offset 0 && size >= 1 MiB.",
+  "separate_work_and_io_pricing_ms": {
+    "silesia_68MB": {
+      "serial_input_open_exposed_ms": 60.03,
+      "serial_input_open_rss_mib": 66.1,
+      "serial_input_open_minflt": 16881,
+      "finder_probe_4t_exposed_ms": 3.32,
+      "finder_probe_4t_rss_mib": 1.1,
+      "finder_probe_4t_minflt": 319,
+      "finder_probe_10t_exposed_ms": 11.89,
+      "finder_probe_10t_bytes_read": 68121412,
+      "bounded_pread_4t_overlapped_ms": 9.30,
+      "bounded_pread_4t_cpu_ms": 24.25,
+      "bounded_pread_4t_rss_mib": 5.6,
+      "bounded_pread_4t_minflt": 1474,
+      "bounded_pread_4t_bytes_read": 80902504,
+      "seq_reader_1t_ms": 14.41,
+      "seq_reader_1t_rss_mib": 1.6,
+      "stage_copy_212m_ms": 14.94,
+      "note": "Exposed delta = 60.03 - 3.32 = 56.71 ms savings, minus ~10-20 ms expected overlap/contention tax from bounded pread CPU (24.25 ms across 4 vCPUs, ~6 ms/core) and extra find_chunks scope (~1-2 ms). Net predicted 4T saving ~35-46 ms on 290.6 ms CLI wall."
+    },
+    "wd256_40MB": {
+      "serial_input_open_exposed_ms": 33.86,
+      "serial_input_open_rss_mib": 39.2,
+      "serial_input_open_minflt": 10011,
+      "finder_probe_4t_exposed_ms": 3.48,
+      "finder_probe_4t_rss_mib": 1.1,
+      "finder_probe_4t_minflt": 320,
+      "finder_probe_10t_exposed_ms": 8.77,
+      "bounded_pread_4t_overlapped_ms": 7.60,
+      "bounded_pread_4t_cpu_ms": 13.96,
+      "bounded_pread_4t_rss_mib": 5.6,
+      "bounded_pread_4t_minflt": 1474,
+      "bounded_pread_4t_bytes_read": 47566745,
+      "note": "Exposed delta = 33.86 - 3.48 = 30.38 ms savings, minus ~5-12 ms expected overlap/contention tax (~3.5 ms/core) and finder scope (~1-2 ms). Net predicted 4T saving ~17-25 ms on 187.5 ms CLI wall."
+    },
+    "m64k_30MB": {
+      "serial_input_open_exposed_ms": 28.09,
+      "serial_input_open_rss_mib": 29.9,
+      "serial_input_open_minflt": 7624,
+      "seq_reader_1t_ms": 7.64,
+      "seq_reader_1t_rss_mib": 1.6,
+      "seq_reader_1t_bytes_read": 30316229,
+      "expected_read_amp_ratio": 1.00,
+      "note": "SeqReader eliminates 05b811bd's 59.6x read amplification completely (reads 1.00x file bytes)."
+    }
+  },
+  "frozen_vm_forecasts": {
+    "silesia_cli_4t": {
+      "base_wall_ms": 290.58,
+      "pred_ratio": 0.87,
+      "pred_range": [0.83, 0.91],
+      "pred_rss_delta_mib": -59.5,
+      "base_rss_mib": 100.7
+    },
+    "silesia_cli_2t": {
+      "base_wall_ms": 457.58,
+      "pred_ratio": 0.91,
+      "pred_range": [0.87, 0.95],
+      "pred_rss_delta_mib": -62.0,
+      "base_rss_mib": 85.1
+    },
+    "silesia_cli_10t_diag": {
+      "base_wall_ms": 385.67,
+      "pred_ratio": 0.92,
+      "pred_range": [0.87, 0.97],
+      "pred_rss_delta_mib": -59.0,
+      "base_rss_mib": 93.6
+    },
+    "wd256_cli_4t": {
+      "base_wall_ms": 187.54,
+      "pred_ratio": 0.89,
+      "pred_range": [0.85, 0.93],
+      "pred_rss_delta_mib": -33.0,
+      "base_rss_mib": 64.5
+    },
+    "wd256_cli_2t": {
+      "base_wall_ms": 316.37,
+      "pred_ratio": 0.93,
+      "pred_range": [0.89, 0.97],
+      "pred_rss_delta_mib": -35.0,
+      "base_rss_mib": 52.8
+    },
+    "wd256_cli_10t_diag": {
+      "base_wall_ms": 209.79,
+      "pred_ratio": 0.93,
+      "pred_range": [0.88, 0.98],
+      "pred_rss_delta_mib": -33.0,
+      "base_rss_mib": 59.4
+    },
+    "m64k_cli_4t": {
+      "base_wall_ms": 235.16,
+      "pred_ratio": 0.92,
+      "pred_range": [0.87, 0.98],
+      "pred_rss_delta_mib": -27.5,
+      "pred_bytes_read_ratio": 1.00
+    },
+    "m1m_cli_4t": {
+      "base_wall_ms": 180.23,
+      "pred_ratio": 0.93,
+      "pred_range": [0.88, 0.98],
+      "pred_rss_delta_mib": -18.0
+    },
+    "api_stream_and_fresh": {
+      "pred_ratio": 1.00,
+      "pred_rss_delta_mib": 0.0
+    }
+  },
+  "decision_rule": {
+    "correctness_non_negotiable": [
+      "0 failures across F1 (fixed + dynamic long blocks), F2 (stored-block PAD boundary), F3 (m64k read amp ~1.0x), F4 (grow/cut/short/eintr/eio/DUPSTDIN/error order), F5 (0 aborts under ulimit -v).",
+      "Exact stdout/exit/error parity with 0.1.6 across FIFO, stdin, concatenated members, -o/-f/-t, BrokenPipe, writer recovery, and parity fuzz.",
+      "Zero edits to src/decode/{direct,tokens,replay,tables,lut,header,gzip,room,fresh}.rs."
+    ],
+    "performance_gate": [
+      "Primary 4T CLI wall-time ratio 95% CI wholly < 0.94 on both silesia and wd-256 (or material gain on at least one + substantial RSS reduction -30 MiB wd-256 / -55 MiB silesia).",
+      "No regression > 5% on m64k, m1m, binary, small, tiny, stdin guards.",
+      "No API regression: stream and fresh 1T/4T CIs spanning ~1.00 (no loss > 3%) and delta RSS ~ 0 MiB."
+    ],
+    "stop_rule": "Reassess at 60 minutes; stop by 90 minutes without a credible correctness-preserving material mechanism."
+  }
+}

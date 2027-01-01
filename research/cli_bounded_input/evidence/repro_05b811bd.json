@@ -1,0 +1,514 @@
+{
+  "created_utc": "2027-01-01T14:11:17Z",
+  "failures": {
+    "F1_long_block_duplicate_write": {
+      "fixed_long_block": {
+        "t2": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 3000003,
+            "out_sha12": "875225639851",
+            "out_crc": 862774634,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 1,
+            "out_len": 1179651,
+            "out_sha12": "c76650a397e6",
+            "out_crc": 1909501030,
+            "stderr": "upigz: /tmp/upigz-cli-016/witness/fixed.gz: invalid gzip data: CRC-32 mismatch"
+          },
+          "mismatch": true
+        },
+        "t4": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 3000003,
+            "out_sha12": "875225639851",
+            "out_crc": 862774634,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 1,
+            "out_len": 1179651,
+            "out_sha12": "c76650a397e6",
+            "out_crc": 1909501030,
+            "stderr": "upigz: /tmp/upigz-cli-016/witness/fixed.gz: invalid gzip data: CRC-32 mismatch"
+          },
+          "mismatch": true
+        },
+        "t10": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 3000003,
+            "out_sha12": "875225639851",
+            "out_crc": 862774634,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 1,
+            "out_len": 1179651,
+            "out_sha12": "c76650a397e6",
+            "out_crc": 1909501030,
+            "stderr": "upigz: /tmp/upigz-cli-016/witness/fixed.gz: invalid gzip data: CRC-32 mismatch"
+          },
+          "mismatch": true
+        }
+      },
+      "dynamic_long_block": {
+        "t2": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 2200003,
+            "out_sha12": "8497bcdd149e",
+            "out_crc": 2440622418,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 6394339,
+            "out_sha12": "84e5d5de58f7",
+            "out_crc": 4132476681,
+            "stderr": ""
+          },
+          "mismatch": true
+        },
+        "t4": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 2200003,
+            "out_sha12": "8497bcdd149e",
+            "out_crc": 2440622418,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 6394339,
+            "out_sha12": "84e5d5de58f7",
+            "out_crc": 4132476681,
+            "stderr": ""
+          },
+          "mismatch": true
+        },
+        "t10": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 2200003,
+            "out_sha12": "8497bcdd149e",
+            "out_crc": 2440622418,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 6394339,
+            "out_sha12": "84e5d5de58f7",
+            "out_crc": 4132476681,
+            "stderr": ""
+          },
+          "mismatch": true
+        }
+      }
+    },
+    "F2_stored_block_pad_overrun": {
+      "stored_exact_pad": {
+        "t2": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 6881162,
+            "out_sha12": "b27f4c0fc6a2",
+            "out_crc": 1227665598,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 6881162,
+            "out_sha12": "b27f4c0fc6a2",
+            "out_crc": 1227665598,
+            "stderr": ""
+          },
+          "mismatch": false
+        },
+        "t4": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 6881162,
+            "out_sha12": "b27f4c0fc6a2",
+            "out_crc": 1227665598,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 6881162,
+            "out_sha12": "b27f4c0fc6a2",
+            "out_crc": 1227665598,
+            "stderr": ""
+          },
+          "mismatch": false
+        },
+        "t10": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 6881162,
+            "out_sha12": "b27f4c0fc6a2",
+            "out_crc": 1227665598,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 6881162,
+            "out_sha12": "b27f4c0fc6a2",
+            "out_crc": 1227665598,
+            "stderr": ""
+          },
+          "mismatch": false
+        },
+        "t20": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 6881162,
+            "out_sha12": "b27f4c0fc6a2",
+            "out_crc": 1227665598,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 6881162,
+            "out_sha12": "b27f4c0fc6a2",
+            "out_crc": 1227665598,
+            "stderr": ""
+          },
+          "mismatch": false
+        },
+        "t4_c256k": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 6881162,
+            "out_sha12": "b27f4c0fc6a2",
+            "out_crc": 1227665598,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 1,
+            "out_len": 6881162,
+            "out_sha12": "b20797cb8717",
+            "out_crc": 3263515440,
+            "stderr": "upigz: /tmp/upigz-cli-016/witness/stored_exact_pad.gz: invalid gzip data: CRC-32 mismatch"
+          },
+          "mismatch": true
+        }
+      },
+      "stored_mix_28m": {
+        "t2": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 39200000,
+            "out_sha12": "9bbd94cf04d3",
+            "out_crc": 3676216659,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 39200000,
+            "out_sha12": "9bbd94cf04d3",
+            "out_crc": 3676216659,
+            "stderr": ""
+          },
+          "mismatch": false
+        },
+        "t4": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 39200000,
+            "out_sha12": "9bbd94cf04d3",
+            "out_crc": 3676216659,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 39200000,
+            "out_sha12": "9bbd94cf04d3",
+            "out_crc": 3676216659,
+            "stderr": ""
+          },
+          "mismatch": false
+        },
+        "t10": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 39200000,
+            "out_sha12": "9bbd94cf04d3",
+            "out_crc": 3676216659,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 39200000,
+            "out_sha12": "9bbd94cf04d3",
+            "out_crc": 3676216659,
+            "stderr": ""
+          },
+          "mismatch": false
+        },
+        "t20": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 39200000,
+            "out_sha12": "9bbd94cf04d3",
+            "out_crc": 3676216659,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 39200000,
+            "out_sha12": "9bbd94cf04d3",
+            "out_crc": 3676216659,
+            "stderr": ""
+          },
+          "mismatch": false
+        }
+      }
+    },
+    "F3_bgzf_read_amplification": {
+      "file_bytes": 30316229,
+      "base_016": {
+        "rc": 0,
+        "out_len": 100663296,
+        "out_sha12": "00fc8ceb39df",
+        "bytes_read": 30322246,
+        "wall_ms": 981.85
+      },
+      "cand_05b811bd": {
+        "rc": 0,
+        "out_len": 100663296,
+        "out_sha12": "00fc8ceb39df",
+        "bytes_read": 1807084870,
+        "wall_ms": 1214.14
+      },
+      "read_amp_ratio": 59.6
+    },
+    "F4_changes_shared_pos_error_order": {
+      "grow_append_member": {
+        "expected_len_if_grown": 18851840,
+        "member1_only_len": 17428480,
+        "cand_05b811bd": {
+          "rc": 0,
+          "out_len": 17428480,
+          "out_sha12": "bc871f1b1a70",
+          "out_crc": 1707130097,
+          "stderr": ""
+        },
+        "file_len_after": 5302211,
+        "dropped_appended_member": true
+      },
+      "cut_truncate_during_read": {
+        "base_016_on_truncated": {
+          "rc": 1,
+          "out_len": 0,
+          "out_sha12": "e3b0c44298fc",
+          "out_crc": 0,
+          "stderr": "upigz: /tmp/upigz-cli-016/witness/cut.gz: invalid gzip data: input overrun"
+        },
+        "cand_05b811bd_during_cut": {
+          "rc": 1,
+          "out_len": 0,
+          "out_sha12": "e3b0c44298fc",
+          "out_crc": 0,
+          "stderr": "upigz: /tmp/upigz-cli-016/witness/cut.gz: input file shrank while reading"
+        },
+        "error_mismatch": true
+      },
+      "shared_position": {
+        "after_junk": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 17428480,
+            "out_sha12": "bc871f1b1a70",
+            "out_crc": 1707130097,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 1,
+            "out_len": 0,
+            "out_sha12": "e3b0c44298fc",
+            "out_crc": 0,
+            "stderr": "upigz: /dev/stdin: invalid gzip data: bad gzip magic"
+          },
+          "mismatch": true
+        },
+        "after_member1": {
+          "base_016": {
+            "rc": 0,
+            "out_len": 17428480,
+            "out_sha12": "bc871f1b1a70",
+            "out_crc": 1707130097,
+            "stderr": ""
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 18851840,
+            "out_sha12": "ae0c142e3077",
+            "out_crc": 4216379557,
+            "stderr": ""
+          },
+          "mismatch": true
+        },
+        "named_twice": {
+          "base_016": {
+            "rc": 1,
+            "out_len": 18851840,
+            "out_sha12": "ae0c142e3077",
+            "out_crc": 4216379557,
+            "stderr": "upigz: /dev/stdin: invalid gzip data: empty gzip input"
+          },
+          "cand_05b811bd": {
+            "rc": 0,
+            "out_len": 37703680,
+            "out_sha12": "1ae43c828237",
+            "out_crc": 3665890545,
+            "stderr": ""
+          },
+          "mismatch": true
+        }
+      },
+      "error_order_eio": {
+        "base_016_bad_tail": {
+          "rc": 1,
+          "out_len": 17428480,
+          "out_sha12": "bc871f1b1a70",
+          "out_crc": 1707130097,
+          "stderr": "upigz: /tmp/upigz-cli-016/witness/bad_tail.gz: invalid gzip data: CRC-32 mismatch"
+        },
+        "cand_05b811bd_with_eio": {
+          "rc": 1,
+          "out_len": 0,
+          "out_sha12": "e3b0c44298fc",
+          "out_crc": 0,
+          "stderr": "upigz: /tmp/upigz-cli-016/witness/bad_tail.gz: Input/output error (os error 5)"
+        }
+      }
+    },
+    "F5_ulimit_v_with_pr98": {
+      "total_launches_per_arm": 96,
+      "summary": {
+        "base_016": {
+          "decoded": 96,
+          "clean_error": 0,
+          "aborted": 0
+        },
+        "merged_016_plus_05b811bd": {
+          "decoded": 72,
+          "clean_error": 23,
+          "aborted": 1
+        }
+      },
+      "abort_samples": [
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "silesia.gz",
+          "threads": 20,
+          "limit_mib": 450,
+          "rc": -6,
+          "stderr": "ed\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+        }
+      ],
+      "clean_error_samples": [
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "wd-256.json.gz",
+          "threads": 4,
+          "limit_mib": 200,
+          "rc": 1,
+          "stderr": "upigz: /tmp/upigz-cli-016/corpus/wd-256.json.gz: out of memory"
+        },
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "wd-256.json.gz",
+          "threads": 4,
+          "limit_mib": 200,
+          "rc": 1,
+          "stderr": "upigz: /tmp/upigz-cli-016/corpus/wd-256.json.gz: out of memory"
+        },
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "wd-256.json.gz",
+          "threads": 4,
+          "limit_mib": 200,
+          "rc": 1,
+          "stderr": "upigz: /tmp/upigz-cli-016/corpus/wd-256.json.gz: out of memory"
+        },
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "wd-256.json.gz",
+          "threads": 20,
+          "limit_mib": 200,
+          "rc": 1,
+          "stderr": "upigz: /tmp/upigz-cli-016/corpus/wd-256.json.gz: out of memory"
+        },
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "wd-256.json.gz",
+          "threads": 20,
+          "limit_mib": 200,
+          "rc": 1,
+          "stderr": "upigz: /tmp/upigz-cli-016/corpus/wd-256.json.gz: out of memory"
+        },
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "wd-256.json.gz",
+          "threads": 20,
+          "limit_mib": 200,
+          "rc": 1,
+          "stderr": "upigz: /tmp/upigz-cli-016/corpus/wd-256.json.gz: out of memory"
+        },
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "wd-256.json.gz",
+          "threads": 20,
+          "limit_mib": 340,
+          "rc": 1,
+          "stderr": "upigz: /tmp/upigz-cli-016/corpus/wd-256.json.gz: out of memory"
+        },
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "wd-256.json.gz",
+          "threads": 20,
+          "limit_mib": 340,
+          "rc": 1,
+          "stderr": "upigz: /tmp/upigz-cli-016/corpus/wd-256.json.gz: out of memory"
+        },
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "wd-256.json.gz",
+          "threads": 20,
+          "limit_mib": 340,
+          "rc": 1,
+          "stderr": "upigz: /tmp/upigz-cli-016/corpus/wd-256.json.gz: out of memory"
+        },
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "wd-256.json.gz",
+          "threads": 20,
+          "limit_mib": 600,
+          "rc": 1,
+          "stderr": "upigz: /tmp/upigz-cli-016/corpus/wd-256.json.gz: out of memory"
+        },
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "wd-256.json.gz",
+          "threads": 20,
+          "limit_mib": 600,
+          "rc": 1,
+          "stderr": "upigz: /tmp/upigz-cli-016/corpus/wd-256.json.gz: out of memory"
+        },
+        {
+          "arm": "merged_016_plus_05b811bd",
+          "corp": "wd-256.json.gz",
+          "threads": 20,
+          "limit_mib": 600,
+          "rc": 1,
+          "stderr": "upigz: /tmp/upigz-cli-016/corpus/wd-256.json.gz: out of memory"
+        }
+      ]
+    }
+  }
+}
