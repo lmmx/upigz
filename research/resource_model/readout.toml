@@ -490,22 +490,43 @@ measured_at = "82faf6d60cc887c1d3dec695ffca30dd523f5ca1"
   unit = "ns"
   paths = ["src/decode/replay.rs"]
   [[price_set.price]]
+  id = "one_pass_long_match_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "One pass, more for a match over 32 bytes long"
+  unit = "ns"
+  paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "replay_long_match_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Replay, more for a match over 32 bytes long"
+  unit = "ns"
+  paths = ["src/decode/replay.rs"]
+  [[price_set.price]]
+  id = "replay_far_match_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Replay, more for a match over 8 KiB back"
+  unit = "ns"
+  paths = ["src/decode/replay.rs"]
+  [[price_set.price]]
   id = "one_pass_table_us"
-  kind = "measured"
+  kind = "fitted"
   contracts = ["streaming", "fresh", "cli"]
   label = "One pass, building one block's tables"
   unit = "µs"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "pass1_table_us"
-  kind = "measured"
+  kind = "fitted"
   contracts = ["streaming", "fresh", "cli"]
   label = "Pass 1, building one block's tables"
   unit = "µs"
   paths = ["src/decode/tokens.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "crc_ns_per_kb"
-  kind = "measured"
+  kind = "fitted"
   contracts = ["streaming", "fresh", "cli"]
   label = "Checksum"
   unit = "ns/kB"
@@ -959,9 +980,9 @@ source = "docs/journal/2027-01-01-timing-model/registration.md"
 [[missing]]
 id = "literal-price"
 contract = "all"
-item = "Why some literals cost three times as much as others"
+item = "Why literals cost so much more in some data"
 status = "missing"
-reason = "One literal costs 0.9 to 2.9 ns in data that hardly compresses, and the model has one price, 0.56 ns. That is the forecast's worst miss. The i9's counters by stage are meant to show whether mispredicted branches explain it."
+reason = "Pass 1 takes 0.9 to 2.7 ns for each literal in most chunks of an archive that hardly compresses, and the model has one price, 0.56 ns. That is the forecast's worst miss. The i9's counters by stage are meant to show whether mispredicted branches explain it."
 source = "docs/journal/2027-01-01-timing-model/README.md"
 
 [[missing]]

@@ -11,6 +11,7 @@ It forecasts how long a call takes, and says where the time went. It is kept apa
 | `schedule.py` | The decoder's own scheduling rules, run on prices |
 | `model.py` | Fits prices, freezes a forecast, scores it |
 | `account.py` | Divides the measured wall time among the stages |
+| `after.py` | What was looked at after the score, and is no test of it |
 | `counters.py`, `i9.py` | The i9 run: all of the above, then hardware counters by stage |
 | `evidence/`, `forecasts/`, `published/` | What was measured, frozen and concluded |
 

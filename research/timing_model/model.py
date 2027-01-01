@@ -577,8 +577,9 @@ def prices_command(where, out):
     sym = lambda k, f, by=1: b[k][SYMBOLS.index(f)] * by  # noqa: E731
     got = {"one_pass_table_us": b["direct_tables"][0] * fit.at[1]["direct"] / 1e3, "pass1_table_us": b["tables"][0] * at["pass1"][0] / 1e3}
     for name, key, by in (("one_pass", "direct", fit.at[1]["direct"]), ("pass1", "pass1", at["pass1"][0]), ("replay", "copy", at["replay"][0])):
-        for what, f in (("literal", "lits"), ("command", "cmds"), ("match_byte", "match_bytes"), ("near_match", "near_matches"), ("run", "runs")):
-            got[f"{name}_{what}_ns"] = sym(key, f, by)
+        for what, f in (("literal", "lits"), ("command", "cmds"), ("match_byte", "match_bytes"), ("long_match", "long_matches"), ("near_match", "near_matches"), ("far_match", "far_matches"), ("run", "runs")):
+            if sym(key, f):  # (a term that fitted at nothing has no price)
+                got[f"{name}_{what}_ns"] = sym(key, f, by)
     got |= {
         "crc_ns_per_kb": b["crc"][0] * 1e3, "one_pass_fresh_ns_per_kb": fit.at[1]["direct_fresh_byte"] * 1e3,
         "one_pass_stream_ns_per_kb": fit.at[1]["direct_stream_byte"] * 1e3, "first_touch_ns_per_kb": at["replay"][1] * 1e3,

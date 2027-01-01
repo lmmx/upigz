@@ -168,8 +168,9 @@ def account(where):
     cells, perturbed = [], {}
     for (n, c, t), rs in sorted(runs.items(), key=lambda x: (files.index(x[0][0]), CONTRACTS.index(x[0][1]), x[0][2])):
         plain = [statistics.median(r["plain"][i] for r in rs) for i in (0, 1)]
-        # the stream's caller is a thread of its own beside the workers, and writes
-        threads = t if c == "fresh" or t == 1 else t + 1
+        # The threads that were started, which a small file keeps under the worker count, and the caller
+        started = [e[2] for r in rs for e in r["events"] if STAGES[e[0]] == "spawn"]
+        threads = 1 + (statistics.median_low(started) if started else 0)
         here = cell(rs, plain, threads, process[n])
         base = fit.seconds(n, c, t, raw=True)
         here["halved"] = {}

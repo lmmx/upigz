@@ -26,8 +26,9 @@ with two threads each.
 | Counters by stage: 5 files, fresh and streaming, 5 worker counts, 5 groups, 3 rounds | 750 | The causes below |
 | Counters and times with threads placed: 5 on 5 cores, 10 on 10, 10 on 5, 20 on 10 | 360 and 360 | Sharing a core, apart from using more cores |
 
-Priced: revision 1's seven and `kafka-jars`. Held out: revision 1's other seven and `maven-jars`, which no forecast has
-seen. The seven were timed on the research host, so they are new to the i9 and not new to us. The score says so.
+Priced: revision 1's seven and `kafka-jars`. Held out: revision 1's other seven and `maven-jars`. All eight have
+been timed on the research host, `maven-jars` once in the rehearsal, where the stage model missed it by 45%. So they are new
+to the i9 and not new to us, and its score must be reported as that.
 
 ## How the counters are read
 

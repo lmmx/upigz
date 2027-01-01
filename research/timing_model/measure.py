@@ -256,6 +256,12 @@ def verify(work, where, role):
                     h = hashlib.file_digest(p.stdout, "sha256").hexdigest()
                 if p.returncode or h != FILES[n]["decoded_sha256"]:
                     sys.exit(f"{n} {c} {w}: wrong output")
+                if c != "fresh":  # (the traced copy has nowhere to put a fresh vector)
+                    cmd = [work / "traced", gz, w, c, os.devnull]
+                    with subprocess.Popen([str(x) for x in cmd], stdout=subprocess.PIPE) as p:
+                        h = hashlib.file_digest(p.stdout, "sha256").hexdigest()
+                    if p.returncode or h != FILES[n]["decoded_sha256"]:
+                        sys.exit(f"{n} {c} {w}: wrong output from the traced copy")
     print("exact:", len(names(role)) * len(CONTRACTS) * len(WORKERS), "cells", flush=True)
 
 

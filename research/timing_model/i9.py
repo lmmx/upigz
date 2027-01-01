@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 VERSION = "0.1.5"  # (a later release needs its digest and patch counts in trace/instrument.py first)
 RECIPE = "bench-i9-timing"
-FROZEN = f"bench/i9-timing-{VERSION}.frozen"  # (until it exists, only --dry runs)
+FROZEN = f"bench/i9-timing-{VERSION}.frozen"  # (until it exists, only --dry and --rehearse run)
 CRATE = f"https://static.crates.io/crates/upigz/upigz-{VERSION}.crate"
 sys.path.insert(0, str(HERE))
 import account  # noqa: E402
@@ -34,8 +34,8 @@ import model  # noqa: E402
 sys.path.insert(0, str(HERE / "trace"))
 from instrument import SHA256  # noqa: E402
 
-# Revision 2's roles. Revision 1 missed badly on kafka-jars, so it now sets prices, and jars that no
-# forecast has seen take its place
+# Revision 2's roles. Revision 1 missed badly on kafka-jars, so it now sets prices, and
+# other jars take its place. The VM rehearsal scored them once, so they are new to the i9 alone
 measure.FILES["kafka-jars"]["role"] = "price"
 measure.FILES["maven-jars"]["role"] = "heldout"
 

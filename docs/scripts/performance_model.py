@@ -1102,13 +1102,23 @@ def tables(data):
         "Buffers and writing": ("placement", "write"),
         "Start, end, hand-over": ("startup", "teardown", "handover"),
     }
+
+    def columns(workers):
+        """One worker builds its tables inside the one pass."""
+        if workers > 1:
+            return shown.values()
+        return [
+            {"Huffman and tables": (), "One pass": ("one_pass", "tables")}.get(k, ids)
+            for k, ids in shown.items()
+        ]
+
     rows = []
     for c in labels:
         for t in sorted({k["workers"] for k in st["cells"]}):
             own = [k for k in st["cells"] if (k["contract"], k["workers"]) == (c, t)]
             part = [
                 statistics.mean(sum(k["wall"].get(i, 0) for i in ids) for k in own)
-                for ids in shown.values()
+                for ids in columns(t)
             ]
             part.append(statistics.mean(k["idle"] for k in own))
             busy = statistics.mean(k["occupancy"] for k in own)

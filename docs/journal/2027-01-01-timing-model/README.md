@@ -26,11 +26,13 @@ So the page shows the account and the score, and doesn't lead with them.
 
 ## The worst miss
 
-All 15 misses above 20% are `kafka-jars`, which hardly compresses: 95% of its bytes are literals. In it a literal
-costs 0.9 to 2.9 ns in pass 1, the same on every repeat of a chunk. The model has one price, 0.56 ns, from files where
-literals are few. Three more kinds of counted work were tried afterwards (bits read, literals late in a run, literals
-by their share of the output), with `kafka-jars` among the priced files. None brought its pass-1 error under 38%. The count
-that explains it isn't known. Mispredicted branches are the first guess, and only the i9 can count them.
+All 15 misses above 20% are `kafka-jars`, which hardly compresses: 95% of its bytes are literals. In it pass 1
+takes 0.9 to 2.7 ns for each literal (10th to 90th percentile of its chunks, tables left out). The model has one price for a
+literal, 0.56 ns. This isn't peculiar to jars: the few chunks of the priced files that are over 90% literals have
+medians of 2.6 ns in Silesia, 2.2 in Python's source and 0.5 in R's. Three more kinds of counted work were tried
+afterwards (bits read, literals late in a run, literals by their share of the output), with `kafka-jars` among the priced
+files. Its pass-1 error stayed at 38% with each ([`after.py`](../../../research/timing_model/after.py), on measurements
+made after the score). The count that explains it isn't known. Mispredicted branches are the first guess, and only the i9 can count them.
 
 ## Where the time goes
 
