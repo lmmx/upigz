@@ -1,0 +1,63 @@
+{
+  "source": "7e6f5214d44bc61c26e9f1a74f3c7d019be71d46",
+  "original": "32 passed",
+  "edits": [
+    {
+      "module": "tokens",
+      "old": "join_rows::<64>(root, &prefix);",
+      "new": "",
+      "test": "decode::tokens::tests::every_index_against_two_independent_codes",
+      "verdict": "detected"
+    },
+    {
+      "module": "tokens",
+      "old": "second & 255 <= LB - d",
+      "new": "second & 255 < LB - d",
+      "test": "decode::tokens::tests::every_index_against_two_independent_codes",
+      "verdict": "detected"
+    },
+    {
+      "module": "tokens",
+      "old": ").to_be_bytes();",
+      "new": ").to_le_bytes();",
+      "test": "decode::tokens::tests::every_second_byte_near_slow_tail_and_rewind",
+      "verdict": "detected"
+    },
+    {
+      "module": "tokens",
+      "old": "e & LIT == 0 && e & SUB != 0",
+      "new": "e & SUB != 0",
+      "test": "decode::tokens::tests::every_second_byte_near_slow_tail_and_rewind",
+      "verdict": "detected"
+    },
+    {
+      "module": "replay",
+      "old": "words[3]) >> 27",
+      "new": "words[3]) >> 28",
+      "test": "decode::replay::tests::refusal_is_atomic",
+      "verdict": "detected"
+    },
+    {
+      "module": "replay",
+      "old": "emit!(words[2]);",
+      "new": "emit!(words[1]);",
+      "test": "decode::replay::tests::all_run_tuples_and_live_dependencies",
+      "verdict": "detected"
+    },
+    {
+      "module": "replay",
+      "old": "if len <= dist ||",
+      "new": "if len <= dist + 1 ||",
+      "test": "decode::tests::every_match_geometry_in_the_fixed_span",
+      "verdict": "detected"
+    },
+    {
+      "module": "replay",
+      "old": "|| dist >= 64 {",
+      "new": "|| dist >= 63 {",
+      "test": "decode::tests::every_match_geometry_in_the_fixed_span",
+      "verdict": "detected"
+    }
+  ],
+  "restored": "32 passed"
+}

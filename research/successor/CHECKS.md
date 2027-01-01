@@ -34,3 +34,17 @@ The local packaging check at 2b74f62 staged and tested the review source. Packag
 A second member emits 8,388,834 literal bytes before a distance-two match. This crosses stripe reservations and the 23-bit literal-only command limit. Test both members alone and concatenated. An independent forward-copy oracle and Python gzip agree on all bytes. Seven damaged inputs cover missing history both initially and after a valid member, a forbidden block type after paired literals, CRC, size, a short trailer and a truncated subsequent dynamic header. Python rejects all seven. [Lengths and hashes](data/members.json).
 
 At 1, 4, 10, 16 and 20 workers with default and explicit 32 KiB chunks, both fresh and writer calls matched. The final replay of the first file uses the same decoder after errors. Per source, 80 full valid outputs and 140 invalid results, with exactly the same diagnostics on both builds. [Common transcript](data/members.txt). Invalid writer prefixes are unspecified and are not compared. After preparing a scratch tree, run `bash research/successor/members.sh` to regenerate the inputs, perform all comparisons and check the receipt.
+
+## Can the assertions detect the failure modes?
+
+[Eight independent edits](test_sensitivity.py) to a disposable export of 7e6f521. The 32 original library tests passed before and after. Each change had to compile and the named test itself had to fail. A build failure, timeout, missing test or process abort would not count. [All eight were detected](data/test_sensitivity.json).
+
+| Single change | Detecting assertion |
+|---|---|
+| Skip the six-bit row group, or require a strict fit inside 11 bits | Independent root enumeration |
+| Reverse the two payload bytes, or interpret the second literal's bit 6 as a subtable flag | Tail and rewind with every second byte |
+| Permit literal runs of 16–31 in a packet | Atomic refusal |
+| Execute the second lane again in place of the third | Scalar four-command recurrence |
+| Allow the live prefix to exceed distance by one, or let a 63-element distance use a 64-element snapshot on a longer match | Exhaustive fixed-span recurrence |
+
+Run `python3 research/successor/test_sensitivity.py | cmp - research/successor/data/test_sensitivity.json` with the locked dependencies cached. The runner restores the original file after each change. These are targeted checks by the implementer. Independent review remains outstanding.

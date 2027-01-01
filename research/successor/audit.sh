@@ -38,6 +38,7 @@ echo 'Model, stage dependencies, ordered states and cache totals verified.'
 python3 "$R/verify.py" "$T" > "$T/screen.txt"
 python3 "$R/breadth.py" "$T" "$T" "$R/data" 8 905 verify > "$T/cells.txt"
 python3 "$R/flag.py" "$T" "$T" "$R/data" "$R/data/flags.log" > "$T/recheck.txt"
+python3 "$R/crosscheck.py"
 python3 "$R/tables.py" | cmp - "$R/RESULTS.md"
 python3 "$R/pressure.py" "$R/data/pressure"
 python3 -I -B bench/qual_group/test_qual_group.py
