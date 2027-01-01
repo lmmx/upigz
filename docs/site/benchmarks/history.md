@@ -28,8 +28,9 @@ and the runs of [0.1.1](https://github.com/lmmx/upigz/blob/master/docs/journal/2
 [0.1.3](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md),
 [0.1.4](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md),
 [0.1.5](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md),
-[0.1.6](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.6/result.md)
-and [0.1.7](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.7/result.md)
+[0.1.6](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.6/result.md),
+[0.1.7](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.7/result.md)
+and [0.1.8](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.8/result.md)
 document the three control checks and the one-thread reference for each matched measurement.
 The [earlier attempt](../journal/experiments.md#physical-i9-qualification-status) failed a
 control check and contributes no points.
@@ -44,6 +45,16 @@ Compatible releases share the same workload, machine, build policy, libdeflate v
 timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted
 line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
 streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.
+
+## From 0.1.7 to 0.1.8
+
+**The command is faster from 2 threads up,** most of all on many. On 20 threads it decodes Wikidata at 8.5 GB/s, where 0.1.7's reached 6.4. Both versions read the whole compressed
+file before decoding any of it. 0.1.7 read it on one thread. 0.1.8 reads a file of 4 MiB or more on up to 8 threads at once.
+
+**Two threads gain in every method,** 1.15 times streaming and 1.20 times for fresh output. One thread now decodes at the front of the file in a single pass, while the other prepares the parts ahead.
+
+**Streaming on 20 threads goes from 10.7 GB/s to 11.2,** because upigz now runs one decoding thread fewer when they would take every processor. The rest of the library's curves lie on 0.1.7's, and memory use
+hasn't grown. On Silesia the command takes 12 to 24% less time on 4 threads or more, in a [side-by-side run](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.8/result.md) that passed every registered rule.
 
 ## From 0.1.6 to 0.1.7
 
