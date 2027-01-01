@@ -254,7 +254,7 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-117/assets/perform
 | Starting a thread | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 28.43 µs | measured | 0.1.8 | current |
 | Waking a waiting thread | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 32.32 µs | measured | 0.1.8 | current |
 | Starting and ending the process | VM prices by stage, refitted on published 0.1.8 | cli | 2.106 ms | measured | 0.1.8 | current |
-| Reading the compressed file | VM prices by stage, refitted on published 0.1.8 | cli | 0.3633 ms/MB | fitted | 0.1.8 | current |
+| Reading the compressed file, on one worker | VM prices by stage, refitted on published 0.1.8 | cli | 0.3633 ms/MB | fitted | 0.1.8 | current |
 | Freeing the compressed file | VM prices by stage, refitted on published 0.1.8 | cli | 0.02713 ms/MB | fitted | 0.1.8 | current |
 | What the stages leave out, by workers | VM prices by stage, refitted on published 0.1.8 | fresh | 1: 0.953871, 2: 0.973561, 4: 0.972713, 10: 1.14903, 20: 1.2076 times | fitted | 0.1.8 | current |
 | What the stages leave out, by workers | VM prices by stage, refitted on published 0.1.8 | streaming | 1: 0.952937, 2: 0.983329, 4: 1.00948, 10: 1.2257, 20: 1.29356 times | fitted | 0.1.8 | current |
