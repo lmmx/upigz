@@ -19,6 +19,7 @@ RECIPE = "bench-i9-qual-0-1-6"
 PIN = json.loads((HERE / "pin.json").read_text())
 THREADS = (1, 4, 10, 16, 20)
 CONTRACTS = ("stream", "fresh", "cli")
+PAIRS = 32
 BATCH = 2
 # The same bytes as gzip members of 65,280 bytes each, BGZF's size (qual.py makes them)
 SMALL = {"wd-256-64k": "wd-256", "silesia-64k": "silesia"}
@@ -43,13 +44,13 @@ def steps():
         for file in CORPORA:
             arms = [(a, t) for a in CHILD for t in THREADS]
             arms += [("dup", 1), ("dup", 10), *((r, 1) for r in RIVALS[contract])]
-            out.append((file, contract, "d", 24 if contract == "fresh" else 32, tuple(arms)))
+            out.append((file, contract, "d", PAIRS, tuple(arms)))
     for file in SMALL:
-        out.append((file, "stream", "d", 32, (*((a, 1) for a in CHILD), ("dup", 1))))
+        out.append((file, "stream", "d", PAIRS, (*((a, 1) for a in CHILD), ("dup", 1))))
     for contract in CONTRACTS:
         for file in CORPORA:
             arms = [(a, t) for a in ("base", "cand") for t in THREADS]
-            out.append((file, contract, "j", 24, (*arms, ("dup", 10))))
+            out.append((file, contract, "j", PAIRS, (*arms, ("dup", 10))))
     return out
 
 

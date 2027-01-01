@@ -16,12 +16,12 @@ i9 timing. The sources are pinned in `bench/qual_0_1_6/pin.json`, and the whole 
 The four gates are read twice, for `cand` and for `direct`, each against `base`. The release is settled now:
 
 - **`cand` passes:** it is released as 0.1.6.
-- **`cand` fails only `primary_no_loss`:** the policy's one re-run follows, whatever `direct` did: the same recipe and sources, once. `cand` is then
-  refused if a cell that failed before fails again, or if any other gate fails. Otherwise it is released.
-- **`cand` is refused** (by any other gate, or by the re-run): #98 waits, and `direct` is judged by the same rule, on the same receipts. If it passes, it
-  is released as 0.1.6. There is never a second re-run.
-- **Both are refused:** nothing is released.
-- **INVALID or REFUSED:** decides nothing, and no figure from it is quoted. The cause is found first, and one further attempt is allowed.
+- **`cand` fails only `primary_no_loss`:** the policy's one re-run follows, whatever `direct` did: the same recipe and sources, once. **The re-run then
+  decides alone,** as in 0.1.5's rule: a source passes if it passes all four gates there, in every cell. `cand` is released if it does; failing that,
+  `direct` if it does; else nothing. The scorer may print `re-run` again; there isn't one.
+- **`cand` fails any other gate:** it is refused and #98 waits. `direct` is then judged the same way: it is released if it passes, and gets
+  the one re-run if it fails only `primary_no_loss`.
+- **INVALID or REFUSED:** decides nothing, and no figure from it is quoted. The cause is found first, and one further attempt is allowed in all.
 
 Every receipt is kept and published.
 
@@ -35,7 +35,7 @@ Every receipt is kept and published.
   `cand`. **D decides time.** J shows whether a result is an accident of code placement, and its memory is gated.
 - **Rivals, with one worker, in the same rounds:** libdeflate 1.27 (`fresh`, `cli`; it has no streaming API), ISA-L 2.32.1 and gzippy
   1.1.2 (all three). They are the 0.1.5 comparison's own programs, by digest. Each verifies CRC-32 and size.
-- **Order:** fixed shuffles, each run forwards and then backwards. 32 such pairs for `stream` and `cli` and 24 for `fresh` in D; 24 in J.
+- **Order:** fixed shuffles, each run forwards and then backwards. 32 such pairs in every cell.
 - **Reading:** geometric means and 95% intervals, by 0.1.5's own code.
 - **First:** all 172 distinct outputs are checked by SHA-256.
 
@@ -54,6 +54,9 @@ Times are over `base`'s, so below 1 is faster. Gates 2 to 4 are 0.1.5's, unchang
 **A true tie fails gate 2 about once in 40 cells.** With 12 parallel cells that neither change is meant to alter, one false flag is
 likely enough (up to about 1 in 4) that the re-run rule is written here, not after the data. 0.1.5 met exactly this.
 
+**32 pairs everywhere,** where 0.1.5 had 24 in `fresh` and layout J: resampling its A/A pairs, 24 left about a 10% chance that noise alone
+made this run INVALID, and 32 leaves about 2%.
+
 **Reported, and never a gate:** the repair's own effect (`cand` over `direct`, every D cell; at one worker that code isn't reached, so there it is a
 control for code placement), upigz against each rival, layout J's times, and CPU time.
 
@@ -69,7 +72,7 @@ control for code placement), upigz against each rival, layout J's times, and CPU
 
 ## Cost (policy §4a)
 
-**About 25 minutes expected, with a limit of 50.** A cloud trial of each cell scales to 31 minutes of timing at 4 virtual CPUs, and the i9 is faster. In case it passes 30:
+**About 30 minutes expected, with a limit of 50.** 0.1.5's receipts give about 25 minutes of timing for this schedule, and the builds and checks add 5. Since it may pass 30:
 
 1. **The decision:** the release, by the list above.
 2. **Why each condition:** one worker is the change, in three contracts that share its loop but not its buffers. The parallel cells run #98's new code, and `direct`'s first

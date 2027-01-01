@@ -219,8 +219,7 @@ def main():
         files = corpora(scratch, cache, rivals)
         digests = {name: q5.digest(p) for name, p in files.items()}
         (work / "inputs.txt").write_text(
-            f"{PIN['base']['sha256']}  upigz-0.1.5.crate\n"
-            + "".join(f"{d}  {name}.gz\n" for name, d in digests.items())
+            "".join(f"{d}  {name}.gz\n" for name, d in digests.items())
         )
         n = exact(work, bins, rivals, files, scratch)
         if args.dry:
