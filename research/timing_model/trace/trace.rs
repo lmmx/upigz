@@ -65,6 +65,7 @@ struct Local {
     thread: u32,
     events: Vec<Event>,
     acc: [u64; 4],
+    born: [u64; 2],
 }
 
 static EPOCH: OnceLock<Instant> = OnceLock::new();
@@ -83,6 +84,8 @@ fn dose() -> (u8, u64) {
 /// This thread so far, by the scheduler: nanoseconds on a processor, and nanoseconds ready but queueing for one.
 /// What is left of its time, it slept. Zeros where the kernel doesn't say.
 pub fn sched() -> [u64; 2] {
+    // (the kernel brings the first count up to date when a thread gives way, and otherwise only at a tick)
+    std::thread::yield_now();
     let s = std::fs::read_to_string("/proc/thread-self/schedstat").unwrap_or_default();
     let mut n = s.split_whitespace().map(|x| x.parse().unwrap_or(0));
     [n.next().unwrap_or(0), n.next().unwrap_or(0)]
@@ -93,6 +96,7 @@ thread_local! {
         thread: THREADS.fetch_add(1, Ordering::Relaxed),
         events: Vec::with_capacity(1024),
         acc: [0; 4],
+        born: [0; 2],
     });
 }
 
@@ -108,6 +112,13 @@ pub fn begin() -> Begun {
     Begun { t0: now(), pmc }
 }
 
+/// Begin a thread's span.
+pub fn begin_life() -> Begun {
+    let born = sched();
+    LOCAL.with_borrow_mut(|l| l.born = born);
+    begin()
+}
+
 /// End an event. A share of zero nanoseconds and no share look the same.
 #[inline]
 pub fn end(stage: u8, id: u64, begun: Begun, mut aux: [u64; 4]) {
@@ -118,11 +129,11 @@ pub fn end(stage: u8, id: u64, begun: Begun, mut aux: [u64; 4]) {
             std::hint::spin_loop();
         }
     }
-    let t1 = now();
     if stage == LIFE {
-        // (right for a thread that began with this span, so not for the calling thread's)
-        [aux[0], aux[1]] = sched();
+        let (s, born) = (sched(), LOCAL.with_borrow(|l| l.born));
+        [aux[0], aux[1]] = [s[0] - born[0], s[1] - born[1]];
     }
+    let t1 = now();
     let after = super::pmc::read();
     let mut pmc = [0; COUNTERS];
     for (d, (a, b)) in pmc.iter_mut().zip(after.iter().zip(begun.pmc)) {

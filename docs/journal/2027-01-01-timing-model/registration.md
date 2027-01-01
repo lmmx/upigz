@@ -50,7 +50,8 @@ Counts are per stage and overlap in time, so they are never added to give a wall
 memory controller needs administrator rights, and is listed as a gap.
 
 Time off the processor comes from the scheduler's own count for each thread (`/proc/thread-self/schedstat`), which
-needs no rights: on a processor, queueing for one, or asleep. So three things stay apart: a stalled core, a thread that
+needs no rights, read at both ends of a thread's span after it gives way once, which brings the count up to date: on a
+processor, queueing for one, or asleep. On the research host, with file loading, it accounts for 96 to 99% of the process's own processor time. So three things stay apart: a stalled core, a thread that
 is ready and has no core, and a thread with nothing to do.
 
 ## Rules
@@ -62,8 +63,10 @@ is ready and has no core, and a thread with nothing to do.
 3. Sharing a core *interferes* if ten workers on 5 cores have under 0.65 of the speed of ten on 10, in at least 4
    of the 5 files.
 4. The schedule *holds* if its median error on the added wait is at most 20%, over the 36 cells at the larger dose. It
-   failed this on the research host (20.5%). If it fails again, no saving is forecast from it.
-5. A difference under 5% isn't read if any program differs from its own copy by more than that in the same cell.
+   failed this on the research host (20.5%). Here the forecast leaves out the left-over factor, which has no reason to
+   stretch added spinning. Spinning also leaves a shared core freer than decoding would. If it fails again, no saving is forecast from it.
+5. Where a program and its own copy aren't shown to be within 5% (the whole interval, in either of the 2 files), no
+   difference under 5% is read for that contract and worker count, in any file.
 6. The run is invalid if an output differs, a counter was shared out in time, a core throttles or passes 90 °C, or the
    forecast's digest changes.
 

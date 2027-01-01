@@ -60,11 +60,15 @@ workers), 15 rounds. The limit was a median error of 20% at 600 µs.
 | Added wait at 600 µs a piece | Median error |
 |---|---|
 | The schedule | **20.5%, so it fails** |
-| Added work split evenly over the workers | 11.1% |
+| Added work split evenly over the workers, by the pieces that ran | 11.1% |
+
+At 200 µs they were 31.9% and 31.5%.
 
 The schedule said too much on 18 of the 24 cells. The data is noisy: in 10 cells the 95% interval is wider than the
 measured wait itself, and one wait is below zero. So this says that the schedule isn't shown to be right, more than where it
-is wrong. The "twice as fast" figures came off the page. The forecast of whole times doesn't rest on them, and its
+is wrong. It is a marginal miss. The review found that the forecast had stretched the added work by the left-over factor
+(up to 1.07), and that without it the error is 15.7%. The rule was for the forecast as frozen, so the verdict stands.
+The i9 run leaves the factor out. The "twice as fast" figures came off the page. The forecast of whole times doesn't rest on them, and its
 score stands. ([Result](../../../research/timing_model/published/exposure-0.1.5-vm.json),
 [script](../../../research/timing_model/exposure.py).)
 
@@ -82,7 +86,8 @@ priced files and scored on the same 120 results. That is retrospective: the time
 | One worker, median | 8.0% | **6.6%** |
 | Lower mean error, by file | **6** | 2 (Go, Kafka's jars) |
 
-So this form is carried forward. ([Result](../../../research/timing_model/published/compare-0.1.5-vm.json).)
+The inputs aren't equal: this model also uses traces and single-chunk timings of the 7 files, and the other fits 11
+numbers to whole times. So this form is carried forward, at the price of more measuring. ([Result](../../../research/timing_model/published/compare-0.1.5-vm.json).)
 
 ## Next
 

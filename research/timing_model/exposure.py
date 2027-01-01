@@ -41,13 +41,14 @@ def cells(workers=WORKERS):
     return [(n, c, t, s) for n in USED for c in CONTRACTS for t in workers for s in STAGES]
 
 
-def forecast(evidence, out, workers=WORKERS):
+def forecast(evidence, out, workers=WORKERS, raw=False):
+    """`raw` leaves out the left-over factor, which has no reason to stretch added spinning. The VM's forecast had it."""
     fit = model.Fit(model.evidence(evidence), [n for n, f in FILES.items() if f["role"] == "price"])
     rows = []
     for n, c, t, s in cells(workers):
-        was = fit.seconds(n, c, t)
+        was = fit.seconds(n, c, t, raw)
         # the calling thread's replays go by another name in the trace, and get no dose there
-        rows.append([n, c, t, s, *(round(fit.seconds(n, c, t, change={s + "+": each(n, t, d)}) - was) for d in DOSES[1:])])
+        rows.append([n, c, t, s, *(round(fit.seconds(n, c, t, raw, change={s + "+": each(n, t, d)}) - was) for d in DOSES[1:])])
     Path(out).write_text(json.dumps({"columns": ["file", "contract", "workers", "stage", *(f"added ns at {d}" for d in DOSES[1:])], "rows": rows}, indent=1) + "\n")
     for r in rows:
         print(*r[:4], *(f"{x / 1e6:.2f} ms" for x in r[4:]))

@@ -84,7 +84,7 @@ def same_twice(work, files, out, rounds):
             ns = {w: measure.plain(w, files, *k)[0] for w in pair}
             got.setdefault("/".join(map(str, k)), []).append(ns[twin] / ns[work])
     rows = {k: [statistics.median(v), *model.median_interval(v)] for k, v in got.items()}
-    off = [k for k, (mid, _, _) in rows.items() if not 0.95 <= mid <= 1.05]
+    off = [k for k, (_, low, high) in rows.items() if not 0.95 <= low <= high <= 1.05]
     out.write_text(json.dumps({"columns": ["copy over original", "low", "high"], "cells": rows, "outside_5_percent": off}, indent=1) + "\n")
     print("SAME TWICE", len(rows) - len(off), "of", len(rows), "within 5%", flush=True)
 
@@ -162,15 +162,17 @@ def main():
     same_twice(work, files, out / "same-twice.json", 1 if a.rehearse else 9)
     healthy("after the same build twice")
     model.forecast_command(ev, out / "forecast.json")
-    exposure.forecast(ev, out / "exposure-forecast.json", (4, 10, 20))
+    exposure.forecast(ev, out / "exposure-forecast.json", (4, 10, 20), raw=True)
     frozen = "in-run sha256:" + hashlib.sha256((out / "forecast.json").read_bytes()).hexdigest()
     print("FORECAST FROZEN", frozen, flush=True)
-    print("ADDED-WORK FORECAST FROZEN in-run sha256:" + sha256(out / "exposure-forecast.json"), flush=True)
+    added = sha256(out / "exposure-forecast.json")
+    print("ADDED-WORK FORECAST FROZEN in-run sha256:" + added, flush=True)
     measure.time(work, files, out / "time-heldout.json", "heldout", 1 if a.rehearse else 9, None, frozen=frozen)
     healthy("after held-out files")
     qual.need(frozen.endswith(sha256(out / "forecast.json")), "the forecast changed")
     model.score_command(out / "forecast.json", out / "time-heldout.json", out / "score.json")
     exposure.run(work, files, out / "exposure-forecast.json", out / "exposure-runs.json", 1 if a.rehearse else exposure.ROUNDS)
+    qual.need(added == sha256(out / "exposure-forecast.json"), "the forecast of added work changed")
     exposure.score(out / "exposure-forecast.json", out / "exposure-runs.json", out / "exposure.json")
     healthy("after added work")
     subprocess.run([sys.executable, HERE / "counters.py", work, files, out / "counters.json.xz", *(["--soft", "--rounds", "1"] if a.rehearse else [])], check=True)

@@ -55,7 +55,7 @@ PATCHES = [
         "                    if k >= n || several.load(Ordering::Relaxed) {\n"
         "                        break;\n                    }\n"
         "                    if one_member && self.another_member(k) {\n",
-        "                let mut dec = Decoder;\n                let life = super::trace::begin();\n"
+        "                let mut dec = Decoder;\n                let life = super::trace::begin_life();\n"
         "                let _life = Life(life);\n                loop {\n"
         "                    let k = next.fetch_add(1, Ordering::Relaxed);\n"
         "                    if k >= n || several.load(Ordering::Relaxed) {\n"
@@ -252,7 +252,7 @@ def pipeline(src, fresh):
     # A worker's life
     sub(
         f"{'    ' + p}let worker = || {{\n",
-        f"{'    ' + p}let worker = || {{\n{'        ' + p}let t_life = {T}::begin();\n",
+        f"{'    ' + p}let worker = || {{\n{'        ' + p}let t_life = {T}::begin_life();\n",
     )
     sub(
         "alarm.disarm();\n" + w + "        break;\n",
