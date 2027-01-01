@@ -66,12 +66,11 @@ fn every_index_against_two_independent_codes() {
             let mut expected = before[idx];
             if let Some((first, d)) = entry {
                 if first < 256 {
-                    expected = LIT | ((first as u32) << 16) | ((first as u32) << 8) | d;
+                    expected = ONE | ((first as u32) << 16) | ((first as u32) << 8) | d;
                     if (4..=6).contains(&d) {
                         if let Some((second, e)) = reference[idx >> d] {
                             if second < 256 && d + e <= LB {
-                                expected = LIT
-                                    | PAIR
+                                expected = (2 * ONE)
                                     | ((second as u32) << 24)
                                     | ((first as u32) << 16)
                                     | ((first as u32) << 8)
@@ -82,8 +81,7 @@ fn every_index_against_two_independent_codes() {
                         }
                     }
                 } else {
-                    let bias = if first == 256 { 0 } else { 3 << 16 };
-                    assert_eq!(expected, lit_entry(first, d) - bias);
+                    assert_eq!(expected, lit_entry(first, d));
                 }
             } else {
                 subtables += 1;
@@ -149,40 +147,4 @@ fn every_second_byte_near_slow_tail_and_rewind() {
         }
     }
     println!("literal tails 4096, all byte values, alignments, slow and fast entries");
-}
-
-#[test]
-fn all_legal_command_offsets_fit_their_fields() {
-    for bits in 1..=15 {
-        for (codes, ordinary, offset, bias, limit) in [
-            (
-                257..=285,
-                lit_entry as fn(usize, u32) -> u32,
-                token_entry as fn(usize, u32) -> u32,
-                3usize,
-                256,
-            ),
-            (0..=29, dist_entry, offset_entry, 1, WINDOW),
-        ] {
-            for sym in codes {
-                let e = offset(sym, bits);
-                let raw = ordinary(sym, bits);
-                assert_eq!(e & EXC, 0);
-                assert_eq!(e & 0xffff, raw & 0xffff);
-                for x in 0..1u64 << ((raw & 31) - bits) {
-                    let saved = (x << bits) | ((1 << bits) - 1);
-                    let z = (e >> 16) as usize + extra_fast(saved, e);
-                    assert!(z < limit);
-                    assert_eq!(z + bias, (raw >> 16) as usize + x as usize);
-                    assert_eq!(extra(saved, e), x as usize);
-                }
-            }
-        }
-        for sym in [256, 286, 287] {
-            assert_eq!(token_entry(sym, bits), lit_entry(sym, bits));
-        }
-        for sym in [30, 31] {
-            assert_eq!(offset_entry(sym, bits), dist_entry(sym, bits));
-        }
-    }
 }

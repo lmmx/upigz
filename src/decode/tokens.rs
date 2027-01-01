@@ -172,32 +172,20 @@ fn extra(saved: u64, e: u32) -> usize {
 }
 
 // Parallel literal entry from low byte to high byte:
-//   shift | LIT | PAIR, a, a, b
+//   shift | (count << 6), a, a, b
 // The high half is ready for the byte tape. Extracting alternating bytes
 // gives two zero-extended history symbols. b is zero for a single literal.
 // Even a 15-bit code with 13 extras uses fewer than 32 bits. No standard
 // length, pointer, EOB or invalid entry sets either of the two flag bits.
 // A literal may overlap EXC or SUB, so test LIT before interpreting those.
-const LIT: u32 = 128;
-const PAIR: u32 = 64;
+const ONE: u32 = 1 << 6;
+const LIT: u32 = 3 << 6;
 
 fn token_entry(sym: usize, bits: u32) -> u32 {
     if sym < 256 {
-        LIT | ((sym as u32) * 0x10100) | bits
-    } else if (257..=285).contains(&sym) {
-        lit_entry(sym, bits) - (3 << 16)
+        ONE | ((sym as u32) * 0x10100) | bits
     } else {
         lit_entry(sym, bits)
-    }
-}
-
-// Store the command's zero-based distance in the high half. The
-// canonical builder emits only symbols 0..=29 or an exception.
-fn offset_entry(sym: usize, bits: u32) -> u32 {
-    if sym < 30 {
-        dist_entry(sym, bits) - (1 << 16)
-    } else {
-        dist_entry(sym, bits)
     }
 }
 
@@ -208,13 +196,15 @@ fn offset_entry(sym: usize, bits: u32) -> u32 {
 fn join_rows<const N: usize>(root: &mut [u32], prefix: &[u32; 128]) {
     let d = N.trailing_zeros();
     let mask: [u32; N] =
-        std::array::from_fn(|j| 0u32.wrapping_sub(((prefix[j] & 255) == (LIT | d)) as u32));
+        std::array::from_fn(|j| 0u32.wrapping_sub(((prefix[j] & 255) == (ONE | d)) as u32));
     for (row, &second) in root.chunks_exact_mut(N).zip(prefix) {
-        if second & LIT != 0 && second & 63 <= LB - d {
-            let inc = PAIR | ((second & 0xff00) << 16) | (second & 63);
-            for (x, m) in row.iter_mut().zip(mask.iter()) {
-                *x = x.wrapping_add(inc & m);
-            }
+        let inc = if second & 255 <= ONE + LB - d {
+            second
+        } else {
+            0
+        };
+        for (x, m) in row.iter_mut().zip(mask.iter()) {
+            *x = x.wrapping_add(inc & m);
         }
     }
 }
@@ -222,7 +212,18 @@ fn join_rows<const N: usize>(root: &mut [u32], prefix: &[u32; 128]) {
 #[inline(never)]
 fn join_literals(lit: &mut [u32; LIT_ENOUGH]) {
     let root = &mut lit[..1 << LB];
-    let prefix: [u32; 128] = root[..128].try_into().unwrap();
+    // A second literal contributes its shift, one more literal
+    // and the high byte of the pair. A nonliteral contributes zero.
+    // The low byte of each nonzero increment remains a singleton
+    // code and can also supply the column masks.
+    let mut prefix = [0u32; 128];
+    for (slot, &e) in prefix.iter_mut().zip(root.iter()) {
+        *slot = if e & LIT != 0 {
+            ((e & 0xff00) << 16) | (e & 255)
+        } else {
+            0
+        };
+    }
     join_rows::<16>(root, &prefix);
     join_rows::<32>(root, &prefix);
     join_rows::<64>(root, &prefix);
@@ -277,7 +278,7 @@ impl TokenDecoder {
                 l[280..].fill(8);
                 let d = [5u8; 32];
                 build_opt(&mut self.lit[..], &l, LB, token_entry, Allow::Incomplete)?;
-                build_opt(&mut self.dist[..], &d, DB, offset_entry, Allow::Incomplete)?;
+                build_opt(&mut self.dist[..], &d, DB, dist_entry, Allow::Incomplete)?;
                 Ok(())
             }
             2 => self.dynamic_header_opt(b),
@@ -371,7 +372,7 @@ impl TokenDecoder {
             &mut self.dist[..],
             &l[hlit..total],
             DB,
-            offset_entry,
+            dist_entry,
             Allow::OneBitOrNone,
         )?;
         Ok(())
@@ -535,7 +536,7 @@ impl TokenDecoder {
             ($word:expr) => {{
                 let w = $word;
                 if PAIRED {
-                    let n = 1 + ((w >> 6) & 1) as usize;
+                    let n = ((w >> 6) & 3) as usize;
                     lits[lp..lp + 2].copy_from_slice(&((w >> 16) as u16).to_le_bytes());
                     let symbols = (w >> 8) & 0x00ff_00ff;
                     #[cfg(target_endian = "big")]
@@ -639,11 +640,9 @@ impl TokenDecoder {
                             return Err("invalid literal/length code");
                         }
                     }
-                    // The last two lengths give 224 + 31 and 255 + 0.
-                    let length = (e >> 16) as usize + extra_fast(saved, e);
-                    debug_assert!(length <= 255);
-                    let length = length & 255;
-                    let len = length + 3;
+                    // lit_entry admits only codes 257..=285 here. The largest
+                    // length including extra bits is 227 + 31 or 258 + 0.
+                    let len = (e >> 16) as usize + extra_fast(saved, e);
                     let mut d = dist[(bb & DM) as usize];
                     if d & EXC != 0 {
                         if d & SUB == 0 {
@@ -667,19 +666,16 @@ impl TokenDecoder {
                     }
                     let saved = bb;
                     consume!(d);
-                    // After rejecting EXC, even symbol 29 and all
-                    // thirteen extra bits set give only 24576 + 8191.
-                    // Actual history is checked when the chunk retires.
-                    let offset = (d >> 16) as usize + extra_fast(saved, d);
-                    debug_assert!(offset < WINDOW);
-                    let offset = offset & (WINDOW - 1);
-                    let dst = offset + 1;
+                    let dst = (d >> 16) as usize + extra_fast(saved, d);
+                    if dst == 0 || dst > WINDOW {
+                        return Err("distance too far back");
+                    }
                     e = lit[(bb & LM) as usize];
                     reload!();
                     if lit_run > MAX_LIT_RUN {
                         lit_run = flush_lits(cmds, lit_run);
                     }
-                    cmds.push((lit_run << 23) | ((length as u32) << 15) | offset as u32);
+                    cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
                     lit_run = 0;
                     super::replay::copy_groups::<u16, 16>(buf, o, len, dst);
                     o += len;
@@ -745,7 +741,7 @@ impl TokenDecoder {
                 bb >>= e & 0x3f;
                 bc -= e & 63;
                 let pair = ((e >> 16) as u16).to_le_bytes();
-                let n = 1 + ((e >> 6) & 1) as usize;
+                let n = ((e >> 6) & 3) as usize;
                 for &x in &pair[..n] {
                     lits.push(x);
                     buf[o] = u16::from(x);
@@ -765,7 +761,7 @@ impl TokenDecoder {
             let saved = bb;
             bb >>= e & 0x3f;
             bc -= e & 63;
-            let len = 3 + (e >> 16) as usize + extra(saved, e);
+            let len = (e >> 16) as usize + extra(saved, e);
             let mut d = dist[(bb & DM) as usize];
             if d & SUB != 0 {
                 bb >>= d & 0x3f;
@@ -780,7 +776,7 @@ impl TokenDecoder {
             let saved = bb;
             bb >>= d & 0x3f;
             bc -= d & 0xff;
-            let dst = 1 + (d >> 16) as usize + extra(saved, d);
+            let dst = (d >> 16) as usize + extra(saved, d);
             if dst == 0 || dst > WINDOW {
                 return Err("distance too far back");
             }
