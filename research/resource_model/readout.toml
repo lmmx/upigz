@@ -1092,14 +1092,14 @@ measured_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
   contracts = ["cli"]
   label = "Reading the compressed file"
   unit = "ms/MB"
-  paths = ["src/load.rs", "src/lib.rs"]
+  paths = ["src/decode/load.rs", "src/lib.rs"]
   [[price_set.price]]
   id = "free_ms_per_mb"
   kind = "fitted"
   contracts = ["cli"]
   label = "Freeing the compressed file"
   unit = "ms/MB"
-  paths = ["src/load.rs", "src/lib.rs"]
+  paths = ["src/decode/load.rs", "src/lib.rs"]
   [[price_set.price]]
   id = "left_over_fresh"
   kind = "fitted"
