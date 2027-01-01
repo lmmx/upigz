@@ -57,6 +57,8 @@ memory controller needs administrator rights, and is listed as a gap.
 
 ## Cost
 
-An estimate, to be replaced by the dry run's own: 15 to 25 minutes with the builds, and a 50-minute limit. The untimed check is
+An estimate, to be replaced by the dry run's own: 15 to 25 minutes with the builds, and a 50-minute limit. Every step has been
+rehearsed once on the research host, with one round each and no hardware events (`i9.py WORK --rehearse`), so the counters
+themselves are untried. The untimed check is
 `just bench-i9-timing 1`, once `.just/timing.just` is imported. That line waits until the recipe is frozen, so that
 0.1.6's own frozen `Justfile` isn't disturbed. It downloads about 700 MB the first time.
