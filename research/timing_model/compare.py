@@ -21,7 +21,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 os.environ["TIMING_CRATE"] = "0.1.5"
-FILES = json.loads((HERE / "files.json").read_text())["files"]
+PINNED = json.loads((HERE / "files.json").read_text())
+FILES, ROLES = PINNED["files"], PINNED["roles"]["0.1.5"]
 EVIDENCE = HERE / "evidence/0.1.5-vm"
 
 
@@ -29,7 +30,7 @@ def count(counts, corpus, out):
     work = {}
     for name, f in FILES.items():
         gz = Path(corpus) / f"{name}.gz"
-        if f["role"] not in ("price", "heldout"):
+        if ROLES.get(name) not in ("price", "heldout"):
             continue
         with tempfile.NamedTemporaryFile(dir=Path(out).parent) as raw:
             subprocess.run(["gzip", "-dc", gz], stdout=raw, check=True)

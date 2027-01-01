@@ -177,6 +177,7 @@ def main():
     subprocess.run([sys.executable, HERE / "counters.py", work, files, out / "counters.json.xz", *(["--soft", "--rounds", "1"] if a.rehearse else [])], check=True)
     healthy("after counters")
     (out / "account.json").write_text(json.dumps(account.account(ev), separators=(",", ":")) + "\n")
+    subprocess.run([sys.executable, HERE / "causes.py", out / "counters.json.xz", out / "account.json", out / "causes.json"], check=True)
     verdict = json.loads((out / "score.json").read_text())["verdict"]
     (out / "report.json").write_text(json.dumps({"verdict": "SCORED: stage model " + ("better" if verdict["better"] else "not better"),
                                                  **verdict}) + "\n")

@@ -1092,7 +1092,7 @@ def tables(data):
             )
         )
     st = data["extensions"]["stages"]
-    out.append(f"\n### Where {st['crate']}'s time goes on the VM, mean of 7 files\n")
+    out.append(f"\n### Where {st['crate']}'s time goes on the VM, mean of {len({c['file'] for c in st['cells']})} files\n")
     shown = {
         "Search": ("search",),
         "Huffman and tables": ("huffman", "tables"),

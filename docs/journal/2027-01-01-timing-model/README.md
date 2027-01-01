@@ -98,7 +98,7 @@ Fitted on the published crate (`df442cc0…febacb`) and 10 files, and frozen in
 **What changed in the model.** The worst miss above has a cause: blocks stored uncompressed. Kafka's jars hold files that
 were already compressed, and the model had counted their stored bytes as Huffman literals, in the prices as well as in the forecasts. Counted
 apart, a real literal costs 2.6 ns in pass 1 and a stored byte 0.2. On 0.1.5's own data, the error in pass 1 for the jars,
-unseen by the fit, goes from 62% too low to 5% too high. That is hindsight, and 0.1.5's score stays as recorded.
+unseen by the fit, goes from 62% too low to about 5% too high (the review's own refit got 2 to 9%). That is hindsight, and 0.1.5's score stays as recorded.
 
 | 120 held-out results | Stage model | One rate per byte | Fixed cost and a rate |
 |---|---|---|---|
@@ -133,3 +133,7 @@ numbers, and matched the stage account on four cells. It asked for corrections t
 shown beside stages that couldn't hold them, threads that never start counted as idle on small files, match prices left off
 the list, a claim about Kafka with no data behind it, and a file called unseen that the rehearsal had timed. The
 forecast and its score didn't change.
+
+**0.1.6** had its own review. It rebuilt the scores and shares from the raw timings and got the same, and refitted the model with stored bytes
+priced as literals again: the error on Tomcat's jars went from 8.5% to 34.5%. It found three faults, fixed here: slots miscounted when two threads share a
+core, counter rules that left choices until after the data (now computed by `causes.py`), and a wrong file count on the page.

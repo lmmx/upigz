@@ -1,5 +1,5 @@
 {
- "about": "One gzip member each, as published upstream. Roles were set before any held-out file was timed: a price file sets prices, a held-out file only scores forecasts. 0.1.6 prices the 7 files of 0.1.5 and the 3 that its forecast missed by most, and holds out 8 that nothing had timed.",
+ "about": "One gzip member each, as published upstream. Roles were set before any held-out file was timed: a price file sets prices, a held-out file only scores forecasts. 0.1.6 prices the 7 files of 0.1.5 and 3 of those that it held out and missed by most, and holds out 8 that nothing had timed.",
  "roles": {
   "0.1.5": {
    "wd-256": "price",

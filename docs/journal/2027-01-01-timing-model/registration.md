@@ -41,7 +41,7 @@ have been timed on the research host, where this model passed the same rule. So 
 Each is taken inside a stage, by the thread itself, in user mode. So a waiting thread counts nothing, and idle
 time can't pass for a stall.
 
-- **Work per cycle:** instructions and issue slots used, out of 4 a cycle.
+- **Work per cycle:** instructions and issue slots used, out of 4 a cycle for the core.
 - **Stalls:** cycles with nothing executing, split by the deepest cache level that a load was waiting for. Stalls
   with no load outstanding are kept apart.
 - **Traffic:** lines into L1 and L2 with prefetches, L2 writebacks, and demand misses in L3.
@@ -56,17 +56,19 @@ memory controller needs administrator rights, and is listed as a gap.
 
 Time off the processor comes from the scheduler's own count for each thread (`/proc/thread-self/schedstat`), which
 needs no rights, read at both ends of a thread's span after it gives way once, which brings the count up to date: on a
-processor, queueing for one, or asleep. On the research host, with file loading, it accounts for 96 to 99% of the process's own processor time. So three things stay apart: a stalled core, a thread that
+processor, queueing for one, or asleep. On the research host, with file loading, it accounts for 98% of the process's own processor time at the median (84 to 107% by cell). So three things stay apart: a stalled core, a thread that
 is ready and has no core, and a thread with nothing to do.
 
 ## Rules
 
 1. The score is judged by [0.1.6's rule](https://github.com/lmmx/upigz/pull/2#issuecomment-8282227974), on
    its 120 cells. All 20 processors are real here, so no cell is reported apart.
-2. A stage is called *memory-bound* if at least 20% of its cycles are stalls with a load waiting past L2, and
-   *branch-bound* if at least 20% of its slots are lost to bad speculation. Both can hold, or neither.
+2. For each file, contract, worker count and placement, a stage is *memory-bound* if at least 20% of its cycles are stalls with a load
+   waiting past L2, and *branch-bound* if at least 20% of its slots are lost to bad speculation. Both can hold, or neither.
+   A core has 4 slots a cycle, and a thread has half of them while its sibling is also at work. Each rate is the median of the 3
+   rounds, over the cycles of its own run.
 3. Sharing a core *interferes* if ten workers on 5 cores have under 0.65 of the speed of ten on 10, in at least 4
-   of the 5 files.
+   of the 5 files. Fresh and streaming are judged apart, each speed from the median of 9 timings.
 4. The schedule *holds* if its median error on the added wait is at most 20%, over the 36 cells at the larger dose. On the
    research host 0.1.5 failed this (20.5%) and 0.1.6 passed (7.3%). Here the forecast leaves out the left-over factor, which has no reason to
    stretch added spinning. Spinning also leaves a shared core freer than decoding would. If it
@@ -76,16 +78,20 @@ is ready and has no core, and a thread with nothing to do.
 6. The run is invalid if an output differs, a counter was shared out in time, a core throttles or passes 90 °C, or the
    forecast's digest changes.
 
-7. **The first-pass cursor** (`research/015-parallel-front`, closed) stays closed unless all three hold for Wikidata's
-   streaming output at both 10 and 20 workers. First, pass 1 isn't branch-bound. Second, what the subset removes is what pass 1
-   is short of: instructions, if at least half of its slots retire work, or stores, if at least 20% of its
-   cycles are stalls with the store buffer full. Third, its largest possible saving is at least 3% of the wait. For instructions
-   that is the number removed times pass 1's own cycles for each, and for stores all of those stalls times the share of
-   stores removed. Either is then carried through the schedule, or multiplied by pass 1's share of the wait if rule 4 fails.
-   Passing earns a new forecast and test of that subset, never a rerun of the old one.
+7. **The first-pass cursor** (`research/015-parallel-front`, closed) stays closed unless one of two routes passes for Wikidata's
+   streaming output at both 10 and 20 workers. Pass 1 mustn't be branch-bound in either. A part of the cursor can't remove more than all of it did in
+   pass 1: 3.5% of instructions and 22.8% of writes (its `TRAFFIC.md`, Cachegrind on 0.1.5, 16 workers, layout D).
+   - *Instructions:* at least half of pass 1's slots retire work, and 3.5% of pass 1's share of the wait is at least 3% of it.
+     That needs a share of 85%. The research host has about 70%, so this route is all but closed before the run.
+   - *Stores:* at least 20% of pass 1's cycles are stalls with the store buffer full and no load outstanding, and those stalls × 22.8% × the
+     share are at least 3% of the wait. At a 70% share the first condition is the harder one. This is the open question.
+
+   Passing earns a new forecast and test of that part, never a rerun of the old one.
+
+Rules 2, 3 and 7 are computed by [`causes.py`](../../../research/timing_model/causes.py), written before the data.
 
 ## Cost
 
-About 25 minutes with the builds, by estimate, and a 50-minute limit. The whole recipe is rehearsed on the research host
-first, with one round each and no hardware events (`i9.py WORK --rehearse`), so the counters themselves are untried.
+About 25 minutes with the builds, by estimate, and a 50-minute limit. The whole recipe ran on the research host in
+12 minutes, with one round each and no hardware events (`i9.py WORK --rehearse`), so the counters themselves are untried.
 The untimed check is `just bench-i9-timing 1`, once `.just/timing.just` is imported. It downloads about 780 MB the first time.
