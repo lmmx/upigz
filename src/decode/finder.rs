@@ -73,7 +73,7 @@ impl Horizon {
 }
 
 /// Does a gzip header seem to start in the first `UNSPLIT` bytes? A wrong yes or no costs time only.
-fn header_close(b: &[u8]) -> bool {
+pub(super) fn header_close(b: &[u8]) -> bool {
     let b = &b[..b.len().min(UNSPLIT + 10)];
     b.windows(10).any(like_header)
 }
@@ -143,7 +143,7 @@ fn member_at(raw: &[u8], at: usize) -> bool {
 /// The first likely block start in the bits `from..to`: a dynamic block, or if there is none a stored
 /// one. With `stored_after`, a search of that many bytes without a dynamic block turns to the stored
 /// ones close by before it goes on.
-fn find_block(
+pub(super) fn find_block(
     lut: &Lut16Nibble,
     dec: &mut Decoder,
     inp: &[u8],

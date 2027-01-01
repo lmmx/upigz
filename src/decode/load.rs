@@ -19,10 +19,10 @@ const LONG: usize = 4 * PIECE;
 #[cfg(unix)]
 const MAX_READERS: usize = 8;
 
-/// A piece that took longer than this (1 GB/s) probably wasn't in the cache. From the cache it takes
-/// about 0.3 ms.
+/// A piece that took longer than this (~250 MB/s) probably wasn't in the cache. From the cache,
+/// 1 MiB into fresh memory takes ~0.3–1.2 ms under multi-thread fault contention.
 #[cfg(unix)]
-const SLOW: std::time::Duration = std::time::Duration::from_millis(1);
+const SLOW: std::time::Duration = std::time::Duration::from_millis(4);
 
 #[cfg(unix)]
 struct Pieces<I> {

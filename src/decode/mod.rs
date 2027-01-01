@@ -6,6 +6,7 @@
 //! in the repository), streaming only, with the research crates' switches and alternatives taken out.
 
 mod direct;
+mod file_stream;
 mod finder;
 mod fresh;
 mod gzip;
@@ -22,6 +23,7 @@ mod tests;
 mod tokens;
 
 pub use direct::{decode_direct_to, decode_direct_vec};
+pub use file_stream::{try_decode_file_stream, FileStreamOutcome};
 pub use fresh::decode_fresh;
 pub use load::read_in_pieces;
 pub use stream::{decode_stream, Scratch};
