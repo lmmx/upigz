@@ -1,0 +1,15 @@
+seed 41608 pairs 3 • clean refusals out of 12 calls per column and row
+layout file workers base c8 r1 dup
+d wd-256 10 3 3 4 4
+d wd-256 16 5 4 3 2
+d wd-256 20 0 1 4 4
+d silesia 10 0 0 1 2
+d silesia 16 1 0 2 0
+d silesia 20 0 0 0 1
+j wd-256 10 4 3 3 2
+j wd-256 16 1 3 6 2
+j wd-256 20 2 3 3 4
+j silesia 10 0 2 0 0
+j silesia 16 0 0 1 0
+j silesia 20 0 1 0 0
+totals out of 144 16 20 27 21

@@ -1,0 +1,5 @@
+seed 51608 pairs 24 environment {'LC_ALL': 'C', 'PATH': '/usr/bin:/bin'}
+clean refusals per 48 calls base c8 r1 dup
+d 0 0 0 0
+j 1 0 0 0
+both per 96 1 0 0 0
