@@ -62,7 +62,7 @@ const DLIT: u32 = 1 << 31;
 const DEXC: u32 = 1 << 15;
 const DSUB: u32 = 1 << 14;
 const DEOB: u32 = 1 << 13;
-const DEXTRA: u32 = 1 << 12;
+pub(super) const DEXTRA: u32 = 1 << 12;
 const DINVALID: u32 = DEXC;
 
 const LEN_BASE: [u16; 29] = [
@@ -172,7 +172,7 @@ fn build_direct_lit_slow(table: &mut [u32], lens: &[u8]) -> Result<(), Err> {
 /// 4. Fuses `lit + lit` (2-byte store) and `lit + direct_len` (branchless leading literal + match length)
 ///    for all short literals `d <= 11 - min_len`.
 #[inline(never)]
-fn build_direct_lit(table: &mut [u32], lens: &[u8], allow: Allow) -> Result<(), Err> {
+pub(super) fn build_direct_lit(table: &mut [u32], lens: &[u8], allow: Allow) -> Result<(), Err> {
     let mut count = [0u16; 16];
     let mut max_len = 0usize;
     let mut min_len = 16usize;
