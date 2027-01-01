@@ -1,6 +1,6 @@
 # Registration: faster match replay against published 0.1.8 on the i9
 
-**1 January 2027 · adoption registration (RULES C1, C2, C5, C6; PERFORMANCE-POLICY.md §2, §4a).** One review comes before the freeze. The rules below are frozen before any i9 timing. The sources
+**1 January 2027 · adoption registration (RULES C1, C2, C5, C6; PERFORMANCE-POLICY.md §2, §4a).** [Its review](review.md) came before the freeze. The rules below are frozen before any i9 timing. The sources
 are pinned in `bench/qual_0_1_9/pin.json`, and the whole recipe in `bench/i9-qual-0.1.9.frozen`.
 
 ## Question
@@ -18,7 +18,7 @@ are pinned in `bench/qual_0_1_9/pin.json`, and the whole recipe in `bench/i9-qua
 - **Only `primary_no_loss` fails:** the policy's one re-run follows, the same recipe and sources, once. It is released if there all the other gates pass, no cell flagged the first time is flagged again, and every `wd-256` and `wd-race` estimate is at most 1.03.
   A cell flagged for the first time there, at or under 1.03, is published and doesn't refuse. The scorer may print `re-run` or `FAIL` there; this paragraph decides. Without a valid re-run, it is not released.
 - **Any other gate fails:** it is refused, and pull request 119 is closed with the result. That holds if only one build shows its gain: there is one source, so it can't be released for one of them.
-- **INVALID or REFUSED** decides nothing, and no figure from it is quoted. The cause is found first, and one further attempt is allowed in all.
+- **INVALID or REFUSED** decides nothing, and no figure from it is quoted. The cause is found first, and one further attempt is allowed in all. That is apart from the re-run above, so there is at most one of each.
 
 Every receipt is kept and published, with both runs' estimates side by side if there are two.
 
@@ -26,7 +26,7 @@ Every receipt is kept and published, with both runs' estimates side by side if t
 
 - **Files:** `wd-256` and `wd-race` (primary), and `silesia` (secondary). `long-runs` is made by the recipe: 91 MB in which almost every match has 33 to 40 literals before it, just over the new loop's limit.
 - **Builds:** `d` is the crate's own profile for `x86-64-v3`. `g` is an ordinary Cargo program that depends on the library, as in the last two runs.
-- **Order:** fixed shuffles, each run forwards and then backwards. 32 such pairs in every cell, and 64 for `g` on `wd-256`, as 0.1.7's second run had.
+- **Order:** fixed shuffles, each run forwards and then backwards. 32 such pairs in every cell, and 64 for `g` on `wd-256`, as 0.1.7's second run had, and for `long-runs`, where one cell over the bound refuses the change.
 - **Reading:** geometric means and 95% intervals, by 0.1.5's own code.
 - **First:** every distinct output is checked by SHA-256.
 
@@ -68,7 +68,7 @@ Replay's stage timings on 0.1.6 (0.76 of the time streaming, 0.83 whole) times w
 | `silesia` | 10 | 0.955 (0.93 to 0.99) | 0.974 (0.95 to 1.00) |
 | `silesia` | 20 | 0.943 (0.91 to 0.98) | 0.971 (0.94 to 1.00) |
 
-The same is forecast for both builds. `long-runs` is forecast level, 0.97 to 1.02, from the review's files with runs of 40 and of 33 to 36. This exact file hasn't been timed against the guard. The ranges are judgement, not computed.
+The same is forecast for both builds. `long-runs` is forecast level, 0.97 to 1.02, from the review's files with runs of 40 and of 33 to 36. This exact file, on the reviewer's cloud machine with the guard, takes 1.012 streaming in `d` and 1.028 in `g`, and 1.009 and 1.008 whole. Two copies of 0.1.8 differ there by as much. The ranges are judgement, not computed.
 
 ## What is known before the run
 
@@ -79,7 +79,7 @@ The same is forecast for both builds. `long-runs` is forecast level, 0.97 to 1.0
 
 ## Cost (policy §4a)
 
-**About 27 minutes expected, with a limit of 60:** 10,059 samples, and 0.1.8's 9,620 took 24 minutes in all. It could pass 30 minutes, so:
+**About 29 minutes expected, with a limit of 60:** 11,339 samples, and 0.1.8's 9,620 took 24 minutes in all. It could pass 30 minutes, so:
 
 1. **The decision it changes:** whether 0.1.9 is released with this change, or pull request 119 is closed.
 2. **Why each condition is there:** the last column of the table. One worker doesn't reach the change, and is kept as a bound because the program around it moves.

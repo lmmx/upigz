@@ -42,9 +42,10 @@ class Rule(unittest.TestCase):
         rounds = {}
         for file, _contract, build, n, *_ in rule.schedule():
             rounds[file, build] = max(n, rounds.get((file, build), 0))
-        self.assertEqual(rounds.pop(("wd-256", "g")), 128)
+        for more in (("wd-256", "g"), ("long-runs", "d"), ("long-runs", "g")):
+            self.assertEqual(rounds.pop(more), 128)
         self.assertEqual(set(rounds.values()), {2 * rule.PAIRS})
-        self.assertEqual(len(list(rule.schedule())), 10059)
+        self.assertEqual(len(list(rule.schedule())), 11339)
 
     def test_every_cell_can_fail_its_time_gate(self):
         for cell in candidates():

@@ -23,8 +23,9 @@ CORPORA = {**SHARED, "wd-race": PIN["wd-race"], "long-runs": PIN["long-runs"]}
 PRIMARY = ("wd-256", "wd-race")
 BATCH = 2
 PAIRS = 32
-# As in 0.1.7's run: the ordinary build on wd-256 varies most at 10 workers
-MORE_PAIRS = {("wd-256", "g"): 64}
+# As in 0.1.7's run: the ordinary build on wd-256 varies most at 10 workers. And `long-runs` has the tightest
+# bound beside its forecast, with no re-run
+MORE_PAIRS = {("wd-256", "g"): 64, ("long-runs", "d"): 64, ("long-runs", "g"): 64}
 T975.setdefault(64, 1.9983405425)  # Student's t for 63 degrees of freedom
 # (files, contracts, build, workers, workers of the A/A controls)
 STEPS = (
