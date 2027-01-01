@@ -1,0 +1,5 @@
+api-c3-d replay_runs bytes 983 instructions 37 jumps 6 stack 3
+api-c3-d batch bytes 3691 instructions 106 jumps 13 stack 13
+api-c10-d batch bytes 4076 instructions 120 jumps 16 stack 16
+api-c11-d batch::<false> bytes 3645 instructions 105 jumps 12 stack 12
+api-c8-d batch bytes 3716 instructions 103 jumps 13 stack 12
