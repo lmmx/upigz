@@ -118,7 +118,7 @@ pub fn resolve_phi_valid(
 }
 
 /// Copy a match with a full window of history. The fast loops leave a
-/// 322-element margin. At most eight literals can eat into it before a
+/// 322-element margin. At most 32 literals can eat into it before a
 /// match (longer runs recheck the margin). One span check therefore
 /// covers even a 258-element match rounded to 288.
 ///
@@ -136,16 +136,27 @@ pub(super) fn copy_groups<T: Copy, const W: usize>(
 ) {
     const {
         assert!(W == 16 || W == 32);
-        assert!(LIN_OUT_MARGIN >= 8 + 288);
+        assert!(LIN_OUT_MARGIN >= 32 + 288);
     }
     debug_assert!((3..=258).contains(&len) && (1..=WINDOW).contains(&dist));
     const SPAN: usize = WINDOW + 288;
     let block: &mut [T; SPAN] = (&mut buf[o - WINDOW..o + 288]).try_into().unwrap();
     let source = WINDOW.checked_sub(dist).unwrap();
     if dist >= W {
-        // Test the length every 64 elements. At 256 only two more
-        // elements can be live, so stop after the first 32.
-        for j in (0..=256).step_by(64) {
+        // The symbolic pass starts with 32 symbols, then checks every
+        // 64. The byte pass checks at multiples of 64 as before. Both
+        // stop at 288, even for the maximum length of 258.
+        let first = if W == 16 {
+            block.copy_within(source..source + 16, WINDOW);
+            block.copy_within(source + 16..source + 32, WINDOW + 16);
+            if len <= 32 {
+                return;
+            }
+            32
+        } else {
+            0
+        };
+        for j in (first..=256).step_by(64) {
             block.copy_within(source + j..source + j + W, WINDOW + j);
             if W == 16 {
                 block.copy_within(source + j + 16..source + j + 32, WINDOW + j + 16);
