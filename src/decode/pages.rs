@@ -68,3 +68,61 @@ impl Pages {
     #[cfg(not(feature = "shared-touch"))]
     pub(super) fn touch(&self, _: &mut [u8]) {}
 }
+
+#[cfg(all(test, feature = "shared-touch"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_touch_from_hint_or_outside_live_intersections() {
+        let mut data = vec![0x5a; 6 * PAGE + 7];
+        let skip = (data.as_ptr() as usize).wrapping_neg() & (PAGE - 1);
+        // Deliberately unaligned, with four full interior pages.
+        let out = &mut data[skip + 1..skip + 5 * PAGE + 1];
+        let pages = Pages::new(out);
+        assert_eq!(pages.gates.len(), 4);
+        assert!(out.iter().all(|&v| v == 0x5a));
+        pages.touch(&mut out[..0]);
+        pages.touch(&mut out[..PAGE - 1]);
+        assert!(pages.gates.iter().all(|p| !p.is_completed()));
+        // Start halfway through a page, cross one boundary. Arrive in
+        // reverse order then verify that no earlier slice was touched.
+        let mid = PAGE + PAGE / 2;
+        pages.touch(&mut out[mid..2 * PAGE]);
+        pages.touch(&mut out[..mid]);
+        assert_eq!(pages.gates.iter().filter(|p| p.is_completed()).count(), 2);
+        assert_eq!(out[mid], 0);
+        assert_eq!(out[2 * PAGE - 1], 0);
+        assert_eq!(data.iter().filter(|&&b| b != 0x5a).count(), 2);
+    }
+
+    #[test]
+    fn concurrent_disjoint_slices_elect_one_writer_per_page() {
+        let mut data = vec![0xff; 5 * PAGE];
+        let skip = (data.as_ptr() as usize).wrapping_neg() & (PAGE - 1);
+        let out = &mut data[skip..skip + 4 * PAGE];
+        let pages = Pages::new(out);
+        let barrier = std::sync::Barrier::new(16);
+        std::thread::scope(|sc| {
+            for dst in out.chunks_mut(PAGE / 4) {
+                let (barrier, pages) = (&barrier, &pages);
+                sc.spawn(move || {
+                    barrier.wait();
+                    pages.touch(dst);
+                });
+            }
+        });
+        for page in out.chunks(PAGE) {
+            assert_eq!(page.iter().filter(|&&b| b == 0).count(), 1);
+        }
+    }
+
+    #[test]
+    fn short_remainder_has_no_metadata() {
+        let mut data = vec![7; 2 * PAGE - 1];
+        let pages = Pages::new(&data);
+        assert!(pages.gates.is_empty());
+        pages.touch(&mut data);
+        assert!(data.iter().all(|&b| b == 7));
+    }
+}
