@@ -103,7 +103,7 @@ Times are over `base`'s, so below 1 is faster.
 
 That run (`i9-qual-0-1-7/20270101T143024Z`) was invalid because one control, `wd-256` in `g` at 10 workers, varied too much for 32 pairs.
 
-- **Nothing in this recipe changes.** It times `g` at 2 workers only. From the two copies of 0.1.6 in that run, resampled singly and in clusters, each control in `d` at 1 and 10 workers, and in `g` at 4, would fail by noise in under 0.1% of runs at 32 pairs.
+- **Nothing in this recipe changes.** It times `g` at 2 workers only. From the two copies of 0.1.6 in that run, resampled singly and in clusters, each control in `d` at 1 and 10 workers, and in `g` at 4, would fail by noise in under 0.5% of runs at 32 pairs.
   Neither build has an i9 control at 2 workers yet, nor `d` at 4 and 20, and the clusters are only as good as that one run.
 - **Its author saw that run's figures for 0.1.7** when its log was opened. None is quoted or used. The gates and arms here were written and reviewed before. 107's forecast is restated only from 0.1.7's valid run.
 
