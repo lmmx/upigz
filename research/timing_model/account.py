@@ -140,6 +140,19 @@ def cell(runs, plain, threads, process):
     }
 
 
+def off_core(runs):
+    """Every thread's time by the scheduler: on a processor, queueing for one, or asleep. Needs trace.rs's schedstat."""
+    sums = []
+    for r in runs:
+        caller = next(e for e in r["events"] if STAGES[e[0]] == "call")
+        spans = [e for e in r["events"] if STAGES[e[0]] == "life" and e[1] != caller[1]] + [caller]
+        on, queued = (sum(e[i] for e in spans) for i in (5, 6))
+        sums.append((on, queued, sum(e[4] - e[3] for e in spans) - on - queued))
+    if not any(s[0] for s in sums):
+        return {}
+    return {"scheduler_ns": {k: round(statistics.median(s[i] for s in sums)) for i, k in enumerate(("on_core", "queued", "asleep"))}}
+
+
 def overlaps(ev, files):
     """Kernels with parts taken out, one chunk at a time: what each part's absence saves, alone and together."""
     f, out = ev["probe"]["fields"], {}
@@ -180,6 +193,7 @@ def account(where):
             gain = 1 - fit.seconds(n, c, t, raw=True, change={k: 0.5 for k in knobs}) / base
             if abs(gain) > 5e-5:
                 here["halved"][s] = round(gain, 4)
+        here |= off_core(rs)
         cells.append({"file": n, "contract": c, "workers": t, "threads": threads, **here})
         paired.setdefault((c, t), []).append(statistics.median(r["wall"] if c == "cli" else r["head"][1] for r in rs) / plain[0] - 1)
     for (c, t), v in paired.items():

@@ -709,7 +709,6 @@ def stages():
         "idle",
         "occupancy",
         "waits_ns",
-        "halved",
     )
     return {
         "crate": account["crate"],

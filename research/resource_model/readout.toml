@@ -970,6 +970,14 @@ reason = "The i9 runs record time, processor time, memory and page faults. None 
 source = "docs/journal/2026-12-30-i9-qual-0.1.3/result.md"
 
 [[missing]]
+id = "stage-savings"
+contract = "all"
+item = "What a faster stage would save"
+status = "unmeasured"
+reason = "A stage's share isn't what speeding it up would save, because threads overlap. The model's schedule was tested by adding work to one stage and timing the wait. Its forecast was 20.5% off at the median, and the limit set in advance was 20%. So no savings are shown."
+source = "docs/journal/2027-01-01-timing-model/README.md"
+
+[[missing]]
 id = "i9-stages"
 contract = "all"
 item = "Times by stage on the i9"

@@ -7,6 +7,11 @@ use std::io::Write;
 use upigz::decode::{probe, trace};
 use upigz::{Decoder, Input};
 
+fn since(before: [u64; 2]) -> [u64; 4] {
+    let s = trace::sched();
+    [s[0] - before[0], s[1] - before[1], 0, 0]
+}
+
 fn main() {
     let t_main = trace::now();
     let args: Vec<_> = std::env::args().collect();
@@ -22,13 +27,14 @@ fn main() {
     let input = Input::open(&args[1]).unwrap();
     let load = trace::now() - t_load;
     let mut decoder = Decoder::new().threads(n);
+    let before = trace::sched();
     let t = trace::begin();
     let (size, call, dropped) = match args[3].as_str() {
         "fresh" => {
             let t0 = trace::now();
             let out = decoder.decode(&input).unwrap();
             let call = trace::now() - t0;
-            trace::end(trace::CALL, 0, t, [0; 4]);
+            trace::end(trace::CALL, 0, t, since(before));
             let size = out.len();
             let t0 = trace::now();
             drop(out);
@@ -39,7 +45,7 @@ fn main() {
             let t0 = trace::now();
             let size = decoder.decode_to(&input, &mut out).unwrap();
             let call = trace::now() - t0;
-            trace::end(trace::CALL, 0, t, [0; 4]);
+            trace::end(trace::CALL, 0, t, since(before));
             (size, call, 0)
         }
         "cli" => {
@@ -50,7 +56,7 @@ fn main() {
             let t0 = trace::now();
             let size = decoder.decode_to(&input, &mut out).unwrap();
             let call = trace::now() - t0;
-            trace::end(trace::CALL, 0, t, [0; 4]);
+            trace::end(trace::CALL, 0, t, since(before));
             (size, call, 0)
         }
         _ => panic!("fresh, stream, cli or probe"),
