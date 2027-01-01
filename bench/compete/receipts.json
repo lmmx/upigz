@@ -7,10 +7,14 @@
    "commit": "879f632d9ed7e9dfacb3c0c161d2f4c6962a6c37",
    "bundle": "i9-compete-0-1-0/20261230T150616Z.tar.gz",
    "sha256": "b315c2e80a449e223a476ea79aff2a2ced7625c5b4dca3d30f2fd0dad9eaf189"
+  },
+  {
+   "version": "0.1.5",
+   "date": "1 January 2027",
+   "head": "358d72d71258e69b07b603220b6e1e771c6ac1ce",
+   "commit": "4bc2730a799e22d4bca6ed25a292f116414dfcad",
+   "bundle": "i9-compete-0-1-5/20261231T232454Z.tar.gz",
+   "sha256": "4b57e360082863793819327b5d9cf13e5c003a027f16649dac135f7fe2a88121"
   }
- ],
- "awaiting": {
-  "version": "0.1.5",
-  "registration": "docs/journal/2026-12-31-compete-0.1.5/registration.md"
- }
+ ]
 }
