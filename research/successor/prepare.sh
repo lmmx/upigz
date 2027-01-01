@@ -18,7 +18,7 @@ tar xf "$S/base.crate" -C "$S"
 diff -qr "$S/upigz-0.1.5/src" "$T/src"
 cmp "$S/upigz-0.1.5/Cargo.lock" "$T/Cargo.lock"
 cargo fetch --locked --manifest-path "$S/upigz-0.1.5/Cargo.toml"
-for rev in root:0e170328c974479542b666f85dd38f9ae677ad6b pack:ab8664947bdaa6f057454a55b092cd9c93a2ce71 combo:1c7f3cbe742f36d300d1e7041529a561eccceb24; do
+for rev in root:0e170328c974479542b666f85dd38f9ae677ad6b pack:ab8664947bdaa6f057454a55b092cd9c93a2ce71 emit:5f8ba3d37ffe991a341973c477527701b96159bd combo:1c7f3cbe742f36d300d1e7041529a561eccceb24; do
  dir="$S/${rev%:*}"
  mkdir "$dir"
  git archive "${rev#*:}" src tests Cargo.toml Cargo.lock README.md | tar xf - -C "$dir"
@@ -39,7 +39,7 @@ for layout in D J; do
  bash "$P/build.sh" base "$layout" "$S/upigz-0.1.5"
  bash "$P/build.sh" combo "$layout" "$S/combo"
 done
-for a in root over pack pairs; do bash "$P/build.sh" "$a" D "$S/$a"; done
+for a in root over pack pairs emit; do bash "$P/build.sh" "$a" D "$S/$a"; done
 bash "$P/stages.sh" "$S/upigz-0.1.5" "$S/st-base" "$S/base-stages"
-for a in root over pack combo; do bash "$P/stages.sh" "$S/$a" "$S/st-$a" "$S/$a-stages"; done
+for a in root over pack combo emit; do bash "$P/stages.sh" "$S/$a" "$S/st-$a" "$S/$a-stages"; done
 bash research/successor/check.sh "$T" "$S/combo" guard

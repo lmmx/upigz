@@ -12,6 +12,7 @@ bash "$R/prepare.sh"
 bash "$R/replay.sh" screens
 bash "$R/replay.sh" probes
 bash "$R/replay.sh" cache
+bash "$R/emission.sh" "$S/tools"
 bash "$R/direct.sh" "$S/tools" > "$S/direct.json"
 ```
 
@@ -25,6 +26,7 @@ Each new VM run is diagnostic. Do not run diagnostics during timing. The measure
 | pack | ab86649 |
 | pairs | 1c7f3cb tokens with release replay |
 | combo | 1c7f3cb |
+| emit | 5f8ba3d, rejected register accumulation |
 | dup | the very same baseline binary run a second time |
 
 The first screens use the prior History driver and process launcher. `call_ns` covers one API decode. `life_ns`, process CPU in microseconds, peak KiB and minor faults cover the process. Exact checks compare the full output to the verified reference before redirection to /dev/null. Each shuffled arm order is followed by its reversal. Average the two log ratios per pair, then exponentiate the mean and two-sided 95% Student limits. Confirmation uses 16 pairs and a duplicate in both D and J, the latter aligned at 32-byte branch boundaries. Duplicate intervals are noise diagnostics. They do not confer a physical validity verdict.
@@ -43,6 +45,7 @@ python3 "$R/verify.py" "$T"
 python3 "$R/totals.py"
 python3 "$R/compare.py" "$R/data/packet-stages.txt"
 python3 "$R/compare.py" "$R/data/confirm-stages.txt"
+python3 "$R/compare.py" "$R/data/emit-stages.txt"
 python3 "$R/breadth.py" "$T" /tmp "$R/data" 8 905 verify
 python3 "$R/flag.py" "$T" /tmp "$R/data" "$R/data/flags.log"
 python3 "$R/exposure.py" "$R/data/trace.jsonl.gz"
