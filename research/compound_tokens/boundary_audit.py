@@ -236,7 +236,9 @@ def run():
     frames(ids, binaries, "dj", "s13 c13", "c13")
     prefixes(ids, binaries)
     listings = direct(ids, binaries, "c8")
-    for a in ("c3", "r1", "s10", "c10", "s11", "c11", "s12", "c12", "s13", "c13"):
+    all_trials = sorted(set(ids) - {"base"})
+    need(len(all_trials) == 23, "source count")
+    for a in all_trials:
         need(direct(ids, binaries, a) == listings, "normalized functions " + a)
     for arm in ("c3", "c8", "c10", "c11", "c12", "c13"):
         for tag, n in [("stripes", 432), ("joined", 1296)]:
@@ -245,7 +247,11 @@ def run():
     for tag in ("c8", "c10", "c11", "c12", "c13"):
         compare_fixture(ids, tag, ["base", "c3", "c8"] + ([tag] if tag != "c8" else []))
     transcripts(ids)
-    print("Direct binary and source IDs checked on 11 variants, 38 normalized listings each")
+    print(
+        "Direct binary and source IDs checked on",
+        len(all_trials),
+        "variants, 38 normalized listings each",
+    )
     print(
         "Verified 6 cold reserve matrices, 6 public witnesses, 6 secondary-code summaries and 10 turn or slide transcripts"
     )

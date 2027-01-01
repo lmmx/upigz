@@ -26,3 +26,29 @@ python3 "$P/frames.py" "$S" base r1 c8 c3 c7 --layouts g | diff -u "$P/data/fram
 ```
 
 If the executable hashes differ on a rebuild, inspect the instruction and stack comparisons separately. A matching normalized listing is a weaker check than a byte-identical executable.
+
+## Coverage across the negative sources
+
+The paired timings include 23 experiment sources in addition to the release. The [boundary audit](boundary_audit.py) checks the source pins, executable hashes and 38 normalized direct listings in D and J against #100 on **every** one of those sources. All agree. The separate G findings above concern different builds. To regenerate the listings from a prepared copy of every measured source and binary, run the following from the repository root.
+
+```sh
+for a in c1 c2 c3 r1 c4 c5 c6 c6r c7 f1 s1 c8 c9 r9 f2 s10 c10 s11 c11 s12 c12 s13 c13; do
+  python3 "$P/direct_shape.py" "$S" "$a" | diff -u "$P/data/$a-direct.txt" -
+done
+python3 "$P/boundary_audit.py"
+```
+
+Before closing, fill the earlier gaps on S1, C1, C4, C5, C6 and C6R. Use #100 and those six in the same D and J memory and writer runs. Use exactly the original limits, multi-member cases, growth decisions, write offsets and full output checks. Require the original error transcript and retention decisions on each. Preserve C1's already checked transcript, which was collected with the release. Use the existing 3,000-case generator, seed 8129. No timing decisions in this series. A successful check cannot override an existing refusal or a missed timing rule.
+
+```sh
+# Requires the exact sources and linked libraries from build.sh for each listed arm.
+# Generate the original release error transcript if this is a new scratch directory.
+if [ ! -f "$S/results/base-errors.tsv" ]; then
+  python3 "$P/check.py" "$S" base > "$S/results/base-check.jsonl"
+fi
+bash "$P/completion.sh" "$S"
+python3 "$P/verify_guards.py" s1 c1 c4 c5 c6 c6r
+python3 "$P/pressure_audit.py"
+```
+
+The last two commands verify the checked-in records. New runs go to the scratch directory. The two high-pressure concurrent fresh experiments are additional controls on the later leads. The ordinary matrix includes shared callers, deterministic refusals and concatenation. The direct checks above cover the short-member repair.
