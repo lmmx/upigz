@@ -172,7 +172,7 @@ pub(super) fn copy_groups<T: Copy, const W: usize>(
         }
     } else if dist >= 8 {
         for j in (0..=256).step_by(8) {
-            copy_group::<_, 8>(block, source + j, WINDOW + j);
+            block.copy_within(source + j..source + j + 8, WINDOW + j);
             if len <= j + 8 {
                 break;
             }
