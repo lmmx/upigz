@@ -184,8 +184,20 @@ const PAIR: u32 = 64;
 fn token_entry(sym: usize, bits: u32) -> u32 {
     if sym < 256 {
         LIT | ((sym as u32) * 0x10100) | bits
+    } else if (257..=285).contains(&sym) {
+        lit_entry(sym, bits) - (3 << 16)
     } else {
         lit_entry(sym, bits)
+    }
+}
+
+// Store the command's zero-based distance in the high half. The
+// canonical builder emits only symbols 0..=29 or an exception.
+fn offset_entry(sym: usize, bits: u32) -> u32 {
+    if sym < 30 {
+        dist_entry(sym, bits) - (1 << 16)
+    } else {
+        dist_entry(sym, bits)
     }
 }
 
@@ -214,24 +226,6 @@ fn join_literals(lit: &mut [u32; LIT_ENOUGH]) {
     join_rows::<16>(root, &prefix);
     join_rows::<32>(root, &prefix);
     join_rows::<64>(root, &prefix);
-}
-
-// Only root lengths are expanded. A root whose extras extend
-// past the lookup is marked as an exceptional length, preserving
-// the ordinary base and width in the other bits.
-const LONG: u32 = EXC | PAIR;
-#[inline(never)]
-fn complete_lengths(lit: &mut [u32; LIT_ENOUGH]) {
-    for (i, slot) in lit[..1 << LB].iter_mut().enumerate() {
-        let e = *slot;
-        let total = e & 31;
-        let code = (e >> 8) & 15;
-        let mask = 1u32.wrapping_shl(total).wrapping_sub(1);
-        let extra = ((i as u32) & mask) >> code;
-        let full = (e & 0xffff_0000).wrapping_add(extra << 16) | (total * 257);
-        let length = if total > LB { e | LONG } else { full };
-        *slot = if e & (EXC | LIT) == 0 { length } else { e };
-    }
 }
 
 /// Fused Huffman-once decoder emitting split-lane `(lits, cmds)` and `Φ_k` via `RingLinear`.
@@ -283,7 +277,7 @@ impl TokenDecoder {
                 l[280..].fill(8);
                 let d = [5u8; 32];
                 build_opt(&mut self.lit[..], &l, LB, token_entry, Allow::Incomplete)?;
-                build_opt(&mut self.dist[..], &d, DB, dist_entry, Allow::Incomplete)?;
+                build_opt(&mut self.dist[..], &d, DB, offset_entry, Allow::Incomplete)?;
                 Ok(())
             }
             2 => self.dynamic_header_opt(b),
@@ -377,7 +371,7 @@ impl TokenDecoder {
             &mut self.dist[..],
             &l[hlit..total],
             DB,
-            dist_entry,
+            offset_entry,
             Allow::OneBitOrNone,
         )?;
         Ok(())
@@ -446,7 +440,6 @@ impl TokenDecoder {
                 }
             } else {
                 self.tables_opt(&mut b, t)?;
-                complete_lengths(&mut self.lit);
                 // The first 32 prefixes give the exact code space of
                 // literals up to five bits. Only build pairs for trees
                 // where those literals cover at least one quarter.
@@ -595,16 +588,19 @@ impl TokenDecoder {
                     if o >= REWIND_AT {
                         break 'fast;
                     }
+                    let mut saved = bb;
                     consume!(e);
                     if e & LIT != 0 {
                         prepare!();
                         let l = e;
                         e = lit[(bb & LM) as usize];
+                        saved = bb;
                         consume!(e);
                         emit!(l);
                         if e & LIT != 0 {
                             let l = e;
                             e = lit[(bb & LM) as usize];
+                            saved = bb;
                             consume!(e);
                             emit!(l);
                             if e & LIT != 0 {
@@ -617,46 +613,37 @@ impl TokenDecoder {
                         }
                     }
                     if e & EXC != 0 {
-                        if e & PAIR != 0 {
-                            e &= !LONG;
-                            let used = bc.wrapping_sub(e) & 63;
-                            let original =
-                                u64::from_le_bytes(inp[pos..pos + 8].try_into().unwrap()) >> used;
-                            let actual = (e >> 16) as usize + extra_fast(original, e);
-                            e = (actual as u32) << 16;
-                        } else {
-                            if e & SUB == 0 {
-                                if e & EOB != 0 {
-                                    break 'stripe true;
-                                }
-                                return Err("invalid literal/length code");
+                        if e & SUB == 0 {
+                            if e & EOB != 0 {
+                                break 'stripe true;
                             }
-                            let sub_idx = ((e >> 16) & 0x7fff) as usize
-                                + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
-                            e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
-                            let saved = bb;
-                            consume!(e);
-                            if e & LIT != 0 {
-                                prepare!();
-                                let l = e;
-                                e = lit[(bb & LM) as usize];
-                                reload!();
-                                emit!(l);
-                                continue;
+                            return Err("invalid literal/length code");
+                        }
+                        let sub_idx = ((e >> 16) & 0x7fff) as usize
+                            + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                        e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
+                        saved = bb;
+                        consume!(e);
+                        if e & LIT != 0 {
+                            prepare!();
+                            let l = e;
+                            e = lit[(bb & LM) as usize];
+                            reload!();
+                            emit!(l);
+                            continue;
+                        }
+                        if e & EXC != 0 {
+                            if e & EOB != 0 {
+                                break 'stripe true;
                             }
-                            if e & EXC != 0 {
-                                if e & EOB != 0 {
-                                    break 'stripe true;
-                                }
-                                return Err("invalid literal/length code");
-                            }
-                            let actual = (e >> 16) as usize + extra_fast(saved, e);
-                            e = (actual as u32) << 16;
+                            return Err("invalid literal/length code");
                         }
                     }
-                    // lit_entry admits only codes 257..=285 here. The largest
-                    // length including extra bits is 227 + 31 or 258 + 0.
-                    let len = (e >> 16) as usize;
+                    // The last two lengths give 224 + 31 and 255 + 0.
+                    let length = (e >> 16) as usize + extra_fast(saved, e);
+                    debug_assert!(length <= 255);
+                    let length = length & 255;
+                    let len = length + 3;
                     let mut d = dist[(bb & DM) as usize];
                     if d & EXC != 0 {
                         if d & SUB == 0 {
@@ -680,16 +667,19 @@ impl TokenDecoder {
                     }
                     let saved = bb;
                     consume!(d);
-                    let dst = (d >> 16) as usize + extra_fast(saved, d);
-                    if dst == 0 || dst > WINDOW {
-                        return Err("distance too far back");
-                    }
+                    // After rejecting EXC, even symbol 29 and all
+                    // thirteen extra bits set give only 24576 + 8191.
+                    // Actual history is checked when the chunk retires.
+                    let offset = (d >> 16) as usize + extra_fast(saved, d);
+                    debug_assert!(offset < WINDOW);
+                    let offset = offset & (WINDOW - 1);
+                    let dst = offset + 1;
                     e = lit[(bb & LM) as usize];
                     reload!();
                     if lit_run > MAX_LIT_RUN {
                         lit_run = flush_lits(cmds, lit_run);
                     }
-                    cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
+                    cmds.push((lit_run << 23) | ((length as u32) << 15) | offset as u32);
                     lit_run = 0;
                     super::replay::copy_groups::<u16, 16>(buf, o, len, dst);
                     o += len;
@@ -744,9 +734,6 @@ impl TokenDecoder {
                 bc |= 56;
             }
             let mut e = lit[(bb & LM) as usize];
-            if e & LIT == 0 && e & LONG == LONG {
-                e &= !LONG;
-            }
             if e & LIT == 0 && e & SUB != 0 {
                 bb >>= e & 0x3f;
                 bc -= e & 63;
@@ -778,7 +765,7 @@ impl TokenDecoder {
             let saved = bb;
             bb >>= e & 0x3f;
             bc -= e & 63;
-            let len = (e >> 16) as usize + extra(saved, e);
+            let len = 3 + (e >> 16) as usize + extra(saved, e);
             let mut d = dist[(bb & DM) as usize];
             if d & SUB != 0 {
                 bb >>= d & 0x3f;
@@ -793,7 +780,7 @@ impl TokenDecoder {
             let saved = bb;
             bb >>= d & 0x3f;
             bc -= d & 0xff;
-            let dst = (d >> 16) as usize + extra(saved, d);
+            let dst = 1 + (d >> 16) as usize + extra(saved, d);
             if dst == 0 || dst > WINDOW {
                 return Err("distance too far back");
             }
