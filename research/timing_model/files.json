@@ -1,5 +1,5 @@
 {
- "about": "One gzip member each, as published upstream. Roles were set before any held-out file was timed: a price file sets prices, a held-out file only scores forecasts. 0.1.6 prices the 7 files of 0.1.5 and 3 of those that it held out and missed by most, and holds out 8 that nothing had timed.",
+ "about": "One gzip member each, as published upstream. Roles were set before any held-out file was timed: a price file sets prices, a held-out file only scores forecasts. 0.1.6 prices the 7 files of 0.1.5 and 3 of those that it held out and missed by most, and holds out 8 that nothing had timed. 0.1.8 keeps those 10 prices and holds out 8 more that nothing had timed.",
  "roles": {
   "0.1.5": {
    "wd-256": "price",
@@ -37,6 +37,26 @@
    "road-net": "heldout",
    "tomcat-jars": "heldout",
    "small-sqlite": "heldout"
+  },
+  "0.1.8": {
+   "wd-256": "price",
+   "silesia": "price",
+   "small-binary": "price",
+   "python-src": "price",
+   "r-src": "price",
+   "node-bin": "price",
+   "web-google": "price",
+   "kafka-jars": "price",
+   "go-dist": "price",
+   "hg38-chr20": "price",
+   "gdb-src": "heldout",
+   "as-skitter": "heldout",
+   "gharchive-2015": "heldout",
+   "ce11": "heldout",
+   "node-mac": "heldout",
+   "zookeeper-jars": "heldout",
+   "numpy-src": "heldout",
+   "small-babel": "heldout"
   }
  },
  "files": {
@@ -231,6 +251,70 @@
    "gzip_sha256": "72887d57a1d8f89f52be38ef84a6353ce8c3ed55ada7864eb944abd9a495e436",
    "decoded_bytes": 12728320,
    "decoded_sha256": "5a95c4a3e541ac2f7eb8c7bc67c32c12fd78be7bb4484bee8b66320206b256bf"
+  },
+  "gdb-src": {
+   "kind": "source code",
+   "source": "https://ftp.gnu.org/gnu/gdb/gdb-15.2.tar.gz",
+   "gzip_bytes": 41296198,
+   "gzip_sha256": "9d16bc2539a2a20dc3ef99b48b8414d51c51305c8577eb7a1da00996f6dea223",
+   "decoded_bytes": 222822400,
+   "decoded_sha256": "86a62c72aba447cc7c5e4c7be447042337658600683dd9a84c8ae906fdad72d7"
+  },
+  "as-skitter": {
+   "kind": "numbers as text",
+   "source": "https://snap.stanford.edu/data/as-skitter.txt.gz",
+   "gzip_bytes": 33209863,
+   "gzip_sha256": "743d4f91fbcbcace4a70d44d1190fe75869faa1398d3eb73bb2d7663c2417510",
+   "decoded_bytes": 149105700,
+   "decoded_sha256": "c1803669ed3f0b8e894715166e32f681570414b3e208884c8004d97d09e1f14d"
+  },
+  "gharchive-2015": {
+   "kind": "JSON, events",
+   "source": "https://data.gharchive.org/2015-06-10-15.json.gz",
+   "gzip_bytes": 15317556,
+   "gzip_sha256": "04bfbe82fc95befe96354636c1d18fc4bb998f5eee23671d337536734e2e191a",
+   "decoded_bytes": 109601043,
+   "decoded_sha256": "bd94fcceb8e5043e34c3a468d389e465834c5766556497dd4d1dcc432ee78d9a"
+  },
+  "ce11": {
+   "kind": "DNA",
+   "source": "https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.fa.gz",
+   "gzip_bytes": 31816111,
+   "gzip_sha256": "b5f80e37d22eb8f1cce1efff09a7e2e2ac2b6c73650f674c41c0b2e281c97241",
+   "decoded_bytes": 102292178,
+   "decoded_sha256": "e0b3aa8f5443773e1af99d8e0227cb1f10289981480a90ba11bae4f696bb1c85"
+  },
+  "node-mac": {
+   "kind": "programs",
+   "source": "https://nodejs.org/dist/v20.11.0/node-v20.11.0-darwin-arm64.tar.gz",
+   "gzip_bytes": 41896143,
+   "gzip_sha256": "94e443d007e2882f8e5aecc85d978f7591520dc3b642adc7583b3cb0b3fc37d7",
+   "decoded_bytes": 162009600,
+   "decoded_sha256": "ff824b66b318514a1adfa18a33229a23d650f2f4308055a25e976d5016495d5e"
+  },
+  "zookeeper-jars": {
+   "kind": "jars, hardly compressible",
+   "source": "https://archive.apache.org/dist/zookeeper/zookeeper-3.9.2/apache-zookeeper-3.9.2-bin.tar.gz",
+   "gzip_bytes": 20213309,
+   "gzip_sha256": "e911b2c6cebd9555cb0a61a270c913205276dab6d4527075d9aeaa86c97f593e",
+   "decoded_bytes": 50371584,
+   "decoded_sha256": "ae438d0ebfb0b5f761b486644f6113f90ad29c4b712534fdbc9aeecbd79d46b5"
+  },
+  "numpy-src": {
+   "kind": "source code",
+   "source": "https://files.pythonhosted.org/packages/source/n/numpy/numpy-1.26.3.tar.gz",
+   "gzip_bytes": 15679696,
+   "gzip_sha256": "697df43e2b6310ecc9d95f05d5ef20eacc09c7c4ecc9da3f235d39e71b7da1e4",
+   "decoded_bytes": 59453440,
+   "decoded_sha256": "1a93647e2b9434d5785a345fc5434c80be3368260b90717f916b9f47caa05582"
+  },
+  "small-babel": {
+   "kind": "source code, small",
+   "source": "https://registry.npmjs.org/@babel/standalone/-/standalone-7.23.6.tgz",
+   "gzip_bytes": 4643948,
+   "gzip_sha256": "d7a6c07ad641f5af9751c394c55f9a26b7f60b90d4e236ae457d66191d923512",
+   "decoded_bytes": 23229952,
+   "decoded_sha256": "300e899a91be82043eb986c15ad6bca3621b1519ecb21306a05be5fd872aeb3d"
   }
  }
 }

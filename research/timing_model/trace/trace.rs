@@ -35,6 +35,7 @@ pub const WHY_TOKENS: u64 = 2; // chunks are left, and no token buffer may be us
 pub const WHY_DRAINED: u64 = 3; // every chunk has been started
 pub const WHY_IN_ORDER: u64 = 4; // the calling thread: the next chunk in order isn't replayed yet
 pub const WHY_OTHER: u64 = 5;
+pub const WHY_FRONT: u64 = 6; // the helper: no chunk that it could have ready before the front reaches it
 
 // Shares of an event that are timed inside it, and added up.
 pub const A_TABLES: usize = 0;

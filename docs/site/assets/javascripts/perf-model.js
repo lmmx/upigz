@@ -345,7 +345,7 @@
       ["Results inside the 90% range", ...MODELS.map(([id]) => pct(m[id].all.held))],
       ["Right about which file is faster per byte", ...MODELS.map(([id]) => { const w = m[id].direction.files; return w.no_call === w.decided ? "no call" : `${w.right}/${w.decided}`; })],
       ["Right about whether more workers help", ...MODELS.map(([id]) => { const w = m[id].direction.workers; return `${w.right}/${w.decided}`; })],
-    ]), h("p", { class: "pm-note" }, `All three were fitted on the same 10 files, on the i9, before it timed these 8. They were new to the i9, but the VM had timed them before. The rule set in advance asked the stage model to have the lower median, and the lower mean error on 7 of the 8 files. It won ${won}, so `, h("b", {}, d.score.verdict.better ? "it passed" : "it didn't pass"), ". On the VM it won 7 for 0.1.6, and an earlier version won 6 for 0.1.5 and didn't pass. ", link(d.score.source, "Score"), "."));
+    ]), h("p", { class: "pm-note" }, `All three were fitted on the same 10 files, on the i9, before it timed these 8. They were new to the i9, but the VM had timed them before. The rule set in advance asked the stage model to have the lower median, and the lower mean error on 7 of the 8 files. It won ${won}, so `, h("b", {}, d.score.verdict.better ? "it passed" : "it didn't pass"), ". On the VM it won 7 for 0.1.6 and passed, but only 6 for 0.1.5 and 4 for 0.1.8, so it didn't pass on those. ", link(d.score.source, "Score"), "."));
     z.append(h("details", { class: "pm-set" }, h("summary", {}, h("b", {}, "By file"), h("small", {}, " mean error")), rows(["File", ...MODELS.map(([, t]) => `#${t}`)],
       Object.keys(m.stages.by_file).map((n) => [name(n), ...MODELS.map(([id]) => f(m[id].by_file[n].mean_ape))]))));
   };

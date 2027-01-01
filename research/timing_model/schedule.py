@@ -12,6 +12,9 @@ import heapq
 from collections import deque
 
 OK, FINISHED, ERROR = 0, 1, 2
+AHEAD, BEHIND = 2, 2  # (src/decode/lead.rs, as the next three)
+DIRECT, REPLAY, FIRST_PASS = 10, 4, 13
+HANDED_ON = 4 * 32768
 
 
 def search(scans, chunk, workers, prices, one_member):
@@ -276,3 +279,144 @@ class Pipeline:
             self.commit()
             self.ended = True
         return None
+
+
+class Lead:
+    """src/decode/lead.rs, two workers from 0.1.8 on: one thread decodes at the front of the output in one pass, and a
+    helper has chunks further on ready as tokens. With `fresh` the helper replays them too.
+
+    Each thread is a generator of (stage, time) pieces, or None to wait until the other changes something.
+    """
+
+    def __init__(self, work, prices, fresh):
+        self.p, self.fresh = prices, fresh
+        self.first = {s[1]: s for s in work["segments"] if s[0] == 0}
+        self.more, self.begun, end = {}, {}, {}
+        for s in work["segments"]:
+            if s[0] == 1:
+                self.more[s[1], s[2]] = s
+            self.begun[id(s)] = end.get(s[1], s[1])
+            end[s[1]] = s[3]
+        begins = [s for s in work["segments"] if s[0] == 0]
+        self.n, self.s = len(begins), [s[1] for s in begins] + [begins[-1][2]]
+
+    def run(self, at):
+        self.front, self.replaying, self.ended, self.changed = 0, False, False, False
+        self.jobs, self.replays, self.left, self.held, self.made = deque(), deque(), 0, 0, 0
+        log, at = [], at + self.p.spawn
+        events, waiting = [(at, 0, 0), (at, 1, 1)], []
+        threads, tick, end = [self.lead(), self.help()], 2, at
+        while events:
+            now, _, who = heapq.heappop(events)
+            piece = next(threads[who], "exit")
+            tick += 1
+            if piece is None:
+                waiting.append(who)
+            elif piece != "exit":
+                stage, took = piece
+                log.append((stage, who, now, now + took))
+                heapq.heappush(events, (now + took, tick, who))
+            else:
+                end = max(end, now)
+            if self.changed:
+                self.changed = False
+                for w in waiting:
+                    if w != who:
+                        tick += 1
+                        heapq.heappush(events, (now + self.p.wake, tick, w))
+                waiting = [w for w in waiting if w == who]
+        if waiting:
+            raise RuntimeError("the schedule stopped with a thread waiting")
+        return end, log
+
+    def replay_one(self):
+        seg = self.replays.popleft()
+        yield "replay", self.p.replay([0, *seg[5:]], seg[5], True)
+        self.left -= 1
+        self.held -= 1
+
+    def lead(self):
+        k, at, orig, over = 0, self.s[0], self.s[0], False
+        while at < self.s[self.n] and not over:
+            starts, ready = self.s[k] == at, None
+            if starts:
+                orig, self.front = at, k
+                self.replaying = bool(self.jobs) and self.jobs[0][0] == k
+                if self.replaying:
+                    while not self.jobs[0][1]:
+                        if self.replays:
+                            yield from self.replay_one()
+                        else:
+                            yield None
+                    ready = self.first[at]
+                    self.jobs.popleft()
+                    self.replaying = True
+                k += 1
+                self.changed = True
+            seg = ready or (self.first[at] if starts else self.more[orig, self.s[k]])
+            over = seg[4] == FINISHED
+            if ready:
+                yield "commit", self.p.commit
+                if self.fresh and not over and seg[5] >= HANDED_ON:
+                    self.left += 1
+                    self.replays.append(seg)
+                    self.changed = True
+                else:
+                    if self.fresh:
+                        yield "replay", self.p.replay([0, *seg[5:]], seg[5], True)
+                    else:
+                        yield "head", self.p.head([0, *seg[5:]])
+                    self.held -= 1
+            else:
+                for piece in self.p.direct(seg, seg[3] - self.begun[id(seg)], self.fresh):
+                    yield piece
+            at, passed = seg[3], k
+            while k < self.n and self.s[k] < at and not over:
+                k += 1
+            if k > passed:
+                self.front, self.replaying, self.changed = k - 1, False, True
+                while self.jobs and self.jobs[0][0] < k:
+                    self.held -= self.jobs.popleft()[1]
+        self.ended = self.changed = True
+        while self.left:
+            if self.replays:
+                yield from self.replay_one()
+            else:
+                yield None
+
+    def claim(self):
+        """State::claim: the first chunk that the front will take as long to reach as the helper to decode."""
+        if len(self.jobs) >= AHEAD:
+            return None
+        away, mine = (REPLAY if self.replaying else DIRECT) // 2, deque(j[0] for j in self.jobs)
+        for k in range(self.front + 1, self.n):
+            if mine and mine[0] == k:
+                mine.popleft()
+                away += REPLAY
+            elif not mine and away >= FIRST_PASS:
+                return k
+            else:
+                away += DIRECT
+        return None
+
+    def help(self):
+        while True:
+            k = self.claim() if len(self.replays) < BEHIND and not self.ended else None
+            if k is not None:
+                job = [k, False]
+                self.jobs.append(job)
+                self.held += 1
+                cold, self.made = self.held > self.made, max(self.made, self.held)
+                yield "pass1", self.p.pass1(self.first[self.s[k]], cold)
+                if any(j is job for j in self.jobs):
+                    job[1] = True
+                else:  # (the front went past its start)
+                    self.held -= 1
+                self.changed = True
+            elif self.replays:
+                yield from self.replay_one()
+                self.changed = True
+            elif self.ended:
+                return
+            else:
+                yield None

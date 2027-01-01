@@ -70,6 +70,7 @@ if CRATE != "0.1.5":
     SYMBOLS += ["stored", "turns"]
 # The one pass joins two short literals in one look-up, so the bits that they take count too
 ONE_PASS = SYMBOLS + ["bits"] if CRATE != "0.1.5" else SYMBOLS
+LEADS = CRATE not in ("0.1.5", "0.1.6")  # two workers decode as src/decode/lead.rs does, and the command reads on its threads
 SCRATCH = 200 << 10  # a thread's own pass-1 state
 MODELS = ("stages", "rate", "fixed+rate")
 EVIDENCE = ("work.json.gz", "probe.json.gz", "trace.json.xz", "time-price.json", "machine.json")
@@ -222,7 +223,7 @@ class Fit:
                     ys.append(span(r, "direct"))
                 p["direct"], p["direct_fresh_byte"], p["direct_stream_byte"] = nnls(rows, ys)
             else:
-                p.update(self.pipeline_prices(here))
+                p.update(self.pipeline_prices(here, LEADS and t == 2))
             self.at[t] = p
         # Only 10 threads and more look for a second member. Half of the looks aren't interrupted
         looks = [(e[4] - e[3]) / e[5] for r in runs for e in r["events"] if e[0] == ID["member"]]
@@ -231,12 +232,16 @@ class Fit:
         cli = [r for r in runs if r["contract"] == "cli"]
         size = lambda r: FILES[r["file"]]["gzip_bytes"]  # noqa: E731
         self.load = nnls([[1, size(r)] for r in cli], [r["head"][3] for r in cli])
+        self.loads = {}
+        for t in WORKERS:
+            here = [r for r in cli if r["workers"] == t or not LEADS]
+            self.loads[t] = nnls([[1, size(r)] for r in here], [r["head"][3] for r in here])
         self.free = nnls([[1, size(r)] for r in cli], [max(1, r["head"][4]) for r in cli])
         self.process = statistics.median(r["wall"] - r["head"][5] for r in cli if r["workers"] == 1)
 
-    def pipeline_prices(self, runs):
+    def pipeline_prices(self, runs, lead=False):
         p = {}
-        rows = {s: ([], []) for s in ("pass1", "replay", "head", "find", "write")}
+        rows = {s: ([], []) for s in ("pass1", "replay", "head", "find", "write", "lead")}
         commit, spawn, trim, outside = [], [], {"fresh": [], "stream": []}, []
         for r in runs:
             kind = "fresh" if r["contract"] == "fresh" else "stream"
@@ -246,6 +251,12 @@ class Fit:
                 for prev, s in continued(work["segments"])
             }
             chunks = [named(c[1 : 1 + len(WORK)]) for c in work["chunks"]]
+            if lead:  # (by the bit where a replayed chunk ends, and where a direct decode starts)
+                chunks = {s[3]: named(s[5:]) for s in work["segments"] if s[0] == 0 and s[4] != schedule.ERROR}
+                pieces = {}
+                for prev, s in continued(work["segments"]):
+                    at = s[1] if s[0] == 0 else prev
+                    pieces[at] = derived(dict(zip(["in_bits", *WORK], [s[3] - at, *s[5:]])))
             held, made = tokens_made(r["events"])
             for i, e in enumerate(r["events"]):
                 s, _, ident, t0, t1, *aux = e
@@ -259,6 +270,9 @@ class Fit:
                     w = chunks[ident]
                     cold = w["out"] if kind == "fresh" or d - aux[1] > 2000 else 0
                     add(rows[name], [self.replay_base(w), cold], d)
+                elif name == "direct" and lead:
+                    w = pieces[ident]
+                    add(rows["lead"], [self.direct_base(w), w["out"] * (kind == "fresh"), w["out"] * (kind != "fresh")], d)
                 elif name == "head":
                     add(rows[name], [self.replay_base(chunks[ident])], d)
                 elif name == "find":
@@ -272,6 +286,9 @@ class Fit:
                 elif name == "trim":
                     trim[kind].append(d)
             del held
+        if lead:
+            p["lead"] = nnls(*rows["lead"], [x[0] for x in rows["lead"][0]])
+        del rows["lead"]
         for name, (xs, ys) in rows.items():
             p[name] = (
                 nnls(
@@ -321,7 +338,7 @@ class Fit:
         if contract == "cli":
             for stage, d in (
                 ("process", self.process),
-                ("load", self.load[0] + self.load[1] * size),
+                ("load", self.loads[t][0] + self.loads[t][1] * size),
             ):
                 d *= change.get(stage, 1)
                 log.append((stage, 0, at, at + d))
@@ -345,7 +362,12 @@ class Fit:
                 raise ValueError(f"{name}: the schedule for several members isn't modelled")
             one = chunk_kib(name, t) == 256
             end, found = schedule.search(work["scans"], work["chunk"], t, p, one)
-            end, rows = schedule.Pipeline(work, t, p, fresh).run(end)
+            if LEADS and t == 2:
+                end, rows = schedule.Lead(work, p, fresh).run(end)
+            else:
+                # (stream.rs workers(): one fewer where they would take every processor)
+                spare = LEADS and not fresh and t >= 20 and t == self.cpus and -(-size // work["chunk"]) >= t
+                end, rows = schedule.Pipeline(work, t - spare, p, fresh).run(end)
             end, rows = schedule.shared(found + rows, end, self.cpus)
             log += [(s, w, a + at, b + at) for s, w, a, b in rows]
             end += at
@@ -392,6 +414,13 @@ class Prices:
 
     def head(self, chunk):
         return self.fit.replay_base(named(chunk[1 : 1 + len(WORK)])) * self.at["head"][0] * self.by("replay")
+
+    def direct(self, seg, bits, fresh):
+        """One stretch decoded in one pass beside a helper: its decoding, then what its output costs by the byte."""
+        w = derived(dict(zip(["in_bits", *WORK], [bits, *seg[5:]])))
+        a, new, sent = self.at["lead"]
+        yield "direct", self.fit.direct_base(w) * a * self.by("direct") + self.more("direct")
+        yield ("place", w["out"] * new * self.by("place")) if fresh else ("deliver", w["out"] * sent * self.by("deliver"))
 
     def write(self, size):
         a, b = self.at["write"]
@@ -567,7 +596,7 @@ def fit_command(where, out):
         },
         "at": fit.at,
         "member": fit.member,
-        "load": fit.load,
+        "load": fit.loads,
         "free": fit.free,
         "process": fit.process,
         "rest": {f"{c}/{t}": v for (c, t), v in fit.rest.items()},
@@ -613,7 +642,7 @@ def prices_command(where, out):
         "one_pass_stream_ns_per_kb": fit.at[1]["direct_stream_byte"] * 1e3, "first_touch_ns_per_kb": at["replay"][1] * 1e3,
         "find_us": at["find"][0] / 1e3, "find_us_per_kb": at["find"][1] * 8, "member_us_per_kb": fit.member,
         "handover_us": at["commit"] / 1e3, "spawn_us": at["spawn"] / 1e3, "wake_us": at["wake"] / 1e3,
-        "process_ms": fit.process / 1e6, "load_ms_per_mb": fit.load[1], "free_ms_per_mb": fit.free[1],
+        "process_ms": fit.process / 1e6, "load_ms_per_mb": fit.loads[1][1], "free_ms_per_mb": fit.free[1],
     }
     for c in CONTRACTS:
         got[f"left_over_{c}"] = {str(t): fit.rest[c, t] for t in WORKERS}
