@@ -52,3 +52,7 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 ### 1 January 2027: afternoon handoff
 
 [Afternoon readback and successor decisions](./afternoon-readback-and-successors.md): results, review corrections, release priorities, and the next independent experiments. This dated snapshot supplements rather than replaces the earlier entries.
+
+### 1 January 2027: 0.1.7 frozen and queued
+
+A2 and the branchless check are `58d14178`, on exactly published 0.1.6's source. An independent review found no defect in it. [The registration](https://github.com/lmmx/upigz/blob/5aa765fd92c96c42c798d1a219a7e51dcfcf0896/docs/journal/2027-01-01-i9-qual-0.1.7/registration.md) was frozen at `5aa765fd` before any i9 timing, and times an ordinary Cargo program that depends on the library beside the crate's own build. Forecast for that program: 15 to 30% less time above one worker. One streaming worker fewer at 20 (PR 106) was reviewed at `e08bd201`, PROCEED, and is left for the release after.
