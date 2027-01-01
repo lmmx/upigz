@@ -700,8 +700,8 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   kind = "fitted"
   contracts = ["streaming", "fresh", "cli"]
   label = "Checksum"
-  valid_at = "90a6b95eb83d0e5fb7a8ff5d7433deb61f80329e"
-  revalidated_by = "0.1.7 changed only its own version in Cargo.lock"
+  valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
+  revalidated_by = "0.1.7 and 0.1.8 changed only their own version in Cargo.lock"
   unit = "ns/kB"
   paths = ["Cargo.lock"]
   [[price_set.price]]
@@ -1017,8 +1017,6 @@ measured_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
   kind = "fitted"
   contracts = ["streaming", "fresh", "cli"]
   label = "Checksum"
-  valid_at = "90a6b95eb83d0e5fb7a8ff5d7433deb61f80329e"
-  revalidated_by = "0.1.7 changed only its own version in Cargo.lock"
   unit = "ns/kB"
   paths = ["Cargo.lock"]
   [[price_set.price]]
