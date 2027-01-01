@@ -162,6 +162,20 @@ speed or a prediction interval.
   workers in D, below its 0.5 ms prerequisite. No combined build,
   threshold retuning or extension to the direct decoder.
 
+## 90-minute reassessment
+
+Close the experiment. On each of [three runs](GROWTH.md#replication)
+the original succeeded 12 times at 840 MiB with the leading member.
+Each variant failed all 12 times. The last run also exposed three
+additional failures on Silesia at 920 MiB. More timing samples cannot
+fix the lost ability to grow the returned allocation.
+
+The forecast assumed that eliminating most faults would recover 65%
+of the CPU difference on the critical path. The published caller
+did not show a reliable wall saving of that scale. The two independent
+attempts to cover the rest missed their prerequisites. Retain 0.1.5,
+leave the physical machine alone and end this line of investigation.
+
 ## Checkpoints
 
 The branch tip differs from the release **only under research/fresh**.
