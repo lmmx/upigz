@@ -1,0 +1,63 @@
+/workspace/lab/base.crate: OK
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling bytemuck v1.25.2
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling bytemuck v1.25.2
+   Compiling upigz v0.1.5 (/workspace/lab/upigz-0.1.5)
+   Compiling upigz v0.1.5 (/workspace/lab/upigz-0.1.5)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.07s
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.17s
+upigz 0.1.5
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling bytemuck v1.25.2
+upigz 0.1.5
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling bytemuck v1.25.2
+   Compiling upigz v0.1.5 (/workspace/lab/grid/cand)
+   Compiling upigz v0.1.5 (/workspace/lab/grid/cand)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.62s
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.58s
+upigz 0.1.5
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling bytemuck v1.25.2
+upigz 0.1.5
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling bytemuck v1.25.2
+   Compiling upigz v0.1.5 (/workspace/lab/grid/cursor)
+   Compiling upigz v0.1.5 (/workspace/lab/grid/cursor)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.33s
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.40s
+upigz 0.1.5
+upigz 0.1.5
+3a1b7ed6c6723858549b50fc5ee1aff478040bb66c13a0a476905b4c9e3dcf75  D/upigz-api-base
+1a1972f09f5de23461e2fe6dbeec7cb7abe5f1060ade1e6117100db4f8f8cc10  D/upigz-api-cand
+803fa9288a59629202abd3ed861c9ba2b9198081ea80df25deb6e5163819ee73  D/upigz-api-cursor
+e50d3ab231741090e7381007408bca463bd15ad6b7bfbd7c3fb73822014972b9  D/upigz-base
+5134b6c577558d9a7daac4399b360af46dd11c953b00fe3d1ef3a3286c9c985d  D/upigz-cand
+2eeb43d47f024242ce6076831457cff5a2b6a9fb80a3cbb7c9f9f173bc9b3e14  D/upigz-cursor
+e075e0d55ded86a53938ac54f58640ee6b91c7f027436b2d27536d8d6a83fa19  D/launch
+e075e0d55ded86a53938ac54f58640ee6b91c7f027436b2d27536d8d6a83fa19  D/cursor/launch
+803fa9288a59629202abd3ed861c9ba2b9198081ea80df25deb6e5163819ee73  D/cursor/upigz-api-cand
+2eeb43d47f024242ce6076831457cff5a2b6a9fb80a3cbb7c9f9f173bc9b3e14  D/cursor/upigz-cand
+b0e7c5e7e98132ab93c34a06e6c76caf4ccff74ae793f9547a572026365d8a0e  J/upigz-api-base
+28ffc476a4a54350f5a6fe676c623ed1a5c88f288fd76294f2020feaf8084e43  J/upigz-api-cand
+07b719e1471dc010a2c00ba391f2b4230a3700c8d14f1cf795a15536ff1e18cf  J/upigz-api-cursor
+0a7a59c56c5f7c7e72d2190f8455cd3443cd9b31f47834826bae62dd51b99b92  J/upigz-base
+fc9aca5143b4655557868bcbb0e3c8bedcb0c7ed7ef28122de74211f80f5ba3b  J/upigz-cand
+dc622e76732d60eba7e8329cc8ceaa7d2cbca0619b2cd5b786c49e203a1d682e  J/upigz-cursor
+e075e0d55ded86a53938ac54f58640ee6b91c7f027436b2d27536d8d6a83fa19  J/launch
+e075e0d55ded86a53938ac54f58640ee6b91c7f027436b2d27536d8d6a83fa19  J/cursor/launch
+07b719e1471dc010a2c00ba391f2b4230a3700c8d14f1cf795a15536ff1e18cf  J/cursor/upigz-api-cand
+dc622e76732d60eba7e8329cc8ceaa7d2cbca0619b2cd5b786c49e203a1d682e  J/cursor/upigz-cand

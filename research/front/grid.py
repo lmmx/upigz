@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE.parents[1] / 'bench/qual_0_1_5'))
 import run
 
 SEED = 110715
+ARMS = ('base', 'cand', 'cursor')
 WORKERS = (1, 4, 10, 16, 20)
 CELLS = [(f, c, n, l) for f in ('wd-256', 'silesia') for c in ('stream', 'fresh', 'cli')
          for n in WORKERS for l in ('D', 'J')]
@@ -33,7 +34,7 @@ def plan():
             primary = f == 'wd-256' and c == 'stream' and n in (10, 16, 20)
             if i >= 12 and not primary:
                 continue
-            order = ['base', 'cand']
+            order = list(ARMS)
             if primary or n == 1 or (n == 4 and c == 'stream'):
                 order.append('dup')
             rng.shuffle(order)
@@ -47,13 +48,21 @@ def digest(path):
 
 def binaries(work):
     return {f'{l}/{p}': digest(work / l / p) for l in ('D', 'J')
-            for p in ('upigz-api-base', 'upigz-api-cand', 'upigz-base', 'upigz-cand', 'launch')}
+            for p in ('upigz-api-base', 'upigz-api-cand', 'upigz-base', 'upigz-cand', 'launch',
+                      'upigz-api-cursor', 'upigz-cursor', 'cursor/launch',
+                      'cursor/upigz-cand', 'cursor/upigz-api-cand')}
+
+
+def route(work, layout, arm):
+    if arm == 'cursor':
+        return work / layout / 'cursor', 'cand'
+    return work / layout, arm
 
 
 def exact(work, corpus, cell, arm):
     f, c, n, l = cell
-    folder = work / l
-    cmd = run.command(folder, corpus / (f + '.gz'), c, arm, n, True)
+    folder, selected = route(work, l, arm)
+    cmd = run.command(folder, corpus / (f + '.gz'), c, selected, n, True)
     out = work / 'out'
     err = work / 'err'
     p = subprocess.run([folder / 'launch', out, err, *cmd], text=True, check=True,
@@ -76,9 +85,9 @@ def collect(s, dest):
             assert digest(corpus / (f + '.' + ext)) == spec[key + '_sha256']
     with (dest / 'checks.jsonl').open('x') as log:
         for cell in CELLS:
-            for arm in ('base', 'cand'):
+            for arm in ARMS:
                 print(json.dumps(exact(work, corpus, cell, arm)), file=log, flush=True)
-    print('120 full byte checks passed', flush=True)
+    print('180 full byte checks passed', flush=True)
     assert binaries(work) == before
     with (dest / 'samples.jsonl').open('x') as log:
         def emit(obj):
@@ -87,8 +96,11 @@ def collect(s, dest):
                   columns=COLUMNS))
         for cell, i, order in plan():
             f, c, n, l = cell
-            row = [[a, run.sample(work / l, corpus / (f+'.gz'), run.CORPORA[f]['decoded_bytes'],
-                                  c, a, n, work / 'err')] for a in order]
+            row = []
+            for a in order:
+                folder, selected = route(work, l, a)
+                row.append([a, run.sample(folder, corpus / (f+'.gz'), run.CORPORA[f]['decoded_bytes'],
+                                          c, selected, n, work / 'err')])
             emit([cell, i, row])
         after = binaries(work)
         assert before == after
@@ -116,18 +128,25 @@ def stats(records, arm):
 def verify(dest):
     lines = iter(map(json.loads, (dest/'checks.jsonl').read_text().splitlines()))
     for cell in CELLS:
-        for arm in ('base', 'cand'):
+        for arm in ARMS:
             spec = run.CORPORA[cell[0]]
             assert next(lines) == [list(cell), arm, spec['decoded_bytes'], spec['decoded_sha256']]
     assert next(lines, None) is None
     lines = iter(map(json.loads, (dest/'samples.jsonl').read_text().splitlines()))
     meta = next(lines)
     assert meta['seed'] == SEED and meta['cpus'] == [0, 1, 2, 3] and meta['columns'] == COLUMNS
-    assert len(meta['binaries']) == 10 and len(set(meta['binaries'].values())) == 9
-    head, *pins = meta['source']
-    assert len(head) == 40 and pins == subprocess.check_output(
-        ['git', 'rev-parse', *(head+':'+p for p in ('src','Cargo.lock','Cargo.toml'))], text=True
-    ).splitlines()
+    binaries = meta['binaries']
+    assert len(binaries) == 20 and len(set(binaries.values())) == 13
+    for layout in ('D', 'J'):
+        assert binaries[layout+'/launch'] == binaries[layout+'/cursor/launch']
+        for label in ('upigz-', 'upigz-api-'):
+            assert binaries[layout+'/'+label+'cursor'] == binaries[layout+'/cursor/'+label+'cand']
+    assert len(meta['source']) == 8
+    for start in (0, 4):
+        head, *pins = meta['source'][start:start+4]
+        assert len(head) == 40 and pins == subprocess.check_output(
+            ['git', 'rev-parse', *(head+':'+p for p in ('src','Cargo.lock','Cargo.toml'))], text=True
+        ).splitlines()
     records = defaultdict(list)
     observations = 0
     for cell, i, order in plan():
@@ -139,10 +158,10 @@ def verify(dest):
             observations += 1
         records[cell].append(row)
     assert next(lines) == dict(final_hashes=meta['binaries']) and next(lines, None) is None
-    result = dict(observations=observations, exact=2*len(CELLS), cells=[])
+    result = dict(observations=observations, exact=len(ARMS)*len(CELLS), cells=[])
     for cell in CELLS:
         rows = records[cell]
-        item = dict(cell=cell, comparison=stats(rows, 'cand'))
+        item = dict(cell=cell, runway=stats(rows, 'cand'), cursor=stats(rows, 'cursor'))
         if any(a == 'dup' for a, _ in rows[0]):
             item['control'] = stats(rows, 'dup')
         result['cells'].append(item)
