@@ -1,0 +1,26 @@
+--- a/src/decode/lead.rs
++++ b/src/decode/lead.rs
+@@ -232,6 +232,7 @@
+     result
+ }
+ 
++static REPLAYED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+ struct Job {
+     /// It starts at `s[k]`
+     k: usize,
+@@ -525,6 +526,7 @@
+         .state
+         .into_inner()
+         .unwrap_or_else(PoisonError::into_inner);
++    eprintln!("chunks {} front {} jobs {:?} replayed {}", s.len()-1, st.front, st.jobs.iter().map(|j|(j.k,j.done.is_some())).collect::<Vec<_>>(), REPLAYED.swap(0,std::sync::atomic::Ordering::Relaxed));
+     // Leave the next decode what it is sure to use, and no buffer out of proportion to a chunk
+     let most = chunk.saturating_mul(6).max(4 << 20);
+     scratch.toks = st.toks;
+@@ -627,6 +629,7 @@
+     before: &mut Vec<crc32fast::Hasher>,
+     carry: &mut Carry,
+ ) -> Result<(), Err> {
++    REPLAYED.fetch_add(1,std::sync::atomic::Ordering::Relaxed);
+     let spare = shared.lock().windows.pop();
+     let (window, hist) = carry.try_pass(&phi, &tok, spare)?;
+     (carry.at, carry.finished) = (tok.end_bitpos, tok.finished);
