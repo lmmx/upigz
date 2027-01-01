@@ -13,9 +13,13 @@
 //! allocation: it maps 128 MiB, and keeps an aligned 64 MiB of it. The arenas outlive their threads, and
 //! the next threads take them over.
 //!
+//! Two decodes that start together must not both count the same room. So one asks at a time, and adds what
+//! the other's threads will need until each of them has started, and has taken it.
+//!
 //! This is a check and not a promise. Another part of the program can take the room in between.
 
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+use std::sync::{Mutex, PoisonError};
 
 const MIB: usize = 1 << 20;
 
@@ -48,30 +52,57 @@ const PIECE: usize = 64 * MIB;
 static RUNNING: AtomicUsize = AtomicUsize::new(0);
 /// The most that there have been, and so the arenas that are there already
 static PEAK: AtomicUsize = AtomicUsize::new(0);
+/// Those of our threads that have room, and haven't started yet
+static STARTING: AtomicUsize = AtomicUsize::new(0);
+/// Held to ask for room, and to record it
+static ASKING: Mutex<()> = Mutex::new(());
 
 /// Room for some threads, until it is dropped. Drop it after they have ended.
 pub struct Room {
     pub threads: usize,
+    /// Those that haven't started
+    starting: AtomicUsize,
+}
+
+impl Room {
+    /// Called by each of the threads once, as it starts: it has taken its stacks and its arena by now.
+    pub fn arrived(&self) {
+        self.starting.fetch_sub(1, Relaxed);
+        STARTING.fetch_sub(1, Relaxed);
+    }
 }
 
 impl Drop for Room {
     fn drop(&mut self) {
+        STARTING.fetch_sub(*self.starting.get_mut(), Relaxed);
         RUNNING.fetch_sub(self.threads, Relaxed);
     }
 }
 
 /// Room for `want` threads, or for as many as can be had, which may be none.
 pub fn room_for(want: usize) -> Room {
-    let idle = PEAK.load(Relaxed).saturating_sub(RUNNING.load(Relaxed));
-    let threads = if want == 0 || reserve(needed(want, idle)).is_some() {
-        want
+    let threads = if want == 0 {
+        0
     } else {
-        let free = free_up_to(needed(want, idle));
-        fitting(want, idle, free)
+        // (it guards no data, so a panic elsewhere can't have spoilt any)
+        let _asking = ASKING.lock().unwrap_or_else(PoisonError::into_inner);
+        let others = needed(STARTING.load(Relaxed), 0) - SPARE;
+        let idle = PEAK.load(Relaxed).saturating_sub(RUNNING.load(Relaxed));
+        let most = needed(want, idle).saturating_add(others);
+        let threads = if reserve(most).is_some() {
+            want
+        } else {
+            fitting(want, idle, free_up_to(most).saturating_sub(others))
+        };
+        STARTING.fetch_add(threads, Relaxed);
+        let running = RUNNING.fetch_add(threads, Relaxed) + threads;
+        PEAK.fetch_max(running, Relaxed);
+        threads
     };
-    let running = RUNNING.fetch_add(threads, Relaxed) + threads;
-    PEAK.fetch_max(running, Relaxed);
-    Room { threads }
+    Room {
+        threads,
+        starting: AtomicUsize::new(threads),
+    }
 }
 
 /// The address space for `threads`, of which `idle` can take over an arena
@@ -134,6 +165,17 @@ mod tests {
     #[test]
     fn no_threads_need_no_room() {
         assert_eq!(room_for(0).threads, 0);
+    }
+
+    #[test]
+    fn a_thread_is_starting_until_it_arrives_or_its_room_is_dropped() {
+        // (other tests in this process start threads too, so this reads only its own count)
+        let room = room_for(3);
+        assert_eq!(room.starting.load(Relaxed), room.threads);
+        for left in (0..room.threads).rev() {
+            room.arrived();
+            assert_eq!(room.starting.load(Relaxed), left);
+        }
     }
 
     #[test]

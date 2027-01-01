@@ -4,7 +4,7 @@
 
 use super::direct::{decode_direct_stretch_to, try_alloc_zeroed, DirectScratch};
 use super::replay::{replay, replay_to_sink, TokenStream, REPLAY_BUF_LEN, WINDOW};
-use super::room::room_for;
+use super::room::{room_for, Room};
 use super::tokens::{RingLinear, TokenDecoder};
 use super::{members, try_alloc_zeroed_box_u16, Carry, Err, Stats, NO_THREAD, OOM, WORKER_STACK};
 use std::collections::VecDeque;
@@ -397,17 +397,15 @@ pub fn decode_stream(
                 let whole = [s[0], s[s.len() - 1]];
                 return alone(padded, len, &whole, &mut sink, scratch, carry, stats);
             }
+            // (the buffers are in proportion to the threads asked for, unless not all of them have room)
+            let threads = if room.threads == want {
+                threads
+            } else {
+                room.threads
+            };
             used_pipeline = true;
             pipeline(
-                padded,
-                s,
-                room.threads,
-                chunk,
-                cap,
-                &mut sink,
-                scratch,
-                carry,
-                stats,
+                padded, s, threads, &room, chunk, cap, &mut sink, scratch, carry, stats,
             )
         },
     );
@@ -438,6 +436,7 @@ fn pipeline(
     padded: &[u8],
     s: &[u64],
     threads: usize,
+    room: &Room,
     chunk: usize,
     cap: usize,
     sink: &mut impl Write,
@@ -761,7 +760,10 @@ fn pipeline(
             .take_while(|_| {
                 std::thread::Builder::new()
                     .stack_size(WORKER_STACK)
-                    .spawn_scoped(sc, worker)
+                    .spawn_scoped(sc, || {
+                        room.arrived();
+                        worker();
+                    })
                     .is_ok()
             })
             .count();

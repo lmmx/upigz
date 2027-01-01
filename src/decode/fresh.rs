@@ -23,7 +23,7 @@ use std::sync::{Condvar, Mutex};
 
 use super::direct::{decode_direct_stretch, try_alloc_zeroed};
 use super::replay::{replay, TokenStream, LIN_OUT_MARGIN, WINDOW};
-use super::room::room_for;
+use super::room::{room_for, Room};
 use super::stream::{CommittedChunk, Pass1Scratch, Scratch};
 use super::{members, try_alloc_zeroed_box_u16, Carry, Err, Stats, OOM, WORKER_STACK};
 
@@ -286,8 +286,14 @@ pub fn decode_fresh(
             };
 
             // (this thread is one of the workers)
-            let room = room_for(threads.min(cap).min(s.len() - 1) - 1);
-            let refused = room.threads == 0 && threads > 1 && cap > 1;
+            let want = threads.min(cap).min(s.len() - 1) - 1;
+            let room = room_for(want);
+            let threads = if room.threads == want {
+                threads
+            } else {
+                room.threads + 1
+            };
+            let refused = want > 0 && room.threads == 0;
             if s.len() == 2 || refused {
                 // By induction, every prior stretch of this member has already materialized its
                 // bytes into `out[..o]`, so `carry.hist <= member_bytes <= o` always holds.
@@ -319,7 +325,8 @@ pub fn decode_fresh(
                 pipeline_fresh(
                     padded,
                     s,
-                    threads.min(room.threads + 1),
+                    threads,
+                    &room,
                     cap,
                     out,
                     &mut o,
@@ -364,6 +371,7 @@ fn pipeline_fresh(
     padded: &[u8],
     s: &[u64],
     threads: usize,
+    room: &Room,
     cap: usize,
     out: &mut Vec<u8>,
     o: &mut usize,
@@ -646,7 +654,10 @@ fn pipeline_fresh(
             for _ in 0..helpers {
                 if std::thread::Builder::new()
                     .stack_size(WORKER_STACK)
-                    .spawn_scoped(sc, worker)
+                    .spawn_scoped(sc, || {
+                        room.arrived();
+                        worker();
+                    })
                     .is_err()
                 {
                     break;

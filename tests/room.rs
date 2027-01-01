@@ -25,7 +25,7 @@ fn gzip(raw: &[u8]) -> Vec<u8> {
 }
 
 /// Run this test again in a process of its own for each limit, where it decodes by both routes, twice
-/// with one decoder. Every limit leaves room for one thread to decode, so nothing may fail.
+/// with one decoder, and then with two at once. Every limit leaves room for one thread to decode, so nothing may fail.
 #[test]
 fn a_decode_under_a_limit_on_address_space_succeeds() {
     if let Some(path) = std::env::var_os(CHILD) {
@@ -47,6 +47,18 @@ fn a_decode_under_a_limit_on_address_space_succeeds() {
                 );
             }
         }
+        // Two decoders that start together mustn't both count the same room
+        std::thread::scope(|sc| {
+            for _ in 0..2 {
+                sc.spawn(|| {
+                    let mut decoder = Decoder::new().threads(20).chunk_size(16 << 10);
+                    for _ in 0..3 {
+                        let n = decoder.decode_to(&input, std::io::sink()).unwrap();
+                        assert_eq!(n, raw.len() as u64);
+                    }
+                });
+            }
+        });
         return;
     }
     let gz = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("room.gz");

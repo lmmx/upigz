@@ -225,7 +225,10 @@ fn on_threads(threads: usize, work: impl Fn() + Sync) {
         for _ in 0..helpers {
             if std::thread::Builder::new()
                 .stack_size(WORKER_STACK)
-                .spawn_scoped(sc, &work)
+                .spawn_scoped(sc, || {
+                    room.arrived();
+                    work();
+                })
                 .is_err()
             {
                 break;
