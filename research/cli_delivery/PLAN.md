@@ -1,0 +1,66 @@
+# Plan: Explaining and Closing the `upigz 0.1.5` CLI Throughput Gap
+
+**Start UTC:** `2027-01-01T10:39:41Z` · **Baseline:** published `upigz 0.1.5` (`v0.1.5` / `master` at `3ef810b`, crate SHA-256 `31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197`).
+
+## 1. Contract-Specific Gap Diagnosis (Physical i9-10900K Receipts)
+
+Replayed by [`physical_gap.py`](physical_gap.py) into [`evidence/physical_gap.json`](evidence/physical_gap.json) from immutable `evidence` bundles (`i9-compete-0-1-5/20261231T232454Z.tar.gz` and `i9-qual-0-1-5/20261231T183427Z.tar.gz`):
+
+- **Why `0.1.5` wins `stream` (+25–37%) and `fresh` (+63–101%) on Silesia at 10–20T yet trails `cli`:**
+  - `silesia` (`68.24 MB` gz → `211.96 MB` raw, ratio `3.11×`):
+    - `stream` 10T/20T: `51.10 / 46.70 ms` (`4.148 / 4.539 GB/s`), beating `rapidgzip` (`63.93 / 60.15 ms`) by `12.8–13.5 ms`.
+    - `cli` 10T/20T: `75.93 / 71.49 ms` (`2.792 / 2.965 GB/s`), adding **`+24.8 ms`** (`32.7–34.7%` of CLI wall time).
+    - Competitors pay far less CLI tax on Silesia: `rapidgzip` adds `+8.05 / +10.10 ms` and `gzippy` adds `+6.97 / +6.94 ms` (both have ~60–65 MiB lower RSS in CLI than in `stream` because they do not buffer the whole compressed file up front).
+  - Exact exposed-vs-overlapping phase breakdown from `qual_0_1_5_rerun` (`samples.jsonl`):
+
+| Corpus | T | `stream` call | `Input::open` (**EXPOSED**) | `drop(decoder)` (**EXPOSED**) | Residual startup + `drop(input)` + `exit_group` (**EXPOSED**) | `cli` wall | `cli − stream` | `Δ minflt` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `silesia` | 1 | `211.82 ms` | `22.12 ms` (`9.4%`) | `0.02 ms` | `+0.69 ms` | `234.64 ms` | `+22.82 ms` | `16,738` |
+| `silesia` | 4 | `91.14 ms` | `22.06 ms` (`18.7%`) | `1.38 ms` | `+3.32 ms` | `117.90 ms` | `+26.76 ms` | `16,740` |
+| `silesia` | 10 | `49.74 ms` | `22.13 ms` (`28.9%`) | `1.11 ms` | `+3.59 ms` | `76.56 ms` | `+26.83 ms` | `16,776` |
+| `silesia` | 20 | `44.99 ms` | `22.22 ms` (`30.4%`) | `1.71 ms` | `+4.11 ms` | `73.03 ms` | `+28.04 ms` | `16,710` |
+| `wd-256` | 1 | `175.83 ms` | `12.98 ms` (`7.1%`) | `0.02 ms` | `−4.92 ms`* | `183.91 ms` | `+8.08 ms` | `9,867` |
+| `wd-256` | 4 | `62.89 ms` | `13.02 ms` (`16.4%`) | `1.06 ms` | `+2.25 ms` | `79.22 ms` | `+16.33 ms` | `9,854` |
+| `wd-256` | 10 | `27.54 ms` | `13.04 ms` (`29.7%`) | `0.87 ms` | `+2.40 ms` | `43.85 ms` | `+16.31 ms` | `9,864` |
+| `wd-256` | 20 | `25.33 ms` | `13.03 ms` (`31.0%`) | `1.35 ms` | `+2.30 ms` | `42.00 ms` | `+16.67 ms` | `9,514` |
+
+*\*At 1T `wd-256`, `compete_0_1_5` measured `stream=169.60 ms` vs `qual_0_1_5_rerun` `175.83 ms` (layout difference on `direct.rs` inside the API driver vs CLI binary; `cli` agreed at `183.38` vs `183.91 ms`).*
+
+- **Classified costs:**
+  - **Compressed input (`Input::open`):** **100% EXPOSED serial** (`0.325 ms/MB` on i9-10900K; `0.60 ms/MB` on 4-vCPU VM). One giant `read()` into a fresh anonymous `Vec<u8>` triggers `16,740` (`silesia`) / `9,860` (`wd-256`) / `~47,500` (`wd-race`) minor page faults before any finder or worker thread starts.
+  - **Teardown (`drop(input)` + `drop(decoder)` + `exit_group`):** **100% EXPOSED serial**. `micro_io` confirmed `mem::forget(input)` does NOT remove kernel VMA teardown (`47.30` vs `49.34 ms` on `silesia`, `28.95` vs `27.96 ms` on `wd-256`).
+  - **Finder barrier (`find_chunks`):** **EXPOSED serial between input and pipeline**. `strace -f` confirms `clone3` = `7` (4T), `19` (10T), `39` (20T) because `find_chunks` spawns and joins a separate `T-1`-thread `std::thread::scope` before `pipeline()` spawns `T` more OS threads.
+  - **Output transfer / write calls / caller delivery:** **Largely OVERLAPPING** on `/dev/null` (`micro_io` measured `1.48 ms` total for 212 MiB in `128 KiB` writes vs `0.19 ms` in `1 MiB` writes). `wd-256` 10T already has median write size `1,668 KiB` (zero writes `<= 512 KiB`) yet still pays `35%` CLI overhead.
+
+## 2. Why Candidate M2 Dominates M1
+
+From [`evidence/micro_io_vm.json`](evidence/micro_io_vm.json) (4-vCPU VM, `taskset -c 0-3`):
+- `silesia` (`68.24 MB` gz):
+  - `serial_read` (`Input::open`): `49.34 ms` wall, `48.62 ms` CPU, `66.1 MiB` RSS, `16,880` minflt.
+  - **M1** (`m1_par_4t`, parallel `read_at` into whole-file `Vec`): `36.59 ms` wall, **`65.37 ms` CPU** (mmap_lock page-fault contention!), `66.1 MiB` RSS, `16,912` minflt.
+  - **M2** (`m2_4t_1m_128k`, reused ~1.1 MiB per-worker `read_at` buffers): **`9.28 ms` wall**, **`18.07 ms` CPU**, **`5.3 MiB` RSS**, **`1,409` minflt** — and almost all of those `6.34 ms` of `read_at` **overlap** with decoding inside a single fused `std::thread::scope`!
+- `wd-256` (`40.10 MB` gz):
+  - `serial_read`: `27.96 ms` wall, `27.76 ms` CPU, `39.2 MiB` RSS, `10,010` minflt.
+  - **M1** (`m1_par_4t`): `27.55 ms` wall, `41.36 ms` CPU (zero net gain!).
+  - **M2** (`m2_4t_1m_128k`): **`9.39 ms` wall**, **`13.30 ms` CPU**, **`4.4 MiB` RSS**, **`1,159` minflt**.
+
+## 3. Frozen Prospective Forecasts & Decision Rule
+
+Generated by [`model.py`](model.py) and frozen in [`evidence/cli_forecasts_frozen.json`](evidence/cli_forecasts_frozen.json) **before any edit to `src/`**:
+
+- **VM (4 vCPU, primary):**
+  - `silesia` 4T: `261.26 → 220.94 ms` (`ratio=0.8457`, **`+18.2%` tput**, `RSS −60.2 MiB`)
+  - `wd-256` 4T: `184.19 → 160.25 ms` (`ratio=0.8700`, **`+14.9%` tput**, `RSS −33.5 MiB`)
+- **Physical i9-10900K (projected):**
+  - `silesia` 10T/20T: `2.768 → 3.980 GB/s` (`+43.8%`, `−61.6 MiB`) / `2.902 → 4.346 GB/s` (`+49.7%`, `−58.1 MiB`)
+  - `wd-256` 10T/20T: `6.121 → 8.924 GB/s` (`+45.8%`, `−34.7 MiB`) / `6.389 → 9.763 GB/s` (`+52.8%`, `−31.2 MiB`)
+  - `wd-race` 10T/20T: `6.785 → 10.220 GB/s` (`+50.6%`, `−182.4 MiB`) / `7.388 → 11.789 GB/s` (`+59.6%`, `−178.9 MiB`)
+
+## 4. Scope & Safety Constraints
+
+- **Zero decoder kernel changes:** `src/decode/{direct,tokens,replay,tables,lut,header}.rs` stay byte-for-byte identical to `v0.1.5`.
+- **Keep clear of:** direct-decode, PR #98 (`room.rs`), and Codex's parallel entropy study.
+- `#![forbid(unsafe_code)]`, zero new dependencies, MSRV `1.80.0`, `#[cfg(unix)]` with clean fallback on non-Unix, non-regular files (FIFOs/pipes/stdin), `threads == 1`, and small/multi-member files.
+- **Preserves:** streaming (`Decoder::decode_to`), fresh whole output (`Decoder::decode`), bounded memory, pipes + `BrokenPipe`, `-o`/`-f`/`-t`, multi-file CLI, and exact output/error parity.
+- **Reassess at 60 minutes, stop by 90 minutes** if no material mechanism survives measurement.
+- **No physical i9 run without independent review.**
