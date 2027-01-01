@@ -458,25 +458,14 @@ fn pipeline_fresh(
                     cv.notify_all();
                     return Work::GoOn(chunk, stop);
                 }
-                let can_start = !st.dispatched
+                if let Some(job) = st.replays.pop_front() {
+                    return Work::Replay(job);
+                }
+                if !st.dispatched
                     && st.next < n
                     && st.toks_in_flight < tok_cap
-                    && st.commits.len() < tok_cap;
-                // When a drain releases a batch, keep some first passes in
-                // progress alongside replay. Only change priority if the
-                // worker and both pools already have the necessary scratch.
-                let prefer_start = can_start
-                    && !st.continuing
-                    && st.commits.len() < threads / 2
-                    && local_p1.is_some()
-                    && !st.toks.is_empty()
-                    && !st.phis.is_empty();
-                if !prefer_start {
-                    if let Some(job) = st.replays.pop_front() {
-                        return Work::Replay(job);
-                    }
-                }
-                if can_start {
+                    && st.commits.len() < tok_cap
+                {
                     let k = st.next;
                     st.next += 1;
                     st.dispatched = st.next == n;
