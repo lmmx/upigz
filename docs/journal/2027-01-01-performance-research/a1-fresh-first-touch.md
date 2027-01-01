@@ -21,3 +21,11 @@ Start from exact published upigz 0.1.5. Fresh output on i9 Wikidata at 10 worker
 Quantify necessary output ownership/first-write costs versus avoidable initialization, copying, allocation, growth and reclamation. Work on safe output lifetime/placement mechanisms only, preserving the caller's owned-vector API, exact error semantics and bounded memory. Price and freeze a plausible improvement before implementing. Test concatenated members under tight memory limits, varied corpus sizes and matched layouts, including 1/4/10/16/20 worker guards. Do not overlap the direct-decoder, thread-start crash fix, parallel entropy or streaming-scaling tasks.
 
 Target ≥10% fresh-output gain where the cost is exposed, without memory regressions. Reassess at 60 minutes and stop by 90 if no independently credible gain remains. Push reproducible evidence and a separate exact-head handoff or STOP. No i9 slot before independent review.
+
+## Readback, 1 January 2027: STOP
+
+- **Head:** `research/owned-output-costs-015` at `c3e2a8b9`, from 0.1.5. No production file changed.
+- **Frozen first** (`27096878`): assembling overflow buffers earlier when members are concatenated, forecast at 1.17 and 1.26 times the throughput in its two named cases.
+- **Observed on a cloud machine:** neither case cleared both build layouts, and no comparison inside one executable excluded no change. Peak memory rose by 51 to 87 MiB on a file with an empty last member. Of 47 tight-memory runs that 0.1.5 completed, the trial failed 42.
+- **What it settles:** on a single member, 65,524 pages of the caller's own result explain almost all the extra faults. There is no spare copy or resize there to remove.
+- **Decision:** closed after about 25 minutes. Don't reopen it without a mechanism for the single-member case. These are the study's own figures, and weren't re-run.
