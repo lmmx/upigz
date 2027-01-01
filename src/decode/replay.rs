@@ -146,29 +146,19 @@ pub(super) fn copy_groups<T: Copy, const W: usize>(
         // The symbolic pass starts with 32 symbols, then checks every
         // 64. The byte pass checks at multiples of 64 as before. Both
         // stop at 288, even for the maximum length of 258.
-        let first = if W == 16 {
-            block.copy_within(source..source + 16, WINDOW);
-            block.copy_within(source + 16..source + 32, WINDOW + 16);
-            if len <= 32 {
-                return;
-            }
-            32
-        } else {
-            0
-        };
-        for j in (first..=256).step_by(64) {
+        for j in (0..=256).step_by(64) {
             block.copy_within(source + j..source + j + W, WINDOW + j);
             if W == 16 {
                 block.copy_within(source + j + 16..source + j + 32, WINDOW + j + 16);
             }
-            if j == 256 {
+            if j == 256 || (W == 16 && len <= j + 32) {
                 break;
             }
             block.copy_within(source + j + 32..source + j + 32 + W, WINDOW + j + 32);
             if W == 16 {
                 block.copy_within(source + j + 48..source + j + 64, WINDOW + j + 48);
             }
-            if len <= j + 64 {
+            if W == 32 && len <= j + 64 {
                 break;
             }
         }
