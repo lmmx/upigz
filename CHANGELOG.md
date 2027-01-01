@@ -3,6 +3,27 @@
 What changed for users of upigz: speed and memory, the API and the command, fixes, and where it
 runs. The work behind each version is in the repository's journals (`docs/journal/`).
 
+## [0.1.8] - 2027-01-01
+
+The command decodes a long file 1.12 to 1.32 times as fast on 2 threads or more, and decoding on exactly 2 threads is 1.14 to 1.26 times as fast.
+The command's options, the decoded bytes and the errors are unchanged. The API has one addition, `Decoder::open`.
+
+### Speed
+
+Measured against 0.1.7 on an i9-10900K with 10 cores, on 256 MiB of Wikidata JSON and on the Silesia corpus, each as one gzip member and built for `x86-64-v3` unless stated:
+
+- **The command reads a file of 4 MiB or more on its decoding threads,** up to 8 of them, where one thread read it before. On 20 threads it decodes Wikidata at 8.32 GB/s, from 6.36, and Silesia at 4.21, from 3.19,
+  writing to `/dev/null`. It is 1.12 to 1.14 times as fast on 4 threads and 1.26 to 1.32 on 10 to 20. This is on Unix. On Windows a file is read as before.
+- **On exactly 2 threads,** one now decodes straight to the output while the other works ahead. `Decoder::decode_to` is 1.14 times as fast on Wikidata and 1.22 on Silesia, with 13 to 15% less memory.
+  `Decoder::decode` is 1.20 and 1.25 times as fast, and the command 1.22 and 1.25. A program that depends on upigz, in Cargo's ordinary release build, gains 1.18 to 1.26.
+- **`decode_to` and the command run one decoding thread fewer** where 20 or more are asked for and they would take every processor, as the default does on such a machine. That leaves one for the thread that writes.
+  On 20 threads `decode_to` is 1.05 times as fast on Wikidata, 1.02 on Silesia, and 1.06 on 1.34 GB of Wikidata (13.15 GB/s, from 12.35).
+- **On one thread,** and for `decode` on 4 threads or more, the times are the same.
+
+### API
+
+- `Decoder::open` reads a file on the decoder's threads, as the command now does. `Input::open` still reads on one.
+
 ## [0.1.7] - 2027-01-01
 
 A program that depends on upigz decodes 1.18 to 1.43 times as fast on 4 threads or more, in Cargo's ordinary release build. The command,

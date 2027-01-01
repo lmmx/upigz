@@ -172,6 +172,14 @@ Both runs were valid, and both **failed** the registered rule. Those verdicts st
   [A first run](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.7/attempt-2.md) was **INVALID** on one A/A control, had too few pairs for that build's variation, and decides nothing.
   It is [released as 0.1.7](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.7-release.md).
 
+### 0.1.8's candidate
+
+- [**#107, with #106 and #110 · A faster command, two threads and default**](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.8/result.md)
+  ([bundle](https://github.com/lmmx/upigz/blob/08cf941acb23feeae2287541bb5f7b238dfeb369/i9-qual-0-1-8/20270101T174931Z.tar.gz))
+  was **VALID: PASS** on every gate against the published 0.1.7, and each of the three changes showed its own gain. On 20 threads the command decodes `wd-256` at 8.32 GB/s, from 6.36, and Silesia at 4.21, from 3.19,
+  because its file is read on the decoding threads. Exactly 2 threads take 13 to 20% less time. Streaming on 20 threads takes 2 to 6% less, with one decoding thread fewer. One thread is level.
+  It is [released as 0.1.8](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.8-release.md).
+
 ### Later invalid attempts
 
 The following attempts produced no figures to plot. Some stopped early. Others finished
