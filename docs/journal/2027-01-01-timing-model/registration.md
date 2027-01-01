@@ -86,5 +86,6 @@ is ready and has no core, and a thread with nothing to do.
 
 ## Cost
 
-About 25 minutes with the builds, by estimate, and a 50-minute limit. REHEARSAL
+About 25 minutes with the builds, by estimate, and a 50-minute limit. The whole recipe is rehearsed on the research host
+first, with one round each and no hardware events (`i9.py WORK --rehearse`), so the counters themselves are untried.
 The untimed check is `just bench-i9-timing 1`, once `.just/timing.just` is imported. It downloads about 780 MB the first time.
