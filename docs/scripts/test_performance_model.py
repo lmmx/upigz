@@ -99,7 +99,7 @@ class Readout(unittest.TestCase):
             self.assertIn(e["contract"], pm.CONTRACTS)
             self.assertIn(self.data["scopes"][e["scope_id"]]["route"], pm.CONTRACTS[e["contract"]])
         gaps = {m["id"] for m in self.data["provenance"]["missing_coverage"]}
-        self.assertIn("i9-cli-forecast", gaps)
+        self.assertNotIn("i9-cli-forecast", gaps)
         self.assertNotIn("i9-fresh-forecast", gaps)
         self.assertNotIn("i9-streaming-forecast", gaps)
 
@@ -139,6 +139,17 @@ class Stages(unittest.TestCase):
             with self.subTest(c["file"], contract=c["contract"], workers=c["workers"]):
                 self.assertAlmostEqual(sum(c["wall"].values()) + c["idle"], 1, delta=2e-3)
                 self.assertLessEqual(c["occupancy"], 1)
+
+    def test_a_forecast_from_inside_a_run_is_the_runs_own(self):
+        study = next(s for s in registry()["study"] if s.get("frozen_in_run"))
+        frozen, measured, _ = pm.frozen_in_run(study)
+        self.assertLess(frozen, measured)
+        run = study["frozen_in_run"] | {"sha256": "0" * 64}
+        with self.assertRaises(ValueError):
+            pm.frozen_in_run(study | {"frozen_in_run": run})
+        other = "research/timing_model/forecasts/0.1.6-vm.json"
+        with self.assertRaises(ValueError):
+            pm.frozen_in_run(study | {"forecast": other})
 
     def test_the_rule_is_applied_as_posted(self):
         """Lower median than both baselines, and lower mean error on 7 of 8 files (#2, 8282227974)."""

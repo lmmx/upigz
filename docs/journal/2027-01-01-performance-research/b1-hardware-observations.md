@@ -42,3 +42,5 @@ No production optimisation or physical run until reviewed; do not delay 0.1.6. A
   took from that schedule are gone.
 - **Still missing:** every hardware count. The recipe isn't frozen, reviewed or queued, and waits until 0.1.6 is published.
   Then it is pointed at 0.1.6.
+- **Later the same day, the i9 run:** pass 1 loses a quarter or more of its slots to mispredicted branches on most files, and memory hardly stops it. The first-pass
+  cursor stays closed by the rule set before the run. ([Result](../2027-01-01-timing-model/README.md#the-i9-016-the-model-passes-on-all-8-files-and-pass-1-is-held-up-by-wrong-guesses).)

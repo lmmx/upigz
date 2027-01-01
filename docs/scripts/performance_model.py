@@ -39,7 +39,9 @@ from scaling import protocol as scaling  # noqa: E402
 REGISTRY = "research/resource_model/readout.toml"
 MODEL = "research/resource_model/evidence/"
 STAGES = "research/timing_model/published/"
-STAGE_ACCOUNT, STAGE_SCORE = (STAGES + f"{n}-0.1.6-vm.json" for n in ("account", "score"))
+STAGE_ACCOUNT, STAGE_SCORE, STAGE_CAUSES, STAGE_ADDED = (
+    STAGES + f"{n}-0.1.6-i9.json" for n in ("account", "score", "causes", "exposure")
+)
 OUT = ROOT / "docs/site/assets/performance-model.json"
 TABLES = ROOT / "docs/generated/performance-model.md"
 REPO = "https://github.com/lmmx/upigz"
@@ -335,10 +337,16 @@ def stage_times(study, _ctx):
     done = load(study["observed"])
     digest = hashlib.sha256((ROOT / study["forecast"]).read_bytes()).hexdigest()
     need(done["forecast_sha256"] == digest, f"{study['id']}: the score is of another forecast")
-    need(
-        done["forecast_commit"] == study["frozen_at"],
-        f"{study['id']}: timed against another commit",
-    )
+    if study.get("frozen_in_run"):
+        need(
+            done["forecast_commit"] == f"in-run sha256:{digest}",
+            f"{study['id']}: timed against another forecast",
+        )
+    else:
+        need(
+            done["forecast_commit"] == study["frozen_at"],
+            f"{study['id']}: timed against another commit",
+        )
     cells = [
         {
             "workload": c["file"],
@@ -425,6 +433,33 @@ def first_seen(path, ref):
     return when(dates.splitlines()[-1])
 
 
+def frozen_in_run(study):
+    """A forecast that the run itself wrote, before it timed what the forecast is scored on.
+
+    The run's log has its digest ahead of the held-out files. The bundle's digest is pinned.
+    """
+    run = study["frozen_in_run"]
+    blob = read_evidence(run["commit"], run["bundle"])
+    need(hashlib.sha256(blob).hexdigest() == run["sha256"], f"{study['id']}: wrong bundle")
+    root = Path(run["bundle"]).name.removesuffix(".tar.gz") + "/"
+    with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
+        log = tar.extractfile(root + "console.log").read().decode()
+        made, timed = (
+            tar.getmember(root + n).mtime for n in ("forecast.json", "time-heldout.json")
+        )
+        for path, name in ((study["forecast"], "forecast.json"), (study["observed"], "score.json")):
+            need(
+                tar.extractfile(root + name).read() == (ROOT / path).read_bytes(),
+                f"{path} isn't the run's own {name}",
+            )
+    digest = hashlib.sha256((ROOT / study["forecast"]).read_bytes()).hexdigest()
+    line = f"FORECAST FROZEN in-run sha256:{digest}\n"
+    need(line in log and "\nround 0\n" in log.split(line)[1], f"{study['id']}: no forecast first")
+    need(made < timed, f"{study['id']}: the forecast is newer than its data")
+    stamp = [datetime.fromtimestamp(t, timezone.utc).isoformat() for t in (made, timed)]
+    return when(stamp[0]), when(stamp[1]), f"{REPO}/blob/{run['commit']}/{run['bundle']}"
+
+
 def evaluate(study, ctx, ref):
     """One study: its cells, its score, and whether git shows the forecast came first."""
     out = {
@@ -449,7 +484,10 @@ def evaluate(study, ctx, ref):
             "summary": {"n_cells": 0, "n_measured": 0},
         }
     quantity, cells, measured, receipt = ADAPTERS[study["adapter"]](study, ctx)
-    frozen = frozen_since(study["forecast"], study["frozen_at"])
+    if study.get("frozen_in_run"):
+        frozen, measured, receipt = frozen_in_run(study)
+    else:
+        frozen = frozen_since(study["forecast"], study["frozen_at"])
     if study["state"] == "measured":
         measured = measured or first_seen(study["observed"], ref)
         receipt = receipt or f"{REPO}/blob/master/{study['observed']}"
@@ -703,6 +741,8 @@ def price_entries(registry, curves, ref):
 def stages():
     """The stage account and the forecast's score, without the columns the page doesn't draw."""
     account, done = load(STAGE_ACCOUNT), load(STAGE_SCORE)
+    causes, added = load(STAGE_CAUSES), load(STAGE_ADDED)
+    need(added["holds"], "no savings from a schedule that failed its test")
     keep = (
         "file",
         "contract",
@@ -713,10 +753,31 @@ def stages():
         "idle",
         "occupancy",
         "waits_ns",
+        "halved",
     )
+    counted = []
+    for key, by_stage in causes["bound"].items():
+        name, contract, workers = key.split("/")
+        if not workers.isdigit():  # (a run with its threads placed: only its times are shown)
+            continue
+        for stage, b in by_stage.items():
+            rates = causes["rates"][key][stage]
+            counted.append(
+                {
+                    "file": name,
+                    "contract": {"stream": "streaming"}.get(contract, contract),
+                    "workers": int(workers),
+                    "stage": stage,
+                    "instructions": rates["instructions"],
+                    "used": b["retiring"],
+                    "wrong_guesses": b["bad_speculation"],
+                    "stopped": rates["stalls_total"],
+                    "past_l2": b["memory"],
+                }
+            )
     return {
         "crate": account["crate"],
-        "machine": account["machine"],
+        "machine": "i9-10900K",
         "tracing_cost": account["tracing_cost"],
         "source": STAGE_ACCOUNT,
         "cells": [
@@ -725,6 +786,12 @@ def stages():
             for c in account["cells"]
         ],
         "overlaps": account["overlaps"],
+        "added_work": {"source": STAGE_ADDED, "error": added["median_error"]["600000"]},
+        "counters": {
+            "source": STAGE_CAUSES,
+            "cells": counted,
+            "sharing": causes["sharing"],
+        },
         "score": {
             "source": STAGE_SCORE,
             "verdict": done["verdict"],
@@ -801,7 +868,7 @@ def inputs(registry):
             ),
         )
     }
-    paths |= {STAGE_ACCOUNT, STAGE_SCORE}
+    paths |= {STAGE_ACCOUNT, STAGE_SCORE, STAGE_CAUSES, STAGE_ADDED}
     for s in registry["study"]:
         paths |= {s[k] for k in ("forecast", "observed") if k in s}
     paths |= {g["source"] for g in registry["price_set"]}
@@ -1097,7 +1164,9 @@ def tables(data):
             )
         )
     st = data["extensions"]["stages"]
-    out.append(f"\n### Where {st['crate']}'s time goes on the VM, mean of {len({c['file'] for c in st['cells']})} files\n")
+    out.append(
+        f"\n### Where {st['crate']}'s time goes on the i9, mean of {len({c['file'] for c in st['cells']})} files\n"
+    )
     shown = {
         "Search": ("search",),
         "Huffman and tables": ("huffman", "tables"),

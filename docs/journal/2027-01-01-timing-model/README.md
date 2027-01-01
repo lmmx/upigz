@@ -122,10 +122,45 @@ smaller dose it was 28.8% off. Savings stay off the page until it also holds on 
 **Shares** have barely moved. With more than one worker, Huffman decoding and its tables take 51 to 68% of a library call's wait, replay 16 to 27%, and the
 search for block starts 8 to 9% on 2 and 4 workers and 21 to 22% on 10 and 20.
 
+## The i9, 0.1.6: the model passes on all 8 files, and pass 1 is held up by wrong guesses
+
+Run `i9-timing/20270101T164228Z` at `e710914a`, 16:42 to 17:00 UTC, by the [registration](registration.md). Bundle SHA-256
+`3857f8a9c9450cb0af26a294c9f78a7a538d819c9f667341cbbbc8e6db205b7c`, on the `evidence` branch. Every output was exact. The forecast, both
+scores, the account and the causes were rebuilt here from the raw rows, and match. By rule:
+
+1. **Better.** The 8 files had been timed on the VM, never on the i9.
+
+   | 120 results | Stage model | One rate per byte | Fixed cost and a rate |
+   |---|---|---|---|
+   | Median error | **4.1%** | 21.3% | 16.2% |
+   | Mean error | **5.4%** | 35.8% | 23.1% |
+   | Inside the 90% range | 98% | 89% | 98% |
+   | Which of two files is faster per byte | 382 of 397 | says nothing | 370 of 397 |
+   | Whether more workers help | 82 of 82 | 73 of 82 | 73 of 82 |
+   | Files with the lower mean error | **8 of 8** | | |
+
+   The worst file is the smallest, SQLite's source, at 13.3%.
+2. **Pass 1 is branch-bound and never memory-bound.** With a core to itself it loses 25 to 34% of its slots to wrong guesses, except on
+   Kafka's jars (7 to 16%). Loads waiting past L2 stop it for 1 to 3% of its cycles. Replay is branch-bound on Wikidata and the web graph up to 10 workers,
+   and memory-bound only on Kafka's jars.
+3. **Sharing a core doesn't interfere,** by the rule: ten workers on 5 cores have 0.66 to 0.81 of the speed of ten on 10. But the second thread
+   adds little: ten workers on 5 cores ran at 0.90 to 1.29 times the speed of five.
+4. **The schedule holds.** 10.9% off at the median on the larger dose. An even split was 14.1% off. At the smaller dose the schedule was 26.0% off.
+   Savings are back on the page.
+5. In 10 of the 30 cells a program and its own copy aren't shown to be within 5%. No difference under 5% is read there.
+6. Valid: no counter was shared, no core throttled more than before the run, and the checks between steps read at most 69 °C.
+7. **The first-pass cursor stays closed.** On Wikidata streaming, pass 1 is branch-bound at 10 workers (30%) and at 20 (20.4%, just over the line). Neither route would have
+   passed without that: stores stop it for 0.1 to 0.3% of its cycles, where 20% was needed, and instructions could save at most 2.3%, where 3% was needed.
+
+**What it points to.** Pass 1 takes about half of a library call's wait, and on most files a quarter or more of its slots go to wrong guesses. It makes 48 of them
+for each 1,000 bytes of Wikidata and 90 on the web graph, at 4 workers. So a change that removes a branch that can't be predicted
+has more to gain than one that removes instructions or stores. The counters don't say which branch it is. That needs a sampled profile, and a
+forecast of its own before any code.
+
 ## Next
 
-The i9 run ([registration](registration.md)) waits for 0.1.6's release scaling run and 0.1.7's qualification. It decides
-whether any of this carries over to 10 real cores, and whether part of the closed first-pass cursor earns a new test.
+1. Find which of pass 1's branches are guessed wrongly, on 0.1.7.
+2. Fit 0.1.7's search and replay again. Its changes to `lut.rs` and `replay.rs` invalidate those prices.
 
 ## Review, same day
 

@@ -20,8 +20,8 @@ The charts need JavaScript. The [tables](#every-figure) hold their main figures.
 
 ## How to read it
 
-- **Forecast** means that the numbers were committed before the measurement, and haven't changed since. The build
-  checks that in the repository's history.
+- **Forecast** means that the numbers were fixed before the measurement, and haven't changed since. The build
+  checks that in the repository's history, or in the log of the run that wrote them.
 - **Fitted** means that the model was adjusted to that measurement. Agreement there proves nothing.
 - **Retrospective** means that the comparison was made, or can only be shown to have been made, after the fact.
 
@@ -38,7 +38,8 @@ When newer code is priced again, the old price stays listed and names the one th
 is longer than the wait, and says little about what to speed up. Memory is forecast apart from time, in the
 peak RSS studies above.
 
-The VM is a shared 4-core cloud machine. Its results choose what to try next. The i9 decides.
+**Stage shares and counters** are the i9's, for 0.1.6. The VM is a shared 4-core cloud machine. Its results choose what to
+try next. The i9 decides.
 
 ## Every figure
 

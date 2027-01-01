@@ -1,0 +1,73 @@
+{
+ "schema": "upigz-stage-prices/v1",
+ "crate": "0.1.6",
+ "machine": {
+  "host": "louis-3xs: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+  "cpus": 20,
+  "model": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+  "threads_per_core": 2,
+  "kernel": "6.8.0-57-generic"
+ },
+ "threads": 20,
+ "prices": {
+  "one_pass_table_us": 2.567846018176641,
+  "pass1_table_us": 3.1646667906885977,
+  "one_pass_literal_ns": 0.1967391884924935,
+  "one_pass_long_match_ns": 5.838071288700816,
+  "one_pass_near_match_ns": 6.728091485644457,
+  "one_pass_run_ns": 0.6046797452233841,
+  "one_pass_stored_byte_ns": 0.0436935256028099,
+  "one_pass_turn_ns": 1.0199565142077631,
+  "one_pass_bit_ns": 0.1566796092398276,
+  "pass1_literal_ns": 2.7164233040146075,
+  "pass1_command_ns": 8.966622658411442,
+  "pass1_match_byte_ns": 0.12783989041575572,
+  "pass1_near_match_ns": 2.4856449609069764,
+  "pass1_far_match_ns": 1.2712132753739602,
+  "pass1_run_ns": 2.780271490983666,
+  "pass1_stored_byte_ns": 0.16563696682963344,
+  "pass1_turn_ns": 1.645161174827152,
+  "replay_literal_ns": 0.03953738449617049,
+  "replay_command_ns": 3.416305918932242,
+  "replay_match_byte_ns": 0.05185585793008025,
+  "replay_near_match_ns": 6.959711009062519,
+  "replay_far_match_ns": 0.4278421139239732,
+  "replay_run_ns": 0.3265943704534284,
+  "replay_stored_byte_ns": 0.05910800942742852,
+  "replay_turn_ns": 0.6103360098074567,
+  "crc_ns_per_kb": 28.915629653792024,
+  "one_pass_fresh_ns_per_kb": 213.11310613015033,
+  "one_pass_stream_ns_per_kb": 7.4462163782252855,
+  "first_touch_ns_per_kb": 338.79842686696173,
+  "find_us": 3.7382080714466173,
+  "find_us_per_kb": 33.52330037095901,
+  "member_us_per_kb": 0.08177375793457031,
+  "handover_us": 18.404875,
+  "spawn_us": 13.925125,
+  "wake_us": 6.759,
+  "process_ms": 0.621731,
+  "load_ms_per_mb": 0.3212231403698738,
+  "free_ms_per_mb": 0.04373137529425498,
+  "left_over_fresh": {
+   "1": 1.005665297059266,
+   "2": 1.019805006360828,
+   "4": 1.0377995256792159,
+   "10": 1.0747024954569078,
+   "20": 1.0583658459047616
+  },
+  "left_over_stream": {
+   "1": 1.0071289475328031,
+   "2": 1.047533640873438,
+   "4": 1.0465822563114549,
+   "10": 1.0843052841159024,
+   "20": 1.0550470350105687
+  },
+  "left_over_cli": {
+   "1": 0.993934167995613,
+   "2": 1.0510031611570936,
+   "4": 1.0495548879818815,
+   "10": 1.0772263957616164,
+   "20": 1.0657913208656002
+  }
+ }
+}

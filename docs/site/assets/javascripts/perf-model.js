@@ -274,14 +274,16 @@
     // (what the page calls one pass is Huffman decoding, tables and matches together)
     const split = (k) => STAGES.map(([, ids], i) => ids.reduce((a, id) => a + (id === "tables" && k.workers === 1 ? 0 : k.wall[id] || 0), 0)
       + (i === 2 && k.workers === 1 ? k.wall.tables || 0 : 0));
+    // (the last three stages have no saving: what they are priced for is clocked in other bars)
+    const saved = (k) => STAGES.map(([, ids], n) => n < 4 ? ids.reduce((a, id) => a + (k.halved[id] || 0), 0) : 0);
     const s = section("Where the time goes", `Each bar is the whole wait for ${d.crate}, from start to finish. When several threads work at once, that moment is shared among them, so the parts add up to the clock and nothing is counted twice.`);
-    const p = panel(s, h("div", { class: "pm-controls" }, picker("stageFile", "File", files.map((n) => [n, name(n)])), h("span", { class: "pm-note" }, "4-vCPU VM")));
+    const p = panel(s, h("div", { class: "pm-controls" }, picker("stageFile", "File", files.map((n) => [n, name(n)])), h("span", { class: "pm-note" }, d.machine)));
     const tip = tipFor(p), W = Math.max(280, p.clientWidth - 30), L = 76, R = 58, row = 38, H = 26 + own.length * row + 22, x = (v) => L + v * (W - L - R);
     const svg = h("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": `Share of wall time by stage, ${name(state.stageFile)}` });
     for (const v of [0, .25, .5, .75, 1]) svg.append(h("line", { class: "pm-grid", x1: x(v), x2: x(v), y1: 18, y2: H - 20 }), h("text", { x: x(v), y: H - 4, "text-anchor": "middle" }, pct(v)));
     svg.append(h("text", { x: W, y: 12, "text-anchor": "end" }, "Time"));
     own.forEach((k, i) => {
-      const y = 24 + i * row;
+      const y = 24 + i * row, worth = saved(k);
       let at = 0;
       svg.append(h("text", { class: "pm-strong", x: 0, y: y + 17 }, `${k.workers} worker${k.workers === 1 ? "" : "s"}`));
       const draw = (v, title, fill, said) => {
@@ -292,7 +294,8 @@
         }
         at += v;
       };
-      split(k).forEach((v, n) => draw(v, STAGES[n][0], { fill: `var(--pm-c${n + 1})` }, [`${pct(v, 1)} of the wait, ${(v * k.wall_ns / 1e6).toFixed(1)} ms`]));
+      split(k).forEach((v, n) => draw(v, STAGES[n][0], { fill: `var(--pm-c${n + 1})` }, [`${pct(v, 1)} of the wait, ${(v * k.wall_ns / 1e6).toFixed(1)} ms`,
+        ...(worth[n] >= .0005 ? [`Twice as fast, it would save ${pct(worth[n], 1)} of the wait (model)`] : [])]));
       draw(k.idle, "No thread at work", { class: "pm-idle" }, [`${pct(k.idle, 1)} of the wait`]);
       svg.append(h("text", { class: "pm-strong", x: W, y: y + 17, "text-anchor": "end" }, `${(k.wall_ns / 1e6).toFixed(0)} ms`));
     });
@@ -303,8 +306,26 @@
       return [String(k.workers), (k.occupancy * k.threads).toFixed(1), pct(k.occupancy), w && idle ? `${w[0]} (${pct(w[1] / Object.values(k.waits_ns).reduce((a, b) => a + b, 0))} of waiting)` : "nothing"];
     })));
     const cost = Object.entries(d.tracing_cost).filter(([q, v]) => q.split("/")[0] === { streaming: "stream" }[c] || q.split("/")[0] === c).filter(([, v]) => Math.abs(v) > .03);
-    p.append(h("p", { class: "pm-note" }, `Measured with a traced copy of the published crate. ${c === "fresh" ? "" : `${c === "cli" ? "The command" : "Streaming"} has one more thread than workers: the calling thread, which writes. `}The VM has 4 processors, so on 10 and 20 workers a thread counted as at work may be queueing for one. `,
-      cost.length ? `Tracing slowed ${cost.map(([q, v]) => `${q.split("/")[1]} workers by ${pct(v, 1)}`).join(" and ")}, over the 3% limit set in advance, so read those bars with care. ` : "", link(d.source, "Source"), "."));
+    p.append(h("p", { class: "pm-note" }, `Measured with a traced copy of the published crate. ${c === "fresh" ? "" : `${c === "cli" ? "The command" : "Streaming"} has one more thread than workers: the calling thread, which writes. `}The i9 has 10 cores, and each runs two threads. `,
+      cost.length ? `Tracing slowed ${cost.map(([q, v]) => `${q.split("/")[1]} worker${q.split("/")[1] === "1" ? "" : "s"} by ${pct(v, 1)}`).join(" and ")}, over the 3% limit set in advance, so read those bars with care. ` : "", link(d.source, "Source"), "."));
+
+    const g = panel(s, h("b", {}, "What a faster stage would save"));
+    g.append(rows(["Workers", ...STAGES.slice(0, 4).map(([t]) => `#${t}`)], own.map((k) => [String(k.workers), ...saved(k).slice(0, 4).map((v) => v >= .0005 ? pct(v) : "–")])),
+      h("p", { class: "pm-note" }, `How much less you would wait for ${name(state.stageFile)} if that stage took half as long, by the model's schedule. It is less than half the stage's share when other threads have work that still has to finish. For replay it leaves out the first use of new memory, which faster code wouldn't change. The schedule was tested on the i9 by adding work to one stage at a time. It was ${d.added_work.error.toFixed(0)}% off at the median, inside the 20% limit set in advance. `, link(d.added_work.source, "Test"), "."));
+
+    const hw = d.counters, mine = hw.cells.filter((k) => k.file === state.stageFile && k.contract === c);
+    const why = panel(s, h("b", {}, "What holds each stage up"));
+    if (mine.length) {
+      const part = { direct: "One pass", pass1: "Pass 1", replay: "Replay" };
+      why.append(rows(["Stage and workers", "#Instructions a cycle", "#Useful slots", "#Wrong guesses", "#Nothing running", "#Waiting for memory"],
+        ["direct", "pass1", "replay"].flatMap((q) => mine.filter((k) => k.stage === q).sort((a, b) => a.workers - b.workers).map((k) =>
+          [`${part[q]}, ${k.workers} worker${k.workers === 1 ? "" : "s"}`, k.instructions.toFixed(2), pct(k.used), pct(k.wrong_guesses), pct(k.stopped), pct(k.past_l2)]))),
+        h("p", { class: "pm-note" }, "Read from the i9's own counters, inside each stage, so a waiting thread counts nothing. A core can start 4 operations a cycle, its slots, and two threads share them. Useful slots did work that counted. Wrong guesses are slots lost when the processor guessed a branch wrongly. Nothing running is the share of cycles when the thread had nothing under way, and waiting for memory is the part of that with a load outside the core's own caches. The columns overlap, so they don't add up. ", link(hw.source, "Source"), "."));
+    } else why.append(h("p", { class: "pm-note" }, `Counted for ${[...new Set(hw.cells.map((k) => k.file))].map(name).join(", ")}, in fresh output and streaming.`));
+    if (hw.sharing[{ streaming: "stream" }[c] || c]) {
+      const v = Object.values(hw.sharing[{ streaming: "stream" }[c] || c].speed);
+      why.append(h("p", { class: "pm-note" }, `Ten workers sharing 5 cores ran at ${pct(Math.min(...v))} to ${pct(Math.max(...v))} of the speed of ten with a core each, over ${v.length} files.`));
+    }
 
     const o = d.overlaps[state.stageFile], ns = (v) => v.toFixed(2);
     const q = panel(s, h("b", {}, "Costs that overlap"));
@@ -323,7 +344,7 @@
       ["Results inside the 90% range", ...MODELS.map(([id]) => pct(m[id].all.held))],
       ["Right about which file is faster per byte", ...MODELS.map(([id]) => { const w = m[id].direction.files; return w.no_call === w.decided ? "no call" : `${w.right}/${w.decided}`; })],
       ["Right about whether more workers help", ...MODELS.map(([id]) => { const w = m[id].direction.workers; return `${w.right}/${w.decided}`; })],
-    ]), h("p", { class: "pm-note" }, `All three were fitted on the same 10 files and frozen before these 8 were timed. The rule set in advance asked the stage model to have the lower median, and the lower mean error on 7 of the 8 files. It has the lower median and won ${won} files, so `, h("b", {}, d.score.verdict.better ? "it passed" : "it didn't pass"), ". For 0.1.5 the model before this one won 6, and didn't pass. ", link(d.score.source, "Score"), "."));
+    ]), h("p", { class: "pm-note" }, `All three were fitted on the same 10 files, on the i9, before it timed these 8. They were new to the i9, but the VM had timed them before. The rule set in advance asked the stage model to have the lower median, and the lower mean error on 7 of the 8 files. It won ${won}, so `, h("b", {}, d.score.verdict.better ? "it passed" : "it didn't pass"), ". On the VM it won 7 for 0.1.6, and an earlier version won 6 for 0.1.5 and didn't pass. ", link(d.score.source, "Score"), "."));
     z.append(h("details", { class: "pm-set" }, h("summary", {}, h("b", {}, "By file"), h("small", {}, " mean error")), rows(["File", ...MODELS.map(([, t]) => `#${t}`)],
       Object.keys(m.stages.by_file).map((n) => [name(n), ...MODELS.map(([id]) => f(m[id].by_file[n].mean_ape))]))));
   };
