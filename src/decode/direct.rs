@@ -1025,8 +1025,8 @@ enum WarmExit {
 
 /// The fast loop for a member's first 32 KiB, where a distance can still reach too far back. Small
 /// members (BGZF's, or any small file) are decoded mostly or wholly here. Stops once `o >= end`, or
-/// with under 31 bytes of input left: each turn refills at most three times, by at most 7 bytes, and
-/// reads 8.
+/// with under 31 bytes of input left: each turn refills at most four times, each reading 8 bytes and
+/// stepping at most 7.
 #[inline(never)]
 fn body_warm(
     tables: &[u32; DIRECT_TABLES_LEN],
