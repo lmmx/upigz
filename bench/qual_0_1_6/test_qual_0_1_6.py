@@ -42,17 +42,26 @@ class Plan(unittest.TestCase):
                     r = plan.score(rows(at(file, contract, layout, name, t, by=by)))
                     gate = "primary_no_loss" if file == "wd-256" else "secondary_bounded"
                     self.assertEqual(len(r["gates"][arm][gate]), 1, (arm, file, contract, t))
-                    self.assertEqual(r["release"], "direct" if arm == "cand" else "cand")
+                    if arm == "direct":
+                        self.assertEqual(r["release"], "cand")
+                    else:
+                        again = gate == "primary_no_loss" and not r["gates"]["cand"]["primary_gain"]
+                        self.assertEqual(r["release"], "re-run" if again else "direct")
 
     def test_no_gain_at_one_worker_fails_each_contract(self):
         for contract in plan.CONTRACTS:
             r = plan.score(rows(at("wd-256", contract, "d", "cand", 1, by=1.25)))
             self.assertEqual(len(r["gates"]["cand"]["primary_gain"]), 1)
 
+    def test_a_primary_loss_alone_asks_for_the_rerun(self):
+        r = plan.score(rows(at("wd-256", "fresh", "d", "cand", 16, by=1.04)))
+        self.assertEqual(r["release"], "re-run")
+        self.assertTrue(r["verdict"].startswith("VALID: FAIL"))
+
     def test_both_failing_releases_nothing(self):
         r = plan.score(
             rows(
-                lambda f, c, y, a, t: 1.1 if a in GAIN and (f, c, t) == ("wd-256", "cli", 4) else 1
+                lambda f, c, y, a, t: 1.1 if a in GAIN and (f, c, t) == ("silesia", "cli", 4) else 1
             )
         )
         self.assertTrue(r["valid"])

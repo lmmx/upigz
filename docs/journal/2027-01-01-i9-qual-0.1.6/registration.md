@@ -16,13 +16,14 @@ i9 timing. The sources are pinned in `bench/qual_0_1_6/pin.json`, and the whole 
 The four gates are read twice, for `cand` and for `direct`, each against `base`. The release is settled now:
 
 - **`cand` passes:** it is released as 0.1.6.
-- **`cand` fails and `direct` passes:** `direct` is released as 0.1.6, and #98 waits.
-- **Both fail:** nothing is released on this run. If the only failures are `primary_no_loss`, the policy's one re-run follows: the same recipe
-  and sources, once. A source is then refused if a cell that failed before fails again, or if any other gate fails.
-  Both receipts are kept and published.
-- **INVALID or REFUSED:** decides nothing, and no figure from it is quoted. The cause is found first. One further attempt is allowed.
+- **`cand` fails only `primary_no_loss`:** the policy's one re-run follows, whatever `direct` did: the same recipe and sources, once. `cand` is then
+  refused if a cell that failed before fails again, or if any other gate fails. Otherwise it is released.
+- **`cand` is refused** (by any other gate, or by the re-run): #98 waits, and `direct` is judged by the same rule, on the same receipts. If it passes, it
+  is released as 0.1.6. There is never a second re-run.
+- **Both are refused:** nothing is released.
+- **INVALID or REFUSED:** decides nothing, and no figure from it is quoted. The cause is found first, and one further attempt is allowed.
 
-If `cand` fails on `primary_no_loss` alone while `direct` passes, `direct` is released without a re-run.
+Every receipt is kept and published.
 
 ## What is timed
 

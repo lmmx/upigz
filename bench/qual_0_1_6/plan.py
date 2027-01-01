@@ -155,12 +155,17 @@ def score(rows):
         return {**report, "verdict": f"INVALID (A/A): {', '.join(bad)}", "release": None}
     report["gates"] = {arm: gates(cells, arm) for arm in ("cand", "direct")}
     failed = {arm: [g for g, why in gs.items() if why] for arm, gs in report["gates"].items()}
-    release = next((arm for arm in ("cand", "direct") if not failed[arm]), None)
+    # The combined source first. A source whose only failure is the primary no-loss gate gets the one re-run
+    release = None
+    for arm in ("cand", "direct"):
+        if not failed[arm] or failed[arm] == ["primary_no_loss"]:
+            release = "re-run" if failed[arm] else arm
+            break
     said = [
         f"{arm} {'PASS' if not f else 'FAIL (' + ', '.join(f) + ')'}" for arm, f in failed.items()
     ]
     return {
         **report,
-        "verdict": f"VALID: {'PASS' if release else 'FAIL'}: {'; '.join(said)}",
+        "verdict": f"VALID: {'PASS' if release in CHILD else 'FAIL'}: {'; '.join(said)}",
         "release": release,
     }
