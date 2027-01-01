@@ -27,8 +27,9 @@ and the runs of [0.1.1](https://github.com/lmmx/upigz/blob/master/docs/journal/2
 [0.1.2](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md),
 [0.1.3](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md),
 [0.1.4](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md),
-[0.1.5](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md)
-and [0.1.6](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.6/result.md)
+[0.1.5](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md),
+[0.1.6](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.6/result.md)
+and [0.1.7](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.7/result.md)
 document the three control checks and the one-thread reference for each matched measurement.
 The [earlier attempt](../journal/experiments.md#physical-i9-qualification-status) failed a
 control check and contributes no points.
@@ -43,6 +44,16 @@ Compatible releases share the same workload, machine, build policy, libdeflate v
 timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted
 line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
 streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.
+
+## From 0.1.6 to 0.1.7
+
+0.1.7's gains hardly show in these curves, which time Wikidata in upigz's own build settings. Every point is within 2% of 0.1.6's.
+
+**A Rust program that depends on upigz gains most.** Built with Cargo's ordinary release settings, it decodes Wikidata in 15 to 21% less time on 4 to 20 threads and Silesia in 23 to 30% less, in a
+[side-by-side run](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.7/result.md) that passed every registered rule. Streaming Wikidata on 20 threads goes from 7.31 GB/s to 9.28. Cargo doesn't
+pass a library's own settings on to the program that uses it, and without them every short copy of repeated text had become a function call.
+
+**Silesia also gains in upigz's own build,** 4 to 13% less time on 4 to 20 threads, because the search for places to split a file is faster. One thread and memory use haven't changed.
 
 ## From 0.1.5 to 0.1.6
 
