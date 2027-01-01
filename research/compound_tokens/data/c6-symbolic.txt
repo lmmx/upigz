@@ -1,0 +1,2 @@
+d 150528 verified symbolic matches, both heads vs scalar recurrence, poisoned suffix and margin
+j 150528 verified symbolic matches, both heads vs scalar recurrence, poisoned suffix and margin

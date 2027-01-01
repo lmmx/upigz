@@ -1,0 +1,2 @@
+d cases 48, matches 254592, matched sink calls 864, exact worker bytes, poison suffix and CRC
+j cases 48, matches 254592, matched sink calls 864, exact worker bytes, poison suffix and CRC
