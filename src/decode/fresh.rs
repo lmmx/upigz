@@ -376,8 +376,6 @@ fn pipeline_fresh(
         &mut [][..]
     };
 
-    #[cfg(all(feature = "large-pages", target_os = "linux", target_arch = "x86_64"))]
-    let pages = super::pages::Pages::new(rem_slice);
     let (fatal, kept, recoveries, direct_len, spills, p1s, phis, toks, windows) = {
         let mut commits = VecDeque::new();
         commits.try_reserve_exact(tok_cap + 1).map_err(|_| OOM)?;
@@ -531,12 +529,6 @@ fn pipeline_fresh(
                         let len = r.tok.out_len;
                         match r.dest {
                             Dest::Direct(dst) => {
-                                #[cfg(all(
-                                    feature = "large-pages",
-                                    target_os = "linux",
-                                    target_arch = "x86_64"
-                                ))]
-                                pages.touch(dst);
                                 let crc = replay(&r.tok, &r.window, r.hist, dst);
                                 let mut st = shared.lock().unwrap();
                                 st.toks.push(r.tok);

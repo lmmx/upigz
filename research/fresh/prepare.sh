@@ -16,9 +16,9 @@ echo "31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197  $S/pkg" 
 tar xf "$S/pkg" -C "$S"
 base=$S/upigz-0.1.5
 grep -q '82faf6d60cc887c1d3dec695ffca30dd523f5ca1' "$base/.cargo_vcs_info.json"
-mkdir "$LAB/tag" "$LAB/arms"
+mkdir "$LAB/tag"
 git archive 82faf6d60cc887c1d3dec695ffca30dd523f5ca1 src Cargo.lock | tar xf - -C "$LAB/tag"
-git archive cfeb1d2 Cargo.toml Cargo.lock src README.md tests | tar xf - -C "$LAB/arms"
+bash research/fresh/extract.sh timed "$LAB/arms"
 diff -qr "$base/src" "$LAB/tag/src"
 cmp "$base/Cargo.lock" "$LAB/tag/Cargo.lock"
 R=research/fresh

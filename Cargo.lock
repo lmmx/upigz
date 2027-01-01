@@ -30,12 +30,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kevy-madvise"
-version = "7.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "899b3adffe8bac8caa16e9711844860db8697acc443a4fc4219970989a5a1bf8"
-
-[[package]]
 name = "miniz_oxide"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -50,6 +44,5 @@ version = "0.1.5"
 dependencies = [
  "bytemuck",
  "crc32fast",
- "kevy-madvise",
  "miniz_oxide",
 ]

@@ -1,7 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 : "${LAB:?absolute scratch directory}"
-R=research/fresh
+bash research/fresh/extract.sh tested "$LAB/test-tree"
+cd "$LAB/test-tree"
 # Retain results without machine-local paths or noisy per-test interleaving.
 run() {
     local tag=$1

@@ -26,8 +26,10 @@ def verify_sources():
     assert git("rev-parse", "v0.1.5^{commit}") == "82faf6d60cc887c1d3dec695ffca30dd523f5ca1"
     assert git("rev-parse", "v0.1.5:src") == "e41cd979e57fbaff517f6beaa05e81945743b290"
     assert git("rev-parse", "cfeb1d2:src") == "90636ba7ca14a49449a7679e369d014cc038ff03"
-    assert git("rev-parse", "HEAD:src") == "5e85b259d59de2b6ac31418d5b2380c07b2a83bd"
-    assert git("diff", "--name-only", "v0.1.5", "HEAD", "--", "src").splitlines() == [
+    assert git("rev-parse", "cfeb1d2") == "cfeb1d286f65064cd1cfacef8dd32eb6a17c3ff3"
+    assert git("rev-parse", "31c2726") == "31c27262c2daf3418be45b71641b6883ff6e1ae8"
+    assert git("rev-parse", "31c2726:src") == "5e85b259d59de2b6ac31418d5b2380c07b2a83bd"
+    assert git("diff", "--name-only", "v0.1.5", "31c2726", "--", "src").splitlines() == [
         "src/decode/fresh.rs",
         "src/decode/mod.rs",
         "src/decode/pages.rs",
@@ -35,7 +37,7 @@ def verify_sources():
     assert not git(
         "diff",
         "cfeb1d2",
-        "HEAD",
+        "31c2726",
         "--",
         "Cargo.toml",
         "Cargo.lock",
@@ -44,9 +46,12 @@ def verify_sources():
     )
     assert (
         git("show", "cfeb1d2:src/decode/pages.rs")
-        == git("show", "HEAD:src/decode/pages.rs").split("#[cfg(all(test,")[0].strip()
+        == git("show", "31c2726:src/decode/pages.rs").split("#[cfg(all(test,")[0].strip()
     )
-    assert not git("diff", "v0.1.5", "HEAD", "--", "bench", "tests")
+    assert not git("diff", "v0.1.5", "31c2726", "--", "bench", "tests")
+    assert not git(
+        "diff", "--name-only", "v0.1.5", "HEAD", "--", ".", ":(exclude)research/fresh/**"
+    )
     assert not git("diff", "HEAD", "--", "src", "Cargo.lock", "Cargo.toml", "bench")
     print("source identities and published comparison boundaries verified")
 

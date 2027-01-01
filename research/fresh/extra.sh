@@ -23,7 +23,7 @@ cargo build --release --locked --manifest-path harness/Cargo.toml
 harness/target/release/upigz_harness spectest 50
 mkdir -p "$LAB/witness/research"
 cp -r research/resource_model "$LAB/witness/research/"
-cp -r Cargo.lock Cargo.toml src README.md "$LAB/witness/"
+git archive 31c27262c2daf3418be45b71641b6883ff6e1ae8 Cargo.lock Cargo.toml src README.md | tar xf - -C "$LAB/witness"
 (
   cd "$LAB/witness/research/resource_model"
   cargo run --release -- witnesses target/storage_effects.json
