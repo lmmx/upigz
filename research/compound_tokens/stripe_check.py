@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 from admission import make_block
 from exposure import change
+from join_block import make_joined
 
 LEDGER = """
 std::thread_local! {
@@ -71,14 +72,20 @@ fn stripe_tails(){
 """
 
 
-def test(work, name, strict):
-    """Check stored prefixes of zero to five bytes followed by pure 5-bit dynamic literals."""
+def test(work, name, strict, joins=False):
+    """Check stored prefixes of zero to five bytes followed by ordinary or joined dynamic codes."""
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         root = Path(tmp)
         shutil.copytree(work / "artifacts" / name, root, dirs_exist_ok=True)
         dest = root / "src/decode"
         shutil.copy(work / "artifacts/base/src/decode/tokens.rs", dest / "baseline_tokens.rs")
         code = TEST
+        if joins:
+            code = (
+                code.replace("for scale in [1,2,4]{", "for kind in 0..3{ for scale in [1,2,4]{")
+                .replace("cases/{n}-{good}", "cases/{n}-{good}-{kind}")
+                .replace('    println!("checked,', '    }\n    println!("checked,')
+            )
         if strict:
             for file in ("baseline_tokens.rs", "tokens.rs"):
                 source = dest / file
@@ -104,7 +111,14 @@ def test(work, name, strict):
             for offset in range(-8, 9):
                 n = 65214 * scale + offset
                 for good in (False, True):
-                    (root / "cases" / f"{n}-{str(good).lower()}").write_bytes(make_block(n, good))
+                    key = f"{n}-{str(good).lower()}"
+                    if joins:
+                        for kind in range(3):
+                            (root / "cases" / f"{key}-{kind}").write_bytes(
+                                make_joined(n, good, kind)
+                            )
+                    else:
+                        (root / "cases" / key).write_bytes(make_block(n, good))
         env = {**os.environ, "RUSTFLAGS": "-C target-cpu=x86-64-v3"}
         log = subprocess.check_output(
             [
@@ -134,5 +148,8 @@ if __name__ == "__main__":
     p.add_argument("work", type=Path)
     p.add_argument("arm")
     p.add_argument("--strict", action="store_true", help="compare every reserve call and capacity")
+    p.add_argument(
+        "--joins", action="store_true", help="mixed widths, joined lengths, bad distance"
+    )
     a = p.parse_args()
-    test(a.work.resolve(), a.arm, a.strict)
+    test(a.work.resolve(), a.arm, a.strict, a.joins)
