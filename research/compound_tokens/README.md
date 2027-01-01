@@ -88,3 +88,5 @@ taskset -c 0-3 python3 "$P/screen.py" "$S" "$S/results/$A-members.jsonl" base "$
 [Cycle 5](C5.md) missed the compiler and call forecasts. [Cycle 6](C6.md) prices the choice of when to test a match length from actual C3 sequences in both files. Its question is mainly Silesia, with WD as a guard.
 
 For [C6](C6.md) retain both exact implementations, including an unexpected compiler call on 55c5a6c. The second implementation at 170106f is under a separate matched repeat with an additional fresh guard. C3 at b4faa65 is the last confirmed parent.
+
+The [repeat](C6.md#repeat-outcome) rejected both C6 increments. [Cycle 7](C7.md) tests work-dependent wake-ups in fresh. Same C3 source restored before the new experiment.
