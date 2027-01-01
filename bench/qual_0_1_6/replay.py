@@ -37,7 +37,7 @@ def site_report(report, rows):
                 "threads": c["workers"],
                 "ratio": c["over_base"]["cand"],
                 "cpu_ratio": interval(
-                    [a / b for a, b in zip(cpu[*key, "cand"], cpu[*key, "base"])], BATCH
+                    [a / b for a, b in zip(cpu[(*key, "cand")], cpu[(*key, "base")])], BATCH
                 ),
                 "rss_ratio": c["rss_over_base"]["cand"],
                 "minflt_ratio": None,
