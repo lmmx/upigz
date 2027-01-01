@@ -114,7 +114,11 @@ impl Input {
     }
 
     fn open_on(path: &Path, threads: usize) -> io::Result<Self> {
-        let mut file = File::open(path)?;
+        Self::from_file(File::open(path)?, threads)
+    }
+
+    /// Read what is left of `file`.
+    fn from_file(mut file: File, threads: usize) -> io::Result<Self> {
         let about = file.metadata();
         // (a size that is wrong, as a pipe's is, only costs the vector a move)
         let size = about.as_ref().map_or(0, |m| m.len());
@@ -383,5 +387,36 @@ impl<W: Write> Write for Sink<W> {
 
     fn flush(&mut self) -> io::Result<()> {
         self.writer.flush()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Seek, SeekFrom};
+
+    /// As `/dev/stdin` is on macOS, when something has read from it already
+    #[test]
+    fn a_file_that_is_not_at_its_start_is_read_from_where_it_is_to_its_end() {
+        let bytes: Vec<u8> = (0..1_500_000u32)
+            .flat_map(|i| i.wrapping_mul(2_654_435_761).to_le_bytes())
+            .collect();
+        let path = std::env::temp_dir().join(format!("upigz-moved-{}", std::process::id()));
+        std::fs::write(&path, &bytes).unwrap();
+        for at in [0, 1, 8, MIB, bytes.len() - 1, bytes.len()] {
+            for threads in [1, 4] {
+                let mut file = File::open(&path).unwrap();
+                file.seek(SeekFrom::Start(at as u64)).unwrap();
+                let mut shares = file.try_clone().unwrap();
+                let input = Input::from_file(file, threads).unwrap();
+                assert_eq!(shares.stream_position().unwrap(), bytes.len() as u64);
+                assert!(
+                    input.as_bytes() == &bytes[at..],
+                    "{threads} threads, from {at}"
+                );
+                assert_eq!(input.padded[input.len()..], [0; PAD]);
+            }
+        }
+        std::fs::remove_file(&path).unwrap();
     }
 }

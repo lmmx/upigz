@@ -37,7 +37,7 @@ to a pipe, 4: wd-256 186.8->178.8 1.005 [0.919,1.099] (A/A 0.961 [0.868,1.064]) 
 small (2 MiB raw) 4  0.995 [0.986,1.004] | small 1  0.993 [0.982,1.004] | tiny (100 bytes) 4  1.005 [0.988,1.023]
 Not in the cache, 4 workers, 30 pairs: silesia 128.7->134.1 1.035 [1.024,1.047] (A/A 0.999) | wd-256 91.4->92.0 1.001 [0.989,1.013]
 
-COMMAND, the head offered (one piece at a time once most come slowly)
+COMMAND, the head reviewed, 87182263 (one piece at a time once most come slowly)
 wd-256  4    87.1->  78.9  0.883 [0.851,0.916] | A/A 0.983 [0.956,1.011] | cpu 284->285 rss 66.0->66.0      14 pairs
 silesia 4   126.3-> 112.6  0.906 [0.888,0.924] | A/A 1.000 [0.984,1.017] | cpu 404->407 rss 102.2->102.2    14
 silesia 10  173.6-> 164.8  0.948 [0.924,0.972] | A/A 1.011 [0.997,1.025] | cpu 545->549 rss 95.3->95.3      14
@@ -53,10 +53,15 @@ Not repeated on this head: silesia on 1 worker, output to a pipe, tiny.
 
 SAME OUTPUT, STATUS AND ERROR TEXT (check.py, three thread counts a file)
 first version: seeds 0, 1, 2: 155 files, 100 read in pieces, 0 differ
-head offered:  seeds 0, 3, 4: 162 files, 111 read in pieces, 0 differ
+87182263:       seeds 0, 3, 4: 162 files, 111 read in pieces, 0 differ
 (seed 0 is the 13 files of the kinds that 05b811bd got wrong)
 
 UNDER ulimit -v, 80 launches each, 200 to 2500 MiB, 4 and 20 workers (limits.sh 2)
 base: decoded 80, clean error 0, aborted 0, wrong 0
 head: decoded 80, clean error 0, aborted 0, wrong 0
 First version only: -v of 50 to 170 MiB and -d of 60 to 120 MiB, one launch a cell: the same status and text as base in every cell
+
+AFTER THE REVIEW'S REPAIR (only a file at its start is read in pieces, and it is left at its end)
+wd-256  4    82.4->  76.6  0.917 [0.901,0.934] | A/A 1.007 [0.987,1.027] | cpu 274->279 rss 65.9->66.0      14 pairs
+silesia 4   125.4-> 110.7  0.882 [0.864,0.901] | A/A 0.978 [0.951,1.006] | cpu 399->401 rss 102.1->102.2    14
+check.py, seeds 0 and 5: 74 files, 56 read in pieces, 0 differ

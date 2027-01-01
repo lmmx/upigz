@@ -6,7 +6,7 @@
 
 ## Verdict
 
-**It goes forward to independent review, for after 0.1.7.** With the file in the cache, the command on 4 workers takes 0.883
+**It goes forward, for after 0.1.7.** With the file in the cache, the command on 4 workers takes 0.883
 [0.851, 0.916] of 0.1.6's time on Wikidata and 0.906 [0.888, 0.924] on Silesia, at the same peak memory. The rule
 asked for 0.95. The i9 hasn't run it.
 
@@ -23,13 +23,23 @@ bytes it has always been given, and isn't changed.
 |---|---|
 | Output written twice when a block outgrows the buffer | There is no buffer to outgrow: the whole file is there |
 | Zeros read as data past the buffer's end | The padding follows the file's last byte, as before |
-| 64 KiB members take 2.2 times as long, from reading the same bytes again | Each byte is read once: 0.959 [0.955, 0.964] |
+| 64 KiB members take 2.2 times as long, from reading the same bytes again | Each byte is read once. No loss was found: 0.959 [0.955, 0.964] here, 1.028 [0.968, 1.091] in the review, so no gain is claimed |
 | PR 98's aborts return | The threads start through `room.rs`: 80 of 80 launches decode, as in 0.1.6 |
 
 A piece that is short or fails, or a file that has grown, sends it back to the old read from the start, so an error is the old read's error.
 Files under 4 MiB, standard input, pipes, one worker and systems other than Unix keep the old read.
 
 It adds one method, `Decoder::open`. `Input::open` still reads on one thread.
+
+A file that is opened part of the way in, as `/dev/stdin` can be on macOS and the BSDs, keeps the old read too.
+
+## The review, and what it changed
+
+[An independent review](cli-input-review.md) of `87182263` reproduced the gain at 4 workers, 0.889 on Wikidata and 0.899 on Silesia, and found one
+fault. On macOS and the BSDs, opening `/dev/stdin` shares the position of what is already open. The old read goes on from
+there, and that head started again from the file's first byte. Now only a file that is at its start is read in pieces. It is also left at its end, as
+the old read leaves it, so that whatever reads next from the same place finds nothing twice. A test covers both, by moving a file on and
+by sharing its position. It hasn't been run on a Mac.
 
 ## Forecast and result
 
@@ -67,5 +77,6 @@ piece of input. That would also remove the page faults that this change only sha
 
 ## Limits
 
-One shared virtual machine. Nothing was run on ARM, Windows or macOS, where it was only compiled. 0.1.6 wasn't on crates.io when this was
-measured: the base is its merged source, `8e0b991e`, and the published crate has to be compared with it before any registration.
+One shared virtual machine. Nothing was run on ARM, Windows or macOS, where it was only compiled. The base is 0.1.6's
+merged source, `8e0b991e`. The crate since published (SHA-256 `df442cc0bda43ff5fde38fe1604db75a95425232caf95863a9c192aae2febacb`) has the same source, tests,
+lock file and manifest.

@@ -51,14 +51,22 @@ impl<I> Pieces<I> {
 }
 
 /// The `size` bytes of `file` and [`super::PAD`] zeros, or None if it should be read in one go.
+///
+/// A file that isn't at its start is for one read, which goes on from there. Opening `/dev/stdin` or
+/// `/dev/fd/N` gives one on macOS and the BSDs, where it shares the position of what is already open.
+/// So the file is left at its end, as one read leaves it.
 #[cfg(unix)]
-pub fn read_in_pieces(file: &File, size: u64, threads: usize) -> Option<Vec<u8>> {
+pub fn read_in_pieces(mut file: &File, size: u64, threads: usize) -> Option<Vec<u8>> {
+    use std::io::{Seek, SeekFrom};
     use std::os::unix::fs::FileExt;
     use std::sync::{Mutex, PoisonError};
 
     let size = usize::try_from(size).ok()?;
     let threads = threads.min(MAX_READERS).min(size / PIECE);
     if threads < 2 || size < LONG {
+        return None;
+    }
+    if !file.stream_position().is_ok_and(|at| at == 0) {
         return None;
     }
     let mut padded = super::direct::try_alloc_zeroed(size.checked_add(super::PAD)?)?;
@@ -85,7 +93,7 @@ pub fn read_in_pieces(file: &File, size: u64, threads: usize) -> Option<Vec<u8>>
     });
     let failed = pieces.into_inner().map_or(true, |p| p.failed);
     let ends = matches!(file.read_at(&mut [0], size as u64), Ok(0));
-    (ends && !failed).then_some(padded)
+    (ends && !failed && file.seek(SeekFrom::Start(size as u64)).is_ok()).then_some(padded)
 }
 
 /// Other systems have no read that leaves the file's position alone.
@@ -134,9 +142,11 @@ mod tests {
                 .map(|i| (i.wrapping_mul(2_654_435_761) >> 24) as u8)
                 .collect();
             std::fs::write(&path, &bytes).unwrap();
-            let file = File::open(&path).unwrap();
+            let read = |size: usize, threads| {
+                read_in_pieces(&File::open(&path).unwrap(), size as u64, threads)
+            };
             for threads in [2, 3, 8, 1000] {
-                let got = read_in_pieces(&file, size as u64, threads);
+                let got = read(size, threads);
                 if size < LONG {
                     assert!(got.is_none());
                     continue;
@@ -146,12 +156,12 @@ mod tests {
                 assert_eq!(got[size..], [0; super::super::PAD]);
                 // The file was cut, or has grown, since its size was asked for
                 for wrong in [size + 1, size - 1, size + 3 * PIECE, LONG] {
-                    let got = read_in_pieces(&file, wrong as u64, threads);
+                    let got = read(wrong, threads);
                     assert_eq!(got.is_some(), wrong == size);
                 }
             }
-            assert!(read_in_pieces(&file, size as u64, 1).is_none());
-            assert!(read_in_pieces(&file, size as u64, 0).is_none());
+            assert!(read(size, 1).is_none());
+            assert!(read(size, 0).is_none());
         }
         // A read that fails
         let file = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
