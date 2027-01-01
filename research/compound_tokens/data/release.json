@@ -1,0 +1,129 @@
+{
+  "evidence": "5d2ff9404fe250526d937b41abd95f74c2096ab7",
+  "bundle": "i9-release-0-1-6-v2/20270101T134925Z.tar.gz",
+  "sha256": "01d68a65ec964256cf7336699ca8470ca97efe9db4571f351d4dba82dd5ea8ad",
+  "verified_files": 14,
+  "decoded_bytes": 268385295,
+  "measurements": [
+    {
+      "contract": "stream",
+      "workers": 1,
+      "ms": 140.86619495553396,
+      "gbps": 1.9052498371573034,
+      "target": 12,
+      "needed_ms": 118.50075370553395,
+      "needed_fraction": 0.8412291802368914
+    },
+    {
+      "contract": "stream",
+      "workers": 4,
+      "ms": 63.08029681721106,
+      "gbps": 4.25466125782041,
+      "target": 12,
+      "needed_ms": 40.71485556721105,
+      "needed_fraction": 0.6454448951816325
+    },
+    {
+      "contract": "stream",
+      "workers": 10,
+      "ms": 28.23985454460438,
+      "gbps": 9.503777527468843,
+      "target": 12,
+      "needed_ms": 5.87441329460438,
+      "needed_fraction": 0.2080185393775964
+    },
+    {
+      "contract": "stream",
+      "workers": 16,
+      "ms": 25.23307298746564,
+      "gbps": 10.63625088919287,
+      "target": 12,
+      "needed_ms": 2.8676317374656386,
+      "needed_fraction": 0.11364575923392739
+    },
+    {
+      "contract": "stream",
+      "workers": 20,
+      "ms": 25.227277724574996,
+      "gbps": 10.638694270946013,
+      "target": 12,
+      "needed_ms": 2.8618364745749982,
+      "needed_fraction": 0.11344214408783226
+    },
+    {
+      "contract": "fresh",
+      "workers": 1,
+      "ms": 190.95945030333797,
+      "gbps": 1.4054569940040755,
+      "target": 11,
+      "needed_ms": 166.56078712151978,
+      "needed_fraction": 0.8722311823632658
+    },
+    {
+      "contract": "fresh",
+      "workers": 4,
+      "ms": 76.73553767472576,
+      "gbps": 3.4975358632092775,
+      "target": 11,
+      "needed_ms": 52.33687449290757,
+      "needed_fraction": 0.682042194253702
+    },
+    {
+      "contract": "fresh",
+      "workers": 10,
+      "ms": 35.12714389605019,
+      "gbps": 7.640396150458964,
+      "target": 11,
+      "needed_ms": 10.72848071423201,
+      "needed_fraction": 0.30541853177645784
+    },
+    {
+      "contract": "fresh",
+      "workers": 16,
+      "ms": 31.565166597743975,
+      "gbps": 8.502578124177619,
+      "target": 11,
+      "needed_ms": 7.166503415925789,
+      "needed_fraction": 0.22703835234748915
+    },
+    {
+      "contract": "fresh",
+      "workers": 20,
+      "ms": 28.89045975911902,
+      "gbps": 9.289755069241725,
+      "target": 11,
+      "needed_ms": 4.491796577300839,
+      "needed_fraction": 0.15547681188711593
+    },
+    {
+      "contract": "cli",
+      "workers": 1,
+      "ms": 150.26041583925928,
+      "gbps": 1.786134382105694
+    },
+    {
+      "contract": "cli",
+      "workers": 4,
+      "ms": 79.38403893522435,
+      "gbps": 3.380847064470939
+    },
+    {
+      "contract": "cli",
+      "workers": 10,
+      "ms": 44.580809954975834,
+      "gbps": 6.0201978221359
+    },
+    {
+      "contract": "cli",
+      "workers": 16,
+      "ms": 41.719767539617465,
+      "gbps": 6.433048667999862
+    },
+    {
+      "contract": "cli",
+      "workers": 20,
+      "ms": 42.05813896182865,
+      "gbps": 6.3812926968447785
+    }
+  ]
+}

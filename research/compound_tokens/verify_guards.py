@@ -104,8 +104,45 @@ def audit(name, expected):
     print(name, "•", dict(counts), "across", arms, "• all statuses and sizes agree")
 
 
+def growth(name, expected):
+    """Check preservation of exact returned lengths and capacities on all growth cases."""
+    lines = (DATA / (name + "-growth.jsonl")).read_text().splitlines()
+    heads = json.loads(lines[0])
+    need(heads["base"][0] == BASE and heads[name] == expected, "growth heads")
+    arms = list(heads)
+    for pair in heads.values():
+        identity(*pair)
+    cases = []
+    for f, spec in CORPORA.items():
+        n = spec["decoded_bytes"]
+        cases.append((f, 4, 840, n, 1))
+        cases.append((f + "-prefix", 4, 840, n + 65536, 3))
+    total = sum(v["decoded_bytes"] for v in CORPORA.values())
+    for workers in (1, 4, 10, 16, 20):
+        cases.append(("triple", workers, 3000, 257 << 20, 1))
+        cases.append(("multi", workers, 3000, total, 1))
+    i = 1
+    for layout in "dj":
+        for f, workers, mib, n, count in cases:
+            for j in range(count):
+                caps = set()
+                for arm in arms if j % 2 == 0 else arms[::-1]:
+                    row = json.loads(lines[i])
+                    i += 1
+                    need(row[:-1] == [layout, f, workers, mib, j, arm, 0, n], row)
+                    prefix, cap = row[-1].split()
+                    need(prefix == "capacity" and int(cap) >= n, row)
+                    caps.add(cap)
+                need(len(caps) == 1, (f, workers, caps))
+    need(i == len(lines), "unexpected growth row")
+    print(name, "•", i - 1, "growth calls • matching capacities and lengths")
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("arm")
     args = p.parse_args()
-    audit(args.arm, checked(args.arm))
+    expected = checked(args.arm)
+    audit(args.arm, expected)
+    if (DATA / (args.arm + "-growth.jsonl")).exists():
+        growth(args.arm, expected)

@@ -60,3 +60,15 @@ C1 passed 38 library tests. [Checked transcript](data/c1-check.jsonl) matched th
 * [Cycle 2](C2.md) measured a bounded batch on C1 in the same calls as the release and C1, then repeated with a duplicate release. Provisional parent for further tests, no i9 admission.
 * [Cycle 3](C3.md) tests one independent replay change alone and in composition with C2.
 * C3 retained after the five-arm confirmation, with the fresh result still uncertain. [Cycle 4](C4.md) tests the residual short-distance cost without changing match primitives.
+
+## Latest physical reference
+
+After the qualification, the [release scaling readback at dac1d7c](https://github.com/lmmx/upigz/blob/dac1d7c5fc7789d246a2eb28591a9e323e908bdb/docs/journal/2027-01-01-i9-release-0.1.6/result.md) became available. [Budget](data/release.json) from evidence 5d2ff94, with the bundle and manifest hashes checked and the registered scoring function replayed on 8,208 rows. All three control gates pass. This is the published release only.
+
+* WD stream 16T 10.636 GB/s, 25.233 ms. Need 2.868 ms less for 12. At 20T it is essentially level, 10.639.
+* WD fresh 20T 9.290 GB/s, 28.890 ms. Need 4.492 ms less for 11.
+* CLI has a different maximum at 16T, 6.433 GB/s. A core decoder change still has to clear input and startup overhead.
+
+With the evidence ref fetched, run `python3 "$P/curve.py" | diff -u "$P/data/release.json" -`. No candidate VM ratio is applied to these physical times. The i9 model recipe at 81cdae5 is a registration, with no new fitted result yet.
+
+[Cycle 4](C4.md) lost its incremental comparison. Keep the exact negative in history and the C3 source on the branch. [Cycle 5](C5.md) returns to the first pass, using the new price of carrying multiple positions through a match.
