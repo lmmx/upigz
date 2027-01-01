@@ -28,3 +28,25 @@ child THP disabled on the concatenation. Trace the first repetition at
 start or failure to open the file. A caller growing its returned vector
 and spill stitching during a call have different memory budgets. The
 latter tests whether advice can cause a new in-call error on valid input.
+
+## Resolve scope in the cost account
+
+The unused-capacity term is normalized to the machine or requested count.
+Fresh includes the caller in that count. Streaming can run that many helpers
+**plus the caller**, including active work in striped replay. At 20 the i9
+has only 20 logical CPUs in either case. Neither the arithmetic difference
+nor process-wide system time isolates work inside a call. Check the split
+using two independent, descriptive probes on this VM.
+
+* Save the existing two getrusage snapshots of the qualification driver's
+  process counters, without injecting extra calls into the timed interval.
+  Link this counter in a separate executable. Mirror eight triples of fresh,
+  stream and advised fresh at 4 and 20, both inputs and layouts, seed 910.
+  On arithmetic means partition the pairwise wall difference into user and
+  system CPU divided by **four** available CPUs, plus residual wall. Include
+  control gaps and all samples. Do not transfer those coefficients to an i9.
+* Extend the separate diagnostic events to 0.1.5 streaming, counting helper
+  and caller service separately. Include queued writes, caller replay,
+  waits, retained byte capacities, CRC updates and join. Check both files
+  including all output, at 4, 10, 16 and 20. Keep the first-touch and
+  one-worker routes unchanged. These probes cannot change the decision.
