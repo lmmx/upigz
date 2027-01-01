@@ -1,10 +1,15 @@
 """Offline tests of bench/qual_0_1_8/rule.py: the schedule, the gates and the choice of source."""
 
+import contextlib
+import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import i9  # noqa: E402
 import rule  # noqa: E402
 
 GAIN = {"106": 0.96, "107": 0.8, "110": 0.85}
@@ -45,7 +50,7 @@ def undo(change, arm="cand"):
 class Rule(unittest.TestCase):
     def test_the_schedule(self):
         arms = sum(len(s[3]) for s in rule.steps())
-        self.assertEqual((len(list(rule.steps())), arms), (17, 142))
+        self.assertEqual((len(list(rule.steps())), arms), (17, 148))
         self.assertEqual(len(list(rule.schedule())), arms * (2 * rule.PAIRS + 1))
 
     def test_passes(self):
@@ -58,7 +63,8 @@ class Rule(unittest.TestCase):
     def test_each_change_is_the_candidate_over_the_candidate_without_it(self):
         for c in rule.score(rows())["cells"]:
             for change, r in c["own"].items():
-                self.assertAlmostEqual(r[0], GAIN[change], places=2)
+                flat = c["file"] in rule.SMALL or c["contract"] == "cold"
+                self.assertAlmostEqual(r[0], 1 if flat else GAIN[change], places=2)
 
     def test_a_change_without_its_gain_is_left_out_and_the_others_released(self):
         for change in rule.CHANGES:
@@ -113,6 +119,34 @@ class Rule(unittest.TestCase):
         self.assertEqual(r["release"], "no110")
         self.assertEqual(r["verdict"][:24], "VALID: PASS WITHOUT ONE:")
 
+    def test_one_change_that_loses_anywhere_its_code_runs_does_not_block_the_others(self):
+        for file, contract, build, arms in rule.steps():
+            for name, t in arms:
+                if name[:2] != "no":
+                    continue
+                # The candidate, and each other source that holds the change, is 20% slower than 0.1.7
+                change, edits = name[2:], []
+                for arm in {a for a, n in arms if n == t} - {"base", "dup", name}:
+                    by = 1.2
+                    if file not in rule.SMALL and contract != "cold":
+                        for c in rule.changed(contract, t):
+                            by /= GAIN[c] if arm != f"no{c}" else 1
+                    edits.append(((file, contract, build, arm, t), by))
+                r = rule.score(rows(*edits))
+                where = (file, contract, build, t)
+                self.assertEqual(r["without_one"], name, where)
+                # (a loss in a primary cell alone is run again first)
+                again = (
+                    file in rule.PRIMARY and contract != "cold" and not any(r["own_gains"].values())
+                )
+                self.assertEqual(r["release"], "re-run" if again else name, where)
+
+    def test_every_cell_where_a_changes_code_runs_times_the_source_without_it(self):
+        for _, contract, _, arms in rule.steps():
+            for t in {n for _, n in arms}:
+                timed = {a[2:] for a, n in arms if n == t and a[:2] == "no"}
+                self.assertEqual(timed, set(rule.changed(contract, t)))
+
     def test_a_small_loss_counts_only_where_the_changed_code_runs(self):
         for t, code in ((1, 0), (10, 0), (20, 1)):
             by = 1.01 / (GAIN["106"] if code else 1)
@@ -132,6 +166,27 @@ class Rule(unittest.TestCase):
                         r = rule.score(rows(((file, contract, build, name, t), by)))
                         self.assertEqual(r["valid"], contract == "cold")
                         self.assertEqual(r["release"], "cand" if contract == "cold" else None)
+
+    def test_a_file_that_stays_in_the_cache_costs_only_the_cold_cells(self):
+        made = {tuple(r[:6]): r[6:] for r in rows()}
+        cold = [k for k in rule.schedule() if k[1] == "cold"]
+        for stays in (cold[0], cold[100]):
+
+            def sample(_bins, _files, key, _err):
+                return None if key == stays else made[key]
+
+            with (
+                tempfile.TemporaryDirectory() as tmp,
+                mock.patch.object(i9, "sample", sample),
+                mock.patch.object(i9.q5, "health", dict),
+                mock.patch.object(i9.q6, "steady"),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                got, measured = i9.measure(Path(tmp), None, None, None, True)
+            self.assertFalse(measured)
+            report = rule.score(got, measured)
+            self.assertEqual(report["release"], "cand")
+            self.assertNotIn("cold", {c["contract"] for c in report["cells"]})
 
     def test_a_short_or_reordered_run_is_refused(self):
         whole = rows()

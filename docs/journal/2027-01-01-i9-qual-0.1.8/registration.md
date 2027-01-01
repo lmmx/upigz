@@ -20,7 +20,7 @@ Three independent changes wait for the i9. Is the source that holds all three fa
 | `cand` | all three changes on exactly that source |
 | `no106`, `no107`, `no110` | `cand` with that change taken out (`bench/qual_0_1_8/without-*.patch`) |
 
-`cand` over `no106` is 106's own effect, beside the other two, and so for each. A `no` arm is timed only in the cells where its change's code runs. Elsewhere it runs the candidate's decoding code, and the candidate's figure stands for it.
+`cand` over `no106` is 106's own effect, beside the other two, and so for each. A `no` arm is timed in every cell where its change's code can run. Elsewhere it runs the same code as the candidate, and the candidate's figure stands for it.
 
 ## What ships
 
@@ -56,9 +56,9 @@ Every receipt is kept and published, with both runs' estimates side by side if t
 | `cli` | `d` | members of 65,280 bytes | 4 | 107 reads these files too |
 | `cold`: `cli`, the file dropped from the cache before each launch | `d` | `wd-256`, `silesia` | 10 | 107 was 1 to 3% slower here |
 
-**If the files can't be dropped from the cache,** which the recipe checks by looking for their pages, the `cold` cells are reported as not measured, and the rest decides.
+**If a file can't be dropped from the cache,** before the timing or at any point in it, the recipe sees its pages there. After five tries, the `cold` cells are reported as not measured, and the rest decides.
 
-**19 workers are left out.** 106 acts only where the workers asked for would take every processor, so 19 runs 0.1.7's code. No change but 107's reaches it, and 107 is timed at 16 and 20.
+**19 workers are left out.** 106 acts only where the workers asked for would take every processor, so at 19 only 107's code runs, in `cli`, and 107 is timed at 16 and 20.
 
 ## Gates
 
@@ -101,7 +101,7 @@ Times are over `base`'s, so below 1 is faster.
 
 ## Cost (policy §4a)
 
-**About 30 minutes expected, with a limit of 60:** 9,230 samples, about 20 minutes at 0.1.6's recorded speeds, and builds, checks and the gaps between samples add about 10. It can pass 30 minutes, so:
+**About 30 minutes expected, with a limit of 60:** 9,620 samples, about 21 minutes at 0.1.6's recorded speeds, and builds, checks and the gaps between samples add about 10. It can pass 30 minutes, so:
 
 1. **The decision it changes:** which of four sources is released, or none, as set out above for each outcome.
 2. **Why each condition is there:** the last column of the table. The arms without a change run only where its code does. 1, 4, 10 and 16 workers in `stream` and `fresh` reach none of the three changes, and are kept as bounds because the program around them moves.

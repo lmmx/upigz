@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -174,12 +175,16 @@ def cached_pages(path):
     return sum(b & 1 for b in held.raw)
 
 
-def drop(path):
+def drop(path, tries=5):
     """Drop a file from the system's cache. Whether that worked: no page of it is still there."""
     with path.open("rb") as f:
         os.fsync(f.fileno())
-        os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
-    return not cached_pages(path)
+        for i in range(tries):
+            os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+            if not cached_pages(path):
+                return True
+            time.sleep(0.01 * 2**i)  # (something else had a page of it in use)
+    return False
 
 
 def command(bins, files, key, mode):
@@ -207,10 +212,11 @@ def exact(work, bins, files, scratch):
 
 
 def sample(bins, files, key, err):
-    """[ns, CPU ns, peak RSS KiB]. A caller times its own call; a command is timed from launch to exit."""
+    """[ns, CPU ns, peak RSS KiB]. A caller times its own call; a command is timed from launch to exit.
+    None if the file had to leave the cache and didn't."""
     file, contract, build, _round, arm, t = key
-    if contract == "cold":
-        need(drop(files[file]), f"{file} stayed in the cache")
+    if contract == "cold" and not drop(files[file]):
+        return None
     cmd = command(bins, files, (file, contract, build, arm, t), "sample")
     (status, wall, cpu_us, rss, _flt), said = q6.launch(bins, os.devnull, err, cmd)
     need(status == 0, f"{cmd} exited {status}: {said[-300:]!r}")
@@ -221,6 +227,29 @@ def sample(bins, files, key, err):
     size = CORPORA[SMALL.get(file, file)]["decoded_bytes"]
     need(n == size and 0 < ns <= wall, f"{cmd}: bad result {said!r}")
     return [ns, cpu, rss]
+
+
+def measure(work, bins, files, err, cold):
+    """Times the schedule. (rows, whether the cold cells were measured): without them if a file ever stays
+    in the cache, though those already timed stay in samples.jsonl."""
+    rows = []
+    with (work / "samples.jsonl").open("x") as log, (work / "health.jsonl").open("x") as stats:
+        first = q5.health()
+        print(json.dumps(first), file=stats, flush=True)
+        for key in schedule():
+            if key[1] == "cold" and not cold:
+                continue
+            got = sample(bins, files, key, err)
+            if got is None:
+                cold, rows = False, [r for r in rows if r[1] != "cold"]
+                print(f"{key[0]} stayed in the cache: the cold cells are not measured", flush=True)
+                continue
+            rows.append([*key, *got])
+            print(json.dumps(rows[-1]), file=log, flush=True)
+            now = q5.health()
+            print(json.dumps(now), file=stats, flush=True)
+            q6.steady(now, first)
+    return rows, cold
 
 
 def summary(report):
@@ -283,18 +312,7 @@ def main():
         if args.dry:
             print(f"DRY: all {n} outputs are exact; nothing was timed")
             return
-        rows = []
-        with (work / "samples.jsonl").open("x") as log, (work / "health.jsonl").open("x") as stats:
-            first = q5.health()
-            print(json.dumps(first), file=stats, flush=True)
-            for key in schedule():
-                if key[1] == "cold" and not cold:
-                    continue
-                rows.append([*key, *sample(bins, files, key, scratch / "err")])
-                print(json.dumps(rows[-1]), file=log, flush=True)
-                now = q5.health()
-                print(json.dumps(now), file=stats, flush=True)
-                q6.steady(now, first)
+        rows, cold = measure(work, bins, files, scratch / "err", cold)
         need({k: q5.digest(p) for k, p in files.items()} == digests, "an input changed")
     report = score(rows, cold)
     (work / "report.json").write_text(json.dumps(report, indent=1) + "\n")

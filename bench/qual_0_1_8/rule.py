@@ -32,11 +32,11 @@ OURS = ("cand", *(f"no{c}" for c in CHANGES))
 
 
 def changed(contract, workers):
-    """The changes whose code this contract runs with this many workers on a file of one long member."""
+    """The changes whose code this contract runs with this many workers."""
     out = []
     if contract in ("stream", "cli") and workers == 20:
         out.append("106")  # one streaming worker fewer, where they would take every processor
-    if contract == "cli" and workers > 1:
+    if contract in ("cli", "cold") and workers > 1:
         out.append("107")  # the command's file, read on the decoder's threads
     if workers == 2:
         out.append("110")  # two workers
@@ -60,11 +60,10 @@ def steps():
             yield file, contract, "g", arms(contract, (2,), (2,))
     yield "wd-race", "stream", "d", arms("stream", (20,), (20,))
     for file in SMALL:
-        # (each member is one chunk, which no change decodes differently, and the command reads the file)
-        yield file, "stream", "d", (("base", 2), ("cand", 2), ("dup", 2))
-        yield file, "cli", "d", (("base", 4), ("cand", 4), ("dup", 4))
+        yield file, "stream", "d", arms("stream", (2,), (2,))
+        yield file, "cli", "d", arms("cli", (4,), (4,))
     for file in SHARED:
-        yield file, "cold", "d", (("base", 10), ("cand", 10), ("dup", 10))
+        yield file, "cold", "d", arms("cold", (10,), (10,))
 
 
 def schedule():
@@ -120,7 +119,8 @@ def own_gains(cells):
 
 
 def losses(cells, arm):
-    """What a source loses against 0.1.7, by gate. Where an arm wasn't timed it runs the candidate's code."""
+    """What a source loses against 0.1.7, by gate. An arm is timed wherever the change it lacks
+    would run. Elsewhere it runs the candidate's code, and has the candidate's figure."""
     out = {"primary_no_loss": [], "secondary_bounded": [], "memory_bound": []}
     for c in cells:
         a = arm if arm in c["time"] else "cand"
@@ -158,7 +158,7 @@ def fallback(own, lost):
 
 def score(rows, cold=True):
     """Rows are [*schedule() entry, ns, cpu_ns, peak RSS KiB], complete and in order, or refused. Without
-    `cold`, the file couldn't be dropped from the cache, and those rows are absent."""
+    `cold`, a file couldn't be dropped from the cache, and those rows are absent."""
     expected = [k for k in schedule() if cold or k[1] != "cold"]
     need(len(rows) == len(expected), f"incomplete: {len(rows)} of {len(expected)} rows")
     got = {}
