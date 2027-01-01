@@ -67,7 +67,7 @@ control for code placement), upigz against each rival, layout J's times, and CPU
   BGZF-size members took 1.28 to 1.40 of 0.1.5's time. `c7cdf3a` gives that prefix a fast loop.
 - **Still slower, and not gated:** members or flushed blocks under about 4 KB, up to 1.5 times, because the new table costs more to build. Neither is
   in the policy's corpora. It goes in the release notes.
-- **Reviews:** [the decoder](source-review.md), PROCEED. #98 has its own.
+- **Reviews:** [the decoder](source-review.md) and [the repair](../2027-01-01-thread-start-room/review.md), both PROCEED, and [this recipe](recipe-review.md), held for its re-run rule, since corrected.
 - **Correctness, errors and writer recovery** are settled by tests and by those reviews, not by this run.
 
 ## Cost (policy §4a)

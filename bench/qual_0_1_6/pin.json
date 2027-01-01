@@ -13,9 +13,9 @@
     }
   },
   "cand": {
-    "commit": "50563f1c7423ce92f0441ea683a7f284b9fefd10",
+    "commit": "601eda37c5e5b2a3731bd735bcf4d4c9b1b90e58",
     "source": {
-      "src": "3478bfc941364d497a01e70b8f82724ec5fcb79e",
+      "src": "297929210319aeb2d6a4fe4e47e8048b3249a6d7",
       "Cargo.toml": "dbc01602d098dcf8d4bc24ee12807760b75cf6d3",
       "Cargo.lock": "64728021f4123b0b0f37920d44c53de356477eec"
     }
