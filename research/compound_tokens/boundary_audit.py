@@ -115,8 +115,8 @@ def transcripts(ids):
         "silesia": [260, 3297, 3127, 6, 28075622, 17973706],
     }
     for tag, arms in [
-        ("refills", ("c8", "c10")),
-        ("turn-check", ("c8", "c10")),
+        ("refills", ("c8", "c10", "c12")),
+        ("turn-check", ("c8", "c10", "c12")),
         ("rewinds", ("s11", "c11")),
     ]:
         for a in arms:
@@ -132,7 +132,7 @@ def transcripts(ids):
                 if tag == "turn-check":
                     want[2] = {"wd-256": 15255833, "silesia": 24024741}[f]
                 need(line == f + " " + str(want), (a, tag, f))
-    for a in ("c8", "c10", "s11", "c11"):
+    for a in ("c8", "c10", "s11", "c11", "c12"):
         pin, row = (DATA / (a + "-deep.txt")).read_text().splitlines()
         need(
             pin.split() == [a, *ids[a]]
@@ -188,18 +188,18 @@ def run():
     ids, binaries = archive()
     frames(ids, binaries, "dj", "base r1 s1 c8 c3 s10 c10 s11 c11")
     listings = direct(ids, binaries, "c8")
-    for a in ("c3", "r1", "s10", "c10", "s11", "c11"):
+    for a in ("c3", "r1", "s10", "c10", "s11", "c11", "s12", "c12"):
         need(direct(ids, binaries, a) == listings, "normalized functions " + a)
-    for arm in ("c3", "c8", "c10", "c11"):
+    for arm in ("c3", "c8", "c10", "c11", "c12"):
         for tag, n in [("stripes", 432), ("joined", 1296)]:
             cold(ids, arm, tag, n)
     compare_fixture(ids, "c8", ["base", "c3", "c8"], False)
-    for tag in ("c8", "c10", "c11"):
+    for tag in ("c8", "c10", "c11", "c12"):
         compare_fixture(ids, tag, ["base", "c3", "c8"] + ([tag] if tag != "c8" else []))
     transcripts(ids)
-    print("Direct binary and source IDs checked on 7 variants, 38 normalized listings each")
+    print("Direct binary and source IDs checked on 9 variants, 38 normalized listings each")
     print(
-        "Verified 4 cold reserve matrices, 4 public witnesses, 4 secondary-code summaries and 6 turn or slide transcripts"
+        "Verified 5 cold reserve matrices, 5 public witnesses, 5 secondary-code summaries and 8 turn or slide transcripts"
     )
     print("C3 failed both reserve matrices and the mixed public refusal control as expected")
 

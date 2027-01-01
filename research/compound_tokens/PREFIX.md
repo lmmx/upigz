@@ -27,3 +27,30 @@ Test analytically whether *a small number of dense blocks* hold enough opportuni
 * Compare unrestricted prefix eligibility with lengths through 64 and distance base at least 17. The latter could use a tagged 32-bit word and omit two copy tests. Restrict separately to at most 23 bits total including distance extras. That would leave eleven bits available for the next root after two 11-bit literals from 56 live bits. A final subset limits length and extra bits to seven. Both latter restrictions could lower implementation cost.
 * Relative to the [published 8.97 ns per command](data/i9-prices.json), debit and credit terms independently. Use 1.2 / 2.0 / 3.0 ns for avoided dependency and instruction work, another .65 ns on the short far forms, .25 / .15 / .08 ns per participating match, 5 / 4 / 2 ns per net new two-bit miss. Use .50 / .25 / .12 ns per selected root slot plus 2 / 1.25 / .75 ns per primary length slot for expansion. Charge .10 µs per block for screening when used, the expected price of classifying at most 29 length and 30 distance codes once from the header. The private census can count the exact fraction more expensively. The production route must pay for selection. Keep the prices as explicit sensitivities. Branch guesses, the actual expansion cost, extra instructions and compiler spills can change the sign.
 * Look for a material service saving on at least one file with no substantial modeled regression on the other. Reject if all cases are weak or depend on a free builder. Keep the contract and original table for tails. These counts alone are neither a forecast freeze for a decoder nor any approval to use the shared machine.
+
+### Updated limits on forecasts
+
+The [i9 study review at 948daea](https://github.com/lmmx/upigz/blob/948daea/docs/journal/2027-01-01-timing-model/README.md#the-i9-016-the-model-passes-on-all-8-files), seen at 17:34 UTC, changes no underlying prices. Its added-work median error at 4 / 10 / 20 workers was 6 / 7 / 27%. At 20 it tended to overstate savings, and the command contract was never validated by added work. Just one of ten 20-worker first-pass cells met its branch rule. The earlier 20-worker half-stage examples in C12 are sensitivity illustrations only. Neither proxy misses nor instruction counts alone imply a speedup. Use actual full public calls.
+
+[The 0.1.7 scaling review](https://github.com/lmmx/upigz/blob/7030166/docs/journal/2027-01-01-i9-release-0.1.7/review.md) and [the 0.1.8 registration](https://github.com/lmmx/upigz/blob/742b0b1/docs/journal/2027-01-01-i9-qual-0.1.8/registration.md) are for other sources. No physical measurement from them enters any comparison. Leave those studies and their queue alone.
+
+### Selection result
+
+[Frozen measurement and pricing procedure](https://github.com/lmmx/upigz/commit/77a536a) • [real turn counts](data/c8-joint-mix.json) • [all prices](data/joint-price.txt). Count the two-bit proxies in time order for each decision. A primary length table slot denotes one possible eleven-bit window and only its assigned distance Huffman prefix has to fit. No new lookup implementation in this probe. Net positive figures indicate **summed service saved**, in ms.
+
+| Scope | WD central | Silesia central | Silesia conservative | Silesia optimistic |
+|---|---:|---:|---:|---:|
+| Full prefix, all blocks | −15.61 | 17.12 | −2.47 | 39.59 |
+| Length ≤64, base ≥17, all blocks | −12.68 | 24.56 | 5.14 | 47.03 |
+| Same, 80% threshold | −.73 | 23.14 | 7.60 | 41.06 |
+| **Also ≤23 bits including extra fields, 80%** | **−.74** | **21.82** | **6.55** | **39.57** |
+| Same, maximum seven length bits, 80% | −.74 | 21.39 | 6.27 | 39.04 |
+
+Prefer the 23-bit form to keep the succeeding 11-bit root available without any additional test or refill on a hit. That certainty costs about 1.32 ms of estimated Silesia service compared to the 24-bit hypothesis, less than .11 ns per hit. Avoid a new length cutoff. The 75% threshold on the same form buys .9 ms more on Silesia at a worse conservative WD price of −1.52 ms. At 88%, more than half of the eligible Silesia matches disappear. Use 80% to limit exposure on the primary file.
+
+The chosen form should use 51 of 7,632 WD blocks and 2,253 of 3,296 Silesia Huffman blocks. Eligible root slots in selected blocks 39,797 / 1,501,700 of 48,495 / 1,722,233 length indices, tested matches 96,545 / 14,281,295, hits **77,467 / 12,511,274**. Net additional proxy misses .020 / 1.389 million including the changed fallback paths. The 0.906 ns Silesia break-even assumes 3.64 ms total screening and construction cost. In particular the builder must not do a full table scan on each rejected WD block. This file-specific asymmetry is the new evidence missing in C4.
+
+```sh
+python3 "$P/joint_mix.py" "$S" | diff -u "$P/data/c8-joint-mix.json" -
+python3 "$P/joint_price.py" | diff -u "$P/data/joint-price.txt" -
+```

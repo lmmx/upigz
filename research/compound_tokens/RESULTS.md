@@ -23,6 +23,8 @@ Release control [`8e0b991`](https://github.com/lmmx/upigz/commit/8e0b991e24758fc
 | C10 | third-symbol split with replay | [`c424ff5`](https://github.com/lmmx/upigz/commit/c424ff515e1521680f0955d63bf3e7e278bb995d) | [`36e7e20`](https://github.com/lmmx/upigz/commit/36e7e204a19835ee06dbaab2c47b933636582dea) | `4e7351fb0a39530302536702166b12eb936b87b9` | [C10](C10.md) |
 | S11 | interior grouping alone | [`a069261`](https://github.com/lmmx/upigz/commit/a069261a44531be79532d7b9bfd1236725d9323e) | [`d34f7ab`](https://github.com/lmmx/upigz/commit/d34f7ab2417a0bcb5dc1a960e92e810c333bb928) | `32f75838285dd2ae2ec19d7cb2ba4f27e0f19be2` | [C11](C11.md) |
 | C11 | interior grouping with replay | [`a069261`](https://github.com/lmmx/upigz/commit/a069261a44531be79532d7b9bfd1236725d9323e) | [`a155e34`](https://github.com/lmmx/upigz/commit/a155e346dce89fd49792d500f8b85d3804f3d1bd) | `1a0aa4536ab24ee63275bae9735e7aeeef06ed9a` | [C11](C11.md) |
+| S12 | single literal decision on S1 | [`04a9c72`](https://github.com/lmmx/upigz/commit/04a9c7231cc3ed7aeacdabeb9e5298e3d1795c9b) | [`6e47920`](https://github.com/lmmx/upigz/commit/6e479204603fab03bf8cf5a3c3fe95e62b27516d) | `fba8e9a1e5ff25961281d5e0b287c38c062018cb` | [C12](C12.md) |
+| C12 | single literal decision with replay | [`04a9c72`](https://github.com/lmmx/upigz/commit/04a9c7231cc3ed7aeacdabeb9e5298e3d1795c9b) | [`13680c1`](https://github.com/lmmx/upigz/commit/13680c13607db30fbc3d9358b36a1227b430d5a3) | `a7958096209d220f3665b1ba4c2997d96325b318` | [C12](C12.md) |
 
 ## Same-run contrasts
 
@@ -59,8 +61,10 @@ Each row uses one shuffled, mirrored comparison. Ratios below one favor the nume
 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | S1 / #100 | 1.042 / 0.970 | 0.996 / 1.011 | 0.928 / 0.956 | 0.969 / 0.884 |
 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | C8 / #100 | 0.905 / 0.887 | 0.941 / 0.997 | 0.857 / 0.912↓ | 0.937 / 0.929 |
 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | C8 / R1 | 0.942 / 0.892 | 1.027 / 1.039 | 0.901↓ / 0.966 | 1.076↑ / 1.074 |
+| [c8-grid](data/c8-grid.jsonl.gz) | 4 | C8 / S1 | 0.869 / 0.915 | 0.945 / 0.986 | 0.923 / 0.953 | 0.967 / 1.051 |
 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | C8 / center | 0.940↓ / 0.909↓ | 0.986 / 0.910↓ | 0.964 / 0.908↓ | 0.951↓ / 0.941 |
 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | C8 / R1 | 0.978 / 0.963 | 0.991 / 0.902↓ | 1.006 / 0.933↓ | 0.961 / 0.977 |
+| [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | C8 / S1 | 0.986 / 0.938↓ | 1.019 / 0.925 | 0.964 / 0.951↓ | 0.974 / 0.962 |
 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | F2 / #100 | 1.034 / 0.955 | 1.206 / 1.062 | 0.972 / 1.074↑ | 1.008 / 1.015 |
 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | R9 / #100 | 0.937 / 0.960 | 1.006 / 0.942↓ | 1.000 / 1.014 | 0.942 / 0.971 |
 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | R9 / R1 | 0.991 / 0.988 | 1.054 / 0.949 | 1.015 / 1.038 | 0.993 / 0.951 |
@@ -78,6 +82,11 @@ Each row uses one shuffled, mirrored comparison. Ratios below one favor the nume
 | [c8-targets](data/c8-targets.jsonl.gz) | 24 | S1 / center | 0.994 / 0.955↓ | 1.001 / 0.982 | 1.010 / 0.971 | 0.983 / 0.962 |
 | [c8-targets](data/c8-targets.jsonl.gz) | 24 | C8 / center | 0.932↓ / 0.905↓ | 1.011 / 0.907↓ | 0.987 / 0.919↓ | 0.932↓ / 0.974 |
 | [c8-targets](data/c8-targets.jsonl.gz) | 24 | C8 / R1 | 0.941 / 0.976 | 1.039 / 0.944 | 0.986 / 0.955 | 0.991 / 0.988 |
+| [c8-targets](data/c8-targets.jsonl.gz) | 24 | C8 / S1 | 0.938↓ / 0.947↓ | 1.010 / 0.923↓ | 0.978 / 0.946↓ | 0.948↓ / 1.013 |
+| [c12-grid](data/c12-grid.jsonl.gz) | 4 | S12 / #100 | 1.065 / 1.002 | 1.054 / 1.038 | 1.077 / 1.000 | 1.011 / 1.009 |
+| [c12-grid](data/c12-grid.jsonl.gz) | 4 | S12 / S1 | 1.064 / 1.137 | 1.112 / 1.090 | 1.042 / 1.079 | 1.139↑ / 1.049 |
+| [c12-grid](data/c12-grid.jsonl.gz) | 4 | C12 / #100 | 0.998 / 0.937 | 1.050 / 0.984 | 1.031 / 0.970 | 0.888 / 0.981 |
+| [c12-grid](data/c12-grid.jsonl.gz) | 4 | C12 / C8 | 1.087 / 0.986 | 1.073 / 1.036 | 1.104↑ / 1.041 | 1.026 / 1.038 |
 
 ### CPU time
 
@@ -110,8 +119,10 @@ Each row uses one shuffled, mirrored comparison. Ratios below one favor the nume
 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | S1 / #100 | 1.039 / 0.967 | 1.012 / 0.980 | 0.960 / 0.961 | 0.988 / 0.887 |
 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | C8 / #100 | 0.905↓ / 0.910 | 0.943 / 0.960 | 0.896 / 0.927↓ | 0.924 / 0.940 |
 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | C8 / R1 | 0.963 / 0.917 | 1.031 / 0.997 | 0.921 / 0.970 | 1.045↑ / 1.083 |
+| [c8-grid](data/c8-grid.jsonl.gz) | 4 | C8 / S1 | 0.871↓ / 0.941 | 0.932 / 0.979 | 0.933 / 0.964 | 0.936 / 1.059 |
 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | C8 / center | 0.923↓ / 0.889↓ | 0.988 / 0.901↓ | 0.955↓ / 0.891↓ | 0.929↓ / 0.934↓ |
 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | C8 / R1 | 0.967 / 0.953 | 1.000 / 0.887↓ | 0.993 / 0.917↓ | 0.955 / 0.977 |
+| [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | C8 / S1 | 0.957↓ / 0.935↓ | 1.028 / 0.916 | 0.956 / 0.936↓ | 0.958 / 0.951 |
 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | F2 / #100 | 1.055 / 0.919↓ | 1.189 / 1.068 | 0.970 / 1.061 | 1.011 / 0.990 |
 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | R9 / #100 | 0.946↓ / 0.916 | 0.981 / 0.964 | 0.991 / 1.005 | 0.945 / 0.966 |
 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | R9 / R1 | 0.999 / 0.981 | 1.076 / 0.968 | 1.039 / 1.026 | 1.000 / 0.972 |
@@ -129,3 +140,8 @@ Each row uses one shuffled, mirrored comparison. Ratios below one favor the nume
 | [c8-targets](data/c8-targets.jsonl.gz) | 24 | S1 / center | 1.003 / 0.948↓ | 0.988 / 0.978 | 1.003 / 0.969 | 0.983 / 0.951↓ |
 | [c8-targets](data/c8-targets.jsonl.gz) | 24 | C8 / center | 0.936↓ / 0.891↓ | 0.993 / 0.902↓ | 0.980 / 0.914↓ | 0.928↓ / 0.969 |
 | [c8-targets](data/c8-targets.jsonl.gz) | 24 | C8 / R1 | 0.954 / 0.965 | 1.038 / 0.937 | 0.990 / 0.950↓ | 0.985 / 0.987 |
+| [c8-targets](data/c8-targets.jsonl.gz) | 24 | C8 / S1 | 0.934↓ / 0.940↓ | 1.006 / 0.922↓ | 0.977 / 0.943↓ | 0.944↓ / 1.018 |
+| [c12-grid](data/c12-grid.jsonl.gz) | 4 | S12 / #100 | 1.051 / 0.995 | 1.106 / 1.090 | 1.068 / 0.991 | 1.017 / 1.039 |
+| [c12-grid](data/c12-grid.jsonl.gz) | 4 | S12 / S1 | 1.061 / 1.103 | 1.136 / 1.121 | 1.058 / 1.090↑ | 1.158↑ / 1.056 |
+| [c12-grid](data/c12-grid.jsonl.gz) | 4 | C12 / #100 | 0.980 / 0.925 | 1.070 / 1.004 | 1.025 / 0.958↓ | 0.873 / 1.005 |
+| [c12-grid](data/c12-grid.jsonl.gz) | 4 | C12 / C8 | 1.098↑ / 0.989 | 1.090 / 1.025 | 1.125↑ / 1.045 | 1.016 / 1.052 |

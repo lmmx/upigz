@@ -30,6 +30,8 @@ PLAN = {
     "c10": ("c424ff5", "third-symbol split with replay", "c8"),
     "s11": ("a069261", "interior grouping alone", "s1"),
     "c11": ("a069261", "interior grouping with replay", "c8"),
+    "s12": ("04a9c72", "single literal decision on S1", "s1"),
+    "c12": ("04a9c72", "single literal decision with replay", "c8"),
 }
 
 
@@ -94,7 +96,10 @@ def report():
         for a in selected:
             parent = PLAN[a][2]
             ref = "center" if "dup" in names else "base"
-            for bench in dict.fromkeys([ref, parent]):
+            comparisons = [ref, parent]
+            if a == "c8" and "s1" in names:
+                comparisons.append("s1")
+            for bench in dict.fromkeys(comparisons):
                 if bench == "base" and ref == "center":
                     continue
                 if bench not in names and bench != "center":
