@@ -217,16 +217,29 @@ model gained 0.1.8's route for two workers, its threaded reading of files, and i
 | Which of two files is faster per byte | 219 of 226 | says nothing | 175 of 226 |
 | Files with the lower mean error (7 of 8 needed) | **4** | | |
 
-Median error by workers was 6.5% on 1, 6.6% on 2, 6.7% on 4, 7.8% on 10 and 6.1% on 20.
+By workers, as the rule promised:
+
+| Median error | 1 | 2 | 4 | 10 | 20 |
+|---|---|---|---|---|---|
+| Stage model | 6.5% | 6.6% | 6.7% | 7.8% | 6.1% |
+| One rate per byte | 17.4% | 11.9% | 13.6% | 7.8% | 6.9% |
+| Fixed cost and a rate | 11.0% | 11.7% | 14.9% | 16.1% | 17.5% |
+
+So up to 4 workers the stages forecast better, and on 10 and 20 their median is hardly better than one rate per byte's. The VM has 4 processors, so this
+doesn't test the 19-worker rule.
 
 - **Where it lost:** Zookeeper's jars (13.4% against 9.6%), a small Babel package (15.6% against 12.2%), NumPy's source (10.2% against
-  8.5%) and the Skitter graph (7.4% against 6.3%). For the first three the forecast was too short, by up to 26%, and mostly from 4 workers
-  up. They are also the three smallest files. Why isn't known.
-- **The ranges were too narrow:** 82% of results fell inside ranges meant to hold 90%.
+  8.5%) and the Skitter graph (7.4% against 6.3%). For the first three the forecast was too short, by up to 26%. Babel's was
+  already 13 to 14% short in the library on one worker. The other two went wrong mainly from 4 workers up. They are the three smallest files once
+  decoded. Why isn't known.
+- **The ranges were too narrow:** 82% of results fell inside ranges meant to hold 90%. Up to 4 workers it was 92%, and on 10 and 20 only 67%.
 - **The VM drifted.** Looked at after the score, so no part of it: the 10 priced files were timed again within half an
-  hour, and took 8 to 15% longer, by the median at each worker count. That is as large as the model's errors. Had the VM been 8%
-  slower while it timed the held-out files, the count would be 7 (`evidence/0.1.8-vm/time-price-again.json`). Nothing shows that it was. Another VM forecast should time a
+  hour, and took 8 to 15% longer, by the median at each worker count. That is as large as the model's errors
+  (`evidence/0.1.8-vm/time-price-again.json`). It doesn't excuse the miss: with every held-out time taken as 5% too long the model would
+  just pass, but at 4%, or at 6% and more, it still fails. Another VM forecast should time a
   priced file between held-out ones, and say beforehand how it will correct for drift.
+- **Tracing** changed the median time by over the 3% limit in three of 15 cases: fresh output on 1 worker (−3.3%) and 4 (4.4%), and streaming
+  on 4 (3.1%). The prices inside the decoder come from those traced runs.
 
 The VM's prices on the page are now 0.1.8's. They were fitted before the drift was seen, and carry it as an uncertainty.
 The i9's stage shares, counters and prices are still 0.1.6's.
@@ -250,3 +263,7 @@ core, counter rules that left choices until after the data (now computed by `cau
 
 **The branch study** had its own review. It rebuilt both copies, got the same counts and its own timings within 1%, and found that table building had been left out. The
 shares and the table above are corrected for that.
+
+**0.1.8** had its own review. It regenerated the forecast, the prices and all three releases' results exactly, and matched the two-worker schedule to
+the source. It found that a sentence here had excused the miss by comparing with the wrong baseline, and that the page gave the one-worker price
+of reading a file as if it held for all. Both are corrected, and the figures by worker count and the tracing costs were added.

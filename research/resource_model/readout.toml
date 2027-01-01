@@ -774,14 +774,14 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   contracts = ["cli"]
   label = "Reading the compressed file"
   unit = "ms/MB"
-  paths = ["src/input.rs", "src/lib.rs"]
+  paths = ["src/lib.rs"]
   [[price_set.price]]
   id = "free_ms_per_mb"
   kind = "fitted"
   contracts = ["cli"]
   label = "Freeing the compressed file"
   unit = "ms/MB"
-  paths = ["src/input.rs", "src/lib.rs"]
+  paths = ["src/lib.rs"]
   [[price_set.price]]
   id = "left_over_fresh"
   kind = "fitted"
@@ -1088,8 +1088,9 @@ measured_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
   id = "load_ms_per_mb"
   kind = "fitted"
   contracts = ["cli"]
-  label = "Reading the compressed file"
+  label = "Reading the compressed file, on one worker"
   unit = "ms/MB"
+  note = "With more workers, long files are read on several threads. The model then uses 0.200 on 2 workers, 0.114 on 4, 0.155 on 10 and 0.172 on 20, each with its own cost to start."
   paths = ["src/decode/load.rs", "src/lib.rs"]
   [[price_set.price]]
   id = "free_ms_per_mb"
@@ -1097,7 +1098,7 @@ measured_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
   contracts = ["cli"]
   label = "Freeing the compressed file"
   unit = "ms/MB"
-  paths = ["src/decode/load.rs", "src/lib.rs"]
+  paths = ["src/lib.rs"]
   [[price_set.price]]
   id = "left_over_fresh"
   kind = "fitted"
