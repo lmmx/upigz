@@ -480,10 +480,9 @@ impl TokenDecoder {
         let dist: &[u32; DIST_ENOUGH] = &self.dist;
         let inp = b.inp;
         let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
-        // One turn of the fast loop refills up to twice: before the distance and after it. Each refill
-        // reads 8 bytes and moves on by at most 7, so the second is in bounds only if the turn began
-        // 8 + 7 bytes before the end.
-        let in_end = inp.len().saturating_sub(8 + 7);
+        // A reload advances up to seven bytes before reading eight.
+        // Allow both a mid-turn rebase and the final lookahead.
+        let in_end = inp.len().saturating_sub(7 + 7 + 8);
         const LM: u64 = (1 << LB) - 1;
         const DM: u64 = (1 << DB) - 1;
         let mut o = ring.o;
@@ -544,30 +543,30 @@ impl TokenDecoder {
             }};
         }
 
-        macro_rules! refill {
+        macro_rules! reload {
             () => {{
-                let w: [u8; 8] = inp[pos..pos + 8].try_into().unwrap();
-                bb |= u64::from_le_bytes(w).wrapping_shl(bc);
-                pos += (7 - ((bc >> 3) & 7)) as usize;
-                bc |= 56;
+                pos += ((bc >> 3) & 7) as usize;
+                bc &= 7;
+                bb = u64::from_le_bytes(inp[pos..pos + 8].try_into().unwrap()) >> bc;
             }};
         }
-        // The shift and the remaining-bit count are modulo 64. Payload
-        // and flags occupy bits 6 and above. Mask before comparing bc,
-        // and on exit before the checked scalar path uses exact counts.
+        // From the first reload until leaving the fast loop, pos is
+        // the beginning of the word. Only the low six bits of bc matter:
+        // they count the positions already consumed in that word.
         macro_rules! consume {
             ($x:expr) => {{
                 bb = bb.wrapping_shr($x);
-                bc = bc.wrapping_sub($x);
+                bc = bc.wrapping_add($x);
             }};
         }
-
-        let ended = if pos > in_end {
+        let fast = pos <= in_end;
+        let ended = if !fast {
             false
         } else {
-            if (bc & 63) < 56 {
-                refill!();
-            }
+            let start = b.bitpos();
+            pos = (start / 8) as usize;
+            bc = (start & 7) as u32;
+            reload!();
             let mut e = lit[(bb & LM) as usize];
             'stripe: loop {
                 'fast: loop {
@@ -595,7 +594,7 @@ impl TokenDecoder {
                             if e & LIT != 0 {
                                 let l = e;
                                 e = lit[(bb & LM) as usize];
-                                refill!();
+                                reload!();
                                 emit!(l);
                                 continue;
                             }
@@ -617,7 +616,7 @@ impl TokenDecoder {
                             prepare!();
                             let l = e;
                             e = lit[(bb & LM) as usize];
-                            refill!();
+                            reload!();
                             emit!(l);
                             continue;
                         }
@@ -636,8 +635,8 @@ impl TokenDecoder {
                         if d & SUB == 0 {
                             return Err("invalid distance code");
                         }
-                        if (bc & 63) < 28 + 11 {
-                            refill!();
+                        if (bc & 63) > 64 - (28 + 11) {
+                            reload!();
                         }
                         consume!(DB);
                         let sub_idx = ((d >> 16) & 0x7fff) as usize
@@ -646,11 +645,11 @@ impl TokenDecoder {
                         if d & EXC != 0 {
                             return Err("invalid distance code");
                         }
-                    } else if (bc & 63) < DB + 13 + LB {
+                    } else if (bc & 63) > 64 - (DB + 13 + LB) {
                         // The root consumes at most DB code bits and 13
                         // extras. The next lookup needs LB before refill.
                         // Only a subtable can need 15 code bits above.
-                        refill!();
+                        reload!();
                     }
                     let saved = bb;
                     consume!(d);
@@ -659,7 +658,7 @@ impl TokenDecoder {
                         return Err("distance too far back");
                     }
                     e = lit[(bb & LM) as usize];
-                    refill!();
+                    reload!();
                     if lit_run > MAX_LIT_RUN {
                         lit_run = flush_lits(cmds, lit_run);
                     }
@@ -685,7 +684,13 @@ impl TokenDecoder {
         if PAIRED {
             lits.truncate(lp);
         }
-        bc &= 63;
+        if fast {
+            // After a reload bc <= 7. An end code takes at most 15
+            // bits after at most two 11-bit actions. Drop the high
+            // overlap byte to resume the ordinary reader convention.
+            pos += 7;
+            bc = 56 - (bc & 63);
+        }
         if ended {
             ring.o = o;
             ring.total_out = retired + (o - WINDOW);
