@@ -1,6 +1,10 @@
 """Tie cold capacity witnesses, slide transcripts and direct listings to the measured binaries."""
 
 from collections import Counter
+from contextlib import redirect_stdout
+import io
+
+from joint_routes import price
 import gzip
 import hashlib
 import json
@@ -115,8 +119,8 @@ def transcripts(ids):
         "silesia": [260, 3297, 3127, 6, 28075622, 17973706],
     }
     for tag, arms in [
-        ("refills", ("c8", "c10", "c12")),
-        ("turn-check", ("c8", "c10", "c12")),
+        ("refills", ("c8", "c10", "c12", "c13")),
+        ("turn-check", ("c8", "c10", "c12", "c13")),
         ("rewinds", ("s11", "c11")),
     ]:
         for a in arms:
@@ -132,7 +136,7 @@ def transcripts(ids):
                 if tag == "turn-check":
                     want[2] = {"wd-256": 15255833, "silesia": 24024741}[f]
                 need(line == f + " " + str(want), (a, tag, f))
-    for a in ("c8", "c10", "s11", "c11", "c12"):
+    for a in ("c8", "c10", "s11", "c11", "c12", "c13"):
         pin, row = (DATA / (a + "-deep.txt")).read_text().splitlines()
         need(
             pin.split() == [a, *ids[a]]
@@ -150,9 +154,9 @@ def transcripts(ids):
         )
 
 
-def frames(ids, binaries, layouts, arms):
+def frames(ids, binaries, layouts, arms, label=None):
     """Require complete unwind results for each expected binary and recompute frame subtotals."""
-    packed = json.loads((DATA / ("frames-" + layouts + ".json")).read_text())
+    packed = json.loads((DATA / ("frames-" + (label or layouts) + ".json")).read_text())
     need(set(packed) == set(arms.split()), "frame arm list")
     total = 0
     for arm, entries in packed.items():
@@ -169,7 +173,7 @@ def frames(ids, binaries, layouts, arms):
             extra = set(data) - {"run", "body"}
             if arm in ("base", "r1"):
                 need(not extra, binary)
-            elif arm in ("s11", "c11"):
+            elif arm in ("s11", "c11", "s13", "c13"):
                 need(extra == {"batch::<true>", "batch::<false>"}, binary)
             else:
                 need(extra == {"batch"}, binary)
@@ -183,23 +187,67 @@ def frames(ids, binaries, layouts, arms):
     print("Frame totals and binary IDs checked on", total, layouts, "binaries")
 
 
+def prefixes(ids, binaries):
+    """Keep the tail and prefix comparison tied to the same exact sources and paths."""
+    for a in ("c8", "c12", "c13"):
+        lines = (DATA / (a + "-pending.txt")).read_text().splitlines()
+        need(
+            [line.split() for line in lines[:-1]] == [[k, *ids[k]] for k in ("base", a)],
+            "pending pins " + a,
+        )
+        need(
+            lines[-1].endswith("[3872, 4612, 32, 976, 1920, 976] max_tags 513"), a + " continuation"
+        )
+    pin, row = (DATA / "c13-dense.txt").read_text().splitlines()
+    need(
+        pin.split() == ["c13", *ids["c13"]]
+        and row.endswith("[12375, 5093, 4906, 2376, 0, 7161, 20616]"),
+        "dense prefix cases",
+    )
+    path = DATA / "c13-routes.json"
+    expected = json.loads((DATA / "c13-joint-check.json").read_text())
+    observed = json.loads(path.read_text())
+    need(expected["ids"] == ids["c13"] and observed["ids"] == ids["c8"], "prefix census identities")
+    for f, selected, slots, hits in [
+        ("wd-256", 51, 39797, 77467),
+        ("silesia", 2253, 1501700, 12511274),
+    ]:
+        need(
+            [expected[f][k][1] for k in ("selection", "lengths", "hits")]
+            == [selected, slots, hits],
+            "prefix prediction " + f,
+        )
+        need(observed[f]["all_hits"][1] == hits, "route count " + f)
+    for line in (DATA / "c13-paths.txt").read_text().splitlines():
+        if not line.startswith("lead"):
+            *_, binary, digest = line.split()
+            need(digest == binaries[binary], "path hash " + binary)
+    sums = io.StringIO()
+    with redirect_stdout(sums):
+        price(path)
+    need(sums.getvalue() == (DATA / "c13-routes.txt").read_text(), "weighted path changes")
+    print("Verified pending cases, dense prefixes, hit census and weighted D paths")
+
+
 def run():
     """Check stored evidence. Rebuild the actual probes separately when doing an independent review."""
     ids, binaries = archive()
     frames(ids, binaries, "dj", "base r1 s1 c8 c3 s10 c10 s11 c11")
+    frames(ids, binaries, "dj", "s13 c13", "c13")
+    prefixes(ids, binaries)
     listings = direct(ids, binaries, "c8")
-    for a in ("c3", "r1", "s10", "c10", "s11", "c11", "s12", "c12"):
+    for a in ("c3", "r1", "s10", "c10", "s11", "c11", "s12", "c12", "s13", "c13"):
         need(direct(ids, binaries, a) == listings, "normalized functions " + a)
-    for arm in ("c3", "c8", "c10", "c11", "c12"):
+    for arm in ("c3", "c8", "c10", "c11", "c12", "c13"):
         for tag, n in [("stripes", 432), ("joined", 1296)]:
             cold(ids, arm, tag, n)
     compare_fixture(ids, "c8", ["base", "c3", "c8"], False)
-    for tag in ("c8", "c10", "c11", "c12"):
+    for tag in ("c8", "c10", "c11", "c12", "c13"):
         compare_fixture(ids, tag, ["base", "c3", "c8"] + ([tag] if tag != "c8" else []))
     transcripts(ids)
-    print("Direct binary and source IDs checked on 9 variants, 38 normalized listings each")
+    print("Direct binary and source IDs checked on 11 variants, 38 normalized listings each")
     print(
-        "Verified 5 cold reserve matrices, 5 public witnesses, 5 secondary-code summaries and 8 turn or slide transcripts"
+        "Verified 6 cold reserve matrices, 6 public witnesses, 6 secondary-code summaries and 10 turn or slide transcripts"
     )
     print("C3 failed both reserve matrices and the mixed public refusal control as expected")
 

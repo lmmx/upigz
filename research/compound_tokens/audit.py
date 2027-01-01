@@ -34,6 +34,7 @@ RUNS = {
     "c11-grid": ("all", 1611, 4, "base r1 s1 c8 s11 c11 c3 c10"),
     "c8-targets": ("targets", 22608, 24, "base r1 s1 c8 dup"),
     "c12-grid": ("all", 1612, 4, "base r1 s1 c8 s12 c12"),
+    "c13-grid": ("all", 1613, 4, "base r1 s1 c8 s13 c13"),
 }
 INTERACTIONS = {
     "c3-grid": ("c2", "r1", "c3"),
@@ -47,8 +48,10 @@ INTERACTIONS = {
     "c11-grid": ("r1", "s11", "c11"),
     "c8-targets": ("r1", "s1", "c8"),
     "c12-grid": ("r1", "s12", "c12"),
+    "c13-grid": ("r1", "s13", "c13"),
 }
 MORE = {
+    "c13-grid": [("table", "c8", "s13", "c13", "s1")],
     "c12-grid": [("table", "c8", "s12", "c12", "s1")],
     "c11-grid": [("table", "c8", "s11", "c11", "s1")],
     "c10-grid": [("table", "c8", "s10", "c10", "s1")],
@@ -82,7 +85,7 @@ def scope(identities):
         need(set(changes) <= allowed, (name, changes))
         actual = git("show", commit + ":" + direct)
         need(actual in (original, visible), (name, direct))
-        if name in ("r1", "s1", "c8", "f1", "c9", "r9", "f2", "s12", "c12"):
+        if name in ("r1", "s1", "c8", "f1", "c9", "r9", "f2", "s12", "c12", "s13", "c13"):
             need(actual == original, name + " direct changes")
         added = git("diff", "--unified=0", base, commit, "--", "src")
         need(not re.search(r"^\+.*\bunsafe\b", added, re.M), name + " unsafe")

@@ -1,0 +1,497 @@
+{
+  "base": {
+    "ids": [
+      "8e0b991e24758fcd5c908270e6d4a004c84fb09d",
+      "297929210319aeb2d6a4fe4e47e8048b3249a6d7"
+    ],
+    "sha256": "19e18cc569f7a02a436509db98bcc6560ac5387ddae0bb423bac0117117361dd",
+    "symbols": {
+      "<upigz::decode::direct::Bits>::at": [
+        93,
+        24,
+        "4c6639997cb380f23753ecd6f1465cb13ed45d5158268a4328d6a0e11a0ca65f"
+      ],
+      "<upigz::decode::direct::DirectScratch>::body": [
+        3566,
+        885,
+        "3e3b97ba8a07eaeecf3b942420b89b1f062e2b7e897f9f022cd01e9671f4e1d7"
+      ],
+      "<upigz::decode::direct::DirectScratch>::read_stored": [
+        389,
+        100,
+        "5f17511c8b6ba9c28068e00cfc4ea94a344c2c49bfba0cc756060fc4a012e741"
+      ],
+      "<upigz::decode::direct::DirectScratch>::tables_opt": [
+        9023,
+        1978,
+        "fad25dc0be5b9f4d5d910debb55ac6978234a4fee2310a949dae6d6e9cd6014c"
+      ],
+      "<upigz::decode::direct::DirectScratch>::try_ensure_stream_buf": [
+        121,
+        33,
+        "02c8cc0dd659f169a1adc8b8fef3edc6eefe91acb726aa568f3e6196ec6574f7"
+      ],
+      "<upigz::decode::direct::DirectScratch>::try_new": [
+        152,
+        37,
+        "9a6287632da31f7a0e7b8739a79fc30b3103733379825edc4273ef0b39c73c0e"
+      ],
+      "upigz::decode::direct::body_fast": [
+        1502,
+        392,
+        "b659db19d240623aa5af7c11dc884c99a441681c31202cf9c4a85010abca0749"
+      ],
+      "upigz::decode::direct::body_warm": [
+        2538,
+        635,
+        "38b52c192f972dd3290fc8ee23e02c8cec4ee01c1fa3d779a0813587756fcf20"
+      ],
+      "upigz::decode::direct::build_direct_lit": [
+        6478,
+        1305,
+        "75b83ee782c47575c2d5e65de1a49d0b03be70c084299c49e20d7461806a3854"
+      ],
+      "upigz::decode::direct::build_direct_lit_slow": [
+        1695,
+        385,
+        "627bd4dfc89b14963eb13a33639f647ec1017846d22aea51347dcdcec72a5553"
+      ],
+      "upigz::decode::direct::copy_match_long": [
+        404,
+        84,
+        "6a96aa8b1bc2db4e6a80cc43747ac81b8d724ccbe10b538b0e522cf4ea40b7ec"
+      ],
+      "upigz::decode::direct::copy_match_short": [
+        761,
+        155,
+        "4aacd3aac7e188b3f25f3e33afd1a0c99757ffb138f62b59089424d1ef389641"
+      ],
+      "upigz::decode::direct::decode_direct_stretch": [
+        2880,
+        659,
+        "fc507c20add64ba62481ceb0c49c9d8ca25d01a261129105c73b405dbfeec4b5"
+      ],
+      "upigz::decode::direct::decode_direct_stretch_to::<&mut upigz::Sink<&mut std::io::stdio::StdoutLock>>": [
+        3567,
+        761,
+        "340e679978a824eadb4f9a1fa46abf8e530d751d16888479d37a78cd316d1733"
+      ],
+      "upigz::decode::direct::decode_direct_to::<&mut upigz::Sink<&mut std::io::stdio::StdoutLock>>": [
+        3470,
+        760,
+        "8d8a7ed2738cf51db7d870c6490fc12b40bf0e245f358e4908718351cf68bce8"
+      ],
+      "upigz::decode::direct::decode_direct_vec": [
+        2989,
+        654,
+        "eb88dd853cee71b4cf2c57062ca52a87d5e68c7a0ef71e755d0d0e0bc52af4af"
+      ],
+      "upigz::decode::direct::try_alloc_zeroed": [
+        78,
+        25,
+        "90a8749bd790c738a75f653d33af8f86c307662f28543f19a408b90c954e4b1d"
+      ],
+      "upigz::decode::tables::build_slow::<<upigz::decode::direct::DirectScratch>::dynamic_header_opt::{closure#0}>": [
+        1892,
+        429,
+        "48445014dea933b1eb1b38ed16c15f53e3c4c9f2dfca1447ee18fde5c81eef63"
+      ]
+    }
+  },
+  "c3": {
+    "ids": [
+      "b4faa651ecadacb399e7d76c57eff99a13559d89",
+      "c51bb54ee7bd42d262b9a0a7a460865558a785cb"
+    ],
+    "sha256": "70990636e36bf9cb53b0b3e5b0c773b1e4475412c2df680403cc6572799ddf88",
+    "symbols": {
+      "<upigz::decode::direct::Bits>::at": [
+        93,
+        24,
+        "4c6639997cb380f23753ecd6f1465cb13ed45d5158268a4328d6a0e11a0ca65f"
+      ],
+      "<upigz::decode::direct::DirectScratch>::body": [
+        3566,
+        885,
+        "3e3b97ba8a07eaeecf3b942420b89b1f062e2b7e897f9f022cd01e9671f4e1d7"
+      ],
+      "<upigz::decode::direct::DirectScratch>::read_stored": [
+        389,
+        100,
+        "5f17511c8b6ba9c28068e00cfc4ea94a344c2c49bfba0cc756060fc4a012e741"
+      ],
+      "<upigz::decode::direct::DirectScratch>::tables_opt": [
+        9029,
+        1980,
+        "ba2522667a97679091ca2f52edf6553be71e6c68e07717c8879d3a97b934368f"
+      ],
+      "<upigz::decode::direct::DirectScratch>::try_ensure_stream_buf": [
+        121,
+        33,
+        "02c8cc0dd659f169a1adc8b8fef3edc6eefe91acb726aa568f3e6196ec6574f7"
+      ],
+      "<upigz::decode::direct::DirectScratch>::try_new": [
+        152,
+        37,
+        "9a6287632da31f7a0e7b8739a79fc30b3103733379825edc4273ef0b39c73c0e"
+      ],
+      "upigz::decode::direct::body_fast": [
+        1502,
+        392,
+        "b659db19d240623aa5af7c11dc884c99a441681c31202cf9c4a85010abca0749"
+      ],
+      "upigz::decode::direct::body_warm": [
+        2538,
+        635,
+        "38b52c192f972dd3290fc8ee23e02c8cec4ee01c1fa3d779a0813587756fcf20"
+      ],
+      "upigz::decode::direct::build_direct_lit": [
+        6732,
+        1350,
+        "e4e8418cac5dc75fc4f04b224324343fe6e15fa7a9de1910db5e70dd8b95c3f4"
+      ],
+      "upigz::decode::direct::build_direct_lit_slow": [
+        1961,
+        437,
+        "a86db51f20db5fe0788d1c8d09538d8fbb11bfc02a6f86ab6b1d60f0709eb452"
+      ],
+      "upigz::decode::direct::copy_match_long": [
+        404,
+        84,
+        "6a96aa8b1bc2db4e6a80cc43747ac81b8d724ccbe10b538b0e522cf4ea40b7ec"
+      ],
+      "upigz::decode::direct::copy_match_short": [
+        761,
+        155,
+        "4aacd3aac7e188b3f25f3e33afd1a0c99757ffb138f62b59089424d1ef389641"
+      ],
+      "upigz::decode::direct::decode_direct_stretch": [
+        2880,
+        659,
+        "fc507c20add64ba62481ceb0c49c9d8ca25d01a261129105c73b405dbfeec4b5"
+      ],
+      "upigz::decode::direct::decode_direct_stretch_to::<&mut upigz::Sink<&mut std::io::stdio::StdoutLock>>": [
+        3567,
+        761,
+        "340e679978a824eadb4f9a1fa46abf8e530d751d16888479d37a78cd316d1733"
+      ],
+      "upigz::decode::direct::decode_direct_to::<&mut upigz::Sink<&mut std::io::stdio::StdoutLock>>": [
+        3470,
+        760,
+        "8d8a7ed2738cf51db7d870c6490fc12b40bf0e245f358e4908718351cf68bce8"
+      ],
+      "upigz::decode::direct::decode_direct_vec": [
+        2989,
+        654,
+        "eb88dd853cee71b4cf2c57062ca52a87d5e68c7a0ef71e755d0d0e0bc52af4af"
+      ],
+      "upigz::decode::direct::try_alloc_zeroed": [
+        78,
+        25,
+        "90a8749bd790c738a75f653d33af8f86c307662f28543f19a408b90c954e4b1d"
+      ],
+      "upigz::decode::tables::build_slow::<<upigz::decode::direct::DirectScratch>::dynamic_header_opt::{closure#0}>": [
+        1892,
+        429,
+        "48445014dea933b1eb1b38ed16c15f53e3c4c9f2dfca1447ee18fde5c81eef63"
+      ]
+    }
+  },
+  "c7": {
+    "ids": [
+      "2b866c2218a323d98a98191bad941abd50651671",
+      "0efaa44a414546c32980a6287dd542c781659517"
+    ],
+    "sha256": "fe11abab1f5564948add16514f8d358138372f4ed9a0dc05d07d0bd17cff40f2",
+    "symbols": {
+      "<upigz::decode::direct::Bits>::at": [
+        93,
+        24,
+        "4c6639997cb380f23753ecd6f1465cb13ed45d5158268a4328d6a0e11a0ca65f"
+      ],
+      "<upigz::decode::direct::DirectScratch>::body": [
+        3566,
+        885,
+        "3e3b97ba8a07eaeecf3b942420b89b1f062e2b7e897f9f022cd01e9671f4e1d7"
+      ],
+      "<upigz::decode::direct::DirectScratch>::read_stored": [
+        389,
+        100,
+        "5f17511c8b6ba9c28068e00cfc4ea94a344c2c49bfba0cc756060fc4a012e741"
+      ],
+      "<upigz::decode::direct::DirectScratch>::tables_opt": [
+        9029,
+        1980,
+        "ba2522667a97679091ca2f52edf6553be71e6c68e07717c8879d3a97b934368f"
+      ],
+      "<upigz::decode::direct::DirectScratch>::try_ensure_stream_buf": [
+        121,
+        33,
+        "02c8cc0dd659f169a1adc8b8fef3edc6eefe91acb726aa568f3e6196ec6574f7"
+      ],
+      "<upigz::decode::direct::DirectScratch>::try_new": [
+        152,
+        37,
+        "9a6287632da31f7a0e7b8739a79fc30b3103733379825edc4273ef0b39c73c0e"
+      ],
+      "upigz::decode::direct::body_fast": [
+        1502,
+        392,
+        "b659db19d240623aa5af7c11dc884c99a441681c31202cf9c4a85010abca0749"
+      ],
+      "upigz::decode::direct::body_warm": [
+        2538,
+        635,
+        "38b52c192f972dd3290fc8ee23e02c8cec4ee01c1fa3d779a0813587756fcf20"
+      ],
+      "upigz::decode::direct::build_direct_lit": [
+        6732,
+        1350,
+        "e4e8418cac5dc75fc4f04b224324343fe6e15fa7a9de1910db5e70dd8b95c3f4"
+      ],
+      "upigz::decode::direct::build_direct_lit_slow": [
+        1961,
+        437,
+        "a86db51f20db5fe0788d1c8d09538d8fbb11bfc02a6f86ab6b1d60f0709eb452"
+      ],
+      "upigz::decode::direct::copy_match_long": [
+        404,
+        84,
+        "6a96aa8b1bc2db4e6a80cc43747ac81b8d724ccbe10b538b0e522cf4ea40b7ec"
+      ],
+      "upigz::decode::direct::copy_match_short": [
+        761,
+        155,
+        "4aacd3aac7e188b3f25f3e33afd1a0c99757ffb138f62b59089424d1ef389641"
+      ],
+      "upigz::decode::direct::decode_direct_stretch": [
+        2880,
+        659,
+        "fc507c20add64ba62481ceb0c49c9d8ca25d01a261129105c73b405dbfeec4b5"
+      ],
+      "upigz::decode::direct::decode_direct_stretch_to::<&mut upigz::Sink<&mut std::io::stdio::StdoutLock>>": [
+        3567,
+        761,
+        "340e679978a824eadb4f9a1fa46abf8e530d751d16888479d37a78cd316d1733"
+      ],
+      "upigz::decode::direct::decode_direct_to::<&mut upigz::Sink<&mut std::io::stdio::StdoutLock>>": [
+        3470,
+        760,
+        "8d8a7ed2738cf51db7d870c6490fc12b40bf0e245f358e4908718351cf68bce8"
+      ],
+      "upigz::decode::direct::decode_direct_vec": [
+        2989,
+        654,
+        "eb88dd853cee71b4cf2c57062ca52a87d5e68c7a0ef71e755d0d0e0bc52af4af"
+      ],
+      "upigz::decode::direct::try_alloc_zeroed": [
+        78,
+        25,
+        "90a8749bd790c738a75f653d33af8f86c307662f28543f19a408b90c954e4b1d"
+      ],
+      "upigz::decode::tables::build_slow::<<upigz::decode::direct::DirectScratch>::dynamic_header_opt::{closure#0}>": [
+        1892,
+        429,
+        "48445014dea933b1eb1b38ed16c15f53e3c4c9f2dfca1447ee18fde5c81eef63"
+      ]
+    }
+  },
+  "c8": {
+    "ids": [
+      "1f1d9166609471bdb29802d959895e801dbdd553",
+      "c1cd2d3a859677f8ea982ce49a71d5ed61e2e63b"
+    ],
+    "sha256": "c748f79c2af42f506becaf99f842510bb12501e3ba137e56acbe71d01ad1e2ca",
+    "symbols": {
+      "<upigz::decode::direct::Bits>::at": [
+        93,
+        24,
+        "4c6639997cb380f23753ecd6f1465cb13ed45d5158268a4328d6a0e11a0ca65f"
+      ],
+      "<upigz::decode::direct::DirectScratch>::body": [
+        3566,
+        885,
+        "3e3b97ba8a07eaeecf3b942420b89b1f062e2b7e897f9f022cd01e9671f4e1d7"
+      ],
+      "<upigz::decode::direct::DirectScratch>::read_stored": [
+        389,
+        100,
+        "5f17511c8b6ba9c28068e00cfc4ea94a344c2c49bfba0cc756060fc4a012e741"
+      ],
+      "<upigz::decode::direct::DirectScratch>::tables_opt": [
+        9023,
+        1978,
+        "fad25dc0be5b9f4d5d910debb55ac6978234a4fee2310a949dae6d6e9cd6014c"
+      ],
+      "<upigz::decode::direct::DirectScratch>::try_ensure_stream_buf": [
+        121,
+        33,
+        "02c8cc0dd659f169a1adc8b8fef3edc6eefe91acb726aa568f3e6196ec6574f7"
+      ],
+      "<upigz::decode::direct::DirectScratch>::try_new": [
+        152,
+        37,
+        "9a6287632da31f7a0e7b8739a79fc30b3103733379825edc4273ef0b39c73c0e"
+      ],
+      "upigz::decode::direct::body_fast": [
+        1502,
+        392,
+        "b659db19d240623aa5af7c11dc884c99a441681c31202cf9c4a85010abca0749"
+      ],
+      "upigz::decode::direct::body_warm": [
+        2538,
+        635,
+        "38b52c192f972dd3290fc8ee23e02c8cec4ee01c1fa3d779a0813587756fcf20"
+      ],
+      "upigz::decode::direct::build_direct_lit": [
+        6478,
+        1305,
+        "75b83ee782c47575c2d5e65de1a49d0b03be70c084299c49e20d7461806a3854"
+      ],
+      "upigz::decode::direct::build_direct_lit_slow": [
+        1695,
+        385,
+        "627bd4dfc89b14963eb13a33639f647ec1017846d22aea51347dcdcec72a5553"
+      ],
+      "upigz::decode::direct::copy_match_long": [
+        404,
+        84,
+        "6a96aa8b1bc2db4e6a80cc43747ac81b8d724ccbe10b538b0e522cf4ea40b7ec"
+      ],
+      "upigz::decode::direct::copy_match_short": [
+        761,
+        155,
+        "4aacd3aac7e188b3f25f3e33afd1a0c99757ffb138f62b59089424d1ef389641"
+      ],
+      "upigz::decode::direct::decode_direct_stretch": [
+        2880,
+        659,
+        "fc507c20add64ba62481ceb0c49c9d8ca25d01a261129105c73b405dbfeec4b5"
+      ],
+      "upigz::decode::direct::decode_direct_stretch_to::<&mut upigz::Sink<&mut std::io::stdio::StdoutLock>>": [
+        3567,
+        761,
+        "340e679978a824eadb4f9a1fa46abf8e530d751d16888479d37a78cd316d1733"
+      ],
+      "upigz::decode::direct::decode_direct_to::<&mut upigz::Sink<&mut std::io::stdio::StdoutLock>>": [
+        3470,
+        760,
+        "8d8a7ed2738cf51db7d870c6490fc12b40bf0e245f358e4908718351cf68bce8"
+      ],
+      "upigz::decode::direct::decode_direct_vec": [
+        2989,
+        654,
+        "eb88dd853cee71b4cf2c57062ca52a87d5e68c7a0ef71e755d0d0e0bc52af4af"
+      ],
+      "upigz::decode::direct::try_alloc_zeroed": [
+        78,
+        25,
+        "90a8749bd790c738a75f653d33af8f86c307662f28543f19a408b90c954e4b1d"
+      ],
+      "upigz::decode::tables::build_slow::<<upigz::decode::direct::DirectScratch>::dynamic_header_opt::{closure#0}>": [
+        1892,
+        429,
+        "48445014dea933b1eb1b38ed16c15f53e3c4c9f2dfca1447ee18fde5c81eef63"
+      ]
+    }
+  },
+  "r1": {
+    "ids": [
+      "75d97a66e29b4632374cdddff48757bc9ce7d06f",
+      "0e66e0f070830fcd04136886efa68e5a36101cbf"
+    ],
+    "sha256": "c31d75182b514252f0986fbdb5f80dcd6959615a147263754367c8836f23b47e",
+    "symbols": {
+      "<upigz::decode::direct::Bits>::at": [
+        93,
+        24,
+        "4c6639997cb380f23753ecd6f1465cb13ed45d5158268a4328d6a0e11a0ca65f"
+      ],
+      "<upigz::decode::direct::DirectScratch>::body": [
+        3566,
+        885,
+        "3e3b97ba8a07eaeecf3b942420b89b1f062e2b7e897f9f022cd01e9671f4e1d7"
+      ],
+      "<upigz::decode::direct::DirectScratch>::read_stored": [
+        389,
+        100,
+        "5f17511c8b6ba9c28068e00cfc4ea94a344c2c49bfba0cc756060fc4a012e741"
+      ],
+      "<upigz::decode::direct::DirectScratch>::tables_opt": [
+        9023,
+        1978,
+        "fad25dc0be5b9f4d5d910debb55ac6978234a4fee2310a949dae6d6e9cd6014c"
+      ],
+      "<upigz::decode::direct::DirectScratch>::try_ensure_stream_buf": [
+        121,
+        33,
+        "02c8cc0dd659f169a1adc8b8fef3edc6eefe91acb726aa568f3e6196ec6574f7"
+      ],
+      "<upigz::decode::direct::DirectScratch>::try_new": [
+        152,
+        37,
+        "9a6287632da31f7a0e7b8739a79fc30b3103733379825edc4273ef0b39c73c0e"
+      ],
+      "upigz::decode::direct::body_fast": [
+        1502,
+        392,
+        "b659db19d240623aa5af7c11dc884c99a441681c31202cf9c4a85010abca0749"
+      ],
+      "upigz::decode::direct::body_warm": [
+        2538,
+        635,
+        "38b52c192f972dd3290fc8ee23e02c8cec4ee01c1fa3d779a0813587756fcf20"
+      ],
+      "upigz::decode::direct::build_direct_lit": [
+        6478,
+        1305,
+        "75b83ee782c47575c2d5e65de1a49d0b03be70c084299c49e20d7461806a3854"
+      ],
+      "upigz::decode::direct::build_direct_lit_slow": [
+        1695,
+        385,
+        "627bd4dfc89b14963eb13a33639f647ec1017846d22aea51347dcdcec72a5553"
+      ],
+      "upigz::decode::direct::copy_match_long": [
+        404,
+        84,
+        "6a96aa8b1bc2db4e6a80cc43747ac81b8d724ccbe10b538b0e522cf4ea40b7ec"
+      ],
+      "upigz::decode::direct::copy_match_short": [
+        761,
+        155,
+        "4aacd3aac7e188b3f25f3e33afd1a0c99757ffb138f62b59089424d1ef389641"
+      ],
+      "upigz::decode::direct::decode_direct_stretch": [
+        2880,
+        659,
+        "fc507c20add64ba62481ceb0c49c9d8ca25d01a261129105c73b405dbfeec4b5"
+      ],
+      "upigz::decode::direct::decode_direct_stretch_to::<&mut upigz::Sink<&mut std::io::stdio::StdoutLock>>": [
+        3567,
+        761,
+        "340e679978a824eadb4f9a1fa46abf8e530d751d16888479d37a78cd316d1733"
+      ],
+      "upigz::decode::direct::decode_direct_to::<&mut upigz::Sink<&mut std::io::stdio::StdoutLock>>": [
+        3470,
+        760,
+        "8d8a7ed2738cf51db7d870c6490fc12b40bf0e245f358e4908718351cf68bce8"
+      ],
+      "upigz::decode::direct::decode_direct_vec": [
+        2989,
+        654,
+        "eb88dd853cee71b4cf2c57062ca52a87d5e68c7a0ef71e755d0d0e0bc52af4af"
+      ],
+      "upigz::decode::direct::try_alloc_zeroed": [
+        78,
+        25,
+        "90a8749bd790c738a75f653d33af8f86c307662f28543f19a408b90c954e4b1d"
+      ],
+      "upigz::decode::tables::build_slow::<<upigz::decode::direct::DirectScratch>::dynamic_header_opt::{closure#0}>": [
+        1892,
+        429,
+        "48445014dea933b1eb1b38ed16c15f53e3c4c9f2dfca1447ee18fde5c81eef63"
+      ]
+    }
+  }
+}

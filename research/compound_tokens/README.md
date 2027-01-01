@@ -117,6 +117,8 @@ The [eight-source comparison](C11.md#eight-source-result) rejects the interior g
 
 [C12 lost](C12.md#six-source-result). The [24-pair C8 repeat](C8.md#independent-target-repeat) supports a real replay increment on staging at WD 16T stream. [C13](C13.md) uses a [measured subset](PREFIX.md#selection-result) of length and distance decisions.
 
+[Cycle 13](C13.md#six-source-result) rejected a selective length and distance lookup despite 12.51 million Silesia hits. The [compiled paths](C13.md#compiled-paths-before-measurement) show the extra cost on skipped blocks. At this point the raw comparison and source audit covers 20 experiments on 24 exact sources including #100, 870 cells, 3,986 byte comparisons and 40,704 timed calls. The [separate controls](CONTROLS.md) include the ordinary-consumer listings for C8 and R1.
+
 ## Rebuilding a complete comparison
 
 For a source audit use a full checkout with the `v0.1.6` tag, the published crate archive and Python 3.11 or newer. [The receipt](data/published.json) covers the original Cargo manifest and lock, source, tests and packaged documents. Cargo also supplies its own rewritten publish manifest. The audit checks its package name and version. The qualified combined source, published package and tag all resolve to the same source. The timing scripts use the release checkout manifest.

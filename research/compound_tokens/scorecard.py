@@ -32,6 +32,8 @@ PLAN = {
     "c11": ("a069261", "interior grouping with replay", "c8"),
     "s12": ("04a9c72", "single literal decision on S1", "s1"),
     "c12": ("04a9c72", "single literal decision with replay", "c8"),
+    "s13": ("7ac1add", "selected length and distance prefixes on S1", "s1"),
+    "c13": ("7ac1add", "selected length and distance prefixes with replay", "c8"),
 }
 
 

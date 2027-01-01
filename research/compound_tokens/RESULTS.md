@@ -25,6 +25,8 @@ Release control [`8e0b991`](https://github.com/lmmx/upigz/commit/8e0b991e24758fc
 | C11 | interior grouping with replay | [`a069261`](https://github.com/lmmx/upigz/commit/a069261a44531be79532d7b9bfd1236725d9323e) | [`a155e34`](https://github.com/lmmx/upigz/commit/a155e346dce89fd49792d500f8b85d3804f3d1bd) | `1a0aa4536ab24ee63275bae9735e7aeeef06ed9a` | [C11](C11.md) |
 | S12 | single literal decision on S1 | [`04a9c72`](https://github.com/lmmx/upigz/commit/04a9c7231cc3ed7aeacdabeb9e5298e3d1795c9b) | [`6e47920`](https://github.com/lmmx/upigz/commit/6e479204603fab03bf8cf5a3c3fe95e62b27516d) | `fba8e9a1e5ff25961281d5e0b287c38c062018cb` | [C12](C12.md) |
 | C12 | single literal decision with replay | [`04a9c72`](https://github.com/lmmx/upigz/commit/04a9c7231cc3ed7aeacdabeb9e5298e3d1795c9b) | [`13680c1`](https://github.com/lmmx/upigz/commit/13680c13607db30fbc3d9358b36a1227b430d5a3) | `a7958096209d220f3665b1ba4c2997d96325b318` | [C12](C12.md) |
+| S13 | selected length and distance prefixes on S1 | [`7ac1add`](https://github.com/lmmx/upigz/commit/7ac1add997360d2c4c3611dd5e361cc6dbd4c85d) | [`e09a139`](https://github.com/lmmx/upigz/commit/e09a1392f4ab1f234c58c75226d20c3ee558a069) | `a4a9264267c25cb6172e3706e1f6f9108d926462` | [C13](C13.md) |
+| C13 | selected length and distance prefixes with replay | [`7ac1add`](https://github.com/lmmx/upigz/commit/7ac1add997360d2c4c3611dd5e361cc6dbd4c85d) | [`d377d81`](https://github.com/lmmx/upigz/commit/d377d81be5cf76da9ca9cb3a50522ec640597148) | `fcc729d3eb9de6e5edfd12d060ae63661d4ccff0` | [C13](C13.md) |
 
 ## Same-run contrasts
 
@@ -87,6 +89,10 @@ Each row uses one shuffled, mirrored comparison. Ratios below one favor the nume
 | [c12-grid](data/c12-grid.jsonl.gz) | 4 | S12 / S1 | 1.064 / 1.137 | 1.112 / 1.090 | 1.042 / 1.079 | 1.139↑ / 1.049 |
 | [c12-grid](data/c12-grid.jsonl.gz) | 4 | C12 / #100 | 0.998 / 0.937 | 1.050 / 0.984 | 1.031 / 0.970 | 0.888 / 0.981 |
 | [c12-grid](data/c12-grid.jsonl.gz) | 4 | C12 / C8 | 1.087 / 0.986 | 1.073 / 1.036 | 1.104↑ / 1.041 | 1.026 / 1.038 |
+| [c13-grid](data/c13-grid.jsonl.gz) | 4 | S13 / #100 | 1.113 / 0.901 | 0.928 / 0.925 | 0.984 / 1.010 | 1.095 / 1.012 |
+| [c13-grid](data/c13-grid.jsonl.gz) | 4 | S13 / S1 | 1.137↑ / 0.845 | 0.966 / 1.045↑ | 0.981 / 1.057 | 1.109 / 1.026 |
+| [c13-grid](data/c13-grid.jsonl.gz) | 4 | C13 / #100 | 1.059 / 0.843 | 0.990 / 0.874 | 0.907 / 0.924↓ | 1.089 / 0.851↓ |
+| [c13-grid](data/c13-grid.jsonl.gz) | 4 | C13 / C8 | 1.104 / 1.026 | 1.001 / 0.857 | 0.964 / 0.984 | 1.096 / 0.975 |
 
 ### CPU time
 
@@ -145,3 +151,7 @@ Each row uses one shuffled, mirrored comparison. Ratios below one favor the nume
 | [c12-grid](data/c12-grid.jsonl.gz) | 4 | S12 / S1 | 1.061 / 1.103 | 1.136 / 1.121 | 1.058 / 1.090↑ | 1.158↑ / 1.056 |
 | [c12-grid](data/c12-grid.jsonl.gz) | 4 | C12 / #100 | 0.980 / 0.925 | 1.070 / 1.004 | 1.025 / 0.958↓ | 0.873 / 1.005 |
 | [c12-grid](data/c12-grid.jsonl.gz) | 4 | C12 / C8 | 1.098↑ / 0.989 | 1.090 / 1.025 | 1.125↑ / 1.045 | 1.016 / 1.052 |
+| [c13-grid](data/c13-grid.jsonl.gz) | 4 | S13 / #100 | 1.105 / 0.884 | 0.915 / 0.885 | 0.970 / 1.020 | 1.113 / 1.011 |
+| [c13-grid](data/c13-grid.jsonl.gz) | 4 | S13 / S1 | 1.149 / 0.850 | 0.955 / 1.003 | 0.985 / 1.054 | 1.119 / 1.003 |
+| [c13-grid](data/c13-grid.jsonl.gz) | 4 | C13 / #100 | 1.021 / 0.826 | 0.989 / 0.850 | 0.898↓ / 0.917↓ | 1.100 / 0.847↓ |
+| [c13-grid](data/c13-grid.jsonl.gz) | 4 | C13 / C8 | 1.086 / 1.026 | 1.003 / 0.854 | 0.972 / 0.964 | 1.089 / 0.971↓ |
