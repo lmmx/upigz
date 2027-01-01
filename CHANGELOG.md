@@ -3,6 +3,20 @@
 What changed for users of upigz: speed and memory, the API and the command, fixes, and where it
 runs. The work behind each version is in the repository's journals (`docs/journal/`).
 
+## [0.1.9] - 2027-01-01
+
+Decoding on 2 threads or more is 1.01 to 1.06 times as fast. The API, the command's options, the decoded bytes, the errors and the memory used are unchanged.
+
+### Speed
+
+Measured against 0.1.8 on an i9-10900K with 10 cores, on 256 MiB of Wikidata JSON and on the Silesia corpus, each as one gzip member and built for `x86-64-v3` unless stated:
+
+- **Repeated text is copied with fewer decisions.** The bytes that come before a repeat are now copied 32 at a time when there are at most 32 of them, however many there are.
+- **`Decoder::decode_to`** is 1.03 to 1.06 times as fast. On 20 threads it decodes Wikidata at 11.81 GB/s, from 11.19, Silesia at 5.73, from 5.42, and 1.34 GB of Wikidata at 13.84, from 13.07.
+- **`Decoder::decode`** is 1.01 to 1.05 times as fast, and **the command** 1.03 to 1.06.
+- **A program that depends on upigz,** in Cargo's ordinary release build, gains 1.03 to 1.04 in `decode_to` and 1.02 to 1.04 in `decode`, on 4 threads or more.
+- **On one thread** the times are the same. Files with few repeats, 33 to 40 bytes apart, are level or up to 1% slower.
+
 ## [0.1.8] - 2027-01-01
 
 The command decodes a long file 1.12 to 1.32 times as fast on 2 threads or more, and decoding on exactly 2 threads is 1.14 to 1.26 times as fast.

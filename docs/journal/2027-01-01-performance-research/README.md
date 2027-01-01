@@ -85,7 +85,9 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 - **[Result](match-replay.md), on a cloud machine with 4 workers:** streaming `wd-256` takes 0.876 [0.845, 0.907] of the time in the crate's own build and 0.962 [0.925, 1.000] in an ordinary
   Cargo program. The forecast was 0.95 for both. It meets its rule, narrowly in the second. No cell on 1 to 20 workers shows a loss.
 - **[The review](match-replay-review.md)** found a 6 to 7% loss on files of long literal runs. A guard at the two calls removes it.
-- **Next:** an i9 registration. C8, which adds staging in the first pass, isn't ported.
+- **i9, against 0.1.8** ([VALID: PASS](../2027-01-01-i9-qual-0.1.9/result.md)): streaming `wd-256` on 4 workers takes 0.9517 of the time in the crate's own build and 0.9687 in an ordinary program. 2 to 20 workers take 1 to 6% less in every cell of `wd-256` and Silesia. All 24 forecasts lie in their ranges. Released as 0.1.9.
+- **Against the cloud machines:** they gave 0.876 and 0.933 in the crate's own build, so both overstated it. The price from the i9's own account, 0.947, was closer.
+- **Left out:** C8, which adds staging in the first pass, isn't ported.
 
 ### 1 January 2027: afternoon handoff
 
