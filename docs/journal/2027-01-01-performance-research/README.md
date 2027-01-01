@@ -35,3 +35,24 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 ### 1 January 2027: library side
 
 [The review of the candidates for after 0.1.6](library-candidates-review.md) sets their order, and holds the readbacks of the complementary studies. In short: [A1](a1-fresh-first-touch.md#readback-1-january-2027-stop) is stopped. [A2](a2-portable-build.md#readback-1-january-2027-take-for-017) and the block finder's branchless check go first, for 0.1.7. The low-worker and scaling branches need moving onto 0.1.6's source. The command's bounded file input writes wrong output on some valid files, and stops at its present head.
+
+### 1 January 2027: high-worker scaling
+
+[The rest of AB2 on 0.1.6](high-worker-scaling.md): neither half is taken forward. Its largest gain, at as many workers as processors, comes from running one streaming worker fewer, which the i9 had already timed at 4 to 6% on Wikidata. That is a few lines, and is offered to 0.1.7.
+
+### 1 January 2027: the one-worker decoder, released in 0.1.6
+
+- **From** `8010a06f` on 0.1.5. Our review found that it slowed files of 64 KiB members to 1.28 to 1.40 of 0.1.5's time. `c7cdf3a` repaired that before any i9 run. It was released with #98, from `8e0b991e`.
+- **i9, against 0.1.5** ([VALID: PASS](../2027-01-01-i9-qual-0.1.6/result.md)): one worker on `wd-256` takes 0.8073 of the time streaming, 0.8532 for whole output and 0.8275 for the command. 4 to 20 workers
+  are within 1%, and peak memory is unchanged. The decoder without #98 failed the no-loss gate on 4 workers, 1.0089 [1.0045, 1.0133].
+- **Against the cloud machine's figures:** those gave about 0.82 to 0.87 on `wd-256` and Silesia. The i9's six cells are 0.79 to 0.85, so the gain carried over.
+- **The one-worker weakness** named above is closed for streaming and the command. libdeflate 1.27 is still 0.8 to 1.5% faster into a new buffer.
+- **Left open:** members or flushed blocks under about 4 KB, which pay for the larger table, and two workers, which are now only 1.15 to 1.34 times as fast as one.
+
+### 1 January 2027: afternoon handoff
+
+[Afternoon readback and successor decisions](./afternoon-readback-and-successors.md): results, review corrections, release priorities, and the next independent experiments. This dated snapshot supplements rather than replaces the earlier entries.
+
+### 1 January 2027: 0.1.7 frozen and queued
+
+A2 and the branchless check are `58d14178`, on exactly published 0.1.6's source. An independent review found no defect in it. [The registration](https://github.com/lmmx/upigz/blob/5aa765fd92c96c42c798d1a219a7e51dcfcf0896/docs/journal/2027-01-01-i9-qual-0.1.7/registration.md) was frozen at `5aa765fd` before any i9 timing, and times an ordinary Cargo program that depends on the library beside the crate's own build. Forecast for that program: 15 to 30% less time above one worker. One streaming worker fewer at 20 (PR 106) was reviewed at `e08bd201`, PROCEED, and is left for the release after.

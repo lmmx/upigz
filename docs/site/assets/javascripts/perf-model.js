@@ -321,9 +321,9 @@
       ["Mean, all 120", ...MODELS.map(([id]) => f(m[id].all.mean_ape))],
       ["Too high (+) or too low (−) on average", ...MODELS.map(([id]) => `${signed(m[id].all.bias)}%`)],
       ["Results inside the 90% range", ...MODELS.map(([id]) => pct(m[id].all.held))],
-      ["Right about which file is faster per byte", ...MODELS.map(([id]) => { const w = m[id].direction.files; return w.no_call === w.decided ? "says nothing" : `${w.right} of ${w.decided}`; })],
-      ["Right about whether more workers help", ...MODELS.map(([id]) => { const w = m[id].direction.workers; return `${w.right} of ${w.decided}`; })],
-    ]), h("p", { class: "pm-note" }, `All three were fitted on the same 7 files and frozen before these 8 were timed. The rule set in advance asked the stage model to have the lower median, and the lower mean error on 7 of the 8 files. It has the lower median and won ${won} files, so `, h("b", {}, d.score.verdict.better ? "it passed" : "it didn't pass"), ". ", link(d.score.source, "Score"), "."));
+      ["Right about which file is faster per byte", ...MODELS.map(([id]) => { const w = m[id].direction.files; return w.no_call === w.decided ? "no call" : `${w.right}/${w.decided}`; })],
+      ["Right about whether more workers help", ...MODELS.map(([id]) => { const w = m[id].direction.workers; return `${w.right}/${w.decided}`; })],
+    ]), h("p", { class: "pm-note" }, `All three were fitted on the same 10 files and frozen before these 8 were timed. The rule set in advance asked the stage model to have the lower median, and the lower mean error on 7 of the 8 files. It has the lower median and won ${won} files, so `, h("b", {}, d.score.verdict.better ? "it passed" : "it didn't pass"), ". For 0.1.5 the model before this one won 6, and didn't pass. ", link(d.score.source, "Score"), "."));
     z.append(h("details", { class: "pm-set" }, h("summary", {}, h("b", {}, "By file"), h("small", {}, " mean error")), rows(["File", ...MODELS.map(([, t]) => `#${t}`)],
       Object.keys(m.stages.by_file).map((n) => [name(n), ...MODELS.map(([id]) => f(m[id].by_file[n].mean_ape))]))));
   };
@@ -378,10 +378,11 @@
   const hardware = () => {
     const paired = data.machine_observations.paired, c = state.contract;
     const cells = paired.contracts[c].filter((k) => k.corpus === state.corpus);
-    const [key, title, unit, fmt] = HARDWARE.find((m) => m[0] === state.hw);
+    const recorded = HARDWARE.filter((m) => cells.every((q) => q[m[0]].every((v) => v !== null)));
+    const [key, title, unit, fmt] = recorded.find((m) => m[0] === state.hw) || recorded[0];
     const k = key === "minflt" ? 1000 : 1, f = (v) => fmt(v * k);
     const s = section("What the i9 recorded", paired.finding[c]);
-    const p = panel(s, h("div", { class: "pm-controls" }, choice("hw", "Measurement", HARDWARE.map((m) => [m[0], m[1]])), choice("corpus", "File", [["wd-256", "Wikidata"], ["silesia", "Silesia"]])));
+    const p = panel(s, h("div", { class: "pm-controls" }, choice("hw", "Measurement", recorded.map((m) => [m[0], m[1]])), choice("corpus", "File", [["wd-256", "Wikidata"], ["silesia", "Silesia"]])));
     lines(p, [paired.baseline, paired.candidate].map((v, i) => ({
       text: v, colour: i ? "var(--pm-c1)" : "var(--pm-old)", dash: !i, points: cells.map((q) => ({ t: q.threads, v: q[key][i] / k })),
     })), title === "Speed" ? "GB/s" : unit === "CPUs" ? "CPUs busy" : unit === "MiB" ? "Peak memory, MiB" : "Page faults, thousands", f);

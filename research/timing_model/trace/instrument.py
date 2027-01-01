@@ -19,7 +19,10 @@ import tarfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SHA256 = {"0.1.5": "31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197"}
+SHA256 = {
+    "0.1.5": "31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197",
+    "0.1.6": "df442cc0bda43ff5fde38fe1604db75a95425232caf95863a9c192aae2febacb",
+}
 T = "super::trace"
 
 COMMIT_OLD = "let further = if st.fatal.is_none() {"
@@ -101,6 +104,12 @@ PATCHES = [
         "                let t_tables = super::trace::now();\n"
         "                self.tables_opt(&mut b, t)?;\n"
         "                super::trace::add(super::trace::A_TABLES, t_tables);\n",
+        1,
+    ),
+    (
+        "decode/tokens.rs",
+        "                ring.push_stored(src);\n",
+        "                ring.push_stored(src);\n                super::trace::add_stored(src.len());\n",
         1,
     ),
     # ---------------------------------------------------------------- pass 2
@@ -201,7 +210,7 @@ def direct(src):
 
 
 DIRECT = {"crc": 0, "write": 0, "rewind": 0, "tables": 0}  # (set by main, per version)
-DIRECT_COUNTS = {"0.1.5": {"crc": 14, "write": 8, "rewind": 4, "tables": 4}}
+DIRECT_COUNTS = {v: {"crc": 14, "write": 8, "rewind": 4, "tables": 4} for v in ("0.1.5", "0.1.6")}
 
 
 def span(name, stage, sig_end, body_indent="    "):
@@ -397,7 +406,7 @@ def pipeline(src, fresh):
 
 
 LOCKS = {}
-LOCK_COUNTS = {"0.1.5": {"stream.rs": 6, "fresh.rs": 5}}
+LOCK_COUNTS = {v: {"stream.rs": 6, "fresh.rs": 5} for v in ("0.1.5", "0.1.6")}
 
 
 def lib(src):
