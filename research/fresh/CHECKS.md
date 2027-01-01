@@ -91,3 +91,43 @@ correct fixed-size Vec does not test subsequent growth. [The valid-input
 counterexample](GROWTH.md) closes that gap. At the same 840 MiB limit,
 0.1.5 succeeds and both experimental builds fail during spill stitching,
 on both layouts and both corpora. No approval for the experimental code.
+
+## Rebuild and partial delivery on errors
+
+From a separate checkout and a fresh download of both corpora and the
+crate, the timed snapshots reproduced all 18 [normalized load images](data/rebuild.json).
+The two builds have different full-file hashes because of debugging data
+and build IDs. [The repeated controls](data/recheck) include new copies
+of the ownership, forged-size, resize, concatenation and startup screens.
+The ownership transcripts agree byte for byte across builds and runs.
+All 72 size-hint outcomes repeated. [All 198 concatenation and control
+outcomes](data/recheck/spill.txt) matched the first run, as did the
+remapping error counts. The Wikidata unrestricted peak again rose from
+307.9 to 563.6 MiB with plain advice. Silesia rose from 289.3 to 487.1 MiB.
+
+In contrast, the second [startup screen](data/recheck/pressure.jsonl)
+again produced aborts but with different frequencies. These untimed
+checks shared the VM with compilation and tests. One baseline child
+aborted at four workers under 20 MiB. The other 17 aborts in this grid
+were at 20 workers. The numbers do not establish any arm's startup safety.
+
+| Rebuild | Exact | OOM | Abort | Fresh aborts | Stream aborts |
+|---|---:|---:|---:|---:|---:|
+| 0.1.5 | 124 | 22 | 10 | 7 | 3 |
+| Interior advice | 125 | 28 | 3 | 1 | 2 |
+| Shared touch | 128 | 23 | 5 | 2 | 3 |
+
+The original and rebuilt grids recorded lengths for failed streaming
+calls. Three and seven respectively wrote a prefix before returning an
+error. Those two grids verified each success and recorded failure sizes.
+They did not retain failed output bytes. For a [separate prefix
+test](data/prefix.txt) the parent compared every byte immediately and
+saved a [digest](data/prefix.jsonl) for independent replay. It ran 12
+launches per arm and mode at both affected settings, 4 workers at 10 MiB
+and 20 workers at 20 MiB. All 72 fresh trials returned OOM without output.
+All 72 streaming trials failed, with 64 returned memory errors and eight
+aborts. Nineteen clean errors and one baseline abort had delivered bytes.
+Every captured prefix, from 65,536 to 1,513,883 bytes when nonempty, was
+an exact prefix of this valid input's reference. The streaming API allows
+partial delivery on failure. A caller must wait for success before
+depending on the output. The fresh API returned no partial vector.

@@ -211,3 +211,38 @@ and 19.28 GB/s in the fill cell. Cold provisioning changed substantially.
 Sustained stores to this already populated allocation barely changed.
 The microtest includes its own thread lifetimes. Do not subtract a stride
 median from a fill median or apply its VM bandwidth to the i9.
+
+## Which dependency was still unfinished?
+
+[Reconstruction from the same traces](data/depend.txt) distinguishes a
+job finishing late from the time spent in order-maintenance code. For
+chunk i in compressed order, let F(i) be its first-pass end timestamp.
+Its observed interval blocked by earlier work is from F(i) to the latest
+F(j) for j ≤ i. These intervals can overlap. Their sum divided by pool
+span gives the time-weighted number of completed first passes still
+missing a predecessor. No attribution of lock handoff or time waiting
+for a free worker to this lower bound. Identify first passes by compressed
+bit position on traces with no recovery, cross-check all commit and
+replay timestamps and verify the order of each CRC drain.
+
+On Wikidata fresh at 20, the median was **4.96 slots** in this state.
+About 79% of first passes beat at least one predecessor. Integrating
+the recorded wait intervals showed 44.3% of worker wait time during
+a full token pool, 66.3% with an unfinished earlier first pass blocking
+some later result, and **41.4% with both**. At four workers the overlap
+of both was only 0.4%. These are separate medians. Simultaneous states
+do not establish that adding tokens would remove these waits. A full
+pool can also coincide with every worker doing useful work.
+
+In all four ordinary Wikidata fresh samples at each measured worker
+count, the last replay to finish belonged to an earlier chunk in the
+file. At 20, median time from the last first-pass result to
+pool exit was 3.53 ms in the VM. The interval from last commit through
+last replay was 2.87 ms, then only 0.0044 ms through final CRC retirement
+and 0.68 ms through join. The interval from last commit includes work
+already in progress. It is not the service time of the last chunk.
+Streaming at 20 spent 0.096 ms from last replay to last retirement,
+including outstanding ordered writes. On Silesia at 20 the file's
+last chunk was the last replay in two of four fresh traces. This is
+a small sample on an oversubscribed machine. It supports the dependency
+model but gives no physical scheduling forecast.

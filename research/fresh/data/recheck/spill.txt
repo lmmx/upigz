@@ -1,0 +1,33 @@
+corpus layout mode MiB base(exact/oom/other) hint share
+wd-256 D concat 680 0/3/0 0/3/0 0/3/0
+wd-256 D concat 760 0/3/0 0/3/0 0/3/0
+wd-256 D concat 840 3/0/0 0/3/0 0/3/0
+wd-256 D concat 920 3/0/0 0/3/0 0/3/0
+wd-256 D concat 1000 3/0/0 0/3/0 0/3/0
+wd-256 D concat 1152 3/0/0 3/0/0 3/0/0
+wd-256 D concat 1400 3/0/0 3/0/0 3/0/0
+wd-256 D single 840 3/0/0 3/0/0 3/0/0
+wd-256 D disabled 840 3/0/0 0/3/0 0/3/0
+wd-256 J concat 840 3/0/0 0/3/0 0/3/0
+wd-256 J single 840 3/0/0 3/0/0 3/0/0
+silesia D concat 680 0/3/0 0/3/0 0/3/0
+silesia D concat 760 3/0/0 0/3/0 0/3/0
+silesia D concat 840 3/0/0 0/3/0 0/3/0
+silesia D concat 920 3/0/0 3/0/0 3/0/0
+silesia D concat 1000 3/0/0 3/0/0 3/0/0
+silesia D concat 1152 3/0/0 3/0/0 3/0/0
+silesia D concat 1400 3/0/0 3/0/0 3/0/0
+silesia D single 840 3/0/0 3/0/0 3/0/0
+silesia D disabled 840 3/0/0 0/3/0 0/3/0
+silesia J concat 840 3/0/0 0/3/0 0/3/0
+silesia J single 840 3/0/0 3/0/0 3/0/0
+840 MiB traces by arm, mode, mremap EFAULT, mmap ENOMEM, count
+base concat 0 0 4
+base disabled 0 0 2
+base single 0 0 4
+hint concat 1 3 4
+hint disabled 1 3 2
+hint single 0 0 4
+share concat 1 3 4
+share disabled 1 3 2
+share single 0 0 4

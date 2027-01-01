@@ -92,6 +92,8 @@ python3 "$R/mapping.py" base hint share >"$R/data/mapping.txt"
 bash "$R/check.sh" base hint share
 python3 "$R/pressure.py" hint share >"$R/data/pressure.jsonl"
 python3 "$R/hints.py" >"$R/data/hints.txt"
+python3 "$R/prefix.py" run
+python3 "$R/prefix.py" score >"$R/data/prefix.txt"
 python3 "$R/screen.py" "$R/data/confirm" 905 16 base,dup,hint wd-256 16,20 fresh DJ
 "$LAB/disable" python3 "$R/screen.py" "$R/data/disabled" 907 8 base,hint wd-256 4,20 fresh DJ
 python3 "$R/screen.py" "$R/data/breadth" 906 4 base,hint wd-256,silesia 1,2,4,6,8,10,12,16,20 fresh,stream,cli DJ
@@ -120,8 +122,13 @@ and descendants. No privileges or changes to sysfs are required. The
 mapping diagnostic reads Linux smaps and the kernel's 2048kB anonymous
 fault counter. The latter is system-wide. The ordinary ownership test
 needs unrestricted 64-bit virtual address space for a forged size hint.
-Its valid members, size hints, errors and retained-buffer checks are in
+The valid members, size hints, errors and retained-buffer checks are in
 ownership.rs. Comparing the literal stdout files also checks messages.
+The prefix test was added after the second pressure grid. It reuses the
+original pressure binaries on the same valid file at two limits. A row
+holds mode, workers, limit, launch and arm, followed by exit code,
+stdout length, digest and a diagnostic excerpt. The offline scorer
+reconstructs the reference from seed 731 and hashes the indicated prefix.
 
 ## File formats
 
@@ -190,6 +197,7 @@ python3 "$R/split.py" score >"$R/data/split.txt"
 bash "$R/flow.sh"
 python3 "$R/flow.py" run
 python3 "$R/flow.py" score >"$R/data/flow.txt"
+python3 "$R/depend.py" >"$R/data/depend.txt"
 ```
 
 * resize stores name, operation, limit flag, build, before, after, trace.
@@ -220,6 +228,16 @@ python3 "$R/flow.py" score >"$R/data/flow.txt"
   acquisition of the diagnostic log lock. Wait time includes reacquiring
   the state lock. Each number is a separate median. The audit checks sums
   on individual traces before taking any medians.
+* depend uses those same events. It checks monotonically committed
+  prefixes, elapsed bounds and ordered CRC retirement. The first three
+  values are the fraction of chunks finishing their first pass before
+  an earlier chunk, average slots blocked per pool span, and the
+  corresponding fraction for replay. The next three are fractions of
+  summed worker wait time overlapping a full token pool, a blocked
+  predecessor or both. The suffix is last first-pass completion to pool
+  exit. It is also split at last commit, last replay and last hash
+  retirement. The final column counts calls where an earlier file chunk
+  finished replay last. See [the dependency account](COST.md).
 
 ## Rebuild comparison
 
@@ -245,3 +263,12 @@ For an offline comparison of the two recorded tables use
 use `python3 research/fresh/images.py archive "$LAB"` from a checkout
 with its original data. The main audit is for the preserved evidence.
 Do not regenerate the manifest to make a changed run agree.
+
+
+Repeat the preparation in another disposable checkout and scratch root
+to reproduce the second build. Repeat spill.py, check.sh, pressure.py,
+hints.py and resize.py in that root. Those records are kept separately
+under [data/recheck](data/recheck) here. The pressured children can
+abort at different limits and frequencies. The comparison uses the
+raw observed outcomes from each grid. [CHECKS.md](CHECKS.md) explains
+which checks repeated and where exact frequencies diverged.

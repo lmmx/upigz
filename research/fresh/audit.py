@@ -142,6 +142,7 @@ def schedules():
     regenerate("transfer", "transfer.txt")
     regenerate("boundaries", "boundaries.txt")
     regenerate("flow", "flow.txt", "score")
+    regenerate("depend", "depend.txt")
     print("flow traces, time and byte partitions and live slot counts verified")
 
 
@@ -172,14 +173,32 @@ def mechanisms():
         file, t, off, i, arm, size, cap, whole, rss, huge, hg, counter = line.split()
         assert int(size) == CORPORA[file]["decoded_bytes"] and int(cap) == int(size) + 323
         assert int(huge) == (int(whole) * 2048 if arm != "base" and not int(off) else 0)
-    for arm in ("hint", "share"):
-        assert (data / (arm + "-own.txt")).read_bytes() == (data / "base-own.txt").read_bytes()
+    print("traces, memory, sensitivity and kernel screens reproduced")
+
+
+def resources(folder):
+    """Validate a complete standalone ownership and startup pressure screen."""
+    for arm in ("base", "hint", "share"):
+        assert (folder / (arm + "-own.txt")).read_bytes() == (data / "base-own.txt").read_bytes()
     assert (data / "base-own.txt").read_text().endswith("passed 80 fresh and 80 stream\n")
-    pressure = list(map(json.loads, (data / "pressure.jsonl").read_text().splitlines()))
-    assert len(pressure) == 468
+    pressure = list(map(json.loads, (folder / "pressure.jsonl").read_text().splitlines()))
+    limits = (10, 20, 32, 44, 51, 78, 100, 160, 300, 700, 900, 1500, 3000)
+    arms = ("base", "hint", "share")
+    expected = [
+        [m, t, limit, i, a]
+        for m, t, limit, i in itertools.product(("fresh", "stream"), (4, 20), limits, range(3))
+        for a in (arms if i % 2 == 0 else arms[::-1])
+    ]
+    assert len(pressure) == 468 and [r[:5] for r in pressure] == expected
+    for r in pressure:
+        assert r[6] == {"oom": 2, "exact": 0, "abort": -6}[r[5]]
+        if r[5] == "exact":
+            assert r[7] == 12590001
+        else:
+            assert 0 <= r[7] <= 12590001
     assert all(r[7] == 0 for r in pressure if r[0] == "fresh" and r[5] != "exact")
-    print("pressure outcomes", sorted(Counter((r[4], r[5]) for r in pressure).items()))
-    hints = (data / "hints.txt").read_text().splitlines()[1:]
+    print(folder, "pressure outcomes", sorted(Counter((r[4], r[5]) for r in pressure).items()))
+    hints = (folder / "hints.txt").read_text().splitlines()[1:]
     assert len(hints) == 72
     for row in hints:
         arm, t, hint, bound, status, rss, faults, reason = row.split()
@@ -187,11 +206,10 @@ def mechanisms():
             assert status == "0" and reason == "exact"
         else:
             assert status == "3" and reason == "invalid_gzip_data:_ISIZE_mismatch"
-    print("traces, memory, sensitivity and kernel screens reproduced")
 
 
-def growth():
-    """Check archived observations of multiple outputs and allocator behavior."""
+def retained():
+    """Check the sequences of simultaneously live outputs."""
     held = iter((data / "live.txt").read_text().splitlines())
     for arm, layout in itertools.product(["base", "hint", "share"], "DJ"):
         assert next(held) == f"{arm} {layout}"
@@ -201,7 +219,11 @@ def growth():
             assert int(rss) > 0 and int(high) > 0
             assert (int(thp) == 0) == (arm == "base" or j == 7)
     assert next(held, None) is None
-    resize = list(map(json.loads, (data / "resize.jsonl").read_text().splitlines()))
+
+
+def growth(folder):
+    """Check the original and reproduced allocator failures separately."""
+    resize = list(map(json.loads, (folder / "resize.jsonl").read_text().splitlines()))
     assert len(resize) == 18 and len({tuple(r[:4]) for r in resize}) == 18
     for name, mode, limited, arm, before, after, trace in resize:
         n = CORPORA[name]["decoded_bytes"]
@@ -216,8 +238,9 @@ def growth():
         if mode == "grow":
             assert int(after[1]) == n
             assert int(after[2]) == (int(before[2]) if after[0] == "refused" else n + 65536)
-    regenerate("spill", "spill.txt", "score")
-    rows = list(map(json.loads, (data / "spill.jsonl").read_text().splitlines()))
+    regenerate("spill", "spill.txt", "score", folder / "spill.jsonl")
+    assert (folder / "spill.txt").read_bytes() == (data / "spill.txt").read_bytes()
+    rows = list(map(json.loads, (folder / "spill.jsonl").read_text().splitlines()))
     assert len(rows) == 198
     for (name, layout, mode, mib, i, arm), result, code, size, err, trace, sha in rows:
         assert result in ("exact", "oom")
@@ -227,7 +250,7 @@ def growth():
             if i == 0:
                 assert any("mremap(" in line and "EFAULT" in line for line in trace) == failure
                 assert any("mmap(" in line and "ENOMEM" in line for line in trace) == failure
-    print("six held-vector sessions, 18 resize trials and 198 constrained decodes checked")
+    print(folder, "18 resize trials and 198 constrained decodes checked")
 
 
 def manifest():
@@ -245,6 +268,10 @@ def manifest():
 if __name__ == "__main__":
     manifest()
     verify_sources()
-    growth()
+    retained()
+    for folder in (data, data / "recheck"):
+        resources(folder)
+        growth(folder)
+    regenerate("prefix", "prefix.txt", "score")
     mechanisms()
     schedules()

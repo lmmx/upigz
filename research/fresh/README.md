@@ -39,7 +39,10 @@ pass by 10%, 0.39 from replay byte work, 0.59 from incremental fresh service
 and just 0.03 from CRC updates. Each is a separate modeled intervention.
 The [observed live counts](data/flow.txt) and [CPU partition](data/split.txt)
 explain why adding worker timers, memory passes and teardown would overstate
-what is available.
+what is available. In all four 20-worker Wikidata fresh
+[traces](data/depend.txt), an earlier chunk had the final replay
+completion. Median time from that event to the final CRC drain was
+only 4.4 µs on the VM.
 
 ## Intervention and forecast
 
@@ -130,7 +133,8 @@ speed or a prediction interval.
   mapping. mremap failed even with promotion disabled. On unrestricted
   Wikidata, peak RSS during stitching rose from 307.9 to 563.6 MiB.
   The same issue affected a caller growing a returned vector. This
-  differs from the inherited [thread-start aborts](CHECKS.md).
+  held across a [separate clean rebuild](data/recheck/spill.txt).
+  This differs from the inherited [thread-start aborts](CHECKS.md).
 * [108 cells](data/guards.md) covered both files, both layouts, fresh,
   streaming and CLI at 1, 2, 4, 6, 8, 10, 12, 16 and 20. All 216
   baseline and candidate output checks matched. Four mirrored pairs per

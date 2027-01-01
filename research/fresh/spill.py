@@ -178,4 +178,6 @@ if __name__ == "__main__":
     if sys.argv[1] == "run":
         run()
     else:
+        if len(sys.argv) == 3:
+            path = Path(sys.argv[2])
         score()

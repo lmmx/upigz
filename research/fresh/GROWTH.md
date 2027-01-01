@@ -83,3 +83,11 @@ edge pages would exceed the demonstrated ownership. Reserving less on spill
 could shift a limit but leaves both the copying peak and the caller's own
 growth problem. Restricting advice to suspected single members would also
 leave the caller exposed. None of these is a supported fix.
+
+## Replication
+
+A [second run from clean builds](data/recheck/spill.txt) reproduced every
+cell and the same syscall failure counts. The [second resize traces](data/recheck/resize.jsonl)
+also reproduce the caller-side reservation failure, the inability to
+extend the advised mapping and the extra resident copy during decoding.
+The independent [startup screen](CHECKS.md) is much less stable.
