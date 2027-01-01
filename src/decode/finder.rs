@@ -221,6 +221,27 @@ impl<'a> Searches<'a> {
         )
     }
 
+    pub(super) fn interval_count(&self) -> usize {
+        self.count
+    }
+
+    pub(super) fn start_bit(&self) -> u64 {
+        self.start
+    }
+
+    pub(super) fn stop_bit(&self) -> u64 {
+        self.stop
+    }
+
+    pub(super) fn find_interval(
+        &self,
+        lut: &Lut16Nibble,
+        dec: &mut Decoder,
+        k: usize,
+    ) -> Option<u64> {
+        self.find(lut, dec, k)
+    }
+
     /// Does another member seem to start in the interval `k`?
     fn another_member(&self, k: usize) -> bool {
         let base = (self.start / 8) as usize + k * self.chunk;
@@ -316,28 +337,33 @@ impl<'a> Searches<'a> {
     }
 }
 
+/// Sentinel for an interval whose boundary search has not completed yet.
+pub(super) const NOT_SEARCHED: u64 = u64::MAX;
+/// Sentinel for an interval searched with no valid block boundary found.
+pub(super) const NO_BLOCK: u64 = u64::MAX - 1;
+
 #[cfg(target_has_atomic = "64")]
-use std::sync::atomic::AtomicU64;
+pub(super) use std::sync::atomic::AtomicU64;
 
 /// The same, behind a lock, for the 32-bit processors that have no 64-bit atomics
 #[cfg(not(target_has_atomic = "64"))]
-struct AtomicU64(std::sync::Mutex<u64>);
+pub(super) struct AtomicU64(std::sync::Mutex<u64>);
 
 #[cfg(not(target_has_atomic = "64"))]
 impl AtomicU64 {
-    fn new(v: u64) -> Self {
+    pub(super) fn new(v: u64) -> Self {
         Self(std::sync::Mutex::new(v))
     }
 
-    fn load(&self, _: std::sync::atomic::Ordering) -> u64 {
+    pub(super) fn load(&self, _: std::sync::atomic::Ordering) -> u64 {
         *self.0.lock().unwrap()
     }
 
-    fn store(&self, v: u64, _: std::sync::atomic::Ordering) {
+    pub(super) fn store(&self, v: u64, _: std::sync::atomic::Ordering) {
         *self.0.lock().unwrap() = v;
     }
 
-    fn into_inner(self) -> u64 {
+    pub(super) fn into_inner(self) -> u64 {
         self.0.into_inner().unwrap()
     }
 }

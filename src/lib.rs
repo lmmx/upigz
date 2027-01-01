@@ -256,12 +256,7 @@ impl Decoder {
         };
         match self.chunk {
             Some(chunk) => run(chunk.get(), false),
-            None if threads >= SMALL_CHUNKS_FROM && input.len() >= LONG => {
-                match run(256 * KIB, true) {
-                    Err(Error::Invalid(decode::SEVERAL_MEMBERS)) => run(MIB, false),
-                    result => result,
-                }
-            }
+            None if threads >= SMALL_CHUNKS_FROM && input.len() >= LONG => run(256 * KIB, false),
             None => run(MIB, false),
         }
     }
@@ -314,13 +309,7 @@ impl Decoder {
         };
         let result = match self.chunk {
             Some(chunk) => run(chunk.get(), false),
-            None if threads >= SMALL_CHUNKS_FROM && input.len() >= LONG => {
-                match run(256 * KIB, true) {
-                    // (nothing has been written yet)
-                    Err(decode::SEVERAL_MEMBERS) => run(MIB, false),
-                    result => result,
-                }
-            }
+            None if threads >= SMALL_CHUNKS_FROM && input.len() >= LONG => run(256 * KIB, false),
             None => run(MIB, false),
         };
         match (result, sink.failed) {

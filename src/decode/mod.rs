@@ -153,14 +153,13 @@ impl Carry {
     }
 }
 
-/// Decode every member of `padded[..len]`: `stretch` decodes one stretch, given its chunk starts.
-fn members(
+/// Decode every member of `padded[..len]`: `stretch` decodes one stretch, given its `Searches`
+/// handle (or pre-scanned starts when `one_member` requires checking the whole file first).
+fn members_with_searches(
     padded: &[u8],
     len: usize,
-    threads: usize,
     chunk: usize,
-    one_member: bool,
-    mut stretch: impl FnMut(&[u64], &mut Carry, &mut Stats) -> Result<(), Err>,
+    mut stretch: impl FnMut(&finder::Searches<'_>, usize, &mut Carry, &mut Stats) -> Result<(), Err>,
 ) -> Result<Stats, Err> {
     use gzip::{parse_header, verify_trailer};
     if len == 0 {
@@ -186,11 +185,7 @@ fn members(
             let searches =
                 finder::Searches::new(padded, carry.at, end, len - 8, chunk, STORED_AFTER);
             stats.stretches += 1;
-            let starts = searches
-                .find_chunks(threads, one_member && stats.stretches == 1)?
-                .ok_or(SEVERAL_MEMBERS)?;
-            stats.chunks_found += starts.len() - 1;
-            stretch(&starts, &mut carry, &mut stats)?;
+            stretch(&searches, chunk, &mut carry, &mut stats)?;
             if carry.finished {
                 break;
             }
@@ -203,6 +198,26 @@ fn members(
         stats.out_bytes += carry.out_bytes;
     }
     Ok(stats)
+}
+
+/// Decode every member of `padded[..len]`: `stretch` decodes one stretch, given its chunk starts.
+#[cfg(test)]
+#[allow(dead_code)]
+fn members(
+    padded: &[u8],
+    len: usize,
+    threads: usize,
+    chunk: usize,
+    one_member: bool,
+    mut stretch: impl FnMut(&[u64], &mut Carry, &mut Stats) -> Result<(), Err>,
+) -> Result<Stats, Err> {
+    members_with_searches(padded, len, chunk, |searches, _chunk, carry, stats| {
+        let starts = searches
+            .find_chunks(threads, one_member && stats.stretches == 1)?
+            .ok_or(SEVERAL_MEMBERS)?;
+        stats.chunks_found += starts.len() - 1;
+        stretch(&starts, carry, stats)
+    })
 }
 
 /// Worker thread stack size (256 KiB): all large decoder buffers are heap-allocated (`Box`/`Vec`),

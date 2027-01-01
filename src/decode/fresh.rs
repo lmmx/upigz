@@ -19,12 +19,19 @@
 
 use std::collections::{BTreeMap, VecDeque};
 use std::io;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Condvar, Mutex};
 
 use super::direct::{decode_direct_stretch, try_alloc_zeroed};
+use super::finder::{AtomicU64, Searches, NOT_SEARCHED, NO_BLOCK};
+use super::header::Decoder as HeaderDecoder;
+use super::lut::global_lut16_nib;
 use super::replay::{replay, TokenStream, LIN_OUT_MARGIN, WINDOW};
 use super::stream::{CommittedChunk, Pass1Scratch, Scratch};
-use super::{members, try_alloc_zeroed_box_u16, Carry, Err, Stats, OOM, WORKER_STACK};
+use super::{
+    members_with_searches, try_alloc_zeroed_box_u16, Carry, Err, Stats, OOM, SEVERAL_MEMBERS,
+    WORKER_STACK,
+};
 
 const OOM_ERR: Err = OOM;
 
@@ -63,6 +70,10 @@ struct Pending {
 }
 
 struct State<'a, 'scope> {
+    starts: Vec<u64>,
+    resolved_up_to: usize,
+    all_found: bool,
+    found_count: usize,
     next: usize,
     dispatched: bool,
     commits: VecDeque<Pending>,
@@ -93,6 +104,7 @@ struct State<'a, 'scope> {
 enum Work<'scope> {
     GoOn(CommittedChunk, u64),
     Replay(ReplayJob<'scope>),
+    Find(usize),
     Start(u64, u64, TokenStream, Option<Box<[u16; WINDOW]>>),
     Done,
 }
@@ -141,8 +153,26 @@ impl<'scope> State<'_, 'scope> {
         self.kept += 1;
     }
 
-    fn drain(&mut self, s: &[u64]) -> Option<(CommittedChunk, u64)> {
-        let n = s.len() - 1;
+    fn advance_starts(&mut self, found: &[AtomicU64], stop: u64) {
+        while self.resolved_up_to < found.len() {
+            let v = found[self.resolved_up_to].load(Ordering::Acquire);
+            if v == NOT_SEARCHED {
+                break;
+            }
+            if v != NO_BLOCK {
+                self.starts.push(v);
+                self.found_count += 1;
+            }
+            self.resolved_up_to += 1;
+        }
+        if !self.all_found && self.resolved_up_to == found.len() {
+            self.starts.push(stop);
+            self.all_found = true;
+        }
+    }
+
+    fn drain(&mut self) -> Option<(CommittedChunk, u64)> {
+        let ready_n = self.starts.len().saturating_sub(1);
         while !self.continuing && self.commits.front().is_some_and(|c| c.done.is_some()) {
             let front = self.commits.pop_front()?;
             let chunk = match front.done? {
@@ -162,12 +192,25 @@ impl<'scope> State<'_, 'scope> {
                     }
                     self.recoveries += 1;
                 }
-                while self.next < n && s[self.next] < end {
+                while self.next < ready_n && self.starts[self.next] < end {
                     self.next += 1;
                     self.recoveries += 1;
                 }
-                let next = self.commits.front().map_or(s[self.next], |c| c.start);
-                let last = self.commits.is_empty() && self.next == n && end >= next;
+                if self.commits.is_empty() && self.next == ready_n && !self.all_found {
+                    self.commits.push_front(Pending {
+                        start: front.start,
+                        done: Some(Ok(chunk)),
+                    });
+                    return None;
+                }
+                let next = self
+                    .commits
+                    .front()
+                    .map_or(self.starts[self.next], |c| c.start);
+                let last = self.all_found
+                    && self.commits.is_empty()
+                    && self.next == ready_n
+                    && end >= next;
                 if end == next && !last {
                     self.commit(chunk);
                     if self.fatal.is_some() {
@@ -256,77 +299,105 @@ pub fn decode_fresh(
     let mut fallback_direct = false;
     let mut used_pipeline = false;
 
-    let res = members(
-        padded,
-        len,
-        threads,
-        chunk,
-        one_member,
-        |s, carry, stats| {
-            let out = if let Some(out) = out_opt.as_mut() {
-                out
-            } else {
-                let raw = &padded[..len];
-                let buf = if let Some(size) = raw.last_chunk() {
-                    let size = u32::from_le_bytes(*size) as usize;
-                    let most = len.saturating_mul(1032);
-                    let hint = size.min(most).saturating_add(LIN_OUT_MARGIN + 1);
-                    match try_alloc_zeroed(hint) {
-                        Some(buf) => buf,
-                        None => {
-                            fallback_direct = true;
-                            return Err(OOM_ERR);
-                        }
+    let res = members_with_searches(padded, len, chunk, |searches, _chunk, carry, stats| {
+        let out = if let Some(out) = out_opt.as_mut() {
+            out
+        } else {
+            let raw = &padded[..len];
+            let buf = if let Some(size) = raw.last_chunk() {
+                let size = u32::from_le_bytes(*size) as usize;
+                let most = len.saturating_mul(1032);
+                let hint = size.min(most).saturating_add(LIN_OUT_MARGIN + 1);
+                match try_alloc_zeroed(hint) {
+                    Some(buf) => buf,
+                    None => {
+                        fallback_direct = true;
+                        return Err(OOM_ERR);
                     }
-                } else {
-                    Vec::new()
-                };
-                out_opt.insert(buf)
-            };
-
-            if s.len() == 2 {
-                // By induction, every prior stretch of this member has already materialized its
-                // bytes into `out[..o]`, so `carry.hist <= member_bytes <= o` always holds.
-                debug_assert!(o >= carry.hist);
-                let member_base = o - carry.hist;
-                match decode_direct_stretch(
-                    padded,
-                    len,
-                    s[0],
-                    s[1],
-                    member_base,
-                    out,
-                    &mut o,
-                    &mut scratch.direct,
-                    carry,
-                ) {
-                    Ok(()) => {
-                        stats.chunks_kept += 1;
-                        Ok(())
-                    }
-                    Err(super::super::Error::Io(_)) => {
-                        oom_hit = true;
-                        Err(OOM_ERR)
-                    }
-                    Err(super::super::Error::Invalid(e)) => Err(e),
                 }
             } else {
-                used_pipeline = true;
-                pipeline_fresh(
-                    padded,
-                    s,
-                    threads,
-                    cap,
-                    out,
-                    &mut o,
-                    scratch,
-                    carry,
-                    stats,
-                    &mut oom_hit,
-                )
+                Vec::new()
+            };
+            out_opt.insert(buf)
+        };
+
+        let mut run_direct = |s0: u64, s1: u64| {
+            // By induction, every prior stretch of this member has already materialized its
+            // bytes into `out[..o]`, so `carry.hist <= member_bytes <= o` always holds.
+            debug_assert!(o >= carry.hist);
+            let member_base = o - carry.hist;
+            match decode_direct_stretch(
+                padded,
+                len,
+                s0,
+                s1,
+                member_base,
+                out,
+                &mut o,
+                &mut scratch.direct,
+                carry,
+            ) {
+                Ok(()) => {
+                    stats.chunks_kept += 1;
+                    Ok(())
+                }
+                Err(super::super::Error::Io(_)) => {
+                    oom_hit = true;
+                    Err(OOM_ERR)
+                }
+                Err(super::super::Error::Invalid(e)) => Err(e),
             }
-        },
-    );
+        };
+
+        if searches.interval_count() <= 1 {
+            if one_member && stats.stretches == 1 {
+                let starts = searches
+                    .find_chunks(threads, true)?
+                    .ok_or(SEVERAL_MEMBERS)?;
+                stats.chunks_found += starts.len() - 1;
+                return run_direct(starts[0], starts[1]);
+            }
+            stats.chunks_found += 1;
+            return run_direct(searches.start_bit(), searches.stop_bit());
+        }
+        if one_member && stats.stretches == 1 {
+            let starts = searches
+                .find_chunks(threads, true)?
+                .ok_or(SEVERAL_MEMBERS)?;
+            stats.chunks_found += starts.len() - 1;
+            if starts.len() == 2 {
+                return run_direct(starts[0], starts[1]);
+            }
+            used_pipeline = true;
+            return pipeline_fresh(
+                padded,
+                Some(starts),
+                None,
+                threads,
+                cap,
+                out,
+                &mut o,
+                scratch,
+                carry,
+                stats,
+                &mut oom_hit,
+            );
+        }
+        used_pipeline = true;
+        pipeline_fresh(
+            padded,
+            None,
+            Some(searches),
+            threads,
+            cap,
+            out,
+            &mut o,
+            scratch,
+            carry,
+            stats,
+            &mut oom_hit,
+        )
+    });
 
     if fallback_direct {
         // The OS declined the ISIZE-hinted buffer (e.g. tight RLIMIT_AS or forged ISIZE).
@@ -354,11 +425,13 @@ pub fn decode_fresh(
 
 /// Multi-chunk direct-placement pipeline: carves disjoint `&mut [u8]` slices directly from
 /// `&mut out[*o..]` so workers write and page-fault the final `Vec<u8>` in parallel with zero
-/// intermediate `job.out` buffers and zero serial `Output::write` copy.
+/// intermediate `job.out` buffers, zero serial `Output::write` copy, and single-scope overlapped
+/// boundary discovery.
 #[allow(clippy::too_many_arguments)]
 fn pipeline_fresh(
     padded: &[u8],
-    s: &[u64],
+    starts_pre: Option<Vec<u64>>,
+    searches: Option<&Searches<'_>>,
     threads: usize,
     cap: usize,
     out: &mut Vec<u8>,
@@ -368,7 +441,36 @@ fn pipeline_fresh(
     stats: &mut Stats,
     oom_hit: &mut bool,
 ) -> Result<(), Err> {
-    let n = s.len() - 1;
+    let (intervals, stop_bit, starts, resolved_up_to, all_found, found_count, found, find_start) =
+        match (starts_pre, searches) {
+            (Some(s), _) => {
+                let n = s.len().saturating_sub(1);
+                (
+                    n,
+                    *s.last().unwrap_or(&u64::MAX),
+                    s,
+                    0,
+                    true,
+                    0,
+                    Vec::new(),
+                    0,
+                )
+            }
+            (None, Some(srch)) => {
+                let iv = srch.interval_count();
+                let mut f: Vec<AtomicU64> = Vec::new();
+                f.try_reserve_exact(iv).map_err(|_| OOM)?;
+                f.push(AtomicU64::new(srch.start_bit()));
+                for _ in 1..iv {
+                    f.push(AtomicU64::new(NOT_SEARCHED));
+                }
+                let mut s = Vec::new();
+                s.try_reserve_exact(iv + 1).map_err(|_| OOM)?;
+                s.push(srch.start_bit());
+                (iv, srch.stop_bit(), s, 1, false, 1, f, 1)
+            }
+            (None, None) => unreachable!(),
+        };
     let tok_cap = cap.max(1);
     let rem_slice = if *o <= out.len() {
         &mut out[*o..]
@@ -376,7 +478,7 @@ fn pipeline_fresh(
         &mut [][..]
     };
 
-    let (fatal, kept, recoveries, direct_len, spills, p1s, phis, toks, windows) = {
+    let (fatal, found_done, kept, recoveries, direct_len, spills, p1s, phis, toks, windows) = {
         let mut commits = VecDeque::new();
         commits.try_reserve_exact(tok_cap + 1).map_err(|_| OOM)?;
         let mut replays = VecDeque::new();
@@ -398,7 +500,18 @@ fn pipeline_fresh(
         windows
             .try_reserve((tok_cap + 2).saturating_sub(windows.len()))
             .map_err(|_| OOM)?;
+        let find_cursor = AtomicUsize::new(if searches.is_some() {
+            find_start
+        } else {
+            intervals
+        });
+        let lut = searches.map(|_| global_lut16_nib());
+
         let shared = Mutex::new(State {
+            starts,
+            resolved_up_to,
+            all_found,
+            found_count,
             next: 0,
             dispatched: false,
             commits,
@@ -427,11 +540,13 @@ fn pipeline_fresh(
         let take = |local_p1: &mut Option<Pass1Scratch>| -> Work<'_> {
             let mut st = shared.lock().unwrap();
             loop {
-                let further = if st.fatal.is_none() {
-                    st.drain(s)
-                } else {
-                    None
-                };
+                if searches.is_some() && !st.all_found {
+                    st.advance_starts(&found, stop_bit);
+                }
+                let further = if st.fatal.is_none() { st.drain() } else { None };
+                if st.ended && searches.is_some() {
+                    find_cursor.store(intervals, Ordering::Relaxed);
+                }
                 if st.fatal.is_some() {
                     if let Some(p1) = local_p1.take() {
                         st.p1s.push(p1);
@@ -449,25 +564,48 @@ fn pipeline_fresh(
                 if let Some(job) = st.replays.pop_front() {
                     return Work::Replay(job);
                 }
+                let ready_n = st.starts.len().saturating_sub(1);
+                if !st.dispatched && searches.is_some() && !st.all_found {
+                    let cur = find_cursor.load(Ordering::Relaxed);
+                    if cur < intervals && ready_n < st.next + tok_cap + 2 {
+                        let k = find_cursor.fetch_add(1, Ordering::Relaxed);
+                        if k < intervals {
+                            return Work::Find(k);
+                        }
+                    }
+                }
                 if !st.dispatched
-                    && st.next < n
+                    && st.next < ready_n
                     && st.toks_in_flight < tok_cap
                     && st.commits.len() < tok_cap
                 {
                     let k = st.next;
                     st.next += 1;
-                    st.dispatched = st.next == n;
+                    if st.all_found && st.next == ready_n {
+                        st.dispatched = true;
+                    }
                     let tok = st.toks.pop().unwrap_or_default();
                     let phi = st.phis.pop();
                     if local_p1.is_none() {
                         *local_p1 = st.p1s.pop();
                     }
                     st.toks_in_flight += 1;
+                    let s0 = st.starts[k];
+                    let s1 = st.starts[k + 1];
                     st.commits.push_back(Pending {
-                        start: s[k],
+                        start: s0,
                         done: None,
                     });
-                    return Work::Start(s[k], s[k + 1], tok, phi);
+                    return Work::Start(s0, s1, tok, phi);
+                }
+                if !st.ended && searches.is_some() && !st.all_found {
+                    let cur = find_cursor.load(Ordering::Relaxed);
+                    if cur < intervals {
+                        let k = find_cursor.fetch_add(1, Ordering::Relaxed);
+                        if k < intervals {
+                            return Work::Find(k);
+                        }
+                    }
                 }
                 if st.finished() {
                     if let Some(p1) = local_p1.take() {
@@ -483,11 +621,20 @@ fn pipeline_fresh(
         let worker = || {
             let alarm = Alarm(&shared, &cv);
             let mut local_p1: Option<Pass1Scratch> = None;
+            let mut hdec = HeaderDecoder;
             loop {
                 match take(&mut local_p1) {
                     Work::Done => {
                         alarm.disarm();
                         break;
+                    }
+                    Work::Find(k) => {
+                        if let (Some(srch), Some(lut)) = (searches, lut) {
+                            let v = srch.find_interval(lut, &mut hdec, k).unwrap_or(NO_BLOCK);
+                            found[k].store(v, Ordering::Release);
+                            let mut st = shared.lock().unwrap();
+                            st.advance_starts(&found, stop_bit);
+                        }
                     }
                     Work::GoOn(mut c, stop) => {
                         let p1_res = if let Some(p1) = local_p1.as_mut() {
@@ -638,7 +785,7 @@ fn pipeline_fresh(
         // both oversubscription and an idle writer thread. If the OS refuses helper threads,
         // the calling thread completes the stretch cleanly on its own.
         std::thread::scope(|sc| {
-            let helpers = threads.min(tok_cap).min(n).saturating_sub(1);
+            let helpers = threads.min(tok_cap).min(intervals).saturating_sub(1);
             for _ in 0..helpers {
                 if std::thread::Builder::new()
                     .stack_size(WORKER_STACK)
@@ -654,6 +801,7 @@ fn pipeline_fresh(
         let st = shared.into_inner().unwrap();
         (
             st.fatal,
+            st.found_count,
             st.kept,
             st.recoveries,
             st.direct_len,
@@ -709,6 +857,7 @@ fn pipeline_fresh(
         }
     }
 
+    stats.chunks_found += found_done;
     stats.chunks_kept += kept;
     stats.fp_recoveries += recoveries;
     Ok(())
