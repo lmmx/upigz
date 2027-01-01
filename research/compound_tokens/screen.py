@@ -14,12 +14,18 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "bench/qual_0_1_6"))
-from qual import CORPORA, command, launch, need
+from qual import CORPORA, PIN, SMALL, command, launch, need
+
+SOURCES = dict(CORPORA)
+for name, whole in SMALL.items():
+    SOURCES[name] = dict(CORPORA[whole], gzip_sha256=PIN["small"][name], gzip_bytes=None)
 
 GRIDS = {
     "all": [
         (f, c, t) for t in (4, 16, 20, 10, 1) for c in ("stream", "fresh", "cli") for f in CORPORA
     ],
+    "one": [(f, c, 1) for f in CORPORA for c in ("stream", "fresh", "cli")],
+    "members": [(f, c, 1) for f in SMALL for c in ("stream", "fresh", "cli")],
     "goals": [("wd-256", "stream", 16), ("wd-256", "fresh", 20)],
     "probe": [
         (f, c, t) for f in CORPORA for c, t in (("stream", 4), ("stream", 16), ("fresh", 20))
@@ -75,8 +81,8 @@ def run():
             if file.name not in paths:
                 paths[file.name] = file
                 need(
-                    file.stat().st_size == CORPORA[f][field + "_bytes"]
-                    and digest(file) == CORPORA[f][field + "_sha256"],
+                    SOURCES[f][field + "_bytes"] in (None, file.stat().st_size)
+                    and digest(file) == SOURCES[f][field + "_sha256"],
                     str(file),
                 )
     hashes = {b: digest(path) for b, path in paths.items()}
@@ -113,7 +119,7 @@ def run():
                 return [wall, us * 1000, rss, flt, wall, us * 1000, flt, wall, 0]
             size, call, drop, cpu, faults, _, _, _, retained, _, _, _ = map(int, said.split())
             need(
-                size == CORPORA[f]["decoded_bytes"] and 0 < call <= drop <= wall and cpu > 0,
+                size == SOURCES[f]["decoded_bytes"] and 0 < call <= drop <= wall and cpu > 0,
                 "API clock or output",
             )
             return [call, cpu, rss, faults, wall, us * 1000, flt, drop, retained]

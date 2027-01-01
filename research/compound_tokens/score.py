@@ -9,7 +9,7 @@ import statistics as st
 import subprocess
 import sys
 
-from screen import COLS, ROOT, order, need, GRIDS, CORPORA
+from screen import COLS, ROOT, order, need, GRIDS, SOURCES
 
 sys.path.insert(0, str(ROOT / "research/resource_model/scripts"))
 from bench_stream import t_crit
@@ -48,11 +48,11 @@ def replay(path, ref="base", partial=False, verify=True):
     want_files = {"launch"}
     for f, c, t, layout in keys:
         need(
-            f in CORPORA and c in ("stream", "fresh", "cli") and t > 0 and layout in ("d", "j"),
+            f in SOURCES and c in ("stream", "fresh", "cli") and t > 0 and layout in ("d", "j"),
             "unknown cell",
         )
         for suffix, kind in ((".raw", "decoded"), (".gz", "gzip")):
-            need(h["hashes"][f + suffix] == CORPORA[f][kind + "_sha256"], "corpus digest")
+            need(h["hashes"][f + suffix] == SOURCES[f][kind + "_sha256"], "corpus digest")
             want_files.add(f + suffix)
         for a in names:
             want_files.add(("" if c == "cli" else "api-") + a + "-" + layout)

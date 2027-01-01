@@ -72,3 +72,17 @@ After the qualification, the [release scaling readback at dac1d7c](https://githu
 With the evidence ref fetched, run `python3 "$P/curve.py" | diff -u "$P/data/release.json" -`. No candidate VM ratio is applied to these physical times. The i9 model recipe at 81cdae5 is a registration, with no new fitted result yet.
 
 [Cycle 4](C4.md) lost its incremental comparison. Keep the exact negative in history and the C3 source on the branch. [Cycle 5](C5.md) returns to the first pass, using the new price of carrying multiple positions through a match.
+
+## Afternoon readback and additional controls
+
+Read [the afternoon ledger at c4a532d](https://github.com/lmmx/upigz/blob/c4a532da40ec6ee771b84fe50b4302c1ec8d0623/docs/journal/2027-01-01-performance-research/afternoon-readback-and-successors.md) and the follow-up review 82da8d5. The combined branch b2ca02d changes the low-worker and CLI paths. Neither it, the separate default worker proposal nor 0.1.7 is a source or comparator in this programme. The VM model here is the newer scored #100 readback. An actual physical price set still takes priority when available.
+
+A finalist must separately check the short-member repair. Use the two 65,280-byte member compositions of the #100 qualification, checked against its gzip digests as well as decoded bytes. Run both layouts and all three contracts at one worker. Use 12 mirrored pairs with a baseline duplicate on the main and member files, seeds 31601 and 31602. Flag a 3% duplicate movement and investigate any slower interval. A timing failure is reported even if the non-inlined direct functions match. These are additional controls beyond the parallel comparison.
+
+```sh
+python3 "$P/members.py" "$S"
+taskset -c 0-3 python3 "$P/screen.py" "$S" "$S/results/$A-one.jsonl" base "$A" dup --grid one --seed 31601 --pairs 12
+taskset -c 0-3 python3 "$P/screen.py" "$S" "$S/results/$A-members.jsonl" base "$A" dup --grid members --seed 31602 --pairs 12
+```
+
+[Cycle 5](C5.md) missed the compiler and call forecasts. [Cycle 6](C6.md) prices the choice of when to test a match length from actual C3 sequences in both files. Its question is mainly Silesia, with WD as a guard.

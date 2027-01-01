@@ -437,8 +437,6 @@ impl TokenDecoder {
         let (mut bb, mut bc) = (b.bb, b.bc);
         const LM: u64 = (1 << LB) - 1;
         const DM: u64 = (1 << DB) - 1;
-        // Index the whole ring relative to the end of the preceding
-        // window. The history starts at x, output starts at x + WINDOW.
         let mut x = ring.o - WINDOW;
         let history: &mut [u16; REWIND_AT + LIN_OUT_MARGIN] =
             ring.buf.as_mut_slice().try_into().unwrap();
@@ -464,30 +462,26 @@ impl TokenDecoder {
             refill!();
         }
         let mut e = lit[(bb & LM) as usize];
-        let mut start;
         let stop = 'batch: loop {
-            start = x;
-            const { assert!(BATCH.is_power_of_two()) }
-            if x >= REWIND_AT - WINDOW || (lp | cp) >= BATCH {
+            if x >= REWIND_AT - WINDOW || lp >= BATCH || cp >= BATCH {
                 break Ok(Stop::More);
             }
             // Up to three eight-byte refills, each advancing at most seven.
             if inp.len() < 24 {
                 break Ok(Stop::Tail);
             }
-            // One turn writes up to four literal slots, or up to three
-            // literals and a match rounded to at most 288 symbols.
-            const { assert!(LIN_OUT_MARGIN >= 3 + 288) }
+            let buf = &mut history[x..x + WINDOW + LIN_OUT_MARGIN];
+            let mut o = WINDOW;
             macro_rules! pair {
                 ($word:expr) => {{
                     let w = $word;
                     let bytes = ((w >> 15) as u16).to_le_bytes();
                     lits[lp..lp + 2].copy_from_slice(&bytes);
-                    history[WINDOW + x] = bytes[0] as u16;
-                    history[WINDOW + x + 1] = bytes[1] as u16;
+                    buf[o] = bytes[0] as u16;
+                    buf[o + 1] = bytes[1] as u16;
                     let n = ((w >> 8) & 3) as usize;
                     lp += n;
-                    x += n;
+                    o += n;
                     lit_run += n as u32;
                 }};
             }
@@ -505,6 +499,7 @@ impl TokenDecoder {
                     e = lit[(bb & LM) as usize];
                     refill!();
                     pair!(second);
+                    x += o - WINDOW;
                     continue;
                 }
             }
@@ -514,9 +509,9 @@ impl TokenDecoder {
                 let n = ((e >> 8) & 1) as usize;
                 let byte = (e >> 23) as u8;
                 lits[lp] = byte;
-                history[WINDOW + x] = byte as u16;
+                buf[o] = byte as u16;
                 lp += n;
-                x += n;
+                o += n;
                 lit_run += n as u32;
                 ((e >> 16) & (0xff >> n)) as usize + 3
             } else {
@@ -534,14 +529,16 @@ impl TokenDecoder {
                         e = lit[(bb & LM) as usize];
                         refill!();
                         lits[lp] = byte;
-                        history[WINDOW + x] = byte as u16;
+                        buf[o] = byte as u16;
                         lp += 1;
-                        x += 1;
+                        o += 1;
                         lit_run += 1;
+                        x += o - WINDOW;
                         continue;
                     }
                 }
                 if e & EOB != 0 {
+                    x += o - WINDOW;
                     break 'batch Ok(Stop::End);
                 }
                 if e & DEXTRA == 0 {
@@ -586,15 +583,13 @@ impl TokenDecoder {
             cmds[cp] = (lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32);
             cp += 1;
             lit_run = 0;
-            super::replay::copy_groups::<u16, 16>(history, WINDOW + x, len, dst);
-            x += len;
+            super::replay::copy_groups::<u16, 16>(buf, o, len, dst);
+            x += o - WINDOW + len;
         };
         b.pos = b.inp.len() - inp.len();
         b.bb = bb;
         b.bc = bc & 0xff;
-        // A failed match has no committed history. Its literal bytes
-        // still count for tape retention in the caller.
-        ring.o = WINDOW + if stop.is_err() { start } else { x };
+        ring.o = x + WINDOW;
         (stop, lp, cp, lit_run)
     }
 
