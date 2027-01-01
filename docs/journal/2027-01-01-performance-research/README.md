@@ -39,3 +39,7 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 ### 1 January 2027: high-worker scaling
 
 [The rest of AB2 on 0.1.6](high-worker-scaling.md): neither half is taken forward. Its largest gain, at as many workers as processors, comes from running one streaming worker fewer, which the i9 had already timed at 4 to 6% on Wikidata. That is a few lines, and is offered to 0.1.7.
+
+### 1 January 2027: afternoon handoff
+
+[Afternoon readback and successor decisions](./afternoon-readback-and-successors.md): results, review corrections, release priorities, and the next independent experiments. This dated snapshot supplements rather than replaces the earlier entries.
