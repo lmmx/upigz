@@ -1,0 +1,1 @@
+{"host": "research host: shared cloud VM, 4 vCPUs (Sapphire Rapids), no hardware counters", "cpus": 4, "model": "Intel(R) Xeon(R) Processor @ 2.10GHz", "threads_per_core": 1, "kernel": "6.18.44-fc-v5796"}

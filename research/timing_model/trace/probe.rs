@@ -13,7 +13,7 @@ use super::replay::{
 use super::tokens::{RingLinear, TokenDecoder};
 use super::{trace, Err, STORED_AFTER};
 
-pub const FIELDS: &str = "in_bits out blocks lits cmds match_bytes long_matches near_matches far_matches runs \
+pub const FIELDS: &str = "in_bits out blocks lits cmds match_bytes long_matches near_matches far_matches runs stored \
     p1_ns tables_ns p1_huffman_ns p1_no_ring_ns p1_no_tokens_ns resolve_ns \
     replay_ns replay_no_crc_ns replay_no_match_ns crc_ns direct_ns direct_tables_ns direct_crc_ns";
 
@@ -41,15 +41,22 @@ struct Mark {
     blocks: usize,
     lits: usize,
     cmds: usize,
+    stored: [u64; 2],
 }
 
 impl Mark {
     fn of(t: &TokenStream) -> Self {
-        Self { out: t.out_len, blocks: t.blocks, lits: t.lits.len(), cmds: t.cmds.len() }
+        Self { out: t.out_len, blocks: t.blocks, lits: t.lits.len(), cmds: t.cmds.len(), stored: trace::stored() }
+    }
+
+    /// Before a stream is begun
+    fn start() -> Self {
+        Self { stored: trace::stored(), ..Self::default() }
     }
 }
 
-/// The work in a token stream since a mark: `out` to `runs` of [`FIELDS`].
+/// The work in a token stream since a mark: `out` to `stored` of [`FIELDS`]. Blocks and literals are those that were
+/// coded: stored blocks have no tables.
 fn work(tok: &TokenStream, since: &Mark) -> String {
     let (mut matches, mut long, mut near, mut far, mut bytes, mut runs) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
     for &c in &tok.cmds[since.cmds..] {
@@ -64,9 +71,11 @@ fn work(tok: &TokenStream, since: &Mark) -> String {
         far += u64::from(dist > 8192);
         runs += u64::from(c >> 23 > 0);
     }
+    let [all, all_blocks] = trace::stored();
+    let (stored, whole) = (all - since.stored[0], all_blocks - since.stored[1]);
     format!(
-        "{} {} {} {matches} {bytes} {long} {near} {far} {runs}",
-        tok.out_len - since.out, tok.blocks - since.blocks, tok.lits.len() - since.lits
+        "{} {} {} {matches} {bytes} {long} {near} {far} {runs} {stored}",
+        tok.out_len - since.out, ((tok.blocks - since.blocks) as u64).saturating_sub(whole), ((tok.lits.len() - since.lits) as u64).saturating_sub(stored)
     )
 }
 
@@ -85,6 +94,7 @@ fn segments(padded: &[u8], starts: &[u64]) -> Result<String, Err> {
     for k in 0..starts.len() - 1 {
         let (from, mut stop) = (starts[k], starts[k + 1]);
         let real = from == due;
+        let was = Mark::start();
         let r = dec.start(padded, from, stop, &mut tok, &mut ring, &mut phi);
         let how = if r.is_err() { 2 } else { u8::from(tok.finished) };
         // (an error leaves the counts where the last stripe did: its work is a little low)
@@ -92,7 +102,7 @@ fn segments(padded: &[u8], starts: &[u64]) -> Result<String, Err> {
         if r.is_err() {
             tok.out_len = tok.out_len.max(ring.len());
         }
-        let _ = writeln!(s, "0 {from} {stop} {end} {how} {}", work(&tok, &Mark::default()));
+        let _ = writeln!(s, "0 {from} {stop} {end} {how} {}", work(&tok, &was));
         if !real {
             continue;
         }
@@ -156,8 +166,11 @@ pub fn run(padded: &[u8], len: usize, chunk: usize, reps: usize) -> Result<Strin
         }
         // The end is the first start that the chain of blocks really reaches, as the decoder finds
         let (from, mut stop) = (at, starts[k]);
+        let mut w;
         loop {
+            let was = Mark::start();
             dec.start(padded, from, stop, &mut tok, &mut ring, &mut phi)?;
+            w = work(&tok, &was);
             if tok.finished || tok.end_bitpos == stop {
                 break;
             }
@@ -212,7 +225,6 @@ pub fn run(padded: &[u8], len: usize, chunk: usize, reps: usize) -> Result<Strin
         }
         let resolve = if reps == 0 { 0 } else { resolve };
 
-        let w = work(&tok, &Mark::default());
         let _ = writeln!(
             s,
             "{} {w} {p1} {tables} {huffman} {no_ring} {no_tokens} {resolve} {full} {no_crc} {no_match} {crc} {} {} {}",

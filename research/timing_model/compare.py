@@ -12,6 +12,7 @@ The held-out times were published before this ran, so this is a retrospective co
 import gzip
 import json
 import math
+import os
 import statistics
 import subprocess
 import sys
@@ -19,6 +20,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+os.environ["TIMING_CRATE"] = "0.1.5"
 FILES = json.loads((HERE / "files.json").read_text())["files"]
 EVIDENCE = HERE / "evidence/0.1.5-vm"
 

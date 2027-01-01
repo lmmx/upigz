@@ -7,11 +7,13 @@ It reads evidence/0.1.5-vm-after/, measured once kafka-jars had been scored, so 
 of revision 1. `probe-long-runs` is probe.rs with one more count, literals past the 16th of a run.
 """
 
+import os
 import statistics
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+os.environ["TIMING_CRATE"] = "0.1.5"
 sys.path.insert(0, str(HERE))
 from model import SYMBOLS, load, nnls  # noqa: E402
 

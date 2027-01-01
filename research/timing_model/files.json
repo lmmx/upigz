@@ -1,8 +1,46 @@
 {
- "about": "One gzip member each, as published upstream. `role` was set before any file was timed (#2 comment 8279312392): a price file sets prices, a held-out file only scores forecasts. `next` joins the next revision, in the roles that i9.py sets.",
+ "about": "One gzip member each, as published upstream. Roles were set before any held-out file was timed: a price file sets prices, a held-out file only scores forecasts. 0.1.6 prices the 7 files of 0.1.5 and the 3 that its forecast missed by most, and holds out 8 that nothing had timed.",
+ "roles": {
+  "0.1.5": {
+   "wd-256": "price",
+   "silesia": "price",
+   "small-binary": "price",
+   "python-src": "price",
+   "r-src": "price",
+   "node-bin": "price",
+   "web-google": "price",
+   "go-dist": "heldout",
+   "emacs-src": "heldout",
+   "postgres-src": "heldout",
+   "cit-patents": "heldout",
+   "gharchive": "heldout",
+   "hg38-chr20": "heldout",
+   "kafka-jars": "heldout",
+   "small-typescript": "heldout"
+  },
+  "0.1.6": {
+   "wd-256": "price",
+   "silesia": "price",
+   "small-binary": "price",
+   "python-src": "price",
+   "r-src": "price",
+   "node-bin": "price",
+   "web-google": "price",
+   "kafka-jars": "price",
+   "go-dist": "price",
+   "hg38-chr20": "price",
+   "rust-docs": "heldout",
+   "rust-std": "heldout",
+   "scipy-src": "heldout",
+   "dm6": "heldout",
+   "pageviews": "heldout",
+   "road-net": "heldout",
+   "tomcat-jars": "heldout",
+   "small-sqlite": "heldout"
+  }
+ },
  "files": {
   "wd-256": {
-   "role": "price",
    "kind": "JSON, wiki",
    "source": "bench-data:wd-256.json.gz",
    "gzip_bytes": 40095641,
@@ -11,7 +49,6 @@
    "decoded_sha256": "5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868"
   },
   "silesia": {
-   "role": "price",
    "kind": "mixed",
    "source": "bench/compete/silesia.sh https://sun.aei.polsl.pl/~sdeor/corpus/silesia.zip",
    "gzip_bytes": 68238516,
@@ -20,7 +57,6 @@
    "decoded_sha256": "0b5ec70c8048321525f820bc1d76429840bd22ee2c7a116175253a0fec2c724d"
   },
   "small-binary": {
-   "role": "price",
    "kind": "programs, small",
    "source": "bench-data:binary.tar.gz",
    "gzip_bytes": 4914340,
@@ -29,7 +65,6 @@
    "decoded_sha256": "bc871f1b1a706afef7932f4e97ef520631e9f2577ee3b9d0d096c3ecb76ab9e6"
   },
   "python-src": {
-   "role": "price",
    "kind": "source code",
    "source": "https://www.python.org/ftp/python/3.13.1/Python-3.13.1.tgz",
    "gzip_bytes": 29275877,
@@ -38,7 +73,6 @@
    "decoded_sha256": "b12b5c9d5e02e33d7166efe3bfe19f4f5ee91babda40721007c96b06e9e39fa1"
   },
   "r-src": {
-   "role": "price",
    "kind": "source code and documents",
    "source": "https://cran.r-project.org/src/base/R-4/R-4.4.2.tar.gz",
    "gzip_bytes": 37582785,
@@ -47,7 +81,6 @@
    "decoded_sha256": "29b002af739987222b55790c4cc4ac4b7c4fa96e2554b83fc254ce89291edeaf"
   },
   "node-bin": {
-   "role": "price",
    "kind": "programs",
    "source": "https://nodejs.org/dist/v22.12.0/node-v22.12.0-linux-x64.tar.gz",
    "gzip_bytes": 53958425,
@@ -56,7 +89,6 @@
    "decoded_sha256": "79cca98eafd9c8e81932793b9c08ed624effea69d66e1828444ca56d13f7a5a4"
   },
   "web-google": {
-   "role": "price",
    "kind": "numbers as text",
    "source": "https://snap.stanford.edu/data/web-Google.txt.gz",
    "gzip_bytes": 21168784,
@@ -65,7 +97,6 @@
    "decoded_sha256": "8c0f453f1eb1e24ad145e36e542b129083237e96e585abae768927bdb70167d1"
   },
   "go-dist": {
-   "role": "heldout",
    "kind": "programs and source code",
    "source": "https://go.dev/dl/go1.23.4.linux-amd64.tar.gz",
    "gzip_bytes": 73645095,
@@ -74,7 +105,6 @@
    "decoded_sha256": "ee42b3aeab0ea930ae5b3db7893916e5b3b75f83af632886596a8ffce1028146"
   },
   "emacs-src": {
-   "role": "heldout",
    "kind": "source code",
    "source": "https://ftp.gnu.org/gnu/emacs/emacs-29.4.tar.gz",
    "gzip_bytes": 78519074,
@@ -83,7 +113,6 @@
    "decoded_sha256": "8a0a27fd08f7050aa45b0e8a7e501faf1b83ae5c25ee66c8b807d984a90d009d"
   },
   "postgres-src": {
-   "role": "heldout",
    "kind": "source code",
    "source": "https://ftp.postgresql.org/pub/source/v17.2/postgresql-17.2.tar.gz",
    "gzip_bytes": 27962663,
@@ -92,7 +121,6 @@
    "decoded_sha256": "021d49c21bcd949cdd8c48671ca20604a4fd6f9131f59629b13f28647894e558"
   },
   "cit-patents": {
-   "role": "heldout",
    "kind": "numbers as text",
    "source": "https://snap.stanford.edu/data/cit-Patents.txt.gz",
    "gzip_bytes": 85139832,
@@ -101,7 +129,6 @@
    "decoded_sha256": "d2a11214ec084e3767f147e8736fc9f723aea5f1b067632007d5206cf54c8529"
   },
   "gharchive": {
-   "role": "heldout",
    "kind": "JSON, events",
    "source": "https://data.gharchive.org/2024-01-02-15.json.gz",
    "gzip_bytes": 107171829,
@@ -110,7 +137,6 @@
    "decoded_sha256": "1acb4c054883bde09665a5f8b792116d21de9adfeef8636ff9451f8574d6fb51"
   },
   "hg38-chr20": {
-   "role": "heldout",
    "kind": "DNA",
    "source": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr20.fa.gz",
    "gzip_bytes": 20350590,
@@ -119,7 +145,6 @@
    "decoded_sha256": "a704b3a25c698bb5219b750d0ba6a333ddb0043904b4921992d5f709771c2666"
   },
   "kafka-jars": {
-   "role": "heldout",
    "kind": "jars, hardly compressible",
    "source": "https://archive.apache.org/dist/kafka/3.9.0/kafka_2.13-3.9.0.tgz",
    "gzip_bytes": 122037770,
@@ -128,7 +153,6 @@
    "decoded_sha256": "337f2de74201343bd53bb4943f98e0b37199f2c242734383f7796302cca5f849"
   },
   "small-typescript": {
-   "role": "heldout",
    "kind": "source code, small",
    "source": "https://registry.npmjs.org/typescript/-/typescript-5.7.2.tgz",
    "gzip_bytes": 4231797,
@@ -137,13 +161,76 @@
    "decoded_sha256": "56e2e3b825cf4a82c36f71b4e6e46fb76e51457593d2d184fc031603d2e80ad0"
   },
   "maven-jars": {
-   "role": "next",
    "kind": "jars, hardly compressible",
    "source": "https://archive.apache.org/dist/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz",
    "gzip_bytes": 9102945,
    "gzip_sha256": "7a9cdf674fc1703d6382f5f330b3d110ea1b512b51f1652846d9e4e8a588d766",
    "decoded_bytes": 10713088,
    "decoded_sha256": "dcddbdfb8ef795667c0c5be78e8cb14da8f0dac8662d44e1ef69ba4f08d016fd"
+  },
+  "rust-docs": {
+   "kind": "HTML",
+   "source": "https://static.rust-lang.org/dist/rust-docs-1.75.0-x86_64-unknown-linux-gnu.tar.gz",
+   "gzip_bytes": 75619891,
+   "gzip_sha256": "94cac9c3120e5f3ca560ddb002181b7f8443f9da4d65c72fa87a79abb1021b09",
+   "decoded_bytes": 656032768,
+   "decoded_sha256": "93a9bbc246efa9d4dd05013a028e889be169a54483eef3e55d11ff186bd710d1"
+  },
+  "rust-std": {
+   "kind": "compiled libraries",
+   "source": "https://static.rust-lang.org/dist/rust-std-1.75.0-x86_64-unknown-linux-gnu.tar.gz",
+   "gzip_bytes": 44978392,
+   "gzip_sha256": "b7a43ed4bc9a9205b3ee2ece2a38232c8da5f1f14e7ed84fbefd492f9d474579",
+   "decoded_bytes": 150026240,
+   "decoded_sha256": "8ba13f8a6071563de0e580569c6091bbe3c835eb4ada4a001621cdc83b3a04e0"
+  },
+  "scipy-src": {
+   "kind": "source code and data",
+   "source": "https://files.pythonhosted.org/packages/source/s/scipy/scipy-1.12.0.tar.gz",
+   "gzip_bytes": 56811768,
+   "gzip_sha256": "4bf5abab8a36d20193c698b0f1fc282c1d083c94723902c447e5d2f1780936a3",
+   "decoded_bytes": 214446080,
+   "decoded_sha256": "77440bd26df9d7f93668c96e2a2ce9f056ea998c7f30169baf36b67d4bbf5a7c"
+  },
+  "dm6": {
+   "kind": "DNA",
+   "source": "https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.fa.gz",
+   "gzip_bytes": 45153922,
+   "gzip_sha256": "2fcace3b24c50300d8ced6ad8fb465ac51cb4820cc20ad6ff801aabd7046aa82",
+   "decoded_bytes": 146638899,
+   "decoded_sha256": "2c211a6789ebaee418ecf9df847daee6d60e14d9b3377a2e55678890a212d7a9"
+  },
+  "pageviews": {
+   "kind": "logs",
+   "source": "https://dumps.wikimedia.org/other/pageviews/2024/2024-01/pageviews-20240101-120000.gz",
+   "gzip_bytes": 53561643,
+   "gzip_sha256": "e9bc1f43c3acc1622925893c4138504c32224ea83ec3d1b1449babad7df1853b",
+   "decoded_bytes": 194149376,
+   "decoded_sha256": "8364f99731ad0a39d6f2d8801d529015741384dfd5a3ed8582496318fdd400bf"
+  },
+  "road-net": {
+   "kind": "numbers as text",
+   "source": "https://snap.stanford.edu/data/roadNet-CA.txt.gz",
+   "gzip_bytes": 17892860,
+   "gzip_sha256": "383f7b14424530a9e25c392969a9c19dace32ebcfd141f0967a1433498c2acdd",
+   "decoded_bytes": 87787225,
+   "decoded_sha256": "04b991d4d5285bda35c699244ccdac9f4b35818c0d0bfb037b1f852be103b540"
+  },
+  "tomcat-jars": {
+   "kind": "jars, hardly compressible",
+   "source": "https://archive.apache.org/dist/tomcat/tomcat-10/v10.1.18/bin/apache-tomcat-10.1.18.tar.gz",
+   "gzip_bytes": 12494070,
+   "gzip_sha256": "6da0b4cbd3140e64a8719a2de19c20bf3902d264a142a816ac552ae216ade311",
+   "decoded_bytes": 17274880,
+   "decoded_sha256": "8d145db51e7b7376a108157be45afa1e7c18558a1df51aa472bc8e6359edbb76"
+  },
+  "small-sqlite": {
+   "kind": "source code, small",
+   "source": "https://www.sqlite.org/2024/sqlite-autoconf-3450000.tar.gz",
+   "gzip_bytes": 3231697,
+   "gzip_sha256": "72887d57a1d8f89f52be38ef84a6353ce8c3ed55ada7864eb944abd9a495e436",
+   "decoded_bytes": 12728320,
+   "decoded_sha256": "5a95c4a3e541ac2f7eb8c7bc67c32c12fd78be7bb4484bee8b66320206b256bf"
   }
  }
 }

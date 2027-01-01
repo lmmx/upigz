@@ -25,7 +25,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import schedule  # noqa: E402
-from measure import CONTRACTS, FILES, WORKERS, chunk_kib, unpack  # noqa: E402
+from measure import CONTRACTS, CRATE, FILES, WORKERS, chunk_kib, unpack  # noqa: E402
 
 # trace.rs's stages
 STAGES = [
@@ -61,10 +61,19 @@ WORK = [
     "runs",
 ]
 SYMBOLS = ["lits", "cmds", "match_bytes", "long_matches", "near_matches", "far_matches", "runs"]
+if CRATE != "0.1.5":
+    # Bytes of stored blocks are only copied. 0.1.5's evidence counts them as literals, which is why its
+    # forecast missed on files that hardly compress
+    WORK.append("stored")
+    # `turns`: how uncertain it is whether the next symbol is a literal or a match, in bits, summed over the symbols. It
+    # stands for mispredicted branches, which the research host can't count
+    SYMBOLS += ["stored", "turns"]
+# The one pass joins two short literals in one look-up, so the bits that they take count too
+ONE_PASS = SYMBOLS + ["bits"] if CRATE != "0.1.5" else SYMBOLS
 SCRATCH = 200 << 10  # a thread's own pass-1 state
 MODELS = ("stages", "rate", "fixed+rate")
 EVIDENCE = ("work.json.gz", "probe.json.gz", "trace.json.xz", "time-price.json", "machine.json")
-T95 = {6: 1.943, 7: 1.895}  # (one-sided 95% Student t, by price files less one)
+T95 = {6: 1.943, 7: 1.895, 8: 1.860, 9: 1.833}  # (one-sided 95% Student t, by price files less one)
 
 
 def load(path):
@@ -108,7 +117,22 @@ def dot(coefs, work, fields):
 
 
 def named(row):
-    return dict(zip(WORK, row))
+    return derived(dict(zip(WORK, row)))
+
+
+def derived(w):
+    """`w` with what is worked out from its counts. Not additive, so it is done for each piece and then summed."""
+    n = w["lits"] + w["cmds"]
+    p = w["cmds"] / n if n else 0
+    w["turns"] = -n * (p * math.log2(p) + (1 - p) * math.log2(1 - p)) if 0 < p < 1 else 0.0
+    if "in_bits" in w:
+        w["bits"] = w["in_bits"] - 8 * w.get("stored", 0)
+    return w
+
+
+def tape(w):
+    """The bytes of a token buffer."""
+    return w["lits"] + w.get("stored", 0) + 4 * w["cmds"]
 
 
 def median_by(rows, key, value):
@@ -132,30 +156,32 @@ class Fit:
     def base_prices(self):
         f = self.ev["probe"]["fields"]
         rows = [
-            dict(zip(f, c))
+            derived(dict(zip(f, c)))
             for n in self.files
             for k, p in self.ev["probe"]["files"].items()
             if k.split("/")[0] == n
             for c in p["chunks"]
         ]
+        # (0.1.5 was fitted on relative errors. A price should keep the time that slow chunks took)
+        fit = nnls if CRATE == "0.1.5" else lambda xs, ys: nnls(xs, [max(1, y) for y in ys], [max(1, y) for y in ys])
         self.base = {
-            "tables": nnls([[r["blocks"]] for r in rows], [max(1, r["tables_ns"]) for r in rows]),
-            "pass1": nnls(
+            "tables": fit([[r["blocks"]] for r in rows], [max(1, r["tables_ns"]) for r in rows]),
+            "pass1": fit(
                 [[r[s] for s in SYMBOLS] for r in rows], [r["p1_ns"] - r["tables_ns"] for r in rows]
             ),
-            "copy": nnls(
+            "copy": fit(
                 [[r[s] for s in SYMBOLS] for r in rows],
                 [r["replay_ns"] - r["crc_ns"] for r in rows],
             ),
-            "crc": nnls([[r["out"]] for r in rows], [r["crc_ns"] for r in rows]),
-            "direct_tables": nnls(
+            "crc": fit([[r["out"]] for r in rows], [r["crc_ns"] for r in rows]),
+            "direct_tables": fit(
                 [[r["blocks"]] for r in rows], [max(1, r["direct_tables_ns"]) for r in rows]
             ),
-            "direct": nnls(
-                [[r[s] for s in SYMBOLS] for r in rows],
+            "direct": fit(
+                [[r[s] for s in ONE_PASS] for r in rows],
                 [r["direct_ns"] - r["direct_tables_ns"] - r["direct_crc_ns"] for r in rows],
             ),
-            "direct_crc": nnls(
+            "direct_crc": fit(
                 [[r["out"]] for r in rows], [max(1, r["direct_crc_ns"]) for r in rows]
             ),
         }
@@ -169,7 +195,7 @@ class Fit:
     def direct_base(self, w):
         return (
             dot(self.base["direct_tables"], w, ["blocks"])
-            + dot(self.base["direct"], w, SYMBOLS)
+            + dot(self.base["direct"], w, ONE_PASS)
             + self.base["direct_crc"][0] * w["out"]
         )
 
@@ -219,7 +245,7 @@ class Fit:
                 (s[1] if s[0] == 0 else prev): named(s[5:])
                 for prev, s in continued(work["segments"])
             }
-            chunks = [named(c[1:10]) for c in work["chunks"]]
+            chunks = [named(c[1 : 1 + len(WORK)]) for c in work["chunks"]]
             held, made = tokens_made(r["events"])
             for i, e in enumerate(r["events"]):
                 s, _, ident, t0, t1, *aux = e
@@ -227,7 +253,7 @@ class Fit:
                 if name == "pass1":
                     w = segs.get(ident)
                     if w and w["lits"] + w["cmds"] > 2000:  # (not a false start that fails at once)
-                        cold = (w["lits"] + 4 * w["cmds"]) * (i in made)
+                        cold = tape(w) * (i in made)
                         add(rows[name], [self.pass1_base(w), cold], d)
                 elif name == "replay":
                     w = chunks[ident]
@@ -354,18 +380,18 @@ class Prices:
     def pass1(self, seg, cold):
         w = named(seg[5:])
         a, b = self.at["pass1"]
-        return (self.fit.pass1_base(w) * a + b * cold * (w["lits"] + 4 * w["cmds"])) * self.by(
+        return (self.fit.pass1_base(w) * a + b * cold * tape(w)) * self.by(
             "pass1"
         ) + self.more("pass1")
 
     def replay(self, chunk, cold, _fresh):
         a, b = self.at["replay"]
-        return self.fit.replay_base(named(chunk[1:10])) * a * self.by(
+        return self.fit.replay_base(named(chunk[1 : 1 + len(WORK)])) * a * self.by(
             "replay"
         ) + b * cold * self.by("place") + self.more("replay")
 
     def head(self, chunk):
-        return self.fit.replay_base(named(chunk[1:10])) * self.at["head"][0] * self.by("replay")
+        return self.fit.replay_base(named(chunk[1 : 1 + len(WORK)])) * self.at["head"][0] * self.by("replay")
 
     def write(self, size):
         a, b = self.at["write"]
@@ -382,7 +408,8 @@ def span(run, stage):
 
 
 def total(work):
-    return {f: sum(c[i + 1] for c in work["chunks"]) for i, f in enumerate(WORK)}
+    pieces = [derived(dict(zip(["in_bits", *WORK], c))) for c in work["chunks"]]
+    return {f: sum(p[f] for p in pieces) for f in pieces[0]}
 
 
 def continued(segments):
@@ -530,7 +557,7 @@ def fit_command(where, out):
         "base": {
             k: dict(
                 zip(
-                    SYMBOLS
+                    (ONE_PASS if k == "direct" else SYMBOLS)
                     if k in ("pass1", "copy", "direct")
                     else ["blocks" if "tables" in k else "out"],
                     v,
@@ -575,11 +602,11 @@ def prices_command(where, out):
     fit = Fit(ev, [n for n, f in FILES.items() if f["role"] == "price"])
     most = max(t for t in WORKERS if t <= fit.cpus)
     at, b = fit.at[most], fit.base
-    sym = lambda k, f, by=1: b[k][SYMBOLS.index(f)] * by  # noqa: E731
+    sym = lambda k, f, by=1: b[k][ONE_PASS.index(f)] * by  # noqa: E731
     got = {"one_pass_table_us": b["direct_tables"][0] * fit.at[1]["direct"] / 1e3, "pass1_table_us": b["tables"][0] * at["pass1"][0] / 1e3}
     for name, key, by in (("one_pass", "direct", fit.at[1]["direct"]), ("pass1", "pass1", at["pass1"][0]), ("replay", "copy", at["replay"][0])):
-        for what, f in (("literal", "lits"), ("command", "cmds"), ("match_byte", "match_bytes"), ("long_match", "long_matches"), ("near_match", "near_matches"), ("far_match", "far_matches"), ("run", "runs")):
-            if sym(key, f):  # (a term that fitted at nothing has no price)
+        for what, f in (("literal", "lits"), ("command", "cmds"), ("match_byte", "match_bytes"), ("long_match", "long_matches"), ("near_match", "near_matches"), ("far_match", "far_matches"), ("run", "runs"), ("stored_byte", "stored"), ("turn", "turns"), ("bit", "bits")):
+            if f in (ONE_PASS if key == "direct" else SYMBOLS) and sym(key, f):  # (a term that fitted at nothing has no price)
                 got[f"{name}_{what}_ns"] = sym(key, f, by)
     got |= {
         "crc_ns_per_kb": b["crc"][0] * 1e3, "one_pass_fresh_ns_per_kb": fit.at[1]["direct_fresh_byte"] * 1e3,
@@ -590,7 +617,7 @@ def prices_command(where, out):
     }
     for c in CONTRACTS:
         got[f"left_over_{c}"] = {str(t): fit.rest[c, t] for t in WORKERS}
-    Path(out).write_text(json.dumps({"schema": "upigz-stage-prices/v1", "crate": "0.1.5", "machine": ev["machine"],
+    Path(out).write_text(json.dumps({"schema": "upigz-stage-prices/v1", "crate": CRATE, "machine": ev["machine"],
                                      "threads": most, "prices": got}, indent=1) + "\n")
     print(json.dumps({k: v if isinstance(v, dict) else round(v, 3) for k, v in got.items()}))
 
@@ -619,7 +646,7 @@ def forecast_command(where, out):
     }
     data = {
         "schema": "upigz-timing-forecast/v1",
-        "crate": "0.1.5",
+        "crate": CRATE,
         "machine": ev["machine"],
         "columns": ["ns", "low", "high"],
         "interval": 0.9,
