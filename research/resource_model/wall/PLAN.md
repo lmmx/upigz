@@ -16,3 +16,7 @@ The additional affine baseline is nonnegative fixed cost plus decoded MB at each
 In forecast.json absolute cells are keyed by file/build/contract/workers. Ratio rows specify both keys. The primary score is all 315 VM test times and both primary baselines. The 567 time contrasts are secondary. The i9 scenarios include the same seven new files plus both historic corpora. The latter are remeasurement targets only. No i9 results on the new files have been seen. Generic/native transfers are deliberately uncalibrated. Recalibrating them requires a new freeze and a separate holdout.
 
 This independent split leaves the files reserved by [the other registration](https://github.com/lmmx/upigz/pull/2#issuecomment-8279312392) alone. No measurements of its held-out files and no claim against its decision rule.
+
+## Supplemental transfer check, after the primary VM result
+
+Keep the first freeze, all prices and all primary receipts unchanged. Before timing either archive, commit and push a separate forecast for the official Git 2.47.1 source tarball and enwik8 repacked with GNU gzip -6n. Both differ from the generated training set and both are outside the other study. Use v3 only, three contracts and five worker counts per archive, five randomised mirrored blocks across all 30 cells. Report the same relative errors, directions (within-file contrasts), bias and interval coverage separately regardless of outcome. No selection, adoption gate or refitting.
