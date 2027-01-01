@@ -113,6 +113,7 @@
 .pm-root .pm-dash { stroke-dasharray: 5 4; }
 .pm-root .pm-dot { stroke: var(--md-default-bg-color); stroke-width: 2; }
 .pm-root .pm-hollow { fill: var(--md-default-bg-color); stroke-width: 2; }
+.pm-root .pm-idle { fill: var(--pm-old); }
 .pm-root .pm-hit { fill: transparent; }
 .pm-root .pm-cross { stroke: var(--pm-muted); stroke-dasharray: 2 3; }
 .pm-root .pm-floor { stroke: var(--md-default-fg-color); stroke-width: 1.5; stroke-dasharray: 3 3; }

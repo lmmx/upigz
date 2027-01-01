@@ -38,6 +38,7 @@ from scaling import protocol as scaling  # noqa: E402
 
 REGISTRY = "research/resource_model/readout.toml"
 MODEL = "research/resource_model/evidence/"
+STAGES = "research/timing_model/published/"
 OUT = ROOT / "docs/site/assets/performance-model.json"
 TABLES = ROOT / "docs/generated/performance-model.md"
 REPO = "https://github.com/lmmx/upigz"
@@ -325,6 +326,30 @@ def generic(study, _ctx):
     return forecast["quantity"], cells, measured_at, receipt_url
 
 
+def stage_times(study, _ctx):
+    """One contract's absolute times by the stage model (research/timing_model/), as its own score has them."""
+    done = load(study["observed"])
+    digest = hashlib.sha256((ROOT / study["forecast"]).read_bytes()).hexdigest()
+    need(done["forecast_sha256"] == digest, f"{study['id']}: the score is of another forecast")
+    need(
+        done["forecast_commit"] == study["frozen_at"],
+        f"{study['id']}: timed against another commit",
+    )
+    cells = [
+        {
+            "workload": c["file"],
+            "threads": c["workers"],
+            "split": "heldout",
+            "predicted": c["stages"][0] / 1e6,
+            "measured": c["ns"] / 1e6,
+            "ci95": [v / 1e6 for v in c["sure"]],
+        }
+        for c in done["cells"]
+        if c["contract"] == study["track"]
+    ]
+    return "wall_ms", cells, None, None
+
+
 ADAPTERS = {
     "i9_fresh_curve": fresh_curve,
     "i9_fresh_paired": fresh_paired,
@@ -334,12 +359,14 @@ ADAPTERS = {
     "direct_null": direct("ms", "pred_d_null_wall_ms", "obs_d_null_ms"),
     "direct_pipe": direct("ms", "pred_d_pipe_wall_ms", "obs_d_pipe_ms"),
     "cells": generic,
+    "stage_times": stage_times,
 }
 KINDS = {
     "ratio": ("ratio_change", "time ratio"),
     "rss_ratio": ("ratio_change", "peak RSS ratio"),
     "gbps": ("absolute_time", "GB/s"),
     "ms": ("absolute_time", "ms"),
+    "wall_ms": ("absolute_time", "ms of wall time"),
     "count": ("count_check", "calls"),
 }
 
@@ -658,9 +685,62 @@ def price_entries(registry, curves, ref):
                     "source": source,
                     "note": p.get("note"),
                     "revalidated_by": p.get("revalidated_by"),
+                    "replaced_by": p.get("replaced_by"),
                 }
             )
+    labels = {p["price"]: p["label"] for p in out}
+    for p in out:
+        if p["replaced_by"]:
+            need(p["replaced_by"] in labels, f"{p['price']}: replaced by no registered price")
+            p["replaced_by_label"] = labels[p["replaced_by"]]
     return out
+
+
+def stages():
+    """The stage account and the forecast's score, without the columns the page doesn't draw."""
+    account, done = load(STAGES + "account-0.1.5-vm.json"), load(STAGES + "score-0.1.5-vm.json")
+    keep = (
+        "file",
+        "contract",
+        "workers",
+        "threads",
+        "wall_ns",
+        "wall",
+        "idle",
+        "occupancy",
+        "waits_ns",
+        "halved",
+    )
+    return {
+        "crate": account["crate"],
+        "machine": account["machine"],
+        "tracing_cost": account["tracing_cost"],
+        "source": STAGES + "account-0.1.5-vm.json",
+        "cells": [
+            {k: c[k] for k in keep}
+            | {"contract": {"stream": "streaming"}.get(c["contract"], c["contract"])}
+            for c in account["cells"]
+        ],
+        "overlaps": account["overlaps"],
+        "score": {
+            "source": STAGES + "score-0.1.5-vm.json",
+            "verdict": done["verdict"],
+            "models": {
+                m: {
+                    k: v[k]
+                    for k in (
+                        "all",
+                        "within_cpus",
+                        "over_cpus",
+                        "by_workers",
+                        "by_file",
+                        "direction",
+                    )
+                }
+                for m, v in done["models"].items()
+            },
+        },
+    }
 
 
 def due(registry, curves, prices):
@@ -718,6 +798,7 @@ def inputs(registry):
             ),
         )
     }
+    paths |= {STAGES + n for n in ("account-0.1.5-vm.json", "score-0.1.5-vm.json")}
     for s in registry["study"]:
         paths |= {s[k] for k in ("forecast", "observed") if k in s}
     paths |= {g["source"] for g in registry["price_set"]}
@@ -874,6 +955,7 @@ def build(ref="HEAD", registry=None):
                     ("machine_observations", "paired", registry["paired"][-1]["result"]),
                     ("provenance", "price_entries", REGISTRY),
                     ("extensions", "storage_witnesses", MODEL + "storage_effects.json"),
+                    ("extensions", "stages", STAGES + "account-0.1.5-vm.json"),
                 )
             ],
             "extensions": {
@@ -889,6 +971,7 @@ def build(ref="HEAD", registry=None):
                     "cachegrind", {"fresh": "fresh", "stream": "streaming"}
                 ),
                 "system_calls": receipts("strace", {"fresh": "fresh"}),
+                "stages": stages(),
                 "release_followup": due(registry, curves, prices),
                 # (the paired run that the fresh forecast is scored on, not the newest)
                 "fresh_forecast_run": {
@@ -1008,6 +1091,56 @@ def tables(data):
                 ],
             )
         )
+    st = data["extensions"]["stages"]
+    out.append(f"\n### Where {st['crate']}'s time goes on the VM, mean of 7 files\n")
+    shown = {
+        "Search": ("search",),
+        "Huffman and tables": ("huffman", "tables"),
+        "One pass": ("one_pass",),
+        "Replay": ("replay",),
+        "Checksum": ("checksum",),
+        "Buffers and writing": ("placement", "write"),
+        "Start, end, hand-over": ("startup", "teardown", "handover"),
+    }
+
+    def columns(workers):
+        """One worker builds its tables inside the one pass."""
+        if workers > 1:
+            return shown.values()
+        return [
+            {"Huffman and tables": (), "One pass": ("one_pass", "tables")}.get(k, ids)
+            for k, ids in shown.items()
+        ]
+
+    rows = []
+    for c in labels:
+        for t in sorted({k["workers"] for k in st["cells"]}):
+            own = [k for k in st["cells"] if (k["contract"], k["workers"]) == (c, t)]
+            part = [
+                statistics.mean(sum(k["wall"].get(i, 0) for i in ids) for k in own)
+                for ids in columns(t)
+            ]
+            part.append(statistics.mean(k["idle"] for k in own))
+            busy = statistics.mean(k["occupancy"] for k in own)
+            rows.append([labels[c], t, *(f"{v:.1%}" for v in part), f"{busy:.0%}"])
+    out.append(table(["Contract", "Workers", *shown, "No thread at work", "Threads at work"], rows))
+    out.append("\n### Stage model against bytes alone, 120 held-out results\n")
+    out.append(
+        table(
+            ["Model", "Median error", "Mean error", "Bias", "Inside the 90% range"],
+            [
+                [
+                    {"stages": "Stages", "rate": "One rate", "fixed+rate": "Fixed cost and a rate"}[
+                        m
+                    ],
+                    *(f"{v['all'][k]:.1f}%" for k in ("median_ape", "mean_ape")),
+                    f"{v['all']['bias']:+.1f}%",
+                    f"{v['all']['held']:.0%}",
+                ]
+                for m, v in st["score"]["models"].items()
+            ],
+        )
+    )
     out.append("\n### Prices\n")
     sets = {g["id"]: g for g in data["extensions"]["price_sets"]}
     out.append(

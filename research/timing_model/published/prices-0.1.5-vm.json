@@ -1,0 +1,68 @@
+{
+ "schema": "upigz-stage-prices/v1",
+ "crate": "0.1.5",
+ "machine": {
+  "host": "research host: shared cloud VM, 4 vCPUs (Sapphire Rapids), no hardware counters",
+  "cpus": 4,
+  "model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "threads_per_core": 1,
+  "kernel": "6.18.44-fc-v5796"
+ },
+ "threads": 4,
+ "prices": {
+  "one_pass_table_us": 0.7902659905096229,
+  "pass1_table_us": 0.9404643595132702,
+  "one_pass_literal_ns": 0.2556393284768702,
+  "one_pass_command_ns": 5.685655726723123,
+  "one_pass_match_byte_ns": 0.21863007330077786,
+  "one_pass_long_match_ns": 8.18095153737167,
+  "one_pass_near_match_ns": 3.8532180680144292,
+  "one_pass_run_ns": 12.180849442989553,
+  "pass1_literal_ns": 0.5603157704573797,
+  "pass1_command_ns": 7.37426043299874,
+  "pass1_match_byte_ns": 0.2808282797777828,
+  "pass1_near_match_ns": 3.3738470440553283,
+  "pass1_run_ns": 13.99439281157445,
+  "replay_literal_ns": 0.030267606437861614,
+  "replay_command_ns": 3.2670204302498327,
+  "replay_match_byte_ns": 0.05865036747048665,
+  "replay_long_match_ns": 1.3003898418284743,
+  "replay_near_match_ns": 8.042663611695954,
+  "replay_far_match_ns": 0.15194674899818592,
+  "replay_run_ns": 2.2835593219987955,
+  "crc_ns_per_kb": 17.426069260069806,
+  "one_pass_fresh_ns_per_kb": 377.16098727105356,
+  "one_pass_stream_ns_per_kb": 182.97127829169486,
+  "first_touch_ns_per_kb": 215.56843822687816,
+  "find_us": 7.126590095012526,
+  "find_us_per_kb": 29.661694407506136,
+  "member_us_per_kb": 0.12196922302246094,
+  "handover_us": 15.541,
+  "spawn_us": 24.8515,
+  "wake_us": 21.037,
+  "process_ms": 1.668544,
+  "load_ms_per_mb": 0.31871089679175585,
+  "free_ms_per_mb": 0.030197697252466394,
+  "left_over_fresh": {
+   "1": 1.008398161599611,
+   "2": 1.020335220106686,
+   "4": 1.0517816114156278,
+   "10": 1.2429229989162505,
+   "20": 1.298595612759756
+  },
+  "left_over_stream": {
+   "1": 1.0000350787270529,
+   "2": 1.0602849590348604,
+   "4": 1.0670149923214396,
+   "10": 1.2791307201223616,
+   "20": 1.342221735495608
+  },
+  "left_over_cli": {
+   "1": 0.989293263683256,
+   "2": 1.0334794958516662,
+   "4": 1.0272311119176174,
+   "10": 1.2212927274120269,
+   "20": 1.2888361445995002
+  }
+ }
+}
