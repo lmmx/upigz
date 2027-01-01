@@ -40,3 +40,15 @@ CPU and no material guard concerns. Require fresh output checks, first
 member fallback, physical storage and pressure checks, and all original
 breadth guards for the new candidate. One decision, no tuning the worker
 count, threshold or endpoints. If missed, stop. No workstation action.
+
+## Stop before integration
+
+[Same-binary results](data/find.txt). The 153 Wikidata and 260 Silesia intervals
+matched exactly on every call. At 20 workers the median paired saving on
+Wikidata was 2.545 and 2.650 ms here, though the ordinary ratio interval
+spans parity. At four workers J saved 1.590 ms but D only **0.405 ms**,
+below the 0.5 ms minimum. This is the median of the within-pair differences
+of two-call arithmetic means, not the difference of the two marginal medians.
+The latter would reverse the decision. Keep the paired measure. No decoder
+change, no alteration to multi-member policy, no combined timing. The VM
+numbers cannot be imputed to the i9.
