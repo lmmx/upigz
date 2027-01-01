@@ -27,7 +27,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-FILES = json.loads((HERE / "files.json").read_text())["files"]
+CRATE = os.environ.get("TIMING_CRATE", "0.1.6")  # (which release: its files' roles, and how its work is counted)
+_files = json.loads((HERE / "files.json").read_text())
+FILES = {n: f | {"role": _files["roles"][CRATE].get(n, "unused")} for n, f in _files["files"].items()}
 CONTRACTS = ("fresh", "stream", "cli")
 WORKERS = (1, 2, 4, 10, 20)
 LONG, SMALL_FROM = 6 << 20, 10  # (src/lib.rs: 256 KiB chunks from 10 threads and 6 MiB)
@@ -39,7 +41,7 @@ def chunk_kib(name, workers):
 
 
 def names(role):
-    return [n for n, f in FILES.items() if role in (None, f["role"])]
+    return [n for n, f in FILES.items() if f["role"] in ((role,) if role else ("price", "heldout"))]
 
 
 def check_files(where, role=None):

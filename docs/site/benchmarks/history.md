@@ -26,8 +26,9 @@ The [0.1.0 run and replay](https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3f
 and the runs of [0.1.1](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md),
 [0.1.2](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md),
 [0.1.3](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md),
-[0.1.4](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md)
-and [0.1.5](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md)
+[0.1.4](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md),
+[0.1.5](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md)
+and [0.1.6](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.6/result.md)
 document the three control checks and the one-thread reference for each matched measurement.
 The [earlier attempt](../journal/experiments.md#physical-i9-qualification-status) failed a
 control check and contributes no points.
@@ -42,6 +43,17 @@ Compatible releases share the same workload, machine, build policy, libdeflate v
 timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted
 line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
 streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.
+
+## From 0.1.5 to 0.1.6
+
+0.1.6 is faster on one thread. Streaming goes from 1.54 GB/s to 1.91, the command from 1.47 to 1.79, and fresh output from 1.20 to 1.41, which is level with
+libdeflate 1.25. From 2 threads up the curves lie on 0.1.5's.
+
+The gain comes from a new decoding table for one thread: one lookup now often gives two literal bytes, or a literal and a match length. Memory use hasn't changed. On the Silesia corpus
+the gain is about the same, 1.22 to 1.27 times in a [side-by-side run](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.6/result.md), which passed every registered rule.
+
+Files made of very small members, under about 4 KB each, are slower on one thread, because the new table takes longer to build. 0.1.6 also starts fewer threads, where 0.1.5 could
+abort, when address space is limited.
 
 ## From 0.1.4 to 0.1.5
 

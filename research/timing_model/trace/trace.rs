@@ -81,6 +81,22 @@ fn dose() -> (u8, u64) {
     })
 }
 
+thread_local! {
+    static STORED: std::cell::Cell<[u64; 2]> = const { std::cell::Cell::new([0; 2]) };
+}
+
+/// Bytes that pass 1 copied from blocks stored without compression. They go on the literal tape too.
+#[inline]
+pub fn add_stored(n: usize) {
+    let [bytes, blocks] = STORED.get();
+    STORED.set([bytes + n as u64, blocks + 1]);
+}
+
+/// All of them so far on this thread, and how many blocks they came in.
+pub fn stored() -> [u64; 2] {
+    STORED.get()
+}
+
 /// This thread so far, by the scheduler: nanoseconds on a processor, and nanoseconds ready but queueing for one.
 /// What is left of its time, it slept. Zeros where the kernel doesn't say.
 pub fn sched() -> [u64; 2] {

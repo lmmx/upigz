@@ -39,6 +39,7 @@ from scaling import protocol as scaling  # noqa: E402
 REGISTRY = "research/resource_model/readout.toml"
 MODEL = "research/resource_model/evidence/"
 STAGES = "research/timing_model/published/"
+STAGE_ACCOUNT, STAGE_SCORE = (STAGES + f"{n}-0.1.6-vm.json" for n in ("account", "score"))
 OUT = ROOT / "docs/site/assets/performance-model.json"
 TABLES = ROOT / "docs/generated/performance-model.md"
 REPO = "https://github.com/lmmx/upigz"
@@ -135,6 +136,9 @@ def replay_paired(entry, blob, sidecar):
     report = json.loads(files["report.json"])
     need(protocol.score(rows("samples.jsonl")) == report, "summary does not replay")
     need(report["valid"] is True, "an invalid run has no figures")
+    # (a run with more than two arms says which two the page shows)
+    if hasattr(protocol, "site_report"):
+        return protocol.site_report(report, rows("samples.jsonl"))
     return report
 
 
@@ -698,7 +702,7 @@ def price_entries(registry, curves, ref):
 
 def stages():
     """The stage account and the forecast's score, without the columns the page doesn't draw."""
-    account, done = load(STAGES + "account-0.1.5-vm.json"), load(STAGES + "score-0.1.5-vm.json")
+    account, done = load(STAGE_ACCOUNT), load(STAGE_SCORE)
     keep = (
         "file",
         "contract",
@@ -714,7 +718,7 @@ def stages():
         "crate": account["crate"],
         "machine": account["machine"],
         "tracing_cost": account["tracing_cost"],
-        "source": STAGES + "account-0.1.5-vm.json",
+        "source": STAGE_ACCOUNT,
         "cells": [
             {k: c[k] for k in keep}
             | {"contract": {"stream": "streaming"}.get(c["contract"], c["contract"])}
@@ -722,7 +726,7 @@ def stages():
         ],
         "overlaps": account["overlaps"],
         "score": {
-            "source": STAGES + "score-0.1.5-vm.json",
+            "source": STAGE_SCORE,
             "verdict": done["verdict"],
             "models": {
                 m: {
@@ -797,7 +801,7 @@ def inputs(registry):
             ),
         )
     }
-    paths |= {STAGES + n for n in ("account-0.1.5-vm.json", "score-0.1.5-vm.json")}
+    paths |= {STAGE_ACCOUNT, STAGE_SCORE}
     for s in registry["study"]:
         paths |= {s[k] for k in ("forecast", "observed") if k in s}
     paths |= {g["source"] for g in registry["price_set"]}
@@ -954,7 +958,7 @@ def build(ref="HEAD", registry=None):
                     ("machine_observations", "paired", registry["paired"][-1]["result"]),
                     ("provenance", "price_entries", REGISTRY),
                     ("extensions", "storage_witnesses", MODEL + "storage_effects.json"),
-                    ("extensions", "stages", STAGES + "account-0.1.5-vm.json"),
+                    ("extensions", "stages", STAGE_ACCOUNT),
                 )
             ],
             "extensions": {
@@ -1084,14 +1088,16 @@ def tables(data):
                         f"{c['cpu_ratio'][0]:.3f}",
                         "{:.1f} to {:.1f}".format(*c["cpus"]),
                         "{:.0f} to {:.0f}".format(*c["rss_mib"]),
-                        "{:,.0f} to {:,.0f}".format(*c["minflt"]),
+                        "{:,.0f} to {:,.0f}".format(*c["minflt"])
+                        if None not in c["minflt"]
+                        else "not recorded",
                     ]
                     for c in cells
                 ],
             )
         )
     st = data["extensions"]["stages"]
-    out.append(f"\n### Where {st['crate']}'s time goes on the VM, mean of 7 files\n")
+    out.append(f"\n### Where {st['crate']}'s time goes on the VM, mean of {len({c['file'] for c in st['cells']})} files\n")
     shown = {
         "Search": ("search",),
         "Huffman and tables": ("huffman", "tables"),
