@@ -13,7 +13,7 @@ for layout in ${3:-D J}; do
    flags+=(-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=jcc+fused+jmp)
  fi
  dest=$LAB/$name-$layout
- RUSTFLAGS="${flags[*]}" cargo build --locked --release --manifest-path "$src/Cargo.toml" --target-dir "$dest"
+ RUSTFLAGS="${flags[*]}" cargo build ${FEATURES:+--features "$FEATURES"} --locked --release --manifest-path "$src/Cargo.toml" --target-dir "$dest"
  cp "$dest/release/upigz" "$dest-cli"
  rustc --edition=2021 -O "${flags[@]}" -C lto=fat -C codegen-units=1 -L "dependency=$dest/release/deps" --extern "upigz=$dest/release/libupigz.rlib" -C link-arg="$LAB/$name.o" "$driver/driver.rs" -o "$dest-api"
  sha256sum "$dest-api" "$dest-cli"

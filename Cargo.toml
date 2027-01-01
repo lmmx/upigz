@@ -55,3 +55,11 @@ overflow-checks = true
 # harness/ is the research code, with its own lock file and system libraries
 [workspace]
 exclude = ["harness"]
+
+# Research opt-ins. The advice API needs Rust 1.97. Defaults retain the published MSRV.
+[features]
+large-pages = ["dep:kevy-madvise"]
+shared-touch = ["large-pages"]
+
+[target.'cfg(all(target_os = "linux", target_arch = "x86_64"))'.dependencies]
+kevy-madvise = { version = "=7.0.0", default-features = false, optional = true }

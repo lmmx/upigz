@@ -11,6 +11,8 @@ mod fresh;
 mod gzip;
 mod header;
 mod lut;
+#[cfg(all(feature = "large-pages", target_os = "linux", target_arch = "x86_64"))]
+mod pages;
 mod replay;
 mod stream;
 mod tables;
