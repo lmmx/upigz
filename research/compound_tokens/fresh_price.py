@@ -6,9 +6,9 @@ import hashlib
 import json
 from pathlib import Path
 import statistics
-import subprocess
 
 from fresh_trace import breakdown
+from read_model import published
 from screen import CORPORA, need
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -18,7 +18,7 @@ def prices():
     """Get the same pinned prices as the original pass estimate."""
     model = json.loads((DATA / "model16.json").read_text())
     path = "research/timing_model/published/prices-0.1.6-vm.json"
-    value = subprocess.check_output(["git", "show", model["rev"] + ":" + path])
+    value = published(path)
     need(hashlib.sha256(value).hexdigest() == model["sha256"][path], "different model")
     return json.loads(value)["prices"]
 

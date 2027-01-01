@@ -20,7 +20,7 @@ def identity(rev, tree):
     need(want == tree, rev)
 
 
-def checked(name):
+def checked(name, others):
     """Check the independent oracle, every error category and all pool decisions."""
     base = json.loads((DATA / "c1-check.jsonl").read_text().splitlines()[0])
     need(
@@ -29,24 +29,28 @@ def checked(name):
     )
     identity(base["rev"], base["tree"])
     tests = [json.loads(row) for row in (DATA / (name + "-check.jsonl")).read_text().splitlines()]
-    need(len(tests) == 1, "test count")
-    x = tests[0]
-    identity(x["rev"], x["tree"])
-    need(
-        set(x) == set(base) and all(x[k] == v for k, v in base.items() if k not in ("rev", "tree")),
-        name,
-    )
-    print(
-        name,
-        "•",
-        x["summary"],
-        "•",
-        x["invalid_calls"],
-        "identical error calls •",
-        len(x["admission"]),
-        "retention cases",
-    )
-    return [x["rev"], x["tree"]]
+    names = [name, *others]
+    need(len(tests) == len(set(names)) == len(names), "test count")
+    expected = {"base": [base["rev"], base["tree"]]}
+    for label, x in zip(names, tests, strict=True):
+        identity(x["rev"], x["tree"])
+        need(
+            set(x) == set(base)
+            and all(x[k] == v for k, v in base.items() if k not in ("rev", "tree")),
+            label,
+        )
+        print(
+            label,
+            "•",
+            x["summary"],
+            "•",
+            x["invalid_calls"],
+            "identical error calls •",
+            len(x["admission"]),
+            "retention cases",
+        )
+        expected[label] = [x["rev"], x["tree"]]
+    return expected
 
 
 def audit(name, expected):
@@ -56,7 +60,7 @@ def audit(name, expected):
         rows = [json.loads(row) for row in stream]
     arms = list(header["arms"])
     need(arms[0] == "base" and name in arms and header["arms"]["base"][0] == BASE, "baseline")
-    need(header["arms"][name] == expected, "checked source")
+    need(header["arms"] == expected, "checked source")
     for pair in header["arms"].values():
         identity(*pair)
     need(header["layouts"] == "dj" and header["guards"] == ["writers", "memory"], "scope")
@@ -108,7 +112,7 @@ def growth(name, expected):
     """Check preservation of exact returned lengths and capacities on all growth cases."""
     lines = (DATA / (name + "-growth.jsonl")).read_text().splitlines()
     heads = json.loads(lines[0])
-    need(heads["base"][0] == BASE and heads[name] == expected, "growth heads")
+    need(heads["base"][0] == BASE and heads == expected, "growth heads")
     arms = list(heads)
     for pair in heads.values():
         identity(*pair)
@@ -141,8 +145,9 @@ def growth(name, expected):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("arm")
+    p.add_argument("others", nargs="*")
     args = p.parse_args()
-    expected = checked(args.arm)
+    expected = checked(args.arm, args.others)
     audit(args.arm, expected)
     if (DATA / (args.arm + "-growth.jsonl")).exists():
         growth(args.arm, expected)

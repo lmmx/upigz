@@ -32,6 +32,11 @@ GRIDS = {
     ],
 }
 GRIDS["threshold"] = GRIDS["probe"] + [("wd-256", "fresh", 10)]
+GRIDS["wake"] = [
+    (f, c, t)
+    for f in CORPORA
+    for c, t in (("fresh", 10), ("fresh", 16), ("fresh", 20), ("stream", 16))
+]
 COLS = "wall_ns cpu_ns rss_kib faults process_ns process_cpu_ns process_faults drop_ns retained_kib".split()
 
 

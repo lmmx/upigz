@@ -90,3 +90,5 @@ taskset -c 0-3 python3 "$P/screen.py" "$S" "$S/results/$A-members.jsonl" base "$
 For [C6](C6.md) retain both exact implementations, including an unexpected compiler call on 55c5a6c. The second implementation at 170106f is under a separate matched repeat with an additional fresh guard. C3 at b4faa65 is the last confirmed parent.
 
 The [repeat](C6.md#repeat-outcome) rejected both C6 increments. [Cycle 7](C7.md) tests work-dependent wake-ups in fresh. Same C3 source restored before the new experiment.
+
+[Six runs of C3 through C6](C3.md#consistency-through-cycle-6) contain an adverse one-worker signal in addition to the repeatable parallel gains. [Cycle 7](C7.md) cut most no-job wakes on the guest but has mixed timing results. Retain both C7 source heads pending a duplicate factorial and additional direct controls. Run `python3 "$P/audit.py"` to check the included raw grids, build pins and tabulated contrasts.

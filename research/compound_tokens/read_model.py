@@ -7,13 +7,25 @@ import subprocess
 REV = "820709aa9c52718638c5521ebaeb06d81240afa0"
 
 
+MERGED = "3052b47526511121dad10b7b7432374477e701de"
+
+
+def published(path):
+    """Use the original readback when present, or the identical merged #109 files."""
+    for rev in (REV, MERGED):
+        r = subprocess.run(["git", "show", rev + ":" + path], capture_output=True)
+        if r.returncode == 0:
+            return r.stdout
+    raise RuntimeError("Fetch the upigz master history including #109")
+
+
 def collect():
     """Keep exact shares, prices, exposure test and provenance for the two files."""
     exports = {}
     result = {"rev": REV, "sha256": {}}
     for what in ("prices", "exposure", "account", "score"):
         path = f"research/timing_model/published/{what}-0.1.6-vm.json"
-        raw = subprocess.check_output(["git", "show", REV + ":" + path])
+        raw = published(path)
         exports[what] = json.loads(raw)
         result["sha256"][path] = hashlib.sha256(raw).hexdigest()
     p = exports["prices"]
