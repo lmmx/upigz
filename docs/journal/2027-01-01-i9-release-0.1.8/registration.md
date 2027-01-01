@@ -27,7 +27,7 @@ The pins are in [series.json](../../../bench/scaling/series.json).
   measurements are published, slower cells included.
 - **Otherwise** the attempt is kept, no figure from it is published, and 0.1.8 has no curve. There is no second run to pass.
 - **What to expect,** from the paired receipt's wd-256 cells: the command takes 18, 10, 21, 22 and 24% less time than 0.1.7's on 2, 4, 10, 16 and 20 threads. On 2 threads, streaming takes 13% less and whole output 17%.
-  On 20, streaming runs 19 workers and takes 5% less, so its point there should meet the one at 19. Elsewhere the curves should be close to 0.1.7's. A gap
+  On 20, streaming runs 19 workers and takes 5% less. Elsewhere the curves should be close to 0.1.7's. A gap
   between two curves is between separate runs.
 - **What it doesn't do:** it isn't a rerun of 0.1.8's qualification, and can't change its verdict. The paired comparison of
   0.1.8 with 0.1.7 is [that receipt](../2027-01-01-i9-qual-0.1.8/result.md), not the gap between two curves.
