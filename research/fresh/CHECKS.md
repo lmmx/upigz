@@ -83,3 +83,11 @@ exercise advice. The legacy harness checked 99 speculative block starts in
 The harness initially lacked CMake. With local CMake and ISA-L it built
 and completed. Neither the harness nor its optional unchecked kernel is in
 the timed or published decoder.
+
+## Independent failure during growth
+
+The earlier mapping and hint tests leave a blind spot. Holding a fully
+correct fixed-size Vec does not test subsequent growth. [The valid-input
+counterexample](GROWTH.md) closes that gap. At the same 840 MiB limit,
+0.1.5 succeeds and both experimental builds fail during spill stitching,
+on both layouts and both corpora. No approval for the experimental code.

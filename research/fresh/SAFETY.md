@@ -41,3 +41,12 @@ object and does not grant access to other jobs' bytes.
   chunks, an underestimated hint can require spill buffers, and the runtime may
   abort on thread startup under address-space pressure. There is no new claim of
   a universal RSS bound or infallible thread startup.
+
+## A resource consequence outside the slice proof
+
+The argument above covers aliasing, byte access and logical allocation.
+It is insufficient for the memory contract. [Measured growth](GROWTH.md)
+shows how the same Vec capacity can cost an additional whole resident
+output, or turn a successful decode into a memory error. This is a reason
+to reject the change even with correct Rust ownership and exact bytes in
+unrestricted tests.
