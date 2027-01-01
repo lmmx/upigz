@@ -1,0 +1,2219 @@
+{
+  "schema": "upigz-ab-screen/v1",
+  "base_commit": "3ef810bc7281f93f2b152947dc9a44187fe03e63",
+  "cand_commit": "dc035f9f710b04cd27382df40efdf84eade10503",
+  "note": "Completed in two parts after default command timeout right after AA silesia cli J T=10; merged with parsed task-276.log rows (12 AA + 60 A/B + 4 wd-race cells).",
+  "parity_checks_passed": 132,
+  "cells": [
+    {
+      "corpus": "wd-256",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 6,
+      "aa": true,
+      "wall_r": [
+        1.0358,
+        0.9651,
+        1.1117
+      ]
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 1,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9827,
+        0.9293,
+        1.0392
+      ],
+      "cpu_r": [
+        0.9829
+      ],
+      "rss_r": [
+        1.0
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 4,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9784,
+        0.8973,
+        1.0667
+      ],
+      "cpu_r": [
+        0.9998
+      ],
+      "rss_r": [
+        0.9974
+      ],
+      "flt_r": 0.999
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9795,
+        0.8916,
+        1.076
+      ],
+      "cpu_r": [
+        0.9679
+      ],
+      "rss_r": [
+        1.004
+      ],
+      "flt_r": 0.998
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 16,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.979,
+        0.9159,
+        1.0466
+      ],
+      "cpu_r": [
+        0.9709
+      ],
+      "rss_r": [
+        1.0002
+      ],
+      "flt_r": 0.995
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 20,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        1.008,
+        0.9064,
+        1.1209
+      ],
+      "cpu_r": [
+        1.0168
+      ],
+      "rss_r": [
+        0.9949
+      ],
+      "flt_r": 0.974
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "stream",
+      "layout": "J",
+      "threads": 10,
+      "pairs": 6,
+      "aa": true,
+      "wall_r": [
+        0.9911,
+        0.9134,
+        1.0754
+      ]
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "stream",
+      "layout": "J",
+      "threads": 1,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        1.0097,
+        0.9731,
+        1.0477
+      ],
+      "cpu_r": [
+        1.0077
+      ],
+      "rss_r": [
+        0.9999
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "stream",
+      "layout": "J",
+      "threads": 4,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9038,
+        0.8018,
+        1.0186
+      ],
+      "cpu_r": [
+        0.9231
+      ],
+      "rss_r": [
+        0.9992
+      ],
+      "flt_r": 1.004
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "stream",
+      "layout": "J",
+      "threads": 10,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9454,
+        0.8731,
+        1.0237
+      ],
+      "cpu_r": [
+        0.9264
+      ],
+      "rss_r": [
+        0.9931
+      ],
+      "flt_r": 0.987
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "stream",
+      "layout": "J",
+      "threads": 16,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9678,
+        0.9104,
+        1.0288
+      ],
+      "cpu_r": [
+        0.9608
+      ],
+      "rss_r": [
+        0.9995
+      ],
+      "flt_r": 1.029
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "stream",
+      "layout": "J",
+      "threads": 20,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9958,
+        0.9312,
+        1.0649
+      ],
+      "cpu_r": [
+        0.985
+      ],
+      "rss_r": [
+        0.9955
+      ],
+      "flt_r": 0.963
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "fresh",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 6,
+      "aa": true,
+      "wall_r": [
+        1.0143,
+        0.8999,
+        1.1432
+      ]
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "fresh",
+      "layout": "D",
+      "threads": 1,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        1.046,
+        0.7933,
+        1.3792
+      ],
+      "cpu_r": [
+        1.0354
+      ],
+      "rss_r": [
+        1.0
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "fresh",
+      "layout": "D",
+      "threads": 4,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9727,
+        0.9091,
+        1.0407
+      ],
+      "cpu_r": [
+        0.9684
+      ],
+      "rss_r": [
+        0.999
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "fresh",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9915,
+        0.9197,
+        1.069
+      ],
+      "cpu_r": [
+        0.9928
+      ],
+      "rss_r": [
+        1.0
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "fresh",
+      "layout": "D",
+      "threads": 16,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9523,
+        0.9369,
+        0.968
+      ],
+      "cpu_r": [
+        0.9611
+      ],
+      "rss_r": [
+        0.9998
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "fresh",
+      "layout": "D",
+      "threads": 20,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9576,
+        0.9033,
+        1.0152
+      ],
+      "cpu_r": [
+        0.9867
+      ],
+      "rss_r": [
+        0.9997
+      ],
+      "flt_r": 0.999
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "fresh",
+      "layout": "J",
+      "threads": 10,
+      "pairs": 6,
+      "aa": true,
+      "wall_r": [
+        1.0079,
+        0.9619,
+        1.0561
+      ]
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "fresh",
+      "layout": "J",
+      "threads": 1,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9571,
+        0.6959,
+        1.3163
+      ],
+      "cpu_r": [
+        0.9654
+      ],
+      "rss_r": [
+        1.0
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "fresh",
+      "layout": "J",
+      "threads": 4,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9812,
+        0.943,
+        1.0211
+      ],
+      "cpu_r": [
+        0.9854
+      ],
+      "rss_r": [
+        0.9987
+      ],
+      "flt_r": 0.997
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "fresh",
+      "layout": "J",
+      "threads": 10,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9666,
+        0.9092,
+        1.0277
+      ],
+      "cpu_r": [
+        0.9765
+      ],
+      "rss_r": [
+        1.0
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "fresh",
+      "layout": "J",
+      "threads": 16,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9412,
+        0.907,
+        0.9767
+      ],
+      "cpu_r": [
+        0.9475
+      ],
+      "rss_r": [
+        0.9998
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "fresh",
+      "layout": "J",
+      "threads": 20,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9528,
+        0.891,
+        1.0189
+      ],
+      "cpu_r": [
+        0.9603
+      ],
+      "rss_r": [
+        0.9997
+      ],
+      "flt_r": 0.999
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "cli",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 6,
+      "aa": true,
+      "wall_r": [
+        0.9851,
+        0.9672,
+        1.0033
+      ]
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "cli",
+      "layout": "D",
+      "threads": 1,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9363,
+        0.8818,
+        0.9942
+      ],
+      "cpu_r": [
+        0.9413
+      ],
+      "rss_r": [
+        1.0
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "cli",
+      "layout": "D",
+      "threads": 4,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9441,
+        0.8772,
+        1.0161
+      ],
+      "cpu_r": [
+        0.9595
+      ],
+      "rss_r": [
+        0.9952
+      ],
+      "flt_r": 0.996
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "cli",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9557,
+        0.9272,
+        0.9851
+      ],
+      "cpu_r": [
+        0.9386
+      ],
+      "rss_r": [
+        1.0019
+      ],
+      "flt_r": 1.028
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "cli",
+      "layout": "D",
+      "threads": 16,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        1.0066,
+        0.9699,
+        1.0447
+      ],
+      "cpu_r": [
+        0.9742
+      ],
+      "rss_r": [
+        0.9993
+      ],
+      "flt_r": 0.987
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "cli",
+      "layout": "D",
+      "threads": 20,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9813,
+        0.9426,
+        1.0216
+      ],
+      "cpu_r": [
+        0.9804
+      ],
+      "rss_r": [
+        0.9994
+      ],
+      "flt_r": 0.978
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "cli",
+      "layout": "J",
+      "threads": 10,
+      "pairs": 6,
+      "aa": true,
+      "wall_r": [
+        1.0018,
+        0.959,
+        1.0464
+      ]
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "cli",
+      "layout": "J",
+      "threads": 1,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        1.0224,
+        1.0033,
+        1.042
+      ],
+      "cpu_r": [
+        1.0186
+      ],
+      "rss_r": [
+        1.0001
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "cli",
+      "layout": "J",
+      "threads": 4,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        1.0243,
+        0.984,
+        1.0662
+      ],
+      "cpu_r": [
+        1.0333
+      ],
+      "rss_r": [
+        1.0009
+      ],
+      "flt_r": 1.001
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "cli",
+      "layout": "J",
+      "threads": 10,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9728,
+        0.9312,
+        1.0162
+      ],
+      "cpu_r": [
+        0.968
+      ],
+      "rss_r": [
+        0.9992
+      ],
+      "flt_r": 1.003
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "cli",
+      "layout": "J",
+      "threads": 16,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9511,
+        0.883,
+        1.0244
+      ],
+      "cpu_r": [
+        0.9388
+      ],
+      "rss_r": [
+        0.9996
+      ],
+      "flt_r": 1.003
+    },
+    {
+      "corpus": "wd-256",
+      "contract": "cli",
+      "layout": "J",
+      "threads": 20,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9921,
+        0.9639,
+        1.021
+      ],
+      "cpu_r": [
+        0.9666
+      ],
+      "rss_r": [
+        0.9978
+      ],
+      "flt_r": 1.001
+    },
+    {
+      "corpus": "silesia",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 6,
+      "aa": true,
+      "wall_r": [
+        1.0404,
+        0.9793,
+        1.1053
+      ]
+    },
+    {
+      "corpus": "silesia",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 1,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9818,
+        0.9608,
+        1.0033
+      ],
+      "cpu_r": [
+        0.9722
+      ],
+      "rss_r": [
+        1.0002
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "silesia",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 4,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9633,
+        0.9042,
+        1.0263
+      ],
+      "cpu_r": [
+        0.9786
+      ],
+      "rss_r": [
+        0.978
+      ],
+      "flt_r": 0.803
+    },
+    {
+      "corpus": "silesia",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8497,
+        0.8037,
+        0.8983
+      ],
+      "cpu_r": [
+        0.8611
+      ],
+      "rss_r": [
+        0.9966
+      ],
+      "flt_r": 0.975
+    },
+    {
+      "corpus": "silesia",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 16,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8713,
+        0.844,
+        0.8995
+      ],
+      "cpu_r": [
+        0.87
+      ],
+      "rss_r": [
+        0.9978
+      ],
+      "flt_r": 0.983
+    },
+    {
+      "corpus": "silesia",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 20,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8971,
+        0.8423,
+        0.9555
+      ],
+      "cpu_r": [
+        0.8867
+      ],
+      "rss_r": [
+        0.9971
+      ],
+      "flt_r": 0.992
+    },
+    {
+      "corpus": "silesia",
+      "contract": "stream",
+      "layout": "J",
+      "threads": 10,
+      "pairs": 6,
+      "aa": true,
+      "wall_r": [
+        1.0135,
+        0.944,
+        1.088
+      ]
+    },
+    {
+      "corpus": "silesia",
+      "contract": "stream",
+      "layout": "J",
+      "threads": 1,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9885,
+        0.9463,
+        1.0326
+      ],
+      "cpu_r": [
+        0.9996
+      ],
+      "rss_r": [
+        1.0003
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "silesia",
+      "contract": "stream",
+      "layout": "J",
+      "threads": 4,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9461,
+        0.8761,
+        1.0218
+      ],
+      "cpu_r": [
+        0.9692
+      ],
+      "rss_r": [
+        0.9894
+      ],
+      "flt_r": 0.86
+    },
+    {
+      "corpus": "silesia",
+      "contract": "stream",
+      "layout": "J",
+      "threads": 10,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8434,
+        0.8039,
+        0.8848
+      ],
+      "cpu_r": [
+        0.8513
+      ],
+      "rss_r": [
+        0.9993
+      ],
+      "flt_r": 0.996
+    },
+    {
+      "corpus": "silesia",
+      "contract": "stream",
+      "layout": "J",
+      "threads": 16,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8667,
+        0.8502,
+        0.8835
+      ],
+      "cpu_r": [
+        0.8572
+      ],
+      "rss_r": [
+        0.9969
+      ],
+      "flt_r": 0.973
+    },
+    {
+      "corpus": "silesia",
+      "contract": "stream",
+      "layout": "J",
+      "threads": 20,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.884,
+        0.8428,
+        0.9273
+      ],
+      "cpu_r": [
+        0.8708
+      ],
+      "rss_r": [
+        0.9991
+      ],
+      "flt_r": 0.982
+    },
+    {
+      "corpus": "silesia",
+      "contract": "fresh",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 6,
+      "aa": true,
+      "wall_r": [
+        1.0059,
+        0.9487,
+        1.0665
+      ]
+    },
+    {
+      "corpus": "silesia",
+      "contract": "fresh",
+      "layout": "D",
+      "threads": 1,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        1.0403,
+        0.9397,
+        1.1517
+      ],
+      "cpu_r": [
+        1.0382
+      ],
+      "rss_r": [
+        1.0
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "silesia",
+      "contract": "fresh",
+      "layout": "D",
+      "threads": 4,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9101,
+        0.8352,
+        0.9919
+      ],
+      "cpu_r": [
+        0.9241
+      ],
+      "rss_r": [
+        0.9993
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "silesia",
+      "contract": "fresh",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8787,
+        0.8521,
+        0.9061
+      ],
+      "cpu_r": [
+        0.8732
+      ],
+      "rss_r": [
+        0.9998
+      ],
+      "flt_r": 0.999
+    },
+    {
+      "corpus": "silesia",
+      "contract": "fresh",
+      "layout": "D",
+      "threads": 16,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8851,
+        0.8533,
+        0.9182
+      ],
+      "cpu_r": [
+        0.872
+      ],
+      "rss_r": [
+        0.9997
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "silesia",
+      "contract": "fresh",
+      "layout": "D",
+      "threads": 20,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8855,
+        0.827,
+        0.9481
+      ],
+      "cpu_r": [
+        0.8837
+      ],
+      "rss_r": [
+        0.9993
+      ],
+      "flt_r": 0.998
+    },
+    {
+      "corpus": "silesia",
+      "contract": "fresh",
+      "layout": "J",
+      "threads": 10,
+      "pairs": 6,
+      "aa": true,
+      "wall_r": [
+        0.984,
+        0.9385,
+        1.0316
+      ]
+    },
+    {
+      "corpus": "silesia",
+      "contract": "fresh",
+      "layout": "J",
+      "threads": 1,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        1.0931,
+        0.9271,
+        1.2887
+      ],
+      "cpu_r": [
+        1.0997
+      ],
+      "rss_r": [
+        0.9999
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "silesia",
+      "contract": "fresh",
+      "layout": "J",
+      "threads": 4,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9297,
+        0.8726,
+        0.9905
+      ],
+      "cpu_r": [
+        0.9346
+      ],
+      "rss_r": [
+        0.9985
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "silesia",
+      "contract": "fresh",
+      "layout": "J",
+      "threads": 10,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8663,
+        0.832,
+        0.902
+      ],
+      "cpu_r": [
+        0.8804
+      ],
+      "rss_r": [
+        0.9998
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "silesia",
+      "contract": "fresh",
+      "layout": "J",
+      "threads": 16,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.893,
+        0.8278,
+        0.9633
+      ],
+      "cpu_r": [
+        0.9121
+      ],
+      "rss_r": [
+        0.9999
+      ],
+      "flt_r": 0.999
+    },
+    {
+      "corpus": "silesia",
+      "contract": "fresh",
+      "layout": "J",
+      "threads": 20,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8928,
+        0.8555,
+        0.9317
+      ],
+      "cpu_r": [
+        0.8924
+      ],
+      "rss_r": [
+        0.9998
+      ],
+      "flt_r": 0.999
+    },
+    {
+      "corpus": "silesia",
+      "contract": "cli",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 6,
+      "aa": true,
+      "wall_r": [
+        0.9921,
+        0.9637,
+        1.0212
+      ]
+    },
+    {
+      "corpus": "silesia",
+      "contract": "cli",
+      "layout": "D",
+      "threads": 1,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9048,
+        0.8572,
+        0.955
+      ],
+      "cpu_r": [
+        0.928
+      ],
+      "rss_r": [
+        0.9997
+      ],
+      "flt_r": 1.0
+    },
+    {
+      "corpus": "silesia",
+      "contract": "cli",
+      "layout": "D",
+      "threads": 4,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9041,
+        0.824,
+        0.9919
+      ],
+      "cpu_r": [
+        0.9541
+      ],
+      "rss_r": [
+        0.9822
+      ],
+      "flt_r": 0.923
+    },
+    {
+      "corpus": "silesia",
+      "contract": "cli",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8542,
+        0.7892,
+        0.9244
+      ],
+      "cpu_r": [
+        0.8285
+      ],
+      "rss_r": [
+        1.0018
+      ],
+      "flt_r": 0.991
+    },
+    {
+      "corpus": "silesia",
+      "contract": "cli",
+      "layout": "D",
+      "threads": 16,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9133,
+        0.8837,
+        0.944
+      ],
+      "cpu_r": [
+        0.8822
+      ],
+      "rss_r": [
+        0.993
+      ],
+      "flt_r": 0.989
+    },
+    {
+      "corpus": "silesia",
+      "contract": "cli",
+      "layout": "D",
+      "threads": 20,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8927,
+        0.8469,
+        0.941
+      ],
+      "cpu_r": [
+        0.8518
+      ],
+      "rss_r": [
+        0.9967
+      ],
+      "flt_r": 1.004
+    },
+    {
+      "corpus": "silesia",
+      "contract": "cli",
+      "layout": "J",
+      "threads": 10,
+      "pairs": 6,
+      "aa": true,
+      "wall_r": [
+        1.0059,
+        0.9659,
+        1.0476
+      ]
+    },
+    {
+      "corpus": "silesia",
+      "contract": "cli",
+      "layout": "J",
+      "threads": 1,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9975,
+        0.98,
+        1.0154
+      ],
+      "cpu_r": [
+        0.9896,
+        0.9712,
+        1.0082
+      ],
+      "rss_r": [
+        0.9995,
+        0.9986,
+        1.0004
+      ],
+      "flt_r": 0.9999,
+      "base_wall_ms": 451.82,
+      "cand_wall_ms": 450.71,
+      "base_cpu_ms": 443.6,
+      "cand_cpu_ms": 439.0,
+      "base_rss_mib": 66.33,
+      "cand_rss_mib": 66.31
+    },
+    {
+      "corpus": "silesia",
+      "contract": "cli",
+      "layout": "J",
+      "threads": 4,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9617,
+        0.9002,
+        1.0273
+      ],
+      "cpu_r": [
+        0.9551,
+        0.9169,
+        0.9949
+      ],
+      "rss_r": [
+        0.9987,
+        0.9828,
+        1.0149
+      ],
+      "flt_r": 1.002,
+      "base_wall_ms": 248.13,
+      "cand_wall_ms": 238.62,
+      "base_cpu_ms": 746.4,
+      "cand_cpu_ms": 712.9,
+      "base_rss_mib": 100.7,
+      "cand_rss_mib": 100.72
+    },
+    {
+      "corpus": "silesia",
+      "contract": "cli",
+      "layout": "J",
+      "threads": 10,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8818,
+        0.8246,
+        0.9429
+      ],
+      "cpu_r": [
+        0.8724,
+        0.8109,
+        0.9385
+      ],
+      "rss_r": [
+        1.0015,
+        0.9966,
+        1.0063
+      ],
+      "flt_r": 1.0024,
+      "base_wall_ms": 343.29,
+      "cand_wall_ms": 302.71,
+      "base_cpu_ms": 1035.9,
+      "cand_cpu_ms": 903.6,
+      "base_rss_mib": 93.45,
+      "cand_rss_mib": 93.73
+    },
+    {
+      "corpus": "silesia",
+      "contract": "cli",
+      "layout": "J",
+      "threads": 16,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.9129,
+        0.852,
+        0.9783
+      ],
+      "cpu_r": [
+        0.8783,
+        0.8264,
+        0.9335
+      ],
+      "rss_r": [
+        0.9972,
+        0.9941,
+        1.0002
+      ],
+      "flt_r": 0.993,
+      "base_wall_ms": 331.7,
+      "cand_wall_ms": 302.82,
+      "base_cpu_ms": 1000.8,
+      "cand_cpu_ms": 879.0,
+      "base_rss_mib": 101.84,
+      "cand_rss_mib": 101.63
+    },
+    {
+      "corpus": "silesia",
+      "contract": "cli",
+      "layout": "J",
+      "threads": 20,
+      "pairs": 6,
+      "aa": false,
+      "wall_r": [
+        0.8989,
+        0.8606,
+        0.939
+      ],
+      "cpu_r": [
+        0.8607,
+        0.8319,
+        0.8906
+      ],
+      "rss_r": [
+        0.9977,
+        0.9956,
+        0.9998
+      ],
+      "flt_r": 0.9816,
+      "base_wall_ms": 335.36,
+      "cand_wall_ms": 301.47,
+      "base_cpu_ms": 1013.6,
+      "cand_cpu_ms": 872.5,
+      "base_rss_mib": 105.2,
+      "cand_rss_mib": 105.02
+    },
+    {
+      "corpus": "wd-race",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 4,
+      "pairs": 4,
+      "aa": false,
+      "wall_r": [
+        1.0057,
+        0.9238,
+        1.0949
+      ],
+      "cpu_r": [
+        0.9837,
+        0.9342,
+        1.0357
+      ],
+      "rss_r": [
+        0.9991,
+        0.9975,
+        1.0006
+      ],
+      "flt_r": 0.99,
+      "base_wall_ms": 659.43,
+      "cand_wall_ms": 663.19,
+      "base_cpu_ms": 2551.3,
+      "cand_cpu_ms": 2509.6,
+      "base_rss_mib": 212.61,
+      "cand_rss_mib": 212.49
+    },
+    {
+      "corpus": "wd-race",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 10,
+      "pairs": 4,
+      "aa": false,
+      "wall_r": [
+        0.971,
+        0.9391,
+        1.004
+      ],
+      "cpu_r": [
+        0.9556,
+        0.9355,
+        0.9762
+      ],
+      "rss_r": [
+        1.0008,
+        0.9989,
+        1.0027
+      ],
+      "flt_r": 1.0142,
+      "base_wall_ms": 778.25,
+      "cand_wall_ms": 755.69,
+      "base_cpu_ms": 2796.8,
+      "cand_cpu_ms": 2672.6,
+      "base_rss_mib": 208.3,
+      "cand_rss_mib": 208.55
+    },
+    {
+      "corpus": "wd-race",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 16,
+      "pairs": 4,
+      "aa": false,
+      "wall_r": [
+        0.965,
+        0.9361,
+        0.9947
+      ],
+      "cpu_r": [
+        0.9393,
+        0.9166,
+        0.9625
+      ],
+      "rss_r": [
+        0.9993,
+        0.9985,
+        1.0002
+      ],
+      "flt_r": 0.9969,
+      "base_wall_ms": 773.22,
+      "cand_wall_ms": 746.14,
+      "base_cpu_ms": 2811.1,
+      "cand_cpu_ms": 2640.4,
+      "base_rss_mib": 214.94,
+      "cand_rss_mib": 214.77
+    },
+    {
+      "corpus": "wd-race",
+      "contract": "stream",
+      "layout": "D",
+      "threads": 20,
+      "pairs": 4,
+      "aa": false,
+      "wall_r": [
+        0.9757,
+        0.9422,
+        1.0104
+      ],
+      "cpu_r": [
+        0.9793,
+        0.9626,
+        0.9963
+      ],
+      "rss_r": [
+        0.998,
+        0.9927,
+        1.0034
+      ],
+      "flt_r": 0.9966,
+      "base_wall_ms": 774.99,
+      "cand_wall_ms": 756.18,
+      "base_cpu_ms": 2734.7,
+      "cand_cpu_ms": 2678.2,
+      "base_rss_mib": 217.76,
+      "cand_rss_mib": 217.84
+    }
+  ],
+  "recheck_wd256_cli_j_1t": {
+    "corpus": "wd-256",
+    "contract": "cli",
+    "layout": "J",
+    "threads": 1,
+    "pairs": 8,
+    "aa": false,
+    "wall_r": [
+      1.0297,
+      0.9864,
+      1.075
+    ],
+    "cpu_r": [
+      1.0294,
+      0.9923,
+      1.0678
+    ],
+    "rss_r": [
+      1.0,
+      0.9994,
+      1.0005
+    ],
+    "flt_r": 0.9998,
+    "base_wall_ms": 355.26,
+    "cand_wall_ms": 365.82,
+    "base_cpu_ms": 348.3,
+    "cand_cpu_ms": 358.5,
+    "base_rss_mib": 39.55,
+    "cand_rss_mib": 39.56
+  },
+  "taskset_ab": [
+    {
+      "mask": "0-1",
+      "cpus": 2,
+      "threads": 2,
+      "corpus": "wd-256",
+      "wall_r": [
+        1.0397,
+        0.9628,
+        1.1227
+      ],
+      "cpu_r": [
+        1.0265,
+        0.9614,
+        1.0961
+      ],
+      "rss_r": [
+        0.9899,
+        0.9767,
+        1.0034
+      ],
+      "base_wall_ms": 267.59,
+      "cand_wall_ms": 278.21
+    },
+    {
+      "mask": "0-1",
+      "cpus": 2,
+      "threads": 2,
+      "corpus": "silesia",
+      "wall_r": [
+        0.9791,
+        0.945,
+        1.0145
+      ],
+      "cpu_r": [
+        0.9497,
+        0.9211,
+        0.9791
+      ],
+      "rss_r": [
+        0.9986,
+        0.995,
+        1.0021
+      ],
+      "base_wall_ms": 389.96,
+      "cand_wall_ms": 381.8
+    },
+    {
+      "mask": "0-2",
+      "cpus": 3,
+      "threads": 3,
+      "corpus": "wd-256",
+      "wall_r": [
+        0.9791,
+        0.9121,
+        1.0511
+      ],
+      "cpu_r": [
+        0.9765,
+        0.9173,
+        1.0396
+      ],
+      "rss_r": [
+        1.001,
+        0.996,
+        1.006
+      ],
+      "base_wall_ms": 181.99,
+      "cand_wall_ms": 178.19
+    },
+    {
+      "mask": "0-2",
+      "cpus": 3,
+      "threads": 3,
+      "corpus": "silesia",
+      "wall_r": [
+        0.9376,
+        0.9031,
+        0.9735
+      ],
+      "cpu_r": [
+        0.944,
+        0.9122,
+        0.9769
+      ],
+      "rss_r": [
+        0.9948,
+        0.9847,
+        1.0049
+      ],
+      "base_wall_ms": 264.73,
+      "cand_wall_ms": 248.21
+    },
+    {
+      "mask": "0-3",
+      "cpus": 4,
+      "threads": 4,
+      "corpus": "wd-256",
+      "wall_r": [
+        1.0218,
+        0.9294,
+        1.1235
+      ],
+      "cpu_r": [
+        1.0122,
+        0.94,
+        1.0899
+      ],
+      "rss_r": [
+        0.9999,
+        0.9968,
+        1.003
+      ],
+      "base_wall_ms": 145.17,
+      "cand_wall_ms": 148.34
+    },
+    {
+      "mask": "0-3",
+      "cpus": 4,
+      "threads": 4,
+      "corpus": "silesia",
+      "wall_r": [
+        0.941,
+        0.9026,
+        0.9809
+      ],
+      "cpu_r": [
+        0.9517,
+        0.9238,
+        0.9803
+      ],
+      "rss_r": [
+        0.9899,
+        0.9781,
+        1.0018
+      ],
+      "base_wall_ms": 211.32,
+      "cand_wall_ms": 198.85
+    }
+  ],
+  "strace_ab": [
+    {
+      "corpus": "wd-256",
+      "threads": 1,
+      "base": {
+        "munmap": {
+          "calls": 3,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 15,
+          "errors": 0
+        },
+        "total": {
+          "calls": 18,
+          "errors": 0
+        }
+      },
+      "cand": {
+        "munmap": {
+          "calls": 3,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 15,
+          "errors": 0
+        },
+        "total": {
+          "calls": 18,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 4,
+      "base": {
+        "futex": {
+          "calls": 399,
+          "errors": 40
+        },
+        "mremap": {
+          "calls": 30,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 30,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 46,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 7,
+          "errors": 0
+        },
+        "total": {
+          "calls": 512,
+          "errors": 40
+        }
+      },
+      "cand": {
+        "futex": {
+          "calls": 325,
+          "errors": 17
+        },
+        "mremap": {
+          "calls": 29,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 40,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 25,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 3,
+          "errors": 0
+        },
+        "total": {
+          "calls": 422,
+          "errors": 17
+        }
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 10,
+      "base": {
+        "futex": {
+          "calls": 3073,
+          "errors": 478
+        },
+        "mremap": {
+          "calls": 32,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 97,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 73,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 19,
+          "errors": 0
+        },
+        "total": {
+          "calls": 3294,
+          "errors": 478
+        }
+      },
+      "cand": {
+        "futex": {
+          "calls": 4758,
+          "errors": 830
+        },
+        "mremap": {
+          "calls": 31,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 86,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 62,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 9,
+          "errors": 0
+        },
+        "total": {
+          "calls": 4946,
+          "errors": 830
+        }
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 16,
+      "base": {
+        "futex": {
+          "calls": 4921,
+          "errors": 1203
+        },
+        "mmap": {
+          "calls": 143,
+          "errors": 0
+        },
+        "mremap": {
+          "calls": 44,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 110,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 31,
+          "errors": 0
+        },
+        "total": {
+          "calls": 5249,
+          "errors": 1203
+        }
+      },
+      "cand": {
+        "futex": {
+          "calls": 6606,
+          "errors": 1285
+        },
+        "mmap": {
+          "calls": 124,
+          "errors": 0
+        },
+        "mremap": {
+          "calls": 43,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 91,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 15,
+          "errors": 0
+        },
+        "total": {
+          "calls": 6879,
+          "errors": 1285
+        }
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 20,
+      "base": {
+        "futex": {
+          "calls": 6240,
+          "errors": 1530
+        },
+        "mremap": {
+          "calls": 51,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 169,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 39,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 129,
+          "errors": 0
+        },
+        "total": {
+          "calls": 6628,
+          "errors": 1530
+        }
+      },
+      "cand": {
+        "futex": {
+          "calls": 8546,
+          "errors": 1657
+        },
+        "mremap": {
+          "calls": 52,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 148,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 109,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 19,
+          "errors": 0
+        },
+        "total": {
+          "calls": 8874,
+          "errors": 1657
+        }
+      }
+    },
+    {
+      "corpus": "silesia",
+      "threads": 1,
+      "base": {
+        "munmap": {
+          "calls": 3,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 15,
+          "errors": 0
+        },
+        "total": {
+          "calls": 18,
+          "errors": 0
+        }
+      },
+      "cand": {
+        "munmap": {
+          "calls": 3,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 15,
+          "errors": 0
+        },
+        "total": {
+          "calls": 18,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "corpus": "silesia",
+      "threads": 4,
+      "base": {
+        "futex": {
+          "calls": 627,
+          "errors": 60
+        },
+        "munmap": {
+          "calls": 34,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 50,
+          "errors": 0
+        },
+        "mremap": {
+          "calls": 36,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 7,
+          "errors": 0
+        },
+        "total": {
+          "calls": 754,
+          "errors": 60
+        }
+      },
+      "cand": {
+        "futex": {
+          "calls": 691,
+          "errors": 51
+        },
+        "mremap": {
+          "calls": 35,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 29,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 44,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 3,
+          "errors": 0
+        },
+        "total": {
+          "calls": 802,
+          "errors": 51
+        }
+      }
+    },
+    {
+      "corpus": "silesia",
+      "threads": 10,
+      "base": {
+        "futex": {
+          "calls": 5063,
+          "errors": 914
+        },
+        "mremap": {
+          "calls": 54,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 110,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 85,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 19,
+          "errors": 0
+        },
+        "total": {
+          "calls": 5331,
+          "errors": 914
+        }
+      },
+      "cand": {
+        "futex": {
+          "calls": 7360,
+          "errors": 1248
+        },
+        "mremap": {
+          "calls": 51,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 73,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 97,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 9,
+          "errors": 0
+        },
+        "total": {
+          "calls": 7590,
+          "errors": 1248
+        }
+      }
+    },
+    {
+      "corpus": "silesia",
+      "threads": 16,
+      "base": {
+        "futex": {
+          "calls": 8552,
+          "errors": 1939
+        },
+        "mremap": {
+          "calls": 74,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 154,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 122,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 31,
+          "errors": 0
+        },
+        "total": {
+          "calls": 8933,
+          "errors": 1939
+        }
+      },
+      "cand": {
+        "futex": {
+          "calls": 11721,
+          "errors": 2333
+        },
+        "mremap": {
+          "calls": 69,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 135,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 102,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 15,
+          "errors": 0
+        },
+        "total": {
+          "calls": 12042,
+          "errors": 2333
+        }
+      }
+    },
+    {
+      "corpus": "silesia",
+      "threads": 20,
+      "base": {
+        "futex": {
+          "calls": 11107,
+          "errors": 2826
+        },
+        "mmap": {
+          "calls": 179,
+          "errors": 0
+        },
+        "mremap": {
+          "calls": 87,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 138,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 39,
+          "errors": 0
+        },
+        "total": {
+          "calls": 11550,
+          "errors": 2826
+        }
+      },
+      "cand": {
+        "futex": {
+          "calls": 14646,
+          "errors": 2660
+        },
+        "mmap": {
+          "calls": 159,
+          "errors": 0
+        },
+        "mremap": {
+          "calls": 85,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 119,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 19,
+          "errors": 0
+        },
+        "total": {
+          "calls": 15028,
+          "errors": 2660
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "schema": "upigz-cachegrind-ab/v1",
+  "rows": [
+    {
+      "corpus": "silesia",
+      "threads": 4,
+      "base": {
+        "corpus": "silesia",
+        "threads": 4,
+        "i_refs": 4428161697,
+        "d_refs": 1678987836,
+        "d1_misses": 43361774,
+        "lld_misses": 2043910,
+        "ll_refs": 43370000,
+        "ll_misses": 2047361,
+        "branches": 801198669,
+        "mispredicts": 21840244,
+        "d_rd": 1079796374,
+        "d_wr": 599191462
+      },
+      "cand": {
+        "corpus": "silesia",
+        "threads": 4,
+        "i_refs": 4394869341,
+        "d_refs": 1681791224,
+        "d1_misses": 43569392,
+        "lld_misses": 2054060,
+        "ll_refs": 43581107,
+        "ll_misses": 2057701,
+        "branches": 795645712,
+        "mispredicts": 19272520,
+        "d_rd": 1079180543,
+        "d_wr": 602610681
+      },
+      "ratio": {
+        "i_refs": 0.9925,
+        "d_refs": 1.0017,
+        "d_rd": 0.9994,
+        "d_wr": 1.0057,
+        "d1_misses": 1.0048,
+        "lld_misses": 1.005,
+        "ll_refs": 1.0049,
+        "ll_misses": 1.0051,
+        "branches": 0.9931,
+        "mispredicts": 0.8824
+      },
+      "delta": {
+        "i_refs": -33292356,
+        "d_refs": 2803388,
+        "d_rd": -615831,
+        "d_wr": 3419219,
+        "d1_misses": 207618,
+        "lld_misses": 10150,
+        "ll_refs": 211107,
+        "ll_misses": 10340,
+        "branches": -5552957,
+        "mispredicts": -2567724
+      }
+    },
+    {
+      "corpus": "silesia",
+      "threads": 10,
+      "base": {
+        "corpus": "silesia",
+        "threads": 10,
+        "i_refs": 5149816773,
+        "d_refs": 1850156957,
+        "d1_misses": 46067885,
+        "lld_misses": 2872736,
+        "ll_refs": 46086218,
+        "ll_misses": 2876651,
+        "branches": 886108254,
+        "mispredicts": 34387746,
+        "d_rd": 1218622365,
+        "d_wr": 631534592
+      },
+      "cand": {
+        "corpus": "silesia",
+        "threads": 10,
+        "i_refs": 4972888057,
+        "d_refs": 1822866811,
+        "d1_misses": 45044723,
+        "lld_misses": 1841671,
+        "ll_refs": 45076840,
+        "ll_misses": 1845059,
+        "branches": 847267170,
+        "mispredicts": 23412807,
+        "d_rd": 1193726960,
+        "d_wr": 629139851
+      },
+      "ratio": {
+        "i_refs": 0.9656,
+        "d_refs": 0.9852,
+        "d_rd": 0.9796,
+        "d_wr": 0.9962,
+        "d1_misses": 0.9778,
+        "lld_misses": 0.6411,
+        "ll_refs": 0.9781,
+        "ll_misses": 0.6414,
+        "branches": 0.9562,
+        "mispredicts": 0.6808
+      },
+      "delta": {
+        "i_refs": -176928716,
+        "d_refs": -27290146,
+        "d_rd": -24895405,
+        "d_wr": -2394741,
+        "d1_misses": -1023162,
+        "lld_misses": -1031065,
+        "ll_refs": -1009378,
+        "ll_misses": -1031592,
+        "branches": -38841084,
+        "mispredicts": -10974939
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 4,
+      "base": {
+        "corpus": "wd-256",
+        "threads": 4,
+        "i_refs": 2844346763,
+        "d_refs": 1340907280,
+        "d1_misses": 35765288,
+        "lld_misses": 1099562,
+        "ll_refs": 35771872,
+        "ll_misses": 1102959,
+        "branches": 635241644,
+        "mispredicts": 18025020,
+        "d_rd": 819925279,
+        "d_wr": 520982001
+      },
+      "cand": {
+        "corpus": "wd-256",
+        "threads": 4,
+        "i_refs": 2850395058,
+        "d_refs": 1362597491,
+        "d1_misses": 36142062,
+        "lld_misses": 1091650,
+        "ll_refs": 36149431,
+        "ll_misses": 1094906,
+        "branches": 644234539,
+        "mispredicts": 17708291,
+        "d_rd": 830504514,
+        "d_wr": 532092977
+      },
+      "ratio": {
+        "i_refs": 1.0021,
+        "d_refs": 1.0162,
+        "d_rd": 1.0129,
+        "d_wr": 1.0213,
+        "d1_misses": 1.0105,
+        "lld_misses": 0.9928,
+        "ll_refs": 1.0106,
+        "ll_misses": 0.9927,
+        "branches": 1.0142,
+        "mispredicts": 0.9824
+      },
+      "delta": {
+        "i_refs": 6048295,
+        "d_refs": 21690211,
+        "d_rd": 10579235,
+        "d_wr": 11110976,
+        "d1_misses": 376774,
+        "lld_misses": -7912,
+        "ll_refs": 377559,
+        "ll_misses": -8053,
+        "branches": 8992895,
+        "mispredicts": -316729
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 10,
+      "base": {
+        "corpus": "wd-256",
+        "threads": 10,
+        "i_refs": 2929873375,
+        "d_refs": 1364722932,
+        "d1_misses": 36856847,
+        "lld_misses": 1693317,
+        "ll_refs": 36870411,
+        "ll_misses": 1696865,
+        "branches": 646727839,
+        "mispredicts": 19174989,
+        "d_rd": 838542759,
+        "d_wr": 526180173
+      },
+      "cand": {
+        "corpus": "wd-256",
+        "threads": 10,
+        "i_refs": 2904690080,
+        "d_refs": 1360982028,
+        "d1_misses": 36177370,
+        "lld_misses": 1027418,
+        "ll_refs": 36196300,
+        "ll_misses": 1030648,
+        "branches": 642135306,
+        "mispredicts": 18212669,
+        "d_rd": 834787957,
+        "d_wr": 526194071
+      },
+      "ratio": {
+        "i_refs": 0.9914,
+        "d_refs": 0.9973,
+        "d_rd": 0.9955,
+        "d_wr": 1.0,
+        "d1_misses": 0.9816,
+        "lld_misses": 0.6067,
+        "ll_refs": 0.9817,
+        "ll_misses": 0.6074,
+        "branches": 0.9929,
+        "mispredicts": 0.9498
+      },
+      "delta": {
+        "i_refs": -25183295,
+        "d_refs": -3740904,
+        "d_rd": -3754802,
+        "d_wr": 13898,
+        "d1_misses": -679477,
+        "lld_misses": -665899,
+        "ll_refs": -674111,
+        "ll_misses": -666217,
+        "branches": -4592533,
+        "mispredicts": -962320
+      }
+    }
+  ]
+}
