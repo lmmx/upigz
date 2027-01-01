@@ -1,0 +1,28 @@
+--- a/src/decode/replay.rs
++++ b/src/decode/replay.rs
+@@ -143,21 +143,14 @@
+     let block: &mut [T; SPAN] = (&mut buf[o - WINDOW..o + 288]).try_into().unwrap();
+     let source = WINDOW.checked_sub(dist).unwrap();
+     if dist >= W {
+-        // Test the length every 64 elements. At 256 only two more
+-        // elements can be live, so stop after the first 32.
+-        for j in (0..=256).step_by(64) {
++        // A short match needs only one 32-element group. Keep the
++        // two 16-symbol copies in order when the source overlaps.
++        for j in (0..=256).step_by(32) {
+             block.copy_within(source + j..source + j + W, WINDOW + j);
+             if W == 16 {
+                 block.copy_within(source + j + 16..source + j + 32, WINDOW + j + 16);
+             }
+-            if j == 256 {
+-                break;
+-            }
+-            block.copy_within(source + j + 32..source + j + 32 + W, WINDOW + j + 32);
+-            if W == 16 {
+-                block.copy_within(source + j + 48..source + j + 64, WINDOW + j + 48);
+-            }
+-            if len <= j + 64 {
++            if len <= j + 32 {
+                 break;
+             }
+         }

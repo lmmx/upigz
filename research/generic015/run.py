@@ -26,6 +26,27 @@ def cases(stage):
                 yield corpus, "stream", p, "g v n same"
             yield corpus, "fresh", 1, "g v n same"
             yield corpus, "cli", 0, "g v n wheel"
+        elif stage == "profiles":
+            yield corpus, "stream", 4, "dep-g one-g fat-g g"
+            yield corpus, "stream", 2, "dep-g dep-g-j fat-g dep-v"
+        elif stage == "short":
+            yield corpus, "stream", 4, "g short-g"
+            yield corpus, "stream", 4, "g-j short-g-j"
+            yield corpus, "stream", 4, "v short-v"
+            yield corpus, "cli", 0, "g short-g"
+        elif stage == "library":
+            for p in [2, 4]:
+                yield corpus, "stream", p, "dep-g fix-dep-g"
+                yield corpus, "stream", p, "dep-g-j fix-dep-g-j"
+            yield corpus, "fresh", 4, "dep-g fix-dep-g"
+            yield corpus, "stream", 4, "dep-v fix-dep-v"
+            yield corpus, "stream", 1, "dep-g fix-dep-g"
+        elif stage == "packaged":
+            for arm in ["g", "v", "g-j", "n"]:
+                yield corpus, "stream", 4, f"{arm} fix-{arm}"
+            yield corpus, "fresh", 4, "g fix-g"
+            yield corpus, "cli", 0, "g fix-g"
+            yield corpus, "cli", 4, "v fix-v"
         elif stage == "dep":
             for p in [1, 4]:
                 yield corpus, "stream", p, "dep-g dep-v"
@@ -75,7 +96,7 @@ def main():
         rng.shuffle(cells)
         for case in cells:
             arms = case[-1].split()
-            if stage == "repeat" and r:
+            if stage not in {"base", "dep", "isa"} and r:
                 if (r-1) % len(arms) == 0:
                     rng.shuffle(arms)
                     orders[case] = arms

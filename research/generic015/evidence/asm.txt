@@ -1,28 +1,52 @@
-binary function bytes CL shrx shlx bzhi xmm ymm zmm stack
-g-api <upigz::decode::direct::DirectScratch>::body 4711 30 0 0 0 78 0 0 132
-g-api <upigz::decode::tokens::TokenDecoder>::body 6045 30 0 0 0 150 0 0 180
-g-api upigz::decode::replay::replay 3606 0 0 0 0 38 0 0 137
-v-api <upigz::decode::direct::DirectScratch>::body 4585 0 15 7 8 6 39 0 145
-v-api <upigz::decode::tokens::TokenDecoder>::body 5746 0 15 7 8 71 43 0 165
-v-api upigz::decode::replay::replay 3570 0 0 0 0 0 20 0 137
-n-api <upigz::decode::direct::DirectScratch>::body 4715 0 15 7 8 0 36 8 143
-n-api <upigz::decode::tokens::TokenDecoder>::body 5822 0 15 7 8 66 38 13 165
-n-api upigz::decode::replay::replay 6211 0 0 0 0 229 118 4 168
-b-api <upigz::decode::direct::DirectScratch>::body 4740 0 15 7 8 82 0 0 146
-b-api <upigz::decode::tokens::TokenDecoder>::body 5831 0 15 7 8 150 0 0 165
-b-api upigz::decode::replay::replay 3606 0 0 0 0 38 0 0 137
-a-api <upigz::decode::direct::DirectScratch>::body 4602 30 0 0 0 6 37 0 139
-a-api <upigz::decode::tokens::TokenDecoder>::body 5970 30 0 0 0 71 43 0 170
-a-api upigz::decode::replay::replay 3570 0 0 0 0 0 20 0 137
-ab-api <upigz::decode::direct::DirectScratch>::body 4585 0 15 7 8 6 39 0 145
-ab-api <upigz::decode::tokens::TokenDecoder>::body 5746 0 15 7 8 71 43 0 165
-ab-api upigz::decode::replay::replay 3570 0 0 0 0 0 20 0 137
-m-api <upigz::decode::direct::DirectScratch>::body 4610 20 0 0 0 6 37 0 128
-m-api <upigz::decode::tokens::TokenDecoder>::body 5933 20 0 0 0 71 43 0 171
-m-api upigz::decode::replay::replay 3570 0 0 0 0 0 20 0 137
-g-j-api <upigz::decode::direct::DirectScratch>::body 4828 30 0 0 0 78 0 0 132
-g-j-api <upigz::decode::tokens::TokenDecoder>::body 6349 30 0 0 0 150 0 0 180
-g-j-api upigz::decode::replay::replay 3721 0 0 0 0 38 0 0 137
-v-j-api <upigz::decode::direct::DirectScratch>::body 4745 0 15 7 8 6 39 0 145
-v-j-api <upigz::decode::tokens::TokenDecoder>::body 6119 0 15 7 8 71 43 0 165
-v-j-api upigz::decode::replay::replay 3685 0 0 0 0 0 20 0 137
+binary function bytes CL shrx shlx bzhi xmm ymm zmm stack memmove_refs register_calls
+g-api <upigz::decode::direct::DirectScratch>::body 4711 30 0 0 0 78 0 0 132 0 0
+g-api <upigz::decode::tokens::TokenDecoder>::body 6045 30 0 0 0 150 0 0 180 2 0
+g-api upigz::decode::replay::replay 3606 0 0 0 0 38 0 0 137 1 0
+v-api <upigz::decode::direct::DirectScratch>::body 4585 0 15 7 8 6 39 0 145 0 0
+v-api <upigz::decode::tokens::TokenDecoder>::body 5746 0 15 7 8 71 43 0 165 2 0
+v-api upigz::decode::replay::replay 3570 0 0 0 0 0 20 0 137 1 0
+n-api <upigz::decode::direct::DirectScratch>::body 4715 0 15 7 8 0 36 8 143 0 0
+n-api <upigz::decode::tokens::TokenDecoder>::body 5822 0 15 7 8 66 38 13 165 2 0
+n-api upigz::decode::replay::replay 6211 0 0 0 0 229 118 4 168 1 0
+b-api <upigz::decode::direct::DirectScratch>::body 4740 0 15 7 8 82 0 0 146 0 0
+b-api <upigz::decode::tokens::TokenDecoder>::body 5831 0 15 7 8 150 0 0 165 2 0
+b-api upigz::decode::replay::replay 3606 0 0 0 0 38 0 0 137 1 0
+a-api <upigz::decode::direct::DirectScratch>::body 4602 30 0 0 0 6 37 0 139 0 0
+a-api <upigz::decode::tokens::TokenDecoder>::body 5970 30 0 0 0 71 43 0 170 2 0
+a-api upigz::decode::replay::replay 3570 0 0 0 0 0 20 0 137 1 0
+ab-api <upigz::decode::direct::DirectScratch>::body 4585 0 15 7 8 6 39 0 145 0 0
+ab-api <upigz::decode::tokens::TokenDecoder>::body 5746 0 15 7 8 71 43 0 165 2 0
+ab-api upigz::decode::replay::replay 3570 0 0 0 0 0 20 0 137 1 0
+m-api <upigz::decode::direct::DirectScratch>::body 4610 20 0 0 0 6 37 0 128 0 0
+m-api <upigz::decode::tokens::TokenDecoder>::body 5933 20 0 0 0 71 43 0 171 2 0
+m-api upigz::decode::replay::replay 3570 0 0 0 0 0 20 0 137 1 0
+g-j-api <upigz::decode::direct::DirectScratch>::body 4828 30 0 0 0 78 0 0 132 0 0
+g-j-api <upigz::decode::tokens::TokenDecoder>::body 6349 30 0 0 0 150 0 0 180 2 0
+g-j-api upigz::decode::replay::replay 3721 0 0 0 0 38 0 0 137 1 0
+v-j-api <upigz::decode::direct::DirectScratch>::body 4745 0 15 7 8 6 39 0 145 0 0
+v-j-api <upigz::decode::tokens::TokenDecoder>::body 6119 0 15 7 8 71 43 0 165 2 0
+v-j-api upigz::decode::replay::replay 3685 0 0 0 0 0 20 0 137 1 0
+dep-g-api <upigz::decode::direct::DirectScratch>::body 4988 30 0 0 0 52 0 0 162 0 0
+dep-g-api <upigz::decode::tokens::TokenDecoder>::body 6518 30 0 0 0 140 0 0 196 5 6
+dep-g-api upigz::decode::replay::replay 4023 0 0 0 0 2 0 0 157 6 8
+dep-g-j-api <upigz::decode::direct::DirectScratch>::body 5123 30 0 0 0 52 0 0 162 0 0
+dep-g-j-api <upigz::decode::tokens::TokenDecoder>::body 6719 30 0 0 0 140 0 0 196 5 6
+dep-g-j-api upigz::decode::replay::replay 4202 0 0 0 0 2 0 0 157 6 8
+dep-v-api <upigz::decode::direct::DirectScratch>::body 4809 0 15 7 8 2 26 0 164 0 0
+dep-v-api <upigz::decode::tokens::TokenDecoder>::body 6308 0 15 7 8 71 39 0 192 4 4
+dep-v-api upigz::decode::replay::replay 4125 0 0 0 0 0 2 0 157 6 8
+one-g-api <upigz::decode::direct::DirectScratch>::body 5234 30 0 0 0 82 0 0 152 0 0
+one-g-api <upigz::decode::tokens::TokenDecoder>::body 6157 30 0 0 0 152 0 0 197 2 0
+one-g-api upigz::decode::replay::replay 3741 0 0 0 0 38 0 0 155 1 0
+fat-g-api <upigz::decode::direct::DirectScratch>::body 4711 30 0 0 0 78 0 0 132 0 0
+fat-g-api <upigz::decode::tokens::TokenDecoder>::body 6045 30 0 0 0 150 0 0 180 2 0
+fat-g-api upigz::decode::replay::replay 3606 0 0 0 0 38 0 0 137 1 0
+short-g-api <upigz::decode::direct::DirectScratch>::body 4711 30 0 0 0 78 0 0 132 0 0
+short-g-api <upigz::decode::tokens::TokenDecoder>::body 6141 30 0 0 0 150 0 0 180 2 0
+short-g-api upigz::decode::replay::replay 3638 0 0 0 0 38 0 0 137 1 0
+short-v-api <upigz::decode::direct::DirectScratch>::body 4585 0 15 7 8 6 39 0 145 0 0
+short-v-api <upigz::decode::tokens::TokenDecoder>::body 5810 0 15 7 8 71 43 0 165 2 0
+short-v-api upigz::decode::replay::replay 3602 0 0 0 0 0 20 0 137 1 0
+short-g-j-api <upigz::decode::direct::DirectScratch>::body 4828 30 0 0 0 78 0 0 132 0 0
+short-g-j-api <upigz::decode::tokens::TokenDecoder>::body 6445 30 0 0 0 150 0 0 180 2 0
+short-g-j-api upigz::decode::replay::replay 3753 0 0 0 0 38 0 0 137 1 0

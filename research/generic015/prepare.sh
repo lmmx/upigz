@@ -5,8 +5,10 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 curl -fsSL https://static.crates.io/crates/upigz/upigz-0.1.5.crate -o upigz.crate
 echo "31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197  upigz.crate" | sha256sum -c -
 tar xf upigz.crate
-diff -r upigz-0.1.5/src "$root/src"
-cmp upigz-0.1.5/Cargo.lock "$root/Cargo.lock"
+mkdir tagged
+git -C "$root" archive 82faf6d60cc887c1d3dec695ffca30dd523f5ca1 src Cargo.lock | tar x -C tagged
+diff -r upigz-0.1.5/src tagged/src
+cmp upigz-0.1.5/Cargo.lock tagged/Cargo.lock
 cargo +1.99.1 fetch --locked --manifest-path upigz-0.1.5/Cargo.toml
 curl -fsSL https://pypi.org/pypi/upigz/0.1.5/json -o pypi.json
 python3 - <<'PY'

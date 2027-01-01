@@ -43,3 +43,30 @@ Screen the exact alternative under ordinary and aligned layouts, check
 v3 and defaults. Score against the original rule above. A noisy isolated
 point or a microbenchmark alone cannot justify a handoff. Retain a failed
 experiment as a patch and data only.
+
+## Independent forecast for a downstream library fix
+
+The Cargo consumer screen exposes an additional gap. A second factorial
+comparison is in profiles.csv. The generic downstream default and the v3
+downstream default both lower wide copy_within ranges to repeated calls.
+For example dep-g-api loads memmove into rbx at 0x48a13 then calls it
+at 0x48a1a, 0x48a55 and 0x48a90 during the first token group. The replay
+path does likewise via r13 at 0x4396d and 0x4399c before the length test.
+The one-codegen-unit control already removes those calls. This is a
+different problem from ISA coverage.
+
+Keep the original 64-element test cadence, independent of the short
+experiment. Express fixed-size group moves as safe array loads and stores.
+The source must be read before each store. Group order must be unchanged.
+Predict disappearance of these indirect calls in both downstream bodies,
++20% wd-256 and +30% Silesia downstream generic stream at 2 and 4 workers,
++15% and +20% downstream fresh at four, and a similar direction on v3.
+Predict ±3% for the packaged command and fat-LTO API and no direct or
+memory change. This does not predict 10% from generic to v3 flags.
+
+Screen the two layouts with 16 position-balanced pairs per downstream
+cell, plus 12 on packaged controls. Use the same materiality and regression
+guards. Seek a positive lower 95% bound and >=10% point gain on a public
+generic downstream stream path, positive across both layouts. Check the
+entire table for regressions, especially v3. No selection across patches
+or mixing of data sets. This decides only an independent review handoff.
