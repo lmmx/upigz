@@ -1,0 +1,56 @@
+# Parallel decoder experiments, January 2027
+
+See [programme and C1 freeze](PLAN.md) for the release qualification, evidence, resource prices, constraints and decision rules. This branch records experiments. No admission, performance-policy pass or change to the i9 queue is implied.
+
+## Cycle 1 result
+
+[Frozen at cb33a69](PLAN.md). C1 is `9490d5dc2a899642f71b67ceea654e5a84e60893`, src `58b5eeee7977aeaf8879153d8fe43a1d32b18665`. Shared direct builder, dual destinations, paired literals and leading literals with matches, piggybacked next lookup and checked single-code tail. Only two visibility changes in direct.rs. No change to replay, thread creation or the finder.
+
+**Reject C1 as a standalone change.** [Every cell and interval](data/c1.md), [raw checks, hashes and timings](data/c1-grid.jsonl.gz). 120 byte comparisons passed. 960 cold processes after checks, seed 1601. Four mirrored observations per cell are an exploratory screen. No elapsed interval below parity. Two above, Silesia J fresh 20T 1.087 [1.027, 1.150] and CLI 1T 1.027 [1.003, 1.052]. The latter uses unchanged direct logic and warrants a control if advancing a candidate. Peak ratios 0.992–1.009. No multiplicity correction. Uneven VM load, including unchanged 1T, makes a single point a weak signal.
+
+| Wikidata, D / J | Predicted vs #100 | Measured elapsed | Measured CPU |
+|---|---:|---:|---:|
+| stream 4T | 0.90 | 0.958 / 0.928 | 0.957 / 0.941 |
+| stream 16T | 0.90 | 1.030 / 1.050 | 1.034 / 1.029 |
+| fresh 20T | 0.92 | 0.985 / 0.961 | 0.964 / 0.948 |
+
+Across 4/10/16/20, equal-weight geometric means within each file, layout and contract are descriptive. WD stream 1.025 / 1.005, fresh 0.968 / 0.997, CLI 0.956 / 0.993. Silesia stream 1.018 / 1.040, fresh 1.040 / 1.035, CLI 1.036 / 0.992. Its smaller packing yield made it especially sensitive to extra work. Release remains the leader.
+
+[Serial diagnostics](data/) include exact per-piece output, history and CRC. First pass 198.63 → 217.49 ms WD, 266.01 → 292.96 ms Silesia, median summed times. Unchanged worker replay also rose 60.56 → 62.56 and 80.93 → 87.08. These runs were sequential. Do not infer the difference is all due to P1. The forecast overvalued fewer table lookups. The D binary still repeatedly loads the literal index via the stack, handles Vec length and capacity in the loop, checks ring and vector destinations, and saves the live decoder state during command emission. See `objdump -Cd --no-show-raw-insn` on the archived build, TokenDecoder::body offsets +0x26c, +0x359 and +0x6bc through +0x807. A shorter dependency chain has to pay for the new stores and checks.
+
+## Reproduction
+
+Use a separate absolute scratch directory. Linux x86-64, rustc 1.99.1, cargo fetch --locked first. Pin to four allowed CPUs on this guest. Rebuild in a new directory per named arm. The original baseline used a detached #100 worktree. Its src, manifests, compiler settings and caller match the export below. Temporary paths may affect binary hashes. No checked-in library instrumentation. The raw header pins machine, affinity, quota, all binary and input SHA-256s. Script names are local to this directory.
+
+```sh
+P=research/compound_tokens
+S=$(mktemp -d)
+mkdir -p "$S"/{bin,results,corpus,silesia}
+git show 9a76bfdeeed84de68fa05a8dd64de30a084acd74:wd-256.json.gz > "$S/corpus/wd-256.gz"
+bash bench/qual_0_1_4_v2/silesia.sh https://sun.aei.polsl.pl/~sdeor/corpus/silesia.zip "$S/silesia" "$S/corpus/silesia.gz"
+for f in wd-256 silesia; do gzip -cd "$S/corpus/$f.gz" > "$S/corpus/$f.raw"; done
+bash "$P/build.sh" "$S" base 8e0b991e24758fcd5c908270e6d4a004c84fb09d
+bash "$P/build.sh" "$S" c1 9490d5dc2a899642f71b67ceea654e5a84e60893
+taskset -c 0-3 python3 "$P/screen.py" "$S" "$S/results/c1-grid.jsonl" base c1 --seed 1601 --pairs 4
+python3 "$P/score.py" "$P/data/c1-grid.jsonl.gz" --grid all | diff -u "$P/data/c1.md" -
+python3 "$P/summary.py" "$P/data/c1-grid.jsonl.gz"
+python3 "$P/check.py" "$S" base c1
+```
+
+For other cycles substitute the exact revision, names, seed, grid and pairs recorded in the raw header. `dup` invokes the identical baseline executable. Score with `--ref NAME` for an incremental comparison. The same shuffled observations support both contrasts. API process time includes opening the input. API wall_ns starts after loading it. CLI charges launch to exit. Guard checks run separately. Ratios below 1 favor the numerator. A one-worker path with unchanged logic can still vary due to layout and host load. Use raw measurements for inference at each thread count.
+
+```sh
+rustc --edition=2021 -O -C target-cpu=x86-64-v3 research/direct_decode/direct_census.rs -o "$S/bin/census"
+for f in wd-256 silesia; do "$S/bin/census" "$S/corpus/$f.gz"; done
+mkdir "$S/full-base"
+git archive 8e0b991 | tar -xC "$S/full-base"
+taskset -c 2 python3 "$P/table_cost.py" "$S/full-base" "$S/table-cost" "$S/corpus"
+for a in base c1; do
+  bash research/decode_budget/stages.sh "$S/artifacts/$a" "$S/stage-$a" "$S/bin/stage-$a"
+  for f in wd-256 silesia; do
+    taskset -c 2 "$S/bin/stage-$a" "$S/corpus/$f.gz" "$S/corpus/$f.raw" 6 > "$S/results/$a-$f.csv" 2> "$S/results/$a-$f.log"
+  done
+done
+```
+
+C1 passed the library tests. Its extended error check is being run with the next cycle. Until that check and the other contract guards are complete, treat this and subsequent builds strictly as experimental.
