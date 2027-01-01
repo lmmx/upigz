@@ -174,12 +174,12 @@ fn extra(saved: u64, e: u32) -> usize {
     }
 }
 
-// Literal entries carry a count at bit 24 and two bytes at 16 and 8.
-// Their low byte remains the full shift. Only non-literals use the
-// exception and extra-bit fields, which overlap the second byte.
+// A literal entry has 10 (singleton) or 11 (pair) in its high bits,
+// two little-endian payload bytes at bits 8..24 and the shift in its
+// low byte. Only non-literals use the exception and extra-bit fields.
 fn token_entry(sym: usize, bits: u32) -> u32 {
     if sym < 256 {
-        LIT | (1 << 24) | ((sym as u32) << 16) | bits
+        LIT | ((sym as u32) << 8) | bits
     } else {
         lit_entry(sym, bits)
     }
@@ -195,7 +195,7 @@ fn join_rows<const N: usize>(root: &mut [u32], prefix: &[u32; 128]) {
         std::array::from_fn(|j| 0u32.wrapping_sub(((prefix[j] & (LIT | 255)) == (LIT | d)) as u32));
     for (row, &second) in root.chunks_exact_mut(N).zip(prefix) {
         if second & LIT != 0 && second & 255 <= LB - d {
-            let inc = (1 << 24) | ((second >> 8) & 0xff00) | (second & 255);
+            let inc = (1 << 30) | ((second & 0xff00) << 8) | (second & 255);
             for (x, m) in row.iter_mut().zip(mask.iter()) {
                 *x = x.wrapping_add(inc & m);
             }
@@ -398,9 +398,13 @@ impl TokenDecoder {
     ) -> Result<(), Err> {
         let mut b = Bits::at(inp, bitpos)?;
         let mut lit_run: u32 = tok.pending_lit_run;
+        // Until either successful return, only this prefix is live. The
+        // initialized tail can be shared by successive blocks in a chunk.
+        let mut lp = tok.lits.len();
         loop {
             let bp = b.bitpos();
             if bp >= stop_bitpos {
+                tok.lits.truncate(lp);
                 tok.pending_lit_run = lit_run;
                 tok.out_len = ring.len();
                 tok.end_bitpos = bp;
@@ -413,8 +417,9 @@ impl TokenDecoder {
             let t = b.take(2)?;
             if t == 0 {
                 let src = self.read_stored(&mut b)?;
-                tok.lits.try_reserve(src.len()).map_err(|_| OOM)?;
-                tok.lits.extend_from_slice(src);
+                ensure_literals(&mut tok.lits, lp, src.len())?;
+                tok.lits[lp..lp + src.len()].copy_from_slice(src);
+                lp += src.len();
                 ring.push_stored(src);
                 lit_run = lit_run.saturating_add(src.len() as u32);
                 while lit_run > MAX_LIT_ONLY {
@@ -425,10 +430,11 @@ impl TokenDecoder {
             } else {
                 self.tables_opt(&mut b, t)?;
                 join_literals(&mut self.lit);
-                lit_run = self.body(&mut b, tok, ring, lit_run)?;
+                lit_run = self.body(&mut b, tok, ring, lit_run, &mut lp)?;
             }
             if last {
                 b.align();
+                tok.lits.truncate(lp);
                 tok.pending_lit_run = lit_run;
                 tok.out_len = ring.len();
                 tok.end_bitpos = b.bitpos();
@@ -440,12 +446,19 @@ impl TokenDecoder {
     }
 }
 
-#[cold]
-#[inline(never)]
-fn reserve_stripe(lits: &mut Vec<u8>, cmds: &mut Vec<u32>) -> Result<(), Err> {
-    if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE {
-        lits.try_reserve(STRIPE_LITS_RESERVE).map_err(|_| OOM)?;
+// Initialize only the extent not already covered by the previous stripe.
+fn ensure_literals(lits: &mut Vec<u8>, lp: usize, need: usize) -> Result<(), Err> {
+    let spare = lits.len() - lp;
+    if spare < need {
+        lits.try_reserve(need - spare).map_err(|_| OOM)?;
+        lits.resize(lp + need, 0);
     }
+    Ok(())
+}
+
+#[inline(never)]
+fn reserve_stripe(lits: &mut Vec<u8>, lp: usize, cmds: &mut Vec<u32>) -> Result<(), Err> {
+    ensure_literals(lits, lp, STRIPE_LITS_RESERVE)?;
     if cmds.capacity() - cmds.len() < STRIPE_CMDS_RESERVE {
         cmds.try_reserve(STRIPE_CMDS_RESERVE).map_err(|_| OOM)?;
     }
@@ -460,7 +473,9 @@ impl TokenDecoder {
         tok: &mut TokenStream,
         ring: &mut RingLinear,
         mut lit_run: u32,
+        cursor: &mut usize,
     ) -> Result<u32, Err> {
+        let mut lp = *cursor;
         let lit: &[u32; LIT_ENOUGH] = &self.lit;
         let dist: &[u32; DIST_ENOUGH] = &self.dist;
         let inp = b.inp;
@@ -481,27 +496,33 @@ impl TokenDecoder {
         let lits = &mut tok.lits;
         let cmds = &mut tok.cmds;
 
-        // Pre-reserve headroom for one 64 KiB output stripe before entering the symbol loop so
-        // `lits.push` / `cmds.push` can never trigger an infallible OOM abort mid-stripe.
-        if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE
+        // Back all literal stores and reserve command capacity before
+        // entering the stripe. No allocation in the symbol loop.
+        if lits.len() - lp < STRIPE_LITS_RESERVE
             || cmds.capacity() - cmds.len() < STRIPE_CMDS_RESERVE
         {
-            reserve_stripe(lits, cmds)?;
+            reserve_stripe(lits, lp, cmds)?;
         }
 
-        // Only the committed bytes advance either cursor. A second
-        // byte at the cursor is dead until overwritten. Three emissions
-        // plus a match fit in the same margin (6 + 288 <= 322).
+        // Accumulate up to three actions (six bytes) before advancing
+        // either lane. A singleton has a zero high payload byte, so OR
+        // concatenates exactly. Surplus stores never become history.
+        // Even a subtable literal after two actions fits (4 + 8), as
+        // does a match (4 + 288 <= LIN_OUT_MARGIN).
         macro_rules! emit {
-            ($word:expr) => {{
-                let n = (($word >> 24) & 3) as usize;
-                let pair = (($word >> 8) as u16).to_be_bytes();
-                let end = lits.len() + n;
-                lits.extend_from_slice(&pair);
-                lits.truncate(end);
-                buf[o..o + 2].copy_from_slice(&[pair[0] as u16, pair[1] as u16]);
+            ($data:expr, $n:expr) => {{
+                let bytes = ($data as u64).to_le_bytes();
+                let n = $n as usize;
+                lits[lp..lp + 8].copy_from_slice(&bytes);
+                buf[o..o + 8].copy_from_slice(&bytes.map(u16::from));
+                lp += n;
                 o += n;
                 lit_run += n as u32;
+            }};
+        }
+        macro_rules! one {
+            ($word:expr) => {{
+                emit!(($word >> 8) as u16, ($word >> 30) - 1);
             }};
         }
 
@@ -538,25 +559,27 @@ impl TokenDecoder {
                     let mut saved = bb;
                     consume!(e);
                     if e & LIT != 0 {
-                        let l = e;
+                        let mut data = (e >> 8) as u16 as u64;
+                        let mut n = (e >> 30) - 1;
                         e = lit[(bb & LM) as usize];
                         saved = bb;
                         consume!(e);
-                        emit!(l);
                         if e & LIT != 0 {
-                            let l = e;
+                            data |= ((e >> 8) as u16 as u64) << (8 * n);
+                            n += (e >> 30) - 1;
                             e = lit[(bb & LM) as usize];
                             saved = bb;
                             consume!(e);
-                            emit!(l);
                             if e & LIT != 0 {
-                                let l = e;
+                                data |= ((e >> 8) as u16 as u64) << (8 * n);
+                                n += (e >> 30) - 1;
                                 e = lit[(bb & LM) as usize];
                                 refill!();
-                                emit!(l);
+                                emit!(data, n);
                                 continue;
                             }
                         }
+                        emit!(data, n);
                     }
                     if e & EXC != 0 {
                         if e & SUB == 0 {
@@ -574,7 +597,7 @@ impl TokenDecoder {
                             let l = e;
                             e = lit[(bb & LM) as usize];
                             refill!();
-                            emit!(l);
+                            one!(l);
                             continue;
                         }
                         if e & EXC != 0 {
@@ -625,10 +648,10 @@ impl TokenDecoder {
                 retired += o - WINDOW;
                 buf.copy_within(o - WINDOW..o, 0);
                 o = WINDOW;
-                if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE
+                if lits.len() - lp < STRIPE_LITS_RESERVE
                     || cmds.capacity() - cmds.len() < STRIPE_CMDS_RESERVE
                 {
-                    reserve_stripe(lits, cmds)?;
+                    reserve_stripe(lits, lp, cmds)?;
                 }
             }
         };
@@ -639,6 +662,7 @@ impl TokenDecoder {
             b.pos = pos;
             b.bb = bb;
             b.bc = bc;
+            *cursor = lp;
             return Ok(lit_run);
         }
         loop {
@@ -646,10 +670,10 @@ impl TokenDecoder {
                 retired += o - WINDOW;
                 buf.copy_within(o - WINDOW..o, 0);
                 o = WINDOW;
-                if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE
+                if lits.len() - lp < STRIPE_LITS_RESERVE
                     || cmds.capacity() - cmds.len() < STRIPE_CMDS_RESERVE
                 {
-                    reserve_stripe(lits, cmds)?;
+                    reserve_stripe(lits, lp, cmds)?;
                 }
             }
             if bc < 56 {
@@ -669,7 +693,7 @@ impl TokenDecoder {
             if e & LIT != 0 {
                 bb >>= e & 0x3f;
                 bc -= e & 0xff;
-                emit!(e);
+                one!(e);
                 continue;
             }
             if e & EXC != 0 {
@@ -717,6 +741,7 @@ impl TokenDecoder {
         b.pos = pos;
         b.bb = bb;
         b.bc = bc;
+        *cursor = lp;
         Ok(lit_run)
     }
 }
