@@ -14,4 +14,5 @@
 #
 # recipe                       branch                    what it measures
 bench-i9-release-0-1-6-v2  master  expect=30m  published upigz 0.1.6 vs libdeflate 1.25 on wd-256, release scaling v2; docs/journal/2027-01-01-i9-release-0.1.6/registration.md
+bench-i9-qual-0-1-7  claude/project-thread-1zes79  expect=25m  0.1.7 (fixed-width match copies and a branchless block finder check) vs published 0.1.6, in the crate's own build and as an ordinary Cargo dependency; docs/journal/2027-01-01-i9-qual-0.1.7/registration.md on the branch
 bench-i9-race                master                    upigz vs rapidgzip 0.16.2 (4/8/10/20 threads) and igzip, single-member Wikidata; docs/journal/2026-11-22-i9-race-registration.md
