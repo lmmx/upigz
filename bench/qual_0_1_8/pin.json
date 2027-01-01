@@ -1,16 +1,16 @@
 {
   "base": {
     "version": "0.1.7",
-    "commit": "",
+    "commit": "90a6b95eb83d0e5fb7a8ff5d7433deb61f80329e",
     "url": "https://static.crates.io/crates/upigz/upigz-0.1.7.crate",
-    "sha256": ""
+    "sha256": "3f65d91f9153d855f511a5815313ffa35073bc19e4bee96565d9af0cdc966032"
   },
   "cand": {
-    "commit": "f79f3354471a6092184317fa0a07bcc6c502adaf",
+    "commit": "0f25baea79e817242043e0c41b6de0571d206147",
     "source": {
       "src": "58f33bba4e334a5f712b4d1214b27c05ca4faeb7",
-      "Cargo.toml": "d1f0f1fbbc94a209c37527d9dec7e7ae2aca0767",
-      "Cargo.lock": "824b054b573ddd55cc7bf2dee6348f1d1a3a2ea8"
+      "Cargo.toml": "a26598bf41f2e953f72cd86bc378f82e33d4ca9e",
+      "Cargo.lock": "240df90e201f22efc399595cae08a0cafe61f2f9"
     }
   },
   "small": {

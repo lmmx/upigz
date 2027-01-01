@@ -1,7 +1,6 @@
 # Registration: three changes together against published 0.1.7 on the i9
 
-**1 January 2027 · draft of an adoption registration (RULES C1, C2, C5, C6; PERFORMANCE-POLICY.md §2, §4a). Not frozen: it waits for 0.1.7's decision, for
-the published base, and for its review.** The rules below are frozen before any i9 timing. The sources are pinned in `bench/qual_0_1_8/pin.json`, and the whole
+**1 January 2027 · adoption registration (RULES C1, C2, C5, C6; PERFORMANCE-POLICY.md §2, §4a).** [Its review](review.md) came before the freeze. The rules below are frozen before any i9 timing. The sources are pinned in `bench/qual_0_1_8/pin.json`, and the whole
 recipe in `bench/i9-qual-0.1.8.frozen`.
 
 ## Question
