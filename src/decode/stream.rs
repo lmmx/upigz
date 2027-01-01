@@ -62,10 +62,13 @@ pub struct Scratch {
     pub(super) p1s: Vec<Pass1Scratch>,
     pub(super) phis: Vec<Box<[u16; WINDOW]>>,
     pub(super) toks: Vec<TokenStream>,
-    outs: Vec<Vec<u8>>,
+    pub(super) outs: Vec<Vec<u8>>,
     pub(super) windows: Vec<Box<[u8; WINDOW]>>,
     /// Single 161 KiB L2-resident linear-rewind buffer for calling-thread `HeadReplay`.
-    head_buf: Vec<u8>,
+    pub(super) head_buf: Vec<u8>,
+    /// Reusable per-worker compressed-input buffers for `file_stream` (`#[cfg(unix)]`).
+    #[cfg(unix)]
+    pub(super) in_bufs: Vec<Vec<u8>>,
     pub(super) direct: Option<DirectScratch>,
 }
 
@@ -94,6 +97,10 @@ impl Scratch {
         }
         if !self.head_buf.is_empty() {
             self.head_buf = Vec::new();
+        }
+        #[cfg(unix)]
+        if !self.in_bufs.is_empty() {
+            self.in_bufs = Vec::new();
         }
     }
 }
@@ -164,7 +171,12 @@ enum CallerTask {
 }
 
 #[inline]
-fn return_tok(pool: &mut Vec<TokenStream>, tok: TokenStream, tok_cap: usize, chunk: usize) {
+pub(super) fn return_tok(
+    pool: &mut Vec<TokenStream>,
+    tok: TokenStream,
+    tok_cap: usize,
+    chunk: usize,
+) {
     let used = tok
         .lits
         .len()
@@ -179,7 +191,13 @@ fn return_tok(pool: &mut Vec<TokenStream>, tok: TokenStream, tok_cap: usize, chu
 }
 
 #[inline]
-fn return_out(pool: &mut Vec<Vec<u8>>, out: Vec<u8>, len: usize, out_cap: usize, chunk: usize) {
+pub(super) fn return_out(
+    pool: &mut Vec<Vec<u8>>,
+    out: Vec<u8>,
+    len: usize,
+    out_cap: usize,
+    chunk: usize,
+) {
     let limit = len
         .saturating_mul(4)
         .max(chunk.saturating_mul(16))
@@ -194,7 +212,7 @@ fn return_out(pool: &mut Vec<Vec<u8>>, out: Vec<u8>, len: usize, out_cap: usize,
 /// drop-and-replace, preventing heterogeneous chunks from ratcheting every buffer up to the global
 /// maximum while minimizing `mmap`/page-fault churn.
 #[inline]
-fn take_out(pool: &mut Vec<Vec<u8>>, need: usize) -> Vec<u8> {
+pub(super) fn take_out(pool: &mut Vec<Vec<u8>>, need: usize) -> Vec<u8> {
     if pool.is_empty() {
         return Vec::new();
     }

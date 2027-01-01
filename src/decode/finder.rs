@@ -11,7 +11,7 @@ use super::lut::{
 /// The largest stored block, with its header and the bits that align it
 const STORED_BLOCK: usize = 65_535 + 5 + 8;
 /// A stretch this short is never split. BGZF's members, and zlib's of one block, are shorter.
-const UNSPLIT: usize = 128 << 10;
+pub(super) const UNSPLIT: usize = 128 << 10;
 /// The longest header that the look for a second member reads, enough for a file's name. Without a
 /// limit, a file of look-alikes that never end would be read to its end from each of them.
 const HEADER: usize = 512;
@@ -73,7 +73,7 @@ impl Horizon {
 }
 
 /// Does a gzip header seem to start in the first `UNSPLIT` bytes? A wrong yes or no costs time only.
-fn header_close(b: &[u8]) -> bool {
+pub(super) fn header_close(b: &[u8]) -> bool {
     let b = &b[..b.len().min(UNSPLIT + 10)];
     b.windows(10).any(like_header)
 }
@@ -91,7 +91,7 @@ fn like_header(h: &[u8]) -> bool {
 /// Does a member seem to start at one of the bytes `from..to` of the file `raw`: a header, then a block
 /// that could be its first? This decides only the chunk size. In compressed data a wrong yes comes
 /// less than once in 500 GB, and a header that no ordinary encoder writes is a no.
-fn another_member(raw: &[u8], from: usize, to: usize) -> bool {
+pub(super) fn another_member(raw: &[u8], from: usize, to: usize) -> bool {
     const STEP: usize = 64;
     let mut at = from;
     while at < to {
@@ -143,7 +143,7 @@ fn member_at(raw: &[u8], at: usize) -> bool {
 /// The first likely block start in the bits `from..to`: a dynamic block, or if there is none a stored
 /// one. With `stored_after`, a search of that many bytes without a dynamic block turns to the stored
 /// ones close by before it goes on.
-fn find_block(
+pub(super) fn find_block(
     lut: &Lut16Nibble,
     dec: &mut Decoder,
     inp: &[u8],

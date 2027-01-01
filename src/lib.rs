@@ -110,9 +110,13 @@ pub struct Input {
 impl Input {
     /// Read a whole file.
     pub fn open(path: impl AsRef<Path>) -> io::Result<Self> {
-        let mut file = File::open(path)?;
-        // (a size that is wrong, as a pipe's is, only costs the vector a move)
+        let file = File::open(path)?;
         let size = file.metadata().map_or(0, |m| m.len());
+        Self::read_from_file(file, size)
+    }
+
+    fn read_from_file(mut file: File, size: u64) -> io::Result<Self> {
+        // (a size that is wrong, as a pipe's is, only costs the vector a move)
         let mut bytes = Vec::new();
         let room = usize::try_from(size).unwrap_or(0).saturating_add(PAD);
         bytes.try_reserve_exact(room)?;
@@ -330,6 +334,88 @@ impl Decoder {
             (Err(e @ decode::NO_THREAD), None) => Err(Error::Io(io::Error::other(e))),
             (Err(e), None) => Err(Error::Invalid(e)),
         }
+    }
+
+    /// Decode a file at `path` to `writer`, in order, and return how many bytes that was.
+    ///
+    /// On Unix, regular files larger than one chunk decoded on two or more threads are streamed in
+    /// bounded per-worker buffers via positional reads instead of loading the entire compressed
+    /// file into memory up front. Smaller files, single-threaded runs, pipes/FIFOs, and other
+    /// platforms fall back to [`Input::open`] and [`Decoder::decode_to`].
+    ///
+    /// # Errors
+    ///
+    /// If opening or reading `path` fails, the input isn't valid gzip, or `writer` fails.
+    pub fn decode_file_to(
+        &mut self,
+        path: impl AsRef<Path>,
+        writer: impl Write,
+    ) -> Result<u64, Error> {
+        let file = File::open(path)?;
+        let meta = file.metadata().ok();
+        let size = meta.as_ref().map_or(0, |m| m.len());
+        #[cfg(unix)]
+        {
+            let threads = self.thread_count();
+            let is_regular = meta.as_ref().is_some_and(|m| m.is_file());
+            let min_chunk = self
+                .chunk
+                .map_or_else(
+                    || {
+                        if threads >= SMALL_CHUNKS_FROM && size >= LONG as u64 {
+                            256 * KIB
+                        } else {
+                            MIB
+                        }
+                    },
+                    NonZeroUsize::get,
+                )
+                .max(1);
+            if is_regular && threads >= 2 && size > min_chunk as u64 {
+                let mut sink = Sink {
+                    writer,
+                    failed: None,
+                };
+                let mut run = |chunk, one_member| {
+                    decode::decode_file_stream(
+                        &file,
+                        size,
+                        threads,
+                        chunk,
+                        threads + 2,
+                        &mut sink,
+                        &mut self.scratch,
+                        one_member,
+                    )
+                };
+                let result = match self.chunk {
+                    Some(chunk) => run(chunk.get(), false),
+                    None if threads >= SMALL_CHUNKS_FROM && size >= LONG as u64 => {
+                        match run(256 * KIB, true) {
+                            Err(decode::FileStreamErr::Invalid(decode::SEVERAL_MEMBERS)) => {
+                                run(MIB, false)
+                            }
+                            result => result,
+                        }
+                    }
+                    None => run(MIB, false),
+                };
+                return match (result, sink.failed) {
+                    (Ok(stats), _) => Ok(stats.out_bytes),
+                    (Err(_), Some(e)) => Err(Error::Io(e)),
+                    (Err(decode::FileStreamErr::Io(e)), None) => Err(Error::Io(e)),
+                    (Err(decode::FileStreamErr::Invalid(decode::OOM)), None) => {
+                        Err(Error::Io(io::Error::from(io::ErrorKind::OutOfMemory)))
+                    }
+                    (Err(decode::FileStreamErr::Invalid(e @ decode::NO_THREAD)), None) => {
+                        Err(Error::Io(io::Error::other(e)))
+                    }
+                    (Err(decode::FileStreamErr::Invalid(e)), None) => Err(Error::Invalid(e)),
+                };
+            }
+        }
+        let input = Input::read_from_file(file, size)?;
+        self.decode_to(&input, writer)
     }
 }
 

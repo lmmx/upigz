@@ -139,15 +139,16 @@ fn decode(a: &Args, out: &mut dyn Write) -> Result<(), (String, Error)> {
         .threads(a.threads)
         .chunk_size(a.chunk_kib << 10);
     for file in &a.files {
-        let (name, input) = if file == "-" {
-            ("standard input".into(), Input::read(io::stdin().lock()))
+        if file == "-" {
+            Input::read(io::stdin().lock())
+                .map_err(Error::from)
+                .and_then(|input| decoder.decode_to(&input, &mut *out))
+                .map_err(|e| ("standard input".to_string(), e))?;
         } else {
-            (file.to_string_lossy(), Input::open(file))
-        };
-        input
-            .map_err(Error::from)
-            .and_then(|input| decoder.decode_to(&input, &mut *out))
-            .map_err(|e| (name.into_owned(), e))?;
+            decoder
+                .decode_file_to(file, &mut *out)
+                .map_err(|e| (file.to_string_lossy().into_owned(), e))?;
+        }
     }
     Ok(())
 }

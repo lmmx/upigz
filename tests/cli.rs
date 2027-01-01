@@ -219,3 +219,49 @@ fn forcing_loses_nothing() {
     });
     assert_eq!(left.count(), 0);
 }
+
+#[cfg(unix)]
+#[test]
+fn fifo_input_and_broken_pipe_stdout() {
+    use std::io::Read;
+    let dir = Dir::new("pipe");
+    let data = raw();
+    let gz_bytes = gzip(&data);
+    let gz = dir.file("big.gz", &gz_bytes);
+
+    // Named FIFO input falls back safely without positional reads.
+    let fifo = dir.0.join("in.fifo");
+    let mk = Command::new("mkfifo").arg(&fifo).status().unwrap();
+    assert!(mk.success());
+    let child = upigz()
+        .args(["-p", "4"])
+        .arg(&fifo)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let writer = std::thread::spawn(move || {
+        let mut f = std::fs::File::create(&fifo).unwrap();
+        f.write_all(&gz_bytes).unwrap();
+    });
+    let o = child.wait_with_output().unwrap();
+    writer.join().unwrap();
+    assert!(o.status.success() && stderr(&o).is_empty() && o.stdout == data);
+
+    // BrokenPipe on stdout exits with status 1 and writes nothing to stderr.
+    let mut child = upigz()
+        .args(["-p", "4", "--chunk-kib", "16"])
+        .arg(&gz)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut out = child.stdout.take().unwrap();
+    let mut head = [0u8; 4096];
+    out.read_exact(&mut head).unwrap();
+    drop(out);
+    let o = child.wait_with_output().unwrap();
+    assert_eq!(o.status.code(), Some(1));
+    assert!(stderr(&o).is_empty(), "{}", stderr(&o));
+    assert_eq!(&head[..], &data[..4096]);
+}

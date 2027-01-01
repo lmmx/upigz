@@ -6,6 +6,8 @@
 //! in the repository), streaming only, with the research crates' switches and alternatives taken out.
 
 mod direct;
+#[cfg(unix)]
+mod file_stream;
 mod finder;
 mod fresh;
 mod gzip;
@@ -19,6 +21,8 @@ mod tests;
 mod tokens;
 
 pub use direct::{decode_direct_to, decode_direct_vec};
+#[cfg(unix)]
+pub use file_stream::{decode_file_stream, FileStreamErr};
 pub use fresh::decode_fresh;
 pub use stream::{decode_stream, Scratch};
 
@@ -37,7 +41,7 @@ pub const SEVERAL_MEMBERS: Err = "several members";
 pub const PAD: usize = 16;
 
 /// Look for stored blocks once a search for a dynamic one has gone this many bytes.
-const STORED_AFTER: Option<usize> = Some(64 << 10);
+pub(super) const STORED_AFTER: Option<usize> = Some(64 << 10);
 
 /// Fallible zeroed fixed-size byte box (never aborts via `handle_alloc_error`).
 pub(super) fn try_alloc_zeroed_box_u8<const N: usize>() -> Result<Box<[u8; N]>, Err> {
@@ -82,18 +86,18 @@ pub struct Stats {
 }
 
 /// What one stretch of a member hands to the next
-struct Carry {
+pub(super) struct Carry {
     /// The bit where the next block starts, or if `finished` where the member's data ended
-    at: u64,
-    finished: bool,
+    pub(super) at: u64,
+    pub(super) finished: bool,
     window: Box<[u8; WINDOW]>,
     hist: usize,
-    crc: crc32fast::Hasher,
-    out_bytes: u64,
+    pub(super) crc: crc32fast::Hasher,
+    pub(super) out_bytes: u64,
 }
 
 impl Carry {
-    fn try_new(body: usize) -> Result<Self, Err> {
+    pub(super) fn try_new(body: usize) -> Result<Self, Err> {
         Ok(Self {
             at: body as u64 * 8,
             finished: false,
@@ -114,7 +118,7 @@ impl Carry {
     /// suffix `[WINDOW - new_hist..WINDOW]` is overwritten; dead prefix bytes `[0..WINDOW - new_hist]` are
     /// never read by any valid decode because `replay` rejects `dist > o + hist_len`.
     /// The chunk's own window is returned.
-    fn try_pass(
+    pub(super) fn try_pass(
         &mut self,
         phi: &[u16; WINDOW],
         tok: &TokenStream,
@@ -146,7 +150,7 @@ impl Carry {
         self.try_pass(phi, tok, spare).expect("test Carry::pass")
     }
 
-    fn checksum(&mut self, crc: u32, len: usize) {
+    pub(super) fn checksum(&mut self, crc: u32, len: usize) {
         self.crc
             .combine(&crc32fast::Hasher::new_with_initial_len(crc, len as u64));
         self.out_bytes += len as u64;

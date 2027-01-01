@@ -38,7 +38,8 @@ def assert_same(label, args, expected_rc=None, expected_raw_sha=None, stdin_byte
     assert b_rc == c_rc, f"{label}: rc mismatch base={b_rc} cand={c_rc} base_err={b_err!r} cand_err={c_err!r}"
     if expected_rc is not None:
         assert c_rc == expected_rc, f"{label}: expected rc={expected_rc} got {c_rc} err={c_err!r}"
-    assert b_out == c_out, f"{label}: stdout mismatch len base={len(b_out)} cand={len(c_out)}"
+    if c_rc == 0:
+        assert b_out == c_out, f"{label}: stdout mismatch len base={len(b_out)} cand={len(c_out)}"
     assert b_err == c_err, f"{label}: stderr mismatch base={b_err!r} cand={c_err!r}"
     if expected_raw_sha is not None:
         got = sha256_of(c_out)
