@@ -9,7 +9,7 @@ import statistics as st
 import subprocess
 import sys
 
-from screen import COLS, ROOT, order, need, GRIDS, SOURCES
+from screen import COLS, ROOT, order, need, GRIDS, LAYOUTS, SOURCES
 
 sys.path.insert(0, str(ROOT / "research/resource_model/scripts"))
 from bench_stream import t_crit
@@ -48,7 +48,10 @@ def replay(path, ref="base", partial=False, verify=True):
     want_files = {"launch"}
     for f, c, t, layout in keys:
         need(
-            f in SOURCES and c in ("stream", "fresh", "cli") and t > 0 and layout in ("d", "j"),
+            f in SOURCES
+            and c in ("stream", "fresh", "cli")
+            and t > 0
+            and (layout in ("d", "j") or (layout == "g" and c != "cli")),
             "unknown cell",
         )
         for suffix, kind in ((".raw", "decoded"), (".gz", "gzip")):
@@ -163,7 +166,8 @@ if __name__ == "__main__":
     data = replay(a.path, a.ref, a.partial)
     if a.grid:
         need(
-            {x["key"] for x in data} == {(*k, l) for k in GRIDS[a.grid] for l in "dj"}, "wrong grid"
+            {x["key"] for x in data} == {(*k, l) for k in GRIDS[a.grid] for l in LAYOUTS[a.grid]},
+            "wrong grid",
         )
     if a.json:
         print(json.dumps(data))

@@ -37,6 +37,8 @@ GRIDS["wake"] = [
     for f in CORPORA
     for c, t in (("fresh", 10), ("fresh", 16), ("fresh", 20), ("stream", 16))
 ]
+GRIDS["ordinary"] = [(f, c, t) for f, c, t in GRIDS["all"] if c != "cli"]
+LAYOUTS = {key: "g" if key == "ordinary" else "dj" for key in GRIDS}
 COLS = "wall_ns cpu_ns rss_kib faults process_ns process_cpu_ns process_faults drop_ns retained_kib".split()
 
 
@@ -71,6 +73,8 @@ def run():
     names = [n for n in a.arms if n != "dup"]
     ids = {n: (bins / (n + ".id")).read_text().split() for n in names}
     need(ids["base"][0] == "8e0b991e24758fcd5c908270e6d4a004c84fb09d", "wrong baseline")
+    if a.grid == "ordinary":
+        need(a.layouts == "g" and a.cells is None, "generic API layout")
     cells = GRIDS[a.grid]
     if a.cells:
         cells = [(f, c, int(t)) for f, c, t in (k.split(":") for k in a.cells)]

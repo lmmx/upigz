@@ -5,7 +5,7 @@ import gzip
 import json
 from pathlib import Path
 from score import replay, show
-from screen import GRIDS, need
+from screen import GRIDS, LAYOUTS, need
 from tables import make, write
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -40,7 +40,7 @@ def check(name, specs, ids, bins):
     with gzip.open(path, "rt") as file:
         h = json.loads(next(file))
     need((h["seed"], h["pairs"], h["arms"]) == (seed, n, names.split()), name)
-    expected = [[*k, l] for k in GRIDS[grid] for l in "dj"]
+    expected = [[*k, l] for k in GRIDS[grid] for l in LAYOUTS[grid]]
     need(h["keys"] == expected, "cell coverage " + name)
     for who, values in h["ids"].items():
         need(values == ids.setdefault(who, values), who)

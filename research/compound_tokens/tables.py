@@ -7,7 +7,7 @@ from pathlib import Path
 
 from factor import report
 from score import replay, show
-from screen import GRIDS, need
+from screen import GRIDS, LAYOUTS, need
 
 DATA = Path(__file__).resolve().parent / "data"
 
@@ -21,7 +21,7 @@ def make(name, grid, contrasts, interaction, check):
         if arm != "all":
             res = [r for r in res if r["arm"] == arm]
         need(
-            {r["key"] for r in res} == {(*k, l) for k in GRIDS[grid] for l in "dj"},
+            {r["key"] for r in res} == {(*k, l) for k in GRIDS[grid] for l in LAYOUTS[grid]},
             "incomplete contrast",
         )
         write(name + "-" + arm + "-" + ref, check, show, res)

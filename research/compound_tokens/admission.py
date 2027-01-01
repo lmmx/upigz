@@ -36,7 +36,7 @@ def make_block(count, good):
         assert zlib.decompress(arr, -15) == bytes(count)
     else:
         try:
-            zlib.decompress(arr, -15)
+            zlib.decompress(arr + bytes(8), -15)
         except zlib.error as err:
             assert "invalid distance code" in str(err)
         else:

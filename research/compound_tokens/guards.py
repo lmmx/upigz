@@ -23,6 +23,8 @@ def compile_probe(work, arm, layout, probe):
     out = work / f"bin/{probe}-{arm}-{layout}"
     if probe in ("memory", "capacity"):
         src = HERE / "memory.rs"
+    elif probe == "overlap":
+        src = HERE / "overlap.rs"
     else:
         src = work / "writers.rs"
         orig = (ROOT / "research/decode_budget/writers.rs").read_text()
