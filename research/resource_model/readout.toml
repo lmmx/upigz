@@ -963,7 +963,7 @@ measured_at = "51a749245555a530501068bec645f311b0f9a322"
 [[followup]]
 release = "0.1.6"
 date = "2027-01-01"
-summary = "The i9 anchors were recomputed from the release run. The i9 one-pass price is stale: 0.1.6 does that work about 19% faster when streaming on 1 thread. From 2 threads up the release run matches 0.1.5's within 0.5%, so nothing says that the other prices moved. Those whose code changed are still marked, and need fitting again before a forecast uses them."
+summary = "The i9 anchors were recomputed from the release run. The i9 one-pass price is stale: 0.1.6 does that work about 19% faster when streaming on 1 thread. From 2 threads up the release run matches 0.1.5's within 0.5%, so nothing says that the other i9 prices moved. The VM prices by stage have been refitted on 0.1.6. In the older sets, prices whose code changed are marked, and need fitting again before a forecast uses them."
 
 [[followup]]
 release = "0.1.5"
