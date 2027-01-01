@@ -83,13 +83,13 @@ Times are over `base`'s, so below 1 is faster.
 | 106 | `stream`, 20 workers, `wd-256` | 0.959 | 19 workers against 20 on the i9, with 0.1.5 |
 | 106 | the same, `wd-race` | 0.943 | the same |
 | 106 | the same, `silesia` | 0.984 | the same |
-| 107 | `cli`, 10 workers, `wd-256` | 0.77 (0.73 to 0.82) | the read's share in 0.1.5's receipts |
-| 107 | `cli`, 4 workers, `wd-256` | 0.88 (0.84 to 0.92) | the same, 9 of 79.5 ms saved |
-| 107 | `cli`, 10 workers, `silesia` | 0.78 (0.74 to 0.82) | the same |
+| 107 | `cli`, 10 workers, `wd-256` | 0.775 (0.73 to 0.82) | the read's share in 0.1.5's receipts: 10 of 44.5 ms saved |
+| 107 | `cli`, 4 workers, `wd-256` | 0.885 (0.84 to 0.92) | the same, 9 of 78.7 ms saved |
+| 107 | `cli`, 10 workers, `silesia` | 0.76 (0.72 to 0.80) | the same, 17 of 70.2 ms saved |
 | 110 | `stream`, 2 workers, `wd-256` | 0.87 | the cloud machine |
 | 110 | `fresh`, 2 workers, `wd-256` | 0.84 | the cloud machine |
 
-107's 10-worker forecast was made on 0.1.6. A faster decoder makes the read a larger share, so it is restated against 0.1.7's own figures before the freeze, and not after.
+107's forecasts are restated here against 0.1.7's valid run (`i9-qual-0-1-7/20270101T153641Z`). The milliseconds saved are those forecast on 0.1.6, and only the command's total is new: 0.77, 0.88 and 0.78 before.
 
 ## What is known before the run
 
