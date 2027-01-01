@@ -111,11 +111,11 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-100/assets/perform
 | Price | Set | Contract | Value | Kind | Measured on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.649 ms/MB | fitted | 0.1.5 | invalidated |
-| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.048 ms/MB | fitted | 0.1.5 | current |
+| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.048 ms/MB | fitted | 0.1.5 | invalidated |
 | Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1851 ms/MB | fitted | 0.1.5 | invalidated |
-| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02544 ms/MB | fitted | 0.1.5 | current |
-| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.02916 ms/MB | fitted | 0.1.5 | current |
-| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.06069 ms/MB | fitted | 0.1.5 | current |
+| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02544 ms/MB | fitted | 0.1.5 | invalidated |
+| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.02916 ms/MB | fitted | 0.1.5 | invalidated |
+| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.06069 ms/MB | fitted | 0.1.5 | invalidated |
 | One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | invalidated |
 | Pass 1, to symbols | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.74 ms/MB | assumed | 0.1.2 | stale |
 | Pass 2, replay and CRC | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.42 ms/MB | assumed | 0.1.2 | stale |
