@@ -103,9 +103,13 @@ def test(work, name, mixed):
                 )
                 if reject:
                     need(r.stdout.count("oom oom") == 5, "failure did not propagate")
-            if not reject or not mixed or name in ("base", "r1", "c8", "s1", "c10", "s10"):
+            if (
+                not reject
+                or not mixed
+                or name in ("base", "r1", "c8", "s1", "c10", "s10", "c11", "s11")
+            ):
                 need(r.stdout.count("ok(326062)") == 10, "wrong success")
-                if name in ("base", "r1", "c8", "s1", "c10", "s10"):
+                if name in ("base", "r1", "c8", "s1", "c10", "s10", "c11", "s11"):
                     need(not r.stderr, "unexpected reserve")
 
 
