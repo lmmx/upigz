@@ -50,11 +50,17 @@ def sha256(path):
     return qual.digest(path)
 
 
+def opened(url):
+    """A download. Wikimedia refuses Python's own client name."""
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "bench-fetch/1.0"}), timeout=300)
+
+
 def fetch(name, cache):
     """One input by its pinned digest: from the cache, this checkout's data branch, or upstream."""
     f, dest = measure.FILES[name], cache / f"{name}.gz"
     if dest.exists() and sha256(dest) == f["gzip_sha256"]:
         return dest
+    print("fetch", name, flush=True)
     if name in ("wd-256", "silesia"):
         qual.fetch_corpus(name, cache)
     elif f["source"].startswith("bench-data:"):
@@ -62,7 +68,7 @@ def fetch(name, cache):
         with dest.open("wb") as out:
             subprocess.run(["git", "show", f"FETCH_HEAD:{f['source'].split(':', 1)[1]}"], stdout=out, check=True, cwd=ROOT)
     else:
-        with urllib.request.urlopen(f["source"], timeout=300) as r, dest.open("wb") as out:
+        with opened(f["source"]) as r, dest.open("wb") as out:
             shutil.copyfileobj(r, out)
     qual.need(sha256(dest) == f["gzip_sha256"], f"{name}: upstream no longer serves the pinned file")
     return dest
@@ -112,6 +118,9 @@ def main():
     first = None
     if not free:
         qual.check_machine(m)
+        perf = {k: Path(f"/proc/sys/kernel/{k}").read_text().strip() for k in ("perf_event_paranoid", "nmi_watchdog")}
+        (out / "perf.txt").write_text(json.dumps(perf) + "\n")
+        qual.need(int(perf["perf_event_paranoid"]) <= 2, f"this user may not count hardware events: {perf}")
         gate()
         first = qual.health()
         qual.check_health([first], preflight=True)
@@ -132,7 +141,7 @@ def main():
         fetch(n, files)
     crate = cache / f"upigz-{VERSION}.crate"
     if not crate.exists() or sha256(crate) != SHA256[VERSION]:
-        with urllib.request.urlopen(CRATE, timeout=120) as r:
+        with opened(CRATE) as r:
             crate.write_bytes(r.read())
     (out / "inputs.txt").write_text(f"{sha256(crate)}  upigz-{VERSION}.crate\n" + "".join(
         f"{measure.FILES[n]['gzip_sha256']}  {n}.gz\n" for n in USED))
