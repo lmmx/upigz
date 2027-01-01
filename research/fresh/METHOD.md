@@ -28,7 +28,9 @@ python3 "$R/audit.py"
 ```
 
 To independently verify both archived i9 runs, fetch the named evidence
-commits if absent. Neither reader executes anything from an archive.
+history if absent. The release receipt includes the CPU comparison as its
+parent. Keep a full history for the repository checks. Neither reader
+executes anything from an archive.
 published.py uses the unmodified site reader and appends the single
 0.1.5 receipt from the later series. It checks the bundle, sidecar,
 build flags, manifest, input and source pins, checks, machine, health
@@ -37,9 +39,8 @@ checks the complete archive SHA-256. Its 0.1.5 source tree is identical
 to the release tag. Sample zero is warmup. Only arm cand is included.
 
 ```sh
-git fetch --no-tags --depth=1 origin 509f83c0db0d60f2dc3ce58edef5df95eaf90d29
+git fetch --no-tags origin 509f83c0db0d60f2dc3ce58edef5df95eaf90d29
 python3 "$R/published.py" | cmp - "$R/data/published.txt"
-git fetch --no-tags --depth=1 origin 093c6dd4060f833d9cd312fd464e4a6b7091ac9a
 work=$(mktemp -d)
 git show 093c6dd:i9-qual-0-1-5/20261231T183427Z.tar.gz > "$work/i9.tar.gz"
 python3 "$R/receipt.py" "$work/i9.tar.gz" | cmp - "$R/data/i9.txt"
