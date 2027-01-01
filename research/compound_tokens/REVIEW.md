@@ -55,3 +55,13 @@ python3 "$P/frames.py" "$S" base r1 c8 c3 c7 --layouts g | diff -u "$P/data/fram
 ```
 
 These checks also compare the original executable hashes. If rebuilding from another directory, look at the offsets separately if binaries differ.
+
+### Build coverage
+
+[Five builds with pinned source and compiler versions](data/portable.txt). Unmodified #100, R1, S1, C8 and C11 all built with the release's minimum 1.80.0 compiler on this x86-64 Linux guest. Ran the resulting CLI's version check. On Rust 1.99.1, checked all targets for 32-bit x86 Linux, ARM64 Linux and x86-64 Windows MSVC and built rustdoc with warnings denied. These three cross-target checks cover compilation only. The runtime comparisons in this programme are Linux x86-64.
+
+```sh
+bash "$P/portable.sh" "$S" base r1 s1 c8 c11 | diff -u "$P/data/portable.txt" -
+```
+
+Requires both toolchains, the three target libraries for Rust 1.99.1 and the cached packages in the release lock file. Cargo runs offline with an isolated vendored source directory.

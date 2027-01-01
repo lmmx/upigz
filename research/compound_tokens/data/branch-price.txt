@@ -1,0 +1,52 @@
+wd-256 original proxy 9590775 turns 15255833
+first split by previous count 5597906 vs 5462538
+second and third after first proxy avoided 887909 additional roots 2636008 extra speculative bytes across both destinations 7908024
+  2.0 1.5 0.65 net ms -12.094
+  4.0 0.75 0.35 net ms -3.765
+  5.0 0.4 0.2 net ms 0.334
+  fresh 10 gross % of pass proxy (recovery, bad slots) 0.6 2.34 bad slots x wall share % 1.23
+  fresh 20 gross % of pass proxy (recovery, bad slots) 0.39 1.23 bad slots x wall share % 0.64
+  stream 10 gross % of pass proxy (recovery, bad slots) 0.59 2.07 bad slots x wall share % 1.36
+  stream 20 gross % of pass proxy (recovery, bad slots) 0.42 1.4 bad slots x wall share % 0.89
+first two proxy avoided 2723179 additional roots 5562987 extra speculative bytes across both destinations 16688961
+  2.0 1.5 0.65 net ms -12.814
+  4.0 0.75 0.35 net ms 1.381
+  5.0 0.4 0.2 net ms 8.34
+  fresh 10 gross % of pass proxy (recovery, bad slots) 1.84 7.17 bad slots x wall share % 3.77
+  fresh 20 gross % of pass proxy (recovery, bad slots) 1.2 3.76 bad slots x wall share % 1.98
+  stream 10 gross % of pass proxy (recovery, bad slots) 1.81 6.36 bad slots x wall share % 4.18
+  stream 20 gross % of pass proxy (recovery, bad slots) 1.28 4.3 bad slots x wall share % 2.74
+all three proxy avoided 4890160 additional roots 13761982 extra speculative bytes across both destinations 41285946
+  2.0 1.5 0.65 net ms -20.779
+  4.0 0.75 0.35 net ms 3.9
+  5.0 0.4 0.2 net ms 15.895
+  fresh 10 gross % of pass proxy (recovery, bad slots) 3.31 12.88 bad slots x wall share % 6.78
+  fresh 20 gross % of pass proxy (recovery, bad slots) 2.16 6.75 bad slots x wall share % 3.55
+  stream 10 gross % of pass proxy (recovery, bad slots) 3.25 11.43 bad slots x wall share % 7.51
+  stream 20 gross % of pass proxy (recovery, bad slots) 2.29 7.73 bad slots x wall share % 4.91
+silesia original proxy 13397482 turns 24024741
+first split by previous count 7279468 vs 7674631
+second and third after first proxy avoided 2542508 additional roots 5785016 extra speculative bytes across both destinations 17355048
+  2.0 1.5 0.65 net ms -19.209
+  4.0 0.75 0.35 net ms -2.577
+  5.0 0.4 0.2 net ms 5.594
+  fresh 10 gross % of pass proxy (recovery, bad slots) 1.28 4.89 bad slots x wall share % 2.19
+  fresh 20 gross % of pass proxy (recovery, bad slots) 0.81 2.79 bad slots x wall share % 1.28
+  stream 10 gross % of pass proxy (recovery, bad slots) 1.22 4.83 bad slots x wall share % 2.4
+  stream 20 gross % of pass proxy (recovery, bad slots) 0.87 3.28 bad slots x wall share % 1.65
+first two proxy avoided 5462280 additional roots 10135923 extra speculative bytes across both destinations 30407769
+  2.0 1.5 0.65 net ms -19.895
+  4.0 0.75 0.35 net ms 5.839
+  5.0 0.4 0.2 net ms 18.452
+  fresh 10 gross % of pass proxy (recovery, bad slots) 2.75 10.51 bad slots x wall share % 4.7
+  fresh 20 gross % of pass proxy (recovery, bad slots) 1.74 6.0 bad slots x wall share % 2.76
+  stream 10 gross % of pass proxy (recovery, bad slots) 2.63 10.37 bad slots x wall share % 5.16
+  stream 20 gross % of pass proxy (recovery, bad slots) 1.87 7.05 bad slots x wall share % 3.55
+all three proxy avoided 8888936 additional roots 26056862 extra speculative bytes across both destinations 78170586
+  2.0 1.5 0.65 net ms -36.924
+  4.0 0.75 0.35 net ms 7.604
+  5.0 0.4 0.2 net ms 29.217
+  fresh 10 gross % of pass proxy (recovery, bad slots) 4.48 17.1 bad slots x wall share % 7.66
+  fresh 20 gross % of pass proxy (recovery, bad slots) 2.83 9.76 bad slots x wall share % 4.49
+  stream 10 gross % of pass proxy (recovery, bad slots) 4.28 16.88 bad slots x wall share % 8.4
+  stream 20 gross % of pass proxy (recovery, bad slots) 3.04 11.47 bad slots x wall share % 5.78

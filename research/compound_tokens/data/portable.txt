@@ -1,0 +1,32 @@
+rustc 1.80.0 (051478957 2024-07-21)
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+base 8e0b991e24758fcd5c908270e6d4a004c84fb09d 297929210319aeb2d6a4fe4e47e8048b3249a6d7
+1.80.0 build upigz 0.1.6
+1.99.1 check all targets i686-unknown-linux-gnu
+1.99.1 check all targets aarch64-unknown-linux-gnu
+1.99.1 check all targets x86_64-pc-windows-msvc
+1.99.1 rustdoc -D warnings
+r1 75d97a66e29b4632374cdddff48757bc9ce7d06f 0e66e0f070830fcd04136886efa68e5a36101cbf
+1.80.0 build upigz 0.1.6
+1.99.1 check all targets i686-unknown-linux-gnu
+1.99.1 check all targets aarch64-unknown-linux-gnu
+1.99.1 check all targets x86_64-pc-windows-msvc
+1.99.1 rustdoc -D warnings
+s1 8bfbe671b5101ebe9e6b27f0498216656c6392b4 2007426531046da4d7f1791bf06f5444fe202e1b
+1.80.0 build upigz 0.1.6
+1.99.1 check all targets i686-unknown-linux-gnu
+1.99.1 check all targets aarch64-unknown-linux-gnu
+1.99.1 check all targets x86_64-pc-windows-msvc
+1.99.1 rustdoc -D warnings
+c8 1f1d9166609471bdb29802d959895e801dbdd553 c1cd2d3a859677f8ea982ce49a71d5ed61e2e63b
+1.80.0 build upigz 0.1.6
+1.99.1 check all targets i686-unknown-linux-gnu
+1.99.1 check all targets aarch64-unknown-linux-gnu
+1.99.1 check all targets x86_64-pc-windows-msvc
+1.99.1 rustdoc -D warnings
+c11 a155e346dce89fd49792d500f8b85d3804f3d1bd 1a0aa4536ab24ee63275bae9735e7aeeef06ed9a
+1.80.0 build upigz 0.1.6
+1.99.1 check all targets i686-unknown-linux-gnu
+1.99.1 check all targets aarch64-unknown-linux-gnu
+1.99.1 check all targets x86_64-pc-windows-msvc
+1.99.1 rustdoc -D warnings
