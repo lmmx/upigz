@@ -1,0 +1,30 @@
+  Installing upigz v0.1.5 (/workspace/scratch/upigz-0.1.5)
+warning: default toolchain implicitly overridden with `1.99.1-x86_64-unknown-linux-gnu` by environment variable
+  |
+  = help: use `cargo +stable install` if you meant to use the stable toolchain
+  = note: rustup selects the toolchain based on the parent environment and not the environment of the package being installed
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling bytemuck v1.25.2
+   Compiling upigz v0.1.5 (/workspace/scratch/upigz-0.1.5)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.76s
+  Installing /workspace/scratch/install-g/bin/upigz
+   Installed package `upigz v0.1.5 (/workspace/scratch/upigz-0.1.5)` (executable `upigz`)
+warning: be sure to add `/workspace/scratch/install-g/bin` to your PATH to be able to run the installed binaries
+4e2056b7b872c36a5d18e8af0a095ef60a40133c4488744ee2ee833f493e0064  g
+4e2056b7b872c36a5d18e8af0a095ef60a40133c4488744ee2ee833f493e0064  install-g/bin/upigz
+  Installing upigz v0.1.5 (/workspace/scratch/upigz-0.1.5)
+warning: default toolchain implicitly overridden with `1.99.1-x86_64-unknown-linux-gnu` by environment variable
+  |
+  = help: use `cargo +stable install` if you meant to use the stable toolchain
+  = note: rustup selects the toolchain based on the parent environment and not the environment of the package being installed
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling bytemuck v1.25.2
+   Compiling upigz v0.1.5 (/workspace/scratch/upigz-0.1.5)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.04s
+  Installing /workspace/scratch/install-v/bin/upigz
+   Installed package `upigz v0.1.5 (/workspace/scratch/upigz-0.1.5)` (executable `upigz`)
+warning: be sure to add `/workspace/scratch/install-v/bin` to your PATH to be able to run the installed binaries
+3d6819aef516e98a0f0de71c4b93f8336276064b38b6414445c261d800c5e299  v
+3d6819aef516e98a0f0de71c4b93f8336276064b38b6414445c261d800c5e299  install-v/bin/upigz

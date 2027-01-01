@@ -5,8 +5,8 @@ This is a local screen. It does not submit a workstation job. Use Rust
 The **diagnostic** binaries require the features named below. Run the full
 matrix only on a compatible machine. The default build has no such requirement.
 Use a fresh directory outside any Cargo project. Allow several GiB of space.
-The dated Wikidata URL can expire. Preserve data/ with the four file hashes
-in inputs.sha256 for reuse. The scripts expect the repository at this commit.
+If the dated Wikidata URL expires, prepare.sh uses the project's bench-data
+mirror pinned at 9a76bfd. Both sources gave the same compressed SHA-256. The scripts expect the repository at this commit.
 
 ```bash
 R=$(realpath research/generic015)
@@ -95,6 +95,14 @@ python3 "$R/phase_report.py" short-phases.csv
 
 ## Candidate and checks
 
+The final matrix is under evidence/wide/. To replay the earlier, held
+experiment in a separate scratch directory, point R at the scripts in a
+worktree of 8524442. Use the same commands except for text.sh (added
+later) and the registry timing (only run for the final candidate).
+That version's library.csv and packaged.csv are directly in evidence/.
+Run `bash research/generic015/replay.sh` on the final branch to read
+back all the checked-in timings offline.
+
 Use the same scratch directory after the baseline. The candidate is the
 original crate plus just the checked-in replay.rs. The build checks every
 source file against the checkout. dep-* and fix-dep-* use identical
@@ -103,6 +111,7 @@ use the original 64-element cadence. short-* is an independent trial.
 
 ```bash
 bash "$R/candidate.sh"
+bash "$R/text.sh" wide
 cmp consumer/Cargo.lock candidate/consumer/Cargo.lock
 python3 "$R/asm.py" {g,v,n,b,a,ab,m,g-j,v-j,dep-g,dep-g-j,dep-v,one-g,fat-g,short-g,short-v,short-g-j}-api
 python3 "$R/asm.py" fix-*-api
@@ -113,6 +122,7 @@ python3 "$R/run.py" packaged 12 > packaged.csv
 python3 "$R/report.py" packaged packaged.csv 12
 
 rustup target add --toolchain 1.99.1 aarch64-unknown-linux-gnu i686-unknown-linux-gnu
+bash "$R/cross.sh"
 rustup toolchain install 1.80.0 --profile minimal
 (
     cd candidate
@@ -141,4 +151,31 @@ bash "$R/registry.sh" --offline
 python3 "$R/asm.py" reg-g-api fix-reg-g-api
 python3 "$R/run.py" registry 12 > registry.csv
 python3 "$R/report.py" registry registry.csv 12
+```
+
+cross.sh builds each source as a dependency with the same default release
+profile. It reads relocations with readelf in the ordinary archive. An
+initial diagnostic with --emit=asm produced just one codegen unit and
+was discarded. The archives used here each have ten code objects.
+Static memmove references indicate the compiler's choice, never call
+frequency or elapsed time.
+
+For the final v3 CLI control, loaded.py accounts for the differing
+file-backed LOAD bytes of these x86-64 ELF binaries. It checks the
+location records against the filename relocation and nine-line offset.
+The last diagnostic uses two symlinks to the **same** released executable.
+The CSV labels deliberately match the control, including fix-v. Neither
+path in this diagnostic runs a candidate.
+
+```bash
+python3 "$R/loaded.py"
+mkdir null
+(
+    cd null
+    ln -s ../data
+    ln -s ../v v
+    ln -s ../v fix-v
+    python3 "$R/run.py" identical 32 > identical.csv
+    python3 "$R/report.py" identical identical.csv 32
+)
 ```

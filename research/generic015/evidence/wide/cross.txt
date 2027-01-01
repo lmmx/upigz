@@ -1,0 +1,54 @@
+cross/objects/aarch64-unknown-linux-gnu/release/deps/libupigz-40fdf153a05276dc.rlib
+10 object files
+Relocation section '.rela.text._RNvMs1_NtNtCsdQtY0pgic3X_5upigz6decode6tokensNtB5_12TokenDecoder4body' at offset 0x80f8 contains 103 entries:
+0000000000000130  000000a80000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+0000000000000670  000000a80000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+00000000000008e0  000000a80000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+0000000000000914  000000a80000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+0000000000000948  000000a80000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+Relocation section '.rela.text._RNvNtNtCsdQtY0pgic3X_5upigz6decode6replay6replay' at offset 0x4af8 contains 94 entries:
+00000000000003d0  000000b40000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+00000000000003fc  000000b40000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+0000000000000430  000000b40000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+000000000000045c  000000b40000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+0000000000000490  000000b40000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+00000000000004bc  000000b40000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+00000000000004f0  000000b40000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+000000000000051c  000000b40000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+0000000000000568  000000b40000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+0000000000000900  000000b40000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+cross/objects/i686-unknown-linux-gnu/release/deps/libupigz-0f35892295d1cd46.rlib
+10 object files
+Relocation section '.rel.text._RNvMs1_NtNtCsbXYF8jHNOuW_5upigz6decode6tokensNtB5_12TokenDecoder4body' at offset 0x8060 contains 67 entries:
+00000266  00006404 R_386_PLT32            00000000   memmove
+000007e3  00006404 R_386_PLT32            00000000   memmove
+00000c20  00006404 R_386_PLT32            00000000   memmove
+00000c5c  00006404 R_386_PLT32            00000000   memmove
+00000c98  00006404 R_386_PLT32            00000000   memmove
+Relocation section '.rel.text._RNvNtNtCsbXYF8jHNOuW_5upigz6decode6replay6replay' at offset 0x6bf8 contains 83 entries:
+00000536  00008804 R_386_PLT32            00000000   memmove
+0000056f  00008804 R_386_PLT32            00000000   memmove
+000005c4  00008804 R_386_PLT32            00000000   memmove
+000005fd  00008804 R_386_PLT32            00000000   memmove
+00000652  00008804 R_386_PLT32            00000000   memmove
+0000068b  00008804 R_386_PLT32            00000000   memmove
+000006df  00008804 R_386_PLT32            00000000   memmove
+00000715  00008804 R_386_PLT32            00000000   memmove
+0000077d  00008804 R_386_PLT32            00000000   memmove
+000007e6  00008804 R_386_PLT32            00000000   memmove
+00000c90  00008804 R_386_PLT32            00000000   memmove
+candidate/cross/objects/aarch64-unknown-linux-gnu/release/deps/libupigz-487d5a4bb1f7c098.rlib
+10 object files
+Relocation section '.rela.text._RNvMs1_NtNtCsecSed0qDzg9_5upigz6decode6tokensNtB5_12TokenDecoder4body' at offset 0x7f08 contains 85 entries:
+000000000000012c  000000a00000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+0000000000000670  000000a00000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+Relocation section '.rela.text._RNvNtNtCsecSed0qDzg9_5upigz6decode6replay6replay' at offset 0x7e08 contains 72 entries:
+0000000000000860  000000d30000011b R_AARCH64_CALL26       0000000000000000 memmove + 0
+candidate/cross/objects/i686-unknown-linux-gnu/release/deps/libupigz-66e6ecddbfbdf504.rlib
+10 object files
+Relocation section '.rel.text._RNvMs1_NtNtCs7B4C23npkLH_5upigz6decode6tokensNtB5_12TokenDecoder4body' at offset 0x7fb4 contains 58 entries:
+000001f3  00006004 R_386_PLT32            00000000   memmove
+00000803  00006004 R_386_PLT32            00000000   memmove
+Relocation section '.rel.text._RNvNtNtCs7B4C23npkLH_5upigz6decode6replay6replay' at offset 0x41d0 contains 68 entries:
+00000775  00005204 R_386_PLT32            00000000   memmove
+00000c97  00005204 R_386_PLT32            00000000   memmove

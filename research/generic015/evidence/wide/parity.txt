@@ -1,0 +1,65 @@
+default,dynamic,0,
+default,stored,0,
+default,fixed,0,
+default,several,0,
+default,empty,0,
+default,absent,1,upigz: standard input: invalid gzip data: empty gzip input
+default,magic,1,upigz: standard input: invalid gzip data: bad gzip magic
+default,short,1,upigz: standard input: invalid gzip data: truncated gzip header
+default,truncation,1,upigz: standard input: invalid gzip data: input overrun
+default,flags,1,upigz: standard input: invalid gzip data: reserved gzip header flags set
+default,reserved,1,upigz: standard input: invalid gzip data: invalid block type
+default,trailer,1,upigz: standard input: invalid gzip data: truncated gzip trailer
+default,junk,1,upigz: standard input: invalid gzip data: truncated gzip header
+default,crc,1,upigz: standard input: invalid gzip data: CRC-32 mismatch
+default,isize,1,upigz: standard input: invalid gzip data: ISIZE mismatch
+default,bad_next,1,upigz: standard input: invalid gzip data: truncated gzip trailer
+-p1,dynamic,0,
+-p1,stored,0,
+-p1,fixed,0,
+-p1,several,0,
+-p1,empty,0,
+-p1,absent,1,upigz: standard input: invalid gzip data: empty gzip input
+-p1,magic,1,upigz: standard input: invalid gzip data: bad gzip magic
+-p1,short,1,upigz: standard input: invalid gzip data: truncated gzip header
+-p1,truncation,1,upigz: standard input: invalid gzip data: input overrun
+-p1,flags,1,upigz: standard input: invalid gzip data: reserved gzip header flags set
+-p1,reserved,1,upigz: standard input: invalid gzip data: invalid block type
+-p1,trailer,1,upigz: standard input: invalid gzip data: truncated gzip trailer
+-p1,junk,1,upigz: standard input: invalid gzip data: truncated gzip header
+-p1,crc,1,upigz: standard input: invalid gzip data: CRC-32 mismatch
+-p1,isize,1,upigz: standard input: invalid gzip data: ISIZE mismatch
+-p1,bad_next,1,upigz: standard input: invalid gzip data: truncated gzip trailer
+-p4,dynamic,0,
+-p4,stored,0,
+-p4,fixed,0,
+-p4,several,0,
+-p4,empty,0,
+-p4,absent,1,upigz: standard input: invalid gzip data: empty gzip input
+-p4,magic,1,upigz: standard input: invalid gzip data: bad gzip magic
+-p4,short,1,upigz: standard input: invalid gzip data: truncated gzip header
+-p4,truncation,1,upigz: standard input: invalid gzip data: input overrun
+-p4,flags,1,upigz: standard input: invalid gzip data: reserved gzip header flags set
+-p4,reserved,1,upigz: standard input: invalid gzip data: invalid block type
+-p4,trailer,1,upigz: standard input: invalid gzip data: truncated gzip trailer
+-p4,junk,1,upigz: standard input: invalid gzip data: truncated gzip header
+-p4,crc,1,upigz: standard input: invalid gzip data: CRC-32 mismatch
+-p4,isize,1,upigz: standard input: invalid gzip data: ISIZE mismatch
+-p4,bad_next,1,upigz: standard input: invalid gzip data: truncated gzip trailer
+-p4 --chunk-kib 64,dynamic,0,
+-p4 --chunk-kib 64,stored,0,
+-p4 --chunk-kib 64,fixed,0,
+-p4 --chunk-kib 64,several,0,
+-p4 --chunk-kib 64,empty,0,
+-p4 --chunk-kib 64,absent,1,upigz: standard input: invalid gzip data: empty gzip input
+-p4 --chunk-kib 64,magic,1,upigz: standard input: invalid gzip data: bad gzip magic
+-p4 --chunk-kib 64,short,1,upigz: standard input: invalid gzip data: truncated gzip header
+-p4 --chunk-kib 64,truncation,1,upigz: standard input: invalid gzip data: input overrun
+-p4 --chunk-kib 64,flags,1,upigz: standard input: invalid gzip data: reserved gzip header flags set
+-p4 --chunk-kib 64,reserved,1,upigz: standard input: invalid gzip data: invalid block type
+-p4 --chunk-kib 64,trailer,1,upigz: standard input: invalid gzip data: truncated gzip trailer
+-p4 --chunk-kib 64,junk,1,upigz: standard input: invalid gzip data: truncated gzip header
+-p4 --chunk-kib 64,crc,1,upigz: standard input: invalid gzip data: CRC-32 mismatch
+-p4 --chunk-kib 64,isize,1,upigz: standard input: invalid gzip data: ISIZE mismatch
+-p4 --chunk-kib 64,bad_next,1,upigz: standard input: invalid gzip data: truncated gzip trailer
+PASS 64 cases per artifact, ['g', 'v', 'n', 'wheel', 'b', 'a', 'ab', 'm', 'short-g', 'fix-g', 'fix-v', 'fix-n', 'fix-g-j']

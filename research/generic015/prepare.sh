@@ -21,7 +21,13 @@ p = pathlib.Path("wheel")
 p.write_bytes(z.read(next(n for n in z.namelist() if n.endswith("/upigz"))))
 p.chmod(0o755)
 PY
-python3 "$root/bench/ci_corpus.py" build data
+if ! python3 "$root/bench/ci_corpus.py" build data; then
+    # Dated dumps expire. This is the qualification corpus mirror.
+    git -C "$root" fetch --no-tags origin refs/heads/bench-data
+    git -C "$root" show 9a76bfdeeed84de68fa05a8dd64de30a084acd74:wd-256.json.gz >data/wd-256.json.gz
+    echo "630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13  data/wd-256.json.gz" | sha256sum -c -
+    gzip -dc data/wd-256.json.gz >data/wd-256.json
+fi
 mkdir sil
 bash "$root/bench/qual_0_1_4_v2/silesia.sh" https://sun.aei.polsl.pl/~sdeor/corpus/silesia.zip "$PWD/sil" "$PWD/data/silesia.gz"
 cp sil/silesia.tar data/silesia

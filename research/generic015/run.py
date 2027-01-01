@@ -15,6 +15,9 @@ from qual_0_1_5.protocol import CORPORA
 
 
 def cases(stage):
+    if stage == "identical":
+        yield "silesia", "cli", 4, "v fix-v"
+        return
     for corpus in CORPORA:
         if stage == "base":
             for p in [1, 4]:
@@ -93,6 +96,8 @@ def invoke(case, arm, check):
 
 def main():
     stage, reps = sys.argv[1:]
+    if stage == "identical":
+        assert os.path.samefile("v", "fix-v")
     rng = random.Random(1515)
     cells = list(cases(stage))
     writer = csv.writer(sys.stdout, lineterminator="\n")

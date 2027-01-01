@@ -1,0 +1,426 @@
++ set -eu
++ export RUSTUP_TOOLCHAIN=1.99.1
++ RUSTUP_TOOLCHAIN=1.99.1
++ unset CARGO_ENCODED_RUSTFLAGS
++ manifest=upigz-0.1.5/Cargo.toml
++ for target in aarch64-unknown-linux-gnu i686-unknown-linux-gnu
++ RUSTFLAGS=
++ cargo build --locked --offline --release --lib --target aarch64-unknown-linux-gnu --manifest-path upigz-0.1.5/Cargo.toml
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
++ RUSTFLAGS=
++ cargo check --locked --offline --all-targets --target aarch64-unknown-linux-gnu --manifest-path upigz-0.1.5/Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
++ for target in aarch64-unknown-linux-gnu i686-unknown-linux-gnu
++ RUSTFLAGS=
++ cargo build --locked --offline --release --lib --target i686-unknown-linux-gnu --manifest-path upigz-0.1.5/Cargo.toml
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.08s
++ RUSTFLAGS=
++ cargo check --locked --offline --all-targets --target i686-unknown-linux-gnu --manifest-path upigz-0.1.5/Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
++ cargo vendor --offline --locked --manifest-path upigz-0.1.5/Cargo.toml /workspace/scratch/candidate/vendor
+   Vendoring adler2 v2.0.1 (/home/agent/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/adler2-2.0.1) to /workspace/scratch/candidate/vendor/adler2
+   Vendoring bytemuck v1.25.2 (/home/agent/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bytemuck-1.25.2) to /workspace/scratch/candidate/vendor/bytemuck
+   Vendoring cfg-if v1.0.5 (/home/agent/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cfg-if-1.0.5) to /workspace/scratch/candidate/vendor/cfg-if
+   Vendoring crc32fast v1.5.6 (/home/agent/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crc32fast-1.5.6) to /workspace/scratch/candidate/vendor/crc32fast
+   Vendoring miniz_oxide v0.8.9 (/home/agent/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/miniz_oxide-0.8.9) to /workspace/scratch/candidate/vendor/miniz_oxide
+To use vendored sources, add this to your .cargo/config.toml for this project:
+
++ RUSTFLAGS=
++ cargo +1.80.0 --config vendor.toml build --offline --locked --manifest-path upigz-0.1.5/Cargo.toml --target-dir target/msrv
+warning: unused manifest key: package.autolib
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
++ for features in '' '--no-default-features' '--all-features'
++ RUSTFLAGS=
++ cargo test --offline --locked --manifest-path upigz-0.1.5/Cargo.toml
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (upigz-0.1.5/target/debug/deps/upigz-c84fe7e90de1c1ef)
+
+running 28 tests
+test decode::fresh::tests::parallel_fresh_multi_member_fault1_rejects_cross_member_distance ... ok
+test decode::fresh::tests::parallel_fresh_eight_concatenated_members_exact ... ok
+test decode::fresh::tests::parallel_fresh_multi_stretch_continuation_preserves_history ... ok
+test decode::fresh::tests::try_alloc_zeroed_bogus_isize_does_not_abort ... ok
+test decode::fresh::tests::fresh_scratch_recovers_after_corrupt_input_and_thread_counts ... ok
+test decode::stream::tests::best_fit_take_out_prefers_smallest_sufficient_buffer ... ok
+test decode::fresh::tests::parallel_fresh_lead_small_member_plus_large_member_is_exact ... ok
+test decode::stream::tests::pass1_reload_from_phi_preserves_multi_continuation_parity ... ok
+test decode::stream::tests::replay_to_sink_matches_replay_across_history_and_stripes ... ok
+test decode::stream::tests::a_worker_that_panics_ends_the_decode ... ok
+test decode::stream::tests::stream_alone_multi_member_enforces_member_local_history ... ok
+test decode::fresh::tests::parallel_fresh_spill_stitching_is_exact_when_isize_underestimates ... ok
+test decode::stream::tests::reused_decoder_large_to_small_trims_retained_pools ... ok
+test decode::stream::tests::decoupled_pool_ring_and_head_replay_exact_across_thread_counts ... ok
+test decode::tests::a_false_end_of_the_member_is_passed ... ok
+test decode::tests::carry_pass_recycles_poisoned_windows_soundly ... ok
+test decode::tests::direct_coalesced_cross_member_rewind_enforces_member_local_history ... ok
+test decode::tests::direct_coalesces_sync_flushes_stored_blocks_and_concatenated_members ... ok
+test decode::tests::direct_empty_stored_block_preserves_member_history ... ok
+test decode::tests::direct_vec_respects_isize_hint_without_doubling ... ok
+test decode::tests::direct_verifies_trailer_before_flushing_small_damaged_output ... ok
+test decode::tests::an_ordinary_file_is_cut_in_every_interval ... ok
+test decode::tests::a_second_member_is_seen_before_anything_is_written ... ok
+test decode::tests::replay_is_independent_of_stale_output_bytes ... ok
+test decode::tests::window_select_is_exact_at_both_boundaries ... ok
+test decode::tests::every_match_geometry_in_the_fixed_span ... ok
+test decode::tests::a_member_longer_than_it_seemed_is_exact ... ok
+test decode::tests::many_members_are_searched_once ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.13s
+
+     Running unittests src/main.rs (upigz-0.1.5/target/debug/deps/upigz-a0da84f4d678206c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cli.rs (upigz-0.1.5/target/debug/deps/cli-0030343437d8da2b)
+
+running 7 tests
+test an_output_file_is_new_unless_forced ... ok
+test forcing_loses_nothing ... ok
+test stdin_is_read_without_a_file ... ok
+test help_version_and_misuse ... ok
+test testing_writes_nothing ... ok
+test a_failed_decode_leaves_no_new_file_and_forcing_spares_the_input ... ok
+test files_go_to_stdout_one_after_another ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/parity.rs (upigz-0.1.5/target/debug/deps/parity-77043654c0c4f032)
+
+running 22 tests
+test a_decode_while_unwinding_is_sound ... ok
+test a_writer_that_panics_ends_the_decode ... ok
+test a_writer_that_panics_while_unwinding_ends_the_decode ... ok
+test all_gzip_header_flags_and_fhcrc_match_across_paths ... ok
+test an_input_is_the_same_from_anywhere ... ok
+test any_thread_count_is_taken ... ok
+test deep_15bit_subtable_codes_and_edge_block_types ... ok
+test direct_coalescing_short_writes_and_writer_errors ... ok
+test direct_overlap_distances_and_rewind_boundaries ... ok
+test errors_convert_and_say_what_they_are ... ok
+test a_writer_that_fails_gives_its_own_error_and_the_buffers_are_good_again ... ok
+test explicit_chunk_size_and_decoder_reuse_parity ... ok
+test headers_that_never_end_take_no_time ... ok
+test incomplete_codes_are_an_error_even_if_the_crc_fits ... ok
+test one_decoder_serves_any_thread_count ... ok
+test a_file_cut_anywhere_is_an_error ... ok
+test random_input ... ok
+test the_types_can_be_shared_and_sent ... ok
+test a_distance_before_the_start_is_an_error_even_if_the_crc_fits ... ok
+test the_default_settings_are_exact ... ok
+test valid_input_is_exact ... ok
+test every_kind_of_damage_is_an_error ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.06s
+
+   Doc-tests upigz
+
+running 2 tests
+test src/lib.rs - (line 21) - compile ... ok
+test src/lib.rs - (line 10) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
++ for features in '' '--no-default-features' '--all-features'
++ RUSTFLAGS=
++ cargo test --offline --locked --manifest-path upigz-0.1.5/Cargo.toml --no-default-features
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (upigz-0.1.5/target/debug/deps/upigz-c84fe7e90de1c1ef)
+
+running 28 tests
+test decode::fresh::tests::parallel_fresh_multi_member_fault1_rejects_cross_member_distance ... ok
+test decode::fresh::tests::parallel_fresh_eight_concatenated_members_exact ... ok
+test decode::fresh::tests::parallel_fresh_multi_stretch_continuation_preserves_history ... ok
+test decode::fresh::tests::try_alloc_zeroed_bogus_isize_does_not_abort ... ok
+test decode::fresh::tests::parallel_fresh_lead_small_member_plus_large_member_is_exact ... ok
+test decode::stream::tests::best_fit_take_out_prefers_smallest_sufficient_buffer ... ok
+test decode::fresh::tests::fresh_scratch_recovers_after_corrupt_input_and_thread_counts ... ok
+test decode::stream::tests::pass1_reload_from_phi_preserves_multi_continuation_parity ... ok
+test decode::stream::tests::replay_to_sink_matches_replay_across_history_and_stripes ... ok
+test decode::stream::tests::a_worker_that_panics_ends_the_decode ... ok
+test decode::stream::tests::stream_alone_multi_member_enforces_member_local_history ... ok
+test decode::fresh::tests::parallel_fresh_spill_stitching_is_exact_when_isize_underestimates ... ok
+test decode::stream::tests::reused_decoder_large_to_small_trims_retained_pools ... ok
+test decode::stream::tests::decoupled_pool_ring_and_head_replay_exact_across_thread_counts ... ok
+test decode::tests::a_false_end_of_the_member_is_passed ... ok
+test decode::tests::carry_pass_recycles_poisoned_windows_soundly ... ok
+test decode::tests::direct_coalesced_cross_member_rewind_enforces_member_local_history ... ok
+test decode::tests::direct_coalesces_sync_flushes_stored_blocks_and_concatenated_members ... ok
+test decode::tests::direct_empty_stored_block_preserves_member_history ... ok
+test decode::tests::direct_vec_respects_isize_hint_without_doubling ... ok
+test decode::tests::direct_verifies_trailer_before_flushing_small_damaged_output ... ok
+test decode::tests::an_ordinary_file_is_cut_in_every_interval ... ok
+test decode::tests::a_second_member_is_seen_before_anything_is_written ... ok
+test decode::tests::replay_is_independent_of_stale_output_bytes ... ok
+test decode::tests::window_select_is_exact_at_both_boundaries ... ok
+test decode::tests::every_match_geometry_in_the_fixed_span ... ok
+test decode::tests::a_member_longer_than_it_seemed_is_exact ... ok
+test decode::tests::many_members_are_searched_once ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+
+     Running unittests src/main.rs (upigz-0.1.5/target/debug/deps/upigz-a0da84f4d678206c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cli.rs (upigz-0.1.5/target/debug/deps/cli-0030343437d8da2b)
+
+running 7 tests
+test an_output_file_is_new_unless_forced ... ok
+test forcing_loses_nothing ... ok
+test stdin_is_read_without_a_file ... ok
+test help_version_and_misuse ... ok
+test testing_writes_nothing ... ok
+test a_failed_decode_leaves_no_new_file_and_forcing_spares_the_input ... ok
+test files_go_to_stdout_one_after_another ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/parity.rs (upigz-0.1.5/target/debug/deps/parity-77043654c0c4f032)
+
+running 22 tests
+test a_decode_while_unwinding_is_sound ... ok
+test a_writer_that_panics_ends_the_decode ... ok
+test a_writer_that_panics_while_unwinding_ends_the_decode ... ok
+test all_gzip_header_flags_and_fhcrc_match_across_paths ... ok
+test an_input_is_the_same_from_anywhere ... ok
+test any_thread_count_is_taken ... ok
+test deep_15bit_subtable_codes_and_edge_block_types ... ok
+test direct_coalescing_short_writes_and_writer_errors ... ok
+test direct_overlap_distances_and_rewind_boundaries ... ok
+test errors_convert_and_say_what_they_are ... ok
+test a_writer_that_fails_gives_its_own_error_and_the_buffers_are_good_again ... ok
+test explicit_chunk_size_and_decoder_reuse_parity ... ok
+test headers_that_never_end_take_no_time ... ok
+test incomplete_codes_are_an_error_even_if_the_crc_fits ... ok
+test one_decoder_serves_any_thread_count ... ok
+test a_file_cut_anywhere_is_an_error ... ok
+test random_input ... ok
+test the_types_can_be_shared_and_sent ... ok
+test a_distance_before_the_start_is_an_error_even_if_the_crc_fits ... ok
+test the_default_settings_are_exact ... ok
+test valid_input_is_exact ... ok
+test every_kind_of_damage_is_an_error ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.38s
+
+   Doc-tests upigz
+
+running 2 tests
+test src/lib.rs - (line 21) - compile ... ok
+test src/lib.rs - (line 10) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
++ for features in '' '--no-default-features' '--all-features'
++ RUSTFLAGS=
++ cargo test --offline --locked --manifest-path upigz-0.1.5/Cargo.toml --all-features
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (upigz-0.1.5/target/debug/deps/upigz-c84fe7e90de1c1ef)
+
+running 28 tests
+test decode::fresh::tests::parallel_fresh_multi_member_fault1_rejects_cross_member_distance ... ok
+test decode::fresh::tests::parallel_fresh_eight_concatenated_members_exact ... ok
+test decode::fresh::tests::parallel_fresh_lead_small_member_plus_large_member_is_exact ... ok
+test decode::fresh::tests::try_alloc_zeroed_bogus_isize_does_not_abort ... ok
+test decode::fresh::tests::fresh_scratch_recovers_after_corrupt_input_and_thread_counts ... ok
+test decode::stream::tests::best_fit_take_out_prefers_smallest_sufficient_buffer ... ok
+test decode::fresh::tests::parallel_fresh_multi_stretch_continuation_preserves_history ... ok
+test decode::stream::tests::pass1_reload_from_phi_preserves_multi_continuation_parity ... ok
+test decode::stream::tests::replay_to_sink_matches_replay_across_history_and_stripes ... ok
+test decode::stream::tests::reused_decoder_large_to_small_trims_retained_pools ... ok
+test decode::stream::tests::stream_alone_multi_member_enforces_member_local_history ... ok
+test decode::fresh::tests::parallel_fresh_spill_stitching_is_exact_when_isize_underestimates ... ok
+test decode::stream::tests::a_worker_that_panics_ends_the_decode ... ok
+test decode::stream::tests::decoupled_pool_ring_and_head_replay_exact_across_thread_counts ... ok
+test decode::tests::a_false_end_of_the_member_is_passed ... ok
+test decode::tests::carry_pass_recycles_poisoned_windows_soundly ... ok
+test decode::tests::direct_coalesced_cross_member_rewind_enforces_member_local_history ... ok
+test decode::tests::direct_coalesces_sync_flushes_stored_blocks_and_concatenated_members ... ok
+test decode::tests::direct_empty_stored_block_preserves_member_history ... ok
+test decode::tests::direct_vec_respects_isize_hint_without_doubling ... ok
+test decode::tests::direct_verifies_trailer_before_flushing_small_damaged_output ... ok
+test decode::tests::an_ordinary_file_is_cut_in_every_interval ... ok
+test decode::tests::a_second_member_is_seen_before_anything_is_written ... ok
+test decode::tests::every_match_geometry_in_the_fixed_span ... ok
+test decode::tests::window_select_is_exact_at_both_boundaries ... ok
+test decode::tests::replay_is_independent_of_stale_output_bytes ... ok
+test decode::tests::a_member_longer_than_it_seemed_is_exact ... ok
+test decode::tests::many_members_are_searched_once ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.88s
+
+     Running unittests src/main.rs (upigz-0.1.5/target/debug/deps/upigz-a0da84f4d678206c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cli.rs (upigz-0.1.5/target/debug/deps/cli-0030343437d8da2b)
+
+running 7 tests
+test an_output_file_is_new_unless_forced ... ok
+test forcing_loses_nothing ... ok
+test stdin_is_read_without_a_file ... ok
+test help_version_and_misuse ... ok
+test testing_writes_nothing ... ok
+test a_failed_decode_leaves_no_new_file_and_forcing_spares_the_input ... ok
+test files_go_to_stdout_one_after_another ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+     Running tests/parity.rs (upigz-0.1.5/target/debug/deps/parity-77043654c0c4f032)
+
+running 22 tests
+test a_decode_while_unwinding_is_sound ... ok
+test a_writer_that_panics_ends_the_decode ... ok
+test a_writer_that_panics_while_unwinding_ends_the_decode ... ok
+test all_gzip_header_flags_and_fhcrc_match_across_paths ... ok
+test an_input_is_the_same_from_anywhere ... ok
+test any_thread_count_is_taken ... ok
+test deep_15bit_subtable_codes_and_edge_block_types ... ok
+test direct_coalescing_short_writes_and_writer_errors ... ok
+test direct_overlap_distances_and_rewind_boundaries ... ok
+test errors_convert_and_say_what_they_are ... ok
+test a_writer_that_fails_gives_its_own_error_and_the_buffers_are_good_again ... ok
+test explicit_chunk_size_and_decoder_reuse_parity ... ok
+test headers_that_never_end_take_no_time ... ok
+test incomplete_codes_are_an_error_even_if_the_crc_fits ... ok
+test one_decoder_serves_any_thread_count ... ok
+test a_file_cut_anywhere_is_an_error ... ok
+test random_input ... ok
+test the_types_can_be_shared_and_sent ... ok
+test a_distance_before_the_start_is_an_error_even_if_the_crc_fits ... ok
+test the_default_settings_are_exact ... ok
+test valid_input_is_exact ... ok
+test every_kind_of_damage_is_an_error ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.41s
+
+   Doc-tests upigz
+
+running 2 tests
+test src/lib.rs - (line 21) - compile ... ok
+test src/lib.rs - (line 10) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
++ RUSTFLAGS='-C target-cpu=x86-64-v3'
++ cargo test --offline --locked --manifest-path upigz-0.1.5/Cargo.toml --target-dir target/test-v
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling bytemuck v1.25.2
+   Compiling adler2 v2.0.1
+   Compiling miniz_oxide v0.8.9
+   Compiling upigz v0.1.5 (/workspace/scratch/candidate/upigz-0.1.5)
+    Finished `test` profile [optimized + debuginfo] target(s) in 14.17s
+     Running unittests src/lib.rs (target/test-v/debug/deps/upigz-eff8255e649065cb)
+
+running 28 tests
+test decode::fresh::tests::parallel_fresh_multi_member_fault1_rejects_cross_member_distance ... ok
+test decode::fresh::tests::parallel_fresh_eight_concatenated_members_exact ... ok
+test decode::fresh::tests::parallel_fresh_multi_stretch_continuation_preserves_history ... ok
+test decode::fresh::tests::try_alloc_zeroed_bogus_isize_does_not_abort ... ok
+test decode::fresh::tests::fresh_scratch_recovers_after_corrupt_input_and_thread_counts ... ok
+test decode::stream::tests::best_fit_take_out_prefers_smallest_sufficient_buffer ... ok
+test decode::fresh::tests::parallel_fresh_lead_small_member_plus_large_member_is_exact ... ok
+test decode::stream::tests::pass1_reload_from_phi_preserves_multi_continuation_parity ... ok
+test decode::stream::tests::a_worker_that_panics_ends_the_decode ... ok
+test decode::stream::tests::replay_to_sink_matches_replay_across_history_and_stripes ... ok
+test decode::stream::tests::stream_alone_multi_member_enforces_member_local_history ... ok
+test decode::stream::tests::reused_decoder_large_to_small_trims_retained_pools ... ok
+test decode::fresh::tests::parallel_fresh_spill_stitching_is_exact_when_isize_underestimates ... ok
+test decode::stream::tests::decoupled_pool_ring_and_head_replay_exact_across_thread_counts ... ok
+test decode::tests::a_false_end_of_the_member_is_passed ... ok
+test decode::tests::carry_pass_recycles_poisoned_windows_soundly ... ok
+test decode::tests::direct_coalesced_cross_member_rewind_enforces_member_local_history ... ok
+test decode::tests::direct_coalesces_sync_flushes_stored_blocks_and_concatenated_members ... ok
+test decode::tests::direct_empty_stored_block_preserves_member_history ... ok
+test decode::tests::direct_vec_respects_isize_hint_without_doubling ... ok
+test decode::tests::direct_verifies_trailer_before_flushing_small_damaged_output ... ok
+test decode::tests::an_ordinary_file_is_cut_in_every_interval ... ok
+test decode::tests::every_match_geometry_in_the_fixed_span ... ok
+test decode::tests::a_second_member_is_seen_before_anything_is_written ... ok
+test decode::tests::window_select_is_exact_at_both_boundaries ... ok
+test decode::tests::replay_is_independent_of_stale_output_bytes ... ok
+test decode::tests::a_member_longer_than_it_seemed_is_exact ... ok
+test decode::tests::many_members_are_searched_once ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.90s
+
+     Running unittests src/main.rs (target/test-v/debug/deps/upigz-641330c26e13db2b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cli.rs (target/test-v/debug/deps/cli-32ea4504038b690c)
+
+running 7 tests
+test an_output_file_is_new_unless_forced ... ok
+test forcing_loses_nothing ... ok
+test stdin_is_read_without_a_file ... ok
+test testing_writes_nothing ... ok
+test help_version_and_misuse ... ok
+test a_failed_decode_leaves_no_new_file_and_forcing_spares_the_input ... ok
+test files_go_to_stdout_one_after_another ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests/parity.rs (target/test-v/debug/deps/parity-1be3f0b77e0e779a)
+
+running 22 tests
+test a_decode_while_unwinding_is_sound ... ok
+test a_writer_that_panics_ends_the_decode ... ok
+test a_writer_that_panics_while_unwinding_ends_the_decode ... ok
+test all_gzip_header_flags_and_fhcrc_match_across_paths ... ok
+test an_input_is_the_same_from_anywhere ... ok
+test any_thread_count_is_taken ... ok
+test deep_15bit_subtable_codes_and_edge_block_types ... ok
+test direct_coalescing_short_writes_and_writer_errors ... ok
+test direct_overlap_distances_and_rewind_boundaries ... ok
+test errors_convert_and_say_what_they_are ... ok
+test a_writer_that_fails_gives_its_own_error_and_the_buffers_are_good_again ... ok
+test explicit_chunk_size_and_decoder_reuse_parity ... ok
+test headers_that_never_end_take_no_time ... ok
+test incomplete_codes_are_an_error_even_if_the_crc_fits ... ok
+test one_decoder_serves_any_thread_count ... ok
+test a_file_cut_anywhere_is_an_error ... ok
+test random_input ... ok
+test the_types_can_be_shared_and_sent ... ok
+test a_distance_before_the_start_is_an_error_even_if_the_crc_fits ... ok
+test the_default_settings_are_exact ... ok
+test valid_input_is_exact ... ok
+test every_kind_of_damage_is_an_error ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.07s
+
+   Doc-tests upigz
+
+running 2 tests
+test src/lib.rs - (line 21) - compile ... ok
+test src/lib.rs - (line 10) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
++ RUSTFLAGS=
++ UPIGZ_CASES=3000
++ UPIGZ_SEED=15
++ cargo test --locked --offline --profile checked --manifest-path upigz-0.1.5/Cargo.toml --test parity random_input
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling bytemuck v1.25.2
+   Compiling adler2 v2.0.1
+   Compiling miniz_oxide v0.8.9
+   Compiling upigz v0.1.5 (/workspace/scratch/candidate/upigz-0.1.5)
+    Finished `checked` profile [optimized + debuginfo] target(s) in 28.47s
+     Running tests/parity.rs (upigz-0.1.5/target/checked/deps/parity-ee6f9ec820db4cf7)
+
+running 1 test
+test random_input has been running for over 60 seconds
+test random_input ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 117.40s

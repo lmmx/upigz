@@ -1,0 +1,32 @@
+LOAD 0x000000 0x0000000000000000 0x0000000000000000 0x019778 0x019778 R 0x1000 22 changed bytes
+LOAD 0x019780 0x000000000001a780 0x000000000001a780 0x0643c0 0x0643c0 R E 0x1000 0 changed bytes
+LOAD 0x07db40 0x000000000007fb40 0x000000000007fb40 0x002f50 0x0034c0 RW 0x1000 27 changed bytes
+LOAD 0x080a90 0x0000000000083a90 0x0000000000083a90 0x000a98 0x000b69 RW 0x1000 0 changed bytes
+0x7dd20 src/decode/replay.rs 546 -> 555 column 66
+0x7dd38 src/decode/replay.rs 567 -> 576 column 23
+0x7dd50 src/decode/replay.rs 617 -> 626 column 24
+0x7dd68 src/decode/replay.rs 538 -> 547 column 48
+0x7dd80 src/decode/replay.rs 450 -> 459 column 12
+0x7dd98 src/decode/replay.rs 386 -> 395 column 21
+0x7ddb0 src/decode/replay.rs 415 -> 424 column 49
+0x7ddc8 src/decode/replay.rs 415 -> 424 column 12
+0x7fb18 src/decode/replay.rs 173 -> 182 column 14
+0x7fb30 src/decode/replay.rs 176 -> 185 column 33
+0x7fb48 src/decode/replay.rs 176 -> 185 column 13
+0x7fb60 src/decode/replay.rs 143 -> 152 column 42
+0x803a0 src/decode/replay.rs 188 -> 197 column 26
+0x803b8 src/decode/replay.rs 188 -> 197 column 13
+0x803d0 src/decode/replay.rs 185 -> 194 column 13
+0x80400 src/decode/replay.rs 218 -> 227 column 37
+0x80418 src/decode/replay.rs 218 -> 227 column 13
+0x80430 src/decode/replay.rs 213 -> 222 column 8
+0x80448 src/decode/replay.rs 347 -> 356 column 58
+0x80460 src/decode/replay.rs 347 -> 356 column 20
+0x80478 src/decode/replay.rs 362 -> 371 column 26
+0x80490 src/decode/replay.rs 336 -> 345 column 48
+0x804a8 src/decode/replay.rs 336 -> 345 column 16
+0x804c0 src/decode/replay.rs 321 -> 330 column 30
+0x804d8 src/decode/replay.rs 269 -> 278 column 58
+0x804f0 src/decode/replay.rs 280 -> 289 column 26
+0x80508 src/decode/replay.rs 258 -> 267 column 48
+All remaining differences verified as source line changes.

@@ -1,0 +1,58 @@
+Linux 6.18.64 x86_64
+Architecture:                            x86_64
+CPU(s):                                  5
+Model name:                              AMD EPYC 9V74 80-Core Processor
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext cpuid_fault vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx512_bf16 clzero xsaveerptr arat npt nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm arch_capabilities
+Hypervisor vendor:                       KVM
+400000 100000
+17179869184
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+cargo 1.99.1 (5f94df478 2026-08-27)
+rustc 1.80.0 (051478957 2024-07-21)
+Available CPUs for this target:
+    native                  - Select the CPU of the current host (currently znver4).
+Python 3.12.14
+GNU objdump (GNU Binutils for Debian) 2.44
+gzip 1.13
+tar (GNU tar) 1.35
+
+String dump of section '.comment':
+  [     0]  GCC: (GNU) 10.2.1 20210130 (Red Hat 10.2.1-11)
+  [    30]  GCC: (GNU) 4.8.5 20150623 (Red Hat 4.8.5-44)
+  [    5d]  rustc version 1.99.1 (58cf8f9c3 2026-10-13)
+  [    89]  Linker: LLD 23.1.1 (/checkout/src/llvm-project/llvm 1b9c0d5ff9bbe7634aead059efe6b11a7eeba145)
+
+g
+[] 809037615903604485 []
+v
+['-C', 'target-cpu=x86-64-v3'] 809037615903604485 []
+n
+['-C', 'target-cpu=native'] 809037615903604485 []
+g-j
+['-C', 'llvm-args=-x86-align-branch-boundary=32', '-C', 'llvm-args=-x86-align-branch=jcc+fused+jmp'] 809037615903604485 []
+v-j
+['-C', 'target-cpu=x86-64-v3', '-C', 'llvm-args=-x86-align-branch-boundary=32', '-C', 'llvm-args=-x86-align-branch=jcc+fused+jmp'] 809037615903604485 []
+a
+['-C', 'target-feature=+avx2'] 809037615903604485 []
+b
+['-C', 'target-feature=+bmi2'] 809037615903604485 []
+ab
+['-C', 'target-feature=+avx2,+bmi2'] 809037615903604485 []
+m
+['-C', 'target-cpu=x86-64-v3', '-C', 'target-feature=-bmi2'] 809037615903604485 []
+dep-g
+[] 17277382675674967625 []
+dep-v
+['-C', 'target-cpu=x86-64-v3'] 17277382675674967625 []
+dep-g-j
+['-C', 'llvm-args=-x86-align-branch-boundary=32', '-C', 'llvm-args=-x86-align-branch=jcc+fused+jmp'] 17277382675674967625 []
+one-g
+[] 14261151149802486101 []
+fat-g
+[] 2489233450162416687 []
