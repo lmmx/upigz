@@ -30,8 +30,8 @@ fastest there, and 0.1.5 is 7 to 19% slower. 0.1.6 changes that.
 
 ## 0.1.6 with 1 worker
 
-0.1.6 decodes faster with 1 worker, and was timed against those three decoders in one run. **It leads both commands and both streaming tests. Into a new
-buffer, libdeflate is still about 1% faster.** Decoded GB/s, with the fastest rival in bold:
+0.1.6 decodes faster with 1 worker, and was timed against those three decoders in one run. **It leads both streaming tests and the command on
+Wikidata clearly, and the command on Silesia by about 1%. Into a new buffer, libdeflate is still about 1% faster.** Decoded GB/s, with the fastest rival in bold:
 
 | | upigz 0.1.5 | upigz 0.1.6 | libdeflate 1.27 | ISA-L 2.32.1 | gzippy 1.1.2 | 0.1.6 against the fastest |
 |---|---:|---:|---:|---:|---:|---|
