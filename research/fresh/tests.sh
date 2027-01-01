@@ -13,10 +13,12 @@ run() {
 rustc --version
 cargo --version
 run format cargo fmt --check
+run default-clippy cargo clippy --locked --all-targets -- -D warnings
+run docs env RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked --all-features
 run clippy cargo clippy --locked --all-features --all-targets -- -D warnings
 run clippy-hint cargo clippy --locked --features large-pages --all-targets -- -D warnings
 run msrv-check cargo +1.80.0 check --locked --all-targets
 run default cargo test --locked
 run hint-test cargo test --locked --features large-pages
 run shared-test cargo test --locked --features shared-touch
-run checked env UPIGZ_CASES=750 UPIGZ_SEED=401 cargo test --locked --profile checked --features large-pages --test parity random_input -- --exact --nocapture
+run checked env UPIGZ_CASES=3000 UPIGZ_SEED=401 cargo test --locked --profile checked --features large-pages --test parity random_input -- --exact --nocapture
