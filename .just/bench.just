@@ -104,7 +104,7 @@ bench-i9-race DRY="":
 #   docs/journal/2026-12-30-i9-release-0.1.2/, docs/journal/2026-12-31-i9-release-0.1.3/,
 #   docs/journal/2026-12-31-i9-release-0.1.4/, docs/journal/2026-12-31-i9-release-0.1.5/,
 #   docs/journal/2027-01-01-i9-release-0.1.6/, docs/journal/2027-01-01-i9-release-0.1.7/,
-#   docs/journal/2027-01-01-i9-release-0.1.8/
+#   docs/journal/2027-01-01-i9-release-0.1.8/, docs/journal/2027-01-01-i9-release-0.1.9/
 # A DRY value of 1 builds and checks every output without timing.
 bench-i9-release-0-1-0-v2 DRY="": (_i9-release "0.1.0" DRY)
 
@@ -123,6 +123,8 @@ bench-i9-release-0-1-6-v2 DRY="": (_i9-release "0.1.6" DRY)
 bench-i9-release-0-1-7-v2 DRY="": (_i9-release "0.1.7" DRY)
 
 bench-i9-release-0-1-8-v2 DRY="": (_i9-release "0.1.8" DRY)
+
+bench-i9-release-0-1-9-v2 DRY="": (_i9-release "0.1.9" DRY)
 
 _i9-release VERSION DRY:
     #!/usr/bin/env bash
