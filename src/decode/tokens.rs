@@ -216,6 +216,24 @@ fn join_literals(lit: &mut [u32; LIT_ENOUGH]) {
     join_rows::<64>(root, &prefix);
 }
 
+// Only root lengths are expanded. A root whose extras extend
+// past the lookup is marked as an exceptional length, preserving
+// the ordinary base and width in the other bits.
+const LONG: u32 = EXC | PAIR;
+#[inline(never)]
+fn complete_lengths(lit: &mut [u32; LIT_ENOUGH]) {
+    for (i, slot) in lit[..1 << LB].iter_mut().enumerate() {
+        let e = *slot;
+        let total = e & 31;
+        let code = (e >> 8) & 15;
+        let mask = 1u32.wrapping_shl(total).wrapping_sub(1);
+        let extra = ((i as u32) & mask) >> code;
+        let full = (e & 0xffff_0000).wrapping_add(extra << 16) | (total * 257);
+        let length = if total > LB { e | LONG } else { full };
+        *slot = if e & (EXC | LIT) == 0 { length } else { e };
+    }
+}
+
 /// Fused Huffman-once decoder emitting split-lane `(lits, cmds)` and `Φ_k` via `RingLinear`.
 pub struct TokenDecoder {
     lit: Box<[u32; LIT_ENOUGH]>,
@@ -428,6 +446,7 @@ impl TokenDecoder {
                 }
             } else {
                 self.tables_opt(&mut b, t)?;
+                complete_lengths(&mut self.lit);
                 // The first 32 prefixes give the exact code space of
                 // literals up to five bits. Only build pairs for trees
                 // where those literals cover at least one quarter.
@@ -576,19 +595,16 @@ impl TokenDecoder {
                     if o >= REWIND_AT {
                         break 'fast;
                     }
-                    let mut saved = bb;
                     consume!(e);
                     if e & LIT != 0 {
                         prepare!();
                         let l = e;
                         e = lit[(bb & LM) as usize];
-                        saved = bb;
                         consume!(e);
                         emit!(l);
                         if e & LIT != 0 {
                             let l = e;
                             e = lit[(bb & LM) as usize];
-                            saved = bb;
                             consume!(e);
                             emit!(l);
                             if e & LIT != 0 {
@@ -601,35 +617,46 @@ impl TokenDecoder {
                         }
                     }
                     if e & EXC != 0 {
-                        if e & SUB == 0 {
-                            if e & EOB != 0 {
-                                break 'stripe true;
+                        if e & PAIR != 0 {
+                            e &= !LONG;
+                            let used = bc.wrapping_sub(e) & 63;
+                            let original =
+                                u64::from_le_bytes(inp[pos..pos + 8].try_into().unwrap()) >> used;
+                            let actual = (e >> 16) as usize + extra_fast(original, e);
+                            e = (actual as u32) << 16;
+                        } else {
+                            if e & SUB == 0 {
+                                if e & EOB != 0 {
+                                    break 'stripe true;
+                                }
+                                return Err("invalid literal/length code");
                             }
-                            return Err("invalid literal/length code");
-                        }
-                        let sub_idx = ((e >> 16) & 0x7fff) as usize
-                            + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
-                        e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
-                        saved = bb;
-                        consume!(e);
-                        if e & LIT != 0 {
-                            prepare!();
-                            let l = e;
-                            e = lit[(bb & LM) as usize];
-                            reload!();
-                            emit!(l);
-                            continue;
-                        }
-                        if e & EXC != 0 {
-                            if e & EOB != 0 {
-                                break 'stripe true;
+                            let sub_idx = ((e >> 16) & 0x7fff) as usize
+                                + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                            e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
+                            let saved = bb;
+                            consume!(e);
+                            if e & LIT != 0 {
+                                prepare!();
+                                let l = e;
+                                e = lit[(bb & LM) as usize];
+                                reload!();
+                                emit!(l);
+                                continue;
                             }
-                            return Err("invalid literal/length code");
+                            if e & EXC != 0 {
+                                if e & EOB != 0 {
+                                    break 'stripe true;
+                                }
+                                return Err("invalid literal/length code");
+                            }
+                            let actual = (e >> 16) as usize + extra_fast(saved, e);
+                            e = (actual as u32) << 16;
                         }
                     }
                     // lit_entry admits only codes 257..=285 here. The largest
                     // length including extra bits is 227 + 31 or 258 + 0.
-                    let len = (e >> 16) as usize + extra_fast(saved, e);
+                    let len = (e >> 16) as usize;
                     let mut d = dist[(bb & DM) as usize];
                     if d & EXC != 0 {
                         if d & SUB == 0 {
@@ -717,6 +744,9 @@ impl TokenDecoder {
                 bc |= 56;
             }
             let mut e = lit[(bb & LM) as usize];
+            if e & LIT == 0 && e & LONG == LONG {
+                e &= !LONG;
+            }
             if e & LIT == 0 && e & SUB != 0 {
                 bb >>= e & 0x3f;
                 bc -= e & 63;
