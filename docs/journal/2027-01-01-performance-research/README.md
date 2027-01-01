@@ -49,6 +49,15 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 - **The one-worker weakness** named above is closed for streaming and the command. libdeflate 1.27 is still 0.8 to 1.5% faster into a new buffer.
 - **Left open:** members or flushed blocks under about 4 KB, which pay for the larger table, and two workers, which are now only 1.15 to 1.34 times as fast as one.
 
+### 1 January 2027: A2 and the block finder, released in 0.1.7
+
+- **From** `c5cd82de` (A2, the portable build) and the block finder half of `8665c737`, on released 0.1.6. Candidate `58d14178`, released from `90a6b95e`.
+- **i9, against 0.1.6** ([VALID: PASS](../2027-01-01-i9-qual-0.1.7/result.md), the second run; the first was invalid): an ordinary Cargo program on 4 to 20 workers takes 0.79 to 0.85 of the time on `wd-256` and 0.70 to 0.77 on Silesia. In the
+  crate's own build Silesia takes 0.87 to 0.96 and `wd-256` 0.98 to 1.00. One worker is level, and peak memory is unchanged.
+- **Against A2's cloud figures:** those gave 1.28 to 1.48 times the speed at 2 to 4 workers. On 4, the i9 gives 1.18 to 1.34.
+- **A2's HOLD,** one command cell on Silesia 7.3% slower with the same machine code, didn't appear: no interval in the 50 cells lies wholly above 1.
+- **Left open:** the ordinary build is still slower than the crate's own, 9.28 GB/s against 10.70 streaming `wd-256` on 20 workers. They differ in target and in optimisation across crates, and nothing has separated the two.
+
 ### 1 January 2027: afternoon handoff
 
 [Afternoon readback and successor decisions](./afternoon-readback-and-successors.md): results, review corrections, release priorities, and the next independent experiments. This dated snapshot supplements rather than replaces the earlier entries.

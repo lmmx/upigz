@@ -1322,6 +1322,11 @@ measured_at = "51a749245555a530501068bec645f311b0f9a322"
 # ---------------------------------------------------------------- releases followed up
 
 [[followup]]
+release = "0.1.7"
+date = "2027-01-01"
+summary = "The i9 anchors were recomputed from the release run, and lie within 2% of 0.1.6's. The prices for replay, for the search for places to split and for what no stage accounts for are marked, because 0.1.7 changed the code that copies matches and checks code lengths. They need fitting again before a forecast uses them. One thread was level in the paired run, and the prices whose code didn't change are kept."
+
+[[followup]]
 release = "0.1.6"
 date = "2027-01-01"
 summary = "The i9 anchors were recomputed from the release run. The i9 one-pass price is stale: 0.1.6 does that work about 19% faster when streaming on 1 thread. From 2 threads up the release run matches 0.1.5's within 0.5%, so nothing says that the other i9 prices moved. The VM prices by stage have been refitted on 0.1.6. In the older sets, prices whose code changed are marked, and need fitting again before a forecast uses them."
