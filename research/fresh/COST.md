@@ -246,3 +246,30 @@ including outstanding ordered writes. On Silesia at 20 the file's
 last chunk was the last replay in two of four fresh traces. This is
 a small sample on an oversubscribed machine. It supports the dependency
 model but gives no physical scheduling forecast.
+
+## How much first-pass service would have to disappear?
+
+A final [scale check](data/required.txt) reruns the same calibrated jobs
+for every whole-percentage reduction from 0 through 60 in first-pass
+service. It holds each case's residual fixed and tests savings against
+the full-precision 4.5107847 ms requirement. Report the first grid point
+that meets the target **and keeps meeting it at all larger sampled
+cuts**. Queue transitions can make individual steps nonmonotone. An
+even sample gives a half point at the median. The columns are the
+range over 54 assumed calibrations, not a confidence interval or odds.
+
+| Relief of incremental service | Extra charge, ms | Cases sufficient with no first-pass cut | First-pass reduction required, min / median / max |
+|---:|---:|---:|---:|
+| 0% | 0 | 0 | 24 / 32 / 45% |
+| 45% | 0.35 | 0 | 9 / 16 / 23% |
+| 65% | 0.35 | 4 | 0 / 7.5 / 18% |
+| 85% | 0.35 | 28 | 0 / 0 / 14% |
+
+With the page intervention rejected, a 30% cut to first-pass service
+alone still saves only 4.28 ms at the median. Under the original
+65% recovery assumption, about 7.5% was required, close to the earlier
+local estimate. Even the artificial limit of free commit, reconstruction,
+CRC updates and combination with unchanged incremental cost and first
+pass saves a median 4.58 ms, clearing the bar in only 29 of 54 cases.
+Reconstruction must still produce real output. This calculation prices
+the scale of the problem and offers no new implementation or i9 claim.

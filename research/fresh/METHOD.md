@@ -110,7 +110,11 @@ bash "$R/find.sh"
 python3 "$R/find_score.py" >"$R/data/find.txt"
 python3 "$R/memory.py" >"$R/data/memory.txt"
 python3 "$R/memory_score.py" >"$R/data/memory-summary.txt"
+cp "$R/original/i9.txt" "$R/data/"
 python3 "$R/finish.py" >"$R/data/finish.txt"
+# Use the previously verified published denominator for the final sensitivity.
+cp "$R/original/published.txt" "$R/data/"
+python3 "$R/required.py" >"$R/data/required.txt"
 rustup toolchain install 1.80.0 --profile minimal
 bash "$R/tests.sh" >"$R/data/tests.txt"
 ```

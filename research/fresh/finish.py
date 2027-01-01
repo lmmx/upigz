@@ -92,12 +92,11 @@ def run(work, t, scale=(1, 1, 1, 1, 1, 1)):
     return now, cpu
 
 
-def scenarios(name, t, physical):
+def calibrated(name, t, physical):
     """Cross the service and attribution assumptions at one worker count."""
     # Local price at published-source arithmetic means. No forecast from VM wall ratios.
     w, u = physical[name, t, "fresh"]
     _, s = physical[name, t, "stream"]
-    out = []
     for source, pc, delta, weight in itertools.product(
         ["m1", "m2"], [0.83, 0.91, 0.96], [0.6, 1, 1.2], [0.9, 1, 1.2]
     ):
@@ -117,6 +116,13 @@ def scenarios(name, t, physical):
         residual = w - span
         if residual < 0:
             continue
+        yield work, span, cpu, residual
+
+
+def scenarios(name, t, physical):
+    """Measure the sensitivities of each feasible calibration."""
+    out = []
+    for work, span, cpu, residual in calibrated(name, t, physical):
         result = {"residual": residual, "model_idle": span - sum(cpu) / t}
         for j, k in enumerate(("p1", "commit", "byte", "crc", "combine", "extra")):
             result[k + "_cpu"] = cpu[j]

@@ -44,6 +44,12 @@ what is available. In all four 20-worker Wikidata fresh
 completion. Median time from that event to the final CRC drain was
 only 4.4 µs on the VM.
 
+[Resimulating the full target](data/required.txt) with no page benefit
+requires a **32% median reduction in first-pass service alone** across
+54 calibrations (range 24–45%). With the originally assumed 65% recovery
+of incremental fresh service, that falls to 7.5%. These are model
+requirements, not observed speedups.
+
 ## Intervention and forecast
 
 Start from the [published crate](PLAN.md), VCS

@@ -162,6 +162,7 @@ def mechanisms():
     regenerate("account", "base.txt", data / "base.jsonl.gz")
     for script, expected in [
         ("finish", "finish.txt"),
+        ("required", "required.txt"),
         ("find_score", "find.txt"),
         ("memory_score", "memory-summary.txt"),
         ("fold_score", "fold.txt"),
