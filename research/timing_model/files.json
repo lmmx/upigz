@@ -1,5 +1,5 @@
 {
- "about": "One gzip member each, as published upstream. `role` was set before any file was timed (#2 comment 8279312392): a price file sets prices, a held-out file only scores forecasts.",
+ "about": "One gzip member each, as published upstream. `role` was set before any file was timed (#2 comment 8279312392): a price file sets prices, a held-out file only scores forecasts. `next` joins the next revision, in the roles that i9.py sets.",
  "files": {
   "wd-256": {
    "role": "price",
@@ -135,6 +135,15 @@
    "gzip_sha256": "6826f763112d55de0093fd94a4257cabadf1f40b387757e7c68485fc971e886b",
    "decoded_bytes": 22842880,
    "decoded_sha256": "56e2e3b825cf4a82c36f71b4e6e46fb76e51457593d2d184fc031603d2e80ad0"
+  },
+  "maven-jars": {
+   "role": "next",
+   "kind": "jars, hardly compressible",
+   "source": "https://archive.apache.org/dist/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz",
+   "gzip_bytes": 9102945,
+   "gzip_sha256": "7a9cdf674fc1703d6382f5f330b3d110ea1b512b51f1652846d9e4e8a588d766",
+   "decoded_bytes": 10713088,
+   "decoded_sha256": "dcddbdfb8ef795667c0c5be78e8cb14da8f0dac8662d44e1ef69ba4f08d016fd"
   }
  }
 }

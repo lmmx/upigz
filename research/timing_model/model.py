@@ -2,6 +2,7 @@
 """The timing model: prices from the price files, forecasts for the rest, and their score.
 
     model.py fit EVIDENCE OUT        prices, and how well they fit the files that set them
+    model.py prices EVIDENCE OUT     the same prices, as the site shows them
     model.py forecast EVIDENCE OUT   absolute times for the held-out files, with the baselines'
     model.py score FORECAST TIMES OUT
 
@@ -63,7 +64,7 @@ SYMBOLS = ["lits", "cmds", "match_bytes", "long_matches", "near_matches", "far_m
 SCRATCH = 200 << 10  # a thread's own pass-1 state
 MODELS = ("stages", "rate", "fixed+rate")
 EVIDENCE = ("work.json.gz", "probe.json.gz", "trace.json.xz", "time-price.json", "machine.json")
-T95_6 = 1.943  # (one-sided 95% Student t, 6 degrees: 7 price files)
+T95 = {6: 1.943, 7: 1.895}  # (one-sided 95% Student t, by price files less one)
 
 
 def load(path):
@@ -502,7 +503,7 @@ def spreads(loo):
                 if group(t) == g:
                     by_file.setdefault(n, []).append(e * e)
             # (a file's cells move together, so the files are what is counted)
-            out[m, g] = T95_6 * math.sqrt(
+            out[m, g] = T95[len(by_file) - 1] * math.sqrt(
                 statistics.mean(statistics.mean(v) for v in by_file.values())
                 * (1 + 1 / len(by_file))
             )
@@ -565,6 +566,31 @@ def fit_command(where, out):
             {k: data[k] for k in ("fit_median_ape", "left_out", "half_width", "rest")}, indent=1
         )
     )
+
+
+def prices_command(where, out):
+    """The prices by themselves, in the units that the page shows (readout.toml registers each)."""
+    ev = evidence(where)
+    fit = Fit(ev, [n for n, f in FILES.items() if f["role"] == "price"])
+    most = max(t for t in WORKERS if t <= fit.cpus)
+    at, b = fit.at[most], fit.base
+    sym = lambda k, f, by=1: b[k][SYMBOLS.index(f)] * by  # noqa: E731
+    got = {"one_pass_table_us": b["direct_tables"][0] * fit.at[1]["direct"] / 1e3, "pass1_table_us": b["tables"][0] * at["pass1"][0] / 1e3}
+    for name, key, by in (("one_pass", "direct", fit.at[1]["direct"]), ("pass1", "pass1", at["pass1"][0]), ("replay", "copy", at["replay"][0])):
+        for what, f in (("literal", "lits"), ("command", "cmds"), ("match_byte", "match_bytes"), ("near_match", "near_matches"), ("run", "runs")):
+            got[f"{name}_{what}_ns"] = sym(key, f, by)
+    got |= {
+        "crc_ns_per_kb": b["crc"][0] * 1e3, "one_pass_fresh_ns_per_kb": fit.at[1]["direct_fresh_byte"] * 1e3,
+        "one_pass_stream_ns_per_kb": fit.at[1]["direct_stream_byte"] * 1e3, "first_touch_ns_per_kb": at["replay"][1] * 1e3,
+        "find_us": at["find"][0] / 1e3, "find_us_per_kb": at["find"][1] * 8, "member_us_per_kb": fit.member,
+        "handover_us": at["commit"] / 1e3, "spawn_us": at["spawn"] / 1e3, "wake_us": at["wake"] / 1e3,
+        "process_ms": fit.process / 1e6, "load_ms_per_mb": fit.load[1], "free_ms_per_mb": fit.free[1],
+    }
+    for c in CONTRACTS:
+        got[f"left_over_{c}"] = {str(t): fit.rest[c, t] for t in WORKERS}
+    Path(out).write_text(json.dumps({"schema": "upigz-stage-prices/v1", "crate": "0.1.5", "machine": ev["machine"],
+                                     "threads": most, "prices": got}, indent=1) + "\n")
+    print(json.dumps({k: v if isinstance(v, dict) else round(v, 3) for k, v in got.items()}))
 
 
 def digest(path):
@@ -732,10 +758,10 @@ def score_command(forecast, times, out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("what", choices=("fit", "forecast", "score"))
+    ap.add_argument("what", choices=("fit", "prices", "forecast", "score"))
     ap.add_argument("paths", nargs="+")
     a = ap.parse_args()
-    {"fit": fit_command, "forecast": forecast_command, "score": score_command}[a.what](*a.paths)
+    {"fit": fit_command, "prices": prices_command, "forecast": forecast_command, "score": score_command}[a.what](*a.paths)
 
 
 if __name__ == "__main__":

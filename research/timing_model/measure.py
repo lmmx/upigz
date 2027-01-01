@@ -53,13 +53,13 @@ def run(*cmd, **kw):
     return subprocess.run([str(c) for c in cmd], check=True, **kw)
 
 
-def build(work, crate):
+def build(work, crate, counters=False):
     sys.path.insert(0, str(HERE / "trace"))
     import instrument
 
     env = os.environ | {"RUSTFLAGS": "-C target-cpu=x86-64-v3"}
     work.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=work) as tmp:
+    with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         version = instrument.instrument(crate, tmp / "traced")
         cargo = ["cargo", "build", "--release", "--manifest-path"]
@@ -67,6 +67,11 @@ def build(work, crate):
             *cargo, tmp / "traced/Cargo.toml", "--bin", "traced", "--target-dir", tmp / "a", env=env
         )
         shutil.copy(tmp / "a/release/traced", work / "traced")
+        if counters:
+            instrument.instrument(crate, tmp / "counting", counters=True)
+            run(*cargo, tmp / "counting/Cargo.toml", "--bin", "traced", "--target-dir", tmp / "c", env=env)
+            shutil.copy(tmp / "c/release/traced", work / "traced-pmc")
+            shutil.copy(tmp / "counting/Cargo.lock", work / "counting-Cargo.lock")
         with tarfile.open(crate) as tar:
             tar.extractall(tmp, filter="data")
         run(
@@ -254,9 +259,10 @@ def verify(work, where, role):
     print("exact:", len(names(role)) * len(CONTRACTS) * len(WORKERS), "cells", flush=True)
 
 
-def time(work, where, out, role, rounds, forecast):
-    commit = None
-    if role == "heldout":
+def time(work, where, out, role, rounds, forecast, frozen=None):
+    """`frozen` names a forecast made in the same run (i9.py), in place of one that is on origin."""
+    commit = frozen
+    if role == "heldout" and not frozen:
         if not forecast:
             sys.exit("held-out files are timed only against a committed --forecast")
         commit = committed(forecast)

@@ -38,6 +38,7 @@ from scaling import protocol as scaling  # noqa: E402
 
 REGISTRY = "research/resource_model/readout.toml"
 MODEL = "research/resource_model/evidence/"
+STAGES = "research/timing_model/published/"
 OUT = ROOT / "docs/site/assets/performance-model.json"
 TABLES = ROOT / "docs/generated/performance-model.md"
 REPO = "https://github.com/lmmx/upigz"
@@ -325,6 +326,27 @@ def generic(study, _ctx):
     return forecast["quantity"], cells, measured_at, receipt_url
 
 
+def stage_times(study, _ctx):
+    """One contract's absolute times by the stage model (research/timing_model/), as its own score has them."""
+    done = load(study["observed"])
+    digest = hashlib.sha256((ROOT / study["forecast"]).read_bytes()).hexdigest()
+    need(done["forecast_sha256"] == digest, f"{study['id']}: the score is of another forecast")
+    need(done["forecast_commit"] == study["frozen_at"], f"{study['id']}: timed against another commit")
+    cells = [
+        {
+            "workload": c["file"],
+            "threads": c["workers"],
+            "split": "heldout",
+            "predicted": c["stages"][0] / 1e6,
+            "measured": c["ns"] / 1e6,
+            "ci95": [v / 1e6 for v in c["sure"]],
+        }
+        for c in done["cells"]
+        if c["contract"] == study["track"]
+    ]
+    return "wall_ms", cells, None, None
+
+
 ADAPTERS = {
     "i9_fresh_curve": fresh_curve,
     "i9_fresh_paired": fresh_paired,
@@ -334,12 +356,14 @@ ADAPTERS = {
     "direct_null": direct("ms", "pred_d_null_wall_ms", "obs_d_null_ms"),
     "direct_pipe": direct("ms", "pred_d_pipe_wall_ms", "obs_d_pipe_ms"),
     "cells": generic,
+    "stage_times": stage_times,
 }
 KINDS = {
     "ratio": ("ratio_change", "time ratio"),
     "rss_ratio": ("ratio_change", "peak RSS ratio"),
     "gbps": ("absolute_time", "GB/s"),
     "ms": ("absolute_time", "ms"),
+    "wall_ms": ("absolute_time", "ms of wall time"),
     "count": ("count_check", "calls"),
 }
 
@@ -658,9 +682,40 @@ def price_entries(registry, curves, ref):
                     "source": source,
                     "note": p.get("note"),
                     "revalidated_by": p.get("revalidated_by"),
+                    "replaced_by": p.get("replaced_by"),
                 }
             )
+    labels = {p["price"]: p["label"] for p in out}
+    for p in out:
+        if p["replaced_by"]:
+            need(p["replaced_by"] in labels, f"{p['price']}: replaced by no registered price")
+            p["replaced_by_label"] = labels[p["replaced_by"]]
     return out
+
+
+def stages():
+    """The stage account and the forecast's score, without the columns the page doesn't draw."""
+    account, done = load(STAGES + "account-0.1.5-vm.json"), load(STAGES + "score-0.1.5-vm.json")
+    keep = ("file", "contract", "workers", "threads", "wall_ns", "wall", "idle", "occupancy", "waits_ns", "halved")
+    return {
+        "crate": account["crate"],
+        "machine": account["machine"],
+        "tracing_cost": account["tracing_cost"],
+        "source": STAGES + "account-0.1.5-vm.json",
+        "cells": [
+            {k: c[k] for k in keep} | {"contract": {"stream": "streaming"}.get(c["contract"], c["contract"])}
+            for c in account["cells"]
+        ],
+        "overlaps": account["overlaps"],
+        "score": {
+            "source": STAGES + "score-0.1.5-vm.json",
+            "verdict": done["verdict"],
+            "models": {
+                m: {k: v[k] for k in ("all", "within_cpus", "over_cpus", "by_workers", "by_file", "direction")}
+                for m, v in done["models"].items()
+            },
+        },
+    }
 
 
 def due(registry, curves, prices):
@@ -718,6 +773,7 @@ def inputs(registry):
             ),
         )
     }
+    paths |= {STAGES + n for n in ("account-0.1.5-vm.json", "score-0.1.5-vm.json")}
     for s in registry["study"]:
         paths |= {s[k] for k in ("forecast", "observed") if k in s}
     paths |= {g["source"] for g in registry["price_set"]}
@@ -874,6 +930,7 @@ def build(ref="HEAD", registry=None):
                     ("machine_observations", "paired", registry["paired"][-1]["result"]),
                     ("provenance", "price_entries", REGISTRY),
                     ("extensions", "storage_witnesses", MODEL + "storage_effects.json"),
+                    ("extensions", "stages", STAGES + "account-0.1.5-vm.json"),
                 )
             ],
             "extensions": {
@@ -889,6 +946,7 @@ def build(ref="HEAD", registry=None):
                     "cachegrind", {"fresh": "fresh", "stream": "streaming"}
                 ),
                 "system_calls": receipts("strace", {"fresh": "fresh"}),
+                "stages": stages(),
                 "release_followup": due(registry, curves, prices),
                 # (the paired run that the fresh forecast is scored on, not the newest)
                 "fresh_forecast_run": {
