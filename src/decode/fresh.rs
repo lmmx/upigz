@@ -211,13 +211,6 @@ impl<'scope> State<'_, 'scope> {
         }
     }
 
-    fn can_start(&self, n: usize, tok_cap: usize) -> bool {
-        !self.dispatched
-            && self.next < n
-            && self.toks_in_flight < tok_cap
-            && self.commits.len() < tok_cap
-    }
-
     fn finished(&self) -> bool {
         self.ended
             && self.replays.is_empty()
@@ -465,16 +458,14 @@ fn pipeline_fresh(
                     cv.notify_all();
                     return Work::GoOn(chunk, stop);
                 }
-                // Every completing worker calls take again before it can sleep.
-                // Pass the wake to a peer only if our claim leaves another job.
-                // Exit, failure and continuation still wake everyone.
                 if let Some(job) = st.replays.pop_front() {
-                    if !st.replays.is_empty() || st.can_start(n, tok_cap) {
-                        cv.notify_one();
-                    }
                     return Work::Replay(job);
                 }
-                if st.can_start(n, tok_cap) {
+                if !st.dispatched
+                    && st.next < n
+                    && st.toks_in_flight < tok_cap
+                    && st.commits.len() < tok_cap
+                {
                     let k = st.next;
                     st.next += 1;
                     st.dispatched = st.next == n;
@@ -488,9 +479,6 @@ fn pipeline_fresh(
                         start: s[k],
                         done: None,
                     });
-                    if st.can_start(n, tok_cap) {
-                        cv.notify_one();
-                    }
                     return Work::Start(s[k], s[k + 1], tok, phi);
                 }
                 if st.finished() {
@@ -654,6 +642,7 @@ fn pipeline_fresh(
                         }
                     }
                 }
+                cv.notify_all();
             }
         };
 
