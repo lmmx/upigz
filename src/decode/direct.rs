@@ -1677,6 +1677,82 @@ pub fn decode_direct_vec(
     Ok(out)
 }
 
+/// Where [`decode_direct_stretch`] writes, from `o` on
+pub(super) trait Output {
+    fn bytes(&self) -> &[u8];
+    /// Write `src` at `o`
+    fn put(&mut self, o: usize, src: &[u8]) -> Result<(), Err>;
+    /// All of it, with over `LIN_OUT_MARGIN` bytes of room after `o`
+    fn with_room(&mut self, o: usize) -> Result<&mut [u8], Err>;
+}
+
+impl Output for Vec<u8> {
+    fn bytes(&self) -> &[u8] {
+        self
+    }
+
+    fn put(&mut self, o: usize, src: &[u8]) -> Result<(), Err> {
+        let need = o.checked_add(src.len()).ok_or(OOM)?;
+        if need <= self.len() {
+            self[o..need].copy_from_slice(src);
+        } else {
+            self.truncate(o);
+            self.try_reserve(src.len()).map_err(|_| OOM)?;
+            self.extend_from_slice(src);
+        }
+        Ok(())
+    }
+
+    fn with_room(&mut self, o: usize) -> Result<&mut [u8], Err> {
+        let min_len = o.checked_add(LIN_OUT_MARGIN + 1).ok_or(OOM)?;
+        if self.len() < min_len {
+            let target_len = o.saturating_add(FRESH_STRIPE + LIN_OUT_MARGIN);
+            if self.capacity() >= min_len {
+                let next_len = target_len.min(self.capacity());
+                if next_len > self.len() {
+                    self.resize(next_len, 0);
+                }
+            } else {
+                self.try_reserve(target_len - self.len()).map_err(|_| OOM)?;
+                self.resize(target_len, 0);
+            }
+        }
+        Ok(self)
+    }
+}
+
+/// What a part of the output gives when it has no more room
+pub(super) const FULL: Err = "the output is longer than its last member says";
+
+/// A part of the output, which can't grow
+impl Output for [u8] {
+    fn bytes(&self) -> &[u8] {
+        self
+    }
+
+    fn put(&mut self, o: usize, src: &[u8]) -> Result<(), Err> {
+        let to = self.get_mut(o..).and_then(|s| s.get_mut(..src.len()));
+        to.ok_or(FULL)?.copy_from_slice(src);
+        Ok(())
+    }
+
+    fn with_room(&mut self, o: usize) -> Result<&mut [u8], Err> {
+        if self.len() - o > LIN_OUT_MARGIN {
+            Ok(self)
+        } else {
+            Err(FULL)
+        }
+    }
+}
+
+fn invalid_or_oom(e: Err) -> super::super::Error {
+    if e == OOM {
+        super::super::Error::Io(io::Error::from(io::ErrorKind::OutOfMemory))
+    } else {
+        super::super::Error::Invalid(e)
+    }
+}
+
 /// Decode a contiguous DEFLATE range `[start_bitpos..stop_bitpos)` directly into `out[*o_ref..]`
 /// in one pass, avoiding `RingLinear`, `TokenStream`, and `replay`.
 ///
@@ -1690,7 +1766,7 @@ pub(super) fn decode_direct_stretch(
     start_bitpos: u64,
     stop_bitpos: u64,
     member_base: usize,
-    out: &mut Vec<u8>,
+    out: &mut (impl Output + ?Sized),
     o_ref: &mut usize,
     direct: &mut Option<DirectScratch>,
     carry: &mut super::Carry,
@@ -1718,12 +1794,12 @@ pub(super) fn decode_direct_stretch(
         let bp = b.bitpos();
         if bp >= stop_bitpos {
             if hashed < o {
-                crc.update(&out[hashed..o]);
+                crc.update(&out.bytes()[hashed..o]);
             }
             let written = o - start_o;
             let h = (o - member_base).min(WINDOW);
             if h > 0 {
-                carry.window[WINDOW - h..WINDOW].copy_from_slice(&out[o - h..o]);
+                carry.window[WINDOW - h..WINDOW].copy_from_slice(&out.bytes()[o - h..o]);
             }
             carry.hist = h;
             carry.checksum(crc.finalize(), written);
@@ -1738,36 +1814,17 @@ pub(super) fn decode_direct_stretch(
             let src = st
                 .read_stored(&mut b)
                 .map_err(super::super::Error::Invalid)?;
-            let need = o.checked_add(src.len()).ok_or_else(oom)?;
-            if need <= out.len() {
-                out[o..need].copy_from_slice(src);
-            } else {
-                out.truncate(o);
-                out.try_reserve(src.len()).map_err(|_| oom())?;
-                out.extend_from_slice(src);
-            }
-            o = need;
+            out.put(o, src).map_err(invalid_or_oom)?;
+            o += src.len();
             if o - hashed >= FRESH_STRIPE {
-                crc.update(&out[hashed..o]);
+                crc.update(&out.bytes()[hashed..o]);
                 hashed = o;
             }
         } else {
             st.tables_opt(&mut b, t)
                 .map_err(super::super::Error::Invalid)?;
             loop {
-                let min_len = o.checked_add(LIN_OUT_MARGIN + 1).ok_or_else(oom)?;
-                if out.len() < min_len {
-                    let target_len = o.saturating_add(FRESH_STRIPE + LIN_OUT_MARGIN);
-                    if out.capacity() >= min_len {
-                        let next_len = target_len.min(out.capacity());
-                        if next_len > out.len() {
-                            out.resize(next_len, 0);
-                        }
-                    } else {
-                        out.try_reserve(target_len - out.len()).map_err(|_| oom())?;
-                        out.resize(target_len, 0);
-                    }
-                }
+                let out = out.with_room(o).map_err(invalid_or_oom)?;
                 let max_safe = out.len() - LIN_OUT_MARGIN;
                 let safe_limit = max_safe.min(o.saturating_add(FRESH_STRIPE));
                 let stop =
@@ -1786,7 +1843,7 @@ pub(super) fn decode_direct_stretch(
         if last {
             b.align();
             if hashed < o {
-                crc.update(&out[hashed..o]);
+                crc.update(&out.bytes()[hashed..o]);
             }
             let written = o - start_o;
             carry.checksum(crc.finalize(), written);

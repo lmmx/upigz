@@ -10,6 +10,7 @@ mod finder;
 mod fresh;
 mod gzip;
 mod header;
+mod lead;
 mod lut;
 mod replay;
 mod room;

@@ -38,4 +38,6 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 
 ### 1 January 2027: high-worker scaling
 
+[Two workers, after 0.1.6](low-worker.md): the low-worker hybrid, rewritten on 0.1.6, takes 13 to 17% less time on 2 workers on a cloud machine, and its loss on 64 KiB members is gone. It waits for review, and for the i9 after 0.1.7.
+
 [The rest of AB2 on 0.1.6](high-worker-scaling.md): neither half is taken forward. Its largest gain, at as many workers as processors, comes from running one streaming worker fewer, which the i9 had already timed at 4 to 6% on Wikidata. That is a few lines, and is offered to 0.1.7.

@@ -22,6 +22,7 @@ use std::io;
 use std::sync::{Condvar, Mutex};
 
 use super::direct::{decode_direct_stretch, try_alloc_zeroed};
+use super::lead;
 use super::replay::{replay, TokenStream, LIN_OUT_MARGIN, WINDOW};
 use super::room::{room_for, Room};
 use super::stream::{CommittedChunk, Pass1Scratch, Scratch};
@@ -320,6 +321,11 @@ pub fn decode_fresh(
                     }
                     Err(super::super::Error::Invalid(e)) => Err(e),
                 }
+            } else if threads == 2 {
+                used_pipeline = true;
+                lead::decode_whole(
+                    padded, len, s, chunk, room, out, &mut o, scratch, carry, stats,
+                )
             } else {
                 used_pipeline = true;
                 pipeline_fresh(
