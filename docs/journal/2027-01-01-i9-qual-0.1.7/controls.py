@@ -17,14 +17,11 @@ for n in (24, 48, 64, 96, 128):
     protocol.T975.setdefault(
         n, z + (z**3 + z) / (4 * d) + (5 * z**5 + 16 * z**3 + 3 * z) / (96 * d * d)
     )
-rows = [json.loads(l) for l in open("samples.jsonl")]
-step = collections.Counter()
+rows = [r for r in map(json.loads, open("samples.jsonl")) if r[4] != "cand"]
 g = collections.defaultdict(list)
-for i, (f, c, b, r, a, t, ns, cpu, rss) in enumerate(rows):
-    step[f, c, b] += ns / 1e9
-    if r and a != "cand":
+for f, c, b, n, a, t, ns, _cpu, _rss in rows:
+    if n:
         g[f, c, b, t, a].append(ns)
-print("decode seconds by step", {k: round(v, 1) for k, v in step.items()})
 for k in [k for k in g if k[4] == "dup"]:
     v = [g[(*k[:4], a)] for a in ("base", "dup")]
     print(
