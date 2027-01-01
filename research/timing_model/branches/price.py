@@ -3,7 +3,8 @@
 
     price.py BUNDLE COUNTS_DIR      an unpacked i9-timing bundle, and count's output as wd-256.json and silesia.json
 
-A miss costs the slots the i9 lost to wrong guesses, shared among its misses. An added instruction costs one slot.
+A miss costs the slots the i9 lost to wrong guesses, shared among all the misses it counted. An added instruction costs one slot.
+(C12's frozen forecast shared them among the simulated misses only, which leave out table building. So it is slightly kinder to C12.)
 """
 
 import json
@@ -44,10 +45,11 @@ def main():
                 return 100 * (1 - fit.seconds(f, "stream", w, raw=True, change={"pass1": 1 - cut}) / base)
 
             need = next(x / 1000 for x in range(1000) if less(x / 1000) >= 5)
-            saves = (now - folded) / now * b["bad_speculation"]
+            counted = at["branch_misses"] * cycles
+            saves = (now - folded) / counted * b["bad_speculation"]
             print(f"{f}, {w} workers: {miss:.0f} slots a miss. 5% less wait needs {100 * need:.1f}% off pass 1")
             for name, which in BRANCHES.items():
-                part = sum(c["sims"][0]["miss"][i] for i in which) / now * b["bad_speculation"]
+                part = sum(c["sims"][0]["miss"][i] for i in which) / counted * b["bad_speculation"]
                 print(f"  {name}: at most {less(part):.1f}% less wait")
             print(f"  C12: {less(saves):.1f}% before its cost, {less(saves - C12[f] / slots):.1f}% after. "
                   f"It may add {(saves - need) * slots / (c['turns'] / 1e6):.0f} instructions a turn, and adds {C12[f] / (c['turns'] / 1e6):.0f}")
