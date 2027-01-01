@@ -1,0 +1,19 @@
+[package]
+edition = "2021"
+name = "stage_probe"
+publish = false
+version = "0.1.0"
+
+[dependencies]
+perf-event = { version = "0.4.9", default-features = false }
+rustix = { version = "1.1.7", features = ["thread", "time", "process"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+
+[workspace]
