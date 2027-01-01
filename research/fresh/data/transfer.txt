@@ -1,0 +1,13 @@
+published_ms target_ms delta_ms time_fraction occupancy_fixed_cpu_ratio
+28.908369 24.398663 4.509706 0.156000 0.844000
+Required proportional reduction of total CPU if unused ms fixed 0.17521
+Required reduction in differential with 0.35 ms added idle 0.83037
+layout reference metric lo ratio hi implied_differential_fraction fixed_occupancy_GBps fixed_idle_GBps added_idle_GBps
+D base elapsed 0.75035 0.86987 1.00842 - - - -
+D base CPU 0.73812 0.85066 0.98036 0.65677 10.91387 10.70773 10.56027
+D dup elapsed 0.80625 0.90902 1.02489 - - - -
+D dup CPU 0.77348 0.87248 0.98414 0.56084 10.64099 10.47312 10.33201
+J base elapsed 0.72536 0.84476 0.98382 - - - -
+J base CPU 0.70736 0.82851 0.97042 0.75417 11.20560 10.95690 10.80255
+J dup elapsed 0.70610 0.84318 1.00688 - - - -
+J dup CPU 0.68839 0.82158 0.98053 0.78467 11.30020 11.03735 10.88073
