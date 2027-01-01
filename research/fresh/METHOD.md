@@ -4,7 +4,8 @@ Linux x86-64-v3, shared EPYC 9V74 VM. Five visible CPUs, four CPUs of
 quota, benchmark children on 0–3 (isolated kernel comparison on CPU 2).
 16 GiB cgroup memory limit. Kernel 6.18.64, 4096-byte base pages, 2 MiB
 THP enabled for madvise with defrag on madvise, glibc 2.41, GCC 14.2.0,
-pinned Rust 1.99.1, Python 3.12 with assertions. The i9 runs a different
+pinned Rust 1.99.1, Python 3.12 with assertions. The separate research
+harness also needs CMake (here 3.31.6), make and Debian dpkg-deb. The i9 runs a different
 kernel. No machine settings, workstation configuration or queue changes.
 
 ## Offline evidence

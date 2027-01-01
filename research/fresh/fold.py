@@ -1,11 +1,15 @@
 """Generate the isolated side exit from the published parallel kernel only."""
-from pathlib import Path
+
 import sys
-p=Path(sys.argv[1])
-s=(p/'tokens.rs').read_text()
-i=s.index('                    let mut saved = bb;')
-j=s.index('                    if e & EXC != 0 {',i)
-s=s[:i]+'''                    let before = bb;
+from pathlib import Path
+
+p = Path(sys.argv[1])
+s = (p / "tokens.rs").read_text()
+i = s.index("                    let mut saved = bb;")
+j = s.index("                    if e & EXC != 0 {", i)
+s = (
+    s[:i]
+    + """                    let before = bb;
                     consume!(e);
                     // At least 56 bits entering, first root consumes <=16.
                     // If e is not literal the second lookup is ignored.
@@ -47,9 +51,11 @@ s=s[:i]+'''                    let before = bb;
                         e = (second & mask) | (e & !mask);
                         consume!(second & mask);
                     }
-'''.replace('let before = bb;', 'let mut saved;\n                    let before = bb;')+s[j:]
-(p/'folded.rs').write_text(s)
-with (p/'mod.rs').open('a') as out:
-    out.write('\nmod folded;\nmod comparison;\npub use comparison::compare;\n')
-with (p.parent/'lib.rs').open('a') as out:
-    out.write('\n#[doc(hidden)] pub use decode::compare;\n')
+""".replace("let before = bb;", "let mut saved;\n                    let before = bb;")
+    + s[j:]
+)
+(p / "folded.rs").write_text(s)
+with (p / "mod.rs").open("a") as out:
+    out.write("\nmod folded;\nmod comparison;\npub use comparison::compare;\n")
+with (p.parent / "lib.rs").open("a") as out:
+    out.write("\n#[doc(hidden)] pub use decode::compare;\n")
