@@ -1,0 +1,5046 @@
+[
+  {
+    "cell": [
+      "wd-256",
+      "stream",
+      1,
+      "D"
+    ],
+    "metrics": {
+      "dup": {
+        "rss_kib": {
+          "max": 40560,
+          "geomean": 40520.831
+        },
+        "load_kib": {
+          "max": 40372,
+          "geomean": 40323.989
+        },
+        "retained_kib": {
+          "max": 40656,
+          "geomean": 40585.656
+        },
+        "dropped_kib": {
+          "max": 40496,
+          "geomean": 40425.656
+        },
+        "faults": {
+          "max": 45,
+          "geomean": 44.748
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 40572,
+          "geomean": 40523.659
+        },
+        "load_kib": {
+          "max": 40324,
+          "geomean": 40317.498
+        },
+        "retained_kib": {
+          "max": 40672,
+          "geomean": 40599.486
+        },
+        "dropped_kib": {
+          "max": 40512,
+          "geomean": 40439.486
+        },
+        "faults": {
+          "max": 46,
+          "geomean": 45.041
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 40556,
+          "geomean": 40518.665
+        },
+        "load_kib": {
+          "max": 40368,
+          "geomean": 40311.161
+        },
+        "retained_kib": {
+          "max": 40656,
+          "geomean": 40599.15
+        },
+        "dropped_kib": {
+          "max": 40496,
+          "geomean": 40439.15
+        },
+        "faults": {
+          "max": 45,
+          "geomean": 44.958
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 40572,
+          "geomean": 40524.821
+        },
+        "load_kib": {
+          "max": 40324,
+          "geomean": 40306.825
+        },
+        "retained_kib": {
+          "max": 40672,
+          "geomean": 40607.153
+        },
+        "dropped_kib": {
+          "max": 40512,
+          "geomean": 40447.153
+        },
+        "faults": {
+          "max": 46,
+          "geomean": 45.124
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "stream",
+      1,
+      "J"
+    ],
+    "metrics": {
+      "dup": {
+        "rss_kib": {
+          "max": 40596,
+          "geomean": 40515.15
+        },
+        "load_kib": {
+          "max": 40328,
+          "geomean": 40315.828
+        },
+        "retained_kib": {
+          "max": 40636,
+          "geomean": 40612.83
+        },
+        "dropped_kib": {
+          "max": 40476,
+          "geomean": 40452.829
+        },
+        "faults": {
+          "max": 45,
+          "geomean": 45.0
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 40576,
+          "geomean": 40523.654
+        },
+        "load_kib": {
+          "max": 40364,
+          "geomean": 40318.16
+        },
+        "retained_kib": {
+          "max": 40640,
+          "geomean": 40602.995
+        },
+        "dropped_kib": {
+          "max": 40480,
+          "geomean": 40442.995
+        },
+        "faults": {
+          "max": 45,
+          "geomean": 44.916
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 40544,
+          "geomean": 40503.988
+        },
+        "load_kib": {
+          "max": 40400,
+          "geomean": 40333.489
+        },
+        "retained_kib": {
+          "max": 40652,
+          "geomean": 40623.997
+        },
+        "dropped_kib": {
+          "max": 40492,
+          "geomean": 40463.997
+        },
+        "faults": {
+          "max": 46,
+          "geomean": 45.041
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 40584,
+          "geomean": 40508.319
+        },
+        "load_kib": {
+          "max": 40372,
+          "geomean": 40326.65
+        },
+        "retained_kib": {
+          "max": 40680,
+          "geomean": 40619.33
+        },
+        "dropped_kib": {
+          "max": 40520,
+          "geomean": 40459.33
+        },
+        "faults": {
+          "max": 46,
+          "geomean": 45.082
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "stream",
+      4,
+      "D"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 66372,
+          "geomean": 65960.867
+        },
+        "load_kib": {
+          "max": 40372,
+          "geomean": 40320.49
+        },
+        "retained_kib": {
+          "max": 66516,
+          "geomean": 66286.202
+        },
+        "dropped_kib": {
+          "max": 41248,
+          "geomean": 41169.315
+        },
+        "faults": {
+          "max": 6682,
+          "geomean": 6621.117
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 66320,
+          "geomean": 66079.016
+        },
+        "load_kib": {
+          "max": 40364,
+          "geomean": 40308.823
+        },
+        "retained_kib": {
+          "max": 66552,
+          "geomean": 66414.043
+        },
+        "dropped_kib": {
+          "max": 41268,
+          "geomean": 41183.984
+        },
+        "faults": {
+          "max": 6695,
+          "geomean": 6667.886
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 66384,
+          "geomean": 66031.744
+        },
+        "load_kib": {
+          "max": 40324,
+          "geomean": 40318.498
+        },
+        "retained_kib": {
+          "max": 66560,
+          "geomean": 66378.794
+        },
+        "dropped_kib": {
+          "max": 41280,
+          "geomean": 41191.814
+        },
+        "faults": {
+          "max": 6696,
+          "geomean": 6658.35
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 66372,
+          "geomean": 66018.414
+        },
+        "load_kib": {
+          "max": 40372,
+          "geomean": 40321.655
+        },
+        "retained_kib": {
+          "max": 66528,
+          "geomean": 66371.689
+        },
+        "dropped_kib": {
+          "max": 41252,
+          "geomean": 41164.653
+        },
+        "faults": {
+          "max": 6675,
+          "geomean": 6647.498
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "stream",
+      4,
+      "J"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 66272,
+          "geomean": 66066.527
+        },
+        "load_kib": {
+          "max": 40404,
+          "geomean": 40317.968
+        },
+        "retained_kib": {
+          "max": 66564,
+          "geomean": 66405.674
+        },
+        "dropped_kib": {
+          "max": 41264,
+          "geomean": 41201.825
+        },
+        "faults": {
+          "max": 6691,
+          "geomean": 6663.322
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 66196,
+          "geomean": 65932.441
+        },
+        "load_kib": {
+          "max": 40344,
+          "geomean": 40313.826
+        },
+        "retained_kib": {
+          "max": 66496,
+          "geomean": 66277.323
+        },
+        "dropped_kib": {
+          "max": 41220,
+          "geomean": 41163.326
+        },
+        "faults": {
+          "max": 6674,
+          "geomean": 6621.904
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 66272,
+          "geomean": 66002.123
+        },
+        "load_kib": {
+          "max": 40404,
+          "geomean": 40333.311
+        },
+        "retained_kib": {
+          "max": 66544,
+          "geomean": 66360.493
+        },
+        "dropped_kib": {
+          "max": 41280,
+          "geomean": 41206.822
+        },
+        "faults": {
+          "max": 6698,
+          "geomean": 6650.755
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 66260,
+          "geomean": 65962.157
+        },
+        "load_kib": {
+          "max": 40352,
+          "geomean": 40301.32
+        },
+        "retained_kib": {
+          "max": 66500,
+          "geomean": 66291.68
+        },
+        "dropped_kib": {
+          "max": 41212,
+          "geomean": 41189.33
+        },
+        "faults": {
+          "max": 6670,
+          "geomean": 6620.613
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "stream",
+      10,
+      "D"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 64492,
+          "geomean": 60989.535
+        },
+        "load_kib": {
+          "max": 40408,
+          "geomean": 40317.074
+        },
+        "retained_kib": {
+          "max": 64796,
+          "geomean": 61360.807
+        },
+        "dropped_kib": {
+          "max": 48436,
+          "geomean": 42991.364
+        },
+        "faults": {
+          "max": 6966,
+          "geomean": 5956.726
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 64768,
+          "geomean": 60951.896
+        },
+        "load_kib": {
+          "max": 40368,
+          "geomean": 40315.745
+        },
+        "retained_kib": {
+          "max": 65216,
+          "geomean": 61348.465
+        },
+        "dropped_kib": {
+          "max": 46996,
+          "geomean": 42735.808
+        },
+        "faults": {
+          "max": 7105,
+          "geomean": 5891.019
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 62604,
+          "geomean": 60870.718
+        },
+        "load_kib": {
+          "max": 40404,
+          "geomean": 40310.077
+        },
+        "retained_kib": {
+          "max": 62968,
+          "geomean": 61232.266
+        },
+        "dropped_kib": {
+          "max": 50560,
+          "geomean": 42668.46
+        },
+        "faults": {
+          "max": 6993,
+          "geomean": 5894.44
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 64040,
+          "geomean": 61234.888
+        },
+        "load_kib": {
+          "max": 40324,
+          "geomean": 40310.494
+        },
+        "retained_kib": {
+          "max": 64512,
+          "geomean": 61634.314
+        },
+        "dropped_kib": {
+          "max": 49212,
+          "geomean": 43338.398
+        },
+        "faults": {
+          "max": 6996,
+          "geomean": 6120.715
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "stream",
+      10,
+      "J"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 62828,
+          "geomean": 61068.55
+        },
+        "load_kib": {
+          "max": 40356,
+          "geomean": 40319.329
+        },
+        "retained_kib": {
+          "max": 63132,
+          "geomean": 61464.165
+        },
+        "dropped_kib": {
+          "max": 49492,
+          "geomean": 43045.21
+        },
+        "faults": {
+          "max": 7493,
+          "geomean": 6009.554
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 62568,
+          "geomean": 60910.992
+        },
+        "load_kib": {
+          "max": 40400,
+          "geomean": 40317.468
+        },
+        "retained_kib": {
+          "max": 63068,
+          "geomean": 61314.632
+        },
+        "dropped_kib": {
+          "max": 46628,
+          "geomean": 42795.141
+        },
+        "faults": {
+          "max": 6664,
+          "geomean": 5950.846
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 64672,
+          "geomean": 61163.493
+        },
+        "load_kib": {
+          "max": 40404,
+          "geomean": 40327.726
+        },
+        "retained_kib": {
+          "max": 65012,
+          "geomean": 61545.715
+        },
+        "dropped_kib": {
+          "max": 47868,
+          "geomean": 43122.999
+        },
+        "faults": {
+          "max": 7040,
+          "geomean": 6028.286
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 62640,
+          "geomean": 60921.044
+        },
+        "load_kib": {
+          "max": 40356,
+          "geomean": 40314.827
+        },
+        "retained_kib": {
+          "max": 63104,
+          "geomean": 61296.056
+        },
+        "dropped_kib": {
+          "max": 46484,
+          "geomean": 42781.427
+        },
+        "faults": {
+          "max": 7014,
+          "geomean": 5899.157
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "stream",
+      16,
+      "D"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 70392,
+          "geomean": 67373.825
+        },
+        "load_kib": {
+          "max": 40368,
+          "geomean": 40314.409
+        },
+        "retained_kib": {
+          "max": 70832,
+          "geomean": 67731.557
+        },
+        "dropped_kib": {
+          "max": 51000,
+          "geomean": 43979.69
+        },
+        "faults": {
+          "max": 9125,
+          "geomean": 7864.711
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 69036,
+          "geomean": 67188.176
+        },
+        "load_kib": {
+          "max": 40372,
+          "geomean": 40313.827
+        },
+        "retained_kib": {
+          "max": 69404,
+          "geomean": 67562.405
+        },
+        "dropped_kib": {
+          "max": 49352,
+          "geomean": 43318.096
+        },
+        "faults": {
+          "max": 8444,
+          "geomean": 7787.975
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 71052,
+          "geomean": 67431.043
+        },
+        "load_kib": {
+          "max": 40324,
+          "geomean": 40315.997
+        },
+        "retained_kib": {
+          "max": 71348,
+          "geomean": 67810.864
+        },
+        "dropped_kib": {
+          "max": 52184,
+          "geomean": 44265.846
+        },
+        "faults": {
+          "max": 9324,
+          "geomean": 7895.984
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 71124,
+          "geomean": 67453.099
+        },
+        "load_kib": {
+          "max": 40356,
+          "geomean": 40317.579
+        },
+        "retained_kib": {
+          "max": 71336,
+          "geomean": 67819.493
+        },
+        "dropped_kib": {
+          "max": 50872,
+          "geomean": 44043.463
+        },
+        "faults": {
+          "max": 8750,
+          "geomean": 7782.87
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "stream",
+      16,
+      "J"
+    ],
+    "metrics": {
+      "dup": {
+        "rss_kib": {
+          "max": 69380,
+          "geomean": 67202.304
+        },
+        "load_kib": {
+          "max": 40348,
+          "geomean": 40313.91
+        },
+        "retained_kib": {
+          "max": 69740,
+          "geomean": 67595.339
+        },
+        "dropped_kib": {
+          "max": 50056,
+          "geomean": 43569.7
+        },
+        "faults": {
+          "max": 8900,
+          "geomean": 7743.337
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 68840,
+          "geomean": 67245.534
+        },
+        "load_kib": {
+          "max": 40340,
+          "geomean": 40315.055
+        },
+        "retained_kib": {
+          "max": 69284,
+          "geomean": 67663.276
+        },
+        "dropped_kib": {
+          "max": 46572,
+          "geomean": 43264.779
+        },
+        "faults": {
+          "max": 8895,
+          "geomean": 7906.879
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 69136,
+          "geomean": 67217.55
+        },
+        "load_kib": {
+          "max": 40328,
+          "geomean": 40312.409
+        },
+        "retained_kib": {
+          "max": 69472,
+          "geomean": 67606.656
+        },
+        "dropped_kib": {
+          "max": 54064,
+          "geomean": 43941.897
+        },
+        "faults": {
+          "max": 8783,
+          "geomean": 7807.987
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 72048,
+          "geomean": 67497.9
+        },
+        "load_kib": {
+          "max": 40400,
+          "geomean": 40327.309
+        },
+        "retained_kib": {
+          "max": 72396,
+          "geomean": 67881.515
+        },
+        "dropped_kib": {
+          "max": 54608,
+          "geomean": 44191.006
+        },
+        "faults": {
+          "max": 9088,
+          "geomean": 7911.413
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "stream",
+      20,
+      "D"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 75804,
+          "geomean": 70404.168
+        },
+        "load_kib": {
+          "max": 40368,
+          "geomean": 40311.322
+        },
+        "retained_kib": {
+          "max": 76228,
+          "geomean": 70819.278
+        },
+        "dropped_kib": {
+          "max": 52868,
+          "geomean": 44468.561
+        },
+        "faults": {
+          "max": 10061,
+          "geomean": 8804.036
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 73792,
+          "geomean": 70333.944
+        },
+        "load_kib": {
+          "max": 40404,
+          "geomean": 40315.325
+        },
+        "retained_kib": {
+          "max": 74180,
+          "geomean": 70725.798
+        },
+        "dropped_kib": {
+          "max": 53872,
+          "geomean": 44528.317
+        },
+        "faults": {
+          "max": 10025,
+          "geomean": 8761.774
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 73848,
+          "geomean": 70381.706
+        },
+        "load_kib": {
+          "max": 40348,
+          "geomean": 40312.41
+        },
+        "retained_kib": {
+          "max": 74152,
+          "geomean": 70756.718
+        },
+        "dropped_kib": {
+          "max": 51132,
+          "geomean": 44562.62
+        },
+        "faults": {
+          "max": 10023,
+          "geomean": 8807.747
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 73940,
+          "geomean": 70404.797
+        },
+        "load_kib": {
+          "max": 40372,
+          "geomean": 40313.744
+        },
+        "retained_kib": {
+          "max": 74184,
+          "geomean": 70781.63
+        },
+        "dropped_kib": {
+          "max": 50896,
+          "geomean": 44617.232
+        },
+        "faults": {
+          "max": 10082,
+          "geomean": 8681.829
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "stream",
+      20,
+      "J"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 73704,
+          "geomean": 70467.546
+        },
+        "load_kib": {
+          "max": 40404,
+          "geomean": 40333.568
+        },
+        "retained_kib": {
+          "max": 74084,
+          "geomean": 70880.959
+        },
+        "dropped_kib": {
+          "max": 51620,
+          "geomean": 44569.237
+        },
+        "faults": {
+          "max": 9647,
+          "geomean": 8759.525
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 72828,
+          "geomean": 70229.038
+        },
+        "load_kib": {
+          "max": 40400,
+          "geomean": 40317.718
+        },
+        "retained_kib": {
+          "max": 73260,
+          "geomean": 70634.769
+        },
+        "dropped_kib": {
+          "max": 55976,
+          "geomean": 44430.135
+        },
+        "faults": {
+          "max": 9610,
+          "geomean": 8650.911
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 73984,
+          "geomean": 70304.843
+        },
+        "load_kib": {
+          "max": 40332,
+          "geomean": 40311.742
+        },
+        "retained_kib": {
+          "max": 74396,
+          "geomean": 70688.967
+        },
+        "dropped_kib": {
+          "max": 54188,
+          "geomean": 44743.299
+        },
+        "faults": {
+          "max": 10143,
+          "geomean": 8738.092
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 73980,
+          "geomean": 70243.755
+        },
+        "load_kib": {
+          "max": 40356,
+          "geomean": 40314.076
+        },
+        "retained_kib": {
+          "max": 74400,
+          "geomean": 70648.426
+        },
+        "dropped_kib": {
+          "max": 53796,
+          "geomean": 44194.587
+        },
+        "faults": {
+          "max": 10072,
+          "geomean": 8693.685
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "fresh",
+      1,
+      "D"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 302460,
+          "geomean": 302402.996
+        },
+        "load_kib": {
+          "max": 40324,
+          "geomean": 40304.324
+        },
+        "retained_kib": {
+          "max": 40500,
+          "geomean": 40431.329
+        },
+        "dropped_kib": {
+          "max": 40504,
+          "geomean": 40435.329
+        },
+        "faults": {
+          "max": 65529,
+          "geomean": 65528.125
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 302460,
+          "geomean": 302398.332
+        },
+        "load_kib": {
+          "max": 40324,
+          "geomean": 40311.494
+        },
+        "retained_kib": {
+          "max": 40508,
+          "geomean": 40446.318
+        },
+        "dropped_kib": {
+          "max": 40512,
+          "geomean": 40450.318
+        },
+        "faults": {
+          "max": 65529,
+          "geomean": 65528.167
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 302444,
+          "geomean": 302407.333
+        },
+        "load_kib": {
+          "max": 40372,
+          "geomean": 40317.491
+        },
+        "retained_kib": {
+          "max": 40484,
+          "geomean": 40419.493
+        },
+        "dropped_kib": {
+          "max": 40488,
+          "geomean": 40423.493
+        },
+        "faults": {
+          "max": 65528,
+          "geomean": 65527.833
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 302444,
+          "geomean": 302408.666
+        },
+        "load_kib": {
+          "max": 40372,
+          "geomean": 40318.99
+        },
+        "retained_kib": {
+          "max": 40488,
+          "geomean": 40435.484
+        },
+        "dropped_kib": {
+          "max": 40492,
+          "geomean": 40439.484
+        },
+        "faults": {
+          "max": 65528,
+          "geomean": 65527.833
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "fresh",
+      1,
+      "J"
+    ],
+    "metrics": {
+      "dup": {
+        "rss_kib": {
+          "max": 302484,
+          "geomean": 302419.166
+        },
+        "load_kib": {
+          "max": 40328,
+          "geomean": 40313.493
+        },
+        "retained_kib": {
+          "max": 40476,
+          "geomean": 40437.828
+        },
+        "dropped_kib": {
+          "max": 40480,
+          "geomean": 40441.828
+        },
+        "faults": {
+          "max": 65528,
+          "geomean": 65528.0
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 302504,
+          "geomean": 302397.664
+        },
+        "load_kib": {
+          "max": 40396,
+          "geomean": 40314.127
+        },
+        "retained_kib": {
+          "max": 40524,
+          "geomean": 40456.661
+        },
+        "dropped_kib": {
+          "max": 40528,
+          "geomean": 40460.661
+        },
+        "faults": {
+          "max": 65529,
+          "geomean": 65528.25
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 302464,
+          "geomean": 302398.997
+        },
+        "load_kib": {
+          "max": 40328,
+          "geomean": 40308.656
+        },
+        "retained_kib": {
+          "max": 40448,
+          "geomean": 40436.665
+        },
+        "dropped_kib": {
+          "max": 40452,
+          "geomean": 40440.665
+        },
+        "faults": {
+          "max": 65528,
+          "geomean": 65528.0
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 302448,
+          "geomean": 302391.997
+        },
+        "load_kib": {
+          "max": 40368,
+          "geomean": 40318.47
+        },
+        "retained_kib": {
+          "max": 40460,
+          "geomean": 40446.332
+        },
+        "dropped_kib": {
+          "max": 40464,
+          "geomean": 40450.332
+        },
+        "faults": {
+          "max": 65529,
+          "geomean": 65528.042
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "fresh",
+      4,
+      "D"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 313796,
+          "geomean": 313437.988
+        },
+        "load_kib": {
+          "max": 40368,
+          "geomean": 40309.496
+        },
+        "retained_kib": {
+          "max": 51992,
+          "geomean": 51676.523
+        },
+        "dropped_kib": {
+          "max": 41420,
+          "geomean": 41255.127
+        },
+        "faults": {
+          "max": 68602,
+          "geomean": 68534.854
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 313812,
+          "geomean": 313354.472
+        },
+        "load_kib": {
+          "max": 40324,
+          "geomean": 40307.492
+        },
+        "retained_kib": {
+          "max": 52008,
+          "geomean": 51595.645
+        },
+        "dropped_kib": {
+          "max": 41480,
+          "geomean": 41301.065
+        },
+        "faults": {
+          "max": 68858,
+          "geomean": 68738.585
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 313808,
+          "geomean": 313189.624
+        },
+        "load_kib": {
+          "max": 40352,
+          "geomean": 40316.162
+        },
+        "retained_kib": {
+          "max": 52016,
+          "geomean": 51442.408
+        },
+        "dropped_kib": {
+          "max": 41408,
+          "geomean": 41273.121
+        },
+        "faults": {
+          "max": 68854,
+          "geomean": 68702.523
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "fresh",
+      4,
+      "J"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 313812,
+          "geomean": 313066.998
+        },
+        "load_kib": {
+          "max": 40328,
+          "geomean": 40311.825
+        },
+        "retained_kib": {
+          "max": 51984,
+          "geomean": 51316.635
+        },
+        "dropped_kib": {
+          "max": 41428,
+          "geomean": 41284.263
+        },
+        "faults": {
+          "max": 68603,
+          "geomean": 68427.541
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 313760,
+          "geomean": 313335.376
+        },
+        "load_kib": {
+          "max": 40400,
+          "geomean": 40322.974
+        },
+        "retained_kib": {
+          "max": 52024,
+          "geomean": 51609.009
+        },
+        "dropped_kib": {
+          "max": 41420,
+          "geomean": 41300.114
+        },
+        "faults": {
+          "max": 68852,
+          "geomean": 68737.709
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 313888,
+          "geomean": 313148.443
+        },
+        "load_kib": {
+          "max": 40400,
+          "geomean": 40316.801
+        },
+        "retained_kib": {
+          "max": 51992,
+          "geomean": 51385.201
+        },
+        "dropped_kib": {
+          "max": 41408,
+          "geomean": 41276.954
+        },
+        "faults": {
+          "max": 68848,
+          "geomean": 68680.35
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "fresh",
+      10,
+      "D"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 310992,
+          "geomean": 310905.821
+        },
+        "load_kib": {
+          "max": 40324,
+          "geomean": 40307.993
+        },
+        "retained_kib": {
+          "max": 49268,
+          "geomean": 49186.484
+        },
+        "dropped_kib": {
+          "max": 42188,
+          "geomean": 42112.648
+        },
+        "faults": {
+          "max": 68435,
+          "geomean": 68359.538
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 310992,
+          "geomean": 310891.992
+        },
+        "load_kib": {
+          "max": 40356,
+          "geomean": 40310.992
+        },
+        "retained_kib": {
+          "max": 49256,
+          "geomean": 49187.487
+        },
+        "dropped_kib": {
+          "max": 42192,
+          "geomean": 42107.133
+        },
+        "faults": {
+          "max": 68403,
+          "geomean": 68363.456
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 310980,
+          "geomean": 310877.322
+        },
+        "load_kib": {
+          "max": 40372,
+          "geomean": 40313.325
+        },
+        "retained_kib": {
+          "max": 49256,
+          "geomean": 49153.808
+        },
+        "dropped_kib": {
+          "max": 42176,
+          "geomean": 42091.31
+        },
+        "faults": {
+          "max": 68169,
+          "geomean": 68118.619
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "fresh",
+      10,
+      "J"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 311008,
+          "geomean": 310877.328
+        },
+        "load_kib": {
+          "max": 40404,
+          "geomean": 40338.664
+        },
+        "retained_kib": {
+          "max": 49256,
+          "geomean": 49198.991
+        },
+        "dropped_kib": {
+          "max": 42176,
+          "geomean": 42124.325
+        },
+        "faults": {
+          "max": 68418,
+          "geomean": 68359.323
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 310996,
+          "geomean": 310862.657
+        },
+        "load_kib": {
+          "max": 40328,
+          "geomean": 40315.995
+        },
+        "retained_kib": {
+          "max": 49228,
+          "geomean": 49158.993
+        },
+        "dropped_kib": {
+          "max": 42160,
+          "geomean": 42099.66
+        },
+        "faults": {
+          "max": 68176,
+          "geomean": 68124.497
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 311076,
+          "geomean": 310909.491
+        },
+        "load_kib": {
+          "max": 40396,
+          "geomean": 40316.803
+        },
+        "retained_kib": {
+          "max": 49284,
+          "geomean": 49201.317
+        },
+        "dropped_kib": {
+          "max": 42212,
+          "geomean": 42111.948
+        },
+        "faults": {
+          "max": 68439,
+          "geomean": 68354.075
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "fresh",
+      16,
+      "D"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 315460,
+          "geomean": 315314.969
+        },
+        "load_kib": {
+          "max": 40368,
+          "geomean": 40316.658
+        },
+        "retained_kib": {
+          "max": 53740,
+          "geomean": 53586.188
+        },
+        "dropped_kib": {
+          "max": 43016,
+          "geomean": 42847.092
+        },
+        "faults": {
+          "max": 69445,
+          "geomean": 69364.771
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 315600,
+          "geomean": 315407.153
+        },
+        "load_kib": {
+          "max": 40364,
+          "geomean": 40308.323
+        },
+        "retained_kib": {
+          "max": 53820,
+          "geomean": 53683.63
+        },
+        "dropped_kib": {
+          "max": 43132,
+          "geomean": 42888.74
+        },
+        "faults": {
+          "max": 69705,
+          "geomean": 69626.114
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 315536,
+          "geomean": 315365.487
+        },
+        "load_kib": {
+          "max": 40324,
+          "geomean": 40314.496
+        },
+        "retained_kib": {
+          "max": 53772,
+          "geomean": 53657.122
+        },
+        "dropped_kib": {
+          "max": 43048,
+          "geomean": 42886.407
+        },
+        "faults": {
+          "max": 69689,
+          "geomean": 69613.441
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "fresh",
+      16,
+      "J"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 315616,
+          "geomean": 315391.316
+        },
+        "load_kib": {
+          "max": 40396,
+          "geomean": 40338.32
+        },
+        "retained_kib": {
+          "max": 53804,
+          "geomean": 53711.972
+        },
+        "dropped_kib": {
+          "max": 43088,
+          "geomean": 42932.614
+        },
+        "faults": {
+          "max": 69704,
+          "geomean": 69638.361
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 315604,
+          "geomean": 315336.481
+        },
+        "load_kib": {
+          "max": 40328,
+          "geomean": 40309.491
+        },
+        "retained_kib": {
+          "max": 53724,
+          "geomean": 53602.786
+        },
+        "dropped_kib": {
+          "max": 43012,
+          "geomean": 42872.985
+        },
+        "faults": {
+          "max": 69448,
+          "geomean": 69370.105
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 315488,
+          "geomean": 315375.985
+        },
+        "load_kib": {
+          "max": 40400,
+          "geomean": 40328.315
+        },
+        "retained_kib": {
+          "max": 53796,
+          "geomean": 53691.137
+        },
+        "dropped_kib": {
+          "max": 43072,
+          "geomean": 42902.605
+        },
+        "faults": {
+          "max": 69677,
+          "geomean": 69626.033
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "fresh",
+      20,
+      "D"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 318524,
+          "geomean": 318315.645
+        },
+        "load_kib": {
+          "max": 40364,
+          "geomean": 40318.494
+        },
+        "retained_kib": {
+          "max": 56712,
+          "geomean": 56582.112
+        },
+        "dropped_kib": {
+          "max": 43580,
+          "geomean": 43301.141
+        },
+        "faults": {
+          "max": 70572,
+          "geomean": 70452.888
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 318532,
+          "geomean": 318296.979
+        },
+        "load_kib": {
+          "max": 40372,
+          "geomean": 40314.159
+        },
+        "retained_kib": {
+          "max": 56692,
+          "geomean": 56548.95
+        },
+        "dropped_kib": {
+          "max": 43564,
+          "geomean": 43329.842
+        },
+        "faults": {
+          "max": 70310,
+          "geomean": 70213.141
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 318544,
+          "geomean": 318279.128
+        },
+        "load_kib": {
+          "max": 40364,
+          "geomean": 40316.495
+        },
+        "retained_kib": {
+          "max": 56756,
+          "geomean": 56544.521
+        },
+        "dropped_kib": {
+          "max": 43620,
+          "geomean": 43321.574
+        },
+        "faults": {
+          "max": 70561,
+          "geomean": 70436.258
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "fresh",
+      20,
+      "J"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 318432,
+          "geomean": 318268.466
+        },
+        "load_kib": {
+          "max": 40400,
+          "geomean": 40333.311
+        },
+        "retained_kib": {
+          "max": 56712,
+          "geomean": 56581.085
+        },
+        "dropped_kib": {
+          "max": 43604,
+          "geomean": 43379.725
+        },
+        "faults": {
+          "max": 70566,
+          "geomean": 70456.599
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 318496,
+          "geomean": 318261.315
+        },
+        "load_kib": {
+          "max": 40340,
+          "geomean": 40330.992
+        },
+        "retained_kib": {
+          "max": 56712,
+          "geomean": 56574.755
+        },
+        "dropped_kib": {
+          "max": 43564,
+          "geomean": 43310.114
+        },
+        "faults": {
+          "max": 70578,
+          "geomean": 70442.888
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 318420,
+          "geomean": 318203.978
+        },
+        "load_kib": {
+          "max": 40328,
+          "geomean": 40319.329
+        },
+        "retained_kib": {
+          "max": 56700,
+          "geomean": 56521.412
+        },
+        "dropped_kib": {
+          "max": 43620,
+          "geomean": 43284.894
+        },
+        "faults": {
+          "max": 70344,
+          "geomean": 70188.885
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "cli",
+      1,
+      "D"
+    ],
+    "metrics": {
+      "dup": {
+        "rss_kib": {
+          "max": 40576,
+          "geomean": 40501.314
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 10063,
+          "geomean": 10061.583
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 40576,
+          "geomean": 40497.814
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 10063,
+          "geomean": 10061.375
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 40588,
+          "geomean": 40513.161
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 10062,
+          "geomean": 10061.083
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 40592,
+          "geomean": 40527.826
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 10063,
+          "geomean": 10061.125
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "cli",
+      1,
+      "J"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 40580,
+          "geomean": 40533.828
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 10063,
+          "geomean": 10061.25
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 40600,
+          "geomean": 40540.653
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 10064,
+          "geomean": 10061.542
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 40576,
+          "geomean": 40520.495
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 10064,
+          "geomean": 10061.542
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 40600,
+          "geomean": 40535.992
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 10062,
+          "geomean": 10061.25
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "cli",
+      4,
+      "D"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 66228,
+          "geomean": 65901.63
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16707,
+          "geomean": 16650.358
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 66188,
+          "geomean": 65888.165
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16697,
+          "geomean": 16635.096
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 66212,
+          "geomean": 66036.356
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16714,
+          "geomean": 16681.672
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "cli",
+      4,
+      "J"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 66216,
+          "geomean": 65911.972
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16698,
+          "geomean": 16638.341
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 66348,
+          "geomean": 66009.965
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16706,
+          "geomean": 16667.677
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 66200,
+          "geomean": 65959.17
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16715,
+          "geomean": 16662.013
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "cli",
+      10,
+      "D"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 62668,
+          "geomean": 60943.938
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 17083,
+          "geomean": 15924.121
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 61084,
+          "geomean": 60762.708
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16594,
+          "geomean": 15809.275
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 62648,
+          "geomean": 60967.203
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 17041,
+          "geomean": 15879.495
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "cli",
+      10,
+      "J"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 64352,
+          "geomean": 61358.461
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16962,
+          "geomean": 15981.891
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 64132,
+          "geomean": 61110.672
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16961,
+          "geomean": 15963.66
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 61140,
+          "geomean": 60760.946
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16609,
+          "geomean": 15891.709
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "cli",
+      16,
+      "D"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 68748,
+          "geomean": 67233.472
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 18455,
+          "geomean": 17599.441
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 69328,
+          "geomean": 67242.237
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 18872,
+          "geomean": 17753.765
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 68864,
+          "geomean": 67298.436
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 18902,
+          "geomean": 17760.734
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "cli",
+      16,
+      "J"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 69172,
+          "geomean": 67252.159
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 18455,
+          "geomean": 17789.369
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 67544,
+          "geomean": 67136.767
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 18374,
+          "geomean": 17680.955
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 69140,
+          "geomean": 67393.704
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 18399,
+          "geomean": 17798.415
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "cli",
+      20,
+      "D"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 77780,
+          "geomean": 70737.628
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 21097,
+          "geomean": 18758.21
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 72796,
+          "geomean": 70243.851
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 19698,
+          "geomean": 18638.248
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 70652,
+          "geomean": 70152.955
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 19186,
+          "geomean": 18452.46
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "wd-256",
+      "cli",
+      20,
+      "J"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 70352,
+          "geomean": 70091.548
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 19047,
+          "geomean": 18380.447
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 71812,
+          "geomean": 70228.686
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 19654,
+          "geomean": 18551.518
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 71956,
+          "geomean": 70251.032
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 19154,
+          "geomean": 18512.838
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "stream",
+      1,
+      "D"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 68076,
+          "geomean": 67941.478
+        },
+        "load_kib": {
+          "max": 67852,
+          "geomean": 67801.328
+        },
+        "retained_kib": {
+          "max": 68136,
+          "geomean": 68061.997
+        },
+        "dropped_kib": {
+          "max": 67976,
+          "geomean": 67901.997
+        },
+        "faults": {
+          "max": 45,
+          "geomean": 44.832
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 68092,
+          "geomean": 68010.471
+        },
+        "load_kib": {
+          "max": 67824,
+          "geomean": 67799.498
+        },
+        "retained_kib": {
+          "max": 68152,
+          "geomean": 68085.326
+        },
+        "dropped_kib": {
+          "max": 67992,
+          "geomean": 67925.326
+        },
+        "faults": {
+          "max": 46,
+          "geomean": 45.123
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 68076,
+          "geomean": 67940.974
+        },
+        "load_kib": {
+          "max": 67856,
+          "geomean": 67797.662
+        },
+        "retained_kib": {
+          "max": 68136,
+          "geomean": 68064.494
+        },
+        "dropped_kib": {
+          "max": 67976,
+          "geomean": 67904.494
+        },
+        "faults": {
+          "max": 45,
+          "geomean": 44.832
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 68092,
+          "geomean": 68019.802
+        },
+        "load_kib": {
+          "max": 67808,
+          "geomean": 67793.829
+        },
+        "retained_kib": {
+          "max": 68156,
+          "geomean": 68101.823
+        },
+        "dropped_kib": {
+          "max": 67996,
+          "geomean": 67941.823
+        },
+        "faults": {
+          "max": 46,
+          "geomean": 45.082
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "stream",
+      1,
+      "J"
+    ],
+    "metrics": {
+      "dup": {
+        "rss_kib": {
+          "max": 68096,
+          "geomean": 67992.638
+        },
+        "load_kib": {
+          "max": 67812,
+          "geomean": 67788.494
+        },
+        "retained_kib": {
+          "max": 68116,
+          "geomean": 68087.499
+        },
+        "dropped_kib": {
+          "max": 67956,
+          "geomean": 67927.499
+        },
+        "faults": {
+          "max": 45,
+          "geomean": 45.0
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 68064,
+          "geomean": 67988.46
+        },
+        "load_kib": {
+          "max": 67884,
+          "geomean": 67813.821
+        },
+        "retained_kib": {
+          "max": 68172,
+          "geomean": 68105.495
+        },
+        "dropped_kib": {
+          "max": 68012,
+          "geomean": 67945.495
+        },
+        "faults": {
+          "max": 46,
+          "geomean": 45.123
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 68096,
+          "geomean": 68020.152
+        },
+        "load_kib": {
+          "max": 67836,
+          "geomean": 67802.829
+        },
+        "retained_kib": {
+          "max": 68120,
+          "geomean": 68086.998
+        },
+        "dropped_kib": {
+          "max": 67960,
+          "geomean": 67926.998
+        },
+        "faults": {
+          "max": 45,
+          "geomean": 44.916
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 68132,
+          "geomean": 68005.455
+        },
+        "load_kib": {
+          "max": 67888,
+          "geomean": 67812.655
+        },
+        "retained_kib": {
+          "max": 68172,
+          "geomean": 68104.161
+        },
+        "dropped_kib": {
+          "max": 68012,
+          "geomean": 67944.161
+        },
+        "faults": {
+          "max": 46,
+          "geomean": 45.165
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "stream",
+      4,
+      "D"
+    ],
+    "metrics": {
+      "dup": {
+        "rss_kib": {
+          "max": 103436,
+          "geomean": 103163.559
+        },
+        "load_kib": {
+          "max": 67852,
+          "geomean": 67798.329
+        },
+        "retained_kib": {
+          "max": 103768,
+          "geomean": 103510.427
+        },
+        "dropped_kib": {
+          "max": 68848,
+          "geomean": 68755.155
+        },
+        "faults": {
+          "max": 13581,
+          "geomean": 13386.942
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 103416,
+          "geomean": 103140.752
+        },
+        "load_kib": {
+          "max": 67836,
+          "geomean": 67806.666
+        },
+        "retained_kib": {
+          "max": 103700,
+          "geomean": 103509.773
+        },
+        "dropped_kib": {
+          "max": 68816,
+          "geomean": 68756.491
+        },
+        "faults": {
+          "max": 13599,
+          "geomean": 13326.142
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 103436,
+          "geomean": 102839.167
+        },
+        "load_kib": {
+          "max": 67856,
+          "geomean": 67797.329
+        },
+        "retained_kib": {
+          "max": 103700,
+          "geomean": 103223.148
+        },
+        "dropped_kib": {
+          "max": 68828,
+          "geomean": 68740.989
+        },
+        "faults": {
+          "max": 13576,
+          "geomean": 13142.373
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 103528,
+          "geomean": 103185.669
+        },
+        "load_kib": {
+          "max": 67844,
+          "geomean": 67798.996
+        },
+        "retained_kib": {
+          "max": 103784,
+          "geomean": 103541.729
+        },
+        "dropped_kib": {
+          "max": 68844,
+          "geomean": 68771.821
+        },
+        "faults": {
+          "max": 13593,
+          "geomean": 13167.866
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "stream",
+      4,
+      "J"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 103464,
+          "geomean": 102747.554
+        },
+        "load_kib": {
+          "max": 67884,
+          "geomean": 67813.156
+        },
+        "retained_kib": {
+          "max": 103700,
+          "geomean": 103100.391
+        },
+        "dropped_kib": {
+          "max": 68852,
+          "geomean": 68776.66
+        },
+        "faults": {
+          "max": 13577,
+          "geomean": 13050.713
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 103400,
+          "geomean": 103042.845
+        },
+        "load_kib": {
+          "max": 67888,
+          "geomean": 67808.318
+        },
+        "retained_kib": {
+          "max": 103696,
+          "geomean": 103410.62
+        },
+        "dropped_kib": {
+          "max": 68824,
+          "geomean": 68770.329
+        },
+        "faults": {
+          "max": 13597,
+          "geomean": 13310.359
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 103400,
+          "geomean": 103022.096
+        },
+        "load_kib": {
+          "max": 67848,
+          "geomean": 67793.993
+        },
+        "retained_kib": {
+          "max": 103708,
+          "geomean": 103379.496
+        },
+        "dropped_kib": {
+          "max": 68812,
+          "geomean": 68759.163
+        },
+        "faults": {
+          "max": 13579,
+          "geomean": 13195.709
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 103484,
+          "geomean": 103147.906
+        },
+        "load_kib": {
+          "max": 67852,
+          "geomean": 67794.493
+        },
+        "retained_kib": {
+          "max": 103720,
+          "geomean": 103524.771
+        },
+        "dropped_kib": {
+          "max": 68808,
+          "geomean": 68755.996
+        },
+        "faults": {
+          "max": 13565,
+          "geomean": 13232.621
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "stream",
+      10,
+      "D"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 96900,
+          "geomean": 95872.002
+        },
+        "load_kib": {
+          "max": 67808,
+          "geomean": 67793.496
+        },
+        "retained_kib": {
+          "max": 97264,
+          "geomean": 96260.273
+        },
+        "dropped_kib": {
+          "max": 70984,
+          "geomean": 70234.943
+        },
+        "faults": {
+          "max": 10536,
+          "geomean": 9924.554
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 96272,
+          "geomean": 95759.808
+        },
+        "load_kib": {
+          "max": 67856,
+          "geomean": 67793.497
+        },
+        "retained_kib": {
+          "max": 96588,
+          "geomean": 96145.204
+        },
+        "dropped_kib": {
+          "max": 70504,
+          "geomean": 70125.374
+        },
+        "faults": {
+          "max": 10786,
+          "geomean": 10009.905
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 97252,
+          "geomean": 95841.638
+        },
+        "load_kib": {
+          "max": 67808,
+          "geomean": 67796.83
+        },
+        "retained_kib": {
+          "max": 97588,
+          "geomean": 96213.006
+        },
+        "dropped_kib": {
+          "max": 71776,
+          "geomean": 70296.086
+        },
+        "faults": {
+          "max": 10625,
+          "geomean": 9943.154
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "stream",
+      10,
+      "J"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 96444,
+          "geomean": 95799.222
+        },
+        "load_kib": {
+          "max": 67852,
+          "geomean": 67798.495
+        },
+        "retained_kib": {
+          "max": 96708,
+          "geomean": 96219.213
+        },
+        "dropped_kib": {
+          "max": 70284,
+          "geomean": 70119.968
+        },
+        "faults": {
+          "max": 10599,
+          "geomean": 10068.844
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 96456,
+          "geomean": 95840.114
+        },
+        "load_kib": {
+          "max": 67880,
+          "geomean": 67792.14
+        },
+        "retained_kib": {
+          "max": 96700,
+          "geomean": 96240.496
+        },
+        "dropped_kib": {
+          "max": 72392,
+          "geomean": 70227.55
+        },
+        "faults": {
+          "max": 10721,
+          "geomean": 10082.284
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 96704,
+          "geomean": 95750.871
+        },
+        "load_kib": {
+          "max": 67888,
+          "geomean": 67802.481
+        },
+        "retained_kib": {
+          "max": 96948,
+          "geomean": 96173.075
+        },
+        "dropped_kib": {
+          "max": 70252,
+          "geomean": 70140.982
+        },
+        "faults": {
+          "max": 10650,
+          "geomean": 9981.757
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "stream",
+      16,
+      "D"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 104972,
+          "geomean": 103811.405
+        },
+        "load_kib": {
+          "max": 67848,
+          "geomean": 67804.165
+        },
+        "retained_kib": {
+          "max": 105312,
+          "geomean": 104188.704
+        },
+        "dropped_kib": {
+          "max": 71804,
+          "geomean": 71056.114
+        },
+        "faults": {
+          "max": 13136,
+          "geomean": 12227.097
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 104584,
+          "geomean": 103930.401
+        },
+        "load_kib": {
+          "max": 67852,
+          "geomean": 67810.659
+        },
+        "retained_kib": {
+          "max": 105020,
+          "geomean": 104292.981
+        },
+        "dropped_kib": {
+          "max": 71552,
+          "geomean": 71043.187
+        },
+        "faults": {
+          "max": 13318,
+          "geomean": 12352.806
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 105792,
+          "geomean": 104157.087
+        },
+        "load_kib": {
+          "max": 67808,
+          "geomean": 67795.997
+        },
+        "retained_kib": {
+          "max": 106144,
+          "geomean": 104550.053
+        },
+        "dropped_kib": {
+          "max": 72500,
+          "geomean": 71099.017
+        },
+        "faults": {
+          "max": 13260,
+          "geomean": 12355.227
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "stream",
+      16,
+      "J"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 105100,
+          "geomean": 103945.08
+        },
+        "load_kib": {
+          "max": 67884,
+          "geomean": 67801.474
+        },
+        "retained_kib": {
+          "max": 105476,
+          "geomean": 104361.64
+        },
+        "dropped_kib": {
+          "max": 72064,
+          "geomean": 71118.492
+        },
+        "faults": {
+          "max": 13129,
+          "geomean": 12308.624
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 104812,
+          "geomean": 104080.392
+        },
+        "load_kib": {
+          "max": 67848,
+          "geomean": 67792.16
+        },
+        "retained_kib": {
+          "max": 105172,
+          "geomean": 104444.498
+        },
+        "dropped_kib": {
+          "max": 71644,
+          "geomean": 71081.272
+        },
+        "faults": {
+          "max": 13221,
+          "geomean": 12450.926
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 104756,
+          "geomean": 104079.949
+        },
+        "load_kib": {
+          "max": 67888,
+          "geomean": 67816.819
+        },
+        "retained_kib": {
+          "max": 105104,
+          "geomean": 104472.425
+        },
+        "dropped_kib": {
+          "max": 71960,
+          "geomean": 71146.129
+        },
+        "faults": {
+          "max": 13266,
+          "geomean": 12439.224
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "stream",
+      20,
+      "D"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 108256,
+          "geomean": 107643.025
+        },
+        "load_kib": {
+          "max": 67808,
+          "geomean": 67784.993
+        },
+        "retained_kib": {
+          "max": 108608,
+          "geomean": 108024.772
+        },
+        "dropped_kib": {
+          "max": 72500,
+          "geomean": 71800.081
+        },
+        "faults": {
+          "max": 13939,
+          "geomean": 13298.12
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 108172,
+          "geomean": 107535.744
+        },
+        "load_kib": {
+          "max": 67852,
+          "geomean": 67802.995
+        },
+        "retained_kib": {
+          "max": 108596,
+          "geomean": 107903.642
+        },
+        "dropped_kib": {
+          "max": 72252,
+          "geomean": 71775.434
+        },
+        "faults": {
+          "max": 13989,
+          "geomean": 13306.29
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 108176,
+          "geomean": 107417.947
+        },
+        "load_kib": {
+          "max": 67816,
+          "geomean": 67796.663
+        },
+        "retained_kib": {
+          "max": 108572,
+          "geomean": 107795.841
+        },
+        "dropped_kib": {
+          "max": 72504,
+          "geomean": 71857.27
+        },
+        "faults": {
+          "max": 14217,
+          "geomean": 13276.716
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "stream",
+      20,
+      "J"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 108484,
+          "geomean": 107512.244
+        },
+        "load_kib": {
+          "max": 67884,
+          "geomean": 67816.32
+        },
+        "retained_kib": {
+          "max": 108984,
+          "geomean": 107922.858
+        },
+        "dropped_kib": {
+          "max": 72552,
+          "geomean": 71905.207
+        },
+        "faults": {
+          "max": 13980,
+          "geomean": 13215.254
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 109412,
+          "geomean": 107720.025
+        },
+        "load_kib": {
+          "max": 67884,
+          "geomean": 67816.654
+        },
+        "retained_kib": {
+          "max": 109832,
+          "geomean": 108146.744
+        },
+        "dropped_kib": {
+          "max": 73548,
+          "geomean": 71926.545
+        },
+        "faults": {
+          "max": 14055,
+          "geomean": 13377.069
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 108544,
+          "geomean": 107560.083
+        },
+        "load_kib": {
+          "max": 67836,
+          "geomean": 67793.827
+        },
+        "retained_kib": {
+          "max": 108836,
+          "geomean": 107949.615
+        },
+        "dropped_kib": {
+          "max": 72316,
+          "geomean": 71791.089
+        },
+        "faults": {
+          "max": 14048,
+          "geomean": 13390.191
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "fresh",
+      1,
+      "D"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 274812,
+          "geomean": 274762.995
+        },
+        "load_kib": {
+          "max": 67808,
+          "geomean": 67792.996
+        },
+        "retained_kib": {
+          "max": 67988,
+          "geomean": 67915.664
+        },
+        "dropped_kib": {
+          "max": 67992,
+          "geomean": 67919.664
+        },
+        "faults": {
+          "max": 51753,
+          "geomean": 51752.042
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 274812,
+          "geomean": 274762.332
+        },
+        "load_kib": {
+          "max": 67828,
+          "geomean": 67803.332
+        },
+        "retained_kib": {
+          "max": 67988,
+          "geomean": 67917.826
+        },
+        "dropped_kib": {
+          "max": 67992,
+          "geomean": 67921.826
+        },
+        "faults": {
+          "max": 51753,
+          "geomean": 51752.0
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 274756,
+          "geomean": 274755.667
+        },
+        "load_kib": {
+          "max": 67856,
+          "geomean": 67800.828
+        },
+        "retained_kib": {
+          "max": 67976,
+          "geomean": 67904.162
+        },
+        "dropped_kib": {
+          "max": 67980,
+          "geomean": 67908.162
+        },
+        "faults": {
+          "max": 51752,
+          "geomean": 51751.875
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 274772,
+          "geomean": 274755.0
+        },
+        "load_kib": {
+          "max": 67852,
+          "geomean": 67800.663
+        },
+        "retained_kib": {
+          "max": 67976,
+          "geomean": 67911.493
+        },
+        "dropped_kib": {
+          "max": 67980,
+          "geomean": 67915.493
+        },
+        "faults": {
+          "max": 51752,
+          "geomean": 51751.875
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "fresh",
+      1,
+      "J"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 274816,
+          "geomean": 274763.997
+        },
+        "load_kib": {
+          "max": 67844,
+          "geomean": 67791.327
+        },
+        "retained_kib": {
+          "max": 67960,
+          "geomean": 67926.165
+        },
+        "dropped_kib": {
+          "max": 67964,
+          "geomean": 67930.165
+        },
+        "faults": {
+          "max": 51752,
+          "geomean": 51751.958
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 274784,
+          "geomean": 274751.998
+        },
+        "load_kib": {
+          "max": 67820,
+          "geomean": 67798.15
+        },
+        "retained_kib": {
+          "max": 68004,
+          "geomean": 67940.496
+        },
+        "dropped_kib": {
+          "max": 68008,
+          "geomean": 67944.496
+        },
+        "faults": {
+          "max": 51753,
+          "geomean": 51752.25
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 274784,
+          "geomean": 274749.331
+        },
+        "load_kib": {
+          "max": 67888,
+          "geomean": 67791.142
+        },
+        "retained_kib": {
+          "max": 68000,
+          "geomean": 67933.83
+        },
+        "dropped_kib": {
+          "max": 68004,
+          "geomean": 67937.83
+        },
+        "faults": {
+          "max": 51753,
+          "geomean": 51752.292
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 274816,
+          "geomean": 274754.998
+        },
+        "load_kib": {
+          "max": 67824,
+          "geomean": 67794.828
+        },
+        "retained_kib": {
+          "max": 67960,
+          "geomean": 67919.664
+        },
+        "dropped_kib": {
+          "max": 67964,
+          "geomean": 67923.664
+        },
+        "faults": {
+          "max": 51752,
+          "geomean": 51751.958
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "fresh",
+      4,
+      "D"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 290256,
+          "geomean": 289656.311
+        },
+        "load_kib": {
+          "max": 67836,
+          "geomean": 67795.328
+        },
+        "retained_kib": {
+          "max": 83684,
+          "geomean": 82997.61
+        },
+        "dropped_kib": {
+          "max": 68888,
+          "geomean": 68804.652
+        },
+        "faults": {
+          "max": 55967,
+          "geomean": 55809.012
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 290240,
+          "geomean": 289752.523
+        },
+        "load_kib": {
+          "max": 67860,
+          "geomean": 67802.994
+        },
+        "retained_kib": {
+          "max": 83532,
+          "geomean": 83118.492
+        },
+        "dropped_kib": {
+          "max": 68844,
+          "geomean": 68782.493
+        },
+        "faults": {
+          "max": 55844,
+          "geomean": 55736.487
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 290256,
+          "geomean": 289783.328
+        },
+        "load_kib": {
+          "max": 67808,
+          "geomean": 67793.662
+        },
+        "retained_kib": {
+          "max": 83748,
+          "geomean": 83143.397
+        },
+        "dropped_kib": {
+          "max": 68880,
+          "geomean": 68811.989
+        },
+        "faults": {
+          "max": 55993,
+          "geomean": 55851.589
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "fresh",
+      4,
+      "J"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 290336,
+          "geomean": 289884.344
+        },
+        "load_kib": {
+          "max": 67884,
+          "geomean": 67792.81
+        },
+        "retained_kib": {
+          "max": 83588,
+          "geomean": 83223.73
+        },
+        "dropped_kib": {
+          "max": 68904,
+          "geomean": 68826.992
+        },
+        "faults": {
+          "max": 55951,
+          "geomean": 55871.504
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 290196,
+          "geomean": 289819.917
+        },
+        "load_kib": {
+          "max": 67812,
+          "geomean": 67795.328
+        },
+        "retained_kib": {
+          "max": 83620,
+          "geomean": 83175.673
+        },
+        "dropped_kib": {
+          "max": 68888,
+          "geomean": 68804.658
+        },
+        "faults": {
+          "max": 55851,
+          "geomean": 55747.386
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 290208,
+          "geomean": 289737.411
+        },
+        "load_kib": {
+          "max": 67864,
+          "geomean": 67811.49
+        },
+        "retained_kib": {
+          "max": 83588,
+          "geomean": 83087.648
+        },
+        "dropped_kib": {
+          "max": 68928,
+          "geomean": 68830.653
+        },
+        "faults": {
+          "max": 55951,
+          "geomean": 55831.939
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "fresh",
+      10,
+      "D"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 286544,
+          "geomean": 286375.133
+        },
+        "load_kib": {
+          "max": 67808,
+          "geomean": 67801.666
+        },
+        "retained_kib": {
+          "max": 79972,
+          "geomean": 79749.234
+        },
+        "dropped_kib": {
+          "max": 70004,
+          "geomean": 69886.973
+        },
+        "faults": {
+          "max": 55205,
+          "geomean": 55135.45
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 286544,
+          "geomean": 286367.971
+        },
+        "load_kib": {
+          "max": 67808,
+          "geomean": 67790.328
+        },
+        "retained_kib": {
+          "max": 79860,
+          "geomean": 79738.272
+        },
+        "dropped_kib": {
+          "max": 70196,
+          "geomean": 69876.4
+        },
+        "faults": {
+          "max": 55162,
+          "geomean": 55128.285
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 286532,
+          "geomean": 286301.627
+        },
+        "load_kib": {
+          "max": 67856,
+          "geomean": 67800.661
+        },
+        "retained_kib": {
+          "max": 79916,
+          "geomean": 79695.384
+        },
+        "dropped_kib": {
+          "max": 69944,
+          "geomean": 69858.65
+        },
+        "faults": {
+          "max": 55068,
+          "geomean": 55019.406
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "fresh",
+      10,
+      "J"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 286676,
+          "geomean": 286393.798
+        },
+        "load_kib": {
+          "max": 67852,
+          "geomean": 67793.993
+        },
+        "retained_kib": {
+          "max": 79976,
+          "geomean": 79763.777
+        },
+        "dropped_kib": {
+          "max": 69952,
+          "geomean": 69878.154
+        },
+        "faults": {
+          "max": 55114,
+          "geomean": 55042.534
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 286624,
+          "geomean": 286363.792
+        },
+        "load_kib": {
+          "max": 67840,
+          "geomean": 67815.828
+        },
+        "retained_kib": {
+          "max": 79972,
+          "geomean": 79776.206
+        },
+        "dropped_kib": {
+          "max": 70084,
+          "geomean": 69918.804
+        },
+        "faults": {
+          "max": 55203,
+          "geomean": 55141.155
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 286640,
+          "geomean": 286305.285
+        },
+        "load_kib": {
+          "max": 67836,
+          "geomean": 67809.824
+        },
+        "retained_kib": {
+          "max": 79988,
+          "geomean": 79744.198
+        },
+        "dropped_kib": {
+          "max": 70032,
+          "geomean": 69887.97
+        },
+        "faults": {
+          "max": 55199,
+          "geomean": 55135.189
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "fresh",
+      16,
+      "D"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 292048,
+          "geomean": 291783.952
+        },
+        "load_kib": {
+          "max": 67848,
+          "geomean": 67800.164
+        },
+        "retained_kib": {
+          "max": 85544,
+          "geomean": 85222.003
+        },
+        "dropped_kib": {
+          "max": 71120,
+          "geomean": 70765.257
+        },
+        "faults": {
+          "max": 56783,
+          "geomean": 56666.808
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 292200,
+          "geomean": 291819.935
+        },
+        "load_kib": {
+          "max": 67856,
+          "geomean": 67804.661
+        },
+        "retained_kib": {
+          "max": 85472,
+          "geomean": 85171.997
+        },
+        "dropped_kib": {
+          "max": 70936,
+          "geomean": 70692.592
+        },
+        "faults": {
+          "max": 56661,
+          "geomean": 56545.433
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 292304,
+          "geomean": 291894.622
+        },
+        "load_kib": {
+          "max": 67808,
+          "geomean": 67791.328
+        },
+        "retained_kib": {
+          "max": 85592,
+          "geomean": 85256.202
+        },
+        "dropped_kib": {
+          "max": 71056,
+          "geomean": 70722.208
+        },
+        "faults": {
+          "max": 56811,
+          "geomean": 56680.89
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "fresh",
+      16,
+      "J"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 292128,
+          "geomean": 291796.755
+        },
+        "load_kib": {
+          "max": 67892,
+          "geomean": 67806.976
+        },
+        "retained_kib": {
+          "max": 85568,
+          "geomean": 85209.664
+        },
+        "dropped_kib": {
+          "max": 71020,
+          "geomean": 70742.611
+        },
+        "faults": {
+          "max": 56797,
+          "geomean": 56667.959
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 292128,
+          "geomean": 291772.087
+        },
+        "load_kib": {
+          "max": 67848,
+          "geomean": 67798.816
+        },
+        "retained_kib": {
+          "max": 85480,
+          "geomean": 85176.433
+        },
+        "dropped_kib": {
+          "max": 71132,
+          "geomean": 70813.746
+        },
+        "faults": {
+          "max": 56802,
+          "geomean": 56655.332
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 292052,
+          "geomean": 291774.117
+        },
+        "load_kib": {
+          "max": 67844,
+          "geomean": 67799.995
+        },
+        "retained_kib": {
+          "max": 85448,
+          "geomean": 85156.029
+        },
+        "dropped_kib": {
+          "max": 71060,
+          "geomean": 70724.765
+        },
+        "faults": {
+          "max": 56669,
+          "geomean": 56546.171
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "fresh",
+      20,
+      "D"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 295888,
+          "geomean": 295378.404
+        },
+        "load_kib": {
+          "max": 67808,
+          "geomean": 67792.996
+        },
+        "retained_kib": {
+          "max": 89268,
+          "geomean": 88787.065
+        },
+        "dropped_kib": {
+          "max": 71540,
+          "geomean": 71163.002
+        },
+        "faults": {
+          "max": 57849,
+          "geomean": 57657.73
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 295888,
+          "geomean": 295433.593
+        },
+        "load_kib": {
+          "max": 67808,
+          "geomean": 67791.495
+        },
+        "retained_kib": {
+          "max": 89256,
+          "geomean": 88813.098
+        },
+        "dropped_kib": {
+          "max": 71580,
+          "geomean": 71152.239
+        },
+        "faults": {
+          "max": 57820,
+          "geomean": 57669.824
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 295784,
+          "geomean": 295443.953
+        },
+        "load_kib": {
+          "max": 67852,
+          "geomean": 67793.831
+        },
+        "retained_kib": {
+          "max": 89072,
+          "geomean": 88825.68
+        },
+        "dropped_kib": {
+          "max": 71552,
+          "geomean": 71305.316
+        },
+        "faults": {
+          "max": 57682,
+          "geomean": 57586.128
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "fresh",
+      20,
+      "J"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 295904,
+          "geomean": 295463.91
+        },
+        "load_kib": {
+          "max": 67824,
+          "geomean": 67815.161
+        },
+        "retained_kib": {
+          "max": 89216,
+          "geomean": 88861.403
+        },
+        "dropped_kib": {
+          "max": 71652,
+          "geomean": 71229.988
+        },
+        "faults": {
+          "max": 57848,
+          "geomean": 57681.57
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 295764,
+          "geomean": 295403.263
+        },
+        "load_kib": {
+          "max": 67812,
+          "geomean": 67797.329
+        },
+        "retained_kib": {
+          "max": 89148,
+          "geomean": 88796.967
+        },
+        "dropped_kib": {
+          "max": 71572,
+          "geomean": 71194.969
+        },
+        "faults": {
+          "max": 57725,
+          "geomean": 57554.661
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 296032,
+          "geomean": 295422.095
+        },
+        "load_kib": {
+          "max": 67888,
+          "geomean": 67832.488
+        },
+        "retained_kib": {
+          "max": 89276,
+          "geomean": 88803.81
+        },
+        "dropped_kib": {
+          "max": 71628,
+          "geomean": 71239.252
+        },
+        "faults": {
+          "max": 57793,
+          "geomean": 57662.508
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "cli",
+      1,
+      "D"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 67984,
+          "geomean": 67912.998
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16935,
+          "geomean": 16932.083
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 68044,
+          "geomean": 67960.805
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16934,
+          "geomean": 16932.375
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 68096,
+          "geomean": 67922.968
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16934,
+          "geomean": 16932.458
+        }
+      },
+      "dup": {
+        "rss_kib": {
+          "max": 68096,
+          "geomean": 67938.465
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16934,
+          "geomean": 16932.583
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "cli",
+      1,
+      "J"
+    ],
+    "metrics": {
+      "dup": {
+        "rss_kib": {
+          "max": 68112,
+          "geomean": 67956.972
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16935,
+          "geomean": 16932.583
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 67992,
+          "geomean": 67924.163
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16935,
+          "geomean": 16932.708
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 68048,
+          "geomean": 67941.313
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16934,
+          "geomean": 16932.083
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 67992,
+          "geomean": 67946.66
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 16936,
+          "geomean": 16932.5
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "cli",
+      4,
+      "D"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 103364,
+          "geomean": 103181.425
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 30479,
+          "geomean": 30233.413
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 103424,
+          "geomean": 102689.786
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 30447,
+          "geomean": 29847.337
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 103356,
+          "geomean": 103145.276
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 30466,
+          "geomean": 30311.117
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "cli",
+      4,
+      "J"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 103420,
+          "geomean": 102631.234
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 30491,
+          "geomean": 29934.389
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 103332,
+          "geomean": 102973.998
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 30484,
+          "geomean": 30041.537
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 103312,
+          "geomean": 102742.093
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 30465,
+          "geomean": 29928.22
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "cli",
+      10,
+      "D"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 96432,
+          "geomean": 95817.642
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 27784,
+          "geomean": 26833.163
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 96664,
+          "geomean": 95700.763
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 27571,
+          "geomean": 26821.508
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 96816,
+          "geomean": 95626.617
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 27651,
+          "geomean": 26737.692
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "cli",
+      10,
+      "J"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 97180,
+          "geomean": 95892.483
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 27463,
+          "geomean": 26894.196
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 97068,
+          "geomean": 95754.503
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 27532,
+          "geomean": 26838.037
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 96352,
+          "geomean": 95754.543
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 27594,
+          "geomean": 26775.37
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "cli",
+      16,
+      "D"
+    ],
+    "metrics": {
+      "base": {
+        "rss_kib": {
+          "max": 104504,
+          "geomean": 103926.709
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 29955,
+          "geomean": 29082.389
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 104652,
+          "geomean": 103786.952
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 29884,
+          "geomean": 28919.561
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 105180,
+          "geomean": 104055.772
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 30079,
+          "geomean": 29146.39
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "cli",
+      16,
+      "J"
+    ],
+    "metrics": {
+      "cursor": {
+        "rss_kib": {
+          "max": 105160,
+          "geomean": 104084.194
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 30269,
+          "geomean": 29212.574
+        }
+      },
+      "cand": {
+        "rss_kib": {
+          "max": 105400,
+          "geomean": 104090.197
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 29967,
+          "geomean": 29177.903
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 104724,
+          "geomean": 104034.046
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 29829,
+          "geomean": 29125.946
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "cli",
+      20,
+      "D"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 108288,
+          "geomean": 107623.865
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 30909,
+          "geomean": 30223.747
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 108364,
+          "geomean": 107601.385
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 31316,
+          "geomean": 30113.203
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 108336,
+          "geomean": 107665.937
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 30927,
+          "geomean": 30188.613
+        }
+      }
+    }
+  },
+  {
+    "cell": [
+      "silesia",
+      "cli",
+      20,
+      "J"
+    ],
+    "metrics": {
+      "cand": {
+        "rss_kib": {
+          "max": 109780,
+          "geomean": 107676.045
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 30865,
+          "geomean": 30129.892
+        }
+      },
+      "base": {
+        "rss_kib": {
+          "max": 108924,
+          "geomean": 107476.843
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 31123,
+          "geomean": 30084.066
+        }
+      },
+      "cursor": {
+        "rss_kib": {
+          "max": 108840,
+          "geomean": 107593.896
+        },
+        "load_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "retained_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "dropped_kib": {
+          "max": 0,
+          "geomean": null
+        },
+        "faults": {
+          "max": 30571,
+          "geomean": 30091.055
+        }
+      }
+    }
+  }
+]

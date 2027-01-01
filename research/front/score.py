@@ -45,7 +45,7 @@ def memory():
 def status(rows):
     scores={}
     for arm in ARMS:
-        wd = {tuple(c['cell'][2:]): c[arm] for c in rows if c['cell'][:2]==['wd-256','stream']}
+        wd = {tuple(c['cell'][2:]): c[arm] for c in rows if tuple(c['cell'][:2])==('wd-256','stream')}
         reasons=[(c['cell'],flags(c[arm])) for c in rows if flags(c[arm])]
         good = [l for l in ('D','J') if wd[16,l]['wall'][0]<=1/1.10 and wd[16,l]['wall'][2]<1
                 and wd[16,l]['cpu'][0]<1 and all(wd[n,l]['wall'][0]<1 for n in (10,20))]
@@ -95,7 +95,7 @@ def render(data):
                 '| Workers | Layout | Blocks | 0.1.5 ms | Cursor wall [95%] | CPU | Peak | Runway wall [95%] | CPU | Peak | A/A wall [95%] |',
                 '|---:|---|---:|---:|---|---:|---:|---|---:|---:|---|'])
             for row in rows:
-                if row['cell'][:2]!=[f,c]:
+                if tuple(row['cell'][:2])!=(f,c):
                     continue
                 n,l = row['cell'][2:]
                 x = row['cursor']

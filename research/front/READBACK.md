@@ -1,0 +1,7 @@
+# Whole-process decision
+
+11:21 UTC. [All 60 cells](GRID.md) · [raw observations](data/grid/samples.jsonl) · [checks](data/grid/checks.jsonl). Collection completed on both frozen heads. The first report renderer compared a tuple cell to a list, leaving the primary lookup empty. Fixed the type comparison. The earlier raw verifier’s JSON scores and the regenerated file agree byte-for-byte. No measurement was repeated or removed.
+
+Neither arm passes [the decision rule](RULE.md). Wikidata streaming throughput gains at 16 workers were 5.95% and 5.54% (cursor D/J), 6.62% and 3.18% (runway D/J). CPU mostly supports the direction, with the runway J intervals for both wall and CPU spanning parity. At 10 the largest gain is runway D at 9.09%. The J 20-worker duplicate is 1.037 [1.002, 1.073], so that cell warrants extra caution. One of 22 duplicate wall intervals excludes parity. Do not normalize by controls.
+
+Silesia 16-worker streaming gains range from 1.96% to 7.94%. Both sources have a 1-worker Silesia fresh D concern (1.146 and 1.154) and a 1-worker Wikidata CLI J concern (1.051 and 1.078), all with intervals above one. Several other cells exceed the point guard. Peak RSS grew at most 0.48% across the arm-versus-base ratios. These are geometric means of process maxima, not worst-case allocation bounds. The post-selection probes can explain the result and test safety. They cannot reopen the timing score.
