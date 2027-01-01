@@ -203,7 +203,8 @@ impl Decoder {
 
     /// Decode on `n` threads, or 1,024 if that is fewer. 0 means the default,
     /// [`std::thread::available_parallelism`]. Under a limit on address space, as many of them start
-    /// as there is room for.
+    /// as there is room for. [`Decoder::decode_to`] starts one fewer where `n` is 20 or more and is every
+    /// processor there is, which leaves one for the thread that calls the writer.
     pub fn threads(mut self, n: usize) -> Self {
         self.threads = NonZeroUsize::new(n);
         self
