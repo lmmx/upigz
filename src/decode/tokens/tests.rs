@@ -114,7 +114,7 @@ fn every_second_byte_near_slow_tail_and_rewind() {
         for start in 0..8 {
             // 21 bytes force the slow entry (less than 22) and cover every
             // eight-byte refill through the final symbol at bit 42.
-            for pad in [13, 32] {
+            for pad in [13, 20, 21, 22, 32] {
                 let mut bits = 0u64;
                 let mut pos = start;
                 let expected = [
@@ -147,5 +147,113 @@ fn every_second_byte_near_slow_tail_and_rewind() {
             }
         }
     }
-    println!("literal tails 4096, all byte values, alignments, slow and fast entries");
+    println!("literal tails 10240, all byte values, alignments, slow and fast entries");
+}
+
+#[test]
+fn longest_lengths_and_distances_across_reloads() {
+    let mut decoder = TokenDecoder::new();
+    let mut ring = RingLinear::new();
+    let mut tok = TokenStream::default();
+    let mut lens = [0u8; 286];
+    for (i, n) in lens[..14].iter_mut().enumerate() {
+        *n = (i + 1) as u8;
+    }
+    lens[256] = 15;
+    lens[284] = 15;
+    let lit = canonical(&lens);
+    // Two eleven-bit literals, a fifteen-bit length with five
+    // extras, and either the longest root or subtable distance.
+    for width in [8, 15] {
+        let mut lengths = [0u8; 30];
+        for (i, n) in lengths[..width - 1].iter_mut().enumerate() {
+            *n = (i + 1) as u8;
+        }
+        lengths[28..].fill(width as u8);
+        let dist = canonical(&lengths);
+        build_opt(
+            &mut decoder.dist[..],
+            &lengths,
+            DB,
+            dist_entry,
+            Allow::OneBit,
+        )
+        .unwrap();
+        for start in 0usize..8 {
+            let mut bytes = [0u8; 128];
+            let mut end = start;
+            let mut emit = |(bits, width): (usize, u32)| {
+                for k in 0..width {
+                    bytes[end / 8] |= (((bits >> k) & 1) as u8) << (end % 8);
+                    end += 1;
+                }
+            };
+            for _ in 0..6 {
+                emit(lit[10]);
+                emit(lit[10]);
+                emit(lit[284]);
+                emit((31, 5));
+                emit(dist[29]);
+                emit((8191, 13));
+            }
+            emit(lit[256]);
+            for pad in [16, 21, 22, 32] {
+                let input = &bytes[..end.div_ceil(8) + pad];
+                for paired in [false, true] {
+                    build_opt(&mut decoder.lit[..], &lens, LB, token_entry, Allow::OneBit).unwrap();
+                    tok.clear();
+                    ring.reset();
+                    let mut b = Bits::at(input, start as u64).unwrap();
+                    let run = if paired {
+                        join_literals(&mut decoder.lit);
+                        decoder.body::<true>(&mut b, &mut tok, &mut ring, 0)
+                    } else {
+                        decoder.body::<false>(&mut b, &mut tok, &mut ring, 0)
+                    }
+                    .unwrap();
+                    assert_eq!(run, 0);
+                    assert_eq!(b.bitpos(), end as u64);
+                    assert_eq!(tok.lits, [10; 12]);
+                    assert_eq!(tok.cmds, [(2 << 23) | (255 << 15) | 32767; 6]);
+                    assert_eq!(ring.len(), 6 * 260);
+                    for (i, &sym) in ring.buf[WINDOW..ring.o].iter().enumerate() {
+                        assert_eq!(sym, if i % 260 < 2 { 10 } else { 256 + i as u16 });
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn initialized_literal_space_never_escapes_a_stripe() {
+    let mut decoder = TokenDecoder::new();
+    let mut ring = RingLinear::new();
+    ring.reset();
+    let mut tok = TokenStream::default();
+    let mut lens = [0u8; 257];
+    lens[..31].fill(5);
+    lens[256] = 5;
+    build_opt(&mut decoder.lit[..], &lens, LB, token_entry, Allow::OneBit).unwrap();
+    join_literals(&mut decoder.lit);
+    // 0 has the all-zero word. EOB has the all-one word.
+    // Pass the maximum literal-only command and more than 128 rewinds.
+    let n = MAX_LIT_ONLY as usize + 517;
+    let mut bytes = vec![0u8; (5 * n + 5).div_ceil(8) + 16];
+    for bit in 5 * n..5 * n + 5 {
+        bytes[bit / 8] |= 1 << (bit % 8);
+    }
+    let mut b = Bits::at(&bytes, 0).unwrap();
+    tok.pending_lit_run = decoder
+        .body::<true>(&mut b, &mut tok, &mut ring, 0)
+        .unwrap();
+    tok.finalize_cmds().unwrap();
+    assert_eq!(tok.cmds, [LIT_ONLY_TAG | MAX_LIT_ONLY, LIT_ONLY_TAG | 517]);
+    assert_eq!(b.bitpos(), (5 * n + 5) as u64);
+    assert_eq!(tok.lits.len(), n);
+    assert!(tok.lits.iter().all(|&x| x == 0));
+    assert_eq!(ring.len(), n);
+    assert_eq!(ring.buf.len(), 3 * WINDOW);
+    assert_eq!(ring.buf.capacity(), 3 * WINDOW);
+    assert!(ring.buf[ring.o - WINDOW..ring.o].iter().all(|&x| x == 0));
 }
