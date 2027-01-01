@@ -18,13 +18,13 @@ def files(rev):
     return {r.split("\t")[1]: r.split("\t")[0] for r in rows.splitlines()}
 
 
-def verify_composition(ids, prior, isolated, both):
+def verify_composition(ids, prior, isolated, both, origin="base"):
     """Prove isolated changes are disjoint and applied verbatim to the parent."""
-    trees = {a: files(ids[a][0]) for a in ("base", prior, isolated, both)}
+    trees = {a: files(ids[a][0]) for a in (origin, prior, isolated, both)}
     merged = {}
     touched = {prior: [], isolated: []}
     for path in sorted(set().union(*trees.values())):
-        old = trees["base"].get(path)
+        old = trees[origin].get(path)
         edits = [a for a in touched if trees[a].get(path) != old]
         need(len(edits) <= 1, ("overlap", path))
         if edits:
@@ -36,20 +36,20 @@ def verify_composition(ids, prior, isolated, both):
     return touched
 
 
-def report(path, prior, isolated, both):
+def report(path, prior, isolated, both, origin="base"):
     """Compute the ratio of ratios for elapsed time and CPU with matched controls."""
     rows = replay(path)
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt") as f:
         h = json.loads(next(f))
         measured = [r for r in map(json.loads, f) if isinstance(r, list) and r[0] == "sample"]
-    need(len(rows) > 0 and all(a in h["arms"] for a in ("base", prior, isolated, both)), "arms")
-    edits = verify_composition(h["ids"], prior, isolated, both)
+    need(len(rows) > 0 and all(a in h["arms"] for a in (origin, prior, isolated, both)), "arms")
+    edits = verify_composition(h["ids"], prior, isolated, both, origin)
     for name, paths in edits.items():
         print("Added by", name, "•", ", ".join(paths))
     print()
     print(
-        f"Interaction is ({both} / {prior}) / ({isolated} / base). A value below one favors the combination."
+        f"Interaction is ({both} / {prior}) / ({isolated} / {origin}). A value below one favors the combination."
     )
     print()
     print("| File | Call | T | Layout | Wall [95%] | CPU [95%] |")
@@ -66,7 +66,7 @@ def report(path, prior, isolated, both):
             return [x[i] * y[i] for x, y in zip(values[a], values[b], strict=True)]
 
         ratios = [
-            interval(product(both, "base", k), product(prior, isolated, k))
+            interval(product(both, origin, k), product(prior, isolated, k))
             for k in ("wall_ns", "cpu_ns")
         ]
         print("| " + " | ".join([*map(str, key), *map(pretty, ratios)]) + " |")
@@ -78,5 +78,6 @@ if __name__ == "__main__":
     p.add_argument("prior")
     p.add_argument("isolated")
     p.add_argument("both")
+    p.add_argument("--origin", default="base")
     a = p.parse_args()
-    report(a.path, a.prior, a.isolated, a.both)
+    report(a.path, a.prior, a.isolated, a.both, a.origin)

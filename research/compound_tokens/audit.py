@@ -32,6 +32,7 @@ INTERACTIONS = {
     "c7-confirm": ("c3", "f1", "c7"),
     "c8-grid": ("r1", "s1", "c8"),
 }
+MORE = {}
 LEGACY = {
     "c1-grid": [("c1", "c1", "base")],
     "c2-grid": [("c2-base", "c2", "base"), ("c2-c1", "c2", "c1")],
@@ -88,8 +89,14 @@ def check(name, specs, ids, bins):
         files = sorted(f.stem[len(name) + 1 :] for f in DATA.glob(name + "-*.md"))
         interaction = INTERACTIONS.get(name)
         need(bool(files) and bool(interaction) == ("interaction" in files), "reports " + name)
-        contrasts = [key.replace("-", "/") for key in files if key != "interaction"]
-        make(name, grid, contrasts, interaction, True)
+        extra = MORE.get(name, ())
+        need(
+            {key for key in files if key.startswith("interaction-")}
+            == {"interaction-" + x[0] for x in extra},
+            "extra interactions",
+        )
+        contrasts = [key.replace("-", "/") for key in files if not key.startswith("interaction")]
+        make(name, grid, contrasts, interaction, True, extra)
     return Counter(
         grids=1,
         cells=len(expected),

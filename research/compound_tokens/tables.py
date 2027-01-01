@@ -12,7 +12,7 @@ from screen import GRIDS, LAYOUTS, need
 DATA = Path(__file__).resolve().parent / "data"
 
 
-def make(name, grid, contrasts, interaction, check):
+def make(name, grid, contrasts, interaction, check, more=()):
     """Refuse incomplete grids, missing arms or a drift in the archived Markdown."""
     raw = DATA / (name + ".jsonl.gz")
     for contrast in contrasts:
@@ -27,6 +27,8 @@ def make(name, grid, contrasts, interaction, check):
         write(name + "-" + arm + "-" + ref, check, show, res)
     if interaction:
         write(name + "-interaction", check, report, raw, *interaction)
+    for key, prior, isolated, both, origin in more:
+        write(f"{name}-interaction-{key}", check, report, raw, prior, isolated, both, origin)
 
 
 def write(name, check, fn, *args):
@@ -48,6 +50,13 @@ if __name__ == "__main__":
     p.add_argument("grid", choices=GRIDS)
     p.add_argument("contrasts", nargs="+")
     p.add_argument("--interaction", nargs=3)
+    p.add_argument(
+        "--more",
+        nargs=5,
+        action="append",
+        default=[],
+        metavar=("NAME", "PRIOR", "ISOLATED", "BOTH", "ORIGIN"),
+    )
     p.add_argument("--check", action="store_true")
     a = p.parse_args()
-    make(a.name, a.grid, a.contrasts, a.interaction, a.check)
+    make(a.name, a.grid, a.contrasts, a.interaction, a.check, a.more)
