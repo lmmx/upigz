@@ -1,0 +1,1314 @@
+{
+  "base-D:wd-256:fresh:t1": {
+    "totals": {
+      "Ir": 1374988917,
+      "I1mr": 2266,
+      "ILmr": 2243,
+      "Dr": 147479278,
+      "D1mr": 6601445,
+      "DLmr": 628356,
+      "Dw": 97459838,
+      "D1mw": 5296660,
+      "DLmw": 4194356,
+      "Bc": 150774800,
+      "Bcm": 14279292,
+      "Bi": 158908,
+      "Bim": 671,
+      "D1m": 11898105,
+      "LLd": 4822712
+    },
+    "top_funcs": [
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 739972254,
+        "Dr": 41481702,
+        "Dw": 19168496,
+        "D1m": 178307,
+        "LLd": 2717,
+        "Bc": 92320639,
+        "Bcm": 11002960
+      },
+      {
+        "name": "upigz::decode::direct::build_direct_lit",
+        "Ir": 138178278,
+        "Dr": 22504931,
+        "Dw": 14240131,
+        "D1m": 232088,
+        "LLd": 5,
+        "Bc": 25530399,
+        "Bcm": 1066436
+      },
+      {
+        "name": "<upigz::decode::direct::DirectScratch>::tables_opt",
+        "Ir": 25937725,
+        "Dr": 2093673,
+        "Dw": 4388676,
+        "D1m": 90765,
+        "LLd": 8117,
+        "Bc": 3633672,
+        "Bcm": 151591
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_long",
+        "Ir": 21179409,
+        "Dr": 1326823,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 3203643,
+        "Bcm": 818991
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_short",
+        "Ir": 16549708,
+        "Dr": 6217208,
+        "Dw": 5836224,
+        "D1m": 2288,
+        "LLd": 2262,
+        "Bc": 1127479,
+        "Bcm": 14080
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 121530921,
+        "Dr": 15535378,
+        "Dw": 0,
+        "D1m": 618447,
+        "LLd": 618260,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::build_direct_lit",
+        "Ir": 3948233,
+        "Dr": 0,
+        "Dw": 15264,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 1311456,
+        "Bcm": 19
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_long",
+        "Ir": 3361325,
+        "Dr": 0,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 3361325,
+        "Bcm": 1384
+      },
+      {
+        "name": "<upigz::decode::direct::DirectScratch>::tables_opt",
+        "Ir": 1700670,
+        "Dr": 255,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 323088,
+        "Bcm": 2
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 69120445,
+        "Dr": 27891579,
+        "Dw": 41228866,
+        "D1m": 3767993,
+        "LLd": 2507416,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_long",
+        "Ir": 13445300,
+        "Dr": 6722650,
+        "Dw": 6722650,
+        "D1m": 1894132,
+        "LLd": 1679905,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 51862920,
+        "Dr": 0,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 0,
+        "Bcm": 0
+      }
+    ]
+  },
+  "base-D:wd-256:stream:t1": {
+    "totals": {
+      "Ir": 1556428073,
+      "I1mr": 2312,
+      "ILmr": 2287,
+      "Dr": 227301616,
+      "D1mr": 8629222,
+      "DLmr": 628348,
+      "Dw": 164589840,
+      "D1mw": 5914993,
+      "DLmw": 3392,
+      "Bc": 224155159,
+      "Bcm": 14297313,
+      "Bi": 166717,
+      "Bim": 4485,
+      "D1m": 14544215,
+      "LLd": 631740
+    },
+    "top_funcs": [
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 740051847,
+        "Dr": 41505765,
+        "Dw": 19188857,
+        "D1m": 428437,
+        "LLd": 0,
+        "Bc": 92326192,
+        "Bcm": 11005644
+      },
+      {
+        "name": "upigz::decode::direct::build_direct_lit",
+        "Ir": 138178278,
+        "Dr": 22504931,
+        "Dw": 14240131,
+        "D1m": 217857,
+        "LLd": 4,
+        "Bc": 25530399,
+        "Bcm": 1066560
+      },
+      {
+        "name": "<upigz::decode::direct::DirectScratch>::tables_opt",
+        "Ir": 25937725,
+        "Dr": 2093673,
+        "Dw": 4388676,
+        "D1m": 92489,
+        "LLd": 8117,
+        "Bc": 3633672,
+        "Bcm": 151620
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_long",
+        "Ir": 21179409,
+        "Dr": 1326823,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 3203643,
+        "Bcm": 818991
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_short",
+        "Ir": 16549708,
+        "Dr": 6217208,
+        "Dw": 5836224,
+        "D1m": 2298,
+        "LLd": 2,
+        "Bc": 1127479,
+        "Bcm": 14210
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 121530921,
+        "Dr": 15535378,
+        "Dw": 0,
+        "D1m": 620212,
+        "LLd": 618260,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::build_direct_lit",
+        "Ir": 3948233,
+        "Dr": 0,
+        "Dw": 15264,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 1311456,
+        "Bcm": 158
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_long",
+        "Ir": 3361325,
+        "Dr": 0,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 3361325,
+        "Bcm": 1384
+      },
+      {
+        "name": "<upigz::decode::direct::DirectScratch>::tables_opt",
+        "Ir": 1700670,
+        "Dr": 255,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 323088,
+        "Bcm": 2
+      },
+      {
+        "name": "core::slice::memchr::memrchr_aligned",
+        "Ir": 107304566,
+        "Dr": 12652636,
+        "Dw": 10235,
+        "D1m": 835541,
+        "LLd": 0,
+        "Bc": 6309098,
+        "Bcm": 2051
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 69120445,
+        "Dr": 27891579,
+        "Dw": 41228866,
+        "D1m": 3804444,
+        "LLd": 617,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_long",
+        "Ir": 13445300,
+        "Dr": 6722650,
+        "Dw": 6722650,
+        "D1m": 1901529,
+        "LLd": 921,
+        "Bc": 0,
+        "Bcm": 0
+      }
+    ]
+  },
+  "base-D:wd-256:stream:t2": {
+    "totals": {
+      "Ir": 2943018798,
+      "I1mr": 7869,
+      "ILmr": 3293,
+      "Dr": 862448421,
+      "D1mr": 18494810,
+      "DLmr": 675881,
+      "Dw": 556259306,
+      "D1mw": 18826001,
+      "DLmw": 195545,
+      "Bc": 668533004,
+      "Bcm": 17924958,
+      "Bi": 934608,
+      "Bim": 573,
+      "D1m": 37320811,
+      "LLd": 871426
+    },
+    "top_funcs": [
+      {
+        "name": "<upigz::decode::tokens::TokenDecoder>::body",
+        "Ir": 1010508067,
+        "Dr": 183676868,
+        "Dw": 35148542,
+        "D1m": 1830659,
+        "LLd": 397061,
+        "Bc": 111285445,
+        "Bcm": 10065593
+      },
+      {
+        "name": "<upigz::decode::tokens::TokenDecoder>::run",
+        "Ir": 23067018,
+        "Dr": 1834622,
+        "Dw": 1624176,
+        "D1m": 177119,
+        "LLd": 8395,
+        "Bc": 3671909,
+        "Bcm": 153878
+      },
+      {
+        "name": "__memcpy_avx_unaligned_erms",
+        "Ir": 329259724,
+        "Dr": 315783299,
+        "Dw": 314742552,
+        "D1m": 9837580,
+        "LLd": 13182,
+        "Bc": 314004860,
+        "Bcm": 509965
+      },
+      {
+        "name": "upigz::decode::replay::replay_to_sink::<&mut upigz::Sink<&mut std::io::stdio::StdoutLock>>",
+        "Ir": 322237622,
+        "Dr": 58775704,
+        "Dw": 24112309,
+        "D1m": 3386744,
+        "LLd": 14836,
+        "Bc": 53005181,
+        "Bcm": 2047196
+      },
+      {
+        "name": "<upigz::decode::tokens::TokenDecoder>::body",
+        "Ir": 284258845,
+        "Dr": 95707836,
+        "Dw": 31997885,
+        "D1m": 1,
+        "LLd": 0,
+        "Bc": 31997885,
+        "Bcm": 150516
+      },
+      {
+        "name": "upigz::decode::replay::replay",
+        "Ir": 149294322,
+        "Dr": 32804276,
+        "Dw": 8077883,
+        "D1m": 360228,
+        "LLd": 24247,
+        "Bc": 34074545,
+        "Bcm": 1423972
+      },
+      {
+        "name": "<upigz::decode::tokens::TokenDecoder>::body",
+        "Ir": 98933299,
+        "Dr": 610649,
+        "Dw": 29620348,
+        "D1m": 72,
+        "LLd": 0,
+        "Bc": 22403369,
+        "Bcm": 2005350
+      },
+      {
+        "name": "<upigz::decode::Carry>::try_pass",
+        "Ir": 3389710,
+        "Dr": 1396847,
+        "Dw": 108544,
+        "D1m": 58702,
+        "LLd": 0,
+        "Bc": 32806,
+        "Bcm": 6
+      },
+      {
+        "name": "<upigz::decode::tokens::TokenDecoder>::body",
+        "Ir": 104999719,
+        "Dr": 10011570,
+        "Dw": 22896,
+        "D1m": 12873,
+        "LLd": 12742,
+        "Bc": 19345206,
+        "Bcm": 75
+      },
+      {
+        "name": "upigz::decode::replay::replay",
+        "Ir": 56911788,
+        "Dr": 1699,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 7800669,
+        "Bcm": 107
+      },
+      {
+        "name": "<upigz::decode::tokens::TokenDecoder>::body",
+        "Ir": 119350099,
+        "Dr": 43599092,
+        "Dw": 75592880,
+        "D1m": 14450203,
+        "LLd": 56186,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::replay::replay",
+        "Ir": 20270201,
+        "Dr": 9941349,
+        "Dw": 9322771,
+        "D1m": 2006124,
+        "LLd": 128677,
+        "Bc": 0,
+        "Bcm": 0
+      }
+    ]
+  },
+  "base-D:silesia:fresh:t1": {
+    "totals": {
+      "Ir": 1994767874,
+      "I1mr": 2292,
+      "ILmr": 2269,
+      "Dr": 182843669,
+      "D1mr": 8846272,
+      "DLmr": 1068089,
+      "Dw": 120221776,
+      "D1mw": 3736770,
+      "DLmw": 3312696,
+      "Bc": 196839974,
+      "Bcm": 13360769,
+      "Bi": 76411,
+      "Bim": 1800,
+      "D1m": 12583042,
+      "LLd": 4380785
+    },
+    "top_funcs": [
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 1324181931,
+        "Dr": 65154740,
+        "Dw": 23274584,
+        "D1m": 658885,
+        "LLd": 342,
+        "Bc": 169811257,
+        "Bcm": 12503470
+      },
+      {
+        "name": "upigz::decode::direct::build_direct_lit",
+        "Ir": 59637983,
+        "Dr": 9186529,
+        "Dw": 5160706,
+        "D1m": 98609,
+        "LLd": 17,
+        "Bc": 11773364,
+        "Bcm": 263986
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_short",
+        "Ir": 21886644,
+        "Dr": 8034706,
+        "Dw": 7483872,
+        "D1m": 5364,
+        "LLd": 5353,
+        "Bc": 1610434,
+        "Bcm": 34317
+      },
+      {
+        "name": "<upigz::decode::direct::DirectScratch>::tables_opt",
+        "Ir": 19379892,
+        "Dr": 1547080,
+        "Dw": 3233726,
+        "D1m": 40853,
+        "LLd": 5217,
+        "Bc": 2736332,
+        "Bcm": 65595
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_long",
+        "Ir": 4860808,
+        "Dr": 464010,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 715379,
+        "Bcm": 93704
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 220989901,
+        "Dr": 28046401,
+        "Dw": 0,
+        "D1m": 1062173,
+        "LLd": 1060285,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 128750049,
+        "Dr": 52371423,
+        "Dw": 76378626,
+        "D1m": 6558017,
+        "LLd": 2877550,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_long",
+        "Ir": 2966040,
+        "Dr": 1483020,
+        "Dw": 1483020,
+        "D1m": 429552,
+        "LLd": 372343,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 94776493,
+        "Dr": 0,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 18568716,
+        "Dr": 0,
+        "Dw": 509288,
+        "D1m": 3733,
+        "LLd": 0,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::build_direct_lit",
+        "Ir": 5436330,
+        "Dr": 324042,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "crc32fast::specialized::pclmulqdq::calculate",
+        "Ir": 5030416,
+        "Dr": 6953,
+        "Dw": 0,
+        "D1m": 3512,
+        "LLd": 0,
+        "Bc": 1672316,
+        "Bcm": 6490
+      }
+    ]
+  },
+  "base-D:silesia:stream:t1": {
+    "totals": {
+      "Ir": 2054215645,
+      "I1mr": 2337,
+      "ILmr": 2304,
+      "Dr": 236522215,
+      "D1mr": 9723121,
+      "DLmr": 1068081,
+      "Dw": 173189902,
+      "D1mw": 4451348,
+      "DLmw": 3392,
+      "Bc": 250142166,
+      "Bcm": 13375023,
+      "Bi": 83546,
+      "Bim": 3037,
+      "D1m": 14174469,
+      "LLd": 1071473
+    },
+    "top_funcs": [
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 1324167010,
+        "Dr": 65150229,
+        "Dw": 23270767,
+        "D1m": 620444,
+        "LLd": 0,
+        "Bc": 169810216,
+        "Bcm": 12503208
+      },
+      {
+        "name": "upigz::decode::direct::build_direct_lit",
+        "Ir": 59637983,
+        "Dr": 9186529,
+        "Dw": 5160706,
+        "D1m": 92824,
+        "LLd": 4,
+        "Bc": 11773364,
+        "Bcm": 265041
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_short",
+        "Ir": 21886644,
+        "Dr": 8034706,
+        "Dw": 7483872,
+        "D1m": 5182,
+        "LLd": 0,
+        "Bc": 1610434,
+        "Bcm": 34427
+      },
+      {
+        "name": "<upigz::decode::direct::DirectScratch>::tables_opt",
+        "Ir": 19379892,
+        "Dr": 1547080,
+        "Dw": 3233726,
+        "D1m": 42644,
+        "LLd": 5217,
+        "Bc": 2736332,
+        "Bcm": 66273
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_long",
+        "Ir": 4860808,
+        "Dr": 464010,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 715379,
+        "Bcm": 93704
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 220989901,
+        "Dr": 28046401,
+        "Dw": 0,
+        "D1m": 1061841,
+        "LLd": 1060285,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 128750049,
+        "Dr": 52371423,
+        "Dw": 76378626,
+        "D1m": 6674628,
+        "LLd": 1537,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::copy_match_long",
+        "Ir": 2966040,
+        "Dr": 1483020,
+        "Dw": 1483020,
+        "D1m": 431959,
+        "LLd": 0,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 94776493,
+        "Dr": 0,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "__memcpy_avx_unaligned_erms",
+        "Ir": 56767376,
+        "Dr": 54056119,
+        "Dw": 53936954,
+        "D1m": 1612827,
+        "LLd": 1030,
+        "Bc": 53383395,
+        "Bcm": 84964
+      },
+      {
+        "name": "upigz::decode::direct::body_fast",
+        "Ir": 18568716,
+        "Dr": 0,
+        "Dw": 509288,
+        "D1m": 2850,
+        "LLd": 0,
+        "Bc": 0,
+        "Bcm": 0
+      },
+      {
+        "name": "upigz::decode::direct::build_direct_lit",
+        "Ir": 5436330,
+        "Dr": 324042,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 0,
+        "Bcm": 0
+      }
+    ]
+  },
+  "base-D:silesia:stream:t2": {
+    "totals": {
+      "Ir": 4445422725,
+      "I1mr": 10629,
+      "ILmr": 3413,
+      "Dr": 1110539171,
+      "D1mr": 28703331,
+      "DLmr": 1181677,
+      "Dw": 630170880,
+      "D1mw": 15690599,
+      "DLmw": 312314,
+      "Bc": 820614446,
+      "Bcm": 21653631,
+      "Bi": 748433,
+      "Bim": 655,
+      "D1m": 44393930,
+      "LLd": 1493991
+    },
+    "top_funcs": [
+      {
+        "name": "<upigz::decode::tokens::TokenDecoder>::body",
+        "Ir": 1613598314,
+        "Dr": 278376653,
+        "Dw": 42279292,
+        "D1m": 3642186,
+        "LLd": 756759,
+        "Bc": 184449146,
+        "Bcm": 14018030
+      },
+      {
+        "name": "<upigz::decode::tokens::TokenDecoder>::run",
+        "Ir": 17141778,
+        "Dr": 1348491,
+        "Dw": 1129352,
+        "D1m": 81454,
+        "LLd": 5380,
+        "Bc": 2752951,
+        "Bcm": 66234
+      },
+      {
+        "name": "upigz::decode::replay::replay_to_sink::<&mut upigz::Sink<&mut std::io::stdio::StdoutLock>>",
+        "Ir": 610235812,
+        "Dr": 110347364,
+        "Dw": 43725199,
+        "D1m": 4043875,
+        "LLd": 56635,
+        "Bc": 100549379,
+        "Bcm": 1442698
+      },
+      {
+        "name": "<upigz::decode::tokens::TokenDecoder>::body",
+        "Ir": 461879138,
+        "Dr": 155920487,
+        "Dw": 46016551,
+        "D1m": 3441,
+        "LLd": 0,
+        "Bc": 46016551,
+        "Bcm": 26152
+      },
+      {
+        "name": "upigz::decode::replay::replay",
+        "Ir": 257992573,
+        "Dr": 56799170,
+        "Dw": 14231745,
+        "D1m": 577644,
+        "LLd": 26429,
+        "Bc": 57454092,
+        "Bcm": 970946
+      },
+      {
+        "name": "<upigz::decode::tokens::TokenDecoder>::body",
+        "Ir": 168942691,
+        "Dr": 635822,
+        "Dw": 54507931,
+        "D1m": 1442,
+        "LLd": 0,
+        "Bc": 37921505,
+        "Bcm": 840189
+      },
+      {
+        "name": "<upigz::decode::Carry>::try_pass",
+        "Ir": 5679556,
+        "Dr": 2355389,
+        "Dw": 161792,
+        "D1m": 99371,
+        "LLd": 0,
+        "Bc": 32832,
+        "Bcm": 6
+      },
+      {
+        "name": "<upigz::decode::tokens::TokenDecoder>::body",
+        "Ir": 181728093,
+        "Dr": 18880584,
+        "Dw": 9888,
+        "D1m": 35543,
+        "LLd": 35390,
+        "Bc": 35942446,
+        "Bcm": 42
+      },
+      {
+        "name": "upigz::decode::replay::replay",
+        "Ir": 97853716,
+        "Dr": 1263,
+        "Dw": 0,
+        "D1m": 0,
+        "LLd": 0,
+        "Bc": 13822445,
+        "Bcm": 195
+      },
+      {
+        "name": "upigz::decode::lut::lut_find_block_nibble",
+        "Ir": 5360332,
+        "Dr": 0,
+        "Dw": 66,
+        "D1m": 1,
+        "LLd": 0,
+        "Bc": 150325,
+        "Bcm": 44
+      },
+      {
+        "name": "__memcpy_avx_unaligned_erms",
+        "Ir": 260954555,
+        "Dr": 251287917,
+        "Dw": 250513445,
+        "D1m": 7961502,
+        "LLd": 23611,
+        "Bc": 250664349,
+        "Bcm": 295736
+      },
+      {
+        "name": "<upigz::decode::tokens::TokenDecoder>::body",
+        "Ir": 188617086,
+        "Dr": 71286098,
+        "Dw": 117299435,
+        "D1m": 21953667,
+        "LLd": 77751,
+        "Bc": 0,
+        "Bcm": 0
+      }
+    ]
+  },
+  "libdeflate:wd-256:fresh:t1": {
+    "totals": {
+      "Ir": 1172111894,
+      "I1mr": 1697,
+      "ILmr": 1683,
+      "Dr": 129718558,
+      "D1mr": 8964222,
+      "DLmr": 4822084,
+      "Dw": 78877487,
+      "D1mw": 4791030,
+      "DLmw": 4193424,
+      "Bc": 111951049,
+      "Bcm": 13060296,
+      "Bi": 127649,
+      "Bim": 213,
+      "D1m": 13755252,
+      "LLd": 9015508
+    },
+    "top_funcs": [
+      {
+        "name": "decompress_fastloop_unchecked_bmi2",
+        "Ir": 889916921,
+        "Dr": 79279871,
+        "Dw": 56641855,
+        "D1m": 8840913,
+        "LLd": 4811553,
+        "Bc": 88847806,
+        "Bcm": 11226884
+      },
+      {
+        "name": "fill_compound_litlen_entries_bmi2",
+        "Ir": 88546571,
+        "Dr": 10098553,
+        "Dw": 7573163,
+        "D1m": 7632,
+        "LLd": 0,
+        "Bc": 8503691,
+        "Bcm": 911650
+      },
+      {
+        "name": "crc32_x86_pclmulqdq_avx",
+        "Ir": 81773686,
+        "Dr": 16774089,
+        "Dw": 0,
+        "D1m": 4193527,
+        "LLd": 4193527,
+        "Bc": 2096766,
+        "Bcm": 13
+      },
+      {
+        "name": "build_decode_table_bmi2",
+        "Ir": 74210700,
+        "Dr": 16352898,
+        "Dw": 8824052,
+        "D1m": 257075,
+        "LLd": 18,
+        "Bc": 7402443,
+        "Bcm": 497102
+      },
+      {
+        "name": "deflate_decompress_bmi2",
+        "Ir": 22385117,
+        "Dr": 2463837,
+        "Dw": 1493858,
+        "D1m": 31126,
+        "LLd": 7833,
+        "Bc": 3476099,
+        "Bcm": 235887
+      },
+      {
+        "name": "__memcpy_avx_unaligned_erms",
+        "Ir": 14638610,
+        "Dr": 4564218,
+        "Dw": 4299588,
+        "D1m": 414123,
+        "LLd": 124,
+        "Bc": 1552001,
+        "Bcm": 183444
+      }
+    ]
+  },
+  "libdeflate:silesia:fresh:t1": {
+    "totals": {
+      "Ir": 1758208935,
+      "I1mr": 1701,
+      "ILmr": 1687,
+      "Dr": 163645492,
+      "D1mr": 13571663,
+      "DLmr": 4380052,
+      "Dw": 103328135,
+      "D1mw": 3553742,
+      "DLmw": 3311867,
+      "Bc": 170246797,
+      "Bcm": 12567714,
+      "Bi": 60576,
+      "Bim": 213,
+      "D1m": 17125405,
+      "LLd": 7691919
+    },
+    "top_funcs": [
+      {
+        "name": "decompress_fastloop_unchecked_bmi2",
+        "Ir": 1607323600,
+        "Dr": 136295837,
+        "Dw": 94640060,
+        "D1m": 13484182,
+        "LLd": 4371171,
+        "Bc": 158803383,
+        "Bcm": 11976503
+      },
+      {
+        "name": "crc32_x86_pclmulqdq_avx",
+        "Ir": 64580917,
+        "Dr": 13247366,
+        "Dw": 0,
+        "D1m": 3311846,
+        "LLd": 3311846,
+        "Bc": 1655926,
+        "Bcm": 14
+      },
+      {
+        "name": "build_decode_table_bmi2",
+        "Ir": 45746077,
+        "Dr": 8131739,
+        "Dw": 4392278,
+        "D1m": 149123,
+        "LLd": 66,
+        "Bc": 4792295,
+        "Bcm": 226502
+      },
+      {
+        "name": "fill_compound_litlen_entries_bmi2",
+        "Ir": 16999545,
+        "Dr": 2046187,
+        "Dw": 1384095,
+        "D1m": 3144,
+        "LLd": 0,
+        "Bc": 1598400,
+        "Bcm": 151740
+      },
+      {
+        "name": "deflate_decompress_bmi2",
+        "Ir": 16588416,
+        "Dr": 1811933,
+        "Dw": 998085,
+        "D1m": 16699,
+        "LLd": 5148,
+        "Bc": 2603060,
+        "Bcm": 118807
+      },
+      {
+        "name": "__memcpy_avx_unaligned_erms",
+        "Ir": 6284570,
+        "Dr": 1977301,
+        "Dw": 1858602,
+        "D1m": 153433,
+        "LLd": 1128,
+        "Bc": 701858,
+        "Bcm": 88067
+      }
+    ]
+  },
+  "isa-l:wd-256:stream:t1": {
+    "totals": {
+      "Ir": 2012941953,
+      "I1mr": 1780,
+      "ILmr": 1767,
+      "Dr": 297284478,
+      "D1mr": 10345707,
+      "DLmr": 627774,
+      "Dw": 145801273,
+      "D1mw": 6555702,
+      "DLmw": 5882,
+      "Bc": 335799084,
+      "Bcm": 18107099,
+      "Bi": 421846,
+      "Bim": 214,
+      "D1m": 16901409,
+      "LLd": 633656
+    },
+    "top_funcs": [
+      {
+        "name": "???",
+        "Ir": 1354405923,
+        "Dr": 133234678,
+        "Dw": 43401941,
+        "D1m": 13426733,
+        "LLd": 622822,
+        "Bc": 171486524,
+        "Bcm": 15081394
+      },
+      {
+        "name": "setup_dynamic_header",
+        "Ir": 568987389,
+        "Dr": 91015762,
+        "Dw": 29602941,
+        "D1m": 587686,
+        "LLd": 7599,
+        "Bc": 94304143,
+        "Bcm": 2739176
+      },
+      {
+        "name": "__memcpy_avx_unaligned_erms",
+        "Ir": 84705321,
+        "Dr": 72443323,
+        "Dw": 72063984,
+        "D1m": 2850192,
+        "LLd": 1436,
+        "Bc": 68999644,
+        "Bcm": 219036
+      }
+    ]
+  },
+  "isa-l:silesia:stream:t1": {
+    "totals": {
+      "Ir": 2509732995,
+      "I1mr": 1796,
+      "ILmr": 1783,
+      "Dr": 293314093,
+      "D1mr": 13401442,
+      "DLmr": 1067491,
+      "Dw": 131629211,
+      "D1mw": 4661045,
+      "DLmw": 5890,
+      "Bc": 378007752,
+      "Bcm": 14702862,
+      "Bi": 136646,
+      "Bim": 214,
+      "D1m": 18062487,
+      "LLd": 1073381
+    },
+    "top_funcs": [
+      {
+        "name": "???",
+        "Ir": 2267725296,
+        "Dr": 210088384,
+        "Dw": 63081365,
+        "D1m": 15861472,
+        "LLd": 1064741,
+        "Bc": 296560689,
+        "Bcm": 13740742
+      },
+      {
+        "name": "setup_dynamic_header",
+        "Ir": 179841731,
+        "Dr": 27669080,
+        "Dw": 13172931,
+        "D1m": 264828,
+        "LLd": 4990,
+        "Bc": 27329572,
+        "Bcm": 833093
+      },
+      {
+        "name": "__memcpy_avx_unaligned_erms",
+        "Ir": 60692533,
+        "Dr": 55325941,
+        "Dw": 55154739,
+        "D1m": 1916488,
+        "LLd": 1927,
+        "Bc": 53844725,
+        "Bcm": 100820
+      }
+    ]
+  },
+  "gzippy:wd-256:stream:t1": {
+    "totals": {
+      "Ir": 1985002198,
+      "I1mr": 16780,
+      "ILmr": 2829,
+      "Dr": 257783767,
+      "D1mr": 10789399,
+      "DLmr": 628948,
+      "Dw": 170677743,
+      "D1mw": 8316985,
+      "DLmw": 77276,
+      "Bc": 361058180,
+      "Bcm": 14882679,
+      "Bi": 427534,
+      "Bim": 1097,
+      "D1m": 19106384,
+      "LLd": 706224
+    },
+    "top_funcs": [
+      {
+        "name": "gzippy::decompress::parallel::asm_kernel::imp::run_contig",
+        "Ir": 1319193852,
+        "Dr": 166376308,
+        "Dw": 59742226,
+        "D1m": 9893457,
+        "LLd": 415365,
+        "Bc": 191491769,
+        "Bcm": 11724774
+      },
+      {
+        "name": "<gzippy::decompress::parallel::lut_huffman::LutLitLenCode>::rebuild_from_multisym",
+        "Ir": 317117883,
+        "Dr": 40417146,
+        "Dw": 17201868,
+        "D1m": 318790,
+        "LLd": 1,
+        "Bc": 64669574,
+        "Bcm": 1289624
+      },
+      {
+        "name": "crc32fast::specialized::pclmulqdq::calculate",
+        "Ir": 80083987,
+        "Dr": 16846889,
+        "Dw": 0,
+        "D1m": 3901594,
+        "LLd": 5,
+        "Bc": 2146430,
+        "Bcm": 18779
+      },
+      {
+        "name": "gzippy::decompress::parallel::lut_huffman::set_and_expand_lit_len_huffcode",
+        "Ir": 70555580,
+        "Dr": 6444424,
+        "Dw": 6777168,
+        "D1m": 175568,
+        "LLd": 5,
+        "Bc": 11419424,
+        "Bcm": 460356
+      },
+      {
+        "name": "<gzippy::decompress::parallel::marker_inflate::Block>::read_header",
+        "Ir": 53654658,
+        "Dr": 6933146,
+        "Dw": 5358191,
+        "D1m": 131932,
+        "LLd": 4279,
+        "Bc": 8759365,
+        "Bcm": 588563
+      },
+      {
+        "name": "<gzippy::decompress::inflate::libdeflate_entry::DistTable>::rebuild",
+        "Ir": 37904936,
+        "Dr": 2339699,
+        "Dw": 4790132,
+        "D1m": 48985,
+        "LLd": 2,
+        "Bc": 7719178,
+        "Bcm": 476455
+      },
+      {
+        "name": "memchr::memmem::searcher::searcher_kind_avx2",
+        "Ir": 5245427,
+        "Dr": 1049055,
+        "Dw": 18,
+        "D1m": 262298,
+        "LLd": 262144,
+        "Bc": 1049253,
+        "Bcm": 241
+      },
+      {
+        "name": "__memcpy_avx_unaligned_erms",
+        "Ir": 24686681,
+        "Dr": 14573843,
+        "Dw": 14335526,
+        "D1m": 2356201,
+        "LLd": 2157,
+        "Bc": 11580313,
+        "Bcm": 129484
+      }
+    ]
+  },
+  "gzippy:silesia:stream:t1": {
+    "totals": {
+      "Ir": 2610498295,
+      "I1mr": 13096,
+      "ILmr": 2851,
+      "Dr": 340428505,
+      "D1mr": 15290095,
+      "DLmr": 1068679,
+      "Dw": 149253607,
+      "D1mw": 5149246,
+      "DLmw": 187053,
+      "Bc": 403059139,
+      "Bcm": 13067771,
+      "Bi": 132066,
+      "Bim": 824,
+      "D1m": 20439341,
+      "LLd": 1255732
+    },
+    "top_funcs": [
+      {
+        "name": "gzippy::decompress::parallel::asm_kernel::imp::run_contig",
+        "Ir": 2311423806,
+        "Dr": 291738709,
+        "Dw": 96525894,
+        "D1m": 14808927,
+        "LLd": 966213,
+        "Bc": 330259251,
+        "Bcm": 11899930
+      },
+      {
+        "name": "<gzippy::decompress::parallel::lut_huffman::LutLitLenCode>::rebuild_from_multisym",
+        "Ir": 94407026,
+        "Dr": 12648819,
+        "Dw": 4791042,
+        "D1m": 75009,
+        "LLd": 1,
+        "Bc": 19372608,
+        "Bcm": 446502
+      },
+      {
+        "name": "crc32fast::specialized::pclmulqdq::calculate",
+        "Ir": 63100251,
+        "Dr": 13278683,
+        "Dw": 0,
+        "D1m": 3133049,
+        "LLd": 5,
+        "Bc": 1677297,
+        "Bcm": 8235
+      },
+      {
+        "name": "<gzippy::decompress::parallel::marker_inflate::Block>::read_header",
+        "Ir": 37090938,
+        "Dr": 5005394,
+        "Dw": 3613068,
+        "D1m": 54661,
+        "LLd": 3050,
+        "Bc": 6000994,
+        "Bcm": 280483
+      },
+      {
+        "name": "gzippy::decompress::parallel::lut_huffman::set_and_expand_lit_len_huffcode",
+        "Ir": 34348130,
+        "Dr": 4697407,
+        "Dw": 4116830,
+        "D1m": 79134,
+        "LLd": 5,
+        "Bc": 4628181,
+        "Bcm": 104258
+      },
+      {
+        "name": "<gzippy::decompress::inflate::libdeflate_entry::DistTable>::rebuild",
+        "Ir": 15515437,
+        "Dr": 932284,
+        "Dw": 2019692,
+        "D1m": 19884,
+        "LLd": 2,
+        "Bc": 3196069,
+        "Bcm": 186102
+      },
+      {
+        "name": "memchr::memmem::searcher::searcher_kind_avx2",
+        "Ir": 5245095,
+        "Dr": 1048985,
+        "Dw": 9,
+        "D1m": 262282,
+        "LLd": 262144,
+        "Bc": 1049172,
+        "Bcm": 205
+      },
+      {
+        "name": "__memcpy_avx_unaligned_erms",
+        "Ir": 14164304,
+        "Dr": 9792988,
+        "Dw": 9688784,
+        "D1m": 1071391,
+        "LLd": 2132,
+        "Bc": 8502139,
+        "Bcm": 58165
+      }
+    ]
+  }
+}

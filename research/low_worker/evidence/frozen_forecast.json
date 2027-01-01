@@ -1,0 +1,89 @@
+{
+  "frozen_utc": "2027-01-01T11:01:00Z",
+  "baseline": {
+    "commit": "8010a06f316e0f77e3f6c04eae04d3ae2899ada1",
+    "branch": "research/direct-decode",
+    "wd_256": {
+      "cg_fresh_t1": {"Ir_M": 1375.0, "Dr_M": 147.5, "Dw_M": 97.5, "D1m_M": 11.90, "LLd_M": 4.82, "Bc_M": 150.8, "Bcm_M": 14.28},
+      "cg_stream_t1": {"Ir_M": 1556.4, "Dr_M": 227.3, "Dw_M": 164.6, "D1m_M": 14.54, "LLd_M": 0.63, "Bc_M": 224.2, "Bcm_M": 14.30},
+      "cg_stream_t2": {"Ir_M": 2943.0, "Dr_M": 862.4, "Dw_M": 556.3, "D1m_M": 37.32, "LLd_M": 0.87, "Bc_M": 668.5, "Bcm_M": 17.92},
+      "work_inflation_stream_t2_ir": 1.891,
+      "work_inflation_stream_t2_cpu": 1.554,
+      "vm_d_stream_ms": {"t1": 334.51, "t2": 289.75, "t3": 201.49, "t4": 164.73, "t10": 194.25, "t20": 197.36},
+      "vm_j_stream_ms": {"t1": 307.50, "t2": 249.23, "t3": 173.70, "t4": 144.81},
+      "vm_d_fresh_ms": {"t1": 491.22, "t2": 406.28, "t3": 265.53, "t4": 207.58, "t10": 230.51, "t20": 245.77},
+      "vm_j_fresh_ms": {"t1": 495.91, "t2": 376.81, "t3": 277.47, "t4": 176.36},
+      "vm_d_cli_ms": {"t1": 348.19, "t2": 319.14, "t3": 233.65, "t4": 190.08, "t10": 230.97, "t20": 228.86},
+      "vm_j_cli_ms": {"t1": 306.19, "t2": 274.27, "t3": 220.09, "t4": 177.93},
+      "phase_probe_stream_t2": {"finder_ms": 3.12, "p1_ms": 376.76, "commit_ms": 1.21, "replay_w_ms": 82.18, "replay_h_ms": 49.55, "direct_1t_cpu_ms": 333.50, "spec_cpu_ms": 518.16},
+      "census": {"dst_ge32_pct": 91.79, "dst_ge32_len_le32_pct": 71.25, "dst_ge32_len_le64_pct": 82.48, "len_gt48_pct": 13.72}
+    },
+    "silesia": {
+      "cg_fresh_t1": {"Ir_M": 1994.8, "Dr_M": 182.8, "Dw_M": 120.2, "D1m_M": 12.58, "LLd_M": 4.38, "Bc_M": 196.8, "Bcm_M": 13.36},
+      "cg_stream_t1": {"Ir_M": 2054.2, "Dr_M": 236.5, "Dw_M": 173.2, "D1m_M": 14.17, "LLd_M": 1.07, "Bc_M": 250.1, "Bcm_M": 13.38},
+      "cg_stream_t2": {"Ir_M": 4445.4, "Dr_M": 1110.5, "Dw_M": 630.2, "D1m_M": 44.39, "LLd_M": 1.49, "Bc_M": 820.6, "Bcm_M": 21.65},
+      "work_inflation_stream_t2_ir": 2.164,
+      "work_inflation_stream_t2_cpu": 1.858,
+      "vm_d_stream_ms": {"t1": 386.49, "t2": 392.40, "t3": 292.34, "t4": 231.93, "t10": 337.73, "t20": 327.14},
+      "vm_j_stream_ms": {"t1": 339.77, "t2": 345.97, "t3": 261.63, "t4": 206.39},
+      "vm_d_fresh_ms": {"t1": 526.14, "t2": 598.72, "t3": 391.67, "t4": 268.55, "t10": 360.57, "t20": 452.00},
+      "vm_j_fresh_ms": {"t1": 515.34, "t2": 424.86, "t3": 300.46, "t4": 233.68},
+      "vm_d_cli_ms": {"t1": 432.74, "t2": 465.78, "t3": 395.15, "t4": 348.96, "t10": 426.62, "t20": 437.86},
+      "vm_j_cli_ms": {"t1": 395.69, "t2": 412.77, "t3": 324.19, "t4": 268.70},
+      "phase_probe_stream_t2": {"finder_ms": 36.21, "p1_ms": 547.41, "commit_ms": 2.47, "replay_w_ms": 151.43, "replay_h_ms": 51.63, "direct_1t_cpu_ms": 428.29, "spec_cpu_ms": 795.97},
+      "census": {"dst_ge32_pct": 92.27, "dst_ge32_len_le32_pct": 88.00, "dst_ge32_len_le64_pct": 91.29, "len_gt48_pct": 2.68}
+    }
+  },
+  "rivals_t1_cg": {
+    "libdeflate_fresh": {
+      "wd_256": {"Ir_M": 1172.1, "Dr_M": 129.7, "Dw_M": 78.9, "D1m_M": 13.76, "LLd_M": 9.02, "Bc_M": 112.0, "Bcm_M": 13.06},
+      "silesia": {"Ir_M": 1758.2, "Dr_M": 163.6, "Dw_M": 103.3, "D1m_M": 17.13, "LLd_M": 7.69, "Bc_M": 170.2, "Bcm_M": 12.57}
+    },
+    "isa_l_stream": {
+      "wd_256": {"Ir_M": 2012.9, "Dr_M": 297.3, "Dw_M": 145.8, "D1m_M": 16.90, "LLd_M": 0.63, "Bc_M": 335.8, "Bcm_M": 18.11},
+      "silesia": {"Ir_M": 2509.7, "Dr_M": 293.3, "Dw_M": 131.6, "D1m_M": 18.06, "LLd_M": 1.07, "Bc_M": 378.0, "Bcm_M": 14.70}
+    },
+    "gzippy_stream": {
+      "wd_256": {"Ir_M": 1985.0, "Dr_M": 257.8, "Dw_M": 170.7, "D1m_M": 19.11, "LLd_M": 0.71, "Bc_M": 361.1, "Bcm_M": 14.88},
+      "silesia": {"Ir_M": 2610.5, "Dr_M": 340.4, "Dw_M": 149.3, "D1m_M": 20.44, "LLd_M": 1.26, "Bc_M": 403.1, "Bcm_M": 13.07}
+    }
+  },
+  "candidates": {
+    "A1_direct_front_wave": {
+      "scope": ["src/decode/stream.rs", "src/decode/fresh.rs", "src/decode/direct.rs"],
+      "description": "Bounded Direct-Front + Speculative-Tail waves at threads 2..=6 reusing decode_direct_stretch_to/decode_direct_stretch on calling thread while threads-1 helpers run speculative Pass 1 on tail chunks within unchanged tok_cap/out_cap bounds",
+      "pred_wd256_stream_wall_ratio": {"t2": [0.80, 0.88], "t3": [0.86, 0.94], "t4": [0.89, 0.96], "t10": [0.98, 1.02], "t20": [0.98, 1.02]},
+      "pred_silesia_stream_wall_ratio": {"t2": [0.68, 0.78], "t3": [0.78, 0.88], "t4": [0.82, 0.92], "t10": [0.98, 1.02], "t20": [0.98, 1.02]},
+      "pred_wd256_fresh_wall_ratio": {"t2": [0.78, 0.88], "t3": [0.82, 0.92], "t4": [0.84, 0.94]},
+      "pred_silesia_fresh_wall_ratio": {"t2": [0.66, 0.78], "t3": [0.76, 0.88], "t4": [0.82, 0.92]},
+      "pred_cg_ir_ratio_t2": {"wd_256": [0.70, 0.80], "silesia": [0.66, 0.76]},
+      "pred_rss_ratio_max": 1.01,
+      "falsifier": "Reject if t=2..4 wall ratios miss >=10% gain in either layout or t=10/20 regresses >3% or RSS grows >3% or any error/writer parity differs."
+    },
+    "A2_overlap_or_fast_finder": {
+      "scope": ["src/decode/finder.rs", "src/decode/lut.rs", "src/decode/stream.rs", "src/decode/fresh.rs"],
+      "description": "Eliminate the 18-36 ms Silesia upfront finder barrier via lazy/overlapped boundary discovery during Direct-Front or faster pre-filter in lut_find_block_nibble",
+      "pred_silesia_stream_wall_delta_pct": {"t2": [-9.0, -4.0], "t3": [-9.0, -4.0], "t4": [-8.0, -3.0]},
+      "pred_wd256_stream_wall_delta_pct": {"t2": [-2.0, 0.5], "t3": [-2.0, 0.5], "t4": [-2.0, 0.5]},
+      "falsifier": "Reject if it adds false-positive recovery overhead or breaks one_member pre-write SEVERAL_MEMBERS detection."
+    },
+    "B1_copy32_inline64": {
+      "scope": ["src/decode/direct.rs"],
+      "description": "Use AVX2 32-byte match copy (copy32 via split_at_mut) for dst >= 32 (91.8-92.3% of matches), inline up to 64B (eliminating 32-60% of spilled copy_match_long calls), fallback to copy16 for 16<=dst<32 and cold copy_match_short for dst<16",
+      "pred_t1_ir_ratio": {"wd_256": [0.96, 0.99], "silesia": [0.96, 0.99]},
+      "pred_t1_wall_ratio": {"wd_256": [0.95, 0.99], "silesia": [0.95, 0.99]},
+      "falsifier": "Reject if body_fast introduces hot-loop stack spills or regresses D or J layout."
+    },
+    "B2_body_fast_cleanup": {
+      "scope": ["src/decode/direct.rs"],
+      "description": "Eliminate redundant dst arithmetic and test deeper compound literal burst per refill in body_fast without spills",
+      "pred_t1_wall_ratio": {"wd_256": [0.97, 1.01], "silesia": [0.97, 1.01]},
+      "falsifier": "Reject if hot-loop spills appear or either layout regresses."
+    }
+  },
+  "target": {
+    "low_worker_gain_pct_min": 10.0,
+    "high_thread_max_ratio": 1.03,
+    "max_rss_ratio": 1.03
+  }
+}

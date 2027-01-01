@@ -1,0 +1,641 @@
+{
+  "upigz": {
+    "wd-256:stream:t1:D": {
+      "med_ms": 334.51,
+      "gbs": 0.8023,
+      "cpus": 1.088
+    },
+    "wd-256:stream:t2:D": {
+      "med_ms": 289.75,
+      "gbs": 0.9263,
+      "cpus": 2.171
+    },
+    "wd-256:stream:t3:D": {
+      "med_ms": 201.49,
+      "gbs": 1.332,
+      "cpus": 3.124
+    },
+    "wd-256:stream:t4:D": {
+      "med_ms": 164.73,
+      "gbs": 1.6292,
+      "cpus": 3.953
+    },
+    "wd-256:stream:t10:D": {
+      "med_ms": 194.25,
+      "gbs": 1.3816,
+      "cpus": 3.487
+    },
+    "wd-256:stream:t20:D": {
+      "med_ms": 197.36,
+      "gbs": 1.3599,
+      "cpus": 3.527
+    },
+    "wd-256:fresh:t1:D": {
+      "med_ms": 491.22,
+      "gbs": 0.5464,
+      "cpus": 1.092
+    },
+    "wd-256:fresh:t2:D": {
+      "med_ms": 406.28,
+      "gbs": 0.6606,
+      "cpus": 2.101
+    },
+    "wd-256:fresh:t3:D": {
+      "med_ms": 265.53,
+      "gbs": 1.0108,
+      "cpus": 3.138
+    },
+    "wd-256:fresh:t4:D": {
+      "med_ms": 207.58,
+      "gbs": 1.2929,
+      "cpus": 3.991
+    },
+    "wd-256:fresh:t10:D": {
+      "med_ms": 230.51,
+      "gbs": 1.1643,
+      "cpus": 3.806
+    },
+    "wd-256:fresh:t20:D": {
+      "med_ms": 245.77,
+      "gbs": 1.092,
+      "cpus": 3.832
+    },
+    "wd-256:cli:t1:D": {
+      "med_ms": 348.19,
+      "gbs": 0.7708,
+      "cpus": 0.973
+    },
+    "wd-256:cli:t2:D": {
+      "med_ms": 319.14,
+      "gbs": 0.841,
+      "cpus": 1.89
+    },
+    "wd-256:cli:t3:D": {
+      "med_ms": 233.65,
+      "gbs": 1.1487,
+      "cpus": 2.625
+    },
+    "wd-256:cli:t4:D": {
+      "med_ms": 190.08,
+      "gbs": 1.412,
+      "cpus": 3.279
+    },
+    "wd-256:cli:t10:D": {
+      "med_ms": 230.97,
+      "gbs": 1.162,
+      "cpus": 3.063
+    },
+    "wd-256:cli:t20:D": {
+      "med_ms": 228.86,
+      "gbs": 1.1727,
+      "cpus": 3.023
+    },
+    "silesia:stream:t1:D": {
+      "med_ms": 386.49,
+      "gbs": 0.5484,
+      "cpus": 1.13
+    },
+    "silesia:stream:t2:D": {
+      "med_ms": 392.4,
+      "gbs": 0.5402,
+      "cpus": 2.23
+    },
+    "silesia:stream:t3:D": {
+      "med_ms": 292.34,
+      "gbs": 0.725,
+      "cpus": 3.155
+    },
+    "silesia:stream:t4:D": {
+      "med_ms": 231.93,
+      "gbs": 0.9139,
+      "cpus": 3.937
+    },
+    "silesia:stream:t10:D": {
+      "med_ms": 337.73,
+      "gbs": 0.6276,
+      "cpus": 3.778
+    },
+    "silesia:stream:t20:D": {
+      "med_ms": 327.14,
+      "gbs": 0.6479,
+      "cpus": 3.743
+    },
+    "silesia:fresh:t1:D": {
+      "med_ms": 526.14,
+      "gbs": 0.4029,
+      "cpus": 1.11
+    },
+    "silesia:fresh:t2:D": {
+      "med_ms": 598.72,
+      "gbs": 0.354,
+      "cpus": 2.071
+    },
+    "silesia:fresh:t3:D": {
+      "med_ms": 391.67,
+      "gbs": 0.5412,
+      "cpus": 3.188
+    },
+    "silesia:fresh:t4:D": {
+      "med_ms": 268.55,
+      "gbs": 0.7893,
+      "cpus": 4.036
+    },
+    "silesia:fresh:t10:D": {
+      "med_ms": 360.57,
+      "gbs": 0.5878,
+      "cpus": 3.852
+    },
+    "silesia:fresh:t20:D": {
+      "med_ms": 452.0,
+      "gbs": 0.4689,
+      "cpus": 3.894
+    },
+    "silesia:cli:t1:D": {
+      "med_ms": 432.74,
+      "gbs": 0.4898,
+      "cpus": 0.993
+    },
+    "silesia:cli:t2:D": {
+      "med_ms": 465.78,
+      "gbs": 0.4551,
+      "cpus": 1.957
+    },
+    "silesia:cli:t3:D": {
+      "med_ms": 395.15,
+      "gbs": 0.5364,
+      "cpus": 2.502
+    },
+    "silesia:cli:t4:D": {
+      "med_ms": 348.96,
+      "gbs": 0.6074,
+      "cpus": 2.893
+    },
+    "silesia:cli:t10:D": {
+      "med_ms": 426.62,
+      "gbs": 0.4968,
+      "cpus": 3.171
+    },
+    "silesia:cli:t20:D": {
+      "med_ms": 437.86,
+      "gbs": 0.4841,
+      "cpus": 3.107
+    },
+    "wd-256:stream:t1:J": {
+      "med_ms": 307.5,
+      "gbs": 0.8728,
+      "cpus": 1.077
+    },
+    "wd-256:stream:t2:J": {
+      "med_ms": 249.23,
+      "gbs": 1.0769,
+      "cpus": 2.2
+    },
+    "wd-256:stream:t3:J": {
+      "med_ms": 173.7,
+      "gbs": 1.5451,
+      "cpus": 3.124
+    },
+    "wd-256:stream:t4:J": {
+      "med_ms": 144.81,
+      "gbs": 1.8534,
+      "cpus": 3.91
+    },
+    "wd-256:fresh:t1:J": {
+      "med_ms": 495.91,
+      "gbs": 0.5412,
+      "cpus": 1.091
+    },
+    "wd-256:fresh:t2:J": {
+      "med_ms": 376.81,
+      "gbs": 0.7122,
+      "cpus": 2.067
+    },
+    "wd-256:fresh:t3:J": {
+      "med_ms": 277.47,
+      "gbs": 0.9673,
+      "cpus": 3.091
+    },
+    "wd-256:fresh:t4:J": {
+      "med_ms": 176.36,
+      "gbs": 1.5218,
+      "cpus": 4.134
+    },
+    "wd-256:cli:t1:J": {
+      "med_ms": 306.19,
+      "gbs": 0.8765,
+      "cpus": 0.999
+    },
+    "wd-256:cli:t2:J": {
+      "med_ms": 274.27,
+      "gbs": 0.9785,
+      "cpus": 1.949
+    },
+    "wd-256:cli:t3:J": {
+      "med_ms": 220.09,
+      "gbs": 1.2194,
+      "cpus": 2.507
+    },
+    "wd-256:cli:t4:J": {
+      "med_ms": 177.93,
+      "gbs": 1.5084,
+      "cpus": 3.183
+    },
+    "silesia:stream:t1:J": {
+      "med_ms": 339.77,
+      "gbs": 0.6238,
+      "cpus": 1.141
+    },
+    "silesia:stream:t2:J": {
+      "med_ms": 345.97,
+      "gbs": 0.6126,
+      "cpus": 2.201
+    },
+    "silesia:stream:t3:J": {
+      "med_ms": 261.63,
+      "gbs": 0.8101,
+      "cpus": 3.093
+    },
+    "silesia:stream:t4:J": {
+      "med_ms": 206.39,
+      "gbs": 1.027,
+      "cpus": 3.927
+    },
+    "silesia:fresh:t1:J": {
+      "med_ms": 515.34,
+      "gbs": 0.4113,
+      "cpus": 1.061
+    },
+    "silesia:fresh:t2:J": {
+      "med_ms": 424.86,
+      "gbs": 0.4989,
+      "cpus": 2.107
+    },
+    "silesia:fresh:t3:J": {
+      "med_ms": 300.46,
+      "gbs": 0.7054,
+      "cpus": 3.066
+    },
+    "silesia:fresh:t4:J": {
+      "med_ms": 233.68,
+      "gbs": 0.9071,
+      "cpus": 3.963
+    },
+    "silesia:cli:t1:J": {
+      "med_ms": 395.69,
+      "gbs": 0.5357,
+      "cpus": 0.993
+    },
+    "silesia:cli:t2:J": {
+      "med_ms": 412.77,
+      "gbs": 0.5135,
+      "cpus": 1.886
+    },
+    "silesia:cli:t3:J": {
+      "med_ms": 324.19,
+      "gbs": 0.6538,
+      "cpus": 2.557
+    },
+    "silesia:cli:t4:J": {
+      "med_ms": 268.7,
+      "gbs": 0.7888,
+      "cpus": 3.096
+    }
+  },
+  "rivals": {
+    "libdeflate:wd-256:fresh:t1": {
+      "med_ms": 474.39,
+      "gbs": 0.5657,
+      "cpus": 0.999
+    },
+    "libdeflate:silesia:fresh:t1": {
+      "med_ms": 500.46,
+      "gbs": 0.4235,
+      "cpus": 0.999
+    },
+    "libdeflate:wd-256:cli:t1": {
+      "med_ms": 589.95,
+      "gbs": 0.4549,
+      "cpus": 0.921
+    },
+    "libdeflate:silesia:cli:t1": {
+      "med_ms": 579.3,
+      "gbs": 0.3659,
+      "cpus": 0.99
+    },
+    "isa-l:wd-256:stream:t1": {
+      "med_ms": 419.01,
+      "gbs": 0.6405,
+      "cpus": 0.973
+    },
+    "isa-l:silesia:stream:t1": {
+      "med_ms": 437.5,
+      "gbs": 0.4845,
+      "cpus": 0.994
+    },
+    "isa-l:wd-256:fresh:t1": {
+      "med_ms": 593.05,
+      "gbs": 0.4525,
+      "cpus": 0.986
+    },
+    "isa-l:silesia:fresh:t1": {
+      "med_ms": 615.12,
+      "gbs": 0.3446,
+      "cpus": 0.994
+    },
+    "isa-l:wd-256:cli:t1": {
+      "med_ms": 410.03,
+      "gbs": 0.6546,
+      "cpus": 0.998
+    },
+    "isa-l:silesia:cli:t1": {
+      "med_ms": 533.8,
+      "gbs": 0.3971,
+      "cpus": 0.958
+    },
+    "gzippy:wd-256:stream:t1": {
+      "med_ms": 428.34,
+      "gbs": 0.6266,
+      "cpus": 0.985
+    },
+    "gzippy:wd-256:stream:t2": {
+      "med_ms": 389.85,
+      "gbs": 0.6884,
+      "cpus": 0.992
+    },
+    "gzippy:wd-256:stream:t3": {
+      "med_ms": 401.61,
+      "gbs": 0.6683,
+      "cpus": 0.969
+    },
+    "gzippy:wd-256:stream:t4": {
+      "med_ms": 397.38,
+      "gbs": 0.6754,
+      "cpus": 0.992
+    },
+    "gzippy:silesia:stream:t1": {
+      "med_ms": 458.97,
+      "gbs": 0.4618,
+      "cpus": 0.999
+    },
+    "gzippy:silesia:stream:t2": {
+      "med_ms": 495.24,
+      "gbs": 0.428,
+      "cpus": 0.979
+    },
+    "gzippy:silesia:stream:t3": {
+      "med_ms": 378.74,
+      "gbs": 0.5596,
+      "cpus": 2.811
+    },
+    "gzippy:silesia:stream:t4": {
+      "med_ms": 286.53,
+      "gbs": 0.7397,
+      "cpus": 3.718
+    },
+    "gzippy:wd-256:fresh:t1": {
+      "med_ms": 613.4,
+      "gbs": 0.4375,
+      "cpus": 0.999
+    },
+    "gzippy:wd-256:fresh:t2": {
+      "med_ms": 728.49,
+      "gbs": 0.3684,
+      "cpus": 0.993
+    },
+    "gzippy:wd-256:fresh:t3": {
+      "med_ms": 604.4,
+      "gbs": 0.4441,
+      "cpus": 1.0
+    },
+    "gzippy:wd-256:fresh:t4": {
+      "med_ms": 786.33,
+      "gbs": 0.3413,
+      "cpus": 0.979
+    },
+    "gzippy:silesia:fresh:t1": {
+      "med_ms": 663.07,
+      "gbs": 0.3197,
+      "cpus": 0.996
+    },
+    "gzippy:silesia:fresh:t2": {
+      "med_ms": 654.68,
+      "gbs": 0.3238,
+      "cpus": 0.989
+    },
+    "gzippy:silesia:fresh:t3": {
+      "med_ms": 484.01,
+      "gbs": 0.4379,
+      "cpus": 2.765
+    },
+    "gzippy:silesia:fresh:t4": {
+      "med_ms": 393.86,
+      "gbs": 0.5382,
+      "cpus": 3.262
+    },
+    "gzippy:wd-256:cli:t1": {
+      "med_ms": 404.87,
+      "gbs": 0.6629,
+      "cpus": 0.981
+    },
+    "gzippy:wd-256:cli:t2": {
+      "med_ms": 378.14,
+      "gbs": 0.7097,
+      "cpus": 0.998
+    },
+    "gzippy:wd-256:cli:t3": {
+      "med_ms": 374.2,
+      "gbs": 0.7172,
+      "cpus": 0.997
+    },
+    "gzippy:wd-256:cli:t4": {
+      "med_ms": 394.45,
+      "gbs": 0.6804,
+      "cpus": 0.997
+    },
+    "gzippy:silesia:cli:t1": {
+      "med_ms": 448.53,
+      "gbs": 0.4726,
+      "cpus": 0.996
+    },
+    "gzippy:silesia:cli:t2": {
+      "med_ms": 460.04,
+      "gbs": 0.4607,
+      "cpus": 0.994
+    },
+    "gzippy:silesia:cli:t3": {
+      "med_ms": 412.91,
+      "gbs": 0.5133,
+      "cpus": 2.781
+    },
+    "gzippy:silesia:cli:t4": {
+      "med_ms": 289.78,
+      "gbs": 0.7314,
+      "cpus": 3.611
+    },
+    "rapidgzip:wd-256:stream:t1": {
+      "med_ms": 512.51,
+      "gbs": 0.5237,
+      "cpus": 0.996
+    },
+    "rapidgzip:wd-256:stream:t2": {
+      "med_ms": 407.9,
+      "gbs": 0.658,
+      "cpus": 1.921
+    },
+    "rapidgzip:wd-256:stream:t3": {
+      "med_ms": 347.76,
+      "gbs": 0.7718,
+      "cpus": 2.799
+    },
+    "rapidgzip:wd-256:stream:t4": {
+      "med_ms": 320.29,
+      "gbs": 0.8379,
+      "cpus": 3.509
+    },
+    "rapidgzip:silesia:stream:t1": {
+      "med_ms": 551.61,
+      "gbs": 0.3843,
+      "cpus": 0.987
+    },
+    "rapidgzip:silesia:stream:t2": {
+      "med_ms": 368.02,
+      "gbs": 0.5759,
+      "cpus": 1.955
+    },
+    "rapidgzip:silesia:stream:t3": {
+      "med_ms": 276.47,
+      "gbs": 0.7667,
+      "cpus": 2.869
+    },
+    "rapidgzip:silesia:stream:t4": {
+      "med_ms": 230.94,
+      "gbs": 0.9178,
+      "cpus": 3.709
+    },
+    "rapidgzip:wd-256:fresh:t1": {
+      "med_ms": 779.93,
+      "gbs": 0.3441,
+      "cpus": 0.968
+    },
+    "rapidgzip:wd-256:fresh:t2": {
+      "med_ms": 478.28,
+      "gbs": 0.5611,
+      "cpus": 1.941
+    },
+    "rapidgzip:wd-256:fresh:t3": {
+      "med_ms": 403.78,
+      "gbs": 0.6647,
+      "cpus": 2.699
+    },
+    "rapidgzip:wd-256:fresh:t4": {
+      "med_ms": 391.34,
+      "gbs": 0.6858,
+      "cpus": 3.28
+    },
+    "rapidgzip:silesia:fresh:t1": {
+      "med_ms": 737.56,
+      "gbs": 0.2874,
+      "cpus": 0.995
+    },
+    "rapidgzip:silesia:fresh:t2": {
+      "med_ms": 464.75,
+      "gbs": 0.4561,
+      "cpus": 1.918
+    },
+    "rapidgzip:silesia:fresh:t3": {
+      "med_ms": 352.53,
+      "gbs": 0.6012,
+      "cpus": 2.771
+    },
+    "rapidgzip:silesia:fresh:t4": {
+      "med_ms": 321.64,
+      "gbs": 0.659,
+      "cpus": 3.251
+    },
+    "rapidgzip:wd-256:cli:t1": {
+      "med_ms": 516.04,
+      "gbs": 0.5201,
+      "cpus": 0.988
+    },
+    "rapidgzip:wd-256:cli:t2": {
+      "med_ms": 435.88,
+      "gbs": 0.6157,
+      "cpus": 1.92
+    },
+    "rapidgzip:wd-256:cli:t3": {
+      "med_ms": 367.27,
+      "gbs": 0.7308,
+      "cpus": 2.782
+    },
+    "rapidgzip:wd-256:cli:t4": {
+      "med_ms": 322.51,
+      "gbs": 0.8322,
+      "cpus": 3.43
+    },
+    "rapidgzip:silesia:cli:t1": {
+      "med_ms": 547.15,
+      "gbs": 0.3874,
+      "cpus": 0.99
+    },
+    "rapidgzip:silesia:cli:t2": {
+      "med_ms": 377.19,
+      "gbs": 0.5619,
+      "cpus": 1.935
+    },
+    "rapidgzip:silesia:cli:t3": {
+      "med_ms": 308.79,
+      "gbs": 0.6864,
+      "cpus": 2.772
+    },
+    "rapidgzip:silesia:cli:t4": {
+      "med_ms": 249.35,
+      "gbs": 0.85,
+      "cpus": 3.544
+    },
+    "rapidgzip-rust:wd-256:stream:t1": {
+      "med_ms": 418.65,
+      "gbs": 0.6411,
+      "cpus": 0.996
+    },
+    "rapidgzip-rust:wd-256:stream:t2": {
+      "med_ms": 393.08,
+      "gbs": 0.6828,
+      "cpus": 1.955
+    },
+    "rapidgzip-rust:wd-256:stream:t3": {
+      "med_ms": 285.34,
+      "gbs": 0.9406,
+      "cpus": 2.896
+    },
+    "rapidgzip-rust:wd-256:stream:t4": {
+      "med_ms": 262.4,
+      "gbs": 1.0228,
+      "cpus": 3.271
+    },
+    "rapidgzip-rust:silesia:stream:t1": {
+      "med_ms": 499.57,
+      "gbs": 0.4243,
+      "cpus": 0.998
+    },
+    "rapidgzip-rust:silesia:stream:t2": {
+      "med_ms": 441.65,
+      "gbs": 0.4799,
+      "cpus": 1.936
+    },
+    "rapidgzip-rust:silesia:stream:t3": {
+      "med_ms": 316.0,
+      "gbs": 0.6708,
+      "cpus": 2.841
+    },
+    "rapidgzip-rust:silesia:stream:t4": {
+      "med_ms": 276.94,
+      "gbs": 0.7653,
+      "cpus": 3.261
+    },
+    "rapidgzip-rust:wd-256:fresh:t1": {
+      "med_ms": 623.94,
+      "gbs": 0.4301,
+      "cpus": 0.997
+    }
+  }
+}
