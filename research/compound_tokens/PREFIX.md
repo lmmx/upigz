@@ -54,3 +54,17 @@ The chosen form should use 51 of 7,632 WD blocks and 2,253 of 3,296 Silesia Huff
 python3 "$P/joint_mix.py" "$S" | diff -u "$P/data/c8-joint-mix.json" -
 python3 "$P/joint_price.py" | diff -u "$P/data/joint-price.txt" -
 ```
+
+## Identify the cost of building the joint entries
+
+The [C13 path walk](C13.md#compiled-paths-before-measurement) showed that even skipped blocks gain instructions. The first public Silesia 4T stream direction runs against the forecast despite the precise hit count. Before charging the whole shortfall to the lookup or to the builder, split the stage by the actual decisions. This diagnostic has no role in selecting cells for a repeat.
+
+Use [joint_cost.py](joint_cost.py) on the pinned C8 and C13 sources in separate disposable copies. Five mirrored pairs per file, seed 51613, same 256 KiB cuts and checks as service.py. Check every Huffman block's starting bit position and the complete C13 selection sequence across runs. Apply the C13 decisions to C8 **offline**. C8 executes its own unmodified table construction. Sum headers including classification, skipped bodies and selected bodies, with separate nested timing for C13's copying and expansion. Observe the finished table before stopping that timer. Keep whole-file times and verify the full output, cuts, history and CRC. Prices from matching instrumented builds are approximate. A timer and its effect on layout are part of this diagnostic. Use uninstrumented full calls for decisions.
+
+A credible in-place successor would need real savings inside the selected bodies before construction. Count at most the difference there. Even free table construction and free screening cannot turn a loss in those bodies into a material win. Discard elimination of the two copies alone if too small at the measured widths. Do not retune the threshold.
+
+```sh
+for a in c8 c13; do python3 "$P/joint_cost.py" "$S" --build "$a"; done
+taskset -c 2 python3 "$P/joint_cost.py" "$S" > "$S/results/c13-cost.json"
+python3 "$P/joint_cost.py" "$S/results/c13-cost.json"
+```
