@@ -25,9 +25,9 @@ pub const LOCK: u8 = 10;
 pub const WAIT: u8 = 11; // aux: why (WHY_*), replays queued, outputs held, tokens held
 pub const JOIN: u8 = 12; // the calling thread, until the others have ended
 // Spans that contain the stages above.
-pub const LIFE: u8 = 13; // a thread's work
+pub const LIFE: u8 = 13; // a thread's work; aux: on a processor ns, queueing for one ns
 pub const FINDALL: u8 = 14; // the whole search, its threads' start and end included
-pub const CALL: u8 = 15; // the public call
+pub const CALL: u8 = 15; // the public call; aux as LIFE, for the calling thread
 pub const TRIM: u8 = 16; // after the pipeline: buffers trimmed and freed
 
 pub const WHY_OUTPUTS: u64 = 1; // a chunk is ready to replay, and no output buffer may be used
@@ -65,17 +65,38 @@ struct Local {
     thread: u32,
     events: Vec<Event>,
     acc: [u64; 4],
+    born: [u64; 2],
 }
 
 static EPOCH: OnceLock<Instant> = OnceLock::new();
 static THREADS: AtomicU32 = AtomicU32::new(0);
 static DONE: Mutex<Vec<Event>> = Mutex::new(Vec::new());
+static DOSE: OnceLock<(u8, u64)> = OnceLock::new();
+
+/// `UPIGZ_DOSE=stage,ns`: work added to every event of one stage, to see how much of it a caller waits for.
+fn dose() -> (u8, u64) {
+    *DOSE.get_or_init(|| {
+        let s = std::env::var("UPIGZ_DOSE").unwrap_or_default();
+        s.split_once(',').map_or((u8::MAX, 0), |(a, b)| (a.parse().expect("stage"), b.parse().expect("ns")))
+    })
+}
+
+/// This thread so far, by the scheduler: nanoseconds on a processor, and nanoseconds ready but queueing for one.
+/// What is left of its time, it slept. Zeros where the kernel doesn't say.
+pub fn sched() -> [u64; 2] {
+    // (the kernel brings the first count up to date when a thread gives way, and otherwise only at a tick)
+    std::thread::yield_now();
+    let s = std::fs::read_to_string("/proc/thread-self/schedstat").unwrap_or_default();
+    let mut n = s.split_whitespace().map(|x| x.parse().unwrap_or(0));
+    [n.next().unwrap_or(0), n.next().unwrap_or(0)]
+}
 
 thread_local! {
     static LOCAL: RefCell<Local> = RefCell::new(Local {
         thread: THREADS.fetch_add(1, Ordering::Relaxed),
         events: Vec::with_capacity(1024),
         acc: [0; 4],
+        born: [0; 2],
     });
 }
 
@@ -91,9 +112,27 @@ pub fn begin() -> Begun {
     Begun { t0: now(), pmc }
 }
 
+/// Begin a thread's span.
+pub fn begin_life() -> Begun {
+    let born = sched();
+    LOCAL.with_borrow_mut(|l| l.born = born);
+    begin()
+}
+
 /// End an event. A share of zero nanoseconds and no share look the same.
 #[inline]
-pub fn end(stage: u8, id: u64, begun: Begun, aux: [u64; 4]) {
+pub fn end(stage: u8, id: u64, begun: Begun, mut aux: [u64; 4]) {
+    let (dosed, ns) = dose();
+    if stage == dosed {
+        let from = now();
+        while now() - from < ns {
+            std::hint::spin_loop();
+        }
+    }
+    if stage == LIFE {
+        let (s, born) = (sched(), LOCAL.with_borrow(|l| l.born));
+        [aux[0], aux[1]] = [s[0] - born[0], s[1] - born[1]];
+    }
     let t1 = now();
     let after = super::pmc::read();
     let mut pmc = [0; COUNTERS];

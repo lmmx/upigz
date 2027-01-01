@@ -281,7 +281,7 @@
     for (const v of [0, .25, .5, .75, 1]) svg.append(h("line", { class: "pm-grid", x1: x(v), x2: x(v), y1: 18, y2: H - 20 }), h("text", { x: x(v), y: H - 4, "text-anchor": "middle" }, pct(v)));
     svg.append(h("text", { x: W, y: 12, "text-anchor": "end" }, "Time"));
     own.forEach((k, i) => {
-      const y = 24 + i * row, worth = k.halved;
+      const y = 24 + i * row;
       let at = 0;
       svg.append(h("text", { class: "pm-strong", x: 0, y: y + 17 }, `${k.workers} worker${k.workers === 1 ? "" : "s"}`));
       const draw = (v, title, fill, said) => {
@@ -292,12 +292,7 @@
         }
         at += v;
       };
-      // (no saving for the last three: what they are priced for is clocked in other bars)
-      split(k).forEach((v, n) => {
-        const gain = STAGES[n][1].reduce((a, id) => a + (worth[id] || 0), 0);
-        draw(v, STAGES[n][0], { fill: `var(--pm-c${n + 1})` }, [`${pct(v, 1)} of the wait, ${(v * k.wall_ns / 1e6).toFixed(1)} ms`,
-          ...(gain >= .0005 && n < 4 ? [`Twice as fast, it would save ${pct(gain, 1)} (model)`] : [])]);
-      });
+      split(k).forEach((v, n) => draw(v, STAGES[n][0], { fill: `var(--pm-c${n + 1})` }, [`${pct(v, 1)} of the wait, ${(v * k.wall_ns / 1e6).toFixed(1)} ms`]));
       draw(k.idle, "No thread at work", { class: "pm-idle" }, [`${pct(k.idle, 1)} of the wait`]);
       svg.append(h("text", { class: "pm-strong", x: W, y: y + 17, "text-anchor": "end" }, `${(k.wall_ns / 1e6).toFixed(0)} ms`));
     });

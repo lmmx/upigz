@@ -13,7 +13,9 @@ import hashlib
 import importlib.util
 import json
 import os
+import random
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -28,6 +30,7 @@ FROZEN = f"bench/i9-timing-{VERSION}.frozen"  # (until it exists, only --dry and
 CRATE = f"https://static.crates.io/crates/upigz/upigz-{VERSION}.crate"
 sys.path.insert(0, str(HERE))
 import account  # noqa: E402
+import exposure  # noqa: E402
 import measure  # noqa: E402
 import model  # noqa: E402
 
@@ -65,6 +68,25 @@ def fetch(name, cache):
             shutil.copyfileobj(r, out)
     qual.need(sha256(dest) == f["gzip_sha256"], f"{name}: upstream no longer serves the pinned file")
     return dest
+
+
+def same_twice(work, files, out, rounds):
+    """The published programs against copies of themselves: how far apart two equal things come out."""
+    twin = work.parent / "bin-copy"
+    shutil.copytree(work, twin)
+    cells = [(n, c, t) for n in ("wd-256", "r-src") for c in measure.CONTRACTS for t in measure.WORKERS]
+    rng, got = random.Random(20270104), {}
+    for _ in range(rounds):
+        rng.shuffle(cells)
+        for k in cells:
+            pair = [work, twin]
+            rng.shuffle(pair)
+            ns = {w: measure.plain(w, files, *k)[0] for w in pair}
+            got.setdefault("/".join(map(str, k)), []).append(ns[twin] / ns[work])
+    rows = {k: [statistics.median(v), *model.median_interval(v)] for k, v in got.items()}
+    off = [k for k, (_, low, high) in rows.items() if not 0.95 <= low <= high <= 1.05]
+    out.write_text(json.dumps({"columns": ["copy over original", "low", "high"], "cells": rows, "outside_5_percent": off}, indent=1) + "\n")
+    print("SAME TWICE", len(rows) - len(off), "of", len(rows), "within 5%", flush=True)
 
 
 def gate():
@@ -137,13 +159,22 @@ def main():
     healthy("after timelines")
     measure.time(work, files, ev / "time-price.json", "price", 1 if a.rehearse else 7, None)
     healthy("after prices")
+    same_twice(work, files, out / "same-twice.json", 1 if a.rehearse else 9)
+    healthy("after the same build twice")
     model.forecast_command(ev, out / "forecast.json")
+    exposure.forecast(ev, out / "exposure-forecast.json", (4, 10, 20), raw=True)
     frozen = "in-run sha256:" + hashlib.sha256((out / "forecast.json").read_bytes()).hexdigest()
     print("FORECAST FROZEN", frozen, flush=True)
+    added = sha256(out / "exposure-forecast.json")
+    print("ADDED-WORK FORECAST FROZEN in-run sha256:" + added, flush=True)
     measure.time(work, files, out / "time-heldout.json", "heldout", 1 if a.rehearse else 9, None, frozen=frozen)
     healthy("after held-out files")
     qual.need(frozen.endswith(sha256(out / "forecast.json")), "the forecast changed")
     model.score_command(out / "forecast.json", out / "time-heldout.json", out / "score.json")
+    exposure.run(work, files, out / "exposure-forecast.json", out / "exposure-runs.json", 1 if a.rehearse else exposure.ROUNDS)
+    qual.need(added == sha256(out / "exposure-forecast.json"), "the forecast of added work changed")
+    exposure.score(out / "exposure-forecast.json", out / "exposure-runs.json", out / "exposure.json")
+    healthy("after added work")
     subprocess.run([sys.executable, HERE / "counters.py", work, files, out / "counters.json.xz", *(["--soft", "--rounds", "1"] if a.rehearse else [])], check=True)
     healthy("after counters")
     (out / "account.json").write_text(json.dumps(account.account(ev), separators=(",", ":")) + "\n")
