@@ -1,6 +1,6 @@
 # Direct decoder and ordinary consumer checks
 
-[Original control design](README.md#afternoon-readback-and-additional-controls) • [C7 consumer rule](C7.md) • [C8 control rule](C8.md) • [Source pins](RESULTS.md).
+[All warnings and adverse comparisons](CONTROL-DETAIL.md) • [Original control design](README.md#afternoon-readback-and-additional-controls) • [C7 consumer rule](C7.md) • [C8 control rule](C8.md) • [Source pins](RESULTS.md).
 
 C8 and R1 face the same control series as the earlier C7 and C3. Compare within each recording only. The original label and the duplicate use the identical #100 executable. Center divides each observation by the geometric mean of those two measurements in the same mirrored round. A movement above 3% in the duplicate is flagged even when its interval includes parity. Inspect adverse intervals against both controls and the matching CPU measurement. There is no multiplicity adjustment. No comparison here can clear the earlier C3 allocation failure.
 
@@ -38,7 +38,7 @@ done
 python3 "$P/boundary_audit.py"
 ```
 
-Before closing, fill the earlier gaps on S1, C1, C4, C5, C6 and C6R. Use #100 and those six in the same D and J memory and writer runs. Use exactly the original limits, multi-member cases, growth decisions, write offsets and full output checks. Require the original error transcript and retention decisions on each. Preserve C1's already checked transcript, which was collected with the release. Use the existing 3,000-case generator, seed 8129. No timing decisions in this series. A successful check cannot override an existing refusal or a missed timing rule.
+To reproduce the coverage extension on S1, C1, C4, C5, C6 and C6R, follow the original plan below. Use #100 and those six in the same D and J memory and writer runs. Use exactly the original limits, multi-member cases, growth decisions, write offsets and full output checks. Require the original error transcript and retention decisions on each. Preserve C1's already checked transcript, which was collected with the release. Use the existing 3,000-case generator, seed 8129. No timing decisions in this series. A successful check cannot override an existing refusal or a missed timing rule.
 
 ```sh
 # Requires the exact sources and linked libraries from build.sh for each listed arm.
@@ -166,4 +166,47 @@ Giving 4, 10, 16 and 20 workers equal log weight, R1 / center stream and fresh a
 ```sh
 python3 "$P/sensitivity.py" c8-ordinary c8 r1 center base dup
 python3 "$P/rates.py" c8 c8-one c8-members c8-ordinary | diff -u "$P/C8-control-rates.md" -
+```
+
+## Earlier sources on repaired members
+
+[36 byte checks and 1,152 timed processes](data/c7-members.jsonl.gz) • [first release label](data/c7-members-all-base.md) • [second](data/c7-members-all-dup.md) • [center](data/c7-members-all-center.md) • [C7 / C3](data/c7-members-c7-c3.md).
+
+All bytes agree on both corpora, both layouts and all three contracts. Three duplicates moved more than 3%, all on D. Peak ratios .9980–1.0001 against center. **C7 on Silesia stream J** took 278.31 ms against 263.22 ms, elapsed 1.0573 [1.0021, 1.1156], CPU 1.0555 [1.0014, 1.1127]. C3 elapsed .9965 [.9665, 1.0275]. All other elapsed, process and CPU intervals for C7 or C3 against center include one.
+
+* The duplicate is 1.0039 on the affected call. C7 elapsed versus the first label is 1.0594 [1.0004, 1.1219], versus the second 1.0553 [.9938, 1.1205]. C7 / C3 is 1.0610 [1.0152, 1.1089] and the paired median is 1.0606. Leave-one-pair-out estimates span 1.0496–1.0704. The loss merits reporting even without an adverse second-control interval.
+* The C7 change to parallel fresh scheduling does not execute in a one-worker default stream. The [API executables](data/direct-offsets.txt) have different linked code sections. The fast bodies agree byte for byte with the same alignment at offsets 0x8d980 on C3 and 0x8d800 on C7. The warm bodies have matching normalized listings and different bytes. The CLI sections are identical within layout. Keep this separate from the [C8 and R1 member comparison](#repaired-small-members-at-one-worker).
+
+```sh
+python3 "$P/sensitivity.py" c7-members c7 c3 center base dup
+```
+
+## Earlier sources in the ordinary consumer
+
+[60 byte checks and 1,280 timed processes](data/c7-ordinary.jsonl.gz) • [first release label](data/c7-ordinary-all-base.md) • [second](data/c7-ordinary-all-dup.md) • [center](data/c7-ordinary-all-center.md) • [C7 / C3](data/c7-ordinary-c7-c3.md) • [all warnings](CONTROL-DETAIL.md#c7-ordinary).
+
+All bytes agree. C7 beats center in 15 of 20 elapsed and 15 of 20 CPU intervals. On WD stream 16T the elapsed ratio is .9151 [.8239, 1.0164], on WD fresh 20T .8463 [.7907, .9059]. Versus C3 the same two calls are .8897 [.7787, 1.0165] and .9184 [.7957, 1.0601]. All 16 parallel C7 / C3 point estimates favor C7 on both wall and CPU. Four of eight streaming and four of eight fresh elapsed intervals exclude parity. Both sources still have ten additional allocation errors on the targeted refusal test.
+
+* Equal log weights over the four parallel worker counts give C3 / center stream and fresh .9563 and .9854 on WD, 1.0140 and .9793 on Silesia. C7 / center gives .8451 and .8716 on WD, .9223 and .8872 on Silesia. The original WD expectation was .92 and .94, Silesia .95 and .96. The two G builds therefore differ sharply in their response. The centered C3 launch-to-exit loss on Silesia stream 10T is 1.0980 [1.0055, 1.1989]. C3 also has adverse single-control intervals on WD fresh 10T. Peak ratios against center .9996–1.0061 for these sources.
+* Fourteen duplicates moved more than 3%. On WD stream 10T the identical second executable measured 1.0743 [1.0069, 1.1462] elapsed and 1.0556 [1.0011, 1.1130] CPU. In the [separate D and J diagnostic](CONTROL-DETAIL.md#cli-controls-with-identical-machine-code), 62 of 108 CLI comparisons with identical code sections within each pair moved by more than 3%. Four elapsed intervals favor the numerator and one favors the denominator. These figures describe uncertainty. No correction has been applied to another timing.
+
+### Why a fresh-only edit can affect streaming
+
+[Replay symbol record](data/replay-builds.txt) • [reader](replay_builds.py). R1, C8, C3 and C7 share one exact replay source blob. C3 and C7 differ only in fresh.rs. In G, changing that file also changed the code generated for the shared replay loop. The 16 parallel comparisons therefore do not isolate the scheduling change. The earlier [D and J verdict](C7.md#second-factorial-verdict) holds.
+
+| Linked replay_runs | Bytes | Static instructions | Static call sites | Reference to memmove |
+|---|---:|---:|---:|---|
+| D, all four sources | 983 | 215 | 1 | no |
+| J, all four | 1,020 | 220 | 1 | no |
+| G, C3 / R1 / C8 | 1,536 | 339 | 11 | yes |
+| G, C7 | 1,203 | 245 | 1 | no |
+
+In G on C3 the function loads the memmove pointer at offset 0xf4. The first two group copies call through registers at +0x244 and +0x275. At +0x1cf on C7 it emits the same ordered copies with vector loads and stores. The instruction hashes normalize relocations and retain local branch offsets. The counts are static, with no inference about retired instructions. The memmove issue was [already addressed for 0.1.7](https://github.com/lmmx/upigz/commit/58d14178607e5e0cb674dd66c8a5ac9681774ed0). No port, timing credit or new experiment here. R1 and C8 have identical normalized replay_runs within each of D, J and G. This difference between C3 and C7 cannot account for the G losses when adding staging to R1.
+
+```sh
+python3 "$P/replay_builds.py" "$S" | diff -u "$P/data/replay-builds.txt" -
+for a in c3 c7; do
+  objdump -Cd --no-show-raw-insn --disassemble=upigz::decode::replay::replay_runs "$S/bin/api-$a-g"
+done
+python3 "$P/control_summary.py" | diff -u "$P/CONTROL-DETAIL.md" -
 ```

@@ -2,7 +2,7 @@
 
 **[Current handoff](HANDOFF.md)** • [Source and results index](RESULTS.md) • [Review notes](REVIEW.md) • [Actual guest rates](C8-rates.md) • [Same rounds, all five comparisons](C8-intervals.svg)
 
-**Start with [C8](C8.md#independent-target-repeat) for the measured streaming result and [the safety record](CONTROLS.md#completed-safety-matrices) for its limits.** The dated handoff and raw outputs stay on this research branch. The cycle entries below preserve the successive forecasts, even where later evidence changed the decision. The [same-binary readback](CONSISTENCY.md) separates replicated changes from individual screens.
+**Review [R1 first](REVIEW.md) after the [ordinary Cargo comparison](CONTROLS.md#ordinary-consumer-on-c8-and-r1).** [C8](C8.md#independent-target-repeat) has the strongest retained streaming result in the specialized builds. The [safety record](CONTROLS.md#completed-safety-matrices) keeps both on hold. The dated handoff and raw outputs stay on this research branch. The cycle entries below preserve the successive forecasts, even where later evidence changed the decision. The [same-binary readback](CONSISTENCY.md) separates replicated changes from individual screens.
 
 See [programme and C1 freeze](PLAN.md) for the release qualification, evidence, resource prices, constraints and decision rules. This branch records experiments. No admission, performance-policy pass or change to the i9 queue is implied.
 
@@ -121,17 +121,22 @@ The [eight-source comparison](C11.md#eight-source-result) rejects the interior g
 
 [Cycle 13](C13.md#six-source-result) rejected a selective length and distance lookup despite 12.51 million Silesia hits. The [compiled paths](C13.md#compiled-paths-before-measurement) show the extra cost on skipped blocks. At this point the raw comparison and source audit covers 20 experiments on 24 exact sources including #100, 870 cells, 3,986 byte comparisons and 40,704 timed calls. The [separate controls](CONTROLS.md) include the ordinary-consumer listings for C8 and R1.
 
+## Completed archive
+
+[Final handoff](HANDOFF.md) • [All control details](CONTROL-DETAIL.md) • [Resource differences on the target calls](REVIEW.md#memory-during-the-complete-api-call) • [Stopping decision](REASSESS.md#decision-at-approximately-1820-utc).
+
+The remaining five control recordings bring the total to **25** on 23 experimental sources plus the release. The 13 full screens include Wikidata WD-256 and Silesia, both specialized layouts, 1/4/10/16/20 workers, streaming, fresh output and CLI. The confirmations and controls have their own declared scope. In all, 946 cells, 4,214 untimed byte comparisons and 46,720 timed processes. The 588 stage decodes are separate. The ordinary consumer controls measure both APIs on both files and all five worker counts. No timing from a failed source is removed.
+
 ## Rebuilding a complete comparison
 
 For a source audit use a full checkout of this branch with the `v0.1.6` tag, the published crate archive and Python 3.11 or newer. Fetch the full `master` and `evidence` histories for the external release and price checks. The Wikidata input commit is on `bench-data`. [The receipt](data/published.json) covers the original Cargo manifest and lock, source, tests and packaged documents. Cargo also supplies its own rewritten publish manifest. The audit checks its package name and version. The qualified combined source, published package and tag all resolve to the same source. The timing scripts use the release checkout manifest.
 
 ```sh
 P=research/compound_tokens
-python3 "$P/published.py" /path/to/upigz-0.1.6.crate | diff -u "$P/data/published.json" -
-python3 "$P/audit.py"
-python3 "$P/pressure_audit.py"
-python3 "$P/boundary_audit.py"
+bash "$P/verify_archive.sh" /path/to/upigz-0.1.6.crate
 ```
+
+The [offline verifier](verify_archive.sh) checks commit and file identities, the published archive, release evidence and prices, all recorded trials, retention and pressure results, instruction comparisons, paired tables, the diagram and the syntax of the complete rebuild script. It needs no crate cache or corpus to check the records. Without the archive argument it checks only the guest records and sources. The failed capacity and pressure criteria are part of the expected record. An altered failure would also fail verification.
 
 To regenerate build commands for any named comparison, prepare a **new** scratch directory with the two original inputs and raw outputs as shown above. Stop the setup before the first build command. The generated recipe creates the source exports and expects no preexisting artifacts directory. Run from the root using the pinned toolchain with dependencies cached. The [recipe helper](recipe.py) validates the original data and emits a shell script without running it. Include only the experiments of interest. Each source builds once, by immutable commit. Select four available CPUs on an isolated research machine. These commands exercise the local VM protocol only.
 

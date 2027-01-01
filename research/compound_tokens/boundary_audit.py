@@ -4,6 +4,8 @@ from collections import Counter
 from contextlib import redirect_stdout
 import io
 
+import consumer_direct
+import replay_builds
 from joint_routes import price
 import gzip
 import hashlib
@@ -309,6 +311,10 @@ def linked_code(binaries):
 def run():
     """Check stored evidence. Rebuild the actual probes separately when doing an independent review."""
     ids, binaries = archive()
+    replay_builds.check(ids, binaries, DATA / "replay-builds.txt")
+    frames(ids, binaries, "g", "base r1 c8 c3 c7")
+    consumer_direct.compare(json.loads((DATA / "direct-g.json").read_text()), ids, binaries)
+    print("Matched linked code records on", len(linked_code(binaries)), "executables")
     frames(ids, binaries, "dj", "base r1 s1 c8 c3 s10 c10 s11 c11")
     frames(ids, binaries, "dj", "s13 c13", "c13")
     prefixes(ids, binaries)

@@ -2,6 +2,8 @@
 
 This is an experiment on the combined published 0.1.6. Start from #100 at `8e0b991e24758fcd5c908270e6d4a004c84fb09d`. No review approval, release qualification or lab request is implied. The history intentionally contains failed experiments and commits with disjoint sources. Compare the specific trees. Do not merge that history to obtain one change.
 
+**Start with R1.** The [ordinary Cargo comparison](CONTROLS.md#ordinary-consumer-on-c8-and-r1) found four adverse elapsed and CPU comparisons when staging was added to R1. The paired [D and J repeat](C8.md#independent-target-repeat) supports adding replay to staging on WD stream 16T. Adding staging to replay remains uncertain. The exact C8 source is preserved for that review. Both sources still require a pressure decision.
+
 ## Two independent source changes
 
 | Comparison with #100 | Commit | Review surface |
@@ -84,3 +86,18 @@ python3 "$P/turn_check.py" "$S" c8 --kib 1024 | diff -u "$P/data/c8-1024-turn-ch
 python3 "$P/turn_check.py" "$S" c8 --kib 1024 --rewinds --refills | diff -u "$P/data/c8-1024-refills.txt" -
 python3 "$P/joint_check.py" "$S" c13 --kib 1024 | diff -u "$P/data/c13-joint-check.json" -
 ```
+
+### Memory during the complete API call
+
+[Measured peak, retained RSS, minor faults and elapsed through output drop](CONTROL-DETAIL.md#memory-and-output-release). These are absolute paired differences and drop-inclusive ratios from the 24-pair target comparison. The first two columns below use arithmetic differences of process RSS in KiB. Retained RSS includes the loaded input and decoder after dropping a fresh result. It is a different Linux measurement from the launcher's peak. The table isolates the increment of staging in an already replay-optimized decoder.
+
+| C8 minus R1, fresh 20T | Peak KiB [95%] | Retained KiB [95%] | Minor faults [95%] |
+|---|---:|---:|---:|
+| WD D | +188.7 [114.6, 262.7] | +197.3 [139.5, 255.2] | +48.7 [8.9, 88.5] |
+| WD J | +118.2 [69.2, 167.1] | +107.4 [59.0, 155.9] | +19.4 [−8.0, 46.8] |
+| Silesia D | +100.4 [3.7, 197.1] | +105.8 [25.8, 185.7] | +14.3 [−16.0, 44.7] |
+| Silesia J | +172.5 [97.2, 247.8] | +206.5 [133.1, 279.9] | +55.4 [30.9, 80.0] |
+
+**The extra resident memory is small and measurable.** All four fresh comparisons with R1 have positive peak and retained intervals. When adding replay to S1, every corresponding peak and retained interval includes zero. Staging's larger frame is one possible contributor. RSS alone cannot attribute it to a particular allocation, stack frame or refusal. For scale, even the two identical WD J release labels differ by −63.9 KiB [−126.1, −1.8] of peak RSS.
+
+Against the centered release on WD fresh 20T the C8 differences in retained memory are +191.0 KiB on D and +133.5 KiB on J. Including output drop in the clock, elapsed ratios are 1.0152 [.9619, 1.0715] and .9125 [.8773, .9492]. These values preserve the layout sensitivity of the original fresh call. Keep the [strict pressure outcomes](C8.md#growth-check-stopped-on-c8) separate from these ordinary measurements.
