@@ -122,7 +122,7 @@ smaller dose it was 28.8% off. Savings stay off the page until it also holds on 
 **Shares** have barely moved. With more than one worker, Huffman decoding and its tables take 51 to 68% of a library call's wait, replay 16 to 27%, and the
 search for block starts 8 to 9% on 2 and 4 workers and 21 to 22% on 10 and 20.
 
-## The i9, 0.1.6: the model passes on all 8 files, and pass 1 is held up by wrong guesses
+## The i9, 0.1.6: the model passes on all 8 files
 
 Run `i9-timing/20270101T164228Z` at `e710914a`, 16:42 to 17:00 UTC, by the [registration](registration.md). Bundle SHA-256
 `3857f8a9c9450cb0af26a294c9f78a7a538d819c9f667341cbbbc8e6db205b7c`, on the `evidence` branch. Every output was exact. The forecast, both
@@ -140,7 +140,8 @@ scores, the account and the causes were rebuilt here from the raw rows, and matc
    | Files with the lower mean error | **8 of 8** | | |
 
    The worst file is the smallest, SQLite's source, at 13.3%.
-2. **Pass 1 is branch-bound and never memory-bound.** With a core to itself it loses 25 to 34% of its slots to wrong guesses, except on
+2. **Pass 1 is branch-bound up to 10 workers, and never memory-bound.** It is branch-bound in 8 of 10 cells at each of 2, 4 and 10 workers, and in 1 of 10 at 20,
+   where two threads share each core. With a core to itself it loses 25 to 34% of its slots to wrong guesses, except on
    Kafka's jars (7 to 16%). Loads waiting past L2 stop it for 1 to 3% of its cycles. Replay is branch-bound on Wikidata and the web graph up to 10 workers,
    and memory-bound only on Kafka's jars.
 3. **Sharing a core doesn't interfere,** by the rule: ten workers on 5 cores have 0.66 to 0.81 of the speed of ten on 10. But the second thread
@@ -152,10 +153,13 @@ scores, the account and the causes were rebuilt here from the raw rows, and matc
 7. **The first-pass cursor stays closed.** On Wikidata streaming, pass 1 is branch-bound at 10 workers (30%) and at 20 (20.4%, just over the line). Neither route would have
    passed without that: stores stop it for 0.1 to 0.3% of its cycles, where 20% was needed, and instructions could save at most 2.3%, where 3% was needed.
 
-**What it points to.** Pass 1 takes about half of a library call's wait, and on most files a quarter or more of its slots go to wrong guesses. It makes 48 of them
-for each 1,000 bytes of Wikidata and 90 on the web graph, at 4 workers. So a change that removes a branch that can't be predicted
-has more to gain than one that removes instructions or stores. The counters don't say which branch it is. That needs a sampled profile, and a
-forecast of its own before any code.
+**What it points to.** Pass 1 takes 48 to 65% of a library call's wait. Up to 10 workers, wrong guesses are its largest measured waste on most files: 48 of them
+for each 1,000 bytes of Wikidata and 90 on the web graph, at 4 workers. So a branch that can't be predicted is a target worth looking for. That isn't to say that
+removing instructions is worth less: useful work takes more of its slots than wrong guesses do. Only the closed cursor's 3.5% was shown to be
+too little. The counters don't say which branch it is. That needs a sampled profile, and a forecast of its own before any code.
+
+**How far to trust a saving.** The schedule's median error on added work was 6% on 4, 7% on 10, 27% on 20 workers. So at 20 workers its savings are
+rough, and mostly too high. The command was never tested. Tracing slowed fresh output on 2 workers and the command on 1 by 3.3%, over the 3% limit, and the page marks both.
 
 ## Next
 

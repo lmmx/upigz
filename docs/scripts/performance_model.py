@@ -444,6 +444,8 @@ def frozen_in_run(study):
     root = Path(run["bundle"]).name.removesuffix(".tar.gz") + "/"
     with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
         log = tar.extractfile(root + "console.log").read().decode()
+        head = tar.extractfile(root + "commits.txt").read().decode().split()
+        need(head == ["head", study["frozen_at"]], f"{study['id']}: the run was of another commit")
         made, timed = (
             tar.getmember(root + n).mtime for n in ("forecast.json", "time-heldout.json")
         )
@@ -786,7 +788,19 @@ def stages():
             for c in account["cells"]
         ],
         "overlaps": account["overlaps"],
-        "added_work": {"source": STAGE_ADDED, "error": added["median_error"]["600000"]},
+        "added_work": {
+            "source": STAGE_ADDED,
+            "error": added["median_error"]["600000"],
+            "by_workers": {
+                str(w): 100
+                * statistics.median(
+                    abs(c["600000"]["said_ns"] / c["600000"]["seen_ns"] - 1)
+                    for c in added["cells"]
+                    if c["workers"] == w
+                )
+                for w in sorted({c["workers"] for c in added["cells"]})
+            },
+        },
         "counters": {
             "source": STAGE_CAUSES,
             "cells": counted,

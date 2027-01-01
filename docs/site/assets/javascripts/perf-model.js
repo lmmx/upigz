@@ -311,7 +311,8 @@
 
     const g = panel(s, h("b", {}, "What a faster stage would save"));
     g.append(rows(["Workers", "#Block starts", "#Pass 1", "#One pass", "#Replay"], own.map((k) => [String(k.workers), ...saved(k).slice(0, 4).map((v) => v >= .0005 ? pct(v) : "–")])),
-      h("p", { class: "pm-note" }, `How much less you would wait for ${name(state.stageFile)} if that stage took half as long, by the model's schedule. It is less than half the stage's share when other threads have work that still has to finish. For replay it leaves out the first use of new memory, which faster code wouldn't change. The schedule was tested on the i9 by adding work to one stage at a time. It was ${d.added_work.error.toFixed(0)}% off at the median, inside the 20% limit set in advance. `, link(d.added_work.source, "Test"), "."));
+      h("p", { class: "pm-note" }, `How much less you would wait for ${name(state.stageFile)} if that stage took half as long, by the model's schedule. It can be less than half the stage's share of the wait, when other threads still have work to finish, or more, when they are waiting for that stage. One pass and replay include their checksum, and one pass its tables and writing. Replay leaves out the first use of new memory, which faster code wouldn't change. `,
+        h("b", {}, `Trust the last row least. `), `The schedule was tested on the i9 by adding work to one stage of a library call. It was ${d.added_work.error.toFixed(0)}% off at the median, inside the 20% limit set in advance, but that is ${Object.entries(d.added_work.by_workers).map(([w, v]) => `${v.toFixed(0)}% on ${w} workers`).join(", ")}. ${c === "cli" ? "The command itself wasn't tested. " : ""}`, link(d.added_work.source, "Test"), "."));
 
     const hw = d.counters, mine = hw.cells.filter((k) => k.file === state.stageFile && k.contract === c);
     const why = panel(s, h("b", {}, "What holds each stage up"));
@@ -320,7 +321,7 @@
       why.append(rows(["Stage and workers", "#Instructions a cycle", "#Useful slots", "#Wrong guesses", "#Nothing running", "#Waiting for memory"],
         ["direct", "pass1", "replay"].flatMap((q) => mine.filter((k) => k.stage === q).sort((a, b) => a.workers - b.workers).map((k) =>
           [`${part[q]}, ${k.workers} worker${k.workers === 1 ? "" : "s"}`, k.instructions.toFixed(2), pct(k.used), pct(k.wrong_guesses), pct(k.stopped), pct(k.past_l2)])), true),
-        h("p", { class: "pm-note" }, "Read from the i9's own counters, inside each stage, so a waiting thread counts nothing. A core can start 4 operations a cycle, its slots, and two threads share them. Useful slots did work that counted. Wrong guesses are slots lost when the processor guessed a branch wrongly. Nothing running is the share of cycles when the thread had nothing under way, and waiting for memory is the part of that with a load outside the core's own caches. The columns overlap, so they don't add up. ", link(hw.source, "Source"), "."));
+        h("p", { class: "pm-note" }, "Read from the i9's own counters, inside each stage, so a waiting thread counts nothing. A core can start 4 operations a cycle, its slots. A thread has all of them while it is alone on its core, and half while the core's other thread is at work. Useful slots, of those it had, did work that counted. Wrong guesses are slots lost when the processor guessed a branch wrongly. Nothing running is the share of cycles when the thread had nothing under way, and waiting for memory is the part of that with a load outside the core's own caches. The columns overlap, so they don't add up. ", link(hw.source, "Source"), "."));
     } else why.append(h("p", { class: "pm-note" }, `Counted for ${[...new Set(hw.cells.map((k) => k.file))].map(name).join(", ")}, in fresh output and streaming.`));
     if (hw.sharing[{ streaming: "stream" }[c] || c]) {
       const v = Object.values(hw.sharing[{ streaming: "stream" }[c] || c].speed);
@@ -453,7 +454,7 @@
       p.append(h("details", { class: "pm-set", open: state.status !== "all" || set.machine.startsWith("i9") },
         h("summary", {}, h("b", {}, set.title), ` (${own.length}) `, h("small", {}, `${set.machine}, ${name(set.corpus)}`)), rows(["Price", "Value", "Basis", "Status"], own.map((q) => {
         const why = q.effective_status === "invalidated" ? [`Changed since ${q.measured_on}: `, q.changed.map((f) => f.replace("src/", "")).join(", "), ". "] : [];
-        const again = [q.revalidated_by ? `Checked again: ${q.revalidated_by}. ` : "", q.replaced_by ? `Refitted as “${q.replaced_by_label}”. ` : ""].join("");
+        const again = [q.revalidated_by ? `Checked again: ${q.revalidated_by}. ` : "", q.replaced_by ? `Priced again in the newer set, by finer work: see “${q.replaced_by_label}”. ` : ""].join("");
         return [
           [q.label, h("small", {}, why, again, q.note || "")],
           value(q),
