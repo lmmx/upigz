@@ -23,6 +23,7 @@ use std::sync::{Condvar, Mutex};
 
 use super::direct::{decode_direct_stretch, try_alloc_zeroed};
 use super::replay::{replay, TokenStream, LIN_OUT_MARGIN, WINDOW};
+use super::room::room_for;
 use super::stream::{CommittedChunk, Pass1Scratch, Scratch};
 use super::{members, try_alloc_zeroed_box_u16, Carry, Err, Stats, OOM, WORKER_STACK};
 
@@ -284,7 +285,10 @@ pub fn decode_fresh(
                 out_opt.insert(buf)
             };
 
-            if s.len() == 2 {
+            // (this thread is one of the workers)
+            let room = room_for(threads.min(cap).min(s.len() - 1) - 1);
+            let refused = room.threads == 0 && threads > 1 && cap > 1;
+            if s.len() == 2 || refused {
                 // By induction, every prior stretch of this member has already materialized its
                 // bytes into `out[..o]`, so `carry.hist <= member_bytes <= o` always holds.
                 debug_assert!(o >= carry.hist);
@@ -293,7 +297,7 @@ pub fn decode_fresh(
                     padded,
                     len,
                     s[0],
-                    s[1],
+                    s[s.len() - 1],
                     member_base,
                     out,
                     &mut o,
@@ -315,7 +319,7 @@ pub fn decode_fresh(
                 pipeline_fresh(
                     padded,
                     s,
-                    threads,
+                    threads.min(room.threads + 1),
                     cap,
                     out,
                     &mut o,

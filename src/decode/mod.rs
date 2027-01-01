@@ -12,6 +12,7 @@ mod gzip;
 mod header;
 mod lut;
 mod replay;
+mod room;
 mod stream;
 mod tables;
 #[cfg(test)]
@@ -212,9 +213,10 @@ fn members(
 pub(super) const WORKER_STACK: usize = 256 * 1024;
 
 /// Run `work` on `threads` threads (calling thread + `threads - 1` helpers), or on as many helpers
-/// as the system allows.
+/// as the system allows and there is room for ([`room`]).
 fn on_threads(threads: usize, work: impl Fn() + Sync) {
-    let helpers = threads.saturating_sub(1);
+    let room = room::room_for(threads.saturating_sub(1));
+    let helpers = room.threads;
     if helpers == 0 {
         work();
         return;

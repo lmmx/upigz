@@ -4,6 +4,7 @@
 
 use super::direct::{decode_direct_stretch_to, try_alloc_zeroed, DirectScratch};
 use super::replay::{replay, replay_to_sink, TokenStream, REPLAY_BUF_LEN, WINDOW};
+use super::room::room_for;
 use super::tokens::{RingLinear, TokenDecoder};
 use super::{members, try_alloc_zeroed_box_u16, Carry, Err, Stats, NO_THREAD, OOM, WORKER_STACK};
 use std::collections::VecDeque;
@@ -386,13 +387,26 @@ pub fn decode_stream(
         one_member,
         |s, carry, stats| {
             if s.len() == 2 {
-                alone(padded, len, s, &mut sink, scratch, carry, stats)
-            } else {
-                used_pipeline = true;
-                pipeline(
-                    padded, s, threads, chunk, cap, &mut sink, scratch, carry, stats,
-                )
+                return alone(padded, len, s, &mut sink, scratch, carry, stats);
             }
+            let room = room_for(threads.min(s.len() - 1));
+            if room.threads == 0 {
+                // No room for a worker, so this thread decodes the whole stretch, and needs no tokens
+                let whole = [s[0], s[s.len() - 1]];
+                return alone(padded, len, &whole, &mut sink, scratch, carry, stats);
+            }
+            used_pipeline = true;
+            pipeline(
+                padded,
+                s,
+                room.threads,
+                chunk,
+                cap,
+                &mut sink,
+                scratch,
+                carry,
+                stats,
+            )
         },
     );
     if !used_pipeline && res.is_ok() {

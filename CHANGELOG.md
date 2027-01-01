@@ -3,6 +3,15 @@
 What changed for users of upigz: speed and memory, the API and the command, fixes, and where it
 runs. The work behind each version is in the repository's journals (`docs/journal/`).
 
+## [Unreleased]
+
+### Fixed
+
+- **A limit on address space** (`ulimit -v`) no longer aborts the process when a thread can't start, and no longer makes a decode on many
+  threads run out of memory where fewer would do. On Linux with glibc each thread takes 64 MiB or more of address space, so 20 threads could
+  fail at 900 MiB. upigz now asks for the room first, and starts as many threads as there is room for, or decodes on the calling thread.
+  Under a limit that is too low for every thread, a decode can be slower than in 0.1.5.
+
 ## [0.1.5] - 2026-12-31
 
 Decoding on several threads is faster, at the same memory. The API, the command's options, the decoded bytes and the errors are unchanged.
