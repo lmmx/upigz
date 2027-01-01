@@ -24,7 +24,6 @@ code = code.replace(old, '''
                 let table = hdr.elapsed().as_nanos() as u64;
                 let setup = std::time::Instant::now();''')
 if 'self.body::<true>' in code:
-    code = code.replace('let short = self.lit', 'let short = self.lit')
     code = code.replace('lit_run = if short >= 8 {','let dense = short >= 8; if dense {')
     code = code.replace('self.body::<true>', '''}
                     let join = setup.elapsed().as_nanos() as u64;

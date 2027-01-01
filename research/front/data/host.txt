@@ -1,0 +1,35 @@
+Local research VM (UTC)
+model name	: AMD EPYC 9V74 80-Core Processor
+logical_cpus 5
+cpu.max 400000 100000
+memory.max 17179869184
+kernel Linux 6.18.64 x86_64 GNU/Linux
+unchanged transparent_hugepage policy always [madvise] never
+perf_event_paranoid 2
+architectural PMU absent
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+cargo 1.99.1 (5f94df478 2026-08-27)
+gcc (Debian 14.2.0-19) 14.2.0
+GNU ld (GNU Binutils for Debian) 2.44
+valgrind-3.24.0
+Python 3.12.14
+git version 2.56.1
+gzip 1.13
+31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197  base.crate
+630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13  corpus/wd-256.gz
+5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868  corpus/wd-256.raw
+61007abb11b2634791524523d2214c0702e0c03201534ba508ad249d12fcc4a5  corpus/silesia.gz
+0b5ec70c8048321525f820bc1d76429840bd22ee2c7a116175253a0fec2c724d  corpus/silesia.raw
+Release VCS metadata
+{
+  "git": {
+    "sha1": "82faf6d60cc887c1d3dec695ffca30dd523f5ca1"
+  },
+  "path_in_vcs": ""
+}
