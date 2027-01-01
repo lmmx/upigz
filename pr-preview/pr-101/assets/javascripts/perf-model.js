@@ -292,10 +292,11 @@
         }
         at += v;
       };
+      // (no saving for the last three: what they are priced for is clocked in other bars)
       split(k).forEach((v, n) => {
         const gain = STAGES[n][1].reduce((a, id) => a + (worth[id] || 0), 0);
         draw(v, STAGES[n][0], { fill: `var(--pm-c${n + 1})` }, [`${pct(v, 1)} of the wait, ${(v * k.wall_ns / 1e6).toFixed(1)} ms`,
-          ...(gain >= .0005 && n !== 4 ? [`Twice as fast, it would save ${pct(gain, 1)} (model)`] : [])]);
+          ...(gain >= .0005 && n < 4 ? [`Twice as fast, it would save ${pct(gain, 1)} (model)`] : [])]);
       });
       draw(k.idle, "No thread at work", { class: "pm-idle" }, [`${pct(k.idle, 1)} of the wait`]);
       svg.append(h("text", { class: "pm-strong", x: W, y: y + 17, "text-anchor": "end" }, `${(k.wall_ns / 1e6).toFixed(0)} ms`));

@@ -333,21 +333,21 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-101/assets/perform
 
 | Contract | Workers | Search | Huffman and tables | One pass | Replay | Checksum | Buffers and writing | Start, end, hand-over | No thread at work | Threads at work |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fresh whole-output API | 1 | 0.0% | 3.4% | 95.2% | 0.0% | 1.4% | 0.0% | 0.0% | 0.0% | 100% |
+| Fresh whole-output API | 1 | 0.0% | 0.0% | 98.6% | 0.0% | 1.4% | 0.0% | 0.0% | 0.0% | 100% |
 | Fresh whole-output API | 2 | 7.1% | 61.2% | 0.0% | 29.7% | 0.9% | 0.0% | 0.3% | 0.7% | 96% |
 | Fresh whole-output API | 4 | 7.7% | 59.0% | 0.0% | 30.2% | 0.9% | 0.0% | 0.6% | 1.5% | 91% |
-| Fresh whole-output API | 10 | 19.9% | 50.0% | 0.0% | 26.5% | 0.7% | 0.0% | 1.1% | 1.7% | 53% |
-| Fresh whole-output API | 20 | 19.3% | 51.3% | 0.0% | 25.4% | 0.7% | 0.0% | 1.3% | 2.0% | 31% |
-| Bounded streaming API | 1 | 0.0% | 3.9% | 93.6% | 0.0% | 1.4% | 1.1% | 0.0% | 0.0% | 100% |
+| Fresh whole-output API | 10 | 19.9% | 50.0% | 0.0% | 26.5% | 0.7% | 0.0% | 1.1% | 1.7% | 57% |
+| Fresh whole-output API | 20 | 19.3% | 51.3% | 0.0% | 25.4% | 0.7% | 0.0% | 1.3% | 2.0% | 38% |
+| Bounded streaming API | 1 | 0.0% | 0.0% | 97.4% | 0.0% | 1.4% | 1.1% | 0.0% | 0.0% | 100% |
 | Bounded streaming API | 2 | 8.1% | 66.6% | 0.0% | 22.7% | 1.0% | 0.3% | 0.4% | 1.0% | 66% |
 | Bounded streaming API | 4 | 8.1% | 63.0% | 0.0% | 25.1% | 1.0% | 0.3% | 0.7% | 1.8% | 71% |
-| Bounded streaming API | 10 | 20.3% | 56.2% | 0.0% | 19.1% | 0.8% | 0.6% | 1.2% | 1.8% | 46% |
-| Bounded streaming API | 20 | 19.3% | 57.0% | 0.0% | 18.3% | 0.7% | 0.7% | 1.7% | 2.3% | 28% |
-| CLI end-to-end | 1 | 0.0% | 3.6% | 86.5% | 0.0% | 1.3% | 0.5% | 8.1% | 0.0% | 100% |
+| Bounded streaming API | 10 | 20.3% | 56.2% | 0.0% | 19.1% | 0.8% | 0.6% | 1.2% | 1.8% | 50% |
+| Bounded streaming API | 20 | 19.3% | 57.0% | 0.0% | 18.3% | 0.7% | 0.7% | 1.7% | 2.3% | 33% |
+| CLI end-to-end | 1 | 0.0% | 0.0% | 90.1% | 0.0% | 1.3% | 0.5% | 8.1% | 0.0% | 100% |
 | CLI end-to-end | 2 | 7.2% | 59.6% | 0.0% | 20.4% | 0.9% | 0.1% | 11.0% | 0.9% | 63% |
 | CLI end-to-end | 4 | 6.5% | 52.7% | 0.0% | 21.1% | 0.9% | 0.2% | 17.2% | 1.5% | 63% |
-| CLI end-to-end | 10 | 17.8% | 48.6% | 0.0% | 16.4% | 0.6% | 0.4% | 14.5% | 1.7% | 41% |
-| CLI end-to-end | 20 | 16.9% | 49.2% | 0.0% | 16.2% | 0.6% | 0.8% | 14.2% | 2.0% | 25% |
+| CLI end-to-end | 10 | 17.8% | 48.6% | 0.0% | 16.4% | 0.6% | 0.4% | 14.5% | 1.7% | 44% |
+| CLI end-to-end | 20 | 16.9% | 49.2% | 0.0% | 16.2% | 0.6% | 0.8% | 14.2% | 2.0% | 30% |
 
 ### Stage model against bytes alone, 120 held-out results
 
@@ -395,9 +395,12 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-101/assets/perform
 | Replay, per byte matched | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.05865 ns | fitted | 0.1.5 | current |
 | Replay, more for a match under 32 bytes back | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 8.043 ns | fitted | 0.1.5 | current |
 | Replay, more when literals precede the match | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 2.284 ns | fitted | 0.1.5 | current |
-| One pass, building one block's tables | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.7903 µs | measured | 0.1.5 | current |
-| Pass 1, building one block's tables | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.9405 µs | measured | 0.1.5 | current |
-| Checksum | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 17.43 ns/kB | measured | 0.1.5 | current |
+| One pass, more for a match over 32 bytes long | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 8.181 ns | fitted | 0.1.5 | current |
+| Replay, more for a match over 32 bytes long | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 1.3 ns | fitted | 0.1.5 | current |
+| Replay, more for a match over 8 KiB back | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.1519 ns | fitted | 0.1.5 | current |
+| One pass, building one block's tables | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.7903 µs | fitted | 0.1.5 | current |
+| Pass 1, building one block's tables | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.9405 µs | fitted | 0.1.5 | current |
+| Checksum | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 17.43 ns/kB | fitted | 0.1.5 | current |
 | One pass, placing output in the vector | VM prices by stage, refitted on published 0.1.5 | fresh | 377.2 ns/kB | fitted | 0.1.5 | current |
 | One pass, handing output on | VM prices by stage, refitted on published 0.1.5 | streaming, cli | 183 ns/kB | fitted | 0.1.5 | current |
 | First use of output memory, in replay | VM prices by stage, refitted on published 0.1.5 | streaming, fresh | 215.6 ns/kB | fitted | 0.1.5 | current |
@@ -448,7 +451,7 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-101/assets/perform
 | An i9 forecast for the CLI end-to-end | CLI end-to-end | Measured on the i9, but no forecast was frozen first. |
 | Processor counters on the i9 | All contracts | The i9 runs record time, processor time, memory and page faults. None records instructions, cache misses or stalls for a released upigz. The instruction counts here come from Cachegrind's simulation. |
 | Times by stage on the i9 | All contracts | The stages were timed on a cloud machine. The i9 run that prices them there, and scores forecasts on files it hasn't seen, is written and waits for 0.1.6's own runs. |
-| Why some literals cost three times as much as others | All contracts | One literal costs 0.9 to 2.9 ns in data that hardly compresses, and the model has one price, 0.56 ns. That is the forecast's worst miss. The i9's counters by stage are meant to show whether mispredicted branches explain it. |
+| Why literals cost so much more in some data | All contracts | Pass 1 takes 0.9 to 2.7 ns for each literal in most chunks of an archive that hardly compresses, and the model has one price, 0.56 ns. That is the forecast's worst miss. The i9's counters by stage are meant to show whether mispredicted branches explain it. |
 | First use of the returned vector, timed by itself | Fresh whole-output API | It happens inside replay, one page at a time. The model has a price for it. The stage shares can't show it apart. |
 | Traffic between the i9 and its memory | All contracts | Reading the memory controller's counters needs administrator rights. The planned run counts lines that reach each core instead. |
 | A fresh forecast for Silesia on the i9 | Fresh whole-output API | Silesia was measured on the i9, but the forecast covers only the Wikidata file. |
