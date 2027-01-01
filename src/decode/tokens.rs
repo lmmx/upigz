@@ -196,15 +196,13 @@ fn token_entry(sym: usize, bits: u32) -> u32 {
 fn join_rows<const N: usize>(root: &mut [u32], prefix: &[u32; 128]) {
     let d = N.trailing_zeros();
     let mask: [u32; N] =
-        std::array::from_fn(|j| 0u32.wrapping_sub(((prefix[j] & 255) == (PAIR | d)) as u32));
+        std::array::from_fn(|j| 0u32.wrapping_sub(((prefix[j] & 255) == (LIT | d)) as u32));
     for (row, &second) in root.chunks_exact_mut(N).zip(prefix) {
-        let inc = if second & 255 <= PAIR + LB - d {
-            second
-        } else {
-            0
-        };
-        for (x, m) in row.iter_mut().zip(mask.iter()) {
-            *x = x.wrapping_add(inc & m);
+        if second & LIT != 0 && second & 63 <= LB - d {
+            let inc = PAIR | ((second & 0xff00) << 16) | (second & 63);
+            for (x, m) in row.iter_mut().zip(mask.iter()) {
+                *x = x.wrapping_add(inc & m);
+            }
         }
     }
 }
@@ -212,18 +210,7 @@ fn join_rows<const N: usize>(root: &mut [u32], prefix: &[u32; 128]) {
 #[inline(never)]
 fn join_literals(lit: &mut [u32; LIT_ENOUGH]) {
     let root = &mut lit[..1 << LB];
-    // A second literal contributes its shift, pair flag and the
-    // high byte of the pair. A nonliteral contributes zero.
-    // The low byte of each nonzero increment also identifies
-    // the eligible columns by their original singleton width.
-    let mut prefix = [0u32; 128];
-    for (slot, &e) in prefix.iter_mut().zip(root.iter()) {
-        *slot = if e & LIT != 0 {
-            ((e & 0xff00) << 16) | PAIR | (e & 63)
-        } else {
-            0
-        };
-    }
+    let prefix: [u32; 128] = root[..128].try_into().unwrap();
     join_rows::<16>(root, &prefix);
     join_rows::<32>(root, &prefix);
     join_rows::<64>(root, &prefix);
@@ -495,7 +482,7 @@ impl TokenDecoder {
         let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
         // A reload advances up to seven bytes before reading eight.
         // Allow both a mid-turn rebase and the final lookahead.
-        const RUNWAY: usize = 7 + 7 + 8;
+        let in_end = inp.len().saturating_sub(7 + 7 + 8);
         const LM: u64 = (1 << LB) - 1;
         const DM: u64 = (1 << DB) - 1;
         let mut o = ring.o;
@@ -557,13 +544,10 @@ impl TokenDecoder {
         }
 
         macro_rules! reload {
-            ($span:expr, $prev:expr) => {{
-                let step = ((bc >> 3) & 7) as usize;
-                pos += step;
-                let offset = $prev + step;
+            () => {{
+                pos += ((bc >> 3) & 7) as usize;
                 bc &= 7;
-                bb = u64::from_le_bytes($span[offset..offset + 8].try_into().unwrap()) >> bc;
-                step
+                bb = u64::from_le_bytes(inp[pos..pos + 8].try_into().unwrap()) >> bc;
             }};
         }
         // From the first reload until leaving the fast loop, pos is
@@ -575,20 +559,20 @@ impl TokenDecoder {
                 bc = bc.wrapping_add($x);
             }};
         }
-        let fast = inp.len() - pos >= RUNWAY;
+        let fast = pos <= in_end;
         let ended = if !fast {
             false
         } else {
             let start = b.bitpos();
             pos = (start / 8) as usize;
             bc = (start & 7) as u32;
-            bb = u64::from_le_bytes(inp[pos..pos + 8].try_into().unwrap()) >> bc;
+            reload!();
             let mut e = lit[(bb & LM) as usize];
             'stripe: loop {
                 'fast: loop {
-                    let Some(span) = inp[pos..].first_chunk::<RUNWAY>() else {
+                    if pos > in_end {
                         break 'stripe false;
-                    };
+                    }
                     if o >= REWIND_AT {
                         break 'fast;
                     }
@@ -610,7 +594,7 @@ impl TokenDecoder {
                             if e & LIT != 0 {
                                 let l = e;
                                 e = lit[(bb & LM) as usize];
-                                reload!(span, 0);
+                                reload!();
                                 emit!(l);
                                 continue;
                             }
@@ -632,7 +616,7 @@ impl TokenDecoder {
                             prepare!();
                             let l = e;
                             e = lit[(bb & LM) as usize];
-                            reload!(span, 0);
+                            reload!();
                             emit!(l);
                             continue;
                         }
@@ -646,14 +630,13 @@ impl TokenDecoder {
                     // lit_entry admits only codes 257..=285 here. The largest
                     // length including extra bits is 227 + 31 or 258 + 0.
                     let len = (e >> 16) as usize + extra_fast(saved, e);
-                    let mut prior = 0;
                     let mut d = dist[(bb & DM) as usize];
                     if d & EXC != 0 {
                         if d & SUB == 0 {
                             return Err("invalid distance code");
                         }
                         if (bc & 63) > 64 - (28 + 11) {
-                            prior = reload!(span, 0);
+                            reload!();
                         }
                         consume!(DB);
                         let sub_idx = ((d >> 16) & 0x7fff) as usize
@@ -666,7 +649,7 @@ impl TokenDecoder {
                         // The root consumes at most DB code bits and 13
                         // extras. The next lookup needs LB before refill.
                         // Only a subtable can need 15 code bits above.
-                        prior = reload!(span, 0);
+                        reload!();
                     }
                     let saved = bb;
                     consume!(d);
@@ -675,7 +658,7 @@ impl TokenDecoder {
                         return Err("distance too far back");
                     }
                     e = lit[(bb & LM) as usize];
-                    reload!(span, prior);
+                    reload!();
                     if lit_run > MAX_LIT_RUN {
                         lit_run = flush_lits(cmds, lit_run);
                     }
