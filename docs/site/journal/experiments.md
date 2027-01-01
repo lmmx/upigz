@@ -160,7 +160,7 @@ Both runs were valid, and both **failed** the registered rule. Those verdicts st
 - [**#100 · A faster decoder for one thread, with the thread-start repair (#98)**](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.6/result.md)
   ([bundle](https://github.com/lmmx/upigz/blob/e3093975932c5e73562e1edb594fb43751b6974a/i9-qual-0-1-6/20270101T122727Z.tar.gz))
   was **VALID: PASS** on all four gates against the published 0.1.5. On one thread, streaming `wd-256` went from 1.55 to 1.92 GB/s and the command from 1.48 to
-  1.79. On 4 to 20 threads the times were within 1%. The decoder without the repair was judged too, and **failed** the no-loss gate on 4 threads,
+  1.79. On 4 to 20 threads every estimate was within 1%. The decoder without the repair was judged too, and **failed** the no-loss gate on 4 threads,
   1.0089 [1.0045, 1.0133]. It is [released as 0.1.6](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.6-release.md).
 
 ### Later invalid attempts

@@ -15,7 +15,7 @@
 | `stream`, members of 65,280 bytes | 0.9317 [0.9304, 0.9329] | 0.8963 [0.8952, 0.8975] |
 
 - **More workers:** every estimate is within 1% of 0.1.5's. The pass on 4 workers is a narrow one: in `wd-256` `stream`, 1.0040 [0.9989, 1.0090], and in `fresh`,
-  1.0038 [0.9996, 1.0081]. A loss of up to about 0.9% there isn't ruled out. Silesia's `stream` on 4 is 1.0026 [1.0003, 1.0050], a small loss within its gate.
+  1.0038 [0.9996, 1.0081]. A loss of up to about 0.9% there isn't ruled out, nor one of up to 2.4% in `stream` on 10 workers, 1.0085 [0.9933, 1.0238]. Silesia's `stream` on 4 is 1.0026 [1.0003, 1.0050], a small loss within its gate.
 - **The thread-start repair (#98), above one worker:** geometric mean 1.0012 over the 24 cells, the largest 1.0136 [0.9965, 1.0309]. One interval lies wholly above 1
   (Silesia `stream`, 10 workers, 1.0118 [1.0026, 1.0212]) and three wholly below. There is no consistent loss. The 1 to 2% seen on a cloud machine did not appear.
 - **The same repair at one worker:** the two small-member cells read 1.0046 [1.0036, 1.0055] and 1.0020 [1.0009, 1.0031]. No chunk size is set there (65,280 bytes is the size of a gzip member),
@@ -46,7 +46,7 @@ In the same rounds. Reported, never a gate. Above 1, 0.1.6 is faster.
 | silesia | cli | 1.127 | ISA-L 2.32.1 | 1.111 | 1.0142 [1.0071, 1.0213] |
 | silesia | cli | 1.127 | gzippy 1.1.2 | 1.087 | 1.0368 [1.0275, 1.0463] |
 
-So 0.1.6 leads ISA-L and gzippy in all six, and libdeflate's command. libdeflate is still 1 to 1.5% faster into a new buffer. Rivals outside this list weren't run.
+So 0.1.6 leads ISA-L and gzippy in all six, and libdeflate's command. libdeflate is still 0.8 to 1.5% faster into a new buffer. Rivals outside this list weren't run.
 
 ## Provenance
 

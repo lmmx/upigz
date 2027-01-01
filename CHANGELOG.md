@@ -17,9 +17,14 @@ each as one gzip member. One table lookup now often gives two literal bytes, or 
 - **The command on one thread,** writing to `/dev/null`, is 1.21 times as fast on Wikidata (1.79 GB/s, from 1.48) and 1.23 on Silesia (1.13, from 0.91).
 - **`Decoder::decode` on one thread** is 1.17 times as fast on Wikidata (1.41 GB/s, from 1.21) and 1.22 on Silesia (1.02, from 0.84).
 - **Files of many 64 KiB members,** the size BGZF uses, are 1.07 times as fast on Wikidata and 1.12 on Silesia, on one thread.
-- **On 4 to 20 threads** the times are the same within 1%.
+- **On 4 to 20 threads** every estimate is within 1% of 0.1.5's time. On 10 threads the runs vary more, and a loss of up to 2.4% in `decode_to` isn't ruled out.
 - **Very small members or flushed blocks are slower on one thread,** because the new table costs more to build. On a cloud machine, members of
   4,000 bytes took 1.07 times as long, 1,000 bytes 1.31 and 200 bytes 1.53. From about 16,000 bytes up they are faster.
+
+### Damaged files, and writers
+
+- **A writer may receive slightly more or less output before an error** than from 0.1.5. If the writer also fails just there, the other of the two errors
+  may be returned. Whether a file is accepted hasn't changed.
 
 ### Fixed
 
