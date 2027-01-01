@@ -66,11 +66,12 @@ fn every_index_against_two_independent_codes() {
             let mut expected = before[idx];
             if let Some((first, d)) = entry {
                 if first < 256 {
-                    expected = ONE | ((first as u32) << 16) | ((first as u32) << 8) | d;
+                    expected = LIT | ((first as u32) << 16) | ((first as u32) << 8) | d;
                     if (4..=6).contains(&d) {
                         if let Some((second, e)) = reference[idx >> d] {
                             if second < 256 && d + e <= LB {
-                                expected = (2 * ONE)
+                                expected = LIT
+                                    | PAIR
                                     | ((second as u32) << 24)
                                     | ((first as u32) << 16)
                                     | ((first as u32) << 8)
