@@ -1,0 +1,294 @@
+diff --git a/src/decode/load.rs b/src/decode/load.rs
+deleted file mode 100644
+index 94987d4e..00000000
+--- a/src/decode/load.rs
++++ /dev/null
+@@ -1,172 +0,0 @@
+-//! Reading the compressed file on the decoder's threads.
+-//!
+-//! Most of the time to read a file that is in the page cache goes on the buffer: the system zeroes each
+-//! page and then copies over it. So the threads each read their own pieces into their own parts of one
+-//! buffer. What the decoder is given is the same as from one read, and whatever a whole read of a file
+-//! that isn't changing wouldn't have met (a piece that is short or fails, or more bytes at the end) is
+-//! left to one: the caller reads the file again from its start.
+-
+-use std::fs::File;
+-
+-/// What a thread reads at a time
+-#[cfg(unix)]
+-const PIECE: usize = 1 << 20;
+-/// A shorter file is read before the threads would have started.
+-#[cfg(unix)]
+-const LONG: usize = 4 * PIECE;
+-/// More threads than this would wait for memory, not for a processor. (A forecast for the i9: not
+-/// measured there yet.)
+-#[cfg(unix)]
+-const MAX_READERS: usize = 8;
+-
+-/// A piece that took longer than this (1 GB/s) probably wasn't in the cache. From the cache it takes
+-/// about 0.3 ms.
+-#[cfg(unix)]
+-const SLOW: std::time::Duration = std::time::Duration::from_millis(1);
+-
+-#[cfg(unix)]
+-struct Pieces<I> {
+-    left: I,
+-    read: usize,
+-    slow: usize,
+-    failed: bool,
+-}
+-
+-#[cfg(unix)]
+-impl<I> Pieces<I> {
+-    /// Several threads at different places in a file spoil the system's reading ahead. So when most
+-    /// pieces seem to come from the disk, one is read at a time, in order, and that stays so.
+-    /// (A wrong guess costs time only. One slow piece can be a thread that had to wait its turn.)
+-    fn in_turn(&self) -> bool {
+-        self.slow >= 2 && self.slow * 2 > self.read
+-    }
+-
+-    fn count(&mut self, slow: bool, ok: bool) {
+-        if !self.in_turn() {
+-            self.read += 1;
+-            self.slow += usize::from(slow);
+-        }
+-        self.failed |= !ok;
+-    }
+-}
+-
+-/// The `size` bytes of `file` and [`super::PAD`] zeros, or None if it should be read in one go.
+-///
+-/// A file that isn't at its start is for one read, which goes on from there. Opening `/dev/stdin` or
+-/// `/dev/fd/N` gives one on macOS and the BSDs, where it shares the position of what is already open.
+-/// So the file is left at its end, as one read leaves it.
+-#[cfg(unix)]
+-pub fn read_in_pieces(mut file: &File, size: u64, threads: usize) -> Option<Vec<u8>> {
+-    use std::io::{Seek, SeekFrom};
+-    use std::os::unix::fs::FileExt;
+-    use std::sync::{Mutex, PoisonError};
+-
+-    let size = usize::try_from(size).ok()?;
+-    let threads = threads.min(MAX_READERS).min(size / PIECE);
+-    if threads < 2 || size < LONG {
+-        return None;
+-    }
+-    if !file.stream_position().is_ok_and(|at| at == 0) {
+-        return None;
+-    }
+-    let mut padded = super::direct::try_alloc_zeroed(size.checked_add(super::PAD)?)?;
+-    let pieces = Mutex::new(Pieces {
+-        left: padded[..size].chunks_mut(PIECE).enumerate(),
+-        read: 0,
+-        slow: 0,
+-        failed: false,
+-    });
+-    let lock = || pieces.lock().unwrap_or_else(PoisonError::into_inner);
+-    super::on_threads(threads, || loop {
+-        let mut p = lock();
+-        if p.failed {
+-            break;
+-        }
+-        let Some((k, piece)) = p.left.next() else {
+-            break;
+-        };
+-        let held = p.in_turn().then_some(p);
+-        let start = std::time::Instant::now();
+-        let ok = file.read_exact_at(piece, (k * PIECE) as u64).is_ok();
+-        let slow = start.elapsed() > SLOW;
+-        held.unwrap_or_else(lock).count(slow, ok);
+-    });
+-    let failed = pieces.into_inner().map_or(true, |p| p.failed);
+-    let ends = matches!(file.read_at(&mut [0], size as u64), Ok(0));
+-    (ends && !failed && file.seek(SeekFrom::Start(size as u64)).is_ok()).then_some(padded)
+-}
+-
+-/// Other systems have no read that leaves the file's position alone.
+-#[cfg(not(unix))]
+-pub fn read_in_pieces(_: &File, _: u64, _: usize) -> Option<Vec<u8>> {
+-    None
+-}
+-
+-#[cfg(all(test, unix))]
+-mod tests {
+-    use super::*;
+-
+-    #[test]
+-    fn pieces_are_read_in_turn_once_most_are_slow() {
+-        let after = |pieces: &[bool]| {
+-            let mut p = Pieces {
+-                left: (),
+-                read: 0,
+-                slow: 0,
+-                failed: false,
+-            };
+-            pieces.iter().for_each(|&slow| p.count(slow, true));
+-            p.in_turn()
+-        };
+-        assert!(!after(&[]));
+-        assert!(!after(&[true]));
+-        assert!(!after(&[false, false, true, true]));
+-        assert!(after(&[true, true]));
+-        assert!(after(&[false, true, true]));
+-        // It stays so, though they come faster in turn
+-        assert!(after(&[true, true, false, false, false, false]));
+-    }
+-
+-    #[test]
+-    fn the_file_and_padding_or_nothing() {
+-        let path = std::env::temp_dir().join(format!("upigz-load-{}", std::process::id()));
+-        for size in [
+-            LONG - 1,
+-            LONG,
+-            LONG + 1,
+-            7 * PIECE - 1,
+-            7 * PIECE,
+-            9 * PIECE + 4097,
+-        ] {
+-            let bytes: Vec<u8> = (0..size as u32)
+-                .map(|i| (i.wrapping_mul(2_654_435_761) >> 24) as u8)
+-                .collect();
+-            std::fs::write(&path, &bytes).unwrap();
+-            let read = |size: usize, threads| {
+-                read_in_pieces(&File::open(&path).unwrap(), size as u64, threads)
+-            };
+-            for threads in [2, 3, 8, 1000] {
+-                let got = read(size, threads);
+-                if size < LONG {
+-                    assert!(got.is_none());
+-                    continue;
+-                }
+-                let got = got.unwrap();
+-                assert!(got[..size] == bytes[..]);
+-                assert_eq!(got[size..], [0; super::super::PAD]);
+-                // The file was cut, or has grown, since its size was asked for
+-                for wrong in [size + 1, size - 1, size + 3 * PIECE, LONG] {
+-                    let got = read(wrong, threads);
+-                    assert_eq!(got.is_some(), wrong == size);
+-                }
+-            }
+-            assert!(read(size, 1).is_none());
+-            assert!(read(size, 0).is_none());
+-        }
+-        // A read that fails
+-        let file = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
+-        assert!(read_in_pieces(&file, LONG as u64, 4).is_none());
+-        std::fs::remove_file(&path).unwrap();
+-        assert!(read_in_pieces(&file, u64::MAX, 4).is_none());
+-    }
+-}
+diff --git a/src/decode/mod.rs b/src/decode/mod.rs
+index 3093f9ca..d3476b47 100644
+--- a/src/decode/mod.rs
++++ b/src/decode/mod.rs
+@@ -11,7 +11,6 @@ mod fresh;
+ mod gzip;
+ mod header;
+ mod lead;
+-mod load;
+ mod lut;
+ mod replay;
+ mod room;
+@@ -23,7 +22,6 @@ mod tokens;
+ 
+ pub use direct::{decode_direct_to, decode_direct_vec};
+ pub use fresh::decode_fresh;
+-pub use load::read_in_pieces;
+ pub use stream::{decode_stream, Scratch};
+ 
+ use replay::{resolve_phi_valid, TokenStream, WINDOW};
+diff --git a/src/lib.rs b/src/lib.rs
+index 20f6dcf2..522a0fd0 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -108,26 +108,11 @@ pub struct Input {
+ }
+ 
+ impl Input {
+-    /// Read a whole file. ([`Decoder::open`] reads a long one on several threads.)
++    /// Read a whole file.
+     pub fn open(path: impl AsRef<Path>) -> io::Result<Self> {
+-        Self::open_on(path.as_ref(), 1)
+-    }
+-
+-    fn open_on(path: &Path, threads: usize) -> io::Result<Self> {
+-        Self::from_file(File::open(path)?, threads)
+-    }
+-
+-    /// Read what is left of `file`.
+-    fn from_file(mut file: File, threads: usize) -> io::Result<Self> {
+-        let about = file.metadata();
++        let mut file = File::open(path)?;
+         // (a size that is wrong, as a pipe's is, only costs the vector a move)
+-        let size = about.as_ref().map_or(0, |m| m.len());
+-        if about.is_ok_and(|m| m.is_file()) {
+-            // (this leaves the file's position at the start)
+-            if let Some(padded) = decode::read_in_pieces(&file, size, threads) {
+-                return Ok(Self { padded });
+-            }
+-        }
++        let size = file.metadata().map_or(0, |m| m.len());
+         let mut bytes = Vec::new();
+         let room = usize::try_from(size).unwrap_or(0).saturating_add(PAD);
+         bytes.try_reserve_exact(room)?;
+@@ -241,13 +226,6 @@ impl Decoder {
+             .min(MAX_THREADS)
+     }
+ 
+-    /// Read a whole file, as [`Input::open`] does, on this decoder's threads if it is long.
+-    ///
+-    /// On Unix this is faster for a file that is in the system's cache. Elsewhere it is the same.
+-    pub fn open(&self, path: impl AsRef<Path>) -> io::Result<Input> {
+-        Input::open_on(path.as_ref(), self.thread_count())
+-    }
+-
+     /// Decode every member of `input` into one new buffer.
+     ///
+     /// Produces the exact same bytes as [`Decoder::decode_to`] into a `Vec<u8>`, placing decoded
+@@ -390,34 +368,3 @@ impl<W: Write> Write for Sink<W> {
+         self.writer.flush()
+     }
+ }
+-
+-#[cfg(test)]
+-mod tests {
+-    use super::*;
+-    use std::io::{Seek, SeekFrom};
+-
+-    /// As `/dev/stdin` is on macOS, when something has read from it already
+-    #[test]
+-    fn a_file_that_is_not_at_its_start_is_read_from_where_it_is_to_its_end() {
+-        let bytes: Vec<u8> = (0..1_500_000u32)
+-            .flat_map(|i| i.wrapping_mul(2_654_435_761).to_le_bytes())
+-            .collect();
+-        let path = std::env::temp_dir().join(format!("upigz-moved-{}", std::process::id()));
+-        std::fs::write(&path, &bytes).unwrap();
+-        for at in [0, 1, 8, MIB, bytes.len() - 1, bytes.len()] {
+-            for threads in [1, 4] {
+-                let mut file = File::open(&path).unwrap();
+-                file.seek(SeekFrom::Start(at as u64)).unwrap();
+-                let mut shares = file.try_clone().unwrap();
+-                let input = Input::from_file(file, threads).unwrap();
+-                assert_eq!(shares.stream_position().unwrap(), bytes.len() as u64);
+-                assert!(
+-                    input.as_bytes() == &bytes[at..],
+-                    "{threads} threads, from {at}"
+-                );
+-                assert_eq!(input.padded[input.len()..], [0; PAD]);
+-            }
+-        }
+-        std::fs::remove_file(&path).unwrap();
+-    }
+-}
+diff --git a/src/main.rs b/src/main.rs
+index d1f8f449..4c9475e1 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -142,7 +142,7 @@ fn decode(a: &Args, out: &mut dyn Write) -> Result<(), (String, Error)> {
+         let (name, input) = if file == "-" {
+             ("standard input".into(), Input::read(io::stdin().lock()))
+         } else {
+-            (file.to_string_lossy(), decoder.open(file))
++            (file.to_string_lossy(), Input::open(file))
+         };
+         input
+             .map_err(Error::from)

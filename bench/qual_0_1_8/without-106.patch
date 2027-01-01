@@ -1,0 +1,91 @@
+diff --git a/src/decode/stream.rs b/src/decode/stream.rs
+index f36e61ae..1a0914ae 100644
+--- a/src/decode/stream.rs
++++ b/src/decode/stream.rs
+@@ -364,24 +364,6 @@ impl Drop for Alarm<'_, '_> {
+     }
+ }
+ 
+-/// From this many processors up, a worker is a smaller share of the machine than what it costs to run
+-/// one thread too many.
+-const SPARES_ONE_FROM: usize = 20;
+-
+-/// How many workers to run when `asked` are asked for, on a file of `len` bytes. The calling thread
+-/// writes beside them, so as many workers as processors are one thread too many: a worker that the rest
+-/// wait for loses its turn. On an i9-10900K, 20 workers on its 20 processors took 4 to 6% longer than 19
+-/// on Wikidata.
+-fn workers(asked: usize, len: usize, chunk: usize, processors: impl FnOnce() -> usize) -> usize {
+-    // (fewer chunks than that can't keep every worker busy, and asking the system takes longer than
+-    // decoding a small file does)
+-    if asked >= SPARES_ONE_FROM && len.div_ceil(chunk) >= asked && asked == processors() {
+-        asked - 1
+-    } else {
+-        asked
+-    }
+-}
+-
+ /// Decode `padded[..len]` (followed by [`super::PAD`] bytes) to `sink`, with bounded split-lifetime
+ /// pools and calling-thread striped head replay. With `one_member`, a file that seems to have
+ /// several is refused before anything is written.
+@@ -396,10 +378,7 @@ pub fn decode_stream(
+     scratch: &mut Scratch,
+     one_member: bool,
+ ) -> Result<Stats, Err> {
+-    let threads = workers(threads.max(1), len, chunk.max(1), || {
+-        std::thread::available_parallelism().map_or(0, |n| n.get())
+-    });
+-    let cap = cap.max(1);
++    let (threads, cap) = (threads.max(1), cap.max(1));
+     let mut used_pipeline = false;
+     let res = members(
+         padded,
+@@ -944,35 +923,6 @@ pub(super) mod tests {
+         }
+     }
+ 
+-    #[test]
+-    fn one_worker_is_spared_only_where_they_would_take_every_processor() {
+-        for (asked, processors, run) in [
+-            (20, 20, 19),
+-            (64, 64, 63),
+-            // Others leave room for the calling thread already, or ask for more than there is
+-            (19, 20, 19),
+-            (24, 20, 24),
+-            // One worker of 16 is worth more than the thread too many costs
+-            (16, 16, 16),
+-            (4, 4, 4),
+-            // The number of processors isn't known
+-            (20, 0, 20),
+-        ] {
+-            assert_eq!(
+-                workers(asked, 64 << 20, 1 << 20, || processors),
+-                run,
+-                "{asked} of {processors}"
+-            );
+-        }
+-        // The system is asked only where the answer matters: not for fewer workers, nor for a file
+-        // without a chunk for each of them
+-        workers(19, 64 << 20, 1 << 20, || unreachable!());
+-        for len in [0, 550, 1 << 20, 19 << 20] {
+-            workers(20, len, 1 << 20, || unreachable!());
+-        }
+-        assert_eq!(workers(20, (19 << 20) + 1, 1 << 20, || 20), 19);
+-    }
+-
+     #[test]
+     fn a_worker_that_panics_ends_the_decode() {
+         let (done, waiting) = std::sync::mpsc::channel::<()>();
+diff --git a/src/lib.rs b/src/lib.rs
+index 20f6dcf2..af055171 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -218,8 +218,7 @@ impl Decoder {
+ 
+     /// Decode on `n` threads, or 1,024 if that is fewer. 0 means the default,
+     /// [`std::thread::available_parallelism`]. Under a limit on address space, as many of them start
+-    /// as there is room for. [`Decoder::decode_to`] starts one fewer where `n` is 20 or more and is every
+-    /// processor there is, which leaves one for the thread that calls the writer.
++    /// as there is room for.
+     pub fn threads(mut self, n: usize) -> Self {
+         self.threads = NonZeroUsize::new(n);
+         self

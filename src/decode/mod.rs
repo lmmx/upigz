@@ -10,6 +10,8 @@ mod finder;
 mod fresh;
 mod gzip;
 mod header;
+mod lead;
+mod load;
 mod lut;
 mod replay;
 mod room;
@@ -21,6 +23,7 @@ mod tokens;
 
 pub use direct::{decode_direct_to, decode_direct_vec};
 pub use fresh::decode_fresh;
+pub use load::read_in_pieces;
 pub use stream::{decode_stream, Scratch};
 
 use replay::{resolve_phi_valid, TokenStream, WINDOW};

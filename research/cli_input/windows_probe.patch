@@ -1,0 +1,56 @@
+diff --git a/examples/drv.rs b/examples/drv.rs
+new file mode 100644
+index 0000000..0cc7d11
+--- /dev/null
++++ b/examples/drv.rs
+@@ -0,0 +1,7 @@
++use std::time::Instant;
++fn main(){let a:Vec<String>=std::env::args().collect();
++let t=Instant::now();let i=upigz::Input::open(&a[1]).unwrap();let r=t.elapsed();
++let mut d=upigz::Decoder::new().threads(a[2].parse().unwrap()).chunk_size(a[3].parse::<usize>().unwrap()<<10);
++let out=std::fs::OpenOptions::new().write(true).open("/dev/null").unwrap();
++let t=Instant::now();let n=d.decode_to(&i,out).unwrap();let s=t.elapsed();
++println!("{} {} {} {}",r.as_micros(),s.as_micros(),upigz::FIND.load(std::sync::atomic::Ordering::Relaxed)/1000,n);}
+diff --git a/src/decode/mod.rs b/src/decode/mod.rs
+index 07875eb..db31c3e 100644
+--- a/src/decode/mod.rs
++++ b/src/decode/mod.rs
+@@ -154,6 +154,8 @@ impl Carry {
+     }
+ }
+ 
++pub static FIND: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++static W: std::sync::OnceLock<(usize, usize)> = std::sync::OnceLock::new();
+ /// Decode every member of `padded[..len]`: `stretch` decodes one stretch, given its chunk starts.
+ fn members(
+     padded: &[u8],
+@@ -184,12 +186,17 @@ fn members(
+         horizon.member(raw, body);
+         loop {
+             let (end, chunk) = horizon.stretch((carry.at / 8) as usize, len - 8, chunk);
++            let (w0, w1): (usize, usize) = *W.get_or_init(|| { let g=|k:&str| std::env::var(k).ok().and_then(|v|v.parse().ok()).unwrap_or(1usize<<40); (g("W0"), g("W1")) });
++            let w = w0.checked_shl(stats.stretches as u32).unwrap_or(usize::MAX).min(w1).max(w0.min(w1));
++            let end = end.min(((carry.at / 8) as usize).saturating_add(w));
+             let searches =
+                 finder::Searches::new(padded, carry.at, end, len - 8, chunk, STORED_AFTER);
+             stats.stretches += 1;
++            let t0 = std::time::Instant::now();
+             let starts = searches
+                 .find_chunks(threads, one_member && stats.stretches == 1)?
+                 .ok_or(SEVERAL_MEMBERS)?;
++            FIND.fetch_add(t0.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);
+             stats.chunks_found += starts.len() - 1;
+             stretch(&starts, &mut carry, &mut stats)?;
+             if carry.finished {
+diff --git a/src/lib.rs b/src/lib.rs
+index 93d9e6e..85196d1 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -42,6 +42,7 @@
+ //!   same output, more slowly. There is no choice of kernel at run time.
+ 
+ mod decode;
++pub use decode::FIND;
+ 
+ use std::fs::File;
+ use std::io::{self, Read, Write};
