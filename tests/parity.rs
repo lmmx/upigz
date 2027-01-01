@@ -863,6 +863,26 @@ fn an_input_is_the_same_from_anywhere() {
 }
 
 #[test]
+fn a_long_file_is_the_same_read_on_several_threads() {
+    // (stored, so that it is long enough)
+    let raw: Vec<u8> = (0..2_600_000u32)
+        .flat_map(|i| i.wrapping_mul(2_654_435_761).to_le_bytes())
+        .collect();
+    let gz = member(&raw, 0);
+    let path = std::env::temp_dir().join(format!("upigz-test-long-{}.gz", std::process::id()));
+    std::fs::write(&path, &gz).unwrap();
+    for threads in [0, 1, 2, 7, 20] {
+        let mut decoder = Decoder::new().threads(threads);
+        let input = decoder.open(&path).unwrap();
+        assert!(input.as_bytes() == gz, "{threads} threads");
+        assert!(decoder.decode(&input).unwrap() == raw, "{threads} threads");
+    }
+    std::fs::remove_file(&path).unwrap();
+    let missing = Decoder::new().threads(4).open(&path).unwrap_err();
+    assert_eq!(missing.kind(), io::ErrorKind::NotFound);
+}
+
+#[test]
 fn errors_convert_and_say_what_they_are() {
     let e = upigz::decompress(b"not gzip, and long enough").unwrap_err();
     assert_eq!(e.to_string(), "invalid gzip data: bad gzip magic");

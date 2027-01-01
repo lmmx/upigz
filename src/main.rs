@@ -142,7 +142,7 @@ fn decode(a: &Args, out: &mut dyn Write) -> Result<(), (String, Error)> {
         let (name, input) = if file == "-" {
             ("standard input".into(), Input::read(io::stdin().lock()))
         } else {
-            (file.to_string_lossy(), Input::open(file))
+            (file.to_string_lossy(), decoder.open(file))
         };
         input
             .map_err(Error::from)

@@ -39,3 +39,7 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 ### 1 January 2027: high-worker scaling
 
 [The rest of AB2 on 0.1.6](high-worker-scaling.md): neither half is taken forward. Its largest gain, at as many workers as processors, comes from running one streaming worker fewer, which the i9 had already timed at 4 to 6% on Wikidata. That is a few lines, and is offered to 0.1.7.
+
+### 1 January 2027: the command's input
+
+[The command's input, read on several threads](cli-input.md) replaces the bounded file input, which stays stopped. The decoder is unchanged and is given the same bytes. On 4 workers the command takes 0.883 of 0.1.6's time on Wikidata and 0.906 on Silesia, on a cloud machine. [The review](cli-input-review.md) reproduced that and asked for one repair, which is made. It waits for the i9, after 0.1.7.
