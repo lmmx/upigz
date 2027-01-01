@@ -5,6 +5,12 @@ An independently inspectable, `#![forbid(unsafe_code)]` executable resource desc
 bounds** from **calibrated VM hardware predictions**, accompanied by an executable storage-effect
 and lifetime-reuse verifier and a discrete-event simulator of `src/decode/stream.rs:pipeline()`.
 
+## Published 0.1.5 timing checkpoint
+
+The [wall-time model](wall/README.md) projects semantic work through direct and parallel schedules.
+It includes prospective VM scores, a build-specific price audit, an executable export and a
+[physical review handoff](wall/HANDOFF.md). Earlier models and the storage readout below retain their original scope.
+
 ## Architecture
 
 | File | Role |
