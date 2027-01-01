@@ -1,7 +1,7 @@
 # Registration: 0.1.7 against published 0.1.6 on the i9
 
 **1 January 2027 · adoption registration (RULES C1, C2, C5, C6; PERFORMANCE-POLICY.md §2).** The rules below are frozen before any
-i9 timing. The sources are pinned in `bench/qual_0_1_7/pin.json`, and the whole recipe in `bench/i9-qual-0.1.7.frozen`.
+i9 timing. [Its review](review.md) came before the freeze. The sources are pinned in `bench/qual_0_1_7/pin.json`, and the whole recipe in `bench/i9-qual-0.1.7.frozen`.
 
 ## Question and decision
 
@@ -17,16 +17,17 @@ i9 timing. The sources are pinned in `bench/qual_0_1_7/pin.json`, and the whole 
 | `cand` | the two changes on exactly that source |
 
 - **All four gates pass:** it is released as 0.1.7.
-- **Only `primary_no_loss` fails:** the policy's one re-run follows, the same recipe and sources, once. **It refuses the release if a cell flagged the first time is
+- **Only `primary_no_loss` fails:** the policy's one re-run follows, the same recipe and sources, once. **If all four gates pass there, it is released. It refuses the release if a cell flagged the first time is
   flagged again,** if any `wd-256` estimate is above 1.03, or if any other gate fails. A cell flagged for the first time in the re-run, at or under 1.03, is published and doesn't refuse. The scorer may print
-  `re-run` or `FAIL` there; this paragraph decides.
+  `re-run` or `FAIL` there; this paragraph decides. Without a valid re-run, it is not released. Both runs' estimates are published side by side.
 - **Any other gate fails:** it is refused.
 - **INVALID or REFUSED:** decides nothing, and no figure from it is quoted. The cause is found first, and one further attempt is allowed in all.
 
 Every receipt is kept and published.
 
 **This re-run rule differs from 0.1.6's,** where any flag in the re-run refused. The policy says "if it shows again, it stands". Twelve gated cells are
-expected to be near ties, and each has about 1 chance in 40 of a false flag. So about 1 run in 4 flags one, and the old rule would then refuse a harmless change about 1 time in 4.
+expected to be near ties, and each has about 1 chance in 40 of a false flag. So about 1 run in 4 flags one, and the old rule would then
+refuse a harmless change in about 1 re-run in 4. Over both runs that is about 7% of the time, and under 1% with this rule (taking the 12 cells as independent).
 
 ## What is timed
 
@@ -48,8 +49,8 @@ Times are over `base`'s, so below 1 is faster.
 3. **`secondary_bounded`:** in all 25 `silesia` cells, the estimate is at most 1.05.
 4. **`memory_bound`:** in every cell, median peak memory is at most 1.10 of the baseline's.
 
-**One worker** takes the direct route (`src/lib.rs`, `threads == 1`), which reaches neither change. In `d`, its machine code is identical in the two builds and lies 80 bytes earlier. The policy asks for no
-test of a tie where the changed code isn't reached. The 1.03 bound stays, since a user would notice that whatever its cause.
+**One worker** takes the direct route (`src/lib.rs`, `threads == 1`), which reaches neither change. Its code is identical in both
+builds of each kind, and only its position moves. Under §4a it needs a bound on wall time, not a test of a tie: 1.03 here. The cloud machine's 1.009 [1.004, 1.014] is such a cell.
 
 **Valid** only if every output is exact, the schedule is complete, the machine and health checks hold, and all 20 A/A intervals lie within
 [0.95, 1.05]: at 1 and 10 workers in `d`, and at 4 and 10 in `g`.

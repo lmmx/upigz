@@ -25,7 +25,8 @@ cp "$here/consumer/Cargo.toml" "$source/Cargo.lock" "consumer-$name/"
 cp "$drivers/driver.rs" "consumer-$name/src/main.rs"
 ln -s "$source" "consumer-$name/upigz"
 # (the lock file is the source's own, so both builds have its versions of the dependencies)
-(cd "consumer-$name" && cargo rustc --release --offline -- -C link-arg="$OLDPWD/proc_metrics.o")
+# (an empty RUSTFLAGS, so that the machine's own Cargo configuration adds no flags)
+(cd "consumer-$name" && RUSTFLAGS='' cargo rustc --release --offline -- -C link-arg="$OLDPWD/proc_metrics.o")
 cp "consumer-$name/target/release/consumer" "$dest/api-$name-g"
 for package in crc32fast bytemuck; do
   grep -A1 "name = \"$package\"" "$source/Cargo.lock" | cmp - <(grep -A1 "name = \"$package\"" "consumer-$name/Cargo.lock")

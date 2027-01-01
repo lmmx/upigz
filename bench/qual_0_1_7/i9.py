@@ -67,7 +67,15 @@ def build(work, scratch, cache):
     env.update(LC_ALL="C", RUSTUP_TOOLCHAIN=rust)
     need(q5.output("rustc", "-V", env=env).split()[1] == rust, "another rustc")
     tools = (["gcc", "--version"], ["ld", "--version"], ["cargo", "-V"], ["rustc", "-vV"])
-    (work / "build.txt").write_text("\n".join(q5.output(*c, env=env) for c in tools) + "\n")
+    said = [q5.output(*c, env=env) for c in tools]
+    # A profile set for the whole machine would reach the ordinary build, and then it isn't one
+    home = Path(env.get("CARGO_HOME", Path.home() / ".cargo"))
+    for config in (home / "config.toml", home / "config"):
+        if config.exists():
+            text = config.read_text()
+            need("profile" not in text, f"{config} sets a Cargo profile")
+            said.append(f"{config}:\n{text}")
+    (work / "build.txt").write_text("\n".join(said) + "\n")
     for arm, source in sources(scratch, cache).items():
         cmd = ["bash", str(HERE / "build.sh"), str(bins), arm, str(source)]
         subprocess.run(cmd, cwd=scratch, env=env, check=True)

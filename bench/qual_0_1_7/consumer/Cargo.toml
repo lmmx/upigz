@@ -1,5 +1,5 @@
-# An ordinary program that depends on upigz, in Cargo's default release profile: no LTO, 16 codegen units,
-# the generic x86-64 target. A crate's own profile doesn't reach a program that depends on it. build.sh
+# An ordinary program that depends on upigz, in Cargo's default release profile: no cross-crate LTO, 16
+# codegen units, the generic x86-64 target. A crate's own profile doesn't reach a program that depends on it. build.sh
 # copies this beside an `upigz` directory. Never published.
 [package]
 edition = "2021"
@@ -9,6 +9,10 @@ version = "0.0.0"
 
 [dependencies]
 upigz = { path = "upigz" }
+
+# (build.sh adds src/main.rs, so cargo-machete finds no source here)
+[package.metadata.cargo-machete]
+ignored = ["upigz"]
 
 [workspace]
 exclude = ["upigz"]

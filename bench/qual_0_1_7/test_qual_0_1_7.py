@@ -56,9 +56,27 @@ class Rule(unittest.TestCase):
             r = rule.score(rows(at("wd-256", "cli", "d", "cand", t, by=1.01)))
             self.assertEqual(len(r["gates"]["primary_no_loss"]), int(t > 1))
 
+    def test_the_time_bounds_are_three_and_five_percent(self):
+        for file, gate, bound in (
+            ("wd-256", "primary_no_loss", 1.03),
+            ("silesia", "secondary_bounded", 1.05),
+        ):
+            for by, failures in ((bound - 0.01, 0), (bound + 0.01, 1)):
+                r = rule.score(rows(at(file, "cli", "d", "cand", 1, by=by)))
+                self.assertEqual(len(r["gates"][gate]), failures, (file, by))
+
+    def test_a_second_failure_leaves_no_re_run(self):
+        r = rule.score(
+            rows(lambda f, c, b, a, t: 1.07 if (c, b, a, t) == ("cli", "d", "cand", 4) else 1.0)
+        )
+        self.assertEqual(
+            [len(r["gates"][g]) for g in ("primary_no_loss", "secondary_bounded")], [1, 1]
+        )
+        self.assertIsNone(r["release"])
+
     def test_memory_is_bounded_in_both_builds(self):
         for build in "dg":
-            for by, failures in ((1.09, 0), (1.11, 1)):
+            for by, failures in ((1.095, 0), (1.105, 1)):
                 r = rule.score(rows(grow=at("silesia", "fresh", build, "cand", 16, by=by)))
                 self.assertEqual(len(r["gates"]["memory_bound"]), failures)
 
@@ -66,9 +84,10 @@ class Rule(unittest.TestCase):
         for file, contract, build, arms in rule.steps():
             for name, t in arms:
                 if name == "dup":
-                    r = rule.score(rows(at(file, contract, build, name, t, by=1.06)))
-                    self.assertFalse(r["valid"])
-                    self.assertIsNone(r["release"])
+                    for by in (0.94, 1.06):
+                        r = rule.score(rows(at(file, contract, build, name, t, by=by)))
+                        self.assertFalse(r["valid"])
+                        self.assertIsNone(r["release"])
 
     def test_a_short_or_reordered_run_is_refused(self):
         whole = rows()
