@@ -13,5 +13,4 @@
 # - an entry is removed once its bundle has been read.
 #
 # recipe                       branch                    what it measures
-bench-i9-qual-0-1-6          claude/project-thread-j4z00f  0.1.6 (the one-worker decoder and the thread-start repair) vs 0.1.5, with libdeflate, ISA-L and gzippy on one thread; about 30 minutes; docs/journal/2027-01-01-i9-qual-0.1.6/registration.md
 bench-i9-race                master                    upigz vs rapidgzip 0.16.2 (4/8/10/20 threads) and igzip, single-member Wikidata; docs/journal/2026-11-22-i9-race-registration.md
