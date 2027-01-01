@@ -17,3 +17,14 @@ the primary or establish a new performance winner.
   concatenation. Test a limit imposed **after** decoding for caller growth,
   isolating the return allocation from thread start. Do not generalize the
   result to all allocators. Keep findings even if they defeat the candidate.
+
+**Extension after seeing EFAULT in unrestricted mremap traces.** Prepend
+a valid 64 KiB member to each canonical file. Use the default
+decoder with four workers. Probe seven child address-space limits from
+680 to 1400 MiB, three launches on each of the three D builds. At 840 MiB
+also run both layouts with and without the leading member, and D with
+child THP disabled on the concatenation. Trace the first repetition at
+840 MiB to distinguish rejection in the decoder from a failed worker
+start or failure to open the file. A caller growing its returned vector
+and spill stitching during a call have different memory budgets. The
+latter tests whether advice can cause a new in-call error on valid input.
