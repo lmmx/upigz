@@ -1,0 +1,6 @@
+c3 d 0
+c3 j 0
+c6 d 1
+c6 j 1
+c6r d 0
+c6r j 0

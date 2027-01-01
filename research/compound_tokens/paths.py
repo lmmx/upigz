@@ -14,6 +14,7 @@ PATHS = {
     ("c4", "replay_runs"): (0x110, [0x20F]),
     ("c3", "batch"): (0x140, [0x1AC, 0x321, 0x3FD, 0x4C1, 0xD17]),
     ("c5", "batch"): (0x120, [0x18E, 0x2FA, 0x3D0, 0x4A6, 0xCB0]),
+    ("c6r", "batch"): (0x140, [0x1AC, 0x321, 0x3FD, 0x4A3, 0xCE7]),
 }
 
 
@@ -71,6 +72,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("work", type=Path)
     p.add_argument("--detail", action="store_true")
+    p.add_argument("--arms", nargs="+", help="limit to these named builds")
     args = p.parse_args()
     for (arm, name), (start, taken) in PATHS.items():
+        if args.arms and arm not in args.arms:
+            continue
         count(args.work.resolve() / "bin" / ("api-" + arm + "-d"), name, start, taken, args.detail)
