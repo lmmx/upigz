@@ -219,3 +219,214 @@ fn forcing_loses_nothing() {
     });
     assert_eq!(left.count(), 0);
 }
+
+fn member_raw(body: &[u8], raw: &[u8]) -> Vec<u8> {
+    let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 255];
+    gz.extend_from_slice(body);
+    gz.extend_from_slice(&crc32fast::hash(raw).to_le_bytes());
+    gz.extend_from_slice(&(raw.len() as u32).to_le_bytes());
+    gz
+}
+
+fn add_stored_block(body: &mut Vec<u8>, data: &[u8], bfinal: bool) {
+    assert!(data.len() <= 65_535);
+    body.push(u8::from(bfinal));
+    let n = data.len() as u16;
+    body.extend_from_slice(&n.to_le_bytes());
+    body.extend_from_slice(&(!n).to_le_bytes());
+    body.extend_from_slice(data);
+}
+
+#[test]
+fn bounded_file_input_handles_long_blocks_stored_boundaries_and_concat_members() {
+    use upigz::{Decoder, Input};
+    let dir = Dir::new("bounded");
+
+    // 1. Small member + >2 MiB single fixed-Huffman block (previously wrote wrong/partial output).
+    let mut fixed_raw = vec![0u8; 2_200_000];
+    let mut x = 0x1357_9bdfu32;
+    for b in &mut fixed_raw {
+        x = x.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        *b = (x >> 24) as u8;
+    }
+    let mut body = Vec::new();
+    let (mut bb, mut bc) = (3u64, 3u32); // BFINAL=1, BTYPE=01 (fixed)
+    for &b in &fixed_raw {
+        let (code, n) = if b < 144 {
+            (0x30u32 + b as u32, 8)
+        } else {
+            (0x190u32 + (b - 144) as u32, 9)
+        };
+        let rev = code.reverse_bits() >> (32 - n);
+        bb |= (rev as u64) << bc;
+        bc += n;
+        while bc >= 8 {
+            body.push(bb as u8);
+            bb >>= 8;
+            bc -= 8;
+        }
+    }
+    bc += 7; // EOB symbol 256 (0000000)
+    while bc > 0 {
+        body.push(bb as u8);
+        bb >>= 8;
+        bc = bc.saturating_sub(8);
+    }
+    let mut long_gz = gzip(b"hi\n");
+    long_gz.extend(member_raw(&body, &fixed_raw));
+    long_gz.extend(gzip(b"tail\n"));
+    let long_path = dir.file("long.gz", &long_gz);
+    let long_want = [b"hi\n".as_slice(), &fixed_raw, b"tail\n"].concat();
+
+    for t in [1, 2, 4, 10] {
+        let mut out = Vec::new();
+        let n = Decoder::new()
+            .threads(t)
+            .decode_file_to(&long_path, &mut out)
+            .unwrap();
+        assert_eq!(n as usize, long_want.len(), "t={t}");
+        assert!(out == long_want, "long fixed block mismatch t={t}");
+    }
+
+    // 2. Stored block spanning 256 KiB + 64 KiB boundary (previously read zeroed PAD bytes).
+    let mut st_raw = Vec::new();
+    let mut st_body = Vec::new();
+    let rng_block = |len: usize, seed: &mut u32| -> Vec<u8> {
+        (0..len)
+            .map(|_| {
+                *seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                (*seed >> 24) as u8
+            })
+            .collect()
+    };
+    for _ in 0..3 {
+        let blk = rng_block(65_535, &mut x);
+        add_stored_block(&mut st_body, &blk, false);
+        st_raw.extend_from_slice(&blk);
+    }
+    let pad_blk = rng_block(65_518, &mut x);
+    add_stored_block(&mut st_body, &pad_blk, false);
+    st_raw.extend_from_slice(&pad_blk);
+    assert_eq!(10 + st_body.len(), 262_153);
+    let crossing = vec![0xABu8; 65_535];
+    add_stored_block(&mut st_body, &crossing, false);
+    st_raw.extend_from_slice(&crossing);
+    for _ in 0..24 {
+        let blk = rng_block(65_535, &mut x);
+        add_stored_block(&mut st_body, &blk, false);
+        st_raw.extend_from_slice(&blk);
+    }
+    add_stored_block(&mut st_body, b"END!", true);
+    st_raw.extend_from_slice(b"END!");
+    let st_gz = member_raw(&st_body, &st_raw);
+    let st_path = dir.file("stored.gz", &st_gz);
+    for (t, c) in [(2, 256 << 10), (4, 256 << 10), (10, 0), (4, 64 << 10)] {
+        let mut out = Vec::new();
+        let n = Decoder::new()
+            .threads(t)
+            .chunk_size(c)
+            .decode_file_to(&st_path, &mut out)
+            .unwrap();
+        assert_eq!(n as usize, st_raw.len(), "t={t} c={c}");
+        assert!(out == st_raw, "stored boundary mismatch t={t} c={c}");
+    }
+
+    // 3. Concatenated BGZF-size members and malformed parity.
+    let mut bgzf = Vec::new();
+    let mut bgzf_want = Vec::new();
+    for i in 0..40u32 {
+        let part: Vec<u8> = (0..40_000usize)
+            .map(|j| ((j as u32 + i) % 251) as u8)
+            .collect();
+        bgzf.extend(gzip(&part));
+        bgzf_want.extend_from_slice(&part);
+    }
+    let bgzf_path = dir.file("bgzf.gz", &bgzf);
+    let mut out = Vec::new();
+    assert_eq!(
+        Decoder::new()
+            .threads(4)
+            .decode_file_to(&bgzf_path, &mut out)
+            .unwrap() as usize,
+        bgzf_want.len()
+    );
+    assert!(out == bgzf_want);
+
+    let mut bad = bgzf.clone();
+    let last = bad.len() - 8;
+    bad[last] ^= 0xff;
+    let bad_path = dir.file("bad.gz", &bad);
+    let mem_err = Decoder::new()
+        .threads(4)
+        .decode_to(&Input::from(bad.as_slice()), std::io::sink())
+        .unwrap_err();
+    let file_err = Decoder::new()
+        .threads(4)
+        .decode_file_to(&bad_path, std::io::sink())
+        .unwrap_err();
+    assert_eq!(mem_err.to_string(), file_err.to_string());
+}
+
+#[test]
+fn decode_file_to_recovers_after_writer_failure() {
+    use std::io;
+    use upigz::{Decoder, Error};
+
+    struct FailAfter {
+        left: usize,
+    }
+    impl Write for FailAfter {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            if self.left == 0 {
+                return Err(io::Error::new(io::ErrorKind::WriteZero, "custom fail"));
+            }
+            let n = buf.len().min(self.left);
+            self.left -= n;
+            Ok(n)
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    let dir = Dir::new("writer_recovery");
+    let data = raw();
+    let gz = gzip(&data);
+    let path = dir.file("big.gz", &gz);
+    let mut dec = Decoder::new().threads(4).chunk_size(64 << 10);
+
+    let err = dec
+        .decode_file_to(&path, FailAfter { left: 4096 })
+        .unwrap_err();
+    match err {
+        Error::Io(e) => assert_eq!(e.kind(), io::ErrorKind::WriteZero, "{e}"),
+        other => panic!("expected Error::Io(WriteZero), got {other:?}"),
+    }
+
+    let mut out = Vec::new();
+    let n = dec.decode_file_to(&path, &mut out).unwrap();
+    assert_eq!(n as usize, data.len());
+    assert!(out == data);
+}
+
+#[cfg(unix)]
+#[test]
+fn fifo_input_is_decoded_without_seeking() {
+    let dir = Dir::new("fifo");
+    let fifo = dir.0.join("in.fifo");
+    let status = Command::new("mkfifo").arg(&fifo).status().unwrap();
+    assert!(status.success());
+    let data = raw();
+    let gz = gzip(&data);
+    let child = upigz()
+        .args(["-p", "4"])
+        .arg(&fifo)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    std::fs::write(&fifo, &gz).unwrap();
+    let o = child.wait_with_output().unwrap();
+    assert!(o.status.success(), "{}", stderr(&o));
+    assert!(o.stdout == data);
+}

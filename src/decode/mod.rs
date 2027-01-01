@@ -13,6 +13,7 @@ mod header;
 mod lut;
 mod replay;
 mod room;
+mod source;
 mod stream;
 mod tables;
 #[cfg(test)]
@@ -21,7 +22,8 @@ mod tokens;
 
 pub use direct::{decode_direct_to, decode_direct_vec};
 pub use fresh::decode_fresh;
-pub use stream::{decode_stream, Scratch};
+pub use source::{Source, SourceErr};
+pub use stream::{decode_stream, decode_stream_source, Scratch};
 
 use replay::{resolve_phi_valid, TokenStream, WINDOW};
 
@@ -163,47 +165,134 @@ fn members(
     one_member: bool,
     mut stretch: impl FnMut(&[u64], &mut Carry, &mut Stats) -> Result<(), Err>,
 ) -> Result<Stats, Err> {
-    use gzip::{parse_header, verify_trailer};
-    if len == 0 {
-        return Err("empty gzip input");
+    let mut seq_buf = Vec::new();
+    match members_source(
+        Source::Mem { padded, len },
+        &mut seq_buf,
+        threads,
+        chunk,
+        one_member,
+        |s, _file_len, _seq, carry, stats| stretch(s, carry, stats).map_err(SourceErr::Invalid),
+    ) {
+        Ok((stats, _)) => Ok(stats),
+        Err(SourceErr::Invalid(e)) => Err(e),
+        Err(SourceErr::Io(_)) => Err("io error"),
     }
-    if padded.len() < len.saturating_add(PAD) {
-        return Err("input missing padding");
+}
+
+/// Decode every member of `source`, probing past EOF for file growth on [`Source::File`], and
+/// return `(stats, final_pos)`.
+fn members_source(
+    source: Source<'_>,
+    seq_buf: &mut Vec<u8>,
+    threads: usize,
+    chunk: usize,
+    one_member: bool,
+    mut stretch: impl FnMut(
+        &[u64],
+        u64,
+        &mut source::SeqReader<'_>,
+        &mut Carry,
+        &mut Stats,
+    ) -> Result<(), SourceErr>,
+) -> Result<(Stats, u64), SourceErr> {
+    let mut file_len = source.len_u64();
+    if file_len == 0 {
+        return Err(SourceErr::Invalid("empty gzip input"));
     }
-    let raw = &padded[..len];
+    if let Source::Mem { padded, len } = source {
+        if padded.len() < len.saturating_add(PAD) {
+            return Err(SourceErr::Invalid("input missing padding"));
+        }
+    }
     let chunk = chunk.max(1);
     let mut stats = Stats::default();
     let mut horizon = finder::Horizon::new(chunk);
-    let mut pos = 0;
-    while pos < len {
-        let body = parse_header(raw, pos)?;
-        if body + 8 > len {
-            return Err("truncated gzip trailer");
+    let mut seq = source::SeqReader::new(seq_buf);
+    let mut pos = 0u64;
+    loop {
+        if pos >= file_len {
+            #[cfg(unix)]
+            if let Source::File { file, .. } = source {
+                if let Some(new_len) = source::SeqReader::probe_eof(file, pos)? {
+                    file_len = new_len;
+                    seq.clear_eof();
+                } else {
+                    break;
+                }
+            } else {
+                break;
+            }
+            #[cfg(not(unix))]
+            break;
         }
-        let mut carry = Carry::try_new(body)?;
-        horizon.member(raw, body);
+        let body = source::parse_header_source(source, &mut seq, file_len, pos)?;
+        if body.saturating_add(8) > file_len {
+            #[cfg(unix)]
+            if let Source::File { file, .. } = source {
+                if let Some(new_len) = source::SeqReader::probe_eof(file, file_len)? {
+                    file_len = new_len;
+                    seq.clear_eof();
+                }
+            }
+            if body.saturating_add(8) > file_len {
+                return Err(SourceErr::Invalid("truncated gzip trailer"));
+            }
+        }
+        let mut carry = Carry::try_new(0)?;
+        carry.at = body.saturating_mul(8);
+        horizon.member_source(source, &mut seq, file_len, body)?;
         loop {
-            let (end, chunk) = horizon.stretch((carry.at / 8) as usize, len - 8, chunk);
-            let searches =
-                finder::Searches::new(padded, carry.at, end, len - 8, chunk, STORED_AFTER);
+            let body_end = file_len.saturating_sub(8);
+            let (end, stretch_chunk) = horizon.stretch_u64(carry.at / 8, body_end, chunk);
             stats.stretches += 1;
-            let starts = searches
-                .find_chunks(threads, one_member && stats.stretches == 1)?
-                .ok_or(SEVERAL_MEMBERS)?;
+            let check_one = one_member && stats.stretches == 1;
+            let starts = match source {
+                Source::Mem { padded, .. } => finder::Searches::new(
+                    padded,
+                    carry.at,
+                    end as usize,
+                    body_end as usize,
+                    stretch_chunk,
+                    STORED_AFTER,
+                )
+                .find_chunks(threads, check_one)?
+                .ok_or(SourceErr::Invalid(SEVERAL_MEMBERS))?,
+                #[cfg(unix)]
+                Source::File { file, .. } => finder::find_chunks_file(
+                    file,
+                    file_len,
+                    carry.at,
+                    end,
+                    body_end,
+                    stretch_chunk,
+                    STORED_AFTER,
+                    threads,
+                    check_one,
+                )?
+                .ok_or(SourceErr::Invalid(SEVERAL_MEMBERS))?,
+            };
             stats.chunks_found += starts.len() - 1;
-            stretch(&starts, &mut carry, &mut stats)?;
+            stretch(&starts, file_len, &mut seq, &mut carry, &mut stats)?;
             if carry.finished {
                 break;
             }
             horizon.further();
         }
-        let end = (carry.at / 8) as usize;
-        pos = verify_trailer(raw, end, carry.crc.finalize(), carry.out_bytes as u32)?;
-        horizon.done(end - body);
+        let end = carry.at / 8;
+        pos = source::verify_trailer_source(
+            source,
+            &mut seq,
+            file_len,
+            end,
+            carry.crc.finalize(),
+            carry.out_bytes as u32,
+        )?;
+        horizon.done_u64(end - body);
         stats.members += 1;
         stats.out_bytes += carry.out_bytes;
     }
-    Ok(stats)
+    Ok((stats, pos))
 }
 
 /// Worker thread stack size (256 KiB): all large decoder buffers are heap-allocated (`Box`/`Vec`),

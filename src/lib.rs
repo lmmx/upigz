@@ -110,9 +110,14 @@ pub struct Input {
 impl Input {
     /// Read a whole file.
     pub fn open(path: impl AsRef<Path>) -> io::Result<Self> {
-        let mut file = File::open(path)?;
+        let file = File::open(path)?;
         // (a size that is wrong, as a pipe's is, only costs the vector a move)
         let size = file.metadata().map_or(0, |m| m.len());
+        Self::read_from_file(file, size)
+    }
+
+    /// Read a whole file from an already-opened handle and metadata size hint.
+    pub(crate) fn read_from_file(mut file: File, size: u64) -> io::Result<Self> {
         let mut bytes = Vec::new();
         let room = usize::try_from(size).unwrap_or(0).saturating_add(PAD);
         bytes.try_reserve_exact(room)?;
@@ -283,6 +288,7 @@ impl Decoder {
         let mut sink = Sink {
             writer,
             failed: None,
+            wrote_any: false,
         };
         if threads == 1 && self.chunk.is_none() {
             self.scratch.clear_mt();
@@ -332,6 +338,97 @@ impl Decoder {
             (Err(e), None) => Err(Error::Invalid(e)),
         }
     }
+
+    /// Decode a file at `path` to `writer`, in order, and return how many bytes that was.
+    ///
+    /// On Unix, regular seekable files of at least 1 MiB opened at offset 0 and decoded on two or
+    /// more threads are read through bounded positional windows instead of loading the entire
+    /// compressed file into memory up front. Smaller files, single-threaded runs, pipes, FIFOs,
+    /// files opened past offset 0 (such as shared `/dev/stdin` duplicates on macOS and the BSDs),
+    /// and other platforms fall back to reading the whole file into memory and calling
+    /// [`Decoder::decode_to`].
+    ///
+    /// If a bounded positional read fails with an I/O error before any output byte has been
+    /// written, the decoder clears its file-input buffers and falls back once to reading the file
+    /// in full so error order matches [`Decoder::decode_to`].
+    ///
+    /// # Errors
+    ///
+    /// If opening or reading `path` fails, the input isn't valid gzip, or `writer` fails. By then
+    /// `writer` may have been given some of the output, and a member's checksum is known only after
+    /// its last byte: treat what was written as valid only once this returns `Ok`.
+    pub fn decode_file_to(
+        &mut self,
+        path: impl AsRef<Path>,
+        writer: impl Write,
+    ) -> Result<u64, Error> {
+        let mut file = File::open(path)?;
+        let meta = file.metadata().ok();
+        let size = meta.as_ref().map_or(0, |m| m.len());
+        #[cfg(unix)]
+        {
+            use std::io::Seek;
+            let threads = self.thread_count();
+            let is_regular = meta.as_ref().is_some_and(|m| m.is_file());
+            let at_start = file.stream_position().is_ok_and(|p| p == 0);
+            if threads >= 2 && is_regular && size >= FILE_STREAM_MIN && at_start {
+                let mut sink = Sink {
+                    writer,
+                    failed: None,
+                    wrote_any: false,
+                };
+                let mut run = |chunk, one_member| {
+                    decode::decode_stream_source(
+                        decode::Source::File {
+                            file: &file,
+                            len: size,
+                        },
+                        threads,
+                        chunk,
+                        threads + 2,
+                        &mut sink,
+                        &mut self.scratch,
+                        one_member,
+                    )
+                };
+                let result = match self.chunk {
+                    Some(chunk) => run(chunk.get(), false),
+                    None if threads >= SMALL_CHUNKS_FROM && size >= LONG as u64 => {
+                        match run(256 * KIB, true) {
+                            // (nothing has been written yet)
+                            Err(decode::SourceErr::Invalid(decode::SEVERAL_MEMBERS)) => {
+                                run(MIB, false)
+                            }
+                            result => result,
+                        }
+                    }
+                    None => run(MIB, false),
+                };
+                return match (result, sink.failed) {
+                    (Ok((stats, final_pos)), _) => {
+                        let _ = file.seek(io::SeekFrom::Start(final_pos));
+                        Ok(stats.out_bytes)
+                    }
+                    (_, Some(e)) => Err(Error::Io(e)),
+                    (Err(decode::SourceErr::Io(_)), None) if !sink.wrote_any => {
+                        self.scratch.clear_in();
+                        let input = Input::read_from_file(file, size)?;
+                        self.decode_to(&input, sink.writer)
+                    }
+                    (Err(decode::SourceErr::Io(e)), None) => Err(Error::Io(e)),
+                    (Err(decode::SourceErr::Invalid(decode::OOM)), None) => {
+                        Err(Error::Io(io::Error::from(io::ErrorKind::OutOfMemory)))
+                    }
+                    (Err(decode::SourceErr::Invalid(e @ decode::NO_THREAD)), None) => {
+                        Err(Error::Io(io::Error::other(e)))
+                    }
+                    (Err(decode::SourceErr::Invalid(e)), None) => Err(Error::Invalid(e)),
+                };
+            }
+        }
+        let input = Input::read_from_file(file, size)?;
+        self.decode_to(&input, writer)
+    }
 }
 
 /// More would only cost memory
@@ -344,18 +441,31 @@ const MAX_THREADS: usize = 1024;
 const SMALL_CHUNKS_FROM: usize = 10;
 const LONG: usize = 6 * MIB;
 
-/// Keeps the writer's own error, which the decoder has no use for.
+/// Minimum regular-file size (on Unix, with `threads >= 2` and offset 0) to use bounded positional
+/// streaming instead of reading the whole file up front.
+#[cfg(unix)]
+const FILE_STREAM_MIN: u64 = MIB as u64;
+
+/// Keeps the writer's own error, which the decoder has no use for, and tracks whether any output
+/// byte has already been handed to the writer.
 struct Sink<W> {
     writer: W,
     failed: Option<io::Error>,
+    wrote_any: bool,
 }
 
 impl<W: Write> Write for Sink<W> {
     fn write(&mut self, b: &[u8]) -> io::Result<usize> {
+        if !b.is_empty() {
+            self.wrote_any = true;
+        }
         self.writer.write(b)
     }
 
     fn write_all(&mut self, b: &[u8]) -> io::Result<()> {
+        if !b.is_empty() {
+            self.wrote_any = true;
+        }
         self.writer.write_all(b).map_err(|e| {
             let kind = e.kind();
             self.failed = Some(e);

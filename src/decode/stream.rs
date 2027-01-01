@@ -5,8 +5,11 @@
 use super::direct::{decode_direct_stretch_to, try_alloc_zeroed, DirectScratch};
 use super::replay::{replay, replay_to_sink, TokenStream, REPLAY_BUF_LEN, WINDOW};
 use super::room::{room_for, Room};
+use super::source::{SeqReader, Source, SourceErr};
 use super::tokens::{RingLinear, TokenDecoder};
-use super::{members, try_alloc_zeroed_box_u16, Carry, Err, Stats, NO_THREAD, OOM, WORKER_STACK};
+use super::{
+    members_source, try_alloc_zeroed_box_u16, Carry, Err, Stats, NO_THREAD, OOM, WORKER_STACK,
+};
 use std::collections::VecDeque;
 use std::io::Write;
 use std::sync::{Condvar, Mutex};
@@ -65,6 +68,12 @@ pub struct Scratch {
     pub(super) toks: Vec<TokenStream>,
     outs: Vec<Vec<u8>>,
     pub(super) windows: Vec<Box<[u8; WINDOW]>>,
+    /// Reusable per-worker bounded input buffers (empty for `Source::Mem`).
+    in_bufs: Vec<Vec<u8>>,
+    /// Reusable sequential sliding window buffer for headers, horizon probes, single chunks, trailers.
+    seq_buf: Vec<u8>,
+    /// Reusable bounded output staging buffer for non-EOF single-chunk decodes.
+    stage_buf: Vec<u8>,
     /// Single 161 KiB L2-resident linear-rewind buffer for calling-thread `HeadReplay`.
     head_buf: Vec<u8>,
     pub(super) direct: Option<DirectScratch>,
@@ -73,6 +82,19 @@ pub struct Scratch {
 impl Scratch {
     pub(crate) fn direct_mut(&mut self) -> &mut Option<DirectScratch> {
         &mut self.direct
+    }
+
+    /// Release file-input scratch buffers (e.g. before falling back to `Input::read_from_file`).
+    pub(crate) fn clear_in(&mut self) {
+        if !self.in_bufs.is_empty() {
+            self.in_bufs = Vec::new();
+        }
+        if !self.seq_buf.is_empty() {
+            self.seq_buf = Vec::new();
+        }
+        if !self.stage_buf.is_empty() {
+            self.stage_buf = Vec::new();
+        }
     }
 
     /// Release multi-thread pools when a reused `Decoder` switches to a 1-thread or single-chunk
@@ -92,6 +114,9 @@ impl Scratch {
         }
         if !self.windows.is_empty() {
             self.windows = Vec::new();
+        }
+        if !self.in_bufs.is_empty() {
+            self.in_bufs = Vec::new();
         }
         if !self.head_buf.is_empty() {
             self.head_buf = Vec::new();
@@ -140,15 +165,18 @@ struct State<'a> {
     toks: Vec<TokenStream>,
     outs: Vec<Vec<u8>>,
     windows: Vec<Box<[u8; WINDOW]>>,
+    in_bufs: Vec<Vec<u8>>,
     toks_in_flight: usize,
     outs_in_flight: usize,
     /// The stretch's last chunk is known, and committed
     ended: bool,
     fatal: Option<Err>,
+    io_err: Option<std::io::Error>,
     kept: usize,
     recoveries: usize,
     max_tok_used: usize,
     max_out_used: usize,
+    max_in_cap: usize,
 }
 
 enum Work {
@@ -373,29 +401,84 @@ pub fn decode_stream(
     threads: usize,
     chunk: usize,
     cap: usize,
-    mut sink: impl Write,
+    sink: impl Write,
     scratch: &mut Scratch,
     one_member: bool,
 ) -> Result<Stats, Err> {
+    match decode_stream_source(
+        Source::Mem { padded, len },
+        threads,
+        chunk,
+        cap,
+        sink,
+        scratch,
+        one_member,
+    ) {
+        Ok((stats, _)) => Ok(stats),
+        Err(SourceErr::Invalid(e)) => Err(e),
+        Err(SourceErr::Io(_)) => Err("io error"),
+    }
+}
+
+/// Decode `source` to `sink` using the single unified streaming pipeline and `room.rs` thread
+/// accounting, returning `(stats, final_file_offset)`.
+#[allow(clippy::too_many_arguments)]
+pub fn decode_stream_source(
+    source: Source<'_>,
+    threads: usize,
+    chunk: usize,
+    cap: usize,
+    mut sink: impl Write,
+    scratch: &mut Scratch,
+    one_member: bool,
+) -> Result<(Stats, u64), SourceErr> {
     let (threads, cap) = (threads.max(1), cap.max(1));
     let mut used_pipeline = false;
-    let res = members(
-        padded,
-        len,
+    let mut seq_buf = std::mem::take(&mut scratch.seq_buf);
+    let res = members_source(
+        source,
+        &mut seq_buf,
         threads,
         chunk,
         one_member,
-        |s, carry, stats| {
+        |s, file_len, seq, carry, stats| {
             if s.len() == 2 {
-                return alone(padded, len, s, &mut sink, scratch, carry, stats);
+                return alone_source(source, file_len, seq, s, &mut sink, scratch, carry, stats);
             }
             let want = threads.min(s.len() - 1);
             let room = room_for(want);
             if room.threads < want.min(2) {
                 // One worker does in two passes what this thread can do in one, so if there isn't room
-                // for two, this thread decodes the whole stretch
-                let whole = [s[0], s[s.len() - 1]];
-                return alone(padded, len, &whole, &mut sink, scratch, carry, stats);
+                // for two, this thread decodes the whole stretch. On a file, step in bounded 256 KiB
+                // windows so tight address-space limits never trigger a whole-file staging read.
+                if !source.is_file() {
+                    let whole = [s[0], s[s.len() - 1]];
+                    return alone_source(
+                        source, file_len, seq, &whole, &mut sink, scratch, carry, stats,
+                    );
+                }
+                let end_limit = s[s.len() - 1];
+                while !carry.finished && (end_limit == u64::MAX || carry.at < end_limit) {
+                    let before = carry.at;
+                    let step_end = (carry.at / 8)
+                        .saturating_add(256 << 10)
+                        .saturating_mul(8)
+                        .min(end_limit);
+                    alone_source(
+                        source,
+                        file_len,
+                        seq,
+                        &[carry.at, step_end],
+                        &mut sink,
+                        scratch,
+                        carry,
+                        stats,
+                    )?;
+                    if !carry.finished && carry.at <= before {
+                        break;
+                    }
+                }
+                return Ok(());
             }
             // (the buffers are in proportion to the threads asked for, unless not all of them have room)
             let threads = if room.threads == want {
@@ -405,10 +488,11 @@ pub fn decode_stream(
             };
             used_pipeline = true;
             pipeline(
-                padded, s, threads, &room, chunk, cap, &mut sink, scratch, carry, stats,
+                source, file_len, s, threads, &room, chunk, cap, &mut sink, scratch, carry, stats,
             )
         },
     );
+    scratch.seq_buf = seq_buf;
     if !used_pipeline && res.is_ok() {
         scratch.clear_mt();
     }
@@ -417,23 +501,144 @@ pub fn decode_stream(
 
 /// A stretch of one chunk: decoded directly on this thread in one pass using `DirectScratch`'s
 /// 160 KiB L2-resident linear-rewind buffer (zero `Pass1Scratch`, `phi`, `TokenStream`, or `out`).
-fn alone(
-    padded: &[u8],
-    len: usize,
+///
+/// For `Source::File` on a non-EOF window, output is staged in `StageSink` (up to `STAGE_LIMIT`)
+/// so an `input overrun` retry or invalid-stream error never exposes partial or duplicate bytes.
+#[allow(clippy::too_many_arguments)]
+fn alone_source(
+    source: Source<'_>,
+    file_len: u64,
+    seq: &mut SeqReader<'_>,
     s: &[u64],
     sink: &mut impl Write,
     scratch: &mut Scratch,
     carry: &mut Carry,
     stats: &mut Stats,
-) -> Result<(), Err> {
-    decode_direct_stretch_to(padded, len, s[0], s[1], sink, &mut scratch.direct, carry)?;
-    stats.chunks_kept += 1;
-    Ok(())
+) -> Result<(), SourceErr> {
+    match source {
+        Source::Mem { padded, len } => {
+            decode_direct_stretch_to(padded, len, s[0], s[1], sink, &mut scratch.direct, carry)?;
+            stats.chunks_kept += 1;
+            Ok(())
+        }
+        #[cfg(unix)]
+        Source::File { file, .. } => {
+            use super::source::{StageSink, SEQ_WIN, STAGE_LIMIT};
+            use super::PAD;
+
+            let base = s[0] / 8;
+            let start_rel = s[0] - base * 8;
+            let stop_rel = if s[1] == u64::MAX {
+                u64::MAX
+            } else {
+                s[1].saturating_sub(base * 8)
+            };
+            // Cap initial `min_bytes` at `SEQ_WIN / 2` (256 KiB): `Horizon::unsplit` is
+            // `chunk.max(128 KiB)` = 1 MiB, which otherwise exceeds `SEQ_WIN` (512 KiB) and forces
+            // a 1 MiB `copy_within` + `pread64` on every small member (e.g. `m64k.gz`). Stretches
+            // longer than the remaining window extend cleanly via `StageSink` + `seq.extend`.
+            let mut want = if s[1] == u64::MAX {
+                SEQ_WIN / 2
+            } else {
+                usize::try_from((s[1] / 8).saturating_sub(base))
+                    .unwrap_or(SEQ_WIN / 2)
+                    .saturating_add(PAD)
+                    .min(SEQ_WIN / 2)
+            };
+            let mut first = true;
+            loop {
+                let win = if first {
+                    first = false;
+                    seq.ensure(file, file_len, base, want)?
+                } else {
+                    seq.extend(file, file_len, base, want)?
+                };
+                if win.at_eof {
+                    decode_direct_stretch_to(
+                        win.slice,
+                        win.real_len,
+                        start_rel,
+                        stop_rel,
+                        sink,
+                        &mut scratch.direct,
+                        carry,
+                    )?;
+                    carry.at = carry.at.saturating_add(base * 8);
+                    stats.chunks_kept += 1;
+                    return Ok(());
+                }
+                if win.real_len < PAD {
+                    want = want.saturating_mul(2).max(PAD + 64);
+                    continue;
+                }
+                let mut stage = StageSink::new(&mut scratch.stage_buf, STAGE_LIMIT);
+                match decode_direct_stretch_to(
+                    &win.slice[..win.real_len],
+                    win.real_len - PAD,
+                    start_rel,
+                    stop_rel,
+                    &mut stage,
+                    &mut scratch.direct,
+                    carry,
+                ) {
+                    Ok(()) => {
+                        let res = sink.write_all(stage.buf);
+                        stage.buf.clear();
+                        res.map_err(|_| SourceErr::Invalid("sink write failed"))?;
+                        carry.at = carry.at.saturating_add(base * 8);
+                        stats.chunks_kept += 1;
+                        return Ok(());
+                    }
+                    Err("input overrun") => {
+                        stage.buf.clear();
+                        want = want.saturating_mul(2).max(win.real_len.saturating_mul(2));
+                    }
+                    Err("sink write failed") if stage.full => {
+                        // Output exceeds staging cap: free the staging buffer first so tight
+                        // address-space limits match 0.1.6, then read through EOF fallibly and
+                        // decode ONCE directly to `sink` with zero partial/duplicate writes.
+                        scratch.stage_buf = Vec::new();
+                        let mut eof_want = usize::try_from(file_len.saturating_sub(base))
+                            .map_err(|_| SourceErr::Invalid(OOM))?
+                            .max(win.real_len.saturating_mul(2));
+                        let eof_win = loop {
+                            let w = seq.extend(file, file_len, base, eof_want)?;
+                            if w.at_eof {
+                                break w;
+                            }
+                            eof_want = w.real_len.saturating_add(1 << 20);
+                        };
+                        decode_direct_stretch_to(
+                            eof_win.slice,
+                            eof_win.real_len,
+                            start_rel,
+                            stop_rel,
+                            sink,
+                            &mut scratch.direct,
+                            carry,
+                        )?;
+                        carry.at = carry.at.saturating_add(base * 8);
+                        stats.chunks_kept += 1;
+                        return Ok(());
+                    }
+                    Err("sink write failed") if stage.oom => {
+                        stage.buf.clear();
+                        return Err(SourceErr::Invalid(OOM));
+                    }
+                    Err(e) => {
+                        stage.buf.clear();
+                        return Err(SourceErr::Invalid(e));
+                    }
+                }
+            }
+        }
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
 fn pipeline(
-    padded: &[u8],
+    source: Source<'_>,
+    file_len: u64,
     s: &[u64],
     threads: usize,
     room: &Room,
@@ -443,7 +648,7 @@ fn pipeline(
     scratch: &mut Scratch,
     carry: &mut Carry,
     stats: &mut Stats,
-) -> Result<(), Err> {
+) -> Result<(), SourceErr> {
     let n = s.len() - 1;
     // Decoupled pool bounds (storage-effects Witnesses 11 & 13):
     // - `tok_cap`: decoupled Pass-1 token lookahead (`5` at 4T, `14` at 10T, `24` at 20T) absorbs
@@ -460,6 +665,10 @@ fn pipeline(
         .min(n.saturating_sub(1).max(1))
         .max(1);
     let ring_cap = out_cap + 1;
+    let slack_init = (chunk / 4).clamp(64 << 10, 192 << 10);
+    let max_in_cap = (chunk.saturating_add(slack_init).saturating_add(super::PAD))
+        .saturating_mul(2)
+        .max(2 << 20);
 
     // Pre-allocate all control queues and the calling thread's 161 KiB striped replay buffer
     // fallibly before spawning workers so no internal control structure can abort under tight
@@ -482,11 +691,17 @@ fn pipeline(
     let mut toks = std::mem::take(&mut scratch.toks);
     let mut outs = std::mem::take(&mut scratch.outs);
     let mut windows = std::mem::take(&mut scratch.windows);
+    let mut in_bufs = if source.is_file() {
+        std::mem::take(&mut scratch.in_bufs)
+    } else {
+        Vec::new()
+    };
     p1s.truncate(threads);
     phis.truncate(tok_cap);
     toks.truncate(tok_cap);
     outs.truncate(out_cap);
     windows.truncate(tok_cap + 2);
+    in_bufs.truncate(threads);
     p1s.try_reserve(threads.saturating_sub(p1s.len()))
         .map_err(|_| OOM)?;
     phis.try_reserve((tok_cap + 1).saturating_sub(phis.len()))
@@ -498,6 +713,11 @@ fn pipeline(
     windows
         .try_reserve((tok_cap + 2).saturating_sub(windows.len()))
         .map_err(|_| OOM)?;
+    if source.is_file() {
+        in_bufs
+            .try_reserve(threads.saturating_sub(in_bufs.len()))
+            .map_err(|_| OOM)?;
+    }
 
     let shared = Mutex::new(State {
         next: 0,
@@ -514,14 +734,17 @@ fn pipeline(
         toks,
         outs,
         windows,
+        in_bufs,
         toks_in_flight: 0,
         outs_in_flight: 0,
         ended: false,
         fatal: None,
+        io_err: None,
         kept: 0,
         recoveries: 0,
         max_tok_used: 0,
         max_out_used: 0,
+        max_in_cap,
     });
     let cv = Condvar::new();
 
@@ -530,7 +753,7 @@ fn pipeline(
     // out_cap`, while the calling thread opportunistically steals an unstarted `seq == written`
     // into its 161 KiB L2-hot `HeadReplay` buffer (eliminating head-of-line lock-out at 10T while
     // keeping caller assistance active at low thread counts and when `outs_in_flight == out_cap`).
-    let take = |local_p1: &mut Option<Pass1Scratch>| {
+    let take = |local_p1: &mut Option<Pass1Scratch>, local_in: &mut Option<Vec<u8>>| {
         let mut st = shared.lock().unwrap();
         loop {
             let seq_before = st.seq;
@@ -546,12 +769,20 @@ fn pipeline(
                 if let Some(p1) = local_p1.take() {
                     st.p1s.push(p1);
                 }
+                if let Some(buf) = local_in.take() {
+                    if st.in_bufs.len() < threads && buf.capacity() <= st.max_in_cap {
+                        st.in_bufs.push(buf);
+                    }
+                }
                 cv.notify_all();
                 return Work::Done;
             }
             if let Some((chunk_state, stop)) = further {
                 if local_p1.is_none() {
                     *local_p1 = st.p1s.pop();
+                }
+                if source.is_file() && local_in.is_none() {
+                    *local_in = st.in_bufs.pop();
                 }
                 cv.notify_all();
                 return Work::GoOn(chunk_state, stop);
@@ -578,6 +809,9 @@ fn pipeline(
                 if local_p1.is_none() {
                     *local_p1 = st.p1s.pop();
                 }
+                if source.is_file() && local_in.is_none() {
+                    *local_in = st.in_bufs.pop();
+                }
                 st.toks_in_flight += 1;
                 st.commits.push_back(Pending {
                     start: s[k],
@@ -588,6 +822,11 @@ fn pipeline(
             if st.finished() {
                 if let Some(p1) = local_p1.take() {
                     st.p1s.push(p1);
+                }
+                if let Some(buf) = local_in.take() {
+                    if st.in_bufs.len() < threads && buf.capacity() <= st.max_in_cap {
+                        st.in_bufs.push(buf);
+                    }
                 }
                 cv.notify_all();
                 return Work::Done;
@@ -601,8 +840,9 @@ fn pipeline(
         // Worker-local Pass-1 scratch: checked out lazily ONLY if this worker runs `Start`/`GoOn`,
         // keeping `TokenDecoder` + `RingLinear` L2-warm on this core and capping count at <= `threads`.
         let mut local_p1: Option<Pass1Scratch> = None;
+        let mut local_in: Option<Vec<u8>> = None;
         loop {
-            match take(&mut local_p1) {
+            match take(&mut local_p1, &mut local_in) {
                 Work::Done => {
                     alarm.disarm();
                     break;
@@ -614,30 +854,113 @@ fn pipeline(
                         Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
                     };
                     let before = c.tok.end_bitpos;
-                    let r = match p1_res {
-                        Ok(p1) => p1.go_on(padded, stop, &mut c.tok, &mut c.phi),
-                        Err(e) => Err(e),
+                    let mut io_failure: Option<std::io::Error> = None;
+                    let r = match (p1_res, source) {
+                        (Ok(p1), Source::Mem { padded, .. }) => {
+                            p1.go_on(padded, stop, &mut c.tok, &mut c.phi)
+                        }
+                        #[cfg(unix)]
+                        (Ok(p1), Source::File { file, .. }) => {
+                            use super::source::{extend_window, read_window};
+                            let abs_start = c.tok.end_bitpos;
+                            let base = abs_start / 8;
+                            let stop_rel = if stop == u64::MAX {
+                                u64::MAX
+                            } else {
+                                stop.saturating_sub(base * 8)
+                            };
+                            let mut slack = slack_init;
+                            let mut want = if stop == u64::MAX {
+                                chunk.saturating_add(slack)
+                            } else {
+                                usize::try_from((stop / 8).saturating_sub(base))
+                                    .unwrap_or(chunk)
+                                    .saturating_add(slack)
+                            }
+                            .max(super::PAD + 64);
+                            let buf = local_in.get_or_insert_with(Vec::new);
+                            let orig_lits = c.tok.lits.len();
+                            let orig_cmds = c.tok.cmds.len();
+                            let orig_out = c.tok.out_len;
+                            let orig_blocks = c.tok.blocks;
+                            let orig_pending = c.tok.pending_lit_run;
+                            let orig_finished = c.tok.finished;
+                            let mut prev_real = 0usize;
+                            let mut first = true;
+                            loop {
+                                let win_res = if first {
+                                    first = false;
+                                    read_window(file, base, want, file_len, buf)
+                                } else {
+                                    extend_window(file, base, prev_real, want, file_len, buf)
+                                };
+                                let (cur_real, cur_eof, slice) = match win_res {
+                                    Ok(w) => (w.real_len, w.at_eof, w.slice),
+                                    Err(SourceErr::Io(e)) => {
+                                        io_failure = Some(e);
+                                        c.tok.end_bitpos = abs_start;
+                                        break Err("io error");
+                                    }
+                                    Err(SourceErr::Invalid(e)) => {
+                                        c.tok.end_bitpos = abs_start;
+                                        break Err(e);
+                                    }
+                                };
+                                prev_real = cur_real;
+                                c.tok.end_bitpos = abs_start - base * 8;
+                                match p1.go_on(slice, stop_rel, &mut c.tok, &mut c.phi) {
+                                    Ok(()) => {
+                                        c.tok.end_bitpos =
+                                            c.tok.end_bitpos.saturating_add(base * 8);
+                                        break Ok(());
+                                    }
+                                    Err("input overrun") if !cur_eof => {
+                                        slack = slack.saturating_mul(2).max(256 << 10);
+                                        want = prev_real.saturating_add(slack);
+                                        c.tok.lits.truncate(orig_lits);
+                                        c.tok.cmds.truncate(orig_cmds);
+                                        c.tok.out_len = orig_out;
+                                        c.tok.blocks = orig_blocks;
+                                        c.tok.pending_lit_run = orig_pending;
+                                        c.tok.finished = orig_finished;
+                                    }
+                                    Err(e) => {
+                                        c.tok.end_bitpos = abs_start;
+                                        break Err(e);
+                                    }
+                                }
+                            }
+                        }
+                        (Err(e), _) => Err(e),
                     };
                     let mut st = shared.lock().unwrap();
                     st.continuing = false;
-                    match r {
-                        Ok(()) if !c.tok.finished && c.tok.end_bitpos <= before => {
-                            st.phis.push(c.phi);
-                            return_tok(&mut st.toks, c.tok, tok_cap, chunk);
-                            st.toks_in_flight -= 1;
-                            st.fatal.get_or_insert("chunk chaining made no progress");
-                        }
-                        Ok(()) => {
-                            st.commits
-                                .front_mut()
-                                .expect("the chunk being continued")
-                                .done = Some(Ok(c));
-                        }
-                        Err(e) => {
-                            st.phis.push(c.phi);
-                            return_tok(&mut st.toks, c.tok, tok_cap, chunk);
-                            st.toks_in_flight -= 1;
-                            st.fatal.get_or_insert(e);
+                    if let Some(ioe) = io_failure {
+                        st.phis.push(c.phi);
+                        return_tok(&mut st.toks, c.tok, tok_cap, chunk);
+                        st.toks_in_flight -= 1;
+                        st.io_err.get_or_insert(ioe);
+                        st.fatal.get_or_insert("io error");
+                    } else {
+                        match r {
+                            Ok(()) if !c.tok.finished && c.tok.end_bitpos <= before => {
+                                st.phis.push(c.phi);
+                                return_tok(&mut st.toks, c.tok, tok_cap, chunk);
+                                st.toks_in_flight -= 1;
+                                st.fatal.get_or_insert("chunk chaining made no progress");
+                            }
+                            Ok(()) => {
+                                st.commits
+                                    .front_mut()
+                                    .expect("the chunk being continued")
+                                    .done = Some(Ok(c));
+                            }
+                            Err(e) => {
+                                st.phis.push(c.phi);
+                                return_tok(&mut st.toks, c.tok, tok_cap, chunk);
+                                st.toks_in_flight -= 1;
+                                st.fatal.get_or_insert(e);
+                            }
                         }
                     }
                 }
@@ -691,7 +1014,9 @@ fn pipeline(
                 }
                 Work::Start(start, stop, mut tok, phi_opt) => {
                     #[cfg(test)]
-                    tests::fault(padded.as_ptr() as usize);
+                    if let Source::Mem { padded, .. } = source {
+                        tests::fault(padded.as_ptr() as usize);
+                    }
                     let phi_res = match phi_opt {
                         Some(p) => Ok(p),
                         None => try_alloc_zeroed_box_u16::<WINDOW>(),
@@ -701,50 +1026,119 @@ fn pipeline(
                     } else {
                         Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
                     };
+                    let mut io_failure: Option<std::io::Error> = None;
                     let res = match (phi_res, p1_res) {
-                        (Ok(mut phi), Ok(p1)) => {
-                            match p1.start(padded, start, stop, &mut tok, &mut phi) {
-                                Ok(()) => Ok(CommittedChunk { tok, phi }),
-                                Err(e) => Err((e, tok, Some(phi))),
+                        (Ok(mut phi), Ok(p1)) => match source {
+                            Source::Mem { padded, .. } => {
+                                match p1.start(padded, start, stop, &mut tok, &mut phi) {
+                                    Ok(()) => Ok(CommittedChunk { tok, phi }),
+                                    Err(e) => Err((e, tok, Some(phi))),
+                                }
                             }
-                        }
+                            #[cfg(unix)]
+                            Source::File { file, .. } => {
+                                use super::source::{extend_window, read_window};
+                                let base = start / 8;
+                                let start_rel = start - base * 8;
+                                let stop_rel = if stop == u64::MAX {
+                                    u64::MAX
+                                } else {
+                                    stop.saturating_sub(base * 8)
+                                };
+                                let mut slack = slack_init;
+                                let mut want = if stop == u64::MAX {
+                                    chunk.saturating_add(slack)
+                                } else {
+                                    usize::try_from((stop / 8).saturating_sub(base))
+                                        .unwrap_or(chunk)
+                                        .saturating_add(slack)
+                                }
+                                .max(super::PAD + 64);
+                                let buf = local_in.get_or_insert_with(Vec::new);
+                                let mut prev_real = 0usize;
+                                let mut first = true;
+                                loop {
+                                    let win_res = if first {
+                                        first = false;
+                                        read_window(file, base, want, file_len, buf)
+                                    } else {
+                                        extend_window(file, base, prev_real, want, file_len, buf)
+                                    };
+                                    let (cur_real, cur_eof, slice) = match win_res {
+                                        Ok(w) => (w.real_len, w.at_eof, w.slice),
+                                        Err(SourceErr::Io(e)) => {
+                                            io_failure = Some(e);
+                                            break Err(("io error", tok, Some(phi)));
+                                        }
+                                        Err(SourceErr::Invalid(e)) => {
+                                            break Err((e, tok, Some(phi)));
+                                        }
+                                    };
+                                    prev_real = cur_real;
+                                    match p1.start(slice, start_rel, stop_rel, &mut tok, &mut phi) {
+                                        Ok(()) => {
+                                            tok.end_bitpos =
+                                                tok.end_bitpos.saturating_add(base * 8);
+                                            break Ok(CommittedChunk { tok, phi });
+                                        }
+                                        Err("input overrun") if !cur_eof => {
+                                            slack = slack.saturating_mul(2).max(256 << 10);
+                                            want = prev_real.saturating_add(slack);
+                                        }
+                                        Err(e) => break Err((e, tok, Some(phi))),
+                                    }
+                                }
+                            }
+                        },
                         (Err(e), _) => Err((e, tok, None)),
                         (Ok(phi), Err(e)) => Err((e, tok, Some(phi))),
                     };
                     let mut st = shared.lock().unwrap();
-                    // (it is no longer there if an earlier chunk ran past it, or ended the member)
-                    let pending = st
-                        .commits
-                        .iter_mut()
-                        .find(|c| c.start == start && c.done.is_none());
-                    match (pending, res) {
-                        (Some(c), Ok(done_chunk)) => c.done = Some(Ok(done_chunk)),
-                        (Some(c), Err((e, tok, phi))) => {
-                            if e != OOM {
-                                c.done = Some(Err(e));
-                            }
+                    if let Some(ioe) = io_failure {
+                        if let Err((_, tok, phi)) = res {
                             if let Some(phi) = phi {
                                 st.phis.push(phi);
                             }
                             return_tok(&mut st.toks, tok, tok_cap, chunk);
                             st.toks_in_flight -= 1;
-                            if e == OOM {
-                                st.fatal.get_or_insert(OOM);
-                            }
                         }
-                        (None, Ok(done_chunk)) => {
-                            st.phis.push(done_chunk.phi);
-                            return_tok(&mut st.toks, done_chunk.tok, tok_cap, chunk);
-                            st.toks_in_flight -= 1;
-                        }
-                        (None, Err((e, tok, phi))) => {
-                            if let Some(phi) = phi {
-                                st.phis.push(phi);
+                        st.io_err.get_or_insert(ioe);
+                        st.fatal.get_or_insert("io error");
+                    } else {
+                        // (it is no longer there if an earlier chunk ran past it, or ended the member)
+                        let pending = st
+                            .commits
+                            .iter_mut()
+                            .find(|c| c.start == start && c.done.is_none());
+                        match (pending, res) {
+                            (Some(c), Ok(done_chunk)) => c.done = Some(Ok(done_chunk)),
+                            (Some(c), Err((e, tok, phi))) => {
+                                if e != OOM {
+                                    c.done = Some(Err(e));
+                                }
+                                if let Some(phi) = phi {
+                                    st.phis.push(phi);
+                                }
+                                return_tok(&mut st.toks, tok, tok_cap, chunk);
+                                st.toks_in_flight -= 1;
+                                if e == OOM {
+                                    st.fatal.get_or_insert(OOM);
+                                }
                             }
-                            return_tok(&mut st.toks, tok, tok_cap, chunk);
-                            st.toks_in_flight -= 1;
-                            if e == OOM {
-                                st.fatal.get_or_insert(OOM);
+                            (None, Ok(done_chunk)) => {
+                                st.phis.push(done_chunk.phi);
+                                return_tok(&mut st.toks, done_chunk.tok, tok_cap, chunk);
+                                st.toks_in_flight -= 1;
+                            }
+                            (None, Err((e, tok, phi))) => {
+                                if let Some(phi) = phi {
+                                    st.phis.push(phi);
+                                }
+                                return_tok(&mut st.toks, tok, tok_cap, chunk);
+                                st.toks_in_flight -= 1;
+                                if e == OOM {
+                                    st.fatal.get_or_insert(OOM);
+                                }
                             }
                         }
                     }
@@ -856,14 +1250,22 @@ fn pipeline(
     st.toks.truncate(used_tok);
     st.outs.retain(|o| o.capacity() <= max_out_keep);
     st.outs.truncate(used_out);
+    if source.is_file() {
+        st.in_bufs.retain(|b| b.capacity() <= st.max_in_cap);
+        st.in_bufs.truncate(used_p1);
+        scratch.in_bufs = st.in_bufs;
+    }
     scratch.p1s = st.p1s;
     scratch.phis = st.phis;
     scratch.toks = st.toks;
     scratch.outs = st.outs;
     scratch.windows = st.windows;
     scratch.head_buf = head_buf;
+    if let Some(ioe) = st.io_err {
+        return Err(SourceErr::Io(ioe));
+    }
     if let Some(e) = st.fatal {
-        return Err(e);
+        return Err(SourceErr::Invalid(e));
     }
     stats.chunks_kept += st.kept;
     stats.fp_recoveries += st.recoveries;

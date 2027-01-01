@@ -30,7 +30,7 @@ fn gzip(raw: &[u8]) -> Vec<u8> {
 fn a_decode_under_a_limit_on_address_space_succeeds() {
     if let Some(path) = std::env::var_os(CHILD) {
         let raw = raw();
-        let input = Input::open(path).unwrap();
+        let input = Input::open(&path).unwrap();
         for threads in [20, 4] {
             let mut decoder = Decoder::new().threads(threads).chunk_size(16 << 10);
             for _ in 0..2 {
@@ -41,6 +41,12 @@ fn a_decode_under_a_limit_on_address_space_succeeds() {
                     raw.len() as u64
                 );
                 assert!(out == raw, "{threads} threads, to a writer");
+                out.clear();
+                assert_eq!(
+                    decoder.decode_file_to(&path, &mut out).unwrap(),
+                    raw.len() as u64
+                );
+                assert!(out == raw, "{threads} threads, from a file");
                 assert!(
                     decoder.decode(&input).unwrap() == raw,
                     "{threads} threads, fresh"
@@ -49,12 +55,19 @@ fn a_decode_under_a_limit_on_address_space_succeeds() {
         }
         // Two decoders that start together mustn't both count the same room
         std::thread::scope(|sc| {
-            for _ in 0..2 {
-                sc.spawn(|| {
+            let inp = &input;
+            let raw_len = raw.len() as u64;
+            let p = &path;
+            for i in 0..2 {
+                sc.spawn(move || {
                     let mut decoder = Decoder::new().threads(20).chunk_size(16 << 10);
                     for _ in 0..3 {
-                        let n = decoder.decode_to(&input, std::io::sink()).unwrap();
-                        assert_eq!(n, raw.len() as u64);
+                        let n = if i == 0 {
+                            decoder.decode_to(inp, std::io::sink()).unwrap()
+                        } else {
+                            decoder.decode_file_to(p, std::io::sink()).unwrap()
+                        };
+                        assert_eq!(n, raw_len);
                     }
                 });
             }

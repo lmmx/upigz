@@ -23,16 +23,16 @@ const GROWTH: usize = 4;
 /// and each further one is `GROWTH` times longer, so the search never exceeds a multiple of what is
 /// decoded. The file's first member is taken for its only one, unless another header is close by.
 pub struct Horizon {
-    unsplit: usize,
+    unsplit: u64,
     /// None: to the end of the file
-    span: Option<usize>,
-    last_member: Option<usize>,
+    span: Option<u64>,
+    last_member: Option<u64>,
 }
 
 impl Horizon {
     pub fn new(chunk: usize) -> Self {
         Self {
-            unsplit: chunk.max(UNSPLIT),
+            unsplit: chunk.max(UNSPLIT) as u64,
             span: None,
             last_member: None,
         }
@@ -42,32 +42,70 @@ impl Horizon {
     pub fn member(&mut self, raw: &[u8], body: usize) {
         self.span = match self.last_member {
             Some(n) => Some(self.unsplit.max(n.saturating_add(n / 4))),
-            None if raw.len() - body > self.unsplit && header_close(&raw[body..]) => {
+            None if (raw.len().saturating_sub(body)) as u64 > self.unsplit
+                && header_close(&raw[body..]) =>
+            {
                 Some(self.unsplit)
             }
             None => None,
         };
     }
 
-    /// The end of the next stretch, which starts at byte `from`, and its chunk size.
-    pub fn stretch(&self, from: usize, body_end: usize, chunk: usize) -> (usize, usize) {
+    /// Start on the member whose DEFLATE body is at `body` in `source`.
+    pub(super) fn member_source(
+        &mut self,
+        source: super::source::Source<'_>,
+        seq: &mut super::source::SeqReader<'_>,
+        file_len: u64,
+        body: u64,
+    ) -> Result<(), super::source::SourceErr> {
+        match source {
+            super::source::Source::Mem { padded, len } => {
+                self.member(&padded[..len], body as usize);
+                Ok(())
+            }
+            #[cfg(unix)]
+            super::source::Source::File { file, .. } => {
+                self.span = match self.last_member {
+                    Some(n) => Some(self.unsplit.max(n.saturating_add(n / 4))),
+                    None if file_len.saturating_sub(body) > self.unsplit => {
+                        let win = seq.ensure(file, file_len, body, UNSPLIT + 10)?;
+                        if header_close(&win.slice[..win.real_len]) {
+                            Some(self.unsplit)
+                        } else {
+                            None
+                        }
+                    }
+                    None => None,
+                };
+                Ok(())
+            }
+        }
+    }
+
+    /// The end of the next stretch (as a `u64` file offset), and its chunk size.
+    pub(super) fn stretch_u64(&self, from: u64, body_end: u64, chunk: usize) -> (u64, usize) {
         match self.span {
             None => (body_end, chunk),
             // (threads don't pay for themselves on a stretch of one or two chunks)
             Some(n) => (
                 from.saturating_add(n).min(body_end),
-                if n / 5 > self.unsplit / 2 { chunk } else { n },
+                if n / 5 > self.unsplit / 2 {
+                    chunk
+                } else {
+                    n.min(usize::MAX as u64) as usize
+                },
             ),
         }
     }
 
     /// The member goes on past its last stretch.
     pub fn further(&mut self) {
-        self.span = self.span.map(|n| n.saturating_mul(GROWTH));
+        self.span = self.span.map(|n| n.saturating_mul(GROWTH as u64));
     }
 
     /// The member is done, and was `n` bytes long.
-    pub fn done(&mut self, n: usize) {
+    pub(super) fn done_u64(&mut self, n: u64) {
         self.last_member = Some(n);
     }
 }
@@ -314,6 +352,228 @@ impl<'a> Searches<'a> {
         out.push(stop);
         Ok(Some(out))
     }
+}
+
+/// Bounded tail bytes read past an interval end for `another_member` header inspection.
+#[cfg(unix)]
+const MEMBER_TAIL: usize = HEADER + 48;
+/// Bounded tail bytes read when falling back to stored-block chain verification (`min_chain = 2`).
+#[cfg(unix)]
+const STORED_CHAIN_TAIL: usize = 2 * STORED_BLOCK + 16;
+
+/// File-backed equivalent of [`Searches::find_chunks`]: probes each interval using bounded
+/// per-worker `read_at` buffers (64 KiB + 560 B on the common dynamic-hit path, extending only on
+/// miss) and starts all helper threads strictly through [`super::on_threads`] (`room.rs`).
+#[cfg(unix)]
+#[allow(clippy::too_many_arguments)]
+pub(super) fn find_chunks_file(
+    file: &std::fs::File,
+    file_len: u64,
+    start: u64,
+    end: u64,
+    body_end: u64,
+    chunk: usize,
+    stored_after: Option<usize>,
+    threads: usize,
+    one_member: bool,
+) -> Result<Option<Vec<u64>>, super::source::SourceErr> {
+    use super::source::{extend_window, read_window, SourceErr};
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::sync::{Mutex, PoisonError};
+
+    let base = start / 8;
+    let stop = if end >= body_end {
+        u64::MAX
+    } else {
+        end.saturating_mul(8)
+    };
+    let n = end.saturating_sub(base).div_ceil(chunk as u64).max(1) as usize;
+    if one_member && stop != u64::MAX {
+        return Ok(None);
+    }
+    if n <= 1 {
+        if one_member {
+            let mut buf = Vec::new();
+            let iv_len = (end.saturating_sub(base)) as usize;
+            let want = iv_len.saturating_add(MEMBER_TAIL);
+            let win = read_window(file, base, want, file_len, &mut buf)?;
+            let raw_lim =
+                (body_end.saturating_add(8).saturating_sub(base)).min(win.real_len as u64) as usize;
+            let chk_to = iv_len.min(raw_lim);
+            if another_member(&win.slice[..raw_lim], 0, chk_to) {
+                return Ok(None);
+            }
+        }
+        let mut out = Vec::new();
+        out.try_reserve_exact(2)
+            .map_err(|_| SourceErr::Invalid(super::OOM))?;
+        out.push(start);
+        out.push(stop);
+        return Ok(Some(out));
+    }
+
+    let lut = global_lut16_nib();
+    let mut found: Vec<AtomicU64> = Vec::new();
+    found
+        .try_reserve_exact(n)
+        .map_err(|_| SourceErr::Invalid(super::OOM))?;
+    found.push(AtomicU64::new(start));
+    for _ in 1..n {
+        found.push(AtomicU64::new(u64::MAX));
+    }
+
+    let next = AtomicUsize::new(usize::from(!one_member));
+    let several = AtomicBool::new(false);
+    let abort = AtomicBool::new(false);
+    let oom = AtomicBool::new(false);
+    let io_err: Mutex<Option<std::io::Error>> = Mutex::new(None);
+
+    let record_err = |e: SourceErr| {
+        match e {
+            SourceErr::Io(ie) => {
+                let mut g = io_err.lock().unwrap_or_else(PoisonError::into_inner);
+                g.get_or_insert(ie);
+            }
+            SourceErr::Invalid(_) => {
+                oom.store(true, Ordering::Relaxed);
+            }
+        }
+        abort.store(true, Ordering::Relaxed);
+    };
+
+    let worker = || {
+        let mut dec = Decoder;
+        let mut buf: Vec<u8> = Vec::new();
+        loop {
+            let k = next.fetch_add(1, Ordering::Relaxed);
+            if k >= n || several.load(Ordering::Relaxed) || abort.load(Ordering::Relaxed) {
+                break;
+            }
+            let iv_start = base.saturating_add((k as u64).saturating_mul(chunk as u64));
+            let iv_end = iv_start.saturating_add(chunk as u64).min(end);
+            let iv_len = iv_end.saturating_sub(iv_start) as usize;
+            let to_rel = (iv_len as u64) * 8;
+            let mid_len = stored_after.map_or(iv_len, |sa| iv_len.min(sa));
+            let mid_rel = (mid_len as u64) * 8;
+
+            // Fast initial read: full interval when checking `another_member`, else only the first
+            // `STORED_AFTER` (64 KiB) + `MEMBER_TAIL` (560 B).
+            let init_len = if one_member { iv_len } else { mid_len };
+            let init_want = init_len.saturating_add(MEMBER_TAIL);
+            let win = match read_window(file, iv_start, init_want, file_len, &mut buf) {
+                Ok(w) => w,
+                Err(e) => {
+                    record_err(e);
+                    break;
+                }
+            };
+            let mut cur_real = win.real_len;
+            let cur_eof = win.at_eof;
+
+            if one_member {
+                let raw_lim = (body_end.saturating_add(8).saturating_sub(iv_start))
+                    .min(cur_real as u64) as usize;
+                let chk_to = iv_len.min(raw_lim);
+                if another_member(&win.slice[..raw_lim], 0, chk_to) {
+                    several.store(true, Ordering::Relaxed);
+                    break;
+                }
+            }
+            if k == 0 {
+                continue;
+            }
+            if let Some(rel) = lut_find_block_nibble(lut, &mut dec, win.slice, 0, mid_rel) {
+                found[k].store(iv_start * 8 + rel, Ordering::Relaxed);
+                continue;
+            }
+            if mid_rel == to_rel {
+                // Only stored blocks remain: extend if needed for `valid_stored_chain`.
+                let full_want = iv_len.saturating_add(STORED_CHAIN_TAIL);
+                let win_slice = if !cur_eof && cur_real < full_want {
+                    match extend_window(file, iv_start, cur_real, full_want, file_len, &mut buf) {
+                        Ok(w) => {
+                            cur_real = w.real_len;
+                            w.slice
+                        }
+                        Err(e) => {
+                            record_err(e);
+                            break;
+                        }
+                    }
+                } else {
+                    &buf[..if cur_eof {
+                        cur_real + super::PAD
+                    } else {
+                        cur_real
+                    }]
+                };
+                let body_rel = body_end.saturating_sub(iv_start).min(cur_real as u64) as usize;
+                if let Some(rel) = find_stored_block(win_slice, 0, to_rel, body_rel) {
+                    found[k].store(iv_start * 8 + rel, Ordering::Relaxed);
+                }
+                continue;
+            }
+            // Dynamic miss in `[0..mid_rel]`: extend to full interval + stored chain tail once.
+            let full_want = iv_len.saturating_add(STORED_CHAIN_TAIL);
+            let win_slice = if !cur_eof && cur_real < full_want {
+                match extend_window(file, iv_start, cur_real, full_want, file_len, &mut buf) {
+                    Ok(w) => {
+                        cur_real = w.real_len;
+                        w.slice
+                    }
+                    Err(e) => {
+                        record_err(e);
+                        break;
+                    }
+                }
+            } else {
+                &buf[..if cur_eof {
+                    cur_real + super::PAD
+                } else {
+                    cur_real
+                }]
+            };
+            let body_rel = body_end.saturating_sub(iv_start).min(cur_real as u64) as usize;
+            let near = (mid_rel + STORED_BLOCK as u64 * 8).min(to_rel);
+            let hit = find_stored_block(win_slice, 0, near, body_rel)
+                .or_else(|| lut_find_block_nibble(lut, &mut dec, win_slice, mid_rel, to_rel))
+                .or_else(|| find_stored_block(win_slice, near, to_rel, body_rel));
+            if let Some(rel) = hit {
+                found[k].store(iv_start * 8 + rel, Ordering::Relaxed);
+            }
+        }
+    };
+
+    if threads <= 1 {
+        worker();
+    } else {
+        super::on_threads(threads.min(n - 1), worker);
+    }
+
+    if let Some(e) = io_err.into_inner().unwrap_or_else(PoisonError::into_inner) {
+        return Err(SourceErr::Io(e));
+    }
+    if oom.into_inner() {
+        return Err(SourceErr::Invalid(super::OOM));
+    }
+    if several.into_inner() {
+        return Ok(None);
+    }
+    let count = found
+        .iter()
+        .filter(|a| a.load(Ordering::Relaxed) != u64::MAX)
+        .count();
+    let mut out = Vec::new();
+    out.try_reserve_exact(count + 1)
+        .map_err(|_| SourceErr::Invalid(super::OOM))?;
+    for a in found {
+        let v = a.into_inner();
+        if v != u64::MAX {
+            out.push(v);
+        }
+    }
+    out.push(stop);
+    Ok(Some(out))
 }
 
 #[cfg(target_has_atomic = "64")]

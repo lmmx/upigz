@@ -1,0 +1,135 @@
+{
+  "created_utc": "2027-01-01T14:58:32Z",
+  "checks": {
+    "F1_long_blocks_and_staging": {
+      "pass": true,
+      "runs": 16,
+      "diffs": []
+    },
+    "F2_stored_block_pad_boundary": {
+      "pass": true,
+      "runs": 12,
+      "diffs": []
+    },
+    "F3_m64k_no_read_amp": {
+      "pass": true,
+      "base": {
+        "rc": 0,
+        "out_len": 100663296,
+        "out_sha12": "00fc8ceb39df",
+        "bytes_read": 30322246,
+        "wall_ms": 636.08
+      },
+      "cand": {
+        "rc": 0,
+        "out_len": 100663296,
+        "out_sha12": "00fc8ceb39df",
+        "bytes_read": 30322246,
+        "wall_ms": 633.08
+      },
+      "amp_ratio": 1.0
+    },
+    "F4a_grow_during_read": {
+      "pass": true,
+      "expected_both": {
+        "rc": 0,
+        "out_len": 18851840,
+        "out_sha12": "e70dcc023311",
+        "out_crc": 1886656291,
+        "stderr": ""
+      },
+      "cand": {
+        "rc": 0,
+        "out_len": 18851840,
+        "out_sha12": "e70dcc023311",
+        "out_crc": 1886656291,
+        "stderr": ""
+      }
+    },
+    "F4b_cut_during_read": {
+      "pass": true,
+      "base_after_cut": {
+        "rc": 1,
+        "out_len": 0,
+        "out_sha12": "e3b0c44298fc",
+        "out_crc": 0,
+        "stderr": "upigz: /tmp/upigz-cli-016/witness/v_cut.gz: invalid gzip data: input overrun"
+      },
+      "cand_during_cut": {
+        "rc": 1,
+        "out_len": 0,
+        "out_sha12": "e3b0c44298fc",
+        "out_crc": 0,
+        "stderr": "upigz: /tmp/upigz-cli-016/witness/v_cut.gz: invalid gzip data: input overrun"
+      }
+    },
+    "F4c_inj_short_eintr_eio_eof": {
+      "pass": true,
+      "runs": 48,
+      "diffs": []
+    },
+    "F4d_error_order_eio": {
+      "pass": true,
+      "base": {
+        "rc": 1,
+        "out_len": 17428480,
+        "out_sha12": "bc871f1b1a70",
+        "out_crc": 1707130097,
+        "stderr": "upigz: /tmp/upigz-cli-016/witness/bad_tail.gz: invalid gzip data: CRC-32 mismatch"
+      },
+      "cand": {
+        "rc": 1,
+        "out_len": 17428480,
+        "out_sha12": "bc871f1b1a70",
+        "out_crc": 1707130097,
+        "stderr": "upigz: /tmp/upigz-cli-016/witness/bad_tail.gz: invalid gzip data: CRC-32 mismatch"
+      }
+    },
+    "F4e_shared_position_dupstdin": {
+      "pass": true,
+      "cases": 5,
+      "diffs": []
+    },
+    "F4f_fifo_stdin_cli_modes": {
+      "pass": true,
+      "diffs": []
+    },
+    "F4g_corrupt_truncated_100": {
+      "pass": true,
+      "cases": 100,
+      "diffs": []
+    },
+    "F5_ulimit_v_with_pr98": {
+      "pass": true,
+      "summary": {
+        "wide": {
+          "base": {
+            "decoded": 96,
+            "clean_error": 0,
+            "aborted": 0
+          },
+          "cand": {
+            "decoded": 96,
+            "clean_error": 0,
+            "aborted": 0
+          }
+        },
+        "tight": {
+          "base": {
+            "decoded": 288,
+            "clean_error": 0,
+            "aborted": 0
+          },
+          "cand": {
+            "decoded": 288,
+            "clean_error": 0,
+            "aborted": 0
+          }
+        }
+      },
+      "aborts": [],
+      "cand_clean_errors": []
+    }
+  },
+  "all_pass": true
+}
