@@ -230,6 +230,9 @@ fn copy_match_with_window(
     Ok(())
 }
 
+/// The most literals before a match that [`replay_runs`] takes.
+const RUN_MAX: u32 = 32;
+
 /// Replay matches with at most 32 literals before them, for as long as one bound covers each whole
 /// command. Every such command copies 32 literals, so their number needs no branch and no `memcpy`.
 ///
@@ -245,7 +248,7 @@ fn replay_runs(
     o: usize,
     stop: usize,
 ) -> (usize, usize, usize) {
-    const WIDTH: usize = 32;
+    const WIDTH: usize = RUN_MAX as usize;
     const SPAN: usize = WINDOW + LIN_OUT_MARGIN;
     const {
         assert!(WIDTH + 288 <= LIN_OUT_MARGIN);
@@ -345,8 +348,12 @@ pub fn replay(
         let out_safe = out_len - LIN_OUT_MARGIN;
         let lits_safe = lits_len - 8;
         while ci < cmds.len() && o <= out_safe && lp <= lits_safe {
-            let (count, live, next) =
-                replay_runs(&cmds[ci..], &lits[lp..], out, o, hashed + STRIPE);
+            // (ask here, not in the call: where most runs are longer, a call for each one costs more)
+            let (count, live, next) = if cmds[ci] >> 23 <= RUN_MAX {
+                replay_runs(&cmds[ci..], &lits[lp..], out, o, hashed + STRIPE)
+            } else {
+                (0, 0, o)
+            };
             if count != 0 {
                 ci += count;
                 lp += live;
@@ -600,8 +607,11 @@ pub fn replay_to_sink(
             while ci < cmds.len() && o <= fast_end && lp <= lits_safe {
                 // A run of 9..=32 at the edge may have to flush between
                 // literals and match. Leave it to the original split path.
-                let (count, live, next) =
-                    replay_runs(&cmds[ci..], &lits[lp..], buf, o, fast_end - 31);
+                let (count, live, next) = if cmds[ci] >> 23 <= RUN_MAX {
+                    replay_runs(&cmds[ci..], &lits[lp..], buf, o, fast_end - 31)
+                } else {
+                    (0, 0, o)
+                };
                 if count != 0 {
                     ci += count;
                     lp += live;

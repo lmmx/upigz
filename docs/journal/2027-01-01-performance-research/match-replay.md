@@ -1,6 +1,6 @@
 # The bounded replay loop (R1), on 0.1.8
 
-**1 January 2027 · Goes forward to an independent review, then the i9. It qualifies nothing.**
+**1 January 2027 · [Reviewed](match-replay-review.md), and changed as the review asked. Next is the i9. It qualifies nothing.**
 From [`75d97a66`](https://github.com/lmmx/upigz/commit/75d97a66e29b4632374cdddff48757bc9ce7d06f) on
 `research/016-compound-tokens` (head `a85c2ca7`), which measured it on 0.1.6.
 Both rules were posted on #2 before their data: [the first](https://github.com/lmmx/upigz/pull/2#issuecomment-8289663874),
@@ -56,9 +56,17 @@ interval lies wholly above 1,** so the rule is met.
 - **Limits on address space,** 60 to 1,500 MiB, 352 decodes: both decode or refuse at the same limits, with no abort and no wrong byte. The branch saw refusals
   near 840 MiB on a file with an extra member in front. That file wasn't tried here. R1 asks for no memory.
 
+## After the review
+
+[The review](match-replay-review.md) found no defect, and reproduced the gain on `wd-256` streaming: 0.933 [0.914, 0.951] in the crate's own build and 0.956 [0.938, 0.975] in an ordinary program.
+It also showed that **the loss on long literal runs is real,** 6 to 7% in the crate's own build, where the screen above couldn't tell.
+
+The new loop is now called only when the next command has at most 32 literals. On the reviewer's copy with that guard, long runs take 0.976 to 1.007 of 0.1.8's time streaming, and `wd-256` keeps its gain.
+Every timing above this section is from before the guard. With it, the crate's tests pass, the old and new replay agree on the same 254,592 matches and 864 writes, and 32 whole decodes are exact.
+
 ## Decision
 
-- **R1:** an independent review of the exact head, then an i9 registration against published 0.1.8. The i9 run needs both builds, and the made-up file.
+- **R1:** an i9 registration against published 0.1.8, with both builds, and a long-run file among the cells that may not lose.
 - **C8 isn't ported.** It is R1 with staging in the first pass. On its own branch the staging was slower in the ordinary build,
   by 13.4% on `wd-256` and 7.7% on Silesia, streaming on 20 workers. It would have to earn its own forecast after R1.
 - **The branch's other trials** stay closed on its own record.

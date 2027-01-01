@@ -84,7 +84,8 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 - **From** R1 (`75d97a66`, `research/016-compound-tokens`), 0.1.6's replay with a bounded loop, moved onto released 0.1.8 (`771b9492`).
 - **[Result](match-replay.md), on a cloud machine with 4 workers:** streaming `wd-256` takes 0.876 [0.845, 0.907] of the time in the crate's own build and 0.962 [0.925, 1.000] in an ordinary
   Cargo program. The forecast was 0.95 for both. It meets its rule, narrowly in the second. No cell on 1 to 20 workers shows a loss.
-- **Next:** an independent review of the exact head, then an i9 registration. C8, which adds staging in the first pass, isn't ported.
+- **[The review](match-replay-review.md)** found a 6 to 7% loss on files of long literal runs. A guard at the two calls removes it.
+- **Next:** an i9 registration. C8, which adds staging in the first pass, isn't ported.
 
 ### 1 January 2027: afternoon handoff
 
