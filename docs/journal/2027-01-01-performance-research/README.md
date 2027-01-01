@@ -48,3 +48,7 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 - **Against the cloud machine's figures:** those gave about 0.82 to 0.87 on `wd-256` and Silesia. The i9's six cells are 0.79 to 0.85, so the gain carried over.
 - **The one-worker weakness** named above is closed for streaming and the command. libdeflate 1.27 is still 0.8 to 1.5% faster into a new buffer.
 - **Left open:** members or flushed blocks under about 4 KB, which pay for the larger table, and two workers, which are now only 1.15 to 1.34 times as fast as one.
+
+### 1 January 2027: afternoon handoff
+
+[Afternoon readback and successor decisions](./afternoon-readback-and-successors.md): results, review corrections, release priorities, and the next independent experiments. This dated snapshot supplements rather than replaces the earlier entries.
