@@ -1,0 +1,767 @@
+{
+  "schema": "upigz-stage-trace/v1",
+  "stage_traces": [
+    {
+      "corpus": "wd-256",
+      "threads": 4,
+      "chunk_bytes": 1048576,
+      "one_member": false,
+      "n_chunks": 39,
+      "workers_spawned": 4,
+      "tok_cap": 5,
+      "out_cap": 2,
+      "total_wall_ms": 138.904,
+      "finder_ms": 2.07,
+      "finder_pct": 1.49,
+      "pipeline_ms": 136.384,
+      "worker_start_ms": 372.096,
+      "worker_go_on_ms": 0.0,
+      "worker_replay_ms": 138.69,
+      "worker_drain_lock_ms": 2.395,
+      "worker_lock_wait_ms": 0.03,
+      "cv_tok_wait_ms": 5.164,
+      "cv_out_wait_ms": 9.828,
+      "cv_tail_wait_ms": 12.258,
+      "cv_other_wait_ms": 0.0,
+      "n_cv_wake": 28,
+      "caller_write_ms": 0.001,
+      "caller_head_ms": 3.264,
+      "caller_lock_wait_ms": 0.003,
+      "caller_cv_wait_ms": 132.401,
+      "caller_head_stolen": 1,
+      "caller_writes": 38,
+      "worker_useful_pct": 93.63,
+      "worker_cv_tail_pct": 2.25,
+      "worker_cv_out_pct": 1.8,
+      "worker_cv_tok_pct": 0.95,
+      "worker_lock_pct": 0.44
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 9,
+      "chunk_bytes": 1048576,
+      "one_member": false,
+      "n_chunks": 39,
+      "workers_spawned": 9,
+      "tok_cap": 12,
+      "out_cap": 5,
+      "total_wall_ms": 144.033,
+      "finder_ms": 3.131,
+      "finder_pct": 2.17,
+      "pipeline_ms": 140.411,
+      "worker_start_ms": 804.84,
+      "worker_go_on_ms": 0.0,
+      "worker_replay_ms": 252.22,
+      "worker_drain_lock_ms": 7.292,
+      "worker_lock_wait_ms": 7.122,
+      "cv_tok_wait_ms": 34.168,
+      "cv_out_wait_ms": 44.906,
+      "cv_tail_wait_ms": 60.274,
+      "cv_other_wait_ms": 0.0,
+      "n_cv_wake": 97,
+      "caller_write_ms": 0.001,
+      "caller_head_ms": 3.004,
+      "caller_lock_wait_ms": 0.003,
+      "caller_cv_wait_ms": 135.758,
+      "caller_head_stolen": 1,
+      "caller_writes": 38,
+      "worker_useful_pct": 83.65,
+      "worker_cv_tail_pct": 4.77,
+      "worker_cv_out_pct": 3.55,
+      "worker_cv_tok_pct": 2.7,
+      "worker_lock_pct": 1.14
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 10,
+      "chunk_bytes": 262144,
+      "one_member": true,
+      "n_chunks": 153,
+      "workers_spawned": 10,
+      "tok_cap": 14,
+      "out_cap": 5,
+      "total_wall_ms": 149.988,
+      "finder_ms": 8.003,
+      "finder_pct": 5.34,
+      "pipeline_ms": 141.363,
+      "worker_start_ms": 705.99,
+      "worker_go_on_ms": 0.0,
+      "worker_replay_ms": 149.427,
+      "worker_drain_lock_ms": 6.501,
+      "worker_lock_wait_ms": 31.968,
+      "cv_tok_wait_ms": 140.93,
+      "cv_out_wait_ms": 294.266,
+      "cv_tail_wait_ms": 12.019,
+      "cv_other_wait_ms": 0.0,
+      "n_cv_wake": 317,
+      "caller_write_ms": 0.004,
+      "caller_head_ms": 8.272,
+      "caller_lock_wait_ms": 0.442,
+      "caller_cv_wait_ms": 123.276,
+      "caller_head_stolen": 11,
+      "caller_writes": 142,
+      "worker_useful_pct": 60.51,
+      "worker_cv_tail_pct": 0.85,
+      "worker_cv_out_pct": 20.82,
+      "worker_cv_tok_pct": 9.97,
+      "worker_lock_pct": 2.72
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 16,
+      "chunk_bytes": 262144,
+      "one_member": true,
+      "n_chunks": 153,
+      "workers_spawned": 16,
+      "tok_cap": 20,
+      "out_cap": 6,
+      "total_wall_ms": 171.689,
+      "finder_ms": 10.173,
+      "finder_pct": 5.93,
+      "pipeline_ms": 161.172,
+      "worker_start_ms": 987.675,
+      "worker_go_on_ms": 0.0,
+      "worker_replay_ms": 197.009,
+      "worker_drain_lock_ms": 5.574,
+      "worker_lock_wait_ms": 47.09,
+      "cv_tok_wait_ms": 397.433,
+      "cv_out_wait_ms": 712.098,
+      "cv_tail_wait_ms": 99.204,
+      "cv_other_wait_ms": 0.0,
+      "n_cv_wake": 744,
+      "caller_write_ms": 0.004,
+      "caller_head_ms": 7.081,
+      "caller_lock_wait_ms": 0.018,
+      "caller_cv_wait_ms": 150.295,
+      "caller_head_stolen": 10,
+      "caller_writes": 143,
+      "worker_useful_pct": 45.94,
+      "worker_cv_tail_pct": 3.85,
+      "worker_cv_out_pct": 27.61,
+      "worker_cv_tok_pct": 15.41,
+      "worker_lock_pct": 2.04
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 20,
+      "chunk_bytes": 262144,
+      "one_member": true,
+      "n_chunks": 153,
+      "workers_spawned": 20,
+      "tok_cap": 24,
+      "out_cap": 6,
+      "total_wall_ms": 166.409,
+      "finder_ms": 9.308,
+      "finder_pct": 5.59,
+      "pipeline_ms": 156.666,
+      "worker_start_ms": 907.264,
+      "worker_go_on_ms": 0.0,
+      "worker_replay_ms": 153.847,
+      "worker_drain_lock_ms": 12.452,
+      "worker_lock_wait_ms": 194.689,
+      "cv_tok_wait_ms": 442.04,
+      "cv_out_wait_ms": 1110.552,
+      "cv_tail_wait_ms": 125.951,
+      "cv_other_wait_ms": 0.0,
+      "n_cv_wake": 891,
+      "caller_write_ms": 0.004,
+      "caller_head_ms": 3.734,
+      "caller_lock_wait_ms": 13.951,
+      "caller_cv_wait_ms": 131.893,
+      "caller_head_stolen": 5,
+      "caller_writes": 148,
+      "worker_useful_pct": 33.87,
+      "worker_cv_tail_pct": 4.02,
+      "worker_cv_out_pct": 35.44,
+      "worker_cv_tok_pct": 14.11,
+      "worker_lock_pct": 6.61
+    },
+    {
+      "corpus": "silesia",
+      "threads": 4,
+      "chunk_bytes": 1048576,
+      "one_member": false,
+      "n_chunks": 65,
+      "workers_spawned": 4,
+      "tok_cap": 5,
+      "out_cap": 2,
+      "total_wall_ms": 278.51,
+      "finder_ms": 22.453,
+      "finder_pct": 8.06,
+      "pipeline_ms": 255.652,
+      "worker_start_ms": 650.637,
+      "worker_go_on_ms": 0.0,
+      "worker_replay_ms": 208.326,
+      "worker_drain_lock_ms": 2.956,
+      "worker_lock_wait_ms": 1.463,
+      "cv_tok_wait_ms": 18.269,
+      "cv_out_wait_ms": 69.315,
+      "cv_tail_wait_ms": 43.68,
+      "cv_other_wait_ms": 0.0,
+      "n_cv_wake": 61,
+      "caller_write_ms": 0.002,
+      "caller_head_ms": 41.961,
+      "caller_lock_wait_ms": 0.007,
+      "caller_cv_wait_ms": 206.137,
+      "caller_head_stolen": 13,
+      "caller_writes": 52,
+      "worker_useful_pct": 84.0,
+      "worker_cv_tail_pct": 4.27,
+      "worker_cv_out_pct": 6.78,
+      "worker_cv_tok_pct": 1.79,
+      "worker_lock_pct": 0.43
+    },
+    {
+      "corpus": "silesia",
+      "threads": 9,
+      "chunk_bytes": 1048576,
+      "one_member": false,
+      "n_chunks": 65,
+      "workers_spawned": 9,
+      "tok_cap": 12,
+      "out_cap": 5,
+      "total_wall_ms": 248.738,
+      "finder_ms": 19.82,
+      "finder_pct": 7.97,
+      "pipeline_ms": 228.516,
+      "worker_start_ms": 1291.513,
+      "worker_go_on_ms": 0.0,
+      "worker_replay_ms": 427.373,
+      "worker_drain_lock_ms": 8.207,
+      "worker_lock_wait_ms": 13.489,
+      "cv_tok_wait_ms": 17.973,
+      "cv_out_wait_ms": 103.348,
+      "cv_tail_wait_ms": 61.45,
+      "cv_other_wait_ms": 0.0,
+      "n_cv_wake": 94,
+      "caller_write_ms": 0.002,
+      "caller_head_ms": 4.514,
+      "caller_lock_wait_ms": 0.008,
+      "caller_cv_wait_ms": 222.438,
+      "caller_head_stolen": 3,
+      "caller_writes": 62,
+      "worker_useful_pct": 83.58,
+      "worker_cv_tail_pct": 2.99,
+      "worker_cv_out_pct": 5.03,
+      "worker_cv_tok_pct": 0.87,
+      "worker_lock_pct": 1.05
+    },
+    {
+      "corpus": "silesia",
+      "threads": 10,
+      "chunk_bytes": 262144,
+      "one_member": true,
+      "n_chunks": 260,
+      "workers_spawned": 10,
+      "tok_cap": 14,
+      "out_cap": 5,
+      "total_wall_ms": 314.33,
+      "finder_ms": 74.845,
+      "finder_pct": 23.81,
+      "pipeline_ms": 238.978,
+      "worker_start_ms": 920.716,
+      "worker_go_on_ms": 0.0,
+      "worker_replay_ms": 256.11,
+      "worker_drain_lock_ms": 8.587,
+      "worker_lock_wait_ms": 88.762,
+      "cv_tok_wait_ms": 258.119,
+      "cv_out_wait_ms": 652.917,
+      "cv_tail_wait_ms": 34.943,
+      "cv_other_wait_ms": 0.0,
+      "n_cv_wake": 651,
+      "caller_write_ms": 0.006,
+      "caller_head_ms": 15.641,
+      "caller_lock_wait_ms": 5.104,
+      "caller_cv_wait_ms": 195.898,
+      "caller_head_stolen": 31,
+      "caller_writes": 229,
+      "worker_useful_pct": 49.24,
+      "worker_cv_tail_pct": 1.46,
+      "worker_cv_out_pct": 27.32,
+      "worker_cv_tok_pct": 10.8,
+      "worker_lock_pct": 4.07
+    },
+    {
+      "corpus": "silesia",
+      "threads": 16,
+      "chunk_bytes": 262144,
+      "one_member": true,
+      "n_chunks": 260,
+      "workers_spawned": 16,
+      "tok_cap": 20,
+      "out_cap": 6,
+      "total_wall_ms": 299.273,
+      "finder_ms": 64.631,
+      "finder_pct": 21.6,
+      "pipeline_ms": 234.054,
+      "worker_start_ms": 1380.773,
+      "worker_go_on_ms": 0.0,
+      "worker_replay_ms": 322.677,
+      "worker_drain_lock_ms": 10.077,
+      "worker_lock_wait_ms": 85.309,
+      "cv_tok_wait_ms": 460.59,
+      "cv_out_wait_ms": 1256.879,
+      "cv_tail_wait_ms": 38.414,
+      "cv_other_wait_ms": 0.0,
+      "n_cv_wake": 998,
+      "caller_write_ms": 0.007,
+      "caller_head_ms": 10.881,
+      "caller_lock_wait_ms": 4.353,
+      "caller_cv_wait_ms": 211.703,
+      "caller_head_stolen": 21,
+      "caller_writes": 239,
+      "worker_useful_pct": 45.49,
+      "worker_cv_tail_pct": 1.03,
+      "worker_cv_out_pct": 33.56,
+      "worker_cv_tok_pct": 12.3,
+      "worker_lock_pct": 2.55
+    },
+    {
+      "corpus": "silesia",
+      "threads": 20,
+      "chunk_bytes": 262144,
+      "one_member": true,
+      "n_chunks": 260,
+      "workers_spawned": 20,
+      "tok_cap": 24,
+      "out_cap": 6,
+      "total_wall_ms": 290.182,
+      "finder_ms": 63.802,
+      "finder_pct": 21.99,
+      "pipeline_ms": 225.783,
+      "worker_start_ms": 1303.546,
+      "worker_go_on_ms": 0.0,
+      "worker_replay_ms": 306.582,
+      "worker_drain_lock_ms": 9.802,
+      "worker_lock_wait_ms": 165.969,
+      "cv_tok_wait_ms": 926.07,
+      "cv_out_wait_ms": 1483.035,
+      "cv_tail_wait_ms": 118.183,
+      "cv_other_wait_ms": 0.0,
+      "n_cv_wake": 1289,
+      "caller_write_ms": 0.007,
+      "caller_head_ms": 7.334,
+      "caller_lock_wait_ms": 5.389,
+      "caller_cv_wait_ms": 206.648,
+      "caller_head_stolen": 14,
+      "caller_writes": 246,
+      "worker_useful_pct": 35.66,
+      "worker_cv_tail_pct": 2.62,
+      "worker_cv_out_pct": 32.84,
+      "worker_cv_tok_pct": 20.51,
+      "worker_lock_pct": 3.89
+    }
+  ],
+  "taskset_cliff": [
+    {
+      "corpus": "wd-256",
+      "mask": "0-1",
+      "pinned_cpus": 2,
+      "threads_arg": 1,
+      "runnable_threads": 2,
+      "oversub": false,
+      "wall_ms": 393.959,
+      "cpu_ms": 391.99,
+      "eff_cpus": 0.995
+    },
+    {
+      "corpus": "silesia",
+      "mask": "0-1",
+      "pinned_cpus": 2,
+      "threads_arg": 1,
+      "runnable_threads": 2,
+      "oversub": false,
+      "wall_ms": 532.736,
+      "cpu_ms": 527.211,
+      "eff_cpus": 0.99
+    },
+    {
+      "corpus": "wd-256",
+      "mask": "0-1",
+      "pinned_cpus": 2,
+      "threads_arg": 2,
+      "runnable_threads": 3,
+      "oversub": true,
+      "wall_ms": 272.501,
+      "cpu_ms": 498.222,
+      "eff_cpus": 1.828
+    },
+    {
+      "corpus": "silesia",
+      "mask": "0-1",
+      "pinned_cpus": 2,
+      "threads_arg": 2,
+      "runnable_threads": 3,
+      "oversub": true,
+      "wall_ms": 423.954,
+      "cpu_ms": 754.242,
+      "eff_cpus": 1.779
+    },
+    {
+      "corpus": "wd-256",
+      "mask": "0-2",
+      "pinned_cpus": 3,
+      "threads_arg": 2,
+      "runnable_threads": 3,
+      "oversub": false,
+      "wall_ms": 272.533,
+      "cpu_ms": 514.243,
+      "eff_cpus": 1.887
+    },
+    {
+      "corpus": "silesia",
+      "mask": "0-2",
+      "pinned_cpus": 3,
+      "threads_arg": 2,
+      "runnable_threads": 3,
+      "oversub": false,
+      "wall_ms": 381.593,
+      "cpu_ms": 735.524,
+      "eff_cpus": 1.928
+    },
+    {
+      "corpus": "wd-256",
+      "mask": "0-2",
+      "pinned_cpus": 3,
+      "threads_arg": 3,
+      "runnable_threads": 4,
+      "oversub": true,
+      "wall_ms": 195.734,
+      "cpu_ms": 502.782,
+      "eff_cpus": 2.569
+    },
+    {
+      "corpus": "silesia",
+      "mask": "0-2",
+      "pinned_cpus": 3,
+      "threads_arg": 3,
+      "runnable_threads": 4,
+      "oversub": true,
+      "wall_ms": 296.26,
+      "cpu_ms": 754.265,
+      "eff_cpus": 2.546
+    },
+    {
+      "corpus": "wd-256",
+      "mask": "0-3",
+      "pinned_cpus": 4,
+      "threads_arg": 3,
+      "runnable_threads": 4,
+      "oversub": false,
+      "wall_ms": 200.519,
+      "cpu_ms": 509.957,
+      "eff_cpus": 2.543
+    },
+    {
+      "corpus": "silesia",
+      "mask": "0-3",
+      "pinned_cpus": 4,
+      "threads_arg": 3,
+      "runnable_threads": 4,
+      "oversub": false,
+      "wall_ms": 310.979,
+      "cpu_ms": 787.638,
+      "eff_cpus": 2.533
+    },
+    {
+      "corpus": "wd-256",
+      "mask": "0-3",
+      "pinned_cpus": 4,
+      "threads_arg": 4,
+      "runnable_threads": 5,
+      "oversub": true,
+      "wall_ms": 187.79,
+      "cpu_ms": 566.098,
+      "eff_cpus": 3.015
+    },
+    {
+      "corpus": "silesia",
+      "mask": "0-3",
+      "pinned_cpus": 4,
+      "threads_arg": 4,
+      "runnable_threads": 5,
+      "oversub": true,
+      "wall_ms": 277.074,
+      "cpu_ms": 843.656,
+      "eff_cpus": 3.045
+    }
+  ],
+  "strace": [
+    {
+      "corpus": "wd-256",
+      "threads": 1,
+      "syscalls": {
+        "munmap": {
+          "calls": 3,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 15,
+          "errors": 0
+        },
+        "total": {
+          "calls": 18,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 4,
+      "syscalls": {
+        "futex": {
+          "calls": 421,
+          "errors": 46
+        },
+        "munmap": {
+          "calls": 30,
+          "errors": 0
+        },
+        "mremap": {
+          "calls": 30,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 7,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 46,
+          "errors": 0
+        },
+        "total": {
+          "calls": 534,
+          "errors": 46
+        }
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 10,
+      "syscalls": {
+        "futex": {
+          "calls": 3036,
+          "errors": 542
+        },
+        "mremap": {
+          "calls": 32,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 99,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 74,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 19,
+          "errors": 0
+        },
+        "total": {
+          "calls": 3260,
+          "errors": 542
+        }
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 16,
+      "syscalls": {
+        "futex": {
+          "calls": 4704,
+          "errors": 1076
+        },
+        "mremap": {
+          "calls": 44,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 141,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 31,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 107,
+          "errors": 0
+        },
+        "total": {
+          "calls": 5027,
+          "errors": 1076
+        }
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 20,
+      "syscalls": {
+        "futex": {
+          "calls": 6380,
+          "errors": 1744
+        },
+        "mmap": {
+          "calls": 170,
+          "errors": 0
+        },
+        "mremap": {
+          "calls": 51,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 131,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 39,
+          "errors": 0
+        },
+        "total": {
+          "calls": 6771,
+          "errors": 1744
+        }
+      }
+    },
+    {
+      "corpus": "silesia",
+      "threads": 1,
+      "syscalls": {
+        "munmap": {
+          "calls": 3,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 15,
+          "errors": 0
+        },
+        "total": {
+          "calls": 18,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "corpus": "silesia",
+      "threads": 4,
+      "syscalls": {
+        "futex": {
+          "calls": 679,
+          "errors": 73
+        },
+        "munmap": {
+          "calls": 34,
+          "errors": 0
+        },
+        "mremap": {
+          "calls": 36,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 50,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 7,
+          "errors": 0
+        },
+        "total": {
+          "calls": 806,
+          "errors": 73
+        }
+      }
+    },
+    {
+      "corpus": "silesia",
+      "threads": 10,
+      "syscalls": {
+        "futex": {
+          "calls": 5446,
+          "errors": 1025
+        },
+        "munmap": {
+          "calls": 85,
+          "errors": 0
+        },
+        "mremap": {
+          "calls": 54,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 110,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 19,
+          "errors": 0
+        },
+        "total": {
+          "calls": 5714,
+          "errors": 1025
+        }
+      }
+    },
+    {
+      "corpus": "silesia",
+      "threads": 16,
+      "syscalls": {
+        "futex": {
+          "calls": 7998,
+          "errors": 1675
+        },
+        "mmap": {
+          "calls": 155,
+          "errors": 0
+        },
+        "mremap": {
+          "calls": 72,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 123,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 31,
+          "errors": 0
+        },
+        "total": {
+          "calls": 8379,
+          "errors": 1675
+        }
+      }
+    },
+    {
+      "corpus": "silesia",
+      "threads": 20,
+      "syscalls": {
+        "futex": {
+          "calls": 9719,
+          "errors": 2105
+        },
+        "mremap": {
+          "calls": 85,
+          "errors": 0
+        },
+        "mmap": {
+          "calls": 181,
+          "errors": 0
+        },
+        "munmap": {
+          "calls": 142,
+          "errors": 0
+        },
+        "clone3": {
+          "calls": 39,
+          "errors": 0
+        },
+        "total": {
+          "calls": 10166,
+          "errors": 2105
+        }
+      }
+    }
+  ]
+}

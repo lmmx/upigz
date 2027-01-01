@@ -1,0 +1,1153 @@
+{
+  "schema": "upigz-chunk-distributions/v1",
+  "results": [
+    {
+      "corpus": "wd-256",
+      "chunk_bytes": 131072,
+      "comp_bytes": 40095641,
+      "decoded_bytes": 268385295,
+      "found_chunks": 306,
+      "kept_chunks": 306,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 37.8171,
+      "finder_with_om_ms": 42.057,
+      "another_member_overhead_ms": 4.2399,
+      "p1_ms": {
+        "sum": 334.5034,
+        "mean": 1.0931,
+        "median": 1.0804,
+        "cv": 0.0675,
+        "p90": 1.2081,
+        "p99": 1.2717,
+        "max": 1.2818,
+        "max_over_mean": 1.173
+      },
+      "pass_ms": {
+        "sum": 7.611,
+        "mean": 0.0249,
+        "median": 0.0235,
+        "cv": 0.1522,
+        "p90": 0.0277,
+        "p99": 0.0334,
+        "max": 0.0612,
+        "max_over_mean": 2.462
+      },
+      "replay_ms": {
+        "sum": 115.266,
+        "mean": 0.3767,
+        "median": 0.3736,
+        "cv": 0.0818,
+        "p90": 0.4215,
+        "p99": 0.4496,
+        "max": 0.4694,
+        "max_over_mean": 1.246
+      },
+      "head_ms": {
+        "sum": 92.7882,
+        "mean": 0.3032,
+        "median": 0.3029,
+        "cv": 0.092,
+        "p90": 0.3378,
+        "p99": 0.3814,
+        "max": 0.4107,
+        "max_over_mean": 1.355
+      },
+      "total_chunk_ms": {
+        "sum": 457.3804,
+        "mean": 1.4947,
+        "median": 1.477,
+        "cv": 0.0632,
+        "p90": 1.6408,
+        "p99": 1.7139,
+        "max": 1.7484,
+        "max_over_mean": 1.17
+      },
+      "out_kib": {
+        "sum": 262095.0146,
+        "mean": 856.5197,
+        "median": 839.0928,
+        "cv": 0.1203,
+        "p90": 981.7471,
+        "p99": 1200.3389,
+        "max": 1363.7803,
+        "max_over_mean": 1.592
+      },
+      "blocks": {
+        "sum": 7632.0,
+        "mean": 24.9412,
+        "median": 25.0,
+        "cv": 0.0768,
+        "p90": 27.0,
+        "p99": 28.0,
+        "max": 29.0,
+        "max_over_mean": 1.163
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "chunk_bytes": 262144,
+      "comp_bytes": 40095641,
+      "decoded_bytes": 268385295,
+      "found_chunks": 153,
+      "kept_chunks": 153,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 18.6014,
+      "finder_with_om_ms": 22.3683,
+      "another_member_overhead_ms": 3.7669,
+      "p1_ms": {
+        "sum": 349.0931,
+        "mean": 2.2817,
+        "median": 2.2716,
+        "cv": 0.0822,
+        "p90": 2.4532,
+        "p99": 2.8254,
+        "max": 3.7579,
+        "max_over_mean": 1.647
+      },
+      "pass_ms": {
+        "sum": 3.9682,
+        "mean": 0.0259,
+        "median": 0.025,
+        "cv": 0.1783,
+        "p90": 0.0277,
+        "p99": 0.0513,
+        "max": 0.0568,
+        "max_over_mean": 2.188
+      },
+      "replay_ms": {
+        "sum": 117.9174,
+        "mean": 0.7707,
+        "median": 0.7696,
+        "cv": 0.1011,
+        "p90": 0.8572,
+        "p99": 0.9824,
+        "max": 1.303,
+        "max_over_mean": 1.691
+      },
+      "head_ms": {
+        "sum": 97.2916,
+        "mean": 0.6359,
+        "median": 0.6309,
+        "cv": 0.0997,
+        "p90": 0.6986,
+        "p99": 0.8998,
+        "max": 1.0245,
+        "max_over_mean": 1.611
+      },
+      "total_chunk_ms": {
+        "sum": 470.9787,
+        "mean": 3.0783,
+        "median": 3.054,
+        "cv": 0.0743,
+        "p90": 3.3156,
+        "p99": 3.6349,
+        "max": 4.6997,
+        "max_over_mean": 1.527
+      },
+      "out_kib": {
+        "sum": 262095.0146,
+        "mean": 1713.0393,
+        "median": 1669.458,
+        "cv": 0.0951,
+        "p90": 1904.4971,
+        "p99": 2330.2314,
+        "max": 2389.1162,
+        "max_over_mean": 1.395
+      },
+      "blocks": {
+        "sum": 7632.0,
+        "mean": 49.8824,
+        "median": 51.0,
+        "cv": 0.0649,
+        "p90": 53.0,
+        "p99": 54.0,
+        "max": 55.0,
+        "max_over_mean": 1.103
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "chunk_bytes": 524288,
+      "comp_bytes": 40095641,
+      "decoded_bytes": 268385295,
+      "found_chunks": 77,
+      "kept_chunks": 77,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 9.7001,
+      "finder_with_om_ms": 13.2083,
+      "another_member_overhead_ms": 3.5083,
+      "p1_ms": {
+        "sum": 327.7212,
+        "mean": 4.2561,
+        "median": 4.2808,
+        "cv": 0.0629,
+        "p90": 4.4561,
+        "p99": 4.5846,
+        "max": 4.5846,
+        "max_over_mean": 1.077
+      },
+      "pass_ms": {
+        "sum": 1.8459,
+        "mean": 0.024,
+        "median": 0.0234,
+        "cv": 0.1263,
+        "p90": 0.0275,
+        "p99": 0.0309,
+        "max": 0.0309,
+        "max_over_mean": 1.288
+      },
+      "replay_ms": {
+        "sum": 108.2473,
+        "mean": 1.4058,
+        "median": 1.3917,
+        "cv": 0.0872,
+        "p90": 1.5536,
+        "p99": 1.6405,
+        "max": 1.6405,
+        "max_over_mean": 1.167
+      },
+      "head_ms": {
+        "sum": 90.0068,
+        "mean": 1.1689,
+        "median": 1.1733,
+        "cv": 0.0827,
+        "p90": 1.2704,
+        "p99": 1.3328,
+        "max": 1.3328,
+        "max_over_mean": 1.14
+      },
+      "total_chunk_ms": {
+        "sum": 437.8145,
+        "mean": 5.6859,
+        "median": 5.7049,
+        "cv": 0.0646,
+        "p90": 5.949,
+        "p99": 6.0926,
+        "max": 6.0926,
+        "max_over_mean": 1.072
+      },
+      "out_kib": {
+        "sum": 262095.0146,
+        "mean": 3403.8314,
+        "median": 3362.9473,
+        "cv": 0.1013,
+        "p90": 3794.874,
+        "p99": 4367.6201,
+        "max": 4367.6201,
+        "max_over_mean": 1.283
+      },
+      "blocks": {
+        "sum": 7632.0,
+        "mean": 99.1169,
+        "median": 101.0,
+        "cv": 0.0779,
+        "p90": 105.0,
+        "p99": 109.0,
+        "max": 109.0,
+        "max_over_mean": 1.1
+      }
+    },
+    {
+      "corpus": "wd-256",
+      "chunk_bytes": 1048576,
+      "comp_bytes": 40095641,
+      "decoded_bytes": 268385295,
+      "found_chunks": 39,
+      "kept_chunks": 39,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 5.2315,
+      "finder_with_om_ms": 8.7232,
+      "another_member_overhead_ms": 3.4917,
+      "p1_ms": {
+        "sum": 347.4507,
+        "mean": 8.909,
+        "median": 9.0013,
+        "cv": 0.1346,
+        "p90": 9.6871,
+        "p99": 9.9814,
+        "max": 9.9814,
+        "max_over_mean": 1.12
+      },
+      "pass_ms": {
+        "sum": 1.0059,
+        "mean": 0.0258,
+        "median": 0.0254,
+        "cv": 0.189,
+        "p90": 0.029,
+        "p99": 0.0387,
+        "max": 0.0387,
+        "max_over_mean": 1.502
+      },
+      "replay_ms": {
+        "sum": 117.5676,
+        "mean": 3.0146,
+        "median": 3.0455,
+        "cv": 0.1325,
+        "p90": 3.2758,
+        "p99": 3.4347,
+        "max": 3.4347,
+        "max_over_mean": 1.139
+      },
+      "head_ms": {
+        "sum": 95.8595,
+        "mean": 2.4579,
+        "median": 2.456,
+        "cv": 0.1338,
+        "p90": 2.6835,
+        "p99": 2.8893,
+        "max": 2.8893,
+        "max_over_mean": 1.176
+      },
+      "total_chunk_ms": {
+        "sum": 466.0242,
+        "mean": 11.9493,
+        "median": 12.0514,
+        "cv": 0.1328,
+        "p90": 12.9964,
+        "p99": 13.2463,
+        "max": 13.2463,
+        "max_over_mean": 1.109
+      },
+      "out_kib": {
+        "sum": 262095.0146,
+        "mean": 6720.385,
+        "median": 6745.0234,
+        "cv": 0.1436,
+        "p90": 7607.4375,
+        "p99": 8119.0439,
+        "max": 8119.0439,
+        "max_over_mean": 1.208
+      },
+      "blocks": {
+        "sum": 7632.0,
+        "mean": 195.6923,
+        "median": 201.0,
+        "cv": 0.13,
+        "p90": 209.0,
+        "p99": 214.0,
+        "max": 214.0,
+        "max_over_mean": 1.094
+      }
+    },
+    {
+      "corpus": "silesia",
+      "chunk_bytes": 131072,
+      "comp_bytes": 68238516,
+      "decoded_bytes": 211957760,
+      "found_chunks": 520,
+      "kept_chunks": 520,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 485.8688,
+      "finder_with_om_ms": 481.1903,
+      "another_member_overhead_ms": 0.0,
+      "p1_ms": {
+        "sum": 445.1382,
+        "mean": 0.856,
+        "median": 0.8332,
+        "cv": 0.2393,
+        "p90": 1.175,
+        "p99": 1.3259,
+        "max": 1.5016,
+        "max_over_mean": 1.754
+      },
+      "pass_ms": {
+        "sum": 12.5539,
+        "mean": 0.0241,
+        "median": 0.0235,
+        "cv": 0.0965,
+        "p90": 0.0267,
+        "p99": 0.0309,
+        "max": 0.0484,
+        "max_over_mean": 2.003
+      },
+      "replay_ms": {
+        "sum": 167.2089,
+        "mean": 0.3216,
+        "median": 0.335,
+        "cv": 0.3419,
+        "p90": 0.4444,
+        "p99": 0.5641,
+        "max": 0.6563,
+        "max_over_mean": 2.041
+      },
+      "head_ms": {
+        "sum": 114.8747,
+        "mean": 0.2209,
+        "median": 0.2171,
+        "cv": 0.3815,
+        "p90": 0.327,
+        "p99": 0.4353,
+        "max": 0.4913,
+        "max_over_mean": 2.224
+      },
+      "total_chunk_ms": {
+        "sum": 624.9011,
+        "mean": 1.2017,
+        "median": 1.1956,
+        "cv": 0.2534,
+        "p90": 1.6363,
+        "p99": 1.8808,
+        "max": 2.0835,
+        "max_over_mean": 1.734
+      },
+      "out_kib": {
+        "sum": 206990.0,
+        "mean": 398.0577,
+        "median": 351.9473,
+        "cv": 0.688,
+        "p90": 612.1572,
+        "p99": 1701.5723,
+        "max": 2085.0596,
+        "max_over_mean": 5.238
+      },
+      "blocks": {
+        "sum": 3297.0,
+        "mean": 6.3404,
+        "median": 3.0,
+        "cv": 0.996,
+        "p90": 18.0,
+        "p99": 24.0,
+        "max": 24.0,
+        "max_over_mean": 3.785
+      }
+    },
+    {
+      "corpus": "silesia",
+      "chunk_bytes": 262144,
+      "comp_bytes": 68238516,
+      "decoded_bytes": 211957760,
+      "found_chunks": 260,
+      "kept_chunks": 260,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 229.7379,
+      "finder_with_om_ms": 239.1987,
+      "another_member_overhead_ms": 9.4609,
+      "p1_ms": {
+        "sum": 449.8164,
+        "mean": 1.7301,
+        "median": 1.7242,
+        "cv": 0.1924,
+        "p90": 2.1206,
+        "p99": 2.3596,
+        "max": 2.417,
+        "max_over_mean": 1.397
+      },
+      "pass_ms": {
+        "sum": 6.3997,
+        "mean": 0.0246,
+        "median": 0.0236,
+        "cv": 0.096,
+        "p90": 0.0277,
+        "p99": 0.0305,
+        "max": 0.0336,
+        "max_over_mean": 1.367
+      },
+      "replay_ms": {
+        "sum": 155.9304,
+        "mean": 0.5997,
+        "median": 0.616,
+        "cv": 0.3154,
+        "p90": 0.7986,
+        "p99": 0.9625,
+        "max": 1.0004,
+        "max_over_mean": 1.668
+      },
+      "head_ms": {
+        "sum": 115.2308,
+        "mean": 0.4432,
+        "median": 0.4466,
+        "cv": 0.3285,
+        "p90": 0.6108,
+        "p99": 0.7524,
+        "max": 0.8196,
+        "max_over_mean": 1.849
+      },
+      "total_chunk_ms": {
+        "sum": 612.1465,
+        "mean": 2.3544,
+        "median": 2.3938,
+        "cv": 0.215,
+        "p90": 2.9171,
+        "p99": 3.3074,
+        "max": 3.3793,
+        "max_over_mean": 1.435
+      },
+      "out_kib": {
+        "sum": 206990.0,
+        "mean": 796.1154,
+        "median": 709.3999,
+        "cv": 0.6481,
+        "p90": 1210.0264,
+        "p99": 2997.0264,
+        "max": 3732.9092,
+        "max_over_mean": 4.689
+      },
+      "blocks": {
+        "sum": 3297.0,
+        "mean": 12.6808,
+        "median": 6.0,
+        "cv": 0.9662,
+        "p90": 34.0,
+        "p99": 48.0,
+        "max": 48.0,
+        "max_over_mean": 3.785
+      }
+    },
+    {
+      "corpus": "silesia",
+      "chunk_bytes": 524288,
+      "comp_bytes": 68238516,
+      "decoded_bytes": 211957760,
+      "found_chunks": 130,
+      "kept_chunks": 130,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 108.9044,
+      "finder_with_om_ms": 118.9565,
+      "another_member_overhead_ms": 10.0521,
+      "p1_ms": {
+        "sum": 451.7006,
+        "mean": 3.4746,
+        "median": 3.6245,
+        "cv": 0.1626,
+        "p90": 3.9959,
+        "p99": 4.3192,
+        "max": 4.3432,
+        "max_over_mean": 1.25
+      },
+      "pass_ms": {
+        "sum": 3.1296,
+        "mean": 0.0241,
+        "median": 0.0235,
+        "cv": 0.1101,
+        "p90": 0.0276,
+        "p99": 0.0284,
+        "max": 0.0365,
+        "max_over_mean": 1.518
+      },
+      "replay_ms": {
+        "sum": 149.5624,
+        "mean": 1.1505,
+        "median": 1.2383,
+        "cv": 0.2843,
+        "p90": 1.4682,
+        "p99": 1.6658,
+        "max": 1.671,
+        "max_over_mean": 1.452
+      },
+      "head_ms": {
+        "sum": 115.133,
+        "mean": 0.8856,
+        "median": 0.9201,
+        "cv": 0.2959,
+        "p90": 1.1501,
+        "p99": 1.4002,
+        "max": 1.4195,
+        "max_over_mean": 1.603
+      },
+      "total_chunk_ms": {
+        "sum": 604.3926,
+        "mean": 4.6492,
+        "median": 4.9371,
+        "cv": 0.1862,
+        "p90": 5.4591,
+        "p99": 5.7529,
+        "max": 5.9116,
+        "max_over_mean": 1.272
+      },
+      "out_kib": {
+        "sum": 206990.0,
+        "mean": 1592.2308,
+        "median": 1478.4536,
+        "cv": 0.6195,
+        "p90": 2207.749,
+        "p99": 5730.1113,
+        "max": 5991.4199,
+        "max_over_mean": 3.763
+      },
+      "blocks": {
+        "sum": 3297.0,
+        "mean": 25.3615,
+        "median": 13.0,
+        "cv": 0.9527,
+        "p90": 64.0,
+        "p99": 95.0,
+        "max": 95.0,
+        "max_over_mean": 3.746
+      }
+    },
+    {
+      "corpus": "silesia",
+      "chunk_bytes": 1048576,
+      "comp_bytes": 68238516,
+      "decoded_bytes": 211957760,
+      "found_chunks": 65,
+      "kept_chunks": 65,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 55.777,
+      "finder_with_om_ms": 66.2793,
+      "another_member_overhead_ms": 10.5024,
+      "p1_ms": {
+        "sum": 453.4641,
+        "mean": 6.9764,
+        "median": 7.3256,
+        "cv": 0.1586,
+        "p90": 8.0215,
+        "p99": 9.1835,
+        "max": 9.1835,
+        "max_over_mean": 1.316
+      },
+      "pass_ms": {
+        "sum": 1.5727,
+        "mean": 0.0242,
+        "median": 0.0237,
+        "cv": 0.1346,
+        "p90": 0.0277,
+        "p99": 0.0309,
+        "max": 0.0309,
+        "max_over_mean": 1.278
+      },
+      "replay_ms": {
+        "sum": 149.3297,
+        "mean": 2.2974,
+        "median": 2.4142,
+        "cv": 0.2743,
+        "p90": 2.9526,
+        "p99": 3.5614,
+        "max": 3.5614,
+        "max_over_mean": 1.55
+      },
+      "head_ms": {
+        "sum": 119.2407,
+        "mean": 1.8345,
+        "median": 1.9218,
+        "cv": 0.2703,
+        "p90": 2.2781,
+        "p99": 2.7873,
+        "max": 2.7873,
+        "max_over_mean": 1.519
+      },
+      "total_chunk_ms": {
+        "sum": 604.3665,
+        "mean": 9.2979,
+        "median": 9.7617,
+        "cv": 0.1809,
+        "p90": 10.6788,
+        "p99": 12.0959,
+        "max": 12.0959,
+        "max_over_mean": 1.301
+      },
+      "out_kib": {
+        "sum": 206990.0,
+        "mean": 3184.4615,
+        "median": 2896.7549,
+        "cv": 0.5781,
+        "p90": 4941.7109,
+        "p99": 11118.0977,
+        "max": 11118.0977,
+        "max_over_mean": 3.491
+      },
+      "blocks": {
+        "sum": 3297.0,
+        "mean": 50.7231,
+        "median": 26.0,
+        "cv": 0.9341,
+        "p90": 126.0,
+        "p99": 189.0,
+        "max": 189.0,
+        "max_over_mean": 3.726
+      }
+    },
+    {
+      "corpus": "binary",
+      "chunk_bytes": 262144,
+      "comp_bytes": 4914340,
+      "decoded_bytes": 17428480,
+      "found_chunks": 19,
+      "kept_chunks": 19,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 10.5513,
+      "finder_with_om_ms": 11.3061,
+      "another_member_overhead_ms": 0.7548,
+      "p1_ms": {
+        "sum": 34.5491,
+        "mean": 1.8184,
+        "median": 1.9171,
+        "cv": 0.1773,
+        "p90": 2.1539,
+        "p99": 2.199,
+        "max": 2.199,
+        "max_over_mean": 1.209
+      },
+      "pass_ms": {
+        "sum": 0.4337,
+        "mean": 0.0228,
+        "median": 0.0232,
+        "cv": 0.24,
+        "p90": 0.0266,
+        "p99": 0.0329,
+        "max": 0.0329,
+        "max_over_mean": 1.441
+      },
+      "replay_ms": {
+        "sum": 12.0048,
+        "mean": 0.6318,
+        "median": 0.6674,
+        "cv": 0.2577,
+        "p90": 0.808,
+        "p99": 0.8404,
+        "max": 0.8404,
+        "max_over_mean": 1.33
+      },
+      "head_ms": {
+        "sum": 9.4024,
+        "mean": 0.4949,
+        "median": 0.5135,
+        "cv": 0.2666,
+        "p90": 0.6592,
+        "p99": 0.6623,
+        "max": 0.6623,
+        "max_over_mean": 1.338
+      },
+      "total_chunk_ms": {
+        "sum": 46.9876,
+        "mean": 2.473,
+        "median": 2.5606,
+        "cv": 0.1882,
+        "p90": 2.9546,
+        "p99": 2.9723,
+        "max": 2.9723,
+        "max_over_mean": 1.202
+      },
+      "out_kib": {
+        "sum": 17020.0,
+        "mean": 895.7895,
+        "median": 832.6943,
+        "cv": 0.2978,
+        "p90": 1325.2656,
+        "p99": 1396.7617,
+        "max": 1396.7617,
+        "max_over_mean": 1.559
+      },
+      "blocks": {
+        "sum": 431.0,
+        "mean": 22.6842,
+        "median": 22.0,
+        "cv": 0.4421,
+        "p90": 39.0,
+        "p99": 46.0,
+        "max": 46.0,
+        "max_over_mean": 2.028
+      }
+    },
+    {
+      "corpus": "binary",
+      "chunk_bytes": 1048576,
+      "comp_bytes": 4914340,
+      "decoded_bytes": 17428480,
+      "found_chunks": 5,
+      "kept_chunks": 5,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 1.7451,
+      "finder_with_om_ms": 1.9989,
+      "another_member_overhead_ms": 0.2539,
+      "p1_ms": {
+        "sum": 35.5757,
+        "mean": 7.1151,
+        "median": 7.8419,
+        "cv": 0.182,
+        "p90": 7.9423,
+        "p99": 7.9423,
+        "max": 7.9423,
+        "max_over_mean": 1.116
+      },
+      "pass_ms": {
+        "sum": 0.117,
+        "mean": 0.0234,
+        "median": 0.0268,
+        "cv": 0.5401,
+        "p90": 0.0366,
+        "p99": 0.0366,
+        "max": 0.0366,
+        "max_over_mean": 1.563
+      },
+      "replay_ms": {
+        "sum": 12.8676,
+        "mean": 2.5735,
+        "median": 2.6622,
+        "cv": 0.153,
+        "p90": 2.9173,
+        "p99": 2.9173,
+        "max": 2.9173,
+        "max_over_mean": 1.134
+      },
+      "head_ms": {
+        "sum": 10.0663,
+        "mean": 2.0133,
+        "median": 2.1712,
+        "cv": 0.1709,
+        "p90": 2.3511,
+        "p99": 2.3511,
+        "max": 2.3511,
+        "max_over_mean": 1.168
+      },
+      "total_chunk_ms": {
+        "sum": 48.5603,
+        "mean": 9.7121,
+        "median": 10.6411,
+        "cv": 0.1731,
+        "p90": 10.8071,
+        "p99": 10.8071,
+        "max": 10.8071,
+        "max_over_mean": 1.113
+      },
+      "out_kib": {
+        "sum": 17020.0,
+        "mean": 3404.0,
+        "median": 3154.5586,
+        "cv": 0.2265,
+        "p90": 4447.9141,
+        "p99": 4447.9141,
+        "max": 4447.9141,
+        "max_over_mean": 1.307
+      },
+      "blocks": {
+        "sum": 431.0,
+        "mean": 86.2,
+        "median": 80.0,
+        "cv": 0.3531,
+        "p90": 126.0,
+        "p99": 126.0,
+        "max": 126.0,
+        "max_over_mean": 1.462
+      }
+    },
+    {
+      "corpus": "source",
+      "chunk_bytes": 262144,
+      "comp_bytes": 387871,
+      "decoded_bytes": 1423360,
+      "found_chunks": 2,
+      "kept_chunks": 2,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 1.6192,
+      "finder_with_om_ms": 1.5007,
+      "another_member_overhead_ms": 0.0,
+      "p1_ms": {
+        "sum": 2.8699,
+        "mean": 1.4349,
+        "median": 1.4349,
+        "cv": 0.7733,
+        "p90": 2.2195,
+        "p99": 2.2195,
+        "max": 2.2195,
+        "max_over_mean": 1.547
+      },
+      "pass_ms": {
+        "sum": 0.0333,
+        "mean": 0.0166,
+        "median": 0.0166,
+        "cv": 1.2075,
+        "p90": 0.0308,
+        "p99": 0.0308,
+        "max": 0.0308,
+        "max_over_mean": 1.854
+      },
+      "replay_ms": {
+        "sum": 1.0605,
+        "mean": 0.5303,
+        "median": 0.5303,
+        "cv": 0.5867,
+        "p90": 0.7503,
+        "p99": 0.7503,
+        "max": 0.7503,
+        "max_over_mean": 1.415
+      },
+      "head_ms": {
+        "sum": 0.8278,
+        "mean": 0.4139,
+        "median": 0.4139,
+        "cv": 0.7238,
+        "p90": 0.6257,
+        "p99": 0.6257,
+        "max": 0.6257,
+        "max_over_mean": 1.512
+      },
+      "total_chunk_ms": {
+        "sum": 3.9637,
+        "mean": 1.9818,
+        "median": 1.9818,
+        "cv": 0.727,
+        "p90": 3.0006,
+        "p99": 3.0006,
+        "max": 3.0006,
+        "max_over_mean": 1.514
+      },
+      "out_kib": {
+        "sum": 1390.0,
+        "mean": 695.0,
+        "median": 695.0,
+        "cv": 0.5403,
+        "p90": 960.5039,
+        "p99": 960.5039,
+        "max": 960.5039,
+        "max_over_mean": 1.382
+      },
+      "blocks": {
+        "sum": 8.0,
+        "mean": 4.0,
+        "median": 4.0,
+        "cv": 0.7071,
+        "p90": 6.0,
+        "p99": 6.0,
+        "max": 6.0,
+        "max_over_mean": 1.5
+      }
+    },
+    {
+      "corpus": "wd-race",
+      "chunk_bytes": 262144,
+      "comp_bytes": 194936431,
+      "decoded_bytes": 1342125409,
+      "found_chunks": 744,
+      "kept_chunks": 744,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 87.7242,
+      "finder_with_om_ms": 113.6381,
+      "another_member_overhead_ms": 25.9138,
+      "p1_ms": {
+        "sum": 1633.7785,
+        "mean": 2.1959,
+        "median": 2.1211,
+        "cv": 0.1383,
+        "p90": 2.3732,
+        "p99": 3.3764,
+        "max": 5.7554,
+        "max_over_mean": 2.621
+      },
+      "pass_ms": {
+        "sum": 19.2908,
+        "mean": 0.0259,
+        "median": 0.0234,
+        "cv": 0.2741,
+        "p90": 0.0277,
+        "p99": 0.063,
+        "max": 0.0759,
+        "max_over_mean": 2.929
+      },
+      "replay_ms": {
+        "sum": 545.0805,
+        "mean": 0.7326,
+        "median": 0.7079,
+        "cv": 0.1418,
+        "p90": 0.8351,
+        "p99": 0.9213,
+        "max": 2.7868,
+        "max_over_mean": 3.804
+      },
+      "head_ms": {
+        "sum": 449.8234,
+        "mean": 0.6046,
+        "median": 0.5822,
+        "cv": 0.1735,
+        "p90": 0.6815,
+        "p99": 0.9171,
+        "max": 1.9891,
+        "max_over_mean": 3.29
+      },
+      "total_chunk_ms": {
+        "sum": 2198.1497,
+        "mean": 2.9545,
+        "median": 2.8816,
+        "cv": 0.1148,
+        "p90": 3.1853,
+        "p99": 4.8884,
+        "max": 6.4886,
+        "max_over_mean": 2.196
+      },
+      "out_kib": {
+        "sum": 1310669.3447,
+        "mean": 1761.6523,
+        "median": 1746.2256,
+        "cv": 0.0875,
+        "p90": 1918.5361,
+        "p99": 2304.248,
+        "max": 2759.2822,
+        "max_over_mean": 1.566
+      },
+      "blocks": {
+        "sum": 37948.0,
+        "mean": 51.0054,
+        "median": 51.0,
+        "cv": 0.0434,
+        "p90": 53.0,
+        "p99": 54.0,
+        "max": 55.0,
+        "max_over_mean": 1.078
+      }
+    },
+    {
+      "corpus": "wd-race",
+      "chunk_bytes": 524288,
+      "comp_bytes": 194936431,
+      "decoded_bytes": 1342125409,
+      "found_chunks": 372,
+      "kept_chunks": 372,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 40.9445,
+      "finder_with_om_ms": 72.652,
+      "another_member_overhead_ms": 31.7076,
+      "p1_ms": {
+        "sum": 1626.573,
+        "mean": 4.3725,
+        "median": 4.2769,
+        "cv": 0.1138,
+        "p90": 4.7265,
+        "p99": 6.9994,
+        "max": 8.4595,
+        "max_over_mean": 1.935
+      },
+      "pass_ms": {
+        "sum": 10.0372,
+        "mean": 0.027,
+        "median": 0.0233,
+        "cv": 0.5425,
+        "p90": 0.0284,
+        "p99": 0.0919,
+        "max": 0.1884,
+        "max_over_mean": 6.983
+      },
+      "replay_ms": {
+        "sum": 541.5088,
+        "mean": 1.4557,
+        "median": 1.3899,
+        "cv": 0.1611,
+        "p90": 1.588,
+        "p99": 2.6832,
+        "max": 3.7217,
+        "max_over_mean": 2.557
+      },
+      "head_ms": {
+        "sum": 443.2344,
+        "mean": 1.1915,
+        "median": 1.1571,
+        "cv": 0.1089,
+        "p90": 1.3228,
+        "p99": 1.4525,
+        "max": 2.9742,
+        "max_over_mean": 2.496
+      },
+      "total_chunk_ms": {
+        "sum": 2178.119,
+        "mean": 5.8552,
+        "median": 5.7155,
+        "cv": 0.1087,
+        "p90": 6.2283,
+        "p99": 9.7212,
+        "max": 9.8779,
+        "max_over_mean": 1.687
+      },
+      "out_kib": {
+        "sum": 1310669.3447,
+        "mean": 3523.3047,
+        "median": 3494.0205,
+        "cv": 0.0718,
+        "p90": 3813.0117,
+        "p99": 4367.6201,
+        "max": 4611.2715,
+        "max_over_mean": 1.309
+      },
+      "blocks": {
+        "sum": 37948.0,
+        "mean": 102.0108,
+        "median": 103.0,
+        "cv": 0.0362,
+        "p90": 105.0,
+        "p99": 107.0,
+        "max": 109.0,
+        "max_over_mean": 1.069
+      }
+    },
+    {
+      "corpus": "wd-race",
+      "chunk_bytes": 1048576,
+      "comp_bytes": 194936431,
+      "decoded_bytes": 1342125409,
+      "found_chunks": 186,
+      "kept_chunks": 186,
+      "fp_recoveries": 0,
+      "finder_no_om_ms": 19.9785,
+      "finder_with_om_ms": 39.7932,
+      "another_member_overhead_ms": 19.8147,
+      "p1_ms": {
+        "sum": 1652.1935,
+        "mean": 8.8828,
+        "median": 8.6746,
+        "cv": 0.0789,
+        "p90": 9.7653,
+        "p99": 11.984,
+        "max": 12.1029,
+        "max_over_mean": 1.363
+      },
+      "pass_ms": {
+        "sum": 5.0838,
+        "mean": 0.0273,
+        "median": 0.0248,
+        "cv": 0.3851,
+        "p90": 0.0292,
+        "p99": 0.0774,
+        "max": 0.0801,
+        "max_over_mean": 2.931
+      },
+      "replay_ms": {
+        "sum": 548.2597,
+        "mean": 2.9476,
+        "median": 2.8834,
+        "cv": 0.1027,
+        "p90": 3.1973,
+        "p99": 4.4857,
+        "max": 5.3181,
+        "max_over_mean": 1.804
+      },
+      "head_ms": {
+        "sum": 447.2847,
+        "mean": 2.4048,
+        "median": 2.3672,
+        "cv": 0.0822,
+        "p90": 2.6098,
+        "p99": 3.2635,
+        "max": 3.5763,
+        "max_over_mean": 1.487
+      },
+      "total_chunk_ms": {
+        "sum": 2205.537,
+        "mean": 11.8577,
+        "median": 11.639,
+        "cv": 0.073,
+        "p90": 12.8966,
+        "p99": 15.021,
+        "max": 16.5059,
+        "max_over_mean": 1.392
+      },
+      "out_kib": {
+        "sum": 1310669.3447,
+        "mean": 7046.6094,
+        "median": 7019.5664,
+        "cv": 0.06,
+        "p90": 7623.6855,
+        "p99": 8130.0547,
+        "max": 8455.8096,
+        "max_over_mean": 1.2
+      },
+      "blocks": {
+        "sum": 37948.0,
+        "mean": 204.0215,
+        "median": 205.0,
+        "cv": 0.0306,
+        "p90": 210.0,
+        "p99": 213.0,
+        "max": 214.0,
+        "max_over_mean": 1.049
+      }
+    }
+  ]
+}

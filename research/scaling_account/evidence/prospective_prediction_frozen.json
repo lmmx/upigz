@@ -1,0 +1,1607 @@
+{
+  "schema": "upigz-prospective-prediction/v1",
+  "status": "FROZEN_BEFORE_CANDIDATE_EDITS",
+  "baseline_src_tree": "e41cd979e57fbaff517f6beaa05e81945743b290",
+  "vm_to_i9_cpu_scale": {
+    "wd-256": 0.53472,
+    "wd-race": 0.53168,
+    "silesia": 0.54475
+  },
+  "mean_smt_slope_10_to_19": 0.06043,
+  "decision_bar": {
+    "primary_throughput_target": ">= +10% peak throughput on primary workload (wd-256 or wd-race)",
+    "efficiency_target": ">= 10% CPU or >= 10% peak RSS (>= 20% decoder overhead RSS) reduction at unchanged wall speed",
+    "guard_rule": "Check 1/4/10/16/20T, Layout D & J, wd-256 & silesia, stream/fresh/cli; no hardcoded i9 constants"
+  },
+  "predictions": {
+    "wd-256": {
+      "baseline_0_1_5": {
+        "4": {
+          "wall_ms": 59.667,
+          "gbps": 4.498,
+          "cpu_ms": 254.42,
+          "find_wall_ms": 1.495,
+          "pipe_ms": 57.402,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9466
+        },
+        "10": {
+          "wall_ms": 28.246,
+          "gbps": 9.501,
+          "cpu_ms": 271.32,
+          "find_wall_ms": 1.533,
+          "pipe_ms": 25.613,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9723
+        },
+        "16": {
+          "wall_ms": 25.291,
+          "gbps": 10.612,
+          "cpu_ms": 365.12,
+          "find_wall_ms": 0.958,
+          "pipe_ms": 22.903,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9354
+        },
+        "19": {
+          "wall_ms": 24.826,
+          "gbps": 10.811,
+          "cpu_ms": 411.79,
+          "find_wall_ms": 0.807,
+          "pipe_ms": 22.424,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9115
+        },
+        "20": {
+          "wall_ms": 25.586,
+          "gbps": 10.489,
+          "cpu_ms": 427.35,
+          "find_wall_ms": 0.767,
+          "pipe_ms": 22.259,
+          "oversub_ms": 0.91,
+          "worker_occ": 0.9064
+        }
+      },
+      "A_exact_threads": {
+        "4": {
+          "wall_ms": 59.667,
+          "gbps": 4.498,
+          "cpu_ms": 254.42,
+          "find_wall_ms": 1.495,
+          "pipe_ms": 57.402,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9466
+        },
+        "10": {
+          "wall_ms": 28.246,
+          "gbps": 9.501,
+          "cpu_ms": 271.32,
+          "find_wall_ms": 1.533,
+          "pipe_ms": 25.613,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9723
+        },
+        "16": {
+          "wall_ms": 25.291,
+          "gbps": 10.612,
+          "cpu_ms": 365.12,
+          "find_wall_ms": 0.958,
+          "pipe_ms": 22.903,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9354
+        },
+        "19": {
+          "wall_ms": 24.826,
+          "gbps": 10.811,
+          "cpu_ms": 411.79,
+          "find_wall_ms": 0.807,
+          "pipe_ms": 22.424,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9115
+        },
+        "20": {
+          "wall_ms": 24.676,
+          "gbps": 10.876,
+          "cpu_ms": 427.35,
+          "find_wall_ms": 0.767,
+          "pipe_ms": 22.259,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9064
+        }
+      },
+      "B1_chunk_512k": {
+        "4": {
+          "wall_ms": 59.078,
+          "gbps": 4.543,
+          "cpu_ms": 257.68,
+          "find_wall_ms": 2.264,
+          "pipe_ms": 56.044,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9783
+        },
+        "10": {
+          "wall_ms": 28.465,
+          "gbps": 9.429,
+          "cpu_ms": 265.05,
+          "find_wall_ms": 0.905,
+          "pipe_ms": 26.459,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9412
+        },
+        "16": {
+          "wall_ms": 26.03,
+          "gbps": 10.31,
+          "cpu_ms": 358.05,
+          "find_wall_ms": 0.566,
+          "pipe_ms": 24.035,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.8851
+        },
+        "19": {
+          "wall_ms": 25.598,
+          "gbps": 10.484,
+          "cpu_ms": 404.47,
+          "find_wall_ms": 0.477,
+          "pipe_ms": 23.527,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.8627
+        },
+        "20": {
+          "wall_ms": 26.767,
+          "gbps": 10.026,
+          "cpu_ms": 419.95,
+          "find_wall_ms": 0.453,
+          "pipe_ms": 23.695,
+          "oversub_ms": 0.969,
+          "worker_occ": 0.8455
+        }
+      },
+      "B1_chunk_1024k": {
+        "4": {
+          "wall_ms": 59.667,
+          "gbps": 4.498,
+          "cpu_ms": 254.42,
+          "find_wall_ms": 1.495,
+          "pipe_ms": 57.402,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9466
+        },
+        "10": {
+          "wall_ms": 28.63,
+          "gbps": 9.374,
+          "cpu_ms": 261.38,
+          "find_wall_ms": 0.598,
+          "pipe_ms": 26.932,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9096
+        },
+        "16": {
+          "wall_ms": 28.021,
+          "gbps": 9.578,
+          "cpu_ms": 354.23,
+          "find_wall_ms": 0.374,
+          "pipe_ms": 26.217,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.8018
+        },
+        "19": {
+          "wall_ms": 28.637,
+          "gbps": 9.372,
+          "cpu_ms": 400.99,
+          "find_wall_ms": 0.315,
+          "pipe_ms": 26.728,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.756
+        },
+        "20": {
+          "wall_ms": 30.68,
+          "gbps": 8.748,
+          "cpu_ms": 416.43,
+          "find_wall_ms": 0.299,
+          "pipe_ms": 27.602,
+          "oversub_ms": 1.129,
+          "worker_occ": 0.7227
+        }
+      },
+      "B2_overlap_finder_skip_om": {
+        "4": {
+          "wall_ms": 58.172,
+          "gbps": 4.614,
+          "cpu_ms": 252.55,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 57.402,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9466
+        },
+        "10": {
+          "wall_ms": 26.713,
+          "gbps": 10.047,
+          "cpu_ms": 269.3,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 25.613,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9723
+        },
+        "16": {
+          "wall_ms": 24.333,
+          "gbps": 11.03,
+          "cpu_ms": 363.11,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 22.903,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9354
+        },
+        "19": {
+          "wall_ms": 24.019,
+          "gbps": 11.174,
+          "cpu_ms": 409.77,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 22.424,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9115
+        },
+        "20": {
+          "wall_ms": 24.819,
+          "gbps": 10.813,
+          "cpu_ms": 425.33,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 22.259,
+          "oversub_ms": 0.91,
+          "worker_occ": 0.9064
+        }
+      },
+      "B2_fast_finder_8x_skip_om": {
+        "4": {
+          "wall_ms": 58.284,
+          "gbps": 4.605,
+          "cpu_ms": 250.1,
+          "find_wall_ms": 0.112,
+          "pipe_ms": 57.402,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9466
+        },
+        "10": {
+          "wall_ms": 26.872,
+          "gbps": 9.987,
+          "cpu_ms": 260.6,
+          "find_wall_ms": 0.159,
+          "pipe_ms": 25.613,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9723
+        },
+        "16": {
+          "wall_ms": 24.432,
+          "gbps": 10.985,
+          "cpu_ms": 354.4,
+          "find_wall_ms": 0.1,
+          "pipe_ms": 22.903,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9354
+        },
+        "19": {
+          "wall_ms": 24.103,
+          "gbps": 11.135,
+          "cpu_ms": 401.07,
+          "find_wall_ms": 0.084,
+          "pipe_ms": 22.424,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9115
+        },
+        "20": {
+          "wall_ms": 24.899,
+          "gbps": 10.779,
+          "cpu_ms": 416.63,
+          "find_wall_ms": 0.08,
+          "pipe_ms": 22.259,
+          "oversub_ms": 0.91,
+          "worker_occ": 0.9064
+        }
+      },
+      "B3_tail_split_4x": {
+        "4": {
+          "wall_ms": 59.477,
+          "gbps": 4.512,
+          "cpu_ms": 254.42,
+          "find_wall_ms": 1.495,
+          "pipe_ms": 57.212,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9466
+        },
+        "10": {
+          "wall_ms": 28.032,
+          "gbps": 9.574,
+          "cpu_ms": 271.32,
+          "find_wall_ms": 1.533,
+          "pipe_ms": 25.399,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9723
+        },
+        "16": {
+          "wall_ms": 25.07,
+          "gbps": 10.705,
+          "cpu_ms": 365.12,
+          "find_wall_ms": 0.958,
+          "pipe_ms": 22.682,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9354
+        },
+        "19": {
+          "wall_ms": 24.683,
+          "gbps": 10.873,
+          "cpu_ms": 411.79,
+          "find_wall_ms": 0.807,
+          "pipe_ms": 22.281,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9115
+        },
+        "20": {
+          "wall_ms": 25.644,
+          "gbps": 10.466,
+          "cpu_ms": 427.35,
+          "find_wall_ms": 0.767,
+          "pipe_ms": 22.316,
+          "oversub_ms": 0.91,
+          "worker_occ": 0.9064
+        }
+      },
+      "C_cap_10_phys": {
+        "4": {
+          "wall_ms": 59.667,
+          "gbps": 4.498,
+          "cpu_ms": 254.42,
+          "find_wall_ms": 1.495,
+          "pipe_ms": 57.402,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9466
+        },
+        "10": {
+          "wall_ms": 28.246,
+          "gbps": 9.501,
+          "cpu_ms": 271.32,
+          "find_wall_ms": 1.533,
+          "pipe_ms": 25.613,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9723
+        },
+        "16": {
+          "wall_ms": 28.246,
+          "gbps": 9.501,
+          "cpu_ms": 271.32,
+          "find_wall_ms": 1.533,
+          "pipe_ms": 25.613,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9723
+        },
+        "19": {
+          "wall_ms": 28.246,
+          "gbps": 9.501,
+          "cpu_ms": 271.32,
+          "find_wall_ms": 1.533,
+          "pipe_ms": 25.613,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9723
+        },
+        "20": {
+          "wall_ms": 28.246,
+          "gbps": 9.501,
+          "cpu_ms": 271.32,
+          "find_wall_ms": 1.533,
+          "pipe_ms": 25.613,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9723
+        }
+      },
+      "C_cap_16": {
+        "4": {
+          "wall_ms": 59.667,
+          "gbps": 4.498,
+          "cpu_ms": 254.42,
+          "find_wall_ms": 1.495,
+          "pipe_ms": 57.402,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9466
+        },
+        "10": {
+          "wall_ms": 28.246,
+          "gbps": 9.501,
+          "cpu_ms": 271.32,
+          "find_wall_ms": 1.533,
+          "pipe_ms": 25.613,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9723
+        },
+        "16": {
+          "wall_ms": 25.291,
+          "gbps": 10.612,
+          "cpu_ms": 365.12,
+          "find_wall_ms": 0.958,
+          "pipe_ms": 22.903,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9354
+        },
+        "19": {
+          "wall_ms": 25.291,
+          "gbps": 10.612,
+          "cpu_ms": 365.12,
+          "find_wall_ms": 0.958,
+          "pipe_ms": 22.903,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9354
+        },
+        "20": {
+          "wall_ms": 25.291,
+          "gbps": 10.612,
+          "cpu_ms": 365.12,
+          "find_wall_ms": 0.958,
+          "pipe_ms": 22.903,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9354
+        }
+      },
+      "AB2_exact_plus_overlap_skip_om": {
+        "4": {
+          "wall_ms": 58.172,
+          "gbps": 4.614,
+          "cpu_ms": 252.55,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 57.402,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9466
+        },
+        "10": {
+          "wall_ms": 26.713,
+          "gbps": 10.047,
+          "cpu_ms": 269.3,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 25.613,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9723
+        },
+        "16": {
+          "wall_ms": 24.333,
+          "gbps": 11.03,
+          "cpu_ms": 363.11,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 22.903,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9354
+        },
+        "19": {
+          "wall_ms": 24.019,
+          "gbps": 11.174,
+          "cpu_ms": 409.77,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 22.424,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9115
+        },
+        "20": {
+          "wall_ms": 23.909,
+          "gbps": 11.225,
+          "cpu_ms": 425.33,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 22.259,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9064
+        }
+      },
+      "AB2B3_exact_overlap_split": {
+        "4": {
+          "wall_ms": 57.982,
+          "gbps": 4.629,
+          "cpu_ms": 252.55,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 57.212,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9466
+        },
+        "10": {
+          "wall_ms": 26.499,
+          "gbps": 10.128,
+          "cpu_ms": 269.3,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 25.399,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9723
+        },
+        "16": {
+          "wall_ms": 24.112,
+          "gbps": 11.131,
+          "cpu_ms": 363.11,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 22.682,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9354
+        },
+        "19": {
+          "wall_ms": 23.876,
+          "gbps": 11.241,
+          "cpu_ms": 409.77,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 22.281,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9115
+        },
+        "20": {
+          "wall_ms": 23.966,
+          "gbps": 11.198,
+          "cpu_ms": 425.33,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 22.316,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9064
+        }
+      }
+    },
+    "wd-race": {
+      "baseline_0_1_5": {
+        "4": {
+          "wall_ms": 265.342,
+          "gbps": 5.058,
+          "cpu_ms": 1162.46,
+          "find_wall_ms": 6.781,
+          "pipe_ms": 257.791,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9841
+        },
+        "10": {
+          "wall_ms": 125.484,
+          "gbps": 10.695,
+          "cpu_ms": 1237.35,
+          "find_wall_ms": 7.746,
+          "pipe_ms": 116.638,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9903
+        },
+        "16": {
+          "wall_ms": 107.504,
+          "gbps": 12.484,
+          "cpu_ms": 1665.67,
+          "find_wall_ms": 4.841,
+          "pipe_ms": 101.233,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9831
+        },
+        "19": {
+          "wall_ms": 103.145,
+          "gbps": 13.012,
+          "cpu_ms": 1878.82,
+          "find_wall_ms": 4.077,
+          "pipe_ms": 97.473,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9749
+        },
+        "20": {
+          "wall_ms": 107.574,
+          "gbps": 12.476,
+          "cpu_ms": 1949.8,
+          "find_wall_ms": 3.873,
+          "pipe_ms": 96.52,
+          "oversub_ms": 5.531,
+          "worker_occ": 0.9719
+        }
+      },
+      "A_exact_threads": {
+        "4": {
+          "wall_ms": 265.342,
+          "gbps": 5.058,
+          "cpu_ms": 1162.46,
+          "find_wall_ms": 6.781,
+          "pipe_ms": 257.791,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9841
+        },
+        "10": {
+          "wall_ms": 125.484,
+          "gbps": 10.695,
+          "cpu_ms": 1237.35,
+          "find_wall_ms": 7.746,
+          "pipe_ms": 116.638,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9903
+        },
+        "16": {
+          "wall_ms": 107.504,
+          "gbps": 12.484,
+          "cpu_ms": 1665.67,
+          "find_wall_ms": 4.841,
+          "pipe_ms": 101.233,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9831
+        },
+        "19": {
+          "wall_ms": 103.145,
+          "gbps": 13.012,
+          "cpu_ms": 1878.82,
+          "find_wall_ms": 4.077,
+          "pipe_ms": 97.473,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9749
+        },
+        "20": {
+          "wall_ms": 102.043,
+          "gbps": 13.152,
+          "cpu_ms": 1949.8,
+          "find_wall_ms": 3.873,
+          "pipe_ms": 96.52,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9719
+        }
+      },
+      "B1_chunk_512k": {
+        "4": {
+          "wall_ms": 269.984,
+          "gbps": 4.971,
+          "cpu_ms": 1183.77,
+          "find_wall_ms": 12.381,
+          "pipe_ms": 256.834,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9919
+        },
+        "10": {
+          "wall_ms": 122.509,
+          "gbps": 10.955,
+          "cpu_ms": 1208.99,
+          "find_wall_ms": 4.952,
+          "pipe_ms": 116.457,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.987
+        },
+        "16": {
+          "wall_ms": 106.108,
+          "gbps": 12.648,
+          "cpu_ms": 1634.98,
+          "find_wall_ms": 3.095,
+          "pipe_ms": 101.583,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9734
+        },
+        "19": {
+          "wall_ms": 102.228,
+          "gbps": 13.129,
+          "cpu_ms": 1847.64,
+          "find_wall_ms": 2.606,
+          "pipe_ms": 98.026,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9646
+        },
+        "20": {
+          "wall_ms": 106.669,
+          "gbps": 12.582,
+          "cpu_ms": 1918.32,
+          "find_wall_ms": 2.476,
+          "pipe_ms": 96.986,
+          "oversub_ms": 5.557,
+          "worker_occ": 0.9625
+        }
+      },
+      "B1_chunk_1024k": {
+        "4": {
+          "wall_ms": 265.342,
+          "gbps": 5.058,
+          "cpu_ms": 1162.46,
+          "find_wall_ms": 6.781,
+          "pipe_ms": 257.791,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9841
+        },
+        "10": {
+          "wall_ms": 121.192,
+          "gbps": 11.074,
+          "cpu_ms": 1187.54,
+          "find_wall_ms": 2.712,
+          "pipe_ms": 117.379,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9757
+        },
+        "16": {
+          "wall_ms": 105.927,
+          "gbps": 12.67,
+          "cpu_ms": 1613.0,
+          "find_wall_ms": 1.695,
+          "pipe_ms": 102.802,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9607
+        },
+        "19": {
+          "wall_ms": 102.71,
+          "gbps": 13.067,
+          "cpu_ms": 1824.46,
+          "find_wall_ms": 1.428,
+          "pipe_ms": 99.688,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9453
+        },
+        "20": {
+          "wall_ms": 108.076,
+          "gbps": 12.418,
+          "cpu_ms": 1894.94,
+          "find_wall_ms": 1.356,
+          "pipe_ms": 99.375,
+          "oversub_ms": 5.694,
+          "worker_occ": 0.9361
+        }
+      },
+      "B2_overlap_finder_skip_om": {
+        "4": {
+          "wall_ms": 258.561,
+          "gbps": 5.191,
+          "cpu_ms": 1151.92,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 257.791,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9841
+        },
+        "10": {
+          "wall_ms": 117.738,
+          "gbps": 11.399,
+          "cpu_ms": 1223.57,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 116.638,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9903
+        },
+        "16": {
+          "wall_ms": 102.663,
+          "gbps": 13.073,
+          "cpu_ms": 1651.89,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 101.233,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9831
+        },
+        "19": {
+          "wall_ms": 99.068,
+          "gbps": 13.547,
+          "cpu_ms": 1865.04,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 97.473,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9749
+        },
+        "20": {
+          "wall_ms": 103.701,
+          "gbps": 12.942,
+          "cpu_ms": 1936.02,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 96.52,
+          "oversub_ms": 5.531,
+          "worker_occ": 0.9719
+        }
+      },
+      "B2_fast_finder_8x_skip_om": {
+        "4": {
+          "wall_ms": 258.986,
+          "gbps": 5.182,
+          "cpu_ms": 1142.63,
+          "find_wall_ms": 0.426,
+          "pipe_ms": 257.791,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9841
+        },
+        "10": {
+          "wall_ms": 118.485,
+          "gbps": 11.327,
+          "cpu_ms": 1182.76,
+          "find_wall_ms": 0.747,
+          "pipe_ms": 116.638,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9903
+        },
+        "16": {
+          "wall_ms": 103.13,
+          "gbps": 13.014,
+          "cpu_ms": 1611.08,
+          "find_wall_ms": 0.467,
+          "pipe_ms": 101.233,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9831
+        },
+        "19": {
+          "wall_ms": 99.462,
+          "gbps": 13.494,
+          "cpu_ms": 1824.23,
+          "find_wall_ms": 0.393,
+          "pipe_ms": 97.473,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9749
+        },
+        "20": {
+          "wall_ms": 104.074,
+          "gbps": 12.896,
+          "cpu_ms": 1895.21,
+          "find_wall_ms": 0.374,
+          "pipe_ms": 96.52,
+          "oversub_ms": 5.531,
+          "worker_occ": 0.9719
+        }
+      },
+      "B3_tail_split_4x": {
+        "4": {
+          "wall_ms": 264.012,
+          "gbps": 5.083,
+          "cpu_ms": 1162.46,
+          "find_wall_ms": 6.781,
+          "pipe_ms": 256.461,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9841
+        },
+        "10": {
+          "wall_ms": 125.004,
+          "gbps": 10.736,
+          "cpu_ms": 1237.35,
+          "find_wall_ms": 7.746,
+          "pipe_ms": 116.158,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9903
+        },
+        "16": {
+          "wall_ms": 107.521,
+          "gbps": 12.482,
+          "cpu_ms": 1665.67,
+          "find_wall_ms": 4.841,
+          "pipe_ms": 101.25,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9831
+        },
+        "19": {
+          "wall_ms": 103.074,
+          "gbps": 13.021,
+          "cpu_ms": 1878.82,
+          "find_wall_ms": 4.077,
+          "pipe_ms": 97.403,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9749
+        },
+        "20": {
+          "wall_ms": 107.115,
+          "gbps": 12.53,
+          "cpu_ms": 1949.8,
+          "find_wall_ms": 3.873,
+          "pipe_ms": 96.061,
+          "oversub_ms": 5.531,
+          "worker_occ": 0.9719
+        }
+      },
+      "C_cap_10_phys": {
+        "4": {
+          "wall_ms": 265.342,
+          "gbps": 5.058,
+          "cpu_ms": 1162.46,
+          "find_wall_ms": 6.781,
+          "pipe_ms": 257.791,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9841
+        },
+        "10": {
+          "wall_ms": 125.484,
+          "gbps": 10.695,
+          "cpu_ms": 1237.35,
+          "find_wall_ms": 7.746,
+          "pipe_ms": 116.638,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9903
+        },
+        "16": {
+          "wall_ms": 125.484,
+          "gbps": 10.695,
+          "cpu_ms": 1237.35,
+          "find_wall_ms": 7.746,
+          "pipe_ms": 116.638,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9903
+        },
+        "19": {
+          "wall_ms": 125.484,
+          "gbps": 10.695,
+          "cpu_ms": 1237.35,
+          "find_wall_ms": 7.746,
+          "pipe_ms": 116.638,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9903
+        },
+        "20": {
+          "wall_ms": 125.484,
+          "gbps": 10.695,
+          "cpu_ms": 1237.35,
+          "find_wall_ms": 7.746,
+          "pipe_ms": 116.638,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9903
+        }
+      },
+      "C_cap_16": {
+        "4": {
+          "wall_ms": 265.342,
+          "gbps": 5.058,
+          "cpu_ms": 1162.46,
+          "find_wall_ms": 6.781,
+          "pipe_ms": 257.791,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9841
+        },
+        "10": {
+          "wall_ms": 125.484,
+          "gbps": 10.695,
+          "cpu_ms": 1237.35,
+          "find_wall_ms": 7.746,
+          "pipe_ms": 116.638,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9903
+        },
+        "16": {
+          "wall_ms": 107.504,
+          "gbps": 12.484,
+          "cpu_ms": 1665.67,
+          "find_wall_ms": 4.841,
+          "pipe_ms": 101.233,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9831
+        },
+        "19": {
+          "wall_ms": 107.504,
+          "gbps": 12.484,
+          "cpu_ms": 1665.67,
+          "find_wall_ms": 4.841,
+          "pipe_ms": 101.233,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9831
+        },
+        "20": {
+          "wall_ms": 107.504,
+          "gbps": 12.484,
+          "cpu_ms": 1665.67,
+          "find_wall_ms": 4.841,
+          "pipe_ms": 101.233,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9831
+        }
+      },
+      "AB2_exact_plus_overlap_skip_om": {
+        "4": {
+          "wall_ms": 258.561,
+          "gbps": 5.191,
+          "cpu_ms": 1151.92,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 257.791,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9841
+        },
+        "10": {
+          "wall_ms": 117.738,
+          "gbps": 11.399,
+          "cpu_ms": 1223.57,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 116.638,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9903
+        },
+        "16": {
+          "wall_ms": 102.663,
+          "gbps": 13.073,
+          "cpu_ms": 1651.89,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 101.233,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9831
+        },
+        "19": {
+          "wall_ms": 99.068,
+          "gbps": 13.547,
+          "cpu_ms": 1865.04,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 97.473,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9749
+        },
+        "20": {
+          "wall_ms": 98.17,
+          "gbps": 13.671,
+          "cpu_ms": 1936.02,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 96.52,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9719
+        }
+      },
+      "AB2B3_exact_overlap_split": {
+        "4": {
+          "wall_ms": 257.231,
+          "gbps": 5.217,
+          "cpu_ms": 1151.92,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 256.461,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9841
+        },
+        "10": {
+          "wall_ms": 117.258,
+          "gbps": 11.446,
+          "cpu_ms": 1223.57,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 116.158,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9903
+        },
+        "16": {
+          "wall_ms": 102.68,
+          "gbps": 13.071,
+          "cpu_ms": 1651.89,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 101.25,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9831
+        },
+        "19": {
+          "wall_ms": 98.998,
+          "gbps": 13.557,
+          "cpu_ms": 1865.04,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 97.403,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9749
+        },
+        "20": {
+          "wall_ms": 97.711,
+          "gbps": 13.735,
+          "cpu_ms": 1936.02,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 96.061,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9719
+        }
+      }
+    },
+    "silesia": {
+      "baseline_0_1_5": {
+        "4": {
+          "wall_ms": 87.867,
+          "gbps": 2.412,
+          "cpu_ms": 362.52,
+          "find_wall_ms": 11.572,
+          "pipe_ms": 75.524,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9589
+        },
+        "10": {
+          "wall_ms": 51.553,
+          "gbps": 4.112,
+          "cpu_ms": 471.2,
+          "find_wall_ms": 16.706,
+          "pipe_ms": 33.747,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9747
+        },
+        "16": {
+          "wall_ms": 41.826,
+          "gbps": 5.068,
+          "cpu_ms": 595.44,
+          "find_wall_ms": 10.441,
+          "pipe_ms": 29.954,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.948
+        },
+        "19": {
+          "wall_ms": 39.43,
+          "gbps": 5.376,
+          "cpu_ms": 656.95,
+          "find_wall_ms": 8.792,
+          "pipe_ms": 29.043,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9328
+        },
+        "20": {
+          "wall_ms": 39.413,
+          "gbps": 5.378,
+          "cpu_ms": 677.45,
+          "find_wall_ms": 8.353,
+          "pipe_ms": 28.93,
+          "oversub_ms": 0.48,
+          "worker_occ": 0.9244
+        }
+      },
+      "A_exact_threads": {
+        "4": {
+          "wall_ms": 87.867,
+          "gbps": 2.412,
+          "cpu_ms": 362.52,
+          "find_wall_ms": 11.572,
+          "pipe_ms": 75.524,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9589
+        },
+        "10": {
+          "wall_ms": 51.553,
+          "gbps": 4.112,
+          "cpu_ms": 471.2,
+          "find_wall_ms": 16.706,
+          "pipe_ms": 33.747,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9747
+        },
+        "16": {
+          "wall_ms": 41.826,
+          "gbps": 5.068,
+          "cpu_ms": 595.44,
+          "find_wall_ms": 10.441,
+          "pipe_ms": 29.954,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.948
+        },
+        "19": {
+          "wall_ms": 39.43,
+          "gbps": 5.376,
+          "cpu_ms": 656.95,
+          "find_wall_ms": 8.792,
+          "pipe_ms": 29.043,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9328
+        },
+        "20": {
+          "wall_ms": 38.933,
+          "gbps": 5.444,
+          "cpu_ms": 677.45,
+          "find_wall_ms": 8.353,
+          "pipe_ms": 28.93,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9244
+        }
+      },
+      "B1_chunk_512k": {
+        "4": {
+          "wall_ms": 95.122,
+          "gbps": 2.228,
+          "cpu_ms": 390.93,
+          "find_wall_ms": 20.77,
+          "pipe_ms": 73.582,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.978
+        },
+        "10": {
+          "wall_ms": 43.399,
+          "gbps": 4.884,
+          "cpu_ms": 403.34,
+          "find_wall_ms": 8.308,
+          "pipe_ms": 33.991,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9618
+        },
+        "16": {
+          "wall_ms": 37.295,
+          "gbps": 5.684,
+          "cpu_ms": 526.92,
+          "find_wall_ms": 5.192,
+          "pipe_ms": 30.672,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9204
+        },
+        "19": {
+          "wall_ms": 35.953,
+          "gbps": 5.896,
+          "cpu_ms": 588.1,
+          "find_wall_ms": 4.373,
+          "pipe_ms": 29.985,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.8982
+        },
+        "20": {
+          "wall_ms": 36.18,
+          "gbps": 5.859,
+          "cpu_ms": 608.49,
+          "find_wall_ms": 4.154,
+          "pipe_ms": 29.88,
+          "oversub_ms": 0.496,
+          "worker_occ": 0.8899
+        }
+      },
+      "B1_chunk_1024k": {
+        "4": {
+          "wall_ms": 87.867,
+          "gbps": 2.412,
+          "cpu_ms": 362.52,
+          "find_wall_ms": 11.572,
+          "pipe_ms": 75.524,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9589
+        },
+        "10": {
+          "wall_ms": 40.574,
+          "gbps": 5.224,
+          "cpu_ms": 373.84,
+          "find_wall_ms": 4.629,
+          "pipe_ms": 34.845,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9321
+        },
+        "16": {
+          "wall_ms": 36.708,
+          "gbps": 5.774,
+          "cpu_ms": 497.75,
+          "find_wall_ms": 2.893,
+          "pipe_ms": 32.385,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.8701
+        },
+        "19": {
+          "wall_ms": 36.7,
+          "gbps": 5.776,
+          "cpu_ms": 558.91,
+          "find_wall_ms": 2.436,
+          "pipe_ms": 32.668,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.823
+        },
+        "20": {
+          "wall_ms": 37.653,
+          "gbps": 5.63,
+          "cpu_ms": 579.29,
+          "find_wall_ms": 2.314,
+          "pipe_ms": 33.138,
+          "oversub_ms": 0.55,
+          "worker_occ": 0.8009
+        }
+      },
+      "B2_overlap_finder_skip_om": {
+        "4": {
+          "wall_ms": 76.294,
+          "gbps": 2.778,
+          "cpu_ms": 356.8,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 75.524,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9589
+        },
+        "10": {
+          "wall_ms": 34.847,
+          "gbps": 6.083,
+          "cpu_ms": 466.05,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 33.747,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9747
+        },
+        "16": {
+          "wall_ms": 31.384,
+          "gbps": 6.754,
+          "cpu_ms": 590.29,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 29.954,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.948
+        },
+        "19": {
+          "wall_ms": 30.638,
+          "gbps": 6.918,
+          "cpu_ms": 651.79,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 29.043,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9328
+        },
+        "20": {
+          "wall_ms": 31.06,
+          "gbps": 6.824,
+          "cpu_ms": 672.29,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 28.93,
+          "oversub_ms": 0.48,
+          "worker_occ": 0.9244
+        }
+      },
+      "B2_fast_finder_8x_skip_om": {
+        "4": {
+          "wall_ms": 77.512,
+          "gbps": 2.735,
+          "cpu_ms": 330.21,
+          "find_wall_ms": 1.217,
+          "pipe_ms": 75.524,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9589
+        },
+        "10": {
+          "wall_ms": 36.853,
+          "gbps": 5.752,
+          "cpu_ms": 356.54,
+          "find_wall_ms": 2.006,
+          "pipe_ms": 33.747,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9747
+        },
+        "16": {
+          "wall_ms": 32.638,
+          "gbps": 6.494,
+          "cpu_ms": 480.78,
+          "find_wall_ms": 1.254,
+          "pipe_ms": 29.954,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.948
+        },
+        "19": {
+          "wall_ms": 31.693,
+          "gbps": 6.688,
+          "cpu_ms": 542.29,
+          "find_wall_ms": 1.056,
+          "pipe_ms": 29.043,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9328
+        },
+        "20": {
+          "wall_ms": 32.063,
+          "gbps": 6.611,
+          "cpu_ms": 562.79,
+          "find_wall_ms": 1.003,
+          "pipe_ms": 28.93,
+          "oversub_ms": 0.48,
+          "worker_occ": 0.9244
+        }
+      },
+      "B3_tail_split_4x": {
+        "4": {
+          "wall_ms": 87.185,
+          "gbps": 2.431,
+          "cpu_ms": 362.52,
+          "find_wall_ms": 11.572,
+          "pipe_ms": 74.842,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9589
+        },
+        "10": {
+          "wall_ms": 51.333,
+          "gbps": 4.129,
+          "cpu_ms": 471.2,
+          "find_wall_ms": 16.706,
+          "pipe_ms": 33.528,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9747
+        },
+        "16": {
+          "wall_ms": 41.853,
+          "gbps": 5.065,
+          "cpu_ms": 595.44,
+          "find_wall_ms": 10.441,
+          "pipe_ms": 29.982,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.948
+        },
+        "19": {
+          "wall_ms": 39.346,
+          "gbps": 5.387,
+          "cpu_ms": 656.95,
+          "find_wall_ms": 8.792,
+          "pipe_ms": 28.958,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9328
+        },
+        "20": {
+          "wall_ms": 39.308,
+          "gbps": 5.392,
+          "cpu_ms": 677.45,
+          "find_wall_ms": 8.353,
+          "pipe_ms": 28.825,
+          "oversub_ms": 0.48,
+          "worker_occ": 0.9244
+        }
+      },
+      "C_cap_10_phys": {
+        "4": {
+          "wall_ms": 87.867,
+          "gbps": 2.412,
+          "cpu_ms": 362.52,
+          "find_wall_ms": 11.572,
+          "pipe_ms": 75.524,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9589
+        },
+        "10": {
+          "wall_ms": 51.553,
+          "gbps": 4.112,
+          "cpu_ms": 471.2,
+          "find_wall_ms": 16.706,
+          "pipe_ms": 33.747,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9747
+        },
+        "16": {
+          "wall_ms": 51.553,
+          "gbps": 4.112,
+          "cpu_ms": 471.2,
+          "find_wall_ms": 16.706,
+          "pipe_ms": 33.747,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9747
+        },
+        "19": {
+          "wall_ms": 51.553,
+          "gbps": 4.112,
+          "cpu_ms": 471.2,
+          "find_wall_ms": 16.706,
+          "pipe_ms": 33.747,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9747
+        },
+        "20": {
+          "wall_ms": 51.553,
+          "gbps": 4.112,
+          "cpu_ms": 471.2,
+          "find_wall_ms": 16.706,
+          "pipe_ms": 33.747,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9747
+        }
+      },
+      "C_cap_16": {
+        "4": {
+          "wall_ms": 87.867,
+          "gbps": 2.412,
+          "cpu_ms": 362.52,
+          "find_wall_ms": 11.572,
+          "pipe_ms": 75.524,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9589
+        },
+        "10": {
+          "wall_ms": 51.553,
+          "gbps": 4.112,
+          "cpu_ms": 471.2,
+          "find_wall_ms": 16.706,
+          "pipe_ms": 33.747,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9747
+        },
+        "16": {
+          "wall_ms": 41.826,
+          "gbps": 5.068,
+          "cpu_ms": 595.44,
+          "find_wall_ms": 10.441,
+          "pipe_ms": 29.954,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.948
+        },
+        "19": {
+          "wall_ms": 41.826,
+          "gbps": 5.068,
+          "cpu_ms": 595.44,
+          "find_wall_ms": 10.441,
+          "pipe_ms": 29.954,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.948
+        },
+        "20": {
+          "wall_ms": 41.826,
+          "gbps": 5.068,
+          "cpu_ms": 595.44,
+          "find_wall_ms": 10.441,
+          "pipe_ms": 29.954,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.948
+        }
+      },
+      "AB2_exact_plus_overlap_skip_om": {
+        "4": {
+          "wall_ms": 76.294,
+          "gbps": 2.778,
+          "cpu_ms": 356.8,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 75.524,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9589
+        },
+        "10": {
+          "wall_ms": 34.847,
+          "gbps": 6.083,
+          "cpu_ms": 466.05,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 33.747,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9747
+        },
+        "16": {
+          "wall_ms": 31.384,
+          "gbps": 6.754,
+          "cpu_ms": 590.29,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 29.954,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.948
+        },
+        "19": {
+          "wall_ms": 30.638,
+          "gbps": 6.918,
+          "cpu_ms": 651.79,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 29.043,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9328
+        },
+        "20": {
+          "wall_ms": 30.58,
+          "gbps": 6.932,
+          "cpu_ms": 672.29,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 28.93,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9244
+        }
+      },
+      "AB2B3_exact_overlap_split": {
+        "4": {
+          "wall_ms": 75.612,
+          "gbps": 2.803,
+          "cpu_ms": 356.8,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 74.842,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9589
+        },
+        "10": {
+          "wall_ms": 34.628,
+          "gbps": 6.121,
+          "cpu_ms": 466.05,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 33.528,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9747
+        },
+        "16": {
+          "wall_ms": 31.412,
+          "gbps": 6.748,
+          "cpu_ms": 590.29,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 29.982,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.948
+        },
+        "19": {
+          "wall_ms": 30.553,
+          "gbps": 6.938,
+          "cpu_ms": 651.79,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 28.958,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9328
+        },
+        "20": {
+          "wall_ms": 30.475,
+          "gbps": 6.955,
+          "cpu_ms": 672.29,
+          "find_wall_ms": 0.0,
+          "pipe_ms": 28.825,
+          "oversub_ms": 0.0,
+          "worker_occ": 0.9244
+        }
+      }
+    }
+  },
+  "selected_candidate": {
+    "id": "AB2",
+    "components": [
+      "A: exact-threads caller-as-worker in src/decode/stream.rs (threads-1 helpers + caller participating Write > HeadReplay > GoOn > Replay > Start; eliminates 21-on-20 oversubscription cliff)",
+      "B2a: unified single std::thread::scope + overlapped boundary discovery in src/decode/{finder,mod,stream,fresh}.rs (chunk 0 starts as soon as interval 1 completes; halves clone3 39->20; skips redundant full-file another_member scan on default route while preserving one_member=true contract)",
+      "B2b: branchless Kraft-sum precode_complete in src/decode/lut.rs (mathematically equivalent to prefix loop; targets Silesia +12.53M branch mispredict jump at 256 KiB chunks)"
+    ],
+    "excluded_unchanged": [
+      "queue capacities (tok_cap, out_cap formulas)",
+      "huge pages",
+      "single-worker direct decoding (src/decode/direct.rs)",
+      "Codex entropy-kernel work (src/decode/tokens.rs, src/decode/replay.rs)",
+      "hardcoded i9 policies or topology core capping"
+    ],
+    "expected_i9_deltas_vs_0_1_5": {
+      "wd-256:stream": {
+        "10T": "+5.1% to +5.7% tp, -0.7% to -4.0% cpu",
+        "20T": "+6.8% to +7.0% tp vs 20T (+3.6% to +3.8% vs 19T peak), -0.5% to -2.5% cpu"
+      },
+      "wd-race:stream": {
+        "10T": "+5.9% to +6.6% tp, -1.1% to -4.4% cpu",
+        "20T": "+9.2% to +9.6% tp vs 20T (+4.7% to +5.1% vs 19T peak), -0.7% to -2.8% cpu"
+      },
+      "silesia:stream": {
+        "10T": "+39.9% to +47.9% tp, -1.1% to -24.3% cpu",
+        "20T": "+24.5% to +28.9% tp, -0.8% to -16.9% cpu"
+      },
+      "fresh_and_cli": "positive on silesia (finder savings shared across all contracts), neutral-to-positive on wd-256/wd-race (removes finder barrier and 20T CLI oversubscription cliff)"
+    },
+    "expected_vm_deltas_note": "4-vCPU VM is 2.5x-5x oversubscribed above 4T; VM validates CPU-ms, RSS, minor faults, Cachegrind Bcm/Ir/LLdm, strace futex/clone3, 1T/4T wall time, and controlled taskset N vs N+1 cliff directly.",
+    "honest_ceiling_note": "Primary Wikidata 19T peak gain (+3.8% to +5.1%) is below the 10% primary peak target; secondary Silesia (+23% to +29% peak tp, -17% to -24% CPU) and 20T recovery (+7% to +10%) are large and general. No i9 slot without independent review."
+  }
+}

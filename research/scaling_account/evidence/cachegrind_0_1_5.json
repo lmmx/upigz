@@ -1,0 +1,150 @@
+{
+  "schema": "upigz-cachegrind/v1",
+  "bin": "/tmp/upigz-scaling-probes/target-clean/release/upigz",
+  "rows": [
+    {
+      "corpus": "binary",
+      "threads": 4,
+      "d1_misses": 2462308,
+      "lld_misses": 416698,
+      "ll_refs": 2467751,
+      "ll_misses": 419757,
+      "branches": 61380362,
+      "mispredicts": 1755799,
+      "d_rd": 82776737,
+      "d_wr": 46343235
+    },
+    {
+      "corpus": "binary",
+      "threads": 9,
+      "d1_misses": 2470212,
+      "lld_misses": 498233,
+      "ll_refs": 2476049,
+      "ll_misses": 501305,
+      "branches": 61646529,
+      "mispredicts": 1755960,
+      "d_rd": 82936107,
+      "d_wr": 46609690
+    },
+    {
+      "corpus": "binary",
+      "threads": 10,
+      "d1_misses": 2470212,
+      "lld_misses": 498233,
+      "ll_refs": 2476049,
+      "ll_misses": 501305,
+      "branches": 61646532,
+      "mispredicts": 1755955,
+      "d_rd": 82936103,
+      "d_wr": 46609691
+    },
+    {
+      "corpus": "binary",
+      "threads": 20,
+      "d1_misses": 2470224,
+      "lld_misses": 498245,
+      "ll_refs": 2476061,
+      "ll_misses": 501317,
+      "branches": 61646976,
+      "mispredicts": 1755982,
+      "d_rd": 82936501,
+      "d_wr": 46609765
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 4,
+      "d1_misses": 35900851,
+      "lld_misses": 1094885,
+      "ll_refs": 35908482,
+      "ll_misses": 1098268,
+      "branches": 637233653,
+      "mispredicts": 17975311,
+      "d_rd": 841267373,
+      "d_wr": 524441051
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 9,
+      "d1_misses": 35731264,
+      "lld_misses": 6152407,
+      "ll_refs": 35741086,
+      "ll_misses": 6155860,
+      "branches": 634112870,
+      "mispredicts": 17979985,
+      "d_rd": 837833046,
+      "d_wr": 519313534
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 10,
+      "d1_misses": 36896228,
+      "lld_misses": 1699164,
+      "ll_refs": 36912150,
+      "ll_misses": 1702787,
+      "branches": 647162583,
+      "mispredicts": 19122933,
+      "d_rd": 858526370,
+      "d_wr": 526563963
+    },
+    {
+      "corpus": "wd-256",
+      "threads": 20,
+      "d1_misses": 36977328,
+      "lld_misses": 2052309,
+      "ll_refs": 36998608,
+      "ll_misses": 2055990,
+      "branches": 649525492,
+      "mispredicts": 19123826,
+      "d_rd": 860159505,
+      "d_wr": 528916161
+    },
+    {
+      "corpus": "silesia",
+      "threads": 4,
+      "d1_misses": 43374300,
+      "lld_misses": 2047207,
+      "ll_refs": 43383642,
+      "ll_misses": 2050711,
+      "branches": 800996175,
+      "mispredicts": 21812357,
+      "d_rd": 1116618228,
+      "d_wr": 599326904
+    },
+    {
+      "corpus": "silesia",
+      "threads": 9,
+      "d1_misses": 43410369,
+      "lld_misses": 4976509,
+      "ll_refs": 43422709,
+      "ll_misses": 4980159,
+      "branches": 802985593,
+      "mispredicts": 21818965,
+      "d_rd": 1118007084,
+      "d_wr": 600765835
+    },
+    {
+      "corpus": "silesia",
+      "threads": 10,
+      "d1_misses": 46118651,
+      "lld_misses": 2888849,
+      "ll_refs": 46138904,
+      "ll_misses": 2892749,
+      "branches": 886333970,
+      "mispredicts": 34350168,
+      "d_rd": 1254311677,
+      "d_wr": 631689521
+    },
+    {
+      "corpus": "silesia",
+      "threads": 20,
+      "d1_misses": 46201627,
+      "lld_misses": 3525338,
+      "ll_refs": 46227893,
+      "ll_misses": 3529312,
+      "branches": 888506816,
+      "mispredicts": 34355129,
+      "d_rd": 1255513329,
+      "d_wr": 633654747
+    }
+  ]
+}
