@@ -26,8 +26,9 @@ With 64 MiB a thread in place of 128, 20 threads still reported no memory in 2 o
 ## Results
 
 The command's `-t` on 2, 4, 10, 16 and 20 threads under 15 limits from 44 to 3000 MiB, on wd-256 and Silesia, 20 launches a cell and 3,000
-an arm ([`limits.py`](limits.py)). The first grid ran the first version (`022edec4`). The second ran the final one (`99c5d7a2`), which decodes
-on the calling thread where there is room for only one worker.
+an arm ([`limits.py`](limits.py)). The first grid ran the first version (`022edec4`). The second ran `99c5d7a2`, which decodes
+on the calling thread where there is room for only one worker. The third ran `c2a4d152`, after the change in "Two decoders at once". Its two
+files ran side by side.
 
 | Grid | Build | Decoded | Clean error | Aborted |
 |---|---|---:|---:|---:|
@@ -35,11 +36,41 @@ on the calling thread where there is room for only one worker.
 | | Repair | 2,500 | 500 | **0** |
 | [Second](limits-run2.csv) | 0.1.5 | 1,242 | 1,558 | **200** |
 | | Repair | 2,500 | 500 | **0** |
+| [Third](limits-run3.csv) | 0.1.5 | 1,271 | 1,565 | **164** |
+| | Repair | 2,500 | 500 | **0** |
 
-- **No aborts,** and no cell lost that 0.1.5 always completed. The rule's first three gates pass on both grids.
+- **No aborts,** and no cell lost that 0.1.5 always completed. The rule's first three gates pass on all three grids.
 - **The 500 errors are Silesia at 60 MiB or less.** Its compressed file alone is 65 MiB, so no number of threads would help.
 - **Output:** one more launch in each cell wrote its output, and every one that succeeded was exact. The test suite passes.
 - `tests/room.rs` decodes by both routes under 11 limits. It fails on 0.1.5.
+
+## Two decoders at once
+
+The first two versions let two decoders that started together each count the same room. Found on 1 January, before the review, with
+[`at_once.rs`](at_once.rs): several `Decoder`s in one process, each decoding wd-256 twice. Now one asks at a time, and counts what the other's
+threads have yet to take. The cells at 900 and 1500 MiB, summed over four decoders of 4 threads and two of 20:
+
+| Build | Launches | Aborted | Decodes that reported no memory |
+|---|---:|---:|---:|
+| 0.1.5 | 32 | **9** | 55 |
+| `ae566e45`, before the change | 64 | **1** | 9 |
+| `c2a4d152`, after it | 64 | **0** | 0 |
+
+## Other platforms
+
+The command's `-t` on wd-256, 10 launches a cell on 4 and 20 threads under 11 limits from 44 to 300 MiB:
+
+- **musl, x86-64:** 0.1.5 aborted in 7 of 220 launches, all on 20 threads at 44 to 51 MiB. The repair decoded every time.
+- **glibc, 32-bit x86:** the repair decoded every time. 0.1.5 wasn't run.
+- **macOS and Windows:** not run under a limit. On Windows asking commits memory for a moment: about 190 MiB for 20 threads.
+
+## Review
+
+[An independent review](review.md) of `c2a4d152`: go ahead, with changes of wording. It found no wrong output in 7,600 comparisons at each of four
+forced amounts of room, and 10,000 as shipped. Its main finding is accepted and now documented: a limit on writable memory alone
+(`ulimit -d`) doesn't charge for an arena, but does charge for the question, so fewer threads start there than could have. The corrections
+after it change comments, the changelog and tests only. The command's compiled code (`.text`) is
+byte-identical before and after them.
 
 ## Time without a limit
 
@@ -62,7 +93,7 @@ The first version against 0.1.5, 24 mirrored pairs a cell on wd-256. Above 1 is 
 | Streaming | 20 | 1.0138 [1.0019, 1.0257] | 1.0058 [0.9950, 1.0176] | 1.0200 [1.0101, 1.0299] |
 
 The copy reads as slow as the repair in most cells, so a difference of this size can't be told from none here. The two flags and the
-20-thread streaming figure are not cleared by that. Asking costs 4 to 11 µs, twice a decode. Only the i9 can settle a loss of about 1%.
+20-thread streaming figure are not cleared by that. Asking costs 4 to 11 µs, twice a decode. Only the i9 can settle a loss of about 1%, and it is measured there in 0.1.6's run.
 
 ## Time under a limit
 
@@ -82,6 +113,5 @@ full number from about 600 MiB more than the compressed file, and 20 from about 
 ## Not covered
 
 - **Time of the final version without a limit** was only checked in the table above, not in pairs. Its change is reached only when room is short.
-- macOS, Windows and musl: the check runs there with a smaller figure for the allocator (2 MiB a thread), and wasn't tried under a limit.
 - A program that takes address space on other threads while upigz starts its own.
 - The fresh route under limits is covered by `tests/room.rs` (11 limits), not by the grid, which runs the command.

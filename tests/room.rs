@@ -1,4 +1,4 @@
-//! A limit on address space: a thread that can't start must never take the process with it.
+//! A limit on address space: starting threads mustn't use it up, and take the process with them.
 //!
 //! On 64-bit glibc each new thread maps an arena of 64 MiB or more, so a few threads fill a limit that
 //! is many times what the decode needs.

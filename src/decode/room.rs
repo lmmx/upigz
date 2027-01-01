@@ -7,7 +7,7 @@
 //!
 //! So ask first. Before starting threads, reserve what they will need and give it straight back; if it
 //! is refused, start as many as there is room for. Nothing is written to the reservation, so it costs
-//! address space for a moment and no memory.
+//! address space for a moment and, unless the program locks its memory, no memory.
 //!
 //! Most of what a thread needs is its allocator's. 64-bit glibc gives each thread an arena at its first
 //! allocation: it maps 128 MiB, and keeps an aligned 64 MiB of it. The arenas outlive their threads, and
@@ -16,7 +16,12 @@
 //! Two decodes that start together must not both count the same room. So one asks at a time, and adds what
 //! the other's threads will need until each of them has started, and has taken it.
 //!
-//! This is a check and not a promise. Another part of the program can take the room in between.
+//! This is a check and not a promise. Another part of the program can take the room in between. And while
+//! the room is being counted, this holds most of it, so another part can be refused.
+//!
+//! It asks for more than is charged by a limit on writable memory alone (`ulimit -d`, or Linux's strict
+//! overcommit), which doesn't count an arena until it is used. Near such a limit fewer threads start than
+//! could have.
 
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::sync::{Mutex, PoisonError};
@@ -50,7 +55,7 @@ const PIECE: usize = 64 * MIB;
 
 /// Our threads running now, over the whole process
 static RUNNING: AtomicUsize = AtomicUsize::new(0);
-/// The most that there have been, and so the arenas that are there already
+/// The most that there have been, and so about as many arenas as are there already
 static PEAK: AtomicUsize = AtomicUsize::new(0);
 /// Those of our threads that have room, and haven't started yet
 static STARTING: AtomicUsize = AtomicUsize::new(0);
@@ -176,6 +181,44 @@ mod tests {
             room.arrived();
             assert_eq!(room.starting.load(Relaxed), left);
         }
+    }
+
+    /// Run in a process of its own, where no other test's threads are counted
+    #[test]
+    fn nothing_is_left_counted_after_a_decode() {
+        const CHILD: &str = "UPIGZ_TEST_ROOM_ALONE";
+        if std::env::var_os(CHILD).is_none() {
+            let o = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "decode::room::tests::nothing_is_left_counted_after_a_decode",
+                ])
+                .env(CHILD, "1")
+                .output()
+                .unwrap();
+            let said = String::from_utf8_lossy(&o.stdout);
+            assert!(
+                o.status.success() && said.contains("1 passed"),
+                "{said}{}",
+                String::from_utf8_lossy(&o.stderr)
+            );
+            return;
+        }
+        for threads in [4, 7, 2] {
+            let room = room_for(threads);
+            assert_eq!(STARTING.load(Relaxed), room.threads);
+            assert_eq!(RUNNING.load(Relaxed), room.threads);
+            for _ in 1..room.threads {
+                room.arrived();
+            }
+            // (one of them never started)
+            assert_eq!(STARTING.load(Relaxed), room.threads.min(1));
+            drop(room);
+            assert_eq!((STARTING.load(Relaxed), RUNNING.load(Relaxed)), (0, 0));
+            super::super::on_threads(threads, || {});
+            assert_eq!((STARTING.load(Relaxed), RUNNING.load(Relaxed)), (0, 0));
+        }
+        assert!(PEAK.load(Relaxed) <= 7);
     }
 
     #[test]
