@@ -145,13 +145,13 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 
 | Price | Set | Contract | Value | Kind | Measured on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.649 ms/MB | fitted | 0.1.5 | current |
-| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.048 ms/MB | fitted | 0.1.5 | current |
-| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1851 ms/MB | fitted | 0.1.5 | current |
-| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02544 ms/MB | fitted | 0.1.5 | current |
-| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.02916 ms/MB | fitted | 0.1.5 | current |
-| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.06069 ms/MB | fitted | 0.1.5 | current |
-| One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | current |
+| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.649 ms/MB | fitted | 0.1.5 | invalidated |
+| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.048 ms/MB | fitted | 0.1.5 | invalidated |
+| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1851 ms/MB | fitted | 0.1.5 | invalidated |
+| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02544 ms/MB | fitted | 0.1.5 | invalidated |
+| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.02916 ms/MB | fitted | 0.1.5 | invalidated |
+| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.06069 ms/MB | fitted | 0.1.5 | invalidated |
+| One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | invalidated |
 | Pass 1, to symbols | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.74 ms/MB | assumed | 0.1.2 | stale |
 | Pass 2, replay and CRC | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.42 ms/MB | assumed | 0.1.2 | stale |
 | Handing a window to the next chunk | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.015 ms/chunk | assumed | 0.1.2 | invalidated |
@@ -164,11 +164,11 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 | Starting a thread | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.05 ms | assumed | 0.1.2 | provisional |
 | Usable cores at each thread count | i9 prices behind the 0.1.3 fresh forecast | fresh | 1: 1, 2: 1.95, 4: 3.85, 6: 5.7, 8: 7.5, 10: 9.6, 12: 9.3, 16: 9.5, 20: 9.2 cores | assumed | 0.1.2 | stale |
 | Page faults, slowdown with threads | i9 prices behind the 0.1.3 fresh forecast | fresh | 1: 1, 2: 1.15, 4: 1.35, 6: 1.55, 8: 1.75, 10: 2.05, 12: 2.25, 16: 2.5, 20: 2.8 times | assumed | 0.1.2 | provisional |
-| One pass, per literal | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.2556 ns | fitted | 0.1.5 | current |
-| One pass, per match or run | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 5.686 ns | fitted | 0.1.5 | current |
-| One pass, per byte matched | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.2186 ns | fitted | 0.1.5 | current |
-| One pass, more for a match under 32 bytes back | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 3.853 ns | fitted | 0.1.5 | current |
-| One pass, more when literals precede the match | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 12.18 ns | fitted | 0.1.5 | current |
+| One pass, per literal | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.2556 ns | fitted | 0.1.5 | invalidated |
+| One pass, per match or run | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 5.686 ns | fitted | 0.1.5 | invalidated |
+| One pass, per byte matched | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.2186 ns | fitted | 0.1.5 | invalidated |
+| One pass, more for a match under 32 bytes back | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 3.853 ns | fitted | 0.1.5 | invalidated |
+| One pass, more when literals precede the match | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 12.18 ns | fitted | 0.1.5 | invalidated |
 | Pass 1, per literal | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.5603 ns | fitted | 0.1.5 | current |
 | Pass 1, per match or run | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 7.374 ns | fitted | 0.1.5 | current |
 | Pass 1, per byte matched | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.2808 ns | fitted | 0.1.5 | current |
@@ -179,27 +179,27 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 | Replay, per byte matched | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.05865 ns | fitted | 0.1.5 | current |
 | Replay, more for a match under 32 bytes back | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 8.043 ns | fitted | 0.1.5 | current |
 | Replay, more when literals precede the match | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 2.284 ns | fitted | 0.1.5 | current |
-| One pass, more for a match over 32 bytes long | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 8.181 ns | fitted | 0.1.5 | current |
+| One pass, more for a match over 32 bytes long | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 8.181 ns | fitted | 0.1.5 | invalidated |
 | Replay, more for a match over 32 bytes long | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 1.3 ns | fitted | 0.1.5 | current |
 | Replay, more for a match over 8 KiB back | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.1519 ns | fitted | 0.1.5 | current |
-| One pass, building one block's tables | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.7903 µs | fitted | 0.1.5 | current |
+| One pass, building one block's tables | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.7903 µs | fitted | 0.1.5 | invalidated |
 | Pass 1, building one block's tables | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.9405 µs | fitted | 0.1.5 | current |
-| Checksum | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 17.43 ns/kB | fitted | 0.1.5 | current |
-| One pass, placing output in the vector | VM prices by stage, refitted on published 0.1.5 | fresh | 377.2 ns/kB | fitted | 0.1.5 | current |
-| One pass, handing output on | VM prices by stage, refitted on published 0.1.5 | streaming, cli | 183 ns/kB | fitted | 0.1.5 | current |
+| Checksum | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 17.43 ns/kB | fitted | 0.1.5 | invalidated |
+| One pass, placing output in the vector | VM prices by stage, refitted on published 0.1.5 | fresh | 377.2 ns/kB | fitted | 0.1.5 | invalidated |
+| One pass, handing output on | VM prices by stage, refitted on published 0.1.5 | streaming, cli | 183 ns/kB | fitted | 0.1.5 | invalidated |
 | First use of output memory, in replay | VM prices by stage, refitted on published 0.1.5 | streaming, fresh | 215.6 ns/kB | fitted | 0.1.5 | current |
 | Searching one interval for a block start | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 7.127 µs | fitted | 0.1.5 | current |
 | Searching, per kB scanned | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 29.66 µs/kB | fitted | 0.1.5 | current |
 | Looking for a second member | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 0.122 µs/kB | measured | 0.1.5 | current |
-| Handing one window on | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 15.54 µs | measured | 0.1.5 | current |
-| Starting a thread | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 24.85 µs | measured | 0.1.5 | current |
-| Waking a waiting thread | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 21.04 µs | measured | 0.1.5 | current |
+| Handing one window on | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 15.54 µs | measured | 0.1.5 | invalidated |
+| Starting a thread | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 24.85 µs | measured | 0.1.5 | invalidated |
+| Waking a waiting thread | VM prices by stage, refitted on published 0.1.5 | streaming, fresh, cli | 21.04 µs | measured | 0.1.5 | invalidated |
 | Starting and ending the process | VM prices by stage, refitted on published 0.1.5 | cli | 1.669 ms | measured | 0.1.5 | current |
-| Reading the compressed file | VM prices by stage, refitted on published 0.1.5 | cli | 0.3187 ms/MB | fitted | 0.1.5 | current |
-| Freeing the compressed file | VM prices by stage, refitted on published 0.1.5 | cli | 0.0302 ms/MB | fitted | 0.1.5 | current |
-| What the stages leave out, by workers | VM prices by stage, refitted on published 0.1.5 | fresh | 1: 1.0084, 2: 1.02033, 4: 1.05178, 10: 1.24292, 20: 1.2986 times | fitted | 0.1.5 | current |
-| What the stages leave out, by workers | VM prices by stage, refitted on published 0.1.5 | streaming | 1: 1.00004, 2: 1.06028, 4: 1.06702, 10: 1.27913, 20: 1.34222 times | fitted | 0.1.5 | current |
-| What the stages leave out, by workers | VM prices by stage, refitted on published 0.1.5 | cli | 1: 0.989293, 2: 1.03348, 4: 1.02723, 10: 1.22129, 20: 1.28884 times | fitted | 0.1.5 | current |
+| Reading the compressed file | VM prices by stage, refitted on published 0.1.5 | cli | 0.3187 ms/MB | fitted | 0.1.5 | invalidated |
+| Freeing the compressed file | VM prices by stage, refitted on published 0.1.5 | cli | 0.0302 ms/MB | fitted | 0.1.5 | invalidated |
+| What the stages leave out, by workers | VM prices by stage, refitted on published 0.1.5 | fresh | 1: 1.0084, 2: 1.02033, 4: 1.05178, 10: 1.24292, 20: 1.2986 times | fitted | 0.1.5 | invalidated |
+| What the stages leave out, by workers | VM prices by stage, refitted on published 0.1.5 | streaming | 1: 1.00004, 2: 1.06028, 4: 1.06702, 10: 1.27913, 20: 1.34222 times | fitted | 0.1.5 | invalidated |
+| What the stages leave out, by workers | VM prices by stage, refitted on published 0.1.5 | cli | 1: 0.989293, 2: 1.03348, 4: 1.02723, 10: 1.22129, 20: 1.28884 times | fitted | 0.1.5 | invalidated |
 | One-pass decode, per symbol | VM prices behind the 0.1.3 fresh forecast | streaming, fresh | 5.223 ms/M symbols | fitted | 0.1.2 | invalidated |
 | One-pass decode, per byte | VM prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.5424 ms/MB | fitted | 0.1.2 | invalidated |
 | Pass 1, per symbol | VM prices behind the 0.1.3 fresh forecast | streaming, fresh | 3.558 ms/M symbols | fitted | 0.1.2 | invalidated |
