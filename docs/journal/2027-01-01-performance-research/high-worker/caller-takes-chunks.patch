@@ -1,0 +1,558 @@
+diff --git a/src/decode/stream.rs b/src/decode/stream.rs
+index 8841e5c..b940368 100644
+--- a/src/decode/stream.rs
++++ b/src/decode/stream.rs
+@@ -161,6 +161,7 @@ enum Work {
+ enum CallerTask {
+     Write(Ready),
+     HeadReplay(Replay),
++    Work(Work),
+     Done,
+ }
+ 
+@@ -379,6 +380,7 @@ pub fn decode_stream(
+ ) -> Result<Stats, Err> {
+     let (threads, cap) = (threads.max(1), cap.max(1));
+     let mut used_pipeline = false;
++    let mut processors = None;
+     let res = members(
+         padded,
+         len,
+@@ -390,22 +392,29 @@ pub fn decode_stream(
+                 return alone(padded, len, s, &mut sink, scratch, carry, stats);
+             }
+             let want = threads.min(s.len() - 1);
+-            let room = room_for(want);
+-            if room.threads < want.min(2) {
++            // This thread writes, and often waits. With a worker on every processor it would be one
++            // thread too many, and now and then a worker that others wait for would lose its turn. So
++            // it takes the place of one of them.
++            let processors = *processors
++                .get_or_insert_with(|| std::thread::available_parallelism().map_or(0, |n| n.get()));
++            let joins = want > 1 && want == processors;
++            let helpers = want - usize::from(joins);
++            let room = room_for(helpers);
++            if room.threads < helpers.min(2) {
+                 // One worker does in two passes what this thread can do in one, so if there isn't room
+                 // for two, this thread decodes the whole stretch
+                 let whole = [s[0], s[s.len() - 1]];
+                 return alone(padded, len, &whole, &mut sink, scratch, carry, stats);
+             }
+             // (the buffers are in proportion to the threads asked for, unless not all of them have room)
+-            let threads = if room.threads == want {
++            let threads = if room.threads == helpers {
+                 threads
+             } else {
+-                room.threads
++                room.threads + usize::from(joins)
+             };
+             used_pipeline = true;
+             pipeline(
+-                padded, s, threads, &room, chunk, cap, &mut sink, scratch, carry, stats,
++                padded, s, threads, &room, joins, chunk, cap, &mut sink, scratch, carry, stats,
+             )
+         },
+     );
+@@ -437,6 +446,7 @@ fn pipeline(
+     s: &[u64],
+     threads: usize,
+     room: &Room,
++    joins: bool,
+     chunk: usize,
+     cap: usize,
+     sink: &mut impl Write,
+@@ -530,233 +540,244 @@ fn pipeline(
+     // out_cap`, while the calling thread opportunistically steals an unstarted `seq == written`
+     // into its 161 KiB L2-hot `HeadReplay` buffer (eliminating head-of-line lock-out at 10T while
+     // keeping caller assistance active at low thread counts and when `outs_in_flight == out_cap`).
+-    let take = |local_p1: &mut Option<Pass1Scratch>| {
+-        let mut st = shared.lock().unwrap();
+-        loop {
+-            let seq_before = st.seq;
+-            let further = if st.fatal.is_none() {
+-                st.drain(s, tok_cap, chunk)
+-            } else {
+-                None
+-            };
+-            if st.seq > seq_before {
+-                cv.notify_all();
+-            }
+-            if st.fatal.is_some() {
+-                if let Some(p1) = local_p1.take() {
+-                    st.p1s.push(p1);
+-                }
+-                cv.notify_all();
+-                return Work::Done;
++    let next_work = |st: &mut State<'_>, local_p1: &mut Option<Pass1Scratch>| -> Option<Work> {
++        let seq_before = st.seq;
++        let further = if st.fatal.is_none() {
++            st.drain(s, tok_cap, chunk)
++        } else {
++            None
++        };
++        if st.seq > seq_before {
++            cv.notify_all();
++        }
++        if st.fatal.is_some() {
++            if let Some(p1) = local_p1.take() {
++                st.p1s.push(p1);
+             }
+-            if let Some((chunk_state, stop)) = further {
+-                if local_p1.is_none() {
+-                    *local_p1 = st.p1s.pop();
+-                }
+-                cv.notify_all();
+-                return Work::GoOn(chunk_state, stop);
++            cv.notify_all();
++            return Some(Work::Done);
++        }
++        if let Some((chunk_state, stop)) = further {
++            if local_p1.is_none() {
++                *local_p1 = st.p1s.pop();
+             }
+-            if st.outs_in_flight < out_cap {
+-                let max_seq = st.written + out_cap as u64;
+-                if st.replays.front().is_some_and(|r| r.seq <= max_seq) {
+-                    let job = st.replays.pop_front().unwrap();
+-                    let out = take_out(&mut st.outs, job.tok.out_len);
+-                    st.outs_in_flight += 1;
+-                    return Work::Replay(job, out);
+-                }
++            cv.notify_all();
++            return Some(Work::GoOn(chunk_state, stop));
++        }
++        if st.outs_in_flight < out_cap {
++            let max_seq = st.written + out_cap as u64;
++            if st.replays.front().is_some_and(|r| r.seq <= max_seq) {
++                let job = st.replays.pop_front().unwrap();
++                let out = take_out(&mut st.outs, job.tok.out_len);
++                st.outs_in_flight += 1;
++                return Some(Work::Replay(job, out));
+             }
+-            if !st.dispatched
+-                && st.next < n
+-                && st.toks_in_flight < tok_cap
+-                && st.commits.len() < tok_cap
+-            {
+-                let k = st.next;
+-                st.next += 1;
+-                st.dispatched = st.next == n;
+-                let tok = st.toks.pop().unwrap_or_default();
+-                let phi = st.phis.pop();
+-                if local_p1.is_none() {
+-                    *local_p1 = st.p1s.pop();
+-                }
+-                st.toks_in_flight += 1;
+-                st.commits.push_back(Pending {
+-                    start: s[k],
+-                    done: None,
+-                });
+-                return Work::Start(s[k], s[k + 1], tok, phi);
++        }
++        if !st.dispatched
++            && st.next < n
++            && st.toks_in_flight < tok_cap
++            && st.commits.len() < tok_cap
++        {
++            let k = st.next;
++            st.next += 1;
++            st.dispatched = st.next == n;
++            let tok = st.toks.pop().unwrap_or_default();
++            let phi = st.phis.pop();
++            if local_p1.is_none() {
++                *local_p1 = st.p1s.pop();
+             }
+-            if st.finished() {
+-                if let Some(p1) = local_p1.take() {
+-                    st.p1s.push(p1);
+-                }
+-                cv.notify_all();
+-                return Work::Done;
++            st.toks_in_flight += 1;
++            st.commits.push_back(Pending {
++                start: s[k],
++                done: None,
++            });
++            return Some(Work::Start(s[k], s[k + 1], tok, phi));
++        }
++        if st.finished() {
++            if let Some(p1) = local_p1.take() {
++                st.p1s.push(p1);
+             }
+-            st = cv.wait(st).unwrap();
++            cv.notify_all();
++            return Some(Work::Done);
+         }
++        None
+     };
+ 
+-    let worker = || {
+-        let alarm = Alarm(&shared, &cv);
+-        // Worker-local Pass-1 scratch: checked out lazily ONLY if this worker runs `Start`/`GoOn`,
+-        // keeping `TokenDecoder` + `RingLinear` L2-warm on this core and capping count at <= `threads`.
+-        let mut local_p1: Option<Pass1Scratch> = None;
+-        loop {
+-            match take(&mut local_p1) {
+-                Work::Done => {
+-                    alarm.disarm();
+-                    break;
++    let perform = |work: Work, local_p1: &mut Option<Pass1Scratch>| {
++        match work {
++            Work::Done => return,
++            Work::GoOn(mut c, stop) => {
++                let p1_res = if let Some(p1) = local_p1.as_mut() {
++                    Ok(p1)
++                } else {
++                    Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
++                };
++                let before = c.tok.end_bitpos;
++                let r = match p1_res {
++                    Ok(p1) => p1.go_on(padded, stop, &mut c.tok, &mut c.phi),
++                    Err(e) => Err(e),
++                };
++                let mut st = shared.lock().unwrap();
++                st.continuing = false;
++                match r {
++                    Ok(()) if !c.tok.finished && c.tok.end_bitpos <= before => {
++                        st.phis.push(c.phi);
++                        return_tok(&mut st.toks, c.tok, tok_cap, chunk);
++                        st.toks_in_flight -= 1;
++                        st.fatal.get_or_insert("chunk chaining made no progress");
++                    }
++                    Ok(()) => {
++                        st.commits
++                            .front_mut()
++                            .expect("the chunk being continued")
++                            .done = Some(Ok(c));
++                    }
++                    Err(e) => {
++                        st.phis.push(c.phi);
++                        return_tok(&mut st.toks, c.tok, tok_cap, chunk);
++                        st.toks_in_flight -= 1;
++                        st.fatal.get_or_insert(e);
++                    }
+                 }
+-                Work::GoOn(mut c, stop) => {
+-                    let p1_res = if let Some(p1) = local_p1.as_mut() {
+-                        Ok(p1)
+-                    } else {
+-                        Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
+-                    };
+-                    let before = c.tok.end_bitpos;
+-                    let r = match p1_res {
+-                        Ok(p1) => p1.go_on(padded, stop, &mut c.tok, &mut c.phi),
+-                        Err(e) => Err(e),
+-                    };
+-                    let mut st = shared.lock().unwrap();
+-                    st.continuing = false;
+-                    match r {
+-                        Ok(()) if !c.tok.finished && c.tok.end_bitpos <= before => {
+-                            st.phis.push(c.phi);
+-                            return_tok(&mut st.toks, c.tok, tok_cap, chunk);
+-                            st.toks_in_flight -= 1;
+-                            st.fatal.get_or_insert("chunk chaining made no progress");
+-                        }
+-                        Ok(()) => {
+-                            st.commits
+-                                .front_mut()
+-                                .expect("the chunk being continued")
+-                                .done = Some(Ok(c));
+-                        }
+-                        Err(e) => {
+-                            st.phis.push(c.phi);
+-                            return_tok(&mut st.toks, c.tok, tok_cap, chunk);
+-                            st.toks_in_flight -= 1;
+-                            st.fatal.get_or_insert(e);
++            }
++            Work::Replay(r, mut out) => {
++                let len = r.tok.out_len;
++                let prepared = if out.len() >= len {
++                    Ok(())
++                } else if out.capacity() >= len {
++                    out.resize(len, 0);
++                    Ok(())
++                } else {
++                    // Drop old undersized buffer BEFORE allocating new one so peak RSS never
++                    // doubles, and avoid copying stale bytes. `+25%` demand-zero virtual
++                    // headroom adds zero RSS for untouched tail pages while cutting reallocs
++                    // on heterogeneous streams (e.g. Silesia).
++                    out = Vec::new();
++                    let alloc_len = len.saturating_add(len >> 2).max(len);
++                    match try_alloc_zeroed(alloc_len) {
++                        Some(buf) => {
++                            out = buf;
++                            Ok(())
+                         }
++                        None => Err(OOM),
++                    }
++                };
++                let crc = match prepared {
++                    Ok(()) => replay(&r.tok, &r.window, r.hist, &mut out[..len]),
++                    Err(e) => Err(e),
++                };
++                let mut st = shared.lock().unwrap();
++                return_tok(&mut st.toks, r.tok, tok_cap, chunk);
++                st.toks_in_flight -= 1;
++                st.windows.push(r.window);
++                match crc {
++                    Ok(crc) => {
++                        let slot = (r.seq as usize) % ring_cap;
++                        debug_assert!(st.ready[slot].is_none());
++                        st.ready[slot] = Some(Ready {
++                            seq: r.seq,
++                            out,
++                            len,
++                            crc,
++                        });
++                    }
++                    Err(e) => {
++                        st.outs_in_flight -= 1;
++                        return_out(&mut st.outs, out, len, out_cap, chunk);
++                        st.fatal.get_or_insert(e);
+                     }
+                 }
+-                Work::Replay(r, mut out) => {
+-                    let len = r.tok.out_len;
+-                    let prepared = if out.len() >= len {
+-                        Ok(())
+-                    } else if out.capacity() >= len {
+-                        out.resize(len, 0);
+-                        Ok(())
+-                    } else {
+-                        // Drop old undersized buffer BEFORE allocating new one so peak RSS never
+-                        // doubles, and avoid copying stale bytes. `+25%` demand-zero virtual
+-                        // headroom adds zero RSS for untouched tail pages while cutting reallocs
+-                        // on heterogeneous streams (e.g. Silesia).
+-                        out = Vec::new();
+-                        let alloc_len = len.saturating_add(len >> 2).max(len);
+-                        match try_alloc_zeroed(alloc_len) {
+-                            Some(buf) => {
+-                                out = buf;
+-                                Ok(())
+-                            }
+-                            None => Err(OOM),
+-                        }
+-                    };
+-                    let crc = match prepared {
+-                        Ok(()) => replay(&r.tok, &r.window, r.hist, &mut out[..len]),
+-                        Err(e) => Err(e),
+-                    };
+-                    let mut st = shared.lock().unwrap();
+-                    return_tok(&mut st.toks, r.tok, tok_cap, chunk);
+-                    st.toks_in_flight -= 1;
+-                    st.windows.push(r.window);
+-                    match crc {
+-                        Ok(crc) => {
+-                            let slot = (r.seq as usize) % ring_cap;
+-                            debug_assert!(st.ready[slot].is_none());
+-                            st.ready[slot] = Some(Ready {
+-                                seq: r.seq,
+-                                out,
+-                                len,
+-                                crc,
+-                            });
+-                        }
+-                        Err(e) => {
+-                            st.outs_in_flight -= 1;
+-                            return_out(&mut st.outs, out, len, out_cap, chunk);
+-                            st.fatal.get_or_insert(e);
++            }
++            Work::Start(start, stop, mut tok, phi_opt) => {
++                #[cfg(test)]
++                tests::fault(padded.as_ptr() as usize);
++                let phi_res = match phi_opt {
++                    Some(p) => Ok(p),
++                    None => try_alloc_zeroed_box_u16::<WINDOW>(),
++                };
++                let p1_res = if let Some(p1) = local_p1.as_mut() {
++                    Ok(p1)
++                } else {
++                    Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
++                };
++                let res = match (phi_res, p1_res) {
++                    (Ok(mut phi), Ok(p1)) => {
++                        match p1.start(padded, start, stop, &mut tok, &mut phi) {
++                            Ok(()) => Ok(CommittedChunk { tok, phi }),
++                            Err(e) => Err((e, tok, Some(phi))),
+                         }
+                     }
+-                }
+-                Work::Start(start, stop, mut tok, phi_opt) => {
+-                    #[cfg(test)]
+-                    tests::fault(padded.as_ptr() as usize);
+-                    let phi_res = match phi_opt {
+-                        Some(p) => Ok(p),
+-                        None => try_alloc_zeroed_box_u16::<WINDOW>(),
+-                    };
+-                    let p1_res = if let Some(p1) = local_p1.as_mut() {
+-                        Ok(p1)
+-                    } else {
+-                        Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
+-                    };
+-                    let res = match (phi_res, p1_res) {
+-                        (Ok(mut phi), Ok(p1)) => {
+-                            match p1.start(padded, start, stop, &mut tok, &mut phi) {
+-                                Ok(()) => Ok(CommittedChunk { tok, phi }),
+-                                Err(e) => Err((e, tok, Some(phi))),
+-                            }
++                    (Err(e), _) => Err((e, tok, None)),
++                    (Ok(phi), Err(e)) => Err((e, tok, Some(phi))),
++                };
++                let mut st = shared.lock().unwrap();
++                // (it is no longer there if an earlier chunk ran past it, or ended the member)
++                let pending = st
++                    .commits
++                    .iter_mut()
++                    .find(|c| c.start == start && c.done.is_none());
++                match (pending, res) {
++                    (Some(c), Ok(done_chunk)) => c.done = Some(Ok(done_chunk)),
++                    (Some(c), Err((e, tok, phi))) => {
++                        if e != OOM {
++                            c.done = Some(Err(e));
+                         }
+-                        (Err(e), _) => Err((e, tok, None)),
+-                        (Ok(phi), Err(e)) => Err((e, tok, Some(phi))),
+-                    };
+-                    let mut st = shared.lock().unwrap();
+-                    // (it is no longer there if an earlier chunk ran past it, or ended the member)
+-                    let pending = st
+-                        .commits
+-                        .iter_mut()
+-                        .find(|c| c.start == start && c.done.is_none());
+-                    match (pending, res) {
+-                        (Some(c), Ok(done_chunk)) => c.done = Some(Ok(done_chunk)),
+-                        (Some(c), Err((e, tok, phi))) => {
+-                            if e != OOM {
+-                                c.done = Some(Err(e));
+-                            }
+-                            if let Some(phi) = phi {
+-                                st.phis.push(phi);
+-                            }
+-                            return_tok(&mut st.toks, tok, tok_cap, chunk);
+-                            st.toks_in_flight -= 1;
+-                            if e == OOM {
+-                                st.fatal.get_or_insert(OOM);
+-                            }
++                        if let Some(phi) = phi {
++                            st.phis.push(phi);
++                        }
++                        return_tok(&mut st.toks, tok, tok_cap, chunk);
++                        st.toks_in_flight -= 1;
++                        if e == OOM {
++                            st.fatal.get_or_insert(OOM);
+                         }
+-                        (None, Ok(done_chunk)) => {
+-                            st.phis.push(done_chunk.phi);
+-                            return_tok(&mut st.toks, done_chunk.tok, tok_cap, chunk);
+-                            st.toks_in_flight -= 1;
++                    }
++                    (None, Ok(done_chunk)) => {
++                        st.phis.push(done_chunk.phi);
++                        return_tok(&mut st.toks, done_chunk.tok, tok_cap, chunk);
++                        st.toks_in_flight -= 1;
++                    }
++                    (None, Err((e, tok, phi))) => {
++                        if let Some(phi) = phi {
++                            st.phis.push(phi);
+                         }
+-                        (None, Err((e, tok, phi))) => {
+-                            if let Some(phi) = phi {
+-                                st.phis.push(phi);
+-                            }
+-                            return_tok(&mut st.toks, tok, tok_cap, chunk);
+-                            st.toks_in_flight -= 1;
+-                            if e == OOM {
+-                                st.fatal.get_or_insert(OOM);
+-                            }
++                        return_tok(&mut st.toks, tok, tok_cap, chunk);
++                        st.toks_in_flight -= 1;
++                        if e == OOM {
++                            st.fatal.get_or_insert(OOM);
+                         }
+                     }
+                 }
+             }
+-            cv.notify_all();
++        }
++        cv.notify_all();
++    };
++
++    let worker = || {
++        let alarm = Alarm(&shared, &cv);
++        // Worker-local Pass-1 scratch: checked out lazily ONLY if this worker runs `Start`/`GoOn`,
++        // keeping `TokenDecoder` + `RingLinear` L2-warm on this core and capping count at <= `threads`.
++        let mut local_p1: Option<Pass1Scratch> = None;
++        loop {
++            let work = {
++                let mut st = shared.lock().unwrap();
++                loop {
++                    if let Some(work) = next_work(&mut st, &mut local_p1) {
++                        break work;
++                    }
++                    st = cv.wait(st).unwrap();
++                }
++            };
++            if matches!(work, Work::Done) {
++                alarm.disarm();
++                break;
++            }
++            perform(work, &mut local_p1);
+         }
+     };
+ 
+     std::thread::scope(|sc| {
+         let alarm = Alarm(&shared, &cv);
+-        let started = (0..threads.min(tok_cap).min(n))
++        let started = (0..room.threads.min(tok_cap))
+             .take_while(|_| {
+                 std::thread::Builder::new()
+                     .stack_size(WORKER_STACK)
+@@ -767,17 +788,20 @@ fn pipeline(
+                     .is_ok()
+             })
+             .count();
+-        if started == 0 {
++        if started == 0 && !joins {
+             shared.lock().unwrap().fatal.get_or_insert(NO_THREAD);
+         }
+         // Calling thread writes ready worker chunks in order AND directly replays `seq == written`
+         // chunks straight to `sink` through its 161 KiB L2-hot striped buffer (zero full-chunk
+         // `out` buffer allocated for head chunks, and `sink` need not be `Send`).
++        // When it `joins`, it takes other work too, once there is nothing to write.
++        let mut local_p1: Option<Pass1Scratch> = None;
+         loop {
+             let task = {
+                 let mut st = shared.lock().unwrap();
+                 loop {
+                     if st.fatal.is_some() || st.finished() {
++                        st.p1s.extend(local_p1.take());
+                         break CallerTask::Done;
+                     }
+                     let seq = st.written;
+@@ -790,6 +814,18 @@ fn pipeline(
+                         let r = st.replays.pop_front().unwrap();
+                         break CallerTask::HeadReplay(r);
+                     }
++                    if joins {
++                        match next_work(&mut st, &mut local_p1) {
++                            // (it ended just now: the top of this loop says so)
++                            Some(Work::Done) => continue,
++                            Some(work) => break CallerTask::Work(work),
++                            None => {}
++                        }
++                        // That may have handed on the chunk that is to be written next
++                        if st.replays.front().is_some_and(|r| r.seq == seq) {
++                            continue;
++                        }
++                    }
+                     st = cv.wait(st).unwrap();
+                 }
+             };
+@@ -798,6 +834,7 @@ fn pipeline(
+                     alarm.disarm();
+                     return;
+                 }
++                CallerTask::Work(work) => perform(work, &mut local_p1),
+                 CallerTask::Write(job) => {
+                     let wrote = sink.write_all(&job.out[..job.len]);
+                     let mut st = shared.lock().unwrap();
