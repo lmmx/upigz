@@ -21,3 +21,32 @@ Improve upigz's actual timing model from published 0.1.5, separately from produc
 Audit each price and count against exact release lineage, build scope and existing measurements. Refit only with legitimate calibration evidence; explicitly mark unknown terms. Build an overlap-aware work-to-wall-time projection across direct and parallel decoding, contract-specific allocation/delivery and physical-core/SMT scaling. Test against a bytes-only and simple scaling baseline. Freeze absolute timing and comparative predictions on disjoint corpus shapes, sizes, expansion ratios, concatenated inputs, generic/native builds and 1/2/4/10/20 workers. Report prospective relative error, bias, direction accuracy and uncertainty separately from fitted/retrospective results and RSS predictions. Produce an executable validation/export path and ranked optimisation leads showing expected exposed savings.
 
 Use VM evidence honestly, prepare a reviewed-ready physical calibration handoff where needed, and coordinate with the counter instrumentation without depending on it to finish. Reassess at 60 minutes; by 90 push a useful tested model checkpoint or explicit STOP. Do not delay direct-decoder qualification or occupy the i9 yourself.
+
+## Readback, 1 January 2027: two models, one carried forward
+
+Both were registered, frozen and scored today on published 0.1.5, x86-64-v3 unless said, at 1, 2, 4, 10 and 20 workers,
+fresh, streaming and command. Each ran on its own 4-CPU cloud machine. Neither touched the i9. Both frozen forecasts and
+both scores stay as recorded.
+
+| | Stage model ([PR 101](../2027-01-01-timing-model/README.md)) | Wall-time model (`research/015-wall-time` at `f171f119`) |
+|---|---|---|
+| Forecast frozen | `9a1cee12` | `d9984e92`, then `b4eeab8d` for two more files |
+| Unseen files | 8 real | 7 generated, 3 builds, then 2 real |
+| Results | 120 | 315, then 30 |
+| Median error | 5.4% | 15.1%, then 21.0% |
+| Mean error | 9.7% | 18.7%, then 22.5% |
+| Its own rule | **Failed**: best on 6 files, 7 needed | **Passed**: beat both baselines on mean error |
+
+- **Checked:** the wall-time branch's first forecast was pushed before its unseen files were timed (33 s, by GitHub's push time and the data's own clock), its digest is the one it
+  states, its 13 tests pass, and its full replay gives the same scores.
+- **The columns can't be ranked,** because the files differ. So, by a
+  [rule posted first](https://github.com/lmmx/upigz/pull/2#issuecomment-8281081700), the wall-time code was fitted on the stage
+  model's 7 priced files and scored on the same 120 results. Median error 9.6% against 5.4%, mean 13.7% against 9.7%, and
+  it was better on 2 files of 8. This is retrospective, as those times were already published.
+- **Decision:** the stage model is carried forward, and will be refitted on 0.1.6. The other has almost no bias (+0.5%
+  against −6.7%) and does better on one worker and on jars that hardly compress, so it is worth a look when those are
+  worked on.
+- **Its lead on a 10% cut in each service** (`exposure.json`) is a scenario. The stage model's own version of that question
+  failed a direct test today ([B1](b1-hardware-observations.md)), so neither should choose a change by itself.
+- **Its i9 transfer test** isn't carried over: the one i9 recipe times and scores real files instead.
+- **Still missing:** why some literals cost several times more than others, and any timing by stage on the i9.
