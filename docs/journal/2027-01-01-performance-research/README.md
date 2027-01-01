@@ -31,3 +31,7 @@ A VM screen is not a physical gain, an accurate RAM prediction does not validate
 ## Readback for subsequent entries
 
 Append dated records keyed by inquiry ID: branch/head and baseline, contract/corpus/workers/build, priced mechanism and frozen forecast, observed wall/CPU/RSS and confidence intervals, output/error evidence, decision and remaining blocker. Keep old predictions and outcomes intact. Cross-reference shared mechanisms only where supported by evidence; distinguish an independently measurable opportunity from a dependency on a pending candidate.
+
+### 1 January 2027: library side
+
+[The review of the candidates for after 0.1.6](library-candidates-review.md) sets their order, and holds the readbacks of the complementary studies. In short: [A1](a1-fresh-first-touch.md#readback-1-january-2027-stop) is stopped. [A2](a2-portable-build.md#readback-1-january-2027-take-for-017) and the block finder's branchless check go first, for 0.1.7. The low-worker and scaling branches need moving onto 0.1.6's source. The command's bounded file input writes wrong output on some valid files, and stops at its present head.

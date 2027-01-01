@@ -19,3 +19,12 @@ Start from published upigz 0.1.5. The public performance model explicitly lacks 
 Compare exact released generic and native artifacts under matching compiler, layout, corpus and worker conditions. Attribute any difference to specific instructions, vectorisation, dispatch, memory operations or compiler choices. Identify a safe and portable way to recover material performance where the generic target is disadvantaged, without requiring AVX2 or changing minimum platform support, introducing unsafe, or modifying the direct-decoder candidate being qualified. Distinguish library-level effects from packaging flags. Screen representative architectures where available; never report cross-compilation as runtime performance. Test byte/error parity, defaults, feature combinations and RSS; freeze predicted gains before changes.
 
 Seek substantial real-user benefit, preferably ≥10% on an affected public-build path. If no material gap or safe improvement exists, record that. Reassess at 60 minutes; stop by 90 when diminishing returns dominate. Push exact code, reproducible before/after evidence and independent-review handoff or STOP. Do not delay current releases or use unreviewed i9 time.
+
+## Readback, 1 January 2027: take for 0.1.7
+
+- **Head:** `perf/generic-015` at `cddba8a6` (source `c5cd82de`), from 0.1.5. `src/decode/replay.rs` only.
+- **The gap:** a crate's profile doesn't apply when it is a dependency. In an ordinary consumer's build the compiler loses the fixed width of the match copies and calls `memmove` for each. The command and the wheels never had the fault.
+- **Frozen first** (`85244425`): 20 and 30% more streaming throughput on 4 workers, Wikidata and Silesia. The study measured 28.2 and 33.0%.
+- **Reviewed independently on another machine:** 25.8 and 33.1%, with peak memory unchanged. The same change on 0.1.6's source gives 28.0 and 35.8%.
+- **Its open cell is closed:** the v3 command on Silesia, 7.3% slower in the study, is 0.991 [0.967, 1.016] of the time over 40 pairs, from identical machine code.
+- **Remaining:** an i9 arm built as a dependency, since the usual recipe can't see this change. [The review](library-candidates-review.md).
