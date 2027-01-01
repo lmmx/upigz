@@ -1,7 +1,7 @@
 # Two workers, after 0.1.6
 
 **1 January 2027 · A rewrite of the low-worker hybrid takes 13 to 17% less time than 0.1.6 on 2 workers, on a cloud machine. The 64 KiB member loss is gone.
-Ready for independent review; it qualifies nothing.**
+Reviewed, with one repair made; it qualifies nothing.**
 Posted before the data: [the rule](https://github.com/lmmx/upigz/pull/2#issuecomment-8281920050), and [the last arm with its forecast](https://github.com/lmmx/upigz/pull/2#issuecomment-8282058303).
 [Scripts and every result](low-worker/README.md).
 
@@ -59,6 +59,17 @@ chunk and never reaches the new code: on 2 workers both versions run 172.8 milli
 - In damaged files a writer may get more or fewer bytes before the error than from 0.1.6, as between 0.1.5 and 0.1.6.
 - 144 launches under memory limits: 126 decode and 18 are refused cleanly, the same as 0.1.6.
 
+## After the review
+
+[The review](low-worker-review.md) of `469b1d43` asked for one change. After several false starts in a row the helper could take a start that the front had already passed, and
+then took no more chunks in that stretch. A `.gz` inside a tar is enough to cause it, and one such file took 1.085 of 0.1.6's time.
+
+Passing a start now moves the front with it (`State::pass`), and a test that doesn't depend on timing fails without that line. The output was never wrong.
+
+- Text with 8 MiB of a `.gz` inside it, streaming, 20 pairs: 0.789 [0.745, 0.836] of 0.1.6's time, from 0.874 [0.815, 0.937] before the repair.
+- wd-256 and Silesia streaming, 20 pairs: 0.854 [0.805, 0.906] and 0.859 [0.839, 0.879].
+- The crate's tests pass, and 2,339 more random files, some with pieces of `.gz` in them, give 0.1.6's output and errors.
+
 ## Constraints for what comes next
 
 - **A wave barrier costs 4 to 11% at two workers.** Choosing each chunk as the helper comes free removes it.
@@ -68,6 +79,6 @@ chunk and never reaches the new code: on 2 workers both versions run 172.8 milli
 
 ## Next
 
-1. Independent review of the exact head.
-2. After 0.1.7 is published: move onto its source, which merges without a conflict, and register an i9 run at 1, 2, 3 and 4 workers with the 64 KiB members in it.
-3. It also merges without a conflict with the change to high worker counts (#106). The command's own file reader (#107) conflicts in one line of `mod.rs`.
+1. Review of the repair alone.
+2. After 0.1.7 is published: move onto its source, which merges without a conflict, and share one i9 run with #106 and #107, with the 64 KiB members in it.
+3. It also merges without a conflict with the change to high worker counts (#106). The command's own file reader (#107) conflicts in one line of `mod.rs`: keep both modules.
