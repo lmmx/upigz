@@ -73,6 +73,10 @@ Two candidates for 0.1.1 were each measured once against the published 0.1.0, on
 
 - [**\#108 · Match copies that stay fast in any build, and a faster block finder**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.7/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/8be17fa5d8172684064a37e7107bfe2b49f4d4e6/i9-qual-0-1-7/20270101T153641Z.tar.gz>)) was **VALID: PASS** on all four gates against the published 0.1.6. This was the first valid run to time an ordinary Cargo program that depends on upigz. On 20 threads that program streams `wd-256` at 9.28 GB/s, from 7.31, and Silesia at 4.66, from 3.27. In upigz's own build, Silesia takes 4 to 13% less time on 4 threads or more. One thread is level. [A first run](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.7/attempt-2.md>) was **INVALID** on one A/A control, had too few pairs for that build's variation, and decides nothing. It is [released as 0.1.7](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.7-release.md>).
 
+### 0.1.8's candidate
+
+- [**\#107, with \#106 and \#110 · A faster command, two threads and default**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.8/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/08cf941acb23feeae2287541bb5f7b238dfeb369/i9-qual-0-1-8/20270101T174931Z.tar.gz>)) was **VALID: PASS** on every gate against the published 0.1.7, and each of the three changes showed its own gain. On 20 threads the command decodes `wd-256` at 8.32 GB/s, from 6.36, and Silesia at 4.21, from 3.19, because its file is read on the decoding threads. Exactly 2 threads take 13 to 20% less time. Streaming on 20 threads takes 2 to 6% less, with one decoding thread fewer. One thread is level. It is [released as 0.1.8](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.8-release.md>).
+
 ### Later invalid attempts
 
 The following attempts produced no figures to plot. Some stopped early. Others finished but missed a registered quality check.
