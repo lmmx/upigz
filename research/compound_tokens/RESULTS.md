@@ -74,6 +74,10 @@ Each row uses one shuffled, mirrored comparison. Ratios below one favor the nume
 | [c11-grid](data/c11-grid.jsonl.gz) | 4 | S11 / S1 | 0.923 / 0.876 | 0.978 / 1.015 | 0.963 / 0.972 | 0.974 / 1.040 |
 | [c11-grid](data/c11-grid.jsonl.gz) | 4 | C11 / #100 | 1.006 / 0.943 | 0.884 / 0.954 | 0.996 / 0.954↓ | 0.955 / 0.990 |
 | [c11-grid](data/c11-grid.jsonl.gz) | 4 | C11 / C8 | 0.957 / 1.025 | 0.999 / 1.010 | 1.049 / 1.047 | 0.986 / 1.004 |
+| [c8-targets](data/c8-targets.jsonl.gz) | 24 | R1 / center | 0.991 / 0.927↓ | 0.973↓ / 0.960 | 1.001 / 0.962 | 0.940↓ / 0.986 |
+| [c8-targets](data/c8-targets.jsonl.gz) | 24 | S1 / center | 0.994 / 0.955↓ | 1.001 / 0.982 | 1.010 / 0.971 | 0.983 / 0.962 |
+| [c8-targets](data/c8-targets.jsonl.gz) | 24 | C8 / center | 0.932↓ / 0.905↓ | 1.011 / 0.907↓ | 0.987 / 0.919↓ | 0.932↓ / 0.974 |
+| [c8-targets](data/c8-targets.jsonl.gz) | 24 | C8 / R1 | 0.941 / 0.976 | 1.039 / 0.944 | 0.986 / 0.955 | 0.991 / 0.988 |
 
 ### CPU time
 
@@ -121,3 +125,7 @@ Each row uses one shuffled, mirrored comparison. Ratios below one favor the nume
 | [c11-grid](data/c11-grid.jsonl.gz) | 4 | S11 / S1 | 0.913 / 0.873 | 0.978 / 1.053 | 0.947 / 0.971 | 1.004 / 1.071 |
 | [c11-grid](data/c11-grid.jsonl.gz) | 4 | C11 / #100 | 0.985 / 0.915 | 0.867 / 0.916 | 0.982 / 0.940↓ | 0.954 / 0.993 |
 | [c11-grid](data/c11-grid.jsonl.gz) | 4 | C11 / C8 | 0.966 / 1.037 | 1.010 / 0.984 | 1.061 / 1.033 | 1.001 / 0.996 |
+| [c8-targets](data/c8-targets.jsonl.gz) | 24 | R1 / center | 0.981 / 0.923↓ | 0.957↓ / 0.963 | 0.990 / 0.963 | 0.942↓ / 0.982 |
+| [c8-targets](data/c8-targets.jsonl.gz) | 24 | S1 / center | 1.003 / 0.948↓ | 0.988 / 0.978 | 1.003 / 0.969 | 0.983 / 0.951↓ |
+| [c8-targets](data/c8-targets.jsonl.gz) | 24 | C8 / center | 0.936↓ / 0.891↓ | 0.993 / 0.902↓ | 0.980 / 0.914↓ | 0.928↓ / 0.969 |
+| [c8-targets](data/c8-targets.jsonl.gz) | 24 | C8 / R1 | 0.954 / 0.965 | 1.038 / 0.937 | 0.990 / 0.950↓ | 0.985 / 0.987 |

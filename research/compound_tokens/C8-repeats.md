@@ -17,11 +17,13 @@ When a duplicate exists, use the geometric center of two calls of the same relea
 | stream | 16 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.987 / 0.913 | 0.972 / 0.882 | 1.044 / 0.939 | 1.026 / 0.945 | — |
 | stream | 16 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 0.931 / 0.898↓ | 0.917↓ / 0.891↓ | 0.853↓ / 0.975 | 0.881 / 1.001 | — |
 | stream | 16 | [c11-grid](data/c11-grid.jsonl.gz) | 4 | 1.051 / 0.920↓ | 1.019 / 0.882↓ | 1.020 / 0.948 | 0.993 / 0.918 | — |
+| stream | 16 | [c8-targets](data/c8-targets.jsonl.gz) | 24 | 0.932↓ / 0.905↓ | 0.936↓ / 0.891↓ | 0.941 / 0.976 | 0.954 / 0.965 | 0.966 / 1.022 |
 | fresh | 20 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.941 / 0.997 | 0.943 / 0.960 | 1.027 / 1.039 | 1.031 / 0.997 | — |
 | fresh | 20 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | 0.986 / 0.910↓ | 0.988 / 0.901↓ | 0.991 / 0.902↓ | 1.000 / 0.887↓ | 1.008 / 0.963 |
 | fresh | 20 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.990 / 0.898 | 0.953 / 0.889 | 1.037 / 0.904 | 1.045 / 0.892 | — |
 | fresh | 20 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 0.829 / 0.942 | 0.790 / 0.918 | 0.948 / 0.931 | 0.908 / 0.930 | — |
 | fresh | 20 | [c11-grid](data/c11-grid.jsonl.gz) | 4 | 0.885 / 0.944 | 0.858 / 0.931 | 1.025 / 0.930 | 1.000 / 0.953 | — |
+| fresh | 20 | [c8-targets](data/c8-targets.jsonl.gz) | 24 | 1.011 / 0.907↓ | 0.993 / 0.902↓ | 1.039 / 0.944 | 1.038 / 0.937 | 1.000 / 1.028 |
 | stream | 4 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.942 / 0.872↓ | 0.951 / 0.872↓ | 1.059 / 0.850 | 1.052 / 0.853 | — |
 | stream | 4 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | 0.903↓ / 0.898↓ | 0.908↓ / 0.898↓ | 0.959 / 1.013 | 0.954 / 0.995 | 1.044 / 0.957 |
 | stream | 4 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.926 / 0.953 | 0.927 / 0.930 | 0.944 / 1.030 | 0.968 / 1.007 | — |
@@ -46,11 +48,13 @@ When a duplicate exists, use the geometric center of two calls of the same relea
 | stream | 16 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.923 / 0.968 | 0.901 / 0.968 | 0.937 / 0.991 | 0.945 / 0.989 | — |
 | stream | 16 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 1.043 / 0.957 | 1.016 / 0.953 | 0.994 / 0.990 | 1.007 / 0.999 | — |
 | stream | 16 | [c11-grid](data/c11-grid.jsonl.gz) | 4 | 0.949 / 0.910 | 0.926 / 0.910 | 0.970 / 0.955 | 0.966 / 0.949 | — |
+| stream | 16 | [c8-targets](data/c8-targets.jsonl.gz) | 24 | 0.987 / 0.919↓ | 0.980 / 0.914↓ | 0.986 / 0.955 | 0.990 / 0.950↓ | 1.025 / 0.996 |
 | fresh | 20 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.937 / 0.929 | 0.924 / 0.940 | 1.076↑ / 1.074 | 1.045↑ / 1.083 | — |
 | fresh | 20 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | 0.951↓ / 0.941 | 0.929↓ / 0.934↓ | 0.961 / 0.977 | 0.955 / 0.977 | 1.015 / 0.991 |
 | fresh | 20 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.903↓ / 0.983 | 0.902 / 0.960 | 0.952 / 0.963 | 0.955 / 0.966 | — |
 | fresh | 20 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 0.848 / 0.915↓ | 0.844↓ / 0.883↓ | 0.953↓ / 0.962 | 0.956 / 0.944 | — |
 | fresh | 20 | [c11-grid](data/c11-grid.jsonl.gz) | 4 | 0.969 / 0.986 | 0.953 / 0.997 | 0.952 / 0.974 | 0.937 / 0.975 | — |
+| fresh | 20 | [c8-targets](data/c8-targets.jsonl.gz) | 24 | 0.932↓ / 0.974 | 0.928↓ / 0.969 | 0.991 / 0.988 | 0.985 / 0.987 | 1.032 / 1.038 |
 | stream | 4 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.941 / 0.899 | 0.923 / 0.903 | 0.969 / 0.975 | 0.957 / 0.972 | — |
 | stream | 4 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | 0.908↓ / 0.909↓ | 0.906↓ / 0.909↓ | 0.978 / 0.953 | 0.967 / 0.943 | 0.997 / 0.990 |
 | stream | 4 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.932 / 0.890 | 0.935 / 0.901 | 0.916 / 1.009 | 0.942 / 0.969 | — |
