@@ -122,3 +122,5 @@ git archive 7e6f5214d44bc61c26e9f1a74f3c7d019be71d46 src tests Cargo.toml Cargo.
   cargo test --offline --target aarch64-unknown-linux-musl --locked --lib
 )
 ```
+
+The complete-member diagnostic §bash research/successor/members.sh§ uses §S§ from §prepare.sh§ and an unused §$S/paired-members§. It never samples time. See [CHECKS.md](CHECKS.md#complete-members-at-the-join-and-replay-boundaries) for the coverage and file hashes.
