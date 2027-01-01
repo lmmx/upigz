@@ -310,6 +310,8 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   contracts = ["streaming", "fresh"]
   label = "One-pass decode"
   unit = "ms/MB"
+  status = "stale"
+  note = "0.1.6 does this work faster: its streaming on one thread took 0.8073 [0.7999, 0.8148] of 0.1.5's time in the paired run."
   valid_at = "82faf6d60cc887c1d3dec695ffca30dd523f5ca1"
   revalidated_by = "0.1.5's streaming on one thread took 1.0001 [0.9940, 1.0063] of 0.1.4's time in the paired run"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
@@ -959,6 +961,11 @@ measured_at = "51a749245555a530501068bec645f311b0f9a322"
 # ---------------------------------------------------------------- releases followed up
 
 [[followup]]
+release = "0.1.6"
+date = "2027-01-01"
+summary = "The i9 anchors were recomputed from the release run. The i9 one-pass price is stale: 0.1.6 does that work about 19% faster when streaming on 1 thread. From 2 threads up the release run matches 0.1.5's within 0.5%, so nothing says that the other i9 prices moved. The VM prices by stage have been refitted on 0.1.6. In the older sets, prices whose code changed are marked, and need fitting again before a forecast uses them."
+
+[[followup]]
 release = "0.1.5"
 date = "2026-12-31"
 summary = "The i9 anchors were recomputed from the release run. The one-pass price was kept, because the paired run found streaming level on 1 thread. The two-pass prices are stale: 0.1.5 does that work about 13% faster on 10 threads. The prices of the chunk handoff, the finder and a chunk's own buffer on the i9 still need fitting again before a forecast uses them. The VM prices have since been refitted by stage."
@@ -1044,6 +1051,20 @@ result = "docs/journal/2026-12-31-i9-qual-0.1.5/rerun-result.md"
   streaming = "The one re-run passed, and agrees with the first. On 4 threads or more, Wikidata took 11–13% less time and Silesia 5–10% less. On 20 threads Wikidata went from 9.38 to 10.58 GB/s. One thread was level."
   cli = "On 4 threads or more, Wikidata took 9–10% less time and Silesia 5–7% less. On 1 thread the two versions were level, so the first run's 0.6% loss did not show again."
   fresh = "On 2 threads or more, Wikidata took 8–11% less time and Silesia 5–9% less. One thread was level."
+
+[[paired]]
+candidate = "0.1.6"
+baseline = "0.1.5"
+protocol = "bench/qual_0_1_6/replay.py"
+bundle = "i9-qual-0-1-6/20270101T122727Z.tar.gz"
+commit = "e3093975932c5e73562e1edb594fb43751b6974a"
+sha256 = "696091a0957b8a208371f939a50cb4dfd2b80e8ed82a0e65e2b38ea974447b18"
+head = "7163d2e9328116e5a4d316eda476a5d788359f66"
+result = "docs/journal/2027-01-01-i9-qual-0.1.6/result.md"
+  [paired.finding]
+  streaming = "0.1.6 decodes faster on 1 thread. Wikidata took 19% less time than with 0.1.5, 1.92 GB/s from 1.55, and Silesia 21% less. On 4 threads or more every time was within 1%."
+  cli = "On 1 thread Wikidata took 17% less time, 1.79 GB/s from 1.48, and Silesia 19% less. On 4 threads or more every time was within 1%."
+  fresh = "On 1 thread Wikidata took 15% less time, 1.41 GB/s from 1.21, and Silesia 18% less. On 4 threads or more every time was within 1%."
 
 # ---------------------------------------------------------------- never measured
 # (the exporter adds an entry for each contract with no i9 forecast)

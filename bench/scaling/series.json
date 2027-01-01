@@ -88,7 +88,12 @@
       "date": "2027-01-01",
       "source": "8e0b991e24758fcd5c908270e6d4a004c84fb09d",
       "crate_sha256": "df442cc0bda43ff5fde38fe1604db75a95425232caf95863a9c192aae2febacb",
-      "receipt": null
+      "receipt": {
+        "head": "328ab1574930053aa63c4f2eb4ec47792f9f47b3",
+        "commit": "5d2ff9404fe250526d937b41abd95f74c2096ab7",
+        "bundle": "i9-release-0-1-6-v2/20270101T134925Z.tar.gz",
+        "sha256": "01d68a65ec964256cf7336699ca8470ca97efe9db4571f351d4dba82dd5ea8ad"
+      }
     }
   ]
 }

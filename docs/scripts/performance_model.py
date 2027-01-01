@@ -136,6 +136,9 @@ def replay_paired(entry, blob, sidecar):
     report = json.loads(files["report.json"])
     need(protocol.score(rows("samples.jsonl")) == report, "summary does not replay")
     need(report["valid"] is True, "an invalid run has no figures")
+    # (a run with more than two arms says which two the page shows)
+    if hasattr(protocol, "site_report"):
+        return protocol.site_report(report, rows("samples.jsonl"))
     return report
 
 
@@ -1085,7 +1088,9 @@ def tables(data):
                         f"{c['cpu_ratio'][0]:.3f}",
                         "{:.1f} to {:.1f}".format(*c["cpus"]),
                         "{:.0f} to {:.0f}".format(*c["rss_mib"]),
-                        "{:,.0f} to {:,.0f}".format(*c["minflt"]),
+                        "{:,.0f} to {:,.0f}".format(*c["minflt"])
+                        if None not in c["minflt"]
+                        else "not recorded",
                     ]
                     for c in cells
                 ],
