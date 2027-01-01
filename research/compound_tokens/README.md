@@ -109,6 +109,10 @@ For an independent check of the pressure series run `python3 "$P/pressure_audit.
 
 [Hourly reassessment after C8](REASSESS.md) records what the boundary correction bought and why the measured worker prefix or shorter distance checks alone cannot support another large increment.
 
+The [eight-source comparison](C11.md#eight-source-result) rejects the interior grouping despite strict agreement at the reserve boundaries. [The source and results index](RESULTS.md) pins each freeze to its measured revision and both primary calls. Regenerate it with `python3 "$P/scorecard.py"`.
+
+[The new #100 hardware measurements](C12.md#new-physical-evidence-on-the-exact-release) rule out the cursor and price a separate decision inside symbolic decoding. [Cycle 12](C12.md) uses the original turn boundaries, replacing two literal decisions with table lookups.
+
 ## Rebuilding a complete comparison
 
 For a source audit use a full checkout with the `v0.1.6` tag, the published crate archive and Python 3.11 or newer. [The receipt](data/published.json) covers the original Cargo manifest and lock, source, tests and packaged documents. Cargo also supplies its own rewritten publish manifest. The audit checks its package name and version. The qualified combined source, published package and tag all resolve to the same source. The timing scripts use the release checkout manifest.
@@ -132,5 +136,3 @@ CPUS=0-3 bash "$S/commands.sh"
 ```
 
 New raw records, seed, call order, clocks, fault and memory observations, hashes, ratio tables and interactions stay under `$S/results`. Compare new and archived hashes to distinguish a rebuild from an exact replay. Use the individual cycle pages to regenerate the separate diagnostic, error and pressure probes. A clean audit checks the integrity of the archive. It cannot turn a documented failed criterion into a pass.
-
-The [eight-source comparison](C11.md#eight-source-result) rejects the interior grouping despite strict agreement at the reserve boundaries. [The source and results index](RESULTS.md) pins each freeze to its measured revision and both primary calls. Regenerate it with `python3 "$P/scorecard.py"`.
