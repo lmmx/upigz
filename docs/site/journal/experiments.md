@@ -167,7 +167,7 @@ Both runs were valid, and both **failed** the registered rule. Those verdicts st
 
 - [**#108 · Match copies that stay fast in any build, and a faster block finder**](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.7/result.md)
   ([bundle](https://github.com/lmmx/upigz/blob/8be17fa5d8172684064a37e7107bfe2b49f4d4e6/i9-qual-0-1-7/20270101T153641Z.tar.gz))
-  was **VALID: PASS** on all four gates against the published 0.1.6. This was the first run to time an ordinary Cargo program that depends on upigz. On 20 threads that program streams
+  was **VALID: PASS** on all four gates against the published 0.1.6. This was the first valid run to time an ordinary Cargo program that depends on upigz. On 20 threads that program streams
   `wd-256` at 9.28 GB/s, from 7.31, and Silesia at 4.66, from 3.27. In upigz's own build, Silesia takes 4 to 13% less time on 4 threads or more. One thread is level.
   [A first run](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.7/attempt-2.md) was **INVALID** on one A/A control, had too few pairs for that build's variation, and decides nothing.
   It is [released as 0.1.7](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.7-release.md).
