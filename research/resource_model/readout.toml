@@ -520,7 +520,7 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   label = "One pass, per literal"
   unit = "ns"
   valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
-  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run. On two workers, one of which decodes in one pass too, nothing timed that by itself"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_near_match_ns"
@@ -529,7 +529,7 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   label = "One pass, more for a match under 32 bytes back"
   unit = "ns"
   valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
-  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run. On two workers, one of which decodes in one pass too, nothing timed that by itself"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_run_ns"
@@ -538,7 +538,7 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   label = "One pass, more when literals precede the match"
   unit = "ns"
   valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
-  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run. On two workers, one of which decodes in one pass too, nothing timed that by itself"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_long_match_ns"
@@ -547,7 +547,7 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   label = "One pass, more for a match over 32 bytes long"
   unit = "ns"
   valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
-  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run. On two workers, one of which decodes in one pass too, nothing timed that by itself"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_table_us"
@@ -556,7 +556,7 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   label = "One pass, building one block's tables"
   unit = "µs"
   valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
-  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run. On two workers, one of which decodes in one pass too, nothing timed that by itself"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_fresh_ns_per_kb"
@@ -566,7 +566,7 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   unit = "ns/kB"
   note = "What fresh output costs by the byte beyond its symbols. First use of its memory is in it."
   valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
-  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run. On two workers, one of which decodes in one pass too, nothing timed that by itself"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_stored_byte_ns"
@@ -576,7 +576,7 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   unit = "ns"
   note = "A stored block is copied, not decoded. 0.1.5's prices counted its bytes as literals."
   valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
-  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run. On two workers, one of which decodes in one pass too, nothing timed that by itself"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_turn_ns"
@@ -586,7 +586,7 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   unit = "ns"
   note = "Counted from how hard it is to guess what comes next, literal or match. It stands for mispredicted branches, which the counters show apart."
   valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
-  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run. On two workers, one of which decodes in one pass too, nothing timed that by itself"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "one_pass_bit_ns"
@@ -595,7 +595,7 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   label = "One pass, per compressed bit"
   unit = "ns"
   valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
-  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run. On two workers, one of which decodes in one pass too, nothing timed that by itself"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "pass1_literal_ns"
@@ -729,7 +729,7 @@ measured_at = "8e0b991e24758fcd5c908270e6d4a004c84fb09d"
   label = "One pass, handing output on"
   unit = "ns/kB"
   valid_at = "771b949255c78062b9922a73ab70ab5a2f4e5115"
-  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run"
+  revalidated_by = "0.1.8 on one thread took 0.9996 [0.9911, 1.0080] of 0.1.7's time streaming and 1.0088 [0.9991, 1.0185] for whole output, in the paired run. On two workers, one of which decodes in one pass too, nothing timed that by itself"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "first_touch_ns_per_kb"
@@ -1375,7 +1375,7 @@ measured_at = "51a749245555a530501068bec645f311b0f9a322"
 [[followup]]
 release = "0.1.8"
 date = "2027-01-01"
-summary = "The i9 anchors were recomputed from the release run. The command is 1.12 to 1.33 times as fast from 2 threads up, 2 threads gain in every method, and streaming gains 5% on 20. The i9's one-pass prices were kept, because the paired run found one thread level. Its prices for starting, waking and handing over between threads, for reading the file and for what no stage accounts for are marked, because 0.1.8 changed that code. They need fitting again before a forecast uses them, and so do those that 0.1.7 marked."
+summary = "The i9 anchors were recomputed from the release run. The command is 1.12 to 1.33 times as fast from 2 threads up, 2 threads gain in every method, and streaming gains 5% on 20. The i9's one-pass prices were kept, because the paired run found one thread level. Its prices for starting and ending the process, for starting, waking and handing over between threads, for reading and freeing the file, and for what no stage accounts for are marked, because 0.1.8 changed that code. They need fitting again before a forecast uses them, and so do those that 0.1.7 marked. The VM's prices by stage have been refitted on 0.1.8."
 
 [[followup]]
 release = "0.1.7"
