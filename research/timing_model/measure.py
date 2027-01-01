@@ -27,7 +27,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-CRATE = os.environ.get("TIMING_CRATE", "0.1.6")  # (which release: its files' roles, and how its work is counted)
+CRATE = os.environ.get("TIMING_CRATE", "0.1.8")  # (which release: its files' roles, and how its work is counted)
 _files = json.loads((HERE / "files.json").read_text())
 FILES = {n: f | {"role": _files["roles"][CRATE].get(n, "unused")} for n, f in _files["files"].items()}
 CONTRACTS = ("fresh", "stream", "cli")

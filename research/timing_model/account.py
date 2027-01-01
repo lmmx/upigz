@@ -28,7 +28,7 @@ SHOWN = ["startup", "search", "tables", "huffman", "one_pass", "handover", "repl
 KNOBS = {"search": ["find", "member"], "huffman": ["pass1"], "one_pass": ["direct"], "handover": ["commit", "wake"],
          "replay": ["replay"], "placement": ["place", "deliver"], "write": ["write"], "startup": ["process", "load", "spawn"],
          "teardown": ["free", "trim"]}
-WHY = {1: "a free output buffer", 2: "a free token buffer", 3: "other threads to finish", 4: "the next piece in order"}
+WHY = {1: "a free output buffer", 2: "a free token buffer", 3: "other threads to finish", 4: "the next piece in order", 6: "the front to move on"}
 
 
 def parts(event):

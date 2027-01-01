@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 SHA256 = {
     "0.1.5": "31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197",
     "0.1.6": "df442cc0bda43ff5fde38fe1604db75a95425232caf95863a9c192aae2febacb",
+    "0.1.8": "9c9cbf9a81ad4578015e7ad456f9527aa665a775c60b1cf68b3e3ac2d156bf27",
 }
 T = "super::trace"
 
@@ -187,7 +188,7 @@ def direct(src):
         sys.exit("direct.rs: the decoders have moved")
     src = tail
     sub(
-        r"^( *)(crc\.update\(&(?:st\.buf|out)\[\w+\.\.o\]\);)$",
+        r"^( *)(crc\.update\(&(?:st\.buf|out(?:\.bytes\(\))?)\[\w+\.\.o\]\);)$",
         timed("A_CRC", r" \2"),
         DIRECT["crc"],
     )
@@ -210,7 +211,13 @@ def direct(src):
 
 
 DIRECT = {"crc": 0, "write": 0, "rewind": 0, "tables": 0}  # (set by main, per version)
-DIRECT_COUNTS = {v: {"crc": 14, "write": 8, "rewind": 4, "tables": 4} for v in ("0.1.5", "0.1.6")}
+DIRECT_COUNTS = {v: {"crc": 14, "write": 8, "rewind": 4, "tables": 4} for v in ("0.1.5", "0.1.6", "0.1.8")}
+
+
+def split_tests(src):
+    """A file's code, and its tests."""
+    got = re.split(r"(#\[cfg\(test\)\]\n(?:pub\(super\) )?mod tests \{)", src, maxsplit=1)
+    return got if len(got) == 3 else (src, "", "")
 
 
 def span(name, stage, sig_end, body_indent="    "):
@@ -228,7 +235,7 @@ def pipeline(src, fresh):
             sys.exit(f"{who}: this is there {n} times, not {count}:\n{old}")
         src = src.replace(old, new)
 
-    code, mark, tests = src.partition("#[cfg(test)]\nmod tests {")
+    code, mark, tests = split_tests(src)
     src = code
     p = "    " if fresh else ""  # (fresh.rs's pipeline is one level deeper)
     w = "            " + p
@@ -405,8 +412,62 @@ def pipeline(src, fresh):
     return src + mark + tests
 
 
+def lead(src):
+    """0.1.8's two workers: this thread at the front, and one helper. A piece is named by the bit where it starts
+    (a first pass, a direct decode) or where its chunk ends (a replay)."""
+    code, mark, tests = split_tests(src)
+
+    def sub(old, new, count=1):
+        nonlocal code
+        if code.count(old) != count:
+            sys.exit(f"lead.rs: this is there {code.count(old)} times, not {count}:\n{old}")
+        code = code.replace(old, new)
+
+    sub("    let _ends = Ends(shared, |st| st.alone = true);\n",
+        f"    let _ends = Ends(shared, |st| st.alone = true);\n    let t_life = {T}::begin_life();\n")
+    sub("            } else if st.ended {\n                return;\n",
+        f"            }} else if st.ended {{\n                drop(st);\n                {T}::end({T}::LIFE, 1, t_life, [0; 4]);\n"
+        f"                {T}::flush();\n                return;\n")
+    sub("                st = shared.wait(st);\n",
+        f"                let t_wait = {T}::begin();\n                st = shared.wait(st);\n"
+        f"                {T}::end({T}::WAIT, 0, t_wait, [{T}::WHY_FRONT, 0, 0, 0]);\n")
+    sub("        Ok(self.wait(st))\n",
+        f"        let t_wait = {T}::begin();\n        let st = self.wait(st);\n"
+        f"        {T}::end({T}::WAIT, 1, t_wait, [{T}::WHY_IN_ORDER, 0, 0, 0]);\n        Ok(st)\n")
+    sub("let crc = r.run();",
+        f"let (t0, end, len) = ({T}::begin(), r.tok.end_bitpos, r.out.len() as u64); let crc = r.run();"
+        f" {T}::end({T}::REPLAY, end, t0, [{T}::shares()[{T}::A_CRC], 0, 0, len]);", 2)
+    sub("    p1.start(padded, from, stop, &mut tok, &mut phi)?;\n",
+        f"    let t0 = {T}::begin();\n    let r = p1.start(padded, from, stop, &mut tok, &mut phi);\n    let a = {T}::shares();\n"
+        f"    {T}::end({T}::PASS1, from, t0, [a[{T}::A_TABLES], tok.lits.len() as u64, tok.cmds.len() as u64, tok.out_len as u64]);\n    r?;\n")
+    sub("            _ => front\n                .direct(s[k], scratch, carry)\n"
+        "                .map_err(|e| first_error(e, padded, carry.at, s[k]))?,\n",
+        f"            _ => {{\n                let (at, t0) = (carry.at, {T}::begin());\n"
+        f"                let r = front.direct(s[k], scratch, carry);\n                let a = {T}::shares();\n"
+        f"                {T}::end({T}::DIRECT, at, t0, [a[1], a[2], a[3], a[0]]);\n"
+        "                r.map_err(|e| first_error(e, padded, carry.at, s[k]))?;\n            }\n")
+    sub("    let (window, hist) = carry.try_pass(&phi, &tok, spare)?;\n",
+        f"    let t_commit = {T}::begin();\n    let (window, hist) = carry.try_pass(&phi, &tok, spare)?;\n")
+    sub("    let Some(out) = place else {\n        let crc = front.replay(&tok, &window, hist)?;\n",
+        f"    {T}::end({T}::COMMIT, 0, t_commit, [1, 0, 0, 0]);\n    let Some(out) = place else {{\n"
+        f"        let t0 = {T}::begin();\n        let crc = front.replay(&tok, &window, hist)?;\n        let a = {T}::shares();\n"
+        f"        let stage = if a[{T}::A_WRITE] > 0 {{ {T}::HEAD }} else {{ {T}::REPLAY }};\n"
+        f"        {T}::end(stage, tok.end_bitpos, t0, [a[1], a[2] * u64::from(stage == {T}::HEAD), a[3], tok.out_len as u64]);\n")
+    sub("    let result = std::thread::scope(|sc| {\n        let _ends = Ends(&shared, |st| st.ended = true);\n",
+        f"    let t_join = std::cell::Cell::new(None);\n    let result = std::thread::scope(|sc| {{\n"
+        f"        let _ends = Ends(&shared, |st| st.ended = true);\n        let t_spawn = {T}::begin();\n")
+    sub("        let mut before = Vec::new();\n",
+        f"        {T}::end({T}::SPAWN, 1, t_spawn, [0; 4]);\n        let mut before = Vec::new();\n")
+    sub("        finish(&shared, before, carry)?;\n        result\n    });\n",
+        f"        finish(&shared, before, carry)?;\n        t_join.set(Some({T}::begin()));\n        result\n    }});\n"
+        f"    if let Some(t) = t_join.get() {{\n        {T}::end({T}::JOIN, 1, t, [0; 4]);\n    }}\n    let t_trim = {T}::begin();\n")
+    sub("    scratch.p1s.extend(p1);\n    result\n",
+        f"    scratch.p1s.extend(p1);\n    {T}::end({T}::TRIM, 0, t_trim, [0; 4]);\n    result\n")
+    return code + mark + tests
+
+
 LOCKS = {}
-LOCK_COUNTS = {v: {"stream.rs": 6, "fresh.rs": 5} for v in ("0.1.5", "0.1.6")}
+LOCK_COUNTS = {v: {"stream.rs": 6, "fresh.rs": 5} for v in ("0.1.5", "0.1.6", "0.1.8")}
 
 
 def lib(src):
@@ -533,7 +594,7 @@ def instrument(crate, out, sha256=None, counters=False):
     for path, old, new, count in PATCHES:
         f = out / "src" / path
         src = f.read_text()
-        code, mark, tests = src.partition("#[cfg(test)]\nmod tests {")
+        code, mark, tests = split_tests(src)
         n = code.count(old)
         if n != count:
             sys.exit(f"{path}: this is there {n} times, not {count}:\n{old}")
@@ -543,7 +604,10 @@ def instrument(crate, out, sha256=None, counters=False):
         ("decode/stream.rs", lambda s: pipeline(s, False)),
         ("decode/fresh.rs", lambda s: pipeline(s, True)),
         ("lib.rs", lib),
+        ("decode/lead.rs", lead),
     ):
+        if path.endswith("lead.rs") and version in ("0.1.5", "0.1.6"):
+            continue
         f = out / "src" / path
         f.write_text(change(f.read_text()))
     probes(out)
@@ -561,7 +625,15 @@ def instrument(crate, out, sha256=None, counters=False):
         )
     )
     (out / "src/bin").mkdir()
-    shutil.copyfile(HERE / "driver.rs", out / "src/bin/traced.rs")
+    driver = (HERE / "driver.rs").read_text()
+    if version not in ("0.1.5", "0.1.6"):  # (the command reads a long file on its threads)
+        old = "let input = Input::open(&args[1]).unwrap();"
+        new = ('let input = if args[3] == "cli" { Decoder::new().threads(n).open(&args[1]) }'
+               " else { Input::open(&args[1]) }.unwrap();")
+        if driver.count(old) != 1:
+            sys.exit("driver.rs: where the file is read has moved")
+        driver = driver.replace(old, new)
+    (out / "src/bin/traced.rs").write_text(driver)
     f = out / "Cargo.toml"
     f.write_text(f.read_text() + '\n[[bin]]\nname = "traced"\npath = "src/bin/traced.rs"\n')
     if counters:
