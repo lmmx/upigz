@@ -36,6 +36,10 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 
 [The review of the candidates for after 0.1.6](library-candidates-review.md) sets their order, and holds the readbacks of the complementary studies. In short: [A1](a1-fresh-first-touch.md#readback-1-january-2027-stop) is stopped. [A2](a2-portable-build.md#readback-1-january-2027-take-for-017) and the block finder's branchless check go first, for 0.1.7. The low-worker and scaling branches need moving onto 0.1.6's source. The command's bounded file input writes wrong output on some valid files, and stops at its present head.
 
+### 1 January 2027: high-worker scaling
+
+[The rest of AB2 on 0.1.6](high-worker-scaling.md): neither half is taken forward. Its largest gain, at as many workers as processors, comes from running one streaming worker fewer, which the i9 had already timed at 4 to 6% on Wikidata. That is a few lines, and is offered to 0.1.7.
+
 ### 1 January 2027: the command's input
 
-[The command's input, read on several threads](cli-input.md) replaces the bounded file input, which stays stopped. The decoder is unchanged and is given the same bytes. On 4 workers the command takes 0.883 of 0.1.6's time on Wikidata and 0.906 on Silesia, on a cloud machine. It waits for independent review, and for the i9 after 0.1.7.
+[The command's input, read on several threads](cli-input.md) replaces the bounded file input, which stays stopped. The decoder is unchanged and is given the same bytes. On 4 workers the command takes 0.883 of 0.1.6's time on Wikidata and 0.906 on Silesia, on a cloud machine. [The review](cli-input-review.md) reproduced that and asked for one repair, which is made. It waits for the i9, after 0.1.7.
