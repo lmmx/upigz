@@ -53,4 +53,4 @@ for a in base c1; do
 done
 ```
 
-C1 passed the library tests. Its extended error check is being run with the next cycle. Until that check and the other contract guards are complete, treat this and subsequent builds strictly as experimental.
+C1 passed 38 library tests. [Checked transcript](data/c1-check.jsonl) matched the release byte for byte across all 26,712 rejected calls. The independent oracle retained 1,043 valid and 1,908 refused cases of 3,000 generated, seed 8129, skipping headers outside its scope. Both calls at 1/2/3/4/10/16/20. The warm / malformed / recover test from 7f82fe84 kept exactly the live lengths on all 32 trials. Both versions retained the 8,544,256-byte tape at delta 0 and +1 only. Ineligible on speed, so no independent adoption or workstation request.

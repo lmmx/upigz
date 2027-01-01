@@ -2,45 +2,49 @@
 
 Exercise the actual private return_tok in stream.rs in a disposable build.
 """
+
 import zlib
 
 
 def make_block(count, good):
+    """Construct an independent 5-bit dynamic block with or without a valid EOB."""
     # Last, dynamic, 258 literal/length codes, one absent distance symbol.
     # The precode is complete. Its two 1-bit codewords specify widths 0 and 5.
     bits = []
+
     def put(v, n):
         assert v < 1 << n
         bits.extend((v >> i) & 1 for i in range(n))
+
     put(5, 3)
     put(1, 5)
     put(0, 5)
     put(6, 4)
-    for sym in (16,17,18,0,8,7,9,6,10,5):
-        put(int(sym in (0,5)),3)
+    for sym in (16, 17, 18, 0, 8, 7, 9, 6, 10, 5):
+        put(int(sym in (0, 5)), 3)
     for sym in range(258):
-        put(int(sym < 30 or sym >= 256),1)
+        put(int(sym < 30 or sym >= 256), 1)
     put(0, 1)
-    end = len(bits)+5*count
-    arr = bytearray((end+5+7)//8)
-    for i,b in enumerate(bits):
-        arr[i//8] |= b << (i%8)
+    end = len(bits) + 5 * count
+    arr = bytearray((end + 5 + 7) // 8)
+    for i, b in enumerate(bits):
+        arr[i // 8] |= b << (i % 8)
     # The last five bits encode EOB or length 257 instead.
     for i in range(5):
-        arr[(end+i)//8] |= (((15 if good else 31)>>i)&1)<<((end+i)%8)
+        arr[(end + i) // 8] |= (((15 if good else 31) >> i) & 1) << ((end + i) % 8)
     if good:
-        assert zlib.decompress(arr,-15) == bytes(count)
+        assert zlib.decompress(arr, -15) == bytes(count)
     else:
         try:
-            zlib.decompress(arr,-15)
+            zlib.decompress(arr, -15)
         except zlib.error as err:
-            assert 'invalid distance code' in str(err)
+            assert "invalid distance code" in str(err)
         else:
-            raise AssertionError('expected bad block')
+            raise AssertionError("expected bad block")
     return arr
 
 
-PROBE = r'''
+PROBE = r"""
 #[test]
 fn checked_admission() {
     let mut dec=TokenDecoder::new();
@@ -86,4 +90,4 @@ fn checked_admission() {
         }
     }
 }
-'''
+"""
