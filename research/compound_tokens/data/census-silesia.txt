@@ -1,0 +1,18 @@
+=== STREAM CENSUS: /workspace/scratch/corpus/silesia.gz ===
+compressed=68238516 decoded=211957760 blocks(dyn/fix/sto)=3296/0/1 syms=46017361 lits=28042842 (60.9%) matches=17971223 (39.1%) eob=3296
+bytes: lit=28075622 (13.2%) match=183882138 (86.8%) mean_match_len=10.23 bytes_per_sym=4.61
+litlen subtable rate: LB=10 1.108% | LB=11 0.260% | LB=12 0.053%
+dist   subtable rate: DB=8  0.376% | DB=9  0.123% | DB=10 0.046%
+match extra_len==0: 77.8% | code+extra<=11: 99.0% | code+extra<=12: 99.4%
+lit_run hist (0,1,2,3,4,5-8,9+): [8778730, 5169341, 1554651, 804178, 328402, 868435, 470782]
+dist    hist (1,2-7,8-15,16-31,32-63,64+): [41560, 139975, 327813, 879168, 684752, 15897955] (dst<16: 2.83%, dst<32: 7.73%, overlap dst<len: 0.48%)
+len     hist (3-8,9-16,17-32,33-48,49-64,65+): [12771979, 2922237, 1489925, 306530, 288475, 192077] (<=16: 87.3%, <=32: 95.6%, <=48: 97.3%)
+max_lit_code_len hist (by block): [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 38, 2069, 351, 238, 597]
+max_dist_code_len hist (by block): [0, 1, 1, 2, 9, 49, 315, 828, 1023, 536, 174, 144, 167, 36, 11]
+--- HUFFMAN PACKING YIELD (baseline litlen lookups = 46017361) ---
+  LB=11 2-lit only:               lookups=45533491 (-1.1% litlen, -0.8% all_huff) saved_lit=483870
+  LB=11 2-lit + lit+len(w/ex):    lookups=42077208 (-8.6% litlen, -6.2% all_huff) saved_lit=483870 saved_len=3456283
+  LB=11 2-lit + lit+len(no ex):   lookups=41733161 (-9.3% litlen, -6.7% all_huff) saved_lit=483870 saved_len=3800330
+  LB=12 2-lit + lit+len(no ex):   lookups=39548334 (-14.1% litlen, -10.1% all_huff) saved_lit=1200348 saved_len=5268679
+  LB=12 3-lit only:               lookups=44816912 (-2.6% litlen, -1.9% all_huff) saved_lit=1200449
+  LB=12 ISA-L(<=3l or <=2l+len):  lookups=39537705 (-14.1% litlen, -10.1% all_huff) saved_lit=1200449 saved_len=5279207

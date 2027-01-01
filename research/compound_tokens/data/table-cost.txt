@@ -1,0 +1,2 @@
+wd-256 dynamic blocks 7632 base / compound, ns (mean of both orders) 8326886 17616050
+silesia dynamic blocks 3296 base / compound, ns (mean of both orders) 4521014 6273637
