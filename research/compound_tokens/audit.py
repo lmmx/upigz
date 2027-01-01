@@ -1,6 +1,8 @@
 """Verify all checked-in paired experiments and reports against their raw records."""
 
 from collections import Counter
+from contextlib import redirect_stdout
+from io import StringIO
 import gzip
 import json
 import re
@@ -9,6 +11,7 @@ from pathlib import Path
 from score import replay, show
 from screen import GRIDS, LAYOUTS, ROOT, need
 from tables import make, write
+from service import COLS, readback
 
 DATA = Path(__file__).resolve().parent / "data"
 RUNS = {
@@ -27,6 +30,7 @@ RUNS = {
     "c8-confirm": ("candidate", 21608, 12, "base r1 s1 c8 c3 dup"),
     "c7-one": ("one", 31601, 12, "base c3 c7 dup"),
     "c9-grid": ("all", 1609, 4, "base r1 c8 f2 r9 c9"),
+    "c10-grid": ("all", 1610, 4, "base r1 s1 c8 s10 c10 c3"),
 }
 INTERACTIONS = {
     "c3-grid": ("c2", "r1", "c3"),
@@ -36,8 +40,10 @@ INTERACTIONS = {
     "c8-grid": ("r1", "s1", "c8"),
     "c8-confirm": ("r1", "s1", "c8"),
     "c9-grid": ("c8", "f2", "c9"),
+    "c10-grid": ("r1", "s10", "c10"),
 }
 MORE = {
+    "c10-grid": [("table", "c8", "s10", "c10", "s1")],
     "c9-grid": [("replay", "r1", "f2", "r9", "base"), ("staging", "c8", "r9", "c9", "r1")],
 }
 LEGACY = {
@@ -112,6 +118,30 @@ def check(name, specs, ids, bins):
     )
 
 
+def stages():
+    """Verify every interleaved stage diagnostic against the full-contract run's pins and order."""
+    total = 0
+    for path in sorted(DATA.glob("*-service.json")):
+        key = path.name.removesuffix("-service.json") + "-grid"
+        need(key in RUNS and RUNS[key][0] == "all", "no matching full run")
+        with gzip.open(DATA / (key + ".jsonl.gz"), "rt") as f:
+            source = json.loads(next(f))
+        d = json.loads(path.read_text())
+        need(d["ids"] == source["ids"] and d["arms"] == source["arms"], "stage IDs")
+        need((d["seed"], d["pairs"], d["cols"]) == (source["seed"], 3, list(COLS)), "stage design")
+        need(
+            all(
+                len(cols) == len(COLS) and all(type(x) == int and x > 0 for x in cols)
+                for *_, cols in d["data"]
+            ),
+            "stage times",
+        )
+        with redirect_stdout(StringIO()):
+            readback(d, "base")
+        total += len(d["data"])
+    print(total, "separate stage decodes verified")
+
+
 def run():
     """Require all registered files, with no unregistered grid or duplicate arm IDs."""
     seen = {
@@ -128,6 +158,7 @@ def run():
         print(name, dict(stats))
         counts.update(stats)
     scope(ids)
+    stages()
     print(len(ids), "exact source arms", dict(counts))
 
 

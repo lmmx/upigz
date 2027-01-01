@@ -1,0 +1,57 @@
+# Replications of C8 and the increment over R1
+
+Each row is a separate comparison on the same shuffled mirrored calls. D / J for the release layouts, G for the ordinary Cargo consumer. Ratios below one favor the named candidate. A down or up arrow means the paired 95% interval falls wholly below or above one. Intervals are per cell without a multiple-test correction. The row links to the complete records. No ratios have been combined across runs.
+
+When a duplicate exists, use the geometric center of two calls of the same release executable within each observation. Otherwise use the single release. The last column gives the duplicate relative to the first release. Treat a shift greater than 3% as a warning. The increment always uses the indicated parent directly.
+
+* c8 uses `1f1d9166609471bdb29802d959895e801dbdd553`, src `c1cd2d3a859677f8ea982ce49a71d5ed61e2e63b`.
+* r1 uses `75d97a66e29b4632374cdddff48757bc9ce7d06f`, src `0e66e0f070830fcd04136886efa68e5a36101cbf`.
+* base uses `8e0b991e24758fcd5c908270e6d4a004c84fb09d`, src `297929210319aeb2d6a4fe4e47e8048b3249a6d7`.
+
+## wd-256
+
+| Contract | Workers | Run | Pairs | Wall / release | CPU / release | Wall / parent | CPU / parent | Duplicate wall |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| stream | 16 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.905 / 0.887 | 0.905↓ / 0.910 | 0.942 / 0.892 | 0.963 / 0.917 | — |
+| stream | 16 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | 0.940↓ / 0.909↓ | 0.923↓ / 0.889↓ | 0.978 / 0.963 | 0.967 / 0.953 | 1.003 / 1.015 |
+| stream | 16 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.987 / 0.913 | 0.972 / 0.882 | 1.044 / 0.939 | 1.026 / 0.945 | — |
+| stream | 16 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 0.931 / 0.898↓ | 0.917↓ / 0.891↓ | 0.853↓ / 0.975 | 0.881 / 1.001 | — |
+| fresh | 20 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.941 / 0.997 | 0.943 / 0.960 | 1.027 / 1.039 | 1.031 / 0.997 | — |
+| fresh | 20 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | 0.986 / 0.910↓ | 0.988 / 0.901↓ | 0.991 / 0.902↓ | 1.000 / 0.887↓ | 1.008 / 0.963 |
+| fresh | 20 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.990 / 0.898 | 0.953 / 0.889 | 1.037 / 0.904 | 1.045 / 0.892 | — |
+| fresh | 20 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 0.829 / 0.942 | 0.790 / 0.918 | 0.948 / 0.931 | 0.908 / 0.930 | — |
+| stream | 4 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.942 / 0.872↓ | 0.951 / 0.872↓ | 1.059 / 0.850 | 1.052 / 0.853 | — |
+| stream | 4 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | 0.903↓ / 0.898↓ | 0.908↓ / 0.898↓ | 0.959 / 1.013 | 0.954 / 0.995 | 1.044 / 0.957 |
+| stream | 4 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.926 / 0.953 | 0.927 / 0.930 | 0.944 / 1.030 | 0.968 / 1.007 | — |
+| stream | 4 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 0.938 / 1.009 | 0.908 / 0.977 | 0.947 / 0.933 | 0.931 / 0.928 | — |
+| fresh | 4 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.978 / 0.908 | 0.951 / 0.920 | 0.884↓ / 0.916 | 0.886↓ / 0.915 | — |
+| fresh | 4 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | 0.973 / 0.927 | 0.969 / 0.914↓ | 1.033 / 0.965 | 1.026 / 0.942 | 0.971 / 0.967 |
+| fresh | 4 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.939 / 1.025 | 0.936↓ / 1.036 | 0.933 / 1.084 | 0.923 / 1.101 | — |
+| fresh | 4 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 1.013 / 0.918 | 1.008 / 0.900 | 1.057 / 1.001 | 1.045 / 1.000 | — |
+| cli | 16 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 1.109 / 0.882 | 1.053 / 0.886 | 0.928 / 0.934 | 0.944 / 0.957↓ | — |
+| cli | 16 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.992 / 0.950 | 0.958 / 0.933↓ | 0.896 / 0.926 | 0.921 / 0.919 | — |
+| cli | 16 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 1.023 / 1.017 | 1.015 / 0.984 | 0.947 / 1.060 | 0.998 / 1.055↑ | — |
+
+## silesia
+
+| Contract | Workers | Run | Pairs | Wall / release | CPU / release | Wall / parent | CPU / parent | Duplicate wall |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| stream | 16 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.857 / 0.912↓ | 0.896 / 0.927↓ | 0.901↓ / 0.966 | 0.921 / 0.970 | — |
+| stream | 16 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | 0.964 / 0.908↓ | 0.955↓ / 0.891↓ | 1.006 / 0.933↓ | 0.993 / 0.917↓ | 1.006 / 0.990 |
+| stream | 16 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.923 / 0.968 | 0.901 / 0.968 | 0.937 / 0.991 | 0.945 / 0.989 | — |
+| stream | 16 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 1.043 / 0.957 | 1.016 / 0.953 | 0.994 / 0.990 | 1.007 / 0.999 | — |
+| fresh | 20 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.937 / 0.929 | 0.924 / 0.940 | 1.076↑ / 1.074 | 1.045↑ / 1.083 | — |
+| fresh | 20 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | 0.951↓ / 0.941 | 0.929↓ / 0.934↓ | 0.961 / 0.977 | 0.955 / 0.977 | 1.015 / 0.991 |
+| fresh | 20 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.903↓ / 0.983 | 0.902 / 0.960 | 0.952 / 0.963 | 0.955 / 0.966 | — |
+| fresh | 20 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 0.848 / 0.915↓ | 0.844↓ / 0.883↓ | 0.953↓ / 0.962 | 0.956 / 0.944 | — |
+| stream | 4 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.941 / 0.899 | 0.923 / 0.903 | 0.969 / 0.975 | 0.957 / 0.972 | — |
+| stream | 4 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | 0.908↓ / 0.909↓ | 0.906↓ / 0.909↓ | 0.978 / 0.953 | 0.967 / 0.943 | 0.997 / 0.990 |
+| stream | 4 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.932 / 0.890 | 0.935 / 0.901 | 0.916 / 1.009 | 0.942 / 0.969 | — |
+| stream | 4 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 0.913↓ / 0.840 | 0.899↓ / 0.856 | 0.937↓ / 0.893 | 0.941↓ / 0.904 | — |
+| fresh | 4 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.919↓ / 0.941 | 0.927↓ / 0.942 | 0.948 / 0.869 | 0.952 / 0.910 | — |
+| fresh | 4 | [c8-confirm](data/c8-confirm.jsonl.gz) | 12 | 0.947 / 0.954 | 0.946 / 0.930↓ | 0.976 / 1.008 | 0.967 / 0.983 | 1.006 / 0.927↓ |
+| fresh | 4 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.955 / 0.938 | 0.948 / 0.935 | 0.995 / 0.916 | 0.989 / 0.909 | — |
+| fresh | 4 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 0.958↓ / 1.030 | 0.946↓ / 1.029 | 0.997 / 0.955 | 0.990 / 0.965 | — |
+| cli | 16 | [c8-grid](data/c8-grid.jsonl.gz) | 4 | 0.995 / 0.905 | 1.020 / 0.896 | 1.015 / 0.976 | 1.019 / 0.964 | — |
+| cli | 16 | [c9-grid](data/c9-grid.jsonl.gz) | 4 | 0.955 / 1.049 | 0.947 / 1.052 | 0.954 / 1.033 | 0.958 / 1.054 | — |
+| cli | 16 | [c10-grid](data/c10-grid.jsonl.gz) | 4 | 0.884 / 0.861 | 0.918 / 0.876↓ | 0.967 / 0.972 | 0.947 / 0.950 | — |
