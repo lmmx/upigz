@@ -1,0 +1,88 @@
+corpus,threads,address_mib,arm,exit,stderr
+wd-256,1,42,base,0,
+wd-256,1,42,review,0,
+wd-256,1,51,base,0,
+wd-256,1,51,review,0,
+wd-256,1,67,base,0,
+wd-256,1,67,review,0,
+wd-256,1,103,base,0,
+wd-256,1,103,review,0,
+wd-256,4,42,base,1,upigz: wd-256.gz: out of memory
+wd-256,4,42,review,1,upigz: wd-256.gz: out of memory
+wd-256,4,51,base,1,upigz: wd-256.gz: out of memory
+wd-256,4,51,review,1,upigz: wd-256.gz: out of memory
+wd-256,4,67,base,1,upigz: wd-256.gz: out of memory
+wd-256,4,67,review,1,upigz: wd-256.gz: out of memory
+wd-256,4,103,base,0,
+wd-256,4,103,review,0,
+wd-256,10,42,base,1,upigz: wd-256.gz: out of memory
+wd-256,10,42,review,1,upigz: wd-256.gz: out of memory
+wd-256,10,51,base,1,upigz: wd-256.gz: out of memory
+wd-256,10,51,review,1,upigz: wd-256.gz: out of memory
+wd-256,10,67,base,1,upigz: wd-256.gz: out of memory
+wd-256,10,67,review,1,upigz: wd-256.gz: out of memory
+wd-256,10,103,base,0,
+wd-256,10,103,review,0,
+wd-256,16,42,base,1,upigz: wd-256.gz: out of memory
+wd-256,16,42,review,1,upigz: wd-256.gz: out of memory
+wd-256,16,51,base,1,upigz: wd-256.gz: out of memory
+wd-256,16,51,review,-6,"thread '<unnamed>' (653384) panicked at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/stack_overflow.rs:230:13:
+failed to allocate an alternative stack: Cannot allocate memory (os error 12)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+fatal runtime error: failed to initiate panic, error 5, aborting"
+wd-256,16,67,base,1,upigz: wd-256.gz: out of memory
+wd-256,16,67,review,1,upigz: wd-256.gz: out of memory
+wd-256,16,103,base,0,
+wd-256,16,103,review,0,
+wd-256,20,42,base,1,upigz: wd-256.gz: out of memory
+wd-256,20,42,review,1,upigz: wd-256.gz: out of memory
+wd-256,20,51,base,1,upigz: wd-256.gz: out of memory
+wd-256,20,51,review,1,upigz: wd-256.gz: out of memory
+wd-256,20,67,base,1,upigz: wd-256.gz: out of memory
+wd-256,20,67,review,1,upigz: wd-256.gz: out of memory
+wd-256,20,103,base,0,
+wd-256,20,103,review,0,
+silesia,1,69,base,0,
+silesia,1,69,review,0,
+silesia,1,78,base,0,
+silesia,1,78,review,0,
+silesia,1,94,base,0,
+silesia,1,94,review,0,
+silesia,1,130,base,0,
+silesia,1,130,review,0,
+silesia,4,69,base,1,upigz: silesia.gz: out of memory
+silesia,4,69,review,1,upigz: silesia.gz: out of memory
+silesia,4,78,base,1,upigz: silesia.gz: out of memory
+silesia,4,78,review,1,upigz: silesia.gz: out of memory
+silesia,4,94,base,1,upigz: silesia.gz: out of memory
+silesia,4,94,review,1,upigz: silesia.gz: out of memory
+silesia,4,130,base,0,
+silesia,4,130,review,0,
+silesia,10,69,base,1,upigz: silesia.gz: out of memory
+silesia,10,69,review,1,upigz: silesia.gz: out of memory
+silesia,10,78,base,1,upigz: silesia.gz: out of memory
+silesia,10,78,review,1,upigz: silesia.gz: out of memory
+silesia,10,94,base,1,upigz: silesia.gz: out of memory
+silesia,10,94,review,1,upigz: silesia.gz: out of memory
+silesia,10,130,base,0,
+silesia,10,130,review,0,
+silesia,16,69,base,1,upigz: silesia.gz: out of memory
+silesia,16,69,review,1,upigz: silesia.gz: out of memory
+silesia,16,78,base,1,upigz: silesia.gz: out of memory
+silesia,16,78,review,1,upigz: silesia.gz: out of memory
+silesia,16,94,base,1,upigz: silesia.gz: out of memory
+silesia,16,94,review,1,upigz: silesia.gz: out of memory
+silesia,16,130,base,0,
+silesia,16,130,review,0,
+silesia,20,69,base,1,upigz: silesia.gz: out of memory
+silesia,20,69,review,1,upigz: silesia.gz: out of memory
+silesia,20,78,base,1,upigz: silesia.gz: out of memory
+silesia,20,78,review,-6,"thread '<unnamed>' (655141) panicked at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/stack_overflow.rs:230:13:
+failed to allocate an alternative stack: Cannot allocate memory (os error 12)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+memory allocation of 56 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+silesia,20,94,base,1,upigz: silesia.gz: out of memory
+silesia,20,94,review,1,upigz: silesia.gz: out of memory
+silesia,20,130,base,0,
+silesia,20,130,review,0,
