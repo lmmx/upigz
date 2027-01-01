@@ -79,6 +79,16 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 - **The rejected bounded read** and this one start from the same diagnosis, that the command waited for its whole file. This one still holds the whole file before it decodes, so the output and the errors are the same by construction.
 - **Left open:** on 20 workers the command still takes 8 ms longer than streaming from memory on `wd-256`, 32.3 ms against 24.0. Fresh output of `wd-256` on more than two workers hasn't moved since 0.1.5.
 
+### 1 January 2027: faster match replay, on 0.1.8
+
+- **From** R1 (`75d97a66`, `research/016-compound-tokens`), 0.1.6's replay with a bounded loop, moved onto released 0.1.8 (`771b9492`).
+- **[Result](match-replay.md), on a cloud machine with 4 workers:** streaming `wd-256` takes 0.876 [0.845, 0.907] of the time in the crate's own build and 0.962 [0.925, 1.000] in an ordinary
+  Cargo program. The forecast was 0.95 for both. It meets its rule, narrowly in the second. No cell on 1 to 20 workers shows a loss.
+- **[The review](match-replay-review.md)** found a 6 to 7% loss on files of long literal runs. A guard at the two calls removes it.
+- **i9, against 0.1.8** ([VALID: PASS](../2027-01-01-i9-qual-0.1.9/result.md)): streaming `wd-256` on 4 workers takes 0.9517 of the time in the crate's own build and 0.9687 in an ordinary program. 2 to 20 workers take 1 to 6% less in every cell of `wd-256` and Silesia. All 24 forecasts lie in their ranges. Released as 0.1.9.
+- **Against the cloud machines:** they gave 0.876 and 0.933 in the crate's own build, so both overstated it. The price from the i9's own account, 0.947, was closer.
+- **Left out:** C8, which adds staging in the first pass, isn't ported.
+
 ### 1 January 2027: afternoon handoff
 
 [Afternoon readback and successor decisions](./afternoon-readback-and-successors.md): results, review corrections, release priorities, and the next independent experiments. This dated snapshot supplements rather than replaces the earlier entries.

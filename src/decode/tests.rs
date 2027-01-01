@@ -342,6 +342,77 @@ fn replay_is_independent_of_stale_output_bytes() {
     }
 }
 
+/// What was written, and the size of each write.
+#[derive(Default)]
+struct Writes(Vec<u8>, Vec<usize>);
+
+impl std::io::Write for Writes {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.0.extend_from_slice(bytes);
+        self.1.push(bytes.len());
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+/// Both replays against a byte-at-a-time one, on matches around every limit of the wide copies: the
+/// literals before a match, its length and distance, and the checksum, flush and end boundaries.
+#[test]
+fn replays_match_a_plain_copy_at_every_limit() {
+    let runs = [0, 1, 7, 8, 9, 31, 32, 33, 510];
+    let lens = [3, 4, 31, 32, 33, 64, 65, 128, 129, 255, 256, 257, 258];
+    let dists = [1, 2, 7, 8, 9, 31, 32, 33, 63, 64, 65, 32767, 32768];
+    let mut rng = Rng(97);
+    let win: Box<[u8; WINDOW]> = rng.bytes(WINDOW).try_into().unwrap();
+    let mut buf = vec![0u8; replay::REPLAY_BUF_LEN];
+    for round in 0..120 {
+        let mut tok = replay::TokenStream::default();
+        let mut want = win.to_vec();
+        // Most rounds are short runs, where the wide loop stays. The rest leave it often.
+        let usual = if round % 3 == 0 { runs.len() } else { 7 };
+        let size = [300, 33_000, 66_000, 132_000, 330_000][round % 5];
+        while want.len() < WINDOW + size {
+            let n = runs[rng.next() as usize % usual];
+            let lits = rng.bytes(n);
+            want.extend_from_slice(&lits);
+            tok.lits.extend_from_slice(&lits);
+            if rng.next() % 50 == 0 {
+                tok.cmds.push(replay::LIT_ONLY_TAG | n as u32);
+                continue;
+            }
+            let len = lens[rng.next() as usize % lens.len()];
+            let dist = dists[rng.next() as usize % dists.len()];
+            for _ in 0..len {
+                want.push(want[want.len() - dist]);
+            }
+            tok.cmds
+                .push((n as u32) << 23 | (len as u32 - 3) << 15 | (dist as u32 - 1));
+        }
+        let want = &want[WINDOW..];
+        tok.out_len = want.len();
+        let crc = crc32fast::hash(want);
+        let mut out = vec![0xA5u8; want.len()];
+        assert_eq!(replay::replay(&tok, &win, WINDOW, &mut out), Ok(crc));
+        assert!(out == want, "round {round}: replay");
+        let mut sink = Writes::default();
+        assert_eq!(
+            replay::replay_to_sink(&tok, &win, WINDOW, &mut buf, &mut sink),
+            Ok(crc)
+        );
+        assert!(sink.0 == want, "round {round}: replay_to_sink");
+        // A full stripe is written as soon as a command of 8 literals or fewer, or a match, ends it.
+        let (last, full) = sink.1.split_last().unwrap();
+        let most = replay::REPLAY_STRIPE + 8 + 258;
+        assert!(full
+            .iter()
+            .all(|n| (replay::REPLAY_STRIPE..=most).contains(n)));
+        assert!(*last <= most);
+    }
+}
+
 /// C3 invariant: recycling poisoned `Box<[u8; WINDOW]>` across short and long chunks leaves only
 /// the valid suffix `[WINDOW - hist..WINDOW]` observable.
 #[test]
