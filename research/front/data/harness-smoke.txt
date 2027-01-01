@@ -1,0 +1,1 @@
+spectest: 50 streams, 99 block starts checked (both decoders), 56 with history shorter than 32 KiB; no counterexample
