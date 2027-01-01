@@ -50,3 +50,5 @@ both scores stay as recorded.
   failed a direct test today ([B1](b1-hardware-observations.md)), so neither should choose a change by itself.
 - **Its i9 transfer test** isn't carried over: the one i9 recipe times and scores real files instead.
 - **Still missing:** why some literals cost several times more than others, and any timing by stage on the i9.
+- **Later the same day, 0.1.6:** the refitted stage model met the same rule, best on 7 of 8 new files, 6.3% median error.
+  The literals that cost several times more were real literals beside bytes stored uncompressed, priced as one. ([Result](../2027-01-01-timing-model/README.md#016-later-the-same-day-the-rule-is-met).)

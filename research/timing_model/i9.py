@@ -24,12 +24,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-VERSION = "0.1.5"  # (a later release needs its digest and patch counts in trace/instrument.py first)
 RECIPE = "bench-i9-timing"
-FROZEN = f"bench/i9-timing-{VERSION}.frozen"  # (until it exists, only --dry and --rehearse run)
-CRATE = f"https://static.crates.io/crates/upigz/upigz-{VERSION}.crate"
 sys.path.insert(0, str(HERE))
 import account  # noqa: E402
+import counters  # noqa: E402
 import exposure  # noqa: E402
 import measure  # noqa: E402
 import model  # noqa: E402
@@ -37,10 +35,10 @@ import model  # noqa: E402
 sys.path.insert(0, str(HERE / "trace"))
 from instrument import SHA256  # noqa: E402
 
-# Revision 2's roles. Revision 1 missed badly on kafka-jars, so it now sets prices, and
-# other jars take its place. The VM rehearsal scored them once, so they are new to the i9 alone
-measure.FILES["kafka-jars"]["role"] = "price"
-measure.FILES["maven-jars"]["role"] = "heldout"
+VERSION = measure.CRATE  # (a later release needs its digest and patch counts in trace/instrument.py, and roles in files.json)
+FROZEN = f"bench/i9-timing-{VERSION}.frozen"  # (until it exists, only --dry and --rehearse run)
+CRATE = f"https://static.crates.io/crates/upigz/upigz-{VERSION}.crate"
+USED = measure.names(None)
 
 # 0.1.5's own qualification runner has the machine, health and toolchain checks. They are used, not copied
 spec = importlib.util.spec_from_file_location("qual", ROOT / "bench/qual_0_1_5/run.py")
@@ -130,21 +128,22 @@ def main():
     files, work = cache / "files", out / "bin"
     files.mkdir(parents=True, exist_ok=True)
     work.mkdir()
-    for n in measure.FILES:
+    for n in USED:
         fetch(n, files)
     crate = cache / f"upigz-{VERSION}.crate"
     if not crate.exists() or sha256(crate) != SHA256[VERSION]:
         with urllib.request.urlopen(CRATE, timeout=120) as r:
             crate.write_bytes(r.read())
     (out / "inputs.txt").write_text(f"{sha256(crate)}  upigz-{VERSION}.crate\n" + "".join(
-        f"{f['gzip_sha256']}  {n}.gz\n" for n, f in measure.FILES.items()))
+        f"{measure.FILES[n]['gzip_sha256']}  {n}.gz\n" for n in USED))
     os.environ["RUSTUP_TOOLCHAIN"] = qual.MACHINE["rust"]
     measure.build(work, crate, counters=True)
+    if not m["virtual"]:
+        qual.need(counters.siblings(), "processors n and n+10 don't share a core")
+        counters.check(work, files)
     for role in ("price", "heldout"):
         measure.verify(work, files, role)
     if a.dry:
-        import counters
-        qual.need(counters.siblings() or m["virtual"], "processors n and n+10 don't share a core")
         print("DRY: inputs, builds and every output checked. Nothing timed")
         return
 
@@ -155,9 +154,9 @@ def main():
     healthy("before prices")
     measure.probe(work, files, ev / "work.json.gz", None, 0)
     measure.probe(work, files, ev / "probe.json.gz", "price", 3)
-    measure.trace(work, files, ev / "trace.json.xz", 1 if a.rehearse else 5, None)
+    measure.trace(work, files, ev / "trace.json.xz", 1 if a.rehearse else 3, None)
     healthy("after timelines")
-    measure.time(work, files, ev / "time-price.json", "price", 1 if a.rehearse else 7, None)
+    measure.time(work, files, ev / "time-price.json", "price", 1 if a.rehearse else 5, None)
     healthy("after prices")
     same_twice(work, files, out / "same-twice.json", 1 if a.rehearse else 9)
     healthy("after the same build twice")

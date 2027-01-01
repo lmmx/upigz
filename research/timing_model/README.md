@@ -19,16 +19,16 @@ It forecasts how long a call takes, and says where the time went. It is kept apa
 
 ## How a time is made
 
-1. **Work is counted, not timed.** For each chunk: literals, commands, matched bytes, near matches, and bits
-   scanned to find its start. False block starts are counted too, since threads decode them.
-2. **Prices** are fitted on 7 files, one thread and one chunk at a time. A second fit gives their slowdown
+1. **Work is counted, not timed.** For each chunk: literals, bytes stored uncompressed, commands, matched bytes, near,
+   far and long matches, how unpredictable the next symbol's kind is, and bits scanned to find its start. False block starts are counted too, since threads decode them.
+2. **Prices** are fitted on 10 files (7 for 0.1.5), one thread and one chunk at a time. A second fit gives their slowdown
    inside the real decoder at each worker count, and what memory costs when it is first used.
 3. **The schedule** lays the priced pieces out in time by the decoder's rules: what a free thread takes, which
    buffers it may use, when windows are handed on, who writes. Waits are what is left between the pieces. So
    the forecast is the end of the last piece, never a sum of processor time.
 4. Workers beyond the processors share them evenly, which stretches time without changing the order.
-5. One factor for each contract and worker count holds what the stages leave out. It is 0.99 to 1.07 up to 4
-   workers, and 1.22 to 1.34 on 10 and 20, where the VM has 4 processors.
+5. One factor for each contract and worker count holds what the stages leave out. For 0.1.6 it is 0.99 to 1.09 up to 4
+   workers, and 1.22 to 1.35 on 10 and 20, where the VM has 4 processors.
 
 ## What the account can and can't separate
 
@@ -40,13 +40,14 @@ It forecasts how long a call takes, and says where the time went. It is kept apa
 - `overlaps` times kernels with a part taken out. Their savings don't add up when the processor overlaps them.
 - Why a stage is slow (stalls, cache misses, mispredicted branches, a busy sibling) needs the i9's counters.
 
-## Result for 0.1.5
+## Results for 0.1.5 and 0.1.6
 
 [The journal entry](../../docs/journal/2027-01-01-timing-model/README.md) has it.
 
 ## A new release
 
-Add its digest and patch counts to `trace/instrument.py` (it stops, naming the piece that moved), then:
+Add its digest and patch counts to `trace/instrument.py` (it stops, naming the piece that moved), and its roles to
+`files.json`. `TIMING_CRATE=0.1.5` goes back to an older release. Then:
 
 ```sh
 W=/tmp/tm; E=research/timing_model/evidence/VERSION-vm; cd research/timing_model
