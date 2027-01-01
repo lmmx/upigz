@@ -1,0 +1,16 @@
+--- stream wd-256 t=2 ---
+exit=0 stderr= sha256=5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868
+--- fresh wd-256 t=2 ---
+exit=101 stderr= thread 'main' (355407) panicked at bench/scaling/driver.rs:16:49: called `Result::unwrap()` on an `Err` value: Io(Kind(OutOfMemory)) note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace 
+--- stream wd-256 t=3 ---
+exit=0 stderr= sha256=5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868
+--- fresh wd-256 t=3 ---
+exit=101 stderr= thread 'main' (355423) panicked at bench/scaling/driver.rs:16:49: called `Result::unwrap()` on an `Err` value: Io(Kind(OutOfMemory)) note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace 
+--- stream silesia t=2 ---
+exit=0 stderr= sha256=0b5ec70c8048321525f820bc1d76429840bd22ee2c7a116175253a0fec2c724d
+--- fresh silesia t=2 ---
+exit=101 stderr= thread 'main' (355437) panicked at bench/scaling/driver.rs:16:49: called `Result::unwrap()` on an `Err` value: Io(Kind(OutOfMemory)) note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace 
+--- stream silesia t=3 ---
+exit=0 stderr= sha256=0b5ec70c8048321525f820bc1d76429840bd22ee2c7a116175253a0fec2c724d
+--- fresh silesia t=3 ---
+exit=101 stderr= thread 'main' (355453) panicked at bench/scaling/driver.rs:16:49: called `Result::unwrap()` on an `Err` value: Io(Kind(OutOfMemory)) note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace 

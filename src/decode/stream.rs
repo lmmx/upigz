@@ -387,6 +387,11 @@ pub fn decode_stream(
         |s, carry, stats| {
             if s.len() == 2 {
                 alone(padded, len, s, &mut sink, scratch, carry, stats)
+            } else if threads == 2 {
+                used_pipeline = true;
+                pipeline_hybrid(
+                    padded, len, s, threads, chunk, cap, &mut sink, scratch, carry, stats,
+                )
             } else {
                 used_pipeline = true;
                 pipeline(
@@ -414,6 +419,749 @@ fn alone(
 ) -> Result<(), Err> {
     decode_direct_stretch_to(padded, len, s[0], s[1], sink, &mut scratch.direct, carry)?;
     stats.chunks_kept += 1;
+    Ok(())
+}
+
+/// Wave geometry `(direct_chunks, spec_chunks)` for 2-worker Direct-Front hybrid streaming.
+/// Balances 1 direct calling-thread core (1.0x work) against 1 speculative helper core
+/// (~1.5x Pass-1 + Replay work), keeping `spec_chunks <= tok_cap` so memory stays bounded.
+const HYBRID_WAVE_M: usize = 3;
+const HYBRID_WAVE_Q: usize = 2;
+
+struct HybridState {
+    next: usize,
+    wave_spec_end: usize,
+    dispatched: bool,
+    commits: VecDeque<Pending>,
+    continuing: bool,
+    go_on_job: Option<(CommittedChunk, u64)>,
+    replays: VecDeque<Replay>,
+    ready: Vec<Option<Ready>>,
+    seq: u64,
+    written: u64,
+    p1s: Vec<Pass1Scratch>,
+    phis: Vec<Box<[u16; WINDOW]>>,
+    toks: Vec<TokenStream>,
+    outs: Vec<Vec<u8>>,
+    windows: Vec<Box<[u8; WINDOW]>>,
+    toks_in_flight: usize,
+    outs_in_flight: usize,
+    all_done: bool,
+    fatal: Option<Err>,
+    kept: usize,
+    recoveries: usize,
+    max_tok_used: usize,
+    max_out_used: usize,
+}
+
+struct HybridAlarm<'a>(&'a Mutex<HybridState>, &'a Condvar);
+
+impl HybridAlarm<'_> {
+    fn disarm(self) {
+        std::mem::forget(self);
+    }
+}
+
+impl Drop for HybridAlarm<'_> {
+    fn drop(&mut self) {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .fatal
+            .get_or_insert("a thread panicked");
+        self.1.notify_all();
+    }
+}
+
+/// 2-worker bounded Direct-Front Wave Hybrid for streaming output (`threads == 2`).
+///
+/// The calling thread runs 1-pass `decode_direct_stretch_to` on the leading `3` chunks of each
+/// wave (writing straight to `sink` through its 160 KiB L2-hot buffer with zero `TokenStream`,
+/// `RingLinear`, or `outs` allocation) while 1 helper worker runs speculative Pass 1 on the wave's
+/// trailing `2` chunks. Once Direct hits `s[d_end]`, committed speculative chunks are replayed and
+/// written in order before advancing to the next wave.
+#[allow(clippy::too_many_arguments)]
+fn pipeline_hybrid(
+    padded: &[u8],
+    len: usize,
+    s: &[u64],
+    threads: usize,
+    chunk: usize,
+    cap: usize,
+    sink: &mut impl Write,
+    scratch: &mut Scratch,
+    carry: &mut Carry,
+    stats: &mut Stats,
+) -> Result<(), Err> {
+    let n = s.len() - 1;
+    let (wave_m, wave_q) = (HYBRID_WAVE_M, HYBRID_WAVE_Q);
+    if n <= wave_m {
+        decode_direct_stretch_to(padded, len, s[0], s[n], sink, &mut scratch.direct, carry)?;
+        stats.chunks_kept += 1;
+        return Ok(());
+    }
+
+    let tok_cap = (threads + (threads * 2 / 5).clamp(1, 4))
+        .min(cap.saturating_add(2))
+        .max(wave_q);
+    let out_cap = threads
+        .div_ceil(2)
+        .clamp(1, 6)
+        .min(cap)
+        .min(n.saturating_sub(1).max(1))
+        .max(1);
+    let ring_cap = out_cap + 1;
+
+    let mut head_buf = std::mem::take(&mut scratch.head_buf);
+    if head_buf.len() < REPLAY_BUF_LEN {
+        drop(head_buf);
+        head_buf = try_alloc_zeroed(REPLAY_BUF_LEN).ok_or(OOM)?;
+    }
+    let mut commits = VecDeque::new();
+    commits.try_reserve_exact(tok_cap + 1).map_err(|_| OOM)?;
+    let mut replays = VecDeque::new();
+    replays.try_reserve_exact(tok_cap + 1).map_err(|_| OOM)?;
+    let mut ready: Vec<Option<Ready>> = Vec::new();
+    ready.try_reserve_exact(ring_cap).map_err(|_| OOM)?;
+    ready.resize_with(ring_cap, || None);
+
+    let helpers = threads - 1;
+    let mut p1s = std::mem::take(&mut scratch.p1s);
+    let mut phis = std::mem::take(&mut scratch.phis);
+    let mut toks = std::mem::take(&mut scratch.toks);
+    let mut outs = std::mem::take(&mut scratch.outs);
+    let mut windows = std::mem::take(&mut scratch.windows);
+    p1s.truncate(helpers);
+    phis.truncate(tok_cap);
+    toks.truncate(tok_cap);
+    outs.truncate(out_cap);
+    windows.truncate(tok_cap + 2);
+    p1s.try_reserve(helpers.saturating_sub(p1s.len()))
+        .map_err(|_| OOM)?;
+    phis.try_reserve((tok_cap + 1).saturating_sub(phis.len()))
+        .map_err(|_| OOM)?;
+    toks.try_reserve((tok_cap + 1).saturating_sub(toks.len()))
+        .map_err(|_| OOM)?;
+    outs.try_reserve((out_cap + 1).saturating_sub(outs.len()))
+        .map_err(|_| OOM)?;
+    windows
+        .try_reserve((tok_cap + 2).saturating_sub(windows.len()))
+        .map_err(|_| OOM)?;
+
+    let init_d_end = wave_m.min(n);
+    let init_spec_end = (init_d_end + wave_q).min(n);
+
+    let shared = Mutex::new(HybridState {
+        next: init_d_end,
+        wave_spec_end: init_spec_end,
+        dispatched: init_d_end >= init_spec_end,
+        commits,
+        continuing: false,
+        go_on_job: None,
+        replays,
+        ready,
+        seq: 0,
+        written: 0,
+        p1s,
+        phis,
+        toks,
+        outs,
+        windows,
+        toks_in_flight: 0,
+        outs_in_flight: 0,
+        all_done: false,
+        fatal: None,
+        kept: 0,
+        recoveries: 0,
+        max_tok_used: 0,
+        max_out_used: 0,
+    });
+    let cv = Condvar::new();
+
+    let take = |local_p1: &mut Option<Pass1Scratch>| {
+        let mut st = shared.lock().unwrap();
+        loop {
+            if st.fatal.is_some() || st.all_done {
+                if let Some(p1) = local_p1.take() {
+                    st.p1s.push(p1);
+                }
+                cv.notify_all();
+                return Work::Done;
+            }
+            if let Some((chunk_state, stop)) = st.go_on_job.take() {
+                if local_p1.is_none() {
+                    *local_p1 = st.p1s.pop();
+                }
+                cv.notify_all();
+                return Work::GoOn(chunk_state, stop);
+            }
+            if st.outs_in_flight < out_cap {
+                let max_seq = st.written + out_cap as u64;
+                if st.replays.front().is_some_and(|r| r.seq <= max_seq) {
+                    let job = st.replays.pop_front().unwrap();
+                    let out = take_out(&mut st.outs, job.tok.out_len);
+                    st.outs_in_flight += 1;
+                    return Work::Replay(job, out);
+                }
+            }
+            if !st.dispatched
+                && st.next < st.wave_spec_end
+                && st.toks_in_flight < tok_cap
+                && st.commits.len() < tok_cap
+            {
+                let k = st.next;
+                st.next += 1;
+                st.dispatched = st.next >= st.wave_spec_end;
+                let tok = st.toks.pop().unwrap_or_default();
+                let phi = st.phis.pop();
+                if local_p1.is_none() {
+                    *local_p1 = st.p1s.pop();
+                }
+                st.toks_in_flight += 1;
+                st.commits.push_back(Pending {
+                    start: s[k],
+                    done: None,
+                });
+                return Work::Start(s[k], s[k + 1], tok, phi);
+            }
+            st = cv.wait(st).unwrap();
+        }
+    };
+
+    let worker = || {
+        let alarm = HybridAlarm(&shared, &cv);
+        let mut local_p1: Option<Pass1Scratch> = None;
+        loop {
+            match take(&mut local_p1) {
+                Work::Done => {
+                    alarm.disarm();
+                    break;
+                }
+                Work::GoOn(mut c, stop) => {
+                    let p1_res = if let Some(p1) = local_p1.as_mut() {
+                        Ok(p1)
+                    } else {
+                        Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
+                    };
+                    let before = c.tok.end_bitpos;
+                    let r = match p1_res {
+                        Ok(p1) => p1.go_on(padded, stop, &mut c.tok, &mut c.phi),
+                        Err(e) => Err(e),
+                    };
+                    let mut st = shared.lock().unwrap();
+                    st.continuing = false;
+                    match r {
+                        Ok(()) if !c.tok.finished && c.tok.end_bitpos <= before => {
+                            st.phis.push(c.phi);
+                            return_tok(&mut st.toks, c.tok, tok_cap, chunk);
+                            st.toks_in_flight -= 1;
+                            st.fatal.get_or_insert("chunk chaining made no progress");
+                        }
+                        Ok(()) => {
+                            if !st.all_done {
+                                if let Some(front) = st.commits.front_mut() {
+                                    front.done = Some(Ok(c));
+                                } else {
+                                    st.phis.push(c.phi);
+                                    return_tok(&mut st.toks, c.tok, tok_cap, chunk);
+                                    st.toks_in_flight -= 1;
+                                }
+                            } else {
+                                st.phis.push(c.phi);
+                                return_tok(&mut st.toks, c.tok, tok_cap, chunk);
+                                st.toks_in_flight -= 1;
+                            }
+                        }
+                        Err(e) => {
+                            st.phis.push(c.phi);
+                            return_tok(&mut st.toks, c.tok, tok_cap, chunk);
+                            st.toks_in_flight -= 1;
+                            st.fatal.get_or_insert(e);
+                        }
+                    }
+                }
+                Work::Replay(r, mut out) => {
+                    let len_out = r.tok.out_len;
+                    let prepared = if out.len() >= len_out {
+                        Ok(())
+                    } else if out.capacity() >= len_out {
+                        out.resize(len_out, 0);
+                        Ok(())
+                    } else {
+                        out = Vec::new();
+                        let alloc_len = len_out.saturating_add(len_out >> 2).max(len_out);
+                        match try_alloc_zeroed(alloc_len) {
+                            Some(buf) => {
+                                out = buf;
+                                Ok(())
+                            }
+                            None => Err(OOM),
+                        }
+                    };
+                    let crc = match prepared {
+                        Ok(()) => replay(&r.tok, &r.window, r.hist, &mut out[..len_out]),
+                        Err(e) => Err(e),
+                    };
+                    let mut st = shared.lock().unwrap();
+                    return_tok(&mut st.toks, r.tok, tok_cap, chunk);
+                    st.toks_in_flight -= 1;
+                    st.windows.push(r.window);
+                    match crc {
+                        Ok(crc) => {
+                            let slot = (r.seq as usize) % ring_cap;
+                            debug_assert!(st.ready[slot].is_none());
+                            st.ready[slot] = Some(Ready {
+                                seq: r.seq,
+                                out,
+                                len: len_out,
+                                crc,
+                            });
+                        }
+                        Err(e) => {
+                            st.outs_in_flight -= 1;
+                            return_out(&mut st.outs, out, len_out, out_cap, chunk);
+                            st.fatal.get_or_insert(e);
+                        }
+                    }
+                }
+                Work::Start(start, stop, mut tok, phi_opt) => {
+                    #[cfg(test)]
+                    tests::fault(padded.as_ptr() as usize);
+                    let phi_res = match phi_opt {
+                        Some(p) => Ok(p),
+                        None => try_alloc_zeroed_box_u16::<WINDOW>(),
+                    };
+                    let p1_res = if let Some(p1) = local_p1.as_mut() {
+                        Ok(p1)
+                    } else {
+                        Pass1Scratch::try_new().map(|p1| local_p1.insert(p1))
+                    };
+                    let res = match (phi_res, p1_res) {
+                        (Ok(mut phi), Ok(p1)) => {
+                            match p1.start(padded, start, stop, &mut tok, &mut phi) {
+                                Ok(()) => Ok(CommittedChunk { tok, phi }),
+                                Err(e) => Err((e, tok, Some(phi))),
+                            }
+                        }
+                        (Err(e), _) => Err((e, tok, None)),
+                        (Ok(phi), Err(e)) => Err((e, tok, Some(phi))),
+                    };
+                    let mut st = shared.lock().unwrap();
+                    let pending = if !st.all_done {
+                        st.commits
+                            .iter_mut()
+                            .find(|c| c.start == start && c.done.is_none())
+                    } else {
+                        None
+                    };
+                    match (pending, res) {
+                        (Some(c), Ok(done_chunk)) => c.done = Some(Ok(done_chunk)),
+                        (Some(c), Err((e, tok, phi))) => {
+                            if e != OOM {
+                                c.done = Some(Err(e));
+                            }
+                            if let Some(phi) = phi {
+                                st.phis.push(phi);
+                            }
+                            return_tok(&mut st.toks, tok, tok_cap, chunk);
+                            st.toks_in_flight -= 1;
+                            if e == OOM {
+                                st.fatal.get_or_insert(OOM);
+                            }
+                        }
+                        (None, Ok(done_chunk)) => {
+                            st.phis.push(done_chunk.phi);
+                            return_tok(&mut st.toks, done_chunk.tok, tok_cap, chunk);
+                            st.toks_in_flight -= 1;
+                        }
+                        (None, Err((e, tok, phi))) => {
+                            if let Some(phi) = phi {
+                                st.phis.push(phi);
+                            }
+                            return_tok(&mut st.toks, tok, tok_cap, chunk);
+                            st.toks_in_flight -= 1;
+                            if e == OOM {
+                                st.fatal.get_or_insert(OOM);
+                            }
+                        }
+                    }
+                }
+            }
+            cv.notify_all();
+        }
+    };
+
+    let finish = |st: &mut HybridState| {
+        while let Some(c) = st.commits.pop_front() {
+            if let Some(Ok(disc)) = c.done {
+                st.phis.push(disc.phi);
+                return_tok(&mut st.toks, disc.tok, tok_cap, chunk);
+                st.toks_in_flight -= 1;
+            }
+        }
+        st.go_on_job = None;
+        st.dispatched = true;
+        st.all_done = true;
+        cv.notify_all();
+    };
+
+    let mut direct_err: Option<Err> = None;
+    let mut direct_kept = 0usize;
+
+    std::thread::scope(|sc| {
+        let alarm = HybridAlarm(&shared, &cv);
+        let started = (0..helpers)
+            .take_while(|_| {
+                std::thread::Builder::new()
+                    .stack_size(WORKER_STACK)
+                    .spawn_scoped(sc, worker)
+                    .is_ok()
+            })
+            .count();
+        if started == 0 {
+            let mut st = shared.lock().unwrap();
+            st.fatal.get_or_insert(NO_THREAD);
+            finish(&mut st);
+            alarm.disarm();
+            return;
+        }
+
+        let mut wave_start_idx = 0usize;
+        let mut first_wave = true;
+
+        'waves: loop {
+            let d_end = (wave_start_idx + wave_m).min(n);
+            let spec_end = (d_end + wave_q).min(n);
+            if d_end >= n || s[d_end] >= s[n] {
+                if let Err(e) = decode_direct_stretch_to(
+                    padded,
+                    len,
+                    carry.at,
+                    s[n],
+                    sink,
+                    &mut scratch.direct,
+                    carry,
+                ) {
+                    direct_err = Some(e);
+                } else {
+                    direct_kept += n - wave_start_idx;
+                }
+                let mut st = shared.lock().unwrap();
+                if let Some(e) = direct_err {
+                    st.fatal.get_or_insert(e);
+                }
+                finish(&mut st);
+                alarm.disarm();
+                return;
+            }
+
+            if !first_wave {
+                let mut st = shared.lock().unwrap();
+                if st.fatal.is_some() {
+                    finish(&mut st);
+                    alarm.disarm();
+                    return;
+                }
+                st.next = d_end;
+                st.wave_spec_end = spec_end;
+                st.dispatched = d_end >= spec_end;
+                cv.notify_all();
+            }
+            first_wave = false;
+
+            let mut target_bp = s[d_end];
+            direct_kept += d_end - wave_start_idx;
+            loop {
+                if let Err(e) = decode_direct_stretch_to(
+                    padded,
+                    len,
+                    carry.at,
+                    target_bp,
+                    sink,
+                    &mut scratch.direct,
+                    carry,
+                ) {
+                    let mut st = shared.lock().unwrap();
+                    st.fatal.get_or_insert(e);
+                    finish(&mut st);
+                    alarm.disarm();
+                    return;
+                }
+                if carry.finished {
+                    let mut st = shared.lock().unwrap();
+                    finish(&mut st);
+                    alarm.disarm();
+                    return;
+                }
+                // Discard any speculative chunks overtaken by Direct-Front (false positives).
+                let mut st = shared.lock().unwrap();
+                while st.commits.front().is_some_and(|c| c.start < carry.at) {
+                    if let Some(Ok(disc)) = st.commits.pop_front().and_then(|c| c.done) {
+                        st.phis.push(disc.phi);
+                        return_tok(&mut st.toks, disc.tok, tok_cap, chunk);
+                        st.toks_in_flight -= 1;
+                    }
+                    st.recoveries += 1;
+                }
+                while st.next < n && s[st.next] < carry.at {
+                    st.next += 1;
+                    st.recoveries += 1;
+                }
+                if st.next >= st.wave_spec_end {
+                    st.dispatched = true;
+                }
+                if st.commits.is_empty() && st.next >= n && carry.at >= s[n] {
+                    finish(&mut st);
+                    alarm.disarm();
+                    return;
+                }
+                let next_bp = st
+                    .commits
+                    .front()
+                    .map_or_else(|| s[st.next.min(n)], |c| c.start);
+                if carry.at < next_bp {
+                    target_bp = next_bp;
+                    continue;
+                }
+                if st.commits.is_empty() && st.dispatched {
+                    wave_start_idx = st.next;
+                    continue 'waves;
+                }
+                // Aligned cleanly with the leading speculative chunk of this wave.
+                break;
+            }
+
+            // Commit, replay, and write this wave's speculative tail in order.
+            let mut wave_ended = false;
+            let mut next_wave_idx = spec_end;
+            loop {
+                enum Action {
+                    Write(Ready),
+                    HeadReplay(Replay),
+                    WaveDone,
+                    Abort,
+                }
+                let action = {
+                    let mut st = shared.lock().unwrap();
+                    loop {
+                        if st.fatal.is_some() {
+                            break Action::Abort;
+                        }
+                        while !wave_ended
+                            && !st.continuing
+                            && st.commits.front().is_some_and(|c| c.done.is_some())
+                        {
+                            let front = st.commits.pop_front().unwrap();
+                            let mut c = match front.done.unwrap() {
+                                Ok(c) => c,
+                                Err(e) => {
+                                    st.fatal.get_or_insert(e);
+                                    break;
+                                }
+                            };
+                            let end = c.tok.end_bitpos;
+                            if !c.tok.finished {
+                                while st.commits.front().is_some_and(|x| x.start < end) {
+                                    if let Some(Ok(disc)) =
+                                        st.commits.pop_front().and_then(|x| x.done)
+                                    {
+                                        st.phis.push(disc.phi);
+                                        return_tok(&mut st.toks, disc.tok, tok_cap, chunk);
+                                        st.toks_in_flight -= 1;
+                                    }
+                                    st.recoveries += 1;
+                                }
+                                while st.next < n && s[st.next] < end {
+                                    st.next += 1;
+                                    st.recoveries += 1;
+                                }
+                                if st.next >= st.wave_spec_end {
+                                    st.dispatched = true;
+                                }
+                                let next_bp = st.commits.front().map_or(s[st.next], |x| x.start);
+                                let last = st.commits.is_empty() && st.next == n && end >= next_bp;
+                                if !last && end != next_bp {
+                                    st.commits.push_front(Pending {
+                                        start: front.start,
+                                        done: None,
+                                    });
+                                    st.continuing = true;
+                                    st.go_on_job = Some((c, next_bp));
+                                    cv.notify_all();
+                                    break;
+                                }
+                                if last {
+                                    carry.at = end;
+                                    carry.finished = false;
+                                    wave_ended = true;
+                                    next_wave_idx = n;
+                                }
+                            } else {
+                                st.dispatched = true;
+                                while let Some(later) = st.commits.pop_front() {
+                                    if let Some(Ok(disc)) = later.done {
+                                        st.phis.push(disc.phi);
+                                        return_tok(&mut st.toks, disc.tok, tok_cap, chunk);
+                                        st.toks_in_flight -= 1;
+                                    }
+                                }
+                                carry.at = end;
+                                carry.finished = true;
+                                wave_ended = true;
+                                next_wave_idx = n;
+                            }
+                            if let Err(e) = c.tok.finalize_cmds() {
+                                st.phis.push(c.phi);
+                                return_tok(&mut st.toks, c.tok, tok_cap, chunk);
+                                st.toks_in_flight -= 1;
+                                st.fatal.get_or_insert(e);
+                                break;
+                            }
+                            let spare = st.windows.pop();
+                            match carry.try_pass(&c.phi, &c.tok, spare) {
+                                Ok((window, hist)) => {
+                                    st.phis.push(c.phi);
+                                    let tok_used = c
+                                        .tok
+                                        .lits
+                                        .len()
+                                        .saturating_add(c.tok.cmds.len().saturating_mul(4));
+                                    st.max_tok_used = st.max_tok_used.max(tok_used);
+                                    st.max_out_used = st.max_out_used.max(c.tok.out_len);
+                                    let seq = st.seq;
+                                    st.seq += 1;
+                                    st.kept += 1;
+                                    st.replays.push_back(Replay {
+                                        seq,
+                                        tok: c.tok,
+                                        window,
+                                        hist,
+                                    });
+                                    cv.notify_all();
+                                    if st.commits.is_empty() && st.dispatched && !wave_ended {
+                                        carry.at = end;
+                                        carry.finished = false;
+                                        wave_ended = true;
+                                        next_wave_idx = st.next;
+                                    }
+                                }
+                                Err(e) => {
+                                    st.phis.push(c.phi);
+                                    return_tok(&mut st.toks, c.tok, tok_cap, chunk);
+                                    st.toks_in_flight -= 1;
+                                    st.fatal.get_or_insert(e);
+                                    break;
+                                }
+                            }
+                        }
+                        if st.fatal.is_some() {
+                            break Action::Abort;
+                        }
+                        let seq = st.written;
+                        let slot = (seq as usize) % ring_cap;
+                        if st.ready[slot].as_ref().is_some_and(|r| r.seq == seq) {
+                            let job = st.ready[slot].take().unwrap();
+                            break Action::Write(job);
+                        }
+                        if st.replays.front().is_some_and(|r| r.seq == seq) {
+                            let r = st.replays.pop_front().unwrap();
+                            break Action::HeadReplay(r);
+                        }
+                        if wave_ended
+                            && !st.continuing
+                            && st.replays.is_empty()
+                            && st.written == st.seq
+                        {
+                            break Action::WaveDone;
+                        }
+                        st = cv.wait(st).unwrap();
+                    }
+                };
+                match action {
+                    Action::Abort => {
+                        let mut st = shared.lock().unwrap();
+                        finish(&mut st);
+                        alarm.disarm();
+                        return;
+                    }
+                    Action::WaveDone => {
+                        if carry.finished || next_wave_idx >= n {
+                            let mut st = shared.lock().unwrap();
+                            finish(&mut st);
+                            alarm.disarm();
+                            return;
+                        }
+                        wave_start_idx = next_wave_idx;
+                        break;
+                    }
+                    Action::Write(job) => {
+                        let wrote = sink.write_all(&job.out[..job.len]);
+                        let mut st = shared.lock().unwrap();
+                        st.outs_in_flight -= 1;
+                        return_out(&mut st.outs, job.out, job.len, out_cap, chunk);
+                        if wrote.is_err() {
+                            st.fatal.get_or_insert("sink write failed");
+                        } else {
+                            carry.checksum(job.crc, job.len);
+                            st.written += 1;
+                        }
+                        cv.notify_all();
+                    }
+                    Action::HeadReplay(r) => {
+                        let len_out = r.tok.out_len;
+                        let crc = replay_to_sink(&r.tok, &r.window, r.hist, &mut head_buf, sink);
+                        let mut st = shared.lock().unwrap();
+                        return_tok(&mut st.toks, r.tok, tok_cap, chunk);
+                        st.toks_in_flight -= 1;
+                        st.windows.push(r.window);
+                        match crc {
+                            Ok(crc) => {
+                                carry.checksum(crc, len_out);
+                                st.written += 1;
+                            }
+                            Err(e) => {
+                                st.fatal.get_or_insert(e);
+                            }
+                        }
+                        cv.notify_all();
+                    }
+                }
+            }
+        }
+    });
+
+    let mut st = shared.into_inner().unwrap();
+    let used_p1 = st.kept.min(helpers);
+    let used_tok = st.kept.min(tok_cap);
+    let used_out = st.kept.min(out_cap);
+    let max_tok_keep = st
+        .max_tok_used
+        .saturating_mul(2)
+        .max(chunk.saturating_mul(6))
+        .max(2 << 20);
+    let max_out_keep = st
+        .max_out_used
+        .saturating_mul(2)
+        .max(chunk.saturating_mul(8))
+        .max(4 << 20);
+    st.p1s.truncate(used_p1);
+    st.phis.truncate(used_p1);
+    st.windows.truncate(used_tok + 1);
+    st.toks.retain(|t| t.capacity_bytes() <= max_tok_keep);
+    st.toks.truncate(used_tok);
+    st.outs.retain(|o| o.capacity() <= max_out_keep);
+    st.outs.truncate(used_out);
+    scratch.p1s = st.p1s;
+    scratch.phis = st.phis;
+    scratch.toks = st.toks;
+    scratch.outs = st.outs;
+    scratch.windows = st.windows;
+    scratch.head_buf = head_buf;
+    if let Some(e) = st.fatal {
+        return Err(e);
+    }
+    stats.chunks_kept += st.kept + direct_kept;
+    stats.fp_recoveries += st.recoveries;
     Ok(())
 }
 

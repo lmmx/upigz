@@ -52,8 +52,12 @@ impl Lut16Nibble {
 
 /// Precode Kraft-completeness check (for positions that
 /// already passed the 13-bit `(BFINAL=0, BTYPE=2, HLIT<=29, HDIST<=29)` LUT filter).
+///
+/// For 3-bit code lengths in `0..=7`, a code is complete and non-oversubscribed if and only if
+/// `sum(2^(7 - l_i)) == 128` (with weight 0 for unused length 0).
 #[inline(always)]
 pub fn precode_complete(inp: &[u8], bitpos: u64) -> bool {
+    const KRAFT_W: [u32; 8] = [0, 64, 32, 16, 8, 4, 2, 1];
     let p = (bitpos / 8) as usize;
     let p2 = ((bitpos + 17) / 8) as usize;
     if p + 8 > inp.len() || p2 + 8 > inp.len() {
@@ -62,19 +66,13 @@ pub fn precode_complete(inp: &[u8], bitpos: u64) -> bool {
     let w = u64::from_le_bytes(inp[p..p + 8].try_into().unwrap()) >> (bitpos % 8);
     let hclen = ((w >> 13) & 15) as usize + 4;
     let w2 = u64::from_le_bytes(inp[p2..p2 + 8].try_into().unwrap()) >> ((bitpos + 17) % 8);
-    let mut count = [0u32; 8];
-    for i in 0..hclen {
-        count[((w2 >> (3 * i)) & 7) as usize] += 1;
+    let mut kraft = 0u32;
+    let mut shift = 0u32;
+    for _ in 0..hclen {
+        kraft += KRAFT_W[((w2 >> shift) & 7) as usize];
+        shift += 3;
     }
-    count[0] = 0;
-    let mut left: i32 = 1;
-    for c in &count[1..] {
-        left = (left << 1) - *c as i32;
-        if left < 0 {
-            return false;
-        }
-    }
-    left == 0
+    kraft == 128
 }
 
 /// Exact L1d-resident nibble-packed 16-bit LUT dynamic block finder (`[u8; 32768]` table).

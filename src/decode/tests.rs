@@ -719,3 +719,150 @@ fn window_select_is_exact_at_both_boundaries() {
     assert!(next[..WINDOW - 2].iter().all(|&v| v == 0xa5));
     assert_eq!(next[WINDOW - 2..], [prev[WINDOW - 1], 0]);
 }
+
+#[test]
+fn hybrid_multi_wave_stream_and_fresh_exact() {
+    let raw1 = Rng(901).text(1_200_000);
+    let raw2 = Rng(902).text(500_000);
+    let mut multi_gz = member(&raw1, 6);
+    multi_gz.extend_from_slice(&member(&raw2, 6));
+    let mut multi_raw = raw1.clone();
+    multi_raw.extend_from_slice(&raw2);
+    let padded_single = pad(&member(&raw1, 6));
+    let single_len = padded_single.len() - PAD;
+    let padded_multi = pad(&multi_gz);
+
+    let mut scratch = Scratch::default();
+    for chunk in [32_768usize, 65_536] {
+        // Streaming hybrid (`threads == 2`).
+        let mut out = Vec::new();
+        decode_stream(
+            &padded_single,
+            single_len,
+            2,
+            chunk,
+            4,
+            &mut out,
+            &mut scratch,
+            false,
+        )
+        .unwrap();
+        assert_eq!(out, raw1);
+        out.clear();
+        decode_stream(
+            &padded_multi,
+            multi_gz.len(),
+            2,
+            chunk,
+            4,
+            &mut out,
+            &mut scratch,
+            false,
+        )
+        .unwrap();
+        assert_eq!(out, multi_raw);
+
+        // Fresh hybrid (`threads in 2..=3`).
+        for threads in [2usize, 3] {
+            let got = fresh::decode_fresh(
+                &padded_single,
+                single_len,
+                threads,
+                chunk,
+                threads + 2,
+                &mut scratch,
+                false,
+            )
+            .unwrap();
+            assert_eq!(got, raw1, "fresh single t={threads} chunk={chunk}");
+            let got_m = fresh::decode_fresh(
+                &padded_multi,
+                multi_gz.len(),
+                threads,
+                chunk,
+                threads + 2,
+                &mut scratch,
+                false,
+            )
+            .unwrap();
+            assert_eq!(got_m, multi_raw, "fresh multi t={threads} chunk={chunk}");
+        }
+    }
+}
+
+#[test]
+fn hybrid_fp_recovery_across_direct_and_spec_boundary() {
+    // High-entropy random payload with embedded fake dynamic headers triggers false-positive
+    // splits inside both Direct-Front and speculative waves.
+    let mut raw = Rng(911).bytes(450_000);
+    // Insert repeated structured regions so deflate mixes stored and dynamic blocks.
+    for off in (0..raw.len()).step_by(90_000) {
+        let end = (off + 20_000).min(raw.len());
+        raw[off..end].fill((off / 90_000) as u8);
+    }
+    let gz = member(&raw, 6);
+    let padded = pad(&gz);
+    let mut scratch = Scratch::default();
+    let chunk = 32_768;
+
+    let mut out = Vec::new();
+    decode_stream(
+        &padded,
+        gz.len(),
+        2,
+        chunk,
+        4,
+        &mut out,
+        &mut scratch,
+        false,
+    )
+    .unwrap();
+    assert_eq!(out, raw);
+
+    for threads in [2usize, 3] {
+        let got = fresh::decode_fresh(
+            &padded,
+            gz.len(),
+            threads,
+            chunk,
+            threads + 2,
+            &mut scratch,
+            false,
+        )
+        .unwrap();
+        assert_eq!(got, raw, "fresh fp t={threads}");
+    }
+}
+
+#[test]
+fn hybrid_fresh_isize_underestimate_spills_exact() {
+    // A tiny first member sets an initial output buffer hint far smaller than the following
+    // multi-wave members, forcing `pipeline_fresh_hybrid` to spill and stitch in order.
+    let mut m1 = Rng(921).text(400_000);
+    let m2 = Rng(922).text(900_000);
+    let tiny = b"head".to_vec();
+    let mut gz = member(&tiny, 6);
+    gz.extend_from_slice(&member(&m1, 6));
+    gz.extend_from_slice(&member(&m2, 6));
+    let mut expected = tiny;
+    expected.append(&mut m1);
+    expected.extend_from_slice(&m2);
+
+    let padded = pad(&gz);
+    let mut scratch = Scratch::default();
+    for threads in [2usize, 3] {
+        for chunk in [32_768usize, 65_536] {
+            let got = fresh::decode_fresh(
+                &padded,
+                gz.len(),
+                threads,
+                chunk,
+                threads + 2,
+                &mut scratch,
+                false,
+            )
+            .unwrap();
+            assert_eq!(got, expected, "fresh spill t={threads} chunk={chunk}");
+        }
+    }
+}

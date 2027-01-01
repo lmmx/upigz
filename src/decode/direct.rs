@@ -1754,6 +1754,333 @@ pub(super) fn decode_direct_stretch_to(
     }
 }
 
+/// Decode a contiguous DEFLATE range `[start_bitpos..stop_bitpos)` directly into the pre-allocated
+/// slice `rem` (with overflow placed in `spill` if `rem` is too short), seeding prior history from
+/// `carry.window`/`carry.hist` without `RingLinear`, `TokenStream`, or `replay`.
+///
+/// Updates `carry` (`window`, `hist`, `crc`, `out_bytes`, `at`, `finished`) and returns the number
+/// of bytes written directly into `rem[..written]`. Any bytes beyond `rem.len()` are appended to
+/// `spill` in order (guaranteed `spill.is_empty()` whenever `written < rem.len()`).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn decode_direct_stretch_slice(
+    padded: &[u8],
+    len: usize,
+    start_bitpos: u64,
+    stop_bitpos: u64,
+    rem: &mut [u8],
+    spill: &mut Vec<u8>,
+    direct: &mut Option<DirectScratch>,
+    carry: &mut super::Carry,
+) -> Result<usize, Err> {
+    let st = match direct {
+        Some(st) => st,
+        None => direct.insert(DirectScratch::try_new()?),
+    };
+
+    let mut b = Bits::at(padded, len, (start_bitpos / 8) as usize)?;
+    let skip = (start_bitpos % 8) as u32;
+    if skip > 0 {
+        b.bb >>= skip;
+        b.bc -= skip;
+    }
+
+    let init_h = carry.hist.min(WINDOW);
+    let mut crc = crc32fast::Hasher::new();
+    let mut total_written = 0usize;
+    let mut rem_written = 0usize;
+    let mut spill_active = false;
+
+    // Fast direct-into-`rem` mode requires either no prior history (`init_h == 0`) or at least
+    // `WINDOW` bytes already materialized inside `rem[..o]`, plus `LIN_OUT_MARGIN + 1` headroom.
+    let mut in_rem = init_h == 0 && rem.len() > LIN_OUT_MARGIN + 1;
+    let mut o = 0usize;
+    let mut hashed = 0usize;
+    let mut member_base = 0usize;
+    let mut hist_total: u64 = init_h as u64;
+
+    if !in_rem {
+        st.try_ensure_stream_buf()?;
+        if init_h > 0 {
+            st.buf[WINDOW - init_h..WINDOW].copy_from_slice(&carry.window[WINDOW - init_h..WINDOW]);
+        }
+        o = WINDOW;
+        member_base = WINDOW - init_h;
+    }
+
+    let safe_limit_buf = WINDOW + DIRECT_STRIPE;
+
+    let push_chunk = |chunk: &[u8],
+                      rem: &mut [u8],
+                      rem_written: &mut usize,
+                      spill: &mut Vec<u8>,
+                      spill_active: &mut bool,
+                      crc: &mut crc32fast::Hasher,
+                      total_written: &mut usize|
+     -> Result<(), Err> {
+        if chunk.is_empty() {
+            return Ok(());
+        }
+        crc.update(chunk);
+        *total_written += chunk.len();
+        let mut rest = chunk;
+        if !*spill_active {
+            let avail = rem.len() - *rem_written;
+            let take = rest.len().min(avail);
+            if take > 0 {
+                rem[*rem_written..*rem_written + take].copy_from_slice(&rest[..take]);
+                *rem_written += take;
+                rest = &rest[take..];
+            }
+        }
+        if !rest.is_empty() {
+            *spill_active = true;
+            spill.try_reserve(rest.len()).map_err(|_| OOM)?;
+            spill.extend_from_slice(rest);
+        }
+        Ok(())
+    };
+
+    loop {
+        let bp = b.bitpos();
+        if bp >= stop_bitpos || bp == u64::MAX {
+            break;
+        }
+        let last = b.take(1)? == 1;
+        let t = b.take(2)?;
+        if t == 0 {
+            let src = st.read_stored(&mut b)?;
+            if in_rem {
+                if o + src.len() <= rem.len() {
+                    rem[o..o + src.len()].copy_from_slice(src);
+                    o += src.len();
+                    rem_written = o;
+                    hist_total += src.len() as u64;
+                    if o - hashed >= FRESH_STRIPE {
+                        crc.update(&rem[hashed..o]);
+                        hashed = o;
+                    }
+                    total_written += src.len();
+                } else {
+                    if hashed < o {
+                        crc.update(&rem[hashed..o]);
+                    }
+                    let h = o.min(WINDOW);
+                    st.try_ensure_stream_buf()?;
+                    if h > 0 {
+                        st.buf[WINDOW - h..WINDOW].copy_from_slice(&rem[o - h..o]);
+                    }
+                    in_rem = false;
+                    o = WINDOW;
+                    member_base = WINDOW - h;
+                    let mut left = src;
+                    while !left.is_empty() {
+                        if o >= safe_limit_buf {
+                            push_chunk(
+                                &st.buf[WINDOW..o],
+                                rem,
+                                &mut rem_written,
+                                spill,
+                                &mut spill_active,
+                                &mut crc,
+                                &mut total_written,
+                            )?;
+                            let h2 = hist_total.min(WINDOW as u64) as usize;
+                            if h2 > 0 {
+                                st.buf.copy_within(o - h2..o, WINDOW - h2);
+                            }
+                            o = WINDOW;
+                            member_base = WINDOW - h2;
+                        }
+                        let take = left.len().min(safe_limit_buf - o);
+                        st.buf[o..o + take].copy_from_slice(&left[..take]);
+                        o += take;
+                        hist_total += take as u64;
+                        left = &left[take..];
+                    }
+                }
+            } else {
+                let mut left = src;
+                while !left.is_empty() {
+                    if o >= safe_limit_buf {
+                        push_chunk(
+                            &st.buf[WINDOW..o],
+                            rem,
+                            &mut rem_written,
+                            spill,
+                            &mut spill_active,
+                            &mut crc,
+                            &mut total_written,
+                        )?;
+                        let h2 = hist_total.min(WINDOW as u64) as usize;
+                        if h2 > 0 {
+                            st.buf.copy_within(o - h2..o, WINDOW - h2);
+                        }
+                        o = WINDOW;
+                        member_base = WINDOW - h2;
+                    }
+                    let take = left.len().min(safe_limit_buf - o);
+                    st.buf[o..o + take].copy_from_slice(&left[..take]);
+                    o += take;
+                    hist_total += take as u64;
+                    left = &left[take..];
+                }
+            }
+        } else {
+            st.tables_opt(&mut b, t)?;
+            loop {
+                if in_rem {
+                    if rem.len() - o <= LIN_OUT_MARGIN + 1 {
+                        if hashed < o {
+                            crc.update(&rem[hashed..o]);
+                        }
+                        let h = o.min(WINDOW);
+                        st.try_ensure_stream_buf()?;
+                        if h > 0 {
+                            st.buf[WINDOW - h..WINDOW].copy_from_slice(&rem[o - h..o]);
+                        }
+                        in_rem = false;
+                        o = WINDOW;
+                        member_base = WINDOW - h;
+                        continue;
+                    }
+                    let max_safe = rem.len() - LIN_OUT_MARGIN;
+                    let safe_limit = max_safe.min(o.saturating_add(FRESH_STRIPE));
+                    let prev_o = o;
+                    let stop = DirectScratch::body(
+                        &st.tables,
+                        &mut b,
+                        rem,
+                        &mut o,
+                        member_base,
+                        safe_limit,
+                    )?;
+                    let wrote = o - prev_o;
+                    rem_written = o;
+                    hist_total += wrote as u64;
+                    total_written += wrote;
+                    if o - hashed >= FRESH_STRIPE {
+                        crc.update(&rem[hashed..o]);
+                        hashed = o;
+                    }
+                    match stop {
+                        BodyStop::EndOfBlock => break,
+                        BodyStop::NeedRoom => {}
+                    }
+                } else {
+                    let prev_o = o;
+                    let stop = DirectScratch::body(
+                        &st.tables,
+                        &mut b,
+                        &mut st.buf,
+                        &mut o,
+                        member_base,
+                        safe_limit_buf,
+                    )?;
+                    hist_total += (o - prev_o) as u64;
+                    match stop {
+                        BodyStop::EndOfBlock => break,
+                        BodyStop::NeedRoom => {
+                            push_chunk(
+                                &st.buf[WINDOW..o],
+                                rem,
+                                &mut rem_written,
+                                spill,
+                                &mut spill_active,
+                                &mut crc,
+                                &mut total_written,
+                            )?;
+                            // Switch zero-copy into `rem` as soon as a full window sits inside
+                            // `rem` and sufficient margin remains.
+                            if !spill_active
+                                && rem_written >= WINDOW
+                                && rem.len() - rem_written > LIN_OUT_MARGIN + 1
+                            {
+                                in_rem = true;
+                                o = rem_written;
+                                hashed = rem_written;
+                                member_base = 0;
+                            } else {
+                                let h2 = hist_total.min(WINDOW as u64) as usize;
+                                if h2 > 0 {
+                                    st.buf.copy_within(o - h2..o, WINDOW - h2);
+                                }
+                                o = WINDOW;
+                                member_base = WINDOW - h2;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if last {
+            b.align();
+            if in_rem {
+                if hashed < o {
+                    crc.update(&rem[hashed..o]);
+                }
+                let h = o.min(WINDOW);
+                if h > 0 {
+                    carry.window[WINDOW - h..WINDOW].copy_from_slice(&rem[o - h..o]);
+                }
+                carry.hist = h;
+            } else {
+                if o > WINDOW {
+                    push_chunk(
+                        &st.buf[WINDOW..o],
+                        rem,
+                        &mut rem_written,
+                        spill,
+                        &mut spill_active,
+                        &mut crc,
+                        &mut total_written,
+                    )?;
+                }
+                let h = hist_total.min(WINDOW as u64) as usize;
+                if h > 0 {
+                    carry.window[WINDOW - h..WINDOW].copy_from_slice(&st.buf[o - h..o]);
+                }
+                carry.hist = h;
+            }
+            carry.checksum(crc.finalize(), total_written);
+            carry.at = b.bitpos();
+            carry.finished = true;
+            return Ok(rem_written);
+        }
+    }
+
+    if in_rem {
+        if hashed < o {
+            crc.update(&rem[hashed..o]);
+        }
+        let h = o.min(WINDOW);
+        if h > 0 {
+            carry.window[WINDOW - h..WINDOW].copy_from_slice(&rem[o - h..o]);
+        }
+        carry.hist = h;
+    } else {
+        if o > WINDOW {
+            push_chunk(
+                &st.buf[WINDOW..o],
+                rem,
+                &mut rem_written,
+                spill,
+                &mut spill_active,
+                &mut crc,
+                &mut total_written,
+            )?;
+        }
+        let h = hist_total.min(WINDOW as u64) as usize;
+        if h > 0 {
+            carry.window[WINDOW - h..WINDOW].copy_from_slice(&st.buf[o - h..o]);
+        }
+        carry.hist = h;
+    }
+    carry.checksum(crc.finalize(), total_written);
+    carry.at = b.bitpos();
+    carry.finished = false;
+    Ok(rem_written)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
