@@ -75,46 +75,50 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-108/assets/perform
 | 10 | 0.434 | 0.425 \[0.420, 0.430\] | \+2.2% |
 | 20 | 0.501 | 0.325 \[0.322, 0.327\] | \+54.2% |
 
-### Fresh whole-output API: 0.1.5 against 0.1.4 on the i9
+### Fresh whole-output API: 0.1.6 against 0.1.5 on the i9
 
 | File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
 | --- | --- | --- | --- | --- | --- | --- |
-| wd-256 | 1 | 0.993 \[0.985, 1.001\] | 0.993 | 1.0 to 1.0 | 296 to 296 | 65,527 to 65,528 |
-| wd-256 | 2 | 0.890 \[0.882, 0.899\] | 0.889 | 2.0 to 2.0 | 302 to 302 | 67,072 to 67,075 |
-| wd-256 | 4 | 0.893 \[0.889, 0.897\] | 0.895 | 3.8 to 3.8 | 305 to 306 | 68,111 to 68,122 |
-| wd-256 | 10 | 0.898 \[0.874, 0.923\] | 0.900 | 9.3 to 9.4 | 304 to 304 | 68,093 to 68,096 |
-| wd-256 | 20 | 0.920 \[0.911, 0.930\] | 0.919 | 17.7 to 17.7 | 310 to 310 | 70,277 to 70,267 |
-| silesia | 1 | 1.002 \[0.994, 1.009\] | 1.002 | 1.0 to 1.0 | 269 to 269 | 51,751 to 51,752 |
-| silesia | 2 | 0.951 \[0.944, 0.959\] | 0.951 | 2.0 to 2.0 | 277 to 277 | 53,887 to 53,862 |
-| silesia | 4 | 0.954 \[0.950, 0.958\] | 0.955 | 3.8 to 3.8 | 283 to 284 | 55,604 to 55,650 |
-| silesia | 10 | 0.949 \[0.936, 0.961\] | 0.961 | 9.0 to 9.2 | 280 to 280 | 55,022 to 55,022 |
-| silesia | 20 | 0.909 \[0.903, 0.914\] | 0.948 | 16.5 to 17.2 | 288 to 288 | 57,614 to 57,586 |
+| wd-256 | 1 | 0.853 \[0.848, 0.859\] | 0.853 | 1.0 to 1.0 | 296 to 296 | not recorded |
+| wd-256 | 4 | 1.004 \[1.000, 1.008\] | 1.004 | 3.8 to 3.8 | 307 to 307 | not recorded |
+| wd-256 | 10 | 0.998 \[0.980, 1.016\] | 0.995 | 9.3 to 9.3 | 304 to 304 | not recorded |
+| wd-256 | 16 | 1.007 \[0.999, 1.015\] | 1.000 | 14.4 to 14.3 | 308 to 308 | not recorded |
+| wd-256 | 20 | 0.999 \[0.989, 1.009\] | 1.000 | 17.7 to 17.7 | 310 to 310 | not recorded |
+| silesia | 1 | 0.822 \[0.817, 0.827\] | 0.822 | 1.0 to 1.0 | 269 to 269 | not recorded |
+| silesia | 4 | 0.998 \[0.995, 1.002\] | 0.998 | 3.8 to 3.8 | 283 to 284 | not recorded |
+| silesia | 10 | 0.994 \[0.986, 1.003\] | 0.994 | 9.2 to 9.2 | 280 to 280 | not recorded |
+| silesia | 16 | 0.998 \[0.994, 1.002\] | 0.999 | 13.8 to 13.9 | 285 to 285 | not recorded |
+| silesia | 20 | 0.998 \[0.995, 1.002\] | 0.998 | 17.2 to 17.2 | 288 to 288 | not recorded |
 
-### Bounded streaming API: 0.1.5 against 0.1.4 on the i9
-
-| File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
-| --- | --- | --- | --- | --- | --- | --- |
-| wd-256 | 1 | 1.000 \[0.994, 1.006\] | 1.000 | 1.0 to 1.0 | 40 to 40 | 44 to 45 |
-| wd-256 | 4 | 0.880 \[0.876, 0.884\] | 0.875 | 3.8 to 3.8 | 65 to 65 | 6,547 to 6,559 |
-| wd-256 | 10 | 0.871 \[0.852, 0.891\] | 0.872 | 9.4 to 9.4 | 59 to 59 | 5,497 to 5,494 |
-| wd-256 | 20 | 0.886 \[0.878, 0.895\] | 0.877 | 15.8 to 15.7 | 68 to 68 | 9,061 to 9,097 |
-| silesia | 1 | 1.001 \[0.996, 1.007\] | 1.001 | 1.0 to 1.0 | 67 to 67 | 44 to 45 |
-| silesia | 4 | 0.947 \[0.944, 0.950\] | 0.950 | 3.8 to 3.8 | 101 to 102 | 13,489 to 13,487 |
-| silesia | 10 | 0.935 \[0.922, 0.947\] | 0.952 | 9.1 to 9.3 | 94 to 94 | 10,316 to 10,304 |
-| silesia | 20 | 0.896 \[0.892, 0.901\] | 0.949 | 14.7 to 15.6 | 105 to 105 | 14,298 to 14,281 |
-
-### CLI end-to-end: 0.1.5 against 0.1.4 on the i9
+### Bounded streaming API: 0.1.6 against 0.1.5 on the i9
 
 | File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
 | --- | --- | --- | --- | --- | --- | --- |
-| wd-256 | 1 | 1.001 \[0.995, 1.006\] | 1.000 | 1.0 to 1.0 | 40 to 40 | 9,913 to 9,912 |
-| wd-256 | 4 | 0.897 \[0.895, 0.900\] | 0.879 | 3.3 to 3.2 | 65 to 65 | 16,414 to 16,413 |
-| wd-256 | 10 | 0.912 \[0.898, 0.927\] | 0.876 | 6.5 to 6.2 | 59 to 59 | 15,371 to 15,358 |
-| wd-256 | 20 | 0.907 \[0.900, 0.914\] | 0.880 | 10.0 to 9.7 | 68 to 68 | 18,933 to 18,611 |
-| silesia | 1 | 0.999 \[0.993, 1.005\] | 0.999 | 1.0 to 1.0 | 67 to 67 | 16,784 to 16,783 |
-| silesia | 4 | 0.954 \[0.952, 0.957\] | 0.948 | 3.2 to 3.2 | 101 to 101 | 30,244 to 30,226 |
-| silesia | 10 | 0.948 \[0.940, 0.957\] | 0.948 | 6.4 to 6.4 | 94 to 94 | 27,056 to 27,080 |
-| silesia | 20 | 0.931 \[0.925, 0.938\] | 0.949 | 9.8 to 10.0 | 105 to 105 | 31,000 to 30,990 |
+| wd-256 | 1 | 0.807 \[0.800, 0.815\] | 0.807 | 1.0 to 1.0 | 40 to 40 | not recorded |
+| wd-256 | 4 | 1.004 \[0.999, 1.009\] | 1.002 | 3.8 to 3.8 | 65 to 65 | not recorded |
+| wd-256 | 10 | 1.008 \[0.993, 1.024\] | 1.003 | 9.4 to 9.4 | 59 to 59 | not recorded |
+| wd-256 | 16 | 1.002 \[0.996, 1.008\] | 1.003 | 14.2 to 14.2 | 65 to 65 | not recorded |
+| wd-256 | 20 | 0.994 \[0.980, 1.008\] | 1.001 | 15.6 to 15.7 | 68 to 68 | not recorded |
+| silesia | 1 | 0.786 \[0.780, 0.792\] | 0.786 | 1.0 to 1.0 | 67 to 67 | not recorded |
+| silesia | 4 | 1.003 \[1.000, 1.005\] | 1.002 | 3.8 to 3.8 | 102 to 102 | not recorded |
+| silesia | 10 | 0.999 \[0.987, 1.011\] | 0.998 | 9.2 to 9.2 | 94 to 94 | not recorded |
+| silesia | 16 | 0.997 \[0.991, 1.002\] | 1.000 | 13.6 to 13.6 | 102 to 102 | not recorded |
+| silesia | 20 | 0.996 \[0.992, 1.001\] | 1.000 | 15.5 to 15.6 | 105 to 105 | not recorded |
+
+### CLI end-to-end: 0.1.6 against 0.1.5 on the i9
+
+| File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
+| --- | --- | --- | --- | --- | --- | --- |
+| wd-256 | 1 | 0.828 \[0.821, 0.834\] | 0.827 | 1.0 to 1.0 | 40 to 40 | not recorded |
+| wd-256 | 4 | 0.994 \[0.991, 0.998\] | 0.992 | 3.2 to 3.2 | 65 to 65 | not recorded |
+| wd-256 | 10 | 1.005 \[0.993, 1.018\] | 1.000 | 6.3 to 6.2 | 59 to 59 | not recorded |
+| wd-256 | 16 | 1.000 \[0.993, 1.007\] | 0.995 | 9.0 to 8.9 | 65 to 65 | not recorded |
+| wd-256 | 20 | 1.001 \[0.995, 1.008\] | 0.999 | 9.8 to 9.8 | 68 to 68 | not recorded |
+| silesia | 1 | 0.811 \[0.804, 0.818\] | 0.811 | 1.0 to 1.0 | 67 to 67 | not recorded |
+| silesia | 4 | 1.000 \[0.998, 1.001\] | 0.999 | 3.2 to 3.2 | 101 to 101 | not recorded |
+| silesia | 10 | 0.995 \[0.988, 1.003\] | 0.995 | 6.4 to 6.4 | 94 to 94 | not recorded |
+| silesia | 16 | 1.001 \[0.997, 1.005\] | 0.998 | 8.9 to 8.9 | 102 to 102 | not recorded |
+| silesia | 20 | 1.002 \[0.997, 1.007\] | 1.000 | 10.0 to 10.0 | 105 to 105 | not recorded |
 
 ### Where 0.1.6's time goes on the VM, mean of 10 files
 
@@ -148,13 +152,13 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-108/assets/perform
 
 | Price | Set | Contract | Value | Kind | Measured on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.649 ms/MB | fitted | 0.1.5 | invalidated |
-| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.048 ms/MB | fitted | 0.1.5 | invalidated |
-| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1851 ms/MB | fitted | 0.1.5 | invalidated |
-| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02544 ms/MB | fitted | 0.1.5 | invalidated |
-| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.02916 ms/MB | fitted | 0.1.5 | invalidated |
-| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.06069 ms/MB | fitted | 0.1.5 | invalidated |
-| One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | invalidated |
+| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.5249 ms/MB | fitted | 0.1.6 | current |
+| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.052 ms/MB | fitted | 0.1.6 | invalidated |
+| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1866 ms/MB | fitted | 0.1.6 | current |
+| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02566 ms/MB | fitted | 0.1.6 | current |
+| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.035 ms/MB | fitted | 0.1.6 | current |
+| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.06089 ms/MB | fitted | 0.1.6 | current |
+| One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | stale |
 | Pass 1, to symbols | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.74 ms/MB | assumed | 0.1.2 | stale |
 | Pass 2, replay and CRC | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.42 ms/MB | assumed | 0.1.2 | stale |
 | Handing a window to the next chunk | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.015 ms/chunk | assumed | 0.1.2 | invalidated |
@@ -194,7 +198,7 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-108/assets/perform
 | Replay, more for a match over 8 KiB back | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 2.96 ns | fitted | 0.1.6 | invalidated |
 | Replay, per byte stored uncompressed | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 0.07319 ns | fitted | 0.1.6 | invalidated |
 | Replay, per unpredictable turn between literals and matches | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 0.7818 ns | fitted | 0.1.6 | invalidated |
-| Checksum | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 18.04 ns/kB | fitted | 0.1.6 | current |
+| Checksum | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 18.04 ns/kB | fitted | 0.1.6 | invalidated |
 | One pass, handing output on | VM prices by stage, refitted on published 0.1.6 | streaming, cli | 0 ns/kB | fitted | 0.1.6 | current |
 | First use of output memory, in replay | VM prices by stage, refitted on published 0.1.6 | streaming, fresh | 239.6 ns/kB | fitted | 0.1.6 | invalidated |
 | Searching one interval for a block start | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 5.517 µs | fitted | 0.1.6 | current |

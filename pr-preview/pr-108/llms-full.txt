@@ -163,13 +163,21 @@ The release records below list published versions and the status of their measur
 | [0.1.3](<https://crates.io/crates/upigz/0.1.3>) | 2026-12-31 | [`5da1c63d`](<https://github.com/lmmx/upigz/commit/5da1c63d41af36b8a8ddac9334f08cb102606c7e>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/7caf8fdae972ddad2309e6661a2bf494870c964a/i9-release-0-1-3-v2/20261231T004050Z.tar.gz>) |
 | [0.1.4](<https://crates.io/crates/upigz/0.1.4>) | 2026-12-31 | [`60b9bd0d`](<https://github.com/lmmx/upigz/commit/60b9bd0daeb3bf150b7c112d695e2f9827177b10>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/b38620ebf2d6312435fe17b1f7ac02f3ea9e723d/i9-release-0-1-4-v2/20261231T155008Z.tar.gz>) |
 | [0.1.5](<https://crates.io/crates/upigz/0.1.5>) | 2026-12-31 | [`82faf6d6`](<https://github.com/lmmx/upigz/commit/82faf6d60cc887c1d3dec695ffca30dd523f5ca1>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/509f83c0db0d60f2dc3ce58edef5df95eaf90d29/i9-release-0-1-5-v2/20261231T203633Z.tar.gz>) |
-| [0.1.6](<https://crates.io/crates/upigz/0.1.6>) | 2027-01-01 | [`8e0b991e`](<https://github.com/lmmx/upigz/commit/8e0b991e24758fcd5c908270e6d4a004c84fb09d>) | Awaiting verified measurements |
+| [0.1.6](<https://crates.io/crates/upigz/0.1.6>) | 2027-01-01 | [`8e0b991e`](<https://github.com/lmmx/upigz/commit/8e0b991e24758fcd5c908270e6d4a004c84fb09d>) | [Verified bundle](<https://github.com/lmmx/upigz/blob/5d2ff9404fe250526d937b41abd95f74c2096ab7/i9-release-0-1-6-v2/20270101T134925Z.tar.gz>) |
 
-The [0.1.0 run and replay](<https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md>) and the runs of [0.1.1](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md>), [0.1.2](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md>), [0.1.3](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md>), [0.1.4](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md>) and [0.1.5](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md>) document the three control checks and the one-thread reference for each matched measurement. The [earlier attempt](<https://lmmx.github.io/upigz/pr-preview/pr-108/journal/experiments/#physical-i9-qualification-status>) failed a control check and contributes no points.
+The [0.1.0 run and replay](<https://github.com/lmmx/upigz/blob/13f1b277c9b32cda3fc925fbfe107fa513530b17/docs/journal/2026-12-30-i9-release-0.1.0-v2/result.md>) and the runs of [0.1.1](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.1/result.md>), [0.1.2](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-30-i9-release-0.1.2/result.md>), [0.1.3](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.3/result.md>), [0.1.4](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md>), [0.1.5](<https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md>) and [0.1.6](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.6/result.md>) document the three control checks and the one-thread reference for each matched measurement. The [earlier attempt](<https://lmmx.github.io/upigz/pr-preview/pr-108/journal/experiments/#physical-i9-qualification-status>) failed a control check and contributes no points.
 
 A newly tagged release appears here even before its crate archive is pinned for testing. A point appears only after the [workstation bundle](<https://github.com/lmmx/upigz/tree/evidence>) for that exact archive has been checked and its raw rounds reproduce the reported result.
 
 The [series record](<https://lmmx.github.io/upigz/pr-preview/pr-108/assets/release-scaling.json>) includes the source and input hashes. Compatible releases share the same workload, machine, build policy, libdeflate version and timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.
+
+## From 0.1.5 to 0.1.6
+
+0.1.6 is faster on one thread. Streaming goes from 1.54 GB/s to 1.91, the command from 1.47 to 1.79, and fresh output from 1.20 to 1.41, which is level with libdeflate 1.25. From 2 threads up the curves lie on 0.1.5's.
+
+The gain comes from a new decoding table for one thread: one lookup now often gives two literal bytes, or a literal and a match length. Memory use hasn't changed. On the Silesia corpus the gain is about the same, 1.22 to 1.27 times in a [side-by-side run](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.6/result.md>), which passed every registered rule.
+
+Files made of very small members, under about 4 KB each, are slower on one thread, because the new table takes longer to build. 0.1.6 also starts fewer threads, where 0.1.5 could abort, when address space is limited.
 
 ## From 0.1.4 to 0.1.5
 
@@ -292,46 +300,50 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-108/assets/perform
 | 10 | 0.434 | 0.425 \[0.420, 0.430\] | \+2.2% |
 | 20 | 0.501 | 0.325 \[0.322, 0.327\] | \+54.2% |
 
-### Fresh whole-output API: 0.1.5 against 0.1.4 on the i9
+### Fresh whole-output API: 0.1.6 against 0.1.5 on the i9
 
 | File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
 | --- | --- | --- | --- | --- | --- | --- |
-| wd-256 | 1 | 0.993 \[0.985, 1.001\] | 0.993 | 1.0 to 1.0 | 296 to 296 | 65,527 to 65,528 |
-| wd-256 | 2 | 0.890 \[0.882, 0.899\] | 0.889 | 2.0 to 2.0 | 302 to 302 | 67,072 to 67,075 |
-| wd-256 | 4 | 0.893 \[0.889, 0.897\] | 0.895 | 3.8 to 3.8 | 305 to 306 | 68,111 to 68,122 |
-| wd-256 | 10 | 0.898 \[0.874, 0.923\] | 0.900 | 9.3 to 9.4 | 304 to 304 | 68,093 to 68,096 |
-| wd-256 | 20 | 0.920 \[0.911, 0.930\] | 0.919 | 17.7 to 17.7 | 310 to 310 | 70,277 to 70,267 |
-| silesia | 1 | 1.002 \[0.994, 1.009\] | 1.002 | 1.0 to 1.0 | 269 to 269 | 51,751 to 51,752 |
-| silesia | 2 | 0.951 \[0.944, 0.959\] | 0.951 | 2.0 to 2.0 | 277 to 277 | 53,887 to 53,862 |
-| silesia | 4 | 0.954 \[0.950, 0.958\] | 0.955 | 3.8 to 3.8 | 283 to 284 | 55,604 to 55,650 |
-| silesia | 10 | 0.949 \[0.936, 0.961\] | 0.961 | 9.0 to 9.2 | 280 to 280 | 55,022 to 55,022 |
-| silesia | 20 | 0.909 \[0.903, 0.914\] | 0.948 | 16.5 to 17.2 | 288 to 288 | 57,614 to 57,586 |
+| wd-256 | 1 | 0.853 \[0.848, 0.859\] | 0.853 | 1.0 to 1.0 | 296 to 296 | not recorded |
+| wd-256 | 4 | 1.004 \[1.000, 1.008\] | 1.004 | 3.8 to 3.8 | 307 to 307 | not recorded |
+| wd-256 | 10 | 0.998 \[0.980, 1.016\] | 0.995 | 9.3 to 9.3 | 304 to 304 | not recorded |
+| wd-256 | 16 | 1.007 \[0.999, 1.015\] | 1.000 | 14.4 to 14.3 | 308 to 308 | not recorded |
+| wd-256 | 20 | 0.999 \[0.989, 1.009\] | 1.000 | 17.7 to 17.7 | 310 to 310 | not recorded |
+| silesia | 1 | 0.822 \[0.817, 0.827\] | 0.822 | 1.0 to 1.0 | 269 to 269 | not recorded |
+| silesia | 4 | 0.998 \[0.995, 1.002\] | 0.998 | 3.8 to 3.8 | 283 to 284 | not recorded |
+| silesia | 10 | 0.994 \[0.986, 1.003\] | 0.994 | 9.2 to 9.2 | 280 to 280 | not recorded |
+| silesia | 16 | 0.998 \[0.994, 1.002\] | 0.999 | 13.8 to 13.9 | 285 to 285 | not recorded |
+| silesia | 20 | 0.998 \[0.995, 1.002\] | 0.998 | 17.2 to 17.2 | 288 to 288 | not recorded |
 
-### Bounded streaming API: 0.1.5 against 0.1.4 on the i9
-
-| File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
-| --- | --- | --- | --- | --- | --- | --- |
-| wd-256 | 1 | 1.000 \[0.994, 1.006\] | 1.000 | 1.0 to 1.0 | 40 to 40 | 44 to 45 |
-| wd-256 | 4 | 0.880 \[0.876, 0.884\] | 0.875 | 3.8 to 3.8 | 65 to 65 | 6,547 to 6,559 |
-| wd-256 | 10 | 0.871 \[0.852, 0.891\] | 0.872 | 9.4 to 9.4 | 59 to 59 | 5,497 to 5,494 |
-| wd-256 | 20 | 0.886 \[0.878, 0.895\] | 0.877 | 15.8 to 15.7 | 68 to 68 | 9,061 to 9,097 |
-| silesia | 1 | 1.001 \[0.996, 1.007\] | 1.001 | 1.0 to 1.0 | 67 to 67 | 44 to 45 |
-| silesia | 4 | 0.947 \[0.944, 0.950\] | 0.950 | 3.8 to 3.8 | 101 to 102 | 13,489 to 13,487 |
-| silesia | 10 | 0.935 \[0.922, 0.947\] | 0.952 | 9.1 to 9.3 | 94 to 94 | 10,316 to 10,304 |
-| silesia | 20 | 0.896 \[0.892, 0.901\] | 0.949 | 14.7 to 15.6 | 105 to 105 | 14,298 to 14,281 |
-
-### CLI end-to-end: 0.1.5 against 0.1.4 on the i9
+### Bounded streaming API: 0.1.6 against 0.1.5 on the i9
 
 | File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
 | --- | --- | --- | --- | --- | --- | --- |
-| wd-256 | 1 | 1.001 \[0.995, 1.006\] | 1.000 | 1.0 to 1.0 | 40 to 40 | 9,913 to 9,912 |
-| wd-256 | 4 | 0.897 \[0.895, 0.900\] | 0.879 | 3.3 to 3.2 | 65 to 65 | 16,414 to 16,413 |
-| wd-256 | 10 | 0.912 \[0.898, 0.927\] | 0.876 | 6.5 to 6.2 | 59 to 59 | 15,371 to 15,358 |
-| wd-256 | 20 | 0.907 \[0.900, 0.914\] | 0.880 | 10.0 to 9.7 | 68 to 68 | 18,933 to 18,611 |
-| silesia | 1 | 0.999 \[0.993, 1.005\] | 0.999 | 1.0 to 1.0 | 67 to 67 | 16,784 to 16,783 |
-| silesia | 4 | 0.954 \[0.952, 0.957\] | 0.948 | 3.2 to 3.2 | 101 to 101 | 30,244 to 30,226 |
-| silesia | 10 | 0.948 \[0.940, 0.957\] | 0.948 | 6.4 to 6.4 | 94 to 94 | 27,056 to 27,080 |
-| silesia | 20 | 0.931 \[0.925, 0.938\] | 0.949 | 9.8 to 10.0 | 105 to 105 | 31,000 to 30,990 |
+| wd-256 | 1 | 0.807 \[0.800, 0.815\] | 0.807 | 1.0 to 1.0 | 40 to 40 | not recorded |
+| wd-256 | 4 | 1.004 \[0.999, 1.009\] | 1.002 | 3.8 to 3.8 | 65 to 65 | not recorded |
+| wd-256 | 10 | 1.008 \[0.993, 1.024\] | 1.003 | 9.4 to 9.4 | 59 to 59 | not recorded |
+| wd-256 | 16 | 1.002 \[0.996, 1.008\] | 1.003 | 14.2 to 14.2 | 65 to 65 | not recorded |
+| wd-256 | 20 | 0.994 \[0.980, 1.008\] | 1.001 | 15.6 to 15.7 | 68 to 68 | not recorded |
+| silesia | 1 | 0.786 \[0.780, 0.792\] | 0.786 | 1.0 to 1.0 | 67 to 67 | not recorded |
+| silesia | 4 | 1.003 \[1.000, 1.005\] | 1.002 | 3.8 to 3.8 | 102 to 102 | not recorded |
+| silesia | 10 | 0.999 \[0.987, 1.011\] | 0.998 | 9.2 to 9.2 | 94 to 94 | not recorded |
+| silesia | 16 | 0.997 \[0.991, 1.002\] | 1.000 | 13.6 to 13.6 | 102 to 102 | not recorded |
+| silesia | 20 | 0.996 \[0.992, 1.001\] | 1.000 | 15.5 to 15.6 | 105 to 105 | not recorded |
+
+### CLI end-to-end: 0.1.6 against 0.1.5 on the i9
+
+| File | Threads | Time ratio \[95% interval\] | CPU time ratio | CPUs busy | Peak memory, MiB | Page faults |
+| --- | --- | --- | --- | --- | --- | --- |
+| wd-256 | 1 | 0.828 \[0.821, 0.834\] | 0.827 | 1.0 to 1.0 | 40 to 40 | not recorded |
+| wd-256 | 4 | 0.994 \[0.991, 0.998\] | 0.992 | 3.2 to 3.2 | 65 to 65 | not recorded |
+| wd-256 | 10 | 1.005 \[0.993, 1.018\] | 1.000 | 6.3 to 6.2 | 59 to 59 | not recorded |
+| wd-256 | 16 | 1.000 \[0.993, 1.007\] | 0.995 | 9.0 to 8.9 | 65 to 65 | not recorded |
+| wd-256 | 20 | 1.001 \[0.995, 1.008\] | 0.999 | 9.8 to 9.8 | 68 to 68 | not recorded |
+| silesia | 1 | 0.811 \[0.804, 0.818\] | 0.811 | 1.0 to 1.0 | 67 to 67 | not recorded |
+| silesia | 4 | 1.000 \[0.998, 1.001\] | 0.999 | 3.2 to 3.2 | 101 to 101 | not recorded |
+| silesia | 10 | 0.995 \[0.988, 1.003\] | 0.995 | 6.4 to 6.4 | 94 to 94 | not recorded |
+| silesia | 16 | 1.001 \[0.997, 1.005\] | 0.998 | 8.9 to 8.9 | 102 to 102 | not recorded |
+| silesia | 20 | 1.002 \[0.997, 1.007\] | 1.000 | 10.0 to 10.0 | 105 to 105 | not recorded |
 
 ### Where 0.1.6's time goes on the VM, mean of 10 files
 
@@ -365,13 +377,13 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-108/assets/perform
 
 | Price | Set | Contract | Value | Kind | Measured on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.649 ms/MB | fitted | 0.1.5 | invalidated |
-| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.048 ms/MB | fitted | 0.1.5 | invalidated |
-| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1851 ms/MB | fitted | 0.1.5 | invalidated |
-| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02544 ms/MB | fitted | 0.1.5 | invalidated |
-| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.02916 ms/MB | fitted | 0.1.5 | invalidated |
-| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.06069 ms/MB | fitted | 0.1.5 | invalidated |
-| One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | invalidated |
+| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.5249 ms/MB | fitted | 0.1.6 | current |
+| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 1.052 ms/MB | fitted | 0.1.6 | invalidated |
+| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1866 ms/MB | fitted | 0.1.6 | current |
+| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02566 ms/MB | fitted | 0.1.6 | current |
+| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.035 ms/MB | fitted | 0.1.6 | current |
+| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.06089 ms/MB | fitted | 0.1.6 | current |
+| One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | stale |
 | Pass 1, to symbols | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.74 ms/MB | assumed | 0.1.2 | stale |
 | Pass 2, replay and CRC | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.42 ms/MB | assumed | 0.1.2 | stale |
 | Handing a window to the next chunk | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.015 ms/chunk | assumed | 0.1.2 | invalidated |
@@ -411,7 +423,7 @@ The [full record](<https://lmmx.github.io/upigz/pr-preview/pr-108/assets/perform
 | Replay, more for a match over 8 KiB back | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 2.96 ns | fitted | 0.1.6 | invalidated |
 | Replay, per byte stored uncompressed | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 0.07319 ns | fitted | 0.1.6 | invalidated |
 | Replay, per unpredictable turn between literals and matches | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 0.7818 ns | fitted | 0.1.6 | invalidated |
-| Checksum | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 18.04 ns/kB | fitted | 0.1.6 | current |
+| Checksum | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 18.04 ns/kB | fitted | 0.1.6 | invalidated |
 | One pass, handing output on | VM prices by stage, refitted on published 0.1.6 | streaming, cli | 0 ns/kB | fitted | 0.1.6 | current |
 | First use of output memory, in replay | VM prices by stage, refitted on published 0.1.6 | streaming, fresh | 239.6 ns/kB | fitted | 0.1.6 | invalidated |
 | Searching one interval for a block start | VM prices by stage, refitted on published 0.1.6 | streaming, fresh, cli | 5.517 µs | fitted | 0.1.6 | current |
@@ -510,7 +522,22 @@ Silesia 212 MB [**−11%****\#3 / 7***vs* ISA-L](<#i9-0-1-5-1-stream-silesia>) [
 
 **\#1 / 6** is upigz's rank among the six decoders measured there. **Grey** means that the measurement can't separate upigz from that rival. A **clear lead** is an interval wholly above the rival, by at least 5% on average. A **matched win** is the same against any one decoder. Select a square for its bars.
 
-The matrix shows four of the twenty worker counts. **From 2 workers up, upigz 0.1.5 clearly leads every Wikidata test,** and from 5 up every test but one. The exception is the command on Silesia, a mix of text, programs and images: rapidgzip is ahead up to 12 workers, bar a tie at 9, and above 12 nothing separates upigz from the fastest. **With 1 worker, upigz leads nothing.** gzippy, ISA-L or libdeflate is the fastest there, and upigz is 7 to 19% slower.
+The matrix shows four of the twenty worker counts. **From 2 workers up, upigz 0.1.5 clearly leads every Wikidata test,** and from 5 up every test but one. The exception is the command on Silesia, a mix of text, programs and images: rapidgzip is ahead up to 12 workers, bar a tie at 9, and above 12 nothing separates upigz from the fastest. **With 1 worker, 0.1.5 leads nothing.** gzippy, ISA-L or libdeflate is the fastest there, and 0.1.5 is 7 to 19% slower. 0.1.6 changes that.
+
+## 0.1.6 with 1 worker
+
+0.1.6 decodes faster with 1 worker, and was timed against those three decoders in one run. **It leads both streaming tests and the command on Wikidata clearly, and the command on Silesia by about 1%. Into a new buffer, libdeflate is still about 1% faster.** Decoded GB/s, with the fastest rival in bold:
+
+|  | upigz 0.1.5 | upigz 0.1.6 | libdeflate 1.27 | ISA-L 2.32.1 | gzippy 1.1.2 | 0.1.6 against the fastest |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| CLI, Wikidata | 1.48 | 1.79 | 1.26 | 1.63 | **1.65** | \+8.1% \[+7.3, +9.0\] |
+| CLI, Silesia | 0.91 | 1.13 | 0.89 | **1.11** | 1.09 | \+1.4% \[+0.7, +2.1\] |
+| Fresh, Wikidata | 1.21 | 1.41 | **1.43** | 1.20 | 1.22 | −1.5% \[−2.1, −0.8\] |
+| Fresh, Silesia | 0.84 | 1.02 | **1.03** | 0.91 | 0.89 | −0.8% \[−1.5, −0.2\] |
+| Streaming, Wikidata | 1.55 | 1.92 | no such call | 1.64 | **1.72** | \+11.7% \[+10.4, +13.0\] |
+| Streaming, Silesia | 1.01 | 1.29 | no such call | **1.15** | 1.14 | \+12.3% \[+11.6, +13.1\] |
+
+[The run](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.6/result.md>) is the one that qualified 0.1.6. It used the rivals' programs from the comparison above, on the same machine. In the comparison, one of these three was the fastest in each of these six tests. The other ten decoders and the 1.34 GB file weren't timed again. With 4 to 20 workers 0.1.6's times were within 1% of 0.1.5's, so the squares above for those counts still describe it closely.
 
 ## Compare the decoders
 
@@ -2982,6 +3009,10 @@ Two candidates for 0.1.1 were each measured once against the published 0.1.0, on
 ### 0.1.6's candidate
 
 - [**\#100 · A faster decoder for one thread, with the thread-start repair (\#98)**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.6/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/e3093975932c5e73562e1edb594fb43751b6974a/i9-qual-0-1-6/20270101T122727Z.tar.gz>)) was **VALID: PASS** on all four gates against the published 0.1.5. On one thread, streaming `wd-256` went from 1.55 to 1.92 GB/s and the command from 1.48 to 1.79. On 4 to 20 threads every estimate was within 1%. The decoder without the repair was judged too, and **failed** the no-loss gate on 4 threads, 1.0089 \[1.0045, 1.0133\]. It is [released as 0.1.6](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.6-release.md>).
+
+### 0.1.7's candidate
+
+- [**\#108 · Match copies that stay fast in any build, and a faster block finder**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.7/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/8be17fa5d8172684064a37e7107bfe2b49f4d4e6/i9-qual-0-1-7/20270101T153641Z.tar.gz>)) was **VALID: PASS** on all four gates against the published 0.1.6. This was the first valid run to time an ordinary Cargo program that depends on upigz. On 20 threads that program streams `wd-256` at 9.28 GB/s, from 7.31, and Silesia at 4.66, from 3.27. In upigz's own build, Silesia takes 4 to 13% less time on 4 threads or more. One thread is level. [A first run](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.7/attempt-2.md>) was **INVALID** on one A/A control, had too few pairs for that build's variation, and decides nothing. It is [released as 0.1.7](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.7-release.md>).
 
 ### Later invalid attempts
 
