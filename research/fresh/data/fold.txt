@@ -1,0 +1,4 @@
+fold-D-silesia.csv.gz 260 round ratio lo hi 0.95634 0.90138 1.01466 summed chunk medians ms 368.496 356.682 ratio 0.96794
+fold-D-wd-256.csv.gz 153 round ratio lo hi 1.00813 0.95401 1.06531 summed chunk medians ms 267.161 270.087 ratio 1.01095
+fold-J-silesia.csv.gz 260 round ratio lo hi 1.02116 1.0034 1.03925 summed chunk medians ms 348.705 360.216 ratio 1.03301
+fold-J-wd-256.csv.gz 153 round ratio lo hi 1.01964 0.99596 1.04388 summed chunk medians ms 275.389 285.182 ratio 1.03556

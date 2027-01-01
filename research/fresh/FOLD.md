@@ -27,3 +27,28 @@ same boundaries, both layouts, in-process chunk-mirrored trials against original
 0.1.5. Require at least 7% lower isolated Wikidata time in both and no Silesia
 loss above 2% before spending another full call screen. Stop this extension
 otherwise. Retain as research-only source outside production.
+
+## Reject
+
+[Eight rounds](data/fold.txt), each with a mirrored pair per chunk in one
+binary on CPU 2. For each 256 KiB compressed interval, the body first consumes
+its normal entry. The second lookup is within an initialized root. When the
+first is a length, its tentative literal is truncated, the ring cursor stays
+put, and match expansion overwrites the provisional word. If it is an exception
+the normal handler runs with the original bits consumed and nothing committed.
+When it is a literal followed by a nonliteral, retain just one and consume
+the second. The two-literal path retains 0.1.5's check for a third. No turn
+retains more live literals than before, the existing stripe reserve also
+covers the single tentative push, and no suffix is made valid by a stale store.
+The isolated test checks both lanes, pending run, length, end, block count,
+final bit, complete summary and full replay against the reference, including CRC.
+It uses successful ordinary boundaries only and has no status as a corruption
+or safety qualification. The start of the first D run coincided briefly with
+an untimed output check. Keep it.
+
+Wikidata elapsed ratios 1.008 D and 1.020 J. The ratios of summed per-chunk
+medians were 1.011 and 1.036. Silesia 0.956 and 1.021 by elapsed time,
+0.968 and 1.033 by medians. This misses both the 5% forecast and 7% extension
+threshold. The extra root load, selection and tentative stores do not pay in
+this form. No claim about hardware misprediction counts. Do not combine this
+with the page experiment or spend another contract screen on it.
