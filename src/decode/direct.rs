@@ -977,7 +977,182 @@ fn body_fast(
     exit
 }
 
-/// Exact fallback decode step shared by the <=32 KiB warm-up prefix and the near-EOF tail.
+/// Copies one match at `o` from any distance that the member has reached. Rounds up to whole groups, so
+/// it writes at most `len + 31` bytes, all inside the room that `body` keeps past `safe_limit`.
+#[inline(always)]
+fn copy_match_warm(out: &mut [u8], o: usize, dst: usize, len: usize) {
+    let (from, to) = out.split_at_mut(o);
+    let from = &from[o - dst..];
+    if dst >= len + 15 {
+        // No group reads what this match writes
+        let groups = len.div_ceil(16) * 16;
+        for (d, s) in to[..groups]
+            .chunks_exact_mut(16)
+            .zip(from[..groups].chunks_exact(16))
+        {
+            d.copy_from_slice(s);
+        }
+        return;
+    }
+    let span = &mut out[o - dst..o + len + 31];
+    if dst >= 16 {
+        let mut j = 0;
+        while j < len {
+            let (s, d) = span.split_at_mut(dst + j);
+            d[..16].copy_from_slice(&s[j..j + 16]);
+            j += 16;
+        }
+    } else {
+        // One whole period, then groups at a multiple of it
+        for i in 0..16 {
+            span[dst + i] = span[i];
+        }
+        let pat: [u8; 16] = span[dst..dst + 16].try_into().unwrap();
+        let step = 16 - 16 % dst;
+        let mut j = step;
+        while j < len {
+            span[dst + j..dst + j + 16].copy_from_slice(&pat);
+            j += step;
+        }
+    }
+}
+
+enum WarmExit {
+    /// A full window, no more room, or the last bytes of the input
+    Stop,
+    Eob,
+}
+
+/// The fast loop for a member's first 32 KiB, where a distance can still reach too far back. Small
+/// members (BGZF's, or any small file) are decoded mostly or wholly here. Stops once `o >= end`, or
+/// with under 31 bytes of input left: each turn refills at most three times, by at most 7 bytes, and
+/// reads 8.
+#[inline(never)]
+fn body_warm(
+    tables: &[u32; DIRECT_TABLES_LEN],
+    b: &mut Bits<'_>,
+    out: &mut [u8],
+    o_ref: &mut usize,
+    member_base: usize,
+    end: usize,
+) -> Result<WarmExit, Err> {
+    const LM: u64 = (1 << LB) - 1;
+    const DM: u64 = (1 << DB) - 1;
+    let inp = &b.inp[..b.raw_len + PAD];
+    let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
+    let mut o = *o_ref;
+
+    macro_rules! consume {
+        ($x:expr) => {{
+            bb = bb.wrapping_shr($x);
+            bc = bc.wrapping_sub($x & 0x3f);
+        }};
+    }
+    macro_rules! refill {
+        () => {{
+            let w: [u8; 8] = inp[pos..pos + 8].try_into().unwrap();
+            bb |= u64::from_le_bytes(w) << bc;
+            pos += (7 - ((bc >> 3) & 7)) as usize;
+            bc |= 56;
+        }};
+    }
+
+    // Each turn starts with 56 bits or more, and its first entry looked up before they were topped up
+    if o >= end || inp.len().saturating_sub(pos) < 31 + 7 {
+        return Ok(WarmExit::Stop);
+    }
+    refill!();
+    let mut e = tables[(bb & LM) as usize];
+    let exit = loop {
+        if o >= end || inp.len().saturating_sub(pos) < 31 {
+            break WarmExit::Stop;
+        }
+        // Up to two entries of literals, 22 bits, then at least 34 are left
+        if (e as i32) < 0 {
+            out[o..o + 2].copy_from_slice(&((e >> 15) as u16).to_le_bytes());
+            o += ((e >> 8) & 3) as usize;
+            consume!(e);
+            e = tables[(bb & LM) as usize];
+            if (e as i32) < 0 {
+                out[o..o + 2].copy_from_slice(&((e >> 15) as u16).to_le_bytes());
+                o += ((e >> 8) & 3) as usize;
+                consume!(e);
+                e = tables[(bb & LM) as usize];
+                refill!();
+                continue;
+            }
+        }
+        let mut saved = bb;
+        consume!(e);
+        let len = if (e as i16) >= 0 {
+            let has_lit = (e >> 8) & 1;
+            out[o] = (e >> 23) as u8;
+            o += has_lit as usize;
+            ((e >> 16) & (0xff >> has_lit)) as usize + 3
+        } else {
+            if e & DSUB != 0 {
+                refill!();
+                let i =
+                    ((e >> 16) & 0x7fff) as usize + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                if i >= LIT_ENOUGH {
+                    return Err("invalid literal/length code");
+                }
+                e = tables[i];
+                saved = bb;
+                consume!(e);
+                if (e as i32) < 0 {
+                    out[o] = (e >> 15) as u8;
+                    o += 1;
+                    e = tables[(bb & LM) as usize];
+                    refill!();
+                    continue;
+                }
+            }
+            if e & DEXTRA != 0 {
+                let len = ((e >> 16) & 0x1ff) as usize + extra_dlen(saved, e);
+                refill!();
+                len.min(258)
+            } else if e & DEOB != 0 {
+                break WarmExit::Eob;
+            } else {
+                return Err("invalid literal/length code");
+            }
+        };
+        // At least 34 bits here: 21 for a distance without a subtable
+        let mut d = tables[DIST_OFF + (bb & DM) as usize];
+        if (d as i16) < 0 {
+            if d & SUB == 0 {
+                return Err("invalid distance code");
+            }
+            refill!();
+            consume!(DB);
+            let i = ((d >> 16) & 0x7fff) as usize + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
+            if i >= DIST_ENOUGH {
+                return Err("invalid distance code");
+            }
+            d = tables[DIST_OFF + i];
+            if (d as i16) < 0 {
+                return Err("invalid distance code");
+            }
+        }
+        let dst = (d >> 16) as usize + extra_fast(bb, d);
+        consume!(d);
+        e = tables[(bb & LM) as usize];
+        refill!();
+        if dst == 0 || dst > o - member_base {
+            return Err("distance too far back");
+        }
+        copy_match_warm(out, o, dst, len);
+        o += len;
+    };
+    *o_ref = o;
+    b.pos = pos;
+    b.bb = bb;
+    b.bc = bc;
+    Ok(exit)
+}
+
+/// Exact decode step for the last bytes of the input.
 #[inline(always)]
 #[allow(clippy::too_many_arguments)]
 fn slow_step(
@@ -1115,11 +1290,19 @@ impl DirectScratch {
         }
         let inp = &b.inp[..inp_len];
         let out = &mut out[..safe_limit + LIN_OUT_MARGIN];
-        let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
-        let mut o = *o_ref;
         let full_hist_at = member_base.saturating_add(WINDOW).max(WINDOW);
 
-        // Warm-up prefix before a full 32 KiB member window is available (first <=32 KiB of a member).
+        // Until a full 32 KiB of the member is behind it
+        if *o_ref < full_hist_at {
+            let end = full_hist_at.min(safe_limit);
+            if let WarmExit::Eob = body_warm(tables, b, out, o_ref, member_base, end)? {
+                return Ok(BodyStop::EndOfBlock);
+            }
+        }
+        let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
+        let mut o = *o_ref;
+
+        // The same near the end of the input, exactly
         while o < full_hist_at {
             if o >= safe_limit {
                 *o_ref = o;
@@ -1757,6 +1940,26 @@ pub(super) fn decode_direct_stretch_to(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn copy_match_warm_exhaustive() {
+        let o = 300;
+        for dst in 1..=o {
+            for len in 3..=258 {
+                // No more room than `body` leaves past the last place a match can start
+                let mut out = vec![0u8; o + len + 31];
+                for (i, b) in out[..o].iter_mut().enumerate() {
+                    *b = ((i * 131) ^ (i >> 3)) as u8;
+                }
+                let mut expected = out.clone();
+                for i in o..o + len {
+                    expected[i] = expected[i - dst];
+                }
+                copy_match_warm(&mut out, o, dst, len);
+                assert_eq!(out[..o + len], expected[..o + len], "dst={dst} len={len}");
+            }
+        }
+    }
 
     #[test]
     fn copy_match_short_exhaustive() {
