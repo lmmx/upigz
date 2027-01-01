@@ -1,0 +1,161 @@
+2 0 ok exact 12590001
+stream exact 12590001
+2 1 magic invalid bad gzip magic
+stream invalid bad gzip magic
+2 2 flags invalid reserved gzip header flags set
+stream invalid reserved gzip header flags set
+2 3 crc invalid CRC-32 mismatch
+stream invalid CRC-32 mismatch
+2 4 size invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+2 5 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+2 6 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+2 7 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+2 8 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+2 9 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+2 10 cut invalid truncated gzip trailer
+stream invalid truncated gzip trailer
+2 11 cut at body invalid input overrun
+stream invalid input overrun
+2 12 trailing invalid bad gzip magic
+stream invalid bad gzip magic
+2 13 concat exact 25180002
+stream exact 25180002
+2 14 second crc invalid CRC-32 mismatch
+stream invalid CRC-32 mismatch
+2 15 reuse exact 12590001
+stream exact 12590001
+4 0 ok exact 12590001
+stream exact 12590001
+4 1 magic invalid bad gzip magic
+stream invalid bad gzip magic
+4 2 flags invalid reserved gzip header flags set
+stream invalid reserved gzip header flags set
+4 3 crc invalid CRC-32 mismatch
+stream invalid CRC-32 mismatch
+4 4 size invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+4 5 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+4 6 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+4 7 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+4 8 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+4 9 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+4 10 cut invalid truncated gzip trailer
+stream invalid truncated gzip trailer
+4 11 cut at body invalid input overrun
+stream invalid input overrun
+4 12 trailing invalid bad gzip magic
+stream invalid bad gzip magic
+4 13 concat exact 25180002
+stream exact 25180002
+4 14 second crc invalid CRC-32 mismatch
+stream invalid CRC-32 mismatch
+4 15 reuse exact 12590001
+stream exact 12590001
+10 0 ok exact 12590001
+stream exact 12590001
+10 1 magic invalid bad gzip magic
+stream invalid bad gzip magic
+10 2 flags invalid reserved gzip header flags set
+stream invalid reserved gzip header flags set
+10 3 crc invalid CRC-32 mismatch
+stream invalid CRC-32 mismatch
+10 4 size invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+10 5 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+10 6 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+10 7 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+10 8 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+10 9 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+10 10 cut invalid truncated gzip trailer
+stream invalid truncated gzip trailer
+10 11 cut at body invalid input overrun
+stream invalid input overrun
+10 12 trailing invalid bad gzip magic
+stream invalid bad gzip magic
+10 13 concat exact 25180002
+stream exact 25180002
+10 14 second crc invalid CRC-32 mismatch
+stream invalid CRC-32 mismatch
+10 15 reuse exact 12590001
+stream exact 12590001
+16 0 ok exact 12590001
+stream exact 12590001
+16 1 magic invalid bad gzip magic
+stream invalid bad gzip magic
+16 2 flags invalid reserved gzip header flags set
+stream invalid reserved gzip header flags set
+16 3 crc invalid CRC-32 mismatch
+stream invalid CRC-32 mismatch
+16 4 size invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+16 5 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+16 6 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+16 7 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+16 8 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+16 9 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+16 10 cut invalid truncated gzip trailer
+stream invalid truncated gzip trailer
+16 11 cut at body invalid input overrun
+stream invalid input overrun
+16 12 trailing invalid bad gzip magic
+stream invalid bad gzip magic
+16 13 concat exact 25180002
+stream exact 25180002
+16 14 second crc invalid CRC-32 mismatch
+stream invalid CRC-32 mismatch
+16 15 reuse exact 12590001
+stream exact 12590001
+20 0 ok exact 12590001
+stream exact 12590001
+20 1 magic invalid bad gzip magic
+stream invalid bad gzip magic
+20 2 flags invalid reserved gzip header flags set
+stream invalid reserved gzip header flags set
+20 3 crc invalid CRC-32 mismatch
+stream invalid CRC-32 mismatch
+20 4 size invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+20 5 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+20 6 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+20 7 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+20 8 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+20 9 hint invalid ISIZE mismatch
+stream invalid ISIZE mismatch
+20 10 cut invalid truncated gzip trailer
+stream invalid truncated gzip trailer
+20 11 cut at body invalid input overrun
+stream invalid input overrun
+20 12 trailing invalid bad gzip magic
+stream invalid bad gzip magic
+20 13 concat exact 25180002
+stream exact 25180002
+20 14 second crc invalid CRC-32 mismatch
+stream invalid CRC-32 mismatch
+20 15 reuse exact 12590001
+stream exact 12590001
+passed 80 fresh and 80 stream
