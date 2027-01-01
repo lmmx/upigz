@@ -17,6 +17,7 @@ PATHS = {
     ("c6r", "batch"): (0x140, [0x1AC, 0x321, 0x3FD, 0x4A3, 0xCE7]),
     ("c10", "batch"): (0x140, [0x1B6, 0x3C3, 0x4C6, 0x5BF, 0xE44]),
     ("c11", "batch::<false>"): (0xE0, [0x142, 0x2A5, 0x377, 0x448, 0xCDC]),
+    ("c12", "batch"): (0x130, [0x237, 0x345, 0x466, 0x54F, 0xD0C]),
     ("c8", "batch"): (0xF0, [0x123, 0x182, 0x252, 0x354, 0x447, 0xC97]),
 }
 
@@ -69,6 +70,7 @@ def count(binary, name, start, taken, detail):
         "stack",
         sum("(%rsp)" in op for op in used),
     )
+    return [len(used), sum(op[0] == "j" for op in used), sum("(%rsp)" in op for op in used)]
 
 
 if __name__ == "__main__":

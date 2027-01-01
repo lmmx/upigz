@@ -1,0 +1,14 @@
+rustc 1.80.0 (051478957 2024-07-21)
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+s12 6e479204603fab03bf8cf5a3c3fe95e62b27516d fba8e9a1e5ff25961281d5e0b287c38c062018cb
+1.80.0 build upigz 0.1.6
+1.99.1 check all targets i686-unknown-linux-gnu
+1.99.1 check all targets aarch64-unknown-linux-gnu
+1.99.1 check all targets x86_64-pc-windows-msvc
+1.99.1 rustdoc -D warnings
+c12 13680c13607db30fbc3d9358b36a1227b430d5a3 a7958096209d220f3665b1ba4c2997d96325b318
+1.80.0 build upigz 0.1.6
+1.99.1 check all targets i686-unknown-linux-gnu
+1.99.1 check all targets aarch64-unknown-linux-gnu
+1.99.1 check all targets x86_64-pc-windows-msvc
+1.99.1 rustdoc -D warnings

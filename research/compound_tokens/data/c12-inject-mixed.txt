@@ -1,0 +1,60 @@
+base 8e0b991e24758fcd5c908270e6d4a004c84fb09d 297929210319aeb2d6a4fe4e47e8048b3249a6d7 input 189936 b6930ff12c33663b1a5987142cedcd431b5f0e995f8c88edaa3215b6f4921180
+inject_refusal False requests 0 []
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+inject_refusal True requests 0 []
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+c3 b4faa651ecadacb399e7d76c57eff99a13559d89 c51bb54ee7bd42d262b9a0a7a460865558a785cb input 189936 b6930ff12c33663b1a5987142cedcd431b5f0e995f8c88edaa3215b6f4921180
+inject_refusal False requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+inject_refusal True requests 10 ['reserve 65214 66050 0 22528']
+T stream fresh
+1 oom oom
+4 oom oom
+10 oom oom
+16 oom oom
+20 oom oom
+c8 1f1d9166609471bdb29802d959895e801dbdd553 c1cd2d3a859677f8ea982ce49a71d5ed61e2e63b input 189936 b6930ff12c33663b1a5987142cedcd431b5f0e995f8c88edaa3215b6f4921180
+inject_refusal False requests 0 []
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+inject_refusal True requests 0 []
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+c12 13680c13607db30fbc3d9358b36a1227b430d5a3 a7958096209d220f3665b1ba4c2997d96325b318 input 189936 b6930ff12c33663b1a5987142cedcd431b5f0e995f8c88edaa3215b6f4921180
+inject_refusal False requests 0 []
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)
+inject_refusal True requests 0 []
+T stream fresh
+1 ok(326062) ok(326062)
+4 ok(326062) ok(326062)
+10 ok(326062) ok(326062)
+16 ok(326062) ok(326062)
+20 ok(326062) ok(326062)

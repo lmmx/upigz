@@ -106,10 +106,10 @@ def test(work, name, mixed):
             if (
                 not reject
                 or not mixed
-                or name in ("base", "r1", "c8", "s1", "c10", "s10", "c11", "s11")
+                or name in ("base", "r1", "c8", "s1", "c10", "s10", "c11", "s11", "c12", "s12")
             ):
                 need(r.stdout.count("ok(326062)") == 10, "wrong success")
-                if name in ("base", "r1", "c8", "s1", "c10", "s10", "c11", "s11"):
+                if name in ("base", "r1", "c8", "s1", "c10", "s10", "c11", "s11", "c12", "s12"):
                     need(not r.stderr, "unexpected reserve")
 
 

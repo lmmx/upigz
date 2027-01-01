@@ -1,0 +1,44 @@
+base 8e0b991e24758fcd5c908270e6d4a004c84fb09d 297929210319aeb2d6a4fe4e47e8048b3249a6d7 66054e1c34d54e4da2876936c370db9565109d2bc9e259972052cb904976f0a8
+s12 6e479204603fab03bf8cf5a3c3fe95e62b27516d fba8e9a1e5ff25961281d5e0b287c38c062018cb 66054e1c34d54e4da2876936c370db9565109d2bc9e259972052cb904976f0a8
+d api- 53dab880864624ddf7a9c7dcf23087df3ab99ded125bfad178377318c17a9f4b d532f5e8507055d6763a98c78b5a64903e73b0dafd39c4f2db3b1477e100a930
+<upigz::decode::direct::DirectScratch>::body same 3447 814 19da03626779db0db6b20e7e8e9ef70b4a796fe1fdf7d16737bbb4569d394564
+<upigz::decode::direct::DirectScratch>::tables_opt same 8675 1888 013983e59f06807e9bd8ad1a089d9c65450d79a0bff551ff226b2d0d504d0260
+upigz::decode::direct::body_fast same 1337 333 a5c8f083830d951f3deabe5a872bfc95a1178b8ada348dd2ae2545a4b7cacabb
+upigz::decode::direct::body_warm same 2624 625 6964580dd598b5f8fd2aece06143dd31b308d8ed94bcf870afd4695ef2d347ea
+upigz::decode::direct::build_direct_lit same 7085 1413 d8b44a99b36c7c16df4dfacdd13753104ffea62931293dbc4734f02988c02841
+upigz::decode::direct::build_direct_lit_slow same 1901 413 73c7b5345d53796ceef43385e36e9aefc171cdd52f1e22177e3df6b717dbf56b
+upigz::decode::direct::copy_match_long same 443 83 8d0cd4ead3c767cd0bb9e943d9f5f71d9517d419fd99a2b40e2b98533a6c2100
+upigz::decode::direct::copy_match_short same 674 143 f5961dd673df57fb25e8eaf62931b2dc8f212de2a5adb48a9097cf2bc18cd81b
+upigz::decode::direct::decode_direct_vec same 3282 703 5daccf22f2a3dd54c43ee380811ca3b32648a03e253da2ef614d51ecd195fd39
+upigz::decode::tables::build_slow::<<upigz::decode::direct::DirectScratch>::dynamic_header_opt::{closure#0}> same 1516 342 092abf9faef2effaea34452e5883d42dd00982644eaac18e2f7f631ed6ac2c25
+d cli 9909542a3a6e9fe22694268732278e55df798c3acde983682e0c92c53acf5842 ba9ff1d1c296c467e1f48731ffc293ddcf91996d1c04220c57b294ad7573c3d4
+<upigz::decode::direct::DirectScratch>::body same 3086 735 f0e54b3ab3691de545b1101bec2a33cc78f071169d792611c115c7f40d7a4194
+<upigz::decode::direct::DirectScratch>::tables_opt same 8675 1888 013983e59f06807e9bd8ad1a089d9c65450d79a0bff551ff226b2d0d504d0260
+upigz::decode::direct::body_fast same 1337 333 a5c8f083830d951f3deabe5a872bfc95a1178b8ada348dd2ae2545a4b7cacabb
+upigz::decode::direct::body_warm same 2415 581 ad9ce642b8af00b5653dbb9a71a47f9c9742205594fa6d78ee90cd7b3cd8ee16
+upigz::decode::direct::build_direct_lit same 7085 1413 d8b44a99b36c7c16df4dfacdd13753104ffea62931293dbc4734f02988c02841
+upigz::decode::direct::build_direct_lit_slow same 1901 413 73c7b5345d53796ceef43385e36e9aefc171cdd52f1e22177e3df6b717dbf56b
+upigz::decode::direct::copy_match_long same 443 83 8d0cd4ead3c767cd0bb9e943d9f5f71d9517d419fd99a2b40e2b98533a6c2100
+upigz::decode::direct::copy_match_short same 674 143 f5961dd673df57fb25e8eaf62931b2dc8f212de2a5adb48a9097cf2bc18cd81b
+upigz::decode::tables::build_slow::<<upigz::decode::direct::DirectScratch>::dynamic_header_opt::{closure#0}> same 1516 342 092abf9faef2effaea34452e5883d42dd00982644eaac18e2f7f631ed6ac2c25
+j api- 3f3aeea317348a1624482fa7ff11fa6136ade6bcfe2c0da1a6ef53774d9931e5 05846619d909451f95ef4c1a90ac9b79b53288f557dd8bcf55c267334058da42
+<upigz::decode::direct::DirectScratch>::body same 3600 843 bfe17583240989155fe7359d378c91a36575dd81818356e94d9bcd55db48c504
+<upigz::decode::direct::DirectScratch>::tables_opt same 8935 1943 0a5a1944ab821750eb0c2ea34e467aafc6af0c9b69be17cf7f26aea74bf21a9e
+upigz::decode::direct::body_fast same 1402 343 abab50fd59cea60336bda81585b6b51253263792d094a4d43b1a3187575a3f72
+upigz::decode::direct::body_warm same 2695 637 5ffe2ab83eefc994197b952355c10a4880406e9fc19c387355549f3f3c605242
+upigz::decode::direct::build_direct_lit same 7413 1466 32acec5b45f45d373d987838520ec75519df58176f489a66de5d126503a372cb
+upigz::decode::direct::build_direct_lit_slow same 1970 428 0755145030e0be5e3da8bb661ebfde0cad5434711a19e02bb6c131e7764af030
+upigz::decode::direct::copy_match_long same 448 84 697e5ff185810be143d5ae6a0714cb76428d6e401ced248e5806f443048fea71
+upigz::decode::direct::copy_match_short same 690 147 10416e89b61e21aab48a33a21a8a40da5aa5e06e6cff70f98049c1f97bb7290d
+upigz::decode::direct::decode_direct_vec same 3446 731 ae647f2d9d66de88057d6052418f24679e87739855918fdc38784b529cb184c9
+upigz::decode::tables::build_slow::<<upigz::decode::direct::DirectScratch>::dynamic_header_opt::{closure#0}> same 1657 361 8e072a7d9192e30268bb426e5953d972749dccb6aa3cc07175f2afcd0ff2c9bf
+j cli 097d5fce82da974d5747639442d27e816fa3d44e18e3549430b7d7449fc1dd98 1a243696e087579f8dd7839b2b811a7faa4988581fc52ad4871c4eeaee433665
+<upigz::decode::direct::DirectScratch>::body same 3200 763 68a5139c503e8b8786834679707e705ae2e19d534939c59cfa1d5b446aee5268
+<upigz::decode::direct::DirectScratch>::tables_opt same 8935 1943 0a5a1944ab821750eb0c2ea34e467aafc6af0c9b69be17cf7f26aea74bf21a9e
+upigz::decode::direct::body_fast same 1402 343 abab50fd59cea60336bda81585b6b51253263792d094a4d43b1a3187575a3f72
+upigz::decode::direct::body_warm same 2491 597 b37d60d6b9203acb5a5e42c8a6e2237874855b16e26cdb108702510c3887ab3e
+upigz::decode::direct::build_direct_lit same 7413 1466 32acec5b45f45d373d987838520ec75519df58176f489a66de5d126503a372cb
+upigz::decode::direct::build_direct_lit_slow same 1970 428 0755145030e0be5e3da8bb661ebfde0cad5434711a19e02bb6c131e7764af030
+upigz::decode::direct::copy_match_long same 448 84 697e5ff185810be143d5ae6a0714cb76428d6e401ced248e5806f443048fea71
+upigz::decode::direct::copy_match_short same 690 147 10416e89b61e21aab48a33a21a8a40da5aa5e06e6cff70f98049c1f97bb7290d
+upigz::decode::tables::build_slow::<<upigz::decode::direct::DirectScratch>::dynamic_header_opt::{closure#0}> same 1657 361 8e072a7d9192e30268bb426e5953d972749dccb6aa3cc07175f2afcd0ff2c9bf
