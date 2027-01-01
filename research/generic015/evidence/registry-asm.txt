@@ -1,0 +1,7 @@
+binary function bytes CL shrx shlx bzhi xmm ymm zmm stack memmove_refs register_calls
+reg-g-api <upigz::decode::direct::DirectScratch>::body 4988 30 0 0 0 52 0 0 162 0 0
+reg-g-api <upigz::decode::tokens::TokenDecoder>::body 6518 30 0 0 0 140 0 0 196 5 6
+reg-g-api upigz::decode::replay::replay 4023 0 0 0 0 2 0 0 157 6 8
+fix-reg-g-api <upigz::decode::direct::DirectScratch>::body 4988 30 0 0 0 52 0 0 162 0 0
+fix-reg-g-api <upigz::decode::tokens::TokenDecoder>::body 6180 30 0 0 0 152 0 0 226 2 0
+fix-reg-g-api upigz::decode::replay::replay 3600 0 0 0 0 38 0 0 133 1 0

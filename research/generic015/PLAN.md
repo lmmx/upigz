@@ -70,3 +70,25 @@ guards. Seek a positive lower 95% bound and >=10% point gain on a public
 generic downstream stream path, positive across both layouts. Check the
 entire table for regressions, especially v3. No selection across patches
 or mixing of data sets. This decides only an independent review handoff.
+
+## Narrow the patch before handoff
+
+The first fixed-array version (5d5747b) passes the library target but
+the v3 Silesia CLI control gives 0.915 [0.838, 0.998]. Keep the result.
+The generic, v3 and aligned generic commands have precisely four changed
+.text bytes each, two equivalent unsigned comparisons in the distance
+8..15 symbol path. On v3 the distance test changes <=7 to <8 and the
+length test <9 to <=8. Noise is plausible but the original package
+guard matters. Hold this version.
+
+Make a distinct, narrower change to the 32-byte transfers only. Restore
+the entire 8-element loop to release. It was not the common-case
+mechanism. Predict byte-identical .text for generic and v3 CLI and their
+matched API drivers on the pinned toolchain. Check this *before timing*
+and stop this narrowing attempt if the v3 command still differs. Preserve
+the original criteria. Expect downstream generic four-worker streaming
++20% on Wikidata, +30% on Silesia and similar gains on v3 and aligned,
++15% and +20% on downstream fresh. Expect package and RSS within ±3%.
+Use separate 16-pair library, 12-pair packaged and 12-block registry
+confirmation. Do not pool with the first patch or retest the first
+patch to dismiss the flagged result.

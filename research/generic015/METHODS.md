@@ -92,3 +92,53 @@ python3 "$R/phase_report.py" short-phases.csv
   Register calls also include unrelated calls. Inspect objdump -Cd -Mintel
   at the offsets in the report for the specific copy sites. Binary hashes
   identify measured files, not reproducible-build promises across paths.
+
+## Candidate and checks
+
+Use the same scratch directory after the baseline. The candidate is the
+original crate plus just the checked-in replay.rs. The build checks every
+source file against the checkout. dep-* and fix-dep-* use identical
+consumer manifests, driver and dependency versions. All fix-* builds
+use the original 64-element cadence. short-* is an independent trial.
+
+```bash
+bash "$R/candidate.sh"
+cmp consumer/Cargo.lock candidate/consumer/Cargo.lock
+python3 "$R/asm.py" {g,v,n,b,a,ab,m,g-j,v-j,dep-g,dep-g-j,dep-v,one-g,fat-g,short-g,short-v,short-g-j}-api
+python3 "$R/asm.py" fix-*-api
+python3 "$R/parity.py" g v n wheel b a ab m short-g fix-g fix-v fix-n fix-g-j
+python3 "$R/run.py" library 16 > library.csv
+python3 "$R/report.py" library library.csv 16
+python3 "$R/run.py" packaged 12 > packaged.csv
+python3 "$R/report.py" packaged packaged.csv 12
+
+rustup target add --toolchain 1.99.1 aarch64-unknown-linux-gnu i686-unknown-linux-gnu
+rustup toolchain install 1.80.0 --profile minimal
+(
+    cd candidate
+    RUSTFLAGS='' cargo +1.99.1 clippy --offline --locked --manifest-path upigz-0.1.5/Cargo.toml --all-targets -- -D warnings
+    bash -x "$R/verify.sh"
+)
+```
+
+The parity script requires identical success bytes and exit status plus
+stderr for failures. Streaming may write a partial prefix before failure,
+so it makes no cross-thread prefix guarantee. The crate tests supply the
+independent miniz_oxide oracle and writer/reuse cases. There are no public
+Cargo features in 0.1.5. The default, no-default-features and all-features
+checks exercise the same feature set. The ISA matrix is separate. The
+unpublished harness is outside the test subject.
+
+## Registry confirmation
+
+The main matrix builds the unpacked, hash-checked crate by path to keep
+builds symmetric. A separate confirmation uses the registry directly
+and changes only a Cargo source override to test the patch. Run this
+after candidate.sh. Omit --offline if upigz is not in the Cargo cache.
+
+```bash
+bash "$R/registry.sh" --offline
+python3 "$R/asm.py" reg-g-api fix-reg-g-api
+python3 "$R/run.py" registry 12 > registry.csv
+python3 "$R/report.py" registry registry.csv 12
+```

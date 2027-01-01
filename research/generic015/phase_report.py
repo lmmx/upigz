@@ -11,4 +11,4 @@ with open(sys.argv[1]) as f:
             stats[row["file"], row["arm"]].append([int(row[k]) for k in columns])
 print("file arm samples median_token_ms median_window_ms median_replay_ms")
 for key, times in sorted(stats.items()):
-    print(*key,len(times),*(f"{st.median(col)/1e6:.2f}" for col in zip(*times)))
+    print(*key, len(times), *(f"{st.median(col) / 1e6:.2f}" for col in zip(*times)))

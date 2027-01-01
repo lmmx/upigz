@@ -1,4 +1,5 @@
 """Linux. Run in scratch, with binaries and data/ prepared as described."""
+
 import csv
 import os
 from pathlib import Path
@@ -11,6 +12,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "bench"))
 from qual_0_1_5.protocol import CORPORA
+
 
 def cases(stage):
     for corpus in CORPORA:
@@ -34,6 +36,8 @@ def cases(stage):
             yield corpus, "stream", 4, "g-j short-g-j"
             yield corpus, "stream", 4, "v short-v"
             yield corpus, "cli", 0, "g short-g"
+        elif stage == "registry":
+            yield corpus, "stream", 4, "reg-g fix-reg-g dep-g"
         elif stage == "library":
             for p in [2, 4]:
                 yield corpus, "stream", p, "dep-g fix-dep-g"
@@ -55,6 +59,7 @@ def cases(stage):
                 yield corpus, "stream", p, "g b a ab m v"
         else:
             raise ValueError(stage)
+
 
 def invoke(case, arm, check):
     corpus, mode, p, _ = case
@@ -83,7 +88,8 @@ def invoke(case, arm, check):
         if check:
             out.seek(0)
             subprocess.run(["cmp", "-", raw], stdin=out, check=True)
-        return ns, wall, ru.ru_maxrss, round(1e6*(ru.ru_utime+ru.ru_stime)), ru.ru_minflt
+        return ns, wall, ru.ru_maxrss, round(1e6 * (ru.ru_utime + ru.ru_stime)), ru.ru_minflt
+
 
 def main():
     stage, reps = sys.argv[1:]
@@ -92,22 +98,23 @@ def main():
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow("corpus mode p round order arm ns wall_ns peak_kib cpu_us minflt".split())
     orders = {}
-    for r in range(int(reps)+1):
+    for r in range(int(reps) + 1):
         rng.shuffle(cells)
         for case in cells:
             arms = case[-1].split()
             if stage not in {"base", "dep", "isa"} and r:
-                if (r-1) % len(arms) == 0:
+                if (r - 1) % len(arms) == 0:
                     rng.shuffle(arms)
                     orders[case] = arms
                 arms = orders[case]
-                j = (r-1) % len(arms)
+                j = (r - 1) % len(arms)
                 arms = arms[j:] + arms[:j]
             else:
                 rng.shuffle(arms)
             for k, arm in enumerate(arms):
                 writer.writerow([*case[:3], r, k, arm, *invoke(case, arm, r == 0)])
                 sys.stdout.flush()
+
 
 if __name__ == "__main__":
     main()
