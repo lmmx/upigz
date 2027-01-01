@@ -407,48 +407,46 @@ fn reserve_stripe(lits: &mut Vec<u8>, cmds: &mut Vec<u32>) -> Result<(), Err> {
     Ok(())
 }
 
+// A turn can finish up to three literals. A pending run may require
+// ceil(u32::MAX / MAX_LIT_ONLY) commands and one more for a match.
+const BATCH: usize = 1024;
+struct Batch {
+    lits: [u8; BATCH + 2],
+    cmds: [u32; BATCH + 514],
+}
+enum Stop {
+    End,
+    More,
+    Tail,
+}
+
 impl TokenDecoder {
+    // Same turns as the original decoder. Pausing between turns does
+    // not change when the history rewinds or the tape grows.
     #[inline(never)]
-    fn body(
+    fn batch(
         &self,
         b: &mut Bits<'_>,
-        tok: &mut TokenStream,
         ring: &mut RingLinear,
+        out: &mut Batch,
         mut lit_run: u32,
-    ) -> Result<u32, Err> {
-        let lit: &[u32; LIT_ENOUGH] = &self.lit;
-        let dist: &[u32; DIST_ENOUGH] = &self.dist;
-        let inp = b.inp;
-        let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
-        // One turn of the fast loop refills up to twice: before the distance and after it. Each refill
-        // reads 8 bytes and moves on by at most 7, so the second is in bounds only if the turn began
-        // 8 + 7 bytes before the end.
-        let in_end = inp.len().saturating_sub(8 + 7);
+    ) -> (Result<Stop, Err>, usize, usize, u32) {
+        let lit = &self.lit;
+        let dist = &self.dist;
+        let mut inp = &b.inp[b.pos..];
+        let (mut bb, mut bc) = (b.bb, b.bc);
         const LM: u64 = (1 << LB) - 1;
         const DM: u64 = (1 << DB) - 1;
-        let rewind_at = ring.rewind_at;
-        let mut o = ring.o;
-        // At a reset or reload, o == WINDOW. Between rewinds o - WINDOW
-        // counts exactly the symbols added since that point. The rest of
-        // total_out is fixed until the next rewind, even across blocks.
-        let mut retired = ring.total_out - (o - WINDOW);
-        let buf = &mut ring.buf;
-        let lits = &mut tok.lits;
-        let cmds = &mut tok.cmds;
-
-        // Pre-reserve headroom for one 64 KiB output stripe before entering the symbol loop so
-        // `lits.push` / `cmds.push` can never trigger an infallible OOM abort mid-stripe.
-        if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE
-            || cmds.capacity() - cmds.len() < STRIPE_CMDS_RESERVE
-        {
-            reserve_stripe(lits, cmds)?;
-        }
-
+        let mut x = ring.o - WINDOW;
+        let history: &mut [u16; REWIND_AT + LIN_OUT_MARGIN] =
+            ring.buf.as_mut_slice().try_into().unwrap();
+        let Batch { lits, cmds } = out;
+        let (mut lp, mut cp) = (0, 0);
         macro_rules! refill {
             () => {{
-                let w: [u8; 8] = inp[pos..pos + 8].try_into().unwrap();
+                let w: [u8; 8] = inp[..8].try_into().unwrap();
                 bb |= u64::from_le_bytes(w).wrapping_shl(bc);
-                pos += (7 - ((bc >> 3) & 7)) as usize;
+                inp = &inp[(7 - ((bc >> 3) & 7)) as usize..];
                 bc |= 56;
             }};
         }
@@ -459,139 +457,199 @@ impl TokenDecoder {
             }};
         }
 
-        let ended = if pos > in_end {
-            false
-        } else {
-            if (bc & 0xff) < 56 {
-                refill!();
+        debug_assert!(inp.len() >= 15);
+        if bc < 56 {
+            refill!();
+        }
+        let mut e = lit[(bb & LM) as usize];
+        let stop = 'batch: loop {
+            if x >= REWIND_AT - WINDOW || lp >= BATCH || cp >= BATCH {
+                break Ok(Stop::More);
             }
-            let mut e = lit[(bb & LM) as usize];
-            'stripe: loop {
-                'fast: loop {
-                    if pos > in_end {
-                        break 'stripe false;
-                    }
-                    if o >= rewind_at {
-                        break 'fast;
-                    }
-                    let mut saved = bb;
+            // At most two refills, advancing up to seven before reading eight.
+            if inp.len() < 15 {
+                break Ok(Stop::Tail);
+            }
+            let buf = &mut history[x..x + WINDOW + LIN_OUT_MARGIN];
+            let mut o = WINDOW;
+            let mut saved = bb;
+            consume!(e);
+            if e & LIT != 0 {
+                let l = (e >> 16) as u8;
+                e = lit[(bb & LM) as usize];
+                saved = bb;
+                consume!(e);
+                lits[lp] = l;
+                lp += 1;
+                buf[o] = l as u16;
+                o += 1;
+                lit_run += 1;
+                if e & LIT != 0 {
+                    let l = (e >> 16) as u8;
+                    e = lit[(bb & LM) as usize];
+                    saved = bb;
                     consume!(e);
+                    lits[lp] = l;
+                    lp += 1;
+                    buf[o] = l as u16;
+                    o += 1;
+                    lit_run += 1;
                     if e & LIT != 0 {
                         let l = (e >> 16) as u8;
                         e = lit[(bb & LM) as usize];
-                        saved = bb;
-                        consume!(e);
-                        lits.push(l);
+                        refill!();
+                        lits[lp] = l;
+                        lp += 1;
                         buf[o] = l as u16;
                         o += 1;
                         lit_run += 1;
-                        if e & LIT != 0 {
-                            let l = (e >> 16) as u8;
-                            e = lit[(bb & LM) as usize];
-                            saved = bb;
-                            consume!(e);
-                            lits.push(l);
-                            buf[o] = l as u16;
-                            o += 1;
-                            lit_run += 1;
-                            if e & LIT != 0 {
-                                let l = (e >> 16) as u8;
-                                e = lit[(bb & LM) as usize];
-                                refill!();
-                                lits.push(l);
-                                buf[o] = l as u16;
-                                o += 1;
-                                lit_run += 1;
-                                continue;
-                            }
-                        }
+                        x += o - WINDOW;
+                        continue;
                     }
-                    if e & EXC != 0 {
-                        if e & SUB == 0 {
-                            if e & EOB != 0 {
-                                break 'stripe true;
-                            }
-                            return Err("invalid literal/length code");
-                        }
-                        let sub_idx = ((e >> 16) & 0x7fff) as usize
-                            + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
-                        e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
-                        saved = bb;
-                        consume!(e);
-                        if e & LIT != 0 {
-                            let l = (e >> 16) as u8;
-                            e = lit[(bb & LM) as usize];
-                            refill!();
-                            lits.push(l);
-                            buf[o] = l as u16;
-                            o += 1;
-                            lit_run += 1;
-                            continue;
-                        }
-                        if e & EXC != 0 {
-                            if e & EOB != 0 {
-                                break 'stripe true;
-                            }
-                            return Err("invalid literal/length code");
-                        }
+                }
+            }
+            if e & EXC != 0 {
+                if e & SUB == 0 {
+                    if e & EOB != 0 {
+                        x += o - WINDOW;
+                        break 'batch Ok(Stop::End);
                     }
-                    // lit_entry admits only codes 257..=285 here. The largest
-                    // length including extra bits is 227 + 31 or 258 + 0.
-                    let len = (e >> 16) as usize + extra_fast(saved, e);
-                    let mut d = dist[(bb & DM) as usize];
-                    if d & EXC != 0 {
-                        if d & SUB == 0 {
-                            return Err("invalid distance code");
-                        }
-                        if (bc & 0xff) < 28 + 11 {
-                            refill!();
-                        }
-                        consume!(DB);
-                        let sub_idx = ((d >> 16) & 0x7fff) as usize
-                            + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
-                        d = *dist.get(sub_idx).ok_or("invalid distance code")?;
-                        if d & EXC != 0 {
-                            return Err("invalid distance code");
-                        }
-                    } else if (bc & 0xff) < 28 + 11 {
-                        refill!();
-                    }
-                    let saved = bb;
-                    consume!(d);
-                    let dst = (d >> 16) as usize + extra_fast(saved, d);
-                    if dst == 0 || dst > WINDOW {
-                        return Err("distance too far back");
-                    }
+                    break 'batch Err("invalid literal/length code");
+                }
+                let sub_idx =
+                    ((e >> 16) & 0x7fff) as usize + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
+                let Some(&sub) = lit.get(sub_idx) else {
+                    break 'batch Err("invalid literal/length code");
+                };
+                e = sub;
+                saved = bb;
+                consume!(e);
+                if e & LIT != 0 {
+                    let l = (e >> 16) as u8;
                     e = lit[(bb & LM) as usize];
                     refill!();
-                    super::replay::copy_groups::<u16, 16>(buf, o, len, dst);
-                    o += len;
-                    if lit_run > MAX_LIT_RUN {
-                        lit_run = flush_lits(cmds, lit_run);
-                    }
-                    cmds.push((lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32));
-                    lit_run = 0;
-                    continue 'fast;
+                    lits[lp] = l;
+                    lp += 1;
+                    buf[o] = l as u16;
+                    o += 1;
+                    lit_run += 1;
+                    x += o - WINDOW;
+                    continue;
                 }
-                retired += o - WINDOW;
-                buf.copy_within(o - WINDOW..o, 0);
-                o = WINDOW;
+                if e & EXC != 0 {
+                    if e & EOB != 0 {
+                        x += o - WINDOW;
+                        break 'batch Ok(Stop::End);
+                    }
+                    break 'batch Err("invalid literal/length code");
+                }
+            }
+            // lit_entry admits only codes 257..=285 here. The largest
+            // length including extra bits is 227 + 31 or 258 + 0.
+            let len = (e >> 16) as usize + extra_fast(saved, e);
+            let mut d = dist[(bb & DM) as usize];
+            if d & EXC != 0 {
+                if d & SUB == 0 {
+                    break 'batch Err("invalid distance code");
+                }
+                if (bc & 0xff) < 28 + 11 {
+                    refill!();
+                }
+                consume!(DB);
+                let sub_idx =
+                    ((d >> 16) & 0x7fff) as usize + (bb & ((1 << ((d >> 8) & 0xf)) - 1)) as usize;
+                let Some(&sub) = dist.get(sub_idx) else {
+                    break 'batch Err("invalid distance code");
+                };
+                d = sub;
+                if d & EXC != 0 {
+                    break 'batch Err("invalid distance code");
+                }
+            } else if (bc & 0xff) < 28 + 11 {
+                refill!();
+            }
+            let saved = bb;
+            consume!(d);
+            let dst = (d >> 16) as usize + extra_fast(saved, d);
+            if dst == 0 || dst > WINDOW {
+                break 'batch Err("distance too far back");
+            }
+            e = lit[(bb & LM) as usize];
+            refill!();
+            while lit_run > MAX_LIT_RUN {
+                let n = lit_run.min(MAX_LIT_ONLY);
+                cmds[cp] = LIT_ONLY_TAG | n;
+                cp += 1;
+                lit_run -= n;
+            }
+            cmds[cp] = (lit_run << 23) | (((len - 3) as u32) << 15) | ((dst - 1) as u32);
+            cp += 1;
+            lit_run = 0;
+            super::replay::copy_groups::<u16, 16>(buf, o, len, dst);
+            x += o - WINDOW + len;
+        };
+        b.pos = b.inp.len() - inp.len();
+        b.bb = bb;
+        b.bc = bc & 0xff;
+        ring.o = x + WINDOW;
+        (stop, lp, cp, lit_run)
+    }
+
+    #[inline(never)]
+    fn body(
+        &self,
+        b: &mut Bits<'_>,
+        tok: &mut TokenStream,
+        ring: &mut RingLinear,
+        mut lit_run: u32,
+    ) -> Result<u32, Err> {
+        let lits = &mut tok.lits;
+        let cmds = &mut tok.cmds;
+        let rewind_at = ring.rewind_at;
+        let mut retired = ring.total_out - (ring.o - WINDOW);
+        let mut out = Batch {
+            lits: [0; BATCH + 2],
+            cmds: [0; BATCH + 514],
+        };
+        if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE
+            || cmds.capacity() - cmds.len() < STRIPE_CMDS_RESERVE
+        {
+            reserve_stripe(lits, cmds)?;
+        }
+        while b.inp.len() - b.pos >= 15 {
+            if ring.o >= rewind_at {
+                retired += ring.o - WINDOW;
+                ring.buf.copy_within(ring.o - WINDOW..ring.o, 0);
+                ring.o = WINDOW;
                 if lits.capacity() - lits.len() < STRIPE_LITS_RESERVE
                     || cmds.capacity() - cmds.len() < STRIPE_CMDS_RESERVE
                 {
                     reserve_stripe(lits, cmds)?;
                 }
             }
-        };
-        bc &= 0xff;
-        if ended {
-            ring.o = o;
-            ring.total_out = retired + (o - WINDOW);
-            b.pos = pos;
-            b.bb = bb;
-            b.bc = bc;
-            return Ok(lit_run);
+            let (stop, lp, cp, run) = self.batch(b, ring, &mut out, lit_run);
+            // Pool admission on a failed parse also depends on live lengths.
+            debug_assert!(lp <= lits.capacity() - lits.len() && cp <= cmds.capacity() - cmds.len());
+            lits.extend_from_slice(&out.lits[..lp]);
+            cmds.extend_from_slice(&out.cmds[..cp]);
+            lit_run = run;
+            match stop? {
+                Stop::More => (),
+                Stop::Tail => break,
+                Stop::End => {
+                    ring.total_out = retired + (ring.o - WINDOW);
+                    return Ok(lit_run);
+                }
+            }
         }
+        let mut o = ring.o;
+        let buf = &mut ring.buf;
+        let dist: &[u32; DIST_ENOUGH] = &self.dist;
+        let inp = b.inp;
+        let (mut pos, mut bb, mut bc) = (b.pos, b.bb, b.bc);
+        const LM: u64 = (1 << LB) - 1;
+        const DM: u64 = (1 << DB) - 1;
+        let lit = &self.lit;
         loop {
             if o >= rewind_at {
                 retired += o - WINDOW;
