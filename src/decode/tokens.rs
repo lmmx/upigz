@@ -23,19 +23,16 @@ const STRIPE_CMDS_RESERVE: usize = 22_528;
 /// Values `0..=255` are concrete bytes; `256 + i` is marker `i` of the prior 32 KiB window.
 pub struct RingLinear {
     buf: Vec<u16>,
-    rewind_at: usize,
     o: usize,
     total_out: usize,
 }
 
 impl RingLinear {
     pub fn try_new() -> Result<Self, Err> {
-        let rewind_at = REWIND_AT;
-        let buf = bytemuck::allocation::try_zeroed_vec::<u16>(rewind_at + LIN_OUT_MARGIN)
+        let buf = bytemuck::allocation::try_zeroed_vec::<u16>(REWIND_AT + LIN_OUT_MARGIN)
             .map_err(|_| OOM)?;
         Ok(Self {
             buf,
-            rewind_at,
             o: WINDOW,
             total_out: 0,
         })
@@ -71,7 +68,7 @@ impl RingLinear {
             }
             self.o = WINDOW;
         } else {
-            if self.o + len > self.rewind_at {
+            if self.o + len > REWIND_AT {
                 self.buf.copy_within(self.o - WINDOW..self.o, 0);
                 self.o = WINDOW;
             }
@@ -478,13 +475,13 @@ impl TokenDecoder {
         let in_end = inp.len().saturating_sub(8 + 7);
         const LM: u64 = (1 << LB) - 1;
         const DM: u64 = (1 << DB) - 1;
-        let rewind_at = ring.rewind_at;
         let mut o = ring.o;
         // At a reset or reload, o == WINDOW. Between rewinds o - WINDOW
         // counts exactly the symbols added since that point. The rest of
         // total_out is fixed until the next rewind, even across blocks.
         let mut retired = ring.total_out - (o - WINDOW);
-        let buf = &mut ring.buf;
+        let buf: &mut [u16; REWIND_AT + LIN_OUT_MARGIN] =
+            ring.buf.as_mut_slice().try_into().unwrap();
         let lits = &mut tok.lits;
         let cmds = &mut tok.cmds;
 
@@ -502,19 +499,27 @@ impl TokenDecoder {
         // cannot alias the live prefix. Even after six literal symbols,
         // the rounded match fits the existing 322-symbol margin.
         let mut lp = lits.len();
+        let mut added: usize;
+        let mut tape: &mut [u8; 6];
         macro_rules! emit {
             ($word:expr) => {{
                 let w = $word;
                 let n = 1 + ((w >> 6) & 1) as usize;
-                lits[lp..lp + 2].copy_from_slice(&((w >> 16) as u16).to_le_bytes());
+                tape[added..added + 2].copy_from_slice(&((w >> 16) as u16).to_le_bytes());
                 let symbols = (w >> 8) & 0x00ff_00ff;
                 #[cfg(target_endian = "big")]
                 let symbols = symbols.rotate_left(16);
                 let pair: [u16; 2] = bytemuck::cast(symbols);
-                buf[o..o + 2].copy_from_slice(&pair);
-                lp += n;
-                o += n;
-                lit_run += n as u32;
+                let at = o + added;
+                buf[at..at + 2].copy_from_slice(&pair);
+                added += n;
+            }};
+        }
+        macro_rules! commit {
+            () => {{
+                lp += added;
+                o += added;
+                lit_run += added as u32;
             }};
         }
 
@@ -548,7 +553,7 @@ impl TokenDecoder {
                     if pos > in_end {
                         break 'stripe false;
                     }
-                    if o >= rewind_at {
+                    if o >= REWIND_AT {
                         break 'fast;
                     }
                     if lp + 6 > lits.len() {
@@ -557,6 +562,8 @@ impl TokenDecoder {
                         let end = (lp + 4096).min(lits.capacity());
                         lits.resize(end, 0);
                     }
+                    tape = (&mut lits[lp..lp + 6]).try_into().unwrap();
+                    added = 0;
                     let mut saved = bb;
                     consume!(e);
                     if e & LIT != 0 {
@@ -576,6 +583,7 @@ impl TokenDecoder {
                                 e = lit[(bb & LM) as usize];
                                 refill!();
                                 emit!(l);
+                                commit!();
                                 continue;
                             }
                         }
@@ -583,6 +591,7 @@ impl TokenDecoder {
                     if e & EXC != 0 {
                         if e & SUB == 0 {
                             if e & EOB != 0 {
+                                commit!();
                                 break 'stripe true;
                             }
                             return Err("invalid literal/length code");
@@ -597,15 +606,18 @@ impl TokenDecoder {
                             e = lit[(bb & LM) as usize];
                             refill!();
                             emit!(l);
+                            commit!();
                             continue;
                         }
                         if e & EXC != 0 {
                             if e & EOB != 0 {
+                                commit!();
                                 break 'stripe true;
                             }
                             return Err("invalid literal/length code");
                         }
                     }
+                    commit!();
                     // lit_entry admits only codes 257..=285 here. The largest
                     // length including extra bits is 227 + 31 or 258 + 0.
                     let len = (e >> 16) as usize + extra_fast(saved, e);
@@ -624,7 +636,10 @@ impl TokenDecoder {
                         if d & EXC != 0 {
                             return Err("invalid distance code");
                         }
-                    } else if (bc & 63) < 28 + 11 {
+                    } else if (bc & 63) < DB + 13 + LB {
+                        // The root consumes at most DB code bits and 13
+                        // extras. The next lookup needs LB before refill.
+                        // Only a subtable can need 15 code bits above.
                         refill!();
                     }
                     let saved = bb;
@@ -666,7 +681,7 @@ impl TokenDecoder {
             return Ok(lit_run);
         }
         loop {
-            if o >= rewind_at {
+            if o >= REWIND_AT {
                 retired += o - WINDOW;
                 buf.copy_within(o - WINDOW..o, 0);
                 o = WINDOW;
