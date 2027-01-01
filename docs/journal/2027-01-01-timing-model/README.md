@@ -161,10 +161,39 @@ too little. The counters don't say which branch it is. That needs a sampled prof
 **How far to trust a saving.** The schedule's median error on added work was 6% on 4, 7% on 10, 27% on 20 workers. So at 20 workers its savings are
 rough, and mostly too high. The command was never tested. Tracing slowed fresh output on 2 workers and the command on 1 by 3.3%, over the 3% limit, and the page marks both.
 
+## Which branch pass 1 guesses wrong, and why removing it doesn't pay
+
+The i9's counters can't say which branch it is. So a copy of 0.1.7's pass 1 (`tokens.rs` is the same as 0.1.6's) recorded every data-dependent outcome in order, and a
+fixed predictor with history guessed each. The rules came first ([method](https://github.com/lmmx/upigz/pull/2#issuecomment-8286605336),
+[probe](https://github.com/lmmx/upigz/pull/2#issuecomment-8286656873)), then [the result](https://github.com/lmmx/upigz/pull/2#issuecomment-8286768145).
+Scripts: [`branches/`](https://github.com/lmmx/upigz/tree/master/research/timing_model/branches).
+
+**The predictor is believable on 4 of 5 files.** It makes 88 to 97% of the misses that the i9 counted on Wikidata, Silesia, the web graph and R's source. On Kafka's jars it
+makes 23%, so nothing is said about them.
+
+**It is the test for a literal or a match,** made up to three times a turn: 80% of the misses on Wikidata and 87% on Silesia. Remembering history barely helps, so the
+outcomes are close to random. A miss costs 80 to 90 of the core's slots. At most, streaming on 4 and 10 workers, the wait would fall by:
+
+| Without the misses of | Wikidata | Silesia |
+|---|---|---|
+| The three literal tests | 18.9%, 16.9% | 14.3%, 11.1% |
+| The match copy's length | 2.3%, 2.2% | 0.4%, 0.0% |
+| The match copy's distance | 0.4%, 0.8% | 0.7%, 0.5% |
+| The refill before a distance | 0.2%, 0.5% | 1.0%, 0.8% |
+
+**Removing the test costs more than it saves.** A scratch loop handles every symbol alike and gives the same tokens and window. On Wikidata it takes the misses from
+13.9 to 4.3 million, and the instructions from 2.16 to 3.95 billion. Priced for the i9, pass 1 takes 1.29 times as long there and 1.35 on Silesia. Timed on the VM it took
+1.25 and 1.38 times. Its first build kept the branch, because the compiler had reordered a test. That one was slower still.
+
+**What a successor must beat.** A design that settles three literals with one test may add about 12 instructions a turn. Above that it saves less than 5% of the
+wait. [C12](https://github.com/lmmx/upigz/blob/08bbec4f/research/compound_tokens/C12.md), in the separate compound-tokens study, adds 32 to 35. Its forecast
+here, frozen at 17:24 UTC before its timings were posted, was no gain: pass 1 at 1.01 to 1.02 times the time. At 17:43
+[that study rejected it](https://github.com/lmmx/upigz/blob/55d3d2fc/research/compound_tokens/C12.md), with pass 1 at 1.09 times on Wikidata and 1.15 on Silesia, both with intervals that
+include 1. So the direction was right and the loss may be larger than priced. The forecast was for the i9 and the test was on a cloud machine.
+
 ## Next
 
-1. Find which of pass 1's branches are guessed wrongly, on 0.1.7.
-2. Fit 0.1.7's search and replay again. Its changes to `lut.rs` and `replay.rs` invalidate those prices.
+Fit the search and replay prices again once 0.1.8 is out. 0.1.7's changes to `lut.rs` and `replay.rs` invalidate them, and a fit to 0.1.7 would be stale within a release.
 
 ## Review, same day
 
