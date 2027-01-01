@@ -1,0 +1,297 @@
+{
+  "bin/combo-D": {
+    "original": "356fd549ad8b34326c64e44970600e44bf61f4ffc9dac45828e9b4b30aa430b3",
+    "review": "27de5554963551e60c35367d6fd576ce3f5ea9ff6da3ba422b32226ec2f4b74d",
+    "equal": {
+      ".rodata": {
+        "address": "0x6a80",
+        "bytes": 44178,
+        "sha256": "ba9f57e7b74fd467e6c2fbc726a1de75a772921c410c590506d9ca686f643977"
+      },
+      ".text": {
+        "address": "0x1b680",
+        "bytes": 452701,
+        "sha256": "dfac620c6e0eb639aa35a60495d02f0e6468956ef23ead3f44b412ae5587448d"
+      },
+      ".data.rel.ro": {
+        "address": "0x8af88",
+        "bytes": 12032,
+        "sha256": "4370e14b647267074ab0d62cdbe9b1d338efdb1f82d0a6ece8230aa39a062435"
+      }
+    },
+    "loads": [
+      {
+        "flags": 4,
+        "address": "0x0",
+        "file_offset": 0,
+        "bytes": 108152,
+        "memory": 108152,
+        "alignment": 4096,
+        "sha256": "c56d0d2e4b9402a9b255baeaf55b19de32eec1ff62a6ddfeaaac0f0f309639c0"
+      },
+      {
+        "flags": 5,
+        "address": "0x1b680",
+        "file_offset": 108160,
+        "bytes": 452800,
+        "memory": 452800,
+        "alignment": 4096,
+        "sha256": "0f565e0bdfce5737885f1fea6f442cd607ce64cdd8e1f12a6bd167f6eb92075f"
+      },
+      {
+        "flags": 6,
+        "address": "0x8af40",
+        "file_offset": 560960,
+        "bytes": 13184,
+        "memory": 16576,
+        "alignment": 4096,
+        "sha256": "677c141c3d5968789a85146da23881d8a892489a8a5971d2b102709ec563fdbc"
+      },
+      {
+        "flags": 6,
+        "address": "0x8f2c0",
+        "file_offset": 574144,
+        "bytes": 2656,
+        "memory": 2865,
+        "alignment": 4096,
+        "sha256": "734ffc078432704ae1d77e2d72e0b8c9ec44592faf006887569c37b7cb553572"
+      }
+    ]
+  },
+  "bin/combo-J": {
+    "original": "be1f94dc07bf8d526ff63a14acb3e3fde80ad17b121383b29caf82a382d6eae5",
+    "review": "83fe4c417311df80b42b7266beb6064175b5cbe19acdc4a5743800841f81c787",
+    "equal": {
+      ".rodata": {
+        "address": "0x6aa0",
+        "bytes": 44178,
+        "sha256": "89570a01c69ee01297c96343637db45d70da204271cbcb5a86067dafde60645d"
+      },
+      ".text": {
+        "address": "0x1b6a0",
+        "bytes": 470002,
+        "sha256": "dd19efae05ab72c56e928210bcece6975e0089e9d6d323c614f4f9a6a49b81dd"
+      },
+      ".data.rel.ro": {
+        "address": "0x8f338",
+        "bytes": 12032,
+        "sha256": "4370e14b647267074ab0d62cdbe9b1d338efdb1f82d0a6ece8230aa39a062435"
+      }
+    },
+    "loads": [
+      {
+        "flags": 4,
+        "address": "0x0",
+        "file_offset": 0,
+        "bytes": 108184,
+        "memory": 108184,
+        "alignment": 4096,
+        "sha256": "eed2a8fd3d8539b20f6c6b5d5cea585bef64faf3f87136bfb4322dcf972167e0"
+      },
+      {
+        "flags": 5,
+        "address": "0x1b6a0",
+        "file_offset": 108192,
+        "bytes": 470096,
+        "memory": 470096,
+        "alignment": 4096,
+        "sha256": "6a02d1a5cce7923602bd6a8fb81f63db35735bf91e71e329c3f11f010b11aa79"
+      },
+      {
+        "flags": 6,
+        "address": "0x8f2f0",
+        "file_offset": 578288,
+        "bytes": 13184,
+        "memory": 15632,
+        "alignment": 4096,
+        "sha256": "cb8f62a6be5527018a9173460fc92594da493ef614ddce002411e01ec0ed9284"
+      },
+      {
+        "flags": 6,
+        "address": "0x93670",
+        "file_offset": 591472,
+        "bytes": 2656,
+        "memory": 2865,
+        "alignment": 4096,
+        "sha256": "734ffc078432704ae1d77e2d72e0b8c9ec44592faf006887569c37b7cb553572"
+      }
+    ]
+  },
+  "guard/upigz-api-cand": {
+    "original": "2112431b5393d163d114cd5db64be292463ef27ca7925a215c7cc90b5e8790e4",
+    "review": "ac81f63d1c088f85f3e777df886aa09897b7ca168267a0524817acd9756e6ea6",
+    "equal": {
+      ".rodata": {
+        "address": "0x6b00",
+        "bytes": 44258,
+        "sha256": "0292b51129cebe94cacefc71811e6e573f0e2e845db72181e8ba8662f03b584d"
+      },
+      ".text": {
+        "address": "0x1b830",
+        "bytes": 455951,
+        "sha256": "e6ccd17048195594d0b6044fcc5f00bff9cf9259637fc6d277fb7f559be87841"
+      },
+      ".data.rel.ro": {
+        "address": "0x8be08",
+        "bytes": 11960,
+        "sha256": "310a5e846f47fb7b433bf0910322fb5ac274334d6ccc3e2c745363e44b0306b5"
+      }
+    },
+    "loads": [
+      {
+        "flags": 4,
+        "address": "0x0",
+        "file_offset": 0,
+        "bytes": 108584,
+        "memory": 108584,
+        "alignment": 4096,
+        "sha256": "278cc1c2ad69f13688da3ab46d45b41870f11e6034b6605fcd21f06225b5db1d"
+      },
+      {
+        "flags": 5,
+        "address": "0x1b830",
+        "file_offset": 108592,
+        "bytes": 456080,
+        "memory": 456080,
+        "alignment": 4096,
+        "sha256": "957f621fdf916e91d1ec2d2f48d1217c7422d67c3767a3fa54d70498d815326d"
+      },
+      {
+        "flags": 6,
+        "address": "0x8bdc0",
+        "file_offset": 564672,
+        "bytes": 13144,
+        "memory": 16960,
+        "alignment": 4096,
+        "sha256": "54361cc48229268edfa987c1c66a5060684ffacc6618223e0436e248a2c03f85"
+      },
+      {
+        "flags": 6,
+        "address": "0x90118",
+        "file_offset": 577816,
+        "bytes": 2656,
+        "memory": 2865,
+        "alignment": 4096,
+        "sha256": "734ffc078432704ae1d77e2d72e0b8c9ec44592faf006887569c37b7cb553572"
+      }
+    ]
+  },
+  "guard/upigz-cand": {
+    "original": "bf2f6135c235ffdd23b253f6636eaaf61a67cfaf432656dcb03ed3dc97c6dad2",
+    "review": "90a072af66e616cee701208e004bc87fb0779be84aa2af0eced2900223043d4f",
+    "equal": {
+      ".rodata": {
+        "address": "0x6700",
+        "bytes": 43322,
+        "sha256": "3727ec45a87721cd980d89c8e63f567b0096c4ce8d27917ed39bf51acac4cb29"
+      },
+      ".text": {
+        "address": "0x1a9e0",
+        "bytes": 417517,
+        "sha256": "23aae9bf473d1e5df0e9bb3387176743975b3f1d64936f0e9478c64d8c07a397"
+      },
+      ".data.rel.ro": {
+        "address": "0x81978",
+        "bytes": 11224,
+        "sha256": "abf5c1c9f33363ce1d2d302d5725998acb135e782fc3d594ae0e98a146087307"
+      }
+    },
+    "loads": [
+      {
+        "flags": 4,
+        "address": "0x0",
+        "file_offset": 0,
+        "bytes": 104928,
+        "memory": 104928,
+        "alignment": 4096,
+        "sha256": "21bffdd9b8891a9167b9d2c1930838d6d545c0c8beff5edb3d0e47feac5c4115"
+      },
+      {
+        "flags": 5,
+        "address": "0x1a9e0",
+        "file_offset": 104928,
+        "bytes": 417616,
+        "memory": 417616,
+        "alignment": 4096,
+        "sha256": "73d9c367ca43bc28da4837cc0ba23af55ec14feebf78b569fe385fb973be72a9"
+      },
+      {
+        "flags": 6,
+        "address": "0x81930",
+        "file_offset": 522544,
+        "bytes": 12400,
+        "memory": 14032,
+        "alignment": 4096,
+        "sha256": "31fa3b0e3b0aa5a3e73337a7d0914835654a45e93fde22d01c40b19e40059723"
+      },
+      {
+        "flags": 6,
+        "address": "0x859a0",
+        "file_offset": 534944,
+        "bytes": 2712,
+        "memory": 2921,
+        "alignment": 4096,
+        "sha256": "d8b9d23a90b3acd3bda530744d1c25a07b1c0e80a17359b04b723c42c17e9814"
+      }
+    ]
+  },
+  "guard/upigz-cand-jcc": {
+    "original": "cbb49b77b30a940d031f0c6cd2b354773970740d656287865af6bb7d97b95952",
+    "review": "df6fc6194e98434ab06aff2843f545c985a56e0e48852ae8e6c0cfa27ecdbf53",
+    "equal": {
+      ".rodata": {
+        "address": "0x6700",
+        "bytes": 43322,
+        "sha256": "ec45322d79b5c969114eb0f081a03fc0da1622006f34a496f2d59b4b46e1e828"
+      },
+      ".text": {
+        "address": "0x1a9e0",
+        "bytes": 433970,
+        "sha256": "105b4f19e2e9d520f9c79e06f58befad22df25708346e448b6ec0c73e6343092"
+      },
+      ".data.rel.ro": {
+        "address": "0x859b8",
+        "bytes": 11224,
+        "sha256": "abf5c1c9f33363ce1d2d302d5725998acb135e782fc3d594ae0e98a146087307"
+      }
+    },
+    "loads": [
+      {
+        "flags": 4,
+        "address": "0x0",
+        "file_offset": 0,
+        "bytes": 104928,
+        "memory": 104928,
+        "alignment": 4096,
+        "sha256": "b20eb12b975366c5534615b9da07a2d8e0ed3511da447d863f158d1aa7a4b0ea"
+      },
+      {
+        "flags": 5,
+        "address": "0x1a9e0",
+        "file_offset": 104928,
+        "bytes": 434064,
+        "memory": 434064,
+        "alignment": 4096,
+        "sha256": "0a418a8e3360564528b993fe1af0d1bac9fd83776fe4123444034e90990e411f"
+      },
+      {
+        "flags": 6,
+        "address": "0x85970",
+        "file_offset": 538992,
+        "bytes": 12400,
+        "memory": 13968,
+        "alignment": 4096,
+        "sha256": "bae2766c34590ce52c960daea1b848798223759c03c36db925cfe29b0ad5229c"
+      },
+      {
+        "flags": 6,
+        "address": "0x899e0",
+        "file_offset": 551392,
+        "bytes": 2712,
+        "memory": 2921,
+        "alignment": 4096,
+        "sha256": "d8b9d23a90b3acd3bda530744d1c25a07b1c0e80a17359b04b723c42c17e9814"
+      }
+    ]
+  }
+}

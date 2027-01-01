@@ -32,7 +32,7 @@ PY2
 diff -qr "$S/upigz-0.1.5/src" "$T/src"
 cmp "$S/upigz-0.1.5/Cargo.lock" "$T/Cargo.lock"
 cargo fetch --locked --manifest-path "$S/upigz-0.1.5/Cargo.toml"
-for rev in root:0e170328c974479542b666f85dd38f9ae677ad6b pack:ab8664947bdaa6f057454a55b092cd9c93a2ce71 emit:5f8ba3d37ffe991a341973c477527701b96159bd combo:1c7f3cbe742f36d300d1e7041529a561eccceb24; do
+for rev in review:7e6f5214d44bc61c26e9f1a74f3c7d019be71d46 root:0e170328c974479542b666f85dd38f9ae677ad6b pack:ab8664947bdaa6f057454a55b092cd9c93a2ce71 emit:5f8ba3d37ffe991a341973c477527701b96159bd combo:1c7f3cbe742f36d300d1e7041529a561eccceb24; do
  dir="$S/${rev%:*}"
  mkdir "$dir"
  git archive "${rev#*:}" src tests Cargo.toml Cargo.lock README.md | tar xf - -C "$dir"
@@ -60,14 +60,14 @@ P="$T/research/decode_budget"
 for layout in D J; do
  bash "$P/build.sh" base "$layout" "$S/upigz-0.1.5"
  bash "$P/build.sh" combo "$layout" "$S/combo"
+ bash "$P/build.sh" review "$layout" "$S/review"
 done
 for a in root over pack pairs emit; do bash "$P/build.sh" "$a" D "$S/$a"; done
 bash "$P/stages.sh" "$S/upigz-0.1.5" "$S/st-base" "$S/base-stages"
 for a in root over pack combo emit; do bash "$P/stages.sh" "$S/$a" "$S/st-$a" "$S/$a-stages"; done
-# The original driver path prefix /tmp/latest was eleven bytes. Longer
-# absolute paths change the embedded strings and shift the API text.
-driver_root=$(mktemp -d /tmp/XXXXXX)
-trap 'rm -rf -- "$driver_root"' EXIT
-mkdir "$driver_root/bench"
-cp -r "$T/bench/qual_0_1_4_v2" "$T/bench/qual_0_1_5" "$driver_root/bench/"
-bash research/successor/check.sh "$driver_root" "$S/combo" guard
+# Replay the original API driver filename in file! and panic metadata.
+# The bin/ history programs already use paths relative to their worktree.
+bash research/successor/check.sh "$T" "$S/combo" guard
+bash research/successor/check.sh "$T" "$S/review" guard-review
+python3 research/successor/binaries.py "$S"
+python3 research/successor/identity.py "$S"
