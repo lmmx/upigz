@@ -26,6 +26,7 @@ RUNS = {
     "c8-grid": ("all", 1608, 4, "base r1 s1 c8 c3"),
     "c8-confirm": ("candidate", 21608, 12, "base r1 s1 c8 c3 dup"),
     "c7-one": ("one", 31601, 12, "base c3 c7 dup"),
+    "c9-grid": ("all", 1609, 4, "base r1 c8 f2 r9 c9"),
 }
 INTERACTIONS = {
     "c3-grid": ("c2", "r1", "c3"),
@@ -34,8 +35,11 @@ INTERACTIONS = {
     "c7-confirm": ("c3", "f1", "c7"),
     "c8-grid": ("r1", "s1", "c8"),
     "c8-confirm": ("r1", "s1", "c8"),
+    "c9-grid": ("c8", "f2", "c9"),
 }
-MORE = {}
+MORE = {
+    "c9-grid": [("replay", "r1", "f2", "r9", "base"), ("staging", "c8", "r9", "c9", "r1")],
+}
 LEGACY = {
     "c1-grid": [("c1", "c1", "base")],
     "c2-grid": [("c2-base", "c2", "base"), ("c2-c1", "c2", "c1")],
