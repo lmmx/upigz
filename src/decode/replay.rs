@@ -259,7 +259,17 @@ fn replay_runs(
         block[WINDOW..WINDOW + WIDTH].copy_from_slice(&lits[lp..lp + WIDTH]);
         let len = (((cmd >> 15) & 255) + 3) as usize;
         let dist = ((cmd & 32767) + 1) as usize;
-        copy_groups::<u8, 32>(block, WINDOW + n, len, dist);
+        let at = WINDOW + n;
+        let source = at - dist;
+        // For d >= 32 the second transfer may need the first one's
+        // result. For a shorter d, up to d bytes are independent.
+        block.copy_within(source..source + 32, at);
+        block.copy_within(source + 32..source + 64, at + 32);
+        if (len > 64) | (dist < len.min(32)) {
+            // Nothing preceding at changed. Recreate every live byte
+            // before advancing the cursor or making this span observable.
+            copy_groups::<u8, 32>(block, at, len, dist);
+        }
         lp += n;
         x += n + len;
         used += 1;
