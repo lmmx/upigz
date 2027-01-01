@@ -1,0 +1,62 @@
+Research host: 4 vCPU Xeon VM at 2.30 GHz, Linux 6.18, huge pages by madvise only. 1 January 2027.
+base = 8e0b991e (0.1.6's merged source). Ratios are of wall time, 95% intervals on the paired log ratio. ms, medians. rss in MiB.
+
+READ ALONE, in the cache (read_cost.rs, 15 rounds, ms)
+                 wd-256   silesia
+serial            11.0     19.3
+1 thread, pieces  10.8     19.5
+2 threads          6.8     11.6
+3 threads          4.7      8.1
+4 threads          3.9      6.7     (256 KiB pieces 4.4, 7.1; 4 MiB pieces 4.5, 6.6; through a 128 KiB buffer 3.8, 6.7)
+
+READ ALONE, not in the cache (read_cost_cold.rs, silesia, 9 rounds, ms)
+serial 26.3 | 4 threads: 1 MiB pieces 32.9, 4 MiB 30.1, 256 KiB 40.1
+
+DECODE IN WINDOWS (windows_probe.patch, library call only, whole file already in memory, 9 rounds, ms). W0-W1: first window, longest, in MiB
+workers chunk      whole   4-32    4-16    8-16    2-64
+wd-256  2  1 MiB   127.2   127.1   126.5   127.6   127.4
+wd-256  4  1 MiB    71.5    82.8    82.7    78.2    89.3
+wd-256  4  256 KiB  72.4    78.7    78.0    76.6    79.6
+wd-256 10  256 KiB  86.0    89.0    90.7    89.4    91.2
+silesia 2  1 MiB   181.1   191.8   192.3   184.0   188.7
+silesia 4  1 MiB   103.4   116.7   119.3   122.2   121.3
+silesia 4  256 KiB 134.6   138.5   144.0   137.4   139.8
+silesia 10 256 KiB 147.9   152.4   154.6   153.6   154.8
+
+COMMAND, first version (pieces always read side by side), 20 pairs, 60 for small and tiny
+wd-256  4    85.3->  76.4  0.901 [0.889,0.912] | A/A 1.005 [0.984,1.027] | cpu 280->280 rss 65.9->65.9
+silesia 4   122.1-> 109.3  0.892 [0.877,0.907] | A/A 0.994 [0.982,1.005] | cpu 396->399 rss 102.1->102.3
+wd-256  2   140.3-> 137.5  0.969 [0.944,0.994] | A/A 1.011 [0.975,1.048] | cpu 272->272 rss 54.1->54.2
+silesia 2   202.1-> 195.8  0.976 [0.922,1.032] | A/A 0.995 [0.947,1.045] | cpu 388->392 rss 86.5->86.5
+wd-256 10   102.3->  94.5  0.937 [0.919,0.956] | A/A 1.003 [0.974,1.031] | cpu 312->315 rss 60.9->61.1
+silesia 10  171.8-> 162.0  0.937 [0.924,0.949] | A/A 1.012 [0.995,1.030] | cpu 541->549 rss 95.1->95.3
+wd-256  1   171.0-> 171.0  1.002 [0.994,1.010] | silesia 1  219.6-> 219.1  0.986 [0.960,1.012]
+64 KiB members 4  96.7->93.8  0.971 [0.967,0.976] | 1 MiB members 4  83.0->79.3  0.962 [0.949,0.976] | 64 KiB members 2  96.7->95.1  0.983 [0.979,0.986]
+wd-256 on stdin 4  84.8->84.5  0.993 [0.980,1.007]
+to a pipe, 4: wd-256 186.8->178.8 1.005 [0.919,1.099] (A/A 0.961 [0.868,1.064]) | silesia 224.0->202.9 0.929 [0.882,0.978] (A/A 0.964 [0.891,1.042])
+small (2 MiB raw) 4  0.995 [0.986,1.004] | small 1  0.993 [0.982,1.004] | tiny (100 bytes) 4  1.005 [0.988,1.023]
+Not in the cache, 4 workers, 30 pairs: silesia 128.7->134.1 1.035 [1.024,1.047] (A/A 0.999) | wd-256 91.4->92.0 1.001 [0.989,1.013]
+
+COMMAND, the head offered (one piece at a time once most come slowly)
+wd-256  4    87.1->  78.9  0.883 [0.851,0.916] | A/A 0.983 [0.956,1.011] | cpu 284->285 rss 66.0->66.0      14 pairs
+silesia 4   126.3-> 112.6  0.906 [0.888,0.924] | A/A 1.000 [0.984,1.017] | cpu 404->407 rss 102.2->102.2    14
+silesia 10  173.6-> 164.8  0.948 [0.924,0.972] | A/A 1.011 [0.997,1.025] | cpu 545->549 rss 95.3->95.3      14
+wd-256 20   108.1-> 104.7  0.969 [0.950,0.989] | A/A 1.000 [0.974,1.027] | cpu 324->323 rss 70.3->70.4      14
+wd-256  2   140.9-> 137.9  0.968 [0.949,0.988] | A/A 1.023 [1.000,1.045] | cpu 275->274 rss 54.2->54.2      20
+silesia 2   204.9-> 194.1  0.943 [0.912,0.976] | A/A 1.020 [0.971,1.073] | cpu 389->388 rss 86.5->86.5      20
+64 KiB members 4  97.5->93.3  0.959 [0.955,0.964] | A/A 1.006 | cpu 97->100 rss 22.5->22.7                  20
+1 MiB members 4   83.3->79.1  0.958 [0.936,0.981] | A/A 0.997 | cpu 93->94 rss 24.7->24.8                   20
+small 4            2.5->  2.4  0.965 [0.935,0.995] | A/A 1.002 [0.932,1.077]                                20
+wd-256  1   171.2-> 170.4  0.994 [0.989,1.000] | wd-256 on stdin 4  84.7->84.6  0.990 [0.977,1.002]         20
+Not in the cache, 4 workers, 30 pairs: silesia 129.1->131.7 1.026 [1.011,1.040] (A/A 1.001) | wd-256 90.9->92.5 1.011 [0.997,1.026]
+Not repeated on this head: silesia on 1 worker, output to a pipe, tiny.
+
+SAME OUTPUT, STATUS AND ERROR TEXT (check.py, three thread counts a file)
+first version: seeds 0, 1, 2: 155 files, 100 read in pieces, 0 differ
+head offered:  seeds 0, 3, 4: 162 files, 111 read in pieces, 0 differ
+(seed 0 is the 13 files of the kinds that 05b811bd got wrong)
+
+UNDER ulimit -v, 80 launches each, 200 to 2500 MiB, 4 and 20 workers (limits.sh 2)
+base: decoded 80, clean error 0, aborted 0, wrong 0
+head: decoded 80, clean error 0, aborted 0, wrong 0
+First version only: -v of 50 to 170 MiB and -d of 60 to 120 MiB, one launch a cell: the same status and text as base in every cell

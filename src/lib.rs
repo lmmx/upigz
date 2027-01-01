@@ -108,11 +108,22 @@ pub struct Input {
 }
 
 impl Input {
-    /// Read a whole file.
+    /// Read a whole file. ([`Decoder::open`] reads a long one on several threads.)
     pub fn open(path: impl AsRef<Path>) -> io::Result<Self> {
+        Self::open_on(path.as_ref(), 1)
+    }
+
+    fn open_on(path: &Path, threads: usize) -> io::Result<Self> {
         let mut file = File::open(path)?;
+        let about = file.metadata();
         // (a size that is wrong, as a pipe's is, only costs the vector a move)
-        let size = file.metadata().map_or(0, |m| m.len());
+        let size = about.as_ref().map_or(0, |m| m.len());
+        if about.is_ok_and(|m| m.is_file()) {
+            // (this leaves the file's position at the start)
+            if let Some(padded) = decode::read_in_pieces(&file, size, threads) {
+                return Ok(Self { padded });
+            }
+        }
         let mut bytes = Vec::new();
         let room = usize::try_from(size).unwrap_or(0).saturating_add(PAD);
         bytes.try_reserve_exact(room)?;
@@ -223,6 +234,13 @@ impl Decoder {
             .or_else(|| std::thread::available_parallelism().ok())
             .map_or(1, NonZeroUsize::get)
             .min(MAX_THREADS)
+    }
+
+    /// Read a whole file, as [`Input::open`] does, on this decoder's threads if it is long.
+    ///
+    /// On Unix this is faster for a file that is in the system's cache. Elsewhere it is the same.
+    pub fn open(&self, path: impl AsRef<Path>) -> io::Result<Input> {
+        Input::open_on(path.as_ref(), self.thread_count())
     }
 
     /// Decode every member of `input` into one new buffer.

@@ -35,3 +35,7 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 ### 1 January 2027: library side
 
 [The review of the candidates for after 0.1.6](library-candidates-review.md) sets their order, and holds the readbacks of the complementary studies. In short: [A1](a1-fresh-first-touch.md#readback-1-january-2027-stop) is stopped. [A2](a2-portable-build.md#readback-1-january-2027-take-for-017) and the block finder's branchless check go first, for 0.1.7. The low-worker and scaling branches need moving onto 0.1.6's source. The command's bounded file input writes wrong output on some valid files, and stops at its present head.
+
+### 1 January 2027: the command's input
+
+[The command's input, read on several threads](cli-input.md) replaces the bounded file input, which stays stopped. The decoder is unchanged and is given the same bytes. On 4 workers the command takes 0.883 of 0.1.6's time on Wikidata and 0.906 on Silesia, on a cloud machine. It waits for independent review, and for the i9 after 0.1.7.
