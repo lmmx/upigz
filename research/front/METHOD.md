@@ -4,24 +4,26 @@ The [host](data/host.txt), [decoder trees](data/scope.json), [build commands](bu
 
 ## Offline verification
 
-Use the research branch with the full Git objects for the release, earlier experiments, #98 and the upstream snapshot. In a new clone, fetch the extra objects once. The master, annotated release and grouped work can already be present. Use the original head of #98 if its pull ref advances.
+The first two lines below start a new single-branch clone. Skip them if already at the research head. Fetch the extra objects once for the release, earlier experiments, direct decoder and #98. The exact #98 snapshot includes its earlier revision.
 
 ```sh
+git clone --single-branch --branch research/015-parallel-front https://github.com/lmmx/upigz.git front-check
+cd front-check
 git fetch origin master research/group-successor research/direct-decode refs/pull/98/head
 git fetch origin tag v0.1.5
 git fetch origin 10d80c736490589e12625d4c8a3f99ad8dca9638 8010a06f316e0f77e3f6c04eae04d3ae2899ada1
-export S="$(mktemp -d)" T="" G=""
+export S="$(mktemp -d)"
 export T="$S/receipts" G="$S/group"
 git worktree add --detach "$T" 36319fbcd16c8531236ad18d2784dff86f743d81
 git worktree add --detach "$G" 04b9c748844755eecd8cfa618b90923755ff3eda
 bash research/front/audit.sh
 ```
 
-The last command needs Git and Python 3.12 with its standard library. No corpus, compiler or network. It verifies archived bytes before re-evaluating the records. Negative performance, precision or safety findings are retained. A clean audit indicates agreement with the measurements, without making a safety or speed recommendation.
+The last command needs Git and Python 3.12 with its standard library. No corpus, compiler or network. It verifies archived bytes before re-evaluating the records. [Report checks](report_checks.py) compare the gain intervals, path estimates and storage tables with the recomputed values and check every intermediate commit for out-of-scope files. Negative performance, precision or safety findings are retained. A clean audit indicates agreement with the measurements, without making a safety or speed recommendation.
 
 ## Fresh local run
 
-Use a separate disposable checkout of this research head. These collectors intentionally refuse to reuse many of their output paths. Set T and G as above, and S to a new absolute scratch directory. Use Linux x86-64-v3 with CPUs 0–3 available. Pin Rust and Cargo 1.99.1, GCC 14.2, binutils 2.44 and Valgrind 3.24. The release manifest uses fat LTO, one codegen unit and line tables. Use GNU tar, gzip and the release's Silesia builder. No special page settings.
+Use a separate disposable checkout of this research head. These collectors intentionally refuse to reuse many of their output paths. Set T and G as above, and S to a new absolute scratch directory. Use Linux x86-64-v3 with CPUs 0–3 available. Pin Rust and Cargo 1.99.1, GCC 14.2, binutils 2.44 and Valgrind 3.24. Install the matching Clippy and rustfmt components for the source checks. Start with RUSTFLAGS and ROUNDS unset. The release manifest uses fat LTO, one codegen unit and line tables. Use GNU tar, gzip and the release's Silesia builder. No special page settings.
 
 ```sh
 export S="$(mktemp -d)"
@@ -32,6 +34,8 @@ bash "$R/prepare.sh"
 mv "$R/data" "$S/original"
 mkdir "$R/data"
 cp "$S/original/host.txt" "$R/data/host.txt"
+cp "$S/original/"*forecast.json "$R/data/"
+python3 "$R/scope.py" > "$R/data/scope.json"
 bash "$R/build.sh" 6c0ac33f586925d9012a4802794a25721fc17b98 332f94582a900d7c9b8258124e5525d2db51e9d5 > "$R/data/build.log" 2>&1
 taskset -c 0-3 python3 "$R/grid.py" "$R/data/grid" collect
 python3 "$R/score.py"
@@ -39,7 +43,7 @@ python3 "$R/confirm.py" collect
 python3 "$R/chains.py" > "$R/data/chains.json"
 ```
 
-Do not overwrite the original evidence or mix runs. The copied host file is the original comparator specification. Record the new host, tool versions and corpus hashes separately. The commands assume the original data directory has been moved inside a disposable checkout. All source artifacts for the timed arms come from Git archives or the digest-checked crate. Rebuilt ELF digests can vary by host and paths. The current grid records the actual hashes before and after collection.
+Do not overwrite the original evidence or mix runs. The host file is the original comparator specification. The eight copied forecast files are fixed inputs for the development readback. The offline audit independently recalculates those forecasts. Record the new host, tool versions and corpus hashes separately. The commands move the archived data out of the disposable checkout. The published SHA256SUMS applies to the archived data only. The narrative and decisions describe the original observations. All source artifacts for the timed arms come from Git archives or the digest-checked crate. Rebuilt ELF digests can vary by host and paths. The current grid records the actual hashes before and after collection.
 
 ### Clocks, uncertainty and coverage
 

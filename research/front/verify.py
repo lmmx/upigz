@@ -126,4 +126,6 @@ if __name__=='__main__':
     preliminary()
     supporting()
     pricing()
+    import report_checks
+    report_checks.check()
     print('Evidence verified. Preserved negative results are not qualification passes.')
