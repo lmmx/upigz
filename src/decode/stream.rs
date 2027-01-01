@@ -4,6 +4,7 @@
 
 use super::direct::{decode_direct_stretch_to, try_alloc_zeroed, DirectScratch};
 use super::replay::{replay, replay_to_sink, TokenStream, REPLAY_BUF_LEN, WINDOW};
+use super::room::{room_for, Room};
 use super::tokens::{RingLinear, TokenDecoder};
 use super::{members, try_alloc_zeroed_box_u16, Carry, Err, Stats, NO_THREAD, OOM, WORKER_STACK};
 use std::collections::VecDeque;
@@ -386,13 +387,26 @@ pub fn decode_stream(
         one_member,
         |s, carry, stats| {
             if s.len() == 2 {
-                alone(padded, len, s, &mut sink, scratch, carry, stats)
-            } else {
-                used_pipeline = true;
-                pipeline(
-                    padded, s, threads, chunk, cap, &mut sink, scratch, carry, stats,
-                )
+                return alone(padded, len, s, &mut sink, scratch, carry, stats);
             }
+            let want = threads.min(s.len() - 1);
+            let room = room_for(want);
+            if room.threads < want.min(2) {
+                // One worker does in two passes what this thread can do in one, so if there isn't room
+                // for two, this thread decodes the whole stretch
+                let whole = [s[0], s[s.len() - 1]];
+                return alone(padded, len, &whole, &mut sink, scratch, carry, stats);
+            }
+            // (the buffers are in proportion to the threads asked for, unless not all of them have room)
+            let threads = if room.threads == want {
+                threads
+            } else {
+                room.threads
+            };
+            used_pipeline = true;
+            pipeline(
+                padded, s, threads, &room, chunk, cap, &mut sink, scratch, carry, stats,
+            )
         },
     );
     if !used_pipeline && res.is_ok() {
@@ -422,6 +436,7 @@ fn pipeline(
     padded: &[u8],
     s: &[u64],
     threads: usize,
+    room: &Room,
     chunk: usize,
     cap: usize,
     sink: &mut impl Write,
@@ -745,7 +760,10 @@ fn pipeline(
             .take_while(|_| {
                 std::thread::Builder::new()
                     .stack_size(WORKER_STACK)
-                    .spawn_scoped(sc, worker)
+                    .spawn_scoped(sc, || {
+                        room.arrived();
+                        worker();
+                    })
                     .is_ok()
             })
             .count();

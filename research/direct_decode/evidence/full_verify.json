@@ -1,0 +1,571 @@
+{
+  "single_worker": {
+    "wd-256:stream:t1:D": {
+      "base_med_ms": 391.42,
+      "cand_med_ms": 312.52,
+      "time_ratio": 0.7893,
+      "ci95": [
+        0.7697,
+        0.8094
+      ],
+      "throughput_gain_pct": 26.69,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:fresh:t1:D": {
+      "base_med_ms": 589.58,
+      "cand_med_ms": 509.76,
+      "time_ratio": 0.8767,
+      "ci95": [
+        0.8401,
+        0.9149
+      ],
+      "throughput_gain_pct": 14.06,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:cli:t1:D": {
+      "base_med_ms": 428.45,
+      "cand_med_ms": 332.36,
+      "time_ratio": 0.7756,
+      "ci95": [
+        0.774,
+        0.7771
+      ],
+      "throughput_gain_pct": 28.93,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:stream:t1:D": {
+      "base_med_ms": 488.16,
+      "cand_med_ms": 369.38,
+      "time_ratio": 0.756,
+      "ci95": [
+        0.7545,
+        0.7576
+      ],
+      "throughput_gain_pct": 32.27,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:fresh:t1:D": {
+      "base_med_ms": 651.29,
+      "cand_med_ms": 532.88,
+      "time_ratio": 0.8255,
+      "ci95": [
+        0.8018,
+        0.8498
+      ],
+      "throughput_gain_pct": 21.14,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:cli:t1:D": {
+      "base_med_ms": 560.77,
+      "cand_med_ms": 422.48,
+      "time_ratio": 0.7531,
+      "ci95": [
+        0.7504,
+        0.7558
+      ],
+      "throughput_gain_pct": 32.79,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:stream:t1:J": {
+      "base_med_ms": 349.44,
+      "cand_med_ms": 282.04,
+      "time_ratio": 0.8083,
+      "ci95": [
+        0.8053,
+        0.8113
+      ],
+      "throughput_gain_pct": 23.71,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:fresh:t1:J": {
+      "base_med_ms": 550.8,
+      "cand_med_ms": 481.39,
+      "time_ratio": 0.8711,
+      "ci95": [
+        0.8594,
+        0.8829
+      ],
+      "throughput_gain_pct": 14.8,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:cli:t1:J": {
+      "base_med_ms": 412.15,
+      "cand_med_ms": 343.21,
+      "time_ratio": 0.8331,
+      "ci95": [
+        0.8194,
+        0.847
+      ],
+      "throughput_gain_pct": 20.03,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:stream:t1:J": {
+      "base_med_ms": 433.42,
+      "cand_med_ms": 341.21,
+      "time_ratio": 0.7869,
+      "ci95": [
+        0.7654,
+        0.809
+      ],
+      "throughput_gain_pct": 27.08,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:fresh:t1:J": {
+      "base_med_ms": 591.5,
+      "cand_med_ms": 497.98,
+      "time_ratio": 0.8374,
+      "ci95": [
+        0.8343,
+        0.8405
+      ],
+      "throughput_gain_pct": 19.42,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:cli:t1:J": {
+      "base_med_ms": 497.77,
+      "cand_med_ms": 401.59,
+      "time_ratio": 0.8054,
+      "ci95": [
+        0.7933,
+        0.8177
+      ],
+      "throughput_gain_pct": 24.16,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    }
+  },
+  "parallel_guard": {
+    "wd-256:stream:t4:D": {
+      "base_med_ms": 148.44,
+      "cand_med_ms": 147.53,
+      "time_ratio": 0.9695,
+      "ci95": [
+        0.6553,
+        1.4345
+      ],
+      "throughput_gain_pct": 3.14,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:fresh:t4:D": {
+      "base_med_ms": 196.19,
+      "cand_med_ms": 201.64,
+      "time_ratio": 1.0275,
+      "ci95": [
+        0.9559,
+        1.1044
+      ],
+      "throughput_gain_pct": -2.68,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:cli:t4:D": {
+      "base_med_ms": 185.75,
+      "cand_med_ms": 185.25,
+      "time_ratio": 1.0075,
+      "ci95": [
+        0.893,
+        1.1368
+      ],
+      "throughput_gain_pct": -0.75,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:stream:t4:D": {
+      "base_med_ms": 225.48,
+      "cand_med_ms": 225.04,
+      "time_ratio": 0.9833,
+      "ci95": [
+        0.8727,
+        1.1078
+      ],
+      "throughput_gain_pct": 1.7,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:fresh:t4:D": {
+      "base_med_ms": 250.33,
+      "cand_med_ms": 254.79,
+      "time_ratio": 1.0236,
+      "ci95": [
+        0.9565,
+        1.0955
+      ],
+      "throughput_gain_pct": -2.31,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:cli:t4:D": {
+      "base_med_ms": 284.5,
+      "cand_med_ms": 280.11,
+      "time_ratio": 0.9826,
+      "ci95": [
+        0.8238,
+        1.172
+      ],
+      "throughput_gain_pct": 1.77,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:stream:t4:J": {
+      "base_med_ms": 130.12,
+      "cand_med_ms": 129.82,
+      "time_ratio": 0.9961,
+      "ci95": [
+        0.9561,
+        1.0378
+      ],
+      "throughput_gain_pct": 0.39,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:fresh:t4:J": {
+      "base_med_ms": 184.62,
+      "cand_med_ms": 177.65,
+      "time_ratio": 0.9739,
+      "ci95": [
+        0.8572,
+        1.1066
+      ],
+      "throughput_gain_pct": 2.68,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:stream:t4:J": {
+      "base_med_ms": 195.2,
+      "cand_med_ms": 196.3,
+      "time_ratio": 1.0201,
+      "ci95": [
+        0.9004,
+        1.1557
+      ],
+      "throughput_gain_pct": -1.97,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:fresh:t4:J": {
+      "base_med_ms": 222.28,
+      "cand_med_ms": 224.76,
+      "time_ratio": 1.0097,
+      "ci95": [
+        1.0055,
+        1.0139
+      ],
+      "throughput_gain_pct": -0.96,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:stream:t10:D": {
+      "base_med_ms": 178.22,
+      "cand_med_ms": 180.51,
+      "time_ratio": 0.9916,
+      "ci95": [
+        0.8248,
+        1.1921
+      ],
+      "throughput_gain_pct": 0.85,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:fresh:t10:D": {
+      "base_med_ms": 219.04,
+      "cand_med_ms": 216.94,
+      "time_ratio": 1.0004,
+      "ci95": [
+        0.881,
+        1.136
+      ],
+      "throughput_gain_pct": -0.04,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:stream:t10:D": {
+      "base_med_ms": 298.54,
+      "cand_med_ms": 296.79,
+      "time_ratio": 0.9914,
+      "ci95": [
+        0.9672,
+        1.0163
+      ],
+      "throughput_gain_pct": 0.87,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:fresh:t10:D": {
+      "base_med_ms": 332.04,
+      "cand_med_ms": 337.22,
+      "time_ratio": 1.0278,
+      "ci95": [
+        0.9872,
+        1.0702
+      ],
+      "throughput_gain_pct": -2.71,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:stream:t16:D": {
+      "base_med_ms": 190.26,
+      "cand_med_ms": 190.22,
+      "time_ratio": 0.9913,
+      "ci95": [
+        0.8635,
+        1.1379
+      ],
+      "throughput_gain_pct": 0.88,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:fresh:t16:D": {
+      "base_med_ms": 227.41,
+      "cand_med_ms": 236.0,
+      "time_ratio": 1.0285,
+      "ci95": [
+        0.6895,
+        1.5344
+      ],
+      "throughput_gain_pct": -2.77,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:stream:t16:D": {
+      "base_med_ms": 310.08,
+      "cand_med_ms": 302.7,
+      "time_ratio": 0.9727,
+      "ci95": [
+        0.8877,
+        1.066
+      ],
+      "throughput_gain_pct": 2.8,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:fresh:t16:D": {
+      "base_med_ms": 328.54,
+      "cand_med_ms": 331.96,
+      "time_ratio": 1.0015,
+      "ci95": [
+        0.9495,
+        1.0563
+      ],
+      "throughput_gain_pct": -0.15,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:stream:t20:D": {
+      "base_med_ms": 182.0,
+      "cand_med_ms": 180.57,
+      "time_ratio": 1.0137,
+      "ci95": [
+        0.923,
+        1.1134
+      ],
+      "throughput_gain_pct": -1.36,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:fresh:t20:D": {
+      "base_med_ms": 227.34,
+      "cand_med_ms": 219.83,
+      "time_ratio": 0.9797,
+      "ci95": [
+        0.8463,
+        1.1341
+      ],
+      "throughput_gain_pct": 2.07,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "wd-256:cli:t20:D": {
+      "base_med_ms": 240.57,
+      "cand_med_ms": 227.15,
+      "time_ratio": 0.9467,
+      "ci95": [
+        0.8211,
+        1.0914
+      ],
+      "throughput_gain_pct": 5.63,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:stream:t20:D": {
+      "base_med_ms": 313.48,
+      "cand_med_ms": 308.75,
+      "time_ratio": 0.9762,
+      "ci95": [
+        0.9047,
+        1.0534
+      ],
+      "throughput_gain_pct": 2.44,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:fresh:t20:D": {
+      "base_med_ms": 346.33,
+      "cand_med_ms": 335.07,
+      "time_ratio": 0.9732,
+      "ci95": [
+        0.9002,
+        1.0522
+      ],
+      "throughput_gain_pct": 2.75,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    },
+    "silesia:cli:t20:D": {
+      "base_med_ms": 373.45,
+      "cand_med_ms": 371.68,
+      "time_ratio": 0.9883,
+      "ci95": [
+        0.9272,
+        1.0535
+      ],
+      "throughput_gain_pct": 1.18,
+      "base_rss_kib": 809720,
+      "cand_rss_kib": 809720,
+      "rss_ratio": 1.0
+    }
+  },
+  "rivals_1t": {
+    "wd-256": {
+      "libdeflate:fresh": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "isa-l:stream": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "isa-l:fresh": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "gzippy:stream": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "gzippy:fresh": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "zlib-ng:stream": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "zlib-ng:fresh": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "zlib-rs:stream": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "zlib-rs:fresh": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "zune-inflate:fresh": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "libdeflate-gzip:cli": {
+        "med_ms": 613.32,
+        "gbs": 0.438,
+        "rss_kib": 809720
+      },
+      "igzip:cli": {
+        "med_ms": 415.36,
+        "gbs": 0.646,
+        "rss_kib": 809720
+      },
+      "gzippy-cli:cli": {
+        "med_ms": 382.65,
+        "gbs": 0.701,
+        "rss_kib": 809720
+      }
+    },
+    "silesia": {
+      "libdeflate:fresh": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "isa-l:stream": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "isa-l:fresh": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "gzippy:stream": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "gzippy:fresh": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "zlib-ng:stream": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "zlib-ng:fresh": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "zlib-rs:stream": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "zlib-rs:fresh": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "zune-inflate:fresh": {
+        "error": "too many values to unpack (expected 2)"
+      },
+      "libdeflate-gzip:cli": {
+        "med_ms": 599.17,
+        "gbs": 0.354,
+        "rss_kib": 809720
+      },
+      "igzip:cli": {
+        "med_ms": 462.64,
+        "gbs": 0.458,
+        "rss_kib": 809720
+      },
+      "gzippy-cli:cli": {
+        "med_ms": 432.49,
+        "gbs": 0.49,
+        "rss_kib": 809720
+      }
+    }
+  },
+  "writers_scenarios": 60
+}

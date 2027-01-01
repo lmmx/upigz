@@ -1,0 +1,27 @@
+{
+  "base": {
+    "commit": "82faf6d60cc887c1d3dec695ffca30dd523f5ca1",
+    "url": "https://static.crates.io/crates/upigz/upigz-0.1.5.crate",
+    "sha256": "31a7f4f494d673e5a6b0ca7563d20b3a593e182e91ab995290a008ab4b211197"
+  },
+  "direct": {
+    "commit": "914ef8532e5541e44b4f9d8095d1b543869373a5",
+    "source": {
+      "src": "ad76851d5228f617ff2b5c6237df7191d9244438",
+      "Cargo.toml": "dbc01602d098dcf8d4bc24ee12807760b75cf6d3",
+      "Cargo.lock": "64728021f4123b0b0f37920d44c53de356477eec"
+    }
+  },
+  "cand": {
+    "commit": "601eda37c5e5b2a3731bd735bcf4d4c9b1b90e58",
+    "source": {
+      "src": "297929210319aeb2d6a4fe4e47e8048b3249a6d7",
+      "Cargo.toml": "dbc01602d098dcf8d4bc24ee12807760b75cf6d3",
+      "Cargo.lock": "64728021f4123b0b0f37920d44c53de356477eec"
+    }
+  },
+  "small": {
+    "wd-256-64k": "a8b0630701f3c45d85aa84b4b6748ff8c98689b68894c51aa58e750eec40f079",
+    "silesia-64k": "92528d129a7033ae0a77e8c4cea1ba5f41bdc4a7028e98ef50c5227b4bd1f1b8"
+  }
+}

@@ -3,6 +3,37 @@
 What changed for users of upigz: speed and memory, the API and the command, fixes, and where it
 runs. The work behind each version is in the repository's journals (`docs/journal/`).
 
+## [0.1.6] - 2027-01-01
+
+Decoding on one thread is 1.17 to 1.27 times as fast, at the same memory, and upigz no longer aborts where there is too little room to start
+threads. The API, the command's options and the decoded bytes are unchanged.
+
+### Speed
+
+Measured against 0.1.5 on an i9-10900K with 10 cores, both built for `x86-64-v3`, on 256 MiB of Wikidata JSON and on the Silesia corpus,
+each as one gzip member. One table lookup now often gives two literal bytes, or a literal and a match length:
+
+- **`Decoder::decode_to` on one thread** is 1.24 times as fast on Wikidata (1.92 GB/s, from 1.55) and 1.27 on Silesia (1.29, from 1.01).
+- **The command on one thread,** writing to `/dev/null`, is 1.21 times as fast on Wikidata (1.79 GB/s, from 1.48) and 1.23 on Silesia (1.13, from 0.91).
+- **`Decoder::decode` on one thread** is 1.17 times as fast on Wikidata (1.41 GB/s, from 1.21) and 1.22 on Silesia (1.02, from 0.84).
+- **Files of many 64 KiB members,** the size BGZF uses, are 1.07 times as fast on Wikidata and 1.12 on Silesia, on one thread.
+- **On 4 to 20 threads** every estimate is within 1% of 0.1.5's time. On 10 threads the runs vary more, and a loss of up to 2.4% in `decode_to` isn't ruled out.
+- **Very small members or flushed blocks are slower on one thread,** because the new table costs more to build. On a cloud machine, members of
+  4,000 bytes took 1.07 times as long, 1,000 bytes 1.31 and 200 bytes 1.53. From about 16,000 bytes up they are faster.
+
+### Damaged files, and writers
+
+- **A writer may receive slightly more or less output before an error** than from 0.1.5. If the writer also fails just there, the other of the two errors
+  may be returned. Whether a file is accepted hasn't changed.
+
+### Fixed
+
+- **Under a limit on address space** (`ulimit -v`), starting threads no longer uses up the room and aborts the process, or fails for want of
+  memory where fewer threads would do. On Linux with glibc each thread takes 64 MiB or more of address space, so 20 threads could fail at
+  900 MiB. upigz now asks for the room first, and starts as many threads as there is room for, or decodes on the calling thread. An abort is
+  still possible if another part of the program takes the room in between.
+- **Near a limit on memory,** including one on writable memory only (`ulimit -d`), fewer threads start than in 0.1.5, and a decode can be slower.
+
 ## [0.1.5] - 2026-12-31
 
 Decoding on several threads is faster, at the same memory. The API, the command's options, the decoded bytes and the errors are unchanged.

@@ -1,0 +1,16 @@
+# What qualifies this version for release, checked by `bench/release.py verify`. [source] is
+# `git rev-parse <commit>:<path>`: a later change to any of them needs this record looked at again.
+decision = "docs/journal/2027-01-01-v0.1.6-release.md"
+qualified = true
+version = "0.1.6"
+
+[source]
+"Cargo.lock" = "824b054b573ddd55cc7bf2dee6348f1d1a3a2ea8"
+"Cargo.toml" = "d1f0f1fbbc94a209c37527d9dec7e7ae2aca0767"
+src = "297929210319aeb2d6a4fe4e47e8048b3249a6d7"
+
+[[evidence]]
+bundle = "i9-qual-0-1-6/20270101T122727Z.tar.gz"
+commit = "e3093975932c5e73562e1edb594fb43751b6974a"
+sha256 = "696091a0957b8a208371f939a50cb4dfd2b80e8ed82a0e65e2b38ea974447b18"
+verdict = "VALID: PASS: cand PASS; direct FAIL (primary_no_loss)"
