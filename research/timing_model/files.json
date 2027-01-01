@@ -1,0 +1,149 @@
+{
+ "about": "One gzip member each, as published upstream. `role` was set before any file was timed (#2 comment 8279312392): a price file sets prices, a held-out file only scores forecasts. `next` joins the next revision, in the roles that i9.py sets.",
+ "files": {
+  "wd-256": {
+   "role": "price",
+   "kind": "JSON, wiki",
+   "source": "bench-data:wd-256.json.gz",
+   "gzip_bytes": 40095641,
+   "gzip_sha256": "630328ac20fc17662911ea662e00a8ac94abddcdd7b1daf26dd37af2b8d6fd13",
+   "decoded_bytes": 268385295,
+   "decoded_sha256": "5de4eebf486518c14592d6b3df4f289b26840e8b9fc2fbbc3d9e792b9efea868"
+  },
+  "silesia": {
+   "role": "price",
+   "kind": "mixed",
+   "source": "bench/compete/silesia.sh https://sun.aei.polsl.pl/~sdeor/corpus/silesia.zip",
+   "gzip_bytes": 68238516,
+   "gzip_sha256": "61007abb11b2634791524523d2214c0702e0c03201534ba508ad249d12fcc4a5",
+   "decoded_bytes": 211957760,
+   "decoded_sha256": "0b5ec70c8048321525f820bc1d76429840bd22ee2c7a116175253a0fec2c724d"
+  },
+  "small-binary": {
+   "role": "price",
+   "kind": "programs, small",
+   "source": "bench-data:binary.tar.gz",
+   "gzip_bytes": 4914340,
+   "gzip_sha256": "5706fa95054126409220b2c82020000c4cd24085df694b99cc3bb9c636f49a96",
+   "decoded_bytes": 17428480,
+   "decoded_sha256": "bc871f1b1a706afef7932f4e97ef520631e9f2577ee3b9d0d096c3ecb76ab9e6"
+  },
+  "python-src": {
+   "role": "price",
+   "kind": "source code",
+   "source": "https://www.python.org/ftp/python/3.13.1/Python-3.13.1.tgz",
+   "gzip_bytes": 29275877,
+   "gzip_sha256": "1513925a9f255ef0793dbf2f78bb4533c9f184bdd0ad19763fd7f47a400a7c55",
+   "decoded_bytes": 109588480,
+   "decoded_sha256": "b12b5c9d5e02e33d7166efe3bfe19f4f5ee91babda40721007c96b06e9e39fa1"
+  },
+  "r-src": {
+   "role": "price",
+   "kind": "source code and documents",
+   "source": "https://cran.r-project.org/src/base/R-4/R-4.4.2.tar.gz",
+   "gzip_bytes": 37582785,
+   "gzip_sha256": "1578cd603e8d866b58743e49d8bf99c569e81079b6a60cf33cdf7bdffeb817ec",
+   "decoded_bytes": 103113216,
+   "decoded_sha256": "29b002af739987222b55790c4cc4ac4b7c4fa96e2554b83fc254ce89291edeaf"
+  },
+  "node-bin": {
+   "role": "price",
+   "kind": "programs",
+   "source": "https://nodejs.org/dist/v22.12.0/node-v22.12.0-linux-x64.tar.gz",
+   "gzip_bytes": 53958425,
+   "gzip_sha256": "e05a4d65232ae2b27b3d77da2e368522fb46b923335b8e0d5f77624c32484044",
+   "decoded_bytes": 189798400,
+   "decoded_sha256": "79cca98eafd9c8e81932793b9c08ed624effea69d66e1828444ca56d13f7a5a4"
+  },
+  "web-google": {
+   "role": "price",
+   "kind": "numbers as text",
+   "source": "https://snap.stanford.edu/data/web-Google.txt.gz",
+   "gzip_bytes": 21168784,
+   "gzip_sha256": "bcac0af0471d749f4a8c010bca92b61cf2868a0570741de06892fc062f265ea6",
+   "decoded_bytes": 75380115,
+   "decoded_sha256": "8c0f453f1eb1e24ad145e36e542b129083237e96e585abae768927bdb70167d1"
+  },
+  "go-dist": {
+   "role": "heldout",
+   "kind": "programs and source code",
+   "source": "https://go.dev/dl/go1.23.4.linux-amd64.tar.gz",
+   "gzip_bytes": 73645095,
+   "gzip_sha256": "6924efde5de86fe277676e929dc9917d466efa02fb934197bc2eba35d5680971",
+   "decoded_bytes": 248093696,
+   "decoded_sha256": "ee42b3aeab0ea930ae5b3db7893916e5b3b75f83af632886596a8ffce1028146"
+  },
+  "emacs-src": {
+   "role": "heldout",
+   "kind": "source code",
+   "source": "https://ftp.gnu.org/gnu/emacs/emacs-29.4.tar.gz",
+   "gzip_bytes": 78519074,
+   "gzip_sha256": "1adb1b9a2c6cdb316609b3e86b0ba1ceb523f8de540cfdda2aec95b6a5343abf",
+   "decoded_bytes": 294236160,
+   "decoded_sha256": "8a0a27fd08f7050aa45b0e8a7e501faf1b83ae5c25ee66c8b807d984a90d009d"
+  },
+  "postgres-src": {
+   "role": "heldout",
+   "kind": "source code",
+   "source": "https://ftp.postgresql.org/pub/source/v17.2/postgresql-17.2.tar.gz",
+   "gzip_bytes": 27962663,
+   "gzip_sha256": "51d8cdd6a5220fa8c0a3b12f2d0eeb50fcf5e0bdb7b37904a9cdff5cf1e61c36",
+   "decoded_bytes": 139694080,
+   "decoded_sha256": "021d49c21bcd949cdd8c48671ca20604a4fd6f9131f59629b13f28647894e558"
+  },
+  "cit-patents": {
+   "role": "heldout",
+   "kind": "numbers as text",
+   "source": "https://snap.stanford.edu/data/cit-Patents.txt.gz",
+   "gzip_bytes": 85139832,
+   "gzip_sha256": "9d05955aa997fbc84953c9eb7786675af80336a356404e75dc18aaa90d3553b0",
+   "decoded_bytes": 280538727,
+   "decoded_sha256": "d2a11214ec084e3767f147e8736fc9f723aea5f1b067632007d5206cf54c8529"
+  },
+  "gharchive": {
+   "role": "heldout",
+   "kind": "JSON, events",
+   "source": "https://data.gharchive.org/2024-01-02-15.json.gz",
+   "gzip_bytes": 107171829,
+   "gzip_sha256": "f873a373a960c3c0e28288c738d312c80eadb6787aa497665bf7b7049a6b033a",
+   "decoded_bytes": 790196863,
+   "decoded_sha256": "1acb4c054883bde09665a5f8b792116d21de9adfeef8636ff9451f8574d6fb51"
+  },
+  "hg38-chr20": {
+   "role": "heldout",
+   "kind": "DNA",
+   "source": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr20.fa.gz",
+   "gzip_bytes": 20350590,
+   "gzip_sha256": "271ca0ee4247c2fa30c8491764ad8acd4bdde8eb3cf314f0720235010ae85c9f",
+   "decoded_bytes": 65733058,
+   "decoded_sha256": "a704b3a25c698bb5219b750d0ba6a333ddb0043904b4921992d5f709771c2666"
+  },
+  "kafka-jars": {
+   "role": "heldout",
+   "kind": "jars, hardly compressible",
+   "source": "https://archive.apache.org/dist/kafka/3.9.0/kafka_2.13-3.9.0.tgz",
+   "gzip_bytes": 122037770,
+   "gzip_sha256": "abc44402ddf103e38f19b0e4b44e65da9a831ba9e58fd7725041b1aa168ee8d1",
+   "decoded_bytes": 127251968,
+   "decoded_sha256": "337f2de74201343bd53bb4943f98e0b37199f2c242734383f7796302cca5f849"
+  },
+  "small-typescript": {
+   "role": "heldout",
+   "kind": "source code, small",
+   "source": "https://registry.npmjs.org/typescript/-/typescript-5.7.2.tgz",
+   "gzip_bytes": 4231797,
+   "gzip_sha256": "6826f763112d55de0093fd94a4257cabadf1f40b387757e7c68485fc971e886b",
+   "decoded_bytes": 22842880,
+   "decoded_sha256": "56e2e3b825cf4a82c36f71b4e6e46fb76e51457593d2d184fc031603d2e80ad0"
+  },
+  "maven-jars": {
+   "role": "next",
+   "kind": "jars, hardly compressible",
+   "source": "https://archive.apache.org/dist/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz",
+   "gzip_bytes": 9102945,
+   "gzip_sha256": "7a9cdf674fc1703d6382f5f330b3d110ea1b512b51f1652846d9e4e8a588d766",
+   "decoded_bytes": 10713088,
+   "decoded_sha256": "dcddbdfb8ef795667c0c5be78e8cb14da8f0dac8662d44e1ef69ba4f08d016fd"
+  }
+ }
+}

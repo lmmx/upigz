@@ -20,6 +20,7 @@
 #             A price is invalidated once any of its `paths` differs between `valid_at` and the
 #             source being documented. A price without paths belongs to the machine, not the source.
 #             kind: fitted, measured, or assumed (never measured by itself: always provisional).
+#             `replaced_by`: the newer price of the same work, as set/id.
 #             status "stale": a later measurement contradicts it, or the work it prices is gone.
 #
 # [[followup]] one per release with a verified scaling receipt. A release without one is due.
@@ -164,6 +165,45 @@ observed = "research/resource_model/evidence/decode_i9_observed_cells.json"
 release = "0.1.5"
 finding = "The forecast had the direction right and was too cautious. It expected 6.5% less time on 10 threads and 6.7% on 20. The i9 took 12.7% and 12.3% less. It had assumed that only half of the saving measured on a cloud machine would carry over."
 note = "Scored on the first i9 run, whose verdict was VALID: FAIL (primary_no_loss) for the command on 1 thread. The one re-run, VALID: PASS, took 12.9% and 11.4% less."
+
+[[study]]
+id = "vm-stages-fresh-0.1.5"
+title = "Fresh output on a VM, 0.1.5, by the stage model"
+contract = "fresh"
+machine = "4-vCPU VM"
+state = "measured"
+adapter = "stage_times"
+track = "fresh"
+forecast = "research/timing_model/forecasts/0.1.5-vm.json"
+frozen_at = "9a1cee12921d9d52ee1cf7d6ab5fbd0c8d3cfbd3"
+observed = "research/timing_model/published/score-0.1.5-vm.json"
+note = "Absolute times for eight files that set no price, at 1, 2, 4, 10 and 20 workers. Every miss above 20% is one archive of jars that hardly compress."
+
+[[study]]
+id = "vm-stages-stream-0.1.5"
+title = "Streaming on a VM, 0.1.5, by the stage model"
+contract = "streaming"
+machine = "4-vCPU VM"
+state = "measured"
+adapter = "stage_times"
+track = "stream"
+forecast = "research/timing_model/forecasts/0.1.5-vm.json"
+frozen_at = "9a1cee12921d9d52ee1cf7d6ab5fbd0c8d3cfbd3"
+observed = "research/timing_model/published/score-0.1.5-vm.json"
+note = "Absolute times for eight files that set no price, at 1, 2, 4, 10 and 20 workers. Every miss above 20% is one archive of jars that hardly compress."
+
+[[study]]
+id = "vm-stages-cli-0.1.5"
+title = "The command on a VM, 0.1.5, by the stage model"
+contract = "cli"
+machine = "4-vCPU VM"
+state = "measured"
+adapter = "stage_times"
+track = "cli"
+forecast = "research/timing_model/forecasts/0.1.5-vm.json"
+frozen_at = "9a1cee12921d9d52ee1cf7d6ab5fbd0c8d3cfbd3"
+observed = "research/timing_model/published/score-0.1.5-vm.json"
+note = "Absolute times for eight files that set no price, at 1, 2, 4, 10 and 20 workers. Every miss above 20% is one archive of jars that hardly compress."
 
 # ---------------------------------------------------------------- prices
 
@@ -336,6 +376,274 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   note = "Taken from the literature and earlier runs, not measured for this decoder."
 
 [[price_set]]
+id = "vm-stages"
+title = "VM prices by stage, refitted on published 0.1.5"
+machine = "4-vCPU VM"
+corpus = "7 published files"
+source = "research/timing_model/published/prices-0.1.5-vm.json"
+pointer = ["prices"]
+measured_on = "0.1.5"
+measured_at = "82faf6d60cc887c1d3dec695ffca30dd523f5ca1"
+  [[price_set.price]]
+  id = "one_pass_literal_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "One pass, per literal"
+  unit = "ns"
+  paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "one_pass_command_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "One pass, per match or run"
+  unit = "ns"
+  paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "one_pass_match_byte_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "One pass, per byte matched"
+  unit = "ns"
+  paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "one_pass_near_match_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "One pass, more for a match under 32 bytes back"
+  unit = "ns"
+  paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "one_pass_run_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "One pass, more when literals precede the match"
+  unit = "ns"
+  paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "pass1_literal_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Pass 1, per literal"
+  unit = "ns"
+  paths = ["src/decode/tokens.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "pass1_command_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Pass 1, per match or run"
+  unit = "ns"
+  paths = ["src/decode/tokens.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "pass1_match_byte_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Pass 1, per byte matched"
+  unit = "ns"
+  paths = ["src/decode/tokens.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "pass1_near_match_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Pass 1, more for a match under 32 bytes back"
+  unit = "ns"
+  paths = ["src/decode/tokens.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "pass1_run_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Pass 1, more when literals precede the match"
+  unit = "ns"
+  paths = ["src/decode/tokens.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "replay_literal_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Replay, per literal"
+  unit = "ns"
+  paths = ["src/decode/replay.rs"]
+  [[price_set.price]]
+  id = "replay_command_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Replay, per match or run"
+  unit = "ns"
+  paths = ["src/decode/replay.rs"]
+  [[price_set.price]]
+  id = "replay_match_byte_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Replay, per byte matched"
+  unit = "ns"
+  paths = ["src/decode/replay.rs"]
+  [[price_set.price]]
+  id = "replay_near_match_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Replay, more for a match under 32 bytes back"
+  unit = "ns"
+  paths = ["src/decode/replay.rs"]
+  [[price_set.price]]
+  id = "replay_run_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Replay, more when literals precede the match"
+  unit = "ns"
+  paths = ["src/decode/replay.rs"]
+  [[price_set.price]]
+  id = "one_pass_long_match_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "One pass, more for a match over 32 bytes long"
+  unit = "ns"
+  paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "replay_long_match_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Replay, more for a match over 32 bytes long"
+  unit = "ns"
+  paths = ["src/decode/replay.rs"]
+  [[price_set.price]]
+  id = "replay_far_match_ns"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Replay, more for a match over 8 KiB back"
+  unit = "ns"
+  paths = ["src/decode/replay.rs"]
+  [[price_set.price]]
+  id = "one_pass_table_us"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "One pass, building one block's tables"
+  unit = "µs"
+  paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "pass1_table_us"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Pass 1, building one block's tables"
+  unit = "µs"
+  paths = ["src/decode/tokens.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "crc_ns_per_kb"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Checksum"
+  unit = "ns/kB"
+  paths = ["Cargo.lock"]
+  [[price_set.price]]
+  id = "one_pass_fresh_ns_per_kb"
+  kind = "fitted"
+  contracts = ["fresh"]
+  label = "One pass, placing output in the vector"
+  unit = "ns/kB"
+  note = "What fresh output costs by the byte beyond its symbols. First use of its memory is in it."
+  paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "one_pass_stream_ns_per_kb"
+  kind = "fitted"
+  contracts = ["streaming", "cli"]
+  label = "One pass, handing output on"
+  unit = "ns/kB"
+  note = "What streaming costs by the byte beyond its symbols."
+  paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
+  [[price_set.price]]
+  id = "first_touch_ns_per_kb"
+  kind = "fitted"
+  contracts = ["streaming", "fresh"]
+  label = "First use of output memory, in replay"
+  unit = "ns/kB"
+  paths = ["src/decode/replay.rs"]
+  [[price_set.price]]
+  id = "find_us"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Searching one interval for a block start"
+  unit = "µs"
+  paths = ["src/decode/finder.rs", "src/decode/header.rs"]
+  [[price_set.price]]
+  id = "find_us_per_kb"
+  kind = "fitted"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Searching, per kB scanned"
+  unit = "µs/kB"
+  paths = ["src/decode/finder.rs", "src/decode/header.rs"]
+  [[price_set.price]]
+  id = "member_us_per_kb"
+  kind = "measured"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Looking for a second member"
+  unit = "µs/kB"
+  note = "Only from 10 threads on."
+  paths = ["src/decode/finder.rs", "src/decode/header.rs"]
+  [[price_set.price]]
+  id = "handover_us"
+  kind = "measured"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Handing one window on"
+  unit = "µs"
+  paths = ["src/decode/stream.rs", "src/decode/fresh.rs", "src/decode/mod.rs"]
+  [[price_set.price]]
+  id = "spawn_us"
+  kind = "measured"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Starting a thread"
+  unit = "µs"
+  paths = ["src/decode/stream.rs", "src/decode/fresh.rs", "src/decode/mod.rs"]
+  [[price_set.price]]
+  id = "wake_us"
+  kind = "measured"
+  contracts = ["streaming", "fresh", "cli"]
+  label = "Waking a waiting thread"
+  unit = "µs"
+  paths = ["src/decode/stream.rs", "src/decode/fresh.rs", "src/decode/mod.rs"]
+  [[price_set.price]]
+  id = "process_ms"
+  kind = "measured"
+  contracts = ["cli"]
+  label = "Starting and ending the process"
+  unit = "ms"
+  paths = ["src/main.rs"]
+  [[price_set.price]]
+  id = "load_ms_per_mb"
+  kind = "fitted"
+  contracts = ["cli"]
+  label = "Reading the compressed file"
+  unit = "ms/MB"
+  paths = ["src/input.rs", "src/lib.rs"]
+  [[price_set.price]]
+  id = "free_ms_per_mb"
+  kind = "fitted"
+  contracts = ["cli"]
+  label = "Freeing the compressed file"
+  unit = "ms/MB"
+  paths = ["src/input.rs", "src/lib.rs"]
+  [[price_set.price]]
+  id = "left_over_fresh"
+  kind = "fitted"
+  contracts = ["fresh"]
+  label = "What the stages leave out, by workers"
+  unit = "times"
+  note = "Measured time over the stages' own. Above 4 workers the VM's processors are shared, and this grows."
+  paths = ["src"]
+  [[price_set.price]]
+  id = "left_over_stream"
+  kind = "fitted"
+  contracts = ["streaming"]
+  label = "What the stages leave out, by workers"
+  unit = "times"
+  note = "Measured time over the stages' own. Above 4 workers the VM's processors are shared, and this grows."
+  paths = ["src"]
+  [[price_set.price]]
+  id = "left_over_cli"
+  kind = "fitted"
+  contracts = ["cli"]
+  label = "What the stages leave out, by workers"
+  unit = "times"
+  note = "Measured time over the stages' own. Above 4 workers the VM's processors are shared, and this grows."
+  paths = ["src"]
+
+[[price_set]]
 id = "vm-fresh-forecast"
 title = "VM prices behind the 0.1.3 fresh forecast"
 machine = "4-vCPU VM"
@@ -346,6 +654,7 @@ measured_on = "0.1.2"
 measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   [[price_set.price]]
   id = "w_sym_direct_ms_per_m"
+  replaced_by = "vm-stages/one_pass_command_ns"
   kind = "fitted"
   contracts = ["streaming", "fresh"]
   label = "One-pass decode, per symbol"
@@ -353,6 +662,7 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "w_u_direct_ms_per_mb"
+  replaced_by = "vm-stages/one_pass_match_byte_ns"
   kind = "fitted"
   contracts = ["streaming", "fresh"]
   label = "One-pass decode, per byte"
@@ -360,6 +670,7 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   paths = ["src/decode/direct.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "w_sym_p1_ms_per_m"
+  replaced_by = "vm-stages/pass1_command_ns"
   kind = "fitted"
   contracts = ["streaming", "fresh"]
   label = "Pass 1, per symbol"
@@ -367,6 +678,7 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   paths = ["src/decode/stream.rs", "src/decode/tokens.rs", "src/decode/tables.rs"]
   [[price_set.price]]
   id = "w_p2_ms_per_mb"
+  replaced_by = "vm-stages/replay_match_byte_ns"
   kind = "fitted"
   contracts = ["streaming", "fresh"]
   label = "Pass 2, per byte moved"
@@ -374,6 +686,7 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   paths = ["src/decode/replay.rs"]
   [[price_set.price]]
   id = "w_finder_ms_per_mb"
+  replaced_by = "vm-stages/find_us_per_kb"
   kind = "fitted"
   contracts = ["streaming", "fresh"]
   label = "Finding block starts, per byte scanned"
@@ -381,6 +694,7 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   paths = ["src/decode/finder.rs", "src/decode/header.rs"]
   [[price_set.price]]
   id = "handoff_ms_per_mb"
+  replaced_by = "vm-stages/handover_us"
   kind = "assumed"
   contracts = ["streaming", "fresh"]
   label = "Handing a window to the next chunk"
@@ -388,6 +702,7 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   paths = ["src/decode/mod.rs", "src/decode/replay.rs"]
   [[price_set.price]]
   id = "fault_1t_ms_per_mb"
+  replaced_by = "vm-stages/one_pass_fresh_ns_per_kb"
   kind = "assumed"
   contracts = ["fresh"]
   label = "Page faults, one thread"
@@ -414,6 +729,7 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   paths = ["src/lib.rs"]
   [[price_set.price]]
   id = "chunk_out_zf_ms_per_mb"
+  replaced_by = "vm-stages/first_touch_ns_per_kb"
   kind = "assumed"
   contracts = ["fresh"]
   label = "First use of a chunk's own buffer"
@@ -440,6 +756,7 @@ measured_at = "6a04beea1f449cc4c9b8ff2bdb35a0b3fd17716a"
   unit = "ms/MB"
   [[price_set.price]]
   id = "thread_spawn_ms"
+  replaced_by = "vm-stages/spawn_us"
   kind = "assumed"
   contracts = ["streaming", "fresh"]
   label = "Starting a thread"
@@ -557,7 +874,7 @@ measured_at = "51a749245555a530501068bec645f311b0f9a322"
 [[followup]]
 release = "0.1.5"
 date = "2026-12-31"
-summary = "The i9 anchors were recomputed from the release run. The one-pass price was kept, because the paired run found streaming level on 1 thread. The two-pass prices are stale: 0.1.5 does that work about 13% faster on 10 threads. The prices of the chunk handoff, the finder and a chunk's own buffer, and the VM prices, still need fitting again before a forecast uses them."
+summary = "The i9 anchors were recomputed from the release run. The one-pass price was kept, because the paired run found streaming level on 1 thread. The two-pass prices are stale: 0.1.5 does that work about 13% faster on 10 threads. The prices of the chunk handoff, the finder and a chunk's own buffer on the i9 still need fitting again before a forecast uses them. The VM prices have since been refitted by stage."
 
 [[followup]]
 release = "0.1.4"
@@ -653,6 +970,38 @@ reason = "The i9 runs record time, processor time, memory and page faults. None 
 source = "docs/journal/2026-12-30-i9-qual-0.1.3/result.md"
 
 [[missing]]
+id = "i9-stages"
+contract = "all"
+item = "Times by stage on the i9"
+status = "unmeasured"
+reason = "The stages were timed on a cloud machine. The i9 run that prices them there, and scores forecasts on files it hasn't seen, is written and waits for 0.1.6's own runs."
+source = "docs/journal/2027-01-01-timing-model/registration.md"
+
+[[missing]]
+id = "literal-price"
+contract = "all"
+item = "Why literals cost so much more in some data"
+status = "missing"
+reason = "Pass 1 takes 0.9 to 2.7 ns for each literal in most chunks of an archive that hardly compresses, and the model has one price, 0.56 ns. That is the forecast's worst miss. The i9's counters by stage are meant to show whether mispredicted branches explain it."
+source = "docs/journal/2027-01-01-timing-model/README.md"
+
+[[missing]]
+id = "first-touch-clock"
+contract = "fresh"
+item = "First use of the returned vector, timed by itself"
+status = "missing"
+reason = "It happens inside replay, one page at a time. The model has a price for it. The stage shares can't show it apart."
+source = "research/timing_model/README.md"
+
+[[missing]]
+id = "memory-bandwidth"
+contract = "all"
+item = "Traffic between the i9 and its memory"
+status = "unmeasured"
+reason = "Reading the memory controller's counters needs administrator rights. The planned run counts lines that reach each core instead."
+source = "research/timing_model/counters.py"
+
+[[missing]]
 id = "i9-fresh-silesia"
 contract = "fresh"
 item = "A fresh forecast for Silesia on the i9"
@@ -708,6 +1057,19 @@ witness_chunk0_direct_stream_handoff = "Streaming the first chunk directly in on
 [workload]
 wd-256 = "Wikidata JSON, 256 MiB"
 silesia = "Silesia corpus"
+small-binary = "Programs, 17 MB"
+python-src = "Python source"
+r-src = "R source"
+node-bin = "Node.js binaries"
+web-google = "Web graph"
+go-dist = "Go distribution"
+emacs-src = "Emacs source"
+postgres-src = "PostgreSQL source"
+cit-patents = "Patent citations"
+gharchive = "GitHub events, JSON"
+hg38-chr20 = "Human chromosome 20"
+kafka-jars = "Kafka, in jars"
+small-typescript = "TypeScript package, 23 MB"
 wd_like_64m = "Wikidata-like, 64 MiB"
 wd_like_128m = "Wikidata-like, 128 MiB"
 silesia_like_64m = "Silesia-like, 64 MiB"

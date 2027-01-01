@@ -1,0 +1,37 @@
+# Performance research programme — 1 January 2027
+
+This programme distinguishes **A. improvements to the library** from **B. improvements to the model that selects and prices those changes**. It follows a year-end breakthrough in parallel streaming, without assuming that more iterations of the same mechanism will produce another breakthrough.
+
+## Starting position
+
+- Published 0.1.5 includes the fixed-group match-copy kernel. The [release history](https://lmmx.github.io/upigz/benchmarks/history/) peaks at 10.655 GB/s streaming (16 workers), 9.284 GB/s fresh whole output (20), and 6.404 GB/s CLI (16) on Wikidata. The next short-file streaming target is 12 GB/s; the separate fresh-output target is 11 GB/s.
+- [0.1.5 physical qualification](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-qual-0.1.5/rerun-result.md) at 10 workers: stream 9.569 GB/s, 9.374 occupied processors, 59.375 MiB RSS; fresh 7.677 GB/s, 9.355 occupied processors, 303.75 MiB RSS; CLI 6.040 GB/s, 6.249 occupied processors. At 20 workers, streaming uses 15.68 occupied logical processors. Occupied CPU time includes on-core stalls; it is not productive arithmetic.
+- The complete [competitor comparison](https://lmmx.github.io/upigz/benchmarks/alternatives/) shows Wikidata leads at 2–20 workers, especially 12.96 GB/s on the longer 1.34 GB file at 19 workers. This is not a new code result and not the short-file 12 GB/s target. Silesia CLI does not clearly lead; one-worker results are 7–19% behind the strongest rivals across contracts.
+- [Direct-decoder research](https://github.com/lmmx/upigz/tree/8010a06f316e0f77e3f6c04eae04d3ae2899ada1/research/direct_decode) addresses the one-worker weakness: 14–33% higher VM throughput, 21–24% fewer executed instructions on two files, near-identical peak RSS and 22,896 identical malformed-input error strings. This is an unqualified candidate; preserve its exact source while preparing the physical trial. The competitor run is finished.
+- [#98](https://github.com/lmmx/upigz/pull/98) addresses thread-start abort under address-space limits, including accounting for concurrent decoders. The earlier repair reduced 200 aborts in 3,000 launches to zero; fallback may be slower under tight limits. Exact-head review and normal-speed qualification remain distinct from the direct-decoder gain.
+- [Grouped successor](https://github.com/lmmx/upigz/tree/04b9c748844755eecd8cfa618b90923755ff3eda) forecasts 11.12 GB/s, with unresolved guards; it is deferred, not an i9 result. [Fresh placement research](https://github.com/lmmx/upigz/commit/aacfef69db7a2ed057cbeb17c7cd97411a522bc2) stopped at 90 minutes. Huge pages did not earn the forecast gain and raised peak memory from 308 to 564 MiB, with reproducible constrained concatenated-input failures. Do not repeat that intervention.
+
+## New A/B entries
+
+| ID | Entry | Question |
+|---|---|---|
+| A1 | [Fresh allocation and first write](a1-fresh-first-touch.md) | Can the extra owned-output cost be removed safely? |
+| A2 | [Portable release performance](a2-portable-build.md) | Does the generic build leave material, portable performance on the table? |
+| B1 | [Physical stage instrumentation](b1-hardware-observations.md) | How much useful work, hardware wait and exposed delivery cost is there? |
+| B2 | [Predictive timing](b2-timing-model.md) | Can prospective timing predictions beat simple baselines across unfamiliar workloads? |
+
+Complementary scopes already proposed: parallel first-pass/token-discovery work reduction toward 12 GB/s; Silesia CLI delivery cost; high-thread throughput rollover and load/topology balance; follow-up low-worker leadership from the isolated direct-decoder candidate. Check existing scopes and evidence before taking related work; do not overlap the reviewed candidate or crash-fix branch. No session launch or code result is implied by a proposed scope.
+
+## Evidence and stopping rule
+
+Start from the exact published release, pin the source and build configuration, and keep each inquiry on its own branch. Record counted work separately from timing measurements, forecasts and unknowns. Freeze predictions before implementation or held-out timing. Use matched default/JCC32 layouts, exact output/error parity, writer recovery, constrained-memory and portability controls as applicable. Preserve negative results and frozen verdicts. Reassess at approximately 60 minutes; stop by 90 minutes if no substantial falsifiable mechanism remains. A measurement-infrastructure project can finish with a tested checkpoint and precise physical handoff, without waiting for the workstation.
+
+A VM screen is not a physical gain, an accurate RAM prediction does not validate a wall-time model, and neither implies a release. Independent review, registration and normal qualification are required. Coordinate with the shared workstation and do not interrupt active runs or delay already qualified releases. Routine work needs no repeated owner sign-off; correctness and evidence integrity are non-waivable. Judge performance trade-offs proportionately, preserving the original verdict.
+
+## Readback for subsequent entries
+
+Append dated records keyed by inquiry ID: branch/head and baseline, contract/corpus/workers/build, priced mechanism and frozen forecast, observed wall/CPU/RSS and confidence intervals, output/error evidence, decision and remaining blocker. Keep old predictions and outcomes intact. Cross-reference shared mechanisms only where supported by evidence; distinguish an independently measurable opportunity from a dependency on a pending candidate.
+
+### 1 January 2027: library side
+
+[The review of the candidates for after 0.1.6](library-candidates-review.md) sets their order, and holds the readbacks of the complementary studies. In short: [A1](a1-fresh-first-touch.md#readback-1-january-2027-stop) is stopped. [A2](a2-portable-build.md#readback-1-january-2027-take-for-017) and the block finder's branchless check go first, for 0.1.7. The low-worker and scaling branches need moving onto 0.1.6's source. The command's bounded file input writes wrong output on some valid files, and stops at its present head.

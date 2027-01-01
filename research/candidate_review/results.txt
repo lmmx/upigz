@@ -1,0 +1,82 @@
+ab.py output, 1 January 2027, 4 vCPU Xeon 2.30 GHz VM, rustc 1.99.1. A->B, median wall, ratio of B to A
+with its 95% interval on the paired log ratio, median CPU ratio, median peak MiB. 12 pairs a cell, 40 in
+the one marked. r: a consumer's default release profile, generic target. s: the crate's own profile
+(fat LTO, one codegen unit), x86-64-v3. c: the command, x86-64-v3, to /dev/null.
+base 0.1.5 (master dc81e616) | gen cddba8a6 | r016 7163d2e9 (#100) | r016gen r016 + gen | ab2 8665c737
+kraft base + ab2's lut.rs | low 3a70a24c | cli 05b811bd | combo r016 + gen + ab2's lut.rs
+
+base->gen r:wd-256:stream:4           92.4->   73.1ms ratio 0.795 [0.758,0.835] cpu 0.804 rss 66->66
+base->gen r:silesia:stream:4         138.0->  103.4ms ratio 0.751 [0.744,0.758] cpu 0.757 rss 102->102
+base->gen r:wd-256:fresh:4           103.8->   84.6ms ratio 0.821 [0.809,0.833] cpu 0.830 rss 308->308
+base->gen r:silesia:fresh:4          144.7->  109.8ms ratio 0.762 [0.756,0.767] cpu 0.767 rss 284->284
+base->gen r:wd-256:stream:1          199.8->  201.9ms ratio 0.989 [0.951,1.030] cpu 1.015 rss 41->41
+base->gen r:silesia:stream:1         250.5->  252.1ms ratio 1.007 [0.998,1.016] cpu 1.006 rss 68->68
+base->gen r:wd-256:stream:2          165.4->  134.4ms ratio 0.832 [0.791,0.875] cpu 0.819 rss 54->54
+r016->r016gen r:wd-256:stream:4       93.9->   73.7ms ratio 0.781 [0.765,0.797] cpu 0.786 rss 66->66
+r016->r016gen r:silesia:stream:4     141.1->  104.1ms ratio 0.736 [0.724,0.748] cpu 0.750 rss 102->102
+r016->r016gen r:wd-256:stream:1      166.9->  168.4ms ratio 1.005 [0.996,1.014] cpu 1.005 rss 41->41
+r016->r016gen r:silesia:stream:1     216.5->  218.7ms ratio 1.012 [1.007,1.017] cpu 1.012 rss 68->68
+base->gen c:silesia:-:4 (40 pairs)   120.8->  121.0ms ratio 0.991 [0.967,1.016] cpu 1.003 rss 102->102
+base->ab2 s:wd-256:stream:4           69.6->   68.3ms ratio 0.984 [0.965,1.003] cpu 0.992 rss 66->65
+base->ab2 s:silesia:stream:4          98.4->   91.5ms ratio 0.934 [0.909,0.960] cpu 0.944 rss 102->102
+base->ab2 s:wd-256:stream:10          86.4->   81.7ms ratio 0.941 [0.919,0.964] cpu 0.945 rss 61->61
+base->ab2 s:silesia:stream:10        147.9->  121.5ms ratio 0.822 [0.809,0.835] cpu 0.831 rss 95->95
+base->ab2 s:silesia:fresh:4          107.1->   99.8ms ratio 0.937 [0.924,0.950] cpu 0.955 rss 284->283
+base->ab2 s:m1M:stream:10            147.8->  147.1ms ratio 0.988 [0.972,1.004] cpu 1.001 rss 39->38
+base->ab2 s:m64K:stream:10           151.5->  151.3ms ratio 0.995 [0.986,1.004] cpu 0.995 rss 34->34
+base->ab2 s:m8M:stream:10            156.2->   96.3ms ratio 0.625 [0.609,0.641] cpu 1.484 rss 56->51
+base->ab2 s:m64K:stream:4            152.3->  151.1ms ratio 1.000 [0.990,1.011] cpu 1.003 rss 34->34
+base->kraft s:silesia:stream:4        99.0->   92.5ms ratio 0.933 [0.927,0.940] cpu 0.947 rss 102->102
+base->kraft s:silesia:stream:10      148.3->  126.2ms ratio 0.849 [0.837,0.861] cpu 0.843 rss 95->95
+base->kraft s:wd-256:stream:10        84.4->   81.5ms ratio 0.977 [0.951,1.004] cpu 0.972 rss 61->61
+base->kraft s:silesia:fresh:4        105.3->  101.2ms ratio 0.947 [0.922,0.973] cpu 0.962 rss 284->284
+base->low s:wd-256:stream:2          126.0->  115.3ms ratio 0.928 [0.908,0.949] cpu 0.781 rss 54->52
+base->low s:silesia:stream:2         180.4->  153.1ms ratio 0.817 [0.779,0.858] cpu 0.764 rss 86->79
+base->low s:wd-256:fresh:2           151.2->  130.2ms ratio 0.863 [0.852,0.874] cpu 0.845 rss 302->304
+base->low s:silesia:fresh:2          199.1->  175.8ms ratio 0.886 [0.872,0.901] cpu 0.825 rss 277->279
+base->low s:wd-256:fresh:3           103.5->   96.8ms ratio 0.945 [0.913,0.977] cpu 0.905 rss 304->306
+base->low s:m64K:stream:2            150.8->  206.5ms ratio 1.365 [1.348,1.382] cpu 1.336 rss 34->34
+base->low s:m1M:stream:2             145.2->  118.2ms ratio 0.810 [0.800,0.820] cpu 0.818 rss 34->33
+base->low s:m8M:stream:2             146.2->  114.3ms ratio 0.786 [0.777,0.795] cpu 0.813 rss 43->34
+base->low s:m64K:stream:1            150.6->  204.8ms ratio 1.353 [1.327,1.380] cpu 1.342 rss 34->34
+r016->low s:wd-256:stream:2          121.3->  115.4ms ratio 0.932 [0.899,0.967] cpu 0.785 rss 54->52
+r016->low s:silesia:stream:2         181.9->  154.2ms ratio 0.797 [0.738,0.861] cpu 0.766 rss 87->78
+r016->low s:wd-256:fresh:2           151.8->  130.8ms ratio 0.861 [0.849,0.873] cpu 0.848 rss 302->304
+r016->low s:m64K:stream:2            138.3->  206.7ms ratio 1.495 [1.481,1.509] cpu 1.458 rss 34->34
+base->cli c:wd-256:-:4                84.6->   77.0ms ratio 0.902 [0.866,0.940] cpu 0.993 rss 66->32
+base->cli c:silesia:-:4              119.9->  109.1ms ratio 0.901 [0.848,0.956] cpu 1.028 rss 102->42
+base->cli c:wd-256:-:2               139.3->  134.6ms ratio 0.986 [0.954,1.018] cpu 0.997 rss 54->19
+base->cli c:wd-256:-:10              102.2->   93.6ms ratio 0.899 [0.850,0.952] cpu 0.999 rss 61->28
+base->cli c:m64K:-:4                 167.8->  368.6ms ratio 2.203 [2.122,2.288] cpu 2.192 rss 34->14
+base->cli c:m1M:-:4                  159.4->  169.9ms ratio 1.047 [1.006,1.089] cpu 1.034 rss 35->14
+r016->combo r:wd-256:stream:4         96.6->   76.3ms ratio 0.792 [0.766,0.819] cpu 0.788 rss 66->66
+r016->combo r:silesia:stream:4       142.3->  100.3ms ratio 0.701 [0.684,0.718] cpu 0.719 rss 102->102
+r016->combo r:silesia:fresh:4        148.8->  107.8ms ratio 0.751 [0.714,0.790] cpu 0.740 rss 284->284
+r016->combo s:wd-256:stream:4         71.4->   71.8ms ratio 1.004 [0.979,1.030] cpu 0.991 rss 66->66
+r016->combo s:silesia:stream:4       101.4->   96.0ms ratio 0.938 [0.918,0.959] cpu 0.957 rss 102->102
+r016->combo s:wd-256:stream:10        87.9->   88.4ms ratio 0.988 [0.964,1.012] cpu 0.989 rss 61->61
+r016->combo s:silesia:stream:10      152.7->  130.2ms ratio 0.853 [0.824,0.882] cpu 0.846 rss 95->95
+r016->combo s:m64K:stream:4          139.0->  138.3ms ratio 0.996 [0.992,1.001] cpu 1.001 rss 34->34
+r016->combo s:wd-256:stream:1        157.1->  157.0ms ratio 0.999 [0.990,1.007] cpu 1.001 rss 41->41
+r016->combo s:silesia:stream:1       198.5->  198.4ms ratio 1.005 [0.999,1.011] cpu 1.004 rss 68->68
+
+Wrong output by cli 05b811bd (base right on all)
+  zop.gz (long_block.py: a 3-byte member, then 3 MB of base64 as one zopfli member), 2, 4 and 10 workers:
+    exit 0, 6,276,829 bytes written, 3,000,003 wanted
+  fixed.gz (the same, the second member one fixed-Huffman block): exit 1, CRC-32 mismatch, 1,179,651 bytes
+  stored.py, 28.6 MB libdeflate -6 file of random and Silesia pieces by turns, 10 and 20 workers, default
+    options: exit 1, CRC-32 mismatch, 3 of 3 runs each. 2 and 4 workers: right.
+  With cli-input-repair.patch: all of these right.
+
+fuzz.py, random members from gzip, zlib, libdeflate and zopfli, a third of them damaged, 2 to 20 workers:
+  2,189 files: cli 1 difference (the stored-block fault), ab2, low and r016 none
+  1,380 files: cli with the patch, ab2, low and combo none
+
+Bytes read to decode the 33,055,407-byte m64K.gz on 4 workers (/proc rchar): base 33,078,040, cli 3,936,021,131
+
+ulimit -v, 96 launches each (wd-256 and silesia, 4 and 20 workers, 200 to 2500 MiB, 3 each)
+  base         decoded 64, clean error 26, aborted 6
+  r016         decoded 96, clean error 0,  aborted 0
+  r016 + cli   decoded 77, clean error 17, aborted 2     (git merges the two without a conflict)
+
+The command's .text, base and gen, x86-64-v3: b3fc495758f3146ff04b8f60fa9b6fe95b5bbfdaca4989a60d6aaacc2b2dc205 both
