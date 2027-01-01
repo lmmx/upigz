@@ -99,9 +99,17 @@ Times are over `base`'s, so below 1 is faster.
 - **110:** [0.867 and 0.840](../2027-01-01-performance-research/low-worker.md) streaming and 0.841 and 0.830 whole, on 2 workers of a cloud machine. [Reviewed](../2027-01-01-performance-research/low-worker-review.md): proceed.
   **Its limit on 64 KiB members was missed and stays a miss:** 1.003 [0.975, 1.032] against 1.03. The review's separate measurement was 0.999 [0.995, 1.002].
 
+## What 0.1.7's invalid first run changes here
+
+That run (`i9-qual-0-1-7/20270101T143024Z`) was invalid because one control, `wd-256` in `g` at 10 workers, varied too much for 32 pairs.
+
+- **Nothing in this recipe changes.** It times `g` at 2 workers only. From the two copies of 0.1.6 in that run, resampled singly and in clusters, each control in `d` at 1 and 10 workers, and in `g` at 4, would fail by noise in under 0.1% of runs at 32 pairs.
+  Neither build has an i9 control at 2 workers yet, nor `d` at 4 and 20, and the clusters are only as good as that one run.
+- **Its author saw that run's figures for 0.1.7** when its log was opened. None is quoted or used. The gates and arms here were written and reviewed before. 107's forecast is restated only from 0.1.7's valid run.
+
 ## Cost (policy §4a)
 
-**About 30 minutes expected, with a limit of 60:** 9,620 samples, about 21 minutes at 0.1.6's recorded speeds, and builds, checks and the gaps between samples add about 10. It can pass 30 minutes, so:
+**About 25 minutes expected, with a limit of 60:** 9,620 samples, and 0.1.7's 7,800 took 17 minutes in all. A first rebuild of `wd-race` adds a few. It could pass 30 minutes, so:
 
 1. **The decision it changes:** which of four sources is released, or none, as set out above for each outcome.
 2. **Why each condition is there:** the last column of the table. The arms without a change run only where its code does. 1, 4, 10 and 16 workers in `stream` and `fresh` reach none of the three changes, and are kept as bounds because the program around them moves.
