@@ -1,0 +1,32 @@
+{
+  "checksum": "df442cc0bda43ff5fde38fe1604db75a95425232caf95863a9c192aae2febacb",
+  "head": "8e0b991e24758fcd5c908270e6d4a004c84fb09d",
+  "qualification": "601eda37c5e5b2a3731bd735bcf4d4c9b1b90e58",
+  "sha256": {
+    "CHANGELOG.md": "62b149190f0757f4df5b2dae6477d1b2c0888b27872af051122ecc5c32c3087b",
+    "Cargo.lock": "86286acfe351e9b592d0ecb623d6d39d482489783ec6f7d82f923703ef21ef01",
+    "Cargo.toml": "98113f071bbb81cf51dfed231058654a89f5b4a08dea4507e5adf66b814e0865",
+    "LICENSE": "06a35a790118aa46313c252343a185d0fe5e2cef7f1f96a8a9c402e2538a4e2f",
+    "README.md": "7c8ca01fa73e6a2ec7e5901204d87ca575e023741c5a4d491840a7d718d97dfe",
+    "src/decode/direct.rs": "66054e1c34d54e4da2876936c370db9565109d2bc9e259972052cb904976f0a8",
+    "src/decode/finder.rs": "d3bd86ea2004c086f234443573fd815b89e60fb4d8a0ce36dd47777a950e5089",
+    "src/decode/fresh.rs": "9e9f94334a468886fe259cc69518fb95225de58bef2c89738fc2a07b02c8e13e",
+    "src/decode/gzip.rs": "48f400c3bef6cb66427d695014c26534b12b6dd224a5b09d0f734c6fe7bf082d",
+    "src/decode/header.rs": "db0d907b36ca502fa2b9acb74dbf2a0590aea77a114e096e173a8b702f23c837",
+    "src/decode/lut.rs": "8b4a226b561b240a0d633a025b001da87a4c104dd7ee85154e67d5ea9fe55596",
+    "src/decode/mod.rs": "07e0accadab7e31f66e8865e4c08ab105617a0d7cd6cd4a1a94f8e7b4db24d27",
+    "src/decode/replay.rs": "4bc1dec85633a4b50ff8d311c6d1881e0d13b415027f2bd498464fa92767c2af",
+    "src/decode/room.rs": "f297cd26b8503dc25afad3e566bc8086cde7e663e6952999f732270806bbdf2e",
+    "src/decode/stream.rs": "30dec12846d4ce2c925f36ff43fcb54632b7eb1a65aec060752cad2075c0f3c2",
+    "src/decode/tables.rs": "6dab72d098e9071aefaad99dc157ac814dbc0df2197cc8f2cf8f4a1d6254a331",
+    "src/decode/tests.rs": "3e6d6a2c8628aaff2ed1652154681a9f8654554391d174a95e6b8cf629266d73",
+    "src/decode/tokens.rs": "37bd3c34ea49653eefdcb78b58958a763d2c9bd06d839e7b2167bc0a1e863b6b",
+    "src/lib.rs": "4364c525d80cf5659abe8e722f6d2eded9ad3222c47803a5978034d70711baa2",
+    "src/main.rs": "c3474732fd59c3ccfe0191aa9b5c17082d7d740b2f2fed36e6d2431429320b10",
+    "tests/cli.rs": "a5572c1e247cd739793e5cb6591ae968943ab61d7da108dfbabd5cd943e80287",
+    "tests/parity.rs": "7d1fb4afa3d456785516707919d043d2a21791565057d736f72ee0766f7e100f",
+    "tests/room.rs": "55d63452f64c22823725b71b9f4f17f9485cc2299168dce3d0a8e0af7b18fb9d"
+  },
+  "tag": "v0.1.6",
+  "tree": "297929210319aeb2d6a4fe4e47e8048b3249a6d7"
+}

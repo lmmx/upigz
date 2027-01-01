@@ -108,3 +108,26 @@ For an independent check of the pressure series run `python3 "$P/pressure_audit.
 [C10 / C8](C10.md#full-call-evidence-on-the-parallel-routes) loses on both WD 16T layouts. [C8 replication table](C8-repeats.md) preserves each matched comparison separately. [Cycle 11](C11.md) prices the small fraction of turns near a limit.
 
 [Hourly reassessment after C8](REASSESS.md) records what the boundary correction bought and why the measured worker prefix or shorter distance checks alone cannot support another large increment.
+
+## Rebuilding a complete comparison
+
+For a source audit use a full checkout with the `v0.1.6` tag, the published crate archive and Python 3.11 or newer. [The receipt](data/published.json) covers the original Cargo manifest and lock, source, tests and packaged documents. Cargo also supplies its own rewritten publish manifest. The audit checks its package name and version. The qualified combined source, published package and tag all resolve to the same source. The timing scripts use the release checkout manifest.
+
+```sh
+P=research/compound_tokens
+python3 "$P/published.py" /path/to/upigz-0.1.6.crate | diff -u "$P/data/published.json" -
+python3 "$P/audit.py"
+python3 "$P/pressure_audit.py"
+```
+
+To regenerate build commands for any named comparison, prepare a **new** scratch directory with the two original inputs and raw outputs as shown above. Run from the root using the pinned toolchain with dependencies cached. The [recipe helper](recipe.py) validates the original data and emits a shell script without running it. Include only the experiments of interest. Each source builds once, by immutable commit. Select four available CPUs on an isolated research machine. These commands exercise the local VM protocol only.
+
+```sh
+export S P
+python3 "$P/recipe.py" c8-grid c8-confirm > "$S/commands.sh"
+bash -n "$S/commands.sh"
+# Read the script, then run the selected comparisons.
+CPUS=0-3 bash "$S/commands.sh"
+```
+
+New raw records, seed, call order, clocks, fault and memory observations, hashes, ratio tables and interactions stay under `$S/results`. Compare new and archived hashes to distinguish a rebuild from an exact replay. Use the individual cycle pages to regenerate the separate diagnostic, error and pressure probes. A clean audit checks the integrity of the archive. It cannot turn a documented failed criterion into a pass.
