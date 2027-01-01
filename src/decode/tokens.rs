@@ -5,8 +5,8 @@ use super::replay::{
     flush_lits, TokenStream, LIN_OUT_MARGIN, LIT_ONLY_TAG, MAX_LIT_ONLY, MAX_LIT_RUN, WINDOW,
 };
 use super::tables::{
-    build_opt, dist_entry, lit_entry, Allow, DB, DIST_ENOUGH, EOB, EXC, INVALID, LB, LIT_ENOUGH,
-    SUB,
+    build_opt, dist_entry, lit_entry, Allow, DB, DIST_ENOUGH, EOB, EXC, INVALID, LB, LIT,
+    LIT_ENOUGH, SUB,
 };
 use super::{try_alloc_box_u32, Err, OOM};
 
@@ -174,23 +174,6 @@ fn extra(saved: u64, e: u32) -> usize {
     }
 }
 
-// Only this decoder uses the high nibble as a literal-only shift. For
-// nonliterals it is zero. Length bases are at most 258, and the subtable
-// indices in the high half are 2048..2342, so neither uses bit 26 either.
-const LITERAL: u32 = 1 << 26;
-
-#[inline(always)]
-fn token_entry(sym: usize, bits: u32) -> u32 {
-    const {
-        assert!(LB == 11 && LIT_ENOUGH <= 3072);
-    }
-    if sym <= 255 {
-        (bits << 28) | LITERAL | ((sym as u32) << 16) | (bits << 8) | bits
-    } else {
-        lit_entry(sym, bits)
-    }
-}
-
 /// Fused Huffman-once decoder emitting split-lane `(lits, cmds)` and `Φ_k` via `RingLinear`.
 pub struct TokenDecoder {
     lit: Box<[u32; LIT_ENOUGH]>,
@@ -239,7 +222,7 @@ impl TokenDecoder {
                 l[256..280].fill(7);
                 l[280..].fill(8);
                 let d = [5u8; 32];
-                build_opt(&mut self.lit[..], &l, LB, token_entry, Allow::Incomplete)?;
+                build_opt(&mut self.lit[..], &l, LB, lit_entry, Allow::Incomplete)?;
                 build_opt(&mut self.dist[..], &d, DB, dist_entry, Allow::Incomplete)?;
                 Ok(())
             }
@@ -323,13 +306,7 @@ impl TokenDecoder {
         if l[256] == 0 {
             return Err("no end-of-block code");
         }
-        build_opt(
-            &mut self.lit[..],
-            &l[..hlit],
-            LB,
-            token_entry,
-            Allow::OneBit,
-        )?;
+        build_opt(&mut self.lit[..], &l[..hlit], LB, lit_entry, Allow::OneBit)?;
         build_opt(
             &mut self.dist[..],
             &l[hlit..total],
@@ -494,43 +471,42 @@ impl TokenDecoder {
                 break Ok(Stop::Tail);
             }
             let buf = &mut history[x..x + WINDOW + LIN_OUT_MARGIN];
-            // Stop advancing at the first nonliteral. Both remaining
-            // lookups then return that same entry. Only the third lookup
-            // can determine that we finished a pure three-literal turn.
-            let first = e;
-            let w1 = first >> 28;
-            let after = bb >> w1;
-            let second = lit[(after & LM) as usize];
-            let w2 = second >> 28;
-            let mut saved = after >> w2;
-            e = lit[(saved & LM) as usize];
-            bb = saved;
-            bc = bc.wrapping_sub(w1 + w2);
+            let mut o = WINDOW;
+            let mut saved = bb;
             consume!(e);
-
-            // Provisional stores are within this turn's three available
-            // positions. Only the preceding literals are live when the
-            // match starts. Its first read is strictly before that point.
-            let a = (first >> 16) as u8;
-            let b = (second >> 16) as u8;
-            lits[lp] = a;
-            lits[lp + 1] = b;
-            buf[WINDOW] = a as u16;
-            buf[WINDOW + 1] = b as u16;
-            let n = ((first & LITERAL) + (second & LITERAL)) >> 26;
-            let mut o = WINDOW + n as usize;
-            lp += n as usize;
-            lit_run += n;
-            if e & LITERAL != 0 {
+            if e & LIT != 0 {
                 let l = (e >> 16) as u8;
                 e = lit[(bb & LM) as usize];
-                refill!();
+                saved = bb;
+                consume!(e);
                 lits[lp] = l;
                 lp += 1;
                 buf[o] = l as u16;
+                o += 1;
                 lit_run += 1;
-                x += 3;
-                continue;
+                if e & LIT != 0 {
+                    let l = (e >> 16) as u8;
+                    e = lit[(bb & LM) as usize];
+                    saved = bb;
+                    consume!(e);
+                    lits[lp] = l;
+                    lp += 1;
+                    buf[o] = l as u16;
+                    o += 1;
+                    lit_run += 1;
+                    if e & LIT != 0 {
+                        let l = (e >> 16) as u8;
+                        e = lit[(bb & LM) as usize];
+                        refill!();
+                        lits[lp] = l;
+                        lp += 1;
+                        buf[o] = l as u16;
+                        o += 1;
+                        lit_run += 1;
+                        x += o - WINDOW;
+                        continue;
+                    }
+                }
             }
             if e & EXC != 0 {
                 if e & SUB == 0 {
@@ -548,7 +524,7 @@ impl TokenDecoder {
                 e = sub;
                 saved = bb;
                 consume!(e);
-                if e & LITERAL != 0 {
+                if e & LIT != 0 {
                     let l = (e >> 16) as u8;
                     e = lit[(bb & LM) as usize];
                     refill!();
@@ -699,7 +675,7 @@ impl TokenDecoder {
                     ((e >> 16) & 0x7fff) as usize + (bb & ((1 << ((e >> 8) & 0xf)) - 1)) as usize;
                 e = *lit.get(sub_idx).ok_or("invalid literal/length code")?;
             }
-            if e & LITERAL != 0 {
+            if e & LIT != 0 {
                 bb >>= e & 0x3f;
                 bc -= e & 0xff;
                 let l = (e >> 16) as u8;
