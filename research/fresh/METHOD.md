@@ -61,6 +61,28 @@ git diff v0.1.5 31c2726 -- Cargo.lock Cargo.toml src
 (cd "$work/tested" && cargo test --locked --features shared-touch pages::tests)
 ```
 
+## Short reproduction of the blocking failure
+
+This route checks the valid-input failure without running any timing
+screen or writing into the checkout. Use the Linux environment above.
+The compiler builds both layouts from the selected sources. The full
+experiment below uses a separate, empty workspace.
+
+```sh
+set -eu
+R=research/fresh
+export LAB="$(mktemp -d)/lab"
+unset FEATURES TOUCH BIN RUSTFLAGS
+git fetch origin bench-data
+bash "$R/prepare.sh"
+python3 "$R/spill.py" run "$LAB/growth.jsonl"
+python3 "$R/spill.py" score "$LAB/growth.jsonl"
+```
+
+Look at the 840 MiB rows first. The exact limits and fallback depend on
+the kernel, allocator, architecture and address-space layout. Full
+outputs are checked by the parent, outside the child address limit.
+
 ## New measurements
 
 Use a disposable checkout of this branch and an unused absolute parent.
@@ -268,10 +290,9 @@ use `python3 research/fresh/images.py archive "$LAB"` from a checkout
 with its original data. The main audit is for the preserved evidence.
 Do not regenerate the manifest to make a changed run agree.
 
-
 Repeat the preparation in another disposable checkout and scratch root
 to reproduce the second build. Repeat spill.py, check.sh, pressure.py,
-hints.py and resize.py in that root. Those records are kept separately
+hints.py, resize.py, tests.sh and extra.sh in that root. Those records are kept separately
 under [data/recheck](data/recheck) here. The pressured children can
 abort at different limits and frequencies. The comparison uses the
 raw observed outcomes from each grid. [CHECKS.md](CHECKS.md) explains

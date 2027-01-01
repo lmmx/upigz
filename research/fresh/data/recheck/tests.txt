@@ -1,0 +1,38 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo 1.99.1 (5f94df478 2026-08-27)
+format cargo fmt --check
+default-clippy cargo clippy --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.99s
+docs env RUSTDOCFLAGS=-D warnings cargo doc --no-deps --locked --all-features
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.64s
+clippy cargo clippy --locked --all-features --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.66s
+clippy-hint cargo clippy --locked --features large-pages --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.82s
+msrv-check cargo +1.80.0 check --locked --all-targets
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.47s
+default cargo test --locked
+    Finished `test` profile [optimized + debuginfo] target(s) in 29.02s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.63s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 61.28s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+hint-test cargo test --locked --features large-pages
+    Finished `test` profile [optimized + debuginfo] target(s) in 26.16s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.83s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 52.10s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+shared-test cargo test --locked --features shared-touch
+    Finished `test` profile [optimized + debuginfo] target(s) in 22.14s
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.49s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.18s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+checked env UPIGZ_CASES=3000 UPIGZ_SEED=401 cargo test --locked --profile checked --features large-pages --test parity random_input -- --exact --nocapture
+    Finished `checked` profile [optimized + debuginfo] target(s) in 38.61s
+985 valid, 1962 refused
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 155.95s

@@ -131,3 +131,35 @@ Every captured prefix, from 65,536 to 1,513,883 bytes when nonempty, was
 an exact prefix of this valid input's reference. The streaming API allows
 partial delivery on failure. A caller must wait for success before
 depending on the output. The fresh API returned no partial vector.
+
+The clean [test replay](data/recheck/tests.txt) repeated all three
+configurations, including the same 985 accepted and 1,962 rejected
+generated inputs. The [legacy checks](data/recheck/extra.txt) matched
+the first run after fixing the local CMake Python search path.
+On the [restored release](data/recheck/restored.txt), formatting,
+28 unit tests, seven CLI tests, 22 parity tests, two documentation tests,
+Rust 1.80 checking, Clippy and documentation with warnings denied all passed.
+
+## Performance guards
+
+The [full grid](data/guards.md) covers all nine worker counts. For a
+second look, the [separately specified](HISTORY.md) scaling-driver
+checks below have 16 mirrored pairs. Each entry is elapsed time with
+plain advice divided by elapsed time on the published build. D uses
+ordinary layout and J adds branch alignment.
+
+| File and workers | Fresh D | Fresh J | Stream D | Stream J | CLI D | CLI J |
+|---|---:|---:|---:|---:|---:|---:|
+| Wikidata 1 | 0.9975 | 0.8763 | 0.9790 | 1.0042 | 0.9685 | 0.9629 |
+| Silesia 1 | 1.0016 | 1.1587 | 1.0320 | 1.0698 | 0.9567 | 1.0090 |
+| Wikidata 16 | 0.7920 | 0.9881 | 1.0588 | 0.9494 | — | — |
+| Silesia 16 | 0.9894 | 0.8895 | 0.9276 | 1.0445 | — | — |
+| Wikidata 20 | 0.9651 | 0.9801 | 0.9754 | 0.9996 | — | — |
+| Silesia 20 | 0.9423 | 0.7986 | 1.0061 | 1.0371 | — | — |
+
+The [pointwise 95% intervals](data/history.txt) all include parity
+for the one-worker and streaming checks. At the published 16-worker
+streaming peak the Wikidata intervals are 0.929–1.207 and 0.814–1.107.
+Silesia one-worker fresh J is a concern at 0.981–1.369. Neither the
+unchanged direct source nor these noisy measurements establish
+equivalence. Multiworker CLI measurements are in the full grid only.

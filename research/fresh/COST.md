@@ -138,7 +138,7 @@ difference before rounding. [Paired limits](data/split.txt) are wide.
 | 20 | D | Stream | 140.57 | 41.44 | 80.89 | 18.24 |
 | 20 | J | Stream | 68.08 | 15.83 | 58.44 | −6.19 |
 | 4 | D | Advised fresh | 60.05 | −4.53 | 56.69 | 7.89 |
-| 4 | J | Advised fresh | 31.30 | −0.42 | 29.10 | 2.62 |
+| 4 | J | Advised fresh | 31.31 | −0.42 | 29.10 | 2.62 |
 | 20 | D | Advised fresh | 60.20 | 0.44 | 52.31 | 7.45 |
 | 20 | J | Advised fresh | 81.75 | 21.35 | 57.17 | 3.23 |
 

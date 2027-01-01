@@ -1,0 +1,4 @@
+libisal-dev_2.31.1-1.1_amd64.deb: OK
+libisal2_2.31.1-1.1_amd64.deb: OK
+spectest: 50 streams, 99 block starts checked (both decoders), 56 with history shorter than 32 KiB; no counterexample
+91b6ee832969a624bf22c169bcc92f2285d58fcbf0e33657492ab34763f5f5d6  target/storage_effects.json

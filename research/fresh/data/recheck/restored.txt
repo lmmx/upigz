@@ -1,0 +1,14 @@
+cargo fmt --check
+cargo test --locked
+cargo +1.80.0 check --locked --all-targets
+cargo clippy --all-targets --locked -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
+    Finished `test` profile [optimized + debuginfo] target(s) in 39.32s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.46s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 67.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.01s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.38s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.57s

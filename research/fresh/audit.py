@@ -5,6 +5,7 @@ import hashlib
 import itertools
 import json
 import random
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -254,6 +255,30 @@ def growth(folder):
     print(folder, "18 resize trials and 198 constrained decodes checked")
 
 
+def suites():
+    """Check both sets of recorded test summaries and the restored build."""
+    passed = re.compile(
+        r"^test result: ok\. (\d+) passed; 0 failed; 0 ignored; 0 measured; (\d+) filtered out;",
+        re.MULTILINE,
+    )
+
+    def count_tests(log):
+        assert len(passed.findall(log)) == log.count("test result:")
+        return [(int(n), int(skipped)) for n, skipped in passed.findall(log)]
+
+    baseline = [(28, 0), (0, 0), (7, 0), (22, 0), (2, 0)]
+    for folder in (data, data / "recheck"):
+        log = (folder / "tests.txt").read_text()
+        assert count_tests(log) == 2 * baseline + [(31, 0), *baseline[1:], (1, 21)]
+        assert "UPIGZ_CASES=3000 UPIGZ_SEED=401" in log
+        assert "985 valid, 1962 refused" in log
+        assert log.count("cargo clippy") == 3
+        assert "cargo +1.80.0 check --locked --all-targets" in log
+        assert (folder / "extra.txt").read_bytes() == (data / "extra.txt").read_bytes()
+    assert count_tests((data / "recheck/restored.txt").read_text()) == baseline
+    print("both test summaries, legacy harness, storage witnesses and restored tests verified")
+
+
 def manifest():
     """Account for every archived evidence file exactly once."""
     expected = (root / "SHA256SUMS").read_text().splitlines()
@@ -269,6 +294,7 @@ def manifest():
 if __name__ == "__main__":
     manifest()
     verify_sources()
+    suites()
     retained()
     for folder in (data, data / "recheck"):
         resources(folder)

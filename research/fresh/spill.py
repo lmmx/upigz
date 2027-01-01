@@ -175,9 +175,11 @@ def score():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) not in (2, 3) or sys.argv[1] not in ("run", "score"):
+        raise SystemExit("usage: spill.py run|score [jsonl]")
+    if len(sys.argv) == 3:
+        path = Path(sys.argv[2])
     if sys.argv[1] == "run":
         run()
     else:
-        if len(sys.argv) == 3:
-            path = Path(sys.argv[2])
         score()

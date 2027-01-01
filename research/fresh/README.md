@@ -48,24 +48,26 @@ only 4.4 µs on the VM.
 requires a **32% median reduction in first-pass service alone** across
 54 calibrations (range 24–45%). With the originally assumed 65% recovery
 of incremental fresh service, that falls to 7.5%. These are model
-requirements, not observed speedups.
+requirements. The measurements did not deliver those cuts.
 
 ## Intervention and forecast
 
-Start from the [published crate](PLAN.md), VCS
+The baseline was the [published crate](PLAN.md), VCS
 `82faf6d60cc887c1d3dec695ffca30dd523f5ca1`, with matching source and
-lockfile. Keep 0.1.3's direct placement, 0.1.4's separate lifetimes
-and 0.1.5's grouped matches. Neither the [held successor](https://github.com/lmmx/upigz/tree/04b9c748844755eecd8cfa618b90923755ff3eda/research/successor)
+lockfile. Both experiments kept 0.1.3's direct placement, 0.1.4's
+separate lifetimes and 0.1.5's grouped matches.
+Neither the [held successor](https://github.com/lmmx/upigz/tree/04b9c748844755eecd8cfa618b90923755ff3eda/research/successor)
 nor [PR 98](https://github.com/lmmx/upigz/pull/98) supplied production code.
 The one-worker direct decoder was only a performance guard.
 
-Replace tens of thousands of independent 4 KiB first faults with demand
-faults on complete aligned 2 MiB interior pages of the same fallible,
-zero-initialized Vec. The shared variant elects the first intersecting
-worker per page. Its provisional store belongs to its own slice. No
-untrusted size hint triggers bulk touching. The simpler variant only
-requests promotion. Neither changes validation, CRC coverage, the
-system allocator, chunking, output ownership or the timed boundary.
+The aim was to replace tens of thousands of independent 4 KiB first
+faults with demand faults on complete aligned 2 MiB interior pages of
+the same fallible, zero-initialized Vec. The shared variant elects the
+first intersecting worker per page. Its provisional store belongs to
+its own slice. No untrusted size hint triggers bulk touching. The
+simpler variant only requests promotion. Neither changes validation,
+CRC coverage, the system allocator, chunking, output ownership or the
+timed boundary.
 The [page proof](SAFETY.md) distinguishes Rust aliasing from the OS
 resource consequences.
 
@@ -90,10 +92,10 @@ quota. Its absolute times and worker occupancy do not predict i9 speed.
 |---|---:|---:|
 | [Qualification driver](data/confirm.txt), 20 | 0.870 [0.750, 1.008] | 0.845 [0.725, 0.984] |
 | Same, CPU in call | 0.851 [0.738, 0.980] | 0.829 [0.707, 0.970] |
-| Same, through output release | 0.831 [0.716, 0.963] | 0.806 [0.693, 0.937] |
+| Same, through output release | 0.830 [0.716, 0.963] | 0.806 [0.693, 0.937] |
 | Same, 16 workers, call | 0.935 [0.826, 1.059] | 0.937 [0.815, 1.077] |
 | [History driver](data/history.txt), 20 | 0.965 [0.867, 1.075] | 0.980 [0.833, 1.154] |
-| Same, 16 workers, call | 0.792 [0.703, 0.892] | 0.988 [0.875, 1.116] |
+| Same, 16 workers, call | 0.792 [0.703, 0.892] | 0.988 [0.875, 1.115] |
 
 The [rule](PLAN.md) required at least 5% at 20 with both intervals
 excluding parity, corroboration at 16, credible transfer and clear
@@ -118,8 +120,12 @@ covers the intervening counter and length reads.
 | J | Advice | 234.96 | 237.17 | 1.09 | 5,906 |
 
 The scale of the fault reduction was real. [Mapping checks](data/mapping.txt)
-found 252 MiB promoted on Wikidata. [Isolated writes](data/memory-summary.txt)
-improved when cold, with little change to bandwidth on populated pages.
+found 252 MiB promoted on Wikidata. At the same size with 20 workers,
+[isolated allocation](data/memory-summary.txt) took 4.83 µs on the
+release and 4.22 µs before advice. The hint itself took 17.77 µs.
+Median cold fill fell from 43.64 to 27.63 ms. Repeat fills on populated
+pages achieved 19.18 and 19.28 GB/s. These separate tests include no
+decode and cannot be subtracted from the call times.
 [Disabled controls](data/disabled.txt) lost the clear reduction in faults.
 [Switching policy in the identical executable](data/cause.txt) also
 reduced system CPU while leaving wall results uneven. The large saving
@@ -138,9 +144,9 @@ speed or a prediction interval.
   returned OutOfMemory 12/12 times each. Interior advice split the
   mapping. mremap failed even with promotion disabled. On unrestricted
   Wikidata, peak RSS during stitching rose from 307.9 to 563.6 MiB.
-  The same issue affected a caller growing a returned vector. This
-  held across a [separate clean rebuild](data/recheck/spill.txt).
-  This differs from the inherited [thread-start aborts](CHECKS.md).
+  The same issue affected a caller growing a returned vector. A
+  [clean rebuild](data/recheck/spill.txt) reproduced the failure,
+  independently of the inherited [thread-start aborts](CHECKS.md).
 * [108 cells](data/guards.md) covered both files, both layouts, fresh,
   streaming and CLI at 1, 2, 4, 6, 8, 10, 12, 16 and 20. All 216
   baseline and candidate output checks matched. Four mirrored pairs per
@@ -159,7 +165,8 @@ speed or a prediction interval.
 ## Checkpoints
 
 The branch tip differs from the release **only under research/fresh**.
-All experimental sources can be reconstructed by [extract.sh](extract.sh).
+[extract.sh](extract.sh) reconstructs both page variants. [fold.sh](fold.sh)
+and [find.sh](find.sh) recreate the two auxiliary experiments.
 The opt-in dependency requires Rust 1.97. The restored crate has the
 original dependency set and Rust 1.80 minimum.
 
