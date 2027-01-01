@@ -1,0 +1,938 @@
+{
+  "silesia/cli/D": {
+    "base": {
+      "wall_ms": [
+        281.608,
+        294.037,
+        374.165
+      ],
+      "cpu_ms": [
+        281.503,
+        293.116,
+        370.412
+      ],
+      "minor_faults": [
+        16930.0,
+        16932.5,
+        16934.0
+      ],
+      "longest_call_cpu_ms": 370.412,
+      "call_above_1_5x_release_median": 0
+    },
+    "dup": {
+      "wall_ms": [
+        277.519,
+        291.484,
+        348.638
+      ],
+      "cpu_ms": [
+        276.508,
+        290.974,
+        345.216
+      ],
+      "minor_faults": [
+        16930.0,
+        16933.0,
+        16934.0
+      ],
+      "longest_call_cpu_ms": 345.216,
+      "call_above_1_5x_release_median": 0
+    },
+    "cursor": {
+      "wall_ms": [
+        280.321,
+        297.435,
+        367.142
+      ],
+      "cpu_ms": [
+        277.561,
+        297.098,
+        363.564
+      ],
+      "minor_faults": [
+        16931.0,
+        16932.0,
+        16934.0
+      ],
+      "longest_call_cpu_ms": 363.564,
+      "call_above_1_5x_release_median": 0
+    },
+    "cand": {
+      "wall_ms": [
+        276.519,
+        293.623,
+        453.679
+      ],
+      "cpu_ms": [
+        276.384,
+        291.868,
+        449.928
+      ],
+      "minor_faults": [
+        16931.0,
+        16932.0,
+        16935.0
+      ],
+      "longest_call_cpu_ms": 449.928,
+      "call_above_1_5x_release_median": 1
+    }
+  },
+  "silesia/cli/J": {
+    "base": {
+      "wall_ms": [
+        280.937,
+        305.609,
+        408.559
+      ],
+      "cpu_ms": [
+        280.831,
+        304.928,
+        393.778
+      ],
+      "minor_faults": [
+        16931.0,
+        16932.0,
+        16934.0
+      ],
+      "longest_call_cpu_ms": 393.778,
+      "call_above_1_5x_release_median": 0
+    },
+    "dup": {
+      "wall_ms": [
+        281.057,
+        297.172,
+        384.027
+      ],
+      "cpu_ms": [
+        280.948,
+        295.979,
+        383.102
+      ],
+      "minor_faults": [
+        16931.0,
+        16932.0,
+        16935.0
+      ],
+      "longest_call_cpu_ms": 383.102,
+      "call_above_1_5x_release_median": 0
+    },
+    "cursor": {
+      "wall_ms": [
+        278.884,
+        313.198,
+        392.113
+      ],
+      "cpu_ms": [
+        278.758,
+        313.075,
+        390.914
+      ],
+      "minor_faults": [
+        16931.0,
+        16932.0,
+        16935.0
+      ],
+      "longest_call_cpu_ms": 390.914,
+      "call_above_1_5x_release_median": 0
+    },
+    "cand": {
+      "wall_ms": [
+        282.777,
+        308.608,
+        458.979
+      ],
+      "cpu_ms": [
+        282.63,
+        307.609,
+        443.649
+      ],
+      "minor_faults": [
+        16931.0,
+        16932.0,
+        16936.0
+      ],
+      "longest_call_cpu_ms": 443.649,
+      "call_above_1_5x_release_median": 1
+    }
+  },
+  "silesia/fresh/D": {
+    "base": {
+      "wall_ms": [
+        307.617,
+        326.22,
+        577.316
+      ],
+      "cpu_ms": [
+        307.577,
+        326.035,
+        577.301
+      ],
+      "minor_faults": [
+        51751.0,
+        51752.0,
+        51752.0
+      ],
+      "longest_call_cpu_ms": 577.301,
+      "call_above_1_5x_release_median": 2
+    },
+    "dup": {
+      "wall_ms": [
+        305.794,
+        330.995,
+        839.266
+      ],
+      "cpu_ms": [
+        305.786,
+        330.897,
+        838.166
+      ],
+      "minor_faults": [
+        51751.0,
+        51752.0,
+        51752.0
+      ],
+      "longest_call_cpu_ms": 838.166,
+      "call_above_1_5x_release_median": 5
+    },
+    "cursor": {
+      "wall_ms": [
+        307.666,
+        348.674,
+        803.021
+      ],
+      "cpu_ms": [
+        307.644,
+        348.631,
+        802.99
+      ],
+      "minor_faults": [
+        51752.0,
+        51752.0,
+        51753.0
+      ],
+      "longest_call_cpu_ms": 802.99,
+      "call_above_1_5x_release_median": 7
+    },
+    "cand": {
+      "wall_ms": [
+        311.444,
+        353.592,
+        771.272
+      ],
+      "cpu_ms": [
+        311.418,
+        352.787,
+        771.249
+      ],
+      "minor_faults": [
+        51751.0,
+        51752.0,
+        51753.0
+      ],
+      "longest_call_cpu_ms": 771.249,
+      "call_above_1_5x_release_median": 6
+    }
+  },
+  "silesia/fresh/J": {
+    "base": {
+      "wall_ms": [
+        309.971,
+        355.323,
+        751.752
+      ],
+      "cpu_ms": [
+        309.946,
+        354.371,
+        744.047
+      ],
+      "minor_faults": [
+        51751.0,
+        51752.0,
+        51752.0
+      ],
+      "longest_call_cpu_ms": 744.047,
+      "call_above_1_5x_release_median": 3
+    },
+    "dup": {
+      "wall_ms": [
+        308.426,
+        366.727,
+        740.648
+      ],
+      "cpu_ms": [
+        308.383,
+        365.872,
+        740.158
+      ],
+      "minor_faults": [
+        51751.0,
+        51752.0,
+        51752.0
+      ],
+      "longest_call_cpu_ms": 740.158,
+      "call_above_1_5x_release_median": 3
+    },
+    "cursor": {
+      "wall_ms": [
+        307.457,
+        341.2,
+        781.612
+      ],
+      "cpu_ms": [
+        307.437,
+        341.156,
+        778.815
+      ],
+      "minor_faults": [
+        51752.0,
+        51752.0,
+        51753.0
+      ],
+      "longest_call_cpu_ms": 778.815,
+      "call_above_1_5x_release_median": 3
+    },
+    "cand": {
+      "wall_ms": [
+        307.689,
+        350.73,
+        829.425
+      ],
+      "cpu_ms": [
+        307.657,
+        350.27,
+        828.168
+      ],
+      "minor_faults": [
+        51752.0,
+        51752.0,
+        51753.0
+      ],
+      "longest_call_cpu_ms": 828.168,
+      "call_above_1_5x_release_median": 4
+    }
+  },
+  "silesia/stream/D": {
+    "base": {
+      "wall_ms": [
+        249.663,
+        265.979,
+        360.013
+      ],
+      "cpu_ms": [
+        249.655,
+        265.864,
+        356.139
+      ],
+      "minor_faults": [
+        44.0,
+        45.0,
+        45.0
+      ],
+      "longest_call_cpu_ms": 356.139,
+      "call_above_1_5x_release_median": 0
+    },
+    "dup": {
+      "wall_ms": [
+        251.113,
+        264.635,
+        316.987
+      ],
+      "cpu_ms": [
+        251.083,
+        264.469,
+        316.79
+      ],
+      "minor_faults": [
+        44.0,
+        45.0,
+        45.0
+      ],
+      "longest_call_cpu_ms": 316.79,
+      "call_above_1_5x_release_median": 0
+    },
+    "cursor": {
+      "wall_ms": [
+        251.747,
+        276.898,
+        359.868
+      ],
+      "cpu_ms": [
+        251.739,
+        276.157,
+        354.812
+      ],
+      "minor_faults": [
+        45.0,
+        45.0,
+        46.0
+      ],
+      "longest_call_cpu_ms": 354.812,
+      "call_above_1_5x_release_median": 0
+    },
+    "cand": {
+      "wall_ms": [
+        255.894,
+        265.495,
+        290.673
+      ],
+      "cpu_ms": [
+        255.849,
+        265.47,
+        288.587
+      ],
+      "minor_faults": [
+        44.0,
+        45.0,
+        46.0
+      ],
+      "longest_call_cpu_ms": 288.587,
+      "call_above_1_5x_release_median": 0
+    }
+  },
+  "silesia/stream/J": {
+    "base": {
+      "wall_ms": [
+        252.022,
+        262.385,
+        313.564
+      ],
+      "cpu_ms": [
+        251.99,
+        262.361,
+        311.084
+      ],
+      "minor_faults": [
+        44.0,
+        45.0,
+        45.0
+      ],
+      "longest_call_cpu_ms": 311.084,
+      "call_above_1_5x_release_median": 0
+    },
+    "dup": {
+      "wall_ms": [
+        250.913,
+        258.163,
+        300.085
+      ],
+      "cpu_ms": [
+        250.9,
+        258.137,
+        300.071
+      ],
+      "minor_faults": [
+        45.0,
+        45.0,
+        45.0
+      ],
+      "longest_call_cpu_ms": 300.071,
+      "call_above_1_5x_release_median": 0
+    },
+    "cursor": {
+      "wall_ms": [
+        250.606,
+        276.252,
+        338.815
+      ],
+      "cpu_ms": [
+        250.598,
+        276.243,
+        337.16
+      ],
+      "minor_faults": [
+        44.0,
+        45.0,
+        46.0
+      ],
+      "longest_call_cpu_ms": 337.16,
+      "call_above_1_5x_release_median": 0
+    },
+    "cand": {
+      "wall_ms": [
+        250.053,
+        260.737,
+        299.302
+      ],
+      "cpu_ms": [
+        250.019,
+        260.586,
+        298.15
+      ],
+      "minor_faults": [
+        45.0,
+        45.0,
+        46.0
+      ],
+      "longest_call_cpu_ms": 298.15,
+      "call_above_1_5x_release_median": 0
+    }
+  },
+  "wd-256/cli/D": {
+    "base": {
+      "wall_ms": [
+        211.415,
+        225.194,
+        295.194
+      ],
+      "cpu_ms": [
+        211.291,
+        225.089,
+        295.029
+      ],
+      "minor_faults": [
+        10059.0,
+        10061.0,
+        10063.0
+      ],
+      "longest_call_cpu_ms": 295.029,
+      "call_above_1_5x_release_median": 0
+    },
+    "dup": {
+      "wall_ms": [
+        215.289,
+        229.075,
+        297.56
+      ],
+      "cpu_ms": [
+        213.113,
+        228.948,
+        297.438
+      ],
+      "minor_faults": [
+        10060.0,
+        10061.5,
+        10063.0
+      ],
+      "longest_call_cpu_ms": 297.438,
+      "call_above_1_5x_release_median": 0
+    },
+    "cursor": {
+      "wall_ms": [
+        209.396,
+        230.068,
+        283.027
+      ],
+      "cpu_ms": [
+        209.287,
+        229.839,
+        282.347
+      ],
+      "minor_faults": [
+        10060.0,
+        10061.0,
+        10062.0
+      ],
+      "longest_call_cpu_ms": 282.347,
+      "call_above_1_5x_release_median": 0
+    },
+    "cand": {
+      "wall_ms": [
+        212.673,
+        245.464,
+        350.11
+      ],
+      "cpu_ms": [
+        212.541,
+        241.002,
+        349.435
+      ],
+      "minor_faults": [
+        10060.0,
+        10061.0,
+        10063.0
+      ],
+      "longest_call_cpu_ms": 349.435,
+      "call_above_1_5x_release_median": 1
+    }
+  },
+  "wd-256/cli/J": {
+    "base": {
+      "wall_ms": [
+        209.529,
+        220.754,
+        299.613
+      ],
+      "cpu_ms": [
+        209.406,
+        220.62,
+        293.702
+      ],
+      "minor_faults": [
+        10060.0,
+        10061.0,
+        10063.0
+      ],
+      "longest_call_cpu_ms": 293.702,
+      "call_above_1_5x_release_median": 0
+    },
+    "dup": {
+      "wall_ms": [
+        213.474,
+        229.172,
+        320.988
+      ],
+      "cpu_ms": [
+        213.348,
+        228.987,
+        316.972
+      ],
+      "minor_faults": [
+        10060.0,
+        10061.0,
+        10064.0
+      ],
+      "longest_call_cpu_ms": 316.972,
+      "call_above_1_5x_release_median": 0
+    },
+    "cursor": {
+      "wall_ms": [
+        213.38,
+        234.892,
+        298.786
+      ],
+      "cpu_ms": [
+        213.248,
+        234.697,
+        298.502
+      ],
+      "minor_faults": [
+        10060.0,
+        10061.0,
+        10062.0
+      ],
+      "longest_call_cpu_ms": 298.502,
+      "call_above_1_5x_release_median": 0
+    },
+    "cand": {
+      "wall_ms": [
+        211.793,
+        232.895,
+        344.212
+      ],
+      "cpu_ms": [
+        211.693,
+        232.651,
+        343.549
+      ],
+      "minor_faults": [
+        10060.0,
+        10061.0,
+        10064.0
+      ],
+      "longest_call_cpu_ms": 343.549,
+      "call_above_1_5x_release_median": 1
+    }
+  },
+  "wd-256/fresh/D": {
+    "base": {
+      "wall_ms": [
+        261.348,
+        350.853,
+        961.093
+      ],
+      "cpu_ms": [
+        261.284,
+        350.879,
+        953.581
+      ],
+      "minor_faults": [
+        65527.0,
+        65528.0,
+        65528.0
+      ],
+      "longest_call_cpu_ms": 953.581,
+      "call_above_1_5x_release_median": 6
+    },
+    "dup": {
+      "wall_ms": [
+        259.999,
+        293.873,
+        733.933
+      ],
+      "cpu_ms": [
+        259.853,
+        293.841,
+        733.868
+      ],
+      "minor_faults": [
+        65527.0,
+        65528.0,
+        65528.0
+      ],
+      "longest_call_cpu_ms": 733.868,
+      "call_above_1_5x_release_median": 3
+    },
+    "cursor": {
+      "wall_ms": [
+        260.003,
+        333.372,
+        817.86
+      ],
+      "cpu_ms": [
+        259.968,
+        332.29,
+        817.792
+      ],
+      "minor_faults": [
+        65528.0,
+        65528.0,
+        65529.0
+      ],
+      "longest_call_cpu_ms": 817.792,
+      "call_above_1_5x_release_median": 5
+    },
+    "cand": {
+      "wall_ms": [
+        257.816,
+        320.279,
+        905.727
+      ],
+      "cpu_ms": [
+        257.787,
+        320.246,
+        905.668
+      ],
+      "minor_faults": [
+        65528.0,
+        65528.0,
+        65529.0
+      ],
+      "longest_call_cpu_ms": 905.668,
+      "call_above_1_5x_release_median": 4
+    }
+  },
+  "wd-256/fresh/J": {
+    "base": {
+      "wall_ms": [
+        269.588,
+        305.325,
+        760.011
+      ],
+      "cpu_ms": [
+        269.564,
+        305.294,
+        759.357
+      ],
+      "minor_faults": [
+        65528.0,
+        65528.0,
+        65528.0
+      ],
+      "longest_call_cpu_ms": 759.357,
+      "call_above_1_5x_release_median": 5
+    },
+    "dup": {
+      "wall_ms": [
+        260.384,
+        302.589,
+        747.72
+      ],
+      "cpu_ms": [
+        260.212,
+        302.571,
+        747.68
+      ],
+      "minor_faults": [
+        65528.0,
+        65528.0,
+        65528.0
+      ],
+      "longest_call_cpu_ms": 747.68,
+      "call_above_1_5x_release_median": 5
+    },
+    "cursor": {
+      "wall_ms": [
+        259.12,
+        321.708,
+        901.262
+      ],
+      "cpu_ms": [
+        259.049,
+        321.531,
+        901.216
+      ],
+      "minor_faults": [
+        65527.0,
+        65528.0,
+        65529.0
+      ],
+      "longest_call_cpu_ms": 901.216,
+      "call_above_1_5x_release_median": 8
+    },
+    "cand": {
+      "wall_ms": [
+        256.971,
+        343.086,
+        975.782
+      ],
+      "cpu_ms": [
+        256.947,
+        343.044,
+        975.548
+      ],
+      "minor_faults": [
+        65528.0,
+        65528.0,
+        65529.0
+      ],
+      "longest_call_cpu_ms": 975.548,
+      "call_above_1_5x_release_median": 7
+    }
+  },
+  "wd-256/stream/D": {
+    "base": {
+      "wall_ms": [
+        199.924,
+        213.013,
+        267.308
+      ],
+      "cpu_ms": [
+        199.859,
+        212.975,
+        267.286
+      ],
+      "minor_faults": [
+        44.0,
+        45.0,
+        45.0
+      ],
+      "longest_call_cpu_ms": 267.286,
+      "call_above_1_5x_release_median": 0
+    },
+    "dup": {
+      "wall_ms": [
+        200.351,
+        210.351,
+        321.042
+      ],
+      "cpu_ms": [
+        200.282,
+        210.339,
+        308.123
+      ],
+      "minor_faults": [
+        44.0,
+        45.0,
+        45.0
+      ],
+      "longest_call_cpu_ms": 308.123,
+      "call_above_1_5x_release_median": 1
+    },
+    "cursor": {
+      "wall_ms": [
+        198.927,
+        217.58,
+        476.864
+      ],
+      "cpu_ms": [
+        198.908,
+        217.506,
+        476.795
+      ],
+      "minor_faults": [
+        45.0,
+        45.0,
+        46.0
+      ],
+      "longest_call_cpu_ms": 476.795,
+      "call_above_1_5x_release_median": 2
+    },
+    "cand": {
+      "wall_ms": [
+        200.491,
+        215.696,
+        298.655
+      ],
+      "cpu_ms": [
+        200.457,
+        215.688,
+        283.987
+      ],
+      "minor_faults": [
+        45.0,
+        45.0,
+        46.0
+      ],
+      "longest_call_cpu_ms": 283.352,
+      "call_above_1_5x_release_median": 0
+    }
+  },
+  "wd-256/stream/J": {
+    "base": {
+      "wall_ms": [
+        200.085,
+        218.588,
+        257.677
+      ],
+      "cpu_ms": [
+        200.055,
+        218.577,
+        257.647
+      ],
+      "minor_faults": [
+        44.0,
+        45.0,
+        45.0
+      ],
+      "longest_call_cpu_ms": 257.647,
+      "call_above_1_5x_release_median": 0
+    },
+    "dup": {
+      "wall_ms": [
+        200.832,
+        216.697,
+        277.252
+      ],
+      "cpu_ms": [
+        200.805,
+        216.675,
+        277.235
+      ],
+      "minor_faults": [
+        45.0,
+        45.0,
+        45.0
+      ],
+      "longest_call_cpu_ms": 277.235,
+      "call_above_1_5x_release_median": 0
+    },
+    "cursor": {
+      "wall_ms": [
+        197.654,
+        214.578,
+        378.04
+      ],
+      "cpu_ms": [
+        197.633,
+        214.55,
+        378.021
+      ],
+      "minor_faults": [
+        44.0,
+        45.0,
+        46.0
+      ],
+      "longest_call_cpu_ms": 378.021,
+      "call_above_1_5x_release_median": 2
+    },
+    "cand": {
+      "wall_ms": [
+        202.095,
+        222.776,
+        328.052
+      ],
+      "cpu_ms": [
+        202.078,
+        222.674,
+        325.087
+      ],
+      "minor_faults": [
+        45.0,
+        45.0,
+        46.0
+      ],
+      "longest_call_cpu_ms": 325.087,
+      "call_above_1_5x_release_median": 1
+    }
+  }
+}

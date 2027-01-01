@@ -94,6 +94,10 @@ def grid():
 def supporting():
     subprocess.run([sys.executable,HERE/'confirm.py'],check=True)
     recompute('profiles.py','profiles.json')
+    import singles
+    actual=singles.diagnose()
+    exact(DATA/'singles.json',actual)
+    assert (HERE/'SINGLES.md').read_text()==singles.render(actual,json.loads((DATA/'profiles.json').read_text()))
     recompute('guards.py','guards.json')
     recompute('errors.py','errors.json')
     recompute('witness.py','witness.json',DATA/'witness')

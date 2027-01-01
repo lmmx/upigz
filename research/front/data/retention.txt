@@ -1,0 +1,6 @@
+base retention valid=true literal_count=4500000 vector_length=4500000 total_capacity=8544256 retained=1
+base retention valid=false literal_count=2136063 vector_length=2136063 total_capacity=8544256 retained=0
+cursor retention valid=true literal_count=4500000 vector_length=4500000 total_capacity=8544256 retained=1
+cursor retention valid=false literal_count=2136063 vector_length=2140048 total_capacity=8544256 retained=1
+cand retention valid=true literal_count=4500000 vector_length=4500000 total_capacity=8544256 retained=1
+cand retention valid=false literal_count=2136063 vector_length=2140048 total_capacity=8544256 retained=1

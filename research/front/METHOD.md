@@ -75,6 +75,7 @@ python3 "$R/errors.py" collect > "$R/data/errors.json"
 python3 "$R/guards.py" collect > "$R/data/guards.json"
 python3 "$R/profiles.py" collect
 python3 "$R/profiles.py" > "$R/data/profiles.json"
+python3 "$R/singles.py"
 ```
 
 * The old 4-worker History driver builds are used for the development decomposition. [replay_probes.sh](replay_probes.sh) restores each source, including the controls discovered along the way. The original length diagnostic may have overlapped the error test, so it was repeated in full. Both observations are kept. Reproduction need not recreate the interference.
