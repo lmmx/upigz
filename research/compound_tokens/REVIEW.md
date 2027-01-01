@@ -37,3 +37,21 @@ The exact C8 source tree is `c1cd2d3a859677f8ea982ce49a71d5ed61e2e63b`. It leave
 Read [the programme](PLAN.md) and [C8's same-run comparisons](C8.md#six-arm-repeat), then rerun the specific public calls on independently built sources. In addition to the two specialized layouts, examine one-worker timing on the regular and concatenated small-member inputs and the ordinary dependency build. Resolve any adverse signal against matched controls before proceeding. The 4-CPU guest is oversubscribed above four workers. No paired guest effect establishes a physical GB/s rate.
 
 Any workstation proposal belongs in the independent review and registration process with the shared queue owner. Retain the correct control, the isolated and joint sources, and the same contracts in any follow-up. A later release or rebase would require fresh qualification.
+
+### Stack use in the measured binaries
+
+[Unwind records for both layouts](data/frames-dj.json) • [ordinary consumers](data/frames-g.json). On Linux x86-64, use the exact API and CLI binaries and read each symbol's maximum stack-pointer based canonical frame address offset. Add `TokenDecoder::run`, `body` and the larger of any alternative `batch` specializations. This subtotal covers these frames only. It excludes other callers and callees. It is neither a high-water mark for the worker nor a measurement on other platforms.
+
+| Binary | #100 | R1 | C8 | C8 increase |
+|---|---:|---:|---:|---:|
+| D and J, API and CLI | 4,480 | 4,480 | 11,856 | 7,376 B |
+| G, ordinary API | 2,320 | 2,320 | 9,728 | 7,408 B |
+
+These offsets account for the expected 7,178-byte array payload plus some extra space. Compare with the existing 262,144-byte stack for decoder workers. R1 leaves these frames the same. The rejected C11 joint source reaches 15,760 bytes on D and J.
+
+```sh
+python3 "$P/frames.py" "$S" base r1 s1 c8 c3 s10 c10 s11 c11 | diff -u "$P/data/frames-dj.json" -
+python3 "$P/frames.py" "$S" base r1 c8 c3 c7 --layouts g | diff -u "$P/data/frames-g.json" -
+```
+
+These checks also compare the original executable hashes. If rebuilding from another directory, look at the offsets separately if binaries differ.

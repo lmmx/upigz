@@ -118,6 +118,7 @@ P=research/compound_tokens
 python3 "$P/published.py" /path/to/upigz-0.1.6.crate | diff -u "$P/data/published.json" -
 python3 "$P/audit.py"
 python3 "$P/pressure_audit.py"
+python3 "$P/boundary_audit.py"
 ```
 
 To regenerate build commands for any named comparison, prepare a **new** scratch directory with the two original inputs and raw outputs as shown above. Run from the root using the pinned toolchain with dependencies cached. The [recipe helper](recipe.py) validates the original data and emits a shell script without running it. Include only the experiments of interest. Each source builds once, by immutable commit. Select four available CPUs on an isolated research machine. These commands exercise the local VM protocol only.
@@ -131,3 +132,5 @@ CPUS=0-3 bash "$S/commands.sh"
 ```
 
 New raw records, seed, call order, clocks, fault and memory observations, hashes, ratio tables and interactions stay under `$S/results`. Compare new and archived hashes to distinguish a rebuild from an exact replay. Use the individual cycle pages to regenerate the separate diagnostic, error and pressure probes. A clean audit checks the integrity of the archive. It cannot turn a documented failed criterion into a pass.
+
+The [eight-source comparison](C11.md#eight-source-result) rejects the interior grouping despite strict agreement at the reserve boundaries. [The source and results index](RESULTS.md) pins each freeze to its measured revision and both primary calls. Regenerate it with `python3 "$P/scorecard.py"`.

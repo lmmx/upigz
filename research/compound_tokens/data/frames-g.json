@@ -1,0 +1,75 @@
+{
+  "base": {
+    "api-base-g": {
+      "offsets": {
+        "body": 240,
+        "run": 2080
+      },
+      "sha256": "19e18cc569f7a02a436509db98bcc6560ac5387ddae0bb423bac0117117361dd",
+      "subtotal": 2320
+    },
+    "ids": [
+      "8e0b991e24758fcd5c908270e6d4a004c84fb09d",
+      "297929210319aeb2d6a4fe4e47e8048b3249a6d7"
+    ]
+  },
+  "c3": {
+    "api-c3-g": {
+      "offsets": {
+        "batch": 224,
+        "body": 8112,
+        "run": 2080
+      },
+      "sha256": "70990636e36bf9cb53b0b3e5b0c773b1e4475412c2df680403cc6572799ddf88",
+      "subtotal": 10416
+    },
+    "ids": [
+      "b4faa651ecadacb399e7d76c57eff99a13559d89",
+      "c51bb54ee7bd42d262b9a0a7a460865558a785cb"
+    ]
+  },
+  "c7": {
+    "api-c7-g": {
+      "offsets": {
+        "batch": 224,
+        "body": 8112,
+        "run": 2080
+      },
+      "sha256": "fe11abab1f5564948add16514f8d358138372f4ed9a0dc05d07d0bd17cff40f2",
+      "subtotal": 10416
+    },
+    "ids": [
+      "2b866c2218a323d98a98191bad941abd50651671",
+      "0efaa44a414546c32980a6287dd542c781659517"
+    ]
+  },
+  "c8": {
+    "api-c8-g": {
+      "offsets": {
+        "batch": 224,
+        "body": 7424,
+        "run": 2080
+      },
+      "sha256": "c748f79c2af42f506becaf99f842510bb12501e3ba137e56acbe71d01ad1e2ca",
+      "subtotal": 9728
+    },
+    "ids": [
+      "1f1d9166609471bdb29802d959895e801dbdd553",
+      "c1cd2d3a859677f8ea982ce49a71d5ed61e2e63b"
+    ]
+  },
+  "r1": {
+    "api-r1-g": {
+      "offsets": {
+        "body": 240,
+        "run": 2080
+      },
+      "sha256": "c31d75182b514252f0986fbdb5f80dcd6959615a147263754367c8836f23b47e",
+      "subtotal": 2320
+    },
+    "ids": [
+      "75d97a66e29b4632374cdddff48757bc9ce7d06f",
+      "0e66e0f070830fcd04136886efa68e5a36101cbf"
+    ]
+  }
+}
