@@ -37,7 +37,7 @@ def main():
     base, fixed, out, *files = sys.argv[1:]
     arms = {"base": base, "fixed": fixed}
     with open(out, "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow("file threads mib arm ok error abort wrong_output".split())
         for path in files:
             plain = subprocess.run(["gzip", "-dc", path], capture_output=True, check=True).stdout
