@@ -30,8 +30,9 @@ and the runs of [0.1.1](https://github.com/lmmx/upigz/blob/master/docs/journal/2
 [0.1.5](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md),
 [0.1.6](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.6/result.md),
 [0.1.7](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.7/result.md),
-[0.1.8](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.8/result.md)
-and [0.1.9](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.9/result.md)
+[0.1.8](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.8/result.md),
+[0.1.9](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.9/result.md)
+and [0.1.10](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-02-i9-release-0.1.10/result.md)
 document the three control checks and the one-thread reference for each matched measurement.
 The [earlier attempt](../journal/experiments.md#physical-i9-qualification-status) failed a
 control check and contributes no points.
@@ -46,6 +47,16 @@ Compatible releases share the same workload, machine, build policy, libdeflate v
 timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted
 line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
 streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.
+
+## From 0.1.9 to 0.1.10
+
+**The command is faster from 4 threads up.** It gains 7 to 8% on 4 to 8 threads and 15 to 19% on 10 to 20. On 20 threads it decodes Wikidata at 10.2 GB/s, where 0.1.9's reached 8.9. The library's own curves haven't moved, and neither has
+the command on 1 or 2 threads.
+
+**It no longer reads the whole file before it starts.** Each decoding thread reads the small piece that it is about to decode, so reading and decoding overlap. The pieces are reused, so the command's peak memory is
+about half of 0.1.9's or less, in a [side-by-side run](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-02-i9-qual-0.1.10-both/result.md) that passed every registered rule for this change.
+
+This needs 3 threads, a file of 4 MiB or more, and Linux or another Unix. After a member shorter than 4 MiB, the rest of the file is read whole, as before. The full Wikidata dump begins with one.
 
 ## From 0.1.8 to 0.1.9
 
