@@ -65,11 +65,20 @@ HEAVY = [
 
 class Rule(unittest.TestCase):
     def test_the_schedule(self):
-        arms = {s[:3]: len(s[3]) for s in rule.steps()}
-        self.assertEqual((len(arms), sum(arms.values())), (26, 224))
-        want = sum(n * (2 * rule.pairs(f, b) + 1) for (f, _, b), n in arms.items())
-        self.assertEqual((len(rule.schedule()), want), (15264, 15264))
-        self.assertEqual(len(set(rule.schedule())), 15264)
+        steps = list(rule.steps())
+        arms = sum(len(s[3]) for s in steps)
+        want = sum(len(s[3]) * (2 * rule.pairs(*s) + 1) for s in steps)
+        self.assertEqual((len(steps), arms), (29, 225))
+        self.assertEqual((len(rule.schedule()), want), (19873, 19873))
+        self.assertEqual(len(set(rule.schedule())), 19873)
+
+    def test_every_command_cell_on_10_workers_has_the_most_pairs(self):
+        n = {(f, k, a): 0 for f, k, _, _, a, t in rule.schedule() if (k, t) == ("cli", 10)}
+        for f, k, _, r, a, t in rule.schedule():
+            if (k, t) == ("cli", 10) and r:
+                n[f, k, a] += 1
+        self.assertEqual(set(n.values()), {2 * rule.NOISY_PAIRS})
+        self.assertEqual(len({f for f, _, _ in n}), 6)
 
     def test_passes(self):
         r = rule.score(rows())

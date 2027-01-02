@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "qual_0_1_5"))
 from protocol import CORPORA as SHARED  # noqa: E402
-from protocol import interval, need  # noqa: E402
+from protocol import T975, interval, need  # noqa: E402
 
 RECIPE = "bench-i9-qual-0-1-10-both"
 PIN = json.loads((HERE / "pin.json").read_text())
@@ -37,23 +37,27 @@ for _name, _whole in SAME.items():
 PRIMARY = ("wd-256", "wd-race")
 BATCH = 2
 PAIRS = 32
-# The ordinary build varies most on wd-256
-MORE_PAIRS = {("wd-256", "g"): 48}
+# At 10 workers about one command in ten is 20 to 40% slow, in any build. With 32 pairs, two copies of
+# 0.1.9 would differ too much in 12 to 28% of runs (registration.md), so those cells are steps of their own
+NOISY_PAIRS = 96
+# Student's t for 63 and 95 degrees of freedom
+T975.update({64: 1.9983405425, 96: 1.9852510035})
 ALL = (1, 2, 4, 10, 16, 20)
 # (files, contracts, build, workers, workers of the A/A controls). Build `d` is the crate's own profile,
 # `g` an ordinary program that depends on it. `cold` is `cli` on a file dropped from the cache.
 STEPS = (
-    (("wd-256", "silesia"), ("stream", "fresh", "cli"), "d", ALL, (1, 10)),
+    (("wd-256", "silesia"), ("stream", "fresh"), "d", ALL, (1, 10)),
+    (("wd-256", "silesia"), ("cli",), "d", (1, 2, 4, 16, 20), (1,)),
+    (("wd-256", "silesia", "long-runs", "wd-256-1m", "silesia-1m"), ("cli",), "d", (10,), (10,)),
+    (("wd-256-isal",), ("cli",), "d", (10,), (10,)),
     (("wd-256", "silesia"), ("stream", "fresh"), "g", (4, 10, 20), (4, 10)),
     (("wd-race",), ("stream", "cli"), "d", (20,), (20,)),
     (("long-runs",), ("stream", "fresh"), "d", (4, 10), (4,)),
     (("long-runs",), ("stream", "fresh"), "g", (4, 10), (4,)),
-    (("long-runs",), ("cli",), "d", (10,), (10,)),
     (("wd-256-64k",), ("stream",), "d", (4,), (4,)),
     (("wd-256-64k", "silesia-64k"), ("cli",), "d", (4,), (4,)),
     (("wd-256-1m",), ("stream",), "d", (4,), (4,)),
-    (("wd-256-1m", "silesia-1m"), ("cli",), "d", (10,), (10,)),
-    (("wd-256-isal",), ("cli",), "d", (4, 10), (10,)),
+    (("wd-256-isal",), ("cli",), "d", (4,), (4,)),
     (("wd-256", "silesia"), ("cold",), "d", (10,), (10,)),
 )
 # Streaming on wd-256 times both changes alone as well, though only `p1` runs there
@@ -95,8 +99,10 @@ def steps():
                 yield file, contract, build, (*arms, *(("dup", t) for t in controls))
 
 
-def pairs(file, build):
-    return MORE_PAIRS.get((file, build), PAIRS)
+def pairs(file, contract, build, arms):
+    if contract == "cli" and all(t == 10 for _, t in arms):
+        return NOISY_PAIRS
+    return 64 if (file, build) == ("wd-256", "g") else PAIRS
 
 
 @functools.cache
@@ -107,13 +113,13 @@ def schedule():
     for file, contract, build, arms in steps():
 
         def shuffled(block):
-            key = f"qual-0.1.10-both/{file}/{contract}/{build}/{block}"
+            key = f"qual-0.1.10-both/{file}/{contract}/{build}/{len(arms)}/{block}"
             return sorted(
                 arms, key=lambda a: hashlib.sha256(f"{key}/{a[0]}/{a[1]}".encode()).digest()
             )
 
         out += [(file, contract, build, 0, *a) for a in shuffled(0)]
-        for p in range(1, pairs(file, build) + 1):
+        for p in range(1, pairs(file, contract, build, arms) + 1):
             order = shuffled(p)
             out += [(file, contract, build, 2 * p - 1, *a) for a in order]
             out += [(file, contract, build, 2 * p, *a) for a in reversed(order)]

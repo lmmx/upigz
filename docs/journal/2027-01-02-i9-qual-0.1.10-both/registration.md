@@ -20,16 +20,22 @@ Two independent changes wait for the i9. Is the source that holds both faster th
 
 `cand` over `slabonly` is `p1`'s own effect, and `cand` over `p1only` is `slab`'s. In `cli`, each is timed alone in every cell where the other's code runs. In `stream`, both are timed alone on `wd-256` at 4, 10 and 20 workers. Elsewhere `p1only` has the candidate's figure, because it runs the same code, and `slabonly` has none above 1 worker, because it runs 0.1.9's.
 
-## The run of `p1` alone that was already under way
+## The run of `p1` alone came back INVALID
 
-[123's own recipe](https://github.com/lmmx/upigz/blob/62cfad463be06e5f777334af9bac17a71aca9c4e/docs/journal/2027-01-02-i9-qual-0.1.10/registration.md), `bench-i9-qual-0-1-10`, started on the i9 at 01:34 UTC, while this one was being written. This paragraph was written before its result was posted, and the gates here were frozen at `33efbb6d` before that too. Its limits for `p1`'s gain are the ones used here.
+[123's own recipe](https://github.com/lmmx/upigz/blob/62cfad463be06e5f777334af9bac17a71aca9c4e/docs/journal/2027-01-02-i9-qual-0.1.10/registration.md), `bench-i9-qual-0-1-10`, ran on the i9 from 01:34 to 02:00 UTC, while this one was being written. Its limits for `p1`'s gain are the ones used here. How it would count was [written down](https://github.com/lmmx/upigz/pull/2#issuecomment-8296269238) before its result.
 
-- **It passes:** it is evidence for `p1` alone. It doesn't release 0.1.10, because the owner asked for both changes if the pair passes. This run still decides.
-- **It refuses `p1`,** by its own rule and after its own re-run if it has one: neither `cand` nor `p1only` is released, whatever this run says of them. `slabonly` is, on the terms of step 3.
-- **It asks for its re-run:** this run is that evidence too. `p1` is refused if a cell that it flagged is flagged here again for `p1only` or, where `p1only` isn't timed, for `cand`.
-- **It is INVALID or REFUSED:** it decides nothing.
+**It decides nothing:** one control, `cli` on `wd-256` at 10 workers, gave 1.018 [0.985, 1.052] against a limit of 1.05. No figure of a candidate from it was read for this registration, and none is quoted.
 
-Both results are published side by side.
+**The cause is noise that 32 pairs can't average out.** At 10 workers, about one command in ten takes 20 to 40% longer, in both copies of 0.1.9 and in 0.1.9's own run. Probably two of its threads share a core. Drawing again from those copies, such a control fails by noise alone this often:
+
+| pairs | `wd-256` | `silesia` |
+|---|---|---|
+| 32 | 12% | 28% |
+| 48 | 1.6% | 6% |
+| 64 | 0.1% | 1.1% |
+| 96 | under 0.01% | 0.04% |
+
+This recipe had the same weakness in six controls. So every `cli` cell at 10 workers now has 96 pairs, in a block of its own, and `g` on `wd-256` has 64 as in 0.1.9's run. That is the only change to the schedule, and no gate moved. **This run takes the place of that one's further attempt,** so `p1` isn't timed a third time.
 
 ## What ships
 
@@ -50,7 +56,7 @@ Every receipt is kept and published, with both runs' estimates side by side if t
 
 - **Files:** `wd-256` and `wd-race` (primary). `silesia`, `long-runs`, both corpora as members of 65,280 bytes and of 1 MiB, and `wd-256` as ISA-L writes it (secondary).
 - **Builds:** `d` is the crate's own profile for `x86-64-v3`. `g` is an ordinary program that depends on the library.
-- **Order:** fixed shuffles, each run forwards and then backwards. 32 such pairs in every cell, and 48 for `g` on `wd-256`.
+- **Order:** fixed shuffles, each run forwards and then backwards. 32 such pairs in every cell, 64 for `g` on `wd-256`, and 96 for `cli` at 10 workers.
 - **Reading:** geometric means and 95% intervals, by 0.1.5's own code.
 - **First:** every distinct output is checked by SHA-256.
 
@@ -126,11 +132,11 @@ On 4 processors of a cloud machine, the final sources, paired, `cli` in Cargo's 
 - **Reviewed by a session that wrote neither change:** proceed on correctness and memory safety, for `af68958f` and `9e218efd`. It first held an earlier `slab` for refusing a valid file, now fixed and tested. Its 1,740 random files and damage cases, and 27,354 small files of random codes, gave 0.1.9's status and output. In 81 of those, two faults race and the message varies, as it does in 0.1.9.
 - **More memory in one known case:** a short block and then a 60 MB one peak at 410 to 440 MiB, from 338.
 - **Not tested:** macOS, a slow disk, and a file that changes while it is read.
-- **No i9 figure for any of the three sources had been posted** when this was written.
+- **No valid i9 figure for any of the three sources exists.**
 
 ## Cost (policy §4a)
 
-**About 32 minutes expected, with a limit of 60:** 15,264 samples. At 0.1.9's own i9 speeds they decode for 18 minutes, where its 11,339 took 13 of a 20-minute run.
+**About 37 minutes expected, with a limit of 60:** 19,873 samples. At 0.1.9's own i9 speeds they decode for 21 minutes, and the 13,435 of 123's run took 26 minutes in all. The extra pairs cost about 6 minutes, less than another invalid run.
 
 1. **The decision it changes:** which of three sources is released as 0.1.10, or none.
 2. **Why each condition is there:** the last column of the table. The sources with one change run only where that separates the two.
