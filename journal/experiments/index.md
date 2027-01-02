@@ -81,6 +81,11 @@ Two candidates for 0.1.1 were each measured once against the published 0.1.0, on
 
 - [**\#119 · Faster match replay**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.9/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/e99c67a3afa4ef2b7bf06dd5e866ad0043bd3268/i9-qual-0-1-9/20270101T210137Z.tar.gz>)) was **VALID: PASS** on all five gates against the published 0.1.8. The bytes before a repeat are copied 32 at a time, where the number of them was checked before. On 2 threads or more, `wd-256` and Silesia take 1 to 6% less time. On 20 threads `wd-256` streams at 11.81 GB/s, from 11.19, and 1.34 GB of Wikidata at 13.84, from 13.07. An ordinary Cargo program gains 2 to 4%. One thread is level. It is [released as 0.1.9](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.9-release.md>).
 
+### 0.1.10's candidate
+
+- [**\#124 · Reading a long file as it is decoded, and one-lookup match lengths**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-02-i9-qual-0.1.10-both/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/1194cd57c546385e42d18fae2cab031223cc7d2a/i9-qual-0-1-10-both/20270102T032108Z.tar.gz>)) was **VALID: PASS, ONE CHANGE** against the published 0.1.9. The command's new way of reading passed every gate by itself: 6 to 19% less time on 4 threads or more, in about half the memory or less. On 20 threads it decodes `wd-256` at 10.24 GB/s, from 8.92. The match lengths missed the gain they had to show in the crate's own build, 2.3% where 3% was asked, so the two together failed. They gain 7 to 12% on `wd-256` in an ordinary Cargo program. The reading change is [released as 0.1.10](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-02-v0.1.10-release.md>).
+- **Its first attempt** was **INVALID**: two identical copies of 0.1.9 differed too much on one file. It decided nothing, and neither did an earlier run of \#123 alone, for the same reason.
+
 ### Later invalid attempts
 
 The following attempts produced no figures to plot. Some stopped early. Others finished but missed a registered quality check.

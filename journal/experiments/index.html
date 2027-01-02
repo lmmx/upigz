@@ -60,15 +60,15 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=33b17ff6603e">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=4279cd1f9f82">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=33b17ff6603e">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=4279cd1f9f82">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=33b17ff6603e">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=4279cd1f9f82">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=33b17ff6603e">
+      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=4279cd1f9f82">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=33b17ff6603e">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=4279cd1f9f82">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -917,6 +917,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#0110s-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        0.1.10's candidate
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#later-invalid-attempts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1373,6 +1384,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#0110s-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        0.1.10's candidate
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#later-invalid-attempts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1665,6 +1687,15 @@ Both runs were valid, and both <strong>failed</strong> the registered rule. Thos
   On 20 threads <code>wd-256</code> streams at 11.81 GB/s, from 11.19, and 1.34 GB of Wikidata at 13.84, from 13.07. An ordinary Cargo program gains 2 to 4%. One thread is level.
   It is <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.9-release.md">released as 0.1.9</a>.</li>
 </ul>
+<h3 id="0110s-candidate">0.1.10's candidate<a class="headerlink" href="#0110s-candidate" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-02-i9-qual-0.1.10-both/result.md"><strong>#124 · Reading a long file as it is decoded, and one-lookup match lengths</strong></a>
+  (<a href="https://github.com/lmmx/upigz/blob/1194cd57c546385e42d18fae2cab031223cc7d2a/i9-qual-0-1-10-both/20270102T032108Z.tar.gz">bundle</a>)
+  was <strong>VALID: PASS, ONE CHANGE</strong> against the published 0.1.9. The command's new way of reading passed every gate by itself: 6 to 19% less time on 4 threads or more, in about half the memory or less. On 20 threads it decodes <code>wd-256</code> at 10.24 GB/s, from 8.92.
+  The match lengths missed the gain they had to show in the crate's own build, 2.3% where 3% was asked, so the two together failed. They gain 7 to 12% on <code>wd-256</code> in an ordinary Cargo program.
+  The reading change is <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-02-v0.1.10-release.md">released as 0.1.10</a>.</li>
+<li><strong>Its first attempt</strong> was <strong>INVALID</strong>: two identical copies of 0.1.9 differed too much on one file. It decided nothing, and neither did an earlier run of #123 alone, for the same reason.</li>
+</ul>
 <h3 id="later-invalid-attempts">Later invalid attempts<a class="headerlink" href="#later-invalid-attempts" title="Permanent link">&para;</a></h3>
 <p>The following attempts produced no figures to plot. Some stopped early. Others finished
 but missed a registered quality check.</p>
@@ -1884,11 +1915,11 @@ planning and harness-verification artifacts, not benchmark results.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=33b17ff6603e"></script>
+        <script src="../../assets/javascripts/bench.js?v=4279cd1f9f82"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=33b17ff6603e"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=4279cd1f9f82"></script>
       
-        <script src="../../assets/javascripts/compete.js?v=33b17ff6603e"></script>
+        <script src="../../assets/javascripts/compete.js?v=4279cd1f9f82"></script>
       
     
   </body>

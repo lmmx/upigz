@@ -416,12 +416,12 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 
 | Price | Set | Contract | Value | Kind | Measured on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.5257 ms/MB | fitted | 0.1.9 | current |
-| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 0.9908 ms/MB | fitted | 0.1.9 | current |
-| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.184 ms/MB | fitted | 0.1.9 | current |
-| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.0252 ms/MB | fitted | 0.1.9 | current |
-| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.03524 ms/MB | fitted | 0.1.9 | current |
-| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.02682 ms/MB | fitted | 0.1.9 | current |
+| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.5257 ms/MB | fitted | 0.1.9 | invalidated |
+| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 0.9908 ms/MB | fitted | 0.1.9 | invalidated |
+| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.184 ms/MB | fitted | 0.1.9 | invalidated |
+| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.0252 ms/MB | fitted | 0.1.9 | invalidated |
+| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.03524 ms/MB | fitted | 0.1.9 | invalidated |
+| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.02682 ms/MB | fitted | 0.1.9 | invalidated |
 | One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | stale |
 | Pass 1, to symbols | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.74 ms/MB | assumed | 0.1.2 | stale |
 | Pass 2, replay and CRC | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.42 ms/MB | assumed | 0.1.2 | stale |
@@ -505,15 +505,15 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 | Checksum | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 17.96 ns/kB | fitted | 0.1.8 | invalidated |
 | One pass, handing output on | VM prices by stage, refitted on published 0.1.8 | streaming, cli | 0 ns/kB | fitted | 0.1.8 | current |
 | First use of output memory, in replay | VM prices by stage, refitted on published 0.1.8 | streaming, fresh | 291.4 ns/kB | fitted | 0.1.8 | invalidated |
-| Searching one interval for a block start | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 4.555 µs | fitted | 0.1.8 | current |
-| Searching, per kB scanned | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 17.89 µs/kB | fitted | 0.1.8 | current |
-| Looking for a second member | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 0.1678 µs/kB | measured | 0.1.8 | current |
-| Handing one window on | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 16.39 µs | measured | 0.1.8 | current |
-| Starting a thread | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 28.43 µs | measured | 0.1.8 | current |
-| Waking a waiting thread | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 32.32 µs | measured | 0.1.8 | current |
-| Starting and ending the process | VM prices by stage, refitted on published 0.1.8 | cli | 2.106 ms | measured | 0.1.8 | current |
-| Reading the compressed file, on one worker | VM prices by stage, refitted on published 0.1.8 | cli | 0.3633 ms/MB | fitted | 0.1.8 | current |
-| Freeing the compressed file | VM prices by stage, refitted on published 0.1.8 | cli | 0.02713 ms/MB | fitted | 0.1.8 | current |
+| Searching one interval for a block start | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 4.555 µs | fitted | 0.1.8 | invalidated |
+| Searching, per kB scanned | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 17.89 µs/kB | fitted | 0.1.8 | invalidated |
+| Looking for a second member | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 0.1678 µs/kB | measured | 0.1.8 | invalidated |
+| Handing one window on | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 16.39 µs | measured | 0.1.8 | invalidated |
+| Starting a thread | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 28.43 µs | measured | 0.1.8 | invalidated |
+| Waking a waiting thread | VM prices by stage, refitted on published 0.1.8 | streaming, fresh, cli | 32.32 µs | measured | 0.1.8 | invalidated |
+| Starting and ending the process | VM prices by stage, refitted on published 0.1.8 | cli | 2.106 ms | measured | 0.1.8 | invalidated |
+| Reading the compressed file, on one worker | VM prices by stage, refitted on published 0.1.8 | cli | 0.3633 ms/MB | fitted | 0.1.8 | invalidated |
+| Freeing the compressed file | VM prices by stage, refitted on published 0.1.8 | cli | 0.02713 ms/MB | fitted | 0.1.8 | invalidated |
 | What the stages leave out, by workers | VM prices by stage, refitted on published 0.1.8 | fresh | 1: 0.953871, 2: 0.973561, 4: 0.972713, 10: 1.14903, 20: 1.2076 times | fitted | 0.1.8 | invalidated |
 | What the stages leave out, by workers | VM prices by stage, refitted on published 0.1.8 | streaming | 1: 0.952937, 2: 0.983329, 4: 1.00948, 10: 1.2257, 20: 1.29356 times | fitted | 0.1.8 | invalidated |
 | What the stages leave out, by workers | VM prices by stage, refitted on published 0.1.8 | cli | 1: 0.942503, 2: 0.942847, 4: 1.03992, 10: 1.18851, 20: 1.30249 times | fitted | 0.1.8 | invalidated |
@@ -3097,6 +3097,11 @@ Two candidates for 0.1.1 were each measured once against the published 0.1.0, on
 ### 0.1.9's candidate
 
 - [**\#119 · Faster match replay**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.9/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/e99c67a3afa4ef2b7bf06dd5e866ad0043bd3268/i9-qual-0-1-9/20270101T210137Z.tar.gz>)) was **VALID: PASS** on all five gates against the published 0.1.8. The bytes before a repeat are copied 32 at a time, where the number of them was checked before. On 2 threads or more, `wd-256` and Silesia take 1 to 6% less time. On 20 threads `wd-256` streams at 11.81 GB/s, from 11.19, and 1.34 GB of Wikidata at 13.84, from 13.07. An ordinary Cargo program gains 2 to 4%. One thread is level. It is [released as 0.1.9](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-v0.1.9-release.md>).
+
+### 0.1.10's candidate
+
+- [**\#124 · Reading a long file as it is decoded, and one-lookup match lengths**](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-02-i9-qual-0.1.10-both/result.md>) ([bundle](<https://github.com/lmmx/upigz/blob/1194cd57c546385e42d18fae2cab031223cc7d2a/i9-qual-0-1-10-both/20270102T032108Z.tar.gz>)) was **VALID: PASS, ONE CHANGE** against the published 0.1.9. The command's new way of reading passed every gate by itself: 6 to 19% less time on 4 threads or more, in about half the memory or less. On 20 threads it decodes `wd-256` at 10.24 GB/s, from 8.92. The match lengths missed the gain they had to show in the crate's own build, 2.3% where 3% was asked, so the two together failed. They gain 7 to 12% on `wd-256` in an ordinary Cargo program. The reading change is [released as 0.1.10](<https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-02-v0.1.10-release.md>).
+- **Its first attempt** was **INVALID**: two identical copies of 0.1.9 differed too much on one file. It decided nothing, and neither did an earlier run of \#123 alone, for the same reason.
 
 ### Later invalid attempts
 
