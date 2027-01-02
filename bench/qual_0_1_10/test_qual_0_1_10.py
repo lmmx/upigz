@@ -56,11 +56,14 @@ class Rule(unittest.TestCase):
 
     def test_pairs_and_schedule_size(self):
         rounds = {}
-        for file, _contract, build, n, *_ in rule.schedule():
-            rounds[file, build] = max(n, rounds.get((file, build), 0))
-        self.assertEqual(rounds.pop(("wd-256", "g")), 96)
+        for file, contract, build, n, *_ in rule.schedule():
+            rounds[file, contract, build] = max(n, rounds.get((file, contract, build), 0))
+        for key in (("wd-256", "stream", "g"), ("wd-256", "fresh", "g")):
+            self.assertEqual(rounds.pop(key), 96)
+        for key in (("wd-256", "cli", "d"), ("silesia", "cli", "d")):
+            self.assertEqual(rounds.pop(key), 128)
         self.assertEqual(set(rounds.values()), {2 * rule.PAIRS})
-        self.assertEqual(len(list(rule.schedule())), 13435)
+        self.assertEqual(len(list(rule.schedule())), 15227)
 
     def test_every_cell_can_fail_its_time_gate(self):
         for cell in candidates():

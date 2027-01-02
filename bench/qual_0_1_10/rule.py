@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "qual_0_1_5"))
 from protocol import CORPORA as SHARED  # noqa: E402
-from protocol import interval, need  # noqa: E402
+from protocol import T975, interval, need  # noqa: E402
 
 RECIPE = "bench-i9-qual-0-1-10"
 PIN = json.loads((HERE / "pin.json").read_text())
@@ -26,8 +26,14 @@ PRIMARY = ("wd-256", "wd-race")
 TARGET_GBPS = 12.0
 BATCH = 2
 PAIRS = 32
-# The ordinary build on wd-256 varies most at 10 workers; 48 pairs narrows the CI without blowing the budget.
-MORE_PAIRS = {("wd-256", "g"): 48}
+# 48 pairs on wd-256 g for 10T variance; 64 pairs on cli d after attempt 1's 10T A/A bimodal variance.
+MORE_PAIRS = {
+    ("wd-256", "stream", "g"): 48,
+    ("wd-256", "fresh", "g"): 48,
+    ("wd-256", "cli", "d"): 64,
+    ("silesia", "cli", "d"): 64,
+}
+T975.setdefault(64, 1.9983405425)  # Student's t for 63 degrees of freedom
 # Workers where replay composability (base018, cand018) is co-timed inside wd-256 stream/fresh blocks.
 COMPOSE_WORKERS = (4, 10, 20)
 # (files, contracts, build, workers, workers of the A/A controls)
@@ -56,8 +62,8 @@ def steps():
                 yield file, contract, build, tuple(arms)
 
 
-def pairs(file, build):
-    return MORE_PAIRS.get((file, build), PAIRS)
+def pairs(file, contract, build):
+    return MORE_PAIRS.get((file, contract, build), PAIRS)
 
 
 def schedule():
@@ -73,7 +79,7 @@ def schedule():
 
         for a in shuffled(0):
             yield (file, contract, build, 0, *a)
-        for p in range(1, pairs(file, build) + 1):
+        for p in range(1, pairs(file, contract, build) + 1):
             order = shuffled(p)
             for a in order:
                 yield (file, contract, build, 2 * p - 1, *a)
