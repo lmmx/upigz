@@ -60,15 +60,15 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=ffea22192e04">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=1eebfccb9fc7">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=ffea22192e04">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=1eebfccb9fc7">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=ffea22192e04">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=1eebfccb9fc7">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=ffea22192e04">
+      <link rel="stylesheet" href="../../assets/stylesheets/competition.css?v=1eebfccb9fc7">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=ffea22192e04">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=1eebfccb9fc7">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -598,6 +598,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Release records
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-018-to-019" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        From 0.1.8 to 0.1.9
       </span>
     </span>
   </a>
@@ -1173,6 +1184,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#from-018-to-019" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        From 0.1.8 to 0.1.9
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#from-017-to-018" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1385,7 +1407,7 @@ thread counts on the i9-10900K. <a href="../">Benchmarks</a> explains the clocks
 <td><a href="https://crates.io/crates/upigz/0.1.9">0.1.9</a></td>
 <td>2027-01-01</td>
 <td><a href="https://github.com/lmmx/upigz/commit/05d03b44266b00f9ff3cc443a0b7b879f811a856"><code>05d03b44</code></a></td>
-<td>Awaiting verified measurements</td>
+<td><a href="https://github.com/lmmx/upigz/blob/da3e04c9cca02007e68d321a48b377a283fb2aa6/i9-release-0-1-9-v2/20270101T235326Z.tar.gz">Verified bundle</a></td>
 </tr>
 </tbody>
 </table>
@@ -1397,8 +1419,9 @@ and the runs of <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/
 <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md">0.1.4</a>,
 <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md">0.1.5</a>,
 <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.6/result.md">0.1.6</a>,
-<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.7/result.md">0.1.7</a>
-and <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.8/result.md">0.1.8</a>
+<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.7/result.md">0.1.7</a>,
+<a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.8/result.md">0.1.8</a>
+and <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.9/result.md">0.1.9</a>
 document the three control checks and the one-thread reference for each matched measurement.
 The <a href="../../journal/experiments/#physical-i9-qualification-status">earlier attempt</a> failed a
 control check and contributes no points.</p>
@@ -1411,6 +1434,12 @@ Compatible releases share the same workload, machine, build policy, libdeflate v
 timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted
 line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
 streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.</p>
+<h2 id="from-018-to-019">From 0.1.8 to 0.1.9<a class="headerlink" href="#from-018-to-019" title="Permanent link">&para;</a></h2>
+<p><strong>Every method is faster from 2 threads up.</strong> Streaming gains about 5%, the command 4 to 5% and fresh output 1 to 5%. On 20 threads, streaming Wikidata goes from 11.2 GB/s to 11.8. One thread is level.</p>
+<p><strong>The gain is in writing the output.</strong> Compressed data mostly says to copy an earlier passage, often with a few new bytes before it. 0.1.8 checked how many new bytes there were each time. Where there are 32 or
+fewer, 0.1.9 copies 32 at once, and the next step overwrites what wasn't needed. One thread works another way and doesn't run this code.</p>
+<p>An ordinary Cargo program gains less than these curves show, 3% on 4 threads where upigz's own build settings gain 5%, in a <a href="https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.9/result.md">side-by-side run</a>
+that passed every registered rule. In files where almost every repeat follows more than 32 new bytes, nothing is gained, and that build takes up to 0.4% longer.</p>
 <h2 id="from-017-to-018">From 0.1.7 to 0.1.8<a class="headerlink" href="#from-017-to-018" title="Permanent link">&para;</a></h2>
 <p><strong>The command is faster from 2 threads up,</strong> most of all on many. On 20 threads it decodes Wikidata at 8.5 GB/s, where 0.1.7's reached 6.4. Both versions read the whole compressed
 file before decoding any of it. 0.1.7 read it on one thread. 0.1.8 reads a file of 4 MiB or more on up to 8 threads at once.</p>
@@ -1619,11 +1648,11 @@ explains the distinction.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=ffea22192e04"></script>
+        <script src="../../assets/javascripts/bench.js?v=1eebfccb9fc7"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=ffea22192e04"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=1eebfccb9fc7"></script>
       
-        <script src="../../assets/javascripts/compete.js?v=ffea22192e04"></script>
+        <script src="../../assets/javascripts/compete.js?v=1eebfccb9fc7"></script>
       
     
   </body>
