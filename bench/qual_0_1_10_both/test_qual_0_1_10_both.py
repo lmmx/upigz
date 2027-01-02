@@ -69,8 +69,8 @@ class Rule(unittest.TestCase):
         arms = sum(len(s[3]) for s in steps)
         want = sum(len(s[3]) * (2 * rule.pairs(*s) + 1) for s in steps)
         self.assertEqual((len(steps), arms), (29, 225))
-        self.assertEqual((len(rule.schedule()), want), (22689, 22689))
-        self.assertEqual(len(set(rule.schedule())), 22689)
+        self.assertEqual((len(rule.schedule()), want), (26529, 26529))
+        self.assertEqual(len(set(rule.schedule())), 26529)
 
     def test_the_noisy_cells_have_the_most_pairs(self):
         noisy = {s[:3] for s in rule.steps() if rule.pairs(*s) == rule.NOISY_PAIRS}

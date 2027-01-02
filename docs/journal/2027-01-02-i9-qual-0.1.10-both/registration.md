@@ -43,15 +43,17 @@ This recipe had the same weakness in six controls. So every `cli` cell at 10 wor
 
 **The cause is the same noise in a cell that had no history.** That command takes about 121 ms, and about one launch in twelve takes 168 ms, in both copies of 0.1.9. Drawing again from them, the control fails by noise alone in 51% of runs with 32 pairs, and in 0.5% with 96.
 
-Every control was then sized from its own noise in that run, and two more were changed:
+Every control was then sized from its own noise in that run. The [review](review.md) did the same for every cell with a gate. The changes:
 
 | cells | pairs | why |
 |---|---|---|
 | `cli` on `wd-race`, 20 workers | 32 to 96 | as above |
 | both `cold` cells | 32 to 96 | Their control doesn't gate, but `secondary_bounded` does. A source exactly level with 0.1.9 would be refused by noise in 10% of runs in each, and now in 2% |
 | `fresh` on `wd-256`, in `d` | 32 to 64 | Its control at 10 workers would fail in 2% of runs, and now in under 0.1% |
+| `stream` on `wd-256`, in `d` | 32 to 64 | As `fresh`, asked for by the review |
+| every `long-runs` cell | 32 to 96 | Asked for by the review. `long_runs` has no re-run, and at 10 workers in `g` it would refuse a level source in 6% of runs for `fresh` and 2% for `stream` |
 
-With these, the chance that any deciding control fails by noise is about 0.5%. No gate, arm, file or source changed.
+With these, by the review's own draws, a deciding control fails by noise in about 0.4% of runs, and a level source is refused by a gate with no re-run in about 2%, nearly all from the two cold cells. No gate, arm, file or source changed.
 
 **If this attempt is INVALID or REFUSED,** there is no third. Nothing is released from this recipe.
 
@@ -74,7 +76,7 @@ Every receipt is kept and published, with both runs' estimates side by side if t
 
 - **Files:** `wd-256` and `wd-race` (primary). `silesia`, `long-runs`, both corpora as members of 65,280 bytes and of 1 MiB, and `wd-256` as ISA-L writes it (secondary).
 - **Builds:** `d` is the crate's own profile for `x86-64-v3`. `g` is an ordinary program that depends on the library.
-- **Order:** fixed shuffles, each run forwards and then backwards. 32 such pairs in every cell. 64 for `wd-256` in `g` and in `fresh`, and 96 for `cli` at 10 workers, `cli` on `wd-race` and `cold`.
+- **Order:** fixed shuffles, each run forwards and then backwards. 32 such pairs in every cell. 64 for `wd-256` in `stream` and `fresh`, and 96 for `long-runs`, `cli` at 10 workers, `cli` on `wd-race` and `cold`.
 - **Reading:** geometric means and 95% intervals, by 0.1.5's own code.
 - **First:** every distinct output is checked by SHA-256.
 
@@ -154,7 +156,7 @@ On 4 processors of a cloud machine, the final sources, paired, `cli` in Cargo's 
 
 ## Cost (policy §4a)
 
-**About 41 minutes expected, with a limit of 60:** 22,689 samples. The first attempt's 19,873 took 36 minutes in all.
+**About 46 minutes expected, with a limit of 60:** 26,529 samples. The first attempt's 19,873 took 36 minutes in all.
 
 1. **The decision it changes:** which of three sources is released as 0.1.10, or none.
 2. **Why each condition is there:** the last column of the table. The sources with one change run only where that separates the two.

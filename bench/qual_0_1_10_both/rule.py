@@ -100,9 +100,10 @@ def steps():
 
 
 def pairs(file, contract, build, arms):
-    if contract == "cold" or (contract == "cli" and all(t >= 10 for _, t in arms)):
+    noisy = contract == "cli" and all(t >= 10 for _, t in arms)
+    if noisy or contract == "cold" or file == "long-runs":
         return NOISY_PAIRS
-    return 64 if file == "wd-256" and (build == "g" or contract == "fresh") else PAIRS
+    return 64 if file == "wd-256" and contract != "cli" else PAIRS
 
 
 @functools.cache
