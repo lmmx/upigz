@@ -1373,6 +1373,11 @@ measured_at = "51a749245555a530501068bec645f311b0f9a322"
 # ---------------------------------------------------------------- releases followed up
 
 [[followup]]
+release = "0.1.9"
+date = "2027-01-01"
+summary = "The i9 anchors were recomputed from the release run. Streaming and the command are 4 to 6% faster from 2 threads up, and fresh output 1 to 5%. The one-pass prices were kept, because their code didn't change. Every price for turning tokens into bytes, with its checksum and its first use of memory, is marked on the i9 and on the VM, because 0.1.9 changed that code. They need fitting again before a forecast uses them, and so do those that 0.1.7 and 0.1.8 marked."
+
+[[followup]]
 release = "0.1.8"
 date = "2027-01-01"
 summary = "The i9 anchors were recomputed from the release run. The command is 1.12 to 1.33 times as fast from 2 threads up, 2 threads gain in every method, and streaming gains 5% on 20. The i9's one-pass prices were kept, because the paired run found one thread level. Its prices for starting and ending the process, for starting, waking and handing over between threads, for reading and freeing the file, and for what no stage accounts for are marked, because 0.1.8 changed that code. They need fitting again before a forecast uses them, and so do those that 0.1.7 marked. The VM's prices by stage have been refitted on 0.1.8."

@@ -29,8 +29,9 @@ and the runs of [0.1.1](https://github.com/lmmx/upigz/blob/master/docs/journal/2
 [0.1.4](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.4/result.md),
 [0.1.5](https://github.com/lmmx/upigz/blob/master/docs/journal/2026-12-31-i9-release-0.1.5/result.md),
 [0.1.6](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.6/result.md),
-[0.1.7](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.7/result.md)
-and [0.1.8](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.8/result.md)
+[0.1.7](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.7/result.md),
+[0.1.8](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.8/result.md)
+and [0.1.9](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-release-0.1.9/result.md)
 document the three control checks and the one-thread reference for each matched measurement.
 The [earlier attempt](../journal/experiments.md#physical-i9-qualification-status) failed a
 control check and contributes no points.
@@ -45,6 +46,16 @@ Compatible releases share the same workload, machine, build policy, libdeflate v
 timing boundaries. Each is timed beside its own one-thread libdeflate run. The dotted
 line is libdeflate's GB/s from the newest run shown, for the selected output method. Bounded
 streaming has no line, because libdeflate has no matching API. A missing measurement stays blank.
+
+## From 0.1.8 to 0.1.9
+
+**Every method is faster from 2 threads up.** Streaming gains about 5%, the command 4 to 5% and fresh output 1 to 5%. On 20 threads, streaming Wikidata goes from 11.2 GB/s to 11.8. One thread is level.
+
+**The gain is in writing the output.** Compressed data mostly says to copy an earlier passage, often with a few new bytes before it. 0.1.8 checked how many new bytes there were each time. Where there are 32 or
+fewer, 0.1.9 copies 32 at once, and the next step overwrites what wasn't needed. One thread works another way and doesn't run this code.
+
+An ordinary Cargo program gains less than these curves show, 3% on 4 threads where upigz's own build settings gain 5%, in a [side-by-side run](https://github.com/lmmx/upigz/blob/master/docs/journal/2027-01-01-i9-qual-0.1.9/result.md)
+that passed every registered rule. In files where almost every repeat follows more than 32 new bytes, nothing is gained, and that build takes up to 0.4% longer.
 
 ## From 0.1.7 to 0.1.8
 

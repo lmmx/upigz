@@ -56,6 +56,7 @@ Its [result](../docs/journal/2027-01-01-i9-release-0.1.8/result.md) is **VALID**
 
 [0.1.9's registration](../docs/journal/2027-01-01-i9-release-0.1.9/registration.md) does the same, once, as
 `bench-i9-release-0-1-9-v2`. At its registered head, run `sha256sum -c bench/i9-release-0.1.9-v2.frozen`.
+Its [result](../docs/journal/2027-01-01-i9-release-0.1.9/result.md) is **VALID**.
 
 ## Extending the release charts
 
