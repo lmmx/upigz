@@ -66,8 +66,10 @@ pub struct Scratch {
     pub(super) toks: Vec<TokenStream>,
     pub(super) outs: Vec<Vec<u8>>,
     pub(super) windows: Vec<Box<[u8; WINDOW]>>,
+    /// Reusable compressed-input slabs for the bounded-slab file streaming pipeline.
+    pub(super) slabs: Vec<Vec<u8>>,
     /// Single 161 KiB L2-resident linear-rewind buffer for calling-thread `HeadReplay`.
-    head_buf: Vec<u8>,
+    pub(super) head_buf: Vec<u8>,
     pub(super) direct: Option<DirectScratch>,
 }
 
@@ -93,6 +95,9 @@ impl Scratch {
         }
         if !self.windows.is_empty() {
             self.windows = Vec::new();
+        }
+        if !self.slabs.is_empty() {
+            self.slabs = Vec::new();
         }
         if !self.head_buf.is_empty() {
             self.head_buf = Vec::new();
@@ -166,7 +171,12 @@ enum CallerTask {
 }
 
 #[inline]
-fn return_tok(pool: &mut Vec<TokenStream>, tok: TokenStream, tok_cap: usize, chunk: usize) {
+pub(super) fn return_tok(
+    pool: &mut Vec<TokenStream>,
+    tok: TokenStream,
+    tok_cap: usize,
+    chunk: usize,
+) {
     let used = tok
         .lits
         .len()
@@ -181,7 +191,13 @@ fn return_tok(pool: &mut Vec<TokenStream>, tok: TokenStream, tok_cap: usize, chu
 }
 
 #[inline]
-fn return_out(pool: &mut Vec<Vec<u8>>, out: Vec<u8>, len: usize, out_cap: usize, chunk: usize) {
+pub(super) fn return_out(
+    pool: &mut Vec<Vec<u8>>,
+    out: Vec<u8>,
+    len: usize,
+    out_cap: usize,
+    chunk: usize,
+) {
     let limit = len
         .saturating_mul(4)
         .max(chunk.saturating_mul(16))
@@ -196,7 +212,7 @@ fn return_out(pool: &mut Vec<Vec<u8>>, out: Vec<u8>, len: usize, out_cap: usize,
 /// drop-and-replace, preventing heterogeneous chunks from ratcheting every buffer up to the global
 /// maximum while minimizing `mmap`/page-fault churn.
 #[inline]
-fn take_out(pool: &mut Vec<Vec<u8>>, need: usize) -> Vec<u8> {
+pub(super) fn take_out(pool: &mut Vec<Vec<u8>>, need: usize) -> Vec<u8> {
     if pool.is_empty() {
         return Vec::new();
     }
@@ -372,7 +388,12 @@ const SPARES_ONE_FROM: usize = 20;
 /// writes beside them, so as many workers as processors are one thread too many: a worker that the rest
 /// wait for loses its turn. On an i9-10900K, 20 workers on its 20 processors took 4 to 6% longer than 19
 /// on Wikidata.
-fn workers(asked: usize, len: usize, chunk: usize, processors: impl FnOnce() -> usize) -> usize {
+pub(super) fn workers(
+    asked: usize,
+    len: usize,
+    chunk: usize,
+    processors: impl FnOnce() -> usize,
+) -> usize {
     // (fewer chunks than that can't keep every worker busy, and asking the system takes longer than
     // decoding a small file does)
     if asked >= SPARES_ONE_FROM && len.div_ceil(chunk) >= asked && asked == processors() {

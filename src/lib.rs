@@ -44,7 +44,7 @@
 mod decode;
 
 use std::fs::File;
-use std::io::{self, Read, Write};
+use std::io::{self, Read, Seek, Write};
 use std::num::NonZeroUsize;
 use std::path::Path;
 
@@ -129,7 +129,11 @@ impl Input {
             }
         }
         let mut bytes = Vec::new();
-        let room = usize::try_from(size).unwrap_or(0).saturating_add(PAD);
+        let rem = file
+            .stream_position()
+            .ok()
+            .map_or(size, |p| size.saturating_sub(p));
+        let room = usize::try_from(rem).unwrap_or(0).saturating_add(PAD);
         bytes.try_reserve_exact(room)?;
         file.read_to_end(&mut bytes)?;
         bytes.try_reserve_exact(PAD)?;
@@ -354,6 +358,76 @@ impl Decoder {
             (Err(e @ decode::NO_THREAD), None) => Err(Error::Io(io::Error::other(e))),
             (Err(e), None) => Err(Error::Invalid(e)),
         }
+    }
+
+    /// Decode every member of the file at `path` to `writer`, in order, and return how many bytes
+    /// that was.
+    ///
+    /// On Unix, long regular files decoded on 3 or more threads are read on demand in bounded
+    /// reusable slabs inside the decoding thread pool rather than buffered whole in memory first.
+    /// Other files fall back to reading the file and calling [`Decoder::decode_to`].
+    pub fn decode_file_to(
+        &mut self,
+        path: impl AsRef<Path>,
+        writer: impl Write,
+    ) -> Result<u64, Error> {
+        let file = File::open(path.as_ref())?;
+        self.decode_from_file(file, writer)
+    }
+
+    /// Decode every member remaining in `file` to `writer`, in order, and return how many bytes
+    /// that was.
+    ///
+    /// On Unix, a regular file at its start with at least 4 MiB of data on 3 or more threads is
+    /// streamed in bounded slabs directly inside the decoding thread pool and left positioned at
+    /// EOF on success. Any other file falls back to reading the remainder and calling
+    /// [`Decoder::decode_to`].
+    pub fn decode_from_file(
+        &mut self,
+        mut file: File,
+        mut writer: impl Write,
+    ) -> Result<u64, Error> {
+        let about = file.metadata();
+        if let Ok(meta) = &about {
+            if meta.is_file() {
+                let threads = self.thread_count();
+                let chunk_opt = self.chunk.map(NonZeroUsize::get);
+                let mut sink = Sink {
+                    writer: &mut writer,
+                    failed: None,
+                };
+                let mut io_err = None;
+                let outcome = decode::try_decode_file_stream(
+                    &mut file,
+                    meta.len(),
+                    threads,
+                    chunk_opt,
+                    &mut sink,
+                    &mut self.scratch,
+                    &mut io_err,
+                );
+                match (outcome, sink.failed, io_err) {
+                    (Ok(decode::FileStreamOutcome::Done(n)), _, _) => return Ok(n),
+                    (Ok(decode::FileStreamOutcome::TailFrom(written)), _, _) => {
+                        let tail = Input::from_file(file, threads)?;
+                        let more = self.decode_to(&tail, writer)?;
+                        return Ok(written + more);
+                    }
+                    (Ok(decode::FileStreamOutcome::Fallback), _, _) => {}
+                    (Err(_), Some(e), _) => return Err(Error::Io(e)),
+                    (Err(_), None, Some(e)) => return Err(Error::Io(e)),
+                    (Err(decode::OOM), None, None) => {
+                        return Err(Error::Io(io::Error::from(io::ErrorKind::OutOfMemory)))
+                    }
+                    (Err(e @ decode::NO_THREAD), None, None) => {
+                        return Err(Error::Io(io::Error::other(e)))
+                    }
+                    (Err(e), None, None) => return Err(Error::Invalid(e)),
+                }
+            }
+        }
+        let input = Input::from_file(file, self.thread_count())?;
+        self.decode_to(&input, writer)
     }
 }
 
