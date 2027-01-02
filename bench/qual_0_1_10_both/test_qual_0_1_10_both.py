@@ -69,16 +69,17 @@ class Rule(unittest.TestCase):
         arms = sum(len(s[3]) for s in steps)
         want = sum(len(s[3]) * (2 * rule.pairs(*s) + 1) for s in steps)
         self.assertEqual((len(steps), arms), (29, 225))
-        self.assertEqual((len(rule.schedule()), want), (19873, 19873))
-        self.assertEqual(len(set(rule.schedule())), 19873)
+        self.assertEqual((len(rule.schedule()), want), (22689, 22689))
+        self.assertEqual(len(set(rule.schedule())), 22689)
 
-    def test_every_command_cell_on_10_workers_has_the_most_pairs(self):
-        n = {(f, k, a): 0 for f, k, _, _, a, t in rule.schedule() if (k, t) == ("cli", 10)}
-        for f, k, _, r, a, t in rule.schedule():
-            if (k, t) == ("cli", 10) and r:
-                n[f, k, a] += 1
-        self.assertEqual(set(n.values()), {2 * rule.NOISY_PAIRS})
-        self.assertEqual(len({f for f, _, _ in n}), 6)
+    def test_the_noisy_cells_have_the_most_pairs(self):
+        noisy = {s[:3] for s in rule.steps() if rule.pairs(*s) == rule.NOISY_PAIRS}
+        self.assertEqual(sum(k == "cold" for _, k, _ in noisy), 2)
+        # every control of the command on 10 workers or more
+        for s in rule.steps():
+            if s[1] == "cli" and any(a == "dup" and t >= 10 for a, t in s[3]):
+                self.assertEqual(rule.pairs(*s), rule.NOISY_PAIRS, s[:3])
+        self.assertIn(("wd-race", "cli", "d"), noisy)
 
     def test_passes(self):
         r = rule.score(rows())

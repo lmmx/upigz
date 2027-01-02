@@ -37,8 +37,8 @@ for _name, _whole in SAME.items():
 PRIMARY = ("wd-256", "wd-race")
 BATCH = 2
 PAIRS = 32
-# At 10 workers about one command in ten is 20 to 40% slow, in any build. With 32 pairs, two copies of
-# 0.1.9 would differ too much in 12 to 28% of runs (registration.md), so those cells are steps of their own
+# On 10 workers or more some commands are 20 to 40% slow, in any build, and a cold file varies more.
+# With 32 pairs, two copies of 0.1.9 would often differ too much (registration.md)
 NOISY_PAIRS = 96
 # Student's t for 63 and 95 degrees of freedom
 T975.update({64: 1.9983405425, 96: 1.9852510035})
@@ -100,9 +100,9 @@ def steps():
 
 
 def pairs(file, contract, build, arms):
-    if contract == "cli" and all(t == 10 for _, t in arms):
+    if contract == "cold" or (contract == "cli" and all(t >= 10 for _, t in arms)):
         return NOISY_PAIRS
-    return 64 if (file, build) == ("wd-256", "g") else PAIRS
+    return 64 if file == "wd-256" and (build == "g" or contract == "fresh") else PAIRS
 
 
 @functools.cache

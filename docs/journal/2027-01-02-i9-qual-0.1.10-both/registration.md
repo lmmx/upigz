@@ -37,6 +37,24 @@ Two independent changes wait for the i9. Is the source that holds both faster th
 
 This recipe had the same weakness in six controls. So every `cli` cell at 10 workers now has 96 pairs, in a block of its own, and `g` on `wd-256` has 64 as in 0.1.9's run. That is the only change to the schedule, and no gate moved. **This run takes the place of that one's further attempt,** so `p1` isn't timed a third time.
 
+## The first attempt was INVALID too: this is the second and last
+
+`i9-qual-0-1-10-both/20270102T022607Z`, at `79747be8`, ran from 02:26 to 03:02 UTC. One deciding control failed: `cli` on `wd-race` at 20 workers, 0.979 [0.948, 1.010] against a limit of 0.95. It decides nothing. Only its verdict, its controls and its rows of 0.1.9 were read, and no candidate figure is quoted. The other 34 deciding controls passed, the six with 96 pairs among them.
+
+**The cause is the same noise in a cell that had no history.** That command takes about 121 ms, and about one launch in twelve takes 168 ms, in both copies of 0.1.9. Drawing again from them, the control fails by noise alone in 51% of runs with 32 pairs, and in 0.5% with 96.
+
+Every control was then sized from its own noise in that run, and two more were changed:
+
+| cells | pairs | why |
+|---|---|---|
+| `cli` on `wd-race`, 20 workers | 32 to 96 | as above |
+| both `cold` cells | 32 to 96 | Their control doesn't gate, but `secondary_bounded` does. A source exactly level with 0.1.9 would be refused by noise in 10% of runs in each, and now in 2% |
+| `fresh` on `wd-256`, in `d` | 32 to 64 | Its control at 10 workers would fail in 2% of runs, and now in under 0.1% |
+
+With these, the chance that any deciding control fails by noise is about 0.5%. No gate, arm, file or source changed.
+
+**If this attempt is INVALID or REFUSED,** there is no third. Nothing is released from this recipe.
+
 ## What ships
 
 The scorer applies these in order:
@@ -48,7 +66,7 @@ The scorer applies these in order:
 
 **In the re-run,** `cand` is released if both changes show their gains again, no cell flagged the first time is flagged again, every primary estimate is at most 1.03, and the other gates pass. A cell flagged for the first time there, at or under 1.03, is published and doesn't refuse. If `cand` is refused, a source from step 3 is released only if it passes step 3 in both runs. The scorer may print `re-run` or `FAIL` there; this paragraph decides. Without a valid re-run, step 3 is applied to the first run, whose result for it is already in `report.json` as `fallback`.
 
-**INVALID or REFUSED** decides nothing, and no figure from it is quoted. The cause is found first, and one further attempt is allowed in all. That is apart from the re-run.
+**INVALID or REFUSED** decides nothing, and no figure from it is quoted. The cause is found first, and one further attempt is allowed in all, which is this one. That is apart from the re-run.
 
 Every receipt is kept and published, with both runs' estimates side by side if there are two.
 
@@ -56,7 +74,7 @@ Every receipt is kept and published, with both runs' estimates side by side if t
 
 - **Files:** `wd-256` and `wd-race` (primary). `silesia`, `long-runs`, both corpora as members of 65,280 bytes and of 1 MiB, and `wd-256` as ISA-L writes it (secondary).
 - **Builds:** `d` is the crate's own profile for `x86-64-v3`. `g` is an ordinary program that depends on the library.
-- **Order:** fixed shuffles, each run forwards and then backwards. 32 such pairs in every cell, 64 for `g` on `wd-256`, and 96 for `cli` at 10 workers.
+- **Order:** fixed shuffles, each run forwards and then backwards. 32 such pairs in every cell. 64 for `wd-256` in `g` and in `fresh`, and 96 for `cli` at 10 workers, `cli` on `wd-race` and `cold`.
 - **Reading:** geometric means and 95% intervals, by 0.1.5's own code.
 - **First:** every distinct output is checked by SHA-256.
 
@@ -136,7 +154,7 @@ On 4 processors of a cloud machine, the final sources, paired, `cli` in Cargo's 
 
 ## Cost (policy §4a)
 
-**About 37 minutes expected, with a limit of 60:** 19,873 samples. At 0.1.9's own i9 speeds they decode for 21 minutes, and the 13,435 of 123's run took 26 minutes in all. The extra pairs cost about 6 minutes, less than another invalid run.
+**About 41 minutes expected, with a limit of 60:** 22,689 samples. The first attempt's 19,873 took 36 minutes in all.
 
 1. **The decision it changes:** which of three sources is released as 0.1.10, or none.
 2. **Why each condition is there:** the last column of the table. The sources with one change run only where that separates the two.
