@@ -82,8 +82,10 @@ separately against single-threaded libdeflate.
 
 ## Limits
 
-- The compressed file is held in memory, whole, so the Wikidata dump needs 157 GB. There is no `Read`
-  adapter yet.
+- `decode` and `decode_to` hold the compressed file in memory, whole. On Unix with 3 threads or more, the
+  command and `decode_file_to` read a file of 4 MiB or more in small pieces instead. After a member
+  shorter than 4 MiB they read the rest whole, so the Wikidata dump, which starts with one of 22 bytes,
+  still needs 157 GB. There is no `Read` adapter yet.
 - Nothing limits the memory that a hostile file can take. A writer that stops at a limit doesn't help,
   because a file can be made to decode as one piece. Limit the process instead.
 - A file of many small members (BGZF, for one) is decoded correctly, but on one member at a time, so

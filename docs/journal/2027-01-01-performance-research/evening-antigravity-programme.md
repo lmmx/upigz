@@ -45,5 +45,5 @@ Aim for a credible path toward 10 GB/s CLI on standard Wikidata without sacrific
 
 | Investigation | Exact branch / commit | Evidence | Disposition |
 |---|---|---|---|
-| Pass-one useful work reduction | Pending | Pending | Handoff prepared |
-| Close the remaining CLI gap | Pending | Pending | Handoff prepared |
+| Pass-one useful work reduction | `p1-direct-tokens`, `7f5e83e3` (#123) | [i9, against 0.1.9](../2027-01-02-i9-qual-0.1.10-both/result.md): streaming `wd-256` on 4 workers 0.977 of the time in the crate's own build and 0.883 in an ordinary one. 11.92 GB/s on 20, so 12 wasn't reached | Refused as it stands: at most 0.97 was asked in both builds. A gain in the ordinary build that a new registration could ask about |
+| Close the remaining CLI gap | `research/cli-remaining-cost`, `fabd6edb` (#122), corrected as `9e218efd` (#124) | The same run: the command on `wd-256` 0.872 of the time on 20 workers, 10.24 GB/s, with 0.54 of the memory | Released as 0.1.10 |
