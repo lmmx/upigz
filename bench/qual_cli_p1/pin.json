@@ -1,0 +1,49 @@
+{
+  "base": {
+    "version": "0.1.9",
+    "commit": "05d03b44266b00f9ff3cc443a0b7b879f811a856",
+    "url": "https://static.crates.io/crates/upigz/upigz-0.1.9.crate",
+    "sha256": "7c2d120fe761a190aa54ffffb86516c267434ddf172b4bf163ab86268b0be1ce"
+  },
+  "nop1": {
+    "label": "cli (PR 122)",
+    "commit": "b866b48b8e121b418db3d8c5ebdcd532c9eb88cd",
+    "source": {
+      "src": "02d95c3255ef9a998aeb2fffaf4b0d4279cca7b3",
+      "Cargo.toml": "7cb44fde74533ab3cffc0c413495290201e7de5f",
+      "Cargo.lock": "9b960125f3d8079fd04c57755e38d1fe1e328d27"
+    }
+  },
+  "nocli": {
+    "label": "p1-direct-tokens (PR 123)",
+    "ref": "p1-direct-tokens",
+    "commit": "7f5e83e3a790f03531cc36d82513d2f560a4b524",
+    "source": {
+      "src": "c35b953c928e7d4b7fe976d4014dac49dfb23e8b",
+      "Cargo.toml": "7cb44fde74533ab3cffc0c413495290201e7de5f",
+      "Cargo.lock": "9b960125f3d8079fd04c57755e38d1fe1e328d27"
+    }
+  },
+  "cand": {
+    "label": "cli + p1 combined",
+    "from": "nop1",
+    "overlay_ref": "p1-direct-tokens",
+    "overlay_commit": "7f5e83e3a790f03531cc36d82513d2f560a4b524",
+    "overlay": {
+      "src/decode/tokens.rs": "56685acbeea450e3109106742b8ee365e5ba39661927ce4124dbe3a60b7fd5fd",
+      "src/decode/tables.rs": "4e27e4021be3fa4831b3f0d8cff8fe471bb2922f4f3812ae6490357b985e527c"
+    }
+  },
+  "changes": ["cli", "p1"],
+  "small": {
+    "wd-256-64k": "a8b0630701f3c45d85aa84b4b6748ff8c98689b68894c51aa58e750eec40f079",
+    "silesia-64k": "92528d129a7033ae0a77e8c4cea1ba5f41bdc4a7028e98ef50c5227b4bd1f1b8"
+  },
+  "wd-race": {
+    "class": "primary",
+    "gzip_bytes": 194936431,
+    "gzip_sha256": "0c398665cadb8f50b1118d813eecf73fd41c243559ee74a3e01f9c7334e996b4",
+    "decoded_bytes": 1342125409,
+    "decoded_sha256": "9b4322c6ae2a3614edb66fb94a1a99dcaa4344ac2cf5723199fb650fba8abb8a"
+  }
+}

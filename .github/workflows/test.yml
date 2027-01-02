@@ -208,6 +208,9 @@ jobs:
       # bench/qual_0_1_9's schedule, gates and decision
       - name: The 0.1.9 qualification protocol
         run: python3 bench/qual_0_1_9/test_qual_0_1_9.py
+      # bench/qual_cli_p1's schedule, gates, individual/combined ablation and launch_cli helper
+      - name: The CLI + p1-direct-tokens qualification protocol
+        run: python3 bench/qual_cli_p1/test_qual_cli_p1.py
       # the release gate and the package comparison (bench/release.py), on scratch repositories
       - name: The release tools
         run: python3 bench/test_release.py
