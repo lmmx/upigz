@@ -553,7 +553,7 @@ mod unix_impl {
 
                 // Discard any queued intervals whose start is guaranteed strictly before `end` or
                 // that had no block start.
-                let mut wait_for_next = false;
+                let mut wait_k: Option<usize> = None;
                 let mut next_target: Option<u64> = None;
                 loop {
                     if let Some(next_c) = self.commits.front() {
@@ -572,7 +572,7 @@ mod unix_impl {
                         if s2 == UNKNOWN {
                             // `k2`'s worker is still reading/searching its interval: wait without
                             // stalling other workers from taking work.
-                            wait_for_next = true;
+                            wait_k = Some(k2);
                             break;
                         }
                         if s2 == NO_START || s2 < end {
@@ -608,7 +608,7 @@ mod unix_impl {
                             break;
                         }
                         // Wait for a worker to dispatch `self.next`.
-                        wait_for_next = true;
+                        wait_k = Some(self.next);
                         break;
                     }
                     // No more intervals left: `chunk` must decode to the member's end!
@@ -616,12 +616,16 @@ mod unix_impl {
                     break;
                 }
 
-                if wait_for_next {
-                    waiting_for_start.store(true, Ordering::Release);
+                if let Some(wk) = wait_k {
+                    waiting_for_start.store(true, Ordering::SeqCst);
                     self.commits.push_front(Pending {
                         k: front.k,
                         done: Some(Ok(Some(chunk))),
                     });
+                    if starts[wk].load(Ordering::SeqCst) != UNKNOWN {
+                        waiting_for_start.store(false, Ordering::Relaxed);
+                        continue;
+                    }
                     return None;
                 }
                 waiting_for_start.store(false, Ordering::Relaxed);
@@ -1055,13 +1059,13 @@ mod unix_impl {
                                         let chosen = match starts[k].compare_exchange(
                                             UNKNOWN,
                                             found,
-                                            Ordering::AcqRel,
+                                            Ordering::SeqCst,
                                             Ordering::Acquire,
                                         ) {
                                             Ok(_) => found,
                                             Err(prev) => prev,
                                         };
-                                        if waiting_for_start.load(Ordering::Acquire) {
+                                        if waiting_for_start.load(Ordering::SeqCst) {
                                             let _g = shared.lock().unwrap();
                                             cv.notify_all();
                                         }
@@ -1546,9 +1550,6 @@ mod unix_impl {
                 return Ok(FileStreamOutcome::TailFrom(total_out));
             }
             let next_probe_len = PROBE_LEN.min(rem);
-            if probe.len() < next_probe_len {
-                probe = try_alloc_zeroed(next_probe_len).ok_or(OOM)?;
-            }
             if let Err(e) = file.read_exact_at(&mut probe[..next_probe_len], pos as u64) {
                 if e.kind() == ErrorKind::UnexpectedEof {
                     if let Err(se) = file.seek(SeekFrom::Start(pos as u64)) {
@@ -1560,7 +1561,26 @@ mod unix_impl {
                 *io_err = Some(e);
                 return Err(IO_FAILED);
             }
-            let rel_body = parse_header(&probe[..next_probe_len], 0)?;
+            let rel_body = match parse_header(&probe[..next_probe_len], 0) {
+                Ok(b) => b,
+                Err(e)
+                    if next_probe_len < rem
+                        && matches!(
+                            e,
+                            "truncated FEXTRA payload"
+                                | "unterminated FNAME"
+                                | "unterminated FCOMMENT"
+                                | "truncated FHCRC"
+                        ) =>
+                {
+                    if let Err(se) = file.seek(SeekFrom::Start(pos as u64)) {
+                        *io_err = Some(se);
+                        return Err(IO_FAILED);
+                    }
+                    return Ok(FileStreamOutcome::TailFrom(total_out));
+                }
+                Err(e) => return Err(e),
+            };
             if rel_body + 8 > rem {
                 return Err("truncated gzip trailer");
             }
@@ -1679,6 +1699,95 @@ mod tests {
         out.clear();
         let err = dec.decode_file_to(&p_trunc, &mut out).unwrap_err();
         assert!(matches!(err, crate::Error::Invalid(_)), "{err:?}");
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn make_gz_with_header(
+        raw: &[u8],
+        level: u8,
+        fextra: Option<&[u8]>,
+        fname: Option<&[u8]>,
+        fcomment: Option<&[u8]>,
+        fhcrc: bool,
+    ) -> Vec<u8> {
+        let mut flg = 0u8;
+        if fhcrc {
+            flg |= 2;
+        }
+        if fextra.is_some() {
+            flg |= 4;
+        }
+        if fname.is_some() {
+            flg |= 8;
+        }
+        if fcomment.is_some() {
+            flg |= 16;
+        }
+        let mut gz = vec![0x1f, 0x8b, 8, flg, 0, 0, 0, 0, 0, 3];
+        if let Some(extra) = fextra {
+            gz.extend_from_slice(&(extra.len() as u16).to_le_bytes());
+            gz.extend_from_slice(extra);
+        }
+        if let Some(name) = fname {
+            gz.extend_from_slice(name);
+            gz.push(0);
+        }
+        if let Some(comment) = fcomment {
+            gz.extend_from_slice(comment);
+            gz.push(0);
+        }
+        if fhcrc {
+            let crc16 = (crc32fast::hash(&gz) & 0xffff) as u16;
+            gz.extend_from_slice(&crc16.to_le_bytes());
+        }
+        gz.extend(miniz_oxide::deflate::compress_to_vec(raw, level));
+        gz.extend(crc32fast::hash(raw).to_le_bytes());
+        gz.extend((raw.len() as u32).to_le_bytes());
+        gz
+    }
+
+    #[test]
+    fn member_two_with_oversized_header_falls_back_cleanly() {
+        let mut x = 0x9e37_79b9u32;
+        let raw_big: Vec<u8> = (0..(4 * 1024 * 1024 + 65_537))
+            .map(|_| {
+                x = x.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                (x >> 24) as u8
+            })
+            .collect();
+        let m1 = make_gz(&raw_big, 0);
+        assert!(m1.len() >= 4 * 1024 * 1024);
+
+        let dir = std::env::temp_dir().join(format!("upigz-fstr-hdr-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut dec = crate::Decoder::new().threads(4).chunk_size(256 << 10);
+
+        // 150 KiB FNAME + FHCRC, 140 KiB FCOMMENT, and FHCRC straddling PROBE_LEN (128 KiB + 32).
+        let long_name = vec![b'a'; 150 * 1024];
+        let long_comment = vec![b'c'; 140 * 1024];
+        let straddle_name = vec![b's'; 128 * 1024 + 32 - 10 - 1 - 1];
+        let cases = [
+            ("fname_fhcrc", Some(long_name.as_slice()), None, true),
+            ("fcomment", None, Some(long_comment.as_slice()), false),
+            ("fhcrc_straddle", Some(straddle_name.as_slice()), None, true),
+        ];
+
+        for (label, fname, fcomment, fhcrc) in cases {
+            let m2 = make_gz_with_header(&raw_big, 0, None, fname, fcomment, fhcrc);
+            assert!(m2.len() >= 4 * 1024 * 1024);
+            let mut both = m1.clone();
+            both.extend_from_slice(&m2);
+            let path = dir.join(format!("{label}.gz"));
+            std::fs::write(&path, &both).unwrap();
+            let mut out = Vec::new();
+            let n = dec
+                .decode_file_to(&path, &mut out)
+                .unwrap_or_else(|e| panic!("{label}: {e}"));
+            assert_eq!(n, (2 * raw_big.len()) as u64, "{label}");
+            assert!(out[..raw_big.len()] == raw_big[..], "{label} m1");
+            assert!(out[raw_big.len()..] == raw_big[..], "{label} m2");
+        }
 
         let _ = std::fs::remove_dir_all(&dir);
     }

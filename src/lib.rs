@@ -29,7 +29,9 @@
 //!
 //! # What to know before using it
 //!
-//! - **The compressed file is held in memory,** whole, in both modes. There is no `Read` adapter yet.
+//! - **The compressed file is held in memory** by [`Decoder::decode`] and [`Decoder::decode_to`].
+//!   [`Decoder::decode_file_to`] and [`Decoder::decode_from_file`] stream long regular files in
+//!   bounded slabs on Unix without buffering the whole file first. There is no `Read` adapter yet.
 //! - **Nothing limits the memory that a hostile file can take.** gzip can expand a thousandfold.
 //!   [`Decoder::decode`] allocates the whole output. [`Decoder::decode_to`] holds up to `threads + 4` chunks
 //!   of it, but a file can be made so that nearly all of it is one chunk, held before the writer is
@@ -53,7 +55,8 @@ use decode::PAD;
 const KIB: usize = 1 << 10;
 const MIB: usize = 1 << 20;
 
-/// Why a decode failed. Output already written by [`Decoder::decode_to`] stays written.
+/// Why a decode failed. Output already written by [`Decoder::decode_to`],
+/// [`Decoder::decode_file_to`], or [`Decoder::decode_from_file`] stays written.
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum Error {
@@ -366,6 +369,12 @@ impl Decoder {
     /// On Unix, long regular files decoded on 3 or more threads are read on demand in bounded
     /// reusable slabs inside the decoding thread pool rather than buffered whole in memory first.
     /// Other files fall back to reading the file and calling [`Decoder::decode_to`].
+    ///
+    /// # Errors
+    ///
+    /// Fails on invalid gzip data, read/write I/O errors, or allocation/thread limits. Because
+    /// chunks are written as they complete in order, a mid-stream read error or later data error
+    /// may leave a valid prefix already written to `writer`.
     pub fn decode_file_to(
         &mut self,
         path: impl AsRef<Path>,
@@ -382,6 +391,12 @@ impl Decoder {
     /// streamed in bounded slabs directly inside the decoding thread pool and left positioned at
     /// EOF on success. Any other file falls back to reading the remainder and calling
     /// [`Decoder::decode_to`].
+    ///
+    /// # Errors
+    ///
+    /// Fails on invalid gzip data, read/write I/O errors, or allocation/thread limits. Because
+    /// chunks are written as they complete in order, a mid-stream read error or later data error
+    /// may leave a valid prefix already written to `writer`.
     pub fn decode_from_file(
         &mut self,
         mut file: File,
