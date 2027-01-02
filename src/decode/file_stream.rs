@@ -29,7 +29,7 @@ mod unix_impl {
     use super::super::finder::{find_block, header_close};
     use super::super::gzip::{parse_header, verify_trailer};
     use super::super::header::Decoder as HeaderDecoder;
-    use super::super::lut::{global_lut16_nib, lut_find_block_nibble};
+    use super::super::lut::global_lut16_nib;
     use super::super::replay::{replay, replay_to_sink, TokenStream, REPLAY_BUF_LEN, WINDOW};
     use super::super::room::{room_for, Room};
     use super::super::stream::{return_out, return_tok, take_out, workers, Pass1Scratch, Scratch};
@@ -66,9 +66,8 @@ mod unix_impl {
     const SMALL_CHUNKS_MIN_SIZE: usize = 6 * MIB;
     /// Probe prefix for header parsing and small-member (`header_close`) detection.
     const PROBE_LEN: usize = 128 * KIB + 32;
-    /// Safety margin left at the end of a slab's overlap tail when searching for the next dynamic
-    /// block header so `HeaderDecoder` has real bytes ahead of it.
-    const SEARCH_MARGIN: usize = 4 * KIB;
+    /// Read past the block that made a chunk outrun its slab, so that one as long fits the next time.
+    const SPARE: usize = 4 * KIB;
     /// Sentinel in `starts[k]` meaning interval `k` has not been searched yet.
     const UNKNOWN: u64 = 0;
     /// Sentinel in `starts[k]` meaning interval `k` contains no valid block start.
@@ -85,8 +84,8 @@ mod unix_impl {
     const UNSPLIT: usize = 4 * MIB;
 
     /// Overlap tail read past each interval's nominal end so almost every chunk (including up to
-    /// 65.5 KiB stored blocks on Silesia) finds the next start and finishes its boundary block in
-    /// one `pread` without slab extension or re-decode.
+    /// 65.5 KiB stored blocks on Silesia) finishes its boundary block in one `pread` without slab
+    /// extension or re-decode.
     const OVERLAP: usize = 80 * KIB;
     /// A chunk that outruns its slab is decoded again from its start. So the chunks after it read as far
     /// past their ends as it had to, up to this.
@@ -635,11 +634,17 @@ mod unix_impl {
                 }
 
                 if wait_for_next {
-                    waiting_for_start.store(true, Ordering::Release);
+                    let waits_for = self.commits.front().map_or(self.next, |c| c.k);
                     self.commits.push_front(Pending {
                         k: front.k,
                         done: Some(Ok(Some(chunk))),
                     });
+                    // (its worker stores the start and then reads the flag, so one of the two sees the
+                    // other's store)
+                    waiting_for_start.store(true, Ordering::SeqCst);
+                    if starts[waits_for].load(Ordering::SeqCst) != UNKNOWN {
+                        continue;
+                    }
                     return None;
                 }
                 waiting_for_start.store(false, Ordering::Relaxed);
@@ -1076,13 +1081,13 @@ mod unix_impl {
                                         let chosen = match starts[k].compare_exchange(
                                             UNKNOWN,
                                             found,
-                                            Ordering::AcqRel,
+                                            Ordering::SeqCst,
                                             Ordering::Acquire,
                                         ) {
                                             Ok(_) => found,
                                             Err(prev) => prev,
                                         };
-                                        if waiting_for_start.load(Ordering::Acquire) {
+                                        if waiting_for_start.load(Ordering::SeqCst) {
                                             let _g = shared.lock().unwrap();
                                             cv.notify_all();
                                         }
@@ -1111,51 +1116,16 @@ mod unix_impl {
                                 }
 
                                 // Step 2: determine `stop_k` (global bitpos) without waiting on
-                                // `k + 1`: search the overlap tail of `slab` if `starts[k + 1]` is
-                                // not yet known, publishing it so `k + 1` skips `find_block`.
+                                // `k + 1`. Where its start isn't known yet, this chunk stops at the
+                                // first boundary in `k + 1`, which is nearly always that start, and
+                                // `drain` has it go on if not. Searching for it here too would do
+                                // the work of `k + 1` twice: the two run at the same time.
                                 let stop_k = if k + 1 == n {
                                     u64::MAX
                                 } else {
                                     let s_next = starts[k + 1].load(Ordering::Acquire);
                                     if s_next != UNKNOWN && s_next != NO_START {
                                         s_next
-                                    } else if s_next == UNKNOWN {
-                                        let tail_from = hi.saturating_sub(lo);
-                                        let next_hi = (body + (k + 2) * chunk).min(body_end);
-                                        let max_tail = next_hi.saturating_sub(hi);
-                                        let avail_tail = if slab.at_eof {
-                                            slab.valid.saturating_sub(tail_from + 8)
-                                        } else {
-                                            slab.valid.saturating_sub(tail_from + SEARCH_MARGIN)
-                                        };
-                                        let search_tail = avail_tail
-                                            .min(max_tail)
-                                            .min(STORED_AFTER.unwrap_or(usize::MAX));
-                                        if search_tail > 0 {
-                                            if let Some(local_at) = lut_find_block_nibble(
-                                                lut,
-                                                &mut hdec,
-                                                slab.as_slice(),
-                                                tail_from as u64 * 8,
-                                                (tail_from + search_tail) as u64 * 8,
-                                            ) {
-                                                let global_at = lo as u64 * 8 + local_at;
-                                                match starts[k + 1].compare_exchange(
-                                                    UNKNOWN,
-                                                    global_at,
-                                                    Ordering::AcqRel,
-                                                    Ordering::Acquire,
-                                                ) {
-                                                    Ok(_) => global_at,
-                                                    Err(prev) if prev != NO_START => prev,
-                                                    Err(_) => hi as u64 * 8,
-                                                }
-                                            } else {
-                                                hi as u64 * 8
-                                            }
-                                        } else {
-                                            hi as u64 * 8
-                                        }
                                     } else {
                                         hi as u64 * 8
                                     }
@@ -1221,7 +1191,7 @@ mod unix_impl {
                                                     let end = (tok.end_bitpos / 8) as usize;
                                                     let past = end.saturating_sub(hi);
                                                     overlap.fetch_max(
-                                                        (past + SEARCH_MARGIN).min(MAX_OVERLAP),
+                                                        (past + SPARE).min(MAX_OVERLAP),
                                                         Ordering::Relaxed,
                                                     );
                                                 }
