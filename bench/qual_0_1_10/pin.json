@@ -1,0 +1,42 @@
+{
+  "base": {
+    "commit": "05d03b44266b00f9ff3cc443a0b7b879f811a856",
+    "url": "https://static.crates.io/crates/upigz/upigz-0.1.9.crate",
+    "sha256": "7c2d120fe761a190aa54ffffb86516c267434ddf172b4bf163ab86268b0be1ce"
+  },
+  "cand": {
+    "commit": "7f5e83e3a790f03531cc36d82513d2f560a4b524",
+    "source": {
+      "src": "c35b953c928e7d4b7fe976d4014dac49dfb23e8b",
+      "Cargo.toml": "7cb44fde74533ab3cffc0c413495290201e7de5f",
+      "Cargo.lock": "9b960125f3d8079fd04c57755e38d1fe1e328d27"
+    }
+  },
+  "base018": {
+    "commit": "771b949255c78062b9922a73ab70ab5a2f4e5115",
+    "url": "https://static.crates.io/crates/upigz/upigz-0.1.8.crate",
+    "sha256": "9c9cbf9a81ad4578015e7ad456f9527aa665a775c60b1cf68b3e3ac2d156bf27"
+  },
+  "cand018": {
+    "from": "base018",
+    "overlay_commit": "7f5e83e3a790f03531cc36d82513d2f560a4b524",
+    "overlay": {
+      "src/decode/tokens.rs": "56685acbeea450e3109106742b8ee365e5ba39661927ce4124dbe3a60b7fd5fd",
+      "src/decode/tables.rs": "4e27e4021be3fa4831b3f0d8cff8fe471bb2922f4f3812ae6490357b985e527c"
+    }
+  },
+  "wd-race": {
+    "class": "primary",
+    "gzip_bytes": 194936431,
+    "gzip_sha256": "0c398665cadb8f50b1118d813eecf73fd41c243559ee74a3e01f9c7334e996b4",
+    "decoded_bytes": 1342125409,
+    "decoded_sha256": "9b4322c6ae2a3614edb66fb94a1a99dcaa4344ac2cf5723199fb650fba8abb8a"
+  },
+  "long-runs": {
+    "class": "secondary",
+    "gzip_bytes": 78917002,
+    "gzip_sha256": "8f35c7483d37bcb0c9d425c3be8275d6587c4f5105899482855b47aa48a54a1f",
+    "decoded_bytes": 91001710,
+    "decoded_sha256": "10ce4d944c9ab9ff977fd2a4188819062a75d93bbe3b792008ca86731e5b9735"
+  }
+}
