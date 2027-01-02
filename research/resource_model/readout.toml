@@ -1373,6 +1373,11 @@ measured_at = "51a749245555a530501068bec645f311b0f9a322"
 # ---------------------------------------------------------------- releases followed up
 
 [[followup]]
+release = "0.1.9"
+date = "2027-01-01"
+summary = "The i9 anchors were recomputed from the release run. Streaming and the command are 4 to 6% faster from 2 threads up, and fresh output 1 to 5%. The one-pass prices were kept, because their code didn't change. Every price for turning tokens into bytes, with its checksum and its first use of memory, is marked on the i9 and on the VM, because 0.1.9 changed that code. They need fitting again before a forecast uses them, and so do those that 0.1.7 and 0.1.8 marked."
+
+[[followup]]
 release = "0.1.8"
 date = "2027-01-01"
 summary = "The i9 anchors were recomputed from the release run. The command is 1.12 to 1.33 times as fast from 2 threads up, 2 threads gain in every method, and streaming gains 5% on 20. The i9's one-pass prices were kept, because the paired run found one thread level. Its prices for starting and ending the process, for starting, waking and handing over between threads, for reading and freeing the file, and for what no stage accounts for are marked, because 0.1.8 changed that code. They need fitting again before a forecast uses them, and so do those that 0.1.7 marked. The VM's prices by stage have been refitted on 0.1.8."
@@ -1515,6 +1520,20 @@ result = "docs/journal/2027-01-01-i9-qual-0.1.8/result.md"
   streaming = "On 2 threads Wikidata took 13% less time than with 0.1.7 and Silesia 18% less, in 13–15% less memory. On 20 threads Wikidata took 5% less and Silesia 2% less. Every other time was within 1%."
   cli = "On 10 threads or more Wikidata took 21–24% less time than with 0.1.7, and Silesia 20–24% less. On 4 threads they took 10% and 12% less, and on 2 threads 18% and 20% less. One thread was within 1%."
   fresh = "On 2 threads Wikidata took 17% less time than with 0.1.7, and Silesia 20% less. Every other time was within 1%."
+
+[[paired]]
+candidate = "0.1.9"
+baseline = "0.1.8"
+protocol = "bench/qual_0_1_9/replay.py"
+bundle = "i9-qual-0-1-9/20270101T210137Z.tar.gz"
+commit = "e99c67a3afa4ef2b7bf06dd5e866ad0043bd3268"
+sha256 = "a8b6bb086a72e075ee417fefa2cdd38d5a0b54a804937101baa5cc9ef262bf07"
+head = "b34fd074ecc3fba05e6e62f9f977e2329d68ea23"
+result = "docs/journal/2027-01-01-i9-qual-0.1.9/result.md"
+  [paired.finding]
+  streaming = "On 2 threads or more Wikidata and Silesia each took 3–5% less time than with 0.1.8. One thread was within 1%."
+  cli = "On 2 threads or more Wikidata took 3–6% less time than with 0.1.8, and Silesia 3–5% less. On one thread the difference was about 1% or less."
+  fresh = "On 2 threads or more Wikidata took 1–4% less time than with 0.1.8, and Silesia 2–5% less. One thread was within 1%."
 
 # ---------------------------------------------------------------- never measured
 # (the exporter adds an entry for each contract with no i9 forecast)
