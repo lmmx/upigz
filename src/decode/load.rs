@@ -50,23 +50,25 @@ impl<I> Pieces<I> {
     }
 }
 
-/// The `size` bytes of `file` and [`super::PAD`] zeros, or None if it should be read in one go.
+/// The bytes of `file` from `from` to `size` and [`super::PAD`] zeros, or None if it should be read in
+/// one go.
 ///
-/// A file that isn't at its start is for one read, which goes on from there. Opening `/dev/stdin` or
+/// A file that isn't at `from` is for one read, which goes on from where it is. Opening `/dev/stdin` or
 /// `/dev/fd/N` gives one on macOS and the BSDs, where it shares the position of what is already open.
 /// So the file is left at its end, as one read leaves it.
 #[cfg(unix)]
-pub fn read_in_pieces(mut file: &File, size: u64, threads: usize) -> Option<Vec<u8>> {
+pub fn read_in_pieces(mut file: &File, from: u64, size: u64, threads: usize) -> Option<Vec<u8>> {
     use std::io::{Seek, SeekFrom};
     use std::os::unix::fs::FileExt;
     use std::sync::{Mutex, PoisonError};
 
-    let size = usize::try_from(size).ok()?;
+    let end = size;
+    let size = usize::try_from(end.checked_sub(from)?).ok()?;
     let threads = threads.min(MAX_READERS).min(size / PIECE);
     if threads < 2 || size < LONG {
         return None;
     }
-    if !file.stream_position().is_ok_and(|at| at == 0) {
+    if !file.stream_position().is_ok_and(|at| at == from) {
         return None;
     }
     let mut padded = super::direct::try_alloc_zeroed(size.checked_add(super::PAD)?)?;
@@ -87,24 +89,25 @@ pub fn read_in_pieces(mut file: &File, size: u64, threads: usize) -> Option<Vec<
         };
         let held = p.in_turn().then_some(p);
         let start = std::time::Instant::now();
-        let ok = file.read_exact_at(piece, (k * PIECE) as u64).is_ok();
+        let ok = file.read_exact_at(piece, from + (k * PIECE) as u64).is_ok();
         let slow = start.elapsed() > SLOW;
         held.unwrap_or_else(lock).count(slow, ok);
     });
     let failed = pieces.into_inner().map_or(true, |p| p.failed);
-    let ends = matches!(file.read_at(&mut [0], size as u64), Ok(0));
-    (ends && !failed && file.seek(SeekFrom::Start(size as u64)).is_ok()).then_some(padded)
+    let ends = matches!(file.read_at(&mut [0], end), Ok(0));
+    (ends && !failed && file.seek(SeekFrom::Start(end)).is_ok()).then_some(padded)
 }
 
 /// Other systems have no read that leaves the file's position alone.
 #[cfg(not(unix))]
-pub fn read_in_pieces(_: &File, _: u64, _: usize) -> Option<Vec<u8>> {
+pub fn read_in_pieces(_: &File, _: u64, _: u64, _: usize) -> Option<Vec<u8>> {
     None
 }
 
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+    use std::io::{Seek, SeekFrom};
 
     #[test]
     fn pieces_are_read_in_turn_once_most_are_slow() {
@@ -143,7 +146,7 @@ mod tests {
                 .collect();
             std::fs::write(&path, &bytes).unwrap();
             let read = |size: usize, threads| {
-                read_in_pieces(&File::open(&path).unwrap(), size as u64, threads)
+                read_in_pieces(&File::open(&path).unwrap(), 0, size as u64, threads)
             };
             for threads in [2, 3, 8, 1000] {
                 let got = read(size, threads);
@@ -160,13 +163,26 @@ mod tests {
                     assert_eq!(got.is_some(), wrong == size);
                 }
             }
+            // The rest of a file, from where it is, and nothing if it is somewhere else
+            for from in [1, PIECE, size - LONG.min(size), size] {
+                let mut file = File::open(&path).unwrap();
+                let rest = |file: &File| read_in_pieces(file, from as u64, size as u64, 4);
+                assert!(from == 0 || rest(&file).is_none());
+                file.seek(SeekFrom::Start(from as u64)).unwrap();
+                let got = rest(&file);
+                assert_eq!(got.is_some(), size - from >= LONG, "{from} of {size}");
+                if let Some(got) = got {
+                    assert!(got[..size - from] == bytes[from..]);
+                    assert_eq!(file.stream_position().unwrap(), size as u64);
+                }
+            }
             assert!(read(size, 1).is_none());
             assert!(read(size, 0).is_none());
         }
         // A read that fails
         let file = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
-        assert!(read_in_pieces(&file, LONG as u64, 4).is_none());
+        assert!(read_in_pieces(&file, 0, LONG as u64, 4).is_none());
         std::fs::remove_file(&path).unwrap();
-        assert!(read_in_pieces(&file, u64::MAX, 4).is_none());
+        assert!(read_in_pieces(&file, 0, u64::MAX, 4).is_none());
     }
 }

@@ -122,18 +122,17 @@ impl Input {
         let about = file.metadata();
         // (a size that is wrong, as a pipe's is, only costs the vector a move)
         let size = about.as_ref().map_or(0, |m| m.len());
+        let from = file.stream_position().unwrap_or(0);
         if about.is_ok_and(|m| m.is_file()) {
-            // (this leaves the file's position at the start)
-            if let Some(padded) = decode::read_in_pieces(&file, size, threads) {
+            // (unless it reads the file, this leaves its position alone)
+            if let Some(padded) = decode::read_in_pieces(&file, from, size, threads) {
                 return Ok(Self { padded });
             }
         }
         let mut bytes = Vec::new();
-        let rem = file
-            .stream_position()
-            .ok()
-            .map_or(size, |p| size.saturating_sub(p));
-        let room = usize::try_from(rem).unwrap_or(0).saturating_add(PAD);
+        let room = usize::try_from(size.saturating_sub(from))
+            .unwrap_or(0)
+            .saturating_add(PAD);
         bytes.try_reserve_exact(room)?;
         file.read_to_end(&mut bytes)?;
         bytes.try_reserve_exact(PAD)?;

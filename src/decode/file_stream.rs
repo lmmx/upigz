@@ -21,7 +21,7 @@ mod unix_impl {
     use std::fs::File;
     use std::io::{self, ErrorKind, Seek, SeekFrom, Write};
     use std::os::unix::fs::FileExt;
-    use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+    use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
     use std::sync::{Condvar, Mutex, PoisonError};
     use std::time::{Duration, Instant};
 
@@ -77,13 +77,20 @@ mod unix_impl {
     const IO_FAILED: Err = "input read failed";
     /// Internal error sentinel for a sink write failure captured by `Sink`.
     const SINK_FAILED: Err = "sink write failed";
+    /// Internal error sentinel: the member starts with a block longer than 1 MiB (ISA-L's fastest level
+    /// writes the whole member as one), or with [`UNSPLIT`] bytes in which no block start is found.
+    /// Found before anything is written, so the member can be decoded from memory instead: on one
+    /// thread, and without keeping it all as tokens.
+    const NOTHING_TO_SPLIT: Err = "nothing to split";
+    const UNSPLIT: usize = 4 * MIB;
 
     /// Overlap tail read past each interval's nominal end so almost every chunk (including up to
     /// 65.5 KiB stored blocks on Silesia) finds the next start and finishes its boundary block in
     /// one `pread` without slab extension or re-decode.
-    fn overlap_for(_chunk: usize) -> usize {
-        80 * KIB
-    }
+    const OVERLAP: usize = 80 * KIB;
+    /// A chunk that outruns its slab is decoded again from its start. So the chunks after it read as far
+    /// past their ends as it had to, up to this.
+    const MAX_OVERLAP: usize = MIB;
 
     /// Adaptive pacer for genuinely slow-disk reads (< ~100 MB/s): keeps `pread` strictly in-order
     /// when most recent reads are slow, while other workers continue decoding and replaying in
@@ -555,6 +562,9 @@ mod unix_impl {
                 // that had no block start.
                 let mut wait_for_next = false;
                 let mut next_target: Option<u64> = None;
+                // (nothing is written before the first chunk is committed)
+                let unsplit =
+                    |to: u64| front.k == 0 && to.saturating_sub(end) >= (UNSPLIT as u64) * 8;
                 loop {
                     if let Some(next_c) = self.commits.front() {
                         let k2 = next_c.k;
@@ -574,6 +584,10 @@ mod unix_impl {
                             // stalling other workers from taking work.
                             wait_for_next = true;
                             break;
+                        }
+                        if s2 == NO_START && unsplit(hi_bits(k2)) {
+                            self.fatal.get_or_insert(NOTHING_TO_SPLIT);
+                            return None;
                         }
                         if s2 == NO_START || s2 < end {
                             let disc_p = self.commits.pop_front().unwrap();
@@ -612,6 +626,10 @@ mod unix_impl {
                         break;
                     }
                     // No more intervals left: `chunk` must decode to the member's end!
+                    if front.k == 0 {
+                        self.fatal.get_or_insert(NOTHING_TO_SPLIT);
+                        return None;
+                    }
                     next_target = Some(u64::MAX);
                     break;
                 }
@@ -672,10 +690,11 @@ mod unix_impl {
     ) -> Result<(), Err> {
         let body_end = file_size - 8;
         let n = body_end.saturating_sub(body).div_ceil(chunk).max(1);
-        let overlap = overlap_for(chunk);
-        let max_slab_keep = (chunk.saturating_add(overlap))
+        // (only a hint: a stale one costs time)
+        let overlap = AtomicUsize::new(OVERLAP);
+        let max_slab_keep = (chunk.saturating_add(OVERLAP))
             .saturating_mul(2)
-            .max(2 * MIB);
+            .max(2 * MIB + PAD);
 
         let tok_cap = (threads + (threads * 2 / 5).clamp(1, 4))
             .min(cap.saturating_add(2))
@@ -875,7 +894,7 @@ mod unix_impl {
                                     file_size
                                 } else {
                                     ((stop_global / 8) as usize)
-                                        .saturating_add(overlap)
+                                        .saturating_add(overlap.load(Ordering::Relaxed))
                                         .min(file_size)
                                 };
                                 let mut ext_step = chunk.max(256 * KIB);
@@ -919,7 +938,8 @@ mod unix_impl {
                                                 c.tok.finished = saved_fin;
                                                 let next_end = (c.slab.base + c.slab.valid)
                                                     .saturating_add(ext_step);
-                                                ext_step = ext_step.saturating_mul(2).min(4 * MIB);
+                                                // (it starts again, so it must double)
+                                                ext_step = ext_step.saturating_mul(2);
                                                 if let Err(re) = c
                                                     .slab
                                                     .extend_to(file, file_size, next_end, &pacer)
@@ -1006,7 +1026,8 @@ mod unix_impl {
                         let want_end = if k + 1 == n {
                             file_size
                         } else {
-                            hi.saturating_add(overlap).min(file_size)
+                            hi.saturating_add(overlap.load(Ordering::Relaxed))
+                                .min(file_size)
                         };
                         let slab_res = Slab::load(
                             slab_buf,
@@ -1161,6 +1182,7 @@ mod unix_impl {
                                             stop_k.saturating_sub(base_bits)
                                         };
                                         let mut ext_step = chunk.max(256 * KIB);
+                                        let mut outran = false;
                                         let run_res = loop {
                                             match p1.start(
                                                 slab.as_slice(),
@@ -1174,10 +1196,16 @@ mod unix_impl {
                                                     break Ok(());
                                                 }
                                                 Err("input overrun") if !slab.at_eof => {
+                                                    if k == 0
+                                                        && tok.blocks == 1
+                                                        && slab.valid >= MIB
+                                                    {
+                                                        break Err(NOTHING_TO_SPLIT);
+                                                    }
+                                                    outran = true;
                                                     let next_end = (slab.base + slab.valid)
                                                         .saturating_add(ext_step);
-                                                    ext_step =
-                                                        ext_step.saturating_mul(2).min(4 * MIB);
+                                                    ext_step = ext_step.saturating_mul(2);
                                                     if let Err(re) = slab.extend_to(
                                                         file, file_size, next_end, &pacer,
                                                     ) {
@@ -1189,6 +1217,14 @@ mod unix_impl {
                                         };
                                         match run_res {
                                             Ok(()) => {
+                                                if outran {
+                                                    let end = (tok.end_bitpos / 8) as usize;
+                                                    let past = end.saturating_sub(hi);
+                                                    overlap.fetch_max(
+                                                        (past + SEARCH_MARGIN).min(MAX_OVERLAP),
+                                                        Ordering::Relaxed,
+                                                    );
+                                                }
                                                 Ok(Some(FileCommittedChunk { tok, phi, slab }))
                                             }
                                             Err(e) => Err((e, tok, Some(phi), Some(slab.buf))),
@@ -1205,7 +1241,7 @@ mod unix_impl {
                         match (pending, res) {
                             (Some(c), Ok(done_opt)) => c.done = Some(Ok(done_opt)),
                             (Some(c), Err((e, tok, phi, slab_b))) => {
-                                let fatal_now = e == OOM || e == IO_FAILED;
+                                let fatal_now = e == OOM || e == IO_FAILED || e == NOTHING_TO_SPLIT;
                                 if !fatal_now {
                                     c.done = Some(Err(e));
                                 }
@@ -1391,7 +1427,8 @@ mod unix_impl {
         let Ok(size) = usize::try_from(size_u64) else {
             return Ok(FileStreamOutcome::Fallback);
         };
-        if size < LONG_FILE {
+        // (the longest, which only a 32-bit system has, keep two chunks past the end in a `usize`)
+        if !(LONG_FILE..=usize::MAX / 4).contains(&size) {
             return Ok(FileStreamOutcome::Fallback);
         }
         if !file.stream_position().is_ok_and(|at| at == 0) {
@@ -1487,6 +1524,17 @@ mod unix_impl {
             );
             drop(room);
             if let Err(e) = res {
+                if e == NOTHING_TO_SPLIT {
+                    scratch.slabs = Vec::new();
+                    if first_member {
+                        return Ok(FileStreamOutcome::Fallback);
+                    }
+                    if let Err(e) = file.seek(SeekFrom::Start(pos as u64)) {
+                        *io_err = Some(e);
+                        return Err(IO_FAILED);
+                    }
+                    return Ok(FileStreamOutcome::TailFrom(total_out));
+                }
                 if e == IO_FAILED {
                     *io_err = io_cell.into_inner().unwrap_or_else(PoisonError::into_inner);
                 }
@@ -1494,6 +1542,7 @@ mod unix_impl {
             }
             first_member = false;
 
+            let start = pos;
             let end = (carry.at / 8) as usize;
             let mut trailer = [0u8; 8];
             match file.read_exact_at(&mut trailer, end as u64) {
@@ -1537,8 +1586,10 @@ mod unix_impl {
             }
 
             // More bytes follow `pos` (multi-member file or trailing garbage).
+            // A pool is started for each member here, so after a short one the rest goes to the decoder
+            // that plans for several.
             let rem = size - pos;
-            if rem < LONG_FILE {
+            if rem < LONG_FILE || pos - start < LONG_FILE {
                 if let Err(e) = file.seek(SeekFrom::Start(pos as u64)) {
                     *io_err = Some(e);
                     return Err(IO_FAILED);
@@ -1681,5 +1732,76 @@ mod tests {
         assert!(matches!(err, crate::Error::Invalid(_)), "{err:?}");
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Blocks longer than a slab, where a chunk has to be decoded again, and members of every length
+    #[test]
+    fn long_blocks_and_joined_members_match_the_whole_file() {
+        // One fixed block of `n` literals, which take 8 bits each below 144
+        struct Blocks(Vec<u8>, u32, u32, Vec<u8>);
+        impl Blocks {
+            fn put(&mut self, v: u32, n: u32) {
+                self.1 |= v << self.2;
+                self.2 += n;
+                while self.2 >= 8 {
+                    self.0.push(self.1 as u8);
+                    self.1 >>= 8;
+                    self.2 -= 8;
+                }
+            }
+            fn fixed(&mut self, n: usize, last: bool) {
+                self.put(u32::from(last) | 1 << 1, 3);
+                for i in 0..n as u32 {
+                    let b = (i.wrapping_mul(2_654_435_761) >> 24) as u8 % 144;
+                    self.3.push(b);
+                    self.put(u32::from((b + 0x30).reverse_bits()), 8);
+                }
+                self.put(0, 7);
+            }
+            fn member(mut self) -> (Vec<u8>, Vec<u8>) {
+                self.put(0, 7);
+                let mut gz = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3];
+                gz.extend(self.0);
+                gz.extend(crc32fast::hash(&self.3).to_le_bytes());
+                gz.extend((self.3.len() as u32).to_le_bytes());
+                (gz, self.3)
+            }
+        }
+        let blocks = |lens: &[usize]| {
+            let mut b = Blocks(Vec::new(), 0, 0, Vec::new());
+            for (i, &n) in lens.iter().enumerate() {
+                b.fixed(n, i + 1 == lens.len());
+            }
+            b.member()
+        };
+        const MIB: usize = 1 << 20;
+        let whole = blocks(&[5 * MIB]);
+        let after = blocks(&[1000, 300_000, 3 * MIB, 50_000, 600_000, 2 * MIB, 1000]);
+        let short = blocks(&[200_000, 100_000]);
+        let small = blocks(&[10]);
+        let files: [&[&(Vec<u8>, Vec<u8>)]; 6] = [
+            &[&whole],
+            &[&after],
+            &[&after, &whole, &after],
+            &[&short; 40],
+            &[&after, &short, &after, &small],
+            &[&small, &after],
+        ];
+        let path = std::env::temp_dir().join(format!("upigz-long-{}", std::process::id()));
+        for (i, file) in files.iter().enumerate() {
+            let gz: Vec<u8> = file.iter().flat_map(|m| m.0.iter().copied()).collect();
+            let raw: Vec<u8> = file.iter().flat_map(|m| m.1.iter().copied()).collect();
+            std::fs::write(&path, &gz).unwrap();
+            for threads in [3, 4, 12] {
+                for chunk in [0, 64 << 10, 256 << 10] {
+                    let mut dec = crate::Decoder::new().threads(threads).chunk_size(chunk);
+                    let mut out = Vec::new();
+                    let n = dec.decode_file_to(&path, &mut out).unwrap();
+                    assert_eq!(n, raw.len() as u64, "file {i}, {threads} threads, {chunk}");
+                    assert!(out == raw, "file {i}, {threads} threads, {chunk}");
+                }
+            }
+        }
+        std::fs::remove_file(&path).unwrap();
     }
 }
