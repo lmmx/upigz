@@ -1,0 +1,22 @@
+# What qualifies this version for release, checked by `bench/release.py verify`. [source] is
+# `git rev-parse <commit>:<path>`: a later change to any of them needs this record looked at again.
+decision = "docs/journal/2027-01-02-v0.1.10-release.md"
+qualified = true
+version = "0.1.10"
+
+[source]
+"Cargo.lock" = "981f600d5ef6377c80804eebf5794e40fe1f76e6"
+"Cargo.toml" = "c96c06e389c12f5a54a83d8612fea342a651ca41"
+src = "9f1f1a005626719ad5e9f88ca15da4cfb9c75b88"
+
+[[evidence]]
+bundle = "i9-qual-0-1-10-both/20270102T032108Z.tar.gz"
+commit = "1194cd57c546385e42d18fae2cab031223cc7d2a"
+sha256 = "9cc3f1a5ea0f41383484af3d7790088c5975cd86719ecb71da70b20fcc23d11a"
+verdict = "VALID: PASS, ONE CHANGE: the candidate fails, and slabonly passes"
+
+[[evidence]]
+bundle = "i9-qual-0-1-10-both/20270102T022607Z.tar.gz"
+commit = "2d0ea3a5894ff905a27db5ee396e25042587e95d"
+sha256 = "67331c44069d4a0d4d4dc79635d2886749f0323275989870355d7ebde2311d24"
+verdict = "INVALID (A/A): wd-race cli d 20T"

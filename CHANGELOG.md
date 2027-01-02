@@ -3,6 +3,26 @@
 What changed for users of upigz: speed and memory, the API and the command, fixes, and where it
 runs. The work behind each version is in the repository's journals (`docs/journal/`).
 
+## [0.1.10] - 2027-01-02
+
+The command decodes a long file 1.06 to 1.23 times as fast on 4 threads or more, in about half the memory or less. The command's options, the decoded bytes and the errors are unchanged. The API has two additions.
+
+### Speed and memory
+
+Measured against 0.1.9 on an i9-10900K with 10 cores, on 256 MiB of Wikidata JSON and on the Silesia corpus, each as one gzip member, built for `x86-64-v3` and writing to `/dev/null`:
+
+- **The command reads a file of 4 MiB or more in small pieces as it decodes,** on 3 threads or more, where it read the whole file first. On 20 threads it decodes Wikidata at 10.24 GB/s, from 8.92, and Silesia at 5.28, from 4.30.
+  It is 1.06 and 1.10 times as fast on 4 threads, and 1.15 to 1.23 on 10 to 20. This is on Unix. On Windows a file is read as before.
+- **It holds less,** because the compressed file is never all in memory. Peak memory is 0.43 to 0.54 of what it was on Wikidata and 0.36 to 0.45 on Silesia. On 1.34 GB of Wikidata with 20 threads it is 38 MiB, from 217, and the speed 13.07 GB/s, from 10.69.
+- **A file that isn't in the system's cache** decodes 1.41 and 1.50 times as fast on 10 threads, from that machine's disk.
+- **Files of several members** gain only while each member is 4 MiB or longer. After a shorter one, the rest of the file is read whole, as before. The Wikidata dump starts with a member of 22 bytes, so it is one of these. Files made of 64 KiB or 1 MiB members take the same time, and up to 4% more memory.
+- **A file of one single block** is a little slower where it is about 7 MB long: about 20 ms more, on a cloud machine with 4 threads. Ordinary gzip files have many blocks.
+- **On 1 or 2 threads,** and in `decode` and `decode_to`, nothing changes.
+
+### API
+
+- `Decoder::decode_file_to` decodes the file at a path to a writer, and `Decoder::decode_from_file` does the same from an open `File`. Both read as the command now does.
+
 ## [0.1.9] - 2027-01-01
 
 Decoding on 2 threads or more is 1.01 to 1.06 times as fast. The API, the command's options, the decoded bytes, the errors and the memory used are unchanged.

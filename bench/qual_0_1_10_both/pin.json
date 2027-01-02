@@ -1,0 +1,65 @@
+{
+  "base": {
+    "version": "0.1.9",
+    "commit": "05d03b44266b00f9ff3cc443a0b7b879f811a856",
+    "url": "https://static.crates.io/crates/upigz/upigz-0.1.9.crate",
+    "sha256": "7c2d120fe761a190aa54ffffb86516c267434ddf172b4bf163ab86268b0be1ce"
+  },
+  "cand": {
+    "commit": "af68958fb8634471ce5de4a4cc9e46eeb7d31448",
+    "source": {
+      "src": "130901224a15813a62cdf4b30dbd2d9c44ddfe43",
+      "Cargo.toml": "7cb44fde74533ab3cffc0c413495290201e7de5f",
+      "Cargo.lock": "9b960125f3d8079fd04c57755e38d1fe1e328d27"
+    }
+  },
+  "p1only": {
+    "commit": "7f5e83e3a790f03531cc36d82513d2f560a4b524",
+    "source": {
+      "src": "c35b953c928e7d4b7fe976d4014dac49dfb23e8b",
+      "Cargo.toml": "7cb44fde74533ab3cffc0c413495290201e7de5f",
+      "Cargo.lock": "9b960125f3d8079fd04c57755e38d1fe1e328d27"
+    }
+  },
+  "slabonly": {
+    "commit": "9e218efd414733bfb81bcd82559c4e6626bce96e",
+    "source": {
+      "src": "9f1f1a005626719ad5e9f88ca15da4cfb9c75b88",
+      "Cargo.toml": "7cb44fde74533ab3cffc0c413495290201e7de5f",
+      "Cargo.lock": "9b960125f3d8079fd04c57755e38d1fe1e328d27"
+    }
+  },
+  "made": {
+    "wd-256-64k": {
+      "gzip_bytes": 42674540,
+      "gzip_sha256": "a8b0630701f3c45d85aa84b4b6748ff8c98689b68894c51aa58e750eec40f079"
+    },
+    "silesia-64k": {
+      "gzip_bytes": 70835806,
+      "gzip_sha256": "92528d129a7033ae0a77e8c4cea1ba5f41bdc4a7028e98ef50c5227b4bd1f1b8"
+    },
+    "wd-256-1m": {
+      "gzip_bytes": 40255420,
+      "gzip_sha256": "68782fbb9124f16e79e29f665913d545d192fae03ca07806821321aeb111ef2c"
+    },
+    "silesia-1m": {
+      "gzip_bytes": 68391502,
+      "gzip_sha256": "aa3b0efe097db89e880650c032d2f024d4e6779f0277df11c9ca226cebc60093"
+    },
+    "wd-256-isal": {}
+  },
+  "wd-race": {
+    "class": "primary",
+    "gzip_bytes": 194936431,
+    "gzip_sha256": "0c398665cadb8f50b1118d813eecf73fd41c243559ee74a3e01f9c7334e996b4",
+    "decoded_bytes": 1342125409,
+    "decoded_sha256": "9b4322c6ae2a3614edb66fb94a1a99dcaa4344ac2cf5723199fb650fba8abb8a"
+  },
+  "long-runs": {
+    "class": "secondary",
+    "gzip_bytes": 78917002,
+    "gzip_sha256": "8f35c7483d37bcb0c9d425c3be8275d6587c4f5105899482855b47aa48a54a1f",
+    "decoded_bytes": 91001710,
+    "decoded_sha256": "10ce4d944c9ab9ff977fd2a4188819062a75d93bbe3b792008ca86731e5b9735"
+  }
+}

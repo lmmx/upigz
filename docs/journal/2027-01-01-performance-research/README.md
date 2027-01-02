@@ -89,6 +89,13 @@ Append dated records keyed by inquiry ID: branch/head and baseline, contract/cor
 - **Against the cloud machines:** they gave 0.876 and 0.933 in the crate's own build, so both overstated it. The price from the i9's own account, 0.947, was closer.
 - **Left out:** C8, which adds staging in the first pass, isn't ported.
 
+### 2 January 2027: slab input for the command, released in 0.1.10, and direct-length tokens, refused
+
+- **From** #122 (`fabd6edb`, corrected as `9e218efd`) and #123 (`7f5e83e3`), on released 0.1.9. [The i9 timed them together and alone](../2027-01-02-i9-qual-0.1.10-both/result.md).
+- **The command** takes 0.86 to 0.94 of the time on `wd-256` and 0.81 to 0.91 on Silesia, on 4 to 20 workers, with 0.36 to 0.54 of the memory. Every gate passes, and its forecasts held.
+- **Direct-length tokens** take 0.977 of the time streaming `wd-256` on 4 workers in the crate's own build, where at most 0.97 was asked, and 0.883 in an ordinary program. Refused as they stand.
+- **Left open:** the ordinary build's 12%, which a registration of its own could ask about, and files whose first member is short, such as the Wikidata dump, which are still read whole.
+
 ### 1 January 2027: afternoon handoff
 
 [Afternoon readback and successor decisions](./afternoon-readback-and-successors.md): results, review corrections, release priorities, and the next independent experiments. This dated snapshot supplements rather than replaces the earlier entries.

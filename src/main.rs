@@ -133,21 +133,40 @@ fn parse(mut argv: impl Iterator<Item = OsString>) -> Result<Parsed, String> {
     Ok(Parsed::Run(a))
 }
 
+/// Decode standard input, using the direct file path when stdin is a regular file.
+fn decode_stdin(decoder: &mut Decoder, out: &mut dyn Write) -> Result<u64, Error> {
+    #[cfg(unix)]
+    {
+        use std::os::fd::AsFd;
+        if let Ok(fd) = io::stdin().as_fd().try_clone_to_owned() {
+            let file = File::from(fd);
+            if file.metadata().is_ok_and(|m| m.is_file()) {
+                return decoder.decode_from_file(file, out);
+            }
+        }
+    }
+    let input = Input::read(io::stdin().lock())?;
+    decoder.decode_to(&input, out)
+}
+
 /// Decode every file to `out`. The error names the file it is about.
 fn decode(a: &Args, out: &mut dyn Write) -> Result<(), (String, Error)> {
     let mut decoder = Decoder::new()
         .threads(a.threads)
         .chunk_size(a.chunk_kib << 10);
     for file in &a.files {
-        let (name, input) = if file == "-" {
-            ("standard input".into(), Input::read(io::stdin().lock()))
+        let (name, res) = if file == "-" {
+            (
+                std::borrow::Cow::Borrowed("standard input"),
+                decode_stdin(&mut decoder, &mut *out),
+            )
         } else {
-            (file.to_string_lossy(), decoder.open(file))
+            (
+                file.to_string_lossy(),
+                decoder.decode_file_to(file, &mut *out),
+            )
         };
-        input
-            .map_err(Error::from)
-            .and_then(|input| decoder.decode_to(&input, &mut *out))
-            .map_err(|e| (name.into_owned(), e))?;
+        res.map_err(|e| (name.into_owned(), e))?;
     }
     Ok(())
 }

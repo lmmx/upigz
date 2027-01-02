@@ -208,6 +208,9 @@ jobs:
       # bench/qual_0_1_9's schedule, gates and decision
       - name: The 0.1.9 qualification protocol
         run: python3 bench/qual_0_1_9/test_qual_0_1_9.py
+      # bench/qual_0_1_10_both's schedule, gates and choice of source
+      - name: The 0.1.10 qualification protocol
+        run: python3 bench/qual_0_1_10_both/test_qual_0_1_10_both.py
       # the release gate and the package comparison (bench/release.py), on scratch repositories
       - name: The release tools
         run: python3 bench/test_release.py
