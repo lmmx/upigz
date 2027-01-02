@@ -20,7 +20,16 @@ Two independent changes wait for the i9. Is the source that holds both faster th
 
 `cand` over `slabonly` is `p1`'s own effect, and `cand` over `p1only` is `slab`'s. In `cli`, each is timed alone in every cell where the other's code runs. In `stream`, both are timed alone on `wd-256` at 4, 10 and 20 workers. Elsewhere `p1only` has the candidate's figure, because it runs the same code, and `slabonly` has none above 1 worker, because it runs 0.1.9's.
 
-**This replaces [123's own registration](https://github.com/lmmx/upigz/blob/62cfad463be06e5f777334af9bac17a71aca9c4e/docs/journal/2027-01-02-i9-qual-0.1.10/registration.md),** which was never queued. Its limits for `p1`'s gain are kept. Its arms on 0.1.8 are dropped, because no decision here needs them.
+## The run of `p1` alone that was already under way
+
+[123's own recipe](https://github.com/lmmx/upigz/blob/62cfad463be06e5f777334af9bac17a71aca9c4e/docs/journal/2027-01-02-i9-qual-0.1.10/registration.md), `bench-i9-qual-0-1-10`, started on the i9 at 01:34 UTC, while this one was being written. This paragraph was written before its result was posted, and the gates here were frozen at `33efbb6d` before that too. Its limits for `p1`'s gain are the ones used here.
+
+- **It passes:** it is evidence for `p1` alone. It doesn't release 0.1.10, because the owner asked for both changes if the pair passes. This run still decides.
+- **It refuses `p1`,** by its own rule and after its own re-run if it has one: neither `cand` nor `p1only` is released, whatever this run says of them. `slabonly` is, on the terms of step 3.
+- **It asks for its re-run:** this run is that evidence too. `p1` is refused if a cell that it flagged is flagged here again for `p1only` or, where `p1only` isn't timed, for `cand`.
+- **It is INVALID or REFUSED:** it decides nothing.
+
+Both results are published side by side.
 
 ## What ships
 
@@ -117,7 +126,7 @@ On 4 processors of a cloud machine, the final sources, paired, `cli` in Cargo's 
 - **Reviewed by a session that wrote neither change:** proceed on correctness and memory safety, for `af68958f` and `9e218efd`. It first held an earlier `slab` for refusing a valid file, now fixed and tested. Its 1,740 random files and damage cases, and 27,354 small files of random codes, gave 0.1.9's status and output. In 81 of those, two faults race and the message varies, as it does in 0.1.9.
 - **More memory in one known case:** a short block and then a 60 MB one peak at 410 to 440 MiB, from 338.
 - **Not tested:** macOS, a slow disk, and a file that changes while it is read.
-- **No i9 figure for any of the three sources exists.**
+- **No i9 figure for any of the three sources had been posted** when this was written.
 
 ## Cost (policy §4a)
 
