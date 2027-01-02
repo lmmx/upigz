@@ -65,7 +65,7 @@ mod unix_impl {
     const SMALL_CHUNKS_FROM: usize = 10;
     const SMALL_CHUNKS_MIN_SIZE: usize = 6 * MIB;
     /// Probe prefix for header parsing and small-member (`header_close`) detection.
-    const PROBE_LEN: usize = 128 * KIB + 32;
+    pub(super) const PROBE_LEN: usize = 128 * KIB + 32;
     /// Read past the block that made a chunk outrun its slab, so that one as long fits the next time.
     const SPARE: usize = 4 * KIB;
     /// Sentinel in `starts[k]` meaning interval `k` has not been searched yet.
@@ -1581,7 +1581,15 @@ mod unix_impl {
                 *io_err = Some(e);
                 return Err(IO_FAILED);
             }
-            let rel_body = parse_header(&probe[..next_probe_len], 0)?;
+            // A header can be longer than the probe, and what follows may be no member at all. The
+            // decoder that holds the rest says which.
+            let Ok(rel_body) = parse_header(&probe[..next_probe_len], 0) else {
+                if let Err(e) = file.seek(SeekFrom::Start(pos as u64)) {
+                    *io_err = Some(e);
+                    return Err(IO_FAILED);
+                }
+                return Ok(FileStreamOutcome::TailFrom(total_out));
+            };
             if rel_body + 8 > rem {
                 return Err("truncated gzip trailer");
             }
@@ -1681,6 +1689,20 @@ mod tests {
         assert_eq!(n, (raw_stored.len() + b"trailing member!\n".len()) as u64);
         assert!(out[..raw_stored.len()] == raw_stored[..]);
         assert_eq!(&out[raw_stored.len()..], b"trailing member!\n");
+
+        // 2b. Two large members, the second's header longer than PROBE_LEN: a full FEXTRA, then a
+        // long FNAME.
+        let mut named = vec![0x1f, 0x8b, 8, 4 | 8, 0, 0, 0, 0, 0, 3, 0xff, 0xff];
+        named.resize(named.len() + 0xffff, 0);
+        named.resize(named.len() + 70_000, b'n');
+        named.push(0);
+        assert!(named.len() > super::unix_impl::PROBE_LEN);
+        named.extend_from_slice(&gz_stored[10..]);
+        std::fs::write(&p_multi, [&gz_stored[..], &named].concat()).unwrap();
+        out.clear();
+        let n = dec.decode_file_to(&p_multi, &mut out).unwrap();
+        assert_eq!(n, 2 * raw_stored.len() as u64);
+        assert!(out == [&raw_stored[..], &raw_stored].concat());
 
         // 3. File seeked past a prefix falls back cleanly without rewinding to 0.
         let p_off = dir.join("off.gz");
