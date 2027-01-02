@@ -164,12 +164,12 @@ The [full record](<https://lmmx.github.io/upigz/assets/performance-model.json>) 
 
 | Price | Set | Contract | Value | Kind | Measured on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.5257 ms/MB | fitted | 0.1.9 | invalidated |
-| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 0.9908 ms/MB | fitted | 0.1.9 | invalidated |
-| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.184 ms/MB | fitted | 0.1.9 | invalidated |
-| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.0252 ms/MB | fitted | 0.1.9 | invalidated |
-| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.03524 ms/MB | fitted | 0.1.9 | invalidated |
-| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.02682 ms/MB | fitted | 0.1.9 | invalidated |
+| One-pass decode, one thread | i9 anchors, from the newest release run | streaming | 0.5242 ms/MB | fitted | 0.1.10 | current |
+| Two-pass decode, thread time on 10 threads | i9 anchors, from the newest release run | streaming | 0.9876 ms/MB | fitted | 0.1.10 | current |
+| Returning a new vector, one thread | i9 anchors, from the newest release run | fresh | 0.1854 ms/MB | fitted | 0.1.10 | current |
+| Returning a new vector, wall time on 10 threads | i9 anchors, from the newest release run | fresh | 0.02622 ms/MB | fitted | 0.1.10 | current |
+| Being a command, one thread | i9 anchors, from the newest release run | cli | 0.0342 ms/MB | fitted | 0.1.10 | current |
+| Being a command, wall time on 10 threads | i9 anchors, from the newest release run | cli | 0.006648 ms/MB | fitted | 0.1.10 | current |
 | One-pass decode | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.648 ms/MB | fitted | 0.1.2 | stale |
 | Pass 1, to symbols | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.74 ms/MB | assumed | 0.1.2 | stale |
 | Pass 2, replay and CRC | i9 prices behind the 0.1.3 fresh forecast | streaming, fresh | 0.42 ms/MB | assumed | 0.1.2 | stale |
