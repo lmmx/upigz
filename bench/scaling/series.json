@@ -136,7 +136,12 @@
       "date": "2027-01-02",
       "source": "4279cd1f9f8233d99f91ef0b9146f61c3818d711",
       "crate_sha256": "855afb87d0e6a7468f27c6bc91808a3d73403b53f961359c25e9b8e1357bd3a1",
-      "receipt": null
+      "receipt": {
+        "head": "04bfad560737058f0d5e0855ef69764a3d41e9b6",
+        "commit": "dcf9d60e35281e47400ade87b861aabc9c52cf57",
+        "bundle": "i9-release-0-1-10-v2/20270102T052035Z.tar.gz",
+        "sha256": "871d446d7d394d970df717807df7760c883c0752734d89d1d0d3806b3125c376"
+      }
     }
   ]
 }
